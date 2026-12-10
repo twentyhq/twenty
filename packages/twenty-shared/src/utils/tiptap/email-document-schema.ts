@@ -138,8 +138,7 @@ const canvasThemeAttributeSchema = z.looseObject({
 });
 
 const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
-  const { blockNodeTypes, isHtmlModeAllowed } =
-    EMAIL_DOCUMENT_SURFACES[surface];
+  const { blockNodeTypes } = EMAIL_DOCUMENT_SURFACES[surface];
 
   const blockContentSchema = z.array(
     z.lazy((): z.ZodType<EmailDocumentNode> => blockNodeSchema),
@@ -187,6 +186,7 @@ const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
     [TIPTAP_NODE_TYPES.BUTTON]: buttonNodeSchema,
     [TIPTAP_NODE_TYPES.DIVIDER]: dividerNodeSchema,
     [TIPTAP_NODE_TYPES.HTML]: htmlNodeSchema,
+    [TIPTAP_NODE_TYPES.HTML_DOCUMENT]: htmlDocumentNodeSchema,
   } satisfies Record<EmailDocumentBlockNodeType, z.ZodType>;
 
   type BlockNodeSchema =
@@ -201,32 +201,6 @@ const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
     .discriminatedUnion('type', blockNodeSchemas)
     .meta({ id: `email${capitalize(surface)}BlockNode` });
 
-  const contentSchema: z.ZodType<EmailDocumentNode[]> = isHtmlModeAllowed
-    ? z
-        .array(
-          z.discriminatedUnion('type', [
-            htmlDocumentNodeSchema,
-            ...blockNodeSchemas,
-          ]),
-        )
-        .superRefine((blocks, context) => {
-          if (blocks.length < 2) {
-            return;
-          }
-
-          blocks.forEach((block, index) => {
-            if (block.type === TIPTAP_NODE_TYPES.HTML_DOCUMENT) {
-              context.addIssue({
-                code: 'custom',
-                path: [index],
-                message:
-                  'An htmlDocument block is the whole email in HTML mode: it must be the only block',
-              });
-            }
-          });
-        })
-    : z.array(blockNodeSchema);
-
   return z.looseObject({
     type: z.literal(TIPTAP_NODE_TYPES.DOCUMENT),
     attrs: z
@@ -239,11 +213,10 @@ const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
         canvasTheme: canvasThemeAttributeSchema.nullable().optional(),
       })
       .optional(),
-    content: contentSchema.optional(),
+    content: blockContentSchema.optional(),
   });
 };
 
-// Every stored or sent email document: the designed surface is the full catalog
 export const emailDocumentSchema = buildEmailDocumentSchema('designed');
 
 export const messageEmailDocumentSchema = buildEmailDocumentSchema('message');
