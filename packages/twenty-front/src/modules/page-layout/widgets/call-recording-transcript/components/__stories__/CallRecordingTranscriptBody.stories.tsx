@@ -73,6 +73,7 @@ const pageLayoutWithTranscriptWidget: PageLayout = {
   name: 'Calendar Event Layout',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
+  isFullWidth: true,
   applicationId: '',
   isSystemSideEffect: false,
   objectMetadataId: null,

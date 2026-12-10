@@ -1,3 +1,4 @@
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { SettingsBillingLabelValueItem } from '@/settings/billing/components/internal/SettingsBillingLabelValueItem';
 import { SubscriptionInfoContainer } from '@/settings/billing/components/SubscriptionInfoContainer';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
@@ -41,7 +42,7 @@ export const SettingsAiUsageUserDetail = () => {
       href: getSettingsPath(SettingsPath.General),
     },
     {
-      children: <Trans>AI</Trans>,
+      children: t(SETTINGS_AI_PAGE.label),
       href: getSettingsPath(SettingsPath.AI),
     },
     { children: isInitialLoading ? '' : displayName },

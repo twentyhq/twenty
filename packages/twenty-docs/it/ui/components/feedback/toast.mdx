@@ -11,13 +11,13 @@ import ToastReference from '/snippets/ui/generated/components/feedback/toast.mdx
 import ToastProviderReference from '/snippets/ui/generated/components/feedback/toast-provider.mdx';
 import ToasterReference from '/snippets/ui/generated/components/feedback/toaster.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Toast` esegue il rendering di una notifica. L'applicazione controlla quando appare, la sua posizione e quando viene rimossa.
 
 <StoryEmbed storyId="ui-feedback-toast--display" title="Esempio di Toast" height={120} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -40,7 +40,7 @@ export const SavedNotification = () => {
 };
 ```
 
-## Opzioni visive
+## Opzioni visive {#visual-options}
 
 Confronta i feedback neutro, di successo, di errore, informativo e di avviso con lo stesso messaggio e avanzamento.
 
@@ -48,7 +48,7 @@ Confronta i feedback neutro, di successo, di errore, informativo e di avviso con
 
 Per le notifiche dell'applicazione, racchiudi l'applicazione in `ToastProvider`, monta un `Toaster` al suo interno e usa `useToast()` dai componenti discendenti. Ogni provider dispone di un archivio di notifiche indipendente, di countdown e di un ciclo di vita per la chiusura. Più Toaster possono rispecchiare lo stesso provider.
 
-## Notifiche dell'applicazione
+## Notifiche dell'applicazione {#application-notifications}
 
 ```tsx
 import { useState } from 'react';
@@ -95,7 +95,7 @@ export const Notifications = () => {
 
 Per impostazione predefinita, il provider mostra tre notifiche visibili. `limit` deve essere un numero intero positivo e può cambiare mentre il provider è montato. Ridurre il limite o aggiungere elementi oltre tale limite chiude prima le notifiche visibili meno recenti. Aumentarlo lascia invariate le notifiche esistenti e non ripristina le notifiche chiuse. Le modifiche alla configurazione mantengono lo store, gli ID ancora esistenti, l'ordine e il tempo residuo del conto alla rovescia.
 
-## Ciclo di vita del provider
+## Ciclo di vita del provider {#provider-lifecycle}
 
 <StoryEmbed storyId="ui-feedback-toaster-lifecycle--documentation" title="Ciclo di vita condiviso delle notifiche" height={430} />
 
@@ -111,7 +111,7 @@ Le notifiche chiuse sono inattive durante le animazioni di uscita. Le relative v
 
 <StoryEmbed storyId="ui-feedback-toaster-lifecycle--portal-documentation" title="Portale delle notifiche con ambito" height={430} />
 
-## Aggiorna una notifica in tempo reale
+## Aggiorna una notifica in tempo reale {#update-a-live-notification}
 
 Usa l'ID restituito da `enqueueToast` per aggiornare in loco il contenuto, lo stato del feedback, le azioni o i callback. Gli aggiornamenti preservano l'ID e la posizione della notifica. Gli ID sconosciuti o rimossi non producono alcun effetto, nemmeno durante l'esecuzione dell'animazione di chiusura. Ogni chiamata a `useToast()` è destinata al provider più vicino.
 
@@ -161,7 +161,7 @@ export const SaveButton = ({ saveRecord, onViewRecord }: SaveButtonProps) => {
 
 `ToastUpdate` richiede `id` e accetta opzioni Toast parziali. I campi omessi mantengono i valori correnti. Un valore `undefined` esplicito cancella un campo facoltativo o ripristina il valore predefinito del componente, ad esempio `progress: undefined` o `status: undefined`. Passa `null` per rimuovere uno slot di contenuto, inclusi `description`, `icon` o `action`. L'impostazione di `cancelLabel: null` nasconde il controllo di annullamento mantenendone il callback. Le modifiche al callback hanno effetto sulla notifica esistente. `dedupeKey` è relativo all'inserimento in coda e non può essere aggiornato.
 
-## Tempi di chiusura
+## Tempi di chiusura {#dismissal-timing}
 
 Il conto alla rovescia è impostato per impostazione predefinita su 6.000 millisecondi. Si interrompe mentre il puntatore si trova sul toast o lo stato attivo della tastiera è al suo interno, e riprende solo dopo che entrambi non sono più presenti. Con più Toaster, lo stato di pausa è condiviso tra i relativi mirror. Il conto alla rovescia visivo segue il tempo rimanente prima della chiusura. La chiusura automatica funziona anche quando la riduzione del movimento disabilita l'animazione.
 
@@ -179,7 +179,7 @@ Il conto alla rovescia è impostato per impostazione predefinita su 6.000 millis
 
 Ad esempio, `updateToast({ id, children: 'Still saving' })` mantiene il tempo rimanente, mentre `updateToast({ id, duration: 6000 })` concede al lettore altri sei secondi. Queste regole si applicano alla notifica esistente senza modificarne l'ID o la posizione.
 
-## Notifica chiudibile
+## Notifica chiudibile {#dismissible-notification}
 
 ```tsx
 import { useState } from 'react';
@@ -209,7 +209,7 @@ export const SaveNotification = () => {
 
 `onClose` viene chiamato una volta dal pulsante di chiusura o quando il conto alla rovescia termina. Rimuovi il toast in quel callback. Usare `duration={0}` per una notifica che rimane aperta finché non viene chiusa.
 
-## Avanzamento e annullamento
+## Avanzamento e annullamento {#progress-and-cancellation}
 
 ```tsx
 import { Toast } from 'twenty-ui/components/feedback';
@@ -231,7 +231,7 @@ export const ImportProgress = ({ progress, onCancel }: ImportProgressProps) => (
 
 Il passaggio di `progress` fornisce una percentuale e disabilita il conto alla rovescia. Rimuoverlo al termine dell'operazione per avviare una nuova durata. L'annullamento richiama `onCancel`; il componente padre gestisce l'annullamento e la rimozione. `cancelLabel` accetta un nodo React per il contenuto del pulsante. Anche i children, `description`, `icon` e `action` accettano nodi React di proprietà del chiamante. Usa i controlli Twenty per le azioni interattive e fornisci i relativi nomi accessibili.
 
-## Aspetto e annunci
+## Aspetto e annunci {#appearance-and-announcements}
 
 `status` accetta `neutral`, `info`, `success`, `warning` o `error` e il valore predefinito è `neutral`. Esprime il significato del feedback e seleziona l'icona e la tavolozza del tema. Toast dispone di un solo aspetto supportato, quindi non espone alcuna opzione `variant` per l'aspetto né `color` per la tavolozza. Usa `icon` per sostituire l'icona, `icon={null}` per ometterla e `iconLabel` quando l'icona predefinita necessita di un proprio nome accessibile.
 

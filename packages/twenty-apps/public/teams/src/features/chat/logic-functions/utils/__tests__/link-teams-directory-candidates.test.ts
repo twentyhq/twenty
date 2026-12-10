@@ -30,6 +30,7 @@ const buildCandidate = (index: number) => ({
   teamsUserAadObjectId: `aad-${index}`,
   workspaceMemberId: `member-${index}`,
   displayName: index % 2 === 0 ? `User ${index}` : undefined,
+  email: `user-${index}@twenty.com`,
 });
 
 describe('linkTeamsDirectoryCandidates', () => {
@@ -57,6 +58,7 @@ describe('linkTeamsDirectoryCandidates', () => {
           teamsUserAadObjectId: 'aad-1',
           workspaceMemberId: 'member-1',
           name: 'aad-1',
+          email: 'user-1@twenty.com',
           source: 'AUTO',
         },
         {
@@ -64,6 +66,7 @@ describe('linkTeamsDirectoryCandidates', () => {
           teamsUserAadObjectId: 'aad-2',
           workspaceMemberId: 'member-2',
           name: 'User 2',
+          email: 'user-2@twenty.com',
           source: 'AUTO',
         },
       ],
@@ -92,6 +95,7 @@ describe('linkTeamsDirectoryCandidates', () => {
       teamsUserAadObjectId: 'aad-1',
       workspaceMemberId: 'member-1',
       name: 'aad-1',
+      email: 'user-1@twenty.com',
       source: 'AUTO',
     });
   });

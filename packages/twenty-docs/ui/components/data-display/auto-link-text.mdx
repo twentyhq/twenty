@@ -1,0 +1,48 @@
+---
+title: AutoLinkText
+description: Display plain text with its URLs turned into links.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import AutoLinkTextReference from '/snippets/ui/generated/components/data-display/auto-link-text.mdx';
+
+## Overview
+
+`AutoLinkText` displays user-entered text and turns each `http` or `https` URL in it into a link. Use it for descriptions, notes, and other free text.
+
+<StoryEmbed
+  storyId="ui-data-display-autolinktext--display"
+  title="Auto-link text example"
+  height={100}
+/>
+
+## Usage
+
+```tsx
+import { AutoLinkText } from 'twenty-ui/components/data-display';
+
+export const MeetingDescription = () => (
+  <AutoLinkText>
+    Kickoff notes are at https://twenty.com/docs and the agenda is in the
+    invite.
+  </AutoLinkText>
+);
+```
+
+Pass the text as a string. Empty text renders nothing.
+
+## Behavior
+
+Trailing punctuation such as a period or closing parenthesis stays outside the link, and URLs wrapped in angle brackets are recognized. Text is never parsed as HTML.
+
+Links open in a new tab with `rel="noopener noreferrer"` and use the accent color. Clicks on a link stop propagating, so the text can sit inside a clickable row.
+
+The root is an inline `span`, so the text follows the surrounding typography, wrapping, and truncation. Native attributes, `className`, `style`, and `ref` target it.
+
+## Props
+
+<AutoLinkTextReference />
+
+<PageBanner illustration="dashboards" />

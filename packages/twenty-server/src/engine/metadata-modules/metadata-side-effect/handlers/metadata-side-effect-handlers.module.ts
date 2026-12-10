@@ -1,3 +1,4 @@
+import { PageLayoutWidgetFilterBindingsOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/page-layout-widget/services/page-layout-widget-filter-bindings-on-update-side-effect-handler.service';
 import { WorkflowVersionOnUpdateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-version-on-update-side-effect-handler.service';
 import { WorkflowVersionOnCreateSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-version-on-create-side-effect-handler.service';
 import { WorkflowVersionOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/workflow/services/workflow-version-on-delete-side-effect-handler.service';
@@ -82,6 +83,7 @@ import { ObjectValidationRulesOnDeleteSideEffectHandlerService } from 'src/engin
     ObjectSystemSideEffectsOnDeleteSideEffectHandlerService,
     ObjectValidationRulesOnDeleteSideEffectHandlerService,
     ObjectRelatedRecordPathsOnDeleteSideEffectHandlerService,
+    PageLayoutWidgetFilterBindingsOnUpdateSideEffectHandlerService,
   ],
 })
 export class MetadataSideEffectHandlersModule {}

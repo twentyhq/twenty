@@ -6,13 +6,13 @@ description: Estendi Twenty con il codice — oggetti personalizzati, logica lat
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Perché esistono le app
+## Perché esistono le app {#why-apps-exist}
 
 I flussi di lavoro coprono l’automazione no-code. Ma alcune cose richiedono codice: un motore di prezzi personalizzato, una pipeline di arricchimento proprietaria, un controllo di conformità che viene eseguito a ogni aggiornamento di un record, un pannello UI personalizzato che recupera dati da uno strumento interno.
 
 Le app ti permettono di creare questi elementi come estensioni di prima classe — non script fragili che parlano con un’API dall’esterno, ma codice che viene eseguito sulla piattaforma con pieno accesso al sistema di tipi, al modello di autorizzazioni e all’interfaccia utente.
 
-## Cosa può definire un’app
+## Cosa può definire un’app {#what-an-app-can-define}
 
 Un’app è un pacchetto TypeScript che dichiara **entità** utilizzando `twenty-sdk`:
 
@@ -26,13 +26,13 @@ Un’app è un pacchetto TypeScript che dichiara **entità** utilizzando `twenty
 
 Tutto viene rilevato tramite analisi AST in fase di build — nessun file di configurazione, nessun boilerplate di registrazione. Inserisci un `export default defineObject(...)` in qualsiasi file `.ts` e l'SDK lo rileva.
 
-## Come vengono eseguite
+## Come vengono eseguite {#how-they-run}
 
 * **Le funzioni logiche** vengono eseguite in processi Node.js isolati, sandboxed rispetto all'host. Accedono ai dati tramite un client API tipizzato con ambito limitato alle autorizzazioni del ruolo dell'app.
 * **I componenti front-end** vengono eseguiti in Web Workers utilizzando il Remote DOM — isolati dalla pagina principale ma renderizzando elementi DOM nativi (non iframe).
 * **Le autorizzazioni** vengono applicate a livello di API. Un'app vede solo ciò che il suo ruolo consente.
 
-## L'esperienza di sviluppo
+## L'esperienza di sviluppo {#the-developer-experience}
 
 Scrivi la tua app come un progetto TypeScript sulla tua macchina. La CLI osserva i file sorgente e li sincronizza in tempo reale con un server Twenty in esecuzione — modifica un file e vedi il cambiamento nell'UI entro un secondo. Il client API tipizzato viene rigenerato automaticamente quando lo schema cambia. Quando sei pronto, `venti app publish --private` spinge su un server di produzione, o `venti app publish` lo pubblica a npm, dove può essere rivendicato e rivisto per il mercato Venti.
 

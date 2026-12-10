@@ -6,7 +6,7 @@ description: Scopri le azioni disponibili nei workflow di Twenty.
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Informazioni sulle azioni
+## Informazioni sulle azioni {#about-actions}
 
 Le azioni definiscono cosa accade dopo l'attivazione di un trigger. Puoi concatenare più azioni per creare automazioni complesse.
 
@@ -16,11 +16,11 @@ Le azioni definiscono cosa accade dopo l'attivazione di un trigger. Puoi concate
 * Assegna a ogni azione un nome descrittivo per una manutenzione più semplice
 </Tip>
 
-## Azioni sui record
+## Azioni sui record {#record-actions}
 
 <img src="/images/user-guide/workflows/workflow_actions.png" style={{width:'100%'}} />
 
-### Crea Record
+### Crea Record {#create-record}
 
 Aggiunge un nuovo record a un oggetto selezionato.
 
@@ -32,7 +32,7 @@ Aggiunge un nuovo record a un oggetto selezionato.
 
 **Output**: I dati del nuovo record creato sono disponibili per l'uso in passaggi successivi.
 
-### Aggiorna Record
+### Aggiorna Record {#update-record}
 
 Modifica un record esistente in un oggetto selezionato.
 
@@ -48,7 +48,7 @@ Modifica un record esistente in un oggetto selezionato.
 
 **Output**: I dati del record aggiornato sono disponibili per l'uso in passaggi successivi.
 
-### Elimina Record
+### Elimina Record {#delete-record}
 
 Rimuove un record da un oggetto selezionato.
 
@@ -59,7 +59,7 @@ Rimuove un record da un oggetto selezionato.
 
 **Output**: I dati del record eliminato rimangono disponibili per l'uso in passaggi successivi.
 
-### Cerca Record
+### Cerca Record {#search-records}
 
 Trova i record all'interno di un oggetto selezionato utilizzando condizioni di filtro.
 
@@ -77,7 +77,7 @@ Trova i record all'interno di un oggetto selezionato utilizzando condizioni di f
 
 **Migliore Pratica**: Usa [rami](/it/user-guide/workflows/capabilities/workflow-branches) dopo Search Records per gestire scenari "trovato" vs "non trovato".
 
-### Crea o aggiorna record
+### Crea o aggiorna record {#create-or-update-record}
 
 Crea un nuovo record o aggiorna uno esistente in base ai criteri di corrispondenza. È utile quando non sei sicuro che un record esista già.
 
@@ -105,7 +105,7 @@ Crea un nuovo record o aggiorna uno esistente in base ai criteri di corrisponden
 
 **Output**: I dati del record creato o aggiornato sono disponibili per l'uso nei passaggi successivi.
 
-### Seleziona record
+### Seleziona record {#pick-record}
 
 Seleziona un singolo record da un elenco di candidati, utilizzando una strategia di distribuzione. Utile per assegnare un lead in entrata a un rappresentante commerciale o per distribuire i record tra un insieme di assegnatari.
 
@@ -133,9 +133,9 @@ Bilanciato in base al carico conta ogni record collegato in quel campo, indipend
 
 **Output**: Il record selezionato è disponibile per l'uso nei passaggi successivi.
 
-## Azioni del flusso
+## Azioni del flusso {#flow-actions}
 
-### Iteratore
+### Iteratore {#iterator}
 
 **Esegue un ciclo su un array di record** restituito da un passaggio precedente, consentendo di eseguire azioni su ciascun record individualmente.
 
@@ -153,7 +153,7 @@ Bilanciato in base al carico conta ogni record collegato in quel campo, indipend
 
 <VimeoEmbed videoId="1146577247" title="Dimostrazione video" />
 
-### Filtro
+### Filtro {#filter}
 
 Filtra i record in base a condizioni specificate, consentendo il passaggio solo ai record che soddisfano i criteri.
 
@@ -168,7 +168,7 @@ Filtra i record in base a condizioni specificate, consentendo il passaggio solo 
 2. L'operatore `IS` può essere utilizzato con i campi numerici. Funziona come `EQUAL`.
 </Note>
 
-### Ritardo
+### Ritardo {#delay}
 
 Mette in pausa l'esecuzione del flusso di lavoro per una durata specificata o fino a una data/ora specifica.
 
@@ -205,9 +205,9 @@ La data programmata non può essere nel passato. Se viene utilizzato un campo da
 * **0.0001 credito ($0.0001) consumato** quando viene eseguito il nodo Ritardo, come un passaggio standard del workflow, indipendentemente dalla durata.
 * **Nessun credito consumato** durante l'attesa — un ritardo di 5 minuti costa come un ritardo di 5 giorni
 
-## Azioni di comunicazione
+## Azioni di comunicazione {#communication-actions}
 
-### Invia email
+### Invia email {#send-email}
 
 Invia un'email dal tuo flusso di lavoro. Ottimo per email di gruppo basate su modelli. Le email avranno l'aspetto di quelle inviate dalla tua casella di posta.
 Non è adatto per le newsletter (che richiedono una formattazione più ricca) o le sequenze automatiche di posta elettronica.
@@ -232,7 +232,7 @@ Per tutti i passaggi seguenti, puoi fare riferimento a variabili dei passaggi pr
 Al momento non è possibile aggiungere firme HTML.
 </Note>
 
-### Bozza di email
+### Bozza di email {#draft-email}
 
 Crea una bozza email invece di inviarla. Stessa configurazione di Invia email, ma il messaggio viene salvato nella cartella Bozze della casella di posta collegata per la revisione e l'invio manuali, anziché essere inviato automaticamente.
 
@@ -244,7 +244,7 @@ La creazione di bozze richiede un accesso aggiuntivo alla tua casella di posta G
 
 **Caso d'uso**: email generate dall'AI o dal workflow che vuoi far revisionare a una persona prima dell'invio.
 
-### Crea evento calendario
+### Crea evento calendario {#create-calendar-event}
 
 Crea un evento in un calendario collegato.
 
@@ -260,7 +260,7 @@ Crea un evento in un calendario collegato.
 
 **Output**: I dati dell'evento creato sono disponibili per l'uso nei passaggi successivi.
 
-### Modulo
+### Modulo {#form}
 
 Apre un modulo per la persona che avvia il flusso di lavoro, per raccogliere input sul momento. Le risposte possono quindi essere utilizzate nei passaggi successivi per creare record, inviare email o eseguire qualsiasi altra azione basata sull'input.
 
@@ -292,9 +292,9 @@ I campi non possono essere resi obbligatori.
 
 <VimeoEmbed videoId="1147277989" title="Dimostrazione video" />
 
-## Azioni di integrazione
+## Azioni di integrazione {#integration-actions}
 
-### Codice
+### Codice {#code}
 
 Esegue JavaScript personalizzato all'interno del tuo workflow.
 
@@ -322,7 +322,7 @@ Se devi utilizzare chiavi API esterne nel tuo codice, devi inserirle direttament
 Fai clic sull'icona quadrata in alto a destra dell'editor di codice per visualizzarlo a schermo intero — utile poiché la larghezza predefinita dell'editor è limitata.
 </Tip>
 
-#### Riutilizzare una logic function tra i flussi di lavoro
+#### Riutilizzare una logic function tra i flussi di lavoro {#reusing-a-logic-function-across-workflows}
 
 L'azione Code inline è ideale per la logica "usa e getta", ma il codice che contiene appartiene a quel singolo passaggio. Quando vuoi condividere la stessa logica tra vari flussi di lavoro o mantenerla come sorgente versionata in un'app, definisci una **reusable logic function** al posto di copiare e incollare il codice in ogni azione Code.
 
@@ -341,7 +341,7 @@ Entrambe vengono eseguite sullo stesso runtime di logic function, quindi un'azio
 Per le informazioni di riferimento destinate agli sviluppatori sulla definizione delle logic function e sulla loro esposizione al generatore di workflow, vedi [Logic Functions](/it/developers/extend/apps/logic/logic-functions), in particolare la sezione **Exposing a function as an AI tool or workflow action** e `workflowActionTriggerSettings`.
 </Tip>
 
-### Richiesta HTTP
+### Richiesta HTTP {#http-request}
 
 Invia una richiesta a un API esterno come parte del tuo workflow.
 
@@ -356,9 +356,9 @@ Invia una richiesta a un API esterno come parte del tuo workflow.
 
 **Limiti**: la richiesta non riesce se richiede più di 30 secondi o se il corpo della richiesta o della risposta supera 10 MB.
 
-## Azioni AI
+## Azioni AI {#ai-actions}
 
-### Agente AI
+### Agente AI {#ai-agent}
 
 Esegue un agente AI all'interno del tuo flusso di lavoro per svolgere attività intelligenti.
 
@@ -386,7 +386,7 @@ Le azioni dell'agente AI consumano crediti del flusso di lavoro in base al model
 I passaggi AI rispettano le autorizzazioni. Un passaggio **Genera** può accedere solo a ciò che la relativa scheda **Autorizzazioni** concede; un passaggio agente viene eseguito con il ruolo del relativo agente. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions) per i dettagli.
 </Note>
 
-### Classifica
+### Classifica {#classify}
 
 Chiede a un modello AI di rispondere a una o più domande strutturate sui dati dei passaggi precedenti, ad esempio assegnando un punteggio a un lead o categorizzando un messaggio in entrata. A differenza di AI Agent, Classifica restituisce sempre un valore nella forma definita, quindi è adatto per guidare i rami in modo deterministico.
 

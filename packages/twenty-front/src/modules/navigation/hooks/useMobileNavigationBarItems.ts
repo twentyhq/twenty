@@ -1,8 +1,9 @@
+import { useIsHomeNavigationMenuTabHidden } from '@/navigation-menu-item/display/hooks/useIsHomeNavigationMenuTabHidden';
+import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
-import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
+import { useGetNavigationMenuTabDisplay } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabDisplay';
 import { currentNavigationMenuItemFolderIdFamilyState } from '@/navigation-menu-item/common/states/currentNavigationMenuItemFolderIdFamilyState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
-import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
 import { getNavigationMenuTabFolderKey } from '@/navigation-menu-item/common/utils/getNavigationMenuTabFolderKey';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useGetNavigationMenuTabLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabLabel';
@@ -27,21 +28,21 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useLocation, useNavigate } from 'react-router-dom';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 import { AppPath, NavigationMenuItemType } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import {
   type IconComponent,
-  IconHome,
-  IconInbox,
   IconMessageCirclePlus,
   IconSearch,
 } from 'twenty-ui/icon';
-import { useIcons } from 'twenty-ui/icon/provider';
 import {
   FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
-import { isNavigationDrawerTabShown } from '@/navigation/utils/isNavigationDrawerTabShown';
 import { isInboxPath } from '~/utils/isInboxPath';
 
 type MobileNavigationBarItemName =
@@ -56,7 +57,7 @@ type MobileNavigationBarItem = {
   label: string;
   Icon: IconComponent;
   onClick: () => void;
-  attention?: InboxChatAttention | null;
+  attentionLevel?: InboxAttentionLevel;
   hasDividerAfter?: boolean;
 };
 
@@ -78,20 +79,19 @@ export const useMobileNavigationBarItems = (): {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
-  const { getIcon } = useIcons();
+  const getNavigationMenuTabDisplay = useGetNavigationMenuTabDisplay();
   const navigationMenuTabs = useWorkspaceNavigationMenuContainers({
     type: NavigationMenuItemType.TAB,
     containerId: null,
   });
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
-  const { getTabChatAttention, unreadOpenThreadCount } =
-    useNavigationMenuChatAttention();
+  const isHomeNavigationMenuTabHidden = useIsHomeNavigationMenuTabHidden();
+  const { getTabChatAttentionLevel } = useNavigationMenuChatAttention();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
   const getNavigationMenuTabLabel = useGetNavigationMenuTabLabel();
+  const { homeNavigationMenuTabLabel, HomeNavigationMenuTabIcon } =
+    useHomeNavigationMenuTab();
   const setCurrentNavigationMenuTabId = useSetAtomState(
     currentNavigationMenuTabIdState,
   );
@@ -130,12 +130,12 @@ export const useMobileNavigationBarItems = (): {
       pathname === AppPath.Home &&
       store.get(navigationDrawerActiveTabState.atom) ===
         NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
-      store.get(currentNavigationMenuTabIdState.atom) === tabId;
+      (activeNavigationMenuTab?.id ?? null) === tabId;
 
     setNavigationDrawerActiveTab(NAVIGATION_DRAWER_TABS.NAVIGATION_MENU);
     setCurrentNavigationMenuTabId(tabId);
 
-    if (isReopeningCurrentTab || !isCustomizableSidebarEnabled) {
+    if (isReopeningCurrentTab) {
       store.set(
         currentNavigationMenuItemFolderIdFamilyState.atomFamily(
           getNavigationMenuTabFolderKey(tabId),
@@ -148,16 +148,6 @@ export const useMobileNavigationBarItems = (): {
   };
 
   const isOnInboxPage = isInboxPath(pathname);
-  const inboxAttention: InboxChatAttention | null =
-    unreadOpenThreadCount > 0 && !isOnInboxPage ? 'unread' : null;
-
-  const openInbox = () => {
-    closeSidePanelMenu();
-    closeSettingsDrawer();
-    navigate(getAppPath(AppPath.AiChatInbox, { threadId: null }), {
-      replace: isSettingsDrawer,
-    });
-  };
 
   const getActiveItemName = (): MobileNavigationBarItemName | '' => {
     if (isOnInboxPage) {
@@ -174,56 +164,41 @@ export const useMobileNavigationBarItems = (): {
   };
 
   const activeItemName = getActiveItemName();
-  const homeChatAttention =
-    activeItemName === 'home' ? null : getTabChatAttention(null);
+  const homeChatAttentionLevel =
+    activeItemName === 'home'
+      ? INBOX_ATTENTION_LEVEL.NONE
+      : getTabChatAttentionLevel(null);
+
+  const homeItem: MobileNavigationBarItem = {
+    name: 'home',
+    label: getNavigationMenuTabAttentionLabel({
+      tabName: homeNavigationMenuTabLabel,
+      attentionLevel: homeChatAttentionLevel,
+    }),
+    Icon: HomeNavigationMenuTabIcon,
+    onClick: () => openHomePageOnTab(null),
+    attentionLevel: homeChatAttentionLevel,
+  };
 
   return {
     activeItemName,
     items: [
-      {
-        name: 'home',
-        label: getNavigationMenuTabAttentionLabel({
-          tabName: t`Home`,
-          attention: homeChatAttention,
-        }),
-        Icon: IconHome,
-        onClick: () => openHomePageOnTab(null),
-        attention: homeChatAttention,
-      },
-      ...(isAiChatInboxEnabled &&
-      isNavigationDrawerTabShown({
-        tab: NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
-        hasAiPermission,
-        isCustomizableSidebarEnabled,
-      })
-        ? [
-            {
-              name: 'inbox' as const,
-              label: getNavigationMenuTabAttentionLabel({
-                tabName: t`Inbox`,
-                attention: inboxAttention,
-              }),
-              Icon: IconInbox,
-              onClick: openInbox,
-              attention: inboxAttention,
-            },
-          ]
-        : []),
+      ...(isHomeNavigationMenuTabHidden ? [] : [homeItem]),
       ...navigationMenuTabs.map((tab, index): MobileNavigationBarItem => {
-        const attention =
+        const attentionLevel =
           activeItemName === `tab-${tab.id}`
-            ? null
-            : getTabChatAttention(tab.id);
+            ? INBOX_ATTENTION_LEVEL.NONE
+            : getTabChatAttentionLevel(tab.id);
 
         return {
           name: `tab-${tab.id}`,
           label: getNavigationMenuTabAttentionLabel({
             tabName: getNavigationMenuTabLabel(tab),
-            attention,
+            attentionLevel,
           }),
-          Icon: getIcon(tab.icon ?? NAVIGATION_MENU_TAB_ICON_DEFAULT),
+          Icon: getNavigationMenuTabDisplay(tab).Icon,
           onClick: () => openHomePageOnTab(tab.id),
-          attention,
+          attentionLevel,
           hasDividerAfter: index === navigationMenuTabs.length - 1,
         };
       }),

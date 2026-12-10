@@ -8,7 +8,7 @@ import {
   INVALID_STANDALONE_RICH_TEXT_CONFIG_MISSING_BODY,
   INVALID_VERTICAL_BAR_CHART_CONFIG_MISSING_GROUP_BY,
   TEST_IFRAME_CONFIG,
-} from 'test/integration/constants/widget-configuration-test-data.constants';
+} from 'test/integration/constants/widget-configuration-test-data.constant';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { createOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/create-one-page-layout-tab.util';
 import { destroyOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/destroy-one-page-layout-tab.util';

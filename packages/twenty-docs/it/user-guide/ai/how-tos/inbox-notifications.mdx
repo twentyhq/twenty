@@ -11,32 +11,34 @@ Posta in arrivo è una funzionalità di Lab: è ancora in accesso anticipato, qu
 
 Twenty può mostrare i nuovi messaggi della posta in arrivo come notifiche sul tuo computer, anche quando non è aperta alcuna scheda di Twenty.
 
-## Attiva le notifiche
+## Attiva le notifiche {#turn-on-notifications}
 
-1. Vai a **Impostazioni → Esperienza** e trova la sezione **Notifiche**.
+1. Vai a **Impostazioni → Esperienza** e apri la scheda **Notifiche**.
 2. Fai clic su **Consenti**, quindi accetta la richiesta del browser.
 3. Twenty invia subito una notifica di prova. Se la vedi, hai finito.
-4. Scegli per quali messaggi ricevere notifiche: **Tutte le chat che segui**, **Messaggi diretti e menzioni** o **Disattivate**.
-5. Attiva **Mostra anteprima del messaggio** per vedere il mittente e il testo del messaggio nelle notifiche. Lasciala disattivata sugli schermi condivisi.
+4. Nella tabella **Posta in arrivo** sotto la scheda, scegli per cosa ricevere notifiche. Le righe sono **Messaggi diretti**, **Menzioni**, **Domande sulle chat assegnate a te**, **Chat assegnate a te** e **Altre chat che segui**. Per ogni riga, scegli un **Badge** (**Rosso**, **Grigio** o **Nessuno**) e attiva o disattiva **Push**. Per impostazione predefinita, ogni riga invia notifiche push e solo **Altre chat che segui** usa un badge grigio.
+5. Attiva **Mostra anteprima messaggio** per visualizzare il mittente, la chat e il testo del messaggio nelle notifiche push. Lasciala disattivata sugli schermi condivisi.
+
+Per tornare alle impostazioni predefinite, riporta ogni riga modificata ai valori predefiniti indicati sopra.
 
 Buono a sapersi:
 
 * Le notifiche vengono attivate per browser e per spazio di lavoro: fai clic su **Consenti** in ogni browser e in ogni spazio di lavoro che utilizzi.
-* Il livello di notifica e le scelte di anteprima si applicano a tutti i dispositivi.
-* La sezione viene visualizzata solo quando Posta in arrivo è attiva e il tuo ruolo ha accesso all'IA.
+* Le tue scelte relative alla tabella e all'anteprima si applicano a tutti i dispositivi.
+* La scheda **Notifiche** viene visualizzata solo quando Inbox è attiva e il tuo ruolo ha accesso all'AI.
 * Usa **Invia prova** dopo ogni modifica qui sotto per verificare che le notifiche vengano visualizzate.
 
 ## Perché non vedi le notifiche
 
-### Twenty è aperto davanti a te
+### Twenty è aperto davanti a te {#twenty-is-open-in-front-of-you}
 
 Twenty non invia una notifica mentre stai guardando una delle sue schede: stai già vedendo il messaggio. Quando fai una prova con un collega, passa prima a un'altra app o scheda.
 
-### Il messaggio non corrisponde al tuo livello di notifica
+### Push è disattivato per quel tipo di messaggio {#push-is-off-for-that-kind-of-message}
 
-Con **Messaggi diretti e menzioni**, gli altri messaggi nelle chat che segui non generano notifiche. Con **Disattivate**, non ne ricevi nessuna. Modificalo in **Impostazioni → Esperienza**.
+Un messaggio invia una notifica push solo quando l'interruttore **Push** è attivato nella relativa riga, ad esempio **Altre chat che segui** per un messaggio in una chat che segui. Controlla la tabella in **Impostazioni → Esperienza → Notifiche**.
 
-### Il tuo browser blocca Twenty
+### Il tuo browser blocca Twenty {#your-browser-blocks-twenty}
 
 Se non è comparsa alcuna richiesta quando hai fatto clic su **Consenti**, cerca un'icona a forma di campanella nella barra degli indirizzi: Chrome ed Edge talvolta mostrano lì una richiesta discreta anziché una finestra popup.
 
@@ -79,7 +81,7 @@ Il browser può consentire Twenty mentre il computer continua a nascondere tutto
   </Tab>
 </Tabs>
 
-### Il tuo browser era chiuso
+### Il tuo browser era chiuso {#your-browser-was-closed}
 
 Chrome, Edge, Brave e Firefox ricevono notifiche solo mentre sono in esecuzione. Safari le riceve anche quando è chiuso.
 
@@ -90,16 +92,16 @@ Chrome, Edge, Brave e Firefox ricevono notifiche solo mentre sono in esecuzione.
 
 Le notifiche per i messaggi inviati mentre il browser è stato chiuso per più di un'ora vengono ignorate. Troverai comunque i messaggi nella posta in arrivo.
 
-### Utilizzi Brave
+### Utilizzi Brave {#you-use-brave}
 
 Brave disattiva il servizio usato dai browser per recapitare le notifiche. Se Twenty mostra "Questo browser non ha potuto attivare le notifiche", apri `brave://settings/privacy`, attiva **Utilizza i servizi Google per la messaggistica push**, riavvia Brave, quindi fai nuovamente clic su **Invia prova**.
 
-### La tua organizzazione blocca le notifiche
+### La tua organizzazione blocca le notifiche {#your-organization-blocks-notifications}
 
 Su un computer di lavoro, il team IT potrebbe bloccare le notifiche o il servizio che le recapita. Il menu del browser mostra quindi "Gestito dalla tua organizzazione". Chiedi al team IT di consentire le notifiche per Twenty.
 
-## Non funziona ancora?
+## Non funziona ancora? {#still-not-working}
 
-Se **Invia prova** mostra una notifica ma i nuovi messaggi no, controlla il livello di notifica e che Twenty non fosse davanti a te. Altrimenti, contattaci sul [Discord della community](https://discord.gg/cx5n4Jzs57) o rivolgiti all'assistenza.
+Se **Invia test** mostra una notifica ma i nuovi messaggi no, controlla gli interruttori **Push** nella tabella e verifica che Twenty non fosse in primo piano. Altrimenti, contattaci sul [Discord della community](https://discord.gg/cx5n4Jzs57) o rivolgiti all'assistenza.
 
 <PageBanner illustration="card-page-messaging-channels" />

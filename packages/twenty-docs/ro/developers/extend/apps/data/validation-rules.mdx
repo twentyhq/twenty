@@ -5,7 +5,7 @@ description: Definiți condițiile pe care trebuie să le îndeplinească o înr
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 O regulă de validare este o condiție aplicată unei înregistrări. Când este evaluată ca falsă, Twenty respinge înregistrarea și afișează mesajul regulii.
 
@@ -50,7 +50,7 @@ twenty app add validation-rule --name invoice-has-amount --object <object-uuid>
 | `description`                   | Nu          | Descriere mai lungă                                                                               |
 | `icon`                          | Nu          | Numele pictogramei                                                                                |
 
-## Scrierea expresiilor
+## Scrierea expresiilor {#writing-expressions}
 
 `ruleExpression` oferă:
 
@@ -86,7 +86,7 @@ expression: 'stage != "PROPOSAL" or previous.stage in ["MEETING", "PROPOSAL"]',
 
 O regulă poate citi câmpurile pe care le declarați și [câmpurile de sistem](/ro/developers/extend/apps/data/system-fields) pe care le pune la dispoziție Twenty, precum `createdAt`. CLI-ul verifică expresiile în raport cu propriile obiecte ale aplicației dvs. Pentru un obiect din afara aplicației dvs., verifică doar sintaxa, iar serverul verifică câmpurile în momentul sincronizării.
 
-## Câmpuri care devin indisponibile
+## Câmpuri care devin indisponibile {#fields-that-become-unavailable}
 
 | Situație                                                                                                  | Rezultat                                                                                            |
 | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |

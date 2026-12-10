@@ -10,6 +10,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsApplicationInstallPermissionValidationModal } from '@/marketplace/components/SettingsApplicationInstallPermissionValidationModal';
 import { useCopyMarketplaceAppLink } from '@/marketplace/hooks/useCopyMarketplaceAppLink';
 import { useInstallMarketplaceAppWithPermissionValidation } from '@/marketplace/hooks/useInstallMarketplaceAppWithPermissionValidation';
+import { useNavigateToInstalledApplication } from '@/marketplace/hooks/useNavigateToInstalledApplication';
 import { getMarketplaceAppDefaultRoleManifest } from '@/marketplace/utils/getMarketplaceAppDefaultRoleManifest';
 import { useMarketplaceApplicationContentLink } from '@/settings/applications/hooks/useMarketplaceApplicationContentLink';
 import { SettingsApplicationActionButton } from '@/settings/applications/components/SettingsApplicationActionButton';
@@ -37,11 +38,11 @@ import {
   FindOneApplicationByUniversalIdentifierDocument,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
-import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { SettingsApplicationDetailAbout } from '~/pages/settings/applications/components/SettingsApplicationDetailAbout';
 import { SettingsApplicationLoadErrorBanner } from '@/settings/applications/components/SettingsApplicationLoadErrorBanner';
 import { SettingsApplicationNotFound } from '~/pages/settings/applications/components/SettingsApplicationNotFound';
 import { CUSTOM_APPLICATION_ILLUSTRATIONS } from '@/settings/applications/constants/CustomApplicationIllustrations';
+import { SETTINGS_APPLICATIONS_TABS } from '@/settings/applications/constants/SettingsApplicationsTabs';
 import { STANDARD_APPLICATION_ILLUSTRATIONS } from '@/settings/applications/constants/StandardApplicationIllustrations';
 import { getApplicationLookupStatus } from '~/pages/settings/applications/utils/getApplicationLookupStatus';
 import { isUuidFormat } from '~/pages/settings/applications/utils/isUuidFormat';
@@ -53,14 +54,13 @@ export const SettingsAvailableApplicationDetails = () => {
     availableApplicationId: string;
   }>();
 
-  const navigateSettings = useNavigateSettings();
+  const { navigateToInstalledApplication } =
+    useNavigateToInstalledApplication();
   const handleInstallCompleted = useCallback(
     (installedApplication: { id: string }) => {
-      navigateSettings(SettingsPath.ApplicationDetail, {
-        applicationId: installedApplication.id,
-      });
+      void navigateToInstalledApplication(installedApplication.id);
     },
-    [navigateSettings],
+    [navigateToInstalledApplication],
   );
   const {
     requestInstall,
@@ -178,7 +178,7 @@ export const SettingsAvailableApplicationDetails = () => {
             SettingsPath.Applications,
             undefined,
             undefined,
-            'marketplace',
+            SETTINGS_APPLICATIONS_TABS.TABS_IDS.MARKETPLACE,
           )}
           linkLabel={t`Browse the marketplace`}
           LinkIcon={IconShoppingBag}

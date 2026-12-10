@@ -3,7 +3,7 @@ title: 通过导入更新现有记录
 description: 使用 CSV 导入批量更新记录的完整分步指南。
 ---
 
-## 概览
+## 概览 {#overview}
 
 需要一次更新许多记录吗？ 与其逐个编辑，不如使用 CSV 导入批量更新现有记录。
 
@@ -14,7 +14,7 @@ description: 使用 CSV 导入批量更新记录的完整分步指南。
 * 向新的自定义字段添加数据
 * 更正多条记录中的数据错误
 
-## 工作原理
+## 工作原理 {#how-it-works}
 
 当您导入的文件包含与现有记录匹配的**唯一标识符**时，Twenty 会更新该记录，而不是创建重复项。
 
@@ -32,7 +32,7 @@ description: 使用 CSV 导入批量更新记录的完整分步指南。
 若要保留现有值，请在导入中包含它们全部：`["Option A","Option B","Option C"]`
 </Warning>
 
-## 步骤 1：导出现有数据
+## 步骤 1：导出现有数据 {#step-1-export-your-current-data}
 
 首先，导出您要更新的记录：
 
@@ -44,13 +44,13 @@ description: 使用 CSV 导入批量更新记录的完整分步指南。
 
 <Note>**为什么先导出？** 导出的文件具有正确的格式，包含唯一标识符，并且在导入时可自动映射。</Note>
 
-### 导出内容
+### 导出内容 {#what-gets-exported}
 
 * 当前视图中所有可见列
 * 记录的唯一标识符（`id`、`email`、`domain`）
 * 可供您修改的当前字段值
 
-## 步骤 2：编辑 CSV 文件
+## 步骤 2：编辑 CSV 文件 {#step-2-edit-the-csv-file}
 
 在电子表格应用（Excel、Google 表格等）中打开导出的文件：
 
@@ -59,7 +59,7 @@ description: 使用 CSV 导入批量更新记录的完整分步指南。
 3. **移除不需要更新的列**（可选，但更简洁）
 4. **不要更改唯一标识符的值** — 否则 Twenty 将创建新记录
 
-### 示例：更新职位名称
+### 示例：更新职位名称 {#example-updating-job-titles}
 
 **导出的文件：**
 
@@ -85,7 +85,7 @@ id,email,firstName,lastName,jobTitle
 如果您将 `john@acme.com` 更改为 `john.smith@acme.com`，Twenty 将创建新记录，而不是更新现有记录。
 </Warning>
 
-## 步骤 3：导入已更新的文件
+## 步骤 3：导入已更新的文件 {#step-3-import-the-updated-file}
 
 1. 导航到对象
 2. 点击 **⋮** → **导入记录**
@@ -97,7 +97,7 @@ id,email,firstName,lastName,jobTitle
 
 Twenty 根据唯一标识符匹配记录，并使用新值进行更新。
 
-## 选择合适的唯一标识符
+## 选择合适的唯一标识符 {#choosing-the-right-unique-identifier}
 
 | 对象        | 推荐     | 备选   | 备注          |
 | --------- | ------ | ---- | ----------- |
@@ -107,7 +107,7 @@ Twenty 根据唯一标识符匹配记录，并使用新值进行更新。
 
 <Note>**仅使用一个唯一标识符。** 不要同时映射 `email` 和 `id`。 这可能会引起混淆和错误。</Note>
 
-### 使用自定义唯一字段
+### 使用自定义唯一字段 {#using-custom-unique-fields}
 
 如果您有标记为唯一的自定义字段（例如来自其他系统的外部 ID）：
 
@@ -115,7 +115,7 @@ Twenty 根据唯一标识符匹配记录，并使用新值进行更新。
 2. 在导入过程中进行映射
 3. Twenty 将基于该字段进行匹配
 
-## 步骤 4：验证更新结果
+## 步骤 4：验证更新结果 {#step-4-verify-the-updates}
 
 导入后：
 
@@ -123,7 +123,7 @@ Twenty 根据唯一标识符匹配记录，并使用新值进行更新。
 2. 确认更改已生效
 3. 检查是否未创建重复记录
 
-## 文件中未包含的字段会怎样？
+## 文件中未包含的字段会怎样？ {#what-about-fields-not-in-your-file}
 
 **未包含在导入文件中的字段将保持不变。**
 
@@ -134,7 +134,7 @@ Twenty 根据唯一标识符匹配记录，并使用新值进行更新。
 
 这意味着您只需包含想要更改的字段（以及唯一标识符）。
 
-## 同时进行更新与创建新记录
+## 同时进行更新与创建新记录 {#combining-updates-and-new-records}
 
 您可以在同一次导入中更新现有记录并创建新记录：
 
@@ -144,7 +144,7 @@ john@acme.com,John,Smith,Senior Manager    ← Updates existing (email matches)
 newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 ```
 
-## 常见错误及避免方法
+## 常见错误及避免方法 {#common-mistakes-to-avoid}
 
 | 错误          | 问题                                               | 结果         | 解决方案                         |
 | ----------- | ------------------------------------------------ | ---------- | ---------------------------- |
@@ -153,7 +153,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 | **没有唯一标识符** | 文件仅包含 `firstName`、`lastName`、`jobTitle`          | 所有行都会创建新记录 | 务必包含 `email`、`domain` 或 `id` |
 | **大小写不匹配**  | 文件中为 `John@acme.com`，但 Twenty 中为 `john@acme.com` | 创建新记录      | 从 Twenty 导出以获取精确值            |
 
-## 常见问题
+## 常见问题 {#faq}
 
 <AccordionGroup>
   <Accordion title="如果某些记录尚不存在怎么办？">
@@ -181,7 +181,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
   </Accordion>
 </AccordionGroup>
 
-## 最佳实践
+## 最佳实践 {#best-practices}
 
 1. **先导出** — 始终从导出开始，以确保格式正确
 2. **更新前先备份** — 在进行批量更改之前导出您的数据
@@ -189,7 +189,7 @@ newperson@acme.com,New,Person,Analyst      ← Creates new (email doesn't match)
 4. **使用便于阅读的标识符** — `email` 和 `domain` 比 `id` 更容易核对
 5. **只包含必要的列** — 列越少，出错的可能性越低
 
-## 故障排除
+## 故障排除 {#troubleshooting}
 
 遇到问题？ 请查看：
 

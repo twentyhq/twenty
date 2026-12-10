@@ -1,5 +1,6 @@
 import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-command/components/HeadlessEngineCommandWrapperEffect';
-import { type PathParam, useNavigate } from 'react-router-dom';
+import { useNavigateOutsideSplitView } from '@/pane-page/hooks/useNavigateOutsideSplitView';
+import { type PathParam } from 'react-router-dom';
 import { type AppPath } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
 
@@ -12,12 +13,10 @@ export const HeadlessNavigateEngineCommand = <T extends AppPath>({
   params?: { [key in PathParam<T>]: string | null };
   queryParams?: Record<string, any>;
 }) => {
-  const navigate = useNavigate();
-  const path = getAppPath(to, params, queryParams);
+  const navigateOutsideSplitView = useNavigateOutsideSplitView();
 
-  // eslint-disable-next-line twenty/no-navigate-prefer-link
   const onExecute = () => {
-    navigate(path);
+    navigateOutsideSplitView(getAppPath(to, params, queryParams));
   };
 
   return <HeadlessEngineCommandWrapperEffect execute={onExecute} />;

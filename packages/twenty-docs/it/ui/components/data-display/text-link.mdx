@@ -1,0 +1,45 @@
+---
+title: TextLink
+description: Mostra un link sottolineato su una sola riga che viene troncato in base al relativo contenitore.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import TextLinkReference from '/snippets/ui/generated/components/data-display/text-link.mdx';
+
+## Panoramica {#overview}
+
+`TextLink` esegue il rendering di testo di link sottolineato e in linea che eredita il colore circostante. Usalo per una singola email, numero di telefono o URL in un layout denso in cui un [ChipLink](/it/ui/components/data-display/chip-link) sarebbe troppo pesante.
+
+<StoryEmbed storyId="ui-data-display-textlink--display" title="Esempio di link di testo" height={80} />
+
+## Utilizzo {#usage}
+
+```tsx
+import { TextLink } from 'twenty-ui/components/data-display';
+
+export const ContactPhone = () => (
+  <TextLink href="tel:+33123456789" dir="ltr">
+    +33 1 23 45 67 89
+  </TextLink>
+);
+```
+
+L'applicazione crea la destinazione e formatta il contenuto.
+
+## Comportamento {#behavior}
+
+I link si aprono in una nuova scheda con `rel="noopener noreferrer"`. Alle destinazioni senza uno schema viene aggiunto `https://`. I protocolli non sicuri eseguono il rendering del contenuto senza un `href`.
+
+Il contenuto rimane su una riga, scorre in linea con il testo circostante e viene visualizzato con puntini di sospensione quando è più largo del relativo contenitore.
+
+A differenza di `ChipLink`, i clic vengono propagati. Arresta la propagazione in `onClick` quando il link si trova all'interno di una riga selezionabile.
+
+Gli attributi di ancoraggio nativi, `className`, `style` e `ref` si applicano al link. `render` può sostituirlo, ad esempio con un link del router.
+
+## Props
+
+<TextLinkReference />
+
+<PageBanner illustration="dashboards" />

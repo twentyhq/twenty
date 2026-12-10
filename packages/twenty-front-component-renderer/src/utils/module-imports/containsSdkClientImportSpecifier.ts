@@ -1,7 +1,9 @@
-import { SDK_CLIENT_IMPORT_SPECIFIERS } from '@/constants/SdkClientImportSpecifiers';
-import { buildModuleImportContextPattern } from '@/utils/module-imports/buildModuleImportContextPattern';
+import {
+  buildModuleImportContextPattern,
+  SDK_CLIENT_IMPORT_SPECIFIERS,
+} from 'twenty-shared/application';
 
 export const containsSdkClientImportSpecifier = (source: string): boolean =>
-  SDK_CLIENT_IMPORT_SPECIFIERS.some((specifier) =>
+  Object.values(SDK_CLIENT_IMPORT_SPECIFIERS).some((specifier) =>
     buildModuleImportContextPattern(specifier).test(source),
   );

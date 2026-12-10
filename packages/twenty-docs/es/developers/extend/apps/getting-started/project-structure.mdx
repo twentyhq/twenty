@@ -5,7 +5,7 @@ description: Qué hay dentro de una app de Twenty generada mediante scaffolding 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Una nueva app generada por `twenty app init` se ve así:
 
@@ -46,7 +46,7 @@ my-twenty-app/
   README.md, AGENTS.md, CLAUDE.md, CHANGELOG.md, SETUP.md
 ```
 
-## Archivos clave
+## Archivos clave {#key-files}
 
 | Archivo / Carpeta                                                          | Propósito                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ my-twenty-app/
   sin importar dónde se encuentre el archivo.
 </Note>
 
-## Dependencias
+## Dependencias {#dependencies}
 
 `twenty app init` coloca `twenty-sdk`, `twenty-client-sdk` y `twenty-ui` en `devDependencies`, fijados a la versión del SDK seleccionada por esa versión de la CLI. Conserva las versiones generadas para una aplicación nueva y mantén los tres paquetes sincronizados al actualizar. La CLI puede recibir versiones de parche de forma independiente, por lo que su versión no tiene por qué coincidir con la de estos paquetes.
 

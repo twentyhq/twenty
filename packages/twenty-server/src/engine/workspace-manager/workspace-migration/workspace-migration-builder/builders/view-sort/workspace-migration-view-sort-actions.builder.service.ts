@@ -42,7 +42,7 @@ export class WorkspaceMigrationViewSortActionsBuilderService extends WorkspaceEn
       action: {
         type: 'create',
         metadataName: 'viewSort',
-        flatEntity: flatViewSortToValidate,
+        flatEntities: [flatViewSortToValidate],
       },
     };
   }

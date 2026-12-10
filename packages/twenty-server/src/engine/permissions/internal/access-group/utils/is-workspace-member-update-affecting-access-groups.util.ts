@@ -6,19 +6,18 @@ import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-m
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { findWorkspaceMemberBoundPredicates } from 'src/engine/permissions/internal/rls/utils/find-workspace-member-bound-predicates.util';
-import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
+import { type RlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/types/rls-workspace-member-predicates.type';
 
 export const isWorkspaceMemberUpdateAffectingAccessGroups = ({
   updatedFields,
-  rolesPermissions,
+  rlsWorkspaceMemberPredicates,
   flatFieldMetadataMaps,
 }: {
   updatedFields: string[];
-  rolesPermissions: Record<string, RoleRecordsPermissions>;
+  rlsWorkspaceMemberPredicates: Pick<RlsWorkspaceMemberPredicates, 'bound'>;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
 }): boolean =>
-  findWorkspaceMemberBoundPredicates(rolesPermissions).some(
+  rlsWorkspaceMemberPredicates.bound.some(
     ({
       workspaceMemberFieldMetadataId,
       workspaceMemberRelationFieldMetadataId,

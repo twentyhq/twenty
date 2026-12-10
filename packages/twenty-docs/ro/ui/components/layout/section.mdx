@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SectionReference from '/snippets/ui/generated/components/layout/section.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Section.Root` grupează conținut asociat. `Section.Header` combină [Heading](/ro/ui/primitives/typography/heading) cu o descriere și conținut opțional `actions`. Descrierile sunt text obișnuit asociat titlului, deci nu adaugă niveluri la structura documentului.
 
 <StoryEmbed storyId="ui-components-section--display" title="Exemplu de secțiune" height={150} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Section } from 'twenty-ui/components/layout';
@@ -31,7 +31,7 @@ export const WorkspaceSection = () => (
 );
 ```
 
-## Adăugați o descriere și o acțiune
+## Adăugați o descriere și o acțiune {#add-a-description-and-action}
 
 ```tsx
 import { Section } from 'twenty-ui/components/layout';
@@ -54,7 +54,7 @@ export const WorkspaceSection = () => (
 
 `Section.Header` poate fi utilizat și singur. `level`, `size` și `color` ale acestuia configurează titlul și au implicit valorile `2`, `md` și `primary`. Antetul are după el o margine de spacing-4. Utilizați `style` sau `className` native pentru a ajusta acea spațiere.
 
-## Depășirea descrierii
+## Depășirea descrierii {#description-overflow}
 
 Descrierile șirurilor afișează până la cinci rânduri. Setați `descriptionLineClamp` la un număr întreg pozitiv pentru a alege o altă limită sau la `false` pentru a afișa descrierea completă fără un indiciu pentru depășire. Trecerea cu cursorul dezvăluie textul care depășește spațiul disponibil. Descrierile nu adaugă implicit o oprire de tabulare; setați `isDescriptionFocusable` pentru a activa accesul prin focalizare la indiciul contextual. Escape închide indiciul contextual.
 
@@ -62,13 +62,13 @@ Titlul acceptă conținut de nod. Alegeți `level` pentru structura documentului
 
 Transmiteți un nod React pentru conținut suplimentar mai bogat. Descrierile bogate sunt randate așa cum sunt furnizate, fără trunchiere automată sau indicații contextuale.
 
-## Compoziție
+## Compoziție {#composition}
 
 Ambele părți redirecționează atributele native, referințele, numele de clase, stilurile și `render` către elementul lor exterior. De exemplu, `Section.Root render={<section aria-label="Workspace settings" />}` oferă o secțiune denumită, iar `Section.Header render={<header />}` utilizează un container de antet.
 
 La migrare, înlocuiți `adornment` cu `actions`. Activați focalizarea descrierii cu `isDescriptionFocusable` atunci când este necesar. `SectionRootProps` și `SectionHeaderProps` sunt exportate din `twenty-ui/components/layout`.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <SectionReference />
 

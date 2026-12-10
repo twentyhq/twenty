@@ -254,7 +254,7 @@ describe('Agent conversations read by their application (integration)', () => {
       threadId,
       turnId,
       agentId: null,
-      parts: [{ type: 'text', text: 'Ada summarized the renewal.' }],
+      parts: [{ type: 'text', text: 'Marcel summarized the renewal.' }],
     });
     await writer.runInTransaction({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -293,7 +293,9 @@ describe('Agent conversations read by their application (integration)', () => {
         agentId: null,
         senderApplicationId: null,
         isBuiltInAssistant: true,
-        parts: [{ type: 'text', textContent: 'Ada summarized the renewal.' }],
+        parts: [
+          { type: 'text', textContent: 'Marcel summarized the renewal.' },
+        ],
       },
     ]);
   });

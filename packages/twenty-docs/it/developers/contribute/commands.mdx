@@ -5,11 +5,11 @@ description: Comandi utili per sviluppare Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 I comandi possono essere eseguiti dalla radice del repository usando `npx nx`. Usa `npx nx run {project}:{command}` per specificare esplicitamente il target.
 
-## Avviare l'app
+## Avviare l'app {#starting-the-app}
 
 ```bash
 npx nx start twenty-front          # Frontend dev server (http://localhost:3001)
@@ -33,7 +33,7 @@ npx nx lint:diff-with-main twenty-server
 npx nx lint twenty-front --configuration=fix  # Auto-fix
 ```
 
-## Controllo dei tipi
+## Controllo dei tipi {#type-checking}
 
 ```bash
 npx nx typecheck twenty-front
@@ -64,14 +64,14 @@ npx nx run twenty-front:graphql:generate                        # Regenerate typ
 npx nx run twenty-front:graphql:generate --configuration=metadata  # Metadata schema
 ```
 
-## Traduzioni
+## Traduzioni {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract   # Extract strings
 npx nx run twenty-front:lingui:compile   # Compile translations
 ```
 
-## Compilazione
+## Compilazione {#build}
 
 ```bash
 npx nx build twenty-shared   # Must be built first

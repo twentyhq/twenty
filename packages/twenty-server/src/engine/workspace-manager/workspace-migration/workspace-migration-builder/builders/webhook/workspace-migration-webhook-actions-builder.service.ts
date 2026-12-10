@@ -42,7 +42,7 @@ export class WorkspaceMigrationWebhookActionsBuilderService extends WorkspaceEnt
       action: {
         type: 'create',
         metadataName: 'webhook',
-        flatEntity: flatWebhookToValidate,
+        flatEntities: [flatWebhookToValidate],
       },
     };
   }

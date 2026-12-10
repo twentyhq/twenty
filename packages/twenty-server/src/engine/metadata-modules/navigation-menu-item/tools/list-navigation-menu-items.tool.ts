@@ -91,6 +91,7 @@ export class ListNavigationMenuItemsTool extends BaseTool<
             nativePageKey: item.nativePageKey,
             builtInSectionKey: item.builtInSectionKey,
             visibleItemLimit: item.visibleItemLimit,
+            conditionalAvailability: item.conditionalAvailability,
             isActive: item.isActive,
             workflowId: item.workflowId,
             agentId: item.agentId,

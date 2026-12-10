@@ -11,7 +11,7 @@ describe('Skill update should succeed', () => {
     const { data } = await createSkill({
       expectToFail: false,
       input: {
-        name: 'testSkillToUpdate',
+        name: 'test-skill-to-update',
         label: 'Test Skill To Update',
         description: 'Original description',
         icon: 'IconSparkles',

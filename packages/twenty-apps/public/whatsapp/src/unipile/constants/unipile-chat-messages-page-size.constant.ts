@@ -1,0 +1,1 @@
+export const UNIPILE_CHAT_MESSAGES_PAGE_SIZE = 20;

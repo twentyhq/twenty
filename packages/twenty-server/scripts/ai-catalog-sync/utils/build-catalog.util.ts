@@ -153,7 +153,8 @@ export const buildCatalog = ({
       )
       .map(([modelId, modelData]) =>
         buildModel({ providerName, modelId, modelData }),
-      );
+      )
+      .sort((left, right) => left.name.localeCompare(right.name));
 
     if (models.length === 0) {
       // oxlint-disable-next-line no-console

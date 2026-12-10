@@ -20,7 +20,7 @@ export const parseLimitRestRequest = (
   }
   const limit = +request.query.limit;
 
-  if (isNaN(limit) || limit < 0) {
+  if (!Number.isInteger(limit) || limit < 0) {
     throw new RestInputRequestParserException(
       `limit '${request.query.limit}' is invalid. Should be an integer`,
       RestInputRequestParserExceptionCode.INVALID_LIMIT_QUERY_PARAM,
