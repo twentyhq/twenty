@@ -11,6 +11,7 @@ import { RecordGroupDefinitionType } from '@/object-record/record-group/types/Re
 import { recordIndexShouldDisplayGroupsAsTabsComponentState } from '@/object-record/record-index/states/recordIndexShouldDisplayGroupsAsTabsComponentState';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
+import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
 import { selectedRecordIdsComponentSelector } from '@/object-record/record-selection/states/selectors/selectedRecordIdsComponentSelector';
 import { useSetRecordTableData } from '@/object-record/record-table/hooks/internal/useSetRecordTableData';
 import {
@@ -130,5 +131,41 @@ describe('useSetRecordTableData', () => {
     });
 
     expect(getSelectedRecordIds()).toEqual(['record-1', 'record-2']);
+  });
+
+  it('should keep a row unchecked under select all when more rows load', () => {
+    const { result } = renderHook(
+      () => useSetRecordTableData({ recordTableId: instanceId }),
+      { wrapper: Wrapper },
+    );
+
+    act(() => {
+      result.current({
+        records: [{ id: 'record-1', __typename: 'Task' }],
+        currentRecordGroupId: 'group-1',
+      });
+    });
+
+    act(() => {
+      jotaiStore.set(
+        isRecordSelectedComponentFamilyState.atomFamily({
+          instanceId,
+          familyKey: 'record-1',
+        }),
+        false,
+      );
+    });
+
+    act(() => {
+      result.current({
+        records: [
+          { id: 'record-1', __typename: 'Task' },
+          { id: 'record-2', __typename: 'Task' },
+        ],
+        currentRecordGroupId: 'group-1',
+      });
+    });
+
+    expect(getSelectedRecordIds()).toEqual(['record-2']);
   });
 });
