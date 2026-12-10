@@ -204,6 +204,42 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     );
   });
 
+  it.each([
+    { title: 'a status code below 100', statusLine: 'HTTP/1.1 099 Low' },
+    {
+      title: 'a control character in the reason phrase',
+      statusLine: 'HTTP/1.1 200 O\u0001K',
+    },
+  ])(
+    'answers 502 to an upstream response with $title',
+    async ({ statusLine }) => {
+      const { sendPlainHttpRequest, signToken, upstreamPort, logEvents } =
+        await startEgressProxy({
+          upstreamResponse: Buffer.from(
+            `${statusLine}\r\nContent-Length: 0\r\n\r\n`,
+          ),
+        });
+
+      const { responseLines } = await sendPlainHttpRequest({
+        port: upstreamPort,
+        token: await signToken(),
+      });
+
+      expect(responseLines).toEqual([
+        'HTTP/1.1 502 Bad Gateway',
+        'Content-Length: 0',
+        'Connection: close',
+        '',
+        '',
+      ]);
+      await vi.waitFor(() =>
+        expect(logEvents).toEqual([
+          expect.objectContaining({ event: 'forwarded', statusCode: 502 }),
+        ]),
+      );
+    },
+  );
+
   it('answers 503 past the soft connection cap', async () => {
     const { holdIdleConnections, sendConnect, signToken, logEvents } =
       await startEgressProxy({ maxConnections: 1 });

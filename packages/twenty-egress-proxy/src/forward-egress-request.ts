@@ -2,6 +2,7 @@ import {
   type IncomingMessage,
   request as sendUpstreamRequest,
   type ServerResponse,
+  STATUS_CODES,
 } from 'node:http';
 
 import { type EgressProxyTokenClaims } from 'twenty-shared/logic-function';
@@ -143,26 +144,7 @@ export const forwardEgressRequest = async ({
     });
   });
 
-  upstreamRequest.setTimeout(options.idleTimeoutMs, () =>
-    upstreamRequest.destroy(),
-  );
-  upstreamRequest.on('response', (upstreamResponse) => {
-    response.writeHead(
-      upstreamResponse.statusCode ?? 502,
-      upstreamResponse.statusMessage,
-      removeHeaders({
-        rawHeaders: upstreamResponse.rawHeaders,
-        names: HOP_BY_HOP_HEADER_NAMES,
-      }),
-    );
-    upstreamResponse.once('close', () => {
-      if (!upstreamResponse.complete) {
-        response.destroy();
-      }
-    });
-    upstreamResponse.pipe(response);
-  });
-  upstreamRequest.on('error', () => {
+  const respondBadGateway = () => {
     if (response.headersSent) {
       response.destroy();
 
@@ -170,7 +152,37 @@ export const forwardEgressRequest = async ({
     }
 
     response.sendDate = false;
-    response.writeHead(502, buildRefusalHeaders(502)).end();
+    // The reason is passed again: a refused writeHead can leave the upstream's own behind.
+    response.writeHead(502, STATUS_CODES[502], buildRefusalHeaders(502)).end();
+  };
+
+  upstreamRequest.setTimeout(options.idleTimeoutMs, () =>
+    upstreamRequest.destroy(),
+  );
+  upstreamRequest.on('response', (upstreamResponse) => {
+    // Node's client accepts some status lines its server refuses to send, and a throw here would stop the process.
+    try {
+      response.writeHead(
+        upstreamResponse.statusCode ?? 502,
+        upstreamResponse.statusMessage,
+        removeHeaders({
+          rawHeaders: upstreamResponse.rawHeaders,
+          names: HOP_BY_HOP_HEADER_NAMES,
+        }),
+      );
+    } catch {
+      respondBadGateway();
+
+      return;
+    }
+
+    upstreamResponse.once('close', () => {
+      if (!upstreamResponse.complete) {
+        response.destroy();
+      }
+    });
+    upstreamResponse.pipe(response);
   });
+  upstreamRequest.on('error', respondBadGateway);
   request.pipe(upstreamRequest);
 };
