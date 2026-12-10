@@ -10686,6 +10686,11 @@ msgstr "Delete column"
 msgid "Delete connection"
 msgstr "Delete connection"
 
+#. js-lingui-id: HLdoUD
+#: src/modules/side-panel/pages/page-layout/components/DashboardDateFilterSettingsFooter.tsx
+msgid "Delete dashboard filter"
+msgstr "Delete dashboard filter"
+
 #. js-lingui-id: 4xlcyV
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Delete email channel"
