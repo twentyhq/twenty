@@ -56,14 +56,18 @@ const buildField = ({
     relationTargetObjectMetadataId: relationTargetObjectMetadataId ?? null,
   });
 
+const INDEX_FIELD_TIMESTAMP = '2026-01-01T00:00:00.000Z';
+
 const buildIndex = ({
   id,
   applicationId,
   objectMetadataId,
+  fieldMetadataIds = [],
 }: {
   id: string;
   applicationId: string;
   objectMetadataId: string;
+  fieldMetadataIds?: string[];
 }): FlatIndexMetadata =>
   getFlatIndexMetadataMock({
     id,
@@ -72,6 +76,16 @@ const buildIndex = ({
     applicationUniversalIdentifier: `${applicationId}-universal-identifier`,
     objectMetadataId,
     objectMetadataUniversalIdentifier: `${objectMetadataId}-universal-identifier`,
+    flatIndexFieldMetadatas: fieldMetadataIds.map((fieldMetadataId, order) => ({
+      id: `${id}-${fieldMetadataId}`,
+      indexMetadataId: id,
+      fieldMetadataId,
+      order,
+      subFieldName: null,
+      workspaceId: 'workspace-id',
+      createdAt: INDEX_FIELD_TIMESTAMP,
+      updatedAt: INDEX_FIELD_TIMESTAMP,
+    })),
   });
 
 const buildFlatEntityMaps = <T extends SyncableFlatEntity>(
@@ -320,5 +334,80 @@ describe('computeApplicationSchemaScopeFlatEntityIds', () => {
         'standard-index',
       ].sort(),
     );
+  });
+
+  it('leaves out a scope-owned index when a field it covers is out of scope', () => {
+    const standardNameField = buildField({
+      id: 'standard-name',
+      applicationId: STANDARD_APPLICATION_ID,
+      objectMetadataId: STANDARD_OBJECT_ID,
+    });
+    const appCFieldOnStandardObject = buildField({
+      id: 'app-c-field-on-standard-object',
+      applicationId: APP_C_ID,
+      objectMetadataId: STANDARD_OBJECT_ID,
+    });
+
+    const result = computeForAppB(
+      buildMaps({
+        fields: [standardNameField, appCFieldOnStandardObject],
+        indexes: [
+          buildIndex({
+            id: 'app-b-index-on-standard-field',
+            applicationId: APP_B_ID,
+            objectMetadataId: STANDARD_OBJECT_ID,
+            fieldMetadataIds: [standardNameField.id],
+          }),
+          buildIndex({
+            id: 'app-b-index-on-app-c-field',
+            applicationId: APP_B_ID,
+            objectMetadataId: STANDARD_OBJECT_ID,
+            fieldMetadataIds: [appCFieldOnStandardObject.id],
+          }),
+          buildIndex({
+            id: 'app-b-index-on-standard-and-app-c-fields',
+            applicationId: APP_B_ID,
+            objectMetadataId: STANDARD_OBJECT_ID,
+            fieldMetadataIds: [
+              standardNameField.id,
+              appCFieldOnStandardObject.id,
+            ],
+          }),
+        ],
+      }),
+    );
+
+    expect(result.flatFieldMetadataIds).toEqual([standardNameField.id]);
+    expect(result.flatIndexMetadataIds).toEqual([
+      'app-b-index-on-standard-field',
+    ]);
+  });
+
+  it('leaves out an index of a pulled-in object when a field it covers is out of scope', () => {
+    const result = computeForAppB(
+      buildMaps({
+        fields: [
+          APP_A_NAME_FIELD,
+          APP_C_FIELD_ON_APP_A_OBJECT,
+          APP_B_TO_APP_A_FIELD,
+        ],
+        indexes: [
+          buildIndex({
+            id: 'app-a-index-on-app-a-field',
+            applicationId: APP_A_ID,
+            objectMetadataId: APP_A_OBJECT_ID,
+            fieldMetadataIds: [APP_A_NAME_FIELD.id],
+          }),
+          buildIndex({
+            id: 'app-a-index-on-app-c-field',
+            applicationId: APP_A_ID,
+            objectMetadataId: APP_A_OBJECT_ID,
+            fieldMetadataIds: [APP_C_FIELD_ON_APP_A_OBJECT.id],
+          }),
+        ],
+      }),
+    );
+
+    expect(result.flatIndexMetadataIds).toEqual(['app-a-index-on-app-a-field']);
   });
 });
