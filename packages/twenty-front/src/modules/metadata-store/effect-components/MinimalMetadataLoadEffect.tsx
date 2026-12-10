@@ -7,10 +7,9 @@ import { MINIMAL_METADATA_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/M
 import { useInvalidateMetadataStore } from '@/metadata-store/hooks/useInvalidateMetadataStore';
 import { useLoadMinimalMetadata } from '@/metadata-store/hooks/useLoadMinimalMetadata';
 import { useLoadStaleMetadataEntities } from '@/metadata-store/hooks/useLoadStaleMetadataEntities';
-import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
+import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { minimalMetadataLoadedVersionState } from '@/metadata-store/states/minimalMetadataLoadedVersionState';
 import { metadataLoadedVersionState } from '@/metadata-store/states/metadataLoadedVersionState';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useReplaceStaleViewsWithMinimalViews } from '@/views/hooks/useReplaceStaleViewsWithMinimalViews';
@@ -34,19 +33,7 @@ export const MinimalMetadataLoadEffect = () => {
   const { replaceStaleViewsWithMinimalViews } =
     useReplaceStaleViewsWithMinimalViews();
   const { invalidateMetadataStore } = useInvalidateMetadataStore();
-
-  const areObjectMetadataItemsUpToDate = useAtomFamilySelectorValue(
-    isMetadataStoreEntityUpToDateFamilySelector,
-    'objectMetadataItems',
-  );
-  const areFieldMetadataItemsUpToDate = useAtomFamilySelectorValue(
-    isMetadataStoreEntityUpToDateFamilySelector,
-    'fieldMetadataItems',
-  );
-  const areViewsUpToDate = useAtomFamilySelectorValue(
-    isMetadataStoreEntityUpToDateFamilySelector,
-    'views',
-  );
+  const isMinimalMetadataReady = useAtomStateValue(isMinimalMetadataReadyState);
 
   const isOnAuthOrOnboardingPage = useIsOnAuthOrOnboardingPage();
 
@@ -103,13 +90,7 @@ export const MinimalMetadataLoadEffect = () => {
   ]);
 
   const shouldRetryMinimalMetadataLoad =
-    shouldLoadRealMetadata &&
-    (isCurrentUserLoaded || isDefined(currentUser)) &&
-    !(
-      areObjectMetadataItemsUpToDate &&
-      areFieldMetadataItemsUpToDate &&
-      areViewsUpToDate
-    );
+    shouldLoadRealMetadata && isDefined(currentUser) && !isMinimalMetadataReady;
 
   useEffect(() => {
     if (!shouldRetryMinimalMetadataLoad) {

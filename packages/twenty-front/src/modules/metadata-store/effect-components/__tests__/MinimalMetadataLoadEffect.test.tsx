@@ -1,16 +1,16 @@
+import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { isCurrentUserLoadedState } from '@/auth/states/isCurrentUserLoadedState';
 import { MINIMAL_METADATA_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/MinimalMetadataRetryDelayInMs';
 import { MinimalMetadataLoadEffect } from '@/metadata-store/effect-components/MinimalMetadataLoadEffect';
+import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { metadataLoadedVersionState } from '@/metadata-store/states/metadataLoadedVersionState';
-import {
-  metadataStoreState,
-  type MetadataEntityKey,
-  type MetadataStoreItem,
-} from '@/metadata-store/states/metadataStoreState';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { act, render } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
-import { mockCurrentWorkspace } from '~/testing/mock-data/users';
+import {
+  mockCurrentWorkspace,
+  mockedUserData,
+} from '~/testing/mock-data/users';
 
 const mockLoadMinimalMetadata = jest.fn().mockResolvedValue(null);
 
@@ -40,42 +40,22 @@ jest.mock('@/views/hooks/useReplaceStaleViewsWithMinimalViews', () => ({
   }),
 }));
 
-const OBJECT_METADATA_ID = 'object-metadata-id';
-
-const UP_TO_DATE_ENTRIES: Partial<
-  Record<MetadataEntityKey, MetadataStoreItem>
-> = {
-  objectMetadataItems: {
-    current: [{ id: OBJECT_METADATA_ID }],
-    draft: [],
-    status: 'up-to-date',
-    currentCollectionHash: 'objects-hash',
-  },
-  fieldMetadataItems: {
-    current: [{ id: 'field-id', objectMetadataId: OBJECT_METADATA_ID }],
-    draft: [],
-    status: 'up-to-date',
-    currentCollectionHash: 'fields-hash',
-  },
-  views: {
-    current: [{ id: 'view-id', objectMetadataId: OBJECT_METADATA_ID }],
-    draft: [],
-    status: 'up-to-date',
-    currentCollectionHash: 'views-hash',
-  },
-};
-
-const renderEffectWithStore = (
-  entries: Partial<Record<MetadataEntityKey, MetadataStoreItem>>,
-) => {
+const renderEffectWithStore = ({
+  isMinimalMetadataReady,
+}: {
+  isMinimalMetadataReady: boolean;
+}) => {
   const store = createStore();
 
-  store.set(isCurrentUserLoadedState.atom, true);
+  store.set(currentUserState.atom, mockedUserData);
   store.set(currentWorkspaceState.atom, mockCurrentWorkspace);
-
-  for (const [key, entry] of Object.entries(entries)) {
-    store.set(metadataStoreState.atomFamily(key as MetadataEntityKey), entry);
-  }
+  store.set(isMinimalMetadataReadyState.atom, isMinimalMetadataReady);
+  store.set(metadataStoreState.atomFamily('fieldMetadataItems'), {
+    current: [],
+    draft: [{ id: 'orphan-field-id', objectMetadataId: 'unknown-id' }],
+    status: 'draft-pending',
+    currentCollectionHash: 'fields-hash',
+  });
 
   render(
     <JotaiProvider store={store}>
@@ -101,16 +81,8 @@ describe('MinimalMetadataLoadEffect', () => {
     jest.useRealTimers();
   });
 
-  it('should reload metadata while fields stay pending', async () => {
-    const store = renderEffectWithStore({
-      ...UP_TO_DATE_ENTRIES,
-      fieldMetadataItems: {
-        current: [],
-        draft: [{ id: 'orphan-field-id', objectMetadataId: 'unknown-id' }],
-        status: 'draft-pending',
-        currentCollectionHash: 'fields-hash',
-      },
-    });
+  it('should reload metadata while the metadata gate stays closed', async () => {
+    const store = renderEffectWithStore({ isMinimalMetadataReady: false });
 
     await waitForRetryDelay();
 
@@ -127,8 +99,8 @@ describe('MinimalMetadataLoadEffect', () => {
     expect(mockLoadMinimalMetadata).toHaveBeenCalledTimes(3);
   });
 
-  it('should not reload metadata that is up to date', async () => {
-    const store = renderEffectWithStore(UP_TO_DATE_ENTRIES);
+  it('should not reload metadata once the metadata gate is open', async () => {
+    const store = renderEffectWithStore({ isMinimalMetadataReady: true });
 
     await waitForRetryDelay();
 
