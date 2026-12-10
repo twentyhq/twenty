@@ -1,11 +1,24 @@
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useOpenRowLevelPermissionRulePage } from '@/settings/roles/role-permissions/object-overrides/hooks/useOpenRowLevelPermissionRulePage';
 import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-permissions/object-overrides/hooks/useRowLevelPermissionRulesInDraftRole';
+import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { checkIfBillingEntitlementIsEnabledOnWorkspace } from '@/workspace/utils/checkIfBillingEntitlementIsEnabledOnWorkspace';
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { IconPlus } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
+import { themeCssVariables } from 'twenty-ui/theme';
+import { BillingEntitlementKey } from '~/generated-metadata/graphql';
+
+const StyledContainer = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[2]};
+`;
 
 type SettingsRolePermissionsObjectOverrideNewRuleButtonProps = {
   roleId: string;
@@ -19,6 +32,12 @@ export const SettingsRolePermissionsObjectOverrideNewRuleButton = ({
   hasFullObjectAccess,
 }: SettingsRolePermissionsObjectOverrideNewRuleButtonProps) => {
   const { t } = useLingui();
+  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const hasRowLevelPermissionsEntitlement =
+    checkIfBillingEntitlementIsEnabledOnWorkspace(
+      BillingEntitlementKey.RLS,
+      currentWorkspace,
+    );
   const { createRule } = useRowLevelPermissionRulesInDraftRole(roleId);
   const { openRowLevelPermissionRulePage } = useOpenRowLevelPermissionRulePage({
     roleId,
@@ -30,6 +49,19 @@ export const SettingsRolePermissionsObjectOverrideNewRuleButton = ({
   const handleClick = () => {
     openRowLevelPermissionRulePage(createRule(objectMetadataItem.id));
   };
+
+  if (!hasRowLevelPermissionsEntitlement) {
+    return (
+      <StyledContainer>
+        <OrganizationAdornment
+          tooltipContent={t`Upgrade to Organization to add record-level permissions`}
+        />
+        <Button size="sm" variant="outline" startIcon={<IconPlus />} disabled>
+          {t`New record-level permission`}
+        </Button>
+      </StyledContainer>
+    );
+  }
 
   return (
     <Tooltip

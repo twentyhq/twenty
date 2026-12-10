@@ -191,20 +191,20 @@ export const ObjectSettings = ({
                   ].label,
                 )}
                 description={t`Records reached through these relations follow access to ${objectLabel}.`}
-                actions={
-                  <OrganizationAdornment
-                    tooltipContent={
-                      hasRelatedRecordPathsEntitlement
-                        ? undefined
-                        : t`Upgrade to Organization to change related records`
-                    }
-                  />
-                }
+                actions={<OrganizationAdornment />}
               />
-              <SettingsObjectRelatedRecordPathsSection
-                objectMetadataItem={objectMetadataItem}
-                isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
-              />
+              {hasRelatedRecordPathsEntitlement ? (
+                <SettingsObjectRelatedRecordPathsSection
+                  objectMetadataItem={objectMetadataItem}
+                  isReadOnly={isDDLLocked}
+                />
+              ) : (
+                <SettingsEnterpriseFeatureGateCard
+                  title={t`Organization feature`}
+                  description={t`Upgrade to Organization to set related records.`}
+                  buttonTitle={t`Activate`}
+                />
+              )}
             </Section.Root>
           </SettingsSectionAnchor>
         )}

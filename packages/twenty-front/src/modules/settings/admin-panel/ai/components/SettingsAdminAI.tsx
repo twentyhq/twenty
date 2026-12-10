@@ -293,7 +293,7 @@ export const SettingsAdminAI = () => {
         ) : (
           <SettingsEnterpriseFeatureGateCard
             title={t`Organization feature`}
-            description={t`AI usage analytics across workspaces is available with an Organization key.`}
+            description={t`Upgrade to Organization to track AI usage across workspaces.`}
             buttonTitle={t`Activate`}
           />
         )}
