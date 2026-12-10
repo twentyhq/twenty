@@ -293,6 +293,7 @@ export class FieldMetadataService {
       flatViewFieldMaps: existingFlatViewFieldMaps,
       flatViewSortMaps: existingFlatViewSortMaps,
       flatFieldMetadataOptionMaps: existingFlatFieldMetadataOptionMaps,
+      flatPageLayoutFilterMaps: existingFlatPageLayoutFilterMaps,
     } = await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
       {
         workspaceId,
@@ -306,6 +307,7 @@ export class FieldMetadataService {
           'flatViewFieldMaps',
           'flatViewSortMaps',
           'flatFieldMetadataOptionMaps',
+          'flatPageLayoutFilterMaps',
         ],
       },
     );
@@ -321,6 +323,7 @@ export class FieldMetadataService {
       flatViewFieldMaps: existingFlatViewFieldMaps,
       flatViewSortMaps: existingFlatViewSortMaps,
       flatFieldMetadataOptionMaps: existingFlatFieldMetadataOptionMaps,
+      flatPageLayoutFilterMaps: existingFlatPageLayoutFilterMaps,
       flatApplication: resolvedOwnerFlatApplication,
       isSystemBuild,
       workspaceCustomApplicationUniversalIdentifier:
@@ -365,6 +368,7 @@ export class FieldMetadataService {
       flatViewSortsToDelete,
       flatViewsToUpdate,
       flatViewsToDelete,
+      flatPageLayoutFiltersToUpdate,
     } = inputTranspilationResult.result;
     const formulaTranspilationResults =
       transpiledFlatFieldMetadatasToUpdate.map((universalFlatFieldMetadata) =>
@@ -440,6 +444,11 @@ export class FieldMetadataService {
               flatEntityToCreate: [],
               flatEntityToDelete: flatViewSortsToDelete,
               flatEntityToUpdate: [],
+            },
+            pageLayoutFilter: {
+              flatEntityToCreate: [],
+              flatEntityToDelete: [],
+              flatEntityToUpdate: flatPageLayoutFiltersToUpdate,
             },
           },
           workspaceId,

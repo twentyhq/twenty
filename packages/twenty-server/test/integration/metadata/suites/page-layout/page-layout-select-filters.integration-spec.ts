@@ -4,7 +4,11 @@ import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-m
 import { setupPageLayoutFilterBindingTestFixture } from 'test/integration/metadata/suites/page-layout/utils/setup-page-layout-filter-binding-test-fixture.util';
 import { updateOnePageLayoutWithTabsAndWidgets } from 'test/integration/metadata/suites/page-layout/utils/update-one-page-layout-with-tabs-and-widgets.util';
 import { findOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/find-one-page-layout.util';
-import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
+import {
+  type FieldMetadataComplexOption,
+  FieldMetadataType,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
 
 import { PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/enums/page-layout-filter-type.enum';
 
@@ -245,5 +249,132 @@ describe('Page layout select filters', () => {
     expect((await reloadLayout())?.filters).toMatchObject([
       { id: filter.id, type: PageLayoutFilterType.DATE, fieldMetadataId: null },
     ]);
+  });
+
+  describe('when the source field changes', () => {
+    let tierFieldMetadataId: string;
+    let tierOptions: FieldMetadataComplexOption[];
+
+    beforeEach(async () => {
+      const { data, errors } = await createOneFieldMetadata({
+        input: {
+          objectMetadataId: fixture.opportunity.objectMetadataId,
+          type: FieldMetadataType.SELECT,
+          name: 'dashboardFilterTier',
+          label: 'Dashboard filter tier',
+          isLabelSyncedWithName: false,
+          options: [
+            { label: 'Gold', value: 'GOLD', color: 'yellow', position: 0 },
+            { label: 'Silver', value: 'SILVER', color: 'gray', position: 1 },
+            { label: 'Bronze', value: 'BRONZE', color: 'orange', position: 2 },
+          ],
+        },
+        gqlFields: 'id options',
+      });
+
+      expect(errors).toBeUndefined();
+
+      tierFieldMetadataId = data.createOneField.id;
+      tierOptions = data.createOneField.options as FieldMetadataComplexOption[];
+    });
+
+    afterEach(async () => {
+      await updateOnePageLayoutWithTabsAndWidgets({
+        input: { ...getLayoutInput(), filters: [] },
+      });
+      await updateOneFieldMetadata({
+        expectToFail: false,
+        input: {
+          idToUpdate: tierFieldMetadataId,
+          updatePayload: { isActive: false },
+        },
+      });
+      await deleteOneFieldMetadata({
+        expectToFail: false,
+        input: { idToDelete: tierFieldMetadataId },
+      });
+    });
+
+    const saveTierFilter = async (value: string[]) => {
+      const filter = {
+        ...buildSelectFilter(tierFieldMetadataId),
+        defaultValue: {
+          operand: ViewFilterOperand.IS,
+          value: JSON.stringify(value),
+        },
+      };
+      const { errors } = await updateOnePageLayoutWithTabsAndWidgets({
+        input: { ...getLayoutInput(), filters: [filter] },
+      });
+
+      expect(errors).toBeUndefined();
+
+      return filter;
+    };
+
+    const updateTierOptions = async (options: FieldMetadataComplexOption[]) => {
+      const { errors } = await updateOneFieldMetadata({
+        expectToFail: false,
+        input: {
+          idToUpdate: tierFieldMetadataId,
+          updatePayload: { options },
+        },
+      });
+
+      expect(errors).toBeUndefined();
+    };
+
+    it('follows renamed and deleted options in the default value', async () => {
+      await saveTierFilter(['', 'GOLD', 'SILVER']);
+
+      const [gold, , bronze] = tierOptions;
+
+      await updateTierOptions([
+        { ...gold, label: 'Platinum', value: 'PLATINUM' },
+        bronze,
+      ]);
+
+      expect((await reloadLayout())?.filters).toMatchObject([
+        {
+          defaultValue: {
+            operand: ViewFilterOperand.IS,
+            value: JSON.stringify(['', 'PLATINUM']),
+          },
+        },
+      ]);
+    });
+
+    it('clears the default value once none of its options is left', async () => {
+      await saveTierFilter(['SILVER']);
+
+      const [gold, , bronze] = tierOptions;
+
+      await updateTierOptions([gold, bronze]);
+
+      expect((await reloadLayout())?.filters).toMatchObject([
+        { defaultValue: null },
+      ]);
+    });
+
+    it('still saves edits to a filter whose source field was deactivated', async () => {
+      const filter = await saveTierFilter(['GOLD']);
+
+      await updateOneFieldMetadata({
+        expectToFail: false,
+        input: {
+          idToUpdate: tierFieldMetadataId,
+          updatePayload: { isActive: false },
+        },
+      });
+
+      const { errors } = await updateOnePageLayoutWithTabsAndWidgets({
+        input: {
+          ...getLayoutInput(),
+          filters: [{ ...filter, label: 'Renamed tier' }],
+        },
+      });
+
+      expect(errors).toBeUndefined();
+    });
   });
 });

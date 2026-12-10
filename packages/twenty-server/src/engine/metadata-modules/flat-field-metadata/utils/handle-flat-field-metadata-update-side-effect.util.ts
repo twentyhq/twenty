@@ -15,6 +15,7 @@ import {
 import { isEnumFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-enum-flat-field-metadata.util';
 import { type FlatViewFiltersToDeleteAndUpdate } from 'src/engine/metadata-modules/flat-field-metadata/utils/recompute-view-filters-on-flat-field-metadata-options-update.util';
 import { type FlatViewGroupsToDeleteUpdateAndCreate } from 'src/engine/metadata-modules/flat-field-metadata/utils/recompute-view-groups-on-flat-field-metadata-options-update.util';
+import { type FlatPageLayoutFilter } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter.type';
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 
@@ -24,6 +25,7 @@ export type FlatFieldMetadataUpdateSideEffects =
     FieldMetadataUpdateIndexSideEffect &
     FieldMetadataDeactivationSideEffect & {
       flatViewFieldsToUpdate: FlatViewField[];
+      flatPageLayoutFiltersToUpdate: FlatPageLayoutFilter[];
     };
 
 type HandleFlatFieldMetadataUpdateSideEffectArgs = FromTo<
@@ -41,6 +43,7 @@ type HandleFlatFieldMetadataUpdateSideEffectArgs = FromTo<
     | 'flatViewFieldMaps'
     | 'flatViewSortMaps'
     | 'flatFieldMetadataOptionMaps'
+    | 'flatPageLayoutFilterMaps'
   >;
 
 export const FLAT_FIELD_METADATA_UPDATE_EMPTY_SIDE_EFFECTS: FlatFieldMetadataUpdateSideEffects =
@@ -58,6 +61,7 @@ export const FLAT_FIELD_METADATA_UPDATE_EMPTY_SIDE_EFFECTS: FlatFieldMetadataUpd
     flatViewFieldsToUpdate: [],
     flatViewSortsToDelete: [],
     flatViewsToUpdate: [],
+    flatPageLayoutFiltersToUpdate: [],
   };
 
 export const handleFlatFieldMetadataUpdateSideEffect = ({
@@ -72,6 +76,7 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
   flatViewFieldMaps,
   flatViewSortMaps,
   flatFieldMetadataOptionMaps,
+  flatPageLayoutFilterMaps,
 }: HandleFlatFieldMetadataUpdateSideEffectArgs): FieldInputTranspilationResult<FlatFieldMetadataUpdateSideEffects> => {
   const sideEffectResult = structuredClone(
     FLAT_FIELD_METADATA_UPDATE_EMPTY_SIDE_EFFECTS,
@@ -122,6 +127,7 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
       flatViewGroupsToDelete,
       flatViewGroupsToUpdate,
       flatViewFieldsToUpdate,
+      flatPageLayoutFiltersToUpdate,
     } = handleEnumFlatFieldMetadataUpdateSideEffects({
       flatViewMaps,
       flatViewFilterMaps,
@@ -130,6 +136,7 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
       fromFlatFieldMetadata,
       toFlatFieldMetadata,
       flatFieldMetadataOptionMaps,
+      flatPageLayoutFilterMaps,
     });
 
     sideEffectResult.flatViewFiltersToUpdate.push(...flatViewFiltersToUpdate);
@@ -138,6 +145,9 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
     sideEffectResult.flatViewGroupsToUpdate.push(...flatViewGroupsToUpdate);
     sideEffectResult.flatViewFiltersToDelete.push(...flatViewFiltersToDelete);
     sideEffectResult.flatViewFieldsToUpdate.push(...flatViewFieldsToUpdate);
+    sideEffectResult.flatPageLayoutFiltersToUpdate.push(
+      ...flatPageLayoutFiltersToUpdate,
+    );
   }
 
   const indexChangesSideEffectResult = handleIndexChangesDuringFieldUpdate({

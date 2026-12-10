@@ -2,27 +2,23 @@ import { msg, t } from '@lingui/core/macro';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-and-related-flat-entity-maps-for-validation.type';
-import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { isFlatFieldMetadataOfTypes } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-types.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
+import { type PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
-import { type UniversalFlatPageLayoutFilter } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter.type';
+import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
-import { getInvalidViewFilterSelectOptionError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-select-option-error.util';
 
 export const validatePageLayoutFilterSourceField = ({
-  filter: { type, fieldMetadataUniversalIdentifier, defaultValue },
-  flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
+  type,
+  fieldMetadataUniversalIdentifier,
+  sourceFlatFieldMetadata,
+  allowsInactiveSourceField,
 }: {
-  filter: Pick<
-    UniversalFlatPageLayoutFilter,
-    'type' | 'fieldMetadataUniversalIdentifier' | 'defaultValue'
-  >;
-  flatEntityMaps: Pick<
-    MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'pageLayoutFilter'>,
-    'flatFieldMetadataMaps' | 'flatFieldMetadataOptionMaps'
-  >;
+  type: PageLayoutFilterType;
+  fieldMetadataUniversalIdentifier: string | null;
+  sourceFlatFieldMetadata: UniversalFlatFieldMetadata | undefined;
+  allowsInactiveSourceField: boolean;
 }): FlatEntityValidationError[] => {
   if (type !== 'SELECT') {
     return isDefined(fieldMetadataUniversalIdentifier)
@@ -36,21 +32,16 @@ export const validatePageLayoutFilterSourceField = ({
       : [];
   }
 
-  const sourceField = isDefined(fieldMetadataUniversalIdentifier)
-    ? findFlatEntityByUniversalIdentifier({
-        universalIdentifier: fieldMetadataUniversalIdentifier,
-        flatEntityMaps: flatFieldMetadataMaps,
-      })
-    : undefined;
+  const isSourceFieldUsable =
+    isDefined(sourceFlatFieldMetadata) &&
+    (allowsInactiveSourceField ||
+      resolveEffectiveFlatEntityProperty({
+        metadataName: 'fieldMetadata',
+        flatEntity: sourceFlatFieldMetadata,
+        property: 'isActive',
+      }));
 
-  if (
-    !isDefined(sourceField) ||
-    !resolveEffectiveFlatEntityProperty({
-      metadataName: 'fieldMetadata',
-      flatEntity: sourceField,
-      property: 'isActive',
-    })
-  ) {
+  if (!isSourceFieldUsable) {
     return [
       {
         code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
@@ -61,7 +52,7 @@ export const validatePageLayoutFilterSourceField = ({
   }
 
   if (
-    !isFlatFieldMetadataOfTypes(sourceField, [
+    !isFlatFieldMetadataOfTypes(sourceFlatFieldMetadata, [
       FieldMetadataType.SELECT,
       FieldMetadataType.MULTI_SELECT,
     ])
@@ -75,23 +66,5 @@ export const validatePageLayoutFilterSourceField = ({
     ];
   }
 
-  if (!isDefined(defaultValue)) {
-    return [];
-  }
-
-  const invalidOptionError = getInvalidViewFilterSelectOptionError({
-    referencedFieldMetadata: sourceField,
-    flatFieldMetadataOptionMaps,
-    operand: defaultValue.operand,
-    value: defaultValue.value,
-  });
-
-  return isDefined(invalidOptionError)
-    ? [
-        {
-          ...invalidOptionError,
-          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-        },
-      ]
-    : [];
+  return [];
 };
