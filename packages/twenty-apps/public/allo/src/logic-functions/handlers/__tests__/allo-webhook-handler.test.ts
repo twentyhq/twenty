@@ -28,6 +28,7 @@ const CALL_COMPLETED_BODY = JSON.stringify({
     length_in_minutes: 5.5,
     type: 'INBOUND',
     result: 'ANSWERED',
+    user_email: 'john@acme.com',
   },
 });
 

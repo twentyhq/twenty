@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { computeAlloCallId } from 'src/logic-functions/utils/compute-allo-call-id.util';
+import { computeAlloCallParticipantId } from 'src/logic-functions/utils/compute-allo-call-participant-id.util';
 import { syncAlloCallOrThrow } from 'src/logic-functions/utils/sync-allo-call-or-throw.util';
 
 type QueryRequest = Partial<
@@ -19,9 +20,19 @@ const OUTBOUND_CALL: AlloCallCompletedEvent = {
   toNumber: '+33 6 12 34 56 78',
   toName: 'Marie Dupont',
   lengthInMinutes: 2,
+  userEmail: 'john@acme.com',
 };
 
 const CALL_ID = computeAlloCallId('cll_1');
+
+const JANE = {
+  id: 'person-jane',
+  phones: {
+    primaryPhoneCallingCode: '+33',
+    primaryPhoneNumber: '612345678',
+    additionalPhones: [],
+  },
+};
 
 const buildCoreApiClient = ({
   isCallDeleted = false,
@@ -38,6 +49,21 @@ const buildCoreApiClient = ({
       };
     }
 
+    if (isDefined(request.people)) {
+      return {
+        people: {
+          edges: [{ node: JANE }],
+          pageInfo: { hasNextPage: false, endCursor: null },
+        },
+      };
+    }
+
+    if (isDefined(request.workspaceMembers)) {
+      return {
+        workspaceMembers: { edges: [{ node: { id: 'member-john' } }] },
+      };
+    }
+
     return Object.fromEntries(
       Object.keys(request).map((key) => [key, { edges: [] }]),
     );
@@ -46,7 +72,7 @@ const buildCoreApiClient = ({
 });
 
 describe('syncAlloCallOrThrow', () => {
-  it('should write the call', async () => {
+  it('should write the call, both sides', async () => {
     const coreApiClient = buildCoreApiClient();
 
     await expect(
@@ -57,9 +83,10 @@ describe('syncAlloCallOrThrow', () => {
       }),
     ).resolves.toEqual({
       outcome: 'CREATED',
+      createdParticipantCount: 2,
     });
 
-    expect(coreApiClient.mutation).toHaveBeenCalledTimes(1);
+    expect(coreApiClient.mutation).toHaveBeenCalledTimes(2);
     expect(coreApiClient.mutation).toHaveBeenNthCalledWith(1, {
       createCall: {
         __args: {
@@ -69,6 +96,39 @@ describe('syncAlloCallOrThrow', () => {
             externalId: 'cll_1',
             applicationId: 'application-1',
           }),
+        },
+        id: true,
+      },
+    });
+    expect(coreApiClient.mutation).toHaveBeenNthCalledWith(2, {
+      createCallParticipants: {
+        __args: {
+          data: [
+            {
+              id: computeAlloCallParticipantId({
+                alloCallId: 'cll_1',
+                role: 'FROM',
+              }),
+              callId: CALL_ID,
+              role: 'FROM',
+              handle: '+33112345678',
+              displayName: 'Acme',
+              personId: null,
+              workspaceMemberId: 'member-john',
+            },
+            {
+              id: computeAlloCallParticipantId({
+                alloCallId: 'cll_1',
+                role: 'TO',
+              }),
+              callId: CALL_ID,
+              role: 'TO',
+              handle: '+33612345678',
+              displayName: 'Marie Dupont',
+              personId: 'person-jane',
+              workspaceMemberId: null,
+            },
+          ],
         },
         id: true,
       },
@@ -86,6 +146,7 @@ describe('syncAlloCallOrThrow', () => {
       }),
     ).resolves.toEqual({
       outcome: 'SKIPPED_DELETED',
+      createdParticipantCount: 0,
     });
     expect(coreApiClient.mutation).not.toHaveBeenCalled();
   });

@@ -17,6 +17,7 @@ const CALL: AlloCallCompletedEvent = {
   toNumber: '+33612345678',
   toName: 'Marie Dupont',
   lengthInMinutes: 2,
+  userEmail: 'john@acme.com',
 };
 
 type StoredRecord = { id: string; deletedAt?: string } & Record<
@@ -25,7 +26,7 @@ type StoredRecord = { id: string; deletedAt?: string } & Record<
 >;
 
 type RecordFilter = {
-  id?: { eq?: string };
+  id?: { eq?: string; in?: string[] };
   deletedAt?: { is: 'NOT_NULL' };
 };
 
@@ -34,10 +35,11 @@ type FakeRequest = Record<
   { __args: { filter?: RecordFilter; id?: string; data?: unknown } }
 >;
 
-const COLLECTIONS = ['calls'] as const;
+const COLLECTIONS = ['calls', 'callParticipants'] as const;
 
 const COLLECTION_BY_CREATE_MUTATION: Record<string, string> = {
   createCall: 'calls',
+  createCallParticipants: 'callParticipants',
 };
 
 // Like Twenty's core API: records persist across runs and deleted ones match only a deletedAt filter
@@ -59,7 +61,8 @@ const createFakeCoreApiClient = () => {
 
   const matches = (record: StoredRecord, filter: RecordFilter = {}) =>
     isDefined(filter.deletedAt) === isDefined(record.deletedAt) &&
-    (!isDefined(filter.id?.eq) || record.id === filter.id.eq);
+    (!isDefined(filter.id?.eq) || record.id === filter.id.eq) &&
+    (!isDefined(filter.id?.in) || filter.id.in.includes(record.id));
 
   const assertUp = () => {
     if (outage.isDown) {
@@ -71,6 +74,19 @@ const createFakeCoreApiClient = () => {
     assertUp();
 
     const [[name, { __args }]] = Object.entries(request);
+
+    if (name === 'people') {
+      return {
+        people: {
+          edges: [],
+          pageInfo: { hasNextPage: false, endCursor: null },
+        },
+      };
+    }
+
+    if (name === 'workspaceMembers') {
+      return { workspaceMembers: { edges: [{ node: { id: 'member-john' } }] } };
+    }
 
     const nodes = [...getTableOrThrow(name).values()].filter((record) =>
       matches(record, __args.filter),
@@ -126,16 +142,18 @@ const runSync = ({
   });
 
 describe('alloSyncCallHandler', () => {
-  it('should write the call', async () => {
+  it('should write the call and its two participants', async () => {
     const fakeCoreApi = createFakeCoreApiClient();
 
     await expect(runSync({ fakeCoreApi })).resolves.toEqual({
       success: true,
       outcome: 'CREATED',
+      createdParticipantCount: 2,
     });
     expect(
       fakeCoreApi.tables.get('calls')?.has(computeAlloCallId('cll_1')),
     ).toBe(true);
+    expect(fakeCoreApi.tables.get('callParticipants')?.size).toBe(2);
   });
 
   it('should change nothing when a later attempt finds the call already written', async () => {
@@ -148,6 +166,7 @@ describe('alloSyncCallHandler', () => {
     await expect(runSync({ fakeCoreApi })).resolves.toEqual({
       success: true,
       outcome: 'UPDATED',
+      createdParticipantCount: 0,
     });
     expect([...fakeCoreApi.tables]).toEqual(snapshot);
   });

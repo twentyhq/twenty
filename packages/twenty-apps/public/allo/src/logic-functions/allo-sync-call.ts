@@ -9,7 +9,7 @@ export default defineLogicFunction({
   universalIdentifier: ALLO_SYNC_CALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'allo-sync-call',
   description:
-    'Writes a finished Allo call as a Call. Tries again later while Twenty cannot save it.',
+    'Writes a finished Allo call as a Call, with its two participants. Tries again later while Twenty cannot save it.',
   timeoutSeconds: 60,
   // enqueueJobs defaults to no retry, and this function is enqueued only that way
   retryLimit: 3,
