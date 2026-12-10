@@ -1,9 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { In, Repository } from 'typeorm';
 
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { isConnectedAccountUsableByWorkflow } from 'src/modules/workflow/common/utils/is-connected-account-usable-by-workflow.util';
 
 @Injectable()
@@ -11,6 +13,7 @@ export class WorkflowConnectedAccountAccessService {
   constructor(
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   async areConnectedAccountsUsable({
@@ -45,12 +48,25 @@ export class WorkflowConnectedAccountAccessService {
       ]),
     );
 
-    return connectedAccountIds.every((connectedAccountId) =>
+    const areAllUsable = connectedAccountIds.every((connectedAccountId) =>
       isConnectedAccountUsableByWorkflow({
         connectedAccount: connectedAccountsById.get(connectedAccountId) ?? null,
         applicationId,
         workflowCreatedByUserWorkspaceId,
       }),
+    );
+
+    if (!areAllUsable) {
+      return false;
+    }
+
+    return (
+      connectedAccounts.every(({ scope }) => scope !== 'USER') ||
+      this.settingPermissionsService.applicationHasPermissionFlag({
+        workspaceId,
+        applicationId,
+        permissionFlag: PermissionFlagType.RUN_AS_WORKSPACE_MEMBER,
+      })
     );
   }
 }

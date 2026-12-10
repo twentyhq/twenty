@@ -28,4 +28,5 @@ export const SystemPermissionFlag = {
   CONNECTED_ACCOUNTS: 'e5f63b2d-5369-5df6-8f32-a8bd9e79e653',
   PROFILE_INFORMATION: '7c13f23f-78d8-5e7d-8963-a7c8772fb4e8',
   READ_PRIVATE_CHANNELS: 'a0b3ee37-a031-50ff-8092-a3653cdfeeec',
+  RUN_AS_WORKSPACE_MEMBER: '506fcc00-c8b3-4f08-85bb-68f55a6859dc',
 } as const satisfies Record<PermissionFlagType, string>;

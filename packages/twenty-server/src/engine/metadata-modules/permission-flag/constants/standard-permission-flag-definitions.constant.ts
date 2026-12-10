@@ -160,6 +160,12 @@ const STANDARD_PERMISSION_FLAG_METADATA: Record<
       "Read the address, owner and account status of every member's channels, not their messages or events",
     icon: 'IconAt',
   },
+  [PermissionFlagType.RUN_AS_WORKSPACE_MEMBER]: {
+    label: 'Run as Workspace Member',
+    description:
+      'Run workflows bound to a personal connected account as the member who owns it',
+    icon: 'IconSpy',
+  },
 };
 
 export const STANDARD_PERMISSION_FLAG_DEFINITIONS: StandardPermissionFlagDefinition[] =

@@ -60,7 +60,7 @@ Properties are flat: nested objects and arrays are refused.
 
 `enum`, `minimum` and `maximum` are checked too. `label` and `description` document a property.
 
-An event about a connection, such as a message received by one account, declares one required `connection` property. A workflow from the workspace then has to pick a connection and only runs for that one: a personal connection of the workflow creator, or one shared with the workspace. Your own app's workflows, logic functions and agents still receive every occurrence.
+An event about a connection, such as a message received by one account, declares one required `connection` property. A workflow from the workspace then has to pick a connection and only runs for that one: a personal connection of the workflow creator, or one shared with the workspace. A personal connection also needs your app's role to grant the `RUN_AS_WORKSPACE_MEMBER` permission flag. Your own app's workflows, logic functions and agents still receive every occurrence.
 
 ## Emitting
 

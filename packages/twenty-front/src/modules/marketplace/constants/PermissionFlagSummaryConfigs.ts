@@ -147,4 +147,9 @@ export const PERMISSION_FLAG_SUMMARY_CONFIGS: Record<
     getLabel: () =>
       t`Read the address, owner and account status of members' private channels`,
   },
+  [PermissionFlagType.RUN_AS_WORKSPACE_MEMBER]: {
+    Icon: IconSpy,
+    getLabel: () =>
+      t`Run workflows bound to a member's personal account as that member`,
+  },
 };

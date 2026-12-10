@@ -27,6 +27,7 @@ import {
 } from '@/app/manifest/utils/manifest-validation-helpers';
 import { getFrontComponentWidgetAvailabilityWarnings } from '@/app/manifest/utils/get-front-component-widget-availability-warnings';
 import { getPageLayoutDeprecationWarnings } from '@/app/manifest/utils/get-page-layout-deprecation-warnings';
+import { getRunAsWorkspaceMemberWarnings } from '@/app/manifest/utils/get-run-as-workspace-member-warnings';
 import { getUnresolvedLabelIdentifierWarnings } from '@/app/manifest/utils/get-unresolved-label-identifier-warnings';
 import { validateSettingsMenuItemSlugs } from '@/app/manifest/utils/validate-settings-menu-item-slugs';
 import { validateTimelineActivityTypes } from '@/app/manifest/utils/validate-timeline-activity-types';
@@ -260,6 +261,7 @@ export const manifestValidate = (manifest: Manifest) => {
   const warnings = [
     ...getPageLayoutDeprecationWarnings(manifest),
     ...getUnresolvedLabelIdentifierWarnings(manifest),
+    ...getRunAsWorkspaceMemberWarnings(manifest),
     ...getFrontComponentWidgetAvailabilityWarnings({
       manifest,
       pageLayoutWidgets,

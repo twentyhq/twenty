@@ -471,7 +471,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
           `Step '${step.id}' of workflow '${coreWorkflow.id}' uses an account its creator cannot use`,
           WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,
           {
-            userFriendlyMessage: msg`Step "${step.name}" uses an account that is neither yours nor shared with the workspace`,
+            userFriendlyMessage: msg`Step "${step.name}" uses an account that is neither yours nor shared with the workspace, or that this app may not run as`,
           },
         );
       }

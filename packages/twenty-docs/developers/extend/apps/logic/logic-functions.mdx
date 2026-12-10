@@ -1029,7 +1029,7 @@ The row closes the side panel and opens `target`, a path inside Twenty starting 
 
 ##### Taking a connection as input
 
-A string input with `format: 'connection'` renders a picker of your app's connections, with an **Add account** row that opens your app's preferences. The step receives the picked connection's id. In a workflow from the workspace, the connection must be a personal connection of the workflow creator or one shared with the workspace. Twenty checks a picked connection when the workflow is activated, and any value, including one from a variable, before each run of the step.
+A string input with `format: 'connection'` renders a picker of your app's connections, with an **Add account** row that opens your app's preferences. The step receives the picked connection's id. In a workflow from the workspace, the connection must be a personal connection of the workflow creator or one shared with the workspace, and a personal one needs your app's role to grant `RUN_AS_WORKSPACE_MEMBER`. Twenty checks a picked connection when the workflow is activated, and any value, including one from a variable, before each run of the step. The build warns when your app role does not grant `RUN_AS_WORKSPACE_MEMBER`.
 
 ```ts
 properties: {
