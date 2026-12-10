@@ -1,3 +1,5 @@
+import { type CoreClientContent } from '../core-client-content.type';
+
 // Path the generated client imports its runtime from.
 export const RUNTIME_LIB_NAME = './runtime';
 
@@ -16,4 +18,6 @@ export interface Config {
   scalarTypes?: { [k: string]: string };
   // sort the schema lexicographically before rendering
   sortProperties?: boolean;
+  // which files to write; everything when omitted
+  content?: CoreClientContent;
 }

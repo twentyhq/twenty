@@ -33,12 +33,16 @@ export const writeClientFiles = async (
 
   await ensurePath([output], true);
 
-  const schemaGqlCtx = new RenderContext(schema, config);
-  renderSchema(schema, schemaGqlCtx);
-  await writeFileToPath(
-    [output, schemaGqlFile],
-    await schemaGqlCtx.toCode('graphql'),
-  );
+  const clientContent = config.content ?? 'full';
+
+  if (clientContent === 'full') {
+    const schemaGqlCtx = new RenderContext(schema, config);
+    renderSchema(schema, schemaGqlCtx);
+    await writeFileToPath(
+      [output, schemaGqlFile],
+      await schemaGqlCtx.toCode('graphql'),
+    );
+  }
 
   await ensurePath([output, 'runtime']);
   for (const { name, content } of RUNTIME_TEMPLATE_FILES) {
@@ -46,8 +50,11 @@ export const writeClientFiles = async (
   }
 
   const schemaTypesCtx = new RenderContext(schema, config);
-  renderResponseTypes(schema, schemaTypesCtx);
-  renderRequestTypes(schema, schemaTypesCtx);
+  // A bundle keeps only the values of this file: type guards and enum maps.
+  if (clientContent !== 'runtime') {
+    renderResponseTypes(schema, schemaTypesCtx);
+    renderRequestTypes(schema, schemaTypesCtx);
+  }
   renderTypeGuards(schema, schemaTypesCtx);
   renderEnumsMaps(schema, schemaTypesCtx);
   await writeFileToPath(
@@ -55,12 +62,17 @@ export const writeClientFiles = async (
     '// @ts-nocheck\n' + (await schemaTypesCtx.toCode('typescript')),
   );
 
-  const typeMapCtx = new RenderContext(schema, config);
-  renderTypeMap(schema, typeMapCtx);
-  await writeFileToPath(
-    [output, typeMapFileEsm],
-    `export default ${await typeMapCtx.toCode()}`,
-  );
+  // The lookup table is read at run time only, and is cast to any where used.
+  if (clientContent === 'types') {
+    await writeFileToPath([output, typeMapFileEsm], 'export default {}\n');
+  } else {
+    const typeMapCtx = new RenderContext(schema, config);
+    renderTypeMap(schema, typeMapCtx);
+    await writeFileToPath(
+      [output, typeMapFileEsm],
+      `export default ${await typeMapCtx.toCode()}`,
+    );
+  }
 
   const clientCtx = new RenderContext(schema, config);
   renderClientEsm(schema, clientCtx);
