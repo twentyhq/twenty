@@ -1,14 +1,8 @@
-import { matchPath } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getPanePathnames } from '@/pane-page/utils/getPanePathnames';
+import { getPaneRecordShowRecordIdByPanePosition } from '@/pane-page/utils/getPaneRecordShowRecordIdByPanePosition';
 
 export const getPaneRecordShowRecordIds = (pathname: string): string[] =>
-  Object.values(getPanePathnames(pathname))
-    .filter(isDefined)
-    .map(
-      (panePathname) =>
-        matchPath(AppPath.RecordShowPage, panePathname)?.params.objectRecordId,
-    )
-    .filter(isDefined);
+  Object.values(getPaneRecordShowRecordIdByPanePosition(pathname)).filter(
+    isDefined,
+  );

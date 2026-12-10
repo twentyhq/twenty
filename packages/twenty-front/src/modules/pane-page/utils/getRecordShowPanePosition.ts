@@ -1,9 +1,5 @@
-import { matchPath } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
-
 import { type PanePosition } from '@/pane-page/types/PanePosition';
-import { getPanePathnames } from '@/pane-page/utils/getPanePathnames';
+import { getPaneRecordShowRecordIdByPanePosition } from '@/pane-page/utils/getPaneRecordShowRecordIdByPanePosition';
 
 export const getRecordShowPanePosition = ({
   pathname,
@@ -12,18 +8,14 @@ export const getRecordShowPanePosition = ({
   pathname: string;
   recordId: string;
 }): PanePosition | undefined => {
-  const panePathnames = getPanePathnames(pathname);
+  const recordIdByPanePosition =
+    getPaneRecordShowRecordIdByPanePosition(pathname);
 
-  const isPaneShowingRecord = (panePathname: string | null | undefined) =>
-    isDefined(panePathname) &&
-    matchPath(AppPath.RecordShowPage, panePathname)?.params.objectRecordId ===
-      recordId;
-
-  if (isPaneShowingRecord(panePathnames.first)) {
+  if (recordIdByPanePosition.first === recordId) {
     return 'first';
   }
 
-  if (isPaneShowingRecord(panePathnames.second)) {
+  if (recordIdByPanePosition.second === recordId) {
     return 'second';
   }
 
