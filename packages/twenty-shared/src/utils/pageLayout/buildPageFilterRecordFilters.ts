@@ -9,7 +9,6 @@ import {
 } from '@/utils/filter/utils/validation-schemas/filterValueScalarSchemas';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// A select page filter offers IS / IS_NOT; multi-select fields express the same match as CONTAINS / DOES_NOT_CONTAIN.
 const MULTI_SELECT_OPERAND_BY_SELECT_OPERAND: Partial<
   Record<ViewFilterOperand, ViewFilterOperand>
 > = {

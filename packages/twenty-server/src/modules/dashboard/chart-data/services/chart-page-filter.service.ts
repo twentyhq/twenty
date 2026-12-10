@@ -1,10 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import {
-  FeatureFlagKey,
-  FieldMetadataType,
-  WidgetType,
-} from 'twenty-shared/types';
+import { FeatureFlagKey, WidgetType } from 'twenty-shared/types';
 import {
   buildPageFilterRecordFilters,
   isDefined,
@@ -15,9 +11,7 @@ import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/service
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { isFlatFieldMetadataOfTypes } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-types.util';
 import { PAGE_LAYOUT_TYPES_SUPPORTING_FILTERS } from 'src/engine/metadata-modules/flat-page-layout-filter/constants/page-layout-types-supporting-filters.constant';
 import { validatePageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
@@ -28,6 +22,7 @@ import {
   ChartDataException,
   ChartDataExceptionCode,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
+import { getPageFilterBindingOptionValues } from 'src/modules/dashboard/chart-data/utils/get-page-filter-binding-option-values.util';
 
 @Injectable()
 export class ChartPageFilterService {
@@ -192,18 +187,10 @@ export class ChartPageFilterService {
               fieldMetadataId,
               relationTargetFieldMetadataId,
               fieldType: filteredField.type,
-              optionValues: isFlatFieldMetadataOfTypes(filteredField, [
-                FieldMetadataType.SELECT,
-                FieldMetadataType.MULTI_SELECT,
-              ])
-                ? (
-                    resolveFlatFieldMetadataOptions({
-                      flatFieldMetadata: filteredField,
-                      flatFieldMetadataOptionMaps:
-                        maps.flatFieldMetadataOptionMaps,
-                    }) ?? []
-                  ).map((option) => option.value)
-                : undefined,
+              optionValues: getPageFilterBindingOptionValues({
+                filteredFlatFieldMetadata: filteredField,
+                flatFieldMetadataOptionMaps: maps.flatFieldMetadataOptionMaps,
+              }),
             },
           ];
         },

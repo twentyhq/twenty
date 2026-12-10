@@ -27,7 +27,7 @@ type DefaultValueError = Omit<FlatEntityValidationError, 'code'>;
 
 const getDateDefaultValueErrors = ({
   defaultValue: { operand, value },
-}: DefaultValueErrorsArgs): DefaultValueError[] => {
+}: Pick<DefaultValueErrorsArgs, 'defaultValue'>): DefaultValueError[] => {
   if (operand === ViewFilterOperand.IS_RELATIVE) {
     return [
       {

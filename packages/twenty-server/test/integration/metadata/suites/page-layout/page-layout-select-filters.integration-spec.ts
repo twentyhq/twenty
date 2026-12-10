@@ -256,26 +256,32 @@ describe('Page layout select filters', () => {
     let tierOptions: FieldMetadataComplexOption[];
 
     beforeEach(async () => {
-      const { data, errors } = await createOneFieldMetadata({
-        input: {
-          objectMetadataId: fixture.opportunity.objectMetadataId,
-          type: FieldMetadataType.SELECT,
-          name: 'dashboardFilterTier',
-          label: 'Dashboard filter tier',
-          isLabelSyncedWithName: false,
-          options: [
-            { label: 'Gold', value: 'GOLD', color: 'yellow', position: 0 },
-            { label: 'Silver', value: 'SILVER', color: 'gray', position: 1 },
-            { label: 'Bronze', value: 'BRONZE', color: 'orange', position: 2 },
-          ],
-        },
-        gqlFields: 'id options',
-      });
+      const { data, errors } =
+        await createOneFieldMetadata<FieldMetadataType.SELECT>({
+          input: {
+            objectMetadataId: fixture.opportunity.objectMetadataId,
+            type: FieldMetadataType.SELECT,
+            name: 'dashboardFilterTier',
+            label: 'Dashboard filter tier',
+            isLabelSyncedWithName: false,
+            options: [
+              { label: 'Gold', value: 'GOLD', color: 'yellow', position: 0 },
+              { label: 'Silver', value: 'SILVER', color: 'gray', position: 1 },
+              {
+                label: 'Bronze',
+                value: 'BRONZE',
+                color: 'orange',
+                position: 2,
+              },
+            ],
+          },
+          gqlFields: 'id options',
+        });
 
       expect(errors).toBeUndefined();
 
       tierFieldMetadataId = data.createOneField.id;
-      tierOptions = data.createOneField.options as FieldMetadataComplexOption[];
+      tierOptions = data.createOneField.options ?? [];
     });
 
     afterEach(async () => {

@@ -59,10 +59,13 @@ const buildFilter = (
   ...overrides,
 });
 
-const recompute = (
-  flatPageLayoutFilter: FlatPageLayoutFilter,
-  toOptions: FlatFieldMetadata<FieldMetadataType.SELECT>['options'],
-) =>
+const recompute = ({
+  flatPageLayoutFilter,
+  toOptions,
+}: {
+  flatPageLayoutFilter: FlatPageLayoutFilter;
+  toOptions: FlatFieldMetadata<FieldMetadataType.SELECT>['options'];
+}) =>
   recomputePageLayoutFiltersOnFlatFieldMetadataOptionsUpdate({
     fromFlatFieldMetadata,
     fromOptions: fromFlatFieldMetadata.options,
@@ -85,7 +88,12 @@ describe('recomputePageLayoutFiltersOnFlatFieldMetadataOptionsUpdate', () => {
   it('renames options and keeps "No value" in the default value', () => {
     const filter = withDefault(['', 'GOLD', 'SILVER']);
 
-    expect(recompute(filter, [{ ...GOLD, value: 'PLATINUM' }])).toEqual([
+    expect(
+      recompute({
+        flatPageLayoutFilter: filter,
+        toOptions: [{ ...GOLD, value: 'PLATINUM' }],
+      }),
+    ).toEqual([
       {
         ...filter,
         defaultValue: {
@@ -99,13 +107,18 @@ describe('recomputePageLayoutFiltersOnFlatFieldMetadataOptionsUpdate', () => {
   it('clears the default value when none of its options is left', () => {
     const filter = withDefault(['SILVER']);
 
-    expect(recompute(filter, [GOLD])).toEqual([
-      { ...filter, defaultValue: null },
-    ]);
+    expect(
+      recompute({ flatPageLayoutFilter: filter, toOptions: [GOLD] }),
+    ).toEqual([{ ...filter, defaultValue: null }]);
   });
 
   it('leaves a default value whose options did not change', () => {
-    expect(recompute(withDefault(['GOLD']), [GOLD])).toEqual([]);
+    expect(
+      recompute({
+        flatPageLayoutFilter: withDefault(['GOLD']),
+        toOptions: [GOLD],
+      }),
+    ).toEqual([]);
   });
 
   it('leaves filters on other fields', () => {
@@ -117,8 +130,11 @@ describe('recomputePageLayoutFiltersOnFlatFieldMetadataOptionsUpdate', () => {
       },
     });
 
-    expect(recompute(filter, [GOLD, { ...SILVER, value: 'STEEL' }])).toEqual(
-      [],
-    );
+    expect(
+      recompute({
+        flatPageLayoutFilter: filter,
+        toOptions: [GOLD, { ...SILVER, value: 'STEEL' }],
+      }),
+    ).toEqual([]);
   });
 });

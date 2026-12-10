@@ -28,7 +28,7 @@ const validateSourceFieldAndDefaultValue = ({
     defaultValue,
   },
   flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
-  allowsInactiveSourceField,
+  isInactiveSourceFieldAllowed,
 }: {
   flatPageLayoutFilter: Pick<
     UniversalFlatPageLayoutFilter,
@@ -38,7 +38,7 @@ const validateSourceFieldAndDefaultValue = ({
     MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'pageLayoutFilter'>,
     'flatFieldMetadataMaps' | 'flatFieldMetadataOptionMaps'
   >;
-  allowsInactiveSourceField: boolean;
+  isInactiveSourceFieldAllowed: boolean;
 }): FlatEntityValidationError[] => {
   const sourceFlatFieldMetadata = isDefined(fieldMetadataUniversalIdentifier)
     ? findFlatEntityByUniversalIdentifier({
@@ -52,7 +52,7 @@ const validateSourceFieldAndDefaultValue = ({
       type,
       fieldMetadataUniversalIdentifier,
       sourceFlatFieldMetadata,
-      allowsInactiveSourceField,
+      isInactiveSourceFieldAllowed,
     }),
     ...validatePageLayoutFilterDefaultValue({
       type,
@@ -123,7 +123,7 @@ export class FlatPageLayoutFilterValidatorService {
       ...validateSourceFieldAndDefaultValue({
         flatPageLayoutFilter,
         flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
-        allowsInactiveSourceField: false,
+        isInactiveSourceFieldAllowed: false,
       }),
     );
 
@@ -247,7 +247,7 @@ export class FlatPageLayoutFilterValidatorService {
         flatPageLayoutFilter: toFlatPageLayoutFilter,
         flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
         // A deactivated source field must not block edits that keep it.
-        allowsInactiveSourceField:
+        isInactiveSourceFieldAllowed:
           toFlatPageLayoutFilter.fieldMetadataUniversalIdentifier ===
           fromFlatPageLayoutFilter.fieldMetadataUniversalIdentifier,
       }),

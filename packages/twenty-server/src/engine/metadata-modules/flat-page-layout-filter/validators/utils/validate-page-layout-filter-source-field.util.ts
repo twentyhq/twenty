@@ -13,28 +13,30 @@ export const validatePageLayoutFilterSourceField = ({
   type,
   fieldMetadataUniversalIdentifier,
   sourceFlatFieldMetadata,
-  allowsInactiveSourceField,
+  isInactiveSourceFieldAllowed,
 }: {
   type: PageLayoutFilterType;
   fieldMetadataUniversalIdentifier: string | null;
   sourceFlatFieldMetadata: UniversalFlatFieldMetadata | undefined;
-  allowsInactiveSourceField: boolean;
+  isInactiveSourceFieldAllowed: boolean;
 }): FlatEntityValidationError[] => {
+  if (type !== 'SELECT' && isDefined(fieldMetadataUniversalIdentifier)) {
+    return [
+      {
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        message: t`A date filter cannot have a source field`,
+        userFriendlyMessage: msg`Choose the date field on each widget binding`,
+      },
+    ];
+  }
+
   if (type !== 'SELECT') {
-    return isDefined(fieldMetadataUniversalIdentifier)
-      ? [
-          {
-            code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-            message: t`A date filter cannot have a source field`,
-            userFriendlyMessage: msg`Choose the date field on each widget binding`,
-          },
-        ]
-      : [];
+    return [];
   }
 
   const isSourceFieldUsable =
     isDefined(sourceFlatFieldMetadata) &&
-    (allowsInactiveSourceField ||
+    (isInactiveSourceFieldAllowed ||
       resolveEffectiveFlatEntityProperty({
         metadataName: 'fieldMetadata',
         flatEntity: sourceFlatFieldMetadata,
