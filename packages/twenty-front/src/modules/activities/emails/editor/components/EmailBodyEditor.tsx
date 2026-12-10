@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { useStore } from 'jotai';
 import { useId, useState } from 'react';
 import {
   buildHtmlModeEmailDocument,
@@ -24,6 +25,7 @@ import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsF
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
+import { isDialogOpenedComponentState } from '@/ui/layout/dialog/states/isDialogOpenedComponentState';
 
 const EMPTY_EMAIL_BODY = JSON.stringify(EMPTY_EMAIL_DOCUMENT);
 
@@ -46,7 +48,6 @@ type EmailBodyEditorProps = Pick<
   HtmlModeVariablePicker?: VariablePickerComponent;
 };
 
-// HTML mode lives outside the rich editor: an HTML document is code with a preview, never TipTap blocks.
 export const EmailBodyEditor = ({
   defaultValue,
   onChange,
@@ -68,6 +69,7 @@ export const EmailBodyEditor = ({
   const switchToHtmlDialogId = `email-body-switch-to-html-${instanceId}`;
   const discardHtmlDialogId = `email-body-discard-html-${instanceId}`;
   const { openDialog } = useDialog();
+  const store = useStore();
   const { enqueueToast } = useToast();
   const { compileEmailDocumentHtml } = useCompileEmailDocumentHtml();
 
@@ -91,16 +93,30 @@ export const EmailBodyEditor = ({
     onChange?.(nextBody);
   };
 
+  // The dialog stays cancellable while the HTML compiles, and a cancelled switch must not land
+  const isSwitchToHtmlDialogOpen = () =>
+    store.get(
+      isDialogOpenedComponentState.atomFamily({
+        instanceId: switchToHtmlDialogId,
+      }),
+    );
+
   const handleSwitchToHtml = async () => {
     try {
       const html = await compileEmailDocumentHtml(
         isNonEmptyString(body) ? body : EMPTY_EMAIL_BODY,
       );
 
+      if (!isSwitchToHtmlDialogOpen()) {
+        return;
+      }
+
       setHtmlModeInitialView('code');
       updateBody(JSON.stringify(buildHtmlModeEmailDocument(html)));
     } catch (error) {
-      enqueueToast(getToastOptionsFromError({ error }));
+      if (isSwitchToHtmlDialogOpen()) {
+        enqueueToast(getToastOptionsFromError({ error }));
+      }
     }
   };
 

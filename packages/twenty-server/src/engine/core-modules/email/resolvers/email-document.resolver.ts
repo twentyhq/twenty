@@ -5,7 +5,7 @@ import { parseEmailDocument, parseJson } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { CompiledEmailDocumentHtmlDTO } from 'src/engine/core-modules/email/dtos/compiled-email-document-html.dto';
-import { compileOutboundEmailContent } from 'src/engine/core-modules/email/utils/compile-outbound-email-content.util';
+import { compileEmailDocumentHtmlTemplate } from 'src/engine/core-modules/email/utils/compile-email-document-html-template.util';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
@@ -29,8 +29,6 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 )
 @UsePipes(ResolverValidationPipe)
 export class EmailDocumentResolver {
-  // Variables stay as written ({{...}}), so the HTML can be edited and sent as a template.
-  // The renderer's pretty print only breaks lines at existing whitespace, so the email reads the same.
   @Query(() => CompiledEmailDocumentHtmlDTO)
   async compileEmailDocumentHtml(
     @Args('body', { type: () => String }) body: string,
@@ -43,10 +41,8 @@ export class EmailDocumentResolver {
       );
     }
 
-    const { html } = await compileOutboundEmailContent(parseResult.document, {
-      pretty: true,
-    });
-
-    return { html };
+    return {
+      html: await compileEmailDocumentHtmlTemplate(parseResult.document),
+    };
   }
 }

@@ -1,4 +1,5 @@
 import { useApolloClient } from '@apollo/client/react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { COMPILE_EMAIL_DOCUMENT_HTML } from '@/activities/emails/graphql/metadata-queries/compileEmailDocumentHtml';
 import {
@@ -19,7 +20,11 @@ export const useCompileEmailDocumentHtml = () => {
       fetchPolicy: 'no-cache',
     });
 
-    return data?.compileEmailDocumentHtml.html ?? '';
+    if (!isDefined(data)) {
+      throw new Error('compileEmailDocumentHtml returned no data');
+    }
+
+    return data.compileEmailDocumentHtml.html;
   };
 
   return { compileEmailDocumentHtml };

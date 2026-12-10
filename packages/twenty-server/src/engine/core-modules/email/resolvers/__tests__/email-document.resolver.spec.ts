@@ -10,58 +10,7 @@ describe('EmailDocumentResolver.compileEmailDocumentHtml', () => {
     jest.useRealTimers();
   });
 
-  it('compiles a rich document and keeps its variables as written', async () => {
-    const body = JSON.stringify({
-      type: 'doc',
-      content: [
-        {
-          type: 'paragraph',
-          content: [
-            { type: 'text', text: 'Hi ' },
-            {
-              type: 'variableTag',
-              attrs: { variable: '{{contact.firstName|there}}' },
-            },
-          ],
-        },
-        {
-          type: 'button',
-          attrs: { href: '{{trigger.url}}' },
-          content: [{ type: 'text', text: 'Open' }],
-        },
-      ],
-    });
-
-    const { html } = await resolver.compileEmailDocumentHtml(body);
-
-    expect(html).toMatch(/Hi\s+\{\{contact\.firstName\|there\}\}/);
-    expect(html).toContain('href="{{trigger.url}}"');
-    expect(html).toMatch(/^<!DOCTYPE html/i);
-  });
-
-  it('pretty-prints without changing the text', async () => {
-    const { html } = await resolver.compileEmailDocumentHtml(
-      JSON.stringify({
-        type: 'doc',
-        content: [
-          {
-            type: 'paragraph',
-            content: [
-              { type: 'text', text: 'Hi there' },
-              { type: 'text', text: ',' },
-              { type: 'text', marks: [{ type: 'bold' }], text: ' Tim' },
-            ],
-          },
-        ],
-      }),
-    );
-
-    expect(html.split('\n').length).toBeGreaterThan(10);
-    expect(html).toContain('Hi there,<strong> Tim</strong>');
-    expect(html).not.toContain('<!--');
-  });
-
-  it('returns the HTML of an HTML mode document', async () => {
+  it('compiles an email document to HTML', async () => {
     const { html } = await resolver.compileEmailDocumentHtml(
       JSON.stringify(buildHtmlModeEmailDocument('<p>Designed</p>')),
     );

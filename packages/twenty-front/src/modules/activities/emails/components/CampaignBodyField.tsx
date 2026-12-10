@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { useCampaignBodyState } from '@/activities/emails/hooks/useCampaignBodyState';
 import { CampaignVariablePicker } from '@/activities/emails/components/CampaignVariablePicker';
+import { CampaignEmailBodyContext } from '@/activities/emails/contexts/CampaignEmailBodyContext';
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { EmailEditorCanvas } from '@/activities/emails/editor/components/EmailEditorCanvas';
 import { CAMPAIGN_BODY_EDITOR_PROFILE } from '@/activities/emails/editor/constants/CampaignBodyEditorProfile';
@@ -36,16 +37,20 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
 
   return (
     <StyledWidgetScrollContainer onBlur={() => flush()}>
-      <EmailBodyEditor
-        key={draftResyncKey}
-        defaultValue={body}
-        onChange={setBody}
-        profile={CAMPAIGN_BODY_EDITOR_PROFILE}
-        EditorComponent={EmailEditorCanvas}
-        onEditorReady={handleEditorReady}
-        onImageUpload={uploadEmailImage}
-        HtmlModeVariablePicker={CampaignVariablePicker}
-      />
+      <CampaignEmailBodyContext.Provider
+        value={{ campaignId: campaign.id, body }}
+      >
+        <EmailBodyEditor
+          key={draftResyncKey}
+          defaultValue={body}
+          onChange={setBody}
+          profile={CAMPAIGN_BODY_EDITOR_PROFILE}
+          EditorComponent={EmailEditorCanvas}
+          onEditorReady={handleEditorReady}
+          onImageUpload={uploadEmailImage}
+          HtmlModeVariablePicker={CampaignVariablePicker}
+        />
+      </CampaignEmailBodyContext.Provider>
     </StyledWidgetScrollContainer>
   );
 };
