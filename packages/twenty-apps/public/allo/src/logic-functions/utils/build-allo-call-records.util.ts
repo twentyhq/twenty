@@ -5,9 +5,12 @@ import { ALLO_RESULT_TO_CALL_STATUS } from 'src/constants/allo-result-to-call-st
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import {
   type CallDirection,
+  type CallParticipantRecord,
   type CallStatus,
   type CallSyncFields,
 } from 'src/logic-functions/types/call-sync-fields.type';
+import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
+import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 
@@ -60,6 +63,55 @@ const getCallStatus = (
   return 'NO_ANSWER';
 };
 
+// Same +digits form as the server's canonicalizePersonHandle, so handles match people
+const normalizePhoneHandle = (phoneNumber: string | null): string | null => {
+  const digits = getPhoneDigits(phoneNumber);
+
+  return isNonEmptyString(digits) ? `+${digits}` : null;
+};
+
+export const getAlloCallExternalParty = (
+  call: AlloCallCompletedEvent,
+): { number: string | null; name: string | null } =>
+  getCallDirection(call) === 'OUTBOUND'
+    ? { number: call.toNumber, name: call.toName }
+    : { number: call.fromNumber, name: call.fromName };
+
+export const buildAlloCallParticipants = ({
+  call,
+  callId,
+  personId,
+  workspaceMemberId,
+}: {
+  call: AlloCallCompletedEvent;
+  callId: string;
+  personId: string | null;
+  workspaceMemberId: string | null;
+}): CallParticipantRecord[] => {
+  const externalSide = { personId, workspaceMemberId: null };
+  const teammateSide = { personId: null, workspaceMemberId };
+  const isOutbound = getCallDirection(call) === 'OUTBOUND';
+
+  return [
+    {
+      id: computeAlloRecordId(`call-participant:${call.id}:FROM`),
+      callId,
+      role: 'FROM',
+      handle: normalizePhoneHandle(call.fromNumber),
+      displayName: call.fromName,
+      ...(isOutbound ? teammateSide : externalSide),
+    },
+    {
+      id: computeAlloRecordId(`call-participant:${call.id}:TO`),
+      callId,
+      role: 'TO',
+      handle: normalizePhoneHandle(call.toNumber),
+      displayName: call.toName,
+      ...(isOutbound ? externalSide : teammateSide),
+    },
+  ];
+};
+
 export const buildAlloCallSyncFields = ({
   call,
   applicationId,
@@ -73,10 +125,7 @@ export const buildAlloCallSyncFields = ({
     startedAt,
     lengthInMinutes: call.lengthInMinutes,
   });
-  const externalParty =
-    direction === 'OUTBOUND'
-      ? { number: call.toNumber, name: call.toName }
-      : { number: call.fromNumber, name: call.fromName };
+  const externalParty = getAlloCallExternalParty(call);
 
   return {
     title: `Call with ${externalParty.name ?? externalParty.number ?? 'unknown number'}`,
