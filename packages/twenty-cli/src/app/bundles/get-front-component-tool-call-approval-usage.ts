@@ -33,7 +33,6 @@ export const getFrontComponentToolCallApprovalUsage = async ({
         sources,
         exportName: 'useToolCallApproval',
         moduleSpecifiers: ['twenty-sdk/front-component'],
-        usage: 'call',
       }),
       usesApprovalCard: doSourcesUseNamedExport({
         sources,
@@ -43,7 +42,6 @@ export const getFrontComponentToolCallApprovalUsage = async ({
           'twenty-ui/components',
           'twenty-ui/components/feedback',
         ],
-        usage: 'render',
       }),
     });
   }

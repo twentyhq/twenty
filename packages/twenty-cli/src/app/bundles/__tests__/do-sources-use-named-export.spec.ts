@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { doSourcesUseNamedExport } from '@/app/bundles/do-sources-use-named-export';
 
-const rendersApprovalCard = (
+const usesApprovalCard = (
   ...sources: (string | { filePath: string; fileContent: string })[]
 ) =>
   doSourcesUseNamedExport({
@@ -17,19 +17,17 @@ const rendersApprovalCard = (
       'twenty-ui/components',
       'twenty-ui/components/feedback',
     ],
-    usage: 'render',
   });
 
-const callsToolCallApproval = (fileContent: string) =>
+const usesToolCallApproval = (fileContent: string) =>
   doSourcesUseNamedExport({
     sources: [{ filePath: 'card.tsx', fileContent }],
     exportName: 'useToolCallApproval',
     moduleSpecifiers: ['twenty-sdk/front-component'],
-    usage: 'call',
   });
 
 describe('doSourcesUseNamedExport', () => {
-  describe('render', () => {
+  describe('a component', () => {
     it.each([
       [
         'a card rendered in JSX',
@@ -53,6 +51,14 @@ describe('doSourcesUseNamedExport', () => {
         ],
       ],
       [
+        'a card destructured from a namespace import',
+        [
+          `import * as Feedback from 'twenty-ui/components/feedback';
+           const { ApprovalCard } = Feedback;
+           export const Card = () => <ApprovalCard title="Book" />;`,
+        ],
+      ],
+      [
         'a card from the package root',
         [
           `import { ApprovalCard } from 'twenty-ui';
@@ -65,6 +71,48 @@ describe('doSourcesUseNamedExport', () => {
           `import { createElement } from 'react';
            import { ApprovalCard } from 'twenty-ui/components/feedback';
            export const Card = () => createElement(ApprovalCard, { title: 'Book' });`,
+        ],
+      ],
+      [
+        'a card passed to a renamed createElement',
+        [
+          `import { createElement as h } from 'react';
+           import { ApprovalCard } from 'twenty-ui/components/feedback';
+           export const Card = () => h(ApprovalCard, { title: 'Book' });`,
+        ],
+      ],
+      [
+        'a styled card',
+        [
+          `import { styled } from '@linaria/react';
+           import { ApprovalCard } from 'twenty-ui/components/feedback';
+           const StyledCard = styled(ApprovalCard)\`margin: 0;\`;
+           export const Card = () => <StyledCard title="Book" />;`,
+        ],
+      ],
+      [
+        'a memoized card',
+        [
+          `import { memo } from 'react';
+           import { ApprovalCard } from 'twenty-ui/components/feedback';
+           const MemoizedCard = memo(ApprovalCard);
+           export const Card = () => <MemoizedCard title="Book" />;`,
+        ],
+      ],
+      [
+        'a card renamed by a local constant',
+        [
+          `import { ApprovalCard } from 'twenty-ui/components/feedback';
+           const BookingCard = ApprovalCard;
+           export const Card = () => <BookingCard title="Book" />;`,
+        ],
+      ],
+      [
+        'a card picked from a component map',
+        [
+          `import { ApprovalCard } from 'twenty-ui/components/feedback';
+           const CARDS = { approval: ApprovalCard };
+           export const Card = ({ kind }) => { const Picked = CARDS[kind]; return <Picked title="Book" />; };`,
         ],
       ],
       [
@@ -94,6 +142,15 @@ describe('doSourcesUseNamedExport', () => {
         ],
       ],
       [
+        'a card renamed by two local barrels in a row',
+        [
+          `import { BookingCard } from './cards';
+           export const Card = () => <BookingCard title="Book" />;`,
+          `export { BaseCard as BookingCard } from './ui';`,
+          `export { ApprovalCard as BaseCard } from 'twenty-ui/components/feedback';`,
+        ],
+      ],
+      [
         'a card from a local barrel exporting the whole module',
         [
           `export * from 'twenty-ui/components/feedback';`,
@@ -101,8 +158,16 @@ describe('doSourcesUseNamedExport', () => {
            export const Card = () => <Ui.ApprovalCard title="Book" />;`,
         ],
       ],
+      [
+        'a card from a local barrel exporting the module as a namespace',
+        [
+          `export * as Feedback from 'twenty-ui/components/feedback';`,
+          `import { Feedback } from './ui';
+           export const Card = () => <Feedback.ApprovalCard title="Book" />;`,
+        ],
+      ],
     ])('accepts %s', (_case, sources) => {
-      expect(rendersApprovalCard(...sources)).toBe(true);
+      expect(usesApprovalCard(...sources)).toBe(true);
     });
 
     it.each([
@@ -114,16 +179,16 @@ describe('doSourcesUseNamedExport', () => {
         ],
       ],
       [
-        'a card referenced but never rendered',
-        [
-          `import { ApprovalCard } from 'twenty-ui/components/feedback';
-           export const cards = [ApprovalCard];`,
-        ],
-      ],
-      [
         'a type-only import',
         [
           `import { type ApprovalCard } from 'twenty-ui/components/feedback';
+           export type CardProps = Parameters<typeof ApprovalCard>[0];`,
+        ],
+      ],
+      [
+        'an import used only as a type',
+        [
+          `import { ApprovalCard } from 'twenty-ui/components/feedback';
            export type CardProps = Parameters<typeof ApprovalCard>[0];`,
         ],
       ],
@@ -132,6 +197,13 @@ describe('doSourcesUseNamedExport', () => {
         [
           `import { ApprovalCard } from './approval-card';
            export const Card = () => <ApprovalCard />;`,
+        ],
+      ],
+      [
+        'a prop or a key of the same name',
+        [
+          `import { ApprovalCard } from 'twenty-ui/components/feedback';
+           export const Card = (props) => <Row ApprovalCard={props.ApprovalCard} labels={{ ApprovalCard: 'Book' }} />;`,
         ],
       ],
       [
@@ -149,11 +221,11 @@ describe('doSourcesUseNamedExport', () => {
         ],
       ],
       [
-        'a local barrel whose card is never rendered',
+        'a local barrel whose card is never imported',
         [
-          `export { ApprovalCard } from 'twenty-ui/components/feedback';`,
-          `import { ApprovalCard } from './ui';
-           export const Card = () => <div>{String(ApprovalCard)}</div>;`,
+          `export * from 'twenty-ui/components/feedback';`,
+          `import { Callout } from './ui';
+           export const Card = () => <Callout title="Book" />;`,
         ],
       ],
       [
@@ -161,12 +233,12 @@ describe('doSourcesUseNamedExport', () => {
         [`export const Card = () => null;`],
       ],
     ])('rejects %s', (_case, sources) => {
-      expect(rendersApprovalCard(...sources)).toBe(false);
+      expect(usesApprovalCard(...sources)).toBe(false);
     });
 
     it('reads a plain TypeScript file', () => {
       expect(
-        rendersApprovalCard({
+        usesApprovalCard({
           filePath: 'card.ts',
           fileContent: `import { createElement } from 'react';
             import { ApprovalCard } from 'twenty-ui/components/feedback';
@@ -176,7 +248,7 @@ describe('doSourcesUseNamedExport', () => {
     });
   });
 
-  describe('call', () => {
+  describe('a hook', () => {
     it.each([
       [
         'a called hook',
@@ -189,12 +261,24 @@ describe('doSourcesUseNamedExport', () => {
          export const Card = () => { useApproval(); return null; };`,
       ],
       [
+        'a hook renamed by a local constant',
+        `import { useToolCallApproval } from 'twenty-sdk/front-component';
+         const useApproval = useToolCallApproval;
+         export const Card = () => { useApproval(); return null; };`,
+      ],
+      [
         'a hook from a namespace import',
         `import * as Sdk from 'twenty-sdk/front-component';
          export const Card = () => { Sdk.useToolCallApproval(); return null; };`,
       ],
+      [
+        'a hook kept in an object',
+        `import { useToolCallApproval } from 'twenty-sdk/front-component';
+         const hooks = { useToolCallApproval };
+         export const Card = () => { hooks.useToolCallApproval(); return null; };`,
+      ],
     ])('accepts %s', (_case, fileContent) => {
-      expect(callsToolCallApproval(fileContent)).toBe(true);
+      expect(usesToolCallApproval(fileContent)).toBe(true);
     });
 
     it.each([
@@ -204,17 +288,17 @@ describe('doSourcesUseNamedExport', () => {
          export const Card = () => null;`,
       ],
       [
-        'a hook referenced but never called',
-        `import { useToolCallApproval } from 'twenty-sdk/front-component';
-         export const hooks = { useToolCallApproval };`,
-      ],
-      [
         'a type-only import',
         `import { type useToolCallApproval } from 'twenty-sdk/front-component';
          export type Approval = ReturnType<typeof useToolCallApproval>;`,
       ],
+      [
+        'a hook of the same name from another module',
+        `import { useToolCallApproval } from './use-tool-call-approval';
+         export const Card = () => { useToolCallApproval(); return null; };`,
+      ],
     ])('rejects %s', (_case, fileContent) => {
-      expect(callsToolCallApproval(fileContent)).toBe(false);
+      expect(usesToolCallApproval(fileContent)).toBe(false);
     });
   });
 });
