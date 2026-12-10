@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { recordIndexSelectableRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexSelectableRecordIdsComponentSelector';
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
+import { getNewlyLoadedSelectableRecordIds } from '@/object-record/record-selection/utils/getNewlyLoadedSelectableRecordIds';
 import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
 import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
@@ -40,16 +41,14 @@ export const useSelectNewlyLoadedRecordsWhenAllSelected = (
         return;
       }
 
-      const previousRecordIdSet = new Set(previousRecordIds);
-      const selectableRecordIdSet = new Set(store.get(selectableRecordIds));
+      const newlyLoadedSelectableRecordIds = getNewlyLoadedSelectableRecordIds({
+        previousRecordIds,
+        loadedRecordIds,
+        selectableRecordIds: store.get(selectableRecordIds),
+      });
 
-      for (const recordId of loadedRecordIds) {
-        if (
-          !previousRecordIdSet.has(recordId) &&
-          selectableRecordIdSet.has(recordId)
-        ) {
-          store.set(isRecordSelectedFamilyState(recordId), true);
-        }
+      for (const recordId of newlyLoadedSelectableRecordIds) {
+        store.set(isRecordSelectedFamilyState(recordId), true);
       }
     },
     [
