@@ -1431,11 +1431,6 @@ msgstr "{selectedCount, plural, one {Reîncearcă {selectedCount} loc de muncă}
 msgid "{selectedCount} records selected · {skippedCount} records skipped"
 msgstr "{selectedCount} înregistrări selectate · {skippedCount} înregistrări omise"
 
-#. js-lingui-id: saqVE2
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "{selectedCount} selected"
-msgstr "{selectedCount} selectate"
-
 #. js-lingui-id: px4Svg
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 msgid "{selectedOptionCount} options"
@@ -5529,12 +5524,12 @@ msgid "Backups"
 msgstr "Copii de siguranță"
 
 #. js-lingui-id: puOJ0l
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Badge"
 msgstr "Insignă"
 
 #. js-lingui-id: JSffYc
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Badge for {label}"
 msgstr "Insignă pentru {label}"
 
@@ -6638,11 +6633,6 @@ msgstr "Schimbă tema la cea a sistemului"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "Modificați locul în care furnizorii de IA procesează solicitările și ce păstrează"
 
-#. js-lingui-id: cNsIJf
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
-msgid "Changed"
-msgstr "Modificat"
-
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
@@ -7014,6 +7004,11 @@ msgstr "Alege culoarea pictogramei"
 msgid "Choose plan"
 msgstr "Alegeți un plan"
 
+#. js-lingui-id: q6J+Ve
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
+msgstr ""
+
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 msgid "Choose the default currency that will apply"
@@ -7070,7 +7065,7 @@ msgid "Choose when you are available and which calendar sends invitations."
 msgstr "Alege când ești disponibil și ce calendar trimite invitațiile."
 
 #. js-lingui-id: kTDEu6
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Choose where records open by default. Some objects may use a workspace setting"
 msgstr "Alegeți unde se deschid în mod implicit înregistrările. Unele obiecte pot folosi o setare a spațiului de lucru"
 
@@ -7204,7 +7199,6 @@ msgid "Clear search, go back, or close"
 msgstr "Șterge căutarea, întoarce-te sau închide"
 
 #. js-lingui-id: FBIuPX
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxSelectionPane.tsx
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
 msgid "Clear selection"
@@ -7941,7 +7935,7 @@ msgid "Configure CalDAV settings to sync your calendar events."
 msgstr "Configurați setările CalDAV pentru a sincroniza evenimentele calendarului."
 
 #. js-lingui-id: ahqAfe
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Configure date, time, number, timezone, and calendar start day"
 msgstr "Configurați data, ora, numărul, fusul orar și ziua de început a calendarului"
 
@@ -11542,7 +11536,6 @@ msgstr "Nu importați evenimentele marcate ca private"
 
 #. js-lingui-id: DPfwMq
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
@@ -13701,7 +13694,6 @@ msgstr "Body al răspunsului așteptat"
 
 #. js-lingui-id: bKBhgb
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
-#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Experience"
 msgstr "Experiență"
 
@@ -15552,6 +15544,7 @@ msgstr "Gemini CLI"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -15671,10 +15664,10 @@ msgstr "Obțineți Organizație"
 msgid "Get Organization Key"
 msgstr "Obțineți cheia Organizație"
 
-#. js-lingui-id: KM2jCC
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
-msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr "Primește notificări push pe acest dispozitiv atunci când nu te uiți la Twenty. Opțiunile de mai jos se aplică pe fiecare dispozitiv"
+#. js-lingui-id: tSEBGq
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Get push notifications on this device when you are not looking at Twenty"
+msgstr ""
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -16949,6 +16942,7 @@ msgstr "Opțiuni pentru abilitatea inactivă"
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
 msgstr "Inbox"
 
@@ -18032,7 +18026,7 @@ msgstr "Etichete și text în alte limbi"
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Language"
 msgstr "Limbă"
 
@@ -19551,11 +19545,6 @@ msgstr "Selectat manual pentru acest mod."
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Margin"
 msgstr "Margine"
-
-#. js-lingui-id: SYhBoR
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Mark all done"
-msgstr "Marchează toate ca realizate"
 
 #. js-lingui-id: yYix7P
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsGeneral.ts
@@ -22595,10 +22584,10 @@ msgstr "Nu există nimic de sugerat aici."
 
 #. js-lingui-id: iDNBZe
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/components/AppToaster.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Notifications"
 msgstr "Notificări"
 
@@ -22623,7 +22612,7 @@ msgid "Notified within 72 hours"
 msgstr "Notificat în termen de 72 de ore"
 
 #. js-lingui-id: ygLx+D
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Notify me about"
 msgstr "Notifică-mă despre"
 
@@ -24385,11 +24374,6 @@ msgstr "Alege o înregistrare {0}"
 msgid "Pick a color"
 msgstr "Alegeți o culoare"
 
-#. js-lingui-id: B8mlc2
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Pick a date"
-msgstr "Alegeți o dată"
-
 #. js-lingui-id: T1yaeQ
 #: src/modules/activities/emails/utils/buildCampaignDeliveryHint.ts
 msgid "Pick a send time in the future."
@@ -25160,14 +25144,19 @@ msgid "Purple"
 msgstr "Mov"
 
 #. js-lingui-id: uO9WLl
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push"
 msgstr "Trimite"
 
 #. js-lingui-id: n6H6v/
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push for {label}"
 msgstr "Push pentru {label}"
+
+#. js-lingui-id: SZJG6+
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Push notifications"
+msgstr ""
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -26546,7 +26535,6 @@ msgstr "Linkurile de instalare Replit necesită un URL MCP HTTPS."
 
 #. js-lingui-id: ImOQa9
 #: src/modules/ai-chat/messages/components/AiChatMessageActions.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
@@ -26716,11 +26704,6 @@ msgstr "Resetează la {AGENT_CHAT_ASSISTANT_NAME}"
 msgid "Reset to default"
 msgstr "Resetați la implicit"
 
-#. js-lingui-id: cdQnFM
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Reset to defaults"
-msgstr "Resetează la valorile implicite"
-
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Reset variable"
@@ -26785,11 +26768,6 @@ msgstr "Tip de resursă"
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 msgid "Resources"
 msgstr "Resurse"
-
-#. js-lingui-id: qrqIfV
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
-msgid "Respond to request"
-msgstr "Răspunde la solicitare"
 
 #. js-lingui-id: ZlCDf+
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -27487,7 +27465,7 @@ msgstr "Creează structura unei aplicații, înregistreaz-o în acest spațiu de
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Scale"
 msgstr "Scalare"
 
@@ -28689,7 +28667,7 @@ msgid "Select workspace members"
 msgstr "Selectează membri ai spațiului de lucru"
 
 #. js-lingui-id: 7c7atJ
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Select your language and adjust the size of the interface"
 msgstr "Selectează limba și ajustează dimensiunea interfeței"
 
@@ -28699,11 +28677,6 @@ msgstr "Selectează limba și ajustează dimensiunea interfeței"
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Selected"
 msgstr "Selectat"
-
-#. js-lingui-id: CRzfBf
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Selected chats"
-msgstr "Conversații selectate"
 
 #. js-lingui-id: AM0pWl
 #: src/modules/settings/components/__stories__/SettingsRadioCards.stories.tsx
@@ -29204,8 +29177,6 @@ msgid "Shape, color, face"
 msgstr "Formă, culoare, față"
 
 #. js-lingui-id: Z8lGw6
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
 msgid "Share"
@@ -29643,7 +29614,7 @@ msgid "Size"
 msgstr "Dimensiune"
 
 #. js-lingui-id: UHXOrH
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Size of the interface, or the workspace default"
 msgstr "Dimensiunea interfeței sau cea implicită a spațiului de lucru"
 
@@ -29804,18 +29775,11 @@ msgid "snippet"
 msgstr "fragment"
 
 #. js-lingui-id: 7+i6oV
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
 #: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
 msgid "Snooze"
 msgstr "Amână"
-
-#. js-lingui-id: aqkwib
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Snooze chat"
-msgstr "Amână conversația"
 
 #. js-lingui-id: xKw3A1
 #: src/modules/ai-chat/threads/components/AiChatThreadActivityTime.tsx
@@ -29884,11 +29848,6 @@ msgstr "Unele înregistrări"
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Some selected calendars are no longer available."
 msgstr "Unele calendare selectate nu mai sunt disponibile."
-
-#. js-lingui-id: 2c+W2z
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Someone replies"
-msgstr "Când răspunde cineva"
 
 #. js-lingui-id: nwtY4N
 #: src/modules/object-core/components/CoreObjectIndexPageLayout.tsx
@@ -34650,7 +34609,7 @@ msgid "Used a tool"
 msgstr "A utilizat un instrument"
 
 #. js-lingui-id: bWCdIw
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Used across the interface for you"
 msgstr "Folosită în întreaga interfață pentru tine"
 
@@ -35712,11 +35671,6 @@ msgstr "WhatsApp"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionLogicalOperatorCell.tsx
 msgid "When"
 msgstr "Când"
-
-#. js-lingui-id: 8ssTdk
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "When {assistantName} finishes"
-msgstr "Când {assistantName} finalizează"
 
 #. js-lingui-id: m7GziZ
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts

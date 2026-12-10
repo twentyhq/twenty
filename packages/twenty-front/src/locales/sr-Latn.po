@@ -1431,11 +1431,6 @@ msgstr "{selectedCount, plural, one {Ponovi {selectedCount} posao} few {Ponovi {
 msgid "{selectedCount} records selected · {skippedCount} records skipped"
 msgstr "Izabrano zapisa: {selectedCount} · preskočeno zapisa: {skippedCount}"
 
-#. js-lingui-id: saqVE2
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "{selectedCount} selected"
-msgstr "{selectedCount} izabrano"
-
 #. js-lingui-id: px4Svg
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 msgid "{selectedOptionCount} options"
@@ -5529,12 +5524,12 @@ msgid "Backups"
 msgstr "Rezervne kopije"
 
 #. js-lingui-id: puOJ0l
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Badge"
 msgstr "Oznaka"
 
 #. js-lingui-id: JSffYc
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Badge for {label}"
 msgstr "Oznaka za {label}"
 
@@ -6638,11 +6633,6 @@ msgstr "Promeni temu u sistemsku"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "Promenite gde dobavljači AI-ja obrađuju zahteve i šta čuvaju"
 
-#. js-lingui-id: cNsIJf
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
-msgid "Changed"
-msgstr "Izmenjeno"
-
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
@@ -7014,6 +7004,11 @@ msgstr "Izaberi boju ikone"
 msgid "Choose plan"
 msgstr "Izaberite plan"
 
+#. js-lingui-id: q6J+Ve
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
+msgstr ""
+
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 msgid "Choose the default currency that will apply"
@@ -7070,7 +7065,7 @@ msgid "Choose when you are available and which calendar sends invitations."
 msgstr "Izaberite kada ste dostupni i koji kalendar šalje pozivnice."
 
 #. js-lingui-id: kTDEu6
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Choose where records open by default. Some objects may use a workspace setting"
 msgstr "Izaberite gde se zapisi podrazumevano otvaraju. Neki objekti mogu da koriste podešavanje radnog prostora"
 
@@ -7204,7 +7199,6 @@ msgid "Clear search, go back, or close"
 msgstr "Obrišite pretragu, vratite se nazad ili zatvorite"
 
 #. js-lingui-id: FBIuPX
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxSelectionPane.tsx
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
 msgid "Clear selection"
@@ -7941,7 +7935,7 @@ msgid "Configure CalDAV settings to sync your calendar events."
 msgstr "Konfigurišite CalDAV podešavanja za sinhronizaciju događaja u kalendaru."
 
 #. js-lingui-id: ahqAfe
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Configure date, time, number, timezone, and calendar start day"
 msgstr "Konfiguriši datum, vreme, broj, vremenska zona i početak kalendara"
 
@@ -11542,7 +11536,6 @@ msgstr "Ne uvozi događaje označene kao privatne"
 
 #. js-lingui-id: DPfwMq
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
@@ -13701,7 +13694,6 @@ msgstr "Očekivano telo odgovora"
 
 #. js-lingui-id: bKBhgb
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
-#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Experience"
 msgstr "Iskustvo"
 
@@ -15552,6 +15544,7 @@ msgstr "Gemini CLI"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -15671,10 +15664,10 @@ msgstr "Preuzmite Organizaciju"
 msgid "Get Organization Key"
 msgstr "Preuzmite ključ za organizaciju"
 
-#. js-lingui-id: KM2jCC
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
-msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr "Primajte push obaveštenja na ovom uređaju kada ne gledate Twenty. Vaši izbori u nastavku primenjuju se na svaki uređaj"
+#. js-lingui-id: tSEBGq
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Get push notifications on this device when you are not looking at Twenty"
+msgstr ""
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -16949,6 +16942,7 @@ msgstr "Opcije neaktivne veštine"
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
 msgstr "Prijemno sanduče"
 
@@ -18032,7 +18026,7 @@ msgstr "Oznake i tekst na drugim jezicima"
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Language"
 msgstr "Jezik"
 
@@ -19551,11 +19545,6 @@ msgstr "Ručno izabrano za ovaj režim."
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Margin"
 msgstr "Margina"
-
-#. js-lingui-id: SYhBoR
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Mark all done"
-msgstr "Označi sve kao završeno"
 
 #. js-lingui-id: yYix7P
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsGeneral.ts
@@ -22595,10 +22584,10 @@ msgstr "Ovde nema ničega za predlaganje."
 
 #. js-lingui-id: iDNBZe
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/components/AppToaster.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Notifications"
 msgstr "Obaveštenja"
 
@@ -22623,7 +22612,7 @@ msgid "Notified within 72 hours"
 msgstr "Obaveštenje u roku od 72 sata"
 
 #. js-lingui-id: ygLx+D
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Notify me about"
 msgstr "Obavesti me o"
 
@@ -24385,11 +24374,6 @@ msgstr "Izaberite zapis za {0}"
 msgid "Pick a color"
 msgstr "Izaberite boju"
 
-#. js-lingui-id: B8mlc2
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Pick a date"
-msgstr "Izaberite datum"
-
 #. js-lingui-id: T1yaeQ
 #: src/modules/activities/emails/utils/buildCampaignDeliveryHint.ts
 msgid "Pick a send time in the future."
@@ -25160,14 +25144,19 @@ msgid "Purple"
 msgstr "Ljubičasta"
 
 #. js-lingui-id: uO9WLl
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push"
 msgstr "Slanje"
 
 #. js-lingui-id: n6H6v/
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push for {label}"
 msgstr "Push za {label}"
+
+#. js-lingui-id: SZJG6+
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Push notifications"
+msgstr ""
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -26546,7 +26535,6 @@ msgstr "Replit linkovi za instalaciju zahtevaju HTTPS MCP URL."
 
 #. js-lingui-id: ImOQa9
 #: src/modules/ai-chat/messages/components/AiChatMessageActions.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
@@ -26716,11 +26704,6 @@ msgstr "Vrati na {AGENT_CHAT_ASSISTANT_NAME}"
 msgid "Reset to default"
 msgstr "Vrati na podrazumevano"
 
-#. js-lingui-id: cdQnFM
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Reset to defaults"
-msgstr "Vrati na podrazumevana podešavanja"
-
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Reset variable"
@@ -26785,11 +26768,6 @@ msgstr "Tip resursa"
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 msgid "Resources"
 msgstr "რესურსები"
-
-#. js-lingui-id: qrqIfV
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
-msgid "Respond to request"
-msgstr "Odgovori na zahtev"
 
 #. js-lingui-id: ZlCDf+
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -27487,7 +27465,7 @@ msgstr "Napravite osnovu aplikacije, registrujte je u ovom radnom prostoru i sin
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Scale"
 msgstr "Veličina interfejsa"
 
@@ -28689,7 +28667,7 @@ msgid "Select workspace members"
 msgstr "Izaberite članove radnog prostora"
 
 #. js-lingui-id: 7c7atJ
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Select your language and adjust the size of the interface"
 msgstr "Izaberite jezik i podesite veličinu interfejsa"
 
@@ -28699,11 +28677,6 @@ msgstr "Izaberite jezik i podesite veličinu interfejsa"
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Selected"
 msgstr "Izabrano"
-
-#. js-lingui-id: CRzfBf
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Selected chats"
-msgstr "Izabrani četovi"
 
 #. js-lingui-id: AM0pWl
 #: src/modules/settings/components/__stories__/SettingsRadioCards.stories.tsx
@@ -29204,8 +29177,6 @@ msgid "Shape, color, face"
 msgstr "Oblik, boja, lice"
 
 #. js-lingui-id: Z8lGw6
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
 msgid "Share"
@@ -29643,7 +29614,7 @@ msgid "Size"
 msgstr "Veličina"
 
 #. js-lingui-id: UHXOrH
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Size of the interface, or the workspace default"
 msgstr "Veličina interfejsa ili podrazumevana veličina radnog prostora"
 
@@ -29804,18 +29775,11 @@ msgid "snippet"
 msgstr "isečak"
 
 #. js-lingui-id: 7+i6oV
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
 #: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
 msgid "Snooze"
 msgstr "Odloži"
-
-#. js-lingui-id: aqkwib
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Snooze chat"
-msgstr "Odloži čet"
 
 #. js-lingui-id: xKw3A1
 #: src/modules/ai-chat/threads/components/AiChatThreadActivityTime.tsx
@@ -29884,11 +29848,6 @@ msgstr "Neki zapisi"
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Some selected calendars are no longer available."
 msgstr "Neki izabrani kalendari više nisu dostupni."
-
-#. js-lingui-id: 2c+W2z
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Someone replies"
-msgstr "Neko odgovori"
 
 #. js-lingui-id: nwtY4N
 #: src/modules/object-core/components/CoreObjectIndexPageLayout.tsx
@@ -34650,7 +34609,7 @@ msgid "Used a tool"
 msgstr "Koristio/la je alat"
 
 #. js-lingui-id: bWCdIw
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Used across the interface for you"
 msgstr "Koristi se u celom interfejsu za vas"
 
@@ -35712,11 +35671,6 @@ msgstr "Whatsapp"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionLogicalOperatorCell.tsx
 msgid "When"
 msgstr "Kada"
-
-#. js-lingui-id: 8ssTdk
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "When {assistantName} finishes"
-msgstr "Kada {assistantName} završi"
 
 #. js-lingui-id: m7GziZ
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts

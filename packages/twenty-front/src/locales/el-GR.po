@@ -1431,11 +1431,6 @@ msgstr "{selectedCount, plural, one {Επανάληψη {selectedCount} Εργα
 msgid "{selectedCount} records selected · {skippedCount} records skipped"
 msgstr "Επιλέχθηκαν {selectedCount} εγγραφές · Παραλείφθηκαν {skippedCount} εγγραφές"
 
-#. js-lingui-id: saqVE2
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "{selectedCount} selected"
-msgstr "{selectedCount} επιλεγμένα"
-
 #. js-lingui-id: px4Svg
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 msgid "{selectedOptionCount} options"
@@ -5529,12 +5524,12 @@ msgid "Backups"
 msgstr "Αντίγραφα ασφαλείας"
 
 #. js-lingui-id: puOJ0l
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Badge"
 msgstr "Σήμα"
 
 #. js-lingui-id: JSffYc
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Badge for {label}"
 msgstr "Σήμα για {label}"
 
@@ -6638,11 +6633,6 @@ msgstr "Αλλαγή θέματος σε σύστημα"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "Αλλάξτε πού οι πάροχοι AI επεξεργάζονται τα αιτήματά σας και τι διατηρούν"
 
-#. js-lingui-id: cNsIJf
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
-msgid "Changed"
-msgstr "Άλλαξε"
-
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
@@ -7014,6 +7004,11 @@ msgstr "Επιλογή χρώματος εικονιδίου"
 msgid "Choose plan"
 msgstr "Επιλογή πλάνου"
 
+#. js-lingui-id: q6J+Ve
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
+msgstr ""
+
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 msgid "Choose the default currency that will apply"
@@ -7070,7 +7065,7 @@ msgid "Choose when you are available and which calendar sends invitations."
 msgstr "Επιλέξτε πότε είστε διαθέσιμοι και ποιο ημερολόγιο στέλνει προσκλήσεις."
 
 #. js-lingui-id: kTDEu6
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Choose where records open by default. Some objects may use a workspace setting"
 msgstr "Επιλέξτε πού θα ανοίγουν από προεπιλογή οι εγγραφές. Ορισμένα αντικείμενα ενδέχεται να χρησιμοποιούν μια ρύθμιση χώρου εργασίας"
 
@@ -7204,7 +7199,6 @@ msgid "Clear search, go back, or close"
 msgstr "Εκκαθάριση αναζήτησης, επιστροφή ή κλείσιμο"
 
 #. js-lingui-id: FBIuPX
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxSelectionPane.tsx
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
 msgid "Clear selection"
@@ -7941,7 +7935,7 @@ msgid "Configure CalDAV settings to sync your calendar events."
 msgstr "Ρυθμίστε τις παραμέτρους του CalDAV για συγχρονισμό των γεγονότων του ημερολογίου σας."
 
 #. js-lingui-id: ahqAfe
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Configure date, time, number, timezone, and calendar start day"
 msgstr "Διαμόρφωση ημερομηνίας, ώρας, αριθμού, ζώνης ώρας και έναρξης ημερολογίου"
 
@@ -11542,7 +11536,6 @@ msgstr "Να μην εισάγονται συμβάντα που έχουν επ
 
 #. js-lingui-id: DPfwMq
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
@@ -13701,7 +13694,6 @@ msgstr "Αναμενόμενο σώμα απόκρισης"
 
 #. js-lingui-id: bKBhgb
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
-#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Experience"
 msgstr "Εμπειρία"
 
@@ -15552,6 +15544,7 @@ msgstr "Gemini CLI"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -15671,10 +15664,10 @@ msgstr "Αποκτήστε Οργανισμό"
 msgid "Get Organization Key"
 msgstr "Αποκτήστε κλειδί Οργανισμού"
 
-#. js-lingui-id: KM2jCC
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
-msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr "Λαμβάνετε ειδοποιήσεις push σε αυτή τη συσκευή όταν δεν χρησιμοποιείτε το Twenty. Οι παρακάτω επιλογές σας ισχύουν για κάθε συσκευή"
+#. js-lingui-id: tSEBGq
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Get push notifications on this device when you are not looking at Twenty"
+msgstr ""
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -16949,6 +16942,7 @@ msgstr "Ανενεργές επιλογές δεξιότητας"
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
 msgstr "Εισερχόμενα"
 
@@ -18032,7 +18026,7 @@ msgstr "Ετικέτες και κείμενο σε άλλες γλώσσες"
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Language"
 msgstr "Γλώσσα"
 
@@ -19551,11 +19545,6 @@ msgstr "Επιλέχθηκε χειροκίνητα για αυτήν τη λε�
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Margin"
 msgstr "Περιθώριο"
-
-#. js-lingui-id: SYhBoR
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Mark all done"
-msgstr "Σήμανση όλων ως ολοκληρωμένων"
 
 #. js-lingui-id: yYix7P
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsGeneral.ts
@@ -22595,10 +22584,10 @@ msgstr "Δεν υπάρχει κάτι για πρόταση εδώ."
 
 #. js-lingui-id: iDNBZe
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/components/AppToaster.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Notifications"
 msgstr "Ειδοποιήσεις"
 
@@ -22623,7 +22612,7 @@ msgid "Notified within 72 hours"
 msgstr "Ειδοποίηση εντός 72 ωρών"
 
 #. js-lingui-id: ygLx+D
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Notify me about"
 msgstr "Να ειδοποιούμαι για"
 
@@ -24385,11 +24374,6 @@ msgstr "Επιλέξτε μια εγγραφή {0}"
 msgid "Pick a color"
 msgstr "Επιλέξτε ένα χρώμα"
 
-#. js-lingui-id: B8mlc2
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Pick a date"
-msgstr "Επιλέξτε ημερομηνία"
-
 #. js-lingui-id: T1yaeQ
 #: src/modules/activities/emails/utils/buildCampaignDeliveryHint.ts
 msgid "Pick a send time in the future."
@@ -25160,14 +25144,19 @@ msgid "Purple"
 msgstr "Μωβ"
 
 #. js-lingui-id: uO9WLl
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push"
 msgstr "Άμεσες ειδοποιήσεις"
 
 #. js-lingui-id: n6H6v/
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push for {label}"
 msgstr "Ειδοποιήσεις push για {label}"
+
+#. js-lingui-id: SZJG6+
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Push notifications"
+msgstr ""
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -26546,7 +26535,6 @@ msgstr "Οι σύνδεσμοι εγκατάστασης Replit απαιτούν
 
 #. js-lingui-id: ImOQa9
 #: src/modules/ai-chat/messages/components/AiChatMessageActions.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
@@ -26716,11 +26704,6 @@ msgstr "Επαναφορά σε {AGENT_CHAT_ASSISTANT_NAME}"
 msgid "Reset to default"
 msgstr "Επαναφορά στις Προεπιλογές"
 
-#. js-lingui-id: cdQnFM
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Reset to defaults"
-msgstr "Επαναφορά στις Προεπιλογές"
-
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Reset variable"
@@ -26785,11 +26768,6 @@ msgstr "Τύπος πόρου"
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 msgid "Resources"
 msgstr "Πόροι"
-
-#. js-lingui-id: qrqIfV
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
-msgid "Respond to request"
-msgstr "Απάντηση στο αίτημα"
 
 #. js-lingui-id: ZlCDf+
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -27487,7 +27465,7 @@ msgstr "Δημιουργήστε τον σκελετό μιας εφαρμογή
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Scale"
 msgstr "Κλίμακα"
 
@@ -28689,7 +28667,7 @@ msgid "Select workspace members"
 msgstr "Επιλέξτε μέλη χώρου εργασίας"
 
 #. js-lingui-id: 7c7atJ
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Select your language and adjust the size of the interface"
 msgstr "Επιλέξτε τη γλώσσα σας και προσαρμόστε το μέγεθος της διεπαφής"
 
@@ -28699,11 +28677,6 @@ msgstr "Επιλέξτε τη γλώσσα σας και προσαρμόστε 
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Selected"
 msgstr "Επιλεγμένα"
-
-#. js-lingui-id: CRzfBf
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Selected chats"
-msgstr "Επιλεγμένες συνομιλίες"
 
 #. js-lingui-id: AM0pWl
 #: src/modules/settings/components/__stories__/SettingsRadioCards.stories.tsx
@@ -29204,8 +29177,6 @@ msgid "Shape, color, face"
 msgstr "Σχήμα, χρώμα, πρόσωπο"
 
 #. js-lingui-id: Z8lGw6
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
 msgid "Share"
@@ -29643,7 +29614,7 @@ msgid "Size"
 msgstr "Μέγεθος"
 
 #. js-lingui-id: UHXOrH
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Size of the interface, or the workspace default"
 msgstr "Μέγεθος της διεπαφής ή προεπιλογή του χώρου εργασίας"
 
@@ -29804,18 +29775,11 @@ msgid "snippet"
 msgstr "απόσπασμα"
 
 #. js-lingui-id: 7+i6oV
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
 #: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
 msgid "Snooze"
 msgstr "Αναβολή"
-
-#. js-lingui-id: aqkwib
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Snooze chat"
-msgstr "Αναβολή συνομιλίας"
 
 #. js-lingui-id: xKw3A1
 #: src/modules/ai-chat/threads/components/AiChatThreadActivityTime.tsx
@@ -29884,11 +29848,6 @@ msgstr "Ορισμένες εγγραφές"
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Some selected calendars are no longer available."
 msgstr "Ορισμένα επιλεγμένα ημερολόγια δεν είναι πλέον διαθέσιμα."
-
-#. js-lingui-id: 2c+W2z
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Someone replies"
-msgstr "Κάποιος απαντά"
 
 #. js-lingui-id: nwtY4N
 #: src/modules/object-core/components/CoreObjectIndexPageLayout.tsx
@@ -34652,7 +34611,7 @@ msgid "Used a tool"
 msgstr "Χρησιμοποίησε ένα εργαλείο"
 
 #. js-lingui-id: bWCdIw
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Used across the interface for you"
 msgstr "Χρησιμοποιείται σε όλη τη διεπαφή για εσάς"
 
@@ -35714,11 +35673,6 @@ msgstr "WhatsApp"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionLogicalOperatorCell.tsx
 msgid "When"
 msgstr "Όταν"
-
-#. js-lingui-id: 8ssTdk
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "When {assistantName} finishes"
-msgstr "Όταν ο/η {assistantName} ολοκληρώσει"
 
 #. js-lingui-id: m7GziZ
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
