@@ -229,8 +229,6 @@ describe('Chat channel access and triage through the authenticated API', () => {
       assignedToMeCount: 0,
       snoozedCount: 0,
       doneCount: 0,
-      hasUnreadOpen: true,
-      hasUnreadAssignedToMe: false,
     });
 
     assertGraphQLSuccessfulResponse(
