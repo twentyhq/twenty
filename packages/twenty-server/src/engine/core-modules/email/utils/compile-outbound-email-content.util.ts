@@ -4,10 +4,7 @@ import {
   renderEmail,
   toPlainText,
 } from 'twenty-emails';
-import {
-  type EmailDocument,
-  getFullHtmlEmailIfWholeBody,
-} from 'twenty-shared/utils';
+import { type EmailDocument, getEmailDocumentMode } from 'twenty-shared/utils';
 
 import { type CompiledOutboundEmailContent } from 'src/engine/core-modules/email/types/compiled-outbound-email-content.type';
 import { sanitizeOutboundEmailHtml } from 'src/engine/core-modules/email/utils/sanitize-outbound-email-html.util';
@@ -15,9 +12,11 @@ import { sanitizeOutboundEmailHtml } from 'src/engine/core-modules/email/utils/s
 export const compileOutboundEmailContent = async (
   document: EmailDocument,
 ): Promise<CompiledOutboundEmailContent> => {
+  const mode = getEmailDocumentMode(document);
   const html = await sanitizeOutboundEmailHtml(
-    getFullHtmlEmailIfWholeBody(document) ??
-      (await renderEmail(reactMarkupFromJSON(document as JSONContent))),
+    mode.type === 'html'
+      ? mode.html
+      : await renderEmail(reactMarkupFromJSON(document as JSONContent)),
   );
 
   return {

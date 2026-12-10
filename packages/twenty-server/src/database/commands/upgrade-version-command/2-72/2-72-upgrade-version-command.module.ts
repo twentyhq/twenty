@@ -7,6 +7,7 @@ import { ListEveryCallParticipantCommand } from 'src/database/commands/upgrade-v
 import { SyncCallViewsAndRecordPagesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796797695120-sync-call-views-and-record-pages.command';
 import { UpdateRolesSkillAccessModelCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796810082936-update-roles-skill-access-model.command';
 import { CopyCommandMenuItemRulesToTreesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796904883949-copy-command-menu-item-rules-to-trees.command';
+import { ConvertMixedHtmlDocumentBlocksToHtmlSnippetsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796916845689-convert-mixed-html-document-blocks-to-html-snippets.command';
 import { UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796860027430-update-view-and-dashboard-building-skills-tool-arguments.command';
 import { RepointDomainsCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796914068000-repoint-domains-command-menu-item.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
@@ -31,6 +32,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand,
     CopyCommandMenuItemRulesToTreesCommand,
     RepointDomainsCommandMenuItemCommand,
+    ConvertMixedHtmlDocumentBlocksToHtmlSnippetsCommand,
   ],
 })
 export class V2_72_UpgradeVersionCommandModule {}

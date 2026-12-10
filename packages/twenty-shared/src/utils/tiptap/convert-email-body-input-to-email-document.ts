@@ -1,3 +1,4 @@
+import { buildHtmlModeEmailDocument } from './build-html-mode-email-document';
 import { convertTextToTipTapNodes } from './convert-text-to-tiptap-nodes';
 import { type EmailBodyInput } from './email-body-input-schema';
 import { type EmailDocument } from './email-document-schema';
@@ -17,9 +18,7 @@ export const convertEmailBodyInputToEmailDocument = (
 ): EmailDocument => {
   switch (body.type) {
     case 'html':
-      return buildEmailDocument([
-        { type: TIPTAP_NODE_TYPES.HTML_DOCUMENT, attrs: { html: body.html } },
-      ]);
+      return buildHtmlModeEmailDocument(body.html);
     case 'text':
       return buildEmailDocument([
         {
