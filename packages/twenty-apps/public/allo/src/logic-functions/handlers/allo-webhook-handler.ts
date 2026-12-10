@@ -24,7 +24,7 @@ const refuseDelivery = ({
   delivery,
   error,
 }: {
-  delivery: AlloWebhookDelivery;
+  delivery: Pick<AlloWebhookDelivery, 'queryStringParameters' | 'headers'>;
   error: string;
 }): AlloWebhookResult => {
   console.warn(`[allo] Refused an Allo delivery: ${error}`, {
