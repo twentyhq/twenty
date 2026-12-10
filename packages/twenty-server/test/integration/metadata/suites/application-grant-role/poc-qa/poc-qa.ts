@@ -151,7 +151,9 @@ const install = async (version: string) => {
   form.append('map', JSON.stringify({ 0: ['variables.file'] }));
   form.append(
     '0',
-    new Blob([await buildTarball(version)], { type: 'application/gzip' }),
+    new Blob([new Uint8Array(await buildTarball(version))], {
+      type: 'application/gzip',
+    }),
     'app.tar.gz',
   );
 
