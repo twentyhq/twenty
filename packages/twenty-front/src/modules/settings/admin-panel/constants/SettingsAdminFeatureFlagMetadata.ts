@@ -90,10 +90,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Logic function egress proxy`,
     description: msg`Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts.`,
   },
-  [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: {
-    label: msg`Settings search`,
-    description: msg`Find settings pages, tabs and sections from the command menu once you start typing.`,
-  },
   [FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED]: {
     label: msg`App permission approval`,
     description: msg`Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it.`,
