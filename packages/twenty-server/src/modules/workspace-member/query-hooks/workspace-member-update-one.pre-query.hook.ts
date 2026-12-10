@@ -9,7 +9,7 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { WorkspaceQueryHook } from 'src/engine/api/graphql/workspace-query-runner/workspace-query-hook/decorators/workspace-query-hook.decorator';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { assertWorkspaceMemberRecordUpdateIsAllowedOrThrow } from 'src/engine/core-modules/user/utils/assert-workspace-member-record-update-is-allowed-or-throw.util';
+import { assertWorkspaceMemberRecordUpdateUsesEditableFieldsOnlyOrThrow } from 'src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util';
 import { getWorkspaceMemberNameTooLongMessage } from 'src/engine/core-modules/user/utils/get-workspace-member-name-too-long-message.util';
 import { trimWorkspaceMemberName } from 'src/engine/core-modules/user/utils/trim-workspace-member-name.util';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
@@ -21,7 +21,9 @@ export class WorkspaceMemberUpdateOnePreQueryHook implements WorkspacePreQueryHo
     _objectName: string,
     payload: UpdateOneResolverArgs<Partial<WorkspaceMemberWorkspaceEntity>>,
   ): Promise<UpdateOneResolverArgs<Partial<WorkspaceMemberWorkspaceEntity>>> {
-    assertWorkspaceMemberRecordUpdateIsAllowedOrThrow({ update: payload.data });
+    assertWorkspaceMemberRecordUpdateUsesEditableFieldsOnlyOrThrow({
+      update: payload.data,
+    });
 
     const nameTooLongMessage = getWorkspaceMemberNameTooLongMessage({
       name: payload.data.name,

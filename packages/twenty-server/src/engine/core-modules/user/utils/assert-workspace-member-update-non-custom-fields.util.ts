@@ -1,22 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
-
-// Deny-by-default allowlist of self-service settings: lifecycle, audit and email columns (notably deletedAt) and relations must go through their own flow.
-const WORKSPACE_MEMBER_SETTINGS_UPDATE_ALLOWED_FIELD_NAMES = new Set<string>([
-  'name',
-  'colorScheme',
-  'uiScale',
-  'openRecordIn',
-  'locale',
-  'avatarUrl',
-  'jobTitle',
-  'calendarStartDay',
-  'timeZone',
-  'dateFormat',
-  'timeFormat',
-  'numberFormat',
-]);
+import { WORKSPACE_MEMBER_SETTINGS_UPDATE_ALLOWED_FIELD_NAMES } from 'src/engine/core-modules/user/constants/workspace-member-settings-update-allowed-field-names.constant';
 
 export const assertWorkspaceMemberUpdateUsesNonCustomFieldsOnly = ({
   update,
