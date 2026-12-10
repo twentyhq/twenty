@@ -98,7 +98,7 @@ msgstr "객체 {0}에서 {action}이 비활성화되어 있습니다"
 #. js-lingui-id: RFIIO5
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "{assignerName} assigned you"
-msgstr ""
+msgstr "{assignerName}님이 회원님에게 할당했습니다"
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
@@ -1071,6 +1071,11 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Add Block"
 msgstr "블록 추가"
 
+#. js-lingui-id: h82HzE
+#: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
+msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
+msgstr ""
+
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -2022,7 +2027,7 @@ msgstr "내 작업에 할당됨"
 #. js-lingui-id: 7RNUhk
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Assigned to you"
-msgstr ""
+msgstr "회원님에게 할당됨"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -3561,6 +3566,13 @@ msgstr "차트 또는 레코드 테이블을 선택하세요."
 msgid "Choose a date or date-time field."
 msgstr "날짜 또는 날짜-시간 필드를 선택하세요."
 
+#. js-lingui-id: ExPuWC
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
+msgid "Choose a shared Fields widget view on the record page object."
+msgstr ""
+
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
@@ -3906,12 +3918,12 @@ msgid "Conference Solution"
 msgstr "회의 솔루션"
 
 #. js-lingui-id: yU57/s
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget"
 msgstr "필드 위젯에는 구성이 필수입니다"
 
 #. js-lingui-id: tj1Qu0
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget \"{widgetTitle}\""
 msgstr "필드 위젯 \"{widgetTitle}\"에는 구성이 필수입니다"
 
@@ -6041,10 +6053,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "작업 공간 멤버와 연결된 이벤트"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "매주 월요일, 향후 30일 내에 마감되는 각 거래에 대한 후속 조치 이메일 초안을 작성합니다."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "매주 월요일 오전 9시에 향후 30일 내에 마감되는 각 거래에 대한 후속 이메일 초안을 작성하세요."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -6575,6 +6587,11 @@ msgstr "전체 텍스트 검색에 사용되는 필드"
 msgid "Field value is required"
 msgstr "필드 값이 필요합니다"
 
+#. js-lingui-id: yy0EP5
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
+msgid "Field widgets require a record page for the selected object."
+msgstr ""
+
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
 msgid "FieldMetadataId is required to create a view field."
@@ -6634,6 +6651,12 @@ msgstr "필드 위젯에 연결된 뷰가 없습니다"
 #: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 msgid "Fields widget not found"
 msgstr "필드 위젯을 찾을 수 없습니다"
+
+#. js-lingui-id: Qwtik8
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+msgid "Fields widgets require a record page for the selected object."
+msgstr ""
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
@@ -6743,6 +6766,12 @@ msgstr "파일"
 msgctxt "fieldMetadata.description"
 msgid "Files attached to the message"
 msgstr "메시지에 첨부된 파일"
+
+#. js-lingui-id: QpuAxj
+#: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
+#: src/engine/core-modules/file/files-field/services/files-field.service.ts
+msgid "Files cannot be uploaded to this field."
+msgstr ""
 
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
@@ -7168,7 +7197,7 @@ msgstr "원형 차트 위젯 \"{widgetTitle}\"에는 그룹화 기준 필드가 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Group by field must belong to the view object"
-msgstr ""
+msgstr "그룹화 기준 필드는 뷰 객체에 속해야 합니다"
 
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7699,12 +7728,12 @@ msgid "Invalid component draft input."
 msgstr "잘못된 컴포넌트 초안 입력입니다."
 
 #. js-lingui-id: wJMQQx
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget"
 msgstr ""
 
 #. js-lingui-id: luyinP
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget \"{widgetTitle}\". Expected FIELDS, got {actualString}"
 msgstr ""
 
@@ -8116,12 +8145,12 @@ msgid "Invalid navigation menu item input."
 msgstr "내비게이션 메뉴 항목 입력이 유효하지 않습니다."
 
 #. js-lingui-id: pQNAUc
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget"
 msgstr "필드 위젯에 대한 newFieldDefaultVisibility가 유효하지 않습니다"
 
 #. js-lingui-id: 1FhQYt
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget \"{widgetTitle}\". Expected a boolean"
 msgstr "필드 위젯 \"{widgetTitle}\"에 대한 newFieldDefaultVisibility가 유효하지 않습니다. 불리언 값이어야 합니다"
 
@@ -8514,16 +8543,6 @@ msgstr "잘못된 인증 코드입니다."
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication-exception.filter.ts
 msgid "Invalid verification code. Please try again."
 msgstr "유효하지 않은 인증 코드입니다. 다시 시도해 주세요."
-
-#. js-lingui-id: UV7Pll
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget"
-msgstr "필드 위젯에 대한 viewUniversalIdentifier가 유효하지 않습니다"
-
-#. js-lingui-id: Bj1WZ+
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expected a valid UUID"
-msgstr "필드 위젯 \"{widgetTitle}\"에 대한 viewUniversalIdentifier가 유효하지 않습니다. 유효한 UUID여야 합니다"
 
 #. js-lingui-id: PwvY87
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
@@ -10248,7 +10267,7 @@ msgstr "입력 필요"
 #. js-lingui-id: 1OU+O9
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Needs your input"
-msgstr ""
+msgstr "입력이 필요합니다"
 
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
@@ -18959,11 +18978,6 @@ msgctxt "fieldMetadata.description"
 msgid "Why the access was granted"
 msgstr "액세스가 부여된 이유"
 
-#. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
-msgid "Widget configuration is required."
-msgstr "위젯 구성이 필요합니다."
-
 #. js-lingui-id: OHlJ1X
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid height"
@@ -18978,7 +18992,7 @@ msgstr "위젯이 그리드 너비를 초과합니다"
 #. js-lingui-id: E8H/HK
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "Widget group by field must be a select field"
-msgstr ""
+msgstr "위젯 그룹화 기준 필드는 선택 필드여야 합니다"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19918,7 +19932,7 @@ msgstr "이 보기를 수정할 권한이 없습니다."
 #. js-lingui-id: 8xBNwo
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "You have been mentioned"
-msgstr ""
+msgstr "회원님이 멘션되었습니다"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

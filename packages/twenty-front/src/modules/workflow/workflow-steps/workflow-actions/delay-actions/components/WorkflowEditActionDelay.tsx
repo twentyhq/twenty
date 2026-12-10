@@ -84,7 +84,7 @@ export const WorkflowEditActionDelay = ({
     newDelayType: 'SCHEDULED_DATE' | 'DURATION',
   ) => {
     if (
-      actionOptions.readonly === true ||
+      actionOptions.readonly ||
       newDelayType === action.settings.input.delayType
     ) {
       return;
@@ -115,7 +115,7 @@ export const WorkflowEditActionDelay = ({
   };
 
   const handleDateTimeChange = (value: string | null) => {
-    if (actionOptions.readonly === true) {
+    if (actionOptions.readonly) {
       return;
     }
 
@@ -135,7 +135,7 @@ export const WorkflowEditActionDelay = ({
     field: 'days' | 'hours' | 'minutes' | 'seconds',
     value: number | string | null,
   ) => {
-    if (actionOptions.readonly === true) {
+    if (actionOptions.readonly) {
       return;
     }
 
@@ -146,7 +146,7 @@ export const WorkflowEditActionDelay = ({
   };
 
   const handleDurationCommit = () => {
-    if (actionOptions.readonly === true) {
+    if (actionOptions.readonly) {
       return;
     }
 

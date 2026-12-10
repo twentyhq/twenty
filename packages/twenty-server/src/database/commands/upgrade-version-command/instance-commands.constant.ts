@@ -389,7 +389,8 @@ import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/databas
 import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758831053-set-marcel-as-default-assistant-profile';
 import { BackfillInboxPushPreferencesFromNotificationLevelSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796820217945-backfill-inbox-push-preferences-from-notification-level';
 import { AddPageLayoutIsFullWidthFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796827704000-add-page-layout-is-full-width';
-import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796836953104-add-none-channel-visibility';
+import { AddConditionalRulesToCommandMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796904882949-add-conditional-rules-to-command-menu-item';
+import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796913654464-add-none-channel-visibility';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -781,5 +782,6 @@ export const INSTANCE_COMMANDS = [
   SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,
   BackfillInboxPushPreferencesFromNotificationLevelSlowInstanceCommand,
   AddPageLayoutIsFullWidthFastInstanceCommand,
+  AddConditionalRulesToCommandMenuItemFastInstanceCommand,
   AddNoneChannelVisibilityFastInstanceCommand,
 ];

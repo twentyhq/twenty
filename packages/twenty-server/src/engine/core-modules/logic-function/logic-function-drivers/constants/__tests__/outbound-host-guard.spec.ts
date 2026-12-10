@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import { OUTBOUND_HOST_MATCH_CASES } from 'twenty-shared/testing';
+
 import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 
 // This spec lives outside executor/ because that folder is copied whole into the Lambda zip.
@@ -175,6 +177,95 @@ console.log(
 );
 `;
 
+const MATCH_CASES_SCENARIO = `
+import dns from 'node:dns';
+
+import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
+
+dns.lookup = (_hostname, _options, callback) => callback(null, '192.0.2.1', 4);
+
+const outboundHostGuard = claimOutboundHostGuardOrThrow();
+
+const isAllowed = (host) =>
+  new Promise((resolve, reject) =>
+    dns.lookup(host, {}, (error) => {
+      if (!error) {
+        resolve(true);
+      } else if (error.code === 'ERR_OUTBOUND_HOST_NOT_ALLOWED') {
+        resolve(false);
+      } else {
+        reject(error);
+      }
+    }),
+  );
+
+const results = [];
+
+for (const { host, allowedOutboundHosts } of JSON.parse(process.argv[2])) {
+  outboundHostGuard.restrict(allowedOutboundHosts);
+  results.push({ host, allowedOutboundHosts, isAllowed: await isAllowed(host) });
+}
+
+console.log(JSON.stringify(results));
+`;
+
+const CUSTOM_LOOKUP_SCENARIO = `
+import http from 'node:http';
+import net from 'node:net';
+
+import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
+
+const server = http.createServer((request, response) => response.end('ok'));
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const { port } = server.address();
+
+claimOutboundHostGuardOrThrow().restrict(['declared.example', '127.0.0.1']);
+
+const resolvingTo = (address) => (_hostname, options, callback) =>
+  options.all
+    ? callback(null, [{ address, family: 4 }])
+    : callback(null, address, 4);
+
+const resolvingToAnAddressThatChangesAfterItsFirstRead = () => {
+  let readCount = 0;
+  const entry = {
+    get address() {
+      readCount++;
+
+      return readCount === 1 ? '127.0.0.1' : '127.0.0.2';
+    },
+    family: 4,
+  };
+
+  return (_hostname, options, callback) =>
+    options.all ? callback(null, [entry]) : callback(null, entry.address, 4);
+};
+
+const connect = (host, lookup) =>
+  new Promise((resolve) => {
+    const socket = net.connect({ host, port, lookup }, () => {
+      socket.end();
+      resolve('allowed');
+    });
+
+    socket.on('error', (error) => resolve(error.code));
+  });
+
+console.log(
+  JSON.stringify({
+    declaredHostToAllowedAddress: await connect('declared.example', resolvingTo('127.0.0.1')),
+    declaredHostToUndeclaredAddress: await connect('declared.example', resolvingTo('127.0.0.2')),
+    undeclaredHostToAllowedAddress: await connect('undeclared.example', resolvingTo('127.0.0.1')),
+    addressChangedAfterItsCheck: await connect(
+      'declared.example',
+      resolvingToAnAddressThatChangesAfterItsFirstRead(),
+    ),
+  }),
+);
+
+server.close();
+`;
+
 describe('outbound host guard', () => {
   let executorDirectory: string;
 
@@ -225,6 +316,41 @@ describe('outbound host guard', () => {
       deferredAfterHandler: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
       nextRestrictedInvocation: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
       afterUnrestrictedInvocation: 'ok',
+    });
+  });
+
+  it('allows the same hosts as the egress proxy', async () => {
+    await fs.writeFile(
+      join(executorDirectory, 'match-cases.mjs'),
+      MATCH_CASES_SCENARIO,
+    );
+
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ['match-cases.mjs', JSON.stringify(OUTBOUND_HOST_MATCH_CASES)],
+      { cwd: executorDirectory },
+    );
+
+    expect(JSON.parse(stdout)).toEqual(OUTBOUND_HOST_MATCH_CASES);
+  });
+
+  it('checks the addresses a custom lookup returns, on top of the host name', async () => {
+    await fs.writeFile(
+      join(executorDirectory, 'custom-lookup.mjs'),
+      CUSTOM_LOOKUP_SCENARIO,
+    );
+
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ['custom-lookup.mjs'],
+      { cwd: executorDirectory },
+    );
+
+    expect(JSON.parse(stdout)).toEqual({
+      declaredHostToAllowedAddress: 'allowed',
+      declaredHostToUndeclaredAddress: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
+      undeclaredHostToAllowedAddress: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
+      addressChangedAfterItsCheck: 'allowed',
     });
   });
 });

@@ -82,9 +82,17 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Widget visibility rule tree`,
     description: msg`Read the visibility rule of page layout widgets from its tree form only. Enabled after the workspace upgrade copies the stored rules.`,
   },
+  [FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED]: {
+    label: msg`Command menu rule trees`,
+    description: msg`Read the availability and pinning rules of command menu items from their tree form only. Enabled after the workspace upgrade copies the stored rules.`,
+  },
   [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: {
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
+  },
+  [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]: {
+    label: msg`Logic function egress proxy`,
+    description: msg`Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts.`,
   },
   [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: {
     label: msg`Settings search`,

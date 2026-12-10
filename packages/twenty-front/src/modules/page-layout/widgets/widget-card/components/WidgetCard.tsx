@@ -9,6 +9,7 @@ type WidgetCardStyledProps = {
   isEditable: boolean;
   isEditing: boolean;
   isDragging: boolean;
+  isHighlighted?: boolean;
   isResizing: boolean;
   headerLess?: boolean;
   hasClickHandler: boolean;
@@ -17,10 +18,13 @@ type WidgetCardStyledProps = {
 const computeBorderColor = (
   props: Pick<
     WidgetCardStyledProps,
-    'variant' | 'isEditable' | 'isEditing' | 'isDragging'
+    'variant' | 'isEditable' | 'isEditing' | 'isDragging' | 'isHighlighted'
   >,
 ): string => {
-  if (props.isEditable && (props.isEditing || props.isDragging)) {
+  if (
+    props.isEditable &&
+    (props.isEditing || props.isDragging || props.isHighlighted)
+  ) {
     return themeCssVariables.accent.accent9;
   }
   if (props.variant === 'framed') {
@@ -103,6 +107,7 @@ const StyledWidgetCard = styled.div<WidgetCardStyledProps>`
         props.isEditable &&
         !props.isDragging &&
         !props.isEditing &&
+        !props.isHighlighted &&
         !props.isResizing
       ) {
         return themeCssVariables.border.color.strong;
@@ -117,6 +122,7 @@ export type WidgetCardProps = {
   isEditable: boolean;
   isEditing: boolean;
   isDragging: boolean;
+  isHighlighted?: boolean;
   isResizing: boolean;
   headerLess?: boolean;
   onClick?: React.MouseEventHandler<HTMLDivElement>;
@@ -133,6 +139,7 @@ export const WidgetCard = ({
   isEditable,
   isEditing,
   isDragging,
+  isHighlighted,
   isResizing,
   headerLess,
   onClick,
@@ -149,6 +156,7 @@ export const WidgetCard = ({
       isEditable={isEditable}
       isEditing={isEditing}
       isDragging={isDragging}
+      isHighlighted={isHighlighted}
       isResizing={isResizing}
       headerLess={headerLess}
       hasClickHandler={isDefined(onClick)}
