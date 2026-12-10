@@ -18,7 +18,7 @@ import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/t
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import {
   widgetPositionSchema,
-  addWidgetConfigurationSchema,
+  createWidgetConfigurationSchema,
   WidgetConfigurationType,
   widgetTypeSchema,
 } from 'src/engine/metadata-modules/page-layout/tools/schemas/widget.schema';
@@ -51,7 +51,7 @@ const createPageLayoutWidgetSchema = z.object({
     .describe(
       'For GRAPH and RECORD_TABLE widgets: object name, singular or plural. Resolved to a UUID — alternative to objectMetadataId.',
     ),
-  configuration: addWidgetConfigurationSchema,
+  configuration: createWidgetConfigurationSchema,
 });
 
 @DefineTool({

@@ -29,7 +29,7 @@ import { type FieldMetadataEntity } from 'src/engine/metadata-modules/field-meta
 import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layout-tab/entities/page-layout-tab.entity';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { type AddPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool';
+import { type CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
 import { type GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
 import { type UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -82,7 +82,7 @@ describe('MCP page layout tools (integration)', () => {
 
   const widgetArguments = (
     settings: Pick<
-      Parameters<AddPageLayoutWidgetTool['execute']>[0]['input'],
+      Parameters<CreatePageLayoutWidgetTool['execute']>[0]['input'],
       'type' | 'configuration' | 'objectName'
     >,
     row = 3,
@@ -193,7 +193,7 @@ describe('MCP page layout tools (integration)', () => {
       widgetViewId: viewId,
     });
     const card = await runPageLayoutTool<{ widgetId: string }>({
-      toolName: 'add_page_layout_widget',
+      toolName: 'create_page_layout_widget',
       toolArguments: widgetArguments(
         {
           type: WidgetType.FIELD,
@@ -321,7 +321,7 @@ describe('MCP page layout tools (integration)', () => {
         },
       });
       const added = await runPageLayoutTool<{ widgetId: string }>({
-        toolName: 'add_page_layout_widget',
+        toolName: 'create_page_layout_widget',
         toolArguments: fieldsWidget,
       });
       widgetId = added.widgetId;
@@ -359,7 +359,7 @@ describe('MCP page layout tools (integration)', () => {
       });
       expect(
         await executeToolThroughMcp({
-          toolName: 'add_page_layout_widget',
+          toolName: 'create_page_layout_widget',
           toolArguments: { ...fieldsWidget, objectName: 'opportunity' },
         }),
       ).toMatchObject({
@@ -380,7 +380,7 @@ describe('MCP page layout tools (integration)', () => {
   it('rejects binding the opportunities Kanban view to a company Fields widget', async () => {
     expect(
       await executeToolThroughMcp({
-        toolName: 'add_page_layout_widget',
+        toolName: 'create_page_layout_widget',
         toolArguments: widgetArguments({
           type: WidgetType.FIELDS,
           configuration: {
@@ -874,7 +874,7 @@ describe('MCP page layout tools (integration)', () => {
       });
     expect(
       await executeToolThroughMcp({
-        toolName: 'add_page_layout_widget',
+        toolName: 'create_page_layout_widget',
         toolArguments: attachmentWidget(FieldDisplayMode.TABLE),
       }),
     ).toMatchObject({
@@ -882,7 +882,7 @@ describe('MCP page layout tools (integration)', () => {
       error: expect.stringContaining('Add the relation field in CARD mode'),
     });
     const { widgetId } = await runPageLayoutTool<{ widgetId: string }>({
-      toolName: 'add_page_layout_widget',
+      toolName: 'create_page_layout_widget',
       toolArguments: attachmentWidget(FieldDisplayMode.CARD),
     });
     let createdViewId: string | undefined;
@@ -908,7 +908,7 @@ describe('MCP page layout tools (integration)', () => {
       const { viewFields } = await runPageLayoutTool<{
         viewFields: { isVisible: boolean }[];
       }>({
-        toolName: 'get_view_fields',
+        toolName: 'list_view_fields',
         toolArguments: { viewId: view.id },
       });
       expect(viewFields.some(({ isVisible }) => isVisible)).toBe(true);

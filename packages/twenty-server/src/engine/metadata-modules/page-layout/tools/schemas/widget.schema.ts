@@ -670,7 +670,7 @@ export const widgetConfigurationSchema = z
   .optional()
   .describe('Widget configuration - structure depends on widget type');
 
-export const addWidgetConfigurationSchema = z.discriminatedUnion(
+export const createWidgetConfigurationSchema = z.discriminatedUnion(
   'configurationType',
   [
     ...widgetConfigurationSchema.unwrap().options,
