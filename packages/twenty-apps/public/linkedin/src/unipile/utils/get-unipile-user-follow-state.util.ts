@@ -8,7 +8,9 @@ const UNIPILE_FOLLOWING_PAGE_SIZE = 100;
 
 const UNIPILE_FOLLOWING_MAX_PAGES = 10;
 
-export const isUnipileUserFollowed = async ({
+export type UnipileUserFollowState = 'followed' | 'notFollowed' | 'unknown';
+
+export const getUnipileUserFollowState = async ({
   accountId,
   userId,
   deadlineAtMs,
@@ -16,7 +18,7 @@ export const isUnipileUserFollowed = async ({
   accountId: string;
   userId: string;
   deadlineAtMs?: number;
-}): Promise<boolean> => {
+}): Promise<UnipileUserFollowState> => {
   let cursor: string | undefined;
 
   for (let page = 0; page < UNIPILE_FOLLOWING_MAX_PAGES; page++) {
@@ -32,15 +34,15 @@ export const isUnipileUserFollowed = async ({
     );
 
     if (data.data.some(({ id }) => id === userId)) {
-      return true;
+      return 'followed';
     }
 
     cursor = data.next_cursor;
 
     if (!isDefined(cursor)) {
-      return false;
+      return 'notFollowed';
     }
   }
 
-  return false;
+  return 'unknown';
 };
