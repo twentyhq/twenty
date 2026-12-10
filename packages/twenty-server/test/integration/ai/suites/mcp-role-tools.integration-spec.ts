@@ -17,6 +17,8 @@ const ROLE_TOOL_NAMES = [
   'delete_role',
   'assign_role_to_workspace_member',
   'upsert_object_permissions',
+  'upsert_field_permissions',
+  'upsert_permission_flags',
   'upsert_row_level_permission_rules',
 ];
 
@@ -49,7 +51,7 @@ describe('MCP role tools (integration)', () => {
     for (const { id } of leakedRoles) {
       await executeToolThroughMcp({
         toolName: 'delete_role',
-        toolArguments: { roleId: id },
+        toolArguments: { id },
       });
     }
     await revokeRoleWideAccessToChannelObjects();
@@ -122,7 +124,7 @@ describe('MCP role tools (integration)', () => {
 
     const renamed = await executeToolThroughMcp<RoleSummary>({
       toolName: 'update_role',
-      toolArguments: { roleId, update: { label: RENAMED_ROLE_LABEL } },
+      toolArguments: { id: roleId, label: RENAMED_ROLE_LABEL },
     });
 
     expect(renamed).toMatchObject({
@@ -133,7 +135,7 @@ describe('MCP role tools (integration)', () => {
 
     const deleted = await executeToolThroughMcp({
       toolName: 'delete_role',
-      toolArguments: { roleId },
+      toolArguments: { id: roleId },
     });
 
     expect(deleted).toEqual({
@@ -169,7 +171,7 @@ describe('MCP role tools (integration)', () => {
 
     const rolesWithRules = await executeToolThroughMcp<{
       roles: (RoleSummary & {
-        rowLevelPermissionPredicateGroups: unknown[];
+        rowLevelPermissionRules: unknown[];
       })[];
     }>({
       toolName: 'list_roles',
@@ -178,7 +180,7 @@ describe('MCP role tools (integration)', () => {
 
     expect(
       rolesWithRules.result?.roles.find(({ id }) => id === nonEditableRole.id)
-        ?.rowLevelPermissionPredicateGroups,
+        ?.rowLevelPermissionRules,
     ).toEqual([]);
   });
 

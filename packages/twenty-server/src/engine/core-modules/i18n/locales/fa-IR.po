@@ -77,6 +77,12 @@ msgstr "{0} باید یک فیلد رابطه یک‌به‌چند یا چندب
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} باید یک فیلد رابطه یک‌به‌چند باشد."
 
+#. js-lingui-id: eGJhle
+#. placeholder {0}: targetObject.labelPlural
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "{0} Table"
+msgstr "جدول {0}"
+
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-field-permission-grants-no-disabled-action.util.ts
@@ -88,6 +94,11 @@ msgstr "{action} در فیلد {0} غیرفعال است"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "{action} is disabled on object {0}"
 msgstr "{action} در شیء {0} غیرفعال است"
+
+#. js-lingui-id: RFIIO5
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "{assignerName} assigned you"
+msgstr "{assignerName} شما را واگذار کرد"
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
@@ -198,7 +209,7 @@ msgstr "یک هدف رویداد تقویم"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A call target"
-msgstr ""
+msgstr "یک هدف تماس"
 
 #. js-lingui-id: K4qBJM
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
@@ -240,7 +251,7 @@ msgstr "نام ستون نمی‌تواند خالی باشد"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "A command menu item cannot target both an object and a native page"
-msgstr ""
+msgstr "یک مورد منوی فرمان نمی‌تواند هم یک شیء و هم یک صفحه بومی را هدف قرار دهد"
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -566,7 +577,7 @@ msgstr "عضویت یک شخص در یک فهرست"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "A phone call"
-msgstr ""
+msgstr "یک تماس تلفنی"
 
 #. js-lingui-id: T6Bc2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -1060,6 +1071,11 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Add Block"
 msgstr "افزودن بلوک"
 
+#. js-lingui-id: h82HzE
+#: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
+msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
+msgstr ""
+
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -1111,7 +1127,7 @@ msgstr "نشانی شرکت"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Admin Panel"
-msgstr ""
+msgstr "پنل مدیریت"
 
 #. js-lingui-id: /fcRNd
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1304,7 +1320,7 @@ msgstr "عاملی با نام \"{name}\" از قبل وجود دارد"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Agents"
-msgstr ""
+msgstr "عامل‌ها"
 
 #. js-lingui-id: 6KWIu6
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1342,7 +1358,7 @@ msgstr "رویداد تجمیع‌شده / فیلترشده برای نمایش 
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "AI"
-msgstr ""
+msgstr "هوش مصنوعی"
 
 #. js-lingui-id: 9cFndZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1689,13 +1705,13 @@ msgstr "نوع فعالیت خط زمانی دیگری از قبل این کنش
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered"
-msgstr ""
+msgstr "پاسخ داده شد"
 
 #. js-lingui-id: DCABhP
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Answered At"
-msgstr ""
+msgstr "زمان پاسخ‌گویی"
 
 #. js-lingui-id: fRWsMD
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -1912,7 +1928,7 @@ msgstr "دامنه دسترسی تأییدشده یافت نشد."
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Apps"
-msgstr ""
+msgstr "برنامه‌ها"
 
 #. js-lingui-id: zMMTZj
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1924,7 +1940,7 @@ msgstr "برنامه‌ها"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Apps preferences"
-msgstr ""
+msgstr "تنظیمات برنامه‌ها"
 
 #. js-lingui-id: 8tmqLx
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2007,6 +2023,11 @@ msgstr "اختصاص‌یافته به من"
 msgctxt "view.name"
 msgid "Assigned to Me"
 msgstr "واگذارشده به من"
+
+#. js-lingui-id: 7RNUhk
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Assigned to you"
+msgstr "به شما واگذار شد"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -2230,7 +2251,7 @@ msgstr "اتوماسیون‌ها"
 #. js-lingui-id: GdiwLS
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "availabilityNativePageKey و availabilityCoreObjectName باید مطابقت داشته باشند. availabilityCoreObjectName منسوخ شده است؛ از availabilityNativePageKey استفاده کنید."
 
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -2242,6 +2263,11 @@ msgstr "آواتار"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "رنگ آواتار باید یکی از این موارد باشد: {allowedColors}"
+
+#. js-lingui-id: 76APLT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
+msgid "Avatar face must be one of: {allowedFaces}"
+msgstr "چهره آواتار باید یکی از موارد زیر باشد: {allowedFaces}"
 
 #. js-lingui-id: KEsv0p
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -2280,7 +2306,7 @@ msgstr "Bcc"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Billing"
-msgstr ""
+msgstr "صورتحساب"
 
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2484,7 +2510,7 @@ msgstr "کسب‌وکار"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Busy"
-msgstr ""
+msgstr "مشغول"
 
 #. js-lingui-id: Q6cUtT
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-opportunity-views.util.ts
@@ -2823,7 +2849,7 @@ msgstr "نمای تقویم باید چیدمان تقویم داشته باشد
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call"
-msgstr ""
+msgstr "تماس"
 
 #. js-lingui-id: ixk8Zn
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
@@ -2831,63 +2857,63 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call"
-msgstr ""
+msgstr "تماس"
 
 #. js-lingui-id: JINXib
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call"
-msgstr ""
+msgstr "تماس"
 
 #. js-lingui-id: RrCWgd
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call participant"
-msgstr ""
+msgstr "شرکت‌کننده تماس"
 
 #. js-lingui-id: QrhDjs
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participant record position"
-msgstr ""
+msgstr "موقعیت رکورد شرکت‌کننده تماس"
 
 #. js-lingui-id: 1tneUz
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "شرکت‌کنندگان تماس"
 
 #. js-lingui-id: LKeSb1
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
 msgid "Call participants"
-msgstr ""
+msgstr "شرکت‌کنندگان تماس"
 
 #. js-lingui-id: V8YUjV
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call participants"
-msgstr ""
+msgstr "شرکت‌کنندگان تماس"
 
 #. js-lingui-id: WRvaE8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call Participants"
-msgstr ""
+msgstr "شرکت‌کنندگان تماس"
 
 #. js-lingui-id: +yrJ3v
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call Participants"
-msgstr ""
+msgstr "شرکت‌کنندگان تماس"
 
 #. js-lingui-id: 944vjB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call record position"
-msgstr ""
+msgstr "موقعیت رکورد تماس"
 
 #. js-lingui-id: WwTvrh
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -2929,6 +2955,7 @@ msgstr "ضبط‌های تماس"
 
 #. js-lingui-id: rqQpQX
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Call Recordings"
 msgstr "ضبط‌های تماس"
@@ -2942,37 +2969,37 @@ msgstr "تماس درخواست شد"
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
 msgid "Call Target"
-msgstr ""
+msgstr "مقصد تماس"
 
 #. js-lingui-id: +opq6B
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call target call"
-msgstr ""
+msgstr "تماس مقصد تماس"
 
 #. js-lingui-id: 7SFwlW
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call targets"
-msgstr ""
+msgstr "مقاصد تماس"
 
 #. js-lingui-id: jkOFh6
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Call Targets"
-msgstr ""
+msgstr "مقاصد تماس"
 
 #. js-lingui-id: 8ismp2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call title"
-msgstr ""
+msgstr "عنوان تماس"
 
 #. js-lingui-id: ISpAPQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Callback requested"
-msgstr ""
+msgstr "درخواست تماس مجدد"
 
 #. js-lingui-id: tG+ioN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
@@ -2980,31 +3007,31 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Calls"
-msgstr ""
+msgstr "تماس‌ها"
 
 #. js-lingui-id: QnM0PE
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelPlural"
 msgid "Calls"
-msgstr ""
+msgstr "تماس‌ها"
 
 #. js-lingui-id: 2eZ+0S
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the company"
-msgstr ""
+msgstr "تماس‌های مرتبط با شرکت"
 
 #. js-lingui-id: jzO1P+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the contact"
-msgstr ""
+msgstr "تماس‌های مرتبط با مخاطب"
 
 #. js-lingui-id: vqe7bB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Calls tied to the opportunity"
-msgstr ""
+msgstr "تماس‌های مرتبط با فرصت"
 
 #. js-lingui-id: swt/ln
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -3140,6 +3167,11 @@ msgstr "نمی‌توان مجوزها را به اشیای سیستمی افز�
 #: src/engine/api/graphql/workspace-query-runner/workspace-query-runner.exception.ts
 msgid "Cannot complete operation due to related records."
 msgstr "به‌دلیل رکوردهای مرتبط، عملیات تکمیل نمی‌شود."
+
+#. js-lingui-id: RITFxu
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
+msgstr "ایجاد نمای رکوردهای مرتبط برای این فیلد امکان‌پذیر نیست. در ویرایش چیدمان، چیدمان جدول را انتخاب کنید."
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -3534,6 +3566,13 @@ msgstr "یک نمودار یا جدول رکورد انتخاب کنید."
 msgid "Choose a date or date-time field."
 msgstr "یک فیلد تاریخ یا تاریخ‌و‌زمان انتخاب کنید."
 
+#. js-lingui-id: ExPuWC
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
+msgid "Choose a shared Fields widget view on the record page object."
+msgstr ""
+
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
@@ -3745,7 +3784,7 @@ msgstr "ویرگول‌ها و نقطه"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Community"
-msgstr ""
+msgstr "انجمن"
 
 #. js-lingui-id: snetsR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -3879,12 +3918,12 @@ msgid "Conference Solution"
 msgstr "راهکار کنفرانس"
 
 #. js-lingui-id: yU57/s
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget"
 msgstr "پیکربندی برای ویجت فیلدها الزامی است."
 
 #. js-lingui-id: tj1Qu0
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget \"{widgetTitle}\""
 msgstr "پیکربندی برای ویجت فیلدها \"{widgetTitle}\" الزامی است."
 
@@ -4739,7 +4778,7 @@ msgstr "دست‌کاری داده‌ها"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Data Model"
-msgstr ""
+msgstr "مدل داده"
 
 #. js-lingui-id: zU5mL2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4914,6 +4953,18 @@ msgstr "طرح‌بندی پیش‌فرض رویداد تقویم"
 msgctxt "pageLayout.name"
 msgid "Default Calendar Event Participant Layout"
 msgstr "طرح‌بندی پیش‌فرض شرکت‌کننده رویداد تقویم"
+
+#. js-lingui-id: VX9Ofy
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Layout"
+msgstr "طرح‌بندی پیش‌فرض تماس"
+
+#. js-lingui-id: Yqo/b1
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Participant Layout"
+msgstr "طرح‌بندی پیش‌فرض شرکت‌کننده تماس"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
@@ -5213,7 +5264,7 @@ msgstr "نابود کردن"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Developers"
-msgstr ""
+msgstr "توسعه‌دهندگان"
 
 #. js-lingui-id: oh1JzR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5323,7 +5374,7 @@ msgstr "نام دامنه"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Domains"
-msgstr ""
+msgstr "دامنه‌ها"
 
 #. js-lingui-id: Vhbzaf
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6002,10 +6053,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "رویدادهای مرتبط با عضو فضای کاری"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "هر دوشنبه، برای هر معامله ای که در ۳۰ روز آینده نهایی می شود، پیش نویس یک ایمیل پیگیری تهیه کنید."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "هر دوشنبه ساعت ۹ صبح، برای هر معامله‌ای که در ۳۰ روز آینده نهایی می‌شود، یک ایمیل پیگیری پیش‌نویس کنید."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -6039,7 +6090,7 @@ msgstr "انتظار می‌رفت فیلدهای محدودیت یکسان در
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Experience"
-msgstr ""
+msgstr "تجربه"
 
 #. js-lingui-id: Xu8Qin
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -6081,7 +6132,7 @@ msgstr "شناسه خارجی ربات"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "External ID"
-msgstr ""
+msgstr "شناسه خارجی"
 
 #. js-lingui-id: UUFPvo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -6536,6 +6587,11 @@ msgstr "فیلد مورد استفاده برای جست‌وجوی متن کا�
 msgid "Field value is required"
 msgstr "مقدار فیلد الزامی است"
 
+#. js-lingui-id: yy0EP5
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
+msgid "Field widgets require a record page for the selected object."
+msgstr ""
+
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
 msgid "FieldMetadataId is required to create a view field."
@@ -6595,6 +6651,12 @@ msgstr "ویجت فیلدها نمای مرتبطی ندارد"
 #: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 msgid "Fields widget not found"
 msgstr "ویجت فیلدها یافت نشد"
+
+#. js-lingui-id: Qwtik8
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+msgid "Fields widgets require a record page for the selected object."
+msgstr ""
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
@@ -6704,6 +6766,12 @@ msgstr "فایل‌ها"
 msgctxt "fieldMetadata.description"
 msgid "Files attached to the message"
 msgstr "فایل‌های پیوست‌شده به پیام"
+
+#. js-lingui-id: QpuAxj
+#: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
+#: src/engine/core-modules/file/files-field/services/files-field.service.ts
+msgid "Files cannot be uploaded to this field."
+msgstr ""
 
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
@@ -7058,7 +7126,7 @@ msgstr "عمومی"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "General"
-msgstr ""
+msgstr "عمومی"
 
 #. js-lingui-id: xCHHEH
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -7071,7 +7139,9 @@ msgstr "عمومی"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-recording-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -7122,6 +7192,12 @@ msgstr "فیلد گروه‌بندی برای نمودار دایره‌ای ا�
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-pie-chart-configuration.util.ts
 msgid "Group by field is required for pie chart widget \"{widgetTitle}\""
 msgstr "فیلد گروه‌بندی برای ویجت نمودار دایره‌ای \"{widgetTitle}\" الزامی است"
+
+#. js-lingui-id: PhIuKA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+msgid "Group by field must belong to the view object"
+msgstr "فیلد گروه‌بندی باید به شیء نما تعلق داشته باشد"
 
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7397,7 +7473,7 @@ msgstr "در حال انجام"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Inbound"
-msgstr ""
+msgstr "دریافتی"
 
 #. js-lingui-id: V5c2LO
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -7514,7 +7590,7 @@ msgstr "برنامه مبدأ نصب‌شده‌ای که این ضبط را م�
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Installed source app that wrote this call"
-msgstr ""
+msgstr "برنامه مبدأ نصب‌شده‌ای که این تماس را ثبت کرده است"
 
 #. js-lingui-id: 9sx+WQ
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -7535,7 +7611,7 @@ msgstr "مجوزها کافی نیستند."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Interested"
-msgstr ""
+msgstr "علاقه‌مند"
 
 #. js-lingui-id: dE2rg+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -7601,6 +7677,11 @@ msgstr "نشانی‌های ایمیل شرکت‌کنندگان نامعتبر�
 msgid "Invalid avatar color"
 msgstr "رنگ آواتار نامعتبر است"
 
+#. js-lingui-id: ZxVcPX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
+msgid "Invalid avatar face"
+msgstr "چهره آواتار نامعتبر است"
+
 #. js-lingui-id: yXFZvO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar shape"
@@ -7647,12 +7728,12 @@ msgid "Invalid component draft input."
 msgstr "ورودی پیش‌نویس مؤلفه نامعتبر است."
 
 #. js-lingui-id: wJMQQx
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget"
 msgstr "نوع پیکربندی برای ویجت فیلدها نامعتبر است."
 
 #. js-lingui-id: luyinP
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget \"{widgetTitle}\". Expected FIELDS, got {actualString}"
 msgstr "نوع پیکربندی برای ویجت فیلدها \"{widgetTitle}\" نامعتبر است. انتظار FIELDS می‌رفت، اما {actualString} دریافت شد."
 
@@ -7819,6 +7900,11 @@ msgstr "پوشه فایل نامعتبر است."
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "Invalid file ID."
 msgstr "شناسه فایل نامعتبر است."
+
+#. js-lingui-id: bjhDrR
+#: src/engine/core-modules/file-storage/interfaces/file-storage-exception.ts
+msgid "Invalid file path."
+msgstr "مسیر فایل نامعتبر است."
 
 #. js-lingui-id: +ECOke
 #: src/engine/api/common/common-args-processors/filter-arg-processor/filter-arg-processor.service.ts
@@ -8059,12 +8145,12 @@ msgid "Invalid navigation menu item input."
 msgstr "ورودی مورد منوی ناوبری نامعتبر است."
 
 #. js-lingui-id: pQNAUc
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget"
 msgstr "newFieldDefaultVisibility برای ویجت فیلدها نامعتبر است"
 
 #. js-lingui-id: 1FhQYt
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget \"{widgetTitle}\". Expected a boolean"
 msgstr "newFieldDefaultVisibility برای ویجت فیلدهای \"{widgetTitle}\" نامعتبر است. مقدار بولی انتظار می‌رود"
 
@@ -8458,16 +8544,6 @@ msgstr "کد تأیید نامعتبر است."
 msgid "Invalid verification code. Please try again."
 msgstr "کد تأیید نامعتبر است. لطفاً دوباره تلاش کنید."
 
-#. js-lingui-id: UV7Pll
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget"
-msgstr "viewUniversalIdentifier برای ویجت فیلدها نامعتبر است"
-
-#. js-lingui-id: Bj1WZ+
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expected a valid UUID"
-msgstr "viewUniversalIdentifier برای ویجت فیلدهای \"{widgetTitle}\" نامعتبر است. UUID معتبری مورد انتظار است"
-
 #. js-lingui-id: PwvY87
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
@@ -8618,10 +8694,10 @@ msgstr "برگزارکننده است"
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED در سرور شما false است. لطفاً ENTERPRISE_KEY را به‌صورت دستی به فایل .env خود اضافه کنید."
 
-#. js-lingui-id: mfS1Mr
+#. js-lingui-id: DE2In0
 #: src/engine/permissions/metadata-share/metadata-share.exception.ts
-msgid "It can only be shared with another member of this workspace."
-msgstr "این مورد فقط با عضو دیگری از این فضای کاری قابل اشتراک‌گذاری است."
+msgid "It can only be shared with another member or a role of this workspace."
+msgstr "این مورد فقط می‌تواند با عضو دیگری یا یک نقش در این فضای کاری به اشتراک گذاشته شود."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -8713,21 +8789,17 @@ msgstr "ژوئن"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field metadata not found"
 msgstr "فراداده فیلد گروه اصلی کانبان یافت نشد"
 
 #. js-lingui-id: Ce++y2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a select or a many-to-one relation field"
 msgstr "فیلد گروه‌بندی اصلی کانبان باید یک فیلد انتخابی یا رابطه چندبه‌یک باشد"
 
 #. js-lingui-id: 9SKooF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a SELECT or a many-to-one relation field"
 msgstr "فیلد گروه‌بندی اصلی کانبان باید یک فیلد SELECT یا رابطه چندبه‌یک باشد"
@@ -9361,7 +9433,7 @@ msgstr "جلسه"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Meeting booked"
-msgstr ""
+msgstr "جلسه رزرو شد"
 
 #. js-lingui-id: 1+VlC9
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -9385,7 +9457,7 @@ msgstr "مقادیر فیلدهای عضو"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Members"
-msgstr ""
+msgstr "اعضا"
 
 #. js-lingui-id: sMsvyG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -10192,6 +10264,11 @@ msgctxt "view.name"
 msgid "Needs input"
 msgstr "نیازمند ورودی"
 
+#. js-lingui-id: 1OU+O9
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Needs your input"
+msgstr "به ورودی شما نیاز دارد"
+
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10250,7 +10327,7 @@ msgstr "هیچ مدل هوش مصنوعی‌ای با تنظیمات حریم خ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "No answer"
-msgstr ""
+msgstr "بی‌پاسخ"
 
 #. js-lingui-id: EFohyC
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -10406,6 +10483,7 @@ msgid "Not authorized to access this OAuth provider."
 msgstr "شما مجاز به دسترسی به این ارائه‌دهنده OAuth نیستید."
 
 #. js-lingui-id: KPx1UV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service.ts
 #: src/utils/__test__/custom-exception.spec.ts
 msgid "Not found"
 msgstr "یافت نشد"
@@ -10419,7 +10497,7 @@ msgstr "یافت نشد."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Not interested"
-msgstr ""
+msgstr "علاقه‌مند نیست"
 
 #. js-lingui-id: WunOam
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11014,7 +11092,7 @@ msgstr "فقط برنامه سفارشی فضای کاری می‌تواند ب�
 #. js-lingui-id: MD1/gU
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "Only the workspace member who created this workflow can delete it"
-msgstr ""
+msgstr "فقط عضو فضای کاری که این گردش کار را ایجاد کرده است می‌تواند آن را حذف کند"
 
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
@@ -11308,13 +11386,13 @@ msgstr "فضاهای کاری دیگر به مسیر سرور این برنام�
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outbound"
-msgstr ""
+msgstr "خروجی"
 
 #. js-lingui-id: WScZTF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Outcome"
-msgstr ""
+msgstr "نتیجه"
 
 #. js-lingui-id: CN5Up3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -11560,6 +11638,7 @@ msgstr "شرکت کنندگان"
 
 #. js-lingui-id: Yp8zt3
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Participants"
 msgstr "شرکت‌کنندگان"
@@ -11679,6 +11758,11 @@ msgstr "درصد خالی"
 #: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "درصد غیرخالی"
+
+#. js-lingui-id: 0Lbaux
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Permanently delete"
+msgstr "حذف دائمی"
 
 #. js-lingui-id: 2TPvIG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -11845,7 +11929,7 @@ msgstr "موقعیت رکورد شخص"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Phone number"
-msgstr ""
+msgstr "شماره تلفن"
 
 #. js-lingui-id: JrteyL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -12987,6 +13071,11 @@ msgctxt "fieldMetadata.label"
 msgid "Response Status"
 msgstr "وضعیت پاسخ"
 
+#. js-lingui-id: yKu/3Y
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Restore"
+msgstr "بازیابی"
+
 #. js-lingui-id: Zdd8u/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13027,7 +13116,7 @@ msgstr "خط زمانی درآمد"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Ringing"
-msgstr ""
+msgstr "در حال زنگ خوردن"
 
 #. js-lingui-id: DBEHo4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
@@ -13228,7 +13317,7 @@ msgstr "نقشی که اعضایش می‌توانند به گروه تعلق د
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Roles"
-msgstr ""
+msgstr "نقش‌ها"
 
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13592,7 +13681,7 @@ msgstr "متغیر محرمانه برنامه نمی تواند مقدار پی
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Security"
-msgstr ""
+msgstr "امنیت"
 
 #. js-lingui-id: 0Hcw3b
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13832,7 +13921,7 @@ msgstr "پیش از ایجاد کد بازیابی، احراز هویت دوم�
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Settings"
-msgstr ""
+msgstr "تنظیمات"
 
 #. js-lingui-id: vGWuPM
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13934,11 +14023,6 @@ msgstr "سهم گیرندگان تحویل‌گرفته که روی یک پیو�
 msgctxt "fieldMetadata.description"
 msgid "Share of delivered recipients who opened the email, excluding Apple Mail privacy opens"
 msgstr "سهم گیرندگان تحویل‌گرفته که ایمیل را باز کرده‌اند، به‌استثنای بازشدن‌های حریم خصوصی Apple Mail"
-
-#. js-lingui-id: FiE0YS
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Share Record"
-msgstr "اشتراک گذاری رکورد"
 
 #. js-lingui-id: mPgP26
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14144,7 +14228,7 @@ msgstr "شناسه ربات/نشست برنامه مبدأ، هنگامی که �
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source app call id"
-msgstr ""
+msgstr "شناسه تماس برنامه مبدأ"
 
 #. js-lingui-id: xkRCzV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -14582,6 +14666,8 @@ msgstr "سیستم"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -17514,12 +17600,12 @@ msgstr "نامشخص"
 #. js-lingui-id: 7c/TaP
 #: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
 msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
-msgstr ""
+msgstr "availabilityCoreObjectName نامشخص است. منسوخ شده است؛ از availabilityNativePageKey استفاده کنید."
 
 #. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
-msgstr ""
+msgstr "availabilityNativePageKey {availabilityNativePageKey} نامشخص است"
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -17539,7 +17625,7 @@ msgstr "ارزیابی فرمول ناشناخته: از QUERY_TIME، WRITE_TIME
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Unknown native page for this command menu item"
-msgstr ""
+msgstr "صفحه بومی ناشناخته برای این مورد منوی فرمان"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -17812,6 +17898,11 @@ msgstr "استفاده قابل خواندن نبود. لطفاً بعداً د�
 msgid "Usage quota exhausted for this period."
 msgstr "سهمیه استفاده برای این دوره تمام شده است."
 
+#. js-lingui-id: GwNPuY
+#: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
+msgid "Use a company domain. Public email providers cannot be verified for sending."
+msgstr "از یک دامنه شرکتی استفاده کنید. ارائه‌دهندگان ایمیل عمومی برای ارسال قابل تأیید نیستند."
+
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
@@ -17877,11 +17968,11 @@ msgctxt "skill.description"
 msgid "Use when the user asks to research or enrich a company or a person, fill in what the CRM does not know about them, or find out what a company actually does"
 msgstr "وقتی کاربر درخواست تحقیق یا غنی‌سازی درباره یک شرکت یا شخص را دارد، می‌خواهد اطلاعاتی را که CRM درباره آن‌ها نمی‌داند تکمیل کند، یا می‌خواهد بداند یک شرکت واقعاً چه کاری انجام می‌دهد، استفاده کنید"
 
-#. js-lingui-id: WXgRGD
+#. js-lingui-id: zo71Db
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
-msgid "Use when the user asks who can see or change what: creating a role, editing permissions, or assigning a role to someone"
-msgstr "وقتی کاربر می‌پرسد چه کسی چه چیزی را می‌تواند ببیند یا تغییر دهد: ایجاد نقش، ویرایش مجوزها، یا تخصیص نقش به شخصی، استفاده کنید"
+msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
+msgstr "وقتی کاربر می‌پرسد چه کسی می‌تواند چه چیزی را ببیند یا تغییر دهد، استفاده کنید: نقش‌ها، مجوزهای سطح شیء، فیلد و ردیف، پرچم‌های مجوز، اشتراک‌گذاری رکورد، یا تخصیص نقش به شخصی"
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
@@ -18549,7 +18640,7 @@ msgstr "محدودیت‌های نمایش فقط برای فیلدهای نما
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Voicemail"
-msgstr ""
+msgstr "پست صوتی"
 
 #. js-lingui-id: 4KUXUa
 #: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
@@ -18729,13 +18820,13 @@ msgstr "به Twenty خوش آمدید: لطفاً ایمیل خود را تأی�
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What happened on the line"
-msgstr ""
+msgstr "آنچه در تماس رخ داد"
 
 #. js-lingui-id: rYtxP3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "What the call achieved"
-msgstr ""
+msgstr "آنچه تماس به آن دست یافت"
 
 #. js-lingui-id: lKboI8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18765,19 +18856,19 @@ msgstr "زمانی که یک رشته تعویق‌شده در کانالش به
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call ended"
-msgstr ""
+msgstr "زمان پایان تماس"
 
 #. js-lingui-id: TvMGyD
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call started"
-msgstr ""
+msgstr "زمان شروع تماس"
 
 #. js-lingui-id: EacvXj
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the call was picked up"
-msgstr ""
+msgstr "زمان پاسخ‌گویی به تماس"
 
 #. js-lingui-id: ofdfh5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18849,7 +18940,7 @@ msgstr "این‌که دستیار در این گفتگو شرکت می‌کند
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the call was received or placed"
-msgstr ""
+msgstr "این‌که تماس دریافت شده یا برقرار شده است"
 
 #. js-lingui-id: shMrkl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -18887,11 +18978,6 @@ msgctxt "fieldMetadata.description"
 msgid "Why the access was granted"
 msgstr "دلیل اعطای دسترسی"
 
-#. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
-msgid "Widget configuration is required."
-msgstr "پیکربندی ویجت الزامی است."
-
 #. js-lingui-id: OHlJ1X
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid height"
@@ -18902,6 +18988,11 @@ msgstr "ویجت از ارتفاع شبکه فراتر می‌رود."
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid width"
 msgstr "ویجت از عرض شبکه فراتر می‌رود."
+
+#. js-lingui-id: E8H/HK
+#: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
+msgid "Widget group by field must be a select field"
+msgstr "فیلد گروه‌بندی ویجت باید یک فیلد انتخابی باشد"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19209,7 +19300,7 @@ msgstr "WorkflowRun"
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
 msgid "Workflows"
-msgstr ""
+msgstr "گردش‌های کاری"
 
 #. js-lingui-id: RWPUPQ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19570,7 +19661,7 @@ msgstr "پسوند فایل نادرست است."
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Wrong number"
-msgstr ""
+msgstr "شماره اشتباه"
 
 #. js-lingui-id: RksBK0
 #: src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util.ts
@@ -19837,6 +19928,11 @@ msgstr "شما مجوز ایجاد نماهای سطح فضای کاری را ن
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
 msgid "You don't have permission to modify this view."
 msgstr "شما مجوز تغییر این نما را ندارید."
+
+#. js-lingui-id: 8xBNwo
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "You have been mentioned"
+msgstr "از شما نام برده شده است"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

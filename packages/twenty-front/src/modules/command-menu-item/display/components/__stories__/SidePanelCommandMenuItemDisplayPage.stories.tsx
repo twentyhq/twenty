@@ -68,6 +68,8 @@ const createCommandMenuItem = (
   applicationId: null,
   coreWorkflowVersionId: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   navigationTargetObjectMetadataId: null,
   pageLayoutId: null,
   isActive: true,
@@ -248,7 +250,9 @@ const createDecorator = ({
       NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
     );
     jotaiStore.set(
-      commandMenuPinnedInlineLayoutFamilyState.atomFamily('page-header'),
+      commandMenuPinnedInlineLayoutFamilyState.atomFamily(
+        `page-header-${MAIN_CONTEXT_STORE_INSTANCE_ID}`,
+      ),
       {
         containerWidth: pinnedItemsContainerWidth,
         commandMenuItemWidthsByKey: Object.fromEntries(
@@ -822,7 +826,7 @@ export const AppActionsHiddenInLayoutPreview: Story = {
   },
 };
 
-export const SettingsGoToCommandsWithSettingsSubtitle: Story = {
+export const SettingsSubPageCommandsInSettingsSection: Story = {
   decorators: [
     createDecorator({
       commandMenuItems: [

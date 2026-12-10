@@ -59,7 +59,9 @@ export const parseTelegramUpdate = (
   if (
     message?.chat?.type !== PRIVATE_CHAT_TYPE ||
     !isNumber(message.chat.id) ||
-    !isHumanSender(message.from)
+    !isHumanSender(message.from) ||
+    isDefined(message.connected_website) ||
+    isDefined(message.write_access_allowed)
   ) {
     return undefined;
   }

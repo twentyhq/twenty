@@ -17,6 +17,7 @@ export type SettingsApplicationConfigurationLink = {
 type SettingsApplicationConfigurationSectionProps = {
   applicationName: string;
   links: SettingsApplicationConfigurationLink[];
+  description?: string;
 };
 
 const StyledLinkCardsContainer = styled.div`
@@ -28,6 +29,7 @@ const StyledLinkCardsContainer = styled.div`
 export const SettingsApplicationConfigurationSection = ({
   applicationName,
   links,
+  description,
 }: SettingsApplicationConfigurationSectionProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -36,7 +38,9 @@ export const SettingsApplicationConfigurationSection = ({
     <Section.Root>
       <Section.Header
         title={t`Configuration`}
-        description={t`Set up ${applicationName} for your workspace`}
+        description={
+          description ?? t`Set up ${applicationName} for your workspace`
+        }
       />
       <StyledLinkCardsContainer>
         {links.map(({ id, title, Icon, to }) => (

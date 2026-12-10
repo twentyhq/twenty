@@ -1065,6 +1065,12 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
       isOverridable: true,
     },
+    avatarFace: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+      isOverridable: true,
+    },
     description: {
       toCompare: true,
       toStringify: false,
@@ -1162,6 +1168,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
         'defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier',
     },
     isFirstTabPinned: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isFullWidth: {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,
@@ -1556,6 +1567,16 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
     conditionalPinnedExpression: {
       toCompare: true,
       toStringify: false,
+      universalProperty: undefined,
+    },
+    conditionalAvailability: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
+    conditionalPinned: {
+      toCompare: true,
+      toStringify: true,
       universalProperty: undefined,
     },
     availabilityObjectMetadataId: {

@@ -383,6 +383,13 @@ import { EmptyFastInstanceCommand } from 'src/database/commands/upgrade-version-
 import { AddConditionalAvailabilityToViewFieldFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-fast-1796669781821-add-conditional-availability-to-view-field';
 import { MoveViewIsPrivateOverridesToColumnSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796688631978-move-view-is-private-overrides-to-column';
 import { AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796724692097-add-user-workspace-inbox-attention-preferences';
+import { AddRoleToMetadataShareFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796742656464-add-role-to-metadata-share';
+import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796758829053-add-face-to-agent';
+import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758830053-replace-sleepy-assistant-avatar-face';
+import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758831053-set-marcel-as-default-assistant-profile';
+import { BackfillInboxPushPreferencesFromNotificationLevelSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796820217945-backfill-inbox-push-preferences-from-notification-level';
+import { AddPageLayoutIsFullWidthFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796827704000-add-page-layout-is-full-width';
+import { AddConditionalRulesToCommandMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796904882949-add-conditional-rules-to-command-menu-item';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -768,4 +775,11 @@ export const INSTANCE_COMMANDS = [
   AddConditionalAvailabilityToViewFieldFastInstanceCommand,
   MoveViewIsPrivateOverridesToColumnSlowInstanceCommand,
   AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand,
+  AddRoleToMetadataShareFastInstanceCommand,
+  AddFaceToAgentFastInstanceCommand,
+  ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
+  SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,
+  BackfillInboxPushPreferencesFromNotificationLevelSlowInstanceCommand,
+  AddPageLayoutIsFullWidthFastInstanceCommand,
+  AddConditionalRulesToCommandMenuItemFastInstanceCommand,
 ];

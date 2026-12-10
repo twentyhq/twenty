@@ -13,7 +13,8 @@ import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/sta
 import { MainNavigationDrawerTabSwitcher } from '@/navigation/components/MainNavigationDrawerTabSwitcher';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import {
-  GetAgentChatOpenThreadsSummaryDocument,
+  GetInboxAttentionDocument,
+  InboxAttentionLevel,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
@@ -27,18 +28,33 @@ type TabSwitcherStoryProps = {
   isEditingLayout: boolean;
 };
 
-const OPEN_THREADS_SUMMARY_MOCK = {
-  request: { query: GetAgentChatOpenThreadsSummaryDocument },
+const INBOX_ATTENTION_MOCK = {
+  request: { query: GetInboxAttentionDocument },
   result: {
     data: {
-      agentChatOpenThreadsSummary: {
-        __typename: 'AgentChatOpenThreadsSummary' as const,
-        openThreadCount: 0,
-        unreadOpenThreadCount: 0,
-        needsInputThreadCount: 0,
-        hasUnreadOpenThread: false,
-        hasUnreadMentionThread: false,
-        hasUnreadAssignedThread: false,
+      inboxAttention: {
+        __typename: 'InboxAttention' as const,
+        total: {
+          __typename: 'InboxAttentionCount' as const,
+          count: 0,
+          level: InboxAttentionLevel.NONE,
+        },
+        triage: {
+          __typename: 'InboxAttentionCount' as const,
+          count: 0,
+          level: InboxAttentionLevel.NONE,
+        },
+        channels: [],
+        directMessages: [],
+        triageCounts: {
+          __typename: 'InboxTriageCounts' as const,
+          openCount: 0,
+          needsInputCount: 0,
+          mentionedCount: 0,
+          assignedToMeCount: 0,
+          assignedCount: 0,
+          unassignedCount: 0,
+        },
       },
     },
   },
@@ -71,7 +87,7 @@ const TabSwitcherStory = ({
 
   return (
     <Provider store={store}>
-      <MockedProvider mocks={[OPEN_THREADS_SUMMARY_MOCK]}>
+      <MockedProvider mocks={[INBOX_ATTENTION_MOCK]}>
         <MemoryRouter initialEntries={['/']}>
           <MainNavigationDrawerTabSwitcher />
         </MemoryRouter>

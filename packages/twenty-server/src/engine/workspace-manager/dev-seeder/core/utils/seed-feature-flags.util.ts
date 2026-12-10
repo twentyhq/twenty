@@ -15,9 +15,11 @@ const DEFAULT_SEEDED_FEATURE_FLAGS: Partial<Record<FeatureFlagKey, boolean>> = {
   [FeatureFlagKey.IS_INTERNAL_IMPORT_COLUMN_ENABLED]: true,
   [FeatureFlagKey.IS_FORMULA_FIELD_ENABLED]: true,
   [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]: true,
+  [FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED]: true,
   [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: true,
   [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: true,
   [FeatureFlagKey.IS_MCP_APPS_ENABLED]: true,
+  [FeatureFlagKey.IS_SETTINGS_FORM_AI_ENABLED]: true,
 };
 
 type SeedFeatureFlagsArgs = {

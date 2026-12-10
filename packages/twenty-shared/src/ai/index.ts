@@ -9,8 +9,6 @@
 
 export { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from './constants/agent-chat-assistant-mention-object-name-singular.const';
 export { AGENT_CHAT_ASSISTANT_NAME } from './constants/agent-chat-assistant-name.const';
-export type { AgentChatInboxNotificationLevel } from './constants/agent-chat-inbox-notification-level.const';
-export { AGENT_CHAT_INBOX_NOTIFICATION_LEVEL } from './constants/agent-chat-inbox-notification-level.const';
 export { AGENT_CHAT_PREVIEW_TEXT_MAX_LENGTH } from './constants/agent-chat-preview-text-max-length.const';
 export type { AgentChatThreadPresetFilter } from './constants/agent-chat-thread-preset-filter.const';
 export { AGENT_CHAT_THREAD_PRESET_FILTER } from './constants/agent-chat-thread-preset-filter.const';
@@ -62,6 +60,8 @@ export { INBOX_ATTENTION_LEVELS } from './constants/inbox-attention-levels.const
 export { INBOX_ATTENTION_REASON_DEFINITIONS } from './constants/inbox-attention-reason-definitions.const';
 export type { InboxAttentionReason } from './constants/inbox-attention-reasons.const';
 export { INBOX_ATTENTION_REASONS } from './constants/inbox-attention-reasons.const';
+export { INBOX_ATTENTION_THREAD_CHANNEL_FIELDS } from './constants/inbox-attention-thread-channel-fields.const';
+export { INBOX_ATTENTION_THREAD_FIELDS } from './constants/inbox-attention-thread-fields.const';
 export { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from './constants/inbox-object-names-by-legacy-name.const';
 export { INBOX_PREFERENCE_DEFINITIONS } from './constants/inbox-preference-definitions.const';
 export { INBOX_PREFERENCE_KEY } from './constants/inbox-preference-key.const';
@@ -86,6 +86,7 @@ export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-v
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
 export { getInboxPreferenceScopeSchema } from './schemas/get-inbox-preference-scope-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
+export { settingsFormAiFormSchema } from './schemas/settings-form-ai-form-schema';
 export type { AgentChatInboxAction } from './types/AgentChatInboxAction';
 export type { AgentChatInboxState } from './types/AgentChatInboxState';
 export type { AgentChatSubscriptionEvent } from './types/AgentChatSubscriptionEvent';
@@ -150,7 +151,7 @@ export type { InboxEffectivePreferences } from './types/InboxEffectivePreference
 export type { InboxPreference } from './types/InboxPreference';
 export type { InboxPreferenceDefinition } from './types/InboxPreferenceDefinition';
 export type { InboxPreferenceScope } from './types/InboxPreferenceScope';
-export type { InboxPushNews } from './types/InboxPushNews';
+export type { InboxPushEvent } from './types/InboxPushEvent';
 export type { InboxThreadAttention } from './types/InboxThreadAttention';
 export type { InboxThreadChannelStatus } from './types/InboxThreadChannelStatus';
 export type { InboxThreadFacts } from './types/InboxThreadFacts';
@@ -171,6 +172,11 @@ export type {
   RequestFormToolStatus,
   RequestFormToolResult,
 } from './types/RequestFormToolResult';
+export type {
+  SettingsFormAiForm,
+  SettingsFormAiEditableField,
+  SettingsFormAiValidationError,
+} from './types/SettingsFormAiForm';
 export type { ToolApproval } from './types/ToolApproval';
 export type { ToolCallApprovalResponse } from './types/ToolCallApprovalResponse';
 export { applyAgentChatInboxAction } from './utils/apply-agent-chat-inbox-action.util';

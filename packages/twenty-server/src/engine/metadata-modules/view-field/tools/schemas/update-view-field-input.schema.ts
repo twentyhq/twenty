@@ -8,7 +8,7 @@ export const updateViewFieldInputSchema = z.object({
     .string()
     .uuid()
     .describe(
-      'The ID of the view field to update. Obtain this from get_view_fields.',
+      'The ID of the view field to update. Obtain this from list_view_fields.',
     ),
   isVisible: z.boolean().optional().describe('Whether the field is visible.'),
   size: z.number().int().optional().describe('Column width in pixels.'),

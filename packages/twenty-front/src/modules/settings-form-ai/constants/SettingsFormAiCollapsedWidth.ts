@@ -1,0 +1,1 @@
+export const SETTINGS_FORM_AI_COLLAPSED_WIDTH = '280px';

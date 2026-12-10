@@ -1,13 +1,17 @@
 import { Injectable } from '@nestjs/common';
 
-import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
+import { t } from '@lingui/core/macro';
+import { PageLayoutTabLayoutMode, ViewType } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type ApplicationCallerOperation } from 'src/engine/core-modules/application/types/application-caller-operation.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { transformRichTextValue } from 'src/engine/core-modules/record-transformer/utils/transform-rich-text.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { FlatPageLayoutWidgetMaps } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget-maps.type';
@@ -31,6 +35,7 @@ import {
 } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 import { fromFlatPageLayoutWidgetToPageLayoutWidgetDto } from 'src/engine/metadata-modules/page-layout-widget/utils/from-flat-page-layout-widget-to-page-layout-widget-dto.util';
+import { buildRelatedRecordsWidgetViewOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util';
 import { getVerticalListWidgetInsertionPositions } from 'src/engine/metadata-modules/page-layout-widget/utils/get-vertical-list-widget-insertion-positions.util';
 import { validateChartConfigurationFieldReferencesOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-chart-configuration-field-references.util';
 import { validateFieldConfigurationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util';
@@ -38,12 +43,6 @@ import { validateRichTextWidgetBodyOrThrow } from 'src/engine/metadata-modules/p
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { DashboardSyncService } from 'src/modules/dashboard-sync/services/dashboard-sync.service';
-
-type WidgetMigrationOperations = {
-  flatEntityToCreate: FlatPageLayoutWidget[];
-  flatEntityToUpdate: FlatPageLayoutWidget[];
-  flatEntityToDelete: FlatPageLayoutWidget[];
-};
 
 @Injectable()
 export class PageLayoutWidgetService {
@@ -91,11 +90,13 @@ export class PageLayoutWidgetService {
 
   private async validateAndRunWidgetMigration({
     workspaceId,
-    operations,
+    allFlatEntityOperationByMetadataName,
+    authContext,
     errorMessage,
   }: {
     workspaceId: string;
-    operations: WidgetMigrationOperations;
+    allFlatEntityOperationByMetadataName: AllFlatEntityOperationByMetadataName;
+    authContext?: WorkspaceAuthContext;
     errorMessage: string;
   }): Promise<void> {
     const { workspaceCustomFlatApplication } =
@@ -106,11 +107,10 @@ export class PageLayoutWidgetService {
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
-          allFlatEntityOperationByMetadataName: {
-            pageLayoutWidget: operations,
-          },
+          allFlatEntityOperationByMetadataName,
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -146,7 +146,8 @@ export class PageLayoutWidgetService {
     };
   }
 
-  private async validateConfigurationFieldReferences({
+  private async validateConfigurationReferences({
+    flatViewMaps,
     configuration,
     previousConfiguration,
     objectMetadataId,
@@ -154,11 +155,42 @@ export class PageLayoutWidgetService {
     workspaceId,
   }: {
     configuration: AllPageLayoutWidgetConfiguration;
+    flatViewMaps: AllFlatEntityMaps['flatViewMaps'];
     previousConfiguration?: AllPageLayoutWidgetConfiguration | null;
     objectMetadataId?: string | null;
     widgetTitle?: string | null;
     workspaceId: string;
   }): Promise<void> {
+    if (configuration.configurationType === WidgetConfigurationType.FIELDS) {
+      if (
+        !isDefined(configuration.viewId) ||
+        (previousConfiguration?.configurationType ===
+          WidgetConfigurationType.FIELDS &&
+          previousConfiguration.viewId === configuration.viewId)
+      ) {
+        return;
+      }
+
+      const view = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: configuration.viewId,
+        flatEntityMaps: flatViewMaps,
+      });
+      if (
+        !isDefined(view) ||
+        resolveEffectiveFlatEntityProperty({
+          metadataName: 'view',
+          flatEntity: view,
+          property: 'type',
+        }) !== ViewType.FIELDS_WIDGET
+      ) {
+        throw new PageLayoutWidgetException(
+          t`Choose a shared Fields widget view on the record page object.`,
+          PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+        );
+      }
+      return;
+    }
+
     const {
       flatFieldMetadataMaps,
       flatFieldMetadataOptionMaps,
@@ -310,7 +342,8 @@ export class PageLayoutWidgetService {
       });
 
     if (isDefined(createInput.configuration)) {
-      await this.validateConfigurationFieldReferences({
+      await this.validateConfigurationReferences({
+        flatViewMaps,
         configuration: createInput.configuration,
         objectMetadataId: createInput.objectMetadataId ?? null,
         widgetTitle: createInput.title,
@@ -384,10 +417,12 @@ export class PageLayoutWidgetService {
 
     await this.validateAndRunWidgetMigration({
       workspaceId,
-      operations: {
-        flatEntityToCreate: [flatPageLayoutWidgetToCreate],
-        flatEntityToUpdate: widgetsToUpdate,
-        flatEntityToDelete: [],
+      allFlatEntityOperationByMetadataName: {
+        pageLayoutWidget: {
+          flatEntityToCreate: [flatPageLayoutWidgetToCreate],
+          flatEntityToUpdate: widgetsToUpdate,
+          flatEntityToDelete: [],
+        },
       },
       errorMessage:
         'Multiple validation errors occurred while creating page layout widget',
@@ -413,10 +448,14 @@ export class PageLayoutWidgetService {
     id,
     workspaceId,
     updateData,
+    shouldCreateRelatedRecordsView = false,
+    authContext,
   }: {
     id: string;
     workspaceId: string;
     updateData: UpdatePageLayoutWidgetInput;
+    shouldCreateRelatedRecordsView?: boolean;
+    authContext?: WorkspaceAuthContext;
   }): Promise<PageLayoutWidgetDTO> {
     const existingFlatPageLayoutWidgetMaps =
       await this.getFlatPageLayoutWidgetMaps(workspaceId);
@@ -434,6 +473,8 @@ export class PageLayoutWidgetService {
         flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
         flatViewMaps: existingFlatViewMaps,
         flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps,
+        flatFieldMetadataOptionMaps,
+        flatViewFilterGroupMaps,
       },
       { workspaceCustomFlatApplication },
     ] = await Promise.all([
@@ -447,6 +488,8 @@ export class PageLayoutWidgetService {
             'flatViewFieldGroupMaps',
             'flatViewMaps',
             'flatPageLayoutTabMaps',
+            'flatFieldMetadataOptionMaps',
+            'flatViewFilterGroupMaps',
           ],
         },
       ),
@@ -455,18 +498,34 @@ export class PageLayoutWidgetService {
       ),
     ]);
 
+    const relatedRecordsView =
+      shouldCreateRelatedRecordsView &&
+      updateData.configuration?.configurationType ===
+        WidgetConfigurationType.FIELD
+        ? buildRelatedRecordsWidgetViewOrThrow({
+            configuration: updateData.configuration,
+            flatApplication: workspaceCustomFlatApplication,
+            flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+            flatFieldMetadataOptionMaps,
+            flatObjectMetadataMaps: existingFlatObjectMetadataMaps,
+            flatViewMaps: existingFlatViewMaps,
+            flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
+            flatViewFilterGroupMaps,
+          })
+        : undefined;
+    const configuration =
+      relatedRecordsView?.configuration ?? updateData.configuration;
+
     const isConfigurationBeingUpdated = Object.prototype.hasOwnProperty.call(
       updateData,
       'configuration',
     );
 
     const processedUpdateData =
-      isConfigurationBeingUpdated && isDefined(updateData.configuration)
+      isConfigurationBeingUpdated && isDefined(configuration)
         ? {
             ...updateData,
-            configuration: this.enrichRichTextConfigurationBody(
-              updateData.configuration,
-            ),
+            configuration: this.enrichRichTextConfigurationBody(configuration),
           }
         : updateData;
 
@@ -485,7 +544,7 @@ export class PageLayoutWidgetService {
         flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
         flatFrontComponentMaps: existingFlatFrontComponentMaps,
         flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
-        flatViewMaps: existingFlatViewMaps,
+        flatViewMaps: relatedRecordsView?.flatViewMaps ?? existingFlatViewMaps,
         flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps,
         callerApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
@@ -511,7 +570,8 @@ export class PageLayoutWidgetService {
         processedUpdateData.title ?? existingWidget.title;
 
       if (isDefined(effectiveConfiguration)) {
-        await this.validateConfigurationFieldReferences({
+        await this.validateConfigurationReferences({
+          flatViewMaps: existingFlatViewMaps,
           configuration: effectiveConfiguration,
           previousConfiguration:
             effectiveObjectMetadataId === existingWidget.objectMetadataId
@@ -526,11 +586,15 @@ export class PageLayoutWidgetService {
 
     await this.validateAndRunWidgetMigration({
       workspaceId,
-      operations: {
-        flatEntityToCreate: [],
-        flatEntityToUpdate: [flatPageLayoutWidgetToUpdate],
-        flatEntityToDelete: [],
+      allFlatEntityOperationByMetadataName: {
+        ...relatedRecordsView?.flatEntityOperations,
+        pageLayoutWidget: {
+          flatEntityToCreate: [],
+          flatEntityToUpdate: [flatPageLayoutWidgetToUpdate],
+          flatEntityToDelete: [],
+        },
       },
+      authContext,
       errorMessage:
         'Multiple validation errors occurred while updating page layout widget',
     });
@@ -591,10 +655,12 @@ export class PageLayoutWidgetService {
 
     await this.validateAndRunWidgetMigration({
       workspaceId,
-      operations: {
-        flatEntityToCreate: [],
-        flatEntityToUpdate: [],
-        flatEntityToDelete: [flatPageLayoutWidgetToDestroy],
+      allFlatEntityOperationByMetadataName: {
+        pageLayoutWidget: {
+          flatEntityToCreate: [],
+          flatEntityToUpdate: [],
+          flatEntityToDelete: [flatPageLayoutWidgetToDestroy],
+        },
       },
       errorMessage:
         'Multiple validation errors occurred while destroying page layout widget',
