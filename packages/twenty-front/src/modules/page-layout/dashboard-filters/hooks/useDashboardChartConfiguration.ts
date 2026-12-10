@@ -3,7 +3,6 @@ import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/
 import { useDashboardChartTimezone } from '@/page-layout/dashboard-filters/hooks/useDashboardChartTimezone';
 import { getDashboardChartConfiguration } from '@/page-layout/dashboard-filters/utils/getDashboardChartConfiguration';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
-import { useMemo } from 'react';
 import { type ChartFilter } from 'twenty-shared/types';
 
 export const useDashboardChartConfiguration = <
@@ -27,15 +26,11 @@ export const useDashboardChartConfiguration = <
     fieldMetadataItems,
   });
 
-  return useMemo(
-    () =>
-      getDashboardChartConfiguration({
-        configuration,
-        timezone,
-        dashboardRecordFilters: isPageLayoutInEditMode
-          ? dashboardRecordFilters
-          : [],
-      }),
-    [configuration, dashboardRecordFilters, isPageLayoutInEditMode, timezone],
-  );
+  return getDashboardChartConfiguration({
+    configuration,
+    timezone,
+    dashboardRecordFilters: isPageLayoutInEditMode
+      ? dashboardRecordFilters
+      : [],
+  });
 };

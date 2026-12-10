@@ -68,9 +68,8 @@ export const useGraphBarChartWidgetData = ({
     configuration,
   });
 
-  const dataConfiguration = useMemo(
-    () => extractBarChartDataConfiguration(dashboardChartConfiguration),
-    [dashboardChartConfiguration],
+  const dataConfiguration = extractBarChartDataConfiguration(
+    dashboardChartConfiguration,
   );
 
   const {
