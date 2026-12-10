@@ -25,10 +25,10 @@ import {
 
 const createViewInputSchema = z.object({
   name: z.string().describe('View name'),
-  objectNameSingular: z
+  objectName: z
     .string()
     .describe(
-      'Object name this view is for (e.g., "task", "person", "company")',
+      'Object this view is for, singular or plural (e.g. "task" or "tasks")',
     ),
   icon: z
     .string()
@@ -126,7 +126,7 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
     const objectMetadataId =
       await this.viewToolIdentifierService.resolveObjectMetadataIdOrThrow({
         workspaceId,
-        objectNameSingular: input.objectNameSingular,
+        objectName: input.objectName,
       });
 
     if (
@@ -255,7 +255,7 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
       result: {
         id: view.id,
         name: view.name,
-        objectNameSingular: input.objectNameSingular,
+        objectName: input.objectName,
         type: view.type,
         icon: view.icon,
         isPrivate: view.isPrivate,

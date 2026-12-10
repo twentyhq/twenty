@@ -14,6 +14,7 @@ export { DEFAULT_TOOL_INPUT_SCHEMA } from './constants/DefaultToolInputSchema';
 export { LOGIC_FUNCTION_MAX_RETRY_LIMIT } from './constants/LogicFunctionMaxRetryLimit';
 export { SEED_WORKFLOW_ACTION_TRIGGER_SETTINGS } from './constants/SeedWorkflowActionTriggerSettings';
 export type { EgressProxyTokenClaims } from './egress-proxy-token-claims.type';
+export { getDeclaredOutputSchema } from './get-declared-output-schema';
 export { getInputSchemaFromSourceCode } from './get-input-schema-from-source-code';
 export { getOutputSchemaFromValue } from './get-output-schema-from-value';
 export { getOutputSchemaMismatchIssues } from './get-output-schema-mismatch-issues';

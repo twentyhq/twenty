@@ -12,6 +12,7 @@ type WorkflowCodeFieldsLeafKind =
   | 'boolean'
   | 'enum'
   | 'enum-array'
+  | 'files'
   | 'number'
   | 'record'
   | 'record-array'
@@ -22,6 +23,10 @@ export const getWorkflowCodeFieldsLeafKind = (
 ): WorkflowCodeFieldsLeafKind => {
   if (!isDefined(property)) {
     return 'text';
+  }
+
+  if (property.type === 'files') {
+    return 'files';
   }
 
   if (isRecordObjectSchema(property)) {

@@ -27,7 +27,7 @@ const OBJECT_AND_FIELD_TOOL_NAMES = [
 ];
 
 const VALIDATION_RULE_TOOL_NAMES = [
-  'get_validation_rules',
+  'list_validation_rules',
   'validate_validation_rule_expression',
   'create_validation_rule',
   'update_validation_rule',
@@ -41,7 +41,7 @@ const METADATA_TOOL_NAMES = [
 const METADATA_READ_TOOL_NAMES = [
   'get_object_metadata',
   'get_field_metadata',
-  'get_validation_rules',
+  'list_validation_rules',
 ];
 
 const OBJECT_NAME_PREFIX = 'mcpMetadataTools';
@@ -450,7 +450,7 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(
       await runMetadataTool({
-        toolName: 'get_validation_rules',
+        toolName: 'list_validation_rules',
         toolArguments: { objectName: PET_NAME_SINGULAR },
       }),
     ).toEqual([]);
@@ -502,7 +502,7 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(
       await runMetadataTool<ValidationRuleSummary[]>({
-        toolName: 'get_validation_rules',
+        toolName: 'list_validation_rules',
         toolArguments: { objectName: PET_NAME_SINGULAR },
       }),
     ).toEqual([expect.objectContaining({ id: validationRule.id })]);
@@ -540,7 +540,7 @@ describe('MCP metadata tools (integration)', () => {
       toolArguments: { objectName: 'unknownObject' },
     },
     {
-      toolName: 'get_validation_rules',
+      toolName: 'list_validation_rules',
       toolArguments: { objectName: 'unknownObject' },
     },
     {
@@ -713,7 +713,7 @@ describe('MCP metadata tools (integration)', () => {
 
       expect(
         await runMetadataTool({
-          toolName: 'get_validation_rules',
+          toolName: 'list_validation_rules',
           toolArguments: { objectName: 'company' },
           token,
         }),

@@ -11,14 +11,14 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
           "description": "Maximum views to return.",
           "type": "integer",
         },
-        "objectNameSingular": {
-          "description": "Filter views by object name (e.g., "task", "person", "company"). If omitted, returns all views.",
+        "objectName": {
+          "description": "Only list the views of this object, singular or plural (e.g. "task" or "tasks"). Omit to list all views.",
           "type": "string",
         },
       },
       "type": "object",
     },
-    "name": "get_views",
+    "name": "list_views",
   },
   {
     "description": "Get filter and sort parameters from a view. Use these parameters with find_* tools to query records matching the view.",
@@ -38,11 +38,11 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
     "name": "get_view_query_parameters",
   },
   {
-    "description": "List the columns (fields) displayed in a specific view. A view field controls which columns appear in a table or kanban view, their visibility, width, position, and aggregate operation. Use get_views first to find the view ID, then call this to inspect its column configuration.",
+    "description": "List the columns (fields) displayed in a specific view. A view field controls which columns appear in a table or kanban view, their visibility, width, position, and aggregate operation. Use list_views first to find the view ID, then call this to inspect its column configuration.",
     "inputSchema": {
       "properties": {
         "viewId": {
-          "description": "The ID of the view to list fields for. Obtain this from get_views.",
+          "description": "The ID of the view to list fields for. Obtain this from list_views.",
           "format": "uuid",
           "type": "string",
         },
@@ -52,14 +52,14 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
       ],
       "type": "object",
     },
-    "name": "get_view_fields",
+    "name": "list_view_fields",
   },
   {
     "description": "List all filters applied to a view. Each filter defines a condition that records must match to appear in the view.",
     "inputSchema": {
       "properties": {
         "viewId": {
-          "description": "ID of the view to list filters for. Obtain this from get_views.",
+          "description": "ID of the view to list filters for. Obtain this from list_views.",
           "format": "uuid",
           "type": "string",
         },
@@ -69,14 +69,14 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
       ],
       "type": "object",
     },
-    "name": "get_view_filters",
+    "name": "list_view_filters",
   },
   {
     "description": "List all sorts applied to a view. Each sort defines a field and direction that determines the order records appear in the view.",
     "inputSchema": {
       "properties": {
         "viewId": {
-          "description": "ID of the view to list sorts for. Obtain this from get_views.",
+          "description": "ID of the view to list sorts for. Obtain this from list_views.",
           "format": "uuid",
           "type": "string",
         },
@@ -86,12 +86,12 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
       ],
       "type": "object",
     },
-    "name": "get_view_sorts",
+    "name": "list_view_sorts",
   },
   {
     "description": "Create or update a complete view — the view plus its fields (columns), filters, and sorts — in a single call.
 
-IDENTITY: Omit "id" to CREATE a new view (requires objectNameSingular). Provide "id" to UPDATE an existing view.
+IDENTITY: Omit "id" to CREATE a new view (requires objectName). Provide "id" to UPDATE an existing view.
 
 FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need get_field_metadata first. UUID wins when both are given.
 
@@ -268,8 +268,8 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "description": "View name",
           "type": "string",
         },
-        "objectNameSingular": {
-          "description": "Object name this view is for (e.g. "opportunity"). Required when creating (no id); ignored when id is given.",
+        "objectName": {
+          "description": "Object this view is for, singular or plural (e.g. "opportunity"). Required when creating (no id); ignored when id is given.",
           "type": "string",
         },
         "sorts": {
@@ -386,8 +386,8 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "description": "View name",
           "type": "string",
         },
-        "objectNameSingular": {
-          "description": "Object name this view is for (e.g., "task", "person", "company")",
+        "objectName": {
+          "description": "Object this view is for, singular or plural (e.g. "task" or "tasks")",
           "type": "string",
         },
         "type": {
@@ -408,7 +408,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
       },
       "required": [
         "name",
-        "objectNameSingular",
+        "objectName",
       ],
       "type": "object",
     },
@@ -457,7 +457,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "delete_view",
   },
   {
-    "description": "Add a new column to a view. View fields define which columns are shown in table or kanban views. First call get_field_metadata to find the fieldMetadataId of the column to add, and get_views to find the target viewId.",
+    "description": "Add a new column to a view. View fields define which columns are shown in table or kanban views. First call get_field_metadata to find the fieldMetadataId of the column to add, and list_views to find the target viewId.",
     "inputSchema": {
       "properties": {
         "aggregateOperation": {
@@ -708,7 +708,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "create_view_field",
   },
   {
-    "description": "Update properties of a column in a view. You can change its visibility, width (size in pixels), display position, or aggregate operation. Use get_view_fields to find the view field ID. Constraints: position must not be -1, must not precede the label identifier field, and must not conflict with another field's position.",
+    "description": "Update properties of a column in a view. You can change its visibility, width (size in pixels), display position, or aggregate operation. Use list_view_fields to find the view field ID. Constraints: position must not be -1, must not precede the label identifier field, and must not conflict with another field's position.",
     "inputSchema": {
       "properties": {
         "aggregateOperation": {
@@ -730,7 +730,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "id": {
-          "description": "The ID of the view field to update. Obtain this from get_view_fields.",
+          "description": "The ID of the view field to update. Obtain this from list_view_fields.",
           "format": "uuid",
           "type": "string",
         },
@@ -963,11 +963,11 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "update_view_field",
   },
   {
-    "description": "Remove a column from a view. This removes the field from the view's displayed columns. Use get_view_fields to find the view field ID to delete.",
+    "description": "Remove a column from a view. This removes the field from the view's displayed columns. Use list_view_fields to find the view field ID to delete.",
     "inputSchema": {
       "properties": {
         "id": {
-          "description": "The ID of the view field to delete. Obtain this from get_view_fields.",
+          "description": "The ID of the view field to delete. Obtain this from list_view_fields.",
           "format": "uuid",
           "type": "string",
         },
@@ -1271,7 +1271,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 "type": "string",
               },
               "id": {
-                "description": "The ID of the view field to update. Obtain this from get_view_fields.",
+                "description": "The ID of the view field to update. Obtain this from list_view_fields.",
                 "format": "uuid",
                 "type": "string",
               },
@@ -1686,7 +1686,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "create_many_view_filters",
   },
   {
-    "description": "Update a filter on a view. Use get_view_filters to find the filter ID.",
+    "description": "Update a filter on a view. Use list_view_filters to find the filter ID.",
     "inputSchema": {
       "properties": {
         "id": {
@@ -1757,7 +1757,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "update_view_filter",
   },
   {
-    "description": "Remove a filter from a view. Use get_view_filters to find the filter ID.",
+    "description": "Remove a filter from a view. Use list_view_filters to find the filter ID.",
     "inputSchema": {
       "properties": {
         "id": {
@@ -1852,7 +1852,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "create_many_view_sorts",
   },
   {
-    "description": "Update a sort on a view. Use get_view_sorts to find the sort ID.",
+    "description": "Update a sort on a view. Use list_view_sorts to find the sort ID.",
     "inputSchema": {
       "properties": {
         "direction": {
@@ -1877,7 +1877,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "update_view_sort",
   },
   {
-    "description": "Remove a sort from a view. Use get_view_sorts to find the sort ID.",
+    "description": "Remove a sort from a view. Use list_view_sorts to find the sort ID.",
     "inputSchema": {
       "properties": {
         "id": {

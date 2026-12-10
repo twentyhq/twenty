@@ -22,6 +22,7 @@ export class SendEmailTool implements Tool {
   description =
     'Send an email using a connected account. Requires SEND_EMAIL_TOOL permission.';
   inputSchema = EmailToolInputZodSchema;
+  isOpenWorld = true;
 
   constructor(
     private readonly emailComposerService: EmailComposerService,
