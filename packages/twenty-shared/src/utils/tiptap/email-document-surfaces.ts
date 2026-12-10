@@ -16,6 +16,7 @@ const DESIGNED_BLOCK_NODE_TYPES = [
   TIPTAP_NODE_TYPES.BUTTON,
   TIPTAP_NODE_TYPES.DIVIDER,
   TIPTAP_NODE_TYPES.HTML,
+  TIPTAP_NODE_TYPES.HTML_DOCUMENT,
 ] as const;
 
 // message: emails one person writes to another (composer, replies, agent emails)

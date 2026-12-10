@@ -69,25 +69,14 @@ describe('email document surfaces', () => {
       ).toBe(true);
     });
 
-    it('should reject an HTML document next to other blocks', () => {
-      const result = emailDocumentSchema.safeParse(
-        documentWith(paragraph('Before'), htmlDocument),
-      );
-
-      expect(result.error?.issues).toEqual([
-        expect.objectContaining({
-          path: ['content', 1],
-          message: expect.stringContaining('must be the only block'),
-        }),
-      ]);
-    });
-
-    it('should reject an HTML document nested in a section', () => {
-      expect(
-        emailDocumentSchema.safeParse(
-          documentWith({ type: 'section', attrs: {}, content: [htmlDocument] }),
-        ).success,
-      ).toBe(false);
+    it.each([
+      ['next to other blocks', documentWith(paragraph('Before'), htmlDocument)],
+      [
+        'nested in a section',
+        documentWith({ type: 'section', attrs: {}, content: [htmlDocument] }),
+      ],
+    ])('should keep accepting an HTML document %s', (_name, document) => {
+      expect(emailDocumentSchema.safeParse(document).success).toBe(true);
     });
 
     it('should accept an html snippet among blocks', () => {
