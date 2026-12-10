@@ -77,8 +77,6 @@ export interface AgentChatChannelSummary {
     assignedToMeCount: Scalars['Int']
     channelId: Scalars['UUID']
     doneCount: Scalars['Int']
-    hasUnreadAssignedToMe: Scalars['Boolean']
-    hasUnreadOpen: Scalars['Boolean']
     mentionedCount: Scalars['Int']
     needsInputCount: Scalars['Int']
     openCount: Scalars['Int']
@@ -105,20 +103,6 @@ export interface AgentChatEvent {
 }
 
 export type AgentChatInboxAction = 'ARCHIVE' | 'MOVE_TO_INBOX' | 'READ' | 'SNOOZE' | 'SUBSCRIBE' | 'UNREAD' | 'UNSUBSCRIBE'
-
-export interface AgentChatOpenThreadsSummary {
-    assignedThreadCount: Scalars['Int']
-    assignedToMeThreadCount: Scalars['Int']
-    hasUnreadAssignedThread: Scalars['Boolean']
-    hasUnreadMentionThread: Scalars['Boolean']
-    hasUnreadOpenThread: Scalars['Boolean']
-    mentionThreadCount: Scalars['Int']
-    needsInputThreadCount: Scalars['Int']
-    openThreadCount: Scalars['Int']
-    unassignedThreadCount: Scalars['Int']
-    unreadOpenThreadCount: Scalars['Int']
-    __typename: 'AgentChatOpenThreadsSummary'
-}
 
 export interface AgentChatThread {
     contextWindowTokens?: Scalars['Int']
@@ -3474,7 +3458,6 @@ export interface Query {
     agentChatChannelSummaries: AgentChatChannelSummary[]
     agentChatChannelThreadIds: AgentChatChannelThreadIds
     agentChatChannels: AgentChatChannel[]
-    agentChatOpenThreadsSummary: AgentChatOpenThreadsSummary
     agentRunInsights: AgentRunInsights
     agentRunSummaries: AgentRunSummary[]
     agentRuns: AgentRun[]
@@ -4978,8 +4961,6 @@ export interface AgentChatChannelSummaryGenqlSelection{
     assignedToMeCount?: boolean | number
     channelId?: boolean | number
     doneCount?: boolean | number
-    hasUnreadAssignedToMe?: boolean | number
-    hasUnreadOpen?: boolean | number
     mentionedCount?: boolean | number
     needsInputCount?: boolean | number
     openCount?: boolean | number
@@ -5000,21 +4981,6 @@ export interface AgentChatChannelThreadIdsGenqlSelection{
 export interface AgentChatEventGenqlSelection{
     event?: boolean | number
     threadId?: boolean | number
-    __typename?: boolean | number
-    __scalar?: boolean | number
-}
-
-export interface AgentChatOpenThreadsSummaryGenqlSelection{
-    assignedThreadCount?: boolean | number
-    assignedToMeThreadCount?: boolean | number
-    hasUnreadAssignedThread?: boolean | number
-    hasUnreadMentionThread?: boolean | number
-    hasUnreadOpenThread?: boolean | number
-    mentionThreadCount?: boolean | number
-    needsInputThreadCount?: boolean | number
-    openThreadCount?: boolean | number
-    unassignedThreadCount?: boolean | number
-    unreadOpenThreadCount?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8749,7 +8715,6 @@ export interface QueryGenqlSelection{
     agentChatChannelSummaries?: AgentChatChannelSummaryGenqlSelection
     agentChatChannelThreadIds?: (AgentChatChannelThreadIdsGenqlSelection & { __args: {after?: (Scalars['String'] | null), assignment?: (AgentChatChannelAssignmentFilter | null), channelId: Scalars['UUID'], filter?: (AgentChatChannelThreadFilter | null), first?: (Scalars['Int'] | null), status?: (AgentChatChannelThreadStatus | null)} })
     agentChatChannels?: AgentChatChannelGenqlSelection
-    agentChatOpenThreadsSummary?: AgentChatOpenThreadsSummaryGenqlSelection
     agentRunInsights?: (AgentRunInsightsGenqlSelection & { __args: {agentId: Scalars['UUID'], 
     /** IANA time zone the days are counted in */
     timeZone: Scalars['String']} })
@@ -10639,14 +10604,6 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isAgentChatEvent = (obj?: { __typename?: any } | null): obj is AgentChatEvent => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isAgentChatEvent"')
       return AgentChatEvent_possibleTypes.includes(obj.__typename)
-    }
-    
-
-
-    const AgentChatOpenThreadsSummary_possibleTypes: string[] = ['AgentChatOpenThreadsSummary']
-    export const isAgentChatOpenThreadsSummary = (obj?: { __typename?: any } | null): obj is AgentChatOpenThreadsSummary => {
-      if (!obj?.__typename) throw new Error('__typename is missing in "isAgentChatOpenThreadsSummary"')
-      return AgentChatOpenThreadsSummary_possibleTypes.includes(obj.__typename)
     }
     
 

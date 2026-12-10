@@ -7,9 +7,15 @@ const describeFieldUpdate = ({
   fieldName,
   status,
 }: Pick<SettingsFormAiFieldUpdateOutcome, 'fieldName' | 'status'>): string =>
-  status === 'APPLIED'
-    ? doNotTranslate(`${fieldName} applied`)
-    : doNotTranslate(`${fieldName} rejected, the person had edited it`);
+  ({
+    APPLIED: doNotTranslate(`${fieldName} applied`),
+    REJECTED_EDITED_BY_USER: doNotTranslate(
+      `${fieldName} rejected, the person had edited it`,
+    ),
+    REJECTED_UNKNOWN_ICON: doNotTranslate(
+      `${fieldName} rejected, no icon has that name`,
+    ),
+  })[status];
 
 export const describeSettingsFormAiFieldUpdates = (
   fieldUpdates: Pick<

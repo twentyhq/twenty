@@ -20,6 +20,10 @@ const buildFieldValueSchema = ({
     ? z.enum(optionValues)
     : z.null();
   const valueSchema = type === 'SELECT' ? selectSchema : z.string();
+  const iconDescription =
+    type === 'ICON'
+      ? ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper. Whenever you fill or rename the form, also set one that matches what it describes.'
+      : '';
   const optionsDescription = isNonEmptyArray(options)
     ? ` Options: ${options.map(({ value, label: optionLabel }) => `${value} (${optionLabel})`).join(', ')}.`
     : '';
@@ -27,7 +31,7 @@ const buildFieldValueSchema = ({
   return (isNullable ? valueSchema.nullable() : valueSchema)
     .optional()
     .describe(
-      `${label}${isNonEmptyString(description) ? `: ${description}` : ''}.${optionsDescription}`,
+      `${label}${isNonEmptyString(description) ? `: ${description}` : ''}.${iconDescription}${optionsDescription}`,
     );
 };
 

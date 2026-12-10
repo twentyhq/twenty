@@ -21,20 +21,27 @@ const EGRESS_RELAY_HOST = '127.0.0.1';
 
 let egressRelay = null;
 
-const defaultHttpsAgentsToProxy = (proxyEnv) => {
-  https.Agent = new Proxy(https.Agent, {
-    construct: (target, [options, ...otherArguments], newTarget) =>
-      Reflect.construct(
-        target,
-        [
-          options?.proxyEnv === undefined ? { ...options, proxyEnv } : options,
-          ...otherArguments,
-        ],
-        newTarget,
-      ),
-  });
+const defaultAgentsToProxy = (proxyEnv) => {
+  for (const agentModule of [http, https]) {
+    agentModule.Agent = new Proxy(agentModule.Agent, {
+      construct: (target, [options, ...otherArguments], newTarget) =>
+        Reflect.construct(
+          target,
+          [
+            options?.proxyEnv === undefined
+              ? { ...options, proxyEnv }
+              : options,
+            ...otherArguments,
+          ],
+          newTarget,
+        ),
+    });
+  }
   syncBuiltinESMExports();
 };
+
+const getHostname = (url) =>
+  url ? new URL(url).hostname.replace(/^\[|\]$/g, '') : null;
 
 const routeEgress = async (env) => {
   const egressProxyUrl = env?.TWENTY_EGRESS_PROXY_URL;
@@ -47,23 +54,20 @@ const routeEgress = async (env) => {
     egressRelay = await startEgressRelay();
 
     const proxyEnv = {
+      HTTP_PROXY: egressRelay.url,
       HTTPS_PROXY: egressRelay.url,
-      NO_PROXY: env.TWENTY_INTERNAL_API_URL
-        ? new URL(env.TWENTY_INTERNAL_API_URL).hostname
-        : '',
+      // Left unset, fetch re-reads NO_PROXY from process.env on every request, where app code can set it.
+      NO_PROXY: '',
     };
 
     http.setGlobalProxyFromEnv(proxyEnv);
-    defaultHttpsAgentsToProxy(proxyEnv);
+    defaultAgentsToProxy(proxyEnv);
   }
 
   egressRelay.setUpstreamProxy(egressProxyUrl);
 
   return egressProxyUrl
-    ? [
-        EGRESS_RELAY_HOST,
-        new URL(egressProxyUrl).hostname.replace(/^\[|\]$/g, ''),
-      ]
+    ? [EGRESS_RELAY_HOST, getHostname(egressProxyUrl)]
     : [EGRESS_RELAY_HOST];
 };
 
@@ -85,8 +89,14 @@ export const handler = async (event) => {
 
     // Not lifted on return, so work the bundle deferred stays restricted until the next invocation.
     if (env?.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
+      const internalApiHostname = env.TWENTY_EGRESS_PROXY_URL
+        ? getHostname(env.TWENTY_INTERNAL_API_URL)
+        : null;
+
       outboundHostGuard.restrict([
-        ...JSON.parse(env.TWENTY_ALLOWED_OUTBOUND_HOSTS),
+        ...JSON.parse(env.TWENTY_ALLOWED_OUTBOUND_HOSTS).filter(
+          (host) => host !== internalApiHostname,
+        ),
         ...egressProxyHosts,
       ]);
     } else {
@@ -107,7 +117,7 @@ export const handler = async (event) => {
 
     return await handlerFn(params, context);
   } finally {
-    await egressRelay?.closeTunnels();
+    await egressRelay?.closeConnections();
 
     // oxlint-disable-next-line no-undef
     process.env = oldProcessEnv;
