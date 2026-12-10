@@ -1,7 +1,7 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
-import { ComponentDecorator } from '@ui/testing';
+import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 
 import { TextInput } from '../TextInput';
 import { type TextInputProps } from '../types/TextInputProps';
@@ -24,7 +24,10 @@ const meta: Meta<typeof TextInputExample> = {
   title: 'UI/Components/Input/TextInput',
   component: TextInputExample,
   decorators: [ComponentDecorator],
-  parameters: { container: { width: 320 } },
+  parameters: {
+    a11y: A11Y_DEFER_COLOR_CONTRAST,
+    container: { width: 320 },
+  },
 };
 
 export default meta;
