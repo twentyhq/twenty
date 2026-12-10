@@ -1,5 +1,10 @@
+import { myConnectedAccountsState } from '@/accounts/states/myConnectedAccountsState';
+import { filterActiveConnectedAccountsOfApplication } from '@/accounts/utils/filterActiveConnectedAccountsOfApplication';
 import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { Select } from '@/ui/input/components/Select';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -13,8 +18,13 @@ import { buildAppEventWorkflowTrigger } from '@/workflow/workflow-trigger/utils/
 import { getAppEventSelectOptions } from '@/workflow/workflow-trigger/utils/getAppEventSelectOptions';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { getEventSchemaConnectionPropertyName } from 'twenty-shared/application';
+import { SettingsPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
+import { IconPlus } from 'twenty-ui/icon';
+import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 type WorkflowEditTriggerAppEventFormProps = {
   trigger: WorkflowAppEventTrigger;
@@ -36,7 +46,42 @@ export const WorkflowEditTriggerAppEventForm = ({
   const { t } = useLingui();
   const { appEvents } = useAppEventsForWorkflowTrigger();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const { eventUniversalIdentifier } = trigger.settings;
+  const myConnectedAccounts = useAtomStateValue(myConnectedAccountsState);
+  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const hasConnectedAccountsPermission = useHasPermissionFlag(
+    PermissionFlagType.CONNECTED_ACCOUNTS,
+  );
+  const navigateSettings = useNavigateSettings();
+  const { closeSidePanelMenu } = useSidePanelMenu();
+  const { eventUniversalIdentifier, connectedAccountId } = trigger.settings;
+
+  const selectedAppEvent = appEvents.find(
+    (event) => event.universalIdentifier === eventUniversalIdentifier,
+  );
+
+  const isConnectionEvent =
+    isDefined(selectedAppEvent) &&
+    isDefined(getEventSchemaConnectionPropertyName(selectedAppEvent.schema));
+
+  const connectedAccountOptions = filterActiveConnectedAccountsOfApplication({
+    connectedAccounts: myConnectedAccounts,
+    applicationId: selectedAppEvent?.applicationId,
+  }).map((connectedAccount) => ({
+    label: connectedAccount.name ?? connectedAccount.handle,
+    value: connectedAccount.id,
+    LeftComponent: (
+      <AppMenuItemIcon applicationId={selectedAppEvent?.applicationId} />
+    ),
+  }));
+
+  // A workflow can be bound to a personal account of its creator, which other members do not list
+  const isConnectedAccountListed = connectedAccountOptions.some(
+    (option) => option.value === connectedAccountId,
+  );
+  const selectedConnectedAccountOptions =
+    isNonEmptyString(connectedAccountId) && !isConnectedAccountListed
+      ? [{ label: t`Another member's account`, value: connectedAccountId }]
+      : [];
 
   const eventOptions = getAppEventSelectOptions({
     appEvents,
@@ -67,9 +112,44 @@ export const WorkflowEditTriggerAppEventForm = ({
       return;
     }
 
+    const appEventWorkflowTrigger = buildAppEventWorkflowTrigger(appEvent);
+
+    const myConnectedAccountId = isDefined(
+      getEventSchemaConnectionPropertyName(appEvent.schema),
+    )
+      ? filterActiveConnectedAccountsOfApplication({
+          connectedAccounts: myConnectedAccounts,
+          applicationId: appEvent.applicationId,
+        }).find(
+          (connectedAccount) =>
+            connectedAccount.userWorkspaceId ===
+            currentWorkspaceMember?.userWorkspaceId,
+        )?.id
+      : undefined;
+
     triggerOptions.onTriggerUpdate({
       ...trigger,
-      ...buildAppEventWorkflowTrigger(appEvent),
+      ...appEventWorkflowTrigger,
+      settings: {
+        ...appEventWorkflowTrigger.settings,
+        connectedAccountId: myConnectedAccountId,
+      },
+    });
+  };
+
+  const handleConnectedAccountChange = (selectedConnectedAccountId: string) => {
+    if (triggerOptions.readonly) {
+      return;
+    }
+
+    triggerOptions.onTriggerUpdate({
+      ...trigger,
+      settings: {
+        ...trigger.settings,
+        connectedAccountId: isNonEmptyString(selectedConnectedAccountId)
+          ? selectedConnectedAccountId
+          : undefined,
+      },
     });
   };
 
@@ -106,6 +186,37 @@ export const WorkflowEditTriggerAppEventForm = ({
           dropdownSideOffset={4}
           dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
         />
+        {isConnectionEvent && (
+          <Select
+            dropdownId="workflow-edit-trigger-app-event-connected-account"
+            label={t`Account`}
+            fullWidth
+            disabled={triggerOptions.readonly}
+            value={connectedAccountId ?? ''}
+            emptyOption={{ label: t`Select an account`, value: '' }}
+            options={[
+              ...connectedAccountOptions,
+              ...selectedConnectedAccountOptions,
+            ]}
+            onChange={handleConnectedAccountChange}
+            callToActionButton={
+              hasConnectedAccountsPermission && isDefined(selectedAppEvent)
+                ? {
+                    onClick: () => {
+                      closeSidePanelMenu();
+                      navigateSettings(SettingsPath.AppPreferencesApp, {
+                        applicationId: selectedAppEvent.applicationId,
+                      });
+                    },
+                    Icon: IconPlus,
+                    text: t`Add account`,
+                  }
+                : undefined
+            }
+            dropdownSideOffset={4}
+            dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
+          />
+        )}
         {isNonEmptyString(eventUniversalIdentifier) && (
           <WorkflowStepFilterBuilder
             instanceId={TRIGGER_STEP_ID}

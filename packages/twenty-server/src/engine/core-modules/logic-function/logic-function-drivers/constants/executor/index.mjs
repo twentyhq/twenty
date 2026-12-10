@@ -88,11 +88,15 @@ export const handler = async (event) => {
     const egressProxyHosts = await routeEgress(env);
 
     // Not lifted on return, so work the bundle deferred stays restricted until the next invocation.
-    if (env?.TWENTY_EGRESS_PROXY_URL) {
-      outboundHostGuard.restrictToEgressProxy(egressProxyHosts);
-    } else if (env?.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
+    if (env?.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
+      const internalApiHostname = env.TWENTY_EGRESS_PROXY_URL
+        ? getHostname(env.TWENTY_INTERNAL_API_URL)
+        : null;
+
       outboundHostGuard.restrict([
-        ...JSON.parse(env.TWENTY_ALLOWED_OUTBOUND_HOSTS),
+        ...JSON.parse(env.TWENTY_ALLOWED_OUTBOUND_HOSTS).filter(
+          (host) => host !== internalApiHostname,
+        ),
         ...egressProxyHosts,
       ]);
     } else {

@@ -1027,6 +1027,16 @@ handler: async () => {
 
 The row closes the side panel and opens `target`, a path inside Twenty starting with `/`; any other target is ignored. `APPLICATION_ID` is set on every run, so the function can point to its own app's page under **Settings → Apps preferences**. `icon` takes an icon name like the action's own `icon` and defaults to `IconPlus`. The row shows with an empty `options` list too, which is how a member with nothing to pick yet finds where to connect. This needs Twenty 2.72 or later: an earlier server only reads an array, so declare `"twenty": ">=2.72.0"` in the `engines` of an app that returns the object.
 
+##### Taking a connection as input
+
+A string input with `format: 'connection'` renders a picker of your app's connections, with an **Add account** row that opens your app's preferences. The step receives the picked connection's id. In a workflow from the workspace, the connection must be a personal connection of the workflow creator or one shared with the workspace. Twenty checks a picked connection when the workflow is activated, and any value, including one from a variable, before each run of the step.
+
+```ts
+properties: {
+  connectedAccountId: { type: 'string', label: 'Send from', format: 'connection' },
+},
+```
+
 ##### Taking files as input
 
 An input of type `files` renders the same **Upload file** field as the **Send Email** action: people upload files to the step or map files from a previous step, such as a record's files field.

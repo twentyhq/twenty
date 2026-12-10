@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { type EventOccurrence } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { buildApplicationQueueJobScope } from 'src/engine/core-modules/application/utils/build-application-queue-job-scope.util';
 import { isApplicationInstallPending } from 'src/engine/core-modules/application/utils/is-application-install-pending.util';
@@ -29,12 +30,17 @@ export class WorkflowAppEventTriggerWorkspaceService {
 
   async triggerWorkflows({
     workspaceId,
+    applicationId,
     eventUniversalIdentifier,
     occurrence,
+    connectedAccountId,
   }: {
     workspaceId: string;
+    applicationId: string;
     eventUniversalIdentifier: string;
     occurrence: EventOccurrence;
+    // Set only for an event that belongs to a connection
+    connectedAccountId?: string;
   }): Promise<void> {
     const { workflowAutomatedTriggerMaps, flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -53,6 +59,10 @@ export class WorkflowAppEventTriggerWorkspaceService {
           flatApplicationMaps,
           trigger.applicationId,
         ) ||
+        // Workflows of other applications only hear the connection they picked; the emitting app sees all of its own
+        (isDefined(connectedAccountId) &&
+          trigger.applicationId !== applicationId &&
+          trigger.settings.connectedAccountId !== connectedAccountId) ||
         !this.occurrenceMatchesFilter({
           occurrence,
           filter: trigger.settings.filter,

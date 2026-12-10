@@ -69,7 +69,6 @@ describe('get_front_component_ui_docs', () => {
         'Button',
         'Tabs',
         'ChipLink',
-        'BarChart',
         'theming',
       ]),
     });

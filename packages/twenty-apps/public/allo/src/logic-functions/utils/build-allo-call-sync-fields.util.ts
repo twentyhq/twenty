@@ -8,7 +8,6 @@ import {
   type CallStatus,
   type CallSyncFields,
 } from 'src/logic-functions/types/call-sync-fields.type';
-import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
 
 const MILLISECONDS_PER_MINUTE = 60_000;
 
@@ -74,7 +73,10 @@ export const buildAlloCallSyncFields = ({
     startedAt,
     lengthInMinutes: call.lengthInMinutes,
   });
-  const externalParty = getAlloCallExternalParty(call);
+  const externalParty =
+    direction === 'OUTBOUND'
+      ? { number: call.toNumber, name: call.toName }
+      : { number: call.fromNumber, name: call.fromName };
 
   return {
     title: `Call with ${externalParty.name ?? externalParty.number ?? 'unknown number'}`,

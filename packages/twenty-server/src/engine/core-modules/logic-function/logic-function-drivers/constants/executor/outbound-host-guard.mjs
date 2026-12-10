@@ -16,16 +16,10 @@ const stringToLowerCase = String.prototype.toLowerCase;
 const stringStartsWith = String.prototype.startsWith;
 const stringEndsWith = String.prototype.endsWith;
 const stringSlice = String.prototype.slice;
-const { isIP } = net;
 
 const WILDCARD_SUBDOMAIN_PREFIX = '*.';
-const DECLARE_HOST_HINT =
-  'add it to allowedOutboundHosts in defineApplication()';
-const EGRESS_PROXY_HINT =
-  'on a proxied run, only fetch and the http and https modules reach the network, through the egress proxy';
 
 let allowedHostPatterns = null;
-let notAllowedHint = DECLARE_HOST_HINT;
 let isInstalled = false;
 
 const normalizeHost = (host) => {
@@ -84,7 +78,7 @@ const isHostAllowed = (host) => {
 
 const buildNotAllowedError = (target) => {
   const error = new ErrorConstructor(
-    `Outbound connection to ${typeof target === 'string' ? target : 'a non-string host'} is not allowed: ${notAllowedHint}`,
+    `Outbound connection to ${typeof target === 'string' ? target : 'a non-string host'} is not allowed: add it to allowedOutboundHosts in defineApplication()`,
   );
 
   error.code = 'ERR_OUTBOUND_HOST_NOT_ALLOWED';
@@ -303,17 +297,7 @@ const install = () => {
         const { isSocketPath, target, options } =
           getConnectTarget(connectArguments);
 
-        // Node resolves a name through a custom lookup, so the addresses it returns decide where the socket goes.
-        const isResolvedByCustomLookup =
-          typeof options?.lookup === 'function' &&
-          options.lookup !== guardedLookup &&
-          typeof target === 'string' &&
-          isIP(target) === 0;
-
-        if (
-          isSocketPath ||
-          (!isResolvedByCustomLookup && !isHostAllowed(target))
-        ) {
+        if (isSocketPath || !isHostAllowed(target)) {
           const error = buildNotAllowedError(target);
 
           processNextTick(() => this.destroy(error));
@@ -321,7 +305,11 @@ const install = () => {
           return this;
         }
 
-        if (isResolvedByCustomLookup) {
+        // A custom lookup could resolve an allowed name to any address, so the addresses it returns are checked too.
+        if (
+          typeof options?.lookup === 'function' &&
+          options.lookup !== guardedLookup
+        ) {
           defineValue({
             target: options,
             key: 'lookup',
@@ -399,23 +387,6 @@ const install = () => {
   syncBuiltinESMExports();
 };
 
-const copyHostPatterns = (hostPatterns) => {
-  const copiedHostPatterns = objectCreate(null);
-  let length = 0;
-
-  for (; length < hostPatterns.length; length++) {
-    defineValue({
-      target: copiedHostPatterns,
-      key: length,
-      value: hostPatterns[length],
-    });
-  }
-
-  defineValue({ target: copiedHostPatterns, key: 'length', value: length });
-
-  return copiedHostPatterns;
-};
-
 let isControllerClaimed = false;
 
 // Claimed by the bootstrap before app code loads, so a bundle cannot lift its own restriction.
@@ -429,12 +400,20 @@ export const claimOutboundHostGuardOrThrow = () => {
 
   return {
     restrict: (hostPatterns) => {
-      allowedHostPatterns = copyHostPatterns(hostPatterns);
-      notAllowedHint = DECLARE_HOST_HINT;
-    },
-    restrictToEgressProxy: (egressProxyHosts) => {
-      allowedHostPatterns = copyHostPatterns(egressProxyHosts);
-      notAllowedHint = EGRESS_PROXY_HINT;
+      const copiedHostPatterns = objectCreate(null);
+      let length = 0;
+
+      for (; length < hostPatterns.length; length++) {
+        defineValue({
+          target: copiedHostPatterns,
+          key: length,
+          value: hostPatterns[length],
+        });
+      }
+
+      defineValue({ target: copiedHostPatterns, key: 'length', value: length });
+
+      allowedHostPatterns = copiedHostPatterns;
     },
     lift: () => {
       allowedHostPatterns = null;

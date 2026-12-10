@@ -8,5 +8,4 @@ export type AlloCallCompletedEvent = {
   toNumber: string | null;
   toName: string | null;
   lengthInMinutes: number | null;
-  userEmail: string | null;
 };

@@ -14,7 +14,6 @@ const EXECUTOR_DIRECTORY_PATH = join(__dirname, '..', 'executor');
 const PREBUILT_BUNDLE = `
 import dgram from 'node:dgram';
 import dns, { lookup as namedLookup } from 'node:dns';
-import http from 'node:http';
 import net from 'node:net';
 import { promisify } from 'node:util';
 
@@ -39,30 +38,6 @@ const connect = (options) =>
   });
 
 export const noop = async () => null;
-
-export const proxied = async ({ port }) => ({
-  fetchToDeclaredHost: await describeError(async () => {
-    await (await fetch('http://localhost:' + port + '/fetch')).text();
-  }),
-  defaultAgentToDeclaredHost: await describeError(
-    () =>
-      new Promise((resolve, reject) =>
-        http
-          .get('http://localhost:' + port + '/default-agent', (response) => {
-            response.resume();
-            response.on('end', resolve);
-          })
-          .on('error', reject),
-      ),
-  ),
-  socketToDeclaredHost: await connect({ host: 'localhost', port }).then(
-    () => 'allowed',
-    (error) => error.message,
-  ),
-  dnsLookupOfDeclaredHost: await describeError(() =>
-    dns.promises.lookup('localhost'),
-  ),
-});
 
 export const main = async ({ port }) => {
   const outcomes = {
@@ -234,45 +209,6 @@ for (const { host, allowedOutboundHosts } of JSON.parse(process.argv[2])) {
 console.log(JSON.stringify(results));
 `;
 
-const PROXIED_SCENARIO = `
-import http from 'node:http';
-
-import { handler } from './index.mjs';
-
-const listen = (server) =>
-  new Promise((resolve) =>
-    server.listen(0, '127.0.0.1', () => resolve(server.address().port)),
-  );
-
-const target = http.createServer((request, response) => response.end('direct'));
-const targetPort = await listen(target);
-const proxiedPaths = [];
-const proxy = http.createServer((request, response) => {
-  proxiedPaths.push(new URL(request.url).pathname);
-  response.end('proxied');
-});
-const proxyPort = await listen(proxy);
-
-const outcomes = await handler(
-  JSON.parse(
-    JSON.stringify({
-      params: { port: targetPort },
-      context: {},
-      env: {
-        TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['localhost']),
-        TWENTY_EGRESS_PROXY_URL: 'http://twenty:token@127.0.0.1:' + proxyPort,
-      },
-      handlerName: 'proxied',
-    }),
-  ),
-);
-
-target.close();
-proxy.close();
-
-console.log(JSON.stringify({ outcomes, proxiedPaths }));
-`;
-
 const CUSTOM_LOOKUP_SCENARIO = `
 import http from 'node:http';
 import net from 'node:net';
@@ -320,7 +256,6 @@ console.log(
     declaredHostToAllowedAddress: await connect('declared.example', resolvingTo('127.0.0.1')),
     declaredHostToUndeclaredAddress: await connect('declared.example', resolvingTo('127.0.0.2')),
     undeclaredHostToAllowedAddress: await connect('undeclared.example', resolvingTo('127.0.0.1')),
-    undeclaredAddressAsHost: await connect('127.0.0.2', resolvingTo('127.0.0.1')),
     addressChangedAfterItsCheck: await connect(
       'declared.example',
       resolvingToAnAddressThatChangesAfterItsFirstRead(),
@@ -399,7 +334,7 @@ describe('outbound host guard', () => {
     expect(JSON.parse(stdout)).toEqual(OUTBOUND_HOST_MATCH_CASES);
   });
 
-  it('checks the addresses a custom lookup returns instead of the name it resolves', async () => {
+  it('checks the addresses a custom lookup returns, on top of the host name', async () => {
     await fs.writeFile(
       join(executorDirectory, 'custom-lookup.mjs'),
       CUSTOM_LOOKUP_SCENARIO,
@@ -414,33 +349,8 @@ describe('outbound host guard', () => {
     expect(JSON.parse(stdout)).toEqual({
       declaredHostToAllowedAddress: 'allowed',
       declaredHostToUndeclaredAddress: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
-      undeclaredHostToAllowedAddress: 'allowed',
-      undeclaredAddressAsHost: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
+      undeclaredHostToAllowedAddress: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
       addressChangedAfterItsCheck: 'allowed',
-    });
-  });
-
-  it('only lets a proxied run reach the egress relay and proxy', async () => {
-    await fs.writeFile(
-      join(executorDirectory, 'proxied.mjs'),
-      PROXIED_SCENARIO,
-    );
-
-    const { stdout } = await promisify(execFile)(
-      process.execPath,
-      ['proxied.mjs'],
-      { cwd: executorDirectory },
-    );
-
-    expect(JSON.parse(stdout)).toEqual({
-      outcomes: {
-        fetchToDeclaredHost: 'allowed',
-        defaultAgentToDeclaredHost: 'allowed',
-        socketToDeclaredHost:
-          'Outbound connection to localhost is not allowed: on a proxied run, only fetch and the http and https modules reach the network, through the egress proxy',
-        dnsLookupOfDeclaredHost: 'ERR_OUTBOUND_HOST_NOT_ALLOWED',
-      },
-      proxiedPaths: ['/fetch', '/default-agent'],
     });
   });
 });

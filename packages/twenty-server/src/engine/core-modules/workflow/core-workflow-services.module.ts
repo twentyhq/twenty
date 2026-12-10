@@ -24,6 +24,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { WorkflowConnectedAccountAccessModule } from 'src/modules/workflow/common/services/workflow-connected-account-access.module';
 import { WorkflowCommonModule } from 'src/modules/workflow/common/workflow-common.module';
 import { WorkflowMetadataReadModule } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.module';
 import { WorkflowBuilderModule } from 'src/modules/workflow/workflow-builder/workflow-builder.module';
@@ -43,6 +44,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     RecordPositionModule,
     WorkflowBuilderModule,
     WorkflowCommonModule,
+    WorkflowConnectedAccountAccessModule,
     WorkflowCoreModule,
     WorkflowMetadataReadModule,
     WorkflowRunnerModule,
