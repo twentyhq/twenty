@@ -39,13 +39,13 @@ const StyledFieldLabel = styled.div`
   display: flex;
   flex-shrink: 0;
   gap: ${themeCssVariables.spacing[1]};
-  height: 24px;
+  height: ${themeCssVariables.spacing[6]};
 `;
 
 const StyledFieldValue = styled.div`
   align-items: center;
   display: flex;
-  min-height: 24px;
+  min-height: ${themeCssVariables.spacing[6]};
   min-width: 0;
 `;
 

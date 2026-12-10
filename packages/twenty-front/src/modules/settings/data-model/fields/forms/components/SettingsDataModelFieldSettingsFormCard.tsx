@@ -186,17 +186,12 @@ export const SettingsDataModelFieldSettingsFormCard = ({
                 <SettingsCardSeparator />
               </>
             )}
-            {[FieldMetadataType.EMAILS, FieldMetadataType.LINKS].includes(
-              fieldType,
-            ) && (
+            {(fieldType === FieldMetadataType.EMAILS ||
+              fieldType === FieldMetadataType.LINKS) && (
               <>
                 <SettingsDataModelFieldOnClickActionForm
                   existingFieldMetadataId={existingFieldMetadataId}
-                  fieldType={
-                    fieldType as
-                      | FieldMetadataType.EMAILS
-                      | FieldMetadataType.LINKS
-                  }
+                  fieldType={fieldType}
                   disabled={disabled}
                 />
                 <SettingsCardSeparator />
