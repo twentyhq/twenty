@@ -1,6 +1,6 @@
 import { type useStore } from 'jotai';
 import { type RouterState } from 'react-router-dom';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type PaneRoute } from '@/app/routing/split-view/types/PaneRoute';
 import { resolvePaneRoutes } from '@/app/routing/split-view/utils/resolvePaneRoutes';
@@ -12,7 +12,10 @@ import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePa
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
 import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
+import { getReleasedPanePageIds } from '@/pane-page/utils/getReleasedPanePageIds';
+import { isPanePageScopedId } from '@/pane-page/utils/isPanePageScopedId';
 import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
+import { releaseComponentStatesByCacheKey } from '@/ui/utilities/state/component-state/utils/releaseComponentStatesByCacheKey';
 
 export const syncPanePageHistoryWithRouterState = ({
   store,
@@ -61,6 +64,19 @@ export const syncPanePageHistoryWithRouterState = ({
     getCurrentPanePageHistoryEntry(nextPanePageHistory);
 
   store.set(panePageHistoryState.atom, nextPanePageHistory);
+
+  const releasedPanePageIds = getReleasedPanePageIds({
+    previousPanePageHistory: panePageHistory,
+    panePageHistory: nextPanePageHistory,
+  });
+
+  if (isNonEmptyArray(releasedPanePageIds)) {
+    releaseComponentStatesByCacheKey((cacheKey) =>
+      releasedPanePageIds.some((panePageId) =>
+        isPanePageScopedId({ id: cacheKey, panePageId }),
+      ),
+    );
+  }
 
   if (!isDefined(nextPanePageHistoryEntry)) {
     return;

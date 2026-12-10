@@ -109,6 +109,21 @@ describe('getDefaultFunctionInputFromInputSchema', () => {
     ]);
   });
 
+  it('should init files type with an empty array', () => {
+    const inputSchema: InputSchema = [
+      {
+        type: 'object',
+        properties: {
+          attachments: { type: 'files', label: 'Attachments' },
+        },
+      },
+    ];
+
+    expect(getFunctionInputFromInputSchema(inputSchema)).toEqual([
+      { attachments: [] },
+    ]);
+  });
+
   it('should order properties by position when defined', () => {
     const inputSchema: InputSchema = [
       {

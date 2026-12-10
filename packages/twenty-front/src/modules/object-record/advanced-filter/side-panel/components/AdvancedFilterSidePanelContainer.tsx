@@ -1,6 +1,9 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { AdvancedFilterSidePanelCreateRootFilterButton } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton';
-import { AdvancedFilterSidePanelRecordFilterColumn } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterColumn';
+import {
+  AdvancedFilterSidePanelRecordFilterColumn,
+  type AdvancedFilterSidePanelRecordFilterColumnProps,
+} from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterColumn';
 import { AdvancedFilterSidePanelRecordFilterGroupColumn } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterGroupColumn';
 import { AdvancedFilterAddFilterRuleSelect } from '@/object-record/advanced-filter/components/AdvancedFilterAddFilterRuleSelect';
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
@@ -34,6 +37,9 @@ export type AdvancedFilterSidePanelContainerProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
   AdditionalRootFilters?: ComponentType<{ hasRecordFilters: boolean }>;
+  RootRecordFilterColumn?: ComponentType<
+    Omit<AdvancedFilterSidePanelRecordFilterColumnProps, 'children'>
+  >;
   isWorkflowFindRecords?: boolean;
   shouldHideRelationFields?: boolean;
 };
@@ -44,6 +50,7 @@ export const AdvancedFilterSidePanelContainer = ({
   objectMetadataItem,
   VariablePicker,
   AdditionalRootFilters,
+  RootRecordFilterColumn = AdvancedFilterSidePanelRecordFilterColumn,
   isWorkflowFindRecords,
   shouldHideRelationFields,
 }: AdvancedFilterSidePanelContainerProps) => {
@@ -82,7 +89,7 @@ export const AdvancedFilterSidePanelContainer = ({
                     recordFilterGroupIndex={recordFilterGroupChildIndex}
                   />
                 ) : (
-                  <AdvancedFilterSidePanelRecordFilterColumn
+                  <RootRecordFilterColumn
                     key={recordFilterGroupChild.id}
                     recordFilterGroup={rootRecordFilterGroup}
                     recordFilter={recordFilterGroupChild}

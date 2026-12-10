@@ -47,6 +47,7 @@ const PAGE_LAYOUT: FlatPageLayout = {
   filterUniversalIdentifiers: [],
   isSystemSideEffect: false,
   isFirstTabPinned: true,
+  isFullWidth: true,
   deletedAt: null,
 };
 

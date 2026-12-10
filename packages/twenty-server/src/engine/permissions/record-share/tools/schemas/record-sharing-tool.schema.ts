@@ -4,10 +4,10 @@ import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 export const recordSharingTargetFields = {
-  objectNameSingular: z
+  objectName: z
     .string()
     .describe(
-      'Singular name of the object the record belongs to (e.g. "company", "opportunity")',
+      'Object the record belongs to, singular or plural (e.g. "company" or "companies")',
     ),
   recordId: z.uuid().describe('Id of the record'),
 };

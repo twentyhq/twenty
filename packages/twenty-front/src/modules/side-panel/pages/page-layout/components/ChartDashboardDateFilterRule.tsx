@@ -4,6 +4,7 @@ import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/fo
 import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
 import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
+import { ChartDashboardDateFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { useSetChartDashboardDateFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardDateFilterBinding';
 import { BaseChip } from '@/ui/input/components/BaseChip';
@@ -116,7 +117,7 @@ export const ChartDashboardDateFilterRule = ({
         <FormFieldInputRowContainer>
           <FormFieldInputInnerContainer
             formFieldInputInstanceId={dropdownId}
-            hasRightElement={false}
+            hasRightElement
           >
             <StyledChipContainer>
               <BaseChip
@@ -132,6 +133,11 @@ export const ChartDashboardDateFilterRule = ({
               />
             </StyledChipContainer>
           </FormFieldInputInnerContainer>
+          <ChartDashboardDateFilterPicker
+            dropdownId={dropdownId}
+            fieldMetadataId={fieldMetadataId}
+            selectedFilterId={filterId}
+          />
         </FormFieldInputRowContainer>
       </FormFieldInputContainer>
     </AdvancedFilterSidePanelColumn>
