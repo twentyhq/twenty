@@ -14,6 +14,7 @@ import {
   type ApplicationPendingPermissions,
   ApproveApplicationPendingPermissionsDocument,
   FindOneApplicationDocument,
+  GetApplicationGrantRoleDocument,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 
@@ -48,6 +49,7 @@ export const SettingsApplicationPendingPermissionsSection = ({
   const canManageRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
   const [approvePendingPermissions, { loading: isApproving }] = useMutation(
     ApproveApplicationPendingPermissionsDocument,
+    { refetchQueries: [GetApplicationGrantRoleDocument] },
   );
 
   const permissionItems = buildPermissionSummaryFromRoleManifest(

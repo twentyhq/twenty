@@ -55,13 +55,19 @@ export const SettingsApplicationAccessRow = ({
     (column) => granted[column] && !requested[column],
   );
 
-  const origin = isRequested
-    ? isAddedByAdmin
-      ? t`Requested · extended`
-      : t`Requested`
-    : isAddedByAdmin
-      ? t`Added`
-      : undefined;
+  const isPending = APPLICATION_ACCESS_COLUMNS.some(
+    (column) => requested[column] && !granted[column],
+  );
+
+  const origin = isPending
+    ? t`Pending approval`
+    : isRequested
+      ? isAddedByAdmin
+        ? t`Requested · extended`
+        : t`Requested`
+      : isAddedByAdmin
+        ? t`Added`
+        : undefined;
 
   return (
     <TableRow
@@ -88,7 +94,11 @@ export const SettingsApplicationAccessRow = ({
           <TableCell key={column} align="center">
             {isLocked ? (
               <Tooltip
-                content={t`The app asks for this, so it stays on`}
+                content={
+                  granted[column]
+                    ? t`The app asks for this, so it stays on`
+                    : t`Waiting for an admin to approve`
+                }
                 delay={TooltipDelay.shortDelay}
               >
                 <span>{checkbox}</span>
