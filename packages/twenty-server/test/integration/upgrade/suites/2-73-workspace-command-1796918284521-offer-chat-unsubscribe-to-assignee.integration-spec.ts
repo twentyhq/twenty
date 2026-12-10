@@ -1,4 +1,8 @@
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import {
+  type ConditionalEvaluationNode,
+  parseConditionalEvaluationExpression,
+} from 'twenty-shared/conditional-evaluation';
+import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
@@ -16,27 +20,50 @@ const RUN_ON_WORKSPACE_ARGUMENTS = {
   total: 1,
 };
 
-const { universalIdentifier: UNSUBSCRIBE_UNIVERSAL_IDENTIFIER } =
-  STANDARD_COMMAND_MENU_ITEMS.unsubscribeFromAiChat;
+const UNSUBSCRIBE_COMMAND_MENU_ITEM_CRITERIA = {
+  universalIdentifier:
+    STANDARD_COMMAND_MENU_ITEMS.unsubscribeFromAiChat.universalIdentifier,
+  workspaceId: SEED_APPLE_WORKSPACE_ID,
+};
 
 const FORMER_EXPRESSION =
   'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", true) and noneEquals(selectedRecords, "inboxStatus.isAssignedToMe", true) and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
+type AvailabilityRule = {
+  conditionalAvailabilityExpression: string | null;
+  conditionalAvailability: ConditionalEvaluationNode | null;
+};
+
+const parseOrThrow = (expression: string): ConditionalEvaluationNode => {
+  const parseResult = parseConditionalEvaluationExpression({
+    expression,
+    metadataName: 'commandMenuItem',
+  });
+
+  if (!parseResult.isValid || !isDefined(parseResult.node)) {
+    throw new Error(`Cannot parse ${expression}`);
+  }
+
+  return parseResult.node;
+};
+
+const FORMER_RULE: AvailabilityRule = {
+  conditionalAvailabilityExpression: FORMER_EXPRESSION,
+  conditionalAvailability: parseOrThrow(FORMER_EXPRESSION),
+};
+
 describe('2-73 workspace command - offer chat unsubscribe to assignee (integration)', () => {
   let command: OfferChatUnsubscribeToAssigneeCommand;
   let workspaceCacheService: WorkspaceCacheService;
-  let seededExpression: string;
+  let seededRule: AvailabilityRule;
 
   const commandMenuItemRepository = () =>
     getCoreRepository<CommandMenuItemEntity>(CommandMenuItemEntity);
 
-  const setExpression = async (conditionalAvailabilityExpression: string) => {
+  const setRule = async (rule: AvailabilityRule) => {
     await commandMenuItemRepository().update(
-      {
-        universalIdentifier: UNSUBSCRIBE_UNIVERSAL_IDENTIFIER,
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-      },
-      { conditionalAvailabilityExpression },
+      UNSUBSCRIBE_COMMAND_MENU_ITEM_CRITERIA,
+      rule,
     );
     await workspaceCacheService.invalidateAndRecompute(
       SEED_APPLE_WORKSPACE_ID,
@@ -44,48 +71,60 @@ describe('2-73 workspace command - offer chat unsubscribe to assignee (integrati
     );
   };
 
-  const readExpression = async () =>
-    (
+  const readRule = async (): Promise<AvailabilityRule> => {
+    const { conditionalAvailabilityExpression, conditionalAvailability } =
       await commandMenuItemRepository().findOneOrFail({
-        where: {
-          universalIdentifier: UNSUBSCRIBE_UNIVERSAL_IDENTIFIER,
-          workspaceId: SEED_APPLE_WORKSPACE_ID,
-        },
-      })
-    ).conditionalAvailabilityExpression;
+        where: UNSUBSCRIBE_COMMAND_MENU_ITEM_CRITERIA,
+      });
 
-  beforeAll(() => {
+    return { conditionalAvailabilityExpression, conditionalAvailability };
+  };
+
+  beforeAll(async () => {
     command = getAppProviderByClassName<OfferChatUnsubscribeToAssigneeCommand>(
       'OfferChatUnsubscribeToAssigneeCommand',
     );
     workspaceCacheService = getAppProviderByClassName<WorkspaceCacheService>(
       'WorkspaceCacheService',
     );
-
-    const { conditionalAvailabilityExpression } =
-      STANDARD_COMMAND_MENU_ITEMS.unsubscribeFromAiChat;
-
-    assertIsDefinedOrThrow(conditionalAvailabilityExpression);
-    seededExpression = conditionalAvailabilityExpression;
+    seededRule = await readRule();
   });
 
   afterAll(async () => {
-    await setExpression(seededExpression);
+    await setRule(seededRule);
   });
 
   it('offers Unsubscribe on chats assigned to the member', async () => {
-    await setExpression(FORMER_EXPRESSION);
+    await setRule(FORMER_RULE);
 
     await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGUMENTS);
 
-    expect(await readExpression()).toBe(seededExpression);
+    expect(await readRule()).toEqual(seededRule);
   });
 
-  it('keeps an expression the workspace changed', async () => {
-    await setExpression('false');
+  it('keeps a rule the workspace changed', async () => {
+    const changedRule: AvailabilityRule = {
+      conditionalAvailabilityExpression: 'false',
+      conditionalAvailability: parseOrThrow('false'),
+    };
+
+    await setRule(changedRule);
 
     await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGUMENTS);
 
-    expect(await readExpression()).toBe('false');
+    expect(await readRule()).toEqual(changedRule);
+  });
+
+  it('keeps a rule the workspace changed in its tree only', async () => {
+    const changedRule: AvailabilityRule = {
+      ...FORMER_RULE,
+      conditionalAvailability: parseOrThrow('false'),
+    };
+
+    await setRule(changedRule);
+
+    await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGUMENTS);
+
+    expect(await readRule()).toEqual(changedRule);
   });
 });

@@ -1,6 +1,7 @@
 import { Command } from 'nest-commander';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
+import { parseConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
+import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
@@ -18,6 +19,15 @@ const FORMER_UNSUBSCRIBE_EXPRESSION =
 
 const UNSUBSCRIBE_EXPRESSION =
   'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", true) and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
+
+const parseCommandMenuItemRule = (expression: string) => {
+  const parseResult = parseConditionalEvaluationExpression({
+    expression,
+    metadataName: 'commandMenuItem',
+  });
+
+  return parseResult.isValid ? parseResult.node : null;
+};
 
 @RegisteredWorkspaceCommand('2.73.0', 1796918284521)
 @Command({
@@ -53,7 +63,11 @@ export class OfferChatUnsubscribeToAssigneeCommand extends ProvisionedWorkspaceC
       unsubscribeCommandMenuItem.applicationUniversalIdentifier !==
         TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER ||
       unsubscribeCommandMenuItem.conditionalAvailabilityExpression !==
-        FORMER_UNSUBSCRIBE_EXPRESSION
+        FORMER_UNSUBSCRIBE_EXPRESSION ||
+      !fastDeepEqual(
+        unsubscribeCommandMenuItem.conditionalAvailability,
+        parseCommandMenuItemRule(FORMER_UNSUBSCRIBE_EXPRESSION),
+      )
     ) {
       return;
     }
@@ -82,6 +96,9 @@ export class OfferChatUnsubscribeToAssigneeCommand extends ProvisionedWorkspaceC
                 {
                   ...unsubscribeCommandMenuItem,
                   conditionalAvailabilityExpression: UNSUBSCRIBE_EXPRESSION,
+                  conditionalAvailability: parseCommandMenuItemRule(
+                    UNSUBSCRIBE_EXPRESSION,
+                  ),
                   updatedAt: new Date().toISOString(),
                 },
               ],
