@@ -17,11 +17,13 @@ const identify = (accessToken: string = API_KEY) =>
 describe('alloIdentifyAccountHandler', () => {
   beforeEach(() => {
     allo.fake = createFakeAllo();
-    vi.stubGlobal('fetch', allo.fake.fetch);
+    vi.stubGlobal('fetch', vi.fn(allo.fake.fetch));
+    vi.stubEnv('TWENTY_FUNCTIONS_URL', 'https://acme.withtwenty.com');
   });
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it.each([
@@ -91,4 +93,28 @@ describe('alloIdentifyAccountHandler', () => {
 
     await expect(identify()).rejects.toThrow('Try again in a moment');
   });
+
+  it.each([
+    {
+      name: 'Twenty has no public address',
+      functionsUrl: '',
+      expectedMessage:
+        'This Twenty server does not know its public address, so Allo cannot send calls to it. Ask your Twenty administrator to set SERVER_URL.',
+    },
+    {
+      name: 'Allo could only deliver over plain HTTP',
+      functionsUrl: 'http://localhost:3000',
+      expectedMessage:
+        'Allo only sends webhooks over HTTPS, and this Twenty server is reached at http://localhost:3000. Serve Twenty over HTTPS, then connect Allo again.',
+    },
+  ])(
+    'should refuse the key before checking it when $name',
+    async ({ functionsUrl, expectedMessage }) => {
+      vi.stubEnv('TWENTY_FUNCTIONS_URL', functionsUrl);
+      vi.stubEnv('TWENTY_API_URL', '');
+
+      await expect(identify()).rejects.toThrow(expectedMessage);
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
 });

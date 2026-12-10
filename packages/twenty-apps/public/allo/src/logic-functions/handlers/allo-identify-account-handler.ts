@@ -7,9 +7,29 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { AlloApiService } from 'src/logic-functions/services/allo-api.service';
 import { isAlloUnauthorizedError } from 'src/logic-functions/utils/is-allo-unauthorized-error.util';
+import { getFunctionsBaseUrlOrNull } from 'src/logic-functions/utils/get-functions-base-url.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 const ALLO_WEBHOOK_SCOPE = 'WEBHOOKS_READ_WRITE';
+
+// Identify runs before the connection is saved; on-connect failures only surface later
+const assertAlloCanReachTwentyOrThrow = (): void => {
+  const functionsBaseUrl = getFunctionsBaseUrlOrNull();
+
+  if (!isDefined(functionsBaseUrl)) {
+    throw new Error(
+      'This Twenty server does not know its public address, so Allo cannot send calls to it. Ask your Twenty administrator to set SERVER_URL.',
+    );
+  }
+
+  const { protocol, origin } = new URL(functionsBaseUrl);
+
+  if (protocol !== 'https:') {
+    throw new Error(
+      `Allo only sends webhooks over HTTPS, and this Twenty server is reached at ${origin}. Serve Twenty over HTTPS, then connect Allo again.`,
+    );
+  }
+};
 
 export const alloIdentifyAccountHandler = async ({
   accessToken,
@@ -17,6 +37,8 @@ export const alloIdentifyAccountHandler = async ({
   if (!isNonEmptyString(accessToken)) {
     throw new Error('Paste an Allo API key to connect Allo.');
   }
+
+  assertAlloCanReachTwentyOrThrow();
 
   const apiKeyInfo = await new AlloApiService(accessToken)
     .getApiKeyInfoOrThrow()
