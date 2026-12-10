@@ -93,10 +93,7 @@ export const useSetRecordTableData = ({
           );
         }
 
-        selectNewlyLoadedRecordsWhenAllSelected({
-          previousRecordIds: currentRowIds,
-          loadedRecordIds: recordIds,
-        });
+        selectNewlyLoadedRecordsWhenAllSelected(recordIds);
       }
     },
     [

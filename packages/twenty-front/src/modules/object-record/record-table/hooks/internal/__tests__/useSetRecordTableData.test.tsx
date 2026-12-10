@@ -168,4 +168,38 @@ describe('useSetRecordTableData', () => {
 
     expect(getSelectedRecordIds()).toEqual(['record-2']);
   });
+
+  it('should keep a row unchecked under select all when it moves to another group', () => {
+    const { result } = renderHook(
+      () => useSetRecordTableData({ recordTableId: instanceId }),
+      { wrapper: Wrapper },
+    );
+
+    act(() => {
+      result.current({
+        records: [{ id: 'record-1', __typename: 'Task' }],
+        currentRecordGroupId: 'group-1',
+      });
+    });
+
+    act(() => {
+      jotaiStore.set(
+        isRecordSelectedComponentFamilyState.atomFamily({
+          instanceId,
+          familyKey: 'record-1',
+        }),
+        false,
+      );
+    });
+
+    act(() => {
+      result.current({ records: [], currentRecordGroupId: 'group-1' });
+      result.current({
+        records: [{ id: 'record-1', __typename: 'Task' }],
+        currentRecordGroupId: 'group-2',
+      });
+    });
+
+    expect(getSelectedRecordIds()).toEqual([]);
+  });
 });

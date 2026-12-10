@@ -6,6 +6,7 @@ import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/get
 import { RecordSelectionComponentInstanceContext } from '@/object-record/record-selection/states/contexts/RecordSelectionComponentInstanceContext';
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
+import { recordIdsLoadedUnderSelectAllComponentState } from '@/object-record/record-selection/states/recordIdsLoadedUnderSelectAllComponentState';
 import { recordSelectionRangeComponentState } from '@/object-record/record-selection/states/recordSelectionRangeComponentState';
 import { selectedRecordIdsComponentSelector } from '@/object-record/record-selection/states/selectors/selectedRecordIdsComponentSelector';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
@@ -40,6 +41,11 @@ export const useResetRecordSelection = (recordIndexId?: string) => {
     instanceId,
   );
 
+  const recordIdsLoadedUnderSelectAll = useAtomComponentStateCallbackState(
+    recordIdsLoadedUnderSelectAllComponentState,
+    instanceId,
+  );
+
   const { closeDropdown } = useCloseDropdown();
   const store = useStore();
 
@@ -49,6 +55,7 @@ export const useResetRecordSelection = (recordIndexId?: string) => {
     }
 
     store.set(hasUserSelectedAllRecords, false);
+    store.set(recordIdsLoadedUnderSelectAll, []);
     store.set(recordSelectionRange, null);
 
     closeDropdown(
@@ -60,6 +67,7 @@ export const useResetRecordSelection = (recordIndexId?: string) => {
     selectedRecordIds,
     isRecordSelectedFamilyState,
     hasUserSelectedAllRecords,
+    recordIdsLoadedUnderSelectAll,
     recordSelectionRange,
     closeDropdown,
     instanceId,

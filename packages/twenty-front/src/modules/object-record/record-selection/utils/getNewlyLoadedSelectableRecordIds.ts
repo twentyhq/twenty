@@ -1,17 +1,18 @@
 export const getNewlyLoadedSelectableRecordIds = ({
-  previousRecordIds,
+  alreadyLoadedRecordIds,
   loadedRecordIds,
   selectableRecordIds,
 }: {
-  previousRecordIds: string[];
+  alreadyLoadedRecordIds: string[];
   loadedRecordIds: string[];
   selectableRecordIds: string[];
 }) => {
-  const previousRecordIdSet = new Set(previousRecordIds);
+  const alreadyLoadedRecordIdSet = new Set(alreadyLoadedRecordIds);
   const selectableRecordIdSet = new Set(selectableRecordIds);
 
   return loadedRecordIds.filter(
     (recordId) =>
-      !previousRecordIdSet.has(recordId) && selectableRecordIdSet.has(recordId),
+      !alreadyLoadedRecordIdSet.has(recordId) &&
+      selectableRecordIdSet.has(recordId),
   );
 };

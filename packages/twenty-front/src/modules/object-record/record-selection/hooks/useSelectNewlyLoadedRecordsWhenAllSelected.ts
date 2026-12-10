@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { recordIndexSelectableRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexSelectableRecordIdsComponentSelector';
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
+import { recordIdsLoadedUnderSelectAllComponentState } from '@/object-record/record-selection/states/recordIdsLoadedUnderSelectAllComponentState';
 import { getNewlyLoadedSelectableRecordIds } from '@/object-record/record-selection/utils/getNewlyLoadedSelectableRecordIds';
 import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
 import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
@@ -27,22 +28,23 @@ export const useSelectNewlyLoadedRecordsWhenAllSelected = (
     recordIndexId,
   );
 
+  const recordIdsLoadedUnderSelectAll = useAtomComponentStateCallbackState(
+    recordIdsLoadedUnderSelectAllComponentState,
+    recordIndexId,
+  );
+
   const store = useStore();
 
   const selectNewlyLoadedRecordsWhenAllSelected = useCallback(
-    ({
-      previousRecordIds,
-      loadedRecordIds,
-    }: {
-      previousRecordIds: string[];
-      loadedRecordIds: string[];
-    }) => {
+    (loadedRecordIds: string[]) => {
       if (!store.get(hasUserSelectedAllRecords)) {
         return;
       }
 
+      const alreadyLoadedRecordIds = store.get(recordIdsLoadedUnderSelectAll);
+
       const newlyLoadedSelectableRecordIds = getNewlyLoadedSelectableRecordIds({
-        previousRecordIds,
+        alreadyLoadedRecordIds,
         loadedRecordIds,
         selectableRecordIds: store.get(selectableRecordIds),
       });
@@ -50,10 +52,25 @@ export const useSelectNewlyLoadedRecordsWhenAllSelected = (
       for (const recordId of newlyLoadedSelectableRecordIds) {
         store.set(isRecordSelectedFamilyState(recordId), true);
       }
+
+      const recordIdsLoadedUnderSelectAllAfterLoad = [
+        ...new Set([...alreadyLoadedRecordIds, ...loadedRecordIds]),
+      ];
+
+      if (
+        recordIdsLoadedUnderSelectAllAfterLoad.length !==
+        alreadyLoadedRecordIds.length
+      ) {
+        store.set(
+          recordIdsLoadedUnderSelectAll,
+          recordIdsLoadedUnderSelectAllAfterLoad,
+        );
+      }
     },
     [
       hasUserSelectedAllRecords,
       isRecordSelectedFamilyState,
+      recordIdsLoadedUnderSelectAll,
       selectableRecordIds,
       store,
     ],
