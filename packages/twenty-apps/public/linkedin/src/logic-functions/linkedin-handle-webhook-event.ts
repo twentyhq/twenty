@@ -11,10 +11,7 @@ import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-dail
 import { LINKEDIN_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-attachment-deadline-margin-milliseconds.constant';
 import { LINKEDIN_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS } from 'src/constants/linkedin-handle-webhook-event-timeout-seconds.constant';
 import { LINKEDIN_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import {
-  LINKEDIN_MESSAGE_READ_RETRY_DELAY_MILLISECONDS,
-  LINKEDIN_MESSAGE_READ_RETRY_LIMIT,
-} from 'src/constants/linkedin-message-read-retry.constant';
+import { LINKEDIN_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS } from 'src/constants/linkedin-message-read-retry.constant';
 import { LINKEDIN_WEBHOOK_RATE_LIMIT_RETRY_LIMIT } from 'src/constants/linkedin-webhook-rate-limit-retry-limit.constant';
 import { type LinkedinWebhookEventJobPayload } from 'src/logic-functions/types/linkedin-webhook-event-job-payload.type';
 import { type LinkedinWebhookEventResult } from 'src/logic-functions/types/linkedin-webhook-event-result.type';
@@ -94,6 +91,7 @@ const ingestUnipileMessage = async ({
 
 const retryMessageReadLater = async (
   event: LinkedinWebhookEventJobPayload,
+  delayMs: number,
 ): Promise<LinkedinWebhookEventResult> => {
   const messageReadRetryCount = (event.messageReadRetryCount ?? 0) + 1;
 
@@ -106,12 +104,12 @@ const retryMessageReadLater = async (
         payload: { ...event, messageReadRetryCount },
       },
     ],
-    delayMs: LINKEDIN_MESSAGE_READ_RETRY_DELAY_MILLISECONDS,
+    delayMs,
   });
 
   return {
     handled: false,
-    reason: `Message is not in Twenty yet, retried in ${LINKEDIN_MESSAGE_READ_RETRY_DELAY_MILLISECONDS / 1000}s`,
+    reason: `Message is not in Twenty yet, retried in ${delayMs / 1000}s`,
   };
 };
 
@@ -150,9 +148,13 @@ const handleWebhookEvent = async (
       });
 
       // A receipt can beat the import of the message it is about
-      return isMessageMissing === true &&
-        (event.messageReadRetryCount ?? 0) < LINKEDIN_MESSAGE_READ_RETRY_LIMIT
-        ? retryMessageReadLater(event)
+      const retryDelayMs =
+        LINKEDIN_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS[
+          event.messageReadRetryCount ?? 0
+        ];
+
+      return isMessageMissing === true && isDefined(retryDelayMs)
+        ? retryMessageReadLater(event, retryDelayMs)
         : result;
     }
     case 'relation.new':

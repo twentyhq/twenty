@@ -2,10 +2,25 @@ import { isNumber, isObject } from '@sniptt/guards';
 
 const TRANSIENT_HTTP_STATUSES = [429, 500, 502, 503, 504];
 
-export const isTransientLinkedinError = (error: unknown): boolean => {
+// twenty-sdk helpers such as emitEvent only report the status in their message
+const SDK_HTTP_STATUS_PATTERN = /\(\) failed: HTTP (\d{3})\b/;
+
+const getHttpStatus = (error: unknown): unknown => {
   const status = isObject(error)
     ? (error as { status?: unknown }).status
     : undefined;
+
+  if (isNumber(status) || !(error instanceof Error)) {
+    return status;
+  }
+
+  const sdkStatus = SDK_HTTP_STATUS_PATTERN.exec(error.message)?.[1];
+
+  return sdkStatus === undefined ? undefined : Number(sdkStatus);
+};
+
+export const isTransientLinkedinError = (error: unknown): boolean => {
+  const status = getHttpStatus(error);
 
   return (
     (error instanceof Error &&
