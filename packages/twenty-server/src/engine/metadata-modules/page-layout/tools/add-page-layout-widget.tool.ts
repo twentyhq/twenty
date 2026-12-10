@@ -1,5 +1,11 @@
+import { t } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
-import { FieldDisplayMode, WidgetType } from 'twenty-shared/types';
+import {
+  FieldDisplayMode,
+  PageLayoutType,
+  WidgetType,
+} from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -57,7 +63,7 @@ You can reference the object and fields by NAME instead of UUID: pass objectName
 
 Chart widgets (AGGREGATE_CHART, BAR_CHART, LINE_CHART, PIE_CHART) accept configuration.filter to restrict which records feed the chart, e.g. filter: { recordFilters: [{ fieldName: "createdAt", operand: "IS_RELATIVE", value: "PAST_7_DAY" }] }. Filter fields can be referenced by fieldName or fieldMetadataId and must belong to the widget object.
 
-On a record page, add a FIELD by fieldName or fieldMetadataId. For Related Records, add the relation field, then call update_page_layout_widget with the returned widgetId and fieldDisplayMode TABLE. The update creates the default columns and current-record filter. For a Fields group, first use create_view with type FIELDS_WIDGET on the record page object, then add a FIELDS widget with its viewId.
+On a record page, add a FIELD by fieldName or fieldMetadataId. For Related Records, add the relation field in CARD mode (TABLE for nested relations), then call update_page_layout_widget with the returned widgetId and fieldDisplayMode TABLE. The update creates the default columns and current-record filter. For a Fields group, first use create_view with type FIELDS_WIDGET on the record page object, then add a FIELDS widget with its viewId.
 
 For RECORD_TABLE widgets: create a dedicated view first with upsert_complete_view (type TABLE, with its fields/filters/sorts in one call), then pass its viewId in configuration. Never reuse an existing record index view.
 
@@ -116,17 +122,23 @@ export class AddPageLayoutWidgetTool extends BaseTool<
         configuration.configurationType === WidgetConfigurationType.FIELD ||
         configuration.configurationType === WidgetConfigurationType.FIELDS
       ) {
-        objectMetadataId =
-          await this.pageLayoutToolService.getRecordPageWidgetObjectMetadataIdOrThrow(
-            {
-              objectMetadataId,
-              fieldsViewId:
-                'viewId' in configuration ? configuration.viewId : undefined,
-              pageLayoutTabId,
-              position,
-              workspaceId: context.workspaceId,
-            },
+        const pageLayout =
+          await this.pageLayoutToolService.findActivePageLayoutForTabOrThrow({
+            pageLayoutTabId,
+            position,
+            workspaceId: context.workspaceId,
+          });
+        if (
+          pageLayout.type !== PageLayoutType.RECORD_PAGE ||
+          !isDefined(pageLayout.objectMetadataId) ||
+          (isDefined(objectMetadataId) &&
+            objectMetadataId !== pageLayout.objectMetadataId)
+        ) {
+          throw new Error(
+            t`Field widgets require a record page for the selected object.`,
           );
+        }
+        objectMetadataId = pageLayout.objectMetadataId;
       }
       const widget = await this.pageLayoutWidgetService.create({
         input: {

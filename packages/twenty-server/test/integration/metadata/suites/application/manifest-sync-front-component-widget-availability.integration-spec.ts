@@ -462,7 +462,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
         }),
       ).toMatchObject({
         success: false,
-        error: 'Widget configuration is required',
+        error: expect.stringContaining('at configuration'),
       });
       const { data } = await findPageLayoutWidgets({
         input: { pageLayoutTabId },

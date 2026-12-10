@@ -5,7 +5,6 @@ import { WIDGET_TYPE_TO_RELATION_FIELD_NAME } from 'twenty-shared/constants';
 import {
   FieldMetadataType,
   PageLayoutType,
-  ViewType,
   type PageLayoutWidgetPosition,
   WidgetType,
 } from 'twenty-shared/types';
@@ -20,10 +19,7 @@ import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-fiel
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
 import { findActiveFlatFieldMetadataById } from 'src/engine/metadata-modules/page-layout-widget/utils/find-active-flat-field-metadata-by-id.util';
-import {
-  findActiveWidgetView,
-  getPageLayoutWidgetLayoutAndView,
-} from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
+import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-inline-editing-setting.util';
 import { isWidgetCurrentRecordFilter } from 'src/engine/metadata-modules/page-layout/tools/utils/is-widget-current-record-filter.util';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
@@ -246,50 +242,6 @@ export class PageLayoutToolService {
     ]);
   }
 
-  async getRecordPageWidgetObjectMetadataIdOrThrow({
-    objectMetadataId,
-    fieldsViewId,
-    ...tab
-  }: {
-    objectMetadataId?: string;
-    fieldsViewId?: string;
-    pageLayoutTabId: string;
-    position: PageLayoutWidgetPosition;
-    workspaceId: string;
-  }): Promise<string> {
-    const layout = await this.findActivePageLayoutForTabOrThrow(tab);
-    if (
-      layout.type !== PageLayoutType.RECORD_PAGE ||
-      !isDefined(layout.objectMetadataId) ||
-      (isDefined(objectMetadataId) &&
-        layout.objectMetadataId !== objectMetadataId)
-    ) {
-      throw buildInvalidDisplaySettingsException(
-        'Field widgets require a record page for the selected object.',
-      );
-    }
-    if (isDefined(fieldsViewId)) {
-      const { flatViewMaps } =
-        await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId: tab.workspaceId,
-            flatMapsKeys: ['flatViewMaps'],
-          },
-        );
-      const view = findActiveWidgetView({ viewId: fieldsViewId, flatViewMaps });
-      if (
-        view?.type !== ViewType.FIELDS_WIDGET ||
-        view.isPrivate ||
-        view.objectMetadataId !== layout.objectMetadataId
-      ) {
-        throw buildInvalidDisplaySettingsException(
-          'Choose a shared Fields widget view on the record page object.',
-        );
-      }
-    }
-    return layout.objectMetadataId;
-  }
-
   async assertWidgetAvailableOnPageLayoutOrThrow({
     configuration,
     pageLayoutTabId,
@@ -385,7 +337,7 @@ export class PageLayoutToolService {
     }
   }
 
-  private async findActivePageLayoutForTabOrThrow({
+  async findActivePageLayoutForTabOrThrow({
     pageLayoutTabId,
     position,
     workspaceId,

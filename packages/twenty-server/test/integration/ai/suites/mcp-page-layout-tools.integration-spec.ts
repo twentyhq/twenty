@@ -325,6 +325,25 @@ describe('MCP page layout tools (integration)', () => {
         toolArguments: fieldsWidget,
       });
       widgetId = added.widgetId;
+      const { errors } = await updateOnePageLayoutWidget({
+        expectToFail: true,
+        input: {
+          id: widgetId,
+          configuration: {
+            configurationType: WidgetConfigurationType.FIELDS,
+            viewId,
+            newFieldDefaultVisibility: true,
+          },
+        },
+      });
+      expect(errors).toEqual([
+        expect.objectContaining({
+          extensions: expect.objectContaining({
+            userFriendlyMessage:
+              'Choose a shared Fields widget view on the record page object.',
+          }),
+        }),
+      ]);
       expect(
         await runPageLayoutTool<GetPageLayoutWidgetResult>({
           toolName: 'get_page_layout_widget',
@@ -836,16 +855,29 @@ describe('MCP page layout tools (integration)', () => {
   );
 
   it('creates a Related Records widget with columns and a current-record filter through the attachment morph relation', async () => {
-    const { widgetId } = await runPageLayoutTool<{ widgetId: string }>({
-      toolName: 'add_page_layout_widget',
-      toolArguments: widgetArguments({
+    const attachmentWidget = (
+      fieldDisplayMode: FieldDisplayMode.CARD | FieldDisplayMode.TABLE,
+    ) =>
+      widgetArguments({
         type: WidgetType.FIELD,
         configuration: {
           configurationType: WidgetConfigurationType.FIELD,
           fieldName: 'attachments',
-          fieldDisplayMode: FieldDisplayMode.CARD,
+          fieldDisplayMode,
         },
+      });
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'add_page_layout_widget',
+        toolArguments: attachmentWidget(FieldDisplayMode.TABLE),
       }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining('Add the relation field in CARD mode'),
+    });
+    const { widgetId } = await runPageLayoutTool<{ widgetId: string }>({
+      toolName: 'add_page_layout_widget',
+      toolArguments: attachmentWidget(FieldDisplayMode.CARD),
     });
     let createdViewId: string | undefined;
 
@@ -864,13 +896,13 @@ describe('MCP page layout tools (integration)', () => {
         type: ViewType.TABLE_WIDGET,
         objectMetadataId: await findObjectMetadataIdByName('attachment'),
       });
-      const { viewFields } = await runPageLayoutTool<{ viewFields: unknown[] }>(
-        {
-          toolName: 'get_view_fields',
-          toolArguments: { viewId: view.id },
-        },
-      );
-      expect(viewFields.length).toBeGreaterThan(0);
+      const { viewFields } = await runPageLayoutTool<{
+        viewFields: { isVisible: boolean }[];
+      }>({
+        toolName: 'get_view_fields',
+        toolArguments: { viewId: view.id },
+      });
+      expect(viewFields.some(({ isVisible }) => isVisible)).toBe(true);
       const { data } = await findViewFilters({
         viewId: createdViewId,
         expectToFail: false,

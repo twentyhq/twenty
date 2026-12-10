@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { isNumber } from '@sniptt/guards';
 import {
   AggregateOperations,
@@ -8,6 +9,7 @@ import {
   ViewFilterOperand,
   WidgetType,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { AxisNameDisplay } from 'src/engine/metadata-modules/page-layout-widget/enums/axis-name-display.enum';
@@ -672,13 +674,24 @@ export const addWidgetConfigurationSchema = z.discriminatedUnion(
   'configurationType',
   [
     ...widgetConfigurationSchema.unwrap().options,
-    z.object({
-      configurationType: z.literal(WidgetConfigurationType.FIELD),
-      fieldName: z.string().optional(),
-      fieldMetadataId: z.uuid().optional(),
-      fieldDisplayMode: z.enum(FieldDisplayMode).exclude(['VIEW']),
-      nestedRelationFieldMetadataId: z.uuid().optional(),
-    }),
+    z
+      .object({
+        configurationType: z.literal(WidgetConfigurationType.FIELD),
+        fieldName: z.string().optional(),
+        fieldMetadataId: z.uuid().optional(),
+        fieldDisplayMode: z.enum(FieldDisplayMode).exclude(['VIEW']),
+        nestedRelationFieldMetadataId: z.uuid().optional(),
+      })
+      .refine(
+        ({ fieldDisplayMode, nestedRelationFieldMetadataId }) =>
+          fieldDisplayMode !== FieldDisplayMode.TABLE ||
+          isDefined(nestedRelationFieldMetadataId),
+        {
+          path: ['fieldDisplayMode'],
+          error: () =>
+            t`Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE.`,
+        },
+      ),
     z.object({
       configurationType: z.literal(WidgetConfigurationType.FIELDS),
       viewId: z
