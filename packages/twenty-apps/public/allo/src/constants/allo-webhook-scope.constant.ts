@@ -1,0 +1,1 @@
+export const ALLO_WEBHOOK_SCOPE = 'WEBHOOKS_READ_WRITE';

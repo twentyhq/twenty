@@ -14,4 +14,5 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
+  allowedOutboundHosts: ['api.withallo.com'],
 });

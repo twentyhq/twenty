@@ -14,12 +14,21 @@ When an Allo call ends, Allo sends a `call.completed` webhook about 30 seconds a
 
 Calls you delete in Twenty stay deleted, even if Allo sends the call again.
 
+## Setup
+
+1. In Allo, open **Settings → API** and create an API key with the **WEBHOOKS_READ_WRITE** scope (this takes an Admin or Manager role in Allo). Allo shows the key only once, so copy it now.
+2. In Twenty, install the app.
+3. Open **Settings → Applications → Allo**, click **Add connection** and paste the key.
+
+Twenty checks the key with Allo and names the connection after your Allo team. Connecting only checks the key for now.
+
 Calls are saved in the background, normally within seconds of Allo's delivery. A call Twenty cannot save is retried for about a day, then dropped with an entry in the function logs. A call that comes up while the workspace is suspended or out of credits is not saved.
 
 ## Not yet
 
 - Recording, transcript and AI summary (planned on a Call recording linked to the call)
 - Tags and later summary edits (`tag.added`, `tag.removed`, `summary.updated` are ignored)
+- Importing calls made before the connection was added
 
 ## Development
 
