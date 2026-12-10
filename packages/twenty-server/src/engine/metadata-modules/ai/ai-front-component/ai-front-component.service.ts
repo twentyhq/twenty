@@ -21,13 +21,12 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 
-import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
+import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentQuery } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-query.type';
@@ -39,7 +38,6 @@ const DRAFT_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 @Injectable()
 export class AiFrontComponentService {
   constructor(
-    private readonly featureFlags: FeatureFlagService,
     private readonly applications: ApplicationService,
     private readonly queryContext: CommonApiContextBuilderService,
     private readonly compiler: FrontComponentCompilerService,
@@ -51,23 +49,6 @@ export class AiFrontComponentService {
     private readonly frontComponentRepository: WorkspaceScopedRepository<FrontComponentEntity>,
   ) {}
 
-  private isEnabled(workspaceId: string) {
-    return this.featureFlags.isFeatureEnabled(
-      FeatureFlagKey.IS_AI_CHAT_COMPONENT_BUILDER_ENABLED,
-      workspaceId,
-    );
-  }
-
-  async assertEnabledOrThrow(workspaceId: string) {
-    if (!(await this.isEnabled(workspaceId))) {
-      throw new ApplicationException(
-        doNotTranslate('AI component builder is disabled.'),
-        ApplicationExceptionCode.FORBIDDEN,
-        { userFriendlyMessage: msg`AI component builder is disabled.` },
-      );
-    }
-  }
-
   async assertCanAuthorOrThrow({
     workspaceId,
     userWorkspaceId,
@@ -75,7 +56,6 @@ export class AiFrontComponentService {
     workspaceId: string;
     userWorkspaceId: string;
   }) {
-    await this.assertEnabledOrThrow(workspaceId);
     if (
       !(await this.settingPermissionsService.userWorkspaceHasPermissionFlag({
         workspaceId,
