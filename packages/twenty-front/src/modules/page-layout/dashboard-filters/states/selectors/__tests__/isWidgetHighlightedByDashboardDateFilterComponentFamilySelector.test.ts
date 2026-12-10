@@ -15,13 +15,15 @@ const INSTANCE_ID = 'dashboard';
 const BOUND_CHART_ID = 'pipeline-chart';
 const OTHER_CHART_ID = 'revenue-chart';
 
-const openSidePanelPage = (
-  store: ReturnType<typeof createStore>,
-  {
-    page,
-    pageLayoutId = INSTANCE_ID,
-  }: { page: PageLayoutSidePanelPage; pageLayoutId?: string },
-) => {
+const openSidePanelPage = ({
+  store,
+  page,
+  pageLayoutId = INSTANCE_ID,
+}: {
+  store: ReturnType<typeof createStore>;
+  page: PageLayoutSidePanelPage;
+  pageLayoutId?: string;
+}) => {
   store.set(isSidePanelOpenedState.atom, true);
   store.set(sidePanelNavigationStackState.atom, [
     {
@@ -40,10 +42,13 @@ const openSidePanelPage = (
   ]);
 };
 
-const isHighlighted = (
-  store: ReturnType<typeof createStore>,
-  widgetId: string,
-) =>
+const isHighlighted = ({
+  store,
+  widgetId,
+}: {
+  store: ReturnType<typeof createStore>;
+  widgetId: string;
+}) =>
   store.get(
     isWidgetHighlightedByDashboardDateFilterComponentFamilySelector.selectorFamily(
       { instanceId: INSTANCE_ID, familyKey: widgetId },
@@ -98,37 +103,41 @@ describe('isWidgetHighlightedByDashboardDateFilterComponentFamilySelector', () =
   });
 
   it('highlights only the charts bound to the filter whose settings are open', () => {
-    openSidePanelPage(store, {
+    openSidePanelPage({
+      store,
       page: SidePanelPages.DashboardDateFilterSettings,
     });
 
-    expect(isHighlighted(store, BOUND_CHART_ID)).toBe(true);
-    expect(isHighlighted(store, OTHER_CHART_ID)).toBe(false);
+    expect(isHighlighted({ store, widgetId: BOUND_CHART_ID })).toBe(true);
+    expect(isHighlighted({ store, widgetId: OTHER_CHART_ID })).toBe(false);
   });
 
   it('highlights nothing once the side panel is closed', () => {
-    openSidePanelPage(store, {
+    openSidePanelPage({
+      store,
       page: SidePanelPages.DashboardDateFilterSettings,
     });
     store.set(isSidePanelOpenedState.atom, false);
 
-    expect(isHighlighted(store, BOUND_CHART_ID)).toBe(false);
+    expect(isHighlighted({ store, widgetId: BOUND_CHART_ID })).toBe(false);
   });
 
   it('highlights nothing on another side panel page', () => {
-    openSidePanelPage(store, {
+    openSidePanelPage({
+      store,
       page: SidePanelPages.DashboardChartSettings,
     });
 
-    expect(isHighlighted(store, BOUND_CHART_ID)).toBe(false);
+    expect(isHighlighted({ store, widgetId: BOUND_CHART_ID })).toBe(false);
   });
 
   it('highlights nothing when the settings belong to another dashboard', () => {
-    openSidePanelPage(store, {
+    openSidePanelPage({
+      store,
       page: SidePanelPages.DashboardDateFilterSettings,
       pageLayoutId: 'other-dashboard',
     });
 
-    expect(isHighlighted(store, BOUND_CHART_ID)).toBe(false);
+    expect(isHighlighted({ store, widgetId: BOUND_CHART_ID })).toBe(false);
   });
 });
