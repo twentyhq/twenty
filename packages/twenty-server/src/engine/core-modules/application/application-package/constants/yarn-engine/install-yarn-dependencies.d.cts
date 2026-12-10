@@ -1,5 +1,3 @@
-export declare const CHILD_PROCESS_INHERITED_ENVIRONMENT_VARIABLE_NAMES: readonly string[];
-
 export declare const getYarnInstallEnvironment: (options: {
   directory: string;
   env?: NodeJS.ProcessEnv;

@@ -5,7 +5,7 @@ const { promisify } = require('util');
 
 const execFilePromise = promisify(execFile);
 const YARN_ENGINE_RELATIVE_PATH = '.yarn/releases/yarn-4.9.2.cjs';
-const CHILD_PROCESS_INHERITED_ENVIRONMENT_VARIABLE_NAMES = [
+const YARN_INHERITED_ENVIRONMENT_VARIABLE_NAMES = [
   'PATH',
   'LANG',
   'LC_ALL',
@@ -24,9 +24,6 @@ const CHILD_PROCESS_INHERITED_ENVIRONMENT_VARIABLE_NAMES = [
   'http_proxy',
   'https_proxy',
   'no_proxy',
-];
-const YARN_INHERITED_ENVIRONMENT_VARIABLE_NAMES = [
-  ...CHILD_PROCESS_INHERITED_ENVIRONMENT_VARIABLE_NAMES,
   'LD_LIBRARY_PATH',
   'YARN_HTTP_PROXY',
   'YARN_HTTPS_PROXY',
@@ -70,7 +67,6 @@ const installYarnDependencies = async ({
 };
 
 module.exports = {
-  CHILD_PROCESS_INHERITED_ENVIRONMENT_VARIABLE_NAMES,
   getYarnInstallEnvironment,
   installYarnDependencies,
 };
