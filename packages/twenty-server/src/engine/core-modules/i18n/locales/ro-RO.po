@@ -18960,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "De ce a fost acordat accesul"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "Configurarea widgetului este necesară."
 
