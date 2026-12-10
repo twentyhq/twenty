@@ -689,6 +689,11 @@ msgstr "{applicationName} kann nicht mehr auf das Konto von {memberName} zugreif
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} kann nicht mehr auf Ihr Konto zugreifen"
 
+#. js-lingui-id: kTY4Gc
+#: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
+msgid "{applicationName} trigger"
+msgstr ""
+
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"
@@ -10036,6 +10041,12 @@ msgstr "Dashboard"
 msgid "Dashboard duplicated successfully"
 msgstr "Dashboard erfolgreich dupliziert"
 
+#. js-lingui-id: yqvwJp
+#: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
+#: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
+msgid "Dashboard filter"
+msgstr ""
+
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -12486,11 +12497,6 @@ msgstr "Leerer Tab"
 #: src/modules/advanced-text-editor/extensions/toggle/createToggleNodeView.ts
 msgid "Empty toggle. Click to add a block."
 msgstr "Leerer Umschalter. Klicken Sie, um einen Block hinzuzufügen."
-
-#. js-lingui-id: PaQ3df
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Enable"
-msgstr "Aktivieren"
 
 #. js-lingui-id: q11Dk2
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -19164,6 +19170,11 @@ msgstr "Logikfunktion"
 msgid "Logic function"
 msgstr "Logikfunktion"
 
+#. js-lingui-id: dsUzXX
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Logic function egress proxy"
+msgstr "Egress-Proxy für Logikfunktionen"
+
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Logic function runs across every install in this period"
@@ -21459,6 +21470,11 @@ msgstr "Keine Bedingung"
 #: src/modules/settings/admin-panel/config-variables/components/SettingsAdminConfigVariables.tsx
 msgid "No config variables match your current filters. Try adjusting your filters or search criteria."
 msgstr "Keine Konfigurationsvariablen entsprechen Ihren aktuellen Filtern. Versuchen Sie, Ihre Filter oder Suchkriterien anzupassen."
+
+#. js-lingui-id: VWIT0z
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
+msgid "No connected widgets"
+msgstr ""
 
 #. js-lingui-id: zsslJv
 #: src/modules/activities/emails/components/CampaignSentPreview.tsx
@@ -27139,11 +27155,6 @@ msgstr "Regel gelöscht."
 msgid "Rule disabled."
 msgstr "Regel deaktiviert."
 
-#. js-lingui-id: XdExw+
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Rule enabled."
-msgstr "Regel aktiviert."
-
 #. js-lingui-id: N/BlR5
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 msgid "Rule group options"
@@ -28801,6 +28812,11 @@ msgstr "Test-E-Mail senden"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "Test-E-Mail senden"
+
+#. js-lingui-id: rzmUYS
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
+msgstr "Senden Sie die Logikfunktionen von Apps, die ausgehende Hosts deklarieren, über den Egress-Proxy, der jede Ausführung nur mit diesen Hosts verbindet."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -34614,6 +34630,8 @@ msgstr "Wird für dich in der gesamten Benutzeroberfläche verwendet"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
 msgid "Used by"
 msgstr "Verwendet von"
 
