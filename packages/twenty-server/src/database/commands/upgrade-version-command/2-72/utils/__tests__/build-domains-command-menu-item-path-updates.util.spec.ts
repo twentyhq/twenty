@@ -26,6 +26,8 @@ const buildCommandMenuItem = (
   availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
   conditionalAvailabilityExpression: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   frontComponentId: null,
   frontComponentUniversalIdentifier: null,
   engineComponentKey: EngineComponentKey.NAVIGATION,
