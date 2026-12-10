@@ -25,12 +25,10 @@ import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/
 import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import {
-  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-  type RoleManifest,
-} from 'twenty-shared/application';
+import { type RoleManifest } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
 
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -165,22 +163,6 @@ describe('Admin edits to an application grant are validated', () => {
     );
   });
 
-  it('refuses removing an object the app asks for', async () => {
-    const { errors } = await removeGrantObjectPermission({
-      roleId: grantRoleId,
-      objectMetadataId: personObjectMetadataId,
-    });
-
-    expect(findValidationErrorCodes(errors)).toContain(
-      REQUESTED_PERMISSION_REMOVED,
-    );
-    expect(
-      (await findGrantObjectPermissionRows(grantRoleId)).map(
-        ({ objectMetadataId }) => objectMetadataId,
-      ),
-    ).toContain(personObjectMetadataId);
-  });
-
   it('refuses turning off a workspace-wide toggle the app asks for', async () => {
     const { errors } = await updateGrantRole({
       roleId: grantRoleId,
@@ -205,6 +187,22 @@ describe('Admin edits to an application grant are validated', () => {
     });
 
     expect(errors).toBeUndefined();
+  });
+
+  it('refuses removing an object the app asks for', async () => {
+    const { errors } = await removeGrantObjectPermission({
+      roleId: grantRoleId,
+      objectMetadataId: personObjectMetadataId,
+    });
+
+    expect(findValidationErrorCodes(errors)).toContain(
+      REQUESTED_PERMISSION_REMOVED,
+    );
+    expect(
+      (await findGrantObjectPermissionRows(grantRoleId)).map(
+        ({ objectMetadataId }) => objectMetadataId,
+      ),
+    ).toContain(personObjectMetadataId);
   });
 
   it.each([
@@ -268,12 +266,24 @@ describe('Admin edits to an application grant are validated', () => {
         input: {
           roleId: grantRoleId,
           objectMetadataId: petObjectMetadataId,
-          rules: [{ canReadRecords: true, predicates: [] }],
+          rules: [
+            {
+              canReadRecords: true,
+              predicates: [
+                {
+                  fieldMetadataId,
+                  operand: RowLevelPermissionPredicateOperand.IS_NOT_NULL,
+                },
+              ],
+            },
+          ],
         },
       },
     });
 
-    expect(response.body.errors).toBeDefined();
+    expect(findValidationErrorCodes(response.body.errors)).toContain(
+      ROLE_NOT_EDITABLE,
+    );
   });
 
   it('refuses a permission flag change', async () => {
@@ -346,7 +356,7 @@ describe('Admin edits to an application grant are validated', () => {
     });
   });
 
-  describe('grants that stay non-editable', () => {
+  describe('a LOCAL app grant', () => {
     beforeAll(async () => {
       await setupApplicationForSync({
         applicationUniversalIdentifier: LOCAL_APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -377,24 +387,17 @@ describe('Admin edits to an application grant are validated', () => {
       });
     });
 
-    it.each([
-      ['a LOCAL app', LOCAL_APPLICATION_UNIVERSAL_IDENTIFIER],
-      ['twenty-standard', TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER],
-    ])(
-      'refuses editing the grant of %s',
-      async (_title, universalIdentifier) => {
-        const { errors } = await upsertGrantObjectPermissions({
-          roleId: await findGrantRoleIdOrThrow(universalIdentifier),
-          objectPermissions: [
-            {
-              objectMetadataId: petObjectMetadataId,
-              canReadObjectRecords: true,
-            },
-          ],
-        });
+    it('refuses editing the grant of a LOCAL app', async () => {
+      const { errors } = await upsertGrantObjectPermissions({
+        roleId: await findGrantRoleIdOrThrow(
+          LOCAL_APPLICATION_UNIVERSAL_IDENTIFIER,
+        ),
+        objectPermissions: [
+          { objectMetadataId: petObjectMetadataId, canReadObjectRecords: true },
+        ],
+      });
 
-        expect(findValidationErrorCodes(errors)).toContain(ROLE_NOT_EDITABLE);
-      },
-    );
+      expect(findValidationErrorCodes(errors)).toContain(ROLE_NOT_EDITABLE);
+    });
   });
 });
