@@ -58,7 +58,7 @@ async function githubGetPaginated<TItem>(
   }
 }
 
-// Only identity lines count: a squash commit's message also carries the PR description.
+// Only trailers add contributors; the rest of a commit message is free text.
 function findBlockedIdentities(commit: Commit): string[] {
   const identityHaystack = [
     commit.commit.author.name,
@@ -85,56 +85,19 @@ async function fetchPrCommits(
   );
 }
 
-async function fetchMergeGroupCommits(
-  repo: string,
-  baseSha: string,
-  headSha: string,
-  token: string,
-): Promise<Commit[]> {
-  const comparison = await githubGet<{ commits: Commit[] }>(
-    `https://api.github.com/repos/${repo}/compare/${baseSha}...${headSha}`,
-    token,
-  );
-
-  return comparison.commits;
-}
-
-async function fetchCommitsToCheck(
-  repo: string,
-  token: string,
-): Promise<Commit[] | undefined> {
-  const prNumber = process.env.PR_NUMBER;
-  const mergeGroupBaseSha = process.env.MERGE_GROUP_BASE_SHA;
-  const mergeGroupHeadSha = process.env.MERGE_GROUP_HEAD_SHA;
-
-  if (mergeGroupBaseSha && mergeGroupHeadSha) {
-    return fetchMergeGroupCommits(
-      repo,
-      mergeGroupBaseSha,
-      mergeGroupHeadSha,
-      token,
-    );
-  }
-
-  if (prNumber) {
-    return fetchPrCommits(repo, prNumber, token);
-  }
-
-  return undefined;
-}
-
 async function main(): Promise<void> {
   const token = process.env.GITHUB_TOKEN;
   const repo = process.env.GITHUB_REPOSITORY;
-  const commits =
-    token && repo ? await fetchCommitsToCheck(repo, token) : undefined;
+  const prNumber = process.env.PR_NUMBER;
 
-  if (!commits) {
+  if (!token || !repo || !prNumber) {
     console.error(
-      'Error: GITHUB_TOKEN, GITHUB_REPOSITORY and either PR_NUMBER or MERGE_GROUP_BASE_SHA and MERGE_GROUP_HEAD_SHA are required',
+      'Error: GITHUB_TOKEN, GITHUB_REPOSITORY and PR_NUMBER are required',
     );
     process.exit(1);
   }
+
+  const commits = await fetchPrCommits(repo, prNumber, token);
 
   let violations = 0;
 

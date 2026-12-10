@@ -2,6 +2,7 @@ name: Blocked Contributors Check
 
 on:
   pull_request:
+  # Required checks must report on merge groups; the commits were already checked on the PR.
   merge_group:
 
 permissions:
@@ -17,6 +18,7 @@ jobs:
       cancel-in-progress: true
     steps:
       - name: Checkout
+        if: github.event_name == 'pull_request'
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           sparse-checkout: |
@@ -25,15 +27,15 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - name: Setup Node
+        if: github.event_name == 'pull_request'
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
 
       - name: Check commit authors for blocked contributors
+        if: github.event_name == 'pull_request'
         run: node packages/twenty-server/scripts/check-blocked-contributors.ts
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
-          MERGE_GROUP_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
