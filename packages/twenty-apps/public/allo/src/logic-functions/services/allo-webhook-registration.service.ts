@@ -136,8 +136,7 @@ export class AlloWebhookRegistrationService {
     });
   }
 
-  // Overlapping runs each create a webhook. A run stores its webhook first and calls the others stale only
-  // in a listing where its own is still the oldest, so no run deletes the webhook another one stored
+  // Overlapping runs each create a webhook, so one deletes the others only once its stored one is listed as the oldest
   private async storeOldestRegistrationOrThrow({
     webhookUrl,
     registration,

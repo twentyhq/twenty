@@ -476,7 +476,6 @@ describe('alloRegisterConnectionHandler', () => {
         { id: 'ep_z_earlier_run', created_at: createdAt },
         { id: laterWebhookId, created_at: createdAt },
       ]);
-      // Both runs list no webhook, then the later one creates its webhook once the earlier one has settled
       allo.fake.answer({
         method: 'POST',
         path: WEBHOOKS_PATH,
