@@ -95,13 +95,22 @@ jobs:
           source: ${{ matrix.server-source }}
 
       - name: Test app against server
-        if: matrix.app.hasIntegration || matrix.server-source == 'local'
+        if: matrix.app.hasIntegration
         uses: ./.github/actions/test-twenty-app
         with:
           api-url: ${{ steps.twenty.outputs.server-url }}
           api-key: ${{ steps.twenty.outputs.api-key }}
           app-path: ${{ matrix.app.path }}
-          mode: ${{ matrix.server-source == 'local' && (matrix.app.hasIntegration && 'installation-and-integration-test' || 'installation-only') || 'integration-test-only' }}
+          mode: ${{ matrix.server-source == 'local' && 'installation-and-integration-test' || 'integration-test-only' }}
+
+      - name: Install app against server
+        if: matrix.server-source == 'local' && !matrix.app.hasIntegration
+        uses: ./.github/actions/test-twenty-app
+        with:
+          api-url: ${{ steps.twenty.outputs.server-url }}
+          api-key: ${{ steps.twenty.outputs.api-key }}
+          app-path: ${{ matrix.app.path }}
+          mode: installation-only
 
       - name: Dump server and worker logs on failure
         if: failure() && matrix.server-source == 'local'
