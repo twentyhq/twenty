@@ -36,6 +36,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
       icon: null,
     });
 
+    expect(onUpdate).toHaveBeenCalledTimes(1);
     expect(onUpdate).toHaveBeenCalledWith({ label: 'Renewal date' });
   });
 });
