@@ -55,6 +55,16 @@ const buildPerson = ({
   },
 });
 
+// Same local number as Marie under another calling code, so they pass the coarse filter only
+const buildOtherCountryPeople = (count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    buildPerson({
+      id: `other-country-${index}`,
+      callingCode: '+1',
+      number: '612345678',
+    }),
+  );
+
 const MARIE = buildPerson({
   id: 'person-marie',
   callingCode: '+33',
@@ -270,16 +280,7 @@ describe('AlloCallSyncService', () => {
 
   it('should follow the cursor to a person past the first page', async () => {
     resetFakeTwenty({
-      people: [
-        ...Array.from({ length: 200 }, (_, index) =>
-          buildPerson({
-            id: `other-country-${index}`,
-            callingCode: '+1',
-            number: '612345678',
-          }),
-        ),
-        MARIE,
-      ],
+      people: [...buildOtherCountryPeople(200), MARIE],
     });
 
     await syncCall();
@@ -291,16 +292,7 @@ describe('AlloCallSyncService', () => {
 
   it('should stop looking for people after two pages', async () => {
     resetFakeTwenty({
-      people: [
-        ...Array.from({ length: 400 }, (_, index) =>
-          buildPerson({
-            id: `other-country-${index}`,
-            callingCode: '+1',
-            number: '612345678',
-          }),
-        ),
-        MARIE,
-      ],
+      people: [...buildOtherCountryPeople(400), MARIE],
     });
 
     await syncCall();

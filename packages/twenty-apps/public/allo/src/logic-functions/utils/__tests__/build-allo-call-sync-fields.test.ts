@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
-import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-call-records.util';
+import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-call-sync-fields.util';
 
 const INBOUND_CALL: AlloCallCompletedEvent = {
   id: 'cll_1',

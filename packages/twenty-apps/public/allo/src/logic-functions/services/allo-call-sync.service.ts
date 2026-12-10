@@ -8,12 +8,10 @@ import {
   type CallParticipantRecord,
   type CallSyncFields,
 } from 'src/logic-functions/types/call-sync-fields.type';
-import {
-  buildAlloCallParticipants,
-  buildAlloCallSyncFields,
-  getAlloCallExternalParty,
-} from 'src/logic-functions/utils/build-allo-call-records.util';
+import { buildAlloCallParticipants } from 'src/logic-functions/utils/build-allo-call-participants.util';
+import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-call-sync-fields.util';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
+import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
 
 type CallUpsertOutcome = 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED';
 
@@ -201,7 +199,7 @@ export class AlloCallSyncService {
   private async findExistingOrTrashedParticipantIdsOrThrow(
     participantIds: string[],
   ): Promise<Set<string>> {
-    const findIds = async (filter: {
+    const findIdsOrThrow = async (filter: {
       id: { in: string[] };
       deletedAt?: { is: 'NOT_NULL' };
     }): Promise<string[]> => {
@@ -221,8 +219,11 @@ export class AlloCallSyncService {
       );
     };
     const [activeIds, trashedIds] = await Promise.all([
-      findIds({ id: { in: participantIds } }),
-      findIds({ id: { in: participantIds }, deletedAt: { is: 'NOT_NULL' } }),
+      findIdsOrThrow({ id: { in: participantIds } }),
+      findIdsOrThrow({
+        id: { in: participantIds },
+        deletedAt: { is: 'NOT_NULL' },
+      }),
     ]);
 
     return new Set([...activeIds, ...trashedIds]);
