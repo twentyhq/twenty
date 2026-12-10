@@ -65,6 +65,14 @@ export const afterRequestHead =
     });
   };
 
+export const answerThenEnd = (response: string | Buffer): UpstreamBehavior =>
+  afterRequestHead((socket) => socket.end(response));
+
+export const answerThenReset = (response: string | Buffer): UpstreamBehavior =>
+  afterRequestHead((socket) =>
+    socket.write(response, () => socket.resetAndDestroy()),
+  );
+
 export const echo: UpstreamBehavior = (socket) => {
   socket.pipe(socket);
 };
