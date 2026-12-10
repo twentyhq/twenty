@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
-import { type AddChatUnreadMessageCountCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796896109478-add-chat-unread-message-count.command';
+import { type AddChatUnreadMessageCountCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796914028000-add-chat-unread-message-count.command';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
