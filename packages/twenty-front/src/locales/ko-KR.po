@@ -692,7 +692,7 @@ msgstr "{applicationName}은(는) 더 이상 귀하의 계정에 액세스할 �
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
-msgstr ""
+msgstr "{applicationName} 트리거"
 
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
@@ -3430,11 +3430,6 @@ msgstr "팀을 위해 작업하는 AI 어시스턴트"
 msgid "AI chat"
 msgstr "AI 채팅"
 
-#. js-lingui-id: IuEC4q
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI chat component builder"
-msgstr "AI 채팅 컴포넌트 빌더"
-
 #. js-lingui-id: UrjxKN
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI chat inbox"
@@ -4861,12 +4856,12 @@ msgstr "아시아 태평양"
 #. js-lingui-id: OsP6bd
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask {displayName} to fill this form..."
-msgstr ""
+msgstr "{displayName}님에게 이 양식을 작성해 달라고 요청하세요..."
 
 #. js-lingui-id: S1hHTz
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask a follow-up..."
-msgstr ""
+msgstr "후속 질문하기..."
 
 #. js-lingui-id: 2pXVeV
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -5265,6 +5260,7 @@ msgid "Author"
 msgstr "작성자"
 
 #. js-lingui-id: SIFUTh
+#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "승인에 실패했습니다. 다시 시도해 주세요."
@@ -7007,7 +7003,7 @@ msgstr "플랜 선택"
 #. js-lingui-id: q6J+Ve
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
-msgstr ""
+msgstr "각 채팅이 받은편지함에 표시할 배지와 푸시 알림을 받을 시기를 선택하세요. 모든 기기에 적용됩니다"
 
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -7646,6 +7642,11 @@ msgstr "명령 메뉴 항목"
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Command menu items"
 msgstr "명령 메뉴 항목"
+
+#. js-lingui-id: kkJnod
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Command menu rule trees"
+msgstr "명령 메뉴 규칙 트리"
 
 #. js-lingui-id: 6anYzO
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
@@ -8893,7 +8894,7 @@ msgstr "클립보드에 복사할 수 없습니다"
 #. js-lingui-id: m7zScf
 #: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Couldn't find that icon, kept the current one"
-msgstr ""
+msgstr "해당 아이콘을 찾을 수 없어 현재 아이콘을 유지했습니다"
 
 #. js-lingui-id: TU+LOV
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -9131,11 +9132,6 @@ msgstr "응용 프로그램 생성"
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Create and configure AI agents"
 msgstr "AI 에이전트 생성 및 구성"
-
-#. js-lingui-id: PRUHBf
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Create and preview frontend components in AI chat before adding them to the Workspace app."
-msgstr "Workspace 앱에 추가하기 전에 AI 채팅에서 프런트엔드 컴포넌트를 만들고 미리 볼 수 있습니다."
 
 #. js-lingui-id: vgdzLf
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
@@ -10051,7 +10047,7 @@ msgstr "대시보드가 성공적으로 복제되었습니다"
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Dashboard filter"
-msgstr ""
+msgstr "대시보드 필터"
 
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
@@ -10700,7 +10696,7 @@ msgstr "연결 삭제"
 #. js-lingui-id: HLdoUD
 #: src/modules/side-panel/pages/page-layout/components/DashboardDateFilterSettingsFooter.tsx
 msgid "Delete dashboard filter"
-msgstr ""
+msgstr "대시보드 필터 삭제"
 
 #. js-lingui-id: 4xlcyV
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -13318,7 +13314,7 @@ msgstr "매"
 #. js-lingui-id: h78ScM
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Every {objectLabel} needs a name"
-msgstr ""
+msgstr "각 {objectLabel}에는 이름이 필요합니다"
 
 #. js-lingui-id: lbS/kF
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -13985,7 +13981,7 @@ msgid "Failed to create the limit."
 msgstr "제한을 생성하지 못했습니다."
 
 #. js-lingui-id: jrwIEQ
-#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "Failed to create the rule."
 msgstr "규칙을 생성하지 못했습니다."
 
@@ -15200,7 +15196,7 @@ msgstr "양식 건너뜀"
 #. js-lingui-id: oRux1U
 #: src/modules/settings-form-ai/components/SettingsFormAiReply.tsx
 msgid "Form updated"
-msgstr ""
+msgstr "양식이 업데이트되었습니다"
 
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -15667,7 +15663,7 @@ msgstr "조직 키 받기"
 #. js-lingui-id: tSEBGq
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Get push notifications on this device when you are not looking at Twenty"
-msgstr ""
+msgstr "Twenty를 보고 있지 않을 때 이 기기에서 푸시 알림 받기"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -20088,7 +20084,7 @@ msgstr "최소"
 #: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
 #: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
 msgid "Minimize"
-msgstr ""
+msgstr "최소화"
 
 #. js-lingui-id: clKD2b
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -21053,7 +21049,8 @@ msgid "New rollover limit"
 msgstr "새 이월 한도"
 
 #. js-lingui-id: yBF5J5
-#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "New rule"
 msgstr "새 규칙"
 
@@ -21498,7 +21495,7 @@ msgstr "현재 필터와 일치하는 설정 변수가 없습니다. 필터 또�
 #. js-lingui-id: VWIT0z
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
 msgid "No connected widgets"
-msgstr ""
+msgstr "연결된 위젯 없음"
 
 #. js-lingui-id: zsslJv
 #: src/modules/activities/emails/components/CampaignSentPreview.tsx
@@ -25156,7 +25153,7 @@ msgstr "{label}에 대한 푸시"
 #. js-lingui-id: SZJG6+
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Push notifications"
-msgstr ""
+msgstr "푸시 알림"
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -25437,6 +25434,11 @@ msgstr "시스템 프롬프트 읽기"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Read the address, owner and account status of members' private channels"
 msgstr "구성원의 비공개 채널 주소, 소유자 및 계정 상태 읽기"
+
+#. js-lingui-id: xcYQap
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Read the availability and pinning rules of command menu items from their tree form only. Enabled after the workspace upgrade copies the stored rules."
+msgstr "명령 메뉴 항목의 사용 가능 여부 및 고정 규칙을 트리 형식에서만 읽습니다. 워크스페이스 업그레이드가 저장된 규칙을 복사한 후 활성화됩니다."
 
 #. js-lingui-id: 4X88Wc
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -27158,6 +27160,11 @@ msgstr "루비"
 msgid "Rule activated."
 msgstr "규칙이 활성화되었습니다."
 
+#. js-lingui-id: jXsttb
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
+msgid "Rule created."
+msgstr ""
+
 #. js-lingui-id: Tz7o+/
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Rule deleted."
@@ -27378,6 +27385,7 @@ msgstr "토요일"
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
 #: src/modules/side-panel/pages/record-creation-form-settings/components/SidePanelRecordCreationFormSettingsPage.tsx
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
@@ -29093,6 +29101,7 @@ msgstr "<0>데이터베이스</0>를 설정하는 중..."
 #: src/modules/ai-chat/message-content/components/InternalMarkdownLink.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx

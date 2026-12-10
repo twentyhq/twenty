@@ -692,7 +692,7 @@ msgstr "{applicationName} אינו יכול עוד לגשת לחשבונך"
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
-msgstr ""
+msgstr "גורם מפעיל של {applicationName}"
 
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
@@ -3430,11 +3430,6 @@ msgstr "עוזרי בינה מלאכותית שעובדים עבור הצוות 
 msgid "AI chat"
 msgstr "צ'אט בינה מלאכותית"
 
-#. js-lingui-id: IuEC4q
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI chat component builder"
-msgstr "בונה רכיבי צ'אט מבוסס בינה מלאכותית"
-
 #. js-lingui-id: UrjxKN
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI chat inbox"
@@ -4861,12 +4856,12 @@ msgstr "אסיה והאוקיינוס השקט"
 #. js-lingui-id: OsP6bd
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask {displayName} to fill this form..."
-msgstr ""
+msgstr "בקש מ-{displayName} למלא את הטופס הזה..."
 
 #. js-lingui-id: S1hHTz
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask a follow-up..."
-msgstr ""
+msgstr "שאל שאלת המשך..."
 
 #. js-lingui-id: 2pXVeV
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -5265,6 +5260,7 @@ msgid "Author"
 msgstr "מחבר"
 
 #. js-lingui-id: SIFUTh
+#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "ההרשאה נכשלה. נא לנסות שוב."
@@ -7007,7 +7003,7 @@ msgstr "בחר תוכנית"
 #. js-lingui-id: q6J+Ve
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
-msgstr ""
+msgstr "בחרו את התג שכל צ'אט מציג בתיבת הדואר הנכנס שלכם ומתי לקבל התראת דחיפה. חל על כל מכשיר"
 
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -7646,6 +7642,11 @@ msgstr "פריט תפריט פקודות"
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Command menu items"
 msgstr "פריטי תפריט פקודות"
+
+#. js-lingui-id: kkJnod
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Command menu rule trees"
+msgstr "עצי כללים של תפריט פקודות"
 
 #. js-lingui-id: 6anYzO
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
@@ -8893,7 +8894,7 @@ msgstr "לא ניתן היה להעתיק ללוח הגזירים"
 #. js-lingui-id: m7zScf
 #: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Couldn't find that icon, kept the current one"
-msgstr ""
+msgstr "לא ניתן היה למצוא את הסמל הזה, הסמל הנוכחי נשמר"
 
 #. js-lingui-id: TU+LOV
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -9131,11 +9132,6 @@ msgstr "צור יישום"
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Create and configure AI agents"
 msgstr "צור וקבע תצורה של סוכני AI"
-
-#. js-lingui-id: PRUHBf
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Create and preview frontend components in AI chat before adding them to the Workspace app."
-msgstr "צרו תצוגה מקדימה של רכיבי ממשק משתמש בצ'אט מבוסס בינה מלאכותית לפני הוספתם לאפליקציית סביבת העבודה."
 
 #. js-lingui-id: vgdzLf
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
@@ -10051,7 +10047,7 @@ msgstr "לוח הבקרה שוכפל בהצלחה"
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Dashboard filter"
-msgstr ""
+msgstr "מסנן לוח בקרה"
 
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
@@ -10700,7 +10696,7 @@ msgstr "מחק חיבור"
 #. js-lingui-id: HLdoUD
 #: src/modules/side-panel/pages/page-layout/components/DashboardDateFilterSettingsFooter.tsx
 msgid "Delete dashboard filter"
-msgstr ""
+msgstr "מחק מסנן לוח בקרה"
 
 #. js-lingui-id: 4xlcyV
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -13318,7 +13314,7 @@ msgstr "כל"
 #. js-lingui-id: h78ScM
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Every {objectLabel} needs a name"
-msgstr ""
+msgstr "לכל {objectLabel} נדרש שם"
 
 #. js-lingui-id: lbS/kF
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -13985,7 +13981,7 @@ msgid "Failed to create the limit."
 msgstr "יצירת המגבלה נכשלה."
 
 #. js-lingui-id: jrwIEQ
-#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "Failed to create the rule."
 msgstr "יצירת הכלל נכשלה."
 
@@ -15200,7 +15196,7 @@ msgstr "הטופס דולג"
 #. js-lingui-id: oRux1U
 #: src/modules/settings-form-ai/components/SettingsFormAiReply.tsx
 msgid "Form updated"
-msgstr ""
+msgstr "הטופס עודכן"
 
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -15667,7 +15663,7 @@ msgstr "קבל מפתח ארגון"
 #. js-lingui-id: tSEBGq
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Get push notifications on this device when you are not looking at Twenty"
-msgstr ""
+msgstr "קבל התראות דחיפה במכשיר זה כאשר אינך מסתכל על Twenty"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -20088,7 +20084,7 @@ msgstr "מינימלי"
 #: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
 #: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
 msgid "Minimize"
-msgstr ""
+msgstr "מזער"
 
 #. js-lingui-id: clKD2b
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -21053,7 +21049,8 @@ msgid "New rollover limit"
 msgstr "מגבלת העברה חדשה"
 
 #. js-lingui-id: yBF5J5
-#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "New rule"
 msgstr "כלל חדש"
 
@@ -21498,7 +21495,7 @@ msgstr "אין משתני הגדרות שתואמים לסינון הנוכחי 
 #. js-lingui-id: VWIT0z
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
 msgid "No connected widgets"
-msgstr ""
+msgstr "אין וידג'טים מחוברים"
 
 #. js-lingui-id: zsslJv
 #: src/modules/activities/emails/components/CampaignSentPreview.tsx
@@ -25156,7 +25153,7 @@ msgstr "התראות דחיפה עבור {label}"
 #. js-lingui-id: SZJG6+
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Push notifications"
-msgstr ""
+msgstr "התראות דחיפה"
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -25437,6 +25434,11 @@ msgstr "קרא/י את הנחיות המערכת"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Read the address, owner and account status of members' private channels"
 msgstr "קריאת הכתובת, הבעלים וסטטוס החשבון של הערוצים הפרטיים של החברים"
+
+#. js-lingui-id: xcYQap
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Read the availability and pinning rules of command menu items from their tree form only. Enabled after the workspace upgrade copies the stored rules."
+msgstr "קרא את כללי הזמינות וההצמדה של פריטי תפריט פקודות רק מצורת העץ שלהם. מופעל לאחר ששדרוג סביבת העבודה מעתיק את הכללים השמורים."
 
 #. js-lingui-id: 4X88Wc
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -27158,6 +27160,11 @@ msgstr "רובי"
 msgid "Rule activated."
 msgstr "הכלל הופעל."
 
+#. js-lingui-id: jXsttb
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
+msgid "Rule created."
+msgstr ""
+
 #. js-lingui-id: Tz7o+/
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Rule deleted."
@@ -27378,6 +27385,7 @@ msgstr "יום שבת"
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
 #: src/modules/side-panel/pages/record-creation-form-settings/components/SidePanelRecordCreationFormSettingsPage.tsx
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
@@ -29093,6 +29101,7 @@ msgstr "מגדיר את <0>מסד הנתונים</0> שלך..."
 #: src/modules/ai-chat/message-content/components/InternalMarkdownLink.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
