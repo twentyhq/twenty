@@ -729,6 +729,23 @@ describe('linkedinHandleWebhookEventHandler', () => {
       },
     );
 
+    it('does not wait for a conversation that is not selected for import', async () => {
+      mocks.kvGet.mockImplementation(async (key: string) =>
+        key === 'linkedin-settings:connection-id'
+          ? { importPolicy: 'SELECTED', selectedChats: [] }
+          : null,
+      );
+
+      await expect(
+        linkedinHandleWebhookEventHandler(buildReadEvent()),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Conversation is not selected',
+      });
+      expect(mocks.query).not.toHaveBeenCalled();
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+    });
+
     it('gives up on a message that never gets imported into Twenty', async () => {
       mocks.query.mockResolvedValue({
         messageChannelMessageAssociations: { edges: [] },
@@ -752,6 +769,9 @@ describe('linkedinHandleWebhookEventHandler', () => {
       const longMemberId = 'ACoAAA' + 'x'.repeat(35);
 
       mockMessageAssociation('OUTGOING');
+      mocks.kvGet.mockImplementation(async (key: string) =>
+        key.startsWith('linkedin-settings:') ? { importPolicy: 'ALL' } : null,
+      );
       mocks.listConnections.mockResolvedValue([
         {
           id: '2f2b7f3e-5a0a-4c1b-9d1e-1c6c2a5f8e01',
