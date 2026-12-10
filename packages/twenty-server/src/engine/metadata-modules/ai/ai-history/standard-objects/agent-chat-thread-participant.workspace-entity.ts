@@ -15,5 +15,5 @@ export class AgentChatThreadParticipantWorkspaceEntity extends BaseWorkspaceEnti
   isSubscribed: boolean;
   lastMentionedAt: string | null;
   mentionsResolvedAt: string | null;
-  unreadMessageCount: number;
+  unreadMessageCount: number | null;
 }

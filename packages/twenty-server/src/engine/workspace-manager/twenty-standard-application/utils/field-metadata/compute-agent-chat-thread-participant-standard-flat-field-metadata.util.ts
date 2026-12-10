@@ -354,7 +354,7 @@ export const buildAgentChatThreadParticipantStandardFlatFieldMetadatas = (
         icon: 'IconNumber',
         isSystem: true,
         isUIEditable: false,
-        isNullable: false,
+        isNullable: true,
         defaultValue: 0,
       },
     }),

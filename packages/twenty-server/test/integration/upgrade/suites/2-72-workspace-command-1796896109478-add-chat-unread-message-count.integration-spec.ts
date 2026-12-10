@@ -77,12 +77,12 @@ describe('2-72 workspace command - add chat unread message count (integration)',
     });
   });
 
-  it('adds a non-nullable column where existing participants start at 0', async () => {
+  it('adds a nullable column where existing participants start at 0', async () => {
     await command.up(RUN_ON_WORKSPACE_ARGS);
 
     expect(await findUnreadMessageCountMetadata()).toEqual({
       hasField: true,
-      columns: [{ is_nullable: 'NO' }],
+      columns: [{ is_nullable: 'YES' }],
     });
     expect(
       await global.testDataSource.query(
