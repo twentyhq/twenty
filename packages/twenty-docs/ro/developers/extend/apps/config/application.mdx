@@ -104,7 +104,7 @@ Consultați [Site-uri web încorporate cu acces la conținut media](/ro/develope
 
 ## Gazde ieşire {#outbound-hosts}
 
-Setați `allowedOutboundHosts` pentru a lista gazdele care vă sunt funcțiile logice. Odată ce este stabilit, o funcţie poate deschide doar conexiunile, execută interogări DNS şi trimite gazdele de pe listă, plus douăzeci în sine, la care ajunge SDK. Orice altceva nu reuşeşte cu `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP și conexiunile care își aduc propria lor căutare DNS sunt refuzate în totalitate.
+Setați `allowedOutboundHosts` pentru a lista gazdele care vă sunt funcțiile logice. Odată ce este stabilit, o funcţie poate deschide doar conexiunile, execută interogări DNS şi trimite gazdele de pe listă, plus douăzeci în sine, la care ajunge SDK. Orice altceva nu reuşeşte cu `ERR_OUTBOUND_HOST_NOT_ALLOWED`. UDP este refuzat complet, iar o conexiune care își aduce propriul `lookup` DNS poate accesa numai adresele din listă.
 
 ```ts
 import { defineApplication } from 'twenty-sdk/define';
