@@ -1,4 +1,4 @@
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined } from '@/utils/validation/isDefined';
 
 // URL canonicalises [::ffff:127.0.0.1] to hex, so only that spelling reaches here; all of 127.0.0.0/8 is loopback.
 const IPV4_LOOPBACK_REGEX = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
@@ -19,8 +19,11 @@ export const isLoopbackHostname = (hostname: string): boolean => {
     return true;
   }
 
-  const mappedHex = IPV4_MAPPED_HEX_REGEX.exec(host);
+  const firstMappedHextet = IPV4_MAPPED_HEX_REGEX.exec(host)?.[1];
 
   // The high byte of the first hextet is the first octet of the v4 address.
-  return isDefined(mappedHex) && Number.parseInt(mappedHex[1], 16) >> 8 === 127;
+  return (
+    isDefined(firstMappedHextet) &&
+    Number.parseInt(firstMappedHextet, 16) >> 8 === 127
+  );
 };

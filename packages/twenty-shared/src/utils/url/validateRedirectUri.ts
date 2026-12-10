@@ -1,7 +1,6 @@
-import { isLoopbackHostname } from 'src/engine/core-modules/auth/utils/is-loopback-hostname.util';
+import { isLoopbackHostname } from '@/utils/url/isLoopbackHostname';
 
 // RFC 6749 redirect URI validation: must be absolute, HTTPS (except localhost), no fragments
-// Custom URI schemes (cursor://, vscode://) allowed for desktop app OAuth flows
 const ALLOWED_CUSTOM_SCHEMES = ['cursor:', 'vscode:', 'code:'];
 
 export const validateRedirectUri = (
@@ -15,15 +14,20 @@ export const validateRedirectUri = (
     return { valid: false, reason: `Invalid redirect URI: ${uri}` };
   }
 
-  const isLocalhost = isLoopbackHostname(parsed.hostname);
+  const isLoopbackHttp =
+    parsed.protocol === 'http:' && isLoopbackHostname(parsed.hostname);
   const isAllowedCustomScheme = ALLOWED_CUSTOM_SCHEMES.includes(
     parsed.protocol,
   );
 
-  if (parsed.protocol !== 'https:' && !isLocalhost && !isAllowedCustomScheme) {
+  if (
+    parsed.protocol !== 'https:' &&
+    !isLoopbackHttp &&
+    !isAllowedCustomScheme
+  ) {
     return {
       valid: false,
-      reason: `Redirect URIs must use HTTPS (except localhost) or an allowed custom scheme: ${uri}`,
+      reason: `Redirect URIs must use HTTPS, HTTP on a loopback host, or an allowed custom scheme: ${uri}`,
     };
   }
 

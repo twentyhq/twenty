@@ -179,6 +179,22 @@ export const resolveConfigurationFieldNamesToIds = (
   maps: PageLayoutIdentifierMaps,
 ): AllPageLayoutWidgetConfiguration => {
   switch (configuration.configurationType) {
+    case WidgetConfigurationType.FIELD: {
+      const { fieldName, fieldMetadataId, ...rest } = configuration;
+
+      return {
+        ...rest,
+        fieldMetadataId: getFieldMetadataIdOrThrow(
+          { fieldMetadataId, fieldName, objectMetadataId, maps },
+          'widget field',
+        ),
+      };
+    }
+    case WidgetConfigurationType.FIELDS:
+      return {
+        ...configuration,
+        newFieldDefaultVisibility: true,
+      };
     case WidgetConfigurationType.AGGREGATE_CHART: {
       const {
         aggregateFieldName,
