@@ -19,7 +19,7 @@ import { MetadataToolIdentifierService } from 'src/engine/metadata-modules/objec
 import { UpdateManyObjectMetadataTool } from 'src/engine/metadata-modules/object-metadata/tools/update-many-object-metadata.tool';
 import { UpdateObjectMetadataTool } from 'src/engine/metadata-modules/object-metadata/tools/update-object-metadata.tool';
 import { CreateValidationRuleTool } from 'src/engine/metadata-modules/validation-rule/tools/create-validation-rule.tool';
-import { GetValidationRulesTool } from 'src/engine/metadata-modules/validation-rule/tools/get-validation-rules.tool';
+import { ListValidationRulesTool } from 'src/engine/metadata-modules/validation-rule/tools/list-validation-rules.tool';
 import { UpdateValidationRuleTool } from 'src/engine/metadata-modules/validation-rule/tools/update-validation-rule.tool';
 import { ValidateValidationRuleExpressionTool } from 'src/engine/metadata-modules/validation-rule/tools/validate-validation-rule-expression.tool';
 import { ValidationRuleModule } from 'src/engine/metadata-modules/validation-rule/validation-rule.module';
@@ -49,7 +49,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     UpdateManyFieldMetadataTool,
     CreateManyRelationFieldsTool,
     ValidateFormulaExpressionTool,
-    GetValidationRulesTool,
+    ListValidationRulesTool,
     ValidateValidationRuleExpressionTool,
     CreateValidationRuleTool,
     UpdateValidationRuleTool,

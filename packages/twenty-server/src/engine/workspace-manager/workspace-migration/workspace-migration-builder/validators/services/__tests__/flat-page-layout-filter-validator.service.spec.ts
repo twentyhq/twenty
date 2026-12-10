@@ -29,6 +29,7 @@ const buildUniversalFlatPageLayout = ({
   type,
   isSystemSideEffect: false,
   isFirstTabPinned: false,
+  isFullWidth: true,
   objectMetadataUniversalIdentifier: null,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: null,
   tabUniversalIdentifiers: [],

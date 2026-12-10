@@ -18,6 +18,7 @@ import { WorkflowStepTabPanel } from '@/workflow/workflow-steps/components/Workf
 import { WorkflowEditActionCodeFields } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCodeFields';
 import { mergeDefaultFunctionInputAndFunctionInput } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/mergeDefaultFunctionInputAndFunctionInput';
 import { setNestedValue } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/setNestedValue';
+import { WorkflowLogicFunctionDeclaredOutput } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput';
 import { WORKFLOW_LOGIC_FUNCTION_ACTION_TAB_LIST_COMPONENT_ID } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/constants/WorkflowLogicFunctionActionTabListComponentId';
 import { getLogicFunctionActionInput } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/utils/getLogicFunctionActionInput';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
@@ -25,8 +26,8 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo, useState } from 'react';
 import {
+  getDeclaredOutputSchema,
   getOutputSchemaFromValue,
-  inputSchemaToOutputSchema,
 } from 'twenty-shared/logic-function';
 import { type FunctionInput } from 'twenty-shared/workflow';
 import { Callout } from 'twenty-ui/components/feedback';
@@ -102,13 +103,10 @@ export const WorkflowEditActionLogicFunction = ({
 
   const inputSchema = logicFunction?.workflowActionTriggerSettings?.inputSchema;
 
-  const declaredOutputSchema =
-    logicFunction?.workflowActionTriggerSettings?.outputSchema;
-
   // The server ignores expectedOutputSchema when the function declares its output
-  const hasDeclaredOutputSchema =
-    isDefined(declaredOutputSchema) &&
-    Object.keys(inputSchemaToOutputSchema(declaredOutputSchema)).length > 0;
+  const declaredOutputSchema = getDeclaredOutputSchema(
+    logicFunction?.workflowActionTriggerSettings?.outputSchema,
+  );
 
   // Edits wait here until the debounced save, so that quick successive edits compose
   const [pendingSettingsEdits, setPendingSettingsEdits] =
@@ -157,7 +155,7 @@ export const WorkflowEditActionLogicFunction = ({
   };
 
   const updateOutputSchemaFromTestResult = (testResult: object) => {
-    if (actionOptions.readonly === true) {
+    if (actionOptions.readonly === true || isDefined(declaredOutputSchema)) {
       return;
     }
 
@@ -296,7 +294,11 @@ export const WorkflowEditActionLogicFunction = ({
               description={t`You can see the function logic in your application settings.`}
             />
           )}
-          {!hasDeclaredOutputSchema && (
+          {isDefined(declaredOutputSchema) ? (
+            <WorkflowLogicFunctionDeclaredOutput
+              declaredOutputSchema={declaredOutputSchema}
+            />
+          ) : (
             <WorkflowExpectedOutputBodyInput
               defaultValue={action.settings.expectedOutputSchema}
               onChange={handleExpectedOutputBodyChange}
