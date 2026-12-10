@@ -55,6 +55,7 @@ export const InboxThreadInboxCommand = ({
         ],
       },
       limit: QUERY_MAX_RECORDS,
+      maximumRequests: Number.POSITIVE_INFINITY,
       recordGqlFields: { id: true },
       fetchPolicy: 'network-only',
     });
