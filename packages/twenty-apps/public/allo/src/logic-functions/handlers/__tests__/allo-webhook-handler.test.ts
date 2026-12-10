@@ -1,7 +1,9 @@
 import { createHmac } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
+import { buildRoutePayload } from 'src/logic-functions/handlers/__tests__/build-route-payload';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
 
@@ -32,6 +34,7 @@ const SIGNED_AT = 1_765_270_800_000;
 const WEBHOOK_TIMESTAMP = String(SIGNED_AT / 1000);
 const WEBHOOK_ID = 'msg_1';
 const CONNECTION_ID = 'c0a9a7a4-4f9e-4f43-9d6c-0b6f3d1d2e11';
+const ONE_HOUR_MILLISECONDS = 3_600_000;
 
 const CALL_COMPLETED_BODY = JSON.stringify({
   topic: 'call.completed',
@@ -67,36 +70,44 @@ const sign = ({
     .update(`${WEBHOOK_ID}.${WEBHOOK_TIMESTAMP}.${rawBody}`)
     .digest('base64')}`;
 
-const buildRoutePayload = ({
+const buildDelivery = ({
   rawBody = CALL_COMPLETED_BODY,
   signature = sign({ rawBody }),
   queryStringParameters = { connectionId: CONNECTION_ID },
+  receivedAt = SIGNED_AT,
 }: {
   rawBody?: string;
   signature?: string;
   queryStringParameters?: Record<string, string>;
+  receivedAt?: number;
 } = {}): Parameters<typeof alloWebhookHandler>[0] => ({
-  queryStringParameters,
-  headers: {
-    'webhook-id': WEBHOOK_ID,
-    'webhook-timestamp': WEBHOOK_TIMESTAMP,
-    'webhook-signature': signature,
-  },
-  pathParameters: {},
-  body: null,
-  rawBody,
-  isBase64Encoded: false,
-  requestContext: { http: { method: 'POST', path: '/webhook/allo' } },
-  userWorkspaceId: null,
+  ...buildRoutePayload({
+    queryStringParameters,
+    headers: {
+      'webhook-id': WEBHOOK_ID,
+      'webhook-timestamp': WEBHOOK_TIMESTAMP,
+      'webhook-signature': signature,
+    },
+    rawBody,
+  }),
+  receivedAt,
 });
+
+const INVALID_SIGNATURE = {
+  success: false,
+  error: 'Invalid Allo webhook signature',
+};
+const NO_STORED_WEBHOOK = {
+  success: false,
+  error: 'No webhook is stored for this Allo connection',
+};
 
 const twenty = { fake: createFakeTwenty() };
 
 describe('alloWebhookHandler', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    vi.useFakeTimers();
-    vi.setSystemTime(SIGNED_AT);
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.stubEnv('APPLICATION_ID', 'application-1');
     mocks.kvGet.mockImplementation(async (key: string) =>
       key === `allo-webhook:${CONNECTION_ID}` ? REGISTRATION : null,
@@ -117,7 +128,7 @@ describe('alloWebhookHandler', () => {
   });
 
   it('should save a signed call.completed event as a Call', async () => {
-    await expect(alloWebhookHandler(buildRoutePayload())).resolves.toEqual({
+    await expect(alloWebhookHandler(buildDelivery())).resolves.toEqual({
       success: true,
       callId: 'cll_1',
       outcome: 'CREATED',
@@ -137,57 +148,76 @@ describe('alloWebhookHandler', () => {
 
   it.each([
     {
-      name: 'five minutes late',
+      name: 'five minutes after it was signed',
       offsetSeconds: 300,
       expected: { success: true },
     },
     {
-      name: 'more than five minutes late',
+      name: 'more than five minutes after it was signed',
       offsetSeconds: 301,
-      expected: { status: 401 },
+      expected: INVALID_SIGNATURE,
     },
     {
-      name: 'more than five minutes early',
+      name: 'more than five minutes before it was signed',
       offsetSeconds: -301,
-      expected: { status: 401 },
+      expected: INVALID_SIGNATURE,
     },
   ])(
-    'should judge a delivery handled $name',
+    'should judge a delivery that arrived $name',
     async ({ offsetSeconds, expected }) => {
-      vi.setSystemTime(SIGNED_AT + offsetSeconds * 1000);
-
       await expect(
-        alloWebhookHandler(buildRoutePayload()),
+        alloWebhookHandler(
+          buildDelivery({ receivedAt: SIGNED_AT + offsetSeconds * 1000 }),
+        ),
       ).resolves.toMatchObject(expected);
     },
   );
 
+  it('should refuse a delivery that carries no arrival time', async () => {
+    await expect(
+      alloWebhookHandler(buildDelivery({ receivedAt: Number.NaN })),
+    ).resolves.toEqual(INVALID_SIGNATURE);
+  });
+
+  it('should save a call whose job runs long after the delivery arrived', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(SIGNED_AT + ONE_HOUR_MILLISECONDS);
+
+    await expect(alloWebhookHandler(buildDelivery())).resolves.toMatchObject({
+      success: true,
+      callId: 'cll_1',
+    });
+  });
+
   it('should refuse a delivery signed with another secret', async () => {
     await expect(
       alloWebhookHandler(
-        buildRoutePayload({
+        buildDelivery({
           signature: sign({
             rawBody: CALL_COMPLETED_BODY,
             key: Buffer.from('another-key'),
           }),
         }),
       ),
-    ).resolves.toMatchObject({ status: 401 });
+    ).resolves.toEqual(INVALID_SIGNATURE);
     expect(twenty.fake.list('calls')).toEqual([]);
+    expect(console.warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining(INVALID_SIGNATURE.error),
+    );
   });
 
   it('should refuse a delivery that names no connection', async () => {
     await expect(
-      alloWebhookHandler(buildRoutePayload({ queryStringParameters: {} })),
-    ).resolves.toMatchObject({ status: 410 });
+      alloWebhookHandler(buildDelivery({ queryStringParameters: {} })),
+    ).resolves.toEqual(NO_STORED_WEBHOOK);
   });
 
   it('should refuse a delivery for a connection with no registration', async () => {
     mocks.kvGet.mockResolvedValue(null);
 
-    await expect(
-      alloWebhookHandler(buildRoutePayload()),
-    ).resolves.toMatchObject({ status: 410 });
+    await expect(alloWebhookHandler(buildDelivery())).resolves.toEqual(
+      NO_STORED_WEBHOOK,
+    );
     expect(twenty.fake.list('calls')).toEqual([]);
   });
 
@@ -195,8 +225,8 @@ describe('alloWebhookHandler', () => {
     const rawBody = JSON.stringify({ topic: 'call.completed', data: {} });
 
     await expect(
-      alloWebhookHandler(buildRoutePayload({ rawBody })),
-    ).resolves.toMatchObject({ status: 400 });
+      alloWebhookHandler(buildDelivery({ rawBody })),
+    ).resolves.toEqual({ success: false, error: 'Invalid Allo webhook event' });
   });
 
   it('should acknowledge topics other than call.completed without writing', async () => {
@@ -206,7 +236,7 @@ describe('alloWebhookHandler', () => {
     });
 
     await expect(
-      alloWebhookHandler(buildRoutePayload({ rawBody })),
+      alloWebhookHandler(buildDelivery({ rawBody })),
     ).resolves.toEqual({ success: true, skipped: true, topic: 'tag.added' });
     expect(mocks.query).not.toHaveBeenCalled();
   });
@@ -214,34 +244,28 @@ describe('alloWebhookHandler', () => {
   it.each([
     {
       name: 'Twenty cannot save the call',
-      failure: 'server down',
       breakDependency: () => twenty.fake.breakWith(new Error('server down')),
-      expectedLog: `cll_1 of Allo connection ${CONNECTION_ID} failed: server down`,
+      expectedMessage: `cll_1 of Allo connection ${CONNECTION_ID} failed: server down`,
     },
     {
       name: 'the registration cannot be read',
-      failure: 'kv.get() failed: HTTP 503',
       breakDependency: () =>
         mocks.kvGet.mockRejectedValue(new Error('kv.get() failed: HTTP 503')),
-      expectedLog: 'kv.get() failed: HTTP 503',
+      expectedMessage: 'kv.get() failed: HTTP 503',
     },
   ])(
-    'should answer a fixed 503 so Allo redelivers when $name',
-    async ({ failure, breakDependency, expectedLog }) => {
-      vi.spyOn(console, 'error').mockImplementation(() => {});
+    'should ask Twenty to retry when $name',
+    async ({ breakDependency, expectedMessage }) => {
       breakDependency();
 
-      const result = await alloWebhookHandler(buildRoutePayload());
-
-      expect(result).toEqual(
-        expect.objectContaining({
-          status: 503,
-          body: { error: 'Could not save the Allo call, try again later' },
-        }),
+      const error = await alloWebhookHandler(buildDelivery()).catch(
+        (thrown: unknown) => thrown,
       );
-      expect(JSON.stringify(result)).not.toContain(failure);
-      expect(console.error).toHaveBeenCalledExactlyOnceWith(
-        expect.stringContaining(expectedLog),
+
+      expect(error).toBeInstanceOf(RetryableLogicFunctionError);
+      expect(error).toHaveProperty(
+        'message',
+        expect.stringContaining(expectedMessage),
       );
     },
   );
