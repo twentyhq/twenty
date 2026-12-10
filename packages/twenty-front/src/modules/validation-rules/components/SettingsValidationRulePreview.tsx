@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { Fragment, useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
 import { EXPRESSION_NOW_VARIABLE_NAME } from 'twenty-shared/constants';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
@@ -24,7 +24,8 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { RecordChip } from '@/object-record/components/RecordChip';
 import { generateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromObject';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
-import { StyledFormCardTitle } from '@/settings/components/StyledFormCardTitle';
+import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
+import { SettingsDataModelPreviewMiniCard } from '@/settings/data-model/components/SettingsDataModelPreviewMiniCard';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 import { buildValidationRulePreviewRelationGqlFields } from '@/validation-rules/utils/buildValidationRulePreviewRelationGqlFields';
@@ -34,19 +35,6 @@ import { getValidationRuleErrorMessage } from '@/validation-rules/utils/getValid
 import { getValidationRulePreviewValue } from '@/validation-rules/utils/getValidationRulePreviewValue';
 
 const PREVIEW_RECORD_COUNT = 3;
-
-const StyledPreviewHeader = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  justify-content: space-between;
-  margin-bottom: ${themeCssVariables.spacing[3]};
-  min-height: 24px;
-`;
-
-const StyledPreviewTitle = styled(StyledFormCardTitle)`
-  margin-bottom: 0;
-`;
 
 const StyledRecordHeader = styled.div`
   align-items: center;
@@ -81,7 +69,6 @@ const StyledFieldValues = styled.div`
   font-size: ${themeCssVariables.font.size.md};
   grid-template-columns: fit-content(50%) minmax(0, 1fr);
   line-height: 24px;
-  margin-top: ${themeCssVariables.spacing[2]};
   row-gap: ${themeCssVariables.spacing[1]};
 `;
 
@@ -110,7 +97,6 @@ const StyledMuted = styled.div`
 const StyledFieldValuesPlaceholder = styled(StyledMuted)`
   font-size: ${themeCssVariables.font.size.md};
   line-height: 24px;
-  margin-top: ${themeCssVariables.spacing[2]};
 `;
 
 const StyledErrorMessage = styled.div`
@@ -123,6 +109,7 @@ type SettingsValidationRulePreviewProps = {
   editorFields: ValidationRuleEditorField[];
   expression: string;
   message: string;
+  content: ReactNode;
 };
 
 export const SettingsValidationRulePreview = ({
@@ -131,6 +118,7 @@ export const SettingsValidationRulePreview = ({
   editorFields,
   expression,
   message,
+  content,
 }: SettingsValidationRulePreviewProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -162,26 +150,27 @@ export const SettingsValidationRulePreview = ({
     },
   });
 
-  const previewTitle = (
-    <StyledPreviewTitle>
-      <Trans>Preview</Trans>
-    </StyledPreviewTitle>
-  );
-
   if (loading) {
-    return <StyledPreviewHeader>{previewTitle}</StyledPreviewHeader>;
+    return <SettingsPreviewCard content={content} />;
   }
 
   const record = records[Math.min(recordIndex, records.length - 1)];
 
   if (!isDefined(record)) {
     return (
-      <>
-        <StyledPreviewHeader>{previewTitle}</StyledPreviewHeader>
-        <StyledMuted>
-          {t`Create a few ${objectMetadataItem.labelPlural} to preview this rule on real records.`}
-        </StyledMuted>
-      </>
+      <SettingsPreviewCard
+        hasPreviewGutter={false}
+        preview={
+          <SettingsDataModelPreviewMiniCard
+            header={
+              <StyledMuted>
+                {t`Create a few ${objectMetadataItem.labelPlural} to preview this rule on real records.`}
+              </StyledMuted>
+            }
+          />
+        }
+        content={content}
+      />
     );
   }
 
@@ -246,9 +235,9 @@ export const SettingsValidationRulePreview = ({
   const recordCount = records.length;
 
   return (
-    <>
-      <StyledPreviewHeader>
-        {previewTitle}
+    <SettingsPreviewCard
+      hasPreviewGutter={false}
+      previewTitleAction={
         <StyledNavigation>
           {t`Record ${displayedRecordNumber} of ${recordCount}`}
           <LightIconButton
@@ -266,70 +255,76 @@ export const SettingsValidationRulePreview = ({
             <IconChevronDown />
           </LightIconButton>
         </StyledNavigation>
-      </StyledPreviewHeader>
-      <div>
-        <StyledRecordHeader>
-          <StyledRecord>
-            <RecordChip
-              objectNameSingular={objectMetadataItem.nameSingular}
-              record={record}
-              forceDisableClick
-            />
-          </StyledRecord>
-          {renderStatus()}
-        </StyledRecordHeader>
-        {referencedPaths.length === 0 ? (
-          <StyledFieldValuesPlaceholder>
-            {compilationResult.isValid
-              ? t`This condition doesn't read any field.`
-              : t`Fields used in the condition show their values here.`}
-          </StyledFieldValuesPlaceholder>
-        ) : (
-          <StyledFieldValues>
-            {referencedPaths.map((path) => {
-              const editorField = editorFields.find(
-                (candidate) => candidate.path === path,
-              );
-              const fieldLabel = isDefined(editorField)
-                ? getValidationRuleEditorFieldChipLabel(editorField)
-                : path;
-              const FieldIcon = isDefined(editorField)
-                ? getIcon(editorField.iconName)
-                : undefined;
-              const formattedValue = formatValidationRulePreviewValue(
-                getValidationRulePreviewValue(
-                  record,
-                  getExpressionPreviousValueFieldPath(path) ?? path,
-                ),
-              );
+      }
+      preview={
+        <SettingsDataModelPreviewMiniCard
+          header={
+            <StyledRecordHeader>
+              <StyledRecord>
+                <RecordChip
+                  objectNameSingular={objectMetadataItem.nameSingular}
+                  record={record}
+                  forceDisableClick
+                />
+              </StyledRecord>
+              {renderStatus()}
+            </StyledRecordHeader>
+          }
+        >
+          {referencedPaths.length === 0 ? (
+            <StyledFieldValuesPlaceholder>
+              {compilationResult.isValid
+                ? t`This condition doesn't read any field.`
+                : t`Fields used in the condition show their values here.`}
+            </StyledFieldValuesPlaceholder>
+          ) : (
+            <StyledFieldValues>
+              {referencedPaths.map((path) => {
+                const editorField = editorFields.find(
+                  (candidate) => candidate.path === path,
+                );
+                const fieldLabel = isDefined(editorField)
+                  ? getValidationRuleEditorFieldChipLabel(editorField)
+                  : path;
+                const FieldIcon = isDefined(editorField)
+                  ? getIcon(editorField.iconName)
+                  : undefined;
+                const formattedValue = formatValidationRulePreviewValue(
+                  getValidationRulePreviewValue(
+                    record,
+                    getExpressionPreviousValueFieldPath(path) ?? path,
+                  ),
+                );
 
-              return (
-                <Fragment key={path}>
-                  <StyledFieldLabel>
-                    {isDefined(FieldIcon) && (
-                      <FieldIcon
-                        size={theme.icon.size.md}
-                        stroke={theme.icon.stroke.sm}
-                      />
-                    )}
-                    {fieldLabel}
-                  </StyledFieldLabel>
-                  <StyledValue isEmpty={formattedValue.length === 0}>
-                    {formattedValue.length > 0 ? formattedValue : t`Empty`}
-                  </StyledValue>
-                </Fragment>
-              );
-            })}
-          </StyledFieldValues>
-        )}
-        {isErrorMessageVisible && (
-          <StyledErrorMessage>
-            <InlineBanner status="error" embedded>
-              {trimmedMessage}
-            </InlineBanner>
-          </StyledErrorMessage>
-        )}
-      </div>
-    </>
+                return (
+                  <Fragment key={path}>
+                    <StyledFieldLabel>
+                      {isDefined(FieldIcon) && (
+                        <FieldIcon
+                          size={theme.icon.size.md}
+                          stroke={theme.icon.stroke.sm}
+                        />
+                      )}
+                      {fieldLabel}
+                    </StyledFieldLabel>
+                    <StyledValue isEmpty={formattedValue.length === 0}>
+                      {formattedValue.length > 0 ? formattedValue : t`Empty`}
+                    </StyledValue>
+                  </Fragment>
+                );
+              })}
+            </StyledFieldValues>
+          )}
+          {isErrorMessageVisible && (
+            <StyledErrorMessage>
+              <InlineBanner status="error" embedded>
+                {trimmedMessage}
+              </InlineBanner>
+            </StyledErrorMessage>
+          )}
+        </SettingsDataModelPreviewMiniCard>
+      }
+      content={content}
+    />
   );
 };

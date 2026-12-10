@@ -7,7 +7,6 @@ import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { Select } from '@/ui/input/components/Select';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ValidationRuleExpressionEditor } from '@/validation-rules/components/ValidationRuleExpressionEditor';
@@ -77,17 +76,12 @@ export const SettingsValidationRuleForm = ({
           title={t`Condition`}
           description={t`Must be true to save. A write that makes it false is rejected.`}
         />
-        <SettingsPreviewCard
-          isPreviewTitleVisible={false}
-          preview={
-            <SettingsValidationRulePreview
-              objectMetadataItem={objectMetadataItem}
-              fields={fields}
-              editorFields={editorFields}
-              expression={values.expression}
-              message={values.message}
-            />
-          }
+        <SettingsValidationRulePreview
+          objectMetadataItem={objectMetadataItem}
+          fields={fields}
+          editorFields={editorFields}
+          expression={values.expression}
+          message={values.message}
           content={
             <ValidationRuleExpressionEditor
               key={expressionEditorKey}

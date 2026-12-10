@@ -23,6 +23,7 @@ export const SettingsDataModelFieldNumberSettingsFormCard = ({
 
   return (
     <SettingsPreviewCard
+      hasPreviewGutter={false}
       preview={
         <SettingsDataModelFieldPreviewWidget
           fieldMetadataItem={{

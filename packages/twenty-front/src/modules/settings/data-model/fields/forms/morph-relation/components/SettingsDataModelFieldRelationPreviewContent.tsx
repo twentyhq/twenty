@@ -1,11 +1,10 @@
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
-import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledPreviewContent = styled.div<{ isMobile: boolean }>`
   display: flex;
   flex-direction: ${({ isMobile }) => (isMobile ? 'column' : 'row')};
-  gap: ${themeCssVariables.spacing[4]};
+  gap: 6px;
 `;
 
 export const SettingsDataModelFieldRelationPreviewContent = ({

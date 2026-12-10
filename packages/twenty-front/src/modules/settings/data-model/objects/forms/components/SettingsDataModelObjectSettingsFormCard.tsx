@@ -1,4 +1,3 @@
-import { styled } from '@linaria/react';
 import { useMemo } from 'react';
 
 import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
@@ -14,10 +13,6 @@ type SettingsDataModelObjectSettingsFormCardProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
 };
 
-const StyledObjectSummaryCardContainer = styled.div`
-  max-width: 480px;
-`;
-
 export const SettingsDataModelObjectSettingsFormCard = ({
   objectMetadataItem,
 }: SettingsDataModelObjectSettingsFormCardProps) => {
@@ -31,6 +26,7 @@ export const SettingsDataModelObjectSettingsFormCard = ({
 
   return (
     <SettingsPreviewCard
+      hasPreviewGutter={false}
       preview={
         labelIdentifierFieldMetadataItem ? (
           <SettingsDataModelFieldPreviewWidget
@@ -39,13 +35,13 @@ export const SettingsDataModelObjectSettingsFormCard = ({
             withFieldLabel={false}
           />
         ) : (
-          <StyledObjectSummaryCardContainer>
-            <SettingsDataModelPreviewMiniCard>
+          <SettingsDataModelPreviewMiniCard
+            header={
               <SettingsDataModelObjectPreview
                 objectMetadataItems={[objectMetadataItem]}
               />
-            </SettingsDataModelPreviewMiniCard>
-          </StyledObjectSummaryCardContainer>
+            }
+          />
         )
       }
       content={

@@ -8,11 +8,31 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { StyledFormCardTitle } from '@/settings/components/StyledFormCardTitle';
 
 type SettingsPreviewCardProps = {
-  preview: ReactNode;
+  preview?: ReactNode;
   content?: ReactNode;
   isPreviewTitleVisible?: boolean;
+  previewTitleAction?: ReactNode;
   hasPreviewGutter?: boolean;
 };
+
+const StyledContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing[2]};
+  width: 100%;
+`;
+
+const StyledPreviewTitleRow = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[2]};
+  justify-content: space-between;
+  min-height: 24px;
+`;
+
+const StyledPreviewTitle = styled(StyledFormCardTitle)`
+  margin-bottom: 0;
+`;
 
 const StyledPreviewContent = styled(Card.Content)`
   background-color: ${themeCssVariables.background.transparent.lighter};
@@ -30,6 +50,7 @@ export const SettingsPreviewCard = ({
   preview,
   content,
   isPreviewTitleVisible = true,
+  previewTitleAction,
   hasPreviewGutter = true,
 }: SettingsPreviewCardProps) => {
   const PreviewContent = hasPreviewGutter
@@ -37,16 +58,23 @@ export const SettingsPreviewCard = ({
     : StyledFlushPreviewContent;
 
   return (
-    <Card.Root fullWidth>
-      <PreviewContent divider={isDefined(content)}>
-        {isPreviewTitleVisible && (
-          <StyledFormCardTitle>
+    <StyledContainer>
+      {isPreviewTitleVisible && (
+        <StyledPreviewTitleRow>
+          <StyledPreviewTitle>
             <Trans>Preview</Trans>
-          </StyledFormCardTitle>
+          </StyledPreviewTitle>
+          {previewTitleAction}
+        </StyledPreviewTitleRow>
+      )}
+      <Card.Root fullWidth>
+        {isDefined(preview) && (
+          <PreviewContent divider={isDefined(content)}>
+            {preview}
+          </PreviewContent>
         )}
-        {preview}
-      </PreviewContent>
-      {isDefined(content) && <StyledContent>{content}</StyledContent>}
-    </Card.Root>
+        {isDefined(content) && <StyledContent>{content}</StyledContent>}
+      </Card.Root>
+    </StyledContainer>
   );
 };

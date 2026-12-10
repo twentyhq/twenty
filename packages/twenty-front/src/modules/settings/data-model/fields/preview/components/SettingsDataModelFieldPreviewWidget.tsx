@@ -30,11 +30,14 @@ export const SettingsDataModelFieldPreviewWidget = ({
 
   return (
     <div className={className}>
-      <SettingsDataModelPreviewMiniCard>
-        <SettingsDataModelObjectPreview
-          objectMetadataItems={[objectMetadataItem]}
-          pluralizeLabel={pluralizeLabel}
-        />
+      <SettingsDataModelPreviewMiniCard
+        header={
+          <SettingsDataModelObjectPreview
+            objectMetadataItems={[objectMetadataItem]}
+            pluralizeLabel={pluralizeLabel}
+          />
+        }
+      >
         <SettingsDataModelFieldPreview
           objectNameSingular={objectNameSingular}
           fieldMetadataItem={{

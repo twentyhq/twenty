@@ -24,6 +24,7 @@ export const SettingsDataModelFieldAddressSettingsFormCard = ({
   >();
   return (
     <SettingsPreviewCard
+      hasPreviewGutter={false}
       preview={
         <SettingsDataModelFieldPreviewWidget
           fieldMetadataItem={{

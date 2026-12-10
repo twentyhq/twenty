@@ -43,11 +43,15 @@ export const SettingsDataModelRelationFieldPreviewSubWidget = ({
 
   return (
     <StyledCardContainer className={className}>
-      <SettingsDataModelPreviewMiniCard>
-        <SettingsDataModelObjectPreview
-          objectMetadataItems={targetObjectMetadataItems}
-          pluralizeLabel={pluralizeLabel}
-        />
+      <SettingsDataModelPreviewMiniCard
+        isFramed
+        header={
+          <SettingsDataModelObjectPreview
+            objectMetadataItems={targetObjectMetadataItems}
+            pluralizeLabel={pluralizeLabel}
+          />
+        }
+      >
         <SettingsDataModelRelationFieldPreview
           fieldMetadataItem={fieldMetadataItem}
           relationTargetObjectNameSingular={
