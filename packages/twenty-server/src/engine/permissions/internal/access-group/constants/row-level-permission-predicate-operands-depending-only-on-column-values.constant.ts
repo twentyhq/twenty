@@ -2,7 +2,7 @@
 
 import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
 
-export const PREDICATE_OPERANDS_DEPENDING_ONLY_ON_COLUMN_VALUES: RowLevelPermissionPredicateOperand[] =
+export const ROW_LEVEL_PERMISSION_PREDICATE_OPERANDS_DEPENDING_ONLY_ON_COLUMN_VALUES: RowLevelPermissionPredicateOperand[] =
   [
     RowLevelPermissionPredicateOperand.IS,
     RowLevelPermissionPredicateOperand.IS_NOT,

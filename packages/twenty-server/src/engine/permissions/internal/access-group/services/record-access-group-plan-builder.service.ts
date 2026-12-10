@@ -64,7 +64,7 @@ export class RecordAccessGroupPlanBuilderService {
     const shouldSkipWrittenRecordsRecompute =
       isRecomputingWrittenRecords &&
       isDefined(updatedColumnNames) &&
-      !(await this.recordAccessGroupComputationService.isRecordUpdateAffectingOwnAccessGroups(
+      !(await this.recordAccessGroupComputationService.isRecordUpdateAffectingAccessGroupsOfWrittenRecords(
         { workspaceId, objectMetadataId, updatedColumnNames },
       ));
 

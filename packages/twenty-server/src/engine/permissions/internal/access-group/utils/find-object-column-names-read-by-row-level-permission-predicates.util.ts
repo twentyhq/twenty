@@ -9,28 +9,28 @@ import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-fiel
 import { getColumnNameToFieldMetadataIdMap } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-column-name-to-field-metadata-id.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
-export const findColumnNamesReadByRlsRulePredicates = ({
-  predicates,
+export const findObjectColumnNamesReadByRowLevelPermissionPredicates = ({
+  rowLevelPermissionPredicates,
   flatObjectMetadata,
   flatFieldMetadataMaps,
 }: {
-  predicates: Pick<
+  rowLevelPermissionPredicates: Pick<
     RowLevelPermissionPredicate,
     'fieldMetadataId' | 'relationFieldMetadataId'
   >[];
   flatObjectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
 }): string[] => {
-  const predicateFieldMetadataIds = new Set(
-    predicates
+  const fieldMetadataIdsReadByPredicates = new Set(
+    rowLevelPermissionPredicates
       .flatMap(({ fieldMetadataId, relationFieldMetadataId }) => [
         fieldMetadataId,
         relationFieldMetadataId,
       ])
       .filter(isDefined),
   );
-  const predicateMorphIds = new Set(
-    [...predicateFieldMetadataIds]
+  const morphIdsReadByPredicates = new Set(
+    [...fieldMetadataIdsReadByPredicates]
       .map(
         (fieldMetadataId) =>
           findFlatEntityByIdInFlatEntityMaps({
@@ -40,23 +40,23 @@ export const findColumnNamesReadByRlsRulePredicates = ({
       )
       .filter(isDefined),
   );
+  const fieldMetadataIdByObjectColumnName = getColumnNameToFieldMetadataIdMap(
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+  );
 
-  return Object.entries(
-    getColumnNameToFieldMetadataIdMap(
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
-    ),
-  )
-    .filter(([, fieldMetadataId]) => {
-      const morphId = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: fieldMetadataId,
+  return Object.entries(fieldMetadataIdByObjectColumnName)
+    .filter(([, columnFieldMetadataId]) => {
+      const columnMorphId = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: columnFieldMetadataId,
         flatEntityMaps: flatFieldMetadataMaps,
       })?.morphId;
 
       return (
-        predicateFieldMetadataIds.has(fieldMetadataId) ||
-        (isDefined(morphId) && predicateMorphIds.has(morphId))
+        fieldMetadataIdsReadByPredicates.has(columnFieldMetadataId) ||
+        (isDefined(columnMorphId) &&
+          morphIdsReadByPredicates.has(columnMorphId))
       );
     })
-    .map(([columnName]) => columnName);
+    .map(([objectColumnName]) => objectColumnName);
 };

@@ -2,26 +2,33 @@
 
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
 
-export const findRelatedRecordPathColumnNamesOfObject = ({
-  resolvedPath: { hops, targetObjectMetadataId },
+export const findObjectColumnNamesJoinedByRelatedRecordPath = ({
+  resolvedRelatedRecordPath: { hops, targetObjectMetadataId },
   objectMetadataId,
 }: {
-  resolvedPath: Pick<
+  resolvedRelatedRecordPath: Pick<
     ResolvedRelatedRecordPath,
     'hops' | 'targetObjectMetadataId'
   >;
   objectMetadataId: string;
 }): string[] =>
   hops.flatMap(
-    ({ flatObjectMetadata, sourceColumnName, targetColumnName }, hopIndex) => {
-      const followingObjectMetadataId =
+    (
+      {
+        flatObjectMetadata: hopSourceFlatObjectMetadata,
+        sourceColumnName,
+        targetColumnName,
+      },
+      hopIndex,
+    ) => {
+      const hopTargetObjectMetadataId =
         hops[hopIndex + 1]?.flatObjectMetadata.id ?? targetObjectMetadataId;
 
       return [
-        ...(flatObjectMetadata.id === objectMetadataId
+        ...(hopSourceFlatObjectMetadata.id === objectMetadataId
           ? [sourceColumnName]
           : []),
-        ...(followingObjectMetadataId === objectMetadataId
+        ...(hopTargetObjectMetadataId === objectMetadataId
           ? [targetColumnName]
           : []),
       ];
