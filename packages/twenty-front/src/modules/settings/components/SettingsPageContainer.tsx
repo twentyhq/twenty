@@ -36,7 +36,7 @@ const StyledSettingsPageContainer = styled.div<{
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[8]};
+  gap: ${themeCssVariables.spacing[10]};
   margin: 0 auto;
   max-width: ${SETTINGS_CONTENT_MAX_WIDTH}px;
   overflow: ${({ overflow = 'auto' }) => overflow};

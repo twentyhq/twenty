@@ -45,7 +45,6 @@ const StyledTabContent = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[10]};
-  padding-top: ${themeCssVariables.spacing[6]};
 `;
 
 const StyledTableContainer = styled.div<{ isMobile?: boolean }>`

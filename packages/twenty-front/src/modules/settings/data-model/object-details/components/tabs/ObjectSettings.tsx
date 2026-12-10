@@ -51,7 +51,7 @@ type ObjectSettingsProps = {
 const StyledContentContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[8]};
+  gap: ${themeCssVariables.spacing[10]};
 `;
 
 const StyledLinkCardsContainer = styled.div`
