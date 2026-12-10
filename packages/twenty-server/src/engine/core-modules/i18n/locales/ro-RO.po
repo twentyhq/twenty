@@ -6916,11 +6916,6 @@ msgstr "Fost membru"
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
 msgstr "Câmpul de formulă {fieldName} nu poate fi calculat la citire cât timp este indexat de: {indexNamesText}"
 
-#. js-lingui-id: Ngac6o
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "Câmpurile de formulă nu sunt activate pentru acest spațiu de lucru"
-
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"

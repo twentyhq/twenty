@@ -2922,11 +2922,6 @@ msgstr "Ավելացնել ամփոփ սյունակ"
 msgid "Add tab"
 msgstr "Ավելացնել ներդիր"
 
-#. js-lingui-id: O6B1gJ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Add table columns that show a field of a related record, such as a person's company industry. Enable after the instance upgrade completes."
-msgstr "Ավելացրեք աղյուսակի սյունակներ, որոնք ցուցադրում են կապված գրառման դաշտը, օրինակ՝ անձի ընկերության ոլորտը։ Միացրեք, երբ instance-ի թարմացումն ավարտվի։"
-
 #. js-lingui-id: 3RqxtX
 #: src/modules/onboarding/components/OnboardingInviteTeamSkipDialog.tsx
 msgid "Add teammates"
@@ -15242,11 +15237,6 @@ msgstr "Բանաձև"
 msgid "Formula currency"
 msgstr "Բանաձևի արժույթ"
 
-#. js-lingui-id: k7mCp1
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Formula fields"
-msgstr "Բանաձևի դաշտեր"
-
 #. js-lingui-id: WXHRe0
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
 msgid "Formula fields cannot be unique"
@@ -18528,11 +18518,6 @@ msgstr "Թույլ տվեք վահանակներին ունենալ զտիչնե
 msgid "Let each member decide for themselves"
 msgstr "Թող յուրաքանչյուր անդամ որոշի ինքնուրույն"
 
-#. js-lingui-id: 4xSVLl
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr "Թույլ տվեք դաշտերին հաշվարկել իրենց արժեքը գրառման և դրա առնչվող գրառումների վրա հիմնված արտահայտությունից:"
-
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -19256,11 +19241,6 @@ msgstr "Երկայնություն"
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Look up"
 msgstr "Որոնել"
-
-#. js-lingui-id: PJeBuo
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Lookup columns"
-msgstr "Որոնման սյունակներ"
 
 #. js-lingui-id: tL2lBI
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
