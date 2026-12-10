@@ -1,3 +1,4 @@
+import { useRefetchOnApplicationOperation } from '@/applications/hooks/useRefetchOnApplicationOperation';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -75,9 +76,19 @@ export const SettingsApplicationAccessTab = ({
 
   const grantRoleId = application.grantRoleId;
 
-  const { data } = useQuery(GetApplicationGrantRoleDocument, {
-    variables: { id: grantRoleId ?? '' },
-    skip: !isDefined(grantRoleId) || !canManageRoles,
+  const { data, refetch: refetchGrantRole } = useQuery(
+    GetApplicationGrantRoleDocument,
+    {
+      variables: { id: grantRoleId ?? '' },
+      skip: !isDefined(grantRoleId) || !canManageRoles,
+      fetchPolicy: 'cache-and-network',
+    },
+  );
+
+  // An upgrade rewrites the grant on the server, so it is refetched with the application
+  useRefetchOnApplicationOperation({
+    applicationId: application.id,
+    refetch: refetchGrantRole,
   });
 
   const refetchQueries = [
