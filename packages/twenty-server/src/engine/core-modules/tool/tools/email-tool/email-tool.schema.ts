@@ -25,7 +25,7 @@ export const EmailToolInputZodSchema = z.object({
   ),
   subject: z.string().describe('The email subject line'),
   body: emailBodyInputSchema.describe(
-    'The email body, with its format stated by "type". Plain text: {"type":"text","text":"Hi Alice,\\n\\nThanks"} (line breaks are kept). HTML: {"type":"html","html":"<p>Hi Alice,</p>"} (sent as written). Rich text: TipTap JSON (editor.getJSON() format), e.g. {"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":"Hi Alice,"}]},{"type":"paragraph"},{"type":"bulletList","content":[{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"Point","marks":[{"type":"bold"}]}]}]}]}]}; its doc.content holds only paragraph, heading (attrs.level 1, 2 or 3), bulletList, orderedList and image (attrs.src) blocks, each listItem holds a paragraph, text nodes are never empty, a blank line is {"type":"paragraph"} and a line break is {"type":"hardBreak"}; marks are bold, italic, underline, strike and link (attrs.href). Write real values: {{...}} placeholders are sent literally. A bare string is rejected.',
+    'The email body. Write it as an email document, {"type":"doc","content":[...]}, using the blocks the schema lists: paragraphs, headings, bullet and ordered lists, blockquotes and images, with bold, italic, underline, strike and link marks. A blank line is {"type":"paragraph"} and a line break inside a paragraph is {"type":"hardBreak"}. For plain text with nothing to format, {"type":"text","text":"Hi Alice,\\n\\nThanks"} keeps its line breaks. Write real values: {{...}} placeholders are sent literally.',
   ),
   connectedAccountId: z
     .string()
