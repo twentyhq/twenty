@@ -34,7 +34,6 @@ import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { computeViewRecordGqlOperationFilter } from 'src/engine/metadata-modules/view/utils/compute-view-record-gql-operation-filter.util';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { computeRecordGqlOperationOrderByFromFlatMaps } from 'src/engine/utils/compute-record-gql-operation-order-by-from-flat-maps.util';
@@ -127,17 +126,11 @@ export class ViewRecordQueryService {
         }) as PartialFieldMetadataItemOption[],
       }));
 
-    const visibleView = isPrivatableEntityVisibleToCaller({
-      privatableEntity: view,
-    })
-      ? view
-      : null;
-
     const filtersFromView = this.filterArgProcessor.process({
       filter: computeViewRecordGqlOperationFilter({
         viewFilters,
         viewFilterGroups,
-        presetFilter: visibleView?.presetFilter,
+        presetFilter: view.presetFilter,
         flatFieldMetadataMaps,
         flatObjectMetadataMaps,
         filterValueDependencies: { currentWorkspaceMemberId, timeZone },
@@ -150,7 +143,7 @@ export class ViewRecordQueryService {
     const { recordGqlOperationFilter: anyFieldFilter } =
       turnAnyFieldFilterIntoRecordGqlFilter({
         fields,
-        filterValue: visibleView?.anyFieldFilterValue ?? '',
+        filterValue: view.anyFieldFilterValue ?? '',
       });
 
     return combineFilters([filtersFromView, anyFieldFilter]);

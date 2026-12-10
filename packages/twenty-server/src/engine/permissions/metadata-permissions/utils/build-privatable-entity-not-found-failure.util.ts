@@ -25,7 +25,7 @@ export const buildPrivatableEntityNotFoundFailure = <
   errors: [
     {
       code: PRIVATABLE_ENTITY_NOT_FOUND_CODE,
-      message: `${metadataName} ${universalIdentifier} not found`,
+      message: `${metadataName} not found`,
       userFriendlyMessage: msg`Not found`,
     },
   ],

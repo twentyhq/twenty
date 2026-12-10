@@ -4,13 +4,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { FlatEntityMapsVisibleToCallerService } from 'src/engine/permissions/metadata-permissions/services/flat-entity-maps-visible-to-caller.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { type FlatViewFilterGroup } from 'src/engine/metadata-modules/flat-view-filter-group/types/flat-view-filter-group.type';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
-import { findManyFlatViewChildrenVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-visible-to-caller.util';
 import { sortByPositionInViewFilterGroup } from 'src/engine/metadata-modules/flat-view/utils/sort-by-position-in-view-filter-group.util';
 import { fromCreateViewFilterGroupInputToFlatViewFilterGroupToCreate } from 'src/engine/metadata-modules/flat-view-filter-group/utils/from-create-view-filter-group-input-to-flat-view-filter-group-to-create.util';
 import { fromDestroyViewFilterGroupInputToFlatViewFilterGroupOrThrow } from 'src/engine/metadata-modules/flat-view-filter-group/utils/from-destroy-view-filter-group-input-to-flat-view-filter-group-or-throw.util';
@@ -35,7 +33,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 export class ViewFilterGroupService {
   constructor(
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly flatEntityMapsVisibleToCallerService: FlatEntityMapsVisibleToCallerService,
     private readonly applicationService: ApplicationService,
   ) {}
 
@@ -59,10 +57,11 @@ export class ViewFilterGroupService {
       flatViewMaps: existingFlatViewMaps,
       flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
     } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps', 'flatViewFilterGroupMaps'],
+          authContext,
         },
       );
 
@@ -102,10 +101,11 @@ export class ViewFilterGroupService {
     const {
       flatViewFilterGroupMaps: recomputedExistingFlatViewFilterGroupMaps,
     } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewFilterGroupMaps'],
+          authContext,
         },
       );
 
@@ -136,10 +136,11 @@ export class ViewFilterGroupService {
       );
 
     const { flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewFilterGroupMaps'],
+          authContext,
         },
       );
 
@@ -177,10 +178,11 @@ export class ViewFilterGroupService {
     const {
       flatViewFilterGroupMaps: recomputedExistingFlatViewFilterGroupMaps,
     } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewFilterGroupMaps'],
+          authContext,
         },
       );
 
@@ -226,10 +228,11 @@ export class ViewFilterGroupService {
       );
 
     const { flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewFilterGroupMaps'],
+          authContext,
         },
       );
 
@@ -316,21 +319,21 @@ export class ViewFilterGroupService {
     workspaceId: string;
     viewId?: string;
   }): Promise<FlatViewFilterGroup[]> {
-    const { flatViewFilterGroupMaps, flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+    const { flatViewFilterGroupMaps } =
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFilterGroupMaps'],
         },
       );
 
     return sortByPositionInViewFilterGroup(
-      findManyFlatViewChildrenVisibleToCaller({
-        flatViewMaps,
-        flatViewChildMaps: flatViewFilterGroupMaps,
-        flatViewChildIdsKey: 'viewFilterGroupIds',
-        viewId,
-      }),
+      Object.values(flatViewFilterGroupMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .filter(
+          (flatViewChild) =>
+            !isDefined(viewId) || flatViewChild.viewId === viewId,
+        ),
     );
   }
 
@@ -341,11 +344,11 @@ export class ViewFilterGroupService {
     id: string;
     workspaceId: string;
   }): Promise<ViewFilterGroupDTO> {
-    const { flatViewFilterGroupMaps, flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+    const { flatViewFilterGroupMaps } =
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFilterGroupMaps'],
         },
       );
     const flatViewFilterGroup = findFlatEntityByIdInFlatEntityMaps({
@@ -353,15 +356,7 @@ export class ViewFilterGroupService {
       flatEntityMaps: flatViewFilterGroupMaps,
     });
 
-    if (
-      !isDefined(flatViewFilterGroup) ||
-      !isDefined(
-        findFlatViewVisibleToCaller({
-          viewId: flatViewFilterGroup.viewId,
-          flatViewMaps,
-        }),
-      )
-    ) {
+    if (!isDefined(flatViewFilterGroup)) {
       throw new ViewFilterGroupException(
         generateViewFilterGroupExceptionMessage(
           ViewFilterGroupExceptionMessageKey.VIEW_FILTER_GROUP_NOT_FOUND,

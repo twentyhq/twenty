@@ -11,6 +11,7 @@ import { UpdatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-lay
 import { CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
 import { CreatePageLayoutTabTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-tab.tool';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
+import { FlatEntityMapsVisibleToCallerModule } from 'src/engine/permissions/metadata-permissions/flat-entity-maps-visible-to-caller.module';
 import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab/page-layout-tab.module';
 import { PageLayoutWidgetModule } from 'src/engine/metadata-modules/page-layout-widget/page-layout-widget.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
@@ -24,6 +25,7 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     PageLayoutWidgetModule,
     ViewModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
+    FlatEntityMapsVisibleToCallerModule,
   ],
   providers: [
     PlaceFrontComponentTool,

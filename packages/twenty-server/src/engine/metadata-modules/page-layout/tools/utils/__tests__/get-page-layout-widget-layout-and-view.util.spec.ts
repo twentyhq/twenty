@@ -5,9 +5,6 @@ import {
   ViewType,
 } from 'twenty-shared/types';
 
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
-import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
@@ -30,35 +27,12 @@ const FIELD_METADATA_ID = '20202020-0000-4000-8000-000000000007';
 const VIEW_ID = '20202020-0000-4000-8000-000000000008';
 const VIEW_UNIVERSAL_IDENTIFIER = '20202020-0000-4000-8000-000000000009';
 const MISSING_VIEW_ID = '20202020-0000-4000-8000-00000000000a';
-const CALLER_USER_WORKSPACE_ID = '20202020-0000-4000-8000-00000000000b';
-const OTHER_USER_WORKSPACE_ID = '20202020-0000-4000-8000-00000000000c';
-const CALLER_USER_ID = '20202020-0000-4000-8000-00000000000d';
-const CALLER_WORKSPACE_MEMBER_ID = '20202020-0000-4000-8000-00000000000e';
-
-const callerAuthContext = buildUserAuthContext({
-  workspace: { id: WORKSPACE_ID } as NonNullable<RawAuthContext['workspace']>,
-  userWorkspaceId: CALLER_USER_WORKSPACE_ID,
-  user: { id: CALLER_USER_ID } as NonNullable<RawAuthContext['user']>,
-  workspaceMemberId: CALLER_WORKSPACE_MEMBER_ID,
-  workspaceMember: { id: CALLER_WORKSPACE_MEMBER_ID } as NonNullable<
-    RawAuthContext['workspaceMember']
-  >,
-  userSessionVariant: 'standard',
-});
-
 const buildFlatView = ({
   type,
   overrides = null,
   isActive = true,
-  isPrivate = false,
-  createdByUserWorkspaceId = null,
 }: Pick<FlatView, 'type'> &
-  Partial<
-    Pick<
-      FlatView,
-      'overrides' | 'isActive' | 'isPrivate' | 'createdByUserWorkspaceId'
-    >
-  >): FlatView => ({
+  Partial<Pick<FlatView, 'overrides' | 'isActive'>>): FlatView => ({
   id: VIEW_ID,
   universalIdentifier: VIEW_UNIVERSAL_IDENTIFIER,
   workspaceId: WORKSPACE_ID,
@@ -85,10 +59,10 @@ const buildFlatView = ({
   kanbanColumnWidth: null,
   groupLoadLimit: DEFAULT_VIEW_GROUP_LOAD_LIMIT,
   anyFieldFilterValue: null,
-  isPrivate,
+  isPrivate: false,
   isActive,
   isSystemSideEffect: false,
-  createdByUserWorkspaceId,
+  createdByUserWorkspaceId: null,
   overrides,
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
@@ -256,34 +230,6 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
         }),
       ),
     ).toEqual({ layout: 'TABLE', view: null });
-  });
-
-  it('gives TABLE when the view behind a field widget in table mode is private to another user', () => {
-    expect(
-      workspaceAuthContextStorage.run(callerAuthContext, () =>
-        getTableModeLayoutAndView(
-          buildFlatView({
-            type: ViewType.KANBAN_WIDGET,
-            isPrivate: true,
-            createdByUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
-          }),
-        ),
-      ),
-    ).toEqual({ layout: 'TABLE', view: null });
-  });
-
-  it('gives the view layout when the view behind a field widget in table mode is private to the caller', () => {
-    expect(
-      workspaceAuthContextStorage.run(callerAuthContext, () =>
-        getTableModeLayoutAndView(
-          buildFlatView({
-            type: ViewType.KANBAN_WIDGET,
-            isPrivate: true,
-            createdByUserWorkspaceId: CALLER_USER_WORKSPACE_ID,
-          }),
-        ),
-      ),
-    ).toMatchObject({ layout: 'KANBAN', view: { id: VIEW_ID } });
   });
 
   it('hides a deleted view still referenced by a widget', () => {

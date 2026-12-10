@@ -17,7 +17,6 @@ import {
   generateViewUserFriendlyExceptionMessage,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 
 @Injectable()
 export class ViewAccessService {
@@ -45,15 +44,10 @@ export class ViewAccessService {
     const view = await this.viewService.findById(
       viewId,
       authContext.workspace.id,
+      authContext,
     );
 
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({
-        privatableEntity: view,
-        authContext,
-      })
-    ) {
+    if (!isDefined(view)) {
       return true;
     }
 
@@ -105,15 +99,10 @@ export class ViewAccessService {
     const view = await this.viewService.findById(
       viewId,
       authContext.workspace.id,
+      authContext,
     );
 
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({
-        privatableEntity: view,
-        authContext,
-      })
-    ) {
+    if (!isDefined(view)) {
       throw new ViewException(
         `View with id ${viewId} not found`,
         ViewExceptionCode.VIEW_NOT_FOUND,
@@ -143,6 +132,7 @@ export class ViewAccessService {
         kind,
         entityId,
         authContext.workspace.id,
+        authContext,
       );
 
     if (!isDefined(viewId)) {

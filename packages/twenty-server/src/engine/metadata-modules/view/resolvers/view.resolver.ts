@@ -168,7 +168,7 @@ export class ViewResolver {
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<ViewDTO> {
-    return this.viewService.findByIdVisibleToCallerOrThrow({
+    return this.viewService.findByIdOrThrow({
       id,
       workspaceId: workspace.id,
     });

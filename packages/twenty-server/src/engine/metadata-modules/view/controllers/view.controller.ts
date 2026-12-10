@@ -95,11 +95,10 @@ export class ViewController {
     @RequestLocale() locale: keyof typeof APP_LOCALES | undefined,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<ViewDTO> {
-    const view =
-      await this.viewService.findByIdWithRelationsVisibleToCallerOrThrow({
-        id,
-        workspaceId: workspace.id,
-      });
+    const view = await this.viewService.findByIdWithRelationsOrThrow({
+      id,
+      workspaceId: workspace.id,
+    });
 
     const processedViews = await this.processViewsWithTemplates(
       [view],

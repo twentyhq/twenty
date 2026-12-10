@@ -4,12 +4,10 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { FlatEntityMapsVisibleToCallerService } from 'src/engine/permissions/metadata-permissions/services/flat-entity-maps-visible-to-caller.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
-import { findManyFlatViewChildrenVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-visible-to-caller.util';
 import { sortViewSortsByCreation } from 'src/engine/metadata-modules/flat-view/utils/sort-view-sorts-by-creation.util';
 import { fromCreateViewSortInputToFlatViewSortToCreate } from 'src/engine/metadata-modules/flat-view-sort/utils/from-create-view-sort-input-to-flat-view-sort-to-create.util';
 import { fromDestroyViewSortInputToFlatViewSortOrThrow } from 'src/engine/metadata-modules/flat-view-sort/utils/from-destroy-view-sort-input-to-flat-view-sort-or-throw.util';
@@ -34,7 +32,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 export class ViewSortService {
   constructor(
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly flatEntityMapsVisibleToCallerService: FlatEntityMapsVisibleToCallerService,
     private readonly applicationService: ApplicationService,
   ) {}
 
@@ -55,10 +53,11 @@ export class ViewSortService {
       );
 
     const { flatFieldMetadataMaps, flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatFieldMetadataMaps', 'flatViewMaps'],
+          authContext,
         },
       );
 
@@ -95,10 +94,11 @@ export class ViewSortService {
     }
 
     const { flatViewSortMaps: recomputedExistingFlatViewSortMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewSortMaps'],
+          authContext,
         },
       );
 
@@ -130,10 +130,11 @@ export class ViewSortService {
       flatViewSortMaps: existingFlatViewSortMaps,
       flatFieldMetadataMaps,
     } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewSortMaps', 'flatFieldMetadataMaps'],
+          authContext,
         },
       );
 
@@ -170,10 +171,11 @@ export class ViewSortService {
     }
 
     const { flatViewSortMaps: recomputedExistingFlatViewSortMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewSortMaps'],
+          authContext,
         },
       );
 
@@ -219,10 +221,11 @@ export class ViewSortService {
       );
 
     const { flatViewSortMaps: existingFlatViewSortMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewSortMaps'],
+          authContext,
         },
       );
 
@@ -290,21 +293,22 @@ export class ViewSortService {
     workspaceId: string;
     viewId?: string;
   }): Promise<ViewSortDTO[]> {
-    const { flatViewSortMaps, flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+    const { flatViewSortMaps } =
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewSortMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewSortMaps'],
         },
       );
 
     return sortViewSortsByCreation(
-      findManyFlatViewChildrenVisibleToCaller({
-        flatViewMaps,
-        flatViewChildMaps: flatViewSortMaps,
-        flatViewChildIdsKey: 'viewSortIds',
-        viewId,
-      }).map(fromFlatViewSortToViewSortDto),
+      Object.values(flatViewSortMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .filter(
+          (flatViewChild) =>
+            !isDefined(viewId) || flatViewChild.viewId === viewId,
+        )
+        .map(fromFlatViewSortToViewSortDto),
     );
   }
 
@@ -315,11 +319,11 @@ export class ViewSortService {
     id: string;
     workspaceId: string;
   }): Promise<ViewSortDTO> {
-    const { flatViewSortMaps, flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+    const { flatViewSortMaps } =
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewSortMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewSortMaps'],
         },
       );
     const flatViewSort = findFlatEntityByIdInFlatEntityMaps({
@@ -327,15 +331,7 @@ export class ViewSortService {
       flatEntityMaps: flatViewSortMaps,
     });
 
-    if (
-      !isDefined(flatViewSort) ||
-      !isDefined(
-        findFlatViewVisibleToCaller({
-          viewId: flatViewSort.viewId,
-          flatViewMaps,
-        }),
-      )
-    ) {
+    if (!isDefined(flatViewSort)) {
       throw new ViewSortException(
         generateViewSortExceptionMessage(
           ViewSortExceptionMessageKey.VIEW_SORT_NOT_FOUND,

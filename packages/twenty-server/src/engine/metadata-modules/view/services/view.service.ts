@@ -38,7 +38,7 @@ import {
   ViewExceptionMessageKey,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { fromFlatViewToViewDto } from 'src/engine/metadata-modules/view/utils/from-flat-view-to-view-dto.util';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
+import { FlatEntityMapsVisibleToCallerService } from 'src/engine/permissions/metadata-permissions/services/flat-entity-maps-visible-to-caller.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { dispatchIsActiveUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-is-active-update-to-authored-override.util';
@@ -48,6 +48,7 @@ export class ViewService {
   constructor(
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly flatEntityMapsVisibleToCallerService: FlatEntityMapsVisibleToCallerService,
     private readonly applicationService: ApplicationService,
   ) {}
 
@@ -125,10 +126,11 @@ export class ViewService {
     }
 
     const { flatViewMaps: recomputedExistingFlatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps'],
+          authContext,
         },
       );
 
@@ -161,7 +163,7 @@ export class ViewService {
       flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
       flatFieldMetadataOptionMaps: existingFlatFieldMetadataOptionMaps,
       flatViewGroupMaps: existingFlatViewGroupMaps,
-    } = await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+    } = await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
       {
         workspaceId,
         flatMapsKeys: [
@@ -170,6 +172,7 @@ export class ViewService {
           'flatFieldMetadataOptionMaps',
           'flatViewGroupMaps',
         ],
+        authContext,
       },
     );
 
@@ -217,10 +220,11 @@ export class ViewService {
     }
 
     const { flatViewMaps: recomputedExistingFlatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps'],
+          authContext,
         },
       );
 
@@ -265,10 +269,11 @@ export class ViewService {
       );
 
     const { flatViewMaps: existingFlatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps'],
+          authContext,
         },
       );
 
@@ -350,7 +355,7 @@ export class ViewService {
     viewTypes?: ViewType[];
   }): Promise<FlatView[]> {
     const { flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps'],
@@ -369,9 +374,6 @@ export class ViewService {
           !viewTypes ||
           viewTypes.length === 0 ||
           viewTypes.includes(flatView.type),
-      )
-      .filter((flatView) =>
-        isPrivatableEntityVisibleToCaller({ privatableEntity: flatView }),
       )
       .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
   }
@@ -402,12 +404,17 @@ export class ViewService {
     return flatViews.map(fromFlatViewToViewDto);
   }
 
-  async findById(id: string, workspaceId: string): Promise<ViewDTO | null> {
+  async findById(
+    id: string,
+    workspaceId: string,
+    authContext?: WorkspaceAuthContext,
+  ): Promise<ViewDTO | null> {
     const { flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps'],
+          authContext,
         },
       );
 
@@ -435,7 +442,7 @@ export class ViewService {
       flatViewSortMaps,
       flatViewGroupMaps,
     } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: [
@@ -542,7 +549,7 @@ export class ViewService {
     workspaceId: string,
   ): Promise<ViewDTO | null> {
     const { flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps'],
@@ -566,43 +573,40 @@ export class ViewService {
     return results[0] ?? null;
   }
 
-  async findByIdVisibleToCallerOrThrow({
+  async findByIdOrThrow({
     id,
     workspaceId,
   }: {
     id: string;
     workspaceId: string;
   }): Promise<ViewDTO> {
-    return this.getViewVisibleToCallerOrThrow({
+    return this.getViewOrThrow({
       view: await this.findById(id, workspaceId),
       viewId: id,
     });
   }
 
-  async findByIdWithRelationsVisibleToCallerOrThrow({
+  async findByIdWithRelationsOrThrow({
     id,
     workspaceId,
   }: {
     id: string;
     workspaceId: string;
   }): Promise<ViewDTO> {
-    return this.getViewVisibleToCallerOrThrow({
+    return this.getViewOrThrow({
       view: await this.findByIdWithRelations(id, workspaceId),
       viewId: id,
     });
   }
 
-  private getViewVisibleToCallerOrThrow({
+  private getViewOrThrow({
     view,
     viewId,
   }: {
     view: ViewDTO | null;
     viewId: string;
   }): ViewDTO {
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({ privatableEntity: view })
-    ) {
+    if (!isDefined(view)) {
       throw new ViewException(
         generateViewExceptionMessage(
           ViewExceptionMessageKey.VIEW_NOT_FOUND,

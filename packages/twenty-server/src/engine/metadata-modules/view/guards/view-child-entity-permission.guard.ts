@@ -31,18 +31,20 @@ export const ViewChildEntityPermissionGuard = (
         args,
         params: request.params,
       });
+      const authContext = buildWorkspaceAuthContextFromRequest(request);
 
       const viewId = entityId
         ? await this.viewEntityLookupService.findViewIdByEntityIdAndKind(
             kind,
             entityId,
             request.workspace.id,
+            authContext,
           )
         : null;
 
       return this.viewAccessService.canUserModifyView({
         viewId,
-        authContext: buildWorkspaceAuthContextFromRequest(request),
+        authContext,
       });
     }
   }

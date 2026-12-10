@@ -39,6 +39,7 @@ import {
   ViewSortDirection,
   WidgetType,
 } from 'twenty-shared/types';
+import { v4 } from 'uuid';
 
 import {
   type BaseGraphQLError,
@@ -224,6 +225,14 @@ const VIEW_CHILD_MUTATIONS: ViewChildMutations[] = [
 const getErrorCode = ({ errors }: { errors: BaseGraphQLError[] }) =>
   errors?.[0]?.extensions?.code;
 
+const toComparableError = (
+  response: { errors: BaseGraphQLError[] },
+  requestedId: string,
+) => ({
+  code: getErrorCode(response),
+  message: response.errors?.[0]?.message.replaceAll(requestedId, '<id>'),
+});
+
 describe('unlisted view mutation visibility (integration)', () => {
   let unlistedViewId: string;
   let childIdByChildName: Record<string, string>;
@@ -309,74 +318,96 @@ describe('unlisted view mutation visibility (integration)', () => {
   });
 
   describe.each(getViewNonCreatorCallers())('for $caller', ({ token }) => {
-    it('should refuse to update or destroy the view', async () => {
-      const responses = [
+    const updateAndDestroyView = async (viewId: string) => [
+      toComparableError(
         await updateOneView({
-          viewId: unlistedViewId,
-          input: { id: unlistedViewId, name: 'Renamed' },
+          viewId,
+          input: { id: viewId, name: 'Renamed' },
           gqlFields: 'id',
           expectToFail: true,
           token,
         }),
-        await destroyOneView({
-          viewId: unlistedViewId,
-          expectToFail: true,
-          token,
-        }),
-      ];
+        viewId,
+      ),
+      toComparableError(
+        await destroyOneView({ viewId, expectToFail: true, token }),
+        viewId,
+      ),
+    ];
 
-      expect(responses.map(getErrorCode)).toEqual([
-        ErrorCode.METADATA_VALIDATION_FAILED,
-        ErrorCode.METADATA_VALIDATION_FAILED,
+    it('should answer an update or destroy of the view as for an unknown view', async () => {
+      const errors = await updateAndDestroyView(unlistedViewId);
+
+      expect(errors.map(({ code }) => code)).toEqual([
+        ErrorCode.NOT_FOUND,
+        ErrorCode.NOT_FOUND,
       ]);
+      expect(errors).toEqual(await updateAndDestroyView(v4()));
     });
 
-    it('should refuse an update of the view that changes nothing', async () => {
-      const response = await updateOneView({
-        viewId: unlistedViewId,
-        input: { id: unlistedViewId },
-        gqlFields: 'id name',
-        expectToFail: true,
-        token,
-      });
+    it('should answer an update of the view that changes nothing as for an unknown view', async () => {
+      const updateViewWithoutChanges = async (viewId: string) =>
+        toComparableError(
+          await updateOneView({
+            viewId,
+            input: { id: viewId },
+            gqlFields: 'id name',
+            expectToFail: true,
+            token,
+          }),
+          viewId,
+        );
 
-      expect(getErrorCode(response)).toBe(ErrorCode.METADATA_VALIDATION_FAILED);
+      const error = await updateViewWithoutChanges(unlistedViewId);
+
+      expect(error.code).toBe(ErrorCode.NOT_FOUND);
+      expect(error).toEqual(await updateViewWithoutChanges(v4()));
     });
 
     it.each(VIEW_CHILD_MUTATIONS)(
-      'should refuse an update of a $childName of the view that changes nothing',
+      'should answer an update of a $childName of the view that changes nothing as for an unknown $childName',
       async ({ childName, update }) => {
-        const response = await update({
-          id: childIdByChildName[childName],
-          token,
-          hasChanges: false,
-        });
+        const updateChildWithoutChanges = async (id: string) =>
+          toComparableError(await update({ id, token, hasChanges: false }), id);
 
-        expect(getErrorCode(response)).toBe(
-          ErrorCode.METADATA_VALIDATION_FAILED,
-        );
+        expect(
+          await updateChildWithoutChanges(childIdByChildName[childName]),
+        ).toEqual(await updateChildWithoutChanges(v4()));
       },
     );
 
     it.each(VIEW_CHILD_MUTATIONS)(
-      'should refuse to create, update or destroy a $childName of the view',
+      'should answer a create, update or destroy of a $childName of the view as for an unknown view',
       async ({ childName, create, update, destroy }) => {
-        const id = childIdByChildName[childName];
-        const responses = [
-          await create({
-            viewId: unlistedViewId,
-            fieldMetadataIdByName,
-            token,
-          }),
-          await update({ id, token, hasChanges: true }),
-          await destroy({ id, token }),
+        const mutateChild = async ({
+          viewId,
+          childId,
+        }: {
+          viewId: string;
+          childId: string;
+        }) => [
+          toComparableError(
+            await create({ viewId, fieldMetadataIdByName, token }),
+            viewId,
+          ),
+          toComparableError(
+            await update({ id: childId, token, hasChanges: true }),
+            childId,
+          ),
+          toComparableError(await destroy({ id: childId, token }), childId),
         ];
 
-        expect(responses.map(getErrorCode)).toEqual([
+        const errors = await mutateChild({
+          viewId: unlistedViewId,
+          childId: childIdByChildName[childName],
+        });
+
+        expect(errors.map(({ code }) => code)).not.toContain(
           ErrorCode.METADATA_VALIDATION_FAILED,
-          ErrorCode.METADATA_VALIDATION_FAILED,
-          ErrorCode.METADATA_VALIDATION_FAILED,
-        ]);
+        );
+        expect(errors).toEqual(
+          await mutateChild({ viewId: v4(), childId: v4() }),
+        );
       },
     );
   });

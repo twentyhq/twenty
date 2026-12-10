@@ -19,9 +19,8 @@ export type MetadataShareCacheDataMaps = Pick<
     >
   >;
 
-export const isMetadataUniversalIdentifierSharedWithCaller = ({
+export const findMetadataUniversalIdentifiersSharedWithCaller = ({
   metadataName,
-  metadataUniversalIdentifier,
   authContext,
   metadataShareCacheDataMaps: {
     featureFlagsMap,
@@ -30,26 +29,29 @@ export const isMetadataUniversalIdentifierSharedWithCaller = ({
   },
 }: {
   metadataName: string;
-  metadataUniversalIdentifier: string;
-  authContext: WorkspaceAuthContext;
+  authContext: WorkspaceAuthContext | undefined;
   metadataShareCacheDataMaps: MetadataShareCacheDataMaps;
-}): boolean => {
+}): Set<string> => {
   if (
+    !isDefined(authContext) ||
     !isUserAuthContext(authContext) ||
     featureFlagsMap[FeatureFlagKey.IS_METADATA_SHARING_ENABLED] !== true ||
     !isDefined(flatMetadataShareMaps)
   ) {
-    return false;
+    return new Set();
   }
 
-  return findFlatMetadataSharesForUserWorkspace({
-    userWorkspaceId: authContext.userWorkspaceId,
-    flatMetadataShareMaps,
-    userWorkspaceRoleMap,
-  }).some(
-    (flatMetadataShare) =>
-      flatMetadataShare.metadataName === metadataName &&
-      flatMetadataShare.metadataUniversalIdentifier ===
-        metadataUniversalIdentifier,
+  return new Set(
+    findFlatMetadataSharesForUserWorkspace({
+      userWorkspaceId: authContext.userWorkspaceId,
+      flatMetadataShareMaps,
+      userWorkspaceRoleMap,
+    })
+      .filter(
+        (flatMetadataShare) => flatMetadataShare.metadataName === metadataName,
+      )
+      .map(
+        (flatMetadataShare) => flatMetadataShare.metadataUniversalIdentifier,
+      ),
   );
 };
