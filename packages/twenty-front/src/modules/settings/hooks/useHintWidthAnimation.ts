@@ -11,7 +11,7 @@ export const useHintWidthAnimation = ({
   durationInMs,
   easing,
 }: UseHintWidthAnimationArgs) => {
-  const prefersReducedMotion = useReducedMotion() === true;
+  const prefersReducedMotion = useReducedMotion();
   const [isHintSettled, setIsHintSettled] = useState(true);
   const hintTrackRef = useRef<HTMLSpanElement>(null);
   const hintRef = useRef<HTMLSpanElement>(null);
@@ -41,7 +41,11 @@ export const useHintWidthAnimation = ({
 
     hintAnimation.finished
       .then(() => setIsHintSettled(true))
-      .catch(() => undefined);
+      .catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) {
+          throw error;
+        }
+      });
   };
 
   return { hintTrackRef, hintRef, isHintSettled, animateHintWidth };

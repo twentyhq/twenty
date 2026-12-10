@@ -12,6 +12,7 @@ import { SettingsCard } from '@/settings/components/SettingsCard';
 import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { SettingsUpdateDataModelObjectAboutForm } from '@/settings/data-model/object-details/components/SettingsUpdateDataModelObjectAboutForm';
+import { useSaveUpdateDataModelObjectAboutForm } from '@/settings/data-model/object-details/hooks/useSaveUpdateDataModelObjectAboutForm';
 import { SettingsUpdateDataModelObjectApiNamesForm } from '@/settings/data-model/object-details/components/SettingsUpdateDataModelObjectApiNamesForm';
 import { SettingsObjectValidationRulesSection } from '@/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection';
 import { SETTINGS_OBJECT_DETAIL_PAGE_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs';
@@ -99,12 +100,18 @@ export const ObjectSettings = ({
         : {}),
     },
   });
+  const isReadOnly =
+    isObjectMetadataReadOnly({ objectMetadataItem }) || isDDLLocked;
+
+  const aboutFormSave = useSaveUpdateDataModelObjectAboutForm({
+    objectMetadataItem,
+    formConfig: aboutFormConfig,
+    readonly: isReadOnly,
+  });
+
   const hasUnsavedAboutEdits = !isEmptyObject(
     aboutFormConfig.formState.dirtyFields,
   );
-
-  const isReadOnly =
-    isObjectMetadataReadOnly({ objectMetadataItem }) || isDDLLocked;
 
   const {
     isRelatedRecordsSectionShown,
@@ -116,6 +123,11 @@ export const ObjectSettings = ({
   const { hasRequiredAccess } = useSettingsRequiredAccess();
   const hasRelatedRecordPathsEntitlement =
     useHasRelatedRecordPathsEntitlement();
+
+  const apiNamesSectionTitle = t`API names`;
+  const translationsSectionTitle = t`Translations`;
+  const searchSectionTitle = t`Search`;
+  const indexesSectionTitle = t`Indexes`;
 
   const handleDisable = async () => {
     const result = await updateOneObjectMetadataItem({
@@ -159,6 +171,7 @@ export const ObjectSettings = ({
         <SettingsUpdateDataModelObjectAboutForm
           objectMetadataItem={objectMetadataItem}
           formConfig={aboutFormConfig}
+          saveForm={aboutFormSave}
         />
       </Section.Root>
       <Section.Root>
@@ -237,7 +250,12 @@ export const ObjectSettings = ({
         sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.ADVANCED}
       >
         <SettingsAdvancedSections
-          sectionLabels={[t`API names`, t`Translations`, t`Search`, t`Indexes`]}
+          sectionLabels={[
+            apiNamesSectionTitle,
+            translationsSectionTitle,
+            searchSectionTitle,
+            indexesSectionTitle,
+          ]}
           hasError={
             isDefined(aboutFormConfig.formState.errors.nameSingular) ||
             isDefined(aboutFormConfig.formState.errors.namePlural)
@@ -245,17 +263,18 @@ export const ObjectSettings = ({
         >
           <Section.Root>
             <Section.Header
-              title={t`API names`}
+              title={apiNamesSectionTitle}
               description={t`How this object is named in the API`}
             />
             <SettingsUpdateDataModelObjectApiNamesForm
               objectMetadataItem={objectMetadataItem}
               formConfig={aboutFormConfig}
+              saveForm={aboutFormSave}
             />
           </Section.Root>
           <Section.Root>
             <Section.Header
-              title={t`Translations`}
+              title={translationsSectionTitle}
               description={t`What each language displays for this object`}
             />
             <SettingsTranslationsCard
@@ -265,7 +284,7 @@ export const ObjectSettings = ({
           </Section.Root>
           <Section.Root>
             <Section.Header
-              title={t`Search`}
+              title={searchSectionTitle}
               description={t`Configure how this object appears in search results`}
             />
             <SettingsCard
@@ -278,7 +297,7 @@ export const ObjectSettings = ({
           </Section.Root>
           <Section.Root>
             <Section.Header
-              title={t`Indexes`}
+              title={indexesSectionTitle}
               description={t`Speed up reads on the fields you filter or sort by most`}
             />
             <SettingsCard

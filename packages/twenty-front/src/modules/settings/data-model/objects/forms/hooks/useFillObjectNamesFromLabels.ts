@@ -6,10 +6,13 @@ import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-mod
 export const useFillObjectNamesFromLabels = () => {
   const { setValue } = useFormContext<SettingsDataModelObjectAboutFormValues>();
 
-  const fillObjectNamesFromLabels = (
-    labelSingular: string,
-    labelPlural: string,
-  ) => {
+  const fillObjectNamesFromLabels = ({
+    labelSingular,
+    labelPlural,
+  }: {
+    labelSingular: string;
+    labelPlural: string;
+  }) => {
     const { nameSingular, namePlural } = computeMetadataNamesFromLabels(
       labelSingular,
       labelPlural,

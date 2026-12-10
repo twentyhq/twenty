@@ -96,7 +96,10 @@ export const SettingsDataModelObjectAboutForm = ({
       shouldValidate: true,
     });
     if (isLabelSyncedWithName) {
-      fillObjectNamesFromLabels(labelSingular, labelPluralFromSingularLabel);
+      fillObjectNamesFromLabels({
+        labelSingular,
+        labelPlural: labelPluralFromSingularLabel,
+      });
     }
   };
 
@@ -193,7 +196,10 @@ export const SettingsDataModelObjectAboutForm = ({
               onChange={(value) => {
                 onChange(capitalize(value));
                 if (isLabelSyncedWithName) {
-                  fillObjectNamesFromLabels(labelSingular, capitalize(value));
+                  fillObjectNamesFromLabels({
+                    labelSingular,
+                    labelPlural: capitalize(value),
+                  });
                 }
               }}
               onBlur={() => onNewDirtyField?.()}

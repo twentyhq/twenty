@@ -5,11 +5,11 @@ import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMeta
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type SettingsDataModelFieldIconLabelFormValues } from '@/settings/data-model/types/SettingsDataModelFieldIconLabelFormValues';
 import { fieldMetadataItemSchema } from '@/object-metadata/validation-schemas/fieldMetadataItemSchema';
+import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/utils/isCustomNonRelationField';
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { useLingui } from '@lingui/react/macro';
-import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
@@ -82,11 +82,10 @@ export const SettingsDataModelFieldIconLabelForm = ({
       });
   };
 
-  const isRelation =
-    fieldMetadataItem?.type === FieldMetadataType.RELATION ||
-    fieldMetadataItem?.type === FieldMetadataType.MORPH_RELATION;
-
-  const isCustomButNotRelationField = isCustomField && !isRelation;
+  const isCustomButNotRelationField = isCustomNonRelationField({
+    isCustomField,
+    fieldType: fieldMetadataItem?.type,
+  });
 
   const isLabelEditEnabled =
     isCreationMode ||

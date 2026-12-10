@@ -61,10 +61,10 @@ export const SettingsDataModelObjectApiNamesForm = ({
                 onChange={(value) => {
                   onChange(value);
                   if (value) {
-                    fillObjectNamesFromLabels(
-                      watch('labelSingular'),
-                      watch('labelPlural'),
-                    );
+                    fillObjectNamesFromLabels({
+                      labelSingular: watch('labelSingular'),
+                      labelPlural: watch('labelPlural'),
+                    });
                   }
                   onNewDirtyField?.();
                 }}

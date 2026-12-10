@@ -1,4 +1,3 @@
-import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useRef, useState } from 'react';
@@ -19,21 +18,12 @@ type SettingsAdvancedSectionsProps = {
 const VISIBLE_HINT_LABEL_COUNT = 3;
 const MOTION_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 const MOTION_DURATION = `calc(${themeCssVariables.animation.duration.normal} * 1s)`;
-const FADE_DURATION = `calc(${themeCssVariables.animation.duration.fast} * 1s)`;
-const HOVER_DURATION = `calc(${themeCssVariables.animation.duration.fast} * 1s)`;
+const FAST_DURATION = `calc(${themeCssVariables.animation.duration.fast} * 1s)`;
 const STAGGER_STEP = `calc(${themeCssVariables.animation.duration.instant} * 0.5s)`;
-
-const panelMotionClassName = css`
-  &&[data-dimension='height'] {
-    transition:
-      height ${MOTION_DURATION} ${MOTION_EASING},
-      opacity ${FADE_DURATION} ease-out;
-  }
-`;
 
 const StyledLabel = styled.span`
   flex-shrink: 0;
-  transition: color ${HOVER_DURATION} ease;
+  transition: color ${FAST_DURATION} ease;
   white-space: nowrap;
 `;
 
@@ -42,7 +32,7 @@ const StyledHintTrack = styled.span<{ isVisible: boolean }>`
   min-width: 0;
   opacity: ${({ isVisible }) => (isVisible ? 1 : 0)};
   overflow: hidden;
-  transition: opacity ${FADE_DURATION} ease-out;
+  transition: opacity ${FAST_DURATION} ease-out;
   width: ${({ isVisible }) => (isVisible ? 'auto' : '0')};
 
   @media (prefers-reduced-motion: reduce) {
@@ -68,7 +58,7 @@ const StyledChevron = styled.span<{ isOpen: boolean }>`
   transform: ${({ isOpen }) => (isOpen ? 'rotate(180deg)' : 'rotate(0deg)')};
   transition:
     transform ${MOTION_DURATION} ${MOTION_EASING},
-    color ${HOVER_DURATION} ease;
+    color ${FAST_DURATION} ease;
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -80,7 +70,7 @@ const StyledRule = styled.span`
   flex: 1 0 ${themeCssVariables.spacing[8]};
   height: 1px;
   margin-left: ${themeCssVariables.spacing[2]};
-  transition: background ${HOVER_DURATION} ease;
+  transition: background ${FAST_DURATION} ease;
 `;
 
 const StyledTrigger = styled.button`
@@ -148,7 +138,7 @@ const StyledContent = styled.div`
   }
 
   [data-ending-style] > & > * {
-    transition-duration: ${FADE_DURATION};
+    transition-duration: ${FAST_DURATION};
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -216,12 +206,7 @@ export const SettingsAdvancedSections = ({
         </StyledChevron>
         <StyledRule />
       </Collapsible.Trigger>
-      <Collapsible.Panel
-        ref={panelRef}
-        dimension="height"
-        className={panelMotionClassName}
-        keepMounted
-      >
+      <Collapsible.Panel ref={panelRef} dimension="height" keepMounted>
         <StyledContent>{children}</StyledContent>
       </Collapsible.Panel>
     </Collapsible.Root>

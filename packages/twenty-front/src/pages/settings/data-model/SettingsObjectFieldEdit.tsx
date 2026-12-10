@@ -20,6 +20,7 @@ import { SettingsDataModelFieldApiNameForm } from '@/settings/data-model/fields/
 import { SettingsDataModelFieldDescriptionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
+import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/utils/isCustomNonRelationField';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
 import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
@@ -235,10 +236,13 @@ export const SettingsObjectFieldEdit = () => {
 
   const isCustomField = getIsMetadataItemCustom(fieldMetadataItem);
 
-  const isApiNameEditable =
-    isCustomField &&
-    fieldMetadataItem.type !== FieldMetadataType.RELATION &&
-    fieldMetadataItem.type !== FieldMetadataType.MORPH_RELATION;
+  const isApiNameEditable = isCustomNonRelationField({
+    isCustomField,
+    fieldType: fieldMetadataItem.type,
+  });
+
+  const apiNameSectionTitle = t`API name`;
+  const translationsSectionTitle = t`Translations`;
 
   // Mirrors the server guard: system-managed fields only accept activation changes
   const isFieldPropertiesReadonly =
@@ -505,15 +509,15 @@ export const SettingsObjectFieldEdit = () => {
             <SettingsAdvancedSections
               sectionLabels={
                 isApiNameEditable
-                  ? [t`API name`, t`Translations`]
-                  : [t`Translations`]
+                  ? [apiNameSectionTitle, translationsSectionTitle]
+                  : [translationsSectionTitle]
               }
               hasError={isDefined(formConfig.formState.errors.name)}
             >
               {isApiNameEditable && (
                 <Section.Root>
                   <Section.Header
-                    title={t`API name`}
+                    title={apiNameSectionTitle}
                     description={t`How this field is named in the API`}
                   />
                   <SettingsDataModelFieldApiNameForm
@@ -524,7 +528,7 @@ export const SettingsObjectFieldEdit = () => {
               )}
               <Section.Root>
                 <Section.Header
-                  title={t`Translations`}
+                  title={translationsSectionTitle}
                   description={t`What each language displays for this field's labels`}
                 />
                 <SettingsTranslationsCard

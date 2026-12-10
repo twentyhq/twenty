@@ -4,7 +4,9 @@ type ScrollReserve = {
   amount: number;
   basePaddingBottom: number;
   initialInlinePaddingBottom: string;
+  initialOverflowAnchor: string;
   isListening: boolean;
+  latestHoldId: number;
 };
 
 const scrollReserveByContainer = new WeakMap<HTMLElement, ScrollReserve>();
@@ -38,7 +40,9 @@ const getScrollReserve = (scrollContainer: HTMLElement) => {
       getComputedStyle(scrollContainer).paddingBottom,
     ),
     initialInlinePaddingBottom: scrollContainer.style.paddingBottom,
+    initialOverflowAnchor: scrollContainer.style.overflowAnchor,
     isListening: false,
+    latestHoldId: 0,
   };
 
   scrollReserveByContainer.set(scrollContainer, reserve);
@@ -46,11 +50,15 @@ const getScrollReserve = (scrollContainer: HTMLElement) => {
   return reserve;
 };
 
-const setReserveAmount = (
-  scrollContainer: HTMLElement,
-  reserve: ScrollReserve,
-  amount: number,
-) => {
+const setReserveAmount = ({
+  scrollContainer,
+  reserve,
+  amount,
+}: {
+  scrollContainer: HTMLElement;
+  reserve: ScrollReserve;
+  amount: number;
+}) => {
   reserve.amount = Math.max(0, amount);
   scrollContainer.style.paddingBottom =
     reserve.amount > 0
@@ -65,11 +73,11 @@ const releaseReserveOutOfView = (scrollContainer: HTMLElement) => {
     scrollContainer.clientHeight -
     (scrollContainer.scrollHeight - reserve.amount);
 
-  setReserveAmount(
+  setReserveAmount({
     scrollContainer,
     reserve,
-    Math.min(reserve.amount, visibleReserve),
-  );
+    amount: Math.min(reserve.amount, visibleReserve),
+  });
 
   if (reserve.amount === 0 && reserve.isListening) {
     scrollContainer.removeEventListener('scroll', handleScroll);
@@ -100,18 +108,23 @@ export const holdElementInViewport = ({
 
   const reserve = getScrollReserve(scrollContainer);
   const initialTop = element.getBoundingClientRect().top;
-  const initialOverflowAnchor = scrollContainer.style.overflowAnchor;
+  const holdId = reserve.latestHoldId + 1;
 
-  setReserveAmount(
+  reserve.latestHoldId = holdId;
+  setReserveAmount({
     scrollContainer,
     reserve,
-    reserve.amount + upcomingShrinkInPx,
-  );
+    amount: reserve.amount + upcomingShrinkInPx,
+  });
   scrollContainer.style.overflowAnchor = 'none';
 
   const startTime = performance.now();
 
   const keepInPlace = () => {
+    if (holdId !== reserve.latestHoldId) {
+      return;
+    }
+
     const drift = element.getBoundingClientRect().top - initialTop;
 
     if (drift !== 0) {
@@ -123,7 +136,7 @@ export const holdElementInViewport = ({
       return;
     }
 
-    scrollContainer.style.overflowAnchor = initialOverflowAnchor;
+    scrollContainer.style.overflowAnchor = reserve.initialOverflowAnchor;
     releaseReserveOutOfView(scrollContainer);
 
     if (reserve.amount > 0 && !reserve.isListening) {
