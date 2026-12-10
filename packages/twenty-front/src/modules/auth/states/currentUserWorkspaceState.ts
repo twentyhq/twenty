@@ -1,4 +1,5 @@
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
+import { type InboxAttentionPreferences } from 'twenty-shared/ai';
 import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 import { type UserWorkspace } from '~/generated-metadata/graphql';
 
@@ -7,9 +8,9 @@ export type CurrentUserWorkspace = Pick<
   | 'permissionFlags'
   | 'twoFactorAuthenticationMethodSummary'
   | 'isImpersonating'
-  | 'inboxNotificationLevel'
   | 'isInboxNotificationPreviewEnabled'
 > & {
+  inboxAttentionPreferences?: InboxAttentionPreferences;
   objectRecordsPermissions: (ObjectRecordsPermissions & {
     objectMetadataId: string;
     // TODO(@charlesBochet): remove with its fragment selection and fallback once values persisted before 2.57 are gone

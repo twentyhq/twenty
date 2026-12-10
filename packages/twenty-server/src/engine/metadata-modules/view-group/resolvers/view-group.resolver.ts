@@ -1,6 +1,8 @@
 import { UseFilters, UseGuards } from '@nestjs/common';
 import { Args, Mutation, Query } from '@nestjs/graphql';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -57,10 +59,12 @@ export class ViewGroupResolver {
   async createViewGroup(
     @Args('input') createViewGroupInput: CreateViewGroupInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewGroupDTO> {
     return await this.viewGroupService.createOne({
       createViewGroupInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -70,10 +74,12 @@ export class ViewGroupResolver {
     @Args('inputs', { type: () => [CreateViewGroupInput] })
     createViewGroupInputs: CreateViewGroupInput[],
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewGroupDTO[]> {
     return await this.viewGroupService.createMany({
       createViewGroupInputs,
       workspaceId,
+      authContext,
     });
   }
 
@@ -82,10 +88,12 @@ export class ViewGroupResolver {
   async updateViewGroup(
     @Args('input') updateViewGroupInput: UpdateViewGroupInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewGroupDTO> {
     return await this.viewGroupService.updateOne({
       updateViewGroupInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -95,10 +103,12 @@ export class ViewGroupResolver {
     @Args('inputs', { type: () => [UpdateViewGroupInput] })
     updateViewGroupInputs: UpdateViewGroupInput[],
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewGroupDTO[]> {
     return await this.viewGroupService.updateMany({
       updateViewGroupInputs,
       workspaceId,
+      authContext,
     });
   }
 
@@ -107,10 +117,12 @@ export class ViewGroupResolver {
   async deleteViewGroup(
     @Args('input') deleteViewGroupInput: DeleteViewGroupInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewGroupDTO> {
     return await this.viewGroupService.deleteOne({
       deleteViewGroupInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -119,10 +131,12 @@ export class ViewGroupResolver {
   async destroyViewGroup(
     @Args('input') destroyViewGroupInput: DestroyViewGroupInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewGroupDTO> {
     return await this.viewGroupService.destroyOne({
       destroyViewGroupInput,
       workspaceId,
+      authContext,
     });
   }
 }

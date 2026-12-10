@@ -30,12 +30,18 @@ import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layou
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
+import { type UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const NAME_PREFIX = 'MCP page layout tools';
 
 type GetPageLayoutWidgetResult = NonNullable<
   Awaited<ReturnType<GetPageLayoutWidgetTool['execute']>>['result']
+>;
+
+type UpdateWidgetViewSettings = Omit<
+  Parameters<UpdatePageLayoutWidgetViewTool['execute']>[0]['input'],
+  'widgetId'
 >;
 
 type ListedRecordPageLayout = {
@@ -266,7 +272,7 @@ describe('MCP page layout tools (integration)', () => {
     expect(fields).toMatchObject({ viewFields: expect.any(Array) });
   });
 
-  it('switches a related-records Kanban to List with the same view, columns and current-record filter', async () => {
+  it('updates a related-records layout and grouping with the same view, columns and current-record filter', async () => {
     const currentRecord = {
       isCurrentRecordSelected: true,
       selectedRecordIds: [],
@@ -335,14 +341,39 @@ describe('MCP page layout tools (integration)', () => {
         viewFilters: [{ operand: ViewFilterOperand.IS, value: currentRecord }],
       });
 
-      await runPageLayoutTool({
-        toolName: 'update_page_layout_widget_view',
-        toolArguments: { widgetId, type: ViewType.LIST_WIDGET },
-      });
+      const updateView = (settings: UpdateWidgetViewSettings) =>
+        runPageLayoutTool({
+          toolName: 'update_page_layout_widget_view',
+          toolArguments: { widgetId, ...settings },
+        });
+
+      await updateView({ type: ViewType.LIST_WIDGET });
 
       expect(await readWidget()).toMatchObject({
         widget: { layout: 'LIST' },
         view: { id: pipelineViewId, type: ViewType.LIST_WIDGET },
+      });
+      await updateView({ mainGroupByFieldMetadataId: null });
+      expect((await readWidget()).view?.mainGroupByFieldMetadataId).toBeNull();
+
+      await updateView({
+        mainGroupByFieldMetadataId: stageFieldMetadataId,
+        shouldHideEmptyGroups: true,
+      });
+      const groupedList = {
+        id: pipelineViewId,
+        type: ViewType.LIST_WIDGET,
+        mainGroupByFieldMetadataId: stageFieldMetadataId,
+      };
+      expect((await readWidget()).view).toMatchObject({
+        ...groupedList,
+        shouldHideEmptyGroups: true,
+      });
+
+      await updateView({ shouldHideEmptyGroups: false });
+      expect((await readWidget()).view).toMatchObject({
+        ...groupedList,
+        shouldHideEmptyGroups: false,
       });
       expect(await readFields()).toEqual(fields);
       expect(await readFilters()).toEqual(filters);
@@ -356,6 +387,38 @@ describe('MCP page layout tools (integration)', () => {
       await destroyOneView({ expectToFail: false, viewId: pipelineViewId });
     }
   });
+
+  it.each([
+    ['task', 'status', 'Group by field must belong to the view object'],
+    ['opportunity', 'company', 'Widget group by field must be a select field'],
+  ])(
+    'rejects grouping an Opportunities widget by %s.%s',
+    async (objectName, fieldName, message) => {
+      const groupByFieldMetadataId = await findFieldMetadataIdByName({
+        objectMetadataId: await findObjectMetadataIdByName(objectName),
+        fieldName,
+      });
+
+      expect(
+        await executeToolThroughMcp({
+          toolName: 'update_page_layout_widget_view',
+          toolArguments: {
+            widgetId: relatedRecordsWidgetId,
+            mainGroupByFieldMetadataId: groupByFieldMetadataId,
+          },
+        }),
+      ).toMatchObject({
+        success: false,
+        error: expect.stringContaining(message),
+      });
+
+      const { view } = await runPageLayoutTool<GetPageLayoutWidgetResult>({
+        toolName: 'get_page_layout_widget',
+        toolArguments: { widgetId: relatedRecordsWidgetId },
+      });
+      expect(view?.mainGroupByFieldMetadataId).toBe(stageFieldMetadataId);
+    },
+  );
 
   it('restores a related-records view only when it is scoped to the current record', async () => {
     const updateDisplay = (displaySettings: Record<string, unknown>) =>
