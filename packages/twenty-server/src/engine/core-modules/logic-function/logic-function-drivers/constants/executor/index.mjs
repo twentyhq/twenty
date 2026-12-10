@@ -56,6 +56,8 @@ const routeEgress = async (env) => {
     const proxyEnv = {
       HTTP_PROXY: egressRelay.url,
       HTTPS_PROXY: egressRelay.url,
+      // Left unset, fetch re-reads NO_PROXY from process.env on every request, where app code can set it.
+      NO_PROXY: '',
     };
 
     http.setGlobalProxyFromEnv(proxyEnv);
