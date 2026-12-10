@@ -38,6 +38,14 @@ const DASHBOARD_GQL_FILTER = {
   closeDate: { gte: '2026-12-14T18:30:00Z' },
 };
 
+const AGGREGATE_QUERIES_PER_RENDER = 3;
+
+const getLastRenderAggregateQueries = () =>
+  jest
+    .mocked(useAggregateRecords)
+    .mock.calls.slice(-AGGREGATE_QUERIES_PER_RENDER)
+    .map(([{ filter, skip }]) => ({ filter, skip }));
+
 describe('useGraphWidgetAggregateQuery', () => {
   beforeEach(() => {
     jest.mocked(useAggregateRecords).mockClear();
@@ -57,9 +65,11 @@ describe('useGraphWidgetAggregateQuery', () => {
       { wrapper: getJestMetadataAndApolloMocksWrapper({}) },
     );
 
-    expect(useAggregateRecords).toHaveBeenCalledWith(
-      expect.objectContaining({ filter: DASHBOARD_GQL_FILTER, skip: false }),
-    );
+    expect(getLastRenderAggregateQueries()).toEqual([
+      { filter: DASHBOARD_GQL_FILTER, skip: false },
+      { filter: DASHBOARD_GQL_FILTER, skip: true },
+      { filter: DASHBOARD_GQL_FILTER, skip: true },
+    ]);
   });
 
   it('should filter both ratio counts by the dashboard filters', () => {
@@ -80,14 +90,13 @@ describe('useGraphWidgetAggregateQuery', () => {
       { wrapper: getJestMetadataAndApolloMocksWrapper({}) },
     );
 
-    expect(useAggregateRecords).toHaveBeenCalledWith(
-      expect.objectContaining({
+    expect(getLastRenderAggregateQueries()).toEqual([
+      { filter: DASHBOARD_GQL_FILTER, skip: true },
+      {
         filter: { and: [DASHBOARD_GQL_FILTER, { stage: { eq: 'NEW' } }] },
         skip: false,
-      }),
-    );
-    expect(useAggregateRecords).toHaveBeenCalledWith(
-      expect.objectContaining({ filter: DASHBOARD_GQL_FILTER, skip: false }),
-    );
+      },
+      { filter: DASHBOARD_GQL_FILTER, skip: false },
+    ]);
   });
 });
