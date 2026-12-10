@@ -5,8 +5,6 @@ import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objec
 import { getFieldMetadataItemById } from '@/object-metadata/utils/getFieldMetadataItemById';
 import { resolveOpenRecordIn } from '@/object-record/record-index/utils/resolveOpenRecordIn';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
-import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useRef } from 'react';
@@ -39,6 +37,7 @@ import { commandMenuItemProgressFamilyState } from '@/command-menu-item/states/c
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
+import { type FrontComponentToolCallContext } from '@/front-components/types/FrontComponentToolCallContext';
 import { isNonEmptyBlob } from '@/front-components/utils/isNonEmptyBlob';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
@@ -62,10 +61,7 @@ import {
   isPlainObject,
 } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import {
-  type ApprovalCardPager,
-  useToast,
-} from 'twenty-ui/components/feedback';
+import { useToast } from 'twenty-ui/components/feedback';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { FileFolder } from '~/generated-metadata/graphql';
@@ -140,9 +136,7 @@ export const useFrontComponentExecutionContext = ({
   selectedRecordsFilter,
   objectNameSingular,
   timelineActivityId,
-  toolCall,
-  onToolCallApprovalAnswer,
-  toolCallRequestPager,
+  toolCallContext,
   colorScheme,
 }: {
   frontComponentId: string;
@@ -152,15 +146,18 @@ export const useFrontComponentExecutionContext = ({
   selectedRecordsFilter?: RecordGqlOperationFilter | null;
   objectNameSingular?: string;
   timelineActivityId?: string;
-  toolCall?: FrontComponentToolCall;
-  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
-  toolCallRequestPager?: ApprovalCardPager;
+  toolCallContext?: FrontComponentToolCallContext;
   colorScheme: 'light' | 'dark';
 }): {
   executionContext: FrontComponentExecutionContext;
   frontComponentHostCommunicationApi: FrontComponentHostCommunicationApi;
   storageNamespace?: string;
 } => {
+  const {
+    toolCall,
+    onApprovalAnswer: onToolCallApprovalAnswer,
+    requestPager: toolCallRequestPager,
+  } = toolCallContext ?? {};
   const currentUser = useAtomStateValue(currentUserState);
   const navigateApp = useNavigateApp();
   const location = useLocation();

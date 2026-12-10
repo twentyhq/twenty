@@ -6,17 +6,13 @@ import { useFrontComponentMediaSession } from '@/front-components/media-session/
 import { useGetLogicFunctionHttpUrl } from '@/logic-functions/hooks/useGetLogicFunctionHttpUrl';
 import { t } from '@lingui/core/macro';
 import { type ReactNode, useCallback, useState } from 'react';
-import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
-import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import {
-  type ApprovalCardPager,
-  useToast,
-} from 'twenty-ui/components/feedback';
+import { useToast } from 'twenty-ui/components/feedback';
 import { useThemeColorScheme } from 'twenty-ui/theme';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 import { type FrontComponentSourcesPreload } from '@/front-components/types/FrontComponentSourcesPreload';
+import { type FrontComponentToolCallContext } from '@/front-components/types/FrontComponentToolCallContext';
 import { type ResolvedFrontComponent } from '@/front-components/types/ResolvedFrontComponent';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
@@ -34,9 +30,7 @@ type FrontComponentRendererContentProps = {
   selectedRecordsFilter?: RecordGqlOperationFilter | null;
   objectNameSingular?: string;
   timelineActivityId?: string;
-  toolCall?: FrontComponentToolCall;
-  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
-  toolCallRequestPager?: ApprovalCardPager;
+  toolCallContext?: FrontComponentToolCallContext;
   loadingFallback?: ReactNode;
   errorFallback?: ReactNode;
   shouldPreventPageZoom?: boolean;
@@ -51,9 +45,7 @@ export const FrontComponentRendererContent = ({
   selectedRecordsFilter,
   objectNameSingular,
   timelineActivityId,
-  toolCall,
-  onToolCallApprovalAnswer,
-  toolCallRequestPager,
+  toolCallContext,
   loadingFallback,
   errorFallback,
   shouldPreventPageZoom,
@@ -92,9 +84,7 @@ export const FrontComponentRendererContent = ({
     selectedRecordsFilter,
     objectNameSingular,
     timelineActivityId,
-    toolCall,
-    onToolCallApprovalAnswer,
-    toolCallRequestPager,
+    toolCallContext,
     colorScheme,
   });
 

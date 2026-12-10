@@ -5,11 +5,8 @@ import { frontComponentsSelector } from '@/front-components/states/frontComponen
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useQuery } from '@apollo/client/react';
 import { Fragment, type ReactNode } from 'react';
-import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
-import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { type ApprovalCardPager } from 'twenty-ui/components/feedback';
 import { FrontComponentRendererContent } from '@/front-components/components/FrontComponentRendererContent';
 import { FrontComponentApplicationTokenPairEffect } from '@/front-components/components/FrontComponentApplicationTokenPairEffect';
 import { FrontComponentRendererLoadingStatesResetEffect } from '@/front-components/components/FrontComponentRendererLoadingStatesResetEffect';
@@ -17,6 +14,7 @@ import { FrontComponentSourcesPreloadEffect } from '@/front-components/component
 import { frontComponentApplicationTokenPairLoadErrorComponentState } from '@/front-components/states/frontComponentApplicationTokenPairLoadErrorComponentState';
 import { frontComponentInitialApplicationAccessTokenComponentState } from '@/front-components/states/frontComponentInitialApplicationAccessTokenComponentState';
 import { frontComponentSourcesPreloadComponentState } from '@/front-components/states/frontComponentSourcesPreloadComponentState';
+import { type FrontComponentToolCallContext } from '@/front-components/types/FrontComponentToolCallContext';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { FindOneFrontComponentDocument } from '~/generated-metadata/graphql';
@@ -29,9 +27,7 @@ type FrontComponentRendererProps = {
   selectedRecordsFilter?: RecordGqlOperationFilter | null;
   objectNameSingular?: string;
   timelineActivityId?: string;
-  toolCall?: FrontComponentToolCall;
-  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
-  toolCallRequestPager?: ApprovalCardPager;
+  toolCallContext?: FrontComponentToolCallContext;
   loadingFallback?: ReactNode;
   unavailableFallback?: ReactNode;
   errorFallback?: ReactNode;
@@ -46,9 +42,7 @@ export const FrontComponentRenderer = ({
   selectedRecordsFilter,
   objectNameSingular,
   timelineActivityId,
-  toolCall,
-  onToolCallApprovalAnswer,
-  toolCallRequestPager,
+  toolCallContext,
   loadingFallback,
   unavailableFallback,
   errorFallback,
@@ -144,9 +138,7 @@ export const FrontComponentRenderer = ({
           selectedRecordsFilter={selectedRecordsFilter}
           objectNameSingular={objectNameSingular}
           timelineActivityId={timelineActivityId}
-          toolCall={toolCall}
-          onToolCallApprovalAnswer={onToolCallApprovalAnswer}
-          toolCallRequestPager={toolCallRequestPager}
+          toolCallContext={toolCallContext}
           loadingFallback={loadingFallback}
           errorFallback={errorFallback}
           shouldPreventPageZoom={shouldPreventPageZoom}

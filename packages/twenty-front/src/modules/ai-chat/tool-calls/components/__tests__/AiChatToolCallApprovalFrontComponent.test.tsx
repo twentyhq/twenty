@@ -12,20 +12,20 @@ import { AiChatToolCallRequestPagerContext } from '@/ai-chat/tool-calls/contexts
 
 type FrontComponentRendererStubProps = {
   frontComponentId: string;
-  toolCallRequestPager?: ApprovalCardPager;
+  toolCallContext: { requestPager?: ApprovalCardPager };
   unavailableFallback?: ReactNode;
 };
 
 jest.mock('@/front-components/components/LazyFrontComponentRenderer', () => ({
   LazyFrontComponentRenderer: ({
     frontComponentId,
-    toolCallRequestPager,
+    toolCallContext,
     unavailableFallback,
   }: FrontComponentRendererStubProps) =>
     frontComponentId === 'unavailable-front-component-id' ? (
       unavailableFallback
     ) : (
-      <button onClick={() => toolCallRequestPager?.onIndexChange(1)}>
+      <button onClick={() => toolCallContext.requestPager?.onIndexChange(1)}>
         Next request from the component
       </button>
     ),

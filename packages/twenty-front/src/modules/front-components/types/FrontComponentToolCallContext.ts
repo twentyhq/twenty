@@ -1,0 +1,9 @@
+import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
+import { type ApprovalCardPager } from 'twenty-ui/components/feedback';
+
+export type FrontComponentToolCallContext = {
+  toolCall: FrontComponentToolCall;
+  onApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
+  requestPager?: ApprovalCardPager;
+};

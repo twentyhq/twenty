@@ -1495,20 +1495,22 @@ describe('useFrontComponentExecutionContext', () => {
     });
   });
 
-  describe('answerToolCallApproval', () => {
-    const PENDING_TOOL_CALL = {
-      toolCallId: 'call-1',
-      toolName: 'app_tool_decide_cal_booking',
-      status: 'approval-requested' as const,
-      input: { bookingId: 'booking-1', decision: 'APPROVE' },
-    };
+  const PENDING_TOOL_CALL = {
+    toolCallId: 'call-1',
+    toolName: 'app_tool_decide_cal_booking',
+    status: 'approval-requested' as const,
+    input: { bookingId: 'booking-1', decision: 'APPROVE' },
+  };
 
+  describe('answerToolCallApproval', () => {
     it('hands the answer to the approval card while the call awaits approval', async () => {
       const onToolCallApprovalAnswer = jest.fn();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCall: PENDING_TOOL_CALL,
-        onToolCallApprovalAnswer,
+        toolCallContext: {
+          toolCall: PENDING_TOOL_CALL,
+          onApprovalAnswer: onToolCallApprovalAnswer,
+        },
       });
 
       await act(async () => {
@@ -1531,8 +1533,10 @@ describe('useFrontComponentExecutionContext', () => {
       const onToolCallApprovalAnswer = jest.fn();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCall: { ...PENDING_TOOL_CALL, status: 'approval-responded' },
-        onToolCallApprovalAnswer,
+        toolCallContext: {
+          toolCall: { ...PENDING_TOOL_CALL, status: 'approval-responded' },
+          onApprovalAnswer: onToolCallApprovalAnswer,
+        },
       });
 
       await act(async () => {
@@ -1548,8 +1552,10 @@ describe('useFrontComponentExecutionContext', () => {
       const onToolCallApprovalAnswer = jest.fn();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCall: PENDING_TOOL_CALL,
-        onToolCallApprovalAnswer,
+        toolCallContext: {
+          toolCall: PENDING_TOOL_CALL,
+          onApprovalAnswer: onToolCallApprovalAnswer,
+        },
       });
       const { answerToolCallApproval } =
         result.current.frontComponentHostCommunicationApi;
@@ -1583,7 +1589,10 @@ describe('useFrontComponentExecutionContext', () => {
     it('sends the pager to the component without its callbacks', () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCallRequestPager: buildToolCallRequestPager(),
+        toolCallContext: {
+          toolCall: PENDING_TOOL_CALL,
+          requestPager: buildToolCallRequestPager(),
+        },
       });
 
       expect(result.current.executionContext.toolCallRequestPager).toEqual({
@@ -1602,7 +1611,10 @@ describe('useFrontComponentExecutionContext', () => {
       const toolCallRequestPager = buildToolCallRequestPager();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCallRequestPager,
+        toolCallContext: {
+          toolCall: PENDING_TOOL_CALL,
+          requestPager: toolCallRequestPager,
+        },
       });
 
       await act(async () => {
@@ -1618,7 +1630,10 @@ describe('useFrontComponentExecutionContext', () => {
       const toolCallRequestPager = buildToolCallRequestPager();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCallRequestPager,
+        toolCallContext: {
+          toolCall: PENDING_TOOL_CALL,
+          requestPager: toolCallRequestPager,
+        },
       });
       const { changeToolCallRequestIndex } =
         result.current.frontComponentHostCommunicationApi;

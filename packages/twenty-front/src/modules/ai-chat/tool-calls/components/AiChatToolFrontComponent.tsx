@@ -39,9 +39,11 @@ export const AiChatToolFrontComponent = ({
       <LazyFrontComponentRenderer
         hostInstanceId={`ai-chat-tool-call-${toolCall.toolCallId}`}
         frontComponentId={frontComponentId}
-        toolCall={toolCall}
-        onToolCallApprovalAnswer={onToolCallApprovalAnswer}
-        toolCallRequestPager={toolCallRequestPager}
+        toolCallContext={{
+          toolCall,
+          onApprovalAnswer: onToolCallApprovalAnswer,
+          requestPager: toolCallRequestPager,
+        }}
         loadingFallback={<FrontComponentSkeletonLoader />}
         unavailableFallback={unavailableFallback}
         errorFallback={errorFallback}

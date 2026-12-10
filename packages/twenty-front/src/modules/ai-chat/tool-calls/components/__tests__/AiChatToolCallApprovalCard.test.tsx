@@ -73,20 +73,21 @@ jest.mock('@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName', () => ({
 }));
 
 type FrontComponentRendererStubProps = {
-  toolCall: { input?: Record<string, unknown> };
-  onToolCallApprovalAnswer: (response: ToolCallApprovalResponse) => void;
+  toolCallContext: {
+    toolCall: { input?: Record<string, unknown> };
+    onApprovalAnswer: (response: ToolCallApprovalResponse) => void;
+  };
 };
 
 jest.mock('@/front-components/components/LazyFrontComponentRenderer', () => ({
   LazyFrontComponentRenderer: ({
-    toolCall,
-    onToolCallApprovalAnswer,
+    toolCallContext,
   }: FrontComponentRendererStubProps) => (
     <button
       onClick={() =>
-        onToolCallApprovalAnswer({
+        toolCallContext.onApprovalAnswer({
           decision: 'approve',
-          arguments: { ...toolCall.input, decision: 'DECLINE' },
+          arguments: { ...toolCallContext.toolCall.input, decision: 'DECLINE' },
         })
       }
     >
