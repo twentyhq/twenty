@@ -45,7 +45,7 @@ describe('MCP server tools (integration)', () => {
 
   afterAll(async () => {
     if (isDefined(mcpServerId)) {
-      await deleteMcpServer(mcpServerId);
+      await deleteMcpServer({ id: mcpServerId });
     }
 
     await cleanupApplicationAndAppRegistration({
