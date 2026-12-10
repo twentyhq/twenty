@@ -44,7 +44,6 @@ export const NavigationDrawerInboxDirectMessageItem = ({
           }
         />
       }
-      // A collapsed drawer hides right options, so the dot moves onto the avatar
       iconAccessory={
         hasAttention && !isNavigationDrawerContentExpanded ? (
           <StyledNavigationDrawerAttentionDot
