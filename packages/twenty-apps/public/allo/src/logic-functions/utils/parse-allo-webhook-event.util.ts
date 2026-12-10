@@ -77,6 +77,7 @@ export const parseAlloWebhookEvent = (
       lengthInMinutes: isNumber(data.length_in_minutes)
         ? data.length_in_minutes
         : null,
+      userEmail: readString({ data, key: 'user_email' }),
     },
   };
 };

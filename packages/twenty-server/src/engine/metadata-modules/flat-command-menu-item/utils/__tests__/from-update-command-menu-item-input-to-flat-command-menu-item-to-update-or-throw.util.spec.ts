@@ -37,6 +37,8 @@ const SEE_RUNS_COMMAND_MENU_ITEM: FlatCommandMenuItem = {
   availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
   conditionalAvailabilityExpression: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   availabilityNativePageKey: 'workflows',
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,

@@ -53,6 +53,35 @@ describe('classifyAgentChatTurnOutcome', () => {
     });
   });
 
+  it('fails a turn whose stream ended without a finish signal, even with text', () => {
+    expect(
+      classifyAgentChatTurnOutcome({ ...baseTurn, isInterrupted: true }),
+    ).toEqual({ kind: 'failed', failurePhase: 'interrupted' });
+  });
+
+  it('fails an interrupted background run rather than taking its partial result', () => {
+    expect(
+      classifyAgentChatTurnOutcome({
+        ...baseTurn,
+        isInterrupted: true,
+        isTextReplyRequired: false,
+      }),
+    ).toEqual({ kind: 'failed', failurePhase: 'interrupted' });
+  });
+
+  it('counts an interrupted turn the member stopped as cancelled', () => {
+    expect(
+      classifyAgentChatTurnOutcome({
+        ...baseTurn,
+        isAborted: true,
+        isInterrupted: true,
+      }),
+    ).toEqual({
+      kind: 'cancelled',
+      reason: AgentChatTurnCancellationReason.USER_CANCELLED,
+    });
+  });
+
   it('counts a turn that chose not to reply as silent rather than failed', () => {
     expect(
       classifyAgentChatTurnOutcome({

@@ -4,7 +4,10 @@ import { Injectable } from '@nestjs/common';
 import { getSystemNavigationCommandMenuItemUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { buildNavigationConditionalAvailabilityExpression } from 'src/engine/metadata-modules/flat-command-menu-item/utils/build-object-navigation-universal-flat-command-menu-item.util';
+import {
+  buildNavigationConditionalAvailability,
+  buildNavigationConditionalAvailabilityExpression,
+} from 'src/engine/metadata-modules/flat-command-menu-item/utils/build-object-navigation-universal-flat-command-menu-item.util';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { MetadataSideEffectExceptionCode } from 'src/engine/metadata-modules/metadata-side-effect/exceptions/metadata-side-effect-exception-code';
@@ -103,6 +106,11 @@ export class ObjectNavigationCommandOnUpdateSideEffectHandlerService extends Met
                   updatedFlatObjectMetadata.universalIdentifier,
                 nameSingular: updatedFlatObjectMetadata.nameSingular,
               }),
+            conditionalAvailability: buildNavigationConditionalAvailability({
+              universalIdentifier:
+                updatedFlatObjectMetadata.universalIdentifier,
+              nameSingular: updatedFlatObjectMetadata.nameSingular,
+            }),
           }
         : {}),
       ...(shortcutChanged
