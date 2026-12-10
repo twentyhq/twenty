@@ -78,7 +78,7 @@ export const SettingsValidationRuleHelperPanel = ({
               role="option"
               aria-selected={isFocusedItem}
               ref={
-                isHighlighted
+                isFocusedItem
                   ? (element: HTMLElement | null) =>
                       element?.scrollIntoView({ block: 'nearest' })
                   : undefined
