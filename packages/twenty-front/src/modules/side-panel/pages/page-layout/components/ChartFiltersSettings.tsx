@@ -1,4 +1,5 @@
 import { SidePanelRecordFiltersDeletedFieldsWarning } from '@/side-panel/components/SidePanelRecordFiltersDeletedFieldsWarning';
+import { ChartDashboardRecordFilterColumn } from '@/side-panel/pages/page-layout/components/ChartDashboardRecordFilterColumn';
 import { ChartDashboardDateFilterRules } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterRules';
 import { ChartFiltersSettingsInitializeStateEffect } from '@/side-panel/pages/page-layout/components/ChartFiltersSettingsInitializeStateEffect';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
@@ -15,7 +16,6 @@ import { currentRecordFilterGroupsComponentState } from '@/object-record/record-
 import { RecordFiltersComponentInstanceContext } from '@/object-record/record-filter/states/context/RecordFiltersComponentInstanceContext';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { mapRecordFiltersToPersistedRecordFilters } from '@/object-record/record-filter/utils/mapRecordFiltersToPersistedRecordFilters';
-import { isDashboardDateFilterChart } from '@/page-layout/dashboard-filters/utils/isDashboardDateFilterChart';
 import { InputLabel } from '@/ui/input/components/internal/InputLabel/InputLabel';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -70,9 +70,6 @@ export const ChartFiltersSettings = ({
   const isDashboardFiltersEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
-  const canConnectDashboardDateFilter =
-    isDashboardFiltersEnabled &&
-    isDashboardDateFilterChart(chartWidgetConfiguration.configurationType);
 
   const validFieldMetadataIds = useMemo(
     () =>
@@ -129,8 +126,13 @@ export const ChartFiltersSettings = ({
               onUpdate={handleFiltersUpdate}
               objectMetadataItem={objectMetadataItem}
               isWorkflowFindRecords={false}
+              RootRecordFilterColumn={
+                isDashboardFiltersEnabled
+                  ? ChartDashboardRecordFilterColumn
+                  : undefined
+              }
               AdditionalRootFilters={
-                canConnectDashboardDateFilter
+                isDashboardFiltersEnabled
                   ? ChartDashboardDateFilterRules
                   : undefined
               }

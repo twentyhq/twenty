@@ -78,19 +78,38 @@ The workflow runs for the messages of every account connected in the workspace. 
 
 - **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
 - **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
-- **Runs have no member.** A run started by this trigger cannot send from a personal account, so **Send LinkedIn Message** and **Send LinkedIn Connection Request** fail in it.
+- **Runs have no member.** A run started by this trigger cannot send from a personal account, so the LinkedIn workflow actions fail in it.
 
 ## Workflow actions
 
-**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. Both have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier. This uses Twenty's dynamic workflow input options; older versions render a text input accepting the Twenty connection ID returned by `listConnections({ providerName: 'linkedin' })`.
+**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. **Follow LinkedIn Person** follows a profile, or sends a follow request to a private one (`status` is `followed`, `requested`, or `alreadyFollowing` when the account already follows them). **Follow LinkedIn Company** follows a company page from its URL or identifier, and succeeds with `status` `alreadyFollowing` when the account already follows it. **Visit LinkedIn Profile** views a profile, so the visit shows in that person's "Who viewed your profile". All have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier (a company URL or identifier for **Follow LinkedIn Company**). This uses Twenty's dynamic workflow input options; older versions render a text input accepting the Twenty connection ID returned by `listConnections({ providerName: 'linkedin' })`.
 
 The input remains a regular string, with `optionsLogicFunctionUniversalIdentifier` pointing to `linkedin-list-account-options`. The dropdown displays account names and saves the chosen Twenty connection ID in `connectedAccountId`. An unknown or inaccessible ID fails at execution; the action never falls back to another account. Opening an existing step preserves its selection. A member with a single LinkedIn account gets it preselected when the field is empty; with several accounts, the choice stays theirs.
 
-Personal accounts can only be used by a workflow running as their owner, and only a workflow launched manually runs as a member. Both actions therefore fail in a workflow started by a record, schedule or webhook trigger. A run without a member can only use a workspace-shared account; the app currently declares personal connections. Entering an account ID does not grant permission to use it.
+Personal accounts can only be used by a workflow running as their owner, and only a workflow launched manually runs as a member. The actions therefore fail in a workflow started by a record, schedule or webhook trigger. A run without a member can only use a workspace-shared account; the app currently declares personal connections. Entering an account ID does not grant permission to use it.
 
 In **Send LinkedIn Message**, the recipient is a searchable dropdown too. It lists the people of the one-to-one conversations among the 100 most recent conversations of the account chosen in **Send from**, with their LinkedIn picture, and saves their profile URL. It stays empty until an account of the member configuring the step is chosen. The list is kept for five minutes per account, so a conversation started in the meantime shows up after that. For anyone else, map the field to a previous step that holds a LinkedIn profile URL or identifier. The connection request recipient stays a text input: its recipients are not contacts yet.
 
-Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. A failed action fails its workflow step with the error message, and profile lookups count against the account's existing daily limit. A recipient is looked up once: later sends to the same profile reuse the result.
+Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. A failed action fails its workflow step with the error message, and profile lookups count against the account's existing daily limit. A recipient is looked up once: later sends and follows to the same profile reuse the result. **Visit LinkedIn Profile** and **Follow LinkedIn Company** look the profile or page up on every run, so each run uses one lookup.
+
+### Prospecting actions
+
+These actions use the same **Send from** dropdown and rules as the ones above. A person is a LinkedIn profile URL or identifier, and a company a company page URL or identifier.
+
+| Action | What it does | Output |
+| --- | --- | --- |
+| **Enrich Person from LinkedIn** | Reads a profile: name, headline, location, current job and company, network distance. Emails and phone numbers only come for first-degree connections who share them. | Profile fields |
+| **Enrich Company from LinkedIn** | Reads a company page: description, website, industry, headcount, headquarters. | Company fields |
+| **Unfollow LinkedIn Person** | Unfollows a profile, and succeeds when it is not followed. | `status`: `unfollowed` or `notFollowing` |
+| **Remove LinkedIn Connection** | Removes a profile from the account's connections. | `removed` |
+| **Withdraw LinkedIn Connection Request** | Withdraws the pending request the account sent to a profile, and succeeds when there is none. | `status`: `withdrawn` or `noPendingRequest` |
+| **Send LinkedIn InMail** | Messages a profile outside the account's network. Uses the account's InMail credits, so it needs LinkedIn Premium. | `chatId` |
+| **Search LinkedIn People** | Searches people by keywords, name, job title, company and network distance. | `people`, `count`, `totalCount` |
+| **Search LinkedIn Companies** | Searches company pages by keywords. | `companies`, `count`, `totalCount` |
+| **Save to Sales Navigator Lead List** | Saves a profile to a lead list picked from a dropdown of the account's lists. Needs Sales Navigator. | `saved` |
+| **Save to Sales Navigator Account List** | Saves a company page to an account list picked from a dropdown of the account's lists. Needs Sales Navigator. | `saved` |
+
+Enrich, withdraw and company actions look the profile or page up on every run. A search uses one lookup per page of about 10 results, up to 50 results. All of these count against the account's daily limit.
 
 ## Development
 

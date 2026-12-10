@@ -51,7 +51,7 @@ describe('MCP role tools (integration)', () => {
     for (const { id } of leakedRoles) {
       await executeToolThroughMcp({
         toolName: 'delete_role',
-        toolArguments: { roleId: id },
+        toolArguments: { id },
       });
     }
     await revokeRoleWideAccessToChannelObjects();
@@ -124,7 +124,7 @@ describe('MCP role tools (integration)', () => {
 
     const renamed = await executeToolThroughMcp<RoleSummary>({
       toolName: 'update_role',
-      toolArguments: { roleId, update: { label: RENAMED_ROLE_LABEL } },
+      toolArguments: { id: roleId, label: RENAMED_ROLE_LABEL },
     });
 
     expect(renamed).toMatchObject({
@@ -135,7 +135,7 @@ describe('MCP role tools (integration)', () => {
 
     const deleted = await executeToolThroughMcp({
       toolName: 'delete_role',
-      toolArguments: { roleId },
+      toolArguments: { id: roleId },
     });
 
     expect(deleted).toEqual({

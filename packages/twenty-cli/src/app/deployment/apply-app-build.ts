@@ -57,6 +57,7 @@ export const applyAppBuild = async ({
   const upload: AppUploadProgress = {
     fileCount: 0,
     byteCount: 0,
+    unchangedFileCount: 0,
     hasCreatedTargets: false,
   };
   const canPrompt = isInteractionAllowed({ options, outputMode });

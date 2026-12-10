@@ -42,5 +42,6 @@ export type PageLayoutManifest = SyncableEntityOptions & {
   objectUniversalIdentifier?: string;
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier?: string;
   isFirstTabPinned?: boolean;
+  isFullWidth?: boolean;
   tabs?: PageLayoutTabManifest[];
 };

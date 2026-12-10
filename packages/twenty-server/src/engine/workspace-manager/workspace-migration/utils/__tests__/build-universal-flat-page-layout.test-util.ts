@@ -15,6 +15,7 @@ export const buildUniversalFlatPageLayout = ({
   type: PageLayoutType.RECORD_PAGE,
   isSystemSideEffect: false,
   isFirstTabPinned: false,
+  isFullWidth: true,
   objectMetadataUniversalIdentifier: null,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
     defaultTabUniversalIdentifier,

@@ -36,6 +36,7 @@ describe('dashboardChartFilterValuesComponentFamilySelector', () => {
         id: PAGE_LAYOUT_ID,
         type: PageLayoutType.DASHBOARD,
         applicationId: '',
+        isFullWidth: true,
         universalIdentifier: PAGE_LAYOUT_ID,
         isSystemSideEffect: false,
         createdAt: MOCKED_DATE,
