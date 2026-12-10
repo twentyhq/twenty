@@ -74,7 +74,7 @@ export const SettingsAdminServerAdmins = () => {
               <TableHeader>{t`Impersonation`}</TableHeader>
               <TableHeader />
             </TableRow>
-            <TableBody padding={`${themeCssVariables.spacing[2]} 0 0`}>
+            <TableBody>
               {serverAdmins.map((admin) => {
                 const adminLabel =
                   `${admin.firstName || ''} ${admin.lastName || ''}`.trim() ||

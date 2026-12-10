@@ -34,7 +34,7 @@ const StyledMcpIcon = styled(ModelContextProtocolLogo)`
 const StyledMcpSetupContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[8]};
+  gap: ${themeCssVariables.spacing[10]};
 `;
 
 const StyledCardsGrid = styled.div`
