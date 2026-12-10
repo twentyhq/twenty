@@ -75,11 +75,8 @@ export class WorkspaceFrontComponentDependenciesService {
         const canReuseBuild =
           isDefined(existingManifest) &&
           isDefined(existingManifest.typeReferencesChecksum) &&
-          AI_FRONT_COMPONENT_SHARED_DEPENDENCIES.every(
-            (specifier) =>
-              existingManifest.requestedSharedDependencies?.includes(
-                specifier,
-              ) ?? false,
+          AI_FRONT_COMPONENT_SHARED_DEPENDENCIES.every((specifier) =>
+            isDefined(existingManifest.exports[specifier]),
           ) &&
           existingManifest.checksum === dependencies.builtChecksum &&
           existingManifest.packageJsonChecksum ===
@@ -170,15 +167,12 @@ export class WorkspaceFrontComponentDependenciesService {
           );
         }
         const typeReferences = Buffer.from(result.typeReferences, 'base64');
-        const manifest: SharedDependenciesBuildManifest & {
-          requestedSharedDependencies: string[];
-        } = {
+        const manifest: SharedDependenciesBuildManifest = {
           typeReferencesChecksum: computeTypeReferencesChecksum(typeReferences),
           checksum: result.checksum,
           exports: result.exports,
           packageJsonChecksum: dependencies.packageJsonChecksum,
           yarnLockChecksum: dependencies.yarnLockChecksum,
-          requestedSharedDependencies: AI_FRONT_COMPONENT_SHARED_DEPENDENCIES,
         };
 
         await this.fileStorageService.writeFile({
@@ -248,8 +242,6 @@ export class WorkspaceFrontComponentDependenciesService {
           typeReferencesChecksum: z.string().optional(),
           packageJsonChecksum: z.string(),
           yarnLockChecksum: z.string().nullable(),
-          // Entry points the installed packages do not export are absent from exports, so the request is recorded too.
-          requestedSharedDependencies: z.array(z.string()).optional(),
         })
         .parse(JSON.parse((await streamToBuffer(stream)).toString()));
     } catch (error) {

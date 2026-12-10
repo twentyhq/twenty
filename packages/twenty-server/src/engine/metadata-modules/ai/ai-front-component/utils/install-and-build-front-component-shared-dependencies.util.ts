@@ -60,13 +60,12 @@ export const installAndBuildFrontComponentSharedDependencies = async ({
 
     return await buildFrontComponentSharedDependencies({
       resolveDirectory: directory,
-      dependencies: await getAiFrontComponentSharedDependencies({
+      dependencies: getAiFrontComponentSharedDependencies({
         declaredDependencies: dependencies ?? [],
         installedPackageNames: Object.keys({
           ...packageJsonContent.dependencies,
           ...packageJsonContent.devDependencies,
         }),
-        resolveDirectory: directory,
       }),
     });
   } finally {
