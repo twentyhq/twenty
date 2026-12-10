@@ -93,7 +93,7 @@ The workflow runs for the messages of every account connected in the workspace. 
 | Property | Value |
 |---|---|
 | `connectedAccountId`, `accountProfileUrl`, `accountProfileHandle` | The account, as in **LinkedIn Message Received** |
-| `personId` | The Person linked to the new connection, left out when nobody matches. Nobody is created |
+| `personId` | ID of the Person linked to the new connection, left out when nobody matches. Nobody is created |
 | `profileUrl` | LinkedIn profile URL of the new connection |
 | `handle` | LinkedIn handle of the new connection, such as `john-ternus` |
 | `name`, `firstName`, `lastName` | Name of the new connection |
@@ -108,7 +108,7 @@ The workflow runs for the messages of every account connected in the workspace. 
 | `connectedAccountId`, `accountProfileUrl`, `accountProfileHandle` | The account that sent the message, as in **LinkedIn Message Received** |
 | `messageId` | The Message record that was read |
 | `messageThreadId` | The conversation the message belongs to |
-| `readerPersonId` | The Person linked to the reader, left out when nobody matches |
+| `readerPersonId` | ID of the Person linked to the reader, left out when nobody matches |
 | `readerProfileUrl` | LinkedIn profile URL of the reader |
 | `readerHandle` | LinkedIn handle of the reader, such as `john-ternus` |
 | `readAt` | When the message was read |
