@@ -36,7 +36,7 @@ export const useSetChartDashboardDateFilterBinding = () => {
     const widgetId = store.get(pageLayoutEditingWidgetIdState);
 
     if (!isDefined(widgetId)) {
-      return;
+      return false;
     }
 
     const savedFilterIds = (
@@ -54,6 +54,8 @@ export const useSetChartDashboardDateFilterBinding = () => {
         label,
       }),
     }));
+
+    return true;
   };
 
   return { setChartDashboardDateFilterBinding };

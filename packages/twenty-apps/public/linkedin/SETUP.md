@@ -92,6 +92,25 @@ In **Send LinkedIn Message**, the recipient is a searchable dropdown too. It lis
 
 Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. A failed action fails its workflow step with the error message, and profile lookups count against the account's existing daily limit. A recipient is looked up once: later sends and follows to the same profile reuse the result. **Visit LinkedIn Profile** and **Follow LinkedIn Company** look the profile or page up on every run, so each run uses one lookup.
 
+### Prospecting actions
+
+These actions use the same **Send from** dropdown and rules as the ones above. A person is a LinkedIn profile URL or identifier, and a company a company page URL or identifier.
+
+| Action | What it does | Output |
+| --- | --- | --- |
+| **Enrich Person from LinkedIn** | Reads a profile: name, headline, location, current job and company, network distance. Emails and phone numbers only come for first-degree connections who share them. | Profile fields |
+| **Enrich Company from LinkedIn** | Reads a company page: description, website, industry, headcount, headquarters. | Company fields |
+| **Unfollow LinkedIn Person** | Unfollows a profile, and succeeds when it is not followed. | `status`: `unfollowed` or `notFollowing` |
+| **Remove LinkedIn Connection** | Removes a profile from the account's connections. | `removed` |
+| **Withdraw LinkedIn Connection Request** | Withdraws the pending request the account sent to a profile, and succeeds when there is none. | `status`: `withdrawn` or `noPendingRequest` |
+| **Send LinkedIn InMail** | Messages a profile outside the account's network. Uses the account's InMail credits, so it needs LinkedIn Premium. | `chatId` |
+| **Search LinkedIn People** | Searches people by keywords, name, job title, company and network distance. | `people`, `count`, `totalCount` |
+| **Search LinkedIn Companies** | Searches company pages by keywords. | `companies`, `count`, `totalCount` |
+| **Save to Sales Navigator Lead List** | Saves a profile to a lead list picked from a dropdown of the account's lists. Needs Sales Navigator. | `saved` |
+| **Save to Sales Navigator Account List** | Saves a company page to an account list picked from a dropdown of the account's lists. Needs Sales Navigator. | `saved` |
+
+Enrich, withdraw and company actions look the profile or page up on every run. A search uses one lookup per page of about 10 results, up to 50 results. All of these count against the account's daily limit.
+
 ## Development
 
 ```bash

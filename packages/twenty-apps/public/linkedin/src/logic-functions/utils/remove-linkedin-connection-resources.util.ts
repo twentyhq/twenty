@@ -37,7 +37,15 @@ export const removeLinkedinConnectionResources = async ({
   }
 
   await Promise.all(
-    (['settings', 'history-import', 'recipient-options'] as const).map((kind) =>
+    (
+      [
+        'settings',
+        'history-import',
+        'recipient-options',
+        'sales-lead-list-options',
+        'sales-account-list-options',
+      ] as const
+    ).map((kind) =>
       kv.delete(getLinkedinConnectionKvKey({ kind, connectedAccountId })),
     ),
   );
