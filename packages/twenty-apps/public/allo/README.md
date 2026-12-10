@@ -26,7 +26,7 @@ Calls are saved in the background, normally within seconds of Allo's delivery. A
 
 If Allo stops sending calls, because the webhook could not be set up, was deleted, or was turned off by Allo after 5 days of failed deliveries, or because Allo no longer accepts the key, the app's connections page says so. Use **Reconnect** there, with the same key or a new one, to set it up again.
 
-Removing the connection deletes the webhook in Allo. If Allo cannot be reached at that moment, the webhook stays in Allo: Twenty refuses its deliveries and Allo disables it after 5 days, or you can delete it in Allo under **Settings → Webhooks**.
+Removing the connection deletes the webhook in Allo, and so does uninstalling the app. If Allo cannot be reached at that moment, the webhook stays in Allo: Twenty refuses its deliveries and Allo disables it after 5 days, or you can delete it in Allo under **Settings → Webhooks**.
 
 ## Not yet
 
