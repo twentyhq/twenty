@@ -316,14 +316,14 @@ export class AgentChatThreadService {
 
     const workspaceId = authContext.workspace.id;
     const { workspaceMemberId } = authContext;
-    const unownedThreadCriteria = { workspaceMemberId: IsNull() };
+    const unassignedThreadCriteria = { workspaceMemberId: IsNull() };
 
     const isRuleAccessEnabled =
       await this.threadAccessService.isRuleAccessEnabled(workspaceId);
 
     const threadsBefore = await this.threadRepository.find(workspaceId, {
       where: [
-        { id: In(threadIds), ...unownedThreadCriteria },
+        { id: In(threadIds), ...unassignedThreadCriteria },
         ...(isRuleAccessEnabled
           ? [{ id: In(threadIds), workspaceMemberId, lastActivityAt: IsNull() }]
           : []),
@@ -337,38 +337,20 @@ export class AgentChatThreadService {
     const participantObjectMetadata =
       await this.sharingService.getParticipantObjectMetadata(workspaceId);
 
-    const ownerCriteria = {
-      id: In(threadsBefore.map(({ id }) => id)),
-      ...unownedThreadCriteria,
-    };
-    const { generatedMaps: threadsAssignedToCreator } =
+    const { generatedMaps: assignedThreads } =
       await this.threadRepository.update(
         workspaceId,
-        { ...ownerCriteria, assigneeId: IsNull() },
-        { workspaceMemberId, assigneeId: workspaceMemberId },
+        {
+          id: In(threadsBefore.map(({ id }) => id)),
+          ...unassignedThreadCriteria,
+        },
+        { workspaceMemberId },
       );
-    const { generatedMaps: threadsKeepingTheirAssignee } =
-      await this.threadRepository.update(workspaceId, ownerCriteria, {
-        workspaceMemberId,
-      });
-    const assignedThreads = [
-      ...threadsAssignedToCreator,
-      ...threadsKeepingTheirAssignee,
-    ];
-    const ownedThreadIds = threadsBefore
-      .filter((thread) => thread.workspaceMemberId === workspaceMemberId)
-      .map(({ id }) => id);
-
-    if (isNonEmptyArray(ownedThreadIds)) {
-      await this.threadRepository.update(
-        workspaceId,
-        { id: In(ownedThreadIds), workspaceMemberId, assigneeId: IsNull() },
-        { assigneeId: workspaceMemberId },
-      );
-    }
 
     const assignedThreadIds: string[] = [
-      ...ownedThreadIds,
+      ...threadsBefore
+        .filter((thread) => thread.workspaceMemberId === workspaceMemberId)
+        .map(({ id }) => id),
       ...assignedThreads.map(({ id }) => id),
     ];
 

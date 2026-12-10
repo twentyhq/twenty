@@ -199,6 +199,30 @@ describe('Record API chat creation initializes personal inbox state', () => {
     });
   });
 
+  it('leaves unassigned an unowned chat with activity that the record API gives its creator', async () => {
+    const threadId = context.registerThread();
+
+    await global.testDataSource.query(
+      `INSERT INTO "${context.schema}"."inboxThread" (id, title, "lastActivityAt") VALUES ($1, 'Active', now())`,
+      [threadId],
+    );
+
+    const authContext = await context.sharingService.getAuthContextOrThrow({
+      workspaceId: context.workspaceId,
+      workspaceMemberId: context.workspaceMemberId,
+    });
+
+    await context.threadService.assignCreatedThreadsToCreator({
+      authContext,
+      threadIds: [threadId],
+    });
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: null,
+    });
+  });
+
   it('assigns a chat created already owned by its creator under the chat rule flag', async () => {
     const threadId = context.registerThread();
 
