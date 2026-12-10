@@ -75,6 +75,8 @@ import { getSettingsMenuItemDisplayTitle } from '~/pages/settings/applications/u
 import { useLingui } from '@lingui/react/macro';
 
 import { SettingsApplicationAccessTab } from '@/settings/applications/access/components/SettingsApplicationAccessTab';
+import { useApplicationAccessDraft } from '@/settings/applications/access/hooks/useApplicationAccessDraft';
+import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
@@ -216,6 +218,8 @@ export const SettingsApplicationDetails = () => {
       saveApplicationVariables,
     });
 
+  const accessDraft = useApplicationAccessDraft(application);
+
   const hasAccessTab =
     isApplicationGrantApprovalEnabled &&
     canManageRoles &&
@@ -352,7 +356,12 @@ export const SettingsApplicationDetails = () => {
           />
         );
       case SETTINGS_ACCESS_TAB_ID:
-        return <SettingsApplicationAccessTab application={application} />;
+        return (
+          <SettingsApplicationAccessTab
+            application={application}
+            accessDraft={accessDraft}
+          />
+        );
       case SETTINGS_VARIABLES_TAB_ID:
         return (
           <SettingsApplicationDetailVariablesTab
@@ -418,7 +427,16 @@ export const SettingsApplicationDetails = () => {
         tabListComponentInstanceId={APPLICATION_DETAIL_ID}
         tabListAriaLabel={t`Application details`}
         actionButton={
-          activeTabId === SETTINGS_VARIABLES_TAB_ID ? (
+          activeTabId === SETTINGS_ACCESS_TAB_ID ? (
+            accessDraft.isEditable &&
+            accessDraft.hasUnsavedChanges && (
+              <SaveAndCancelButtons
+                onSave={accessDraft.save}
+                onCancel={accessDraft.cancel}
+                isLoading={accessDraft.isSaving}
+              />
+            )
+          ) : activeTabId === SETTINGS_VARIABLES_TAB_ID ? (
             <Button
               startIcon={<IconDeviceFloppy />}
               variant="solid"
