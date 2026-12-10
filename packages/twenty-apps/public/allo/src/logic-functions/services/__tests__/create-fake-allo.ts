@@ -1,12 +1,25 @@
+import { isArray, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
+
+import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 
 type FakeAlloApiKey = {
   scopes: string[];
   team: { id: string; name?: string } | null;
 };
 
-type FakeAlloAnswer = () => Response | Promise<Response>;
+export type FakeAlloWebhook = {
+  id: string;
+  url: string;
+  topics?: string[];
+  enabled: boolean;
+  signing_secret: string | null;
+};
 
+type FakeAlloAnswer = () =>
+  Response | undefined | Promise<Response | undefined>;
+
+const WEBHOOKS_PATH = '/v2/api/webhooks';
 const API_KEY_PREFIX = 'Api-Key ';
 
 const jsonResponse = ({
@@ -24,45 +37,146 @@ const jsonResponse = ({
 const errorResponse = ({ status, code }: { status: number; code: string }) =>
   jsonResponse({ body: { error: { code } }, status });
 
+const parseWebhookRequestOrThrow = (
+  body: RequestInit['body'],
+): { url: string; topics: string[] } => {
+  const request: unknown = JSON.parse(String(body));
+
+  if (
+    !isJsonRecord(request) ||
+    !isString(request.url) ||
+    !isArray(request.topics)
+  ) {
+    throw new Error('The fake Allo expects a url and topics');
+  }
+
+  return { url: request.url, topics: request.topics.filter(isString) };
+};
+
 export const createFakeAllo = () => {
   const apiKeys = new Map<string, FakeAlloApiKey>();
   const answers = new Map<string, FakeAlloAnswer>();
+  const webhooks = new Map<string, FakeAlloWebhook>();
+  const created = { count: 0 };
 
-  const fetch = async (
-    input: string | URL | Request,
-    init?: RequestInit,
-  ): Promise<Response> => {
-    const url = new URL(input instanceof Request ? input.url : input);
-    const method = init?.method ?? 'GET';
-    const answer = answers.get(`${method} ${url.pathname}`);
-
-    if (isDefined(answer)) {
-      return answer();
+  const findApiKey = (
+    authorization: string | null,
+  ): FakeAlloApiKey | undefined => {
+    if (!authorization?.startsWith(API_KEY_PREFIX)) {
+      return undefined;
     }
 
-    const authorization = new Headers(init?.headers).get('Authorization') ?? '';
-    const apiKey = authorization.startsWith(API_KEY_PREFIX)
-      ? apiKeys.get(authorization.slice(API_KEY_PREFIX.length))
-      : undefined;
+    return apiKeys.get(authorization.slice(API_KEY_PREFIX.length));
+  };
 
-    if (!isDefined(apiKey)) {
-      return errorResponse({ status: 401, code: 'API_KEY_INVALID' });
+  const findWebhook = (path: string): FakeAlloWebhook | undefined => {
+    const webhookId = new RegExp(`^${WEBHOOKS_PATH}/([^/]+)$`).exec(path)?.[1];
+
+    if (!isDefined(webhookId)) {
+      return undefined;
     }
 
-    if (method === 'GET' && url.pathname === '/v2/api/me') {
+    return webhooks.get(decodeURIComponent(webhookId));
+  };
+
+  const createWebhookOrThrow = (body: RequestInit['body']): Response => {
+    created.count += 1;
+
+    const webhook = {
+      ...parseWebhookRequestOrThrow(body),
+      id: `ep_created_${created.count}`,
+      enabled: true,
+      signing_secret: `whsec_created_${created.count}`,
+    };
+
+    webhooks.set(webhook.id, webhook);
+
+    return jsonResponse({ body: { data: webhook }, status: 201 });
+  };
+
+  const answerAuthorizedOrThrow = ({
+    route,
+    path,
+    body,
+    apiKey,
+  }: {
+    route: string;
+    path: string;
+    body: RequestInit['body'];
+    apiKey: FakeAlloApiKey;
+  }): Response => {
+    if (route === 'GET /v2/api/me') {
       return jsonResponse({
         body: { data: { api_key_id: 'api-key-1', ...apiKey } },
       });
     }
 
-    return errorResponse({ status: 404, code: 'NOT_FOUND' });
+    if (route === `GET ${WEBHOOKS_PATH}`) {
+      return jsonResponse({
+        body: {
+          data: [...webhooks.values()].map(
+            ({ signing_secret: _secret, ...listed }) => listed,
+          ),
+        },
+      });
+    }
+
+    if (route === `POST ${WEBHOOKS_PATH}`) {
+      return createWebhookOrThrow(body);
+    }
+
+    const webhook = findWebhook(path);
+
+    if (!isDefined(webhook)) {
+      return errorResponse({ status: 404, code: 'NOT_FOUND' });
+    }
+
+    if (route.startsWith('DELETE ')) {
+      webhooks.delete(webhook.id);
+
+      return new Response(null, { status: 204 });
+    }
+
+    return jsonResponse({ body: { data: webhook } });
+  };
+
+  const fetchOrThrow = async (
+    input: string | URL | Request,
+    init?: RequestInit,
+  ): Promise<Response> => {
+    const { pathname } = new URL(input instanceof Request ? input.url : input);
+    const route = `${init?.method ?? 'GET'} ${pathname}`;
+    const answered = await answers.get(route)?.();
+
+    if (isDefined(answered)) {
+      return answered;
+    }
+
+    const apiKey = findApiKey(new Headers(init?.headers).get('Authorization'));
+
+    if (!isDefined(apiKey)) {
+      return errorResponse({ status: 401, code: 'API_KEY_INVALID' });
+    }
+
+    return answerAuthorizedOrThrow({
+      route,
+      path: pathname,
+      body: init?.body,
+      apiKey,
+    });
   };
 
   return {
-    fetch,
+    fetch: fetchOrThrow,
     addApiKey: ({ apiKey, ...info }: FakeAlloApiKey & { apiKey: string }) => {
       apiKeys.set(apiKey, info);
     },
+    addWebhooks: (webhooksToAdd: FakeAlloWebhook[]) => {
+      for (const webhook of webhooksToAdd) {
+        webhooks.set(webhook.id, webhook);
+      }
+    },
+    listWebhooks: () => [...webhooks.values()],
     answer: ({
       method,
       path,

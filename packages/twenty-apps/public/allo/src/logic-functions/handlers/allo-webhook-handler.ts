@@ -1,41 +1,47 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { type RoutePayload } from 'twenty-sdk/define';
-import { kv, Response } from 'twenty-sdk/logic-function';
+import { Response } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
 import {
   AlloCallSyncService,
   type AlloCallSyncResult,
 } from 'src/logic-functions/services/allo-call-sync.service';
-import { getAlloWebhookRegistrationKey } from 'src/logic-functions/utils/get-allo-webhook-registration-key.util';
+import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
 import { parseAlloWebhookEvent } from 'src/logic-functions/utils/parse-allo-webhook-event.util';
-import { parseAlloWebhookRegistration } from 'src/logic-functions/utils/parse-allo-webhook-registration.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 import { verifyStandardWebhookSignature } from 'src/logic-functions/utils/verify-standard-webhook-signature.util';
-
-const CONNECTION_QUERY_PARAMETER = 'connectionId';
 
 type AlloWebhookResult =
   | ({ success: true; callId: string } & AlloCallSyncResult)
   | { success: true; skipped: true; topic: string }
   | Response;
 
+const buildUnknownConnectionResponse = (): Response =>
+  new Response(
+    { error: 'Unknown or removed Allo connection' },
+    { status: 410 },
+  );
+
 const handleAlloDeliveryOrThrow = async (
   routePayload: RoutePayload<unknown>,
 ): Promise<AlloWebhookResult> => {
   const connectedAccountId =
-    routePayload.queryStringParameters?.[CONNECTION_QUERY_PARAMETER];
-  const registration = isNonEmptyString(connectedAccountId)
-    ? parseAlloWebhookRegistration(
-        await kv.get(getAlloWebhookRegistrationKey(connectedAccountId)),
-      )
-    : null;
+    routePayload.queryStringParameters?.[
+      ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER
+    ];
 
-  if (!isNonEmptyString(connectedAccountId) || !isDefined(registration)) {
-    return new Response(
-      { error: 'Unknown or removed Allo connection' },
-      { status: 410 },
-    );
+  if (!isNonEmptyString(connectedAccountId)) {
+    return buildUnknownConnectionResponse();
+  }
+
+  const registration = await new AlloWebhookRegistrationService(
+    connectedAccountId,
+  ).findRegistrationOrThrow();
+
+  if (!isDefined(registration)) {
+    return buildUnknownConnectionResponse();
   }
 
   const { rawBody, headers } = routePayload;
