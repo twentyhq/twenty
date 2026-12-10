@@ -3,9 +3,12 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { useCallback } from 'react';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
-export const useUpdateDraftDashboardDateFilter = () => {
+export const useUpdateDraftDashboardDateFilter = (
+  pageLayoutIdFromProps?: string,
+) => {
   const setPageLayoutDraft = useSetAtomComponentState(
     pageLayoutDraftComponentState,
+    pageLayoutIdFromProps,
   );
 
   const updateDraftDashboardDateFilter = useCallback(
@@ -14,7 +17,7 @@ export const useUpdateDraftDashboardDateFilter = () => {
       edit,
     }: {
       filterId: string;
-      edit: Pick<PageLayoutFilter, 'defaultValue'>;
+      edit: Partial<Pick<PageLayoutFilter, 'defaultValue' | 'label'>>;
     }) => {
       setPageLayoutDraft((draft) => ({
         ...draft,

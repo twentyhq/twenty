@@ -689,6 +689,11 @@ msgstr "{applicationName} دیگر نمی‌تواند به حساب {memberName
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} دیگر نمی‌تواند به حساب شما دسترسی داشته باشد"
 
+#. js-lingui-id: kTY4Gc
+#: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
+msgid "{applicationName} trigger"
+msgstr ""
+
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"
@@ -10036,6 +10041,12 @@ msgstr "داشبورد"
 msgid "Dashboard duplicated successfully"
 msgstr "داشبورد با موفقیت تکثیر شد"
 
+#. js-lingui-id: yqvwJp
+#: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
+#: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
+msgid "Dashboard filter"
+msgstr ""
+
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19159,6 +19170,11 @@ msgstr "تابع منطقی"
 msgid "Logic function"
 msgstr "تابع منطقی"
 
+#. js-lingui-id: dsUzXX
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Logic function egress proxy"
+msgstr "پروکسی خروجی تابع منطقی"
+
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Logic function runs across every install in this period"
@@ -21454,6 +21470,11 @@ msgstr "بدون شرط"
 #: src/modules/settings/admin-panel/config-variables/components/SettingsAdminConfigVariables.tsx
 msgid "No config variables match your current filters. Try adjusting your filters or search criteria."
 msgstr "هیچ متغیر پیکربندی با فیلترهای فعلی شما مطابقت ندارد. فیلترها یا معیارهای جستجوی خود را تنظیم کنید."
+
+#. js-lingui-id: VWIT0z
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
+msgid "No connected widgets"
+msgstr ""
 
 #. js-lingui-id: zsslJv
 #: src/modules/activities/emails/components/CampaignSentPreview.tsx
@@ -28792,6 +28813,11 @@ msgstr "ارسال ایمیل آزمایشی"
 msgid "Send Test Email"
 msgstr "ارسال ایمیل آزمایشی"
 
+#. js-lingui-id: rzmUYS
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
+msgstr "توابع منطقی برنامه‌هایی را که میزبان‌های خروجی را اعلام می‌کنند، از طریق پروکسی خروجی ارسال کنید؛ این پروکسی هر اجرا را فقط به همان میزبان‌ها متصل می‌کند."
+
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
 msgid "Send to Inbox"
@@ -34604,6 +34630,8 @@ msgstr "در سراسر رابط برای شما استفاده می‌شود"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
 msgid "Used by"
 msgstr "استفاده‌شده توسط"
 

@@ -6,7 +6,6 @@ import { recordGroupDefinitionFamilyState } from '@/object-record/record-group/s
 import { recordGroupIdsComponentState } from '@/object-record/record-group/states/recordGroupIdsComponentState';
 import { type RecordGroupDefinition } from '@/object-record/record-group/types/RecordGroupDefinition';
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { type ViewGroup } from '@/views/types/ViewGroup';
 import { mapViewGroupsToRecordGroupDefinitions } from '@/views/utils/mapViewGroupsToRecordGroupDefinitions';
 import { useCallback } from 'react';
@@ -101,25 +100,16 @@ export const useSetRecordGroups = () => {
 
   const setRecordGroupsFromViewGroups = useCallback(
     ({
-      viewId,
       mainGroupByFieldMetadataId,
       viewGroups,
       objectMetadataItem,
-      recordIndexId: recordIndexIdFromOptions,
+      recordIndexId,
     }: {
-      viewId: string;
       mainGroupByFieldMetadataId: string;
       viewGroups: ViewGroup[];
       objectMetadataItem: EnrichedObjectMetadataItem;
-      recordIndexId?: string;
+      recordIndexId: string;
     }) => {
-      const recordIndexId =
-        recordIndexIdFromOptions ??
-        getRecordIndexIdFromObjectNamePluralAndViewId(
-          objectMetadataItem.namePlural,
-          viewId,
-        );
-
       const newGroupDefinitions = mapViewGroupsToRecordGroupDefinitions({
         mainGroupByFieldMetadataId,
         objectMetadataItem,
