@@ -1,6 +1,7 @@
 import { assertUnreachable } from 'twenty-shared/utils';
 
 import { type AgentChatTurnOutcome } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-turn-outcome.type';
+import { AGENT_TURN_CONTENT_FILTERED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-content-filtered-error.constant';
 import { AGENT_TURN_CREDITS_EXHAUSTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-credits-exhausted-error.constant';
 import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { AGENT_TURN_USER_CREDITS_EXHAUSTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-user-credits-exhausted-error.constant';
@@ -21,10 +22,7 @@ const FAILURE_ERRORS: Record<
   credits_exhausted: AGENT_TURN_CREDITS_EXHAUSTED_ERROR,
   user_credits_exhausted: AGENT_TURN_USER_CREDITS_EXHAUSTED_ERROR,
   interrupted: AGENT_TURN_INTERRUPTED_ERROR,
-  content_filtered: {
-    code: 'CONTENT_FILTERED',
-    message: 'The model provider declined to answer.',
-  },
+  content_filtered: AGENT_TURN_CONTENT_FILTERED_ERROR,
 };
 
 export const mapAgentChatTurnOutcomeToTurnStatus = (
