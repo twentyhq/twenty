@@ -1250,6 +1250,9 @@ export default {
             "requestedIframeMediaPermissions": [
                 343
             ],
+            "requestedPermissions": [
+                94
+            ],
             "requestedRoleId": [
                 610
             ],
@@ -11296,6 +11299,9 @@ export default {
         },
         "ObjectOpenRecordIn": {},
         "ObjectPermission": {
+            "canCreateObjectRecords": [
+                1
+            ],
             "canDestroyObjectRecords": [
                 1
             ],
@@ -11331,6 +11337,9 @@ export default {
             ]
         },
         "ObjectPermissionInput": {
+            "canCreateObjectRecords": [
+                1
+            ],
             "canDestroyObjectRecords": [
                 1
             ],
@@ -13760,6 +13769,9 @@ export default {
                 1
             ],
             "canBeAssignedToUsers": [
+                1
+            ],
+            "canCreateAllObjectRecords": [
                 1
             ],
             "canDestroyAllObjectRecords": [
@@ -16229,6 +16241,9 @@ export default {
                 1
             ],
             "canBeAssignedToUsers": [
+                1
+            ],
+            "canCreateAllObjectRecords": [
                 1
             ],
             "canDestroyAllObjectRecords": [

@@ -575,6 +575,7 @@ type Application {
   pendingPermissions: ApplicationPendingPermissions
   primaryPublicDomainId: UUID
   requestedIframeMediaPermissions: [IframeMediaPermission!]!
+  requestedPermissions: ApplicationPendingPermissions
   requestedRoleId: UUID
   runHealthCheckOnUserPreferences: Boolean!
   settingsCustomTabFrontComponentId: UUID
@@ -4265,6 +4266,7 @@ enum ObjectOpenRecordIn {
 }
 
 type ObjectPermission {
+  canCreateObjectRecords: Boolean
   canDestroyObjectRecords: Boolean
   canReadObjectRecords: Boolean
   canSoftDeleteObjectRecords: Boolean
@@ -4278,6 +4280,7 @@ type ObjectPermission {
 }
 
 input ObjectPermissionInput {
+  canCreateObjectRecords: Boolean
   canDestroyObjectRecords: Boolean
   canReadObjectRecords: Boolean
   canSoftDeleteObjectRecords: Boolean
@@ -5054,6 +5057,7 @@ type Role {
   canBeAssignedToAgents: Boolean!
   canBeAssignedToApiKeys: Boolean!
   canBeAssignedToUsers: Boolean!
+  canCreateAllObjectRecords: Boolean
   canDestroyAllObjectRecords: Boolean!
   canReadAllObjectRecords: Boolean!
   canSoftDeleteAllObjectRecords: Boolean!
@@ -6132,6 +6136,7 @@ input UpdateRolePayload {
   canBeAssignedToAgents: Boolean
   canBeAssignedToApiKeys: Boolean
   canBeAssignedToUsers: Boolean
+  canCreateAllObjectRecords: Boolean
   canDestroyAllObjectRecords: Boolean
   canReadAllObjectRecords: Boolean
   canSoftDeleteAllObjectRecords: Boolean

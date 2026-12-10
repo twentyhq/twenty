@@ -56,7 +56,8 @@ export const getApplicationAccess = ({
   return {
     allObjects: {
       granted: buildValues(
-        (column) => grantRole[APPLICATION_ACCESS_COLUMN_KEYS[column].role],
+        (column) =>
+          grantRole[APPLICATION_ACCESS_COLUMN_KEYS[column].role] ?? false,
       ),
       requested: requestedAllObjects,
     },
@@ -77,7 +78,9 @@ export const getApplicationAccess = ({
           (column) =>
             objectPermission?.[
               APPLICATION_ACCESS_COLUMN_KEYS[column].objectPermission
-            ] ?? grantRole[APPLICATION_ACCESS_COLUMN_KEYS[column].role],
+            ] ??
+            grantRole[APPLICATION_ACCESS_COLUMN_KEYS[column].role] ??
+            false,
         ),
         requested: buildValues((column) =>
           isDefined(requestedObject)

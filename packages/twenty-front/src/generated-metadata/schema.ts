@@ -615,6 +615,7 @@ export type Application = {
   pendingPermissions?: Maybe<ApplicationPendingPermissions>;
   primaryPublicDomainId?: Maybe<Scalars['UUID']['output']>;
   requestedIframeMediaPermissions: Array<IframeMediaPermission>;
+  requestedPermissions?: Maybe<ApplicationPendingPermissions>;
   requestedRoleId?: Maybe<Scalars['UUID']['output']>;
   runHealthCheckOnUserPreferences: Scalars['Boolean']['output'];
   settingsCustomTabFrontComponentId?: Maybe<Scalars['UUID']['output']>;
@@ -6109,6 +6110,7 @@ export enum ObjectOpenRecordIn {
 
 export type ObjectPermission = {
   __typename?: 'ObjectPermission';
+  canCreateObjectRecords?: Maybe<Scalars['Boolean']['output']>;
   canDestroyObjectRecords?: Maybe<Scalars['Boolean']['output']>;
   canReadObjectRecords?: Maybe<Scalars['Boolean']['output']>;
   canSoftDeleteObjectRecords?: Maybe<Scalars['Boolean']['output']>;
@@ -6123,6 +6125,7 @@ export type ObjectPermission = {
 };
 
 export type ObjectPermissionInput = {
+  canCreateObjectRecords?: InputMaybe<Scalars['Boolean']['input']>;
   canDestroyObjectRecords?: InputMaybe<Scalars['Boolean']['input']>;
   canReadObjectRecords?: InputMaybe<Scalars['Boolean']['input']>;
   canSoftDeleteObjectRecords?: InputMaybe<Scalars['Boolean']['input']>;
@@ -7508,6 +7511,7 @@ export type Role = {
   canBeAssignedToAgents: Scalars['Boolean']['output'];
   canBeAssignedToApiKeys: Scalars['Boolean']['output'];
   canBeAssignedToUsers: Scalars['Boolean']['output'];
+  canCreateAllObjectRecords?: Maybe<Scalars['Boolean']['output']>;
   canDestroyAllObjectRecords: Scalars['Boolean']['output'];
   canReadAllObjectRecords: Scalars['Boolean']['output'];
   canSoftDeleteAllObjectRecords: Scalars['Boolean']['output'];
@@ -8664,6 +8668,7 @@ export type UpdateRolePayload = {
   canBeAssignedToAgents?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToApiKeys?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToUsers?: InputMaybe<Scalars['Boolean']['input']>;
+  canCreateAllObjectRecords?: InputMaybe<Scalars['Boolean']['input']>;
   canDestroyAllObjectRecords?: InputMaybe<Scalars['Boolean']['input']>;
   canReadAllObjectRecords?: InputMaybe<Scalars['Boolean']['input']>;
   canSoftDeleteAllObjectRecords?: InputMaybe<Scalars['Boolean']['input']>;

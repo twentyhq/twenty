@@ -84,8 +84,8 @@ export class RoleDTO {
   @Field({ nullable: false })
   canReadAllObjectRecords: boolean;
 
-  @Field({ nullable: false })
-  canCreateAllObjectRecords: boolean;
+  @Field(() => Boolean, { nullable: true })
+  canCreateAllObjectRecords?: boolean;
 
   @Field({ nullable: false })
   canUpdateAllObjectRecords: boolean;

@@ -445,6 +445,7 @@ export interface Application {
     pendingPermissions?: ApplicationPendingPermissions
     primaryPublicDomainId?: Scalars['UUID']
     requestedIframeMediaPermissions: IframeMediaPermission[]
+    requestedPermissions?: ApplicationPendingPermissions
     requestedRoleId?: Scalars['UUID']
     runHealthCheckOnUserPreferences: Scalars['Boolean']
     settingsCustomTabFrontComponentId?: Scalars['UUID']
@@ -3089,6 +3090,7 @@ export interface ObjectMetadataCommandMenuItemPayload {
 export type ObjectOpenRecordIn = 'RECORD_PAGE' | 'SIDE_PANEL' | 'SPLIT_VIEW' | 'USER_CHOICE'
 
 export interface ObjectPermission {
+    canCreateObjectRecords?: Scalars['Boolean']
     canDestroyObjectRecords?: Scalars['Boolean']
     canReadObjectRecords?: Scalars['Boolean']
     canSoftDeleteObjectRecords?: Scalars['Boolean']
@@ -3768,6 +3770,7 @@ export interface Role {
     canBeAssignedToAgents: Scalars['Boolean']
     canBeAssignedToApiKeys: Scalars['Boolean']
     canBeAssignedToUsers: Scalars['Boolean']
+    canCreateAllObjectRecords?: Scalars['Boolean']
     canDestroyAllObjectRecords: Scalars['Boolean']
     canReadAllObjectRecords: Scalars['Boolean']
     canSoftDeleteAllObjectRecords: Scalars['Boolean']
@@ -5365,6 +5368,7 @@ export interface ApplicationGenqlSelection{
     pendingPermissions?: ApplicationPendingPermissionsGenqlSelection
     primaryPublicDomainId?: boolean | number
     requestedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
+    requestedPermissions?: ApplicationPendingPermissionsGenqlSelection
     requestedRoleId?: boolean | number
     runHealthCheckOnUserPreferences?: boolean | number
     settingsCustomTabFrontComponentId?: boolean | number
@@ -8329,6 +8333,7 @@ export interface ObjectMetadataCommandMenuItemPayloadGenqlSelection{
 }
 
 export interface ObjectPermissionGenqlSelection{
+    canCreateObjectRecords?: boolean | number
     canDestroyObjectRecords?: boolean | number
     canReadObjectRecords?: boolean | number
     canSoftDeleteObjectRecords?: boolean | number
@@ -8344,7 +8349,7 @@ export interface ObjectPermissionGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface ObjectPermissionInput {canDestroyObjectRecords?: (Scalars['Boolean'] | null),canReadObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteObjectRecords?: (Scalars['Boolean'] | null),canUpdateObjectRecords?: (Scalars['Boolean'] | null),objectMetadataId: Scalars['UUID']}
+export interface ObjectPermissionInput {canCreateObjectRecords?: (Scalars['Boolean'] | null),canDestroyObjectRecords?: (Scalars['Boolean'] | null),canReadObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteObjectRecords?: (Scalars['Boolean'] | null),canUpdateObjectRecords?: (Scalars['Boolean'] | null),objectMetadataId: Scalars['UUID']}
 
 export interface ObjectRecordCountGenqlSelection{
     objectNamePlural?: boolean | number
@@ -9067,6 +9072,7 @@ export interface RoleGenqlSelection{
     canBeAssignedToAgents?: boolean | number
     canBeAssignedToApiKeys?: boolean | number
     canBeAssignedToUsers?: boolean | number
+    canCreateAllObjectRecords?: boolean | number
     canDestroyAllObjectRecords?: boolean | number
     canReadAllObjectRecords?: boolean | number
     canSoftDeleteAllObjectRecords?: boolean | number
@@ -9732,7 +9738,7 @@ export interface UpdateRoleInput {
 /** The id of the role to update */
 id: Scalars['UUID'],update: UpdateRolePayload}
 
-export interface UpdateRolePayload {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),label?: (Scalars['String'] | null)}
+export interface UpdateRolePayload {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canCreateAllObjectRecords?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),label?: (Scalars['String'] | null)}
 
 export interface UpdateSkillInput {content?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),name?: (Scalars['String'] | null)}
 
