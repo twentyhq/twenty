@@ -24,7 +24,6 @@ const jsonResponse = ({
 const errorResponse = ({ status, code }: { status: number; code: string }) =>
   jsonResponse({ body: { error: { code } }, status });
 
-// Answers like Allo's public API, from the key and the request alone
 export const createFakeAllo = () => {
   const apiKeys = new Map<string, FakeAlloApiKey>();
   const answers = new Map<string, FakeAlloAnswer>();

@@ -1,6 +1,7 @@
 import { isArray, isNonEmptyString, isString } from '@sniptt/guards';
 
 import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
+import { AlloInvalidResponseError } from 'src/logic-functions/types/allo-invalid-response-error';
 import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 
@@ -9,9 +10,11 @@ type AlloRequest = {
   path: string;
 };
 
+type AlloTeam = { id: string; name: string | null };
+
 type AlloApiKeyInfo = {
   scopes: string[];
-  team: { id: string; name: string | null } | null;
+  team: AlloTeam | null;
 };
 
 const ALLO_API_BASE_URL = 'https://api.withallo.com';
@@ -46,8 +49,15 @@ const readErrorCode = (errorBody: unknown): string | null => {
   return isNonEmptyString(code) ? code : null;
 };
 
-const throwInvalidResponse = ({ method, path }: AlloRequest): never => {
-  throw new Error(`Allo ${method} ${path} returned an unexpected response`);
+const readTeamOrNull = (team: unknown): AlloTeam | null => {
+  if (!isJsonRecord(team) || !isNonEmptyString(team.id)) {
+    return null;
+  }
+
+  return {
+    id: team.id,
+    name: isNonEmptyString(team.name) ? team.name : null,
+  };
 };
 
 export class AlloApiService {
@@ -58,20 +68,12 @@ export class AlloApiService {
     const data = await this.requestDataOrThrow(request);
 
     if (!isJsonRecord(data) || !isArray(data.scopes)) {
-      return throwInvalidResponse(request);
+      throw new AlloInvalidResponseError(request);
     }
-
-    const { team } = data;
 
     return {
       scopes: data.scopes.filter(isString),
-      team:
-        isJsonRecord(team) && isNonEmptyString(team.id)
-          ? {
-              id: team.id,
-              name: isNonEmptyString(team.name) ? team.name : null,
-            }
-          : null,
+      team: readTeamOrNull(data.team),
     };
   }
 
@@ -104,6 +106,10 @@ export class AlloApiService {
 
     const body = await readJsonOrNull({ response, request });
 
-    return isJsonRecord(body) ? body.data : undefined;
+    if (!isJsonRecord(body)) {
+      throw new AlloInvalidResponseError(request);
+    }
+
+    return body.data;
   }
 }
