@@ -32,6 +32,7 @@ describe('communication targets after initial company assignment', () => {
   let otherCompanyId: string;
   let messageThreadId: string;
   let calendarEventId: string;
+  let callId: string;
   const fixtures: { objectName: string; id: string }[] = [];
 
   const create = async (objectName: string, input: object) => {
@@ -63,7 +64,6 @@ describe('communication targets after initial company assignment', () => {
 
   const findTargets = async (
     objectName: 'messageThreadTarget' | 'calendarEventTarget' | 'callTarget',
-    callId?: string,
   ): Promise<Target[]> => {
     const { parentField, parentId } = {
       messageThreadTarget: {
@@ -193,7 +193,7 @@ describe('communication targets after initial company assignment', () => {
   });
 
   it('links existing calls when the first company is assigned', async () => {
-    const callId = await create('call', {
+    callId = await create('call', {
       title: 'Initial company attribution',
       direction: 'INBOUND',
       status: 'ANSWERED',
@@ -208,7 +208,7 @@ describe('communication targets after initial company assignment', () => {
     await waitForAllJobsToFinish();
     await updateCompany(companyId);
 
-    const targets = await findTargets('callTarget', callId);
+    const targets = await findTargets('callTarget');
 
     expect(targets).toEqual(
       expect.arrayContaining([

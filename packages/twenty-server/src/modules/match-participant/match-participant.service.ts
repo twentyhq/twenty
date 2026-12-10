@@ -323,7 +323,6 @@ export class MatchParticipantService<
     );
   }
 
-  // participants whose handle is one of the person's values before or after the change, on the given channels if any
   public async matchParticipantsForPersonHandles({
     objectMetadataName,
     personHandleField,
