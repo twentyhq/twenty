@@ -77,6 +77,17 @@ describe('permissionGraphqlApiExceptionHandler', () => {
     );
   });
 
+  it('should throw NotFoundError for WORKSPACE_MEMBER_NOT_FOUND', () => {
+    const exception = new PermissionsException(
+      'Workspace member not found',
+      PermissionsExceptionCode.WORKSPACE_MEMBER_NOT_FOUND,
+    );
+
+    expect(() => permissionGraphqlApiExceptionHandler(exception)).toThrow(
+      NotFoundError,
+    );
+  });
+
   it('should rethrow exception for METHOD_NOT_ALLOWED', () => {
     const exception = new PermissionsException(
       'Method not allowed',

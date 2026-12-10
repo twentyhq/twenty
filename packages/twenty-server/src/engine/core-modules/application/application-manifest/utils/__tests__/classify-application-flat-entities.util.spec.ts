@@ -333,6 +333,8 @@ const buildWorkflowCommandMenuItem = ({
   hotKeys: null,
   conditionalAvailabilityExpression: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,
   availabilityNativePageKey: null,

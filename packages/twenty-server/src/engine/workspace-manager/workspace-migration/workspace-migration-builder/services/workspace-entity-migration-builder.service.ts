@@ -22,7 +22,7 @@ import { MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-en
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
-import { buildPrivatableEntityNotFoundFailure } from 'src/engine/permissions/metadata-permissions/utils/build-privatable-entity-not-found-failure.util';
+import { PRIVATABLE_ENTITY_NOT_FOUND_CODE } from 'src/engine/permissions/metadata-permissions/constants/privatable-entity-not-found-code.constant';
 import { assignPrivatableEntityCreatorOnCreate } from 'src/engine/permissions/metadata-permissions/utils/assign-privatable-entity-creator-on-create.util';
 import { getPrivatableEntityPrivacyValidationErrors } from 'src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util';
 import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
@@ -111,11 +111,15 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       createdFlatEntityMaps,
       deletedFlatEntityMaps,
       updatedFlatEntityMaps,
+      notVisibleToCallerFlatEntityMaps,
     } = flatEntityDeletedCreatedUpdatedMatrixDispatcher<T>({
       from: fromFlatEntities,
       to: toFlatEntities,
       metadataName: this.metadataName,
       buildOptions,
+      allUniversalFlatEntityMaps:
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+      metadataShareCacheDataMaps: additionalCacheDataMaps,
     });
 
     this.logger.perfTimeEnd(
@@ -362,6 +366,17 @@ export abstract class WorkspaceEntityMigrationBuilderService<
 
     const updateValidationStart = performance.now();
 
+    for (const universalIdentifier of Object.keys(
+      notVisibleToCallerFlatEntityMaps.byUniversalIdentifier,
+    )) {
+      allValidationResult.push(
+        this.buildPrivatableEntityNotFoundFailure({
+          type: 'update',
+          universalIdentifier,
+        }),
+      );
+    }
+
     for (const flatEntityToUpdateUniversalIdentifier in updatedFlatEntityMaps.byUniversalIdentifier) {
       const flatEntityUpdate =
         updatedFlatEntityMaps.byUniversalIdentifier[
@@ -379,26 +394,6 @@ export abstract class WorkspaceEntityMigrationBuilderService<
         fromFlatEntityMaps.byUniversalIdentifier[
           flatEntityToUpdateUniversalIdentifier
         ];
-
-      const privatableEntityVisibilityFailure =
-        this.getPrivatableEntityVisibilityFailure({
-          type: 'update',
-          universalIdentifier: flatEntityToUpdateUniversalIdentifier,
-          universalFlatEntities: [
-            fromFlatEntity,
-            toFlatEntityMaps.byUniversalIdentifier[
-              flatEntityToUpdateUniversalIdentifier
-            ],
-          ].filter(isDefined),
-          buildOptions,
-          optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
-          additionalCacheDataMaps,
-        });
-
-      if (isDefined(privatableEntityVisibilityFailure)) {
-        allValidationResult.push(privatableEntityVisibilityFailure);
-        continue;
-      }
 
       const validationResult = await this.validateFlatEntityUpdate({
         finalFlatEntityMaps,
@@ -616,11 +611,33 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       return undefined;
     }
 
-    return buildPrivatableEntityNotFoundFailure({
+    return this.buildPrivatableEntityNotFoundFailure({
       type,
-      metadataName: this.metadataName,
       universalIdentifier,
     });
+  }
+
+  private buildPrivatableEntityNotFoundFailure({
+    type,
+    universalIdentifier,
+  }: {
+    type: WorkspaceMigrationActionType;
+    universalIdentifier: string;
+  }): FailedFlatEntityValidateAndBuild<T>['errors'][number] {
+    return {
+      type,
+      metadataName: this.metadataName,
+      errors: [
+        {
+          code: PRIVATABLE_ENTITY_NOT_FOUND_CODE,
+          message: `${this.metadataName} not found`,
+          userFriendlyMessage: msg`Not found`,
+        },
+      ],
+      flatEntityMinimalInformation: {
+        universalIdentifier,
+      } as Partial<MetadataFlatEntity<T>>,
+    };
   }
 
   private validateNoNonUpdatablePropertyDivergence(

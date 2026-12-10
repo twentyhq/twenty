@@ -23,8 +23,6 @@ const runYarnInstall = async (nodejsDir) => {
       directory: nodejsDir,
       yarnEngineDirectory: YARN_ENGINE_DIR,
       args: ['workspaces', 'focus', '--all', '--production'],
-      // The Lambda user's HOME does not exist.
-      env: { HOME: '/tmp' },
       timeout: YARN_INSTALL_TIMEOUT_MS,
     });
   } catch (error) {

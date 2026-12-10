@@ -3,6 +3,9 @@ import { type FromTo } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
+import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
+import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/utils/find-metadata-universal-identifiers-shared-with-caller.util';
+import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
 import {
   compareTwoFlatEntity,
@@ -18,6 +21,7 @@ export type DeletedCreatedUpdatedMatrix<T extends AllMetadataName> = {
   updatedFlatEntityMaps: {
     byUniversalIdentifier: Record<string, UniversalFlatEntityComparison<T>>;
   };
+  notVisibleToCallerFlatEntityMaps: MetadataUniversalFlatEntityMaps<T>;
 };
 
 export type UniversalIdentifierItem = {
@@ -29,6 +33,8 @@ type FlatEntityDeletedCreatedUpdatedMatrixDispatcherArgs<
 > = FromTo<MetadataUniversalFlatEntity<T>[]> & {
   metadataName: T;
   buildOptions: WorkspaceMigrationBuilderOptions;
+  allUniversalFlatEntityMaps: AllUniversalFlatEntityMaps;
+  metadataShareCacheDataMaps: MetadataShareCacheDataMaps;
 };
 
 export const flatEntityDeletedCreatedUpdatedMatrixDispatcher = <
@@ -38,11 +44,14 @@ export const flatEntityDeletedCreatedUpdatedMatrixDispatcher = <
   to,
   metadataName,
   buildOptions,
+  allUniversalFlatEntityMaps,
+  metadataShareCacheDataMaps,
 }: FlatEntityDeletedCreatedUpdatedMatrixDispatcherArgs<T>): DeletedCreatedUpdatedMatrix<T> => {
   const initialDispatcher: DeletedCreatedUpdatedMatrix<T> = {
     createdFlatEntityMaps: { byUniversalIdentifier: {} },
     deletedFlatEntityMaps: { byUniversalIdentifier: {} },
     updatedFlatEntityMaps: { byUniversalIdentifier: {} },
+    notVisibleToCallerFlatEntityMaps: { byUniversalIdentifier: {} },
   };
 
   const fromMap = new Map(from.map((obj) => [obj.universalIdentifier, obj]));
@@ -78,6 +87,29 @@ export const flatEntityDeletedCreatedUpdatedMatrixDispatcher = <
     if (!isDefined(toUniversalFlatEntity)) {
       continue;
     }
+
+    const isVisibleToCaller =
+      buildOptions.isSystemBuild ||
+      [fromUniversalFlatEntity, toUniversalFlatEntity].every(
+        (universalFlatEntity) =>
+          isUniversalFlatEntityVisibleToCaller({
+            metadataName,
+            universalFlatEntity,
+            allUniversalFlatEntityMaps,
+            authContext: buildOptions.authContext,
+            metadataShareCacheDataMaps,
+          }),
+      );
+
+    if (!isVisibleToCaller) {
+      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
+        universalFlatEntity: fromUniversalFlatEntity,
+        universalFlatEntityMapsToMutate:
+          initialDispatcher.notVisibleToCallerFlatEntityMaps,
+      });
+      continue;
+    }
+
     const comparison = compareTwoFlatEntity({
       fromUniversalFlatEntity,
       toUniversalFlatEntity,
