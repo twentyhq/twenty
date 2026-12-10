@@ -39,7 +39,6 @@ export class WorkflowAppEventTriggerWorkspaceService {
     applicationId: string;
     eventUniversalIdentifier: string;
     occurrence: EventOccurrence;
-    // Set only for an event that belongs to a connection
     connectedAccountId?: string;
   }): Promise<void> {
     const { workflowAutomatedTriggerMaps, flatApplicationMaps } =
