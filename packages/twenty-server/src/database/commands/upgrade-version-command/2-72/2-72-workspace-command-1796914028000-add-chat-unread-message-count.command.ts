@@ -9,7 +9,6 @@ import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/w
 import { getStandardFlatEntitiesToCreateOrThrow } from 'src/database/commands/upgrade-version-command/2-10/utils/get-standard-flat-entities-to-create-or-throw.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
@@ -35,14 +34,10 @@ export class AddChatUnreadMessageCountCommand extends ProvisionedWorkspaceComman
     super(workspaceIteratorService);
   }
 
-  override async runOnWorkspace(args: RunOnWorkspaceArgs): Promise<void> {
-    await this.up(args);
-  }
-
-  async up({
+  override async runOnWorkspace({
     workspaceId,
     options,
-  }: Pick<RunOnWorkspaceArgs, 'workspaceId' | 'options'>): Promise<void> {
+  }: RunOnWorkspaceArgs): Promise<void> {
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',
@@ -83,48 +78,10 @@ export class AddChatUnreadMessageCountCommand extends ProvisionedWorkspaceComman
         universalIdentifiers: [UNREAD_MESSAGE_COUNT_FIELD_UNIVERSAL_IDENTIFIER],
       });
 
-    if (isNonEmptyArray(fieldsToCreate)) {
-      await this.migrateFieldsOrThrow({
-        workspaceId,
-        fieldsToCreate,
-        fieldsToDelete: [],
-      });
-    }
-  }
-
-  async down({
-    workspaceId,
-    options,
-  }: Pick<RunOnWorkspaceArgs, 'workspaceId' | 'options'>): Promise<void> {
-    const { flatFieldMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatFieldMetadataMaps',
-      ]);
-    const field = findFlatEntityByUniversalIdentifier<FlatFieldMetadata>({
-      flatEntityMaps: flatFieldMetadataMaps,
-      universalIdentifier: UNREAD_MESSAGE_COUNT_FIELD_UNIVERSAL_IDENTIFIER,
-    });
-
-    if (!isDefined(field) || options.dryRun) {
+    if (!isNonEmptyArray(fieldsToCreate)) {
       return;
     }
 
-    await this.migrateFieldsOrThrow({
-      workspaceId,
-      fieldsToCreate: [],
-      fieldsToDelete: [field],
-    });
-  }
-
-  private async migrateFieldsOrThrow({
-    workspaceId,
-    fieldsToCreate,
-    fieldsToDelete,
-  }: {
-    workspaceId: string;
-    fieldsToCreate: FlatFieldMetadata[];
-    fieldsToDelete: FlatFieldMetadata[];
-  }): Promise<void> {
     const result =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunLegacyWorkspaceMigration(
         {
@@ -136,7 +93,7 @@ export class AddChatUnreadMessageCountCommand extends ProvisionedWorkspaceComman
           allFlatEntityOperationByMetadataName: {
             fieldMetadata: {
               flatEntityToCreate: fieldsToCreate,
-              flatEntityToDelete: fieldsToDelete,
+              flatEntityToDelete: [],
               flatEntityToUpdate: [],
             },
           },
@@ -146,7 +103,7 @@ export class AddChatUnreadMessageCountCommand extends ProvisionedWorkspaceComman
     if (result.status === 'fail') {
       throw new WorkspaceMigrationBuilderException(
         result,
-        `Failed to migrate chat unread message count for workspace ${workspaceId}`,
+        `Failed to add chat unread message count for workspace ${workspaceId}`,
       );
     }
   }
