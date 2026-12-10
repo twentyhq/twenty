@@ -227,11 +227,13 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
 
     await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
 
-    expect(logEvents.at(-1)).toEqual(
-      expect.objectContaining({
-        event: 'closed',
-        closeReason: 'token-expired',
-      }),
+    await vi.waitFor(() =>
+      expect(logEvents.at(-1)).toEqual(
+        expect.objectContaining({
+          event: 'closed',
+          closeReason: 'token-expired',
+        }),
+      ),
     );
   });
 
@@ -245,8 +247,10 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
 
     await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
 
-    expect(logEvents.at(-1)).toEqual(
-      expect.objectContaining({ event: 'closed', closeReason: 'idle' }),
+    await vi.waitFor(() =>
+      expect(logEvents.at(-1)).toEqual(
+        expect.objectContaining({ event: 'closed', closeReason: 'idle' }),
+      ),
     );
   });
 

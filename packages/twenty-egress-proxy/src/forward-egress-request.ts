@@ -1,9 +1,12 @@
+import { once } from 'node:events';
 import {
+  type ClientRequest,
   type IncomingMessage,
   request as sendUpstreamRequest,
   type ServerResponse,
   STATUS_CODES,
 } from 'node:http';
+import { pipeline } from 'node:stream/promises';
 
 import { type EgressProxyTokenClaims } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
@@ -30,6 +33,19 @@ const REQUEST_HEADER_NAMES_NOT_FORWARDED = new Set([
   ...HOP_BY_HOP_HEADER_NAMES,
   'host',
 ]);
+
+const SWITCHING_PROTOCOLS_STATUS_CODE = 101;
+
+// Node closes a request whose response it reads as an upgrade without emitting 'response' or 'error'.
+const waitForUpstreamResponse = (
+  upstreamRequest: ClientRequest,
+): Promise<IncomingMessage | null> =>
+  Promise.race([
+    once(upstreamRequest, 'response').then(
+      ([upstreamResponse]: IncomingMessage[]) => upstreamResponse,
+    ),
+    once(upstreamRequest, 'close').then(() => null),
+  ]);
 
 // Unlike a tunnel, no TLS server name check: the proxy parses the request itself, so it knows it is HTTP.
 export const forwardEgressRequest = async ({
@@ -95,7 +111,14 @@ export const forwardEgressRequest = async ({
     return refuse(checkedUpstream);
   }
 
-  const { claims, target, hostname, upstreamSocket, address } = checkedUpstream;
+  const {
+    claims,
+    target,
+    hostname,
+    upstreamSocket,
+    address,
+    releaseWorkspaceTunnel,
+  } = checkedUpstream;
 
   if (request.socket.destroyed) {
     upstreamSocket.destroy();
@@ -103,53 +126,14 @@ export const forwardEgressRequest = async ({
     return;
   }
 
-  const upstreamRequest = sendUpstreamRequest({
-    createConnection: () => upstreamSocket,
-    method: request.method,
-    path: target.path,
-    headers: [
-      'Host',
-      target.authority,
-      ...removeHeaders({
-        rawHeaders: request.rawHeaders,
-        names: new Set([
-          ...REQUEST_HEADER_NAMES_NOT_FORWARDED,
-          ...getConnectionHeaderNames(request.rawHeaders),
-        ]),
-      }),
-      'Connection',
-      'close',
-    ],
-  });
-
   // The token is checked per request, so a request kept open must not outlive it.
   const tokenExpiryTimeout = setTimeout(
     () => response.destroy(),
     claims.exp * 1_000 - Date.now(),
   );
-  const { workspaceId, logicFunctionId } = claims;
-
-  response.once('close', () => {
-    clearTimeout(tokenExpiryTimeout);
-    upstreamRequest.destroy();
-    upstreamSocket.destroy();
-    options.log({
-      event: 'forwarded',
-      workspaceId,
-      logicFunctionId,
-      host: hostname,
-      port: target.port,
-      address,
-      method: request.method ?? '',
-      statusCode: response.headersSent ? response.statusCode : null,
-      bytesSent: upstreamSocket.bytesWritten,
-      bytesReceived: upstreamSocket.bytesRead,
-      durationMs: Date.now() - startedAt,
-    });
-  });
 
   const respondBadGateway = () => {
-    if (response.headersSent) {
+    if (response.headersSent || response.destroyed) {
       response.destroy();
 
       return;
@@ -160,11 +144,46 @@ export const forwardEgressRequest = async ({
     response.writeHead(502, STATUS_CODES[502], buildRefusalHeaders(502)).end();
   };
 
-  upstreamRequest.setTimeout(options.idleTimeoutMs, () =>
-    upstreamRequest.destroy(),
-  );
-  upstreamRequest.on('response', (upstreamResponse) => {
-    // Node's client accepts some status lines its server refuses to send, and a throw here would stop the process.
+  try {
+    const upstreamRequest = sendUpstreamRequest({
+      createConnection: () => upstreamSocket,
+      method: request.method,
+      path: target.path,
+      headers: [
+        'Host',
+        target.authority,
+        ...removeHeaders({
+          rawHeaders: request.rawHeaders,
+          names: new Set([
+            ...REQUEST_HEADER_NAMES_NOT_FORWARDED,
+            ...getConnectionHeaderNames(request.rawHeaders),
+          ]),
+        }),
+        'Connection',
+        'close',
+      ],
+    });
+
+    upstreamRequest.setTimeout(options.idleTimeoutMs, () =>
+      upstreamRequest.destroy(),
+    );
+    response.once('close', () => upstreamRequest.destroy());
+    // A failed request body also ends the wait for the response below, which answers the client.
+    pipeline(request, upstreamRequest).catch(() => undefined);
+
+    const upstreamResponse = await waitForUpstreamResponse(
+      upstreamRequest,
+    ).catch(() => null);
+
+    // The proxy never forwards an Upgrade header, so a 101 can only be a broken upstream.
+    if (
+      !isDefined(upstreamResponse) ||
+      upstreamResponse.statusCode === SWITCHING_PROTOCOLS_STATUS_CODE
+    ) {
+      return respondBadGateway();
+    }
+
+    // Node's client accepts some status lines its server refuses to send.
     try {
       response.writeHead(
         upstreamResponse.statusCode ?? 502,
@@ -178,18 +197,27 @@ export const forwardEgressRequest = async ({
         }),
       );
     } catch {
-      respondBadGateway();
-
-      return;
+      return respondBadGateway();
     }
 
-    upstreamResponse.once('close', () => {
-      if (!upstreamResponse.complete) {
-        response.destroy();
-      }
+    // On failure pipeline has destroyed both sides, so a cut-short upstream reaches the client as a closed connection.
+    await pipeline(upstreamResponse, response).catch(() => undefined);
+  } finally {
+    clearTimeout(tokenExpiryTimeout);
+    upstreamSocket.destroy();
+    releaseWorkspaceTunnel();
+    options.log({
+      event: 'forwarded',
+      workspaceId: claims.workspaceId,
+      logicFunctionId: claims.logicFunctionId,
+      host: hostname,
+      port: target.port,
+      address,
+      method: request.method ?? '',
+      statusCode: response.headersSent ? response.statusCode : null,
+      bytesSent: upstreamSocket.bytesWritten,
+      bytesReceived: upstreamSocket.bytesRead,
+      durationMs: Date.now() - startedAt,
     });
-    upstreamResponse.pipe(response);
-  });
-  upstreamRequest.on('error', respondBadGateway);
-  request.pipe(upstreamRequest);
+  }
 };

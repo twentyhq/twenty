@@ -205,19 +205,45 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     );
   });
 
+  it('forwards a complete upstream response even when bytes follow it', async () => {
+    const { sendPlainHttpRequest, signToken, upstreamPort } =
+      await startEgressProxy({
+        upstreamResponse: Buffer.from(
+          'HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nokgarbage',
+        ),
+      });
+
+    const { statusCode, responseLines } = await sendPlainHttpRequest({
+      port: upstreamPort,
+      token: await signToken(),
+    });
+
+    expect(statusCode).toBe(200);
+    expect(responseLines.at(-1)).toBe('ok');
+  });
+
   it.each([
-    { title: 'a status code below 100', statusLine: 'HTTP/1.1 099 Low' },
+    { title: 'a status code below 100', responseHead: 'HTTP/1.1 099 Low' },
     {
       title: 'a control character in the reason phrase',
-      statusLine: 'HTTP/1.1 200 O\u0001K',
+      responseHead: 'HTTP/1.1 200 O\u0001K',
+    },
+    {
+      title: 'a switch to another protocol',
+      responseHead:
+        'HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade',
+    },
+    {
+      title: 'a switch to another protocol without an Upgrade header',
+      responseHead: 'HTTP/1.1 101 Switching Protocols',
     },
   ])(
     'answers 502 to an upstream response with $title',
-    async ({ statusLine }) => {
+    async ({ responseHead }) => {
       const { sendPlainHttpRequest, signToken, upstreamPort, logEvents } =
         await startEgressProxy({
           upstreamResponse: Buffer.from(
-            `${statusLine}\r\nContent-Length: 0\r\n\r\n`,
+            `${responseHead}\r\nContent-Length: 0\r\n\r\n`,
           ),
         });
 
