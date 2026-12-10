@@ -24,7 +24,7 @@ export const ColorSample = ({
     ref,
     props: {
       ...props,
-      'data-color-sample-size': size,
+      'data-size': size,
       className: clsx(styles.root, className),
       style: {
         '--color-sample-color':

@@ -1,10 +1,11 @@
 import { useColorLabels } from '@/ui/input/hooks/useColorLabels';
-import { isNonEmptyString } from '@sniptt/guards';
 import { type ReactNode, useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
 import { type ThemeColor, MAIN_COLOR_NAMES } from 'twenty-ui/theme';
+import { normalizeSearchText } from 'twenty-ui/utilities';
+import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
 import { useLingui } from '@lingui/react/macro';
 
 const PINNED_OPTION_VALUE = 'pinned-option';
@@ -31,17 +32,19 @@ export const ThemeColorPickerMenu = ({
   const { t } = useLingui();
   const colorLabels = useColorLabels();
   const [searchValue, setSearchValue] = useState('');
-  const query = searchValue.trim().toLowerCase();
-  const filteredColorNames = isNonEmptyString(query)
-    ? colorNames.filter(
-        (colorName) =>
-          colorName.toLowerCase().includes(query) ||
-          (colorLabels[colorName] ?? '').toLowerCase().includes(query),
-      )
-    : colorNames;
+  const filteredColorNames = filterBySearchQuery({
+    items: [...colorNames],
+    searchQuery: searchValue.trim(),
+    getSearchableValues: (colorName) => [
+      colorName,
+      colorLabels[colorName] ?? '',
+    ],
+  });
   const shouldShowPinnedOption =
     isDefined(pinnedOptionLabel) &&
-    pinnedOptionLabel.toLowerCase().includes(query);
+    normalizeSearchText(pinnedOptionLabel).includes(
+      normalizeSearchText(searchValue.trim()),
+    );
 
   return (
     <>
