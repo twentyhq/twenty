@@ -21,6 +21,7 @@ import {
   useParams,
 } from 'react-router-dom';
 import {
+  SETTINGS_ACCESS_TAB_ID,
   SETTINGS_GENERAL_TAB_ID,
   SETTINGS_VARIABLES_TAB_ID,
 } from 'twenty-shared/application';
@@ -34,6 +35,7 @@ import {
   IconApps,
   IconDeviceFloppy,
   IconInfoCircle,
+  IconLock,
   IconVariable,
 } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -41,6 +43,8 @@ import { Button } from 'twenty-ui/primitives/input';
 import {
   ApplicationRegistrationSourceType,
   ApplicationVariableScope,
+  FeatureFlagKey,
+  PermissionFlagType,
   FindOneApplicationDocument,
   SettingsMenuItemScope,
   UpdateOneApplicationVariableDocument,
@@ -70,10 +74,18 @@ import { parseTabRouteHash } from '@/ui/layout/tab-list/utils/parseTabRouteHash'
 import { getSettingsMenuItemDisplayTitle } from '~/pages/settings/applications/utils/getSettingsMenuItemDisplayTitle';
 import { useLingui } from '@lingui/react/macro';
 
+import { SettingsApplicationAccessTab } from '@/settings/applications/access/components/SettingsApplicationAccessTab';
+import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+
 const APPLICATION_DETAIL_ID = 'application-detail-id';
 
 export const SettingsApplicationDetails = () => {
   const { t } = useLingui();
+  const isApplicationGrantApprovalEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED,
+  );
+  const canManageRoles = useHasPermissionFlag(PermissionFlagType.ROLES);
   const { applicationId = '' } = useParams<{ applicationId: string }>();
   const { getIcon } = useIcons();
   const builtInAccountApp = useInstalledBuiltInAccountApp(applicationId);
@@ -204,8 +216,22 @@ export const SettingsApplicationDetails = () => {
       saveApplicationVariables,
     });
 
+  const hasAccessTab =
+    isApplicationGrantApprovalEnabled &&
+    canManageRoles &&
+    isDefined(application?.grantRoleId);
+
   const tabs: SingleTabProps[] = [
     { id: SETTINGS_GENERAL_TAB_ID, title: t`Overview`, Icon: IconInfoCircle },
+    ...(hasAccessTab
+      ? [
+          {
+            id: SETTINGS_ACCESS_TAB_ID,
+            title: t`Access`,
+            Icon: IconLock,
+          },
+        ]
+      : []),
     ...(hasVariablesTab
       ? [
           {
@@ -325,6 +351,8 @@ export const SettingsApplicationDetails = () => {
             uninstallProgress={uninstallProgress}
           />
         );
+      case SETTINGS_ACCESS_TAB_ID:
+        return <SettingsApplicationAccessTab application={application} />;
       case SETTINGS_VARIABLES_TAB_ID:
         return (
           <SettingsApplicationDetailVariablesTab

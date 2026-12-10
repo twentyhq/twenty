@@ -73,6 +73,48 @@ export class ApplicationGrantRoleResolver {
     });
   }
 
+  @ResolveField(() => ApplicationPendingPermissionsDTO, { nullable: true })
+  @UseGuards(NoPermissionGuard)
+  async requestedPermissions(
+    @Parent() application: Pick<ApplicationDTO, 'id'>,
+    @AuthWorkspace()
+    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthApplication({ allowUndefined: true })
+    callingApplication: FlatApplication | undefined,
+  ): Promise<ApplicationPendingPermissionsDTO | null> {
+    const readableApplication =
+      await this.applicationService.findReadableInstalledFlatApplication({
+        applicationId: application.id,
+        workspaceId,
+        workspaceCustomApplicationId,
+        callingApplication,
+      });
+
+    if (!isDefined(readableApplication)) {
+      return null;
+    }
+
+    const requestedPermissions =
+      await this.applicationGrantRoleService.findRequestedApprovedPermissions({
+        workspaceId,
+        applicationId: readableApplication.id,
+      });
+
+    if (!isDefined(requestedPermissions)) {
+      return null;
+    }
+
+    const { flatObjectMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+      ]);
+
+    return fromApplicationGrantRolePendingPermissionsToDto({
+      pendingPermissions: requestedPermissions,
+      flatObjectMetadataMaps,
+    });
+  }
+
   @Mutation(() => ApplicationDTO)
   @UseGuards(
     AccessPolicyGuard({

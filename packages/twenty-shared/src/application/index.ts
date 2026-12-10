@@ -130,6 +130,7 @@ export { NODE_ESM_CJS_BANNER } from './constants/NodeEsmCjsBanner';
 export { OUTPUT_DIR } from './constants/OutputDirectory';
 export { RESERVED_SETTINGS_MENU_ITEM_SLUGS } from './constants/ReservedSettingsMenuItemSlugs';
 export { SDK_CLIENT_IMPORT_SPECIFIERS } from './constants/SdkClientImportSpecifiers';
+export { SETTINGS_ACCESS_TAB_ID } from './constants/SettingsAccessTabId';
 export { SETTINGS_APPLICATION_CONNECTIONS_SECTION_ID } from './constants/SettingsApplicationConnectionsSectionId';
 export { SETTINGS_GENERAL_TAB_ID } from './constants/SettingsGeneralTabId';
 export { SETTINGS_MENU_ITEM_SLUG_MAX_LENGTH } from './constants/SettingsMenuItemSlugMaxLength';

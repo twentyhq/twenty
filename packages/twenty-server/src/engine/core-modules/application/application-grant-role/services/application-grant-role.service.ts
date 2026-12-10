@@ -17,6 +17,9 @@ import { ApplicationPermissionsApprovalHookService } from 'src/engine/core-modul
 import { canApplicationHaveGrantRole } from 'src/engine/core-modules/application/application-grant-role/utils/can-application-have-grant-role.util';
 import { computeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/compute-application-grant-role-permissions.util';
 import { fromFlatRoleToGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-flat-role-to-grant-role-permissions.util';
+import { fromGrantRolePermissionsToApprovedPermissions } from 'src/engine/core-modules/application/application-grant-role/utils/from-grant-role-permissions-to-approved-permissions.util';
+import { mergeApplicationGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/merge-application-grant-role-permissions.util';
+import { unionGrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/utils/union-grant-role-permissions.util';
 import { isApplicationGrantRoleApprovalRequired } from 'src/engine/core-modules/application/application-grant-role/utils/is-application-grant-role-approval-required.util';
 import {
   ApplicationException,
@@ -53,11 +56,13 @@ export class ApplicationGrantRoleService {
     applicationId,
     isFirstInstall,
     isRequestedRoleDeclaredWithLegacyProperties,
+    previousRequestedPermissions,
   }: {
     workspaceId: string;
     applicationId: string;
     isFirstInstall: boolean;
     isRequestedRoleDeclaredWithLegacyProperties: boolean;
+    previousRequestedPermissions?: GrantRolePermissions;
   }): Promise<{ hasPendingPermissions: boolean }> {
     const grantRole = await this.findGrantRole({ workspaceId, applicationId });
 
@@ -109,25 +114,96 @@ export class ApplicationGrantRoleService {
       !isFirstInstall &&
       (await this.isApprovalRequired({ workspaceId, grantRole }));
 
-    const { pendingPermissions, requestedPermissionsWithoutPending } =
-      computeApplicationGrantRolePermissions({
-        ...permissionsComparison,
-        requestedPermissions,
-      });
+    const grantPermissions = !isApprovalRequired
+      ? requestedPermissions
+      : isDefined(previousRequestedPermissions)
+        ? mergeApplicationGrantRolePermissions({
+            ...permissionsComparison,
+            previousRequestedPermissions,
+            requestedPermissions,
+          })
+        : computeApplicationGrantRolePermissions({
+            ...permissionsComparison,
+            requestedPermissions,
+          }).requestedPermissionsWithoutPending;
 
     await this.writeGrantRole({
       workspaceId,
       grantRole,
       requestedFlatRole,
-      grantPermissions: isApprovalRequired
-        ? requestedPermissionsWithoutPending
-        : requestedPermissions,
+      grantPermissions,
+    });
+
+    const { pendingPermissions } = computeApplicationGrantRolePermissions({
+      ...permissionsComparison,
+      requestedPermissions,
+      grantPermissions,
     });
 
     return {
       hasPendingPermissions:
         isApprovalRequired && isDefined(pendingPermissions),
     };
+  }
+
+  async findRequestedApprovedPermissions({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<ApprovedPermissions | null> {
+    const requestedPermissions = await this.findRequestedPermissions({
+      workspaceId,
+      applicationId,
+    });
+
+    if (!isDefined(requestedPermissions)) {
+      return null;
+    }
+
+    const { flatObjectMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+      ]);
+
+    return fromGrantRolePermissionsToApprovedPermissions({
+      permissions: requestedPermissions,
+      objectUniversalIdentifiers: new Set(
+        flatObjectMetadataMaps.universalIdentifiersByApplicationId[
+          applicationId
+        ] ?? [],
+      ),
+    });
+  }
+
+  // Read before the sync overwrites the requested role: the merge needs the previous request
+  async findRequestedPermissions({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<GrantRolePermissions | undefined> {
+    const grantRole = await this.findGrantRole({ workspaceId, applicationId });
+
+    if (!isDefined(grantRole?.requestedFlatRole)) {
+      return undefined;
+    }
+
+    const { requestedPermissions } =
+      await this.findGrantRolePermissionsComparison({
+        workspaceId,
+        flatApplication: grantRole.flatApplication,
+        requestedFlatRole: grantRole.requestedFlatRole,
+        grantFlatRole: grantRole.grantFlatRole,
+      });
+
+    return this.addLegacyRowLevelPermissionRuleGrants({
+      workspaceId,
+      requestedFlatRole: grantRole.requestedFlatRole,
+      requestedPermissions,
+    });
   }
 
   async approvePendingPermissions({
@@ -229,7 +305,10 @@ export class ApplicationGrantRoleService {
       workspaceId,
       grantRole,
       requestedFlatRole,
-      grantPermissions: permissionsComparison.requestedPermissions,
+      grantPermissions: unionGrantRolePermissions(
+        permissionsComparison.grantPermissions,
+        permissionsComparison.requestedPermissions,
+      ),
     });
 
     await this.applicationPermissionsApprovalHookService.enqueuePermissionsApprovalHook(

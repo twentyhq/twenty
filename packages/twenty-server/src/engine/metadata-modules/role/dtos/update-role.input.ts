@@ -53,6 +53,11 @@ export class UpdateRolePayload {
   @IsBoolean()
   @IsOptional()
   @Field({ nullable: true })
+  canCreateAllObjectRecords?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field({ nullable: true })
   canUpdateAllObjectRecords?: boolean;
 
   @IsBoolean()

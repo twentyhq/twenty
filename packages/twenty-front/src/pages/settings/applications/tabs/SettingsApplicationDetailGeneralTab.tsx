@@ -12,9 +12,7 @@ import { useInstalledApplicationContent } from '@/settings/applications/hooks/us
 import { SettingsApplicationOverviewCard } from '@/settings/applications/components/SettingsApplicationOverviewCard';
 import { SettingsApplicationMoreActionsDropdown } from '@/settings/applications/components/SettingsApplicationMoreActionsDropdown';
 import { SettingsApplicationIframeMediaPermissionsSection } from '@/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection';
-import { SettingsApplicationPendingPermissionsSection } from '@/settings/applications/components/SettingsApplicationPendingPermissionsSection';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { isNonEmptyString } from '@sniptt/guards';
 import { SettingsPath } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -28,7 +26,6 @@ import { Button } from 'twenty-ui/primitives/input';
 import { Section } from 'twenty-ui/components/layout';
 import {
   type Application,
-  FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
@@ -93,9 +90,6 @@ export const SettingsApplicationDetailGeneralTab = ({
   uninstallProgress,
 }: SettingsApplicationDetailGeneralTabProps) => {
   const { t } = useLingui();
-  const isApplicationGrantApprovalEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED,
-  );
   const navigateSettings = useNavigateSettings();
 
   const canManageApplications = useHasPermissionFlag(
@@ -231,15 +225,6 @@ export const SettingsApplicationDetailGeneralTab = ({
         />
       </Section.Root>
       {healthCheckBanner}
-      {isApplicationGrantApprovalEnabled &&
-        isDefined(application.version) &&
-        isDefined(application.pendingPermissions) && (
-          <SettingsApplicationPendingPermissionsSection
-            applicationId={application.id}
-            version={application.version}
-            pendingPermissions={application.pendingPermissions}
-          />
-        )}
       {isNonEmptyArray(configurationLinks) && (
         <SettingsApplicationConfigurationSection
           applicationName={displayName}

@@ -15,6 +15,9 @@ export class ObjectPermissionDTO {
   canReadObjectRecords?: boolean | null;
 
   @Field(() => Boolean, { nullable: true })
+  canCreateObjectRecords?: boolean | null;
+
+  @Field(() => Boolean, { nullable: true })
   canUpdateObjectRecords?: boolean | null;
 
   @Field(() => Boolean, { nullable: true })

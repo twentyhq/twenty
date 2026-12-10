@@ -22,6 +22,10 @@ export const FIND_ONE_APPLICATION = gql`
       pendingPermissions {
         ...ApplicationPendingPermissionsFields
       }
+      grantRoleId
+      requestedPermissions {
+        ...ApplicationPendingPermissionsFields
+      }
     }
   }
 `;

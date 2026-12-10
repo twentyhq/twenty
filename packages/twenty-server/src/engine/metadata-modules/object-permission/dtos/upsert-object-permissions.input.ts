@@ -40,6 +40,11 @@ export class ObjectPermissionInput {
   @IsBoolean()
   @IsOptional()
   @Field({ nullable: true })
+  canCreateObjectRecords?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field({ nullable: true })
   canUpdateObjectRecords?: boolean;
 
   @IsBoolean()

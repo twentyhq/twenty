@@ -36,6 +36,7 @@ export const fromUpdateRoleInputToFlatRoleToUpdateOrThrow = ({
     ...existingFlatRole,
     ...updateRoleInput.update,
     canCreateAllObjectRecords:
+      updateRoleInput.update.canCreateAllObjectRecords ??
       updateRoleInput.update.canUpdateAllObjectRecords ??
       existingFlatRole.canCreateAllObjectRecords,
   };

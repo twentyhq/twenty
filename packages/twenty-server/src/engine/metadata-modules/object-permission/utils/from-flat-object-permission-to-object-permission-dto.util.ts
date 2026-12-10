@@ -6,6 +6,7 @@ export const fromFlatObjectPermissionToObjectPermissionDto = (
 ): ObjectPermissionDTO => ({
   objectMetadataId: flatObjectPermission.objectMetadataId,
   canReadObjectRecords: flatObjectPermission.canReadObjectRecords,
+  canCreateObjectRecords: flatObjectPermission.canCreateObjectRecords,
   canUpdateObjectRecords: flatObjectPermission.canUpdateObjectRecords,
   canSoftDeleteObjectRecords: flatObjectPermission.canSoftDeleteObjectRecords,
   canDestroyObjectRecords: flatObjectPermission.canDestroyObjectRecords,

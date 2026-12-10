@@ -122,6 +122,7 @@ export class ObjectPermissionService {
               roleId: input.roleId,
               objectMetadataId: desired.objectMetadataId,
               canReadObjectRecords: desired.canReadObjectRecords,
+              canCreateObjectRecords: desired.canCreateObjectRecords,
               canUpdateObjectRecords: desired.canUpdateObjectRecords,
               canSoftDeleteObjectRecords: desired.canSoftDeleteObjectRecords,
               canDestroyObjectRecords: desired.canDestroyObjectRecords,
@@ -150,9 +151,9 @@ export class ObjectPermissionService {
             : current.canDestroyObjectRecords;
 
         const effectiveCanCreate =
-          desired.canUpdateObjectRecords !== undefined
-            ? desired.canUpdateObjectRecords
-            : current.canCreateObjectRecords;
+          desired.canCreateObjectRecords ??
+          desired.canUpdateObjectRecords ??
+          current.canCreateObjectRecords;
 
         const canChanged =
           effectiveCanRead !== current.canReadObjectRecords ||

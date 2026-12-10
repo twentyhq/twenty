@@ -31,6 +31,7 @@ export enum PermissionsExceptionCode {
   OBJECT_METADATA_NOT_FOUND = 'OBJECT_METADATA_NOT_FOUND_PERMISSIONS',
   INVALID_SETTING = 'INVALID_SETTING_PERMISSIONS',
   ROLE_NOT_EDITABLE = 'ROLE_NOT_EDITABLE',
+  CANNOT_REMOVE_REQUESTED_APPLICATION_PERMISSION = 'CANNOT_REMOVE_REQUESTED_APPLICATION_PERMISSION',
   RECORD_NOT_EDITABLE = 'RECORD_NOT_EDITABLE',
   DEFAULT_ROLE_CANNOT_BE_DELETED = 'DEFAULT_ROLE_CANNOT_BE_DELETED',
   MEMBER_ROLE_CANNOT_BE_DELETED = 'MEMBER_ROLE_CANNOT_BE_DELETED',
@@ -119,6 +120,8 @@ const getPermissionsExceptionUserFriendlyMessage = (
       return msg`Invalid permission setting.`;
     case PermissionsExceptionCode.ROLE_NOT_EDITABLE:
       return msg`This role cannot be edited.`;
+    case PermissionsExceptionCode.CANNOT_REMOVE_REQUESTED_APPLICATION_PERMISSION:
+      return msg`The app asks for this permission, so it can't be turned off.`;
     case PermissionsExceptionCode.RECORD_NOT_EDITABLE:
       return msg`You do not have permission to change this record.`;
     case PermissionsExceptionCode.DEFAULT_ROLE_CANNOT_BE_DELETED:

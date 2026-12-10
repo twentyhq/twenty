@@ -23,6 +23,7 @@ export const fromCreateObjectPermissionInputToUniversalFlatObjectPermission = ({
     roleId,
     objectMetadataId,
     canReadObjectRecords,
+    canCreateObjectRecords,
     canUpdateObjectRecords,
     canSoftDeleteObjectRecords,
     canDestroyObjectRecords,
@@ -49,7 +50,8 @@ export const fromCreateObjectPermissionInputToUniversalFlatObjectPermission = ({
     roleUniversalIdentifier,
     objectMetadataUniversalIdentifier,
     canReadObjectRecords: canReadObjectRecords ?? undefined,
-    canCreateObjectRecords: canUpdateObjectRecords ?? undefined,
+    canCreateObjectRecords:
+      canCreateObjectRecords ?? canUpdateObjectRecords ?? undefined,
     canUpdateObjectRecords: canUpdateObjectRecords ?? undefined,
     canSoftDeleteObjectRecords: canSoftDeleteObjectRecords ?? undefined,
     canDestroyObjectRecords: canDestroyObjectRecords ?? undefined,
