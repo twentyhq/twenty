@@ -101,7 +101,7 @@ export const buildInboxSelectAllCommandMenuItemExpressionUpdates = ({
         ...commandMenuItem,
         conditionalAvailabilityExpression: buildInboxAvailabilityExpression({
           minimumNumberOfSelectedRecords,
-          selectionCondition: `(isSelectAll or (${selectedRecordChecks}))`,
+          selectionCondition: `not hasAnySoftDeleteFilterOnView and (isSelectAll or (${selectedRecordChecks}))`,
         }),
         updatedAt: now,
       },
