@@ -162,7 +162,7 @@ export const createFakeAllo = () => {
     return jsonResponse({ body: { data: webhook } });
   };
 
-  const fetchOrThrow = async (
+  const fakeFetch = async (
     input: string | URL | Request,
     init?: RequestInit,
   ): Promise<Response> => {
@@ -189,7 +189,7 @@ export const createFakeAllo = () => {
   };
 
   return {
-    fetch: fetchOrThrow,
+    fetch: fakeFetch,
     addApiKey: ({ apiKey, ...info }: FakeAlloApiKey & { apiKey: string }) => {
       apiKeys.set(apiKey, info);
     },

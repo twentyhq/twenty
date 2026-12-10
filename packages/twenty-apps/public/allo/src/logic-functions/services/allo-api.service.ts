@@ -36,6 +36,7 @@ type AlloApiKeyInfo = {
   team: AlloTeam | null;
 };
 
+const ALLO_API_BASE_URL = 'https://api.withallo.com';
 const ALLO_WEBHOOKS_PATH = '/v2/api/webhooks';
 const JSON_CONTENT_TYPE = 'application/json';
 
@@ -218,7 +219,7 @@ export class AlloApiService {
   }
 
   private async requestDataOrThrow(request: AlloRequest): Promise<unknown> {
-    const response = await fetch(`https://api.withallo.com${request.path}`, {
+    const response = await fetch(`${ALLO_API_BASE_URL}${request.path}`, {
       method: request.method,
       headers: {
         Accept: JSON_CONTENT_TYPE,
