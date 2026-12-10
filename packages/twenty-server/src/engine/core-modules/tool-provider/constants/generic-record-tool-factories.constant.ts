@@ -35,7 +35,7 @@ const records = z
     `Records keyed by field name. Maximum ${WRITE_RECORDS_TOOL_MAX_RECORDS} per call. Composite fields take an object of sub-fields, relations take <name>Id. ${FIELD_NAMES_HINT}`,
   );
 
-const findRecordsInputSchema = z.object({
+const findRecordsInputSchema = z.strictObject({
   objectName,
   select: z
     .array(z.string())
@@ -65,7 +65,7 @@ const findRecordsInputSchema = z.object({
     .describe('Number of records to skip (default: 0).'),
 });
 
-const groupRecordsInputSchema = z.object({
+const groupRecordsInputSchema = z.strictObject({
   objectName,
   groupBy: z
     .array(z.record(z.string(), z.unknown()))

@@ -518,6 +518,18 @@ describe('MCP tool catalog (integration)', () => {
       expect(JSON.parse(invalidResult.content[0].text).message).toBe(
         'Invalid arguments for find_records',
       );
+
+      const flatFilterResult = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { select: ['id'], name: { ilike: '%' } },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(flatFilterResult.isError).toBe(true);
+      expect(JSON.parse(flatFilterResult.content[0].text).error).toContain(
+        'Unrecognized key: "name"',
+      );
     });
 
     it('should keep execute_tool callable for clients that listed it earlier', async () => {
