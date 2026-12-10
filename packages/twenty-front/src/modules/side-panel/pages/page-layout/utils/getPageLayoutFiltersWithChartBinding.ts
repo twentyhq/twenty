@@ -1,0 +1,90 @@
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
+import {
+  type PageLayoutFilter,
+  PageLayoutFilterType,
+} from '~/generated-metadata/graphql';
+
+const getBindingsWithChartBinding = ({
+  bindings,
+  widgetId,
+  fieldMetadataId,
+}: {
+  bindings: PageLayoutFilter['bindings'];
+  widgetId: string;
+  fieldMetadataId: string | null;
+}): PageLayoutFilter['bindings'] => {
+  if (!isDefined(fieldMetadataId)) {
+    return bindings.filter(
+      ({ pageLayoutWidgetId }) => pageLayoutWidgetId !== widgetId,
+    );
+  }
+
+  const hasChartBinding = bindings.some(
+    ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widgetId,
+  );
+
+  if (!hasChartBinding) {
+    return [
+      ...bindings,
+      { id: v4(), pageLayoutWidgetId: widgetId, fieldMetadataId },
+    ];
+  }
+
+  return bindings.map((binding) =>
+    binding.pageLayoutWidgetId === widgetId
+      ? { ...binding, fieldMetadataId }
+      : binding,
+  );
+};
+
+export const getPageLayoutFiltersWithChartBinding = ({
+  filters,
+  savedFilterIds,
+  filterId,
+  widgetId,
+  fieldMetadataId,
+  label,
+}: {
+  filters: PageLayoutFilter[];
+  savedFilterIds: string[];
+  filterId: string;
+  widgetId: string;
+  fieldMetadataId: string | null;
+  label?: string;
+}): PageLayoutFilter[] => {
+  const filter = filters.find(({ id }) => id === filterId);
+
+  if (!isDefined(filter)) {
+    if (!isDefined(label) || !isDefined(fieldMetadataId)) {
+      return filters;
+    }
+
+    return [
+      ...filters,
+      {
+        id: filterId,
+        type: PageLayoutFilterType.DATE,
+        label,
+        position: Math.max(-1, ...filters.map(({ position }) => position)) + 1,
+        bindings: [{ id: v4(), pageLayoutWidgetId: widgetId, fieldMetadataId }],
+      },
+    ];
+  }
+
+  const bindings = getBindingsWithChartBinding({
+    bindings: filter.bindings,
+    widgetId,
+    fieldMetadataId,
+  });
+
+  if (!isNonEmptyArray(bindings) && !savedFilterIds.includes(filterId)) {
+    return filters.filter(({ id }) => id !== filterId);
+  }
+
+  return filters.map((currentFilter) =>
+    currentFilter.id === filterId
+      ? { ...currentFilter, bindings }
+      : currentFilter,
+  );
+};

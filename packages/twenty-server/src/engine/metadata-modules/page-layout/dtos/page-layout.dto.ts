@@ -45,6 +45,9 @@ export class PageLayoutDTO {
   @Field({ nullable: false, defaultValue: true })
   isFirstTabPinned: boolean;
 
+  @Field({ nullable: false, defaultValue: true })
+  isFullWidth: boolean;
+
   @Field()
   createdAt: Date;
 

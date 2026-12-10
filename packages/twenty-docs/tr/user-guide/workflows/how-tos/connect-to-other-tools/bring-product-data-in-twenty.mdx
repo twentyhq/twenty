@@ -5,7 +5,7 @@ description: Ürün katalog verilerini bir veri ambarından CRM'inize bir progra
 
 Veri ambarınızdaki ürün verileriyle Twenty'yi senkron tutmak için bu kalıbı kullanın (örn. Snowflake, BigQuery, PostgreSQL).
 
-## İş Akışı Yapısı
+## İş Akışı Yapısı {#workflow-structure}
 
 1. **Tetikleyici**: Zamanlanmış
 2. **Kod**: Veri ambarınızı sorgulayın
@@ -15,7 +15,7 @@ Veri ambarınızdaki ürün verileriyle Twenty'yi senkron tutmak için bu kalıb
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}} />
 
-## Adım 1: Tetiklemeyi Zamanlayın
+## Adım 1: Tetiklemeyi Zamanlayın {#step-1-schedule-the-trigger}
 
 İş akışını, veri tazelik gereksinimlerinize uygun bir sıklıkta çalışacak şekilde ayarlayın:
 
@@ -23,7 +23,7 @@ Veri ambarınızdaki ürün verileriyle Twenty'yi senkron tutmak için bu kalıb
 * Daha az kritik veriler için saatte bir
 * Toplu güncellemeler için günlük
 
-## Adım 2: Veri Ambarınızı Sorgulayın
+## Adım 2: Veri Ambarınızı Sorgulayın {#step-2-query-your-data-warehouse}
 
 En son verileri almak için bir **Kod** eylemi ekleyin:
 
@@ -57,11 +57,11 @@ export const main = async () => {
 `updated_at >= last X minutes` ile filtreleyerek yalnızca yakın zamanda değişen kayıtları alın. Bu, eşitlemeyi verimli tutar.
 </Tip>
 
-## Adım 3: Verileri Biçimlendirin (İsteğe Bağlı)
+## Adım 3: Verileri Biçimlendirin (İsteğe Bağlı) {#step-3-format-data-optional}
 
 Veri ambarınız dönüştürme gerektiren bir biçimde veri döndürüyorsa, başka bir **Kod** eylemi ekleyin. Yaygın dönüşümler arasında tür dönüştürmeleri, alan yeniden adlandırma ve veri temizleme bulunur.
 
-### Örnek: Boolean ve Durum Alanlarına Sahip Kullanıcı Verileri
+### Örnek: Boolean ve Durum Alanlarına Sahip Kullanıcı Verileri {#example-user-data-with-boolean-and-status-fields}
 
 ```javascript
 export const main = async (params: {
@@ -86,7 +86,7 @@ export const main = async (params: {
 };
 ```
 
-### Örnek: Tür Dönüşümleri Olan Ürün Verileri
+### Örnek: Tür Dönüşümleri Olan Ürün Verileri {#example-product-data-with-type-conversions}
 
 ```javascript
 export const main = async (params: { products: any }) => {
@@ -107,7 +107,7 @@ export const main = async (params: { products: any }) => {
 };
 ```
 
-### Örnek: Tarih ve Para Birimi Biçimlendirme
+### Örnek: Tarih ve Para Birimi Biçimlendirme {#example-date-and-currency-formatting}
 
 ```javascript
 export const main = async (params: { deals: any }) => {
@@ -131,7 +131,7 @@ export const main = async (params: { deals: any }) => {
 };
 ```
 
-### Yaygın Dönüşümler
+### Yaygın Dönüşümler {#common-transformations}
 
 | Kaynak Format        | Hedef Format     | Kod                                      |
 | -------------------- | ---------------- | ---------------------------------------- |
@@ -142,7 +142,7 @@ export const main = async (params: { deals: any }) => {
 | `"$1,234.56"`        | `1234.56`        | `parseFloat(v.replace(/[^0-9.-]/g, ""))` |
 | `null` / `undefined` | `""`             | `value \|\| ""`                          |
 
-## Adım 4: Ürünler Üzerinde Yineleyin
+## Adım 4: Ürünler Üzerinde Yineleyin {#step-4-iterate-through-products}
 
 Bir **Iterator** eylemi ekleyin:
 
@@ -150,7 +150,7 @@ Bir **Iterator** eylemi ekleyin:
 
 Bu, dizideki her ürün üzerinde döngü kurar.
 
-## Adım 5: Her Kaydı Ekle/Güncelleyin
+## Adım 5: Her Kaydı Ekle/Güncelleyin {#step-5-create-or-update-each-record}
 
 Yineleyici içinde bir **Kaydı Ekle/Güncelle** eylemi ekleyin:
 
@@ -166,7 +166,7 @@ Yineleyici içinde bir **Kaydı Ekle/Güncelle** eylemi ekleyin:
 Oluşturma ve güncelleme için ayrı dallar oluşturmak yerine **Upsert** (güncelle veya oluştur) kullanın. Oluşturmak daha hızlı ve hata ayıklamak daha kolaydır.
 </Tip>
 
-## Örnek Kullanım Durumları
+## Örnek Kullanım Durumları {#example-use-cases}
 
 | Kaynak                  | Veri                                           |
 | ----------------------- | ---------------------------------------------- |
@@ -175,7 +175,7 @@ Oluşturma ve güncelleme için ayrı dallar oluşturmak yerine **Upsert** (gün
 | **Veri ambarı**         | Toplanmış metrikler, zenginleştirilmiş veriler |
 | **Envanter sistemi**    | Stok seviyeleri, yeniden sipariş uyarıları     |
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışı Tetikleyicileri](/tr/user-guide/workflows/capabilities/workflow-triggers)
 * [İş Akışı Eylemleri](/tr/user-guide/workflows/capabilities/workflow-actions)

@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ReactionButtonReference from '/snippets/ui/generated/components/input/reaction-button.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `ReactionButton` compone [Button](/it/ui/primitives/input/button) in una reazione emoji compatta con un conteggio. L'applicazione fornisce lo stato premuto, il nome accessibile e il gestore delle modifiche.
 
 <StoryEmbed storyId="ui-components-reactionbutton--display" title="Reazione utile controllata con una descrizione comando e un'azione di reimpostazione" height={160} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -72,7 +72,7 @@ export const ReactionButtonExample = ({
 };
 ```
 
-## Aspetto
+## Aspetto {#appearance}
 
 Il controllo è alto 24px, con angoli arrotondati, un'emoji da 16px e un piccolo conteggio. Le reazioni premute usano la superficie di accento e il testo del tema. Le reazioni non premute usano una superficie trasparente e testo secondario.
 
@@ -80,7 +80,7 @@ Il controllo è alto 24px, con angoli arrotondati, un'emoji da 16px e un piccolo
 
 <StoryEmbed storyId="ui-components-reactionbutton--catalog" title="Selezione delle reazioni, conteggi e stati non disponibili" height={300} />
 
-## Gestione dello stato
+## Gestione dello stato {#state-ownership}
 
 `pressed` è obbligatorio ed è controllato dall'applicazione. L'attivazione chiama `onPressedChange` con il valore successivo richiesto. Il componente continua a mostrare i valori `pressed` e `count` forniti finché l'applicazione non li aggiorna.
 
@@ -88,7 +88,7 @@ Impostare `loading` mentre una mutazione è in sospeso per mostrare l'indicatore
 
 Il `onClick` nativo viene eseguito prima della richiesta di modifica. La chiamata a `event.preventDefault()` in quel gestore annulla la richiesta. Altri attributi, gestori, stili, nomi di classe e ref nativi del pulsante vengono passati al pulsante. Il controllo usa sempre `type="button"`.
 
-## Accessibilità e descrizioni comando
+## Accessibilità e descrizioni comando {#accessibility-and-tooltips}
 
 Fornire `aria-label` o `aria-labelledby` con un nome di reazione localizzato. L'emoji e il conteggio sono decorativi e nascosti alla tecnologia assistiva, quindi, quando necessario, includere le informazioni sul conteggio o sui partecipanti nel nome o nella descrizione forniti. Mantenere stabile il nome della reazione quando il suo stato cambia; `aria-pressed` comunica la selezione.
 

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
@@ -38,11 +39,14 @@ export class ViewFieldService {
   async createOne({
     createViewFieldInput,
     workspaceId,
+    authContext,
   }: {
     createViewFieldInput: CreateViewFieldInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldDTO> {
     const [createdViewField] = await this.createMany({
+      authContext,
       workspaceId,
       createViewFieldInputs: [createViewFieldInput],
     });
@@ -60,9 +64,11 @@ export class ViewFieldService {
   async createMany({
     createViewFieldInputs,
     workspaceId,
+    authContext,
   }: {
     createViewFieldInputs: CreateViewFieldInput[];
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldDTO[]> {
     if (createViewFieldInputs.length === 0) {
       return [];
@@ -110,6 +116,7 @@ export class ViewFieldService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -139,9 +146,11 @@ export class ViewFieldService {
   async updateOne({
     updateViewFieldInput,
     workspaceId,
+    authContext,
   }: {
     workspaceId: string;
     updateViewFieldInput: UpdateViewFieldInput;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -189,6 +198,7 @@ export class ViewFieldService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -220,11 +230,14 @@ export class ViewFieldService {
   async deleteOne({
     deleteViewFieldInput,
     workspaceId,
+    authContext,
   }: {
     deleteViewFieldInput: DeleteViewFieldInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldDTO> {
     return this.destroyOne({
+      authContext,
       destroyViewFieldInput: deleteViewFieldInput,
       workspaceId,
     });
@@ -233,9 +246,11 @@ export class ViewFieldService {
   async destroyOne({
     destroyViewFieldInput,
     workspaceId,
+    authContext,
   }: {
     destroyViewFieldInput: DestroyViewFieldInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -275,6 +290,7 @@ export class ViewFieldService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },

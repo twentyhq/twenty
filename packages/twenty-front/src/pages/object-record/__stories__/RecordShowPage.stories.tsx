@@ -42,6 +42,7 @@ const personPageLayout = {
   name: 'Person',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
+  isFullWidth: true,
   objectMetadataId: personObjectMetadataItem.id,
   isSystemSideEffect: false,
   applicationId: '',

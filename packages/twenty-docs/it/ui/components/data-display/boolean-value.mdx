@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import BooleanValueReference from '/snippets/ui/generated/components/data-display/boolean-value.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `BooleanValue` mostra un'icona di spunta o croce accanto a un'etichetta. Usalo per visualizzare un valore sì/no in tabelle, schede e righe di record.
 
 <StoryEmbed storyId="ui-data-display-booleanvalue--display" title="Esempio di valore booleano" height={80} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { BooleanValue } from 'twenty-ui/components/data-display';
@@ -26,11 +26,11 @@ export const SubscriptionStatus = ({ isActive }: { isActive: boolean }) => (
 
 Per impostazione predefinita, le etichette sono `True` e `False` in inglese. Fornisci etichette tradotte in un'applicazione localizzata.
 
-## Valori mancanti
+## Valori mancanti {#missing-values}
 
 `null` e `undefined` visualizzano un elemento vuoto con la stessa altezza, in modo che le righe restino allineate. Fornisci un segnaposto personalizzato se l'assenza di un valore deve essere visibile.
 
-## Accessibilità
+## Accessibilità {#accessibility}
 
 L'icona è decorativa; l'etichetta ne trasmette il significato. Gli attributi nativi, `className`, `style` e `ref` si applicano allo `span` radice. `render` può sostituirlo.
 

@@ -4,15 +4,15 @@ title: أوامر الواجهة الأمامية
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## الأوامر المفيدة
+## الأوامر المفيدة {#useful-commands}
 
-### "بدء التطبيق"
+### "بدء التطبيق" {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### "إعادة توليد مخطط graphql بناءً على مخطط API graphql"
+### "إعادة توليد مخطط graphql بناءً على مخطط API graphql" {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -30,14 +30,14 @@ npx nx run twenty-front:graphql:generate
 npx nx run twenty-front:lint # pass --fix to fix lint errors
 ```
 
-## "الترجمات"
+## "الترجمات" {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
 npx nx run twenty-front:lingui:compile
 ```
 
-### تجربة
+### تجربة {#test}
 
 ```bash
 npx nx run twenty-front:test # run jest tests
@@ -46,7 +46,7 @@ npx nx run twenty-front:storybook:test # run tests # (needs yarn storybook:serve
 npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to be running)
 ```
 
-## "التقنية المستخدمة"
+## "التقنية المستخدمة" {#tech-stack}
 
 "المشروع يحتوي على تقنية بسيطة ونظيفة، مع الحد الأدنى من كود البويلر بليت."
 
@@ -69,21 +69,21 @@ npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to 
 * "[Craco](https://craco.js.org/docs/)"
 * [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 
-## "الهيكلية"
+## "الهيكلية" {#architecture}
 
-### "التوجيه"
+### "التوجيه" {#routing}
 
 "[React Router](https://reactrouter.com/) يتعامل مع التوجيه."
 
 لتجنب غير ضروري [re-renders](/ar/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders) كل منطق المسارات في 'useEffect' في 'PageChangeEffect'.
 
-### "إدارة الحالة"
+### "إدارة الحالة" {#state-management}
 
 [Jotai](https://jotai.org/) يتعامل مع إدارة الحالة.
 
 "راجع [أفضل الممارسات](/l/ar/developers/contribute/capabilities/frontend-development/best-practices-front#state-management) لمزيد من المعلومات حول إدارة الحالة."
 
-## "الاختبار"
+## "الاختبار" {#testing}
 
 "[Jest](https://jestjs.io/) يعمل كأداة لاختبار الوحدات بينما يعمل [Storybook](https://storybook.js.org/) لاختبار المكونات."
 

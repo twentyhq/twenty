@@ -5,27 +5,27 @@ description: Gestionați payload-ul webhook al Typeform pentru a crea potențial
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Înainte de a începe
+## Înainte de a începe {#before-you-start}
 
 Pentru configurarea standard a unui webhook, consultați [Configurați un declanșator Webhook](/ro/user-guide/workflows/how-tos/connect-to-other-tools/set-up-a-webhook-trigger). Acest articol acoperă gestionarea specifică necesară pentru structura payload-ului personalizat al Typeform.
 
-## Pași
+## Pași {#steps}
 
-### Pasul 1: Creați un flux de lucru Webhook
+### Pasul 1: Creați un flux de lucru Webhook {#step-1-create-a-webhook-workflow}
 
 1. Mergeți la **Fluxuri de lucru** în bara laterală
 2. Click **New Workflow**
 3. Selectați **Webhook** ca declanșator și setați **metoda HTTP** la **POST**
 4. Copiați URL-ul webhook
 
-### Pasul 2: Configurați Typeform
+### Pasul 2: Configurați Typeform {#step-2-configure-typeform}
 
 1. În Typeform, deschideți formularul dvs.
 2. Accesați **Connect → Webhooks**
 3. Lipiți URL-ul webhook al Twenty
 4. Salvează
 
-### Pasul 3: Înțelegeți payload-ul Typeform
+### Pasul 3: Înțelegeți payload-ul Typeform {#step-3-understand-the-typeform-payload}
 
 Typeform trimite o structură JSON îmbricată. Iată un exemplu simplificat:
 
@@ -72,7 +72,7 @@ Lucruri importante de reținut:
 * **Răspunsurile sunt returnate ca un array**, nu ca câmpuri denumite
 * Fiecare răspuns include tipul și titlul câmpului pentru referință
 
-### Pasul 4: Extrageți câmpurile din array-ul răspunsurilor
+### Pasul 4: Extrageți câmpurile din array-ul răspunsurilor {#step-4-extract-fields-from-the-answers-array}
 
 Deoarece `answers` este un array, în pașii următori puteți selecta doar întregul array — nu câmpuri individuale. Adăugați o acțiune **Code** pentru a extrage câmpurile de care aveți nevoie:
 
@@ -112,7 +112,7 @@ Acum, în pașii următori, puteți selecta `contact.firstName`, `contact.email`
 Pentru mai multe detalii despre gestionarea array-urilor în acțiunile Code, consultați [Gestionați array-urile în acțiunile Code](/ro/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-### Pasul 5: Creați înregistrarea
+### Pasul 5: Creați înregistrarea {#step-5-create-the-record}
 
 Adăugați o acțiune **Create Record**:
 
@@ -124,13 +124,13 @@ Adăugați o acțiune **Create Record**:
 | **Email**           | `{{code.contact.email}}`                              |
 | **Companie**        | Căutați sau creați pe baza `{{code.contact.company}}` |
 
-### Pasul 6: Testați și activați
+### Pasul 6: Testați și activați {#step-6-test-and-activate}
 
 1. Activează fluxul de lucru (URL-ul webhook începe să ruleze doar după ce fluxul de lucru este activ)
 2. Trimiteți un răspuns de test în Typeform
 3. Verificați rularea fluxului de lucru pentru a confirma că datele au fost capturate
 
-## Conexe
+## Conexe {#related}
 
 * [Configurați un declanșator Webhook](/ro/user-guide/workflows/how-tos/connect-to-other-tools/set-up-a-webhook-trigger)
 * [Gestionați array-urile în acțiunile Code](/ro/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions)

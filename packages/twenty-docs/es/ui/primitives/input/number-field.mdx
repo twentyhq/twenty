@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import NumberFieldReference from '/snippets/ui/generated/input/number-field.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `NumberField` expone las siete partes del campo numérico de Base UI instalado: `Root`, `Group`, `Input`, `Decrement`, `Increment`, `ScrubArea` y `ScrubAreaCursor`. Impórtalo desde `twenty-ui/primitives/input`. Conserva el estado numérico, el formato, el incremento, los detalles de eventos y la integración con formularios nativos de Base UI con los estilos de Twenty UI para la entrada, el grupo y los controles de ajuste.
 
@@ -16,7 +16,7 @@ Para el ajuste preestablecido compacto con formato fijo y valores predeterminado
 
 <StoryEmbed storyId="ui-input-numberfield--display" title="Ejemplo de NumberField" height={140} />
 
-## "Uso"
+## "Uso" {#usage}
 
 `Root` posee el estado numérico. `Input` es la entrada de texto visible. Usa `Group` para organizar controles opcionales de disminución e incremento a su alrededor. Proporciona contenido y nombres accesibles para los controles; el primitivo no inserta iconos ni etiquetas.
 
@@ -45,7 +45,7 @@ export const QuantityInput = () => (
 
 `Field.Label`, `Field.Description` y `Field.Error` se asocian con la entrada visible. Como alternativa, pasa `aria-label` o `aria-labelledby` a `Input`. El valor predeterminado de `aria-roledescription` es `Number field`; no proporciona un nombre accesible.
 
-## Valores y callbacks
+## Valores y callbacks {#values-and-callbacks}
 
 Omite `value` para un campo no controlado y proporciona un `defaultValue` numérico cuando se necesite un valor inicial. Al omitir `defaultValue`, se inicia vacío. Para un campo controlado, pasa un número o `null` mediante `value` y actualízalo desde `onValueChange`.
 
@@ -81,7 +81,7 @@ Al borrar se informa `null`, incluso cuando se establece `min`. Los borradores i
 
 `onValueCommitted(value, details)` se ejecuta al perder el foco después de editar, al soltar el puntero después de incrementar, disminuir o arrastrar, e inmediatamente para los ajustes con teclado y rueda. Al borrar se confirma `null` al perder el foco. Los detalles de confirmación contienen `event` y `reason`; son detalles genéricos sin métodos para cancelar cambios. Enfocar y desenfocar un campo sin modificar no confirma por sí mismo un valor cuando no se necesita normalización numérica. Las opciones explícitas de redondeo pueden normalizar y confirmar un valor sin modificar.
 
-## Configuración regional y formato
+## Configuración regional y formato {#locale-and-formatting}
 
 Establece `locale` y `format` en `Root`. Mantienen el contrato instalado de Base UI: `locale` acepta `Intl.LocalesArgument` y `format` acepta `Intl.NumberFormatOptions`. El formato de visualización es independiente del valor numérico sin procesar enviado por el formulario. El primitivo no fuerza dígitos latinos, agrupación, precisión ni pasos modificadores.
 
@@ -110,7 +110,7 @@ export const AmountInput = () => (
 
 La escritura y el pegado usan la configuración regional configurada y los símbolos de formato compatibles. Al perder el foco se normaliza el texto mostrado. Las opciones explícitas de precisión o redondeo también pueden normalizar el número confirmado; sin esas opciones, el formato por sí solo no reemplaza un valor numérico sin modificar por texto de visualización redondeado.
 
-## Pasos y límites
+## Pasos y límites {#stepping-and-bounds}
 
 `step` tiene como valor predeterminado `1`, `smallStep` `0.1` mientras se mantiene pulsada Alt y `largeStep` `10` mientras se mantiene pulsada Shift. El paso activo se aplica a los botones, Flecha arriba y Flecha abajo, la rueda y el movimiento del área de arrastre. `snapOnStep` tiene como valor predeterminado `false`; actívalo para ajustar los cambios al paso activo. Inicio y Fin seleccionan el límite explícito correspondiente. Los controladores nativos de teclas pueden llamar a `event.preventBaseUIHandler()` cuando el propietario necesita anular el comportamiento de teclado de Base UI.
 
@@ -118,7 +118,7 @@ La escritura y el pegado usan la configuración regional configurada y los símb
 
 `step="any"` desactiva la validación nativa de pasos mientras que los pasos interactivos usan `1` y los pasos modificadores configurados. Con un paso numérico, proporciona `min` explícitamente cuando el envío nativo debe validar la alineación de los pasos. El paso numérico no redondea cada valor escrito a un paso.
 
-## Arrastre
+## Arrastre {#scrubbing}
 
 `ScrubArea` cambia el valor numérico a medida que se mueve el puntero. Admite movimiento horizontal o vertical, `pixelSensitivity` y `teleportDistance` opcional. El paso activo y los límites también se aplican al arrastre. Usa una etiqueta visible como destino de arrastre mientras mantienes la entrada disponible para la edición con teclado.
 
@@ -126,13 +126,13 @@ La escritura y el pegado usan la configuración regional configurada y los símb
 
 Compón `ScrubAreaCursor` dentro de `ScrubArea` para usar un cursor personalizado durante el arrastre con bloqueo de puntero. Se lleva mediante portal al cuerpo del documento mientras está activo. Base UI recurre al cursor normal para la entrada táctil, el bloqueo de puntero denegado y WebKit. Establece `allowWheelScrub` en `Root` para permitir el ajuste con la rueda mientras la entrada está enfocada y bajo el cursor; su valor predeterminado es `false`.
 
-## Formularios y estado deshabilitado
+## Formularios y estado deshabilitado {#forms-and-disabled-state}
 
 `Root` representa un `input type="number"` nativo oculto para el envío numérico sin procesar y la validación nativa. Establece `name`, `form`, `required`, `min`, `max` y `step` en `Root`. `form` puede asociar el campo con un formulario en otra parte del documento. Los controles de ajuste predeterminados usan `type="button"`, por lo que los pasos no envían el formulario.
 
 `disabled` impide la interacción y excluye el valor del envío. `readOnly` impide los cambios y mantiene la entrada visible enfocables y su valor de formulario disponible. Usa un valor controlado cuando la aplicación deba restablecer el estado numérico; el restablecimiento nativo del formulario no lo restablece.
 
-## Destinos DOM y personalización
+## Destinos DOM y personalización {#dom-targets-and-customization}
 
 | Parte o prop              | Destino DOM y ref predeterminado                                                                                |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -151,7 +151,7 @@ Cada parte acepta un elemento o callback mediante `render`, con el tipo de estad
 
 Los puntos de entrada públicos exportan las props y el tipo de estado de cada parte, además de `NumberFieldRootChangeEventDetails`, `NumberFieldRootChangeEventReason`, `NumberFieldRootCommitEventDetails` y `NumberFieldRootCommitEventReason`.
 
-## Renderizador del componente Front
+## Renderizador del componente Front {#front-component-renderer}
 
 Los dispositivos de prueba de sandbox de React y Preact verifican el formato inicial de configuración regional, el pegado localizado, los valores numéricos sin procesar de formularios, las etiquetas accesibles, las refs, la composición de renderizado, las confirmaciones al perder el foco, los detalles de cambio y confirmación mediante teclado, y los detalles de cambio mediante puntero.
 

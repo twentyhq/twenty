@@ -10,7 +10,7 @@ description: 양방향 MANY_TO_ONE / ONE_TO_MANY 관계로 객체들을 서로 �
 | `MANY_TO_ONE` | 이 객체의 여러 레코드가 대상의 한 레코드를 가리킵니다  | 예 (`joinColumnName`) |
 | `ONE_TO_MANY` | 이 객체의 하나의 레코드가 대상의 여러 레코드를 가집니다 | 아니오 (역방향)            |
 
-## 관계 작동 방식
+## 관계 작동 방식 {#how-relations-work}
 
 모든 관계에는 서로를 참조하는 **두 개의 필드**가 필요합니다:
 
@@ -19,7 +19,7 @@ description: 양방향 MANY_TO_ONE / ONE_TO_MANY 관계로 객체들을 서로 �
 
 두 필드 모두 `FieldType.RELATION`을 사용하며 `relationTargetFieldMetadataUniversalIdentifier`를 통해 서로를 교차 참조합니다.
 
-## 예시: Post Card에는 여러 수신자가 있습니다
+## 예시: Post Card에는 여러 수신자가 있습니다 {#example-post-card-has-many-recipients}
 
 `PostCard`는 여러 `PostCardRecipient` 레코드에 전송될 수 있습니다. 각 수신자는 정확히 하나의 Post Card에 속합니다.
 
@@ -83,7 +83,7 @@ export default defineField({
 **순환 임포트:** 두 관계 필드는 서로의 `universalIdentifier`를 참조합니다. 순환 임포트 문제를 피하려면, 각 파일에서 필드 ID를 명명된 상수로 export하고 다른 파일에서 import하세요. 빌드 시스템은 컴파일 시점에 이를 해결합니다.
 </Note>
 
-## 중간 관계들
+## 중간 관계들 {#junction-relations}
 
 중간 객체는 하나의 소스 레코드를 하나 이상의 대상 레코드에 연결합니다. 예를 들어, `PostCardRecipient`는 `postCard` 관계와 `recipient` 관계를 모두 포함할 수 있습니다. 소스 객체의 `ONE_TO_MANY` 필드에서 `junctionTargetFieldUniversalIdentifier`를 대상 객체를 가리키는 중간 객체의 관계 필드로 설정합니다:
 
@@ -106,7 +106,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID`는 중간 객체의 `MANY_TO_ONE` 또는 morph 관계를 식별해야 합니다. [타임라인 활동 팬아웃](/ko/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events)과 같은 기능이 중간 객체를 순회할 때 어떤 관련 레코드가 대상인지 Twenty에 알려 줍니다.
 
-## 표준 객체와의 관계 설정
+## 표준 객체와의 관계 설정 {#relating-to-standard-objects}
 
 내장 Twenty 객체(Person, Company 등)와 관계를 만들려면 `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`를 사용하세요:
 
@@ -142,7 +142,7 @@ export default defineField({
 });
 ```
 
-## 관계 필드 속성
+## 관계 필드 속성 {#relation-field-properties}
 
 | 속성                                                         | 필수                  | 설명                                                                    |
 | ---------------------------------------------------------- | ------------------- | --------------------------------------------------------------------- |
@@ -154,7 +154,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | MANY_TO_ONE에만 해당    | 외래 키에 대한 데이터베이스 컬럼 이름(예: `postCardId`)                                |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | 중간 `ONE_TO_MANY` 전용 | 팬아웃 대상을 가리키는 중간 객체의 관계 필드                                             |
 
-## 인라인 관계 필드
+## 인라인 관계 필드 {#inline-relation-fields}
 
 [`defineObject`](/ko/developers/extend/apps/data/objects) 안에서 관계를 직접 선언할 수도 있습니다. 인라인인 경우에는 `objectUniversalIdentifier`를 생략하세요 — 상위 객체에서 상속됩니다:
 

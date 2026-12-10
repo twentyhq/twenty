@@ -1431,7 +1431,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
       ],
       "type": "object",
     },
-    "name": "get_validation_rules",
+    "name": "list_validation_rules",
   },
   {
     "description": "Check a validation rule expression against an object without saving anything. An invalid expression is rejected with the reason.",

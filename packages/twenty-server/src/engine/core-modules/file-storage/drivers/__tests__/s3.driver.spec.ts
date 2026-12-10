@@ -163,6 +163,31 @@ describe('S3Driver.getFileMetadata', () => {
   });
 });
 
+describe('S3Driver.getContentSha256', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should return the SHA-256 S3 stores', async () => {
+    mockS3Send.mockResolvedValue({
+      ContentLength: 3,
+      ChecksumSHA256: 'ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=',
+    });
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await expect(
+      driver.getContentSha256({ filePath: 'attachments/file.pdf' }),
+    ).resolves.toBe(
+      'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
+    );
+    expect(mockS3Send.mock.calls[0][0].input.ChecksumMode).toBe('ENABLED');
+  });
+});
+
 describe('S3Driver.getPresignedUrl', () => {
   afterEach(() => {
     jest.clearAllMocks();
@@ -398,10 +423,51 @@ describe('S3Driver.move', () => {
 
     const copyCommands = getCopyCommands();
 
-    expect(copyCommands).toHaveLength(3);
-    expect(copyCommands[0].input.CopySourceIfMatch).toBe('"etag"');
-    expect(copyCommands[1].input.CopySourceIfMatch).toBeUndefined();
-    expect(copyCommands[2].input.CopySourceIfMatch).toBeUndefined();
+    expect(
+      copyCommands.map((command) => command.input.CopySourceIfMatch),
+    ).toEqual(['"etag"', '"etag"', undefined, undefined]);
+  });
+
+  it('should ask S3 for a SHA-256 of the copy', async () => {
+    mockS3Send.mockResolvedValue({ ETag: '"etag"' });
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await driver.move(moveParams);
+
+    expect(getCopyCommands()[0].input.ChecksumAlgorithm).toBe('SHA256');
+  });
+
+  it('should copy without a checksum once the backend refuses the option', async () => {
+    mockS3Send.mockImplementation(async (command) => {
+      if (
+        command instanceof CopyObjectCommand &&
+        isDefined(command.input.ChecksumAlgorithm)
+      ) {
+        throw Object.assign(new Error('Unsupported header'), {
+          name: 'InvalidArgument',
+          $metadata: { httpStatusCode: 400 },
+        });
+      }
+
+      return { ETag: '"etag"' };
+    });
+
+    const driver = new S3Driver({
+      bucketName: 'test-bucket',
+      region: 'us-east-1',
+    });
+
+    await driver.move(moveParams);
+    await driver.move(moveParams);
+
+    expect(
+      getCopyCommands().map((command) => command.input.ChecksumAlgorithm),
+    ).toEqual(['SHA256', undefined, undefined]);
+    expect(getCopyCommands()[1].input.CopySourceIfMatch).toBe('"etag"');
   });
 
   it('should still report a failed precondition', async () => {
