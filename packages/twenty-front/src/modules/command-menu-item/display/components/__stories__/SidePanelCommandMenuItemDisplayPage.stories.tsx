@@ -826,7 +826,7 @@ export const AppActionsHiddenInLayoutPreview: Story = {
   },
 };
 
-export const SettingsGoToCommandsWithSettingsSubtitle: Story = {
+export const SettingsSubPageCommandsInSettingsSection: Story = {
   decorators: [
     createDecorator({
       commandMenuItems: [

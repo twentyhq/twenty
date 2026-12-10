@@ -8,7 +8,7 @@ import { SyncCallViewsAndRecordPagesCommand } from 'src/database/commands/upgrad
 import { UpdateRolesSkillAccessModelCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796810082936-update-roles-skill-access-model.command';
 import { CopyCommandMenuItemRulesToTreesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796904883949-copy-command-menu-item-rules-to-trees.command';
 import { UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796860027430-update-view-and-dashboard-building-skills-tool-arguments.command';
-import { AddChatUnreadMessageCountCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796914028000-add-chat-unread-message-count.command';
+import { RepointDomainsCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796914068000-repoint-domains-command-menu-item.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -30,7 +30,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     UpdateRolesSkillAccessModelCommand,
     UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand,
     CopyCommandMenuItemRulesToTreesCommand,
-    AddChatUnreadMessageCountCommand,
+    RepointDomainsCommandMenuItemCommand,
   ],
 })
 export class V2_72_UpgradeVersionCommandModule {}
