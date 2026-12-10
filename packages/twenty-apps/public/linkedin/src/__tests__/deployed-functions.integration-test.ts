@@ -15,6 +15,9 @@ describe('LinkedIn app deployed functions', () => {
   it.each([
     'linkedin-send-message-action',
     'linkedin-send-connection-request-action',
+    'linkedin-follow-person-action',
+    'linkedin-follow-company-action',
+    'linkedin-visit-profile-action',
   ])(
     'rejects an unavailable account when executing %s',
     async (functionName) => {
