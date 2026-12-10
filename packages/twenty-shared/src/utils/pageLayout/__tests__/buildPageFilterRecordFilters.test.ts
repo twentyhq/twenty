@@ -160,4 +160,58 @@ describe('buildPageFilterRecordFilters', () => {
       ).toEqual([]);
     },
   );
+
+  it.each([
+    [FieldMetadataType.SELECT, ViewFilterOperand.IS, ViewFilterOperand.IS],
+    [
+      FieldMetadataType.SELECT,
+      ViewFilterOperand.IS_NOT,
+      ViewFilterOperand.IS_NOT,
+    ],
+    [
+      FieldMetadataType.MULTI_SELECT,
+      ViewFilterOperand.IS,
+      ViewFilterOperand.CONTAINS,
+    ],
+    [
+      FieldMetadataType.MULTI_SELECT,
+      ViewFilterOperand.IS_NOT,
+      ViewFilterOperand.DOES_NOT_CONTAIN,
+    ],
+  ])(
+    'filters a %s field for a select page filter set to %s with %s',
+    (fieldType, operand, expectedOperand) => {
+      expect(
+        buildFilters({
+          binding: {
+            pageLayoutFilterId: 'period',
+            fieldMetadataId: 'stage',
+            fieldType,
+          },
+          operand,
+          value: '["PROPOSAL","NEGOTIATION"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: expectedOperand,
+          value: '["PROPOSAL","NEGOTIATION"]',
+        },
+      ]);
+    },
+  );
+
+  it('applies nothing for a select page filter with no option chosen', () => {
+    expect(
+      buildFilters({
+        binding: {
+          pageLayoutFilterId: 'period',
+          fieldMetadataId: 'stage',
+          fieldType: FieldMetadataType.MULTI_SELECT,
+        },
+        operand: ViewFilterOperand.IS,
+        value: '[]',
+      }),
+    ).toEqual([]);
+  });
 });

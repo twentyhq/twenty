@@ -3,11 +3,12 @@ import { Injectable } from '@nestjs/common';
 import { msg, t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { PAGE_LAYOUT_TYPES_SUPPORTING_FILTERS } from 'src/engine/metadata-modules/flat-page-layout-filter/constants/page-layout-types-supporting-filters.constant';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { validatePageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util';
+import { validatePageLayoutFilterSourceField } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { PageLayoutExceptionCode } from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
 import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
@@ -19,7 +20,11 @@ import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/
 export class FlatPageLayoutFilterValidatorService {
   public validateFlatPageLayoutFilterCreation({
     flatEntityToValidate: flatPageLayoutFilter,
-    optimisticFlatEntityMapsAndRelatedFlatEntityMaps: { flatPageLayoutMaps },
+    optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
+      flatPageLayoutMaps,
+      flatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps,
+    },
   }: Pick<
     UniversalFlatEntityValidationArgs<
       typeof ALL_METADATA_NAME.pageLayoutFilter
@@ -67,18 +72,22 @@ export class FlatPageLayoutFilterValidatorService {
       });
     }
 
-    if (isDefined(flatPageLayoutFilter.fieldMetadataUniversalIdentifier)) {
-      validationResult.errors.push({
-        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-        message: t`A date filter cannot have a source field`,
-        userFriendlyMessage: msg`Choose the date field on each widget binding`,
-      });
-    }
+    const defaultValueErrors = validatePageLayoutFilterDefaultValue({
+      type: flatPageLayoutFilter.type,
+      defaultValue: flatPageLayoutFilter.defaultValue,
+    });
 
     validationResult.errors.push(
-      ...validatePageLayoutFilterDefaultValue(
-        flatPageLayoutFilter.defaultValue,
-      ),
+      ...defaultValueErrors,
+      ...validatePageLayoutFilterSourceField({
+        filter: {
+          ...flatPageLayoutFilter,
+          defaultValue: isNonEmptyArray(defaultValueErrors)
+            ? null
+            : flatPageLayoutFilter.defaultValue,
+        },
+        flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
+      }),
     );
 
     return validationResult;
@@ -125,6 +134,8 @@ export class FlatPageLayoutFilterValidatorService {
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatPageLayoutFilterMaps: optimisticFlatPageLayoutFilterMaps,
+      flatFieldMetadataMaps,
+      flatFieldMetadataOptionMaps,
     },
   }: Pick<
     FlatEntityUpdateValidationArgs<typeof ALL_METADATA_NAME.pageLayoutFilter>,
@@ -167,11 +178,15 @@ export class FlatPageLayoutFilterValidatorService {
       });
     }
 
-    if (isDefined(flatEntityUpdate.fieldMetadataUniversalIdentifier)) {
+    // Bindings are validated against the filter type, so a type change would orphan them.
+    if (
+      isDefined(flatEntityUpdate.type) &&
+      flatEntityUpdate.type !== fromFlatPageLayoutFilter.type
+    ) {
       validationResult.errors.push({
         code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-        message: t`A date filter cannot have a source field`,
-        userFriendlyMessage: msg`Choose the date field on each widget binding`,
+        message: t`Page layout filter type cannot be changed after creation`,
+        userFriendlyMessage: msg`A filter's type cannot be changed`,
       });
     }
 
@@ -186,9 +201,36 @@ export class FlatPageLayoutFilterValidatorService {
       });
     }
 
-    validationResult.errors.push(
-      ...validatePageLayoutFilterDefaultValue(flatEntityUpdate.defaultValue),
-    );
+    const toFlatPageLayoutFilter = {
+      ...fromFlatPageLayoutFilter,
+      ...flatEntityUpdate,
+    };
+    const defaultValueErrors = validatePageLayoutFilterDefaultValue({
+      type: toFlatPageLayoutFilter.type,
+      defaultValue: flatEntityUpdate.defaultValue,
+    });
+
+    validationResult.errors.push(...defaultValueErrors);
+
+    if (
+      flatEntityUpdate.defaultValue !== undefined ||
+      flatEntityUpdate.fieldMetadataUniversalIdentifier !== undefined
+    ) {
+      validationResult.errors.push(
+        ...validatePageLayoutFilterSourceField({
+          filter: {
+            ...toFlatPageLayoutFilter,
+            defaultValue: isNonEmptyArray(defaultValueErrors)
+              ? null
+              : toFlatPageLayoutFilter.defaultValue,
+          },
+          flatEntityMaps: {
+            flatFieldMetadataMaps,
+            flatFieldMetadataOptionMaps,
+          },
+        }),
+      );
+    }
 
     return validationResult;
   }

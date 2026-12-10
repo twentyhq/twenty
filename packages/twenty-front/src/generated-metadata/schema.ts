@@ -6250,6 +6250,7 @@ export type PageLayoutFilter = {
   __typename?: 'PageLayoutFilter';
   bindings: Array<PageLayoutFilterBinding>;
   defaultValue?: Maybe<PageLayoutFilterDefaultValue>;
+  fieldMetadataId?: Maybe<Scalars['UUID']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
@@ -6276,7 +6277,8 @@ export type PageLayoutFilterDefaultValueInput = {
 };
 
 export enum PageLayoutFilterType {
-  DATE = 'DATE'
+  DATE = 'DATE',
+  SELECT = 'SELECT'
 }
 
 export type PageLayoutTab = {
@@ -8569,6 +8571,7 @@ export type UpdatePageLayoutFilterBindingInput = {
 export type UpdatePageLayoutFilterInput = {
   bindings?: InputMaybe<Array<UpdatePageLayoutFilterBindingInput>>;
   defaultValue?: InputMaybe<PageLayoutFilterDefaultValueInput>;
+  fieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['UUID']['input'];
   label: Scalars['String']['input'];

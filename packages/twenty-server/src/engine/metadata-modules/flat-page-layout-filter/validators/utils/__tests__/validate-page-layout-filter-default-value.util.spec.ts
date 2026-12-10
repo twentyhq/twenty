@@ -7,15 +7,20 @@ describe('validatePageLayoutFilterDefaultValue', () => {
   it.each([null, undefined])(
     'accepts an empty default (%s)',
     (defaultValue) => {
-      expect(validatePageLayoutFilterDefaultValue(defaultValue)).toEqual([]);
+      expect(
+        validatePageLayoutFilterDefaultValue({ type: 'DATE', defaultValue }),
+      ).toEqual([]);
     },
   );
 
   it('accepts a date range', () => {
     expect(
       validatePageLayoutFilterDefaultValue({
-        operand: ViewFilterOperand.IS_BETWEEN,
-        value: '{"start":"2026-12-01","end":"2026-12-31"}',
+        type: 'DATE',
+        defaultValue: {
+          operand: ViewFilterOperand.IS_BETWEEN,
+          value: '{"start":"2026-12-01","end":"2026-12-31"}',
+        },
       }),
     ).toEqual([]);
   });
@@ -24,12 +29,18 @@ describe('validatePageLayoutFilterDefaultValue', () => {
     'accepts date-only and timestamp boundaries for %s',
     (operand) => {
       expect(
-        validatePageLayoutFilterDefaultValue({ operand, value: '2026-12-04' }),
+        validatePageLayoutFilterDefaultValue({
+          type: 'DATE',
+          defaultValue: { operand, value: '2026-12-04' },
+        }),
       ).toEqual([]);
       expect(
         validatePageLayoutFilterDefaultValue({
-          operand,
-          value: '2026-12-04T09:00:00Z',
+          type: 'DATE',
+          defaultValue: {
+            operand,
+            value: '2026-12-04T09:00:00Z',
+          },
         }),
       ).toEqual([]);
     },
@@ -38,8 +49,11 @@ describe('validatePageLayoutFilterDefaultValue', () => {
   it('rejects an operand incompatible with dates', () => {
     expect(
       validatePageLayoutFilterDefaultValue({
-        operand: ViewFilterOperand.CONTAINS,
-        value: 'Acme',
+        type: 'DATE',
+        defaultValue: {
+          operand: ViewFilterOperand.CONTAINS,
+          value: 'Acme',
+        },
       }),
     ).toEqual([
       expect.objectContaining({
@@ -51,8 +65,11 @@ describe('validatePageLayoutFilterDefaultValue', () => {
   it('rejects a relative date', () => {
     expect(
       validatePageLayoutFilterDefaultValue({
-        operand: ViewFilterOperand.IS_RELATIVE,
-        value: 'PAST_7_DAY',
+        type: 'DATE',
+        defaultValue: {
+          operand: ViewFilterOperand.IS_RELATIVE,
+          value: 'PAST_7_DAY',
+        },
       }),
     ).toEqual([
       expect.objectContaining({
@@ -64,8 +81,53 @@ describe('validatePageLayoutFilterDefaultValue', () => {
   it('rejects reversed date bounds', () => {
     expect(
       validatePageLayoutFilterDefaultValue({
-        operand: ViewFilterOperand.IS_BETWEEN,
-        value: '{"start":"2026-12-31","end":"2026-12-01"}',
+        type: 'DATE',
+        defaultValue: {
+          operand: ViewFilterOperand.IS_BETWEEN,
+          value: '{"start":"2026-12-31","end":"2026-12-01"}',
+        },
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      }),
+    ]);
+  });
+
+  it.each([ViewFilterOperand.IS, ViewFilterOperand.IS_NOT])(
+    'accepts select options for %s',
+    (operand) => {
+      expect(
+        validatePageLayoutFilterDefaultValue({
+          type: 'SELECT',
+          defaultValue: { operand, value: '["PROPOSAL","NEGOTIATION"]' },
+        }),
+      ).toEqual([]);
+    },
+  );
+
+  it.each([
+    ViewFilterOperand.IS_EMPTY,
+    ViewFilterOperand.CONTAINS,
+    ViewFilterOperand.IS_BETWEEN,
+  ])('rejects the %s operand on a select filter', (operand) => {
+    expect(
+      validatePageLayoutFilterDefaultValue({
+        type: 'SELECT',
+        defaultValue: { operand, value: '["PROPOSAL"]' },
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      }),
+    ]);
+  });
+
+  it('rejects a select value that is not a list of options', () => {
+    expect(
+      validatePageLayoutFilterDefaultValue({
+        type: 'SELECT',
+        defaultValue: { operand: ViewFilterOperand.IS, value: 'PROPOSAL' },
       }),
     ).toEqual([
       expect.objectContaining({

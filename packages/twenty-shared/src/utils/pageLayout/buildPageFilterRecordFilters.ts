@@ -8,6 +8,14 @@ import {
 } from '@/utils/filter/utils/validation-schemas/filterValueScalarSchemas';
 import { isDefined } from '@/utils/validation/isDefined';
 
+// A select page filter offers IS / IS_NOT; multi-select fields express the same match as CONTAINS / DOES_NOT_CONTAIN.
+const MULTI_SELECT_OPERAND_BY_SELECT_OPERAND: Partial<
+  Record<ViewFilterOperand, ViewFilterOperand>
+> = {
+  [ViewFilterOperand.IS]: ViewFilterOperand.CONTAINS,
+  [ViewFilterOperand.IS_NOT]: ViewFilterOperand.DOES_NOT_CONTAIN,
+};
+
 type PageFilterBinding = {
   pageLayoutFilterId: string;
   fieldMetadataId: string;
@@ -49,6 +57,17 @@ export const buildPageFilterRecordFilters = ({
 
       if (!isRecordFilterValueValid({ operand, value })) {
         return [];
+      }
+
+      if (fieldType === FieldMetadataType.MULTI_SELECT) {
+        return [
+          {
+            fieldMetadataId,
+            relationTargetFieldMetadataId,
+            operand: MULTI_SELECT_OPERAND_BY_SELECT_OPERAND[operand] ?? operand,
+            value,
+          },
+        ];
       }
 
       if (

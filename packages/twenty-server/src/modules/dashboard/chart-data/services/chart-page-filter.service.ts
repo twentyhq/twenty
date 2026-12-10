@@ -139,17 +139,26 @@ export class ChartPageFilterService {
       flatPageLayoutFilterBindingMaps: maps.flatPageLayoutFilterBindingMaps,
       flatEntityMaps: { ...maps, flatFieldMetadataMaps },
     }).filter(({ pageLayoutWidgetId }) => pageLayoutWidgetId === widget.id);
-    const hasInvalidValue = bindings.some(({ pageLayoutFilterId }) =>
-      isNonEmptyArray(
-        validatePageLayoutFilterDefaultValue(
-          valueByFilterId.get(pageLayoutFilterId),
-        ),
-      ),
-    );
+    const hasInvalidValue = bindings.some(({ pageLayoutFilterId }) => {
+      const filter = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: pageLayoutFilterId,
+        flatEntityMaps: maps.flatPageLayoutFilterMaps,
+      });
+
+      return (
+        !isDefined(filter) ||
+        isNonEmptyArray(
+          validatePageLayoutFilterDefaultValue({
+            type: filter.type,
+            defaultValue: valueByFilterId.get(pageLayoutFilterId),
+          }),
+        )
+      );
+    });
 
     if (hasInvalidValue) {
       throw new ChartDataException(
-        'Invalid dashboard date filter value',
+        'Invalid dashboard filter value',
         ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
       );
     }
