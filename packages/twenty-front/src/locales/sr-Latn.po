@@ -689,6 +689,11 @@ msgstr "{applicationName} više ne može da pristupa nalogu člana {memberName}"
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} više ne može da pristupa vašem nalogu"
 
+#. js-lingui-id: kTY4Gc
+#: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
+msgid "{applicationName} trigger"
+msgstr ""
+
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"

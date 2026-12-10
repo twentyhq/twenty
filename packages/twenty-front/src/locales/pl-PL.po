@@ -689,6 +689,11 @@ msgstr "{applicationName} nie może już uzyskać dostępu do konta {memberName}
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} nie może już uzyskiwać dostępu do Twojego konta"
 
+#. js-lingui-id: kTY4Gc
+#: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
+msgid "{applicationName} trigger"
+msgstr ""
+
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"

@@ -689,6 +689,11 @@ msgstr "{applicationName} აღარ能存取 {memberName} 的帳戶"
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} 無法再存取您的帳戶"
 
+#. js-lingui-id: kTY4Gc
+#: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
+msgid "{applicationName} trigger"
+msgstr ""
+
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"
