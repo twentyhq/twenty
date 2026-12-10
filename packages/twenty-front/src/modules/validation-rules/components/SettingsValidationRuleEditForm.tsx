@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
-import { IconArchive, IconArchiveOff, IconTrash } from 'twenty-ui/icon';
+import { IconArchive, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -17,7 +17,6 @@ import { useValidationRuleFields } from '@/validation-rules/hooks/useValidationR
 import { useValidationRuleFormState } from '@/validation-rules/hooks/useValidationRuleFormState';
 import { useValidationRuleMutations } from '@/validation-rules/hooks/useValidationRuleMutations';
 import { type ValidationRule } from '@/validation-rules/types/ValidationRule';
-import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
 import { buildValidationRuleSettingsFormAiIntegration } from '@/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration';
 import { getValidationRuleFormValues } from '@/validation-rules/utils/getValidationRuleFormValues';
 import { getValidationRuleSaveErrorMessage } from '@/validation-rules/utils/getValidationRuleSaveErrorMessage';
@@ -61,18 +60,22 @@ export const SettingsValidationRuleEditForm = ({
     fields,
   });
 
-  const updateRule = async ({
-    update,
-    successMessage,
-  }: {
-    update: Partial<ValidationRuleFormValues> & { isActive?: boolean };
-    successMessage: string;
-  }) => {
+  const handleSave = async () => {
     try {
       await updateValidationRule({
-        variables: { input: { id: validationRule.id, update } },
+        variables: {
+          input: {
+            id: validationRule.id,
+            update: { ...values, isActive: true },
+          },
+        },
       });
-      enqueueToast({ status: 'success', children: successMessage });
+      enqueueToast({
+        status: 'success',
+        children: validationRule.isActive
+          ? t`Rule updated.`
+          : t`Rule activated.`,
+      });
       navigateToObjectValidationRules();
     } catch (error) {
       enqueueToast({
@@ -84,20 +87,24 @@ export const SettingsValidationRuleEditForm = ({
     }
   };
 
-  const handleSave = () =>
-    updateRule({ update: values, successMessage: t`Rule updated.` });
-
-  const handleEnable = () =>
-    updateRule({
-      update: { isActive: true },
-      successMessage: t`Rule enabled.`,
-    });
-
-  const handleDisable = () =>
-    updateRule({
-      update: { isActive: false },
-      successMessage: t`Rule disabled.`,
-    });
+  const handleDisable = async () => {
+    try {
+      await updateValidationRule({
+        variables: {
+          input: { id: validationRule.id, update: { isActive: false } },
+        },
+      });
+      enqueueToast({ status: 'success', children: t`Rule disabled.` });
+      navigateToObjectValidationRules();
+    } catch (error) {
+      enqueueToast({
+        status: 'error',
+        children:
+          getValidationRuleSaveErrorMessage(error) ??
+          t`Failed to update the rule.`,
+      });
+    }
+  };
 
   const handleDelete = async () => {
     try {
@@ -119,7 +126,7 @@ export const SettingsValidationRuleEditForm = ({
       objectMetadataItem={objectMetadataItem}
       breadcrumbLabel={validationRule.name}
       stepLabel={t`Edit rule`}
-      saveLabel={t`Save`}
+      saveLabel={validationRule.isActive ? t`Save` : t`Activate`}
       isSaveDisabled={isSaving || formErrors.length > 0}
       onSave={handleSave}
       floatingContent={
@@ -151,17 +158,15 @@ export const SettingsValidationRuleEditForm = ({
           }
         />
         <StyledDangerButtons>
-          <Button
-            startIcon={
-              validationRule.isActive ? <IconArchive /> : <IconArchiveOff />
-            }
-            size="sm"
-            variant="outline"
-            disabled={isSaving}
-            onClick={validationRule.isActive ? handleDisable : handleEnable}
-          >
-            {validationRule.isActive ? t`Disable` : t`Enable`}
-          </Button>
+          {validationRule.isActive && (
+            <Button
+              startIcon={<IconArchive />}
+              size="sm"
+              variant="outline"
+              disabled={isSaving}
+              onClick={handleDisable}
+            >{t`Disable`}</Button>
+          )}
           <Button
             startIcon={<IconTrash />}
             size="sm"
