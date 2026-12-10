@@ -6,7 +6,7 @@ import { SettingsDataModelPreviewMiniCard } from '@/settings/data-model/componen
 import { SettingsDataModelFieldPreview } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreview';
 import { SettingsDataModelObjectPreview } from '@/settings/data-model/objects/components/SettingsDataModelObjectSummary';
 import { SettingsDataModelFieldTypeIcon } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldTypeIcon';
-import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
+import { isSettingsFieldType } from '@/settings/data-model/utils/isSettingsFieldType';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 
 const StyledContainer = styled.div`
@@ -45,9 +45,9 @@ export const SettingsDataModelFieldPreviewWidget = ({
             objectMetadataItems={[objectMetadataItem]}
             pluralizeLabel={pluralizeLabel}
             typeTag={
-              withFieldLabel ? (
+              withFieldLabel && isSettingsFieldType(fieldMetadataItem.type) ? (
                 <SettingsDataModelFieldTypeIcon
-                  fieldType={fieldMetadataItem.type as SettingsFieldType}
+                  fieldType={fieldMetadataItem.type}
                 />
               ) : undefined
             }

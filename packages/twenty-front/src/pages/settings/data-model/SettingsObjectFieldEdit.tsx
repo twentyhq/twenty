@@ -13,8 +13,7 @@ import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObje
 import { resolveJunctionConfig } from '@/object-record/record-field/ui/utils/junction/resolveJunctionConfig';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
-import { SettingsPreviewSlot } from '@/settings/components/SettingsPreviewSlot';
-import { SettingsPreviewSlotContext } from '@/settings/contexts/SettingsPreviewSlotContext';
+import { SettingsPreviewSlotProvider } from '@/settings/components/SettingsPreviewSlotProvider';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { SettingsDataModelFieldDescriptionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm';
@@ -125,8 +124,6 @@ export const SettingsObjectFieldEdit = () => {
     null,
   );
   const [isDeleting, setIsDeleting] = useState(false);
-  const [previewSlotElement, setPreviewSlotElement] =
-    useState<HTMLDivElement | null>(null);
 
   const fieldMetadataItem = objectMetadataItem?.fields.find(
     (fieldMetadataItem) =>
@@ -455,11 +452,8 @@ export const SettingsObjectFieldEdit = () => {
             />
           }
         >
-          <SettingsPreviewSlotContext.Provider value={previewSlotElement}>
-            <SettingsPageContainer>
-              <SettingsPreviewSlot
-                onSlotElementChange={setPreviewSlotElement}
-              />
+          <SettingsPageContainer>
+            <SettingsPreviewSlotProvider>
               {isRelationLayout ? (
                 <Section.Root>
                   <Section.Header
@@ -597,8 +591,8 @@ export const SettingsObjectFieldEdit = () => {
                   </StyledDangerButtons>
                 </Section.Root>
               )}
-            </SettingsPageContainer>
-          </SettingsPreviewSlotContext.Provider>
+            </SettingsPreviewSlotProvider>
+          </SettingsPageContainer>
         </SettingsPageLayout>
       </FormProvider>
       <ConfirmationDialog

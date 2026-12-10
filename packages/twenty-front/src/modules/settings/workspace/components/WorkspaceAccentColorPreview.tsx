@@ -1,5 +1,4 @@
 import { useLingui } from '@lingui/react/macro';
-import { styled } from '@linaria/react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { getLogoUrlFromDomainName } from 'twenty-shared/utils';
 import {
@@ -10,15 +9,13 @@ import {
 } from 'twenty-ui/icon';
 import { Avatar, Chip } from 'twenty-ui/primitives/data-display';
 import { Button, Checkbox } from 'twenty-ui/primitives/input';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { useTheme } from 'twenty-ui/theme';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { DEFAULT_WORKSPACE_LOGO } from '@/ui/navigation/navigation-drawer/constants/DefaultWorkspaceLogo';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getWorkspaceAvatarColorSeed } from '@/workspace/utils/getWorkspaceAvatarColorSeed';
-import { SETTINGS_COVER_HEIGHT } from '@/settings/constants/SettingsCoverHeight';
-import { WORKSPACE_COVER_HALFTONE_TOP_OFFSET } from '@/settings/workspace/constants/WorkspaceCoverHalftoneTopOffset';
-import WorkspaceCoverHalftone from '@/settings/workspace/assets/workspace-cover-halftone.svg';
+import { SettingsPreviewCover } from '@/settings/components/SettingsPreviewCover';
 import { StyledSettingsPreviewTableWindow } from '@/settings/components/preview-table/StyledSettingsPreviewTableWindow';
 import { StyledSettingsPreviewTableBody } from '@/settings/components/preview-table/StyledSettingsPreviewTableBody';
 import { StyledSettingsPreviewTablePageBar } from '@/settings/components/preview-table/StyledSettingsPreviewTablePageBar';
@@ -84,36 +81,14 @@ const PREVIEW_ROWS = [
   },
 ];
 
-const StyledFrame = styled.div`
-  background: ${themeCssVariables.background.secondary};
-  box-sizing: border-box;
-  display: flex;
-  height: ${SETTINGS_COVER_HEIGHT}px;
-  overflow: hidden;
-  padding-inline: ${themeCssVariables.spacing[6]};
-  padding-top: ${themeCssVariables.spacing[6]};
-  position: relative;
-`;
-
-const StyledHalftone = styled.div`
-  aspect-ratio: 692 / 448;
-  background: ${themeCssVariables.background.tertiary};
-  inset-inline: 0;
-  mask-size: 100% 100%;
-  position: absolute;
-  top: 0;
-  translate: 0 ${WORKSPACE_COVER_HALFTONE_TOP_OFFSET};
-`;
-
 export const WorkspaceAccentColorPreview = () => {
   const { t } = useLingui();
   const theme = useTheme();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   return (
-    <StyledFrame aria-hidden inert>
-      <StyledHalftone style={{ maskImage: `url(${WorkspaceCoverHalftone})` }} />
-      <StyledSettingsPreviewTableWindow>
+    <SettingsPreviewCover>
+      <StyledSettingsPreviewTableWindow aria-hidden inert>
         <StyledSettingsPreviewTablePageBar>
           <StyledSettingsPreviewTablePageTitle>
             <Avatar
@@ -209,6 +184,6 @@ export const WorkspaceAccentColorPreview = () => {
           ))}
         </StyledSettingsPreviewTableBody>
       </StyledSettingsPreviewTableWindow>
-    </StyledFrame>
+    </SettingsPreviewCover>
   );
 };

@@ -6,12 +6,12 @@ import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
-import { useLabelIdentifierFieldMetadataItem } from '@/object-metadata/hooks/useLabelIdentifierFieldMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
+import { useSettingsObjectRecordsPreviewColumns } from '@/settings/data-model/objects/hooks/useSettingsObjectRecordsPreviewColumns';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
+import { UpsertRecordsInStoreEffect } from '@/object-record/record-store/components/UpsertRecordsInStoreEffect';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
 import { SettingsItemTypeTag } from '@/settings/components/SettingsItemTypeTag';
@@ -22,13 +22,8 @@ import { StyledSettingsPreviewTablePageTitle } from '@/settings/components/previ
 import { StyledSettingsPreviewTableRow } from '@/settings/components/preview-table/StyledSettingsPreviewTableRow';
 import { StyledSettingsPreviewTableWindow } from '@/settings/components/preview-table/StyledSettingsPreviewTableWindow';
 import { SettingsDataModelLabelIdentifierPreviewContextWrapper } from '@/settings/data-model/fields/preview/components/SettingsDataModelLabelIdentifierPreviewContextWrapper';
-import { SettingsDataModelObjectRecordsPreviewEffect } from '@/settings/data-model/objects/components/SettingsDataModelObjectRecordsPreviewEffect';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { indexViewIdFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/indexViewIdFromObjectMetadataItemFamilySelector';
-import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 
 const PREVIEW_RECORD_COUNT = 8;
-const PREVIEW_COLUMN_COUNT = 3;
 
 const StyledValueCell = styled(StyledSettingsPreviewTableCell)`
   color: ${themeCssVariables.font.color.primary};
@@ -47,19 +42,8 @@ export const SettingsDataModelObjectRecordsPreview = ({
   const theme = useTheme();
   const { getIcon } = useIcons();
 
-  const { labelIdentifierFieldMetadataItem } =
-    useLabelIdentifierFieldMetadataItem({
-      objectNameSingular: objectMetadataItem.nameSingular,
-    });
-
-  const indexViewId = useAtomFamilySelectorValue(
-    indexViewIdFromObjectMetadataItemFamilySelector,
-    { objectMetadataItemId: objectMetadataItem.id },
-  );
-
-  const indexView = useAtomFamilySelectorValue(viewFromViewIdFamilySelector, {
-    viewId: indexViewId ?? '',
-  });
+  const { labelIdentifierFieldMetadataItem, columns } =
+    useSettingsObjectRecordsPreviewColumns(objectMetadataItem);
 
   const { records } = useFindManyRecords({
     objectNameSingular: objectMetadataItem.nameSingular,
@@ -70,22 +54,6 @@ export const SettingsDataModelObjectRecordsPreview = ({
     return fallback;
   }
 
-  const otherColumns = [...(indexView?.viewFields ?? [])]
-    .filter((viewField) => viewField.isVisible)
-    .sort((first, second) => first.position - second.position)
-    .map((viewField) =>
-      objectMetadataItem.fields.find(
-        (field) => field.id === viewField.fieldMetadataId && field.isActive,
-      ),
-    )
-    .filter(
-      (field): field is FieldMetadataItem =>
-        isDefined(field) && field.id !== labelIdentifierFieldMetadataItem.id,
-    )
-    .slice(0, PREVIEW_COLUMN_COUNT - 1);
-
-  const columns = [labelIdentifierFieldMetadataItem, ...otherColumns];
-
   return (
     <SettingsDataModelLabelIdentifierPreviewContextWrapper
       objectNameSingular={objectMetadataItem.nameSingular}
@@ -94,7 +62,7 @@ export const SettingsDataModelObjectRecordsPreview = ({
       <RecordFieldComponentInstanceContext.Provider
         value={{ instanceId: 'settings-object-records-preview' }}
       >
-        <SettingsDataModelObjectRecordsPreviewEffect records={records} />
+        <UpsertRecordsInStoreEffect records={records} />
         <StyledSettingsPreviewTableWindow aria-hidden inert>
           <StyledSettingsPreviewTablePageBar>
             <StyledSettingsPreviewTablePageTitle>

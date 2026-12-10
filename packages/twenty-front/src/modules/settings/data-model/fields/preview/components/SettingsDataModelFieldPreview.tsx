@@ -1,4 +1,4 @@
-import { SettingsDataModelFieldPreviewFocusProvider } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewFocusProvider';
+import { FieldFocusStaticFocusedProvider } from '@/object-record/record-field/ui/contexts/FieldFocusContextProvider';
 import { SettingsDataModelFieldPreviewLabel } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewLabel';
 import { styled } from '@linaria/react';
 
@@ -134,9 +134,9 @@ export const SettingsDataModelFieldPreview = ({
               }}
             >
               <StyledFieldValue>
-                <SettingsDataModelFieldPreviewFocusProvider>
+                <FieldFocusStaticFocusedProvider>
                   <FieldDisplay />
-                </SettingsDataModelFieldPreviewFocusProvider>
+                </FieldFocusStaticFocusedProvider>
               </StyledFieldValue>
             </FieldContext.Provider>
           </StyledFieldPreview>

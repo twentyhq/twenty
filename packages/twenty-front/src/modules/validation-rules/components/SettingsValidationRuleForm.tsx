@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { SettingsPreviewSlot } from '@/settings/components/SettingsPreviewSlot';
-import { SettingsPreviewSlotContext } from '@/settings/contexts/SettingsPreviewSlotContext';
+import { SettingsPreviewSlotProvider } from '@/settings/components/SettingsPreviewSlotProvider';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
@@ -47,8 +45,6 @@ export const SettingsValidationRuleForm = ({
 }: SettingsValidationRuleFormProps) => {
   const { t } = useLingui();
   const { getIcon } = useIcons();
-  const [previewSlotElement, setPreviewSlotElement] =
-    useState<HTMLDivElement | null>(null);
 
   const errorFieldOptions = [
     {
@@ -68,8 +64,7 @@ export const SettingsValidationRuleForm = ({
   ];
 
   return (
-    <SettingsPreviewSlotContext.Provider value={previewSlotElement}>
-      <SettingsPreviewSlot onSlotElementChange={setPreviewSlotElement} />
+    <SettingsPreviewSlotProvider>
       <Section.Root>
         <Section.Header
           title={t`Name and description`}
@@ -128,6 +123,6 @@ export const SettingsValidationRuleForm = ({
           />
         </StyledRow>
       </Section.Root>
-    </SettingsPreviewSlotContext.Provider>
+    </SettingsPreviewSlotProvider>
   );
 };

@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { SettingsPreviewSlot } from '@/settings/components/SettingsPreviewSlot';
-import { SettingsPreviewSlotContext } from '@/settings/contexts/SettingsPreviewSlotContext';
+import { SettingsPreviewSlotProvider } from '@/settings/components/SettingsPreviewSlotProvider';
 import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { useDeleteOneObjectMetadataItem } from '@/object-metadata/hooks/useDeleteOneObjectMetadataItem';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
@@ -155,13 +153,10 @@ export const ObjectSettings = ({
   };
 
   const objectLabel = objectMetadataItem.labelPlural;
-  const [previewSlotElement, setPreviewSlotElement] =
-    useState<HTMLDivElement | null>(null);
 
   return (
-    <SettingsPreviewSlotContext.Provider value={previewSlotElement}>
-      <StyledContentContainer>
-        <SettingsPreviewSlot onSlotElementChange={setPreviewSlotElement} />
+    <StyledContentContainer>
+      <SettingsPreviewSlotProvider>
         <Section.Root>
           <Section.Header
             title={t`About`}
@@ -321,7 +316,7 @@ export const ObjectSettings = ({
           confirmationPlaceholder="yes"
           loading={isDeleting}
         />
-      </StyledContentContainer>
-    </SettingsPreviewSlotContext.Provider>
+      </SettingsPreviewSlotProvider>
+    </StyledContentContainer>
   );
 };

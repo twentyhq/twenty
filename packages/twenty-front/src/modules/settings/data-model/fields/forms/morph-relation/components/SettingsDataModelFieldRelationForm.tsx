@@ -1,3 +1,6 @@
+import { StyledSettingsDataModelFieldFormColumn } from '@/settings/data-model/fields/forms/components/StyledSettingsDataModelFieldFormColumn';
+import { StyledSettingsDataModelFieldFormColumns } from '@/settings/data-model/fields/forms/components/StyledSettingsDataModelFieldFormColumns';
+import { StyledSettingsDataModelFieldFormLabel } from '@/settings/data-model/fields/forms/components/StyledSettingsDataModelFieldFormLabel';
 import { type ReactNode } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { z } from 'zod';
@@ -31,24 +34,6 @@ const StyledSelectsContainer = styled.div<{ isMobile: boolean }>`
   grid-template-columns: ${({ isMobile }) => (isMobile ? '1fr' : '1fr 1fr')};
   margin-bottom: ${themeCssVariables.spacing[4]};
 `;
-const StyledInputsLabel = styled.span`
-  color: ${themeCssVariables.font.color.light};
-  display: block;
-  font-size: ${themeCssVariables.font.size.xs};
-  font-weight: ${themeCssVariables.font.weight.semiBold};
-  margin-bottom: ${themeCssVariables.spacing[1]};
-`;
-
-const StyledNamesContainer = styled.div<{ isMobile: boolean }>`
-  display: grid;
-  gap: ${themeCssVariables.spacing[4]};
-  grid-template-columns: ${({ isMobile }) => (isMobile ? '1fr' : '1fr 1fr')};
-`;
-
-const StyledNameColumn = styled.div`
-  min-width: 0;
-`;
-
 const StyledInputsContainer = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
@@ -236,18 +221,18 @@ export const SettingsDataModelFieldRelationForm = ({
           {relationTypeSelect}
           {destinationSelect}
         </StyledSelectsContainer>
-        <StyledNamesContainer isMobile={isMobile}>
-          <StyledNameColumn>
-            <StyledInputsLabel>{t`Name on ${sourceObjectLabelPlural}`}</StyledInputsLabel>
+        <StyledSettingsDataModelFieldFormColumns isMobile={isMobile}>
+          <StyledSettingsDataModelFieldFormColumn>
+            <StyledSettingsDataModelFieldFormLabel>{t`Name on ${sourceObjectLabelPlural}`}</StyledSettingsDataModelFieldFormLabel>
             {sourceFieldNameInput}
-          </StyledNameColumn>
-          <StyledNameColumn>
-            <StyledInputsLabel>
+          </StyledSettingsDataModelFieldFormColumn>
+          <StyledSettingsDataModelFieldFormColumn>
+            <StyledSettingsDataModelFieldFormLabel>
               {t`Name on ${destinationObjectLabelPlural}`}
-            </StyledInputsLabel>
+            </StyledSettingsDataModelFieldFormLabel>
             {destinationFieldInputs}
-          </StyledNameColumn>
-        </StyledNamesContainer>
+          </StyledSettingsDataModelFieldFormColumn>
+        </StyledSettingsDataModelFieldFormColumns>
       </StyledContainer>
     );
   }
@@ -258,7 +243,7 @@ export const SettingsDataModelFieldRelationForm = ({
         {relationTypeSelect}
         {destinationSelect}
       </StyledSelectsContainer>
-      <StyledInputsLabel>{t`Field on destination`}</StyledInputsLabel>
+      <StyledSettingsDataModelFieldFormLabel>{t`Field on destination`}</StyledSettingsDataModelFieldFormLabel>
       {destinationFieldInputs}
     </StyledContainer>
   );

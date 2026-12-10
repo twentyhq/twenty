@@ -22,6 +22,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { RecordChip } from '@/object-record/components/RecordChip';
 import { generateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromObject';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
+import { SettingsValidationRulePreviewPlaceholderBars } from '@/validation-rules/components/SettingsValidationRulePreviewPlaceholderBars';
 import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { SettingsDataModelPreviewMiniCard } from '@/settings/data-model/components/SettingsDataModelPreviewMiniCard';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
@@ -101,24 +102,10 @@ const StyledValue = styled.span<{ isEmpty: boolean }>`
   overflow-wrap: anywhere;
 `;
 
-const StyledPlaceholderRow = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  height: 24px;
-`;
-
-const StyledPlaceholderBar = styled.div<{ width: number }>`
-  background: ${themeCssVariables.background.transparent.light};
-  border-radius: ${themeCssVariables.border.radius.sm};
-  height: 8px;
-  width: ${({ width }) => width}px;
-`;
-
 const PLACEHOLDER_ROW_WIDTHS = [
   [72, 120],
   [56, 160],
-];
+] as const;
 
 const StyledMuted = styled.div`
   color: ${themeCssVariables.font.color.light};
@@ -173,13 +160,10 @@ export const SettingsValidationRulePreview = ({
     <StyledFieldValues>
       {PLACEHOLDER_ROW_WIDTHS.map(([labelWidth, valueWidth]) => (
         <Fragment key={labelWidth}>
-          <StyledPlaceholderRow>
-            <StyledPlaceholderBar width={16} />
-            <StyledPlaceholderBar width={labelWidth} />
-          </StyledPlaceholderRow>
-          <StyledPlaceholderRow>
-            <StyledPlaceholderBar width={valueWidth} />
-          </StyledPlaceholderRow>
+          <SettingsValidationRulePreviewPlaceholderBars
+            widths={[16, labelWidth]}
+          />
+          <SettingsValidationRulePreviewPlaceholderBars widths={[valueWidth]} />
         </Fragment>
       ))}
     </StyledFieldValues>
@@ -192,10 +176,9 @@ export const SettingsValidationRulePreview = ({
         preview={
           <SettingsDataModelPreviewMiniCard
             header={
-              <StyledPlaceholderRow>
-                <StyledPlaceholderBar width={16} />
-                <StyledPlaceholderBar width={120} />
-              </StyledPlaceholderRow>
+              <SettingsValidationRulePreviewPlaceholderBars
+                widths={[16, 120]}
+              />
             }
           >
             {placeholderFieldValues}

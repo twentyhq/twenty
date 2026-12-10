@@ -3,8 +3,7 @@ import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { useFieldMetadataItem } from '@/object-metadata/hooks/useFieldMetadataItem';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
-import { SettingsPreviewSlot } from '@/settings/components/SettingsPreviewSlot';
-import { SettingsPreviewSlotContext } from '@/settings/contexts/SettingsPreviewSlotContext';
+import { SettingsPreviewSlotProvider } from '@/settings/components/SettingsPreviewSlotProvider';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsWizardStepBar } from '@/settings/components/layout/SettingsWizardStepBar';
 import { SettingsObjectNewFieldHeaderIcon } from '@/settings/data-model/fields/components/SettingsObjectNewFieldHeaderIcon';
@@ -93,7 +92,7 @@ export const SettingsObjectNewFieldConfigure = () => {
     );
   }, [fieldType, formConfig]);
 
-  const isRelationField = fieldType === FieldMetadataType.MORPH_RELATION;
+  const isMorphRelationField = fieldType === FieldMetadataType.MORPH_RELATION;
 
   const handleFieldTypeChange = (nextFieldType: SettingsFieldType) => {
     const { label, name } = formConfig.getValues();
@@ -109,8 +108,6 @@ export const SettingsObjectNewFieldConfigure = () => {
   };
 
   const [isSaving, setIsSaving] = useState(false);
-  const [previewSlotElement, setPreviewSlotElement] =
-    useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (
@@ -257,10 +254,9 @@ export const SettingsObjectNewFieldConfigure = () => {
           />
         }
       >
-        <SettingsPreviewSlotContext.Provider value={previewSlotElement}>
-          <SettingsPageContainer>
-            <SettingsPreviewSlot onSlotElementChange={setPreviewSlotElement} />
-            {isRelationField ? (
+        <SettingsPageContainer>
+          <SettingsPreviewSlotProvider>
+            {isMorphRelationField ? (
               <>
                 <Section.Root>
                   <Section.Header
@@ -268,7 +264,7 @@ export const SettingsObjectNewFieldConfigure = () => {
                     description={t`What this field holds`}
                   />
                   <SettingsDataModelFieldTypeSelect
-                    value={fieldType as SettingsFieldType}
+                    value={fieldType}
                     onChange={handleFieldTypeChange}
                     isLabelVisible={false}
                   />
@@ -298,7 +294,7 @@ export const SettingsObjectNewFieldConfigure = () => {
                     description={t`What this field is called and what it holds`}
                   />
                   <SettingsDataModelNewFieldNameAndTypeForm
-                    fieldType={fieldType as SettingsFieldType}
+                    fieldType={fieldType}
                     onFieldTypeChange={handleFieldTypeChange}
                   />
                 </Section.Root>
@@ -327,8 +323,8 @@ export const SettingsObjectNewFieldConfigure = () => {
               objectMetadataItem={activeObjectMetadataItem}
               fieldType={fieldType}
             />
-          </SettingsPageContainer>
-        </SettingsPreviewSlotContext.Provider>
+          </SettingsPreviewSlotProvider>
+        </SettingsPageContainer>
       </SettingsPageLayout>
     </FormProvider>
   );
