@@ -9,8 +9,7 @@ export type EgressProxyRefusalReason =
   | 'internal-error'
   | 'too-many-connections'
   | 'connection-dropped'
-  | 'too-many-tunnels'
-  | 'plain-http-not-allowed';
+  | 'too-many-tunnels';
 
 export type EgressProxyCloseReason = 'ended' | 'idle' | 'token-expired';
 

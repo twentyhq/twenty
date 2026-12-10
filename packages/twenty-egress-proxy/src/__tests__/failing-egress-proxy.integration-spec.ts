@@ -14,9 +14,10 @@ import {
   startEgressProxy,
 } from './utils/start-egress-proxy';
 
-type RefusedConnectTestCase = {
+type RefusedTestCase = {
   title: string;
   host?: string;
+  port?: number;
   internalHosts?: string[];
   isAllowedAddress?: (address: string) => boolean;
   buildToken: (
@@ -24,7 +25,7 @@ type RefusedConnectTestCase = {
   ) => Promise<string | null>;
 };
 
-const refusedConnectTestCases: RefusedConnectTestCase[] = [
+const refusedTestCases: RefusedTestCase[] = [
   {
     title: 'a missing token',
     buildToken: async () => null,
@@ -71,30 +72,9 @@ const refusedConnectTestCases: RefusedConnectTestCase[] = [
     isAllowedAddress: () => false,
     buildToken: (signToken) => signToken(),
   },
-];
-
-const refusedPlainHttpTestCases: Omit<
-  RefusedConnectTestCase,
-  'isAllowedAddress'
->[] = [
   {
-    title: 'a missing token',
-    internalHosts: [ALLOWED_HOST],
-    buildToken: async () => null,
-  },
-  {
-    title: 'a host the token does not allow',
-    host: 'other.example.test',
-    internalHosts: ['other.example.test'],
-    buildToken: (signToken) => signToken(),
-  },
-  {
-    title: 'a public host',
-    buildToken: (signToken) => signToken(),
-  },
-  {
-    title: 'an internal target on another port',
-    internalHosts: [ALLOWED_HOST],
+    title: 'an unreachable upstream',
+    port: 1,
     buildToken: (signToken) => signToken(),
   },
 ];
@@ -104,9 +84,15 @@ const TUNNEL_TARGET_MATCHER = {
 };
 
 describe('Egress proxy refuses what a run is not allowed to reach (integration)', () => {
-  it.each(refusedConnectTestCases)(
+  it.each(refusedTestCases)(
     'refuses $title',
-    async ({ host, internalHosts, isAllowedAddress, buildToken }) => {
+    async ({
+      host,
+      port = 443,
+      internalHosts,
+      isAllowedAddress,
+      buildToken,
+    }) => {
       const { sendConnect, signToken, logEvents } = await startEgressProxy({
         internalHosts,
         isAllowedAddress,
@@ -114,7 +100,7 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
 
       const { responseLines } = await sendConnect({
         host,
-        port: 443,
+        port,
         token: await buildToken(signToken),
       });
 
@@ -122,18 +108,25 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     },
   );
 
-  it.each(refusedPlainHttpTestCases)(
-    'refuses plain HTTP to $title',
-    async ({ host, internalHosts, buildToken }) => {
+  it.each(refusedTestCases)(
+    'refuses $title over plain HTTP',
+    async ({
+      host,
+      port = 80,
+      internalHosts,
+      isAllowedAddress,
+      buildToken,
+    }) => {
       const {
         sendPlainHttpRequest,
         signToken,
         upstreamReceivedData,
         logEvents,
-      } = await startEgressProxy({ internalHosts });
+      } = await startEgressProxy({ internalHosts, isAllowedAddress });
 
       const { responseLines } = await sendPlainHttpRequest({
         host,
+        port,
         token: await buildToken(signToken),
       });
 
@@ -145,7 +138,6 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
   it('checks the token of each plain HTTP request on a kept-alive connection', async () => {
     const { proxyServer, proxyPort, upstreamPort, signToken } =
       await startEgressProxy({
-        internalHosts: [ALLOWED_HOST],
         upstreamResponse: Buffer.from(
           'HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n',
         ),
@@ -193,7 +185,6 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
   it('closes a forwarded response that the internal target cuts short', async () => {
     const { sendPlainHttpRequest, signToken, upstreamPort, logEvents } =
       await startEgressProxy({
-        internalHosts: [ALLOWED_HOST],
         upstreamResponse: Buffer.from(
           'HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nabc',
         ),

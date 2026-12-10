@@ -114,14 +114,14 @@ describe('Logic functions on the Lambda driver are refused by the egress proxy',
   );
 
   it(
-    'refuses plain HTTP to a declared host that is not an internal target, and logs it with the run',
+    'refuses plain HTTP to a declared host that resolves to a private network, and logs it with the run',
     async () => {
-      await lambdaEgressProxy.setDeclaredHosts(['twenty.com']);
+      await lambdaEgressProxy.setDeclaredHosts(['10.0.0.1.sslip.io']);
 
       const { result, readRunLogEvents } =
         await lambdaEgressProxy.runOutboundRequests([
-          { url: 'http://twenty.com/', client: 'fetch' },
-          { url: 'http://twenty.com/', client: 'self-made-agent' },
+          { url: 'http://10.0.0.1.sslip.io/', client: 'fetch' },
+          { url: 'http://10.0.0.1.sslip.io/', client: 'self-made-agent' },
         ]);
 
       expect(result.data).toEqual({ outcomes: ['status 403', 'status 403'] });
@@ -131,8 +131,8 @@ describe('Logic functions on the Lambda driver are refused by the egress proxy',
         Array(2).fill(
           expect.objectContaining({
             event: 'refused',
-            reason: 'plain-http-not-allowed',
-            target: 'twenty.com:80',
+            reason: 'address-not-allowed',
+            target: '10.0.0.1.sslip.io:80',
             workspaceId: SEED_APPLE_WORKSPACE_ID,
             logicFunctionId: lambdaEgressProxy.logicFunctionId,
           }),

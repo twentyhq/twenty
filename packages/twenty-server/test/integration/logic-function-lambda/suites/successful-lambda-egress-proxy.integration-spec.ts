@@ -66,6 +66,42 @@ describe('Logic functions on the Lambda driver go out through the egress proxy',
   );
 
   it(
+    'sends plain HTTP from fetch, the default agent and a self-made agent to a declared host through the proxy, logged with the run',
+    async () => {
+      await lambdaEgressProxy.setDeclaredHosts(['twenty.com']);
+
+      const { result, readRunLogEvents } =
+        await lambdaEgressProxy.runOutboundRequests([
+          { url: 'http://twenty.com/', client: 'fetch' },
+          { url: 'http://twenty.com/', client: 'default-agent' },
+          { url: 'http://twenty.com/', client: 'self-made-agent' },
+        ]);
+
+      expect(result.data).toEqual({ outcomes: [REACHED, REACHED, REACHED] });
+
+      const forwardedLogEvents = (
+        await readRunLogEvents(
+          (logEvents) =>
+            logEvents.filter(({ event }) => event === 'forwarded').length >= 3,
+        )
+      ).filter(({ event }) => event === 'forwarded');
+
+      expect(forwardedLogEvents).toEqual(
+        Array(3).fill(
+          expect.objectContaining({
+            host: 'twenty.com',
+            port: 80,
+            method: 'GET',
+            workspaceId: SEED_APPLE_WORKSPACE_ID,
+            logicFunctionId: lambdaEgressProxy.logicFunctionId,
+          }),
+        ),
+      );
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
     "sends fetch, the default agent and a self-made agent to Twenty's internal API through the proxy over plain HTTP, logged with the run",
     async () => {
       const { internalServerUrl } = lambdaEgressProxy;

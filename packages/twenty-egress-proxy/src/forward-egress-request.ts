@@ -36,7 +36,7 @@ const REQUEST_HEADER_NAMES_NOT_FORWARDED = new Set([
   'host',
 ]);
 
-// Plain HTTP only reaches the operator's internal targets: public hosts go through CONNECT, where TLS is checked.
+// Unlike a tunnel, no TLS server name check: the proxy parses the request itself, so it knows it is HTTP.
 export const forwardEgressRequest = async ({
   options,
   workspaceTunnelLimiter,
@@ -124,19 +124,18 @@ export const forwardEgressRequest = async ({
   }
 
   const hostname = normalizeOutboundHost(forwardTarget.host);
-
-  if (
-    !options.internalTargets.includes(
-      formatInternalTarget({ hostname, port: forwardTarget.port }),
-    )
-  ) {
-    return refuse({ reason: 'plain-http-not-allowed', statusCode: 403 });
-  }
-
   const addresses = await options.lookupAddresses(hostname).catch(() => null);
 
   if (!isNonEmptyArray(addresses)) {
     return refuse({ reason: 'dns-failure', statusCode: 502 });
+  }
+
+  const isInternalTarget = options.internalTargets.includes(
+    formatInternalTarget({ hostname, port: forwardTarget.port }),
+  );
+
+  if (!isInternalTarget && !addresses.every(options.isAllowedAddress)) {
+    return refuse({ reason: 'address-not-allowed', statusCode: 403 });
   }
 
   const upstream = await connectUpstream({

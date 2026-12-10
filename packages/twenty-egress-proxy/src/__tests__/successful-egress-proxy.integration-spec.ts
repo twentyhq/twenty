@@ -73,7 +73,7 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
     expect(upstreamReceivedData[0]?.[0]).toBe(0x16);
   });
 
-  it('forwards plain HTTP to an internal target in origin form, without the token, and logs the request', async () => {
+  it('forwards plain HTTP to a declared host in origin form, without the token, and logs the request', async () => {
     const upstreamResponse = Buffer.from(
       'HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok',
     );
@@ -83,11 +83,7 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
       upstreamPort,
       upstreamReceivedData,
       logEvents,
-    } = await startEgressProxy({
-      internalHosts: [ALLOWED_HOST],
-      isAllowedAddress: () => false,
-      upstreamResponse,
-    });
+    } = await startEgressProxy({ upstreamResponse });
 
     const { statusCode, responseLines } = await sendPlainHttpRequest({
       port: upstreamPort,
@@ -124,6 +120,24 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
         },
       ]),
     );
+  });
+
+  it('forwards plain HTTP to an internal target that resolves to a private address', async () => {
+    const { sendPlainHttpRequest, signToken, upstreamPort } =
+      await startEgressProxy({
+        internalHosts: [ALLOWED_HOST],
+        isAllowedAddress: () => false,
+        upstreamResponse: Buffer.from(
+          'HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n',
+        ),
+      });
+
+    const { statusCode } = await sendPlainHttpRequest({
+      port: upstreamPort,
+      token: await signToken(),
+    });
+
+    expect(statusCode).toBe(204);
   });
 
   it('accepts a token carrying the longest host list an app can declare', async () => {
