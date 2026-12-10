@@ -2,6 +2,7 @@ import { type FlatViewGroup } from '@/metadata-store/types/FlatViewGroup';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
 import { VIEW_GROUP_VISIBLE_OPTIONS_MAX } from 'twenty-shared/constants';
+import { isFieldMetadataOptionActive } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 // Mirrors the server's computeFlatViewGroupsOnViewCreate so the draft preview matches what save generates.
@@ -14,7 +15,7 @@ export const buildDraftViewGroupsForFieldMetadataItem = ({
 }): FlatViewGroup[] => {
   const selectOptions = isManyToOneRelationField(fieldMetadataItem)
     ? []
-    : (fieldMetadataItem.options ?? []);
+    : (fieldMetadataItem.options ?? []).filter(isFieldMetadataOptionActive);
 
   const viewGroupsFromOptions: FlatViewGroup[] = selectOptions.map(
     (option, index) => ({
