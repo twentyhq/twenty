@@ -157,9 +157,9 @@ export class AlloWebhookRegistrationService {
         return;
       }
 
-      throw new AlloWebhookRegistrationError(
-        `Could not read the Allo connection, so ${leftWebhook}: ${toErrorMessage(error)}`,
-      );
+      throw new AlloWebhookRegistrationError({
+        message: `Could not read the Allo connection, so ${leftWebhook}: ${toErrorMessage(error)}`,
+      });
     }
 
     try {
@@ -177,9 +177,9 @@ export class AlloWebhookRegistrationService {
         return;
       }
 
-      throw new AlloWebhookRegistrationError(
-        `Could not delete the webhook in Allo, so ${leftWebhook}: ${toErrorMessage(error)}`,
-      );
+      throw new AlloWebhookRegistrationError({
+        message: `Could not delete the webhook in Allo, so ${leftWebhook}: ${toErrorMessage(error)}`,
+      });
     }
   }
 
@@ -344,9 +344,9 @@ export class AlloWebhookRegistrationService {
     const apiKey = await this.findApiKeyOrThrow();
 
     if (!isDefined(apiKey)) {
-      throw new AlloWebhookRegistrationError(
-        `Allo connection ${this.connectedAccountId} has no API key`,
-      );
+      throw new AlloWebhookRegistrationError({
+        message: `Allo connection ${this.connectedAccountId} has no API key`,
+      });
     }
 
     return new AlloApiService(apiKey);

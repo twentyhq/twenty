@@ -5,10 +5,12 @@ import { type AlloConnectionHookPayload } from 'src/logic-functions/types/allo-c
 
 export const alloRegisterConnectionHandler = ({
   connectedAccountId,
-}: AlloConnectionHookPayload): Promise<void> =>
+}: Pick<AlloConnectionHookPayload, 'connectedAccountId'>): Promise<void> =>
   new AlloWebhookRegistrationService(connectedAccountId).registerOrThrow();
 
 export const alloRegisterConnectionFailureHandler = ({
   payload: { connectedAccountId },
-}: LogicFunctionJobFailure<AlloConnectionHookPayload>): Promise<void> =>
+}: LogicFunctionJobFailure<
+  Pick<AlloConnectionHookPayload, 'connectedAccountId'>
+>): Promise<void> =>
   new AlloWebhookRegistrationService(connectedAccountId).recordFailureOrThrow();

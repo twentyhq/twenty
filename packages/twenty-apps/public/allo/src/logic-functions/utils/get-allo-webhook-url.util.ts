@@ -10,9 +10,10 @@ export const getAlloWebhookUrlOrThrow = (connectedAccountId: string): URL => {
   const functionsBaseUrl = getFunctionsBaseUrlOrNull();
 
   if (!isDefined(functionsBaseUrl)) {
-    throw new AlloWebhookRegistrationError(
-      'TWENTY_FUNCTIONS_URL or TWENTY_API_URL must hold a valid URL to register the Allo webhook',
-    );
+    throw new AlloWebhookRegistrationError({
+      message:
+        'TWENTY_FUNCTIONS_URL or TWENTY_API_URL must hold a valid URL to register the Allo webhook',
+    });
   }
 
   const webhookUrl = new URL(`${functionsBaseUrl}${ALLO_WEBHOOK_PATH}`);

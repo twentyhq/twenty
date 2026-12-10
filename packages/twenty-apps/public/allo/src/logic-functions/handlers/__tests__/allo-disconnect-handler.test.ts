@@ -32,11 +32,7 @@ const buildWebhookUrl = (connectionId: string) =>
 const allo = { fake: createFakeAllo() };
 
 const runDisconnectHandlerOrThrow = () =>
-  alloDisconnectHandler({
-    connectionProviderId: 'provider-1',
-    connectionProviderName: 'allo',
-    connectedAccountId: CONNECTION_ID,
-  });
+  alloDisconnectHandler({ connectedAccountId: CONNECTION_ID });
 
 const silenceWarnings = () =>
   vi.spyOn(console, 'warn').mockImplementation(() => {});

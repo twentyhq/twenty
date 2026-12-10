@@ -55,13 +55,13 @@ describe('AlloApiService', () => {
   });
 
   it('should put a timeout on every request to Allo', async () => {
-    const fetch = vi.fn(allo.fake.fetch);
+    const fetchSpy = vi.fn(allo.fake.fetch);
 
-    vi.stubGlobal('fetch', fetch);
+    vi.stubGlobal('fetch', fetchSpy);
 
     await new AlloApiService(API_KEY).getApiKeyInfoOrThrow();
 
-    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(
       `${ALLO_API_BASE_URL}${API_KEY_INFO_PATH}`,
       expect.objectContaining({ signal: expect.any(AbortSignal) }),
     );
@@ -127,9 +127,9 @@ describe('AlloApiService', () => {
   });
 
   it('should create a webhook and return the secret Allo shows only once', async () => {
-    const fetch = vi.fn(allo.fake.fetch);
+    const fetchSpy = vi.fn(allo.fake.fetch);
 
-    vi.stubGlobal('fetch', fetch);
+    vi.stubGlobal('fetch', fetchSpy);
 
     await expect(
       new AlloApiService(API_KEY).createWebhookOrThrow({
@@ -140,7 +140,7 @@ describe('AlloApiService', () => {
       id: 'ep_created_1',
       signingSecret: 'whsec_created_1',
     });
-    expect(fetch).toHaveBeenCalledExactlyOnceWith(
+    expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(
       `${ALLO_API_BASE_URL}${WEBHOOKS_PATH}`,
       expect.objectContaining({
         headers: expect.objectContaining({

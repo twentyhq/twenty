@@ -3,5 +3,5 @@ import { type AlloConnectionHookPayload } from 'src/logic-functions/types/allo-c
 
 export const alloDisconnectHandler = ({
   connectedAccountId,
-}: AlloConnectionHookPayload): Promise<void> =>
+}: Pick<AlloConnectionHookPayload, 'connectedAccountId'>): Promise<void> =>
   new AlloWebhookRegistrationService(connectedAccountId).disconnectOrThrow();

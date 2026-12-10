@@ -1,5 +1,5 @@
 export class AlloWebhookRegistrationError extends Error {
-  constructor(message: string) {
+  constructor({ message }: { message: string }) {
     super(message);
     this.name = 'AlloWebhookRegistrationError';
   }
