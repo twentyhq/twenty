@@ -1482,10 +1482,10 @@
       },
       {
         "name": "color",
-        "type": "\"accent\" | \"gray\" | \"inherit\" | \"primary\" | \"red\" | \"secondary\" | \"tertiary\"",
+        "type": "\"accent\" | \"inherit\" | \"primary\" | \"red\" | \"secondary\" | \"tertiary\"",
         "required": false,
         "defaultValue": "tertiary",
-        "description": "Neutral tertiary, inherited text, solid primary accent, solid red, solid gray, soft accent tint, or secondary treatment."
+        "description": "Neutral tertiary, inherited text, solid primary accent, solid red, soft accent tint, or secondary treatment."
       },
       {
         "name": "render",

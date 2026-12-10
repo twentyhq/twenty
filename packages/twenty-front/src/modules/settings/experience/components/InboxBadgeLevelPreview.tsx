@@ -27,11 +27,7 @@ export const InboxBadgeLevelPreview = ({
     <Badge
       size="xs"
       shape="circle"
-      color={
-        level === INBOX_ATTENTION_LEVEL.GRAY
-          ? 'gray'
-          : INBOX_ATTENTION_LEVEL_BADGE_COLORS[level]
-      }
+      color={INBOX_ATTENTION_LEVEL_BADGE_COLORS[level]}
     >
       {level !== INBOX_ATTENTION_LEVEL.NONE && <StyledInboxAttentionBadgeDot />}
     </Badge>
