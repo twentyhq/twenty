@@ -40,7 +40,7 @@ msgstr "A(z) \"{0}\" nem érvényes almezője a(z) \"{1}\" mezőnek."
 #. js-lingui-id: e5zKcy
 #: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
 msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
-msgstr ""
+msgstr "\"{blockedFieldName}\" nem frissíthető egy munkaterületi tag esetében."
 
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts

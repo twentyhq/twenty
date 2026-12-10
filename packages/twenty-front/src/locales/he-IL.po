@@ -27138,7 +27138,7 @@ msgstr "הכלל הופעל."
 #. js-lingui-id: jXsttb
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "Rule created."
-msgstr ""
+msgstr "הכלל נוצר."
 
 #. js-lingui-id: Tz7o+/
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx

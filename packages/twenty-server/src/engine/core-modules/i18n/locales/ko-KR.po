@@ -40,7 +40,7 @@ msgstr "\"{0}\"은(는) \"{1}\"의 올바른 하위 필드가 아닙니다."
 #. js-lingui-id: e5zKcy
 #: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
 msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
-msgstr ""
+msgstr "워크스페이스 멤버의 \"{blockedFieldName}\" 필드는 업데이트할 수 없습니다."
 
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts

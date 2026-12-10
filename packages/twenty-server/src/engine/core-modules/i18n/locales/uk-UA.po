@@ -40,7 +40,7 @@ msgstr "\"{0}\" не є коректним підполем \"{1}\"."
 #. js-lingui-id: e5zKcy
 #: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
 msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
-msgstr ""
+msgstr "Поле \"{blockedFieldName}\" не можна оновити для учасника робочої області."
 
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts

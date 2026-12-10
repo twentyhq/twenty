@@ -40,7 +40,7 @@ msgstr "Το \"{0}\" δεν είναι έγκυρο υποπεδίο του \"{1
 #. js-lingui-id: e5zKcy
 #: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
 msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
-msgstr ""
+msgstr "Δεν είναι δυνατή η ενημέρωση του/της \"{blockedFieldName}\" σε ένα μέλος χώρου εργασίας."
 
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts
