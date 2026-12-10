@@ -6,8 +6,7 @@ type ObjectMetadataItemWithFieldNames = {
   fields: { id: string; name: string }[];
 };
 
-// TODO: temporary override, to remove once we settle on an architecture
-// to display avatars as record identifiers for inbox threads
+// TODO(@bosiraphael): temporary override, remove once we settle on an architecture to display avatars as record identifiers for inbox threads
 export const getRecordListInboxThreadAvatarFieldMetadataIds = (
   objectMetadataItem: ObjectMetadataItemWithFieldNames,
 ) => {
