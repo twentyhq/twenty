@@ -20,9 +20,9 @@ import { RecordTitleCellFieldDisplay } from '@/object-record/record-title-cell/c
 import { RecordTitleCellFieldInput } from '@/object-record/record-title-cell/components/RecordTitleCellFieldInput';
 import { useRecordTitleCell } from '@/object-record/record-title-cell/hooks/useRecordTitleCell';
 import { RecordTitleCellComponentInstanceContext } from '@/object-record/record-title-cell/states/contexts/RecordTitleCellComponentInstanceContext';
-import { type RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
-import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
-import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
+import { RecordTitleCellOpenNewRecordEffect } from '@/object-record/record-title-cell/components/RecordTitleCellOpenNewRecordEffect';
+import { useRecordTitleCellInstanceId } from '@/object-record/record-title-cell/hooks/useRecordTitleCellInstanceId';
+import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 
 type RecordTitleCellProps = {
   loading?: boolean;
@@ -38,13 +38,11 @@ export const RecordTitleCell = ({
   const { fieldDefinition, recordId, isRecordFieldReadOnly } =
     useContext(FieldContext);
 
-  const recordTitleCellInstanceId = usePanePageScopedId(
-    getRecordFieldInputInstanceId({
-      recordId,
-      fieldName: fieldDefinition.metadata.fieldName,
-      prefix: containerType,
-    }),
-  );
+  const recordTitleCellInstanceId = useRecordTitleCellInstanceId({
+    recordId,
+    fieldName: fieldDefinition.metadata.fieldName,
+    containerType,
+  });
 
   const isFieldInputOnly = useIsFieldInputOnly();
 
@@ -131,6 +129,9 @@ export const RecordTitleCell = ({
           instanceId: recordTitleCellInstanceId,
         }}
       >
+        {containerType === RecordTitleCellContainerType.PageHeader && (
+          <RecordTitleCellOpenNewRecordEffect />
+        )}
         <FieldFocusContextProvider>
           <RecordTitleCellContext.Provider value={recordTitleCellContextValue}>
             <RecordTitleCellContainer />

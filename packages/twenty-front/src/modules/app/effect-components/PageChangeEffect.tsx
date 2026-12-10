@@ -15,8 +15,6 @@ import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedSta
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { useResetFocusStackToRecordIndex } from '@/object-record/record-index/hooks/useResetFocusStackToRecordIndex';
-import { useOpenNewRecordTitleCell } from '@/object-record/record-title-cell/hooks/useOpenNewRecordTitleCell';
-import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { PageFocusId } from '@/types/PageFocusId';
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
@@ -25,7 +23,6 @@ import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayout
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { focusedPanePageIdSelector } from '@/pane-page/states/selectors/focusedPanePageIdSelector';
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
-import { getPaneRecordShowRecordIds } from '@/pane-page/utils/getPaneRecordShowRecordIds';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
@@ -35,8 +32,6 @@ import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEf
 import { getPageLayoutIdForLocation } from '@/app/utils/getPageLayoutIdForLocation';
 import { isEditedDashboardShownAtPathname } from '@/app/utils/isEditedDashboardShownAtPathname';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
-import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
-import { getRecordShowPanePosition } from '@/pane-page/utils/getRecordShowPanePosition';
 
 // TODO: break down into smaller functions and / or hooks
 export const PageChangeEffect = () => {
@@ -96,8 +91,6 @@ export const PageChangeEffect = () => {
   const { resetFocusStackToFocusItem } = useResetFocusStackToFocusItem();
 
   const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex();
-
-  const { openNewRecordTitleCell } = useOpenNewRecordTitleCell();
 
   const { refreshShownInboxThreadList } = useRefreshShownInboxThreadList();
 
@@ -435,39 +428,6 @@ export const PageChangeEffect = () => {
     refreshShownInboxThreadList,
     store,
   ]);
-
-  useEffect(() => {
-    if (location.pathname === previousLocation) {
-      return;
-    }
-
-    const newRecordTitleCellToOpen = store.get(
-      newRecordTitleCellToOpenState.atom,
-    );
-    const shownRecordIds = getPaneRecordShowRecordIds(location.pathname);
-
-    if (!isDefined(newRecordTitleCellToOpen) || shownRecordIds.length === 0) {
-      return;
-    }
-
-    const newRecordPanePosition = getRecordShowPanePosition({
-      pathname: location.pathname,
-      recordId: newRecordTitleCellToOpen.recordId,
-    });
-
-    if (isDefined(newRecordPanePosition)) {
-      openNewRecordTitleCell({
-        ...newRecordTitleCellToOpen,
-        panePageId: store.get(
-          contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
-            newRecordPanePosition,
-          ),
-        ),
-      });
-    }
-
-    store.set(newRecordTitleCellToOpenState.atom, null);
-  }, [location, previousLocation, openNewRecordTitleCell, store]);
 
   return <></>;
 };

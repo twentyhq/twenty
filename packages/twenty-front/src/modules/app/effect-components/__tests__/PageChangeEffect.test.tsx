@@ -23,10 +23,6 @@ import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/get
 import { RecordSelectionEscapeHotkeyEffect } from '@/object-record/record-selection/components/RecordSelectionEscapeHotkeyEffect';
 import { RecordSelectionComponentInstanceContext } from '@/object-record/record-selection/states/contexts/RecordSelectionComponentInstanceContext';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
-import { isTitleCellInEditModeComponentState } from '@/object-record/record-title-cell/states/isTitleCellInEditModeComponentState';
-import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
-import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
-import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
@@ -46,8 +42,6 @@ import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
-import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
-import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 
 jest.mock('@/app/hooks/usePageChangeEffectNavigateLocation', () => ({
   usePageChangeEffectNavigateLocation: () => undefined,
@@ -658,53 +652,6 @@ describe('PageChangeEffect', () => {
     ).toBe(false);
 
     act(resetPanePagePointers);
-  });
-
-  it('should open the title of a new record shown in the second pane', async () => {
-    const newRecordTitleCellToOpen = {
-      recordId: 'new-person-id',
-      fieldName: 'name',
-    };
-
-    renderPageChangeEffect();
-
-    act(() => {
-      jotaiStore.set(
-        contextStoreEntryIdByInstanceIdFamilyState.atomFamily('second'),
-        'second-pane-page-id',
-      );
-      jotaiStore.set(
-        newRecordTitleCellToOpenState.atom,
-        newRecordTitleCellToOpen,
-      );
-    });
-    act(() =>
-      navigateMainPage?.('/objects/people/split/object/person/new-person-id'),
-    );
-
-    await waitFor(() => {
-      expect(
-        jotaiStore.get(
-          isTitleCellInEditModeComponentState.atomFamily({
-            instanceId: getPanePageScopedId({
-              id: getRecordFieldInputInstanceId({
-                ...newRecordTitleCellToOpen,
-                prefix: RecordTitleCellContainerType.PageHeader,
-              }),
-              panePageId: 'second-pane-page-id',
-            }),
-          }),
-        ),
-      ).toBe(true);
-    });
-    expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toBeNull();
-
-    act(() => {
-      jotaiStore.set(
-        contextStoreEntryIdByInstanceIdFamilyState.atomFamily('second'),
-        null,
-      );
-    });
   });
 
   it('should type / and @ into a settings field instead of opening the side panel', async () => {
