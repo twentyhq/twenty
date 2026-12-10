@@ -15,6 +15,7 @@ describe('getWorkflowCodeFieldsLeafKind', () => {
     expect(
       getWorkflowCodeFieldsLeafKind({ type: FieldMetadataType.NUMERIC }),
     ).toBe('number');
+    expect(getWorkflowCodeFieldsLeafKind({ type: 'files' })).toBe('files');
     expect(getWorkflowCodeFieldsLeafKind({ type: 'string' })).toBe('text');
     expect(
       getWorkflowCodeFieldsLeafKind({

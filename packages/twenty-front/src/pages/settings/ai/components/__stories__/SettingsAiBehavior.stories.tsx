@@ -229,3 +229,14 @@ export const RefreshedSettings: Story = {
     expect(args.onInboxModeChange).not.toHaveBeenCalled();
   },
 };
+
+export const AutoWithoutJev: Story = {
+  args: { isJevAvailable: false },
+  play: async ({ canvasElement }) => {
+    expect(
+      await within(canvasElement).findByText(
+        'Auto relies on Jev model, not available in this workspace.',
+      ),
+    ).toBeVisible();
+  },
+};

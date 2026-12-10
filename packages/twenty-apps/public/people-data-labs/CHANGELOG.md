@@ -2,6 +2,12 @@
 
 All notable changes to this application are documented in this file.
 
+## 1.5.1
+
+- **Enrich IP** steps now default **Minimum confidence** to `low`. They used to
+  default to `very high`, which reported most companies as not found. Steps
+  created on 1.5.0 keep `very high` until you change it.
+
 ## 1.5.0
 
 - Add **Enrich IP**, which identifies the company behind an IP address with

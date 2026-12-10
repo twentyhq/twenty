@@ -95,6 +95,11 @@ msgstr "{action} está deshabilitada en el campo {0}"
 msgid "{action} is disabled on object {0}"
 msgstr "{action} está deshabilitada en el objeto {0}"
 
+#. js-lingui-id: RFIIO5
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "{assignerName} assigned you"
+msgstr "{assignerName} te asignó"
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -2013,6 +2018,11 @@ msgstr "Asignado a mí"
 msgctxt "view.name"
 msgid "Assigned to Me"
 msgstr "Asignado a mí"
+
+#. js-lingui-id: 7RNUhk
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Assigned to you"
+msgstr "Asignado a ti"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -7154,6 +7164,12 @@ msgstr "El campo de agrupación es obligatorio para el gráfico circular"
 msgid "Group by field is required for pie chart widget \"{widgetTitle}\""
 msgstr "El campo de agrupación es obligatorio para el widget de gráfico circular \"{widgetTitle}\""
 
+#. js-lingui-id: PhIuKA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+msgid "Group by field must belong to the view object"
+msgstr "El campo de agrupación debe pertenecer al objeto de la vista"
+
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8754,21 +8770,17 @@ msgstr "junio"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field metadata not found"
 msgstr "No se encontraron los metadatos del campo principal de agrupación de Kanban"
 
 #. js-lingui-id: Ce++y2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a select or a many-to-one relation field"
 msgstr "El campo principal de agrupación de Kanban debe ser un campo de selección o una relación de muchos a uno"
 
 #. js-lingui-id: 9SKooF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a SELECT or a many-to-one relation field"
 msgstr "El campo principal de agrupación de Kanban debe ser un campo SELECT o una relación de muchos a uno"
@@ -10233,6 +10245,11 @@ msgctxt "view.name"
 msgid "Needs input"
 msgstr "Necesita información"
 
+#. js-lingui-id: 1OU+O9
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Needs your input"
+msgstr "Necesita su opinión"
+
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10447,6 +10464,7 @@ msgid "Not authorized to access this OAuth provider."
 msgstr "No está autorizado para acceder a este proveedor de OAuth."
 
 #. js-lingui-id: KPx1UV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service.ts
 #: src/utils/__test__/custom-exception.spec.ts
 msgid "Not found"
 msgstr "No encontrado"
@@ -11721,6 +11739,11 @@ msgstr "Porcentaje vacío"
 #: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Porcentaje no vacío"
+
+#. js-lingui-id: 0Lbaux
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Permanently delete"
+msgstr "Eliminar de forma permanente"
 
 #. js-lingui-id: 2TPvIG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13029,6 +13052,11 @@ msgctxt "fieldMetadata.label"
 msgid "Response Status"
 msgstr "Estado de la respuesta"
 
+#. js-lingui-id: yKu/3Y
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Restore"
+msgstr "Restaurar"
+
 #. js-lingui-id: Zdd8u/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13976,11 +14004,6 @@ msgstr "Proporción de destinatarios entregados que hicieron clic en un enlace r
 msgctxt "fieldMetadata.description"
 msgid "Share of delivered recipients who opened the email, excluding Apple Mail privacy opens"
 msgstr "Proporción de destinatarios entregados que abrieron el correo electrónico, excluyendo las aperturas de privacidad de Apple Mail"
-
-#. js-lingui-id: FiE0YS
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Share Record"
-msgstr "Compartir registro"
 
 #. js-lingui-id: mPgP26
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -17859,7 +17882,7 @@ msgstr "La cuota de uso se agotó para este período."
 #. js-lingui-id: GwNPuY
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Use a company domain. Public email providers cannot be verified for sending."
-msgstr ""
+msgstr "Usa un dominio de empresa. Los proveedores de correo electrónico públicos no se pueden verificar para el envío."
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -17926,11 +17949,11 @@ msgctxt "skill.description"
 msgid "Use when the user asks to research or enrich a company or a person, fill in what the CRM does not know about them, or find out what a company actually does"
 msgstr "Úsalo cuando el usuario solicite investigar o enriquecer una empresa o persona, completar lo que el CRM no sabe sobre ellas o averiguar a qué se dedica realmente una empresa"
 
-#. js-lingui-id: WXgRGD
+#. js-lingui-id: zo71Db
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
-msgid "Use when the user asks who can see or change what: creating a role, editing permissions, or assigning a role to someone"
-msgstr "Úsalo cuando el usuario pregunte quién puede ver o cambiar qué: al crear un rol, editar permisos o asignar un rol a alguien"
+msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
+msgstr "Úsalo cuando el usuario pregunte quién puede ver o cambiar qué: roles, permisos a nivel de objeto, campo y fila, indicadores de permisos, uso compartido de registros o asignar un rol a alguien"
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
@@ -18937,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "Por qué se concedió el acceso"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "Se requiere la configuración del widget."
 
@@ -18951,6 +18974,11 @@ msgstr "El widget se extiende más allá de la altura de la cuadrícula"
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid width"
 msgstr "El widget se extiende más allá del ancho de la cuadrícula"
+
+#. js-lingui-id: E8H/HK
+#: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
+msgid "Widget group by field must be a select field"
+msgstr "El campo de agrupación de widgets debe ser un campo de selección"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19886,6 +19914,11 @@ msgstr "No tiene permiso para crear vistas a nivel de espacio de trabajo."
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
 msgid "You don't have permission to modify this view."
 msgstr "No tiene permiso para modificar esta vista."
+
+#. js-lingui-id: 8xBNwo
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "You have been mentioned"
+msgstr "Se le ha mencionado"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

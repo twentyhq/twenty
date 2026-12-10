@@ -95,6 +95,11 @@ msgstr "{action} {0} maydonida o‘chirilgan"
 msgid "{action} is disabled on object {0}"
 msgstr "{action} {0} obyektida o‘chirib qo‘yilgan"
 
+#. js-lingui-id: RFIIO5
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "{assignerName} assigned you"
+msgstr "{assignerName} sizga biriktirdi"
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -2013,6 +2018,11 @@ msgstr "Menga biriktirilgan"
 msgctxt "view.name"
 msgid "Assigned to Me"
 msgstr "Menga biriktirilgan"
+
+#. js-lingui-id: 7RNUhk
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Assigned to you"
+msgstr "Sizga biriktirilgan"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -7154,6 +7164,12 @@ msgstr "Doira diagrammasi uchun guruhlash maydoni (group by field) talab qilinad
 msgid "Group by field is required for pie chart widget \"{widgetTitle}\""
 msgstr "\"{widgetTitle}\" doira diagrammasi vidjeti uchun guruhlash maydoni (group by field) talab qilinadi."
 
+#. js-lingui-id: PhIuKA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+msgid "Group by field must belong to the view object"
+msgstr "Guruhlash maydoni ko‘rinish obyektiga tegishli bo‘lishi kerak"
+
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8754,21 +8770,17 @@ msgstr "Iyun"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field metadata not found"
 msgstr "Kanban asosiy guruhlash maydoni metama’lumoti topilmadi"
 
 #. js-lingui-id: Ce++y2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a select or a many-to-one relation field"
 msgstr "Kanban asosiy guruhlash maydoni tanlov (select) maydoni yoki \"ko‘pdan birga\" munosabat maydoni bo‘lishi kerak"
 
 #. js-lingui-id: 9SKooF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a SELECT or a many-to-one relation field"
 msgstr "Kanban asosiy guruhlash maydoni SELECT maydoni yoki \"ko‘pdan birga\" munosabat maydoni bo‘lishi kerak"
@@ -10233,6 +10245,11 @@ msgctxt "view.name"
 msgid "Needs input"
 msgstr "Kiritish talab qilinadi"
 
+#. js-lingui-id: 1OU+O9
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Needs your input"
+msgstr "Sizning fikringiz kerak"
+
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10447,6 +10464,7 @@ msgid "Not authorized to access this OAuth provider."
 msgstr "Ushbu OAuth provayderiga murojaat qilish uchun ruxsat berilmagan."
 
 #. js-lingui-id: KPx1UV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service.ts
 #: src/utils/__test__/custom-exception.spec.ts
 msgid "Not found"
 msgstr "Topilmadi"
@@ -11721,6 +11739,11 @@ msgstr "Bo‘sh foizi"
 #: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Bo‘sh bo‘lmagan foizi"
+
+#. js-lingui-id: 0Lbaux
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Permanently delete"
+msgstr "Butunlay o‘chirish"
 
 #. js-lingui-id: 2TPvIG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13029,6 +13052,11 @@ msgctxt "fieldMetadata.label"
 msgid "Response Status"
 msgstr "Javob holati"
 
+#. js-lingui-id: yKu/3Y
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Restore"
+msgstr "Qayta tiklash"
+
 #. js-lingui-id: Zdd8u/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13976,11 +14004,6 @@ msgstr "Kuzatiladigan havolani bosgan yetkazib berilgan qabul qiluvchilar ulushi
 msgctxt "fieldMetadata.description"
 msgid "Share of delivered recipients who opened the email, excluding Apple Mail privacy opens"
 msgstr "Apple Mail maxfiylik sababli ochishlarini hisobga olmagan holda, elektron pochtani ochgan yetkazib berilgan qabul qiluvchilar ulushi"
-
-#. js-lingui-id: FiE0YS
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Share Record"
-msgstr "Yozuvni ulashish"
 
 #. js-lingui-id: mPgP26
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -17859,7 +17882,7 @@ msgstr "Ushbu davr uchun foydalanish kvotasi tugagan."
 #. js-lingui-id: GwNPuY
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Use a company domain. Public email providers cannot be verified for sending."
-msgstr ""
+msgstr "Kompaniya domenidan foydalaning. Ommaviy elektron pochta provayderlarini yuborish uchun tasdiqlab bo‘lmaydi."
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -17926,11 +17949,11 @@ msgctxt "skill.description"
 msgid "Use when the user asks to research or enrich a company or a person, fill in what the CRM does not know about them, or find out what a company actually does"
 msgstr "Foydalanuvchi kompaniya yoki shaxsni o‘rganishni yoki boyitishni, CRM ular haqida bilmagan ma’lumotlarni to‘ldirishni yoki kompaniya aslida nima bilan shug‘ullanishini aniqlashni so‘raganda foydalaning"
 
-#. js-lingui-id: WXgRGD
+#. js-lingui-id: zo71Db
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
-msgid "Use when the user asks who can see or change what: creating a role, editing permissions, or assigning a role to someone"
-msgstr "Foydalanuvchi kim nimani ko‘rishi yoki o‘zgartirishi mumkinligini so‘raganda: rol yaratish, ruxsatlarni tahrirlash yoki biror kishiga rol tayinlashda foydalaning"
+msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
+msgstr "Foydalanuvchi kim nimani ko‘rishi yoki o‘zgartirishi mumkinligini so‘raganda foydalaning: rollar, obyekt, maydon va qator darajasidagi ruxsatlar, ruxsat bayroqlari, yozuvlarni ulashish yoki kimgadir rol tayinlash"
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
@@ -18937,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "Kirish nima sababdan berilgani"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "Vidjet konfiguratsiyasi talab qilinadi."
 
@@ -18951,6 +18974,11 @@ msgstr "Vidjet setka (grid) balandligidan tashqariga chiqmoqda."
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid width"
 msgstr "Vidjet setka (grid) kengligidan tashqariga chiqmoqda."
+
+#. js-lingui-id: E8H/HK
+#: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
+msgid "Widget group by field must be a select field"
+msgstr "Vidjetni maydon bo‘yicha guruhlash tanlov maydoni bo‘lishi kerak"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19886,6 +19914,11 @@ msgstr "Sizda ish maydoni darajasidagi ko‘rinishlarni yaratish uchun ruxsat yo
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
 msgid "You don't have permission to modify this view."
 msgstr "Sizda ushbu ko‘rinishni o‘zgartirish uchun ruxsat yo‘q."
+
+#. js-lingui-id: 8xBNwo
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "You have been mentioned"
+msgstr "Siz tilga olindingiz"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

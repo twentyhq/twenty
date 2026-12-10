@@ -19,7 +19,7 @@ const deleteViewSortInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_SORT_ACCESS_POLICY,
   description:
-    'Remove a sort from a view. Use get_view_sorts to find the sort ID.',
+    'Remove a sort from a view. Use list_view_sorts to find the sort ID.',
 })
 export class DeleteViewSortTool extends BaseTool<
   typeof deleteViewSortInputSchema
@@ -35,12 +35,12 @@ export class DeleteViewSortTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof deleteViewSortInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewSort',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const sort = await this.viewSortService.deleteOne({

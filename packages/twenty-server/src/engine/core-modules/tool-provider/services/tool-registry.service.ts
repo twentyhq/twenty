@@ -20,12 +20,14 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
+import { buildUnknownToolArgumentsOutput } from 'src/engine/core-modules/tool-provider/utils/build-unknown-tool-arguments-output.util';
 import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
 import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
 import { ToolOutputSpillService } from 'src/engine/core-modules/tool/services/tool-output-spill.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 
 @Injectable()
 export class ToolRegistryService {
@@ -153,6 +155,16 @@ export class ToolRegistryService {
       const executeFn = async (
         args: Record<string, unknown>,
       ): Promise<ToolOutput> => {
+        const unknownArgumentsOutput = buildUnknownToolArgumentsOutput({
+          toolName: descriptor.name,
+          inputSchema: schema,
+          args,
+        });
+
+        if (isDefined(unknownArgumentsOutput)) {
+          return unknownArgumentsOutput;
+        }
+
         const result = await this.toolExecutorService.dispatch(
           descriptor,
           args,
@@ -202,11 +214,12 @@ export class ToolRegistryService {
     context: ToolContext;
   } & ToolCatalogOptions): Promise<ToolDescriptor[]> {
     const catalog = await this.getCatalog(context, { categories });
-    const nameSet = new Set(names);
+    const resolvedNames = names.map(resolveToolNameAlias);
+    const nameSet = new Set(resolvedNames);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
     const schemas = await this.resolveSchemas({
-      toolNames: names,
+      toolNames: resolvedNames,
       context: context,
       precomputedCatalog: catalog,
     });
@@ -231,14 +244,15 @@ export class ToolRegistryService {
     }>
   > {
     const catalog = await this.getCatalog(context);
-    const nameSet = new Set(names);
+    const resolvedNames = names.map(resolveToolNameAlias);
+    const nameSet = new Set(resolvedNames);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
     let schemas: Map<string, object> | undefined;
 
     if (aspects.includes('schema')) {
       schemas = await this.resolveSchemas({
-        toolNames: names,
+        toolNames: resolvedNames,
         context: context,
         precomputedCatalog: catalog,
       });
@@ -268,8 +282,9 @@ export class ToolRegistryService {
     context: ToolContext,
   ): Promise<ToolIndexEntry | undefined> {
     const catalog = await this.getCatalog(context);
+    const resolvedToolName = resolveToolNameAlias(toolName);
 
-    return catalog.find((entry) => entry.name === toolName);
+    return catalog.find((entry) => entry.name === resolvedToolName);
   }
 
   async suggestSimilarToolNames(
@@ -299,11 +314,13 @@ export class ToolRegistryService {
   }
 
   async resolveAndExecute(
-    toolName: string,
+    requestedToolName: string,
     args: Record<string, unknown> | undefined,
     context: ToolContext,
     options?: ToolOutputTransformOptions,
   ): Promise<ToolOutput> {
+    const toolName = resolveToolNameAlias(requestedToolName);
+
     return this.executeOrBuildFailure({
       toolName,
       context,
@@ -330,6 +347,21 @@ export class ToolRegistryService {
             message: `Tool "${toolName}" not found`,
             error: `Tool "${toolName}" not found.${suggestionHint} Pass your best candidate name to learn_tools to confirm it before executing.`,
           };
+        }
+
+        const inputSchemas = await this.resolveSchemas({
+          toolNames: [toolName],
+          context,
+          precomputedCatalog: index,
+        });
+        const unknownArgumentsOutput = buildUnknownToolArgumentsOutput({
+          toolName,
+          inputSchema: inputSchemas.get(toolName),
+          args,
+        });
+
+        if (isDefined(unknownArgumentsOutput)) {
+          return unknownArgumentsOutput;
         }
 
         return this.executeCatalogEntry({ entry, args, context, options });

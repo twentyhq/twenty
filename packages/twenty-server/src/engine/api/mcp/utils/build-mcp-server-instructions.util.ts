@@ -28,7 +28,7 @@ export const buildMcpServerInstructions = ({
           `  Tools for objects or app functions created during this session only appear after reconnecting (the tool list does not change mid-session).`,
           `  load_skills(skillNames)             — load step-by-step instructions for complex tasks`,
           `  list_object_metadata_names()        — list this workspace's object names`,
-          `  list_skills()                       — list the available skill names`,
+          `  list_skills()                       — list the available skills and what each is for`,
         ]
       : [
           `Meta-tools (always available):`,
@@ -36,14 +36,14 @@ export const buildMcpServerInstructions = ({
           `  learn_tools(toolNames)              — fetch input schemas before calling tools; pass ALL needed tool names in one call, not one call per tool`,
           `  load_skills(skillNames)             — load step-by-step instructions for complex tasks`,
           `  list_object_metadata_names()        — list this workspace's object names`,
-          `  list_skills()                       — list the available skill names`,
+          `  list_skills()                       — list the available skills and what each is for`,
           `  get_tool_catalog(categories)        — fallback discovery, only when you do not know which tool exists. Pass ONE category, never call it unfiltered`,
         ]),
     ``,
     ...(skillNames ? [`Available skills: ${skillNames}.`, ``] : []),
     `CRUD tool name grammar — construct names directly without prior discovery:`,
     `  Read:  find_many_{objects} | find_one_{object} | group_by_{objects}`,
-    `  Write: create_one_{object} | create_many_{objects} | update_one_{object} | update_many_{objects} | delete_one_{object} | delete_many_{objects} | upsert_many_{objects} | merge_many_{objects}. Use upsert_many_{objects} instead of update_many_{objects} when each record has its own individual data.`,
+    `  Write: create_one_{object} | create_many_{objects} | update_one_{object} | update_many_{objects} | delete_one_{object} | delete_many_{objects} | restore_many_{objects} | destroy_many_{objects} | upsert_many_{objects} | merge_many_{objects}. Use upsert_many_{objects} instead of update_many_{objects} when each record has its own individual data.`,
     ...(isDirectMode
       ? []
       : [
@@ -57,7 +57,7 @@ export const buildMcpServerInstructions = ({
     `  WORKFLOW:         list_workflows | create_complete_workflow | create/update/delete_workflow_version_step | activate/deactivate_workflow_version | run_workflow_version | list_workflow_runs | get_workflow_run | get_workflow_current_version`,
     `  METADATA:         get/create/update/delete_object_metadata | get/create/update/delete_field_metadata`,
     `                     Both GET tools return system items as compact summaries by default — keep that default for listing/inspecting; only set includeFullSystemObjects / includeFullSystemFields=true when you specifically need a system item's full configuration`,
-    `  VIEW:             get_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
+    `  VIEW:             list_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
     `  WEBHOOK:          list_webhooks | create/update/delete_webhook`,
     `  NAVIGATION:       list_navigation_menu_items | create/update/delete_navigation_menu_item`,
     `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel`,

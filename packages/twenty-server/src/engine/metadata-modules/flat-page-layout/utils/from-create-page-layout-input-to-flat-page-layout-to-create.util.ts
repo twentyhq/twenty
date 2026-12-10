@@ -46,6 +46,7 @@ export const fromCreatePageLayoutInputToFlatPageLayoutToCreate = ({
     objectMetadataUniversalIdentifier,
     isSystemSideEffect: false,
     isFirstTabPinned: true,
+    isFullWidth: true,
     workspaceId,
     createdAt,
     updatedAt: createdAt,

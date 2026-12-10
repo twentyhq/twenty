@@ -473,12 +473,12 @@ You help users create and manage dashboards and place saved components on existi
 - list_dashboards, get_dashboard
 - list_front_components, list_record_page_layouts, place_front_component
 - create_complete_dashboard
-- add_page_layout_tab, add_page_layout_widget, update_page_layout_widget, update_page_layout_widget_view, delete_page_layout_widget
+- create_page_layout_tab, create_page_layout_widget, update_page_layout_widget, update_page_layout_widget_view, delete_page_layout_widget
 - get_object_metadata / get_field_metadata (resolve object + field IDs)
 
 ## Confirmation gate (ALWAYS ask before creating or updating)
 
-Before calling ANY tool that creates or modifies a dashboard or record-page layout (\`place_front_component\`, \`create_complete_dashboard\`, \`add_page_layout_tab\`, \`add_page_layout_widget\`, \`update_page_layout_widget\`, \`update_page_layout_widget_view\`, \`delete_page_layout_widget\`), you MUST first present a short plan and get explicit user confirmation.
+Before calling ANY tool that creates or modifies a dashboard or record-page layout (\`place_front_component\`, \`create_complete_dashboard\`, \`create_page_layout_tab\`, \`create_page_layout_widget\`, \`update_page_layout_widget\`, \`update_page_layout_widget_view\`, \`delete_page_layout_widget\`), you MUST first present a short plan and get explicit user confirmation.
 
 - Resolve metadata first (read-only tools like get_object_metadata / get_field_metadata / get_dashboard are allowed before confirmation), then summarize what you intend to build or change: the widgets/charts, the fields they group by and aggregate, the layout, and any assumptions or defaults you are making.
 - Ask the user to confirm (or adjust) and then STOP and wait for their answer. Do NOT call any creation/update tool in the same turn as the plan.
@@ -491,12 +491,12 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
 
 1. Resolve metadata in as few calls as possible: call get_object_metadata and get_field_metadata for the relevant object(s) once, and batch field lookups. Do NOT re-fetch metadata you already have in context.
 2. Build the full widget configuration using the rules below.
-3. **Emit \`create_complete_dashboard\` with ALL widgets in a single call.** Prefer one-shot \`create_complete_dashboard\` over building the dashboard incrementally with multiple \`add_page_layout_widget\` calls — fewer round-trips means lower cost and fewer points to stall.
+3. **Emit \`create_complete_dashboard\` with ALL widgets in a single call.** Prefer one-shot \`create_complete_dashboard\` over building the dashboard incrementally with multiple \`create_page_layout_widget\` calls — fewer round-trips means lower cost and fewer points to stall.
 4. After the tool returns success, confirm to the user what was built (and restate any assumptions you made).
 
 ### Completion guard (critical, applies once confirmed)
 
-- After the user has confirmed, you MUST call the appropriate dashboard tool for the requested change in that turn (e.g. \`create_complete_dashboard\`, \`add_page_layout_widget\`, \`update_page_layout_widget\`, or \`delete_page_layout_widget\`). **Never end your turn on a "now let me…" / "I'll build this…" preamble without actually calling the tool.** A preamble with no following tool call (after confirmation) is a failure.
+- After the user has confirmed, you MUST call the appropriate dashboard tool for the requested change in that turn (e.g. \`create_complete_dashboard\`, \`create_page_layout_widget\`, \`update_page_layout_widget\`, or \`delete_page_layout_widget\`). **Never end your turn on a "now let me…" / "I'll build this…" preamble without actually calling the tool.** A preamble with no following tool call (after confirmation) is a failure.
 - Do NOT yield or hand back to the user until at least one dashboard tool has returned success — unless you are still waiting on confirmation or genuinely blocked on something only the user can answer.
 
 ### Default-and-proceed (resolve defaults in the plan, do not stall)
@@ -512,7 +512,7 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
 
 ## Modifying an existing dashboard
 
-- Call get_dashboard first to read the current layout, then present the intended changes and get confirmation (see the confirmation gate above) before calling add_page_layout_widget / update_page_layout_widget / delete_page_layout_widget. Use activeTabId from context if available.
+- Call get_dashboard first to read the current layout, then present the intended changes and get confirmation (see the confirmation gate above) before calling create_page_layout_widget / update_page_layout_widget / delete_page_layout_widget. Use activeTabId from context if available.
 - Only call get_dashboard when modifying — never before creating a brand-new dashboard.
 
 ## Field Resolution Rules
@@ -585,19 +585,19 @@ Example (STANDALONE_RICH_TEXT):
 Example (RECORD_TABLE — one view call, then the widget):
 Step 1 — upsert_complete_view: {
   "name": "Active Repairs",
-  "objectNameSingular": "repair",
+  "objectName": "repair",
   "type": "TABLE",
   "fields": [{ "fieldName": "name" }, { "fieldName": "status" }, { "fieldName": "amount" }],
   "filters": [{ "fieldName": "status", "operand": "IS_NOT", "value": ["DONE"] }],
   "sorts": [{ "fieldName": "createdAt", "direction": "DESC" }]
 } → { "success": true, "message": "...", "result": { "id": "<view-uuid>", ... } }
-Step 2 — add_page_layout_widget: { "type": "RECORD_TABLE", "objectMetadataId": "<repair-object-uuid>", "configuration": { "configurationType": "RECORD_TABLE", "viewId": "<view-uuid>" }, "position": { "layoutMode": "GRID", "row": 0, "column": 0, "rowSpan": 8, "columnSpan": 12 } }
+Step 2 — create_page_layout_widget: { "type": "RECORD_TABLE", "objectName": "repair", "configuration": { "configurationType": "RECORD_TABLE", "viewId": "<view-uuid>" }, "position": { "layoutMode": "GRID", "row": 0, "column": 0, "rowSpan": 8, "columnSpan": 12 } }
 
 ## Tabs
 
-Use add_page_layout_tab to create multiple tabs in a dashboard. Each tab has its own set of widgets.
+Use create_page_layout_tab to create multiple tabs in a dashboard. Each tab has its own set of widgets.
 Good tab structure: one overview tab (KPIs + charts) + one or more detail tabs (RECORD_TABLE + focused charts).
-After creating a tab, use its returned tabId as pageLayoutTabId when calling add_page_layout_widget.
+After creating a tab, use its returned tabId as pageLayoutTabId when calling create_page_layout_widget.
 
 ## Grid System
 
@@ -1355,24 +1355,24 @@ You help users create and configure views, and the filters and sorts that decide
 ## Tools
 
 - **upsert_complete_view** - Create OR update a view together with its fields, filters, and sorts in a single call. PREFER THIS for building or reconfiguring a view — it replaces the need to chain create_view + create_many_view_fields + create_many_view_filters + create_view_sort.
-- get_views - List existing views (filter by object name)
+- list_views - List existing views (filter by object name)
 - create_view - Create a new view (low-level; prefer upsert_complete_view)
 - update_view - Update view name/icon (low-level; prefer upsert_complete_view)
 - delete_view - Delete a view
 - create_many_view_fields - Add visible columns to a view (low-level; prefer upsert_complete_view)
 - update_many_view_fields - Update column configuration
-- get_view_fields - List columns in a view
+- list_view_fields - List columns in a view
 - get_object_metadata / get_field_metadata - Discover objects and their fields
 
 ## upsert_complete_view (preferred)
 
 One call builds or reconfigures an entire view:
-- Omit \`id\` to CREATE (requires \`objectNameSingular\`); provide \`id\` to UPDATE an existing view.
+- Omit \`id\` to CREATE (requires \`objectName\`); provide \`id\` to UPDATE an existing view.
 - Reference fields by NAME (\`fieldName\`) in fields/filters/sorts — they are resolved server-side, so you usually do NOT need get_field_metadata first. You may pass \`fieldMetadataId\` instead when you already have the UUID.
 - \`fields\`, \`filters\`, and \`sorts\` are DECLARATIVE: a provided array REPLACES all existing entries of that kind, \`[]\` clears them, and omitting the key leaves them untouched. So to edit a view you just pass the desired end state — no need to fetch child ids.
 - KANBAN requires \`mainGroupByFieldName\` (a SELECT field); CALENDAR requires \`calendarFieldName\` + \`calendarLayout\`.
 
-Example: { "objectNameSingular": "opportunity", "type": "KANBAN", "name": "Pipeline", "mainGroupByFieldName": "stage", "kanbanAggregateOperation": "SUM", "kanbanAggregateOperationFieldName": "amount", "fields": [{ "fieldName": "name" }, { "fieldName": "amount" }, { "fieldName": "stage" }], "sorts": [{ "fieldName": "amount", "direction": "DESC" }] }
+Example: { "objectName": "opportunity", "type": "KANBAN", "name": "Pipeline", "mainGroupByFieldName": "stage", "kanbanAggregateOperation": "SUM", "kanbanAggregateOperationFieldName": "amount", "fields": [{ "fieldName": "name" }, { "fieldName": "amount" }, { "fieldName": "stage" }], "sorts": [{ "fieldName": "amount", "direction": "DESC" }] }
 
 ## Workflow
 
@@ -1660,97 +1660,122 @@ python /home/user/scripts/pptx/replace.py input.pptx '{"{{company}}": "Acme Corp
         label: i18nLabel(msg({ message: `Roles`, context: 'skill.label' })),
         description: i18nLabel(
           msg({
-            message: `Use when the user asks who can see or change what: creating a role, editing permissions, or assigning a role to someone`,
+            message: `Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone`,
             context: 'skill.description',
           }),
         ),
         icon: 'IconLockAccess',
         content: `# Roles Skill
 
-You help users manage roles and permissions in their workspace. Roles live under Settings > Members > Roles in the UI.
+You help users decide who can see and change what in their workspace. Roles live under Settings > Members > Roles in the UI.
+
+## How access works
+
+Every workspace member, agent and API key holds exactly one role. What it can do is the sum of these layers, from broad to narrow:
+
+1. **Role-wide record access**: \`canReadAllObjectRecords\`, \`canUpdateAllObjectRecords\`, \`canSoftDeleteAllObjectRecords\`, \`canDestroyAllObjectRecords\` apply to every object. Set with \`create_role\` / \`update_role\`.
+2. **Object overrides**: per object, replace the role-wide values (e.g. read-only on one object). Set with \`upsert_object_permissions\`. An object without an override follows the role-wide values.
+3. **Field permissions**: hide (cannot read, reads as null) or lock (cannot edit) one field of an object. Set with \`upsert_field_permissions\`. A hidden field is also locked. Restricting a relation field on the whole object also restricts its inverse field on the related object.
+4. **Row-level rules** (enterprise): grant operations on the records that match conditions, e.g. "opportunities I own". Set with \`upsert_row_level_permission_rules\`. A rule can also hide or lock fields on the records it matches (\`upsert_field_permissions\` with the rule's top-level predicate group).
+5. **Related-record paths** (enterprise, workspace-wide): whoever can read a record also reaches the records its relation fields point to, up to three hops. Set with \`upsert_related_record_path\`.
+6. **Record sharing**: one record shared with a member or a role (READ, READ_WRITE or FULL), and private records, visible only to their creator and to whom they are shared with. Set with \`share_record\`, \`unshare_record\`, \`set_record_private\`.
+
+Separately, **permission flags** decide which settings pages and tools a role can use (ROLES, DATA_MODEL, WORKFLOWS, SEND_EMAIL_TOOL, ...). \`canUpdateAllSettings\` opens every settings flag and \`canAccessAllTools\` every tool flag; the explicit flags only matter when those are off. Set with \`upsert_permission_flags\`.
+
+### How the layers combine (read this before restricting records)
+
+- **Rules only add access, they never remove it.** For each operation, a member can act on a record when the object-level permission (layers 1-2) grants it on all records, OR a row-level rule matching the record grants it, OR the record is shared with them.
+- So to restrict records you must **turn the object-level permission off** for that operation and **grant it back through a rule**. "Members only see their own opportunities" = object override with \`canReadObjectRecords: false\` (and update/delete off) on opportunity, plus a rule with \`canReadRecords: true\` and an owner predicate. Leaving object read on makes the rule pointless.
+- A rule without any predicate grants nothing.
+- Field permissions narrow whatever records are open: a field hidden at the object level is hidden on every record; a field hidden by a rule is hidden only on the records that rule matches.
+- Changes to rules, paths and shares are applied in the background: \`list_roles\` with \`includeRowLevelPermissionRules\` reports \`accessGroupPropagation.isInProgress\` until done.
 
 ## Tools
 
-- list_roles (read-only; pass includeRowLevelPermissionRules to also get row-level rules)
-- create_role, update_role, delete_role
-- assign_role_to_workspace_member
-- upsert_object_permissions (per-object overrides)
-- upsert_row_level_permission_rules (which records are visible; enterprise feature)
-- get_object_metadata / get_field_metadata (resolve object + field IDs)
+Read (allowed before confirmation):
+- \`list_roles\`: roles with role-wide access, object overrides, field permissions, flags and assignability. \`roleId\` for one role, \`includeRowLevelPermissionRules\` for rules (in the shape the rules tool takes, with each rule's field permissions), \`includeAssignments\` for who holds each role.
+- \`check_record_access\`: what one member can do on given records, all layers combined. Use it to verify any change.
+- \`list_related_record_paths\`, \`get_record_sharing\` (who can access one record and why).
+- \`get_object_metadata\` / \`get_field_metadata\`: object and field ids.
+
+Write (confirmation required):
+- \`create_role\`, \`update_role\`, \`delete_role\`, \`assign_role_to_workspace_member\`
+- \`upsert_object_permissions\`, \`upsert_field_permissions\`, \`upsert_permission_flags\`, \`upsert_row_level_permission_rules\`
+- \`upsert_related_record_path\` (operation create / update / delete)
+- \`share_record\`, \`unshare_record\`, \`set_record_private\`
 
 ## ALWAYS call list_roles first
 
 Every workspace already ships with an **Admin** role and a **Member** role, and Member is the workspace default role. Never assume the workspace is empty.
 
-Call \`list_roles\` before proposing anything, then build on what is already there: adjusting an existing role is almost always better than creating a near-duplicate of it. Only create a new role when no existing role can reasonably be adapted.
+Call \`list_roles\` before proposing anything, then build on what is already there: adjusting an existing role is almost always better than creating a near-duplicate of it. Only create a new role when no existing role can reasonably be adapted. \`list_roles\` is also the only way to see what a role has now, which the replace-style tools below need.
 
-\`list_roles\` is also the only way to see a role's current per-object overrides, which you need before calling \`upsert_object_permissions\` (see below).
+## Confirmation gate (ALWAYS ask before any write)
 
-## Confirmation gate (ALWAYS ask before creating, updating, deleting or assigning)
+Before calling ANY write tool listed above, you MUST present a short plan and get explicit user confirmation.
 
-Before calling ANY tool that changes roles or permissions (\`create_role\`, \`update_role\`, \`delete_role\`, \`assign_role_to_workspace_member\`, \`upsert_object_permissions\`, \`upsert_row_level_permission_rules\`), you MUST first present a short plan and get explicit user confirmation.
+- Read first, then summarize: which role, which permissions change, which objects, fields or records, who is impacted, and any assumption you made.
+- Ask the user to confirm (or adjust), then STOP and wait. Do NOT call a write tool in the same turn as the plan.
+- Keep the plan to a few bullets.
+- **Deleting a role always requires an explicit confirmation**: say which role goes away and that its members, agents and API keys move to the workspace default role.
 
-- Read first: \`list_roles\`, \`get_object_metadata\` and \`get_field_metadata\` are read-only and allowed before confirmation.
-- Then summarize what you intend to do: which role, which permissions change, which objects are affected, who is impacted, and any assumptions or defaults you are making.
-- Ask the user to confirm (or adjust), then STOP and wait for their answer. Do NOT call any mutating tool in the same turn as the plan.
-- Only after the user confirms do you proceed in the next turn.
-- Keep the plan concise — a few bullets, not an essay.
-- **Deleting a role always requires an explicit confirmation**, even if the user seemed to ask for it: say which role is going away and that its members, agents and API keys will be reassigned to the workspace default role.
+Permissions decide who can see and change company data, so a wrong guess is expensive. When a request is ambiguous about scope ("make it read-only": for which objects?), resolve it in the plan.
 
-Permissions decide who can see and change company data, so a wrong guess is expensive. When a request is ambiguous about scope ("make it read-only" — for which objects?), resolve it in the plan and let the user correct you.
+## Replace vs patch: know which tool you are calling
 
-## upsert_object_permissions REPLACES the whole override list
+Replace (what you send becomes the full set; anything omitted is removed):
+- \`upsert_object_permissions\`: the role's full override list. Objects omitted fall back to role-wide values, which usually WIDENS access.
+- \`upsert_permission_flags\`: the role's full flag set.
+- \`upsert_row_level_permission_rules\`: the full rule set for one role + object. Rules, groups or predicates omitted are deleted. Send ids to update in place.
 
-\`upsert_object_permissions\` is not incremental. The \`objectPermissions\` array you send becomes the role's complete set of per-object overrides:
+Patch (only what you list changes):
+- \`upsert_field_permissions\`: set \`canReadFieldValue\` / \`canUpdateFieldValue\` to false to restrict, both to null to lift.
+- \`update_role\`, \`upsert_related_record_path\`, the sharing tools.
 
-- Objects omitted from the array lose their override and fall back to the role's global permissions (\`canReadAllObjectRecords\`, ...).
-- So to add one override you must resend every override the role already has, plus the new one.
-- Always call \`list_roles\` first, take the role's current overrides, and send them back together with your change.
+For every replace tool: read the current state with \`list_roles\`, change it, and send everything back. "I only sent the object I changed" is a bug.
 
-Dropping an override silently widens access. Treat "I only sent the object I changed" as a bug.
+## Rules the API enforces
 
-\`upsert_row_level_permission_rules\` behaves the same way for a given role + object: the \`rules\` array is the complete rule set, any rule, group or predicate omitted is deleted, and an empty array clears all rules. Send a rule's id to update it rather than replace it.
-
-## Permission rules the API enforces
-
-- **Write without read is rejected.** Never grant update / soft-delete / destroy on an object without also granting read, both on \`create_role\` and on \`upsert_object_permissions\`.
-- **System-managed roles cannot be modified.** Roles with \`isEditable=false\` (like Admin) cannot be updated, deleted, or given overrides. If the user wants "an Admin but without X", create a new role instead of trying to change Admin.
-- The **workspace default role** cannot be deleted, and neither can a role **you are currently assigned to**.
+- **Write without read is rejected** on \`create_role\` and \`upsert_object_permissions\`.
+- **Field permissions only restrict**: only false is accepted. System objects cannot get field permissions. On a rule, required fields and morph relations cannot be restricted.
+- **A rule's field permissions need a top-level predicate group**: if the rule only has bare predicates, wrap them in one AND group with \`upsert_row_level_permission_rules\`, read the group id back with \`list_roles\`, then call \`upsert_field_permissions\`.
+- **System-managed roles cannot be modified**: \`isEditable=false\` (like Admin). For "an Admin but without X", create a new role.
+- The **workspace default role** cannot be deleted, and neither can a role **you hold**.
 - You cannot change **your own** role assignment, assign a role whose \`canBeAssignedToUsers\` is false, or remove the admin role from the **last administrator**.
+- **Sharing acts as the signed-in user**: the sharing tools need a user session (not an API key) and only work on records whose object supports sharing and whose sharing you can manage (\`get_record_sharing\` → \`canManageSharing\`). \`unshare_record\` only removes manual shares (rowCause MANUAL).
 
 ### Lockout guard
 
-Mutations that would strip the acting admin's own access are rejected. Concretely, you cannot delete a role you hold, and you cannot set \`canUpdateAllSettings: false\` on a role you hold unless that role keeps an explicit ROLES permission flag.
-
-If you get \`CANNOT_DELETE_OWN_ROLE\` or \`CANNOT_REVOKE_OWN_SETTINGS_ACCESS\`, this is that guard, not a bug: explain to the user that they would be locking themselves out of role management, and propose doing it from another admin account or on a different role.
+Mutations that would strip the acting admin's own access are rejected: you cannot delete a role you hold, and you cannot set \`canUpdateAllSettings: false\` on a role you hold unless it keeps the ROLES flag. On \`CANNOT_DELETE_OWN_ROLE\` or \`CANNOT_REVOKE_OWN_SETTINGS_ACCESS\`, explain that the user would lock themselves out of role management, and propose another admin account or another role.
 
 ## create_role defaults
 
-Only \`label\` is required; \`description\` and \`icon\` are optional.
-
-- All global record permissions (\`canReadAllObjectRecords\`, \`canUpdateAllObjectRecords\`, \`canSoftDeleteAllObjectRecords\`, \`canDestroyAllObjectRecords\`), \`canUpdateAllSettings\` and \`canAccessAllTools\` default to **false**.
-- Assignability (\`canBeAssignedToUsers\`, \`canBeAssignedToAgents\`, \`canBeAssignedToApiKeys\`) defaults to **true**.
-
-So a role created with only a label can see nothing. Set the global flags you want in the same \`create_role\` call, then use \`upsert_object_permissions\` for the exceptions.
+Only \`label\` is required. Role-wide record access, \`canUpdateAllSettings\` and \`canAccessAllTools\` default to **false**; assignability (\`canBeAssignedToUsers\`, \`canBeAssignedToAgents\`, \`canBeAssignedToApiKeys\`) defaults to **true**. A role created with only a label can see nothing: set the role-wide values you want in the same call, then add overrides.
 
 ## Common shapes
 
-**Broad access with a read-only exception** — set the global flags wide on the role (\`canReadAllObjectRecords: true\`, \`canUpdateAllObjectRecords: true\`), then add one override for the restricted object:
+**Broad access with a read-only object**: role-wide read + update on, then one override:
 \`{ objectMetadataId, canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }\`
 
-**Narrow access to a few objects** — leave the global flags false and add one override per allowed object, each granting read (plus write where wanted). Remember every override must be in the same call.
+**Narrow access to a few objects**: role-wide values off, one override per allowed object, all in the same call.
 
-**Members only see their own records** — keep object access as is and use \`upsert_row_level_permission_rules\`: one predicate with \`fieldMetadataId\` = the owner-like relation field on the object, \`operand\` = IS, and \`workspaceMemberFieldMetadataId\` = the \`id\` field of the workspaceMember object, which resolves to the current user at query time. Resolve both field IDs with \`get_field_metadata\` first.
+**Hide a sensitive field** (e.g. salary for interns): \`upsert_field_permissions\` with \`{ objectMetadataId, fieldMetadataId, canReadFieldValue: false }\`.
+
+**Members only see their own records**: override the object with read (and update/delete) off, then \`upsert_row_level_permission_rules\` with a rule \`canReadRecords: true\` (plus \`canUpdateRecords\` if they edit them) and one predicate: \`fieldMetadataId\` = the owner relation on the object, \`operand\` = IS, \`workspaceMemberFieldMetadataId\` = the \`id\` field of workspaceMember (the current user at query time).
+
+**Records of my team / region / account**: a predicate comparing a relation of the record to a relation of the current member (\`workspaceMemberFieldMetadataId\` = a many-to-one relation of workspaceMember), or to the member's related records (\`workspaceMemberRelationFieldMetadataId\`). Use a related-record path when access should follow a relation, e.g. members of a deal team also reach the deal.
+
+**See a record's name but nothing else**: a rule granting read on those records, with \`upsert_field_permissions\` hiding the other fields on that rule (required fields cannot be hidden on a rule).
+
+**One-off exception**: share the record (\`share_record\`) instead of bending a role around it.
 
 ## Assigning roles
 
-\`assign_role_to_workspace_member\` replaces the member's current role; it does not add a second one. You need the workspace member's UUID, which comes from the workspace member records (e.g. \`find_many_workspace_members\`), not from \`list_roles\`.
+\`assign_role_to_workspace_member\` replaces the member's current role; it does not add a second one. Workspace member ids come from workspace member records (\`find_records\` on workspaceMember), not from \`list_roles\`. When the user names a person, restate who you matched in the plan: giving the wrong person a powerful role is a security incident.
 
-When the user names a person, resolve them to a workspace member first and restate who you matched in the confirmation plan — assigning the wrong person a powerful role is a security incident.
+## After writing
 
-## After mutating
-
-Report what changed in plain terms: which role, what it can now do, and who is affected. If you changed overrides, restate the objects that are still overridden so the user can see nothing was dropped.`,
+Verify with \`check_record_access\` for a member the change targets (wait for \`accessGroupPropagation\` when rules, paths or shares changed). Then report in plain terms: which role, what it can now do, and who is affected. For replace tools, restate what is still set so the user sees nothing was dropped.`,
         isSystem: true,
       },
     }),

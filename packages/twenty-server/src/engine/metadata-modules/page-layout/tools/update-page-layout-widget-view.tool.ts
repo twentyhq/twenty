@@ -12,21 +12,33 @@ import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/pa
 import { ViewWidgetUpsertService } from 'src/engine/metadata-modules/view/services/view-widget-upsert.service';
 
 const updatePageLayoutWidgetViewSchema = z.object({
-  widgetId: z
+  id: z
     .uuid()
     .describe('Widget ID from list_record_page_layouts or get_dashboard.'),
   type: z
     .enum(RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES)
+    .optional()
     .describe(
       'New layout of the existing widget view, for example LIST_WIDGET.',
     ),
+  mainGroupByFieldMetadataId: z
+    .uuid()
+    .nullable()
+    .optional()
+    .describe(
+      'Group by a single-select field on the view object. Pass null to clear grouping on Table or List.',
+    ),
+  shouldHideEmptyGroups: z
+    .boolean()
+    .optional()
+    .describe('Hide groups with no records.'),
 });
 
 @DefineTool({
   name: 'update_page_layout_widget_view',
   isDestructive: true,
   description:
-    'Change the layout of an existing Related Records or Record Table widget view. Kanban requires a group-by field and Calendar requires a date field already configured on the view.',
+    'Update the layout or grouping of an existing Related Records or Record Table widget view. Kanban requires a group-by field and Calendar requires a date field.',
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -44,9 +56,15 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
   }
 
   async execute({
-    input: { widgetId, type },
+    input: { id: widgetId, ...settings },
     context: { workspaceId },
   }: ToolExecuteArgs<typeof updatePageLayoutWidgetViewSchema>) {
+    if (Object.keys(settings).length === 0) {
+      return {
+        success: false,
+        message: 'Provide at least one widget view setting.',
+      };
+    }
     const activeWidget =
       await this.pageLayoutToolService.findActiveWidgetWithPageLayout({
         widgetId,
@@ -68,13 +86,17 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
 
     const view = await this.viewWidgetUpsertService.upsertViewWidget({
       workspaceId,
-      input: { widgetId, view: { type } },
+      input: { widgetId, view: settings },
     });
 
     return {
       success: true,
-      message: 'Widget view layout updated.',
-      result: { widgetId, viewId: view.id, type },
+      message: 'Widget view updated.',
+      result: {
+        widgetId,
+        viewId: view.id,
+        type: settings.type ?? layoutAndView.view.type,
+      },
     };
   }
 }
