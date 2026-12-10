@@ -10,6 +10,7 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './ApprovalCard.module.scss';
 import { ApprovalCardPagerContext } from './internal/ApprovalCardPagerContext';
+import { APPROVAL_CARD_PAGER_DEFAULT_LABELS } from './internal/constants/approvalCardPagerDefaultLabels.constant';
 import { type ApprovalCardProps } from './types/ApprovalCardProps';
 
 export const ApprovalCard = ({
@@ -50,8 +51,23 @@ export const ApprovalCard = ({
       return null;
     }
 
-    const { tooltip, ...countPagerProps } = pager;
-    const countPager = <CountPager {...countPagerProps} />;
+    const {
+      tooltip,
+      positionText = `${pager.index + 1}/${pager.count}`,
+      previousLabel = APPROVAL_CARD_PAGER_DEFAULT_LABELS.previous,
+      nextLabel = APPROVAL_CARD_PAGER_DEFAULT_LABELS.next,
+      'aria-label': groupLabel = APPROVAL_CARD_PAGER_DEFAULT_LABELS.group,
+      ...countPagerProps
+    } = pager;
+    const countPager = (
+      <CountPager
+        {...countPagerProps}
+        aria-label={groupLabel}
+        positionText={positionText}
+        previousLabel={previousLabel}
+        nextLabel={nextLabel}
+      />
+    );
 
     return isNonEmptyString(tooltip) ? (
       <Tooltip content={tooltip} side="top">

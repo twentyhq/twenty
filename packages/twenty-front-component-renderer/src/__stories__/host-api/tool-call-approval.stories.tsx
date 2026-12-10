@@ -11,11 +11,8 @@ import {
 import { runFrontComponentStory } from '@/__stories__/shared/test-utils/runFrontComponentStory';
 import {
   HOST_API_TIMEOUT,
-  INTERACTION_TIMEOUT,
   MOUNT_TIMEOUT,
 } from '@/__stories__/shared/test-utils/timeouts';
-import { waitForSandboxRoundTrip } from '@/__stories__/shared/test-utils/waitForSandboxRoundTrip';
-import { hoverUntilTooltipOpens } from '@/__stories__/twenty-ui-gallery/utils/hoverUntilTooltipOpens';
 
 const meta: Meta<typeof FrontComponentRenderer> = {
   title: 'FrontComponent/HostApi/ToolCallApproval',
@@ -74,9 +71,7 @@ export const ToolCallApproval: Story = {
 const toolCallApprovalAmongRequestsStory = runFrontComponentStory({
   frontComponentBundleName: 'host-api-tool-call-approval',
   play: async ({ canvasElement }) => {
-    const user = userEvent.setup();
     const canvas = within(canvasElement);
-    const page = within(canvasElement.ownerDocument.body);
 
     const requests = await canvas.findByRole(
       'group',
@@ -86,22 +81,7 @@ const toolCallApprovalAmongRequestsStory = runFrontComponentStory({
 
     await expect(requests).toHaveTextContent('2/3');
 
-    await waitForSandboxRoundTrip();
-    await hoverUntilTooltipOpens({
-      user,
-      hoverTarget: requests,
-      expectTooltipOpen: () =>
-        waitFor(
-          () => {
-            expect(
-              page.getByText('Nothing runs until every request is answered'),
-            ).toBeVisible();
-          },
-          { timeout: INTERACTION_TIMEOUT },
-        ),
-    });
-
-    await user.click(
+    await userEvent.click(
       within(requests).getByRole('button', { name: 'Next request' }),
     );
 
@@ -127,15 +107,7 @@ export const ToolCallApprovalAmongRequests: Story = {
         status: 'approval-requested',
         input: { bookingId: 'booking-1', decision: 'APPROVE' },
       },
-      toolCallRequestPager: {
-        'aria-label': 'Requests',
-        index: 1,
-        count: 3,
-        positionText: '2/3',
-        previousLabel: 'Previous request',
-        nextLabel: 'Next request',
-        tooltip: 'Nothing runs until every request is answered',
-      },
+      toolCallRequestPager: { index: 1, count: 3 },
     },
   },
 };

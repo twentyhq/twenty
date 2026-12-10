@@ -54,6 +54,24 @@ describe('ApprovalCard pager', () => {
     ).toBeTruthy();
   });
 
+  it('names and counts the pager itself when the host gives no labels', () => {
+    render(
+      <ApprovalCardPagerProvider
+        pager={{ index: 1, count: 3, onIndexChange: vi.fn() }}
+      >
+        <ApprovalCard title="Decline booking" />
+      </ApprovalCardPagerProvider>,
+    );
+
+    const pager = screen.getByRole('group', { name: 'Requests' });
+
+    expect(pager).toHaveTextContent('2/3');
+    expect(
+      screen.getByRole('button', { name: 'Previous request' }),
+    ).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Next request' })).toBeEnabled();
+  });
+
   it('requests the neighboring request', async () => {
     const onIndexChange = vi.fn();
 

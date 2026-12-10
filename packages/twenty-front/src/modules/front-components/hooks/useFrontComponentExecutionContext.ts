@@ -501,12 +501,6 @@ export const useFrontComponentExecutionContext = ({
       ? {
           index: toolCallRequestPager.index,
           count: toolCallRequestPager.count,
-          positionText: toolCallRequestPager.positionText,
-          previousLabel: toolCallRequestPager.previousLabel,
-          nextLabel: toolCallRequestPager.nextLabel,
-          'aria-label': toolCallRequestPager['aria-label'],
-          tooltip: toolCallRequestPager.tooltip,
-          disabled: toolCallRequestPager.disabled,
         }
       : undefined,
     colorScheme,

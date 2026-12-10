@@ -1586,7 +1586,7 @@ describe('useFrontComponentExecutionContext', () => {
       tooltip: 'Nothing runs until every request is answered',
     });
 
-    it('sends the pager to the component without its callbacks', () => {
+    it('sends only the position of the pager to the component', () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
         toolCallContext: {
@@ -1596,14 +1596,8 @@ describe('useFrontComponentExecutionContext', () => {
       });
 
       expect(result.current.executionContext.toolCallRequestPager).toEqual({
-        'aria-label': 'Requests',
         index: 0,
         count: 3,
-        positionText: '1/3',
-        previousLabel: 'Previous request',
-        nextLabel: 'Next request',
-        tooltip: 'Nothing runs until every request is answered',
-        disabled: undefined,
       });
     });
 

@@ -221,14 +221,7 @@ export const createSummarizeRecordEffect = () => () => null;
     vi.useFakeTimers();
     const globalScope = globalThis as Record<string, unknown>;
     const changeToolCallRequestIndex = vi.fn();
-    const toolCallRequestPager = {
-      index: 1,
-      count: 3,
-      positionText: '2/3',
-      previousLabel: 'Previous request',
-      nextLabel: 'Next request',
-      'aria-label': 'Requests',
-    };
+    const toolCallRequestPager = { index: 1, count: 3 };
 
     globalScope[FRONT_COMPONENT_CONTEXT_KEY] = {
       toolCallRequestPager: {

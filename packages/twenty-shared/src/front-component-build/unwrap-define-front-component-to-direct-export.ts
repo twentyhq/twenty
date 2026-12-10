@@ -37,12 +37,6 @@ function __ToolCallRequestPagerProvider({ children }) {
         : {
             index: toolCallRequestPager.index,
             count: toolCallRequestPager.count,
-            positionText: toolCallRequestPager.positionText,
-            previousLabel: toolCallRequestPager.previousLabel,
-            nextLabel: toolCallRequestPager.nextLabel,
-            'aria-label': toolCallRequestPager['aria-label'],
-            tooltip: toolCallRequestPager.tooltip,
-            disabled: toolCallRequestPager.disabled,
             onIndexChange: __changeToolCallRequestIndex,
           },
     [toolCallRequestPager],
