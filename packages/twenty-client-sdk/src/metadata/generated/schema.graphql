@@ -78,8 +78,6 @@ type AgentChatChannelSummary {
   assignedToMeCount: Int!
   channelId: UUID!
   doneCount: Int!
-  hasUnreadAssignedToMe: Boolean!
-  hasUnreadOpen: Boolean!
   mentionedCount: Int!
   needsInputCount: Int!
   openCount: Int!
@@ -118,19 +116,6 @@ enum AgentChatInboxAction {
   SUBSCRIBE
   UNREAD
   UNSUBSCRIBE
-}
-
-type AgentChatOpenThreadsSummary {
-  assignedThreadCount: Int!
-  assignedToMeThreadCount: Int!
-  hasUnreadAssignedThread: Boolean!
-  hasUnreadMentionThread: Boolean!
-  hasUnreadOpenThread: Boolean!
-  mentionThreadCount: Int!
-  needsInputThreadCount: Int!
-  openThreadCount: Int!
-  unassignedThreadCount: Int!
-  unreadOpenThreadCount: Int!
 }
 
 type AgentChatThread {
@@ -4710,7 +4695,6 @@ type Query {
   agentChatChannelSummaries: [AgentChatChannelSummary!]!
   agentChatChannelThreadIds(after: String, assignment: AgentChatChannelAssignmentFilter, channelId: UUID!, filter: AgentChatChannelThreadFilter, first: Int, status: AgentChatChannelThreadStatus): AgentChatChannelThreadIds!
   agentChatChannels: [AgentChatChannel!]!
-  agentChatOpenThreadsSummary: AgentChatOpenThreadsSummary!
   agentRunInsights(
     agentId: UUID!
 
