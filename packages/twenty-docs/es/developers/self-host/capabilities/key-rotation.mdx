@@ -5,7 +5,7 @@ description: Rota las claves de firma JWT y la clave de cifrado en reposo.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Twenty tiene dos familias de claves independientes:
 
@@ -14,21 +14,21 @@ Twenty tiene dos familias de claves independientes:
 
 `APP_SECRET` es un secreto heredado mantenido para compatibilidad retroactiva: cuando `ENCRYPTION_KEY` no está definido actúa como el cifrado en reposo / alternativa para la cookie de sesión, y todavía verifica los tokens de acceso HS256 preexistentes. Quedará obsoleto.
 
-## Claves de firma JWT
+## Claves de firma JWT {#jwt-signing-keys}
 
 Cada clave contiene una `publicKey` (conservada indefinidamente para poder verificar los tokens emitidos anteriormente), una `privateKey` cifrada (usada solo mientras la clave sea la actual), un indicador `isCurrent` (exactamente una fila a la vez) y un `revokedAt` opcional.
 
-### Rotar la clave actual
+### Rotar la clave actual {#rotate-the-current-key}
 
 Establece `SIGNING_KEY_ROTATION_DAYS` para habilitarlo: un cron diario emite una nueva clave actual cuando la existente es más antigua que ese umbral. Las claves anteriores *no* se revocan, por lo que los tokens firmados con ellas siguen verificándose. Deja la variable sin configurar para desactivar la rotación automática.
 
 <Note>La rotación automática se incluye a partir de la versión v2.6+.</Note>
 
-### Revocar una clave (solo en caso de filtración / emergencia)
+### Revocar una clave (solo en caso de filtración / emergencia) {#revoke-a-key-leak-/-emergency-only}
 
 **Settings → Admin Panel → Signing keys → Revoke** en una fila que no sea la actual. Borra el material privado cifrado, establece `revokedAt` y rechaza todos los tokens existentes firmados con ese `kid`.
 
-## Rotar `ENCRYPTION_KEY`
+## Rotar `ENCRYPTION_KEY` {#rotate-encryption_key}
 
 <Note>El comando `secret-encryption:rotate` descrito a continuación se incluye a partir de la versión v2.6+.</Note>
 
@@ -59,7 +59,7 @@ Cada valor cifrado se encapsula como `enc:v2:\<keyId>:\<payload>`, donde `\<keyI
 
 4. **Elimine la clave de respaldo** una vez que `--dry-run` muestre cero filas restantes: quite `FALLBACK_ENCRYPTION_KEY` y reinicie.
 
-## Compatibilidad heredada con `APP_SECRET`
+## Compatibilidad heredada con `APP_SECRET` {#legacy-app_secret-support}
 
 Las instancias más antiguas que nunca configuraron `ENCRYPTION_KEY` usan `APP_SECRET` como la clave de cifrado en reposo (y como el secreto de la cookie de sesión, derivado de esta). Esta ruta se conserva por compatibilidad retroactiva, pero está **en desuso**: configure una `ENCRYPTION_KEY` dedicada y siga el procedimiento de rotación anterior para migrar y dejar de usarla. El propio `APP_SECRET` sigue utilizándose para verificar tokens de acceso HS256 heredados.
 

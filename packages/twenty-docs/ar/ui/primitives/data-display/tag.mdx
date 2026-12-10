@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TagReference from '/snippets/ui/generated/data-display/tag.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استخدم `Tag` للفئات أو الأولويات أو السمات القصيرة الأخرى. احتفظ بتسمية نصية حتى لا يعتمد المعنى على اللون. استخدم [الحالة](/ar/ui/primitives/data-display/status) عندما تحتاج إلى مؤشر حالة وملاحظات التحميل.
 
 <StoryEmbed storyId="ui-data-display-tag--display" title="مثال على Tag" height={90} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Tag } from 'twenty-ui/primitives/data-display';
@@ -25,7 +25,7 @@ export const PriorityTag = () => <Tag color="red">Urgent</Tag>;
 
 `color` مطلوب ويقبل لون نسق أو `transparent`. العنصر الافتراضي يكون دائمًا `span`، بما في ذلك عند توفير معالج نقر أصلي. أضف أيقونة زخرفية باستخدام `startIcon`؛ يوفر الملصق معناه المتاح.
 
-## الأشكال
+## الأشكال {#variants}
 
 <StoryEmbed storyId="ui-data-display-tag--catalog" title="أشكال الشارة" height={140} />
 
@@ -52,13 +52,13 @@ export const CategoryTags = () => (
 
 `soft` هو نمط العرض الافتراضي. يبرز `solid` الملصق، ويضيف `outline` حدودًا، ويزيل `ghost` الخلفية. استخدم `borderStyle="dashed"` مع `outline` و`weight="medium"` للحصول على ملصق أقوى.
 
-## ألوان
+## ألوان {#colors}
 
 <StoryEmbed storyId="ui-data-display-tag--colors" title="ألوان سمة الشارة" height={240} />
 
 أبقِ التسمية ذات معنى من دون الاعتماد على لونها. يقارن الكتالوج المعالجة الناعمة الافتراضية؛ وتتوفر لوحة الألوان نفسها للأشكال الأخرى.
 
-## تصفية حسب علامة
+## تصفية حسب علامة {#filter-by-a-tag}
 
 ```tsx
 import { Tag } from 'twenty-ui/primitives/data-display';
@@ -81,7 +81,7 @@ export const CategoryFilter = ({ selected, onToggle }: CategoryFilterProps) => (
 
 أنشئ مالكًا تفاعليًا عبر `render`. ضع معالج النقر والسمات الأصلية والمرجع وحالة التعطيل على ذلك المالك. يوفر الزر الحقيقي التركيز والتنشيط بمفتاحَي Enter وSpace. تنتمي حالة التحديد إلى تطبيقك؛ استخدم `aria-pressed` للتبديل ونمط عرض مرئي للحالة المحددة. للتنقل، اعرض رابطًا مع وجهته، مثل `<a href="/records" />`. يحتفظ المالكون الأصليون بمظهر Tag.
 
-## تسميات طويلة
+## تسميات طويلة {#long-labels}
 
 افتراضيًا، يقوم `truncate={true}` باقتطاع تسميات السلاسل النصية المقيّدة ويعرض نصها الكامل في تلميح عند التمرير. اضبط `truncate={false}` للاحتفاظ بالتسمية كاملةً بعرضها الطبيعي من دون تلميح أداة، حتى عندما يكون عنصرها الأصل أضيق. يتولى تخطيط العنصر الأصل الالتفاف والتمرير والاقتصاص.
 
@@ -97,7 +97,7 @@ export const FullCategoryLabel = () => (
 
 يبقى محتوى العناصر الفرعية لـ Node مملوكًا للمستدعي، لذا أنشئ نصها وترجماتها وروابطها المقصودة مباشرةً.
 
-## الإزاحة
+## الإزاحة {#props}
 
 تُنشأ الأنواع والقيم الافتراضية من الأنواع العامة للمكوّن. تُقبل أيضًا السمات الأصلية ومعالجات الأحداث.
 

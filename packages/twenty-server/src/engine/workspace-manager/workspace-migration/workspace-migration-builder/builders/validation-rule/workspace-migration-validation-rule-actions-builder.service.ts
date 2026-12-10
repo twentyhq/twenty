@@ -48,7 +48,7 @@ export class WorkspaceMigrationValidationRuleActionsBuilderService extends Works
       action: {
         type: 'create',
         metadataName: 'validationRule',
-        flatEntity: flatValidationRuleToValidate,
+        flatEntities: [flatValidationRuleToValidate],
       },
     };
   }

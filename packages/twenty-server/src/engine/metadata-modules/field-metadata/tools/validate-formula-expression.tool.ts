@@ -4,10 +4,7 @@ import {
   FIELD_METADATA_FORMULA_EVALUATIONS,
   FORMULA_FIELD_METADATA_TYPES,
 } from 'twenty-shared/constants';
-import {
-  FeatureFlagKey,
-  type FieldMetadataFormulaEvaluation,
-} from 'twenty-shared/types';
+import { type FieldMetadataFormulaEvaluation } from 'twenty-shared/types';
 import {
   getFieldMetadataFormulaEvaluation,
   isDefined,
@@ -76,10 +73,7 @@ const validateFormulaExpressionInputSchema = z.object({
   name: 'validate_formula_expression',
   isReadOnly: true,
   category: ToolCategory.METADATA,
-  accessPolicy: {
-    ...FIELD_METADATA_WRITE_ACCESS_POLICY,
-    requiredFeatureFlags: [FeatureFlagKey.IS_FORMULA_FIELD_ENABLED],
-  },
+  accessPolicy: FIELD_METADATA_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
     'Check a formula field expression against an object without saving anything, with the same checks as create_field_metadata. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, WRITE_TIME by the write of its record, STORED (any formula that aggregates related records) in the background; the last two read null until their backfill reaches each record.',
@@ -115,11 +109,10 @@ export class ValidateFormulaExpressionTool extends BaseTool<
         objectName,
       });
 
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps, featureFlagsMap } =
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatObjectMetadataMaps',
         'flatFieldMetadataMaps',
-        'featureFlagsMap',
       ]);
 
     const flatObjectMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
@@ -183,8 +176,6 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       existingFormula: existingFlatFieldMetadata?.formula,
       universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
       universalFlatFieldMetadataMaps: flatFieldMetadataMaps,
-      isFormulaFieldEnabled:
-        featureFlagsMap[FeatureFlagKey.IS_FORMULA_FIELD_ENABLED] ?? false,
     });
 
     if (validationErrors.length > 0) {

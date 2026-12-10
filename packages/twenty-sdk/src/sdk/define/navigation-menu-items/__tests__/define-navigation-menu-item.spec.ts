@@ -1,3 +1,4 @@
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/define-navigation-menu-item';
@@ -35,5 +36,43 @@ describe('defineNavigationMenuItem', () => {
       ...LINK_ITEM_CONFIG,
       parentUniversalIdentifier: 'folder',
     });
+  });
+
+  it('should keep a role visibility rule', () => {
+    const conditionalAvailability: ConditionalEvaluationNode = {
+      type: 'COMPARISON',
+      operator: 'EQUAL',
+      left: { type: 'VARIABLE', path: 'currentRole.universalIdentifier' },
+      right: {
+        type: 'LITERAL',
+        value: '20202020-0000-4000-8000-000000000001',
+      },
+    };
+
+    const result = defineNavigationMenuItem({
+      ...LINK_ITEM_CONFIG,
+      conditionalAvailability,
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.config).toEqual({
+      ...LINK_ITEM_CONFIG,
+      conditionalAvailability,
+    });
+  });
+
+  it('should reject a visibility rule that reads the current record', () => {
+    const result = defineNavigationMenuItem({
+      ...LINK_ITEM_CONFIG,
+      conditionalAvailability: {
+        type: 'VARIABLE',
+        path: 'currentRecord.amount',
+      },
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toEqual([
+      expect.stringContaining('NavigationMenuItem "Docs"'),
+    ]);
   });
 });

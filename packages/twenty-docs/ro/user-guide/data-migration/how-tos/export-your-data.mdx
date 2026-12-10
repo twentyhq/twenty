@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Exportați datele spațiului de lucru în CSV pentru copii de siguranță, raportare sau migrare.
 
@@ -18,9 +18,9 @@ Exportați datele spațiului de lucru în CSV pentru copii de siguranță, rapor
 * **Migrare** — mutați datele într-un alt sistem
 * **Actualizări în masă** — exportați, editați și reimportați pentru a actualiza înregistrările
 
-## Ce trebuie să știți
+## Ce trebuie să știți {#what-you-need-to-know}
 
-### Limite de export
+### Limite de export {#export-limits}
 
 * Un export se oprește dacă fișierul depășește **1 GB** sau necesită mai mult de **o oră** pentru a genera
 * Sunt exportate doar **coloanele vizibile**
@@ -28,11 +28,11 @@ Exportați datele spațiului de lucru în CSV pentru copii de siguranță, rapor
 
 <Note>Pentru exporturi foarte mari, utilizați filtrele pentru a exporta în loturi sau utilizați [API](/ro/developers/extend/api).</Note>
 
-### Permisiuni
+### Permisiuni {#permissions}
 
 Aveți nevoie de permisiunea **"Export CSV"** pentru a exporta date. Contactați administratorul spațiului de lucru dacă nu aveți această opțiune.
 
-## Pasul 1: Navigați la obiect
+## Pasul 1: Navigați la obiect {#step-1-navigate-to-the-object}
 
 Accesați obiectul pe care doriți să-l exportați:
 
@@ -41,17 +41,17 @@ Accesați obiectul pe care doriți să-l exportați:
 * **Oportunități** — pentru tranzacții
 * **Obiecte personalizate** — orice obiect pe care l-ați creat
 
-## Pasul 2: Configurați vizualizarea
+## Pasul 2: Configurați vizualizarea {#step-2-configure-your-view}
 
 **Important:** Exportul include doar ceea ce este vizibil în vizualizarea curentă.
 
-### Adăugați/Eliminați coloane
+### Adăugați/Eliminați coloane {#add/remove-columns}
 
 1. Faceți clic pe **Opțiuni → Câmpuri** (sau pe **+** la capătul coloanelor)
 2. Bifați câmpurile pe care doriți să le exportați
 3. Debifați câmpurile de care nu aveți nevoie
 
-### Filtrați înregistrările (opțional)
+### Filtrați înregistrările (opțional) {#filter-records-optional}
 
 Dacă aveți nevoie doar de un subset de date:
 
@@ -59,21 +59,21 @@ Dacă aveți nevoie doar de un subset de date:
 2. Adăugați condiții de filtrare (de ex., "Created date > 1 ianuarie 2024")
 3. Vor fi exportate doar înregistrările care se potrivesc
 
-### Sortați înregistrările (opțional)
+### Sortați înregistrările (opțional) {#sort-records-optional}
 
 1. Faceți clic pe antetul unei coloane pentru a sorta
 2. Exportul va respecta ordinea de sortare
 
 <Note>**Creați o vizualizare dedicată pentru export.** Salvați o vizualizare configurată specific pentru exporturi, astfel încât să nu fie nevoie să reconfigurați de fiecare dată.</Note>
 
-## Pasul 3: Exportați datele
+## Pasul 3: Exportați datele {#step-3-export-the-data}
 
 1. Faceți clic pe pictograma **⋮** din dreapta sus a tabelului
 2. Selectați **Vizualizare Export**
 3. Alegeți unde să salvați fișierul CSV
 4. Așteptați finalizarea descărcării
 
-## Ce se exportă
+## Ce se exportă {#what-gets-exported}
 
 | Incluse                                          | Neincluse                           |
 | ------------------------------------------------ | ----------------------------------- |
@@ -83,7 +83,7 @@ Dacă aveți nevoie doar de un subset de date:
 | ID-uri ale înregistrărilor                       | Atașamente de fișiere               |
 | ID-uri de relație                                | Imagini                             |
 
-### Câmpuri de relație
+### Câmpuri de relație {#relation-fields}
 
 ID-urile relațiilor sunt exportate doar pe **partea "many"** a unei relații:
 
@@ -92,9 +92,9 @@ ID-urile relațiilor sunt exportate doar pe **partea "many"** a unei relații:
 
 Asta înseamnă că puteți folosi exportul de Persoane pentru a reimporta și menține legătura cu Compania, dar va trebui să reimportați Persoanele după Companii pentru a recrea relațiile.
 
-## Export pentru scopuri specifice
+## Export pentru scopuri specifice {#exporting-for-specific-purposes}
 
-### Pentru copii de siguranță
+### Pentru copii de siguranță {#for-backups}
 
 1. Creați o vizualizare cu **toate câmpurile** vizibile
 2. Eliminați toate filtrele pentru a include toate înregistrările
@@ -102,13 +102,13 @@ Asta înseamnă că puteți folosi exportul de Persoane pentru a reimporta și m
 4. Stocați exporturile într-o locație sigură
 5. Setați un memento recurent (săptămânal/lunar)
 
-### Pentru raportare externă
+### Pentru raportare externă {#for-external-reporting}
 
 1. Includeți doar câmpurile necesare pentru analiză
 2. Aplicați filtre pentru a vă concentra pe datele relevante
 3. Luați în considerare sortarea după câmpul pe care îl veți analiza
 
-### Pentru actualizări în masă
+### Pentru actualizări în masă {#for-bulk-updates}
 
 1. Exportați înregistrările pe care doriți să le actualizați
 2. Includeți identificatorul unic (`email`, `domain` sau `id`)
@@ -116,7 +116,7 @@ Asta înseamnă că puteți folosi exportul de Persoane pentru a reimporta și m
 4. Reimportați pentru a actualiza înregistrările
    Consultați: [Cum să actualizați înregistrările existente](/ro/user-guide/data-migration/how-tos/update-existing-records-via-import)
 
-### Pentru migrare
+### Pentru migrare {#for-migration}
 
 Dacă exportați pentru a migra către un alt sistem:
 
@@ -124,11 +124,11 @@ Dacă exportați pentru a migra către un alt sistem:
 2. **Includeți câmpurile de ID** — acestea ajută la menținerea relațiilor
 3. **Documentați mapările câmpurilor** — notați cum câmpurile Twenty corespund sistemului țintă
 
-## Manipularea bazelor de date mari
+## Manipularea bazelor de date mari {#handling-large-datasets}
 
 Un export se oprește dacă fișierul depășește 1 GB sau durează mai mult de o oră. Pentru seturi de date mai mari:
 
-### Opțiunea 1: Export în loturi
+### Opțiunea 1: Export în loturi {#option-1-export-in-batches}
 
 1. Adăugați un filtru (de ex., intervale "Created date")
 2. Exportați primul lot
@@ -142,7 +142,7 @@ Un export se oprește dacă fișierul depășește 1 GB sau durează mai mult de
 * După proprietar (Membru al echipei A, Membru al echipei B...)
 * După statut (Activ, Inactiv...)
 
-### Opțiunea 2: Utilizați API-ul
+### Opțiunea 2: Utilizați API-ul {#option-2-use-the-api}
 
 API-ul nu are limită de înregistrări:
 
@@ -152,9 +152,9 @@ API-ul nu are limită de înregistrări:
 
 Consultați: [Documentație API](/ro/developers/extend/api)
 
-## Sfaturi și bune practici
+## Sfaturi și bune practici {#tips-and-best-practices}
 
-### Creați vizualizări pentru export
+### Creați vizualizări pentru export {#create-export-views}
 
 Salvați vizualizări configurate special pentru export:
 
@@ -162,7 +162,7 @@ Salvați vizualizări configurate special pentru export:
 2. Faceți clic pe **Salvați ca vizualizare nouă** (apare odată ce schimbați filtrele sau sortele)
 3. Denumiți-o "Export - [Scop]"
 
-### Securizați-vă exporturile
+### Securizați-vă exporturile {#secure-your-exports}
 
 Fișierele exportate pot conține date sensibile:
 
@@ -170,13 +170,13 @@ Fișierele exportate pot conține date sensibile:
 * Ștergeți exporturile vechi când nu mai sunt necesare
 * Aveți grijă când partajați fișierele de export
 
-### Verificați înainte de export
+### Verificați înainte de export {#check-before-exporting}
 
 <Check>Coloanele corecte sunt vizibile</Check>
 <Check>Filtrele sunt setate corect (sau eliminate pentru export complet)</Check>
 <Check>Aveți permisiunea de export</Check>
 
-## Întrebări frecvente
+## Întrebări frecvente {#faq}
 
 <AccordionGroup>
   <Accordion title="De ce lipsesc unele coloane din exportul meu?">
@@ -204,7 +204,7 @@ Fișierele exportate pot conține date sensibile:
   </Accordion>
 </AccordionGroup>
 
-## Pașii următori
+## Pașii următori {#next-steps}
 
 * [Cum să actualizați înregistrările existente](/ro/user-guide/data-migration/how-tos/update-existing-records-via-import) — editați și reimportați exportul
 * [Cum să importați date prin API](/ro/user-guide/data-migration/how-tos/import-data-via-api) — pentru seturi de date mari

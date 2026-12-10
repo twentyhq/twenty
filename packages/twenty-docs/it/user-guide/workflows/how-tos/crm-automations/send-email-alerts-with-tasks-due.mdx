@@ -6,7 +6,7 @@ description: Notifica automaticamente ai membri del team le attività imminenti 
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 <img src="/images/user-guide/workflows/email_tasks_due.png" style={{width:'100%'}} />
 
@@ -19,29 +19,29 @@ Questo flusso di lavoro viene eseguito secondo una pianificazione e:
 3. Trova le loro attività in scadenza oggi
 4. Formatta e invia un'email personalizzata
 
-## Configurazione passo-passo
+## Configurazione passo-passo {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="Dimostrazione video" />
 
-### Passaggio 1: Configura il trigger
+### Passaggio 1: Configura il trigger {#step-1-configure-the-trigger}
 
 1. Vai su **Flussi di lavoro** nella barra laterale e crea un nuovo flusso di lavoro
 2. Seleziona **On a Schedule** come trigger
 3. Usa un'espressione cron per ogni giorno alle 8:00: `0 8 * * *`
 
-### Passaggio 2: Cerca tutti i membri dello spazio di lavoro
+### Passaggio 2: Cerca tutti i membri dello spazio di lavoro {#step-2-search-for-all-workspace-members}
 
 1. Aggiungi un'azione **Search Records**
 2. Seleziona **Workspace Members** (nella sezione Oggetti avanzati)
 3. Non sono necessari filtri — questo restituisce tutti i membri
 
-### Passaggio 3: Aggiungi un Iterator
+### Passaggio 3: Aggiungi un Iterator {#step-3-add-an-iterator}
 
 1. Aggiungi un'azione **Iterator**
 2. Imposta l'array di input con i membri dello spazio di lavoro del passaggio precedente
 3. Tutte le azioni all'interno dell'Iterator verranno eseguite una volta per membro
 
-### Passaggio 4: Cerca le attività in scadenza oggi (all'interno dell'Iterator)
+### Passaggio 4: Cerca le attività in scadenza oggi (all'interno dell'Iterator) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. All'interno dell'Iterator, aggiungi un'azione **Search Records**
 2. Seleziona **Tasks** come oggetto
@@ -49,7 +49,7 @@ Questo flusso di lavoro viene eseguito secondo una pianificazione e:
    * **Assignee** = membro corrente dello spazio di lavoro (dall'Iterator)
    * **Due Date** = oggi
 
-### Passaggio 5: Formatta le attività nel corpo dell'email (all'interno dell'Iterator)
+### Passaggio 5: Formatta le attività nel corpo dell'email (all'interno dell'Iterator) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 Aggiungi un'azione **Code** per formattare le attività in un elenco leggibile con link:
 
@@ -83,7 +83,7 @@ export const main = async (params: {
 Sostituisci `yourSubDomain` con il tuo effettivo sottodominio dello spazio di lavoro Twenty.
 </Note>
 
-### Passaggio 6: Invia email (all'interno dell'Iterator)
+### Passaggio 6: Invia email (all'interno dell'Iterator) {#step-6-send-email-inside-iterator}
 
 1. Aggiungi un'azione **Send Email** (sempre all'interno dell'Iterator)
 2. Configura:
@@ -94,13 +94,13 @@ Sostituisci `yourSubDomain` con il tuo effettivo sottodominio dello spazio di la
 | **Oggetto** | Le tue attività in scadenza oggi                                               |
 | **Corpo**   | `{{code.formattedTasks}}`                                                      |
 
-### Passaggio 7: Testa e attiva
+### Passaggio 7: Testa e attiva {#step-7-test-and-activate}
 
 1. Fai clic su **Test** per eseguire manualmente il flusso di lavoro
 2. Controlla le caselle di posta per le email
 3. Attiva il flusso di lavoro
 
-## Correlati
+## Correlati {#related}
 
 * [Azioni dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-actions)
 * [Inviare email dai flussi di lavoro](/it/user-guide/workflows/capabilities/send-emails-from-workflows)

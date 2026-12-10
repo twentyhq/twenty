@@ -8,13 +8,14 @@ export const buildUniversalFlatPageLayout = ({
 }: {
   universalIdentifier: string;
   defaultTabUniversalIdentifier?: string | null;
-}): UniversalCreatePageLayoutAction['flatEntity'] => ({
+}): UniversalCreatePageLayoutAction['flatEntities'][number] => ({
   universalIdentifier,
   applicationUniversalIdentifier: 'application',
   name: 'Layout',
   type: PageLayoutType.RECORD_PAGE,
   isSystemSideEffect: false,
   isFirstTabPinned: false,
+  isFullWidth: true,
   objectMetadataUniversalIdentifier: null,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
     defaultTabUniversalIdentifier,

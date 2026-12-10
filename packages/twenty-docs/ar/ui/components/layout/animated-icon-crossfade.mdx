@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AnimatedIconCrossfadeReference from '/snippets/ui/generated/components/layout/animated-icon-crossfade.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يمزج `AnimatedIconCrossfade` تدريجيًا بين محتوى عقدتَي `activeIcon` و`inactiveIcon` وفقًا لـ`isActive`. لا يمتلك الإجراء أو الحالة. استخدمه داخل [زر](/ar/ui/primitives/input/button) مُسمّى.
 
 <StoryEmbed storyId="ui-components-layout-animatediconcrossfade--display" title="مثال AnimatedIconCrossfade" height={100} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -50,7 +50,7 @@ export const EditToggle = () => {
 
 استبدل دوال إنشاء `ActiveIcon` و`InactiveIcon` بعقدتَي `activeIcon` و`inactiveIcon` المكتوبتين بأحرف صغيرة. انقل خيار `size` السابق إلى أبعاد العقدة وأنماط الجذر.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <AnimatedIconCrossfadeReference />
 

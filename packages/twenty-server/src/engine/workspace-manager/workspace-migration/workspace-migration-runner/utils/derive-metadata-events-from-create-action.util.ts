@@ -1,4 +1,4 @@
-import { assertUnreachable, isDefined } from 'twenty-shared/utils';
+import { assertUnreachable } from 'twenty-shared/utils';
 
 import { type AllFlatWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 import { METADATA_EVENTS_TO_EMIT } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/metadata-event-to-emit.constant';
@@ -21,12 +21,7 @@ const deriveAllMetadataEventsFromCreateAction = (
 ): MetadataEvent[] => {
   switch (flatAction.metadataName) {
     case 'fieldMetadata': {
-      const flatFieldMetadatas = [
-        flatAction.flatEntity,
-        flatAction.relatedFlatFieldMetadata,
-      ].filter(isDefined);
-
-      return flatFieldMetadatas.map(
+      return flatAction.flatEntities.map(
         (flatFieldMetadata): CreateMetadataEvent<'fieldMetadata'> => ({
           type: 'created',
           recordId: flatFieldMetadata.id,
@@ -44,10 +39,10 @@ const deriveAllMetadataEventsFromCreateAction = (
       const objectEvent: CreateMetadataEvent<'objectMetadata'> = {
         type: 'created',
         metadataName: 'objectMetadata',
-        recordId: flatAction.flatEntity.id,
+        recordId: flatAction.flatEntities[0].id,
         properties: {
           after: flatEntityToScalarFlatEntity({
-            flatEntity: flatAction.flatEntity,
+            flatEntity: flatAction.flatEntities[0],
             metadataName: 'objectMetadata',
           }),
         },
@@ -115,19 +110,17 @@ const deriveAllMetadataEventsFromCreateAction = (
     case 'relatedRecordPath':
     case 'validationRule':
     case 'searchFieldMetadata': {
-      return [
-        {
-          type: 'created',
-          recordId: flatAction.flatEntity.id,
-          metadataName: flatAction.metadataName,
-          properties: {
-            after: flatEntityToScalarFlatEntity({
-              flatEntity: flatAction.flatEntity,
-              metadataName: flatAction.metadataName,
-            }),
-          },
+      return flatAction.flatEntities.map((flatEntity) => ({
+        type: 'created',
+        recordId: flatEntity.id,
+        metadataName: flatAction.metadataName,
+        properties: {
+          after: flatEntityToScalarFlatEntity({
+            flatEntity,
+            metadataName: flatAction.metadataName,
+          }),
         },
-      ];
+      }));
     }
     default: {
       assertUnreachable(flatAction);

@@ -22,6 +22,7 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 const DELETE_MODAL_ID = 'usage-limit-edit-delete';
@@ -100,7 +101,7 @@ export const SettingsBillingLimitEditForm = ({
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: <Trans>Billing</Trans>,
+          children: t(SETTINGS_BILLING_PAGE.label),
           href: getSettingsPath(SettingsPath.Billing),
         },
         {

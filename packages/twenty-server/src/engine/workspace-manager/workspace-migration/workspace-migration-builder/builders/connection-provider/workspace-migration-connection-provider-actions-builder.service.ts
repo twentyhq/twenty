@@ -46,7 +46,7 @@ export class WorkspaceMigrationConnectionProviderActionsBuilderService extends W
       action: {
         type: 'create',
         metadataName: 'connectionProvider',
-        flatEntity: flatConnectionProviderToValidate,
+        flatEntities: [flatConnectionProviderToValidate],
       },
     };
   }

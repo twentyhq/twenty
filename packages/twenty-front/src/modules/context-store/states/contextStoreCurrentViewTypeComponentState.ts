@@ -1,10 +1,7 @@
-import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
-import { type ContextStoreViewType } from '@/context-store/types/ContextStoreViewType';
-import { createAtomComponentState } from '@/ui/utilities/state/jotai/utils/createAtomComponentState';
+import { createContextStoreComponentState } from '@/context-store/utils/createContextStoreComponentState';
 
 export const contextStoreCurrentViewTypeComponentState =
-  createAtomComponentState<ContextStoreViewType | null>({
+  createContextStoreComponentState({
     key: 'contextStoreCurrentViewTypeComponentState',
-    defaultValue: null,
-    componentInstanceContext: ContextStoreComponentInstanceContext,
+    fieldName: 'currentViewType',
   });

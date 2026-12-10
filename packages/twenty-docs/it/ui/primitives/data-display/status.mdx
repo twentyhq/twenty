@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import StatusReference from '/snippets/ui/generated/data-display/status.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Status` combina un punto colorato, un'etichetta di testo e un indicatore di caricamento facoltativo. Usalo per gli stati del workflow o dei record. Usa [Tag](/it/ui/primitives/data-display/tag) per una categoria senza l'indicatore di stato.
 
 <StoryEmbed storyId="ui-data-display-status--display" title="Esempio di stato" height={90} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Status } from 'twenty-ui/primitives/data-display';
@@ -29,7 +29,7 @@ export const RecordStatus = () => (
 
 `color` è obbligatorio e utilizza la palette del tema. L'etichetta comunica il significato indipendentemente dal colore. L'elemento predefinito è sempre un `span`, anche quando viene fornito un gestore di clic nativo; `weight="medium"` enfatizza il relativo testo.
 
-## Caricamento e annunci
+## Caricamento e annunci {#loading-and-announcements}
 
 <StoryEmbed storyId="ui-data-display-status--loading" title="Stato durante il salvataggio" height={90} />
 
@@ -49,7 +49,7 @@ export const SaveStatus = ({ isSaving }: SaveStatusProps) => (
 
 `loading` mostra un caricatore decorativo dopo l'etichetta e imposta per impostazione predefinita `aria-busy` su `true`. Fornisci esplicitamente `aria-busy` quando il workflow circostante gestisce quello stato. Il componente non aggiunge una regione live né modifica automaticamente il proprio testo. Mantieni montato un contenitore `role="status"` quando gli aggiornamenti devono essere annunciati alla tecnologia assistiva e fornisci un'etichetta che descriva lo stato corrente.
 
-## Modifica uno stato
+## Modifica uno stato {#change-a-state}
 
 ```tsx
 import { Status } from 'twenty-ui/primitives/data-display';

@@ -28,22 +28,30 @@ export class CreateAgentChatChannelActionHandlerService extends WorkspaceMigrati
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateAgentChatChannelAction>): Promise<FlatCreateAgentChatChannelAction> {
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'agentChatChannel',
-      });
-
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        channelRoleIds: [],
-        navigationMenuItemIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'agentChatChannel',
+            });
+
+          return {
+            ...universalFlatEntity,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            channelRoleIds: [],
+            navigationMenuItemIds: [],
+            ...emptyUniversalForeignKeyAggregators,
+          };
+        },
+      }),
     };
   }
 
@@ -54,7 +62,7 @@ export class CreateAgentChatChannelActionHandlerService extends WorkspaceMigrati
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatAction.flatEntity],
+      flatEntities: flatAction.flatEntities,
     });
   }
 

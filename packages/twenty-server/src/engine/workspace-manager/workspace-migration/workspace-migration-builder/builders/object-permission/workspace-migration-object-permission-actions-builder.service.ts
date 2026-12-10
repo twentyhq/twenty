@@ -46,7 +46,7 @@ export class WorkspaceMigrationObjectPermissionActionsBuilderService extends Wor
       action: {
         type: 'create',
         metadataName: 'objectPermission',
-        flatEntity: flatObjectPermissionToValidate,
+        flatEntities: [flatObjectPermissionToValidate],
       },
     };
   }

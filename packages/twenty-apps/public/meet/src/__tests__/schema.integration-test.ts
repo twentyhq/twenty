@@ -6,10 +6,7 @@ import {
   MEET_READONLY_SCOPE,
   MEET_USER_PROVIDER_NAME,
 } from 'src/constants/meet.constant';
-import {
-  APP_DISPLAY_NAME,
-  APPLICATION_UNIVERSAL_IDENTIFIER,
-} from 'src/constants/universal-identifiers';
+import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 describe('App installation', () => {
   it('registers only personal Google OAuth without configured credentials', async () => {
@@ -47,7 +44,7 @@ describe('App installation', () => {
       {
         applicationId: application.id,
         name: MEET_USER_PROVIDER_NAME,
-        displayName: APP_DISPLAY_NAME,
+        displayName: 'Google',
         type: 'oauth',
         scope: 'USER',
         oauth: {

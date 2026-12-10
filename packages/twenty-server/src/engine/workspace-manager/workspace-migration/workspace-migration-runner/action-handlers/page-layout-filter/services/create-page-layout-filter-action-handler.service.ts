@@ -29,23 +29,31 @@ export class CreatePageLayoutFilterActionHandlerService extends WorkspaceMigrati
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutFilterAction>): Promise<FlatCreatePageLayoutFilterAction> {
-    const { pageLayoutId, fieldMetadataId } =
-      resolveUniversalRelationIdentifiersToIds({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: action.metadataName,
-        universalForeignKeyValues: action.flatEntity,
-      });
-
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        pageLayoutId,
-        fieldMetadataId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { pageLayoutId, fieldMetadataId } =
+            resolveUniversalRelationIdentifiersToIds({
+              flatEntityMaps: allFlatEntityMaps,
+              metadataName: action.metadataName,
+              universalForeignKeyValues: universalFlatEntity,
+            });
+
+          return {
+            ...universalFlatEntity,
+            pageLayoutId,
+            fieldMetadataId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+          };
+        },
+      }),
     };
   }
 
@@ -53,11 +61,11 @@ export class CreatePageLayoutFilterActionHandlerService extends WorkspaceMigrati
     context: WorkspaceMigrationActionRunnerContext<FlatCreatePageLayoutFilterAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

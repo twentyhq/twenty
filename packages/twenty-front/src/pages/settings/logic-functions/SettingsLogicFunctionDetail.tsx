@@ -25,6 +25,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { SettingsLogicFunctionCodeEditorTab } from '@/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab';
 import { useExecuteLogicFunction } from '@/logic-functions/hooks/useExecuteLogicFunction';
+import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { useLingui } from '@lingui/react/macro';
 
 const LOGIC_FUNCTION_DETAIL_ID = 'logic-function-detail';
@@ -135,7 +136,7 @@ export const SettingsLogicFunctionDetail = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`AI`,
+          children: t(SETTINGS_AI_PAGE.label),
           href: getSettingsPath(SettingsPath.AI),
         },
         { children: t`Logic functions` },

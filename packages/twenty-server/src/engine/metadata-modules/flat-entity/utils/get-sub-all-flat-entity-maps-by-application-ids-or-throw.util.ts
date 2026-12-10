@@ -15,10 +15,16 @@ export const getSubAllFlatEntityMapsByApplicationIdsOrThrow = ({
   applicationIds,
   metadataNames,
   fromAllFlatEntityMaps,
+  getFlatEntityFilter,
 }: {
   applicationIds: string[];
   metadataNames: AllMetadataName[];
   fromAllFlatEntityMaps: Partial<AllFlatEntityMaps>;
+  getFlatEntityFilter?: (
+    metadataName: AllMetadataName,
+  ) =>
+    | ((flatEntity: MetadataFlatEntity<AllMetadataName>) => boolean)
+    | undefined;
 }): Partial<AllFlatEntityMaps> => {
   const subAllFlatEntityMaps: Partial<AllFlatEntityMaps> = {};
 
@@ -40,6 +46,7 @@ export const getSubAllFlatEntityMapsByApplicationIdsOrThrow = ({
       >({
         applicationIds,
         flatEntityMaps: fromFlatEntityMaps,
+        shouldIncludeFlatEntity: getFlatEntityFilter?.(metadataName),
       });
   }
 

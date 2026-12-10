@@ -1,3 +1,4 @@
+import { isAgentChatRuleAccessEnabled } from 'src/engine/permissions/agent-chat-thread-access/utils/is-agent-chat-rule-access-enabled.util';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { Injectable } from '@nestjs/common';
@@ -55,15 +56,21 @@ export class AgentChatDirectMessageConversationPrivacyService {
     conversationObjectName: AgentHistoryObjectName;
     conversationRecordIds: string[];
   }): Promise<void> {
+    const { featureFlagsMap, flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'featureFlagsMap',
+        'flatWorkspaceMemberMaps',
+      ]);
+
+    if (isAgentChatRuleAccessEnabled({ featureFlagsMap })) {
+      return;
+    }
+
     const conversationObjectMetadata =
       await this.getHistoryObjectMetadataOrThrow({
         workspaceId,
         conversationObjectName,
       });
-    const { flatWorkspaceMemberMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatWorkspaceMemberMaps',
-      ]);
 
     const activePairWorkspaceMemberIds = pair.filter((workspaceMemberId) => {
       const member = flatWorkspaceMemberMaps.byId[workspaceMemberId];
@@ -71,6 +78,7 @@ export class AgentChatDirectMessageConversationPrivacyService {
       return isDefined(member) && !isDefined(member.deletedAt);
     });
 
+    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
     await this.privateRecordSystemWriteService.setRecordsPrivacy({
       workspaceId,
       objectMetadataId: conversationObjectMetadata.id,

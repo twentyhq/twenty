@@ -1,7 +1,6 @@
 /* @license Enterprise */
 
 import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
-import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { validateOperationIsPermittedOrThrow } from 'src/engine/permissions/internal/role/utils/validate-operation-is-permitted-or-throw.util';
 import {
   PermissionsException,
@@ -9,8 +8,8 @@ import {
 } from 'src/engine/permissions/permissions.exception';
 
 export const areRecordIdsReadableByPrincipals = ({
-  principals,
   metadataMaps,
+  computedRecordPermissions,
   flatObjectMetadata,
   operationType,
 }: PermissionsObjectAccessRequest): boolean => {
@@ -18,10 +17,7 @@ export const areRecordIdsReadableByPrincipals = ({
     validateOperationIsPermittedOrThrow({
       entityName: flatObjectMetadata.nameSingular,
       operationType,
-      recordsPermissions: getPermissionsPrincipalsRecordsPermissions({
-        principals,
-        metadataMaps,
-      }),
+      recordsPermissions: computedRecordPermissions,
       flatObjectMetadataMaps: metadataMaps.flatObjectMetadataMaps,
       flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
       objectIdByNameSingular: {

@@ -24,6 +24,10 @@ export const StyledMarkdownContainer = styled.div<{
     display: none;
   }
 
+  > :first-child {
+    margin-top: 0;
+  }
+
   > .markdown-paragraph:last-child::after {
     content: '';
     display: inline-block;
@@ -34,18 +38,17 @@ export const StyledMarkdownContainer = styled.div<{
     padding-bottom: ${CHAT_MESSAGE_META_SPACER_HEIGHT};
   }
 
-  .markdown-link {
-    -webkit-text-decoration: none;
-    color: ${themeCssVariables.accent.accent11};
-    text-decoration: none;
-  }
-
+  .markdown-link,
   .markdown-link:visited {
     color: ${themeCssVariables.accent.accent11};
+    text-decoration: none;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
   .markdown-link:hover {
-    text-decoration: underline;
+    text-decoration-line: underline;
+    text-decoration-color: ${themeCssVariables.accent.accent7};
   }
 
   strong,

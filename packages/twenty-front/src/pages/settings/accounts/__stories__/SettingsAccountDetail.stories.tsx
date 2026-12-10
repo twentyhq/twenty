@@ -12,6 +12,7 @@ import {
   ACCOUNT_GROUPS_GRAPHQL_HANDLERS,
   CALENDAR_CHANNELS,
   CONNECTED_ACCOUNTS,
+  FATHOM_APPLICATION_ID,
   FATHOM_ONLY_ACCOUNT_ID,
   FATHOM_USER_SETTINGS_FRONT_COMPONENT_ID,
   FATHOM_USER_SETTINGS_MENU_ITEM_ID,
@@ -26,6 +27,11 @@ import {
   buildConnectedAccount,
   seedAccountGroupsStory,
 } from '~/pages/settings/accounts/__stories__/mockedAccountGroups';
+import {
+  APPLICATION_PREFERENCES_GRAPHQL_HANDLERS,
+  seedApplicationPreferencesStory,
+  updateMyUserApplicationVariable,
+} from '~/pages/settings/accounts/__stories__/mockedApplicationPreferences';
 import { GENERATE_TRANSIENT_TOKEN_GRAPHQL_HANDLER } from '~/pages/settings/accounts/__stories__/mockedLinearApplicationPreferences';
 
 const findOneFrontComponent = fn();
@@ -233,6 +239,56 @@ export const ConnectedAppSettingsOpenFromTheirTab: Story = {
     await userEvent.click(canvas.getByTestId('tab-emails'));
 
     expect(await canvas.findByText('Visibility')).toBeVisible();
+  },
+};
+
+export const ConnectedAppVariablesOpenFromTheirTab: Story = {
+  beforeEach: seedApplicationPreferencesStory,
+  parameters: {
+    msw: { handlers: APPLICATION_PREFERENCES_GRAPHQL_HANDLERS },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const fathomTab = await canvas.findByTestId(
+      `tab-${FATHOM_APPLICATION_ID}`,
+      undefined,
+      { timeout: 3000 },
+    );
+
+    expect(fathomTab).toHaveTextContent('Fathom');
+
+    await userEvent.click(fathomTab);
+
+    const recordMyMeetingsInput = await canvas.findByDisplayValue('always');
+    const saveButton = canvas.getByRole('button', { name: 'Save settings' });
+
+    expect(saveButton).toBeDisabled();
+
+    await userEvent.clear(recordMyMeetingsInput);
+    await userEvent.type(recordMyMeetingsInput, 'never');
+
+    await waitFor(() => expect(saveButton).toBeEnabled());
+    await userEvent.click(saveButton);
+
+    await waitFor(() =>
+      expect(updateMyUserApplicationVariable.mock.calls).toEqual([
+        [
+          {
+            applicationUniversalIdentifier: FATHOM_APPLICATION_ID,
+            key: 'RECORD_MY_MEETINGS',
+            value: 'never',
+          },
+        ],
+      ]),
+    );
+
+    await userEvent.click(canvas.getByTestId('tab-emails'));
+
+    expect(await canvas.findByText('Visibility')).toBeVisible();
+    expect(
+      canvas.queryByRole('button', { name: 'Save settings' }),
+    ).not.toBeInTheDocument();
   },
 };
 

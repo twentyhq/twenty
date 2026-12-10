@@ -3,22 +3,22 @@ title: 导入对象之间的关系
 description: 通过 CSV 导入记录之间的关系。
 ---
 
-## 概览
+## 概览 {#overview}
 
 Twenty 支持在 CSV 导入过程中导入对象之间的关系。 这使您可以在数据迁移过程中关联记录（例如，将人员关联到公司）。
 
 <Note>**当前支持导入**：两侧均指向单一对象类型的一对多关系（例如，人员 → 公司）。 指向多个对象类型的关系目前尚不支持导入/导出。</Note>
 
-## Twenty 中关系的工作方式
+## Twenty 中关系的工作方式 {#how-relations-work-in-twenty}
 
-### 一对多 / 多对一
+### 一对多 / 多对一 {#one-to-many-/-many-to-one}
 
 Twenty 支持一条记录关联到多条记录的标准关系：
 
 * **一个公司 → 多个人员**：一家公司可以有多名员工，但每个人只隶属于一家公司
 * **一个公司 → 多个商机**：一家公司可以有多个商机，但每个商机只属于一家公司
 
-### 可指向多种对象类型的关系
+### 可指向多种对象类型的关系 {#relations-that-can-point-to-multiple-object-types}
 
 某些关系可以连接到不同类型的对象。 这有两种方式：
 
@@ -60,7 +60,7 @@ Twenty 支持一条记录关联到多条记录的标准关系：
 
 <Note>多对多关系计划在 2026 年下半年推出。</Note>
 
-## 在导入过程中关联记录
+## 在导入过程中关联记录 {#linking-records-during-import}
 
 <Note>**提醒**：仅可导入指向单一对象类型的一对多关系（例如，人员 → 公司）。 指向多个对象类型的关系（例如，笔记 → 人员/公司/商机）目前尚不支持。</Note>
 
@@ -84,7 +84,7 @@ Twenty 支持一条记录关联到多条记录的标准关系：
 
 <Warning>若引用了不存在的记录，导入将失败。</Warning>
 
-### 步骤 3：准备您的 CSV 文件
+### 步骤 3：准备您的 CSV 文件 {#step-3-prepare-your-csv-file}
 
 在“多”侧的 CSV 文件中添加一列，用于引用“一”侧的记录。
 
@@ -102,7 +102,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * 对于域名，请使用**域名 URL**（例如，`https://acme.com`），而不是域名标签
 * 每个关系只映射**一个**唯一标识符：这将使导入更顺畅
 
-### 步骤 4：核实关系字段是否存在
+### 步骤 4：核实关系字段是否存在 {#step-4-ensure-the-relation-field-exists}
 
 在上传文件之前，确保对象之间已存在关系字段。
 
@@ -112,14 +112,14 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 2. 选择您的对象（例如，人员）
 3. 创建一个指向目标对象（例如，公司）的关系字段
 
-### 步骤 5：上传并映射关系
+### 步骤 5：上传并映射关系 {#step-5-upload-and-map-the-relation}
 
 1. 通过导入界面上传您的 CSV 文件
 2. 在字段映射步骤中，找到您的关系列（例如，`companyDomain`）
 3. 将其映射到关系字段（例如，公司）
 4. Twenty 将自动把每条记录关联到匹配的父级
 
-### 可用于关系的唯一字段
+### 可用于关系的唯一字段 {#available-unique-fields-for-relations}
 
 | 对象               | 可用的唯一字段                 |
 | ---------------- | ----------------------- |
@@ -134,7 +134,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 <Note>**提醒**：软删除的记录（可在“命令菜单 → 查看已删除的记录”中查看）计入唯一性判定标准。 如果您导入的记录与某条已删除记录具有相同的唯一值，该已删除记录将被还原。 详见[唯一性约束](/zh/user-guide/data-migration/capabilities/uniqueness-constraints)。</Note>
 
-## 导入顺序规则
+## 导入顺序规则 {#import-order-rule}
 
 <Warning>
 **务必先导入“一”端！**

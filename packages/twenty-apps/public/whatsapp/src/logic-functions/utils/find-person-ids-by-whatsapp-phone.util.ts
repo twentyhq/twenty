@@ -1,5 +1,6 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 
+import { getWhatsappPersonPhones } from 'src/logic-functions/utils/get-whatsapp-person-phones.util';
 import { type WhatsappPersonRecord } from 'src/types/whatsapp-person-record.type';
 
 const CALLING_CODE_MAX_DIGITS = 3;
@@ -14,13 +15,7 @@ const getStoredNumberCandidates = (digits: string): string[] =>
   );
 
 const hasPhone = (person: WhatsappPersonRecord, digits: string): boolean =>
-  [
-    {
-      callingCode: person.phones?.primaryPhoneCallingCode,
-      number: person.phones?.primaryPhoneNumber,
-    },
-    ...(person.phones?.additionalPhones ?? []),
-  ].some(
+  getWhatsappPersonPhones(person).some(
     ({ callingCode, number }) =>
       getDigits(callingCode) + getDigits(number) === digits,
   );

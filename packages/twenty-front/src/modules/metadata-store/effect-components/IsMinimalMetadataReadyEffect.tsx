@@ -1,10 +1,10 @@
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
-import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useEffect } from 'react';
@@ -16,21 +16,17 @@ export const IsMinimalMetadataReadyEffect = () => {
   const currentUser = useAtomStateValue(currentUserState);
   const currentUserWorkspace = useAtomStateValue(currentUserWorkspaceState);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const metadataStoreObjectMetadataItems = useAtomFamilyStateValue(
-    metadataStoreState,
+  const areObjectMetadataItemsUpToDate = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
     'objectMetadataItems',
   );
-  const metadataStoreFieldMetadataItems = useAtomFamilyStateValue(
-    metadataStoreState,
+  const areFieldMetadataItemsUpToDate = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
     'fieldMetadataItems',
   );
-  const metadataStoreViews = useAtomFamilyStateValue(
-    metadataStoreState,
+  const areViewsUpToDate = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
     'views',
-  );
-  const metadataStoreViewFields = useAtomFamilyStateValue(
-    metadataStoreState,
-    'viewFields',
   );
   const setIsMinimalMetadataReady = useSetAtomState(
     isMinimalMetadataReadyState,
@@ -45,11 +41,7 @@ export const IsMinimalMetadataReadyEffect = () => {
     const hasProvisionedWorkspace = isWorkspaceProvisioned(currentWorkspace);
 
     const areObjectsLoaded =
-      metadataStoreObjectMetadataItems.status === 'up-to-date' &&
-      metadataStoreFieldMetadataItems.status === 'up-to-date';
-    const areViewsLoaded =
-      metadataStoreViews.status === 'up-to-date' &&
-      metadataStoreViewFields.status === 'up-to-date';
+      areObjectMetadataItemsUpToDate && areFieldMetadataItemsUpToDate;
 
     if (!areObjectsLoaded) {
       setIsMinimalMetadataReady(false);
@@ -64,7 +56,7 @@ export const IsMinimalMetadataReadyEffect = () => {
     const isReady =
       isDefined(currentUser) &&
       (!hasProvisionedWorkspace ||
-        (areViewsLoaded && areRecordsPermissionsLoaded));
+        (areViewsUpToDate && areRecordsPermissionsLoaded));
 
     if (isReady) {
       setIsMinimalMetadataReady(true);
@@ -74,10 +66,9 @@ export const IsMinimalMetadataReadyEffect = () => {
     currentUser,
     currentUserWorkspace,
     currentWorkspace,
-    metadataStoreObjectMetadataItems.status,
-    metadataStoreFieldMetadataItems.status,
-    metadataStoreViews.status,
-    metadataStoreViewFields.status,
+    areObjectMetadataItemsUpToDate,
+    areFieldMetadataItemsUpToDate,
+    areViewsUpToDate,
     setIsMinimalMetadataReady,
   ]);
 
