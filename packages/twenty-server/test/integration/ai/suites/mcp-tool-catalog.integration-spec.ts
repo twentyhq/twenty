@@ -496,15 +496,40 @@ describe('MCP tool catalog (integration)', () => {
       );
     });
 
-    it('should keep running per-object names that a client listed earlier', async () => {
+    it('should run a per-object name as the generic record tool bound to its object', async () => {
       const result = await callMcpTool(
         adminApiKeyToken,
         'find_many_companies',
-        { limit: 1, select: ['id'] },
+        { limit: 1, select: ['id'], filter: { name: { ilike: '%' } } },
         GENERIC_MODE_PATH,
       );
 
       expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text).result.records).toHaveLength(1);
+
+      const invalidResult = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(invalidResult.isError).toBe(true);
+      expect(JSON.parse(invalidResult.content[0].text).message).toBe(
+        'Invalid arguments for find_records',
+      );
+
+      const flatFilterResult = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { select: ['id'], name: { ilike: '%' } },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(flatFilterResult.isError).toBe(true);
+      expect(JSON.parse(flatFilterResult.content[0].text).error).toContain(
+        'Unrecognized key: "name"',
+      );
     });
 
     it('should keep execute_tool callable for clients that listed it earlier', async () => {
