@@ -1,4 +1,6 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
+import { getDefaultTabLayoutMode } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -17,6 +19,12 @@ const createPageLayoutTabSchema = z.object({
       'Page layout UUID from get_dashboard or list_record_page_layouts',
     ),
   title: z.string().describe('Title for the new tab'),
+  layoutMode: z
+    .enum([PageLayoutTabLayoutMode.GRID, PageLayoutTabLayoutMode.VERTICAL_LIST])
+    .optional()
+    .describe(
+      'Defaults to VERTICAL_LIST on record pages and GRID on dashboards.',
+    ),
   position: z
     .number()
     .int()
@@ -67,6 +75,8 @@ export class CreatePageLayoutTabTool extends BaseTool<
           title: parameters.title,
           pageLayoutId: parameters.pageLayoutId,
           position,
+          layoutMode:
+            parameters.layoutMode ?? getDefaultTabLayoutMode(pageLayout.type),
         },
         workspaceId: context.workspaceId,
       });
@@ -78,6 +88,7 @@ export class CreatePageLayoutTabTool extends BaseTool<
           pageLayoutTabId: tab.id,
           title: tab.title,
           position: tab.position,
+          layoutMode: tab.layoutMode,
           pageLayoutId: parameters.pageLayoutId,
         },
       };

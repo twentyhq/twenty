@@ -35,6 +35,8 @@ const buildGoToSecurityCommandMenuItem = ({
   conditionalAvailabilityExpression:
     GO_TO_SECURITY_DEFINITION.conditionalAvailabilityExpression,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   frontComponentId: null,
   frontComponentUniversalIdentifier: null,
   engineComponentKey: GO_TO_SECURITY_DEFINITION.engineComponentKey,

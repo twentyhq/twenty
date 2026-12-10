@@ -20,7 +20,7 @@ const UPDATED_SKILL_UNIVERSAL_IDENTIFIERS = [
   STANDARD_SKILL.roles.universalIdentifier,
 ];
 
-@RegisteredWorkspaceCommand('2.72.0', 1796860172543)
+@RegisteredWorkspaceCommand('2.72.0', 1796919577469)
 @Command({
   name: 'upgrade:2-72:update-skills-to-name-references',
   description:

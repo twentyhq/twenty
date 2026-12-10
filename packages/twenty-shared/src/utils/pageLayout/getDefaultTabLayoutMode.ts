@@ -1,7 +1,4 @@
-import {
-  PageLayoutTabLayoutMode,
-  PageLayoutType,
-} from '~/generated-metadata/graphql';
+import { PageLayoutTabLayoutMode, PageLayoutType } from '@/types';
 
 export const getDefaultTabLayoutMode = (
   pageLayoutType: PageLayoutType,
