@@ -218,8 +218,10 @@ export const applyAppBuild = async ({
       target,
       signal,
       progress: upload,
-      onFilesSelected: (selection) =>
-        output.progress({ message: formatUploadSelection(selection) }),
+      onFilesSelected: async (selection) => {
+        output.progress({ message: formatUploadSelection(selection) });
+        await flushProgress?.();
+      },
     }),
   );
   output.progress({ message: 'Synchronizing the app…' });

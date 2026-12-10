@@ -391,7 +391,7 @@ export const uploadAppFiles = async ({
   onFilesSelected: (selection: {
     uploadFileCount: number;
     unchangedFileCount: number;
-  }) => void;
+  }) => Promise<void>;
 }) => {
   build.files.forEach(toUploadRequest);
 
@@ -426,7 +426,7 @@ export const uploadAppFiles = async ({
   );
 
   progress.unchangedFileCount = build.files.length - filesToUpload.length;
-  onFilesSelected({
+  await onFilesSelected({
     uploadFileCount: filesToUpload.length,
     unchangedFileCount: progress.unchangedFileCount,
   });
