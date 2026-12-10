@@ -692,7 +692,7 @@ msgstr "{applicationName} kan nie meer toegang tot jou rekening verkry nie"
 #. js-lingui-id: kTY4Gc
 #: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
 msgid "{applicationName} trigger"
-msgstr ""
+msgstr "{applicationName}-sneller"
 
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
@@ -3430,11 +3430,6 @@ msgstr "KI-assistente wat vir jou span werk"
 msgid "AI chat"
 msgstr "AI-klets"
 
-#. js-lingui-id: IuEC4q
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI chat component builder"
-msgstr "KI-kletskomponentbouer"
-
 #. js-lingui-id: UrjxKN
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI chat inbox"
@@ -4861,12 +4856,12 @@ msgstr "Asië-Stille Oseaan"
 #. js-lingui-id: OsP6bd
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask {displayName} to fill this form..."
-msgstr ""
+msgstr "Vra {displayName} om hierdie vorm in te vul..."
 
 #. js-lingui-id: S1hHTz
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask a follow-up..."
-msgstr ""
+msgstr "Vra 'n opvolgvraag..."
 
 #. js-lingui-id: 2pXVeV
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -5265,6 +5260,7 @@ msgid "Author"
 msgstr "Skrywer"
 
 #. js-lingui-id: SIFUTh
+#: src/pages/auth/Authorize.tsx
 #: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Magtiging het misluk. Probeer asseblief weer."
@@ -7007,7 +7003,7 @@ msgstr "Kies plan"
 #. js-lingui-id: q6J+Ve
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
-msgstr ""
+msgstr "Kies die kenteken wat elke klets in jou inkassie wys en wanneer om 'n stootkennisgewing te kry. Geld vir elke toestel"
 
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -7646,6 +7642,11 @@ msgstr "Opdragkieslysitem"
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Command menu items"
 msgstr "Opdragkieslysitems"
+
+#. js-lingui-id: kkJnod
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Command menu rule trees"
+msgstr "Opdragkieslys-reëlbome"
 
 #. js-lingui-id: 6anYzO
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
@@ -8893,7 +8894,7 @@ msgstr "Kon nie na knipbord kopieer nie"
 #. js-lingui-id: m7zScf
 #: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Couldn't find that icon, kept the current one"
-msgstr ""
+msgstr "Kon nie daardie ikoon vind nie; die huidige een is behou"
 
 #. js-lingui-id: TU+LOV
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -9131,11 +9132,6 @@ msgstr "Skep 'n toepassing"
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Create and configure AI agents"
 msgstr "Skep en konfigureer KI-agente"
-
-#. js-lingui-id: PRUHBf
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Create and preview frontend components in AI chat before adding them to the Workspace app."
-msgstr "Skep en voorskou frontendkomponente in KI-klets voordat jy dit by die Workspace-toepassing voeg."
 
 #. js-lingui-id: vgdzLf
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
@@ -10051,7 +10047,7 @@ msgstr "Paneelbord suksesvol gedupliseer"
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Dashboard filter"
-msgstr ""
+msgstr "Paneelbordfilter"
 
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
@@ -10700,7 +10696,7 @@ msgstr "Verwyder verbinding"
 #. js-lingui-id: HLdoUD
 #: src/modules/side-panel/pages/page-layout/components/DashboardDateFilterSettingsFooter.tsx
 msgid "Delete dashboard filter"
-msgstr ""
+msgstr "Verwyder paneelbordfilter"
 
 #. js-lingui-id: 4xlcyV
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -13318,7 +13314,7 @@ msgstr "Elke"
 #. js-lingui-id: h78ScM
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Every {objectLabel} needs a name"
-msgstr ""
+msgstr "Elke {objectLabel} benodig 'n naam"
 
 #. js-lingui-id: lbS/kF
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -13985,7 +13981,7 @@ msgid "Failed to create the limit."
 msgstr "Kon nie die limiet skep nie."
 
 #. js-lingui-id: jrwIEQ
-#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "Failed to create the rule."
 msgstr "Kon nie die reël skep nie."
 
@@ -14948,11 +14944,6 @@ msgstr "filtrering"
 msgid "Filters"
 msgstr "Filtreerders"
 
-#. js-lingui-id: u3U/7W
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr "Vind instellingsbladsye, oortjies en afdelings vanaf die opdragkieslys sodra jy begin tik."
-
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Finding {objectLabel}"
@@ -15200,7 +15191,7 @@ msgstr "Vorm oorgeslaan"
 #. js-lingui-id: oRux1U
 #: src/modules/settings-form-ai/components/SettingsFormAiReply.tsx
 msgid "Form updated"
-msgstr ""
+msgstr "Vorm bygewerk"
 
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -15667,7 +15658,7 @@ msgstr "Kry Organisasiesleutel"
 #. js-lingui-id: tSEBGq
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Get push notifications on this device when you are not looking at Twenty"
-msgstr ""
+msgstr "Kry stootkennisgewings op hierdie toestel wanneer jy nie na Twenty kyk nie"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -20088,7 +20079,7 @@ msgstr "Minimaal"
 #: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
 #: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
 msgid "Minimize"
-msgstr ""
+msgstr "Minimaliseer"
 
 #. js-lingui-id: clKD2b
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -21053,7 +21044,8 @@ msgid "New rollover limit"
 msgstr "Nuwe oorrollimiet"
 
 #. js-lingui-id: yBF5J5
-#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "New rule"
 msgstr "Nuwe reël"
 
@@ -21498,7 +21490,7 @@ msgstr "Geen konfig veranderlikes pas by jou huidige filters nie. Probeer jou fi
 #. js-lingui-id: VWIT0z
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
 msgid "No connected widgets"
-msgstr ""
+msgstr "Geen gekoppelde widgets"
 
 #. js-lingui-id: zsslJv
 #: src/modules/activities/emails/components/CampaignSentPreview.tsx
@@ -25156,7 +25148,7 @@ msgstr "Stoot vir {label}"
 #. js-lingui-id: SZJG6+
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Push notifications"
-msgstr ""
+msgstr "Stootkennisgewings"
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -25437,6 +25429,11 @@ msgstr "Lees stelselaanwysings"
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Read the address, owner and account status of members' private channels"
 msgstr "Lees die adres, eienaar en rekeningstatus van lede se private kanale"
+
+#. js-lingui-id: xcYQap
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Read the availability and pinning rules of command menu items from their tree form only. Enabled after the workspace upgrade copies the stored rules."
+msgstr "Lees die beskikbaarheids- en vaspenreëls van opdragkieslysitems slegs vanuit hul boomvorm. Geaktiveer nadat die werkruimte-opgradering die gestoorde reëls gekopieer het."
 
 #. js-lingui-id: 4X88Wc
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -27158,6 +27155,11 @@ msgstr "Robyn"
 msgid "Rule activated."
 msgstr "Reël geaktiveer."
 
+#. js-lingui-id: jXsttb
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
+msgid "Rule created."
+msgstr ""
+
 #. js-lingui-id: Tz7o+/
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Rule deleted."
@@ -27378,6 +27380,7 @@ msgstr "Saterdag"
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
 #: src/modules/side-panel/pages/record-creation-form-settings/components/SidePanelRecordCreationFormSettingsPage.tsx
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
@@ -29093,6 +29096,7 @@ msgstr "Besig om jou <0>databasis</0> op te stel..."
 #: src/modules/ai-chat/message-content/components/InternalMarkdownLink.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -29132,11 +29136,6 @@ msgstr "Instellings wat die meeste werkruimtes nooit hoef te verander nie"
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Settings permission"
 msgstr "Instellingstoestemming"
-
-#. js-lingui-id: DmycZp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Settings search"
-msgstr "Instellingsoektog"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx

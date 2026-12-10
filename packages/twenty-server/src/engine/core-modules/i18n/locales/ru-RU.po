@@ -37,6 +37,11 @@ msgstr "\"{0}\" не является составным полем — сним
 msgid "\"{0}\" is not a valid sub-field of \"{1}\"."
 msgstr "\"{0}\" не является допустимым подполем \"{1}\"."
 
+#. js-lingui-id: e5zKcy
+#: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
+msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
+msgstr ""
+
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts
 msgid "\"{fieldName}\" received an invalid value."
@@ -1074,7 +1079,7 @@ msgstr "Добавить блок"
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
 msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
-msgstr ""
+msgstr "Добавьте поле связи в режиме CARD, затем используйте update_page_layout_widget, чтобы переключить его на TABLE."
 
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1383,11 +1388,6 @@ msgstr "Ветки чата ИИ, назначенные участнику ра
 msgctxt "fieldMetadata.description"
 msgid "AI chat threads owned by the workspace member"
 msgstr "Потоки чатов ИИ, принадлежащие участнику рабочего пространства"
-
-#. js-lingui-id: 1ahMBt
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "AI component builder is disabled."
-msgstr "Конструктор компонентов ИИ отключен."
 
 #. js-lingui-id: eObJ3x
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -3571,7 +3571,7 @@ msgstr "Выберите поле даты или даты и времени."
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
 msgid "Choose a shared Fields widget view on the record page object."
-msgstr ""
+msgstr "Выберите общее представление виджета Fields для объекта страницы записи."
 
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3768,6 +3768,11 @@ msgstr "Пункт меню команд не найден"
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Command menu item not found."
 msgstr "Пункт меню команд не найден."
+
+#. js-lingui-id: gWH1l9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Command menu item rule cannot be read"
+msgstr "Не удалось прочитать правило пункта меню команд"
 
 #. js-lingui-id: xO/lDZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6590,7 +6595,7 @@ msgstr "Требуется значение поля"
 #. js-lingui-id: yy0EP5
 #: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Field widgets require a record page for the selected object."
-msgstr ""
+msgstr "Виджеты полей требуют страницы записи для выбранного объекта."
 
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
@@ -6656,7 +6661,7 @@ msgstr "Виджет полей не найден"
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Fields widgets require a record page for the selected object."
-msgstr ""
+msgstr "Виджеты полей требуют страницы записи для выбранного объекта."
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
@@ -6771,7 +6776,7 @@ msgstr "Файлы, прикреплённые к сообщению"
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "Files cannot be uploaded to this field."
-msgstr ""
+msgstr "Файлы нельзя загрузить в это поле."
 
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
@@ -7721,6 +7726,11 @@ msgstr "Недопустимый запрос классификации."
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Invalid command menu item input."
 msgstr "Недопустимые входные данные для пункта меню команд."
+
+#. js-lingui-id: +HUkpT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Invalid command menu item rule: {untranslatedErrorMessage}"
+msgstr "Недопустимое правило пункта меню команд: {untranslatedErrorMessage}"
 
 #. js-lingui-id: 5OY08H
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -18497,6 +18507,7 @@ msgid "View not found after upsert"
 msgstr "Представление не найдено после операции upsert"
 
 #. js-lingui-id: RAcTQ1
+#: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "View not found for widget"
 msgstr "Представление не найдено для виджета"

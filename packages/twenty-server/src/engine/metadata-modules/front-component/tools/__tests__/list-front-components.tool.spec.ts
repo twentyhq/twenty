@@ -1,9 +1,8 @@
-import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
-import { executeToolFromToolSet } from 'src/engine/core-modules/tool-provider/utils/execute-tool-from-tool-set.util';
-import { createListFrontComponentsTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/list-front-components.tool';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { ListFrontComponentsTool } from 'src/engine/metadata-modules/front-component/tools/list-front-components.tool';
 
 const WORKSPACE_ID = 'workspace';
 const WORKSPACE_CUSTOM_APPLICATION_ID = 'workspace-custom-application';
@@ -37,28 +36,30 @@ const listComponents = async ({
   sourceType?: ApplicationRegistrationSourceType;
   workspaceCustomApplicationId?: string | null;
 }) => {
-  const tool = createListFrontComponentsTool({
-    frontComponentService,
-    workspaceId: WORKSPACE_ID,
-    callingApplication: isDefined(applicationId)
-      ? {
-          id: applicationId,
-          universalIdentifier: applicationId,
-          sourceType,
-        }
-      : undefined,
-    workspaceCustomApplicationId: workspaceCustomApplicationId ?? undefined,
-  });
+  const tool = new ListFrontComponentsTool(frontComponentService as never);
 
-  return executeToolFromToolSet(
-    { list_front_components: tool },
-    'list_front_components',
-    {},
-    ToolCategory.FRONT_COMPONENT,
-  );
+  return tool.execute({
+    input: {},
+    context: {
+      workspaceId: WORKSPACE_ID,
+      application: isDefined(applicationId)
+        ? ({
+            id: applicationId,
+            universalIdentifier: applicationId,
+            sourceType,
+          } as never)
+        : undefined,
+      authContext: {
+        workspace: {
+          workspaceCustomApplicationId:
+            workspaceCustomApplicationId ?? undefined,
+        },
+      } as WorkspaceAuthContext,
+    },
+  });
 };
 
-describe('createListFrontComponentsTool', () => {
+describe('ListFrontComponentsTool', () => {
   it.each([
     ApplicationRegistrationSourceType.LOCAL,
     ApplicationRegistrationSourceType.NPM,

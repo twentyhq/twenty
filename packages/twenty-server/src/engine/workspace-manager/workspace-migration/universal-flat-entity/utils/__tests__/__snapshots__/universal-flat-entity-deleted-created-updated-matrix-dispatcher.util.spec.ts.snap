@@ -72,6 +72,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect a crea
   "deletedFlatEntityMaps": {
     "byUniversalIdentifier": {},
   },
+  "notVisibleToCallerFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
   "updatedFlatEntityMaps": {
     "byUniversalIdentifier": {},
   },
@@ -150,6 +153,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect a dele
       },
     },
   },
+  "notVisibleToCallerFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
   "updatedFlatEntityMaps": {
     "byUniversalIdentifier": {},
   },
@@ -162,6 +168,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect an upd
     "byUniversalIdentifier": {},
   },
   "deletedFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
+  "notVisibleToCallerFlatEntityMaps": {
     "byUniversalIdentifier": {},
   },
   "updatedFlatEntityMaps": {
@@ -313,6 +322,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should detect create
       },
     },
   },
+  "notVisibleToCallerFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
   "updatedFlatEntityMaps": {
     "byUniversalIdentifier": {
       "universal-identifier-1": {
@@ -332,6 +344,9 @@ exports[`flatEntityDeletedCreatedUpdatedMatrixDispatcher It should not detect de
     "byUniversalIdentifier": {},
   },
   "deletedFlatEntityMaps": {
+    "byUniversalIdentifier": {},
+  },
+  "notVisibleToCallerFlatEntityMaps": {
     "byUniversalIdentifier": {},
   },
   "updatedFlatEntityMaps": {
