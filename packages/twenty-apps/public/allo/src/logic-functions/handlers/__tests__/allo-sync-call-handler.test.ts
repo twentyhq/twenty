@@ -1,0 +1,173 @@
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
+import { describe, expect, it, vi } from 'vitest';
+
+import { alloSyncCallHandler } from 'src/logic-functions/handlers/allo-sync-call-handler';
+import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
+import { type AlloSyncCallPayload } from 'src/logic-functions/types/allo-sync-call-payload.type';
+import { computeAlloCallId } from 'src/logic-functions/utils/compute-allo-call-id.util';
+
+const CALL: AlloCallCompletedEvent = {
+  id: 'cll_1',
+  startDate: '2026-12-09T09:00:00.000Z',
+  type: 'OUTBOUND',
+  result: 'ANSWERED',
+  fromNumber: '+33112345678',
+  fromName: 'Acme',
+  toNumber: '+33612345678',
+  toName: 'Marie Dupont',
+  lengthInMinutes: 2,
+};
+
+type StoredRecord = { id: string; deletedAt?: string } & Record<
+  string,
+  unknown
+>;
+
+type RecordFilter = {
+  id?: { eq?: string };
+  deletedAt?: { is: 'NOT_NULL' };
+};
+
+type FakeRequest = Record<
+  string,
+  { __args: { filter?: RecordFilter; id?: string; data?: unknown } }
+>;
+
+const COLLECTIONS = ['calls'] as const;
+
+const COLLECTION_BY_CREATE_MUTATION: Record<string, string> = {
+  createCall: 'calls',
+};
+
+// Like Twenty's core API: records persist across runs and deleted ones match only a deletedAt filter
+const createFakeCoreApiClient = () => {
+  const tables = new Map(
+    COLLECTIONS.map((name) => [name, new Map<string, StoredRecord>()]),
+  );
+  const outage = { isDown: false };
+
+  const getTableOrThrow = (name: string) => {
+    const table = tables.get(name as (typeof COLLECTIONS)[number]);
+
+    if (!isDefined(table)) {
+      throw new Error(`Unexpected collection ${name}`);
+    }
+
+    return table;
+  };
+
+  const matches = (record: StoredRecord, filter: RecordFilter = {}) =>
+    isDefined(filter.deletedAt) === isDefined(record.deletedAt) &&
+    (!isDefined(filter.id?.eq) || record.id === filter.id.eq);
+
+  const assertUp = () => {
+    if (outage.isDown) {
+      throw new Error('Twenty API unavailable (503)');
+    }
+  };
+
+  const query = vi.fn(async (request: FakeRequest) => {
+    assertUp();
+
+    const [[name, { __args }]] = Object.entries(request);
+
+    const nodes = [...getTableOrThrow(name).values()].filter((record) =>
+      matches(record, __args.filter),
+    );
+
+    return { [name]: { edges: nodes.map((node) => ({ node })) } };
+  });
+
+  const mutation = vi.fn(async (request: FakeRequest) => {
+    assertUp();
+
+    const [[name, { __args }]] = Object.entries(request);
+
+    if (name === 'updateCall' && isDefined(__args.id)) {
+      const table = getTableOrThrow('calls');
+      const existing = table.get(__args.id);
+
+      table.set(__args.id, { ...existing, ...(__args.data as StoredRecord) });
+
+      return {};
+    }
+
+    const table = getTableOrThrow(COLLECTION_BY_CREATE_MUTATION[name] ?? name);
+    const records = (
+      Array.isArray(__args.data) ? __args.data : [__args.data]
+    ) as StoredRecord[];
+
+    records.forEach((record) => table.set(record.id, record));
+
+    return {};
+  });
+
+  return { coreApiClient: { query, mutation }, tables, outage };
+};
+
+const buildPayload = (): AlloSyncCallPayload => ({
+  call: CALL,
+});
+
+const runSync = ({
+  fakeCoreApi = createFakeCoreApiClient(),
+  payload = buildPayload(),
+  applicationId = 'application-1',
+}: {
+  fakeCoreApi?: ReturnType<typeof createFakeCoreApiClient>;
+  payload?: AlloSyncCallPayload;
+  applicationId?: string;
+} = {}) =>
+  alloSyncCallHandler({
+    payload,
+    applicationId,
+    coreApiClient: fakeCoreApi.coreApiClient,
+  });
+
+describe('alloSyncCallHandler', () => {
+  it('should write the call', async () => {
+    const fakeCoreApi = createFakeCoreApiClient();
+
+    await expect(runSync({ fakeCoreApi })).resolves.toEqual({
+      success: true,
+      outcome: 'CREATED',
+    });
+    expect(
+      fakeCoreApi.tables.get('calls')?.has(computeAlloCallId('cll_1')),
+    ).toBe(true);
+  });
+
+  it('should change nothing when a later attempt finds the call already written', async () => {
+    const fakeCoreApi = createFakeCoreApiClient();
+
+    await runSync({ fakeCoreApi });
+
+    const snapshot = structuredClone([...fakeCoreApi.tables]);
+
+    await expect(runSync({ fakeCoreApi })).resolves.toEqual({
+      success: true,
+      outcome: 'UPDATED',
+    });
+    expect([...fakeCoreApi.tables]).toEqual(snapshot);
+  });
+
+  it('should ask the queue for a retry when Twenty cannot save the call', async () => {
+    const fakeCoreApi = createFakeCoreApiClient();
+
+    fakeCoreApi.outage.isDown = true;
+
+    await expect(runSync({ fakeCoreApi })).rejects.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
+  });
+
+  it('should fail loudly when the runtime gives no application id', async () => {
+    const fakeCoreApi = createFakeCoreApiClient();
+
+    await expect(runSync({ fakeCoreApi, applicationId: '' })).rejects.toThrow(
+      'APPLICATION_ID',
+    );
+    expect(fakeCoreApi.coreApiClient.mutation).not.toHaveBeenCalled();
+  });
+});
