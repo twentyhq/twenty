@@ -414,10 +414,11 @@ export class ViewService {
     authContext?: WorkspaceAuthContext;
   }): Promise<ViewDTO | null> {
     const { flatViewMaps } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps'],
+          flatEntityIds: [id],
           authContext,
         },
       );
@@ -446,7 +447,7 @@ export class ViewService {
       flatViewSortMaps,
       flatViewGroupMaps,
     } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: [
@@ -457,6 +458,14 @@ export class ViewService {
             'flatViewSortMaps',
             'flatViewGroupMaps',
           ],
+          flatEntityIds: flatViews.flatMap((flatView) => [
+            ...flatView.viewFieldIds,
+            ...flatView.viewFieldGroupIds,
+            ...flatView.viewFilterIds,
+            ...flatView.viewFilterGroupIds,
+            ...flatView.viewSortIds,
+            ...flatView.viewGroupIds,
+          ]),
         },
       );
 
@@ -553,10 +562,11 @@ export class ViewService {
     workspaceId: string,
   ): Promise<ViewDTO | null> {
     const { flatViewMaps } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps'],
+          flatEntityIds: [id],
         },
       );
 

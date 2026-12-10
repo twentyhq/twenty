@@ -359,10 +359,11 @@ export class ViewFieldService {
     workspaceId: string;
   }): Promise<ViewFieldDTO> {
     const { flatViewFieldMaps } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewFieldMaps'],
+          flatEntityIds: [id],
         },
       );
 

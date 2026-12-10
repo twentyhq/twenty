@@ -25,8 +25,13 @@ export class ViewEntityLookupService {
     switch (kind) {
       case 'viewField': {
         const { flatViewFieldMaps } =
-          await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
-            { workspaceId, flatMapsKeys: ['flatViewFieldMaps'], authContext },
+          await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+            {
+              workspaceId,
+              flatMapsKeys: ['flatViewFieldMaps'],
+              flatEntityIds: [entityId],
+              authContext,
+            },
           );
 
         return (
@@ -39,10 +44,11 @@ export class ViewEntityLookupService {
 
       case 'viewFieldGroup': {
         const { flatViewFieldGroupMaps } =
-          await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+          await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
             {
               workspaceId,
               flatMapsKeys: ['flatViewFieldGroupMaps'],
+              flatEntityIds: [entityId],
               authContext,
             },
           );
@@ -57,8 +63,13 @@ export class ViewEntityLookupService {
 
       case 'viewFilter': {
         const { flatViewFilterMaps } =
-          await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
-            { workspaceId, flatMapsKeys: ['flatViewFilterMaps'], authContext },
+          await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+            {
+              workspaceId,
+              flatMapsKeys: ['flatViewFilterMaps'],
+              flatEntityIds: [entityId],
+              authContext,
+            },
           );
 
         return (
@@ -71,10 +82,11 @@ export class ViewEntityLookupService {
 
       case 'viewFilterGroup': {
         const { flatViewFilterGroupMaps } =
-          await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+          await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
             {
               workspaceId,
               flatMapsKeys: ['flatViewFilterGroupMaps'],
+              flatEntityIds: [entityId],
               authContext,
             },
           );
@@ -89,8 +101,13 @@ export class ViewEntityLookupService {
 
       case 'viewGroup': {
         const { flatViewGroupMaps } =
-          await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
-            { workspaceId, flatMapsKeys: ['flatViewGroupMaps'], authContext },
+          await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+            {
+              workspaceId,
+              flatMapsKeys: ['flatViewGroupMaps'],
+              flatEntityIds: [entityId],
+              authContext,
+            },
           );
 
         return (
@@ -103,8 +120,13 @@ export class ViewEntityLookupService {
 
       case 'viewSort': {
         const { flatViewSortMaps } =
-          await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
-            { workspaceId, flatMapsKeys: ['flatViewSortMaps'], authContext },
+          await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+            {
+              workspaceId,
+              flatMapsKeys: ['flatViewSortMaps'],
+              flatEntityIds: [entityId],
+              authContext,
+            },
           );
 
         return (

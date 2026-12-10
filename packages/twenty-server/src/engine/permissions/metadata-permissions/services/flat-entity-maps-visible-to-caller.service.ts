@@ -14,6 +14,7 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { MAX_FLAT_ENTITY_MAPS_VISIBLE_TO_CALLER_PER_SOURCE } from 'src/engine/permissions/metadata-permissions/constants/max-flat-entity-maps-visible-to-caller-per-source.constant';
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
@@ -33,9 +34,28 @@ import { addFlatEntityToFlatEntityMapsThroughMutationOrThrow } from 'src/engine/
 
 type PrivatableFlatEntity = PrivatableEntity & { universalIdentifier: string };
 
+type PrivatableFlatEntityMaps = {
+  byUniversalIdentifier: Partial<Record<string, PrivatableFlatEntity>>;
+};
+
 type HiddenUniversalIdentifiers = {
   universalIdentifiers: Set<string>;
   cacheKey: string;
+};
+
+type FlatEntityMapsOfCaller = {
+  sourceFlatEntityMapsByMetadataName: Map<
+    AllMetadataName,
+    FlatEntityMaps<SyncableFlatEntity>
+  >;
+  privatableFlatEntityMapsByMetadataName: Map<
+    PrivatableMetadataName,
+    PrivatableFlatEntityMaps
+  >;
+  universalIdentifiersSharedWithCallerByMetadataName: Map<
+    PrivatableMetadataName,
+    Set<string>
+  >;
 };
 
 @Injectable()
@@ -61,6 +81,141 @@ export class FlatEntityMapsVisibleToCallerService {
     flatMapsKeys: TFlatMapsKeys;
     authContext?: WorkspaceAuthContext;
   }): Promise<Pick<WorkspaceCacheDataMap, TFlatMapsKeys[number]>> {
+    const requestedFlatEntityMaps =
+      await this.workspaceCacheService.getOrRecompute(
+        workspaceId,
+        flatMapsKeys,
+      );
+
+    const flatEntityMapsOfCaller = await this.findFlatEntityMapsOfCaller({
+      workspaceId,
+      flatMapsKeys,
+      authContext,
+    });
+
+    if (
+      flatEntityMapsOfCaller.privatableFlatEntityMapsByMetadataName.size === 0
+    ) {
+      return requestedFlatEntityMaps;
+    }
+
+    const hiddenUniversalIdentifiersByPrivatableMetadataName = new Map<
+      PrivatableMetadataName,
+      HiddenUniversalIdentifiers
+    >(
+      [...flatEntityMapsOfCaller.privatableFlatEntityMapsByMetadataName].map(
+        ([privatableMetadataName, privatableFlatEntityMaps]) => [
+          privatableMetadataName,
+          this.findHiddenUniversalIdentifiers({
+            privateFlatEntities: this.findPrivateFlatEntities(
+              privatableFlatEntityMaps,
+            ),
+            universalIdentifiersSharedWithCaller:
+              flatEntityMapsOfCaller.universalIdentifiersSharedWithCallerByMetadataName.get(
+                privatableMetadataName,
+              ) ?? new Set<string>(),
+            authContext,
+          }),
+        ],
+      ),
+    );
+
+    const flatEntityMapsVisibleToCaller = Object.assign(
+      {},
+      requestedFlatEntityMaps,
+    );
+
+    for (const [
+      metadataName,
+      sourceFlatEntityMaps,
+    ] of flatEntityMapsOfCaller.sourceFlatEntityMapsByMetadataName) {
+      Object.assign(flatEntityMapsVisibleToCaller, {
+        [getMetadataFlatEntityMapsKey(metadataName)]:
+          this.getOrComputeFlatEntityMapsVisibleToCaller({
+            metadataName,
+            sourceFlatEntityMaps,
+            hiddenUniversalIdentifiersByPrivatableMetadataName,
+          }),
+      });
+    }
+
+    return flatEntityMapsVisibleToCaller;
+  }
+
+  async findFlatEntityMapsByIdsVisibleToCaller<
+    TFlatMapsKeys extends (keyof AllFlatEntityMaps)[],
+  >({
+    workspaceId,
+    flatMapsKeys,
+    flatEntityIds,
+    authContext = workspaceAuthContextStorage.getStore(),
+  }: {
+    workspaceId: string;
+    flatMapsKeys: TFlatMapsKeys;
+    flatEntityIds: string[];
+    authContext?: WorkspaceAuthContext;
+  }): Promise<Pick<WorkspaceCacheDataMap, TFlatMapsKeys[number]>> {
+    const requestedFlatEntityMaps =
+      await this.workspaceCacheService.getOrRecompute(
+        workspaceId,
+        flatMapsKeys,
+      );
+
+    const flatEntityMapsOfCaller = await this.findFlatEntityMapsOfCaller({
+      workspaceId,
+      flatMapsKeys,
+      authContext,
+    });
+
+    const flatEntityMapsVisibleToCaller = Object.assign(
+      {},
+      requestedFlatEntityMaps,
+    );
+
+    for (const [
+      metadataName,
+      sourceFlatEntityMaps,
+    ] of flatEntityMapsOfCaller.sourceFlatEntityMapsByMetadataName) {
+      const flatEntityMapsOfIdsVisibleToCaller: FlatEntityMaps<SyncableFlatEntity> =
+        createEmptyFlatEntityMaps();
+
+      for (const flatEntity of findManyFlatEntityByIdInFlatEntityMaps({
+        flatEntityIds,
+        flatEntityMaps: sourceFlatEntityMaps,
+      })) {
+        if (
+          this.isFlatEntityVisibleToCaller({
+            metadataName,
+            flatEntity,
+            flatEntityMapsOfCaller,
+            authContext,
+          })
+        ) {
+          addFlatEntityToFlatEntityMapsThroughMutationOrThrow({
+            flatEntity,
+            flatEntityMapsToMutate: flatEntityMapsOfIdsVisibleToCaller,
+          });
+        }
+      }
+
+      Object.assign(flatEntityMapsVisibleToCaller, {
+        [getMetadataFlatEntityMapsKey(metadataName)]:
+          flatEntityMapsOfIdsVisibleToCaller,
+      });
+    }
+
+    return flatEntityMapsVisibleToCaller;
+  }
+
+  private async findFlatEntityMapsOfCaller({
+    workspaceId,
+    flatMapsKeys,
+    authContext,
+  }: {
+    workspaceId: string;
+    flatMapsKeys: (keyof AllFlatEntityMaps)[];
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<FlatEntityMapsOfCaller> {
     const requestedFlatMapsKeys = new Set<string>(flatMapsKeys);
 
     const requestedMetadataNames = Object.values(ALL_METADATA_NAME).filter(
@@ -68,23 +223,16 @@ export class FlatEntityMapsVisibleToCallerService {
         requestedFlatMapsKeys.has(getMetadataFlatEntityMapsKey(metadataName)),
     );
 
-    const referencedPrivatableMetadataNames = [
-      ...new Set(
-        requestedMetadataNames.flatMap((metadataName) =>
-          this.getReferencedPrivatableMetadataNames(metadataName),
-        ),
-      ),
-    ];
-
-    if (
-      (isDefined(authContext) && isSystemAuthContext(authContext)) ||
-      referencedPrivatableMetadataNames.length === 0
-    ) {
-      return this.workspaceCacheService.getOrRecompute(
-        workspaceId,
-        flatMapsKeys,
-      );
-    }
+    const referencedPrivatableMetadataNames: PrivatableMetadataName[] =
+      isDefined(authContext) && isSystemAuthContext(authContext)
+        ? []
+        : [
+            ...new Set(
+              requestedMetadataNames.flatMap((metadataName) =>
+                this.getReferencedPrivatableMetadataNames(metadataName),
+              ),
+            ),
+          ];
 
     const cacheKeyNames: (keyof AllFlatEntityMaps)[] = [
       ...new Set([
@@ -100,12 +248,6 @@ export class FlatEntityMapsVisibleToCallerService {
       cacheKeyNames,
     );
 
-    const requestedFlatEntityMaps =
-      await this.workspaceCacheService.getOrRecompute(
-        workspaceId,
-        flatMapsKeys,
-      );
-
     const metadataShareCacheDataMaps =
       await this.findMetadataShareCacheDataMapsOfCaller({
         workspaceId,
@@ -113,50 +255,74 @@ export class FlatEntityMapsVisibleToCallerService {
         referencedPrivatableMetadataNames,
       });
 
-    const hiddenUniversalIdentifiersByPrivatableMetadataName = new Map<
-      PrivatableMetadataName,
-      HiddenUniversalIdentifiers
-    >(
-      referencedPrivatableMetadataNames.map((privatableMetadataName) => [
-        privatableMetadataName,
-        this.findHiddenUniversalIdentifiers({
-          privateFlatEntities: this.findPrivateFlatEntities(
-            flatEntityMaps[
-              getMetadataFlatEntityMapsKey(privatableMetadataName)
-            ],
-          ),
-          universalIdentifiersSharedWithCaller: isDefined(
-            metadataShareCacheDataMaps,
-          )
+    return {
+      sourceFlatEntityMapsByMetadataName: new Map<
+        AllMetadataName,
+        FlatEntityMaps<SyncableFlatEntity>
+      >(
+        requestedMetadataNames.map((metadataName) => [
+          metadataName,
+          flatEntityMaps[getMetadataFlatEntityMapsKey(metadataName)],
+        ]),
+      ),
+      privatableFlatEntityMapsByMetadataName: new Map<
+        PrivatableMetadataName,
+        PrivatableFlatEntityMaps
+      >(
+        referencedPrivatableMetadataNames.map((privatableMetadataName) => [
+          privatableMetadataName,
+          flatEntityMaps[getMetadataFlatEntityMapsKey(privatableMetadataName)],
+        ]),
+      ),
+      universalIdentifiersSharedWithCallerByMetadataName: new Map<
+        PrivatableMetadataName,
+        Set<string>
+      >(
+        referencedPrivatableMetadataNames.map((privatableMetadataName) => [
+          privatableMetadataName,
+          isDefined(metadataShareCacheDataMaps)
             ? findMetadataUniversalIdentifiersSharedWithCaller({
                 metadataName: privatableMetadataName,
                 authContext,
                 metadataShareCacheDataMaps,
               })
             : new Set<string>(),
+        ]),
+      ),
+    };
+  }
+
+  private isFlatEntityVisibleToCaller({
+    metadataName,
+    flatEntity,
+    flatEntityMapsOfCaller,
+    authContext,
+  }: {
+    metadataName: AllMetadataName;
+    flatEntity: SyncableFlatEntity;
+    flatEntityMapsOfCaller: FlatEntityMapsOfCaller;
+    authContext: WorkspaceAuthContext | undefined;
+  }): boolean {
+    return getPrivatableEntityReferences({
+      metadataName,
+      universalFlatEntity: flatEntity,
+    }).every((reference) => {
+      const privatableFlatEntity =
+        flatEntityMapsOfCaller.privatableFlatEntityMapsByMetadataName.get(
+          reference.metadataName,
+        )?.byUniversalIdentifier[reference.universalIdentifier];
+
+      return (
+        !isDefined(privatableFlatEntity) ||
+        isPrivatableEntityVisibleToCaller({
+          privatableEntity: privatableFlatEntity,
           authContext,
-        }),
-      ]),
-    );
-
-    const flatEntityMapsVisibleToCaller = Object.assign(
-      {},
-      requestedFlatEntityMaps,
-    );
-
-    for (const metadataName of requestedMetadataNames) {
-      const flatMapsKey = getMetadataFlatEntityMapsKey(metadataName);
-
-      Object.assign(flatEntityMapsVisibleToCaller, {
-        [flatMapsKey]: this.getOrComputeFlatEntityMapsVisibleToCaller({
-          metadataName,
-          sourceFlatEntityMaps: flatEntityMaps[flatMapsKey],
-          hiddenUniversalIdentifiersByPrivatableMetadataName,
-        }),
-      });
-    }
-
-    return flatEntityMapsVisibleToCaller;
+        }) ||
+        flatEntityMapsOfCaller.universalIdentifiersSharedWithCallerByMetadataName
+          .get(reference.metadataName)
+          ?.has(reference.universalIdentifier) === true
+      );
+    });
   }
 
   private getReferencedPrivatableMetadataNames(
@@ -172,9 +338,9 @@ export class FlatEntityMapsVisibleToCallerService {
     ];
   }
 
-  private findPrivateFlatEntities(privatableFlatEntityMaps: {
-    byUniversalIdentifier: Partial<Record<string, PrivatableFlatEntity>>;
-  }): PrivatableFlatEntity[] {
+  private findPrivateFlatEntities(
+    privatableFlatEntityMaps: PrivatableFlatEntityMaps,
+  ): PrivatableFlatEntity[] {
     const memoizedPrivateFlatEntities =
       this.privateFlatEntitiesBySourceFlatEntityMaps.get(
         privatableFlatEntityMaps,

@@ -210,7 +210,7 @@ describe('View tools', () => {
         {
           provide: FlatEntityMapsVisibleToCallerService,
           useValue: {
-            getOrRecomputeFlatEntityMapsVisibleToCaller: jest
+            findFlatEntityMapsByIdsVisibleToCaller: jest
               .fn()
               .mockResolvedValue({ flatViewSortMaps: mockFlatViewSortMaps }),
           },

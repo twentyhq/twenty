@@ -121,10 +121,11 @@ export class PageLayoutToolService {
       return configuration;
     }
     const { flatViewMaps } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewMaps'],
+          flatEntityIds: [configuration.viewId],
         },
       );
     const { view } = getPageLayoutWidgetLayoutAndView({

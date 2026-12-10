@@ -373,10 +373,11 @@ export class ViewFilterService {
     workspaceId: string;
   }): Promise<ViewFilterDTO> {
     const { flatViewFilterMaps } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewFilterMaps'],
+          flatEntityIds: [id],
         },
       );
     const flatViewFilter = findFlatEntityByIdInFlatEntityMaps({

@@ -325,10 +325,11 @@ export class ViewSortService {
     workspaceId: string;
   }): Promise<ViewSortDTO> {
     const { flatViewSortMaps } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewSortMaps'],
+          flatEntityIds: [id],
         },
       );
     const flatViewSort = findFlatEntityByIdInFlatEntityMaps({
