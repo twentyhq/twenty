@@ -161,6 +161,9 @@ export const startEgressProxy = async ({
     token,
   }) => {
     const socket = connect({ host: '127.0.0.1', port: proxyPort });
+
+    // A connection the proxy drops is reset on some platforms, macOS included.
+    socket.on('error', () => socket.destroy());
     socket.write(buildConnectRequest({ host, port, token }));
 
     const response = await new Promise<Buffer | null>((resolve) => {
