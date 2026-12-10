@@ -467,6 +467,41 @@ describe('app message channel participant matching (e2e)', () => {
     expect((await findSender(messageId)).personId).toBe(katherineId);
   });
 
+  it('leaves a participant of a channel that matches no field when a person gains its handle as a phone', async () => {
+    const channelResponse = await asApplication({
+      query: CREATE_CHANNEL_MUTATION,
+      variables: {
+        input: {
+          connectedAccountId,
+          handle: 'front-desk@example.com',
+          visibility: MessageChannelVisibility.SHARE_EVERYTHING,
+        },
+      },
+    });
+
+    expect(channelResponse.body.errors).toBeUndefined();
+
+    const { messageId } = await ingestFromOrThrow({
+      externalId: 'from-unmatched-channel',
+      senderHandle: '+33641526378',
+      channelId: channelResponse.body.data.createAppMessageChannel.id,
+    });
+
+    expect(await findSender(messageId)).toEqual({
+      handle: '+33641526378',
+      personId: null,
+    });
+
+    const alanId = await createPerson({ firstName: 'Alan', phone: null });
+
+    await updatePersonPhone({
+      personId: alanId,
+      phone: { nationalNumber: '641526378' },
+    });
+
+    expect((await findSender(messageId)).personId).toBeNull();
+  });
+
   it('links a sender stored before a matching person existed when the message is ingested again', async () => {
     const { messageId } = await ingestFromOrThrow({
       externalId: 'from-before-match',

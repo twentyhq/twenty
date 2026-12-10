@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { type ObjectRecordCreateEvent } from 'twenty-shared/database-events';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -28,15 +28,9 @@ export class CallParticipantListener {
       ObjectRecordCreateEvent<CallParticipantWorkspaceEntity>
     >,
   ) {
-    // a member-only participant gives its call nothing to match or target
-    const callIds = payload.events
-      .map(({ properties }) => properties.after)
-      .filter(
-        (participant) =>
-          isDefined(participant.personId) ||
-          !isDefined(participant.workspaceMemberId),
-      )
-      .map((participant) => participant.callId);
+    const callIds = payload.events.map(
+      ({ properties }) => properties.after.callId,
+    );
 
     if (!isNonEmptyArray(callIds)) {
       return;

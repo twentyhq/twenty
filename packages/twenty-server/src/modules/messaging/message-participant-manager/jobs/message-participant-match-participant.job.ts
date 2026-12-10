@@ -61,6 +61,7 @@ export class MessageParticipantMatchParticipantJob {
 
       if (isDefined(personHandleField)) {
         await this.matchParticipantService.matchParticipantsForPersonHandles({
+          objectMetadataName: 'messageParticipant',
           personHandleField,
           messageChannelIds,
           handles,

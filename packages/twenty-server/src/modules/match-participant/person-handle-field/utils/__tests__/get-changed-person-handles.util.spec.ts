@@ -106,4 +106,34 @@ describe('getChangedPersonHandles', () => {
       }),
     ).toEqual({ handles: [], changedPersonIds: [] });
   });
+
+  it('ignores phones rewritten to the same numbers', () => {
+    expect(
+      getChangedPersonHandles({
+        personHandleField,
+        personChanges: [
+          {
+            personId: 'person-a',
+            before: buildPerson('6 11 11 11 11'),
+            after: buildPerson('611111111'),
+          },
+        ],
+      }),
+    ).toEqual({ handles: [], changedPersonIds: [] });
+  });
+
+  it('ignores a change to another field', () => {
+    expect(
+      getChangedPersonHandles({
+        personHandleField,
+        personChanges: [
+          {
+            personId: 'person-a',
+            before: { ...buildPerson('611111111'), jobTitle: 'Engineer' },
+            after: { ...buildPerson('611111111'), jobTitle: 'Manager' },
+          },
+        ],
+      }),
+    ).toEqual({ handles: [], changedPersonIds: [] });
+  });
 });

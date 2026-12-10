@@ -2,7 +2,6 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { type PersonHandleField } from 'src/modules/match-participant/person-handle-field/types/person-handle-field.type';
-import { canonicalPhoneSql } from 'src/modules/match-participant/person-handle-field/utils/canonical-phone-sql.util';
 
 // TRIM only strips spaces; the canonical form strips any leading and trailing whitespace
 const trimmedSql = (expression: string) =>
@@ -10,6 +9,15 @@ const trimmedSql = (expression: string) =>
 
 const canonicalTextSql = (expression: string) =>
   `LOWER(${trimmedSql(expression)})`;
+
+const canonicalPhoneSql = ({
+  callingCode,
+  number,
+}: {
+  callingCode: string;
+  number: string;
+}) =>
+  `('+' || regexp_replace(COALESCE(${callingCode}, '') || COALESCE(${number}, ''), '[^0-9]', '', 'g'))`;
 
 const canonicalLinkSql = (expression: string) => {
   const withoutFragment = `regexp_replace(${trimmedSql(expression)}, '#.*$', '')`;

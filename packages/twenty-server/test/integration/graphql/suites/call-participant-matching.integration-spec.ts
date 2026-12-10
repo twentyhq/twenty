@@ -128,18 +128,24 @@ describe('call participant matching (e2e)', () => {
     return { callId, participantId };
   };
 
+  const findParticipant = async ({
+    participantId,
+  }: {
+    participantId: string;
+  }): Promise<{ handle: string; personId: string | null }> => {
+    const [participant] = await globalThis.testDataSource.query(
+      `SELECT handle, "personId" FROM "${WORKSPACE_SCHEMA}"."callParticipant" WHERE id = $1`,
+      [participantId],
+    );
+
+    return participant;
+  };
+
   const findParticipantPersonId = async ({
     participantId,
   }: {
     participantId: string;
-  }): Promise<string | null> => {
-    const [participant] = await globalThis.testDataSource.query(
-      `SELECT "personId" FROM "${WORKSPACE_SCHEMA}"."callParticipant" WHERE id = $1`,
-      [participantId],
-    );
-
-    return participant.personId;
-  };
+  }) => (await findParticipant({ participantId })).personId;
 
   const findPersonTargets = async ({
     callId,
@@ -185,8 +191,23 @@ describe('call participant matching (e2e)', () => {
       handle: '+33 7 31 42 58 64',
     });
 
-    expect(await findParticipantPersonId({ participantId })).toBe(adaId);
+    expect(await findParticipant({ participantId })).toEqual({
+      handle: '+33731425864',
+      personId: adaId,
+    });
     expect(await findTargetPersonIds({ callId })).toEqual([adaId]);
+  });
+
+  it('stores a handle without digits as written and leaves it unlinked', async () => {
+    const { callId, participantId } = await createCallWithParticipant({
+      handle: 'anonymous',
+    });
+
+    expect(await findParticipant({ participantId })).toEqual({
+      handle: 'anonymous',
+      personId: null,
+    });
+    expect(await findTargetPersonIds({ callId })).toEqual([]);
   });
 
   it('links a new participant on an additional phone', async () => {
@@ -227,8 +248,18 @@ describe('call participant matching (e2e)', () => {
     expect(await findTargetPersonIds({ callId })).toEqual([katherineId]);
   });
 
-  it('leaves a participant linked only to a workspace member without a person', async () => {
-    await createPerson({
+  it('leaves a participant linked to a member without a person when no person has the phone', async () => {
+    const { callId, participantId } = await createCallWithParticipant({
+      handle: '+33703926481',
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+    });
+
+    expect(await findParticipantPersonId({ participantId })).toBeNull();
+    expect(await findTargetPersonIds({ callId })).toEqual([]);
+  });
+
+  it('links a participant linked to a member to the person with that phone', async () => {
+    const radiaId = await createPerson({
       firstName: 'Radia',
       phones: toFrenchPhones('759263741'),
     });
@@ -238,8 +269,8 @@ describe('call participant matching (e2e)', () => {
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
     });
 
-    expect(await findParticipantPersonId({ participantId })).toBeNull();
-    expect(await findTargetPersonIds({ callId })).toEqual([]);
+    expect(await findParticipantPersonId({ participantId })).toBe(radiaId);
+    expect(await findTargetPersonIds({ callId })).toEqual([radiaId]);
   });
 
   it('links the oldest person when two people share the phone', async () => {

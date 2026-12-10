@@ -8,6 +8,7 @@ import { Any, In, Repository } from 'typeorm';
 
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
+import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -45,8 +46,9 @@ type MatchParticipantsForWorkspaceMembersArgs = {
 };
 
 type MatchParticipantsForPersonHandlesArgs = {
+  objectMetadataName: ObjectMetadataName;
   personHandleField: PersonHandleField;
-  messageChannelIds: string[];
+  messageChannelIds?: string[];
   handles: string[];
   changedPersonIds: string[];
   workspaceId: string;
@@ -321,15 +323,19 @@ export class MatchParticipantService<
     );
   }
 
-  // participants of channels matching on this person field, whose handle is one of the person's values before or after the change
+  // participants whose handle is one of the person's values before or after the change, on the given channels if any
   public async matchParticipantsForPersonHandles({
+    objectMetadataName,
     personHandleField,
     messageChannelIds,
     handles,
     changedPersonIds,
     workspaceId,
   }: MatchParticipantsForPersonHandlesArgs) {
-    if (!isNonEmptyArray(messageChannelIds) || !isNonEmptyArray(handles)) {
+    if (
+      (isDefined(messageChannelIds) && !isNonEmptyArray(messageChannelIds)) ||
+      !isNonEmptyArray(handles)
+    ) {
       return;
     }
 
@@ -337,8 +343,17 @@ export class MatchParticipantService<
 
     await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       async (transactionScope) => {
+        // TODO(@ehconitin): remove once the 2.72 call objects sync has left the cross-upgrade window
+        if (
+          !isDefined(
+            getWorkspaceContext().objectIdByNameSingular[objectMetadataName],
+          )
+        ) {
+          return;
+        }
+
         const participantRepository = this.getParticipantRepository({
-          objectMetadataName: 'messageParticipant',
+          objectMetadataName,
           transactionScope,
         });
 
@@ -351,29 +366,25 @@ export class MatchParticipantService<
           return;
         }
 
-        // the same handle can sit on a channel that matches another field, which this change does not concern
-        const messageIdsOnMatchingChannels =
-          await this.findMessageIdsOnChannels({
+        const participantsOnMatchingChannels =
+          await this.keepParticipantsOnChannels({
             participants: participantsWithHandle,
             messageChannelIds,
             transactionScope,
           });
 
         // a link the app passed to someone else stands: only unlinked participants and those of the changed people move
-        const participantsToRematch = participantsWithHandle.filter(
+        const participantsToRematch = participantsOnMatchingChannels.filter(
           (participant) =>
-            messageIdsOnMatchingChannels.has(
-              getParticipantSourceRecordId(participant),
-            ) &&
-            (!isDefined(participant.personId) ||
-              changedPersonIds.includes(participant.personId)),
+            !isDefined(participant.personId) ||
+            changedPersonIds.includes(participant.personId),
         );
 
         await this.matchParticipants({
           matchWith: 'personOnly',
           participants: participantsToRematch,
           sourceRecordIds: this.getSourceRecordIds(participantsToRematch),
-          objectMetadataName: 'messageParticipant',
+          objectMetadataName,
           personHandleField,
           transactionScope,
         });
@@ -496,6 +507,31 @@ export class MatchParticipantService<
       personHandleField,
       handles,
     });
+  }
+
+  // the same handle can sit on a channel that matches another field, which this change does not concern
+  private async keepParticipantsOnChannels({
+    participants,
+    messageChannelIds,
+    transactionScope,
+  }: {
+    participants: ParticipantWorkspaceEntity[];
+    messageChannelIds: string[] | undefined;
+    transactionScope: WorkspaceTransactionScope;
+  }): Promise<ParticipantWorkspaceEntity[]> {
+    if (!isDefined(messageChannelIds)) {
+      return participants;
+    }
+
+    const messageIdsOnChannels = await this.findMessageIdsOnChannels({
+      participants,
+      messageChannelIds,
+      transactionScope,
+    });
+
+    return participants.filter((participant) =>
+      messageIdsOnChannels.has(getParticipantSourceRecordId(participant)),
+    );
   }
 
   private async findMessageIdsOnChannels({
