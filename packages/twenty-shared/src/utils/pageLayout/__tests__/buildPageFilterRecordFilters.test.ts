@@ -214,4 +214,95 @@ describe('buildPageFilterRecordFilters', () => {
       }),
     ).toEqual([]);
   });
+
+  describe('with the option values of the bound field', () => {
+    const stageBinding = {
+      pageLayoutFilterId: 'period',
+      fieldMetadataId: 'stage',
+      fieldType: FieldMetadataType.SELECT,
+      optionValues: ['PROPOSAL', 'CUSTOMER'],
+    };
+
+    it('drops options the field does not have', () => {
+      expect(
+        buildFilters({
+          binding: stageBinding,
+          operand: ViewFilterOperand.IS,
+          value: '["EMAIL","PROPOSAL"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS,
+          value: '["PROPOSAL"]',
+        },
+      ]);
+    });
+
+    it('matches nothing when none of the chosen options exist', () => {
+      expect(
+        buildFilters({
+          binding: stageBinding,
+          operand: ViewFilterOperand.IS,
+          value: '["EMAIL"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS_EMPTY,
+          value: '',
+        },
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS_NOT_EMPTY,
+          value: '',
+        },
+      ]);
+    });
+
+    it('keeps the "No value" option', () => {
+      expect(
+        buildFilters({
+          binding: stageBinding,
+          operand: ViewFilterOperand.IS,
+          value: '["","EMAIL"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS,
+          value: '[""]',
+        },
+      ]);
+    });
+
+    it('only leaves out empty values when none of the excluded options exist', () => {
+      expect(
+        buildFilters({
+          binding: stageBinding,
+          operand: ViewFilterOperand.IS_NOT,
+          value: '["EMAIL"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS_NOT_EMPTY,
+          value: '',
+        },
+      ]);
+    });
+
+    it('excludes nothing on a multi-select field when none of the excluded options exist', () => {
+      expect(
+        buildFilters({
+          binding: {
+            ...stageBinding,
+            fieldType: FieldMetadataType.MULTI_SELECT,
+          },
+          operand: ViewFilterOperand.IS_NOT,
+          value: '["EMAIL"]',
+        }),
+      ).toEqual([]);
+    });
+  });
 });

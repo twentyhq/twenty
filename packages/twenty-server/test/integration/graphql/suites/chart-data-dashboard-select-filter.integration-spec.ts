@@ -242,6 +242,57 @@ describe('Dashboard select filters on chart data', () => {
     },
   );
 
+  it.each([
+    {
+      title: 'ignores options the stage field does not have',
+      getBoundFieldMetadataId: () => fixture.opportunity.selectFieldMetadataId,
+      operand: ViewFilterOperand.IS,
+      options: ['EMAIL', 'PROPOSAL'],
+      getExpected: () => ({ [proposalByEmail]: 1, [proposalByPhone]: 1 }),
+    },
+    {
+      title: 'matches nothing when no chosen option exists on the stage field',
+      getBoundFieldMetadataId: () => fixture.opportunity.selectFieldMetadataId,
+      operand: ViewFilterOperand.IS,
+      options: ['EMAIL'],
+      getExpected: () => ({}),
+    },
+    {
+      title:
+        'excludes nothing when no excluded option exists on the stage field',
+      getBoundFieldMetadataId: () => fixture.opportunity.selectFieldMetadataId,
+      operand: ViewFilterOperand.IS_NOT,
+      options: ['EMAIL'],
+      getExpected: () => ({
+        [proposalByEmail]: 1,
+        [proposalByPhone]: 1,
+        [customerByEmail]: 1,
+      }),
+    },
+    {
+      title:
+        'matches nothing when no chosen option exists on the multi-select field',
+      getBoundFieldMetadataId: () => multiSelectFieldMetadataId,
+      operand: ViewFilterOperand.IS,
+      options: ['PROPOSAL'],
+      getExpected: () => ({}),
+    },
+    {
+      title:
+        'excludes nothing when no excluded option exists on the multi-select field',
+      getBoundFieldMetadataId: () => multiSelectFieldMetadataId,
+      operand: ViewFilterOperand.IS_NOT,
+      options: ['PROPOSAL'],
+      getExpected: () => ({
+        [proposalByEmail]: 1,
+        [proposalByPhone]: 1,
+        [customerByEmail]: 1,
+      }),
+    },
+  ])('$title', async ({ getExpected, ...input }) => {
+    await expect(getCountsByName(input)).resolves.toEqual(getExpected());
+  });
+
   it('rejects a select filter value that is not a list of options', async () => {
     const filter = fixture.buildSelectFilter(
       fixture.opportunity.selectFieldMetadataId,
