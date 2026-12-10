@@ -1,30 +1,46 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { type RoutePayload } from 'twenty-sdk/define';
-import { kv, Response } from 'twenty-sdk/logic-function';
+import { kv, RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
 import {
   AlloCallSyncService,
   type AlloCallSyncResult,
 } from 'src/logic-functions/services/allo-call-sync.service';
+import { type AlloWebhookDelivery } from 'src/logic-functions/types/allo-webhook-delivery.type';
 import { getAlloWebhookRegistrationKey } from 'src/logic-functions/utils/get-allo-webhook-registration-key.util';
 import { parseAlloWebhookEvent } from 'src/logic-functions/utils/parse-allo-webhook-event.util';
 import { parseAlloWebhookRegistration } from 'src/logic-functions/utils/parse-allo-webhook-registration.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 import { verifyStandardWebhookSignature } from 'src/logic-functions/utils/verify-standard-webhook-signature.util';
 
-const CONNECTION_QUERY_PARAMETER = 'connectionId';
-
 type AlloWebhookResult =
   | ({ success: true; callId: string } & AlloCallSyncResult)
   | { success: true; skipped: true; topic: string }
-  | Response;
+  | { success: false; error: string };
+
+// Allo already got a 2xx from the resolver, so this log is the only trace of a refused delivery
+const refuseDelivery = ({
+  delivery,
+  error,
+}: {
+  delivery: Pick<AlloWebhookDelivery, 'queryStringParameters' | 'headers'>;
+  error: string;
+}): AlloWebhookResult => {
+  console.warn(`[allo] Refused an Allo delivery: ${error}`, {
+    connectedAccountId:
+      delivery.queryStringParameters?.[ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER],
+    webhookId: delivery.headers['webhook-id'],
+  });
+
+  return { success: false, error };
+};
 
 const handleAlloDeliveryOrThrow = async (
-  routePayload: RoutePayload<unknown>,
+  delivery: AlloWebhookDelivery,
 ): Promise<AlloWebhookResult> => {
   const connectedAccountId =
-    routePayload.queryStringParameters?.[CONNECTION_QUERY_PARAMETER];
+    delivery.queryStringParameters?.[ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER];
   const registration = isNonEmptyString(connectedAccountId)
     ? parseAlloWebhookRegistration(
         await kv.get(getAlloWebhookRegistrationKey(connectedAccountId)),
@@ -32,13 +48,13 @@ const handleAlloDeliveryOrThrow = async (
     : null;
 
   if (!isNonEmptyString(connectedAccountId) || !isDefined(registration)) {
-    return new Response(
-      { error: 'Unknown or removed Allo connection' },
-      { status: 410 },
-    );
+    return refuseDelivery({
+      delivery,
+      error: 'No webhook is stored for this Allo connection',
+    });
   }
 
-  const { rawBody, headers } = routePayload;
+  const { rawBody, headers, receivedAt } = delivery;
   const webhookId = headers['webhook-id'];
   const timestamp = headers['webhook-timestamp'];
   const signature = headers['webhook-signature'];
@@ -54,22 +70,20 @@ const handleAlloDeliveryOrThrow = async (
       timestamp,
       signature,
       rawBody,
-      receivedAt: Date.now(),
+      // The job may run or retry long after Allo delivered, which is when the signature was fresh
+      receivedAt,
     })
   ) {
-    return new Response(
-      { error: 'Invalid Allo webhook signature' },
-      { status: 401 },
-    );
+    return refuseDelivery({
+      delivery,
+      error: 'Invalid Allo webhook signature',
+    });
   }
 
   const event = parseAlloWebhookEvent(rawBody);
 
   if (!isDefined(event)) {
-    return new Response(
-      { error: 'Invalid Allo webhook event' },
-      { status: 400 },
-    );
+    return refuseDelivery({ delivery, error: 'Invalid Allo webhook event' });
   }
 
   const { call, topic } = event;
@@ -89,21 +103,15 @@ const handleAlloDeliveryOrThrow = async (
   return { success: true, callId: call.id, ...syncResult };
 };
 
-// Allo retries every non-2xx answer and disables the webhook after 5 days of them
+// Allo already got its answer from the resolver, so only a retry by Twenty can still save the call
 export const alloWebhookHandler = async (
-  routePayload: RoutePayload<unknown>,
+  delivery: AlloWebhookDelivery,
 ): Promise<AlloWebhookResult> => {
   try {
-    return await handleAlloDeliveryOrThrow(routePayload);
+    return await handleAlloDeliveryOrThrow(delivery);
   } catch (error) {
-    console.error(
+    throw new RetryableLogicFunctionError(
       `[allo] Could not handle an Allo delivery: ${toErrorMessage(error)}`,
-    );
-
-    // A thrown error would echo its message to the caller, so answer a fixed 503
-    return new Response(
-      { error: 'Could not save the Allo call, try again later' },
-      { status: 503 },
     );
   }
 };
