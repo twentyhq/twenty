@@ -203,6 +203,7 @@ describe('alloWebhookHandler', () => {
     expect(twenty.fake.list('calls')).toEqual([]);
     expect(console.warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining(INVALID_SIGNATURE.error),
+      { connectedAccountId: CONNECTION_ID, webhookId: WEBHOOK_ID },
     );
   });
 

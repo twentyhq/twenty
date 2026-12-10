@@ -20,8 +20,18 @@ type AlloWebhookResult =
   | { success: false; error: string };
 
 // Allo already got a 2xx from the resolver, so this log is the only trace of a refused delivery
-const refuseDelivery = (error: string): AlloWebhookResult => {
-  console.warn(`[allo] Refused an Allo delivery: ${error}`);
+const refuseDelivery = ({
+  delivery,
+  error,
+}: {
+  delivery: AlloWebhookDelivery;
+  error: string;
+}): AlloWebhookResult => {
+  console.warn(`[allo] Refused an Allo delivery: ${error}`, {
+    connectedAccountId:
+      delivery.queryStringParameters?.[ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER],
+    webhookId: delivery.headers['webhook-id'],
+  });
 
   return { success: false, error };
 };
@@ -38,7 +48,10 @@ const handleAlloDeliveryOrThrow = async (
     : null;
 
   if (!isNonEmptyString(connectedAccountId) || !isDefined(registration)) {
-    return refuseDelivery('No webhook is stored for this Allo connection');
+    return refuseDelivery({
+      delivery,
+      error: 'No webhook is stored for this Allo connection',
+    });
   }
 
   const { rawBody, headers, receivedAt } = delivery;
@@ -61,13 +74,16 @@ const handleAlloDeliveryOrThrow = async (
       receivedAt,
     })
   ) {
-    return refuseDelivery('Invalid Allo webhook signature');
+    return refuseDelivery({
+      delivery,
+      error: 'Invalid Allo webhook signature',
+    });
   }
 
   const event = parseAlloWebhookEvent(rawBody);
 
   if (!isDefined(event)) {
-    return refuseDelivery('Invalid Allo webhook event');
+    return refuseDelivery({ delivery, error: 'Invalid Allo webhook event' });
   }
 
   const { call, topic } = event;
