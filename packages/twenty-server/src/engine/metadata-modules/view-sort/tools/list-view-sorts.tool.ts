@@ -8,23 +8,25 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/view-sort.service';
 import { VIEW_SORT_ACCESS_POLICY } from 'src/engine/metadata-modules/view-sort/constants/view-sort-access-policy.constant';
 
-const getViewSortsInputSchema = z.object({
+const listViewSortsInputSchema = z.object({
   viewId: z
     .string()
     .uuid()
-    .describe('ID of the view to list sorts for. Obtain this from get_views.'),
+    .describe('ID of the view to list sorts for. Obtain this from list_views.'),
 });
 
 @DefineTool({
-  name: 'get_view_sorts',
+  name: 'list_view_sorts',
   isReadOnly: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_SORT_ACCESS_POLICY,
   description:
     'List all sorts applied to a view. Each sort defines a field and direction that determines the order records appear in the view.',
 })
-export class GetViewSortsTool extends BaseTool<typeof getViewSortsInputSchema> {
-  readonly inputSchema = getViewSortsInputSchema;
+export class ListViewSortsTool extends BaseTool<
+  typeof listViewSortsInputSchema
+> {
+  readonly inputSchema = listViewSortsInputSchema;
 
   constructor(private readonly viewSortService: ViewSortService) {
     super();
@@ -33,7 +35,7 @@ export class GetViewSortsTool extends BaseTool<typeof getViewSortsInputSchema> {
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<typeof getViewSortsInputSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof listViewSortsInputSchema>): Promise<ToolOutput> {
     const sorts = await this.viewSortService.findByViewId({
       workspaceId,
       viewId: input.viewId,

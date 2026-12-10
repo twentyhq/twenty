@@ -331,7 +331,7 @@ describe('MCP tool catalog (integration)', () => {
           'list_workflows',
           'create_complete_workflow',
           'create_complete_dashboard',
-          'get_views',
+          'list_views',
           'list_webhooks',
         ]),
       );
@@ -371,7 +371,7 @@ describe('MCP tool catalog (integration)', () => {
         save_campaign: true,
         send_email: true,
         send_campaign_test: true,
-        get_views: false,
+        list_views: false,
       });
     });
 
@@ -403,7 +403,7 @@ describe('MCP tool catalog (integration)', () => {
         create_records: false,
         get_object_metadata: true,
         get_field_metadata: true,
-        get_views: true,
+        list_views: true,
         list_workflows: true,
         search_help_center: true,
         search_records: true,
@@ -530,6 +530,20 @@ describe('MCP tool catalog (integration)', () => {
       expect(JSON.parse(flatFilterResult.content[0].text).error).toContain(
         'Unrecognized key: "name"',
       );
+    });
+
+    it('should keep running a renamed tool under its old name', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_views',
+        { objectName: 'company', limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        success: true,
+      });
     });
 
     it('should keep execute_tool callable for clients that listed it earlier', async () => {

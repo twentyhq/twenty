@@ -10,7 +10,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { MESSAGE_CAMPAIGN_READ_ACCESS_POLICY } from 'src/modules/emailing/constants/message-campaign-read-access-policy.constant';
 import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
 
-const findCampaignSuppressionsInputSchema = z.object({
+const listCampaignSuppressionsInputSchema = z.object({
   searchTerm: z
     .string()
     .optional()
@@ -30,7 +30,7 @@ const findCampaignSuppressionsInputSchema = z.object({
 });
 
 @DefineTool({
-  name: 'find_campaign_suppressions',
+  name: 'list_campaign_suppressions',
   isReadOnly: true,
   category: ToolCategory.ACTION,
   accessPolicy: MESSAGE_CAMPAIGN_READ_ACCESS_POLICY,
@@ -38,10 +38,10 @@ const findCampaignSuppressionsInputSchema = z.object({
     'List the email addresses that campaigns skip: bounces, spam complaints, unsubscribes (global or per topic) and tracking opt-outs, newest first. ' +
     'Use it to explain why someone is not receiving campaigns. Read only: suppressions can only be removed from the settings page.',
 })
-export class FindCampaignSuppressionsTool extends BaseTool<
-  typeof findCampaignSuppressionsInputSchema
+export class ListCampaignSuppressionsTool extends BaseTool<
+  typeof listCampaignSuppressionsInputSchema
 > {
-  readonly inputSchema = findCampaignSuppressionsInputSchema;
+  readonly inputSchema = listCampaignSuppressionsInputSchema;
 
   constructor(
     private readonly messageSuppressionService: MessageSuppressionService,
@@ -54,7 +54,7 @@ export class FindCampaignSuppressionsTool extends BaseTool<
     input,
     context: { workspaceId },
   }: ToolExecuteArgs<
-    typeof findCampaignSuppressionsInputSchema
+    typeof listCampaignSuppressionsInputSchema
   >): Promise<ToolOutput> {
     this.emailGroupAccessService.validateEmailGroupAccessOrThrow();
 

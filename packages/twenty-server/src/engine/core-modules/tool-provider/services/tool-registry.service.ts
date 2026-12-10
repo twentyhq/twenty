@@ -27,6 +27,7 @@ import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-pro
 import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
 import { ToolOutputSpillService } from 'src/engine/core-modules/tool/services/tool-output-spill.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 
 @Injectable()
 export class ToolRegistryService {
@@ -213,11 +214,12 @@ export class ToolRegistryService {
     context: ToolContext;
   } & ToolCatalogOptions): Promise<ToolDescriptor[]> {
     const catalog = await this.getCatalog(context, { categories });
-    const nameSet = new Set(names);
+    const resolvedNames = names.map(resolveToolNameAlias);
+    const nameSet = new Set(resolvedNames);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
     const schemas = await this.resolveSchemas({
-      toolNames: names,
+      toolNames: resolvedNames,
       context: context,
       precomputedCatalog: catalog,
     });
@@ -242,14 +244,15 @@ export class ToolRegistryService {
     }>
   > {
     const catalog = await this.getCatalog(context);
-    const nameSet = new Set(names);
+    const resolvedNames = names.map(resolveToolNameAlias);
+    const nameSet = new Set(resolvedNames);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
     let schemas: Map<string, object> | undefined;
 
     if (aspects.includes('schema')) {
       schemas = await this.resolveSchemas({
-        toolNames: names,
+        toolNames: resolvedNames,
         context: context,
         precomputedCatalog: catalog,
       });
@@ -279,8 +282,9 @@ export class ToolRegistryService {
     context: ToolContext,
   ): Promise<ToolIndexEntry | undefined> {
     const catalog = await this.getCatalog(context);
+    const resolvedToolName = resolveToolNameAlias(toolName);
 
-    return catalog.find((entry) => entry.name === toolName);
+    return catalog.find((entry) => entry.name === resolvedToolName);
   }
 
   async suggestSimilarToolNames(
@@ -310,11 +314,13 @@ export class ToolRegistryService {
   }
 
   async resolveAndExecute(
-    toolName: string,
+    requestedToolName: string,
     args: Record<string, unknown> | undefined,
     context: ToolContext,
     options?: ToolOutputTransformOptions,
   ): Promise<ToolOutput> {
+    const toolName = resolveToolNameAlias(requestedToolName);
+
     return this.executeOrBuildFailure({
       toolName,
       context,

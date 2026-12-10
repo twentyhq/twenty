@@ -22,7 +22,7 @@ import {
 } from 'src/engine/metadata-modules/page-layout/tools/schemas/widget.schema';
 import { resolveWidgetFieldNamesToIds } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
 
-const addPageLayoutWidgetSchema = z.object({
+const createPageLayoutWidgetSchema = z.object({
   pageLayoutTabId: z
     .string()
     .uuid()
@@ -48,7 +48,7 @@ const addPageLayoutWidgetSchema = z.object({
 });
 
 @DefineTool({
-  name: 'add_page_layout_widget',
+  name: 'create_page_layout_widget',
   description: `Add a widget to an existing page-layout tab (dashboard or record page).
 
 Use get_dashboard or list_record_page_layouts first to get pageLayoutTabId, layoutMode and existing widget positions. Match the tab's layoutMode: GRID uses row/column/spans, VERTICAL_LIST uses index. Record-page changes affect the shared layout for that object, not only the currently open record.
@@ -67,10 +67,10 @@ See create_complete_dashboard for full configuration examples.`,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
 })
-export class AddPageLayoutWidgetTool extends BaseTool<
-  typeof addPageLayoutWidgetSchema
+export class CreatePageLayoutWidgetTool extends BaseTool<
+  typeof createPageLayoutWidgetSchema
 > {
-  readonly inputSchema = addPageLayoutWidgetSchema;
+  readonly inputSchema = createPageLayoutWidgetSchema;
 
   constructor(
     private readonly pageLayoutToolService: PageLayoutToolService,
@@ -82,7 +82,9 @@ export class AddPageLayoutWidgetTool extends BaseTool<
   async execute({
     input: parameters,
     context,
-  }: ToolExecuteArgs<typeof addPageLayoutWidgetSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<
+    typeof createPageLayoutWidgetSchema
+  >): Promise<ToolOutput> {
     try {
       await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
         {
