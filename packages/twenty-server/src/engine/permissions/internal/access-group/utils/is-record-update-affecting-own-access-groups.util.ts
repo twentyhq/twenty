@@ -14,15 +14,47 @@ import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permission
 import { findAccessGroupValueLookups } from 'src/engine/permissions/internal/access-group/value-lookup/utils/find-access-group-value-lookups.util';
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
 
-const TIME_RELATIVE_OPERANDS: RowLevelPermissionPredicateOperand[] = [
-  RowLevelPermissionPredicateOperand.IS_RELATIVE,
-  RowLevelPermissionPredicateOperand.IS_IN_PAST,
-  RowLevelPermissionPredicateOperand.IS_IN_FUTURE,
-  RowLevelPermissionPredicateOperand.IS_TODAY,
-];
+const OPERANDS_DEPENDING_ONLY_ON_COLUMN_VALUES: RowLevelPermissionPredicateOperand[] =
+  [
+    RowLevelPermissionPredicateOperand.IS,
+    RowLevelPermissionPredicateOperand.IS_NOT,
+    RowLevelPermissionPredicateOperand.IS_NOT_NULL,
+    RowLevelPermissionPredicateOperand.IS_EMPTY,
+    RowLevelPermissionPredicateOperand.IS_NOT_EMPTY,
+    RowLevelPermissionPredicateOperand.CONTAINS,
+    RowLevelPermissionPredicateOperand.DOES_NOT_CONTAIN,
+    RowLevelPermissionPredicateOperand.LESS_THAN_OR_EQUAL,
+    RowLevelPermissionPredicateOperand.GREATER_THAN_OR_EQUAL,
+    RowLevelPermissionPredicateOperand.IS_BEFORE,
+    RowLevelPermissionPredicateOperand.IS_AFTER,
+    RowLevelPermissionPredicateOperand.IS_BETWEEN,
+  ];
 
-const GENERATED_COLUMN_FIELD_TYPES: FieldMetadataType[] = [
-  FieldMetadataType.TS_VECTOR,
+const FIELD_TYPES_WRITTEN_BY_RECORD_UPDATES: FieldMetadataType[] = [
+  FieldMetadataType.ACTOR,
+  FieldMetadataType.ADDRESS,
+  FieldMetadataType.ARRAY,
+  FieldMetadataType.BOOLEAN,
+  FieldMetadataType.CURRENCY,
+  FieldMetadataType.DATE,
+  FieldMetadataType.DATE_TIME,
+  FieldMetadataType.EMAILS,
+  FieldMetadataType.FILES,
+  FieldMetadataType.FULL_NAME,
+  FieldMetadataType.LINKS,
+  FieldMetadataType.MORPH_RELATION,
+  FieldMetadataType.MULTI_SELECT,
+  FieldMetadataType.NUMBER,
+  FieldMetadataType.NUMERIC,
+  FieldMetadataType.PHONES,
+  FieldMetadataType.POSITION,
+  FieldMetadataType.RATING,
+  FieldMetadataType.RAW_JSON,
+  FieldMetadataType.RELATION,
+  FieldMetadataType.RICH_TEXT,
+  FieldMetadataType.SELECT,
+  FieldMetadataType.TEXT,
+  FieldMetadataType.UUID,
 ];
 
 const findRelatedRecordPathColumnNamesOfObject = ({
@@ -87,15 +119,18 @@ export const isRecordUpdateAffectingOwnAccessGroups = ({
     operand,
     fieldMetadataId,
     relationFieldMetadataId,
-  }: RowLevelPermissionPredicate): boolean => {
+  }: Pick<
+    RowLevelPermissionPredicate,
+    'operand' | 'fieldMetadataId' | 'relationFieldMetadataId'
+  >): boolean => {
     const flatFieldMetadata = findField(
       relationFieldMetadataId ?? fieldMetadataId,
     );
 
     return (
-      !TIME_RELATIVE_OPERANDS.includes(operand) &&
+      OPERANDS_DEPENDING_ONLY_ON_COLUMN_VALUES.includes(operand) &&
       flatFieldMetadata?.objectMetadataId === objectMetadataId &&
-      !GENERATED_COLUMN_FIELD_TYPES.includes(flatFieldMetadata.type)
+      FIELD_TYPES_WRITTEN_BY_RECORD_UPDATES.includes(flatFieldMetadata.type)
     );
   };
 
