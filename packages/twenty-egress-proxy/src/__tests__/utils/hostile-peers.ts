@@ -57,11 +57,11 @@ export const readUntil = async (
 
 // Lets each case write whatever bytes it wants at the point it wants.
 export const afterRequestHead =
-  (respond: (socket: Socket) => void): UpstreamBehavior =>
+  (respond: (socket: Socket, requestHead: string) => void): UpstreamBehavior =>
   (socket) => {
-    void readUntil(socket, REQUEST_HEAD_END).then(() => {
+    void readUntil(socket, REQUEST_HEAD_END).then((requestHead) => {
       if (!socket.destroyed) {
-        respond(socket);
+        respond(socket, requestHead.toString());
       }
     });
   };

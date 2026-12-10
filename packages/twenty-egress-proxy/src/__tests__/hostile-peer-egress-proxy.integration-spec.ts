@@ -539,21 +539,29 @@ describe('Egress proxy survives hostile peers (integration)', () => {
     });
 
     it('answers pipelined requests in order', async () => {
-      let answeredCount = 0;
+      const requestCount = 20;
 
+      // Answers later requests first, so only the proxy keeps the replies in order.
       upstream.setBehavior(
-        afterRequestHead((socket) => {
-          const body = String(answeredCount++);
+        afterRequestHead((socket, requestHead) => {
+          const index = requestHead.split(' ')[1].slice(1);
 
-          socket.end(
-            `HTTP/1.1 200 OK\r\nContent-Length: ${body.length}\r\n\r\n${body}`,
+          setTimeout(
+            () =>
+              socket.end(
+                `HTTP/1.1 200 OK\r\nContent-Length: ${index.length}\r\n\r\n${index}`,
+              ),
+            (requestCount - Number(index)) * 5,
           );
         }),
       );
 
       const requests = await Promise.all(
-        Array.from({ length: 20 }, (_, index) =>
-          buildPlainHttpRequest({ isLast: index === 19 }),
+        Array.from({ length: requestCount }, (_, index) =>
+          buildPlainHttpRequest({
+            path: `/${index}`,
+            isLast: index === requestCount - 1,
+          }),
         ),
       );
 
@@ -562,7 +570,11 @@ describe('Egress proxy survives hostile peers (integration)', () => {
         chunks: [requests.join('')],
       });
 
-      expect(received.toString().match(/HTTP\/1\.1 200 OK/g)).toHaveLength(20);
+      expect(
+        [...received.toString().matchAll(/\r\n\r\n(\d+)/g)].map(
+          ([, body]) => body,
+        ),
+      ).toEqual(Array.from({ length: requestCount }, (_, index) => `${index}`));
       await expectProxyToStayUp();
     });
 
