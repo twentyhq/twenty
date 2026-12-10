@@ -14,6 +14,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
@@ -128,18 +129,20 @@ export class FieldsWidgetUpsertService {
       );
     }
 
-    const flatView = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: viewId,
-      flatEntityMaps: flatViewMaps,
-    });
+    const flatView = findFlatViewVisibleToCaller({ viewId, flatViewMaps });
 
-    const objectMetadata = isDefined(flatView)
-      ? findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: flatView.objectMetadataId,
-          flatEntityMaps:
-            flatObjectMetadataMaps as FlatEntityMaps<FlatObjectMetadata>,
-        })
-      : undefined;
+    if (!isDefined(flatView)) {
+      throw new ViewFieldGroupException(
+        t`View not found for widget`,
+        ViewFieldGroupExceptionCode.VIEW_NOT_FOUND,
+      );
+    }
+
+    const objectMetadata = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: flatView.objectMetadataId,
+      flatEntityMaps:
+        flatObjectMetadataMaps as FlatEntityMaps<FlatObjectMetadata>,
+    });
 
     const labelIdentifierFieldMetadataId =
       objectMetadata?.labelIdentifierFieldMetadataId ?? null;
