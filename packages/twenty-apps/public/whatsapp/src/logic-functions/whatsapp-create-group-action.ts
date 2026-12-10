@@ -26,7 +26,11 @@ const splitPhoneNumbers = (phoneNumbers: unknown): unknown[] =>
         ? phoneNumber.split(/[,;\n]/).map((part) => part.trim())
         : [phoneNumber],
     )
-    .filter((phoneNumber) => isDefined(phoneNumber) && phoneNumber !== '');
+    .filter(
+      (phoneNumber) =>
+        isDefined(phoneNumber) &&
+        (!isString(phoneNumber) || isNonEmptyString(phoneNumber)),
+    );
 
 export const whatsappCreateGroupActionHandler = async (
   {
