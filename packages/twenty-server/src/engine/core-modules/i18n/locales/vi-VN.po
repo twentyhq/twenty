@@ -37,6 +37,11 @@ msgstr "\"{0}\" không phải là một trường tổng hợp — hãy xóa l�
 msgid "\"{0}\" is not a valid sub-field of \"{1}\"."
 msgstr "\"{0}\" không phải là một trường con hợp lệ của \"{1}\"."
 
+#. js-lingui-id: e5zKcy
+#: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
+msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
+msgstr "Không thể cập nhật \"{blockedFieldName}\" trên một thành viên không gian làm việc."
+
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts
 msgid "\"{fieldName}\" received an invalid value."
@@ -94,6 +99,11 @@ msgstr "{action} bị vô hiệu hóa trên trường {0}"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "{action} is disabled on object {0}"
 msgstr "{action} bị vô hiệu hóa trên đối tượng {0}"
+
+#. js-lingui-id: RFIIO5
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "{assignerName} assigned you"
+msgstr "{assignerName} đã giao cho bạn"
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
@@ -1066,6 +1076,11 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Add Block"
 msgstr "Thêm khối"
 
+#. js-lingui-id: h82HzE
+#: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
+msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
+msgstr "Thêm trường quan hệ ở chế độ CARD, sau đó dùng update_page_layout_widget để chuyển sang TABLE."
+
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -1373,11 +1388,6 @@ msgstr "Các chuỗi trò chuyện AI được giao cho thành viên không gian
 msgctxt "fieldMetadata.description"
 msgid "AI chat threads owned by the workspace member"
 msgstr "Các chuỗi trò chuyện AI do thành viên không gian làm việc sở hữu"
-
-#. js-lingui-id: 1ahMBt
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "AI component builder is disabled."
-msgstr "Trình tạo thành phần AI đã bị vô hiệu hóa."
 
 #. js-lingui-id: eObJ3x
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -2013,6 +2023,11 @@ msgstr "Được gán cho tôi"
 msgctxt "view.name"
 msgid "Assigned to Me"
 msgstr "Được gán cho tôi"
+
+#. js-lingui-id: 7RNUhk
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Assigned to you"
+msgstr "Được giao cho bạn"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -2940,6 +2955,7 @@ msgstr "Các bản ghi âm cuộc gọi"
 
 #. js-lingui-id: rqQpQX
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Call Recordings"
 msgstr "Các bản ghi âm cuộc gọi"
@@ -3550,6 +3566,13 @@ msgstr "Chọn biểu đồ hoặc bảng bản ghi."
 msgid "Choose a date or date-time field."
 msgstr "Chọn trường ngày hoặc ngày-giờ."
 
+#. js-lingui-id: ExPuWC
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
+msgid "Choose a shared Fields widget view on the record page object."
+msgstr "Chọn một chế độ xem tiện ích Trường dùng chung trên đối tượng trang bản ghi."
+
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
@@ -3746,6 +3769,11 @@ msgstr "Không tìm thấy mục menu lệnh"
 msgid "Command menu item not found."
 msgstr "Không tìm thấy mục menu lệnh."
 
+#. js-lingui-id: gWH1l9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Command menu item rule cannot be read"
+msgstr "Không thể đọc quy tắc mục menu lệnh"
+
 #. js-lingui-id: xO/lDZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Command menu item with same universal identifier already exists"
@@ -3895,12 +3923,12 @@ msgid "Conference Solution"
 msgstr "Giải pháp Hội nghị"
 
 #. js-lingui-id: yU57/s
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget"
 msgstr "Cấu hình là bắt buộc cho tiện ích trường"
 
 #. js-lingui-id: tj1Qu0
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget \"{widgetTitle}\""
 msgstr "Cấu hình là bắt buộc cho tiện ích trường \"{widgetTitle}\""
 
@@ -4930,6 +4958,18 @@ msgstr "Bố cục Sự kiện Lịch mặc định"
 msgctxt "pageLayout.name"
 msgid "Default Calendar Event Participant Layout"
 msgstr "Bố cục Người tham gia Sự kiện Lịch mặc định"
+
+#. js-lingui-id: VX9Ofy
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Layout"
+msgstr "Bố cục cuộc gọi mặc định"
+
+#. js-lingui-id: Yqo/b1
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Participant Layout"
+msgstr "Bố cục người tham gia cuộc gọi mặc định"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
@@ -6018,10 +6058,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "Các sự kiện liên kết với thành viên không gian làm việc"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "Mỗi Thứ Hai, soạn email theo dõi cho từng thương vụ sẽ chốt trong 30 ngày tới."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "Mỗi thứ Hai lúc 9 giờ sáng, hãy soạn email theo dõi cho từng giao dịch sẽ chốt trong 30 ngày tới."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -6552,6 +6592,11 @@ msgstr "Trường được sử dụng cho tìm kiếm toàn văn bản"
 msgid "Field value is required"
 msgstr "Giá trị của trường là bắt buộc"
 
+#. js-lingui-id: yy0EP5
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
+msgid "Field widgets require a record page for the selected object."
+msgstr "Các tiện ích trường yêu cầu một trang bản ghi cho đối tượng đã chọn."
+
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
 msgid "FieldMetadataId is required to create a view field."
@@ -6611,6 +6656,12 @@ msgstr "Widget trường không có chế độ xem đi kèm"
 #: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 msgid "Fields widget not found"
 msgstr "Không tìm thấy widget trường"
+
+#. js-lingui-id: Qwtik8
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+msgid "Fields widgets require a record page for the selected object."
+msgstr "Các tiện ích trường yêu cầu một trang bản ghi cho đối tượng đã chọn."
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
@@ -6720,6 +6771,12 @@ msgstr "Tập tin"
 msgctxt "fieldMetadata.description"
 msgid "Files attached to the message"
 msgstr "Các tệp được đính kèm vào tin nhắn"
+
+#. js-lingui-id: QpuAxj
+#: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
+#: src/engine/core-modules/file/files-field/services/files-field.service.ts
+msgid "Files cannot be uploaded to this field."
+msgstr "Không thể tải tệp lên trường này."
 
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
@@ -6858,11 +6915,6 @@ msgstr "Thành viên cũ"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
 msgstr "Không thể tính trường công thức {fieldName} khi đọc trong khi được lập chỉ mục bởi: {indexNamesText}"
-
-#. js-lingui-id: Ngac6o
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "Các trường công thức không được bật cho không gian làm việc này"
 
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7087,7 +7139,9 @@ msgstr "Chung"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-recording-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -7138,6 +7192,12 @@ msgstr "Trường nhóm theo là bắt buộc cho biểu đồ tròn"
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-pie-chart-configuration.util.ts
 msgid "Group by field is required for pie chart widget \"{widgetTitle}\""
 msgstr "Trường nhóm theo là bắt buộc cho tiện ích biểu đồ tròn \"{widgetTitle}\""
+
+#. js-lingui-id: PhIuKA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+msgid "Group by field must belong to the view object"
+msgstr "Trường nhóm theo phải thuộc về đối tượng chế độ xem"
 
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7662,18 +7722,23 @@ msgstr "Yêu cầu phân loại không hợp lệ."
 msgid "Invalid command menu item input."
 msgstr "Dữ liệu đầu vào mục menu lệnh không hợp lệ."
 
+#. js-lingui-id: +HUkpT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Invalid command menu item rule: {untranslatedErrorMessage}"
+msgstr "Quy tắc mục menu lệnh không hợp lệ: {untranslatedErrorMessage}"
+
 #. js-lingui-id: 5OY08H
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Invalid component draft input."
 msgstr "Đầu vào bản nháp thành phần không hợp lệ."
 
 #. js-lingui-id: wJMQQx
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget"
 msgstr "Loại cấu hình không hợp lệ cho tiện ích trường"
 
 #. js-lingui-id: luyinP
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget \"{widgetTitle}\". Expected FIELDS, got {actualString}"
 msgstr "Loại cấu hình không hợp lệ cho tiện ích trường \"{widgetTitle}\". Mong đợi FIELDS, nhận được {actualString}"
 
@@ -7844,7 +7909,7 @@ msgstr "ID tập tin không hợp lệ."
 #. js-lingui-id: bjhDrR
 #: src/engine/core-modules/file-storage/interfaces/file-storage-exception.ts
 msgid "Invalid file path."
-msgstr ""
+msgstr "Đường dẫn tệp không hợp lệ."
 
 #. js-lingui-id: +ECOke
 #: src/engine/api/common/common-args-processors/filter-arg-processor/filter-arg-processor.service.ts
@@ -8085,12 +8150,12 @@ msgid "Invalid navigation menu item input."
 msgstr "Dữ liệu đầu vào mục menu điều hướng không hợp lệ."
 
 #. js-lingui-id: pQNAUc
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget"
 msgstr "newFieldDefaultVisibility không hợp lệ cho tiện ích trường"
 
 #. js-lingui-id: 1FhQYt
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget \"{widgetTitle}\". Expected a boolean"
 msgstr "newFieldDefaultVisibility không hợp lệ cho tiện ích trường \"{widgetTitle}\". Mong đợi một giá trị boolean"
 
@@ -8484,16 +8549,6 @@ msgstr "Mã xác minh không hợp lệ."
 msgid "Invalid verification code. Please try again."
 msgstr "Mã xác minh không hợp lệ. Vui lòng thử lại."
 
-#. js-lingui-id: UV7Pll
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget"
-msgstr "viewUniversalIdentifier không hợp lệ cho tiện ích trường"
-
-#. js-lingui-id: Bj1WZ+
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expected a valid UUID"
-msgstr "viewUniversalIdentifier không hợp lệ cho tiện ích trường \"{widgetTitle}\". Mong đợi một UUID hợp lệ"
-
 #. js-lingui-id: PwvY87
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
@@ -8739,21 +8794,17 @@ msgstr "Tháng Sáu"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field metadata not found"
 msgstr "Không tìm thấy siêu dữ liệu của trường nhóm chính của Kanban"
 
 #. js-lingui-id: Ce++y2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a select or a many-to-one relation field"
 msgstr "Trường nhóm chính của Kanban phải là trường chọn hoặc trường quan hệ nhiều-một"
 
 #. js-lingui-id: 9SKooF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a SELECT or a many-to-one relation field"
 msgstr "Trường nhóm chính của Kanban phải là trường SELECT hoặc trường quan hệ nhiều-một"
@@ -10218,6 +10269,11 @@ msgctxt "view.name"
 msgid "Needs input"
 msgstr "Cần nhập liệu"
 
+#. js-lingui-id: 1OU+O9
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Needs your input"
+msgstr "Cần bạn góp ý"
+
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10432,6 +10488,7 @@ msgid "Not authorized to access this OAuth provider."
 msgstr "Không được ủy quyền truy cập vào nhà cung cấp OAuth này."
 
 #. js-lingui-id: KPx1UV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service.ts
 #: src/utils/__test__/custom-exception.spec.ts
 msgid "Not found"
 msgstr "Không tìm thấy"
@@ -11586,6 +11643,7 @@ msgstr "Người tham gia"
 
 #. js-lingui-id: Yp8zt3
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Participants"
 msgstr "Người tham gia"
@@ -11705,6 +11763,11 @@ msgstr "Phần trăm trống"
 #: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Phần trăm không trống"
+
+#. js-lingui-id: 0Lbaux
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Permanently delete"
+msgstr "Xóa vĩnh viễn"
 
 #. js-lingui-id: 2TPvIG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13013,6 +13076,11 @@ msgctxt "fieldMetadata.label"
 msgid "Response Status"
 msgstr "Trạng thái Phản hồi"
 
+#. js-lingui-id: yKu/3Y
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Restore"
+msgstr "Khôi phục"
+
 #. js-lingui-id: Zdd8u/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13961,11 +14029,6 @@ msgctxt "fieldMetadata.description"
 msgid "Share of delivered recipients who opened the email, excluding Apple Mail privacy opens"
 msgstr "Tỷ lệ người nhận đã được gửi thành công mở email, không bao gồm lượt mở do quyền riêng tư của Apple Mail"
 
-#. js-lingui-id: FiE0YS
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Share Record"
-msgstr "Chia sẻ bản ghi"
-
 #. js-lingui-id: mPgP26
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -14608,6 +14671,8 @@ msgstr "Hệ thống"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -17838,6 +17903,11 @@ msgstr "Không thể đọc mức sử dụng. Vui lòng thử lại sau."
 msgid "Usage quota exhausted for this period."
 msgstr "Đã dùng hết hạn ngạch sử dụng cho kỳ này."
 
+#. js-lingui-id: GwNPuY
+#: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
+msgid "Use a company domain. Public email providers cannot be verified for sending."
+msgstr "Sử dụng tên miền công ty. Không thể xác minh các nhà cung cấp email công cộng để gửi."
+
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
@@ -17903,11 +17973,11 @@ msgctxt "skill.description"
 msgid "Use when the user asks to research or enrich a company or a person, fill in what the CRM does not know about them, or find out what a company actually does"
 msgstr "Dùng khi người dùng yêu cầu nghiên cứu hoặc làm giàu thông tin về một công ty hoặc một người, điền những gì CRM chưa biết về họ, hoặc tìm hiểu thực sự một công ty hoạt động trong lĩnh vực nào"
 
-#. js-lingui-id: WXgRGD
+#. js-lingui-id: zo71Db
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
-msgid "Use when the user asks who can see or change what: creating a role, editing permissions, or assigning a role to someone"
-msgstr "Dùng khi người dùng hỏi ai có thể xem hoặc thay đổi điều gì: tạo vai trò, chỉnh sửa quyền hoặc gán vai trò cho ai đó"
+msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
+msgstr "Dùng khi người dùng hỏi ai có thể xem hoặc thay đổi nội dung nào: vai trò, quyền ở cấp đối tượng, trường và hàng, cờ quyền, chia sẻ bản ghi hoặc gán vai trò cho ai đó"
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
@@ -18432,6 +18502,7 @@ msgid "View not found after upsert"
 msgstr "Không tìm thấy chế độ xem sau khi upsert"
 
 #. js-lingui-id: RAcTQ1
+#: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "View not found for widget"
 msgstr "Không tìm thấy chế độ xem cho widget"
@@ -18913,11 +18984,6 @@ msgctxt "fieldMetadata.description"
 msgid "Why the access was granted"
 msgstr "Lý do quyền truy cập được cấp"
 
-#. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
-msgid "Widget configuration is required."
-msgstr "Yêu cầu cấu hình tiện ích."
-
 #. js-lingui-id: OHlJ1X
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid height"
@@ -18928,6 +18994,11 @@ msgstr "Tiện ích vượt quá chiều cao lưới"
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid width"
 msgstr "Tiện ích vượt quá chiều rộng lưới"
+
+#. js-lingui-id: E8H/HK
+#: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
+msgid "Widget group by field must be a select field"
+msgstr "Trường nhóm tiện ích theo phải là một trường chọn"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19863,6 +19934,11 @@ msgstr "Bạn không có quyền tạo các chế độ xem cấp không gian l�
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
 msgid "You don't have permission to modify this view."
 msgstr "Bạn không có quyền sửa đổi chế độ xem này."
+
+#. js-lingui-id: 8xBNwo
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "You have been mentioned"
+msgstr "Bạn đã được nhắc đến"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

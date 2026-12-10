@@ -17,6 +17,7 @@ import {
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { ADD_IS_SYSTEM_SIDE_EFFECT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-15/is-system-side-effect-upgrade-command-name.constant';
 import { ADD_PAGE_LAYOUT_IS_FIRST_TAB_PINNED_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-38/add-page-layout-is-first-tab-pinned-upgrade-command-name.constant';
+import { ADD_PAGE_LAYOUT_IS_FULL_WIDTH_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-page-layout-is-full-width-upgrade-command-name.constant';
 import { NavigationMenuItemEntity } from 'src/engine/metadata-modules/navigation-menu-item/entities/navigation-menu-item.entity';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { PageLayoutFilterEntity } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
@@ -105,6 +106,12 @@ export class PageLayoutEntity
   })
   @Column({ nullable: false, default: true, type: 'boolean' })
   isFirstTabPinned: boolean;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_PAGE_LAYOUT_IS_FULL_WIDTH_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: false, default: true, type: 'boolean' })
+  isFullWidth: boolean;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

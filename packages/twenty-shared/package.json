@@ -44,7 +44,7 @@
     "@noble/hashes": "^1.8.0",
     "@sniptt/guards": "^0.2.0",
     "addressparser": "1.0.1",
-    "ai": "7.0.126",
+    "ai": "7.0.189",
     "cjs-module-lexer": "^2.2.0",
     "class-validator": "^0.14.0",
     "date-fns": "^4.4.0",

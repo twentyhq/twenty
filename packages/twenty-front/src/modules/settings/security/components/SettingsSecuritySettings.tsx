@@ -50,7 +50,7 @@ const StyledContainer = styled.div`
 const StyledMainContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[10]};
+  gap: ${themeCssVariables.spacing[8]};
   min-height: 200px;
 `;
 

@@ -63,7 +63,7 @@ describe('MCP tools in the tool registry (e2e)', () => {
   });
 
   afterAll(async () => {
-    await deleteMcpServer(mcpServerId);
+    await deleteMcpServer({ id: mcpServerId });
     await fakeMcpServer.close();
     await updateConfigVariable({
       input: { key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS', value: [] },

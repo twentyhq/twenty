@@ -4,20 +4,15 @@ import { type SendAppMessageAttachment } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { In, Like } from 'typeorm';
 
-import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
-import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
+import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { FilesFieldService } from 'src/engine/core-modules/file/files-field/services/files-field.service';
-import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { type AppMessageAttachmentInput } from 'src/engine/metadata-modules/message-channel/dtos/ingest-app-messages.input';
 import { type SendAppChannelMessageAttachmentInput } from 'src/engine/metadata-modules/message-channel/dtos/send-app-channel-message.input';
 import {
   MessageChannelException,
   MessageChannelExceptionCode,
 } from 'src/engine/metadata-modules/message-channel/message-channel.exception';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type AttachmentWorkspaceEntity } from 'src/modules/attachment/standard-objects/attachment.workspace-entity';
@@ -30,10 +25,8 @@ export class ApplicationMessageSendAttachmentsService {
   );
 
   constructor(
-    private readonly fileUrlService: FileUrlService,
+    private readonly fileService: FileService,
     private readonly filesFieldService: FilesFieldService,
-    @InjectWorkspaceScopedRepository(FileEntity)
-    private readonly fileRepository: WorkspaceScopedRepository<FileEntity>,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
@@ -57,51 +50,21 @@ export class ApplicationMessageSendAttachmentsService {
       );
     }
 
-    const files = await this.fileRepository.find(workspaceId, {
-      where: {
-        id: In(attachmentIds),
-        path: Like(`${FileFolder.EmailAttachment}/%`),
-        status: FILE_STATUS.UPLOADED,
-      },
-      select: { id: true, mimeType: true, size: true },
-    });
-    const fileById = new Map(files.map((file) => [file.id, file]));
+    const { fileDownloads, missingFileReferences } =
+      await this.fileService.buildSignedFileDownloads({
+        fileReferences: attachments,
+        workspaceId,
+        allowedFileFolders: [FileFolder.EmailAttachment],
+      });
 
-    const missingAttachments = attachments.filter(
-      ({ id }) => !fileById.has(id),
-    );
-
-    if (isNonEmptyArray(missingAttachments)) {
+    if (isNonEmptyArray(missingFileReferences)) {
       throw new MessageChannelException(
-        `Attachment file(s) not found: ${missingAttachments.map(({ name, id }) => `${name} (${id})`).join(', ')}`,
+        `Attachment file(s) not found: ${missingFileReferences.map(({ name, id }) => `${name} (${id})`).join(', ')}`,
         MessageChannelExceptionCode.INVALID_MESSAGE_CHANNEL_INPUT,
       );
     }
 
-    return Promise.all(
-      attachments.flatMap(({ id, name }) => {
-        const file = fileById.get(id);
-
-        if (!isDefined(file)) {
-          return [];
-        }
-
-        return [
-          this.fileUrlService
-            .signFileByIdUrl({
-              fileId: id,
-              workspaceId,
-              fileFolder: FileFolder.EmailAttachment,
-            })
-            .then((downloadUrl) => ({
-              filename: name,
-              contentType: file.mimeType,
-              size: file.size,
-              downloadUrl,
-            })),
-        ];
-      }),
-    );
+    return fileDownloads;
   }
 
   async copyIntoAttachmentFileFieldOrThrow({

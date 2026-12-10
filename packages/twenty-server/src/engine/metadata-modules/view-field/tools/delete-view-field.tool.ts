@@ -14,7 +14,7 @@ const deleteViewFieldInputSchema = z.object({
     .string()
     .uuid()
     .describe(
-      'The ID of the view field to delete. Obtain this from get_view_fields.',
+      'The ID of the view field to delete. Obtain this from list_view_fields.',
     ),
 });
 
@@ -24,7 +24,7 @@ const deleteViewFieldInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FIELD_ACCESS_POLICY,
   description:
-    "Remove a column from a view. This removes the field from the view's displayed columns. Use get_view_fields to find the view field ID to delete.",
+    "Remove a column from a view. This removes the field from the view's displayed columns. Use list_view_fields to find the view field ID to delete.",
 })
 export class DeleteViewFieldTool extends BaseTool<
   typeof deleteViewFieldInputSchema
@@ -40,17 +40,18 @@ export class DeleteViewFieldTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof deleteViewFieldInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewField',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const viewField = await this.viewFieldService.deleteOne({
       deleteViewFieldInput: { id: input.id },
       workspaceId,
+      authContext,
     });
 
     return {

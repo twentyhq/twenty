@@ -67,6 +67,7 @@ import { getMcpToolAnnotations } from 'src/engine/api/mcp/utils/get-mcp-tool-ann
 import { getMcpApprovedToolName } from 'src/engine/api/mcp/utils/get-mcp-approved-tool-name.util';
 import { DATABASE_CRUD_TOOL_SPECS } from 'src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant';
 import { GENERIC_RECORD_TOOL_FACTORIES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-factories.constant';
+import { GENERIC_RECORD_TOOL_NAME_BY_OPERATION } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-name-by-operation.constant';
 import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -93,6 +94,8 @@ import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provide
 import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-read-access-policy.constant';
+import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
 import { handleException } from 'src/engine/utils/global-exception-handler.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -111,6 +114,7 @@ export class McpProtocolService {
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly mcpAppService: McpAppService,
     private readonly mcpSkillService: McpSkillService,
+    private readonly accessPolicyService: AccessPolicyService,
   ) {}
 
   private async buildActorMetadata(
@@ -245,7 +249,20 @@ export class McpProtocolService {
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LIST_SKILLS_TOOL_NAME]: {
-        ...createListSkillsTool(this.skillService, workspace.id),
+        ...createListSkillsTool({
+          skillService: this.skillService,
+          context: toolContext,
+          canReadInactiveSkills: async () =>
+            this.accessPolicyService.isToolAccessPolicySatisfied({
+              accessPolicy: SKILL_READ_ACCESS_POLICY,
+              authContext: toolContext.authContext,
+              featureFlagsMap: (
+                await this.workspaceCacheService.getOrRecompute(workspace.id, [
+                  'featureFlagsMap',
+                ])
+              ).featureFlagsMap,
+            }),
+        }),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
       [LEARN_TOOLS_TOOL_NAME]: {
@@ -534,21 +551,19 @@ export class McpProtocolService {
       approvedToolName: getMcpApprovedToolName({ toolName, toolArguments }),
     });
 
-    // Also keeps per-object names working for clients that snapshotted an earlier tools/list
-    const shouldForwardToExecuteTool =
-      context.toolMode !== 'meta' && !isDefined(toolSet[toolName]);
+    const call =
+      context.toolMode === 'meta' || isDefined(toolSet[toolName])
+        ? { toolName, toolArguments, uiMeta: toolSet[toolName]?._meta?.ui }
+        : await this.resolveUnlistedToolCall({
+            toolName,
+            toolArguments: toolArguments ?? {},
+            toolSet,
+            toolContext,
+          });
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
-      uiMeta: shouldForwardToExecuteTool
-        ? await this.getRegistryToolUiMeta({ toolName, toolContext })
-        : toolSet[toolName]?._meta?.ui,
-      ...(shouldForwardToExecuteTool
-        ? {
-            toolName: EXECUTE_TOOL_TOOL_NAME,
-            toolArguments: { toolName, arguments: toolArguments ?? {} },
-          }
-        : { toolName, toolArguments }),
+      ...call,
       notifyToolCallStarted: isDefined(progressToken)
         ? () =>
             serverContext.mcpReq.notify({
@@ -608,25 +623,56 @@ export class McpProtocolService {
     };
   }
 
-  // Called by name, a registry tool is not in the tool set, so its binding is resolved as tools/list does
-  private async getRegistryToolUiMeta({
+  // Keeps names from skills, prompts and earlier tools/list snapshots working when they are not listed
+  private async resolveUnlistedToolCall({
     toolName,
+    toolArguments,
+    toolSet,
     toolContext,
   }: {
     toolName: string;
+    toolArguments: Record<string, unknown>;
+    toolSet: McpToolSet;
     toolContext: ToolContext;
-  }): Promise<McpUiToolMeta | undefined> {
+  }): Promise<{
+    toolName: string;
+    toolArguments: Record<string, unknown>;
+    uiMeta?: McpUiToolMeta;
+  }> {
     const catalogEntry = await this.toolRegistry.findCatalogEntry(
       toolName,
       toolContext,
     );
+    const executionRef = catalogEntry?.executionRef;
+    const genericRecordToolName =
+      executionRef?.kind === 'database_crud'
+        ? GENERIC_RECORD_TOOL_NAME_BY_OPERATION[executionRef.operation]
+        : undefined;
+
+    if (
+      executionRef?.kind === 'database_crud' &&
+      isDefined(genericRecordToolName) &&
+      isDefined(toolSet[genericRecordToolName])
+    ) {
+      return {
+        toolName: genericRecordToolName,
+        toolArguments: {
+          ...toolArguments,
+          objectName: executionRef.objectNameSingular,
+        },
+      };
+    }
 
     const toolMeta = await this.mcpAppService.buildToolMeta({
       frontComponentId: catalogEntry?.frontComponentId,
       toolContext,
     });
 
-    return toolMeta?.ui;
+    return {
+      toolName: EXECUTE_TOOL_TOOL_NAME,
+      toolArguments: { toolName, arguments: toolArguments },
+      uiMeta: toolMeta?.ui,
+    };
   }
 
   private listRegistryTools({

@@ -39,6 +39,8 @@ const buildPinnedCommandMenuItem = ({
   shortLabel: null,
   conditionalAvailabilityExpression: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   availabilityObjectMetadataId: null,
   availabilityNativePageKey: null,
   navigationTargetObjectMetadataId: null,
@@ -58,7 +60,7 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 
 const renderLayout = (containerWidth: number) => {
   jotaiStore.set(
-    commandMenuPinnedInlineLayoutFamilyState.atomFamily('page-header'),
+    commandMenuPinnedInlineLayoutFamilyState.atomFamily('page-header-main'),
     { containerWidth, commandMenuItemWidthsByKey: ITEM_WIDTHS },
   );
 
@@ -66,7 +68,7 @@ const renderLayout = (containerWidth: number) => {
     () =>
       usePinnedCommandMenuItemsInlineLayout({
         pinnedCommandMenuItems: [SNOOZE, DONE],
-        layoutKey: 'page-header',
+        layoutKey: 'page-header-main',
       }),
     { wrapper: Wrapper },
   ).result.current;

@@ -31,5 +31,6 @@ export const fromFlatPageLayoutToPageLayoutManifest = ({
       }
     : {}),
   ...(!flatPageLayout.isFirstTabPinned ? { isFirstTabPinned: false } : {}),
+  ...(!flatPageLayout.isFullWidth ? { isFullWidth: false } : {}),
   ...(isNonEmptyArray(tabs) ? { tabs } : {}),
 });

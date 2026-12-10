@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -41,9 +42,11 @@ export class ViewFilterGroupService {
   async createOne({
     createViewFilterGroupInput,
     workspaceId,
+    authContext,
   }: {
     createViewFilterGroupInput: CreateViewFilterGroupInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterGroupDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -83,6 +86,7 @@ export class ViewFilterGroupService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -117,10 +121,12 @@ export class ViewFilterGroupService {
     id,
     updateViewFilterGroupInput,
     workspaceId,
+    authContext,
   }: {
     id: string;
     workspaceId: string;
     updateViewFilterGroupInput: UpdateViewFilterGroupInput;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterGroupDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -155,6 +161,7 @@ export class ViewFilterGroupService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -189,11 +196,14 @@ export class ViewFilterGroupService {
   async deleteOne({
     deleteViewFilterGroupInput,
     workspaceId,
+    authContext,
   }: {
     deleteViewFilterGroupInput: DeleteViewFilterGroupInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterGroupDTO> {
     return this.destroyOne({
+      authContext,
       destroyViewFilterGroupInput: deleteViewFilterGroupInput,
       workspaceId,
     });
@@ -202,9 +212,11 @@ export class ViewFilterGroupService {
   async destroyOne({
     destroyViewFilterGroupInput,
     workspaceId,
+    authContext,
   }: {
     destroyViewFilterGroupInput: DestroyViewFilterGroupInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterGroupDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -246,6 +258,7 @@ export class ViewFilterGroupService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
