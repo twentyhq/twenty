@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
-import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-call-sync-fields.util';
+import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-call-records.util';
 
 const INBOUND_CALL: AlloCallCompletedEvent = {
   id: 'cll_1',
@@ -13,6 +13,7 @@ const INBOUND_CALL: AlloCallCompletedEvent = {
   toNumber: '+33112345678',
   toName: 'Acme',
   lengthInMinutes: 5.5,
+  userEmail: null,
 };
 
 const build = (call: Partial<AlloCallCompletedEvent> = {}) =>
