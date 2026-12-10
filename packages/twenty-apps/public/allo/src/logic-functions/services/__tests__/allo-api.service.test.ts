@@ -19,6 +19,15 @@ const INSUFFICIENT_SCOPE_CODE = 'API_KEY_INSUFFICIENT_SCOPE';
 const WEBHOOK_URL =
   'https://acme.withtwenty.com/webhook/allo?connectionId=connection-1';
 
+const CREATED_AT = '2026-04-21T14:30:00Z';
+const LISTED_WEBHOOK = {
+  id: WEBHOOK_ID,
+  url: WEBHOOK_URL,
+  topics: TOPICS,
+  enabled: true,
+  created_at: CREATED_AT,
+};
+
 const allo = { fake: createFakeAllo() };
 
 const getApiKeyInfoError = () =>
@@ -174,33 +183,61 @@ describe('AlloApiService', () => {
       {
         id: WEBHOOK_ID,
         url: WEBHOOK_URL,
+        topics: TOPICS,
         enabled: true,
         signing_secret: 'whsec_enabled',
+        created_at: CREATED_AT,
       },
       {
         id: DISABLED_WEBHOOK_ID,
         url: WEBHOOK_URL,
+        topics: TOPICS,
         enabled: false,
         signing_secret: 'whsec_disabled',
+        created_at: null,
       },
     ]);
 
     await expect(
       new AlloApiService(API_KEY).listWebhooksOrThrow(),
     ).resolves.toEqual([
-      { id: WEBHOOK_ID, url: WEBHOOK_URL, isEnabled: true },
-      { id: DISABLED_WEBHOOK_ID, url: WEBHOOK_URL, isEnabled: false },
+      {
+        id: WEBHOOK_ID,
+        url: WEBHOOK_URL,
+        topics: TOPICS,
+        isEnabled: true,
+        createdAt: CREATED_AT,
+      },
+      {
+        id: DISABLED_WEBHOOK_ID,
+        url: WEBHOOK_URL,
+        topics: TOPICS,
+        isEnabled: false,
+        createdAt: null,
+      },
     ]);
   });
 
   it.each([
     {
       name: 'does not say whether it is enabled',
-      webhook: { id: WEBHOOK_ID, url: WEBHOOK_URL },
+      webhook: { ...LISTED_WEBHOOK, enabled: undefined },
     },
     {
       name: 'has no id',
-      webhook: { url: WEBHOOK_URL, enabled: true },
+      webhook: { ...LISTED_WEBHOOK, id: undefined },
+    },
+    {
+      name: 'has topics that are not strings',
+      webhook: { ...LISTED_WEBHOOK, topics: [1] },
+    },
+    {
+      name: 'has no creation date',
+      webhook: { ...LISTED_WEBHOOK, created_at: undefined },
+    },
+    {
+      name: 'has a creation date that is not a date',
+      webhook: { ...LISTED_WEBHOOK, created_at: 'yesterday' },
     },
   ])('should refuse a listed webhook that $name', async ({ webhook }) => {
     allo.fake.answer({

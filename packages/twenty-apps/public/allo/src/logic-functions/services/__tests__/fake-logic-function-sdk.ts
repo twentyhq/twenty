@@ -1,11 +1,17 @@
 import { isDefined } from 'twenty-sdk/utils';
 
-type FakeConnection = { id: string; accessToken: string | null };
+import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
+
+type FakeConnectionState =
+  | { status: 'connected'; accessToken: string }
+  | { status: 'disconnected' }
+  | { status: 'unreadable'; error: Error };
 
 type KvOperation = 'get' | 'set' | 'delete';
 
 const values = new Map<string, unknown>();
-const connections = new Map<string, FakeConnection | Error>();
+const connections = new Map<string, FakeConnectionState>();
+const listingFailures: Error[] = [];
 const kvFailures = new Map<string, Error>();
 const connectionReads: string[] = [];
 
@@ -30,16 +36,24 @@ export const fakeLogicFunctionSdk = {
     values.clear();
     connectionReads.length = 0;
     connections.clear();
+    listingFailures.length = 0;
     kvFailures.clear();
   },
-  setConnection: (connection: FakeConnection) => {
-    connections.set(connection.id, connection);
+  setConnection: ({ id, accessToken }: { id: string; accessToken: string }) => {
+    connections.set(id, { status: 'connected', accessToken });
+  },
+  // Twenty clears the token and archives the row, so the connection can no longer be refreshed
+  disconnectConnection: (id: string) => {
+    connections.set(id, { status: 'disconnected' });
   },
   breakConnection: ({ id, error }: { id: string; error: Error }) => {
-    connections.set(id, error);
+    connections.set(id, { status: 'unreadable', error });
   },
   removeConnection: (id: string) => {
     connections.delete(id);
+  },
+  breakListing: (error: Error) => {
+    listingFailures.push(error);
   },
   breakKv: ({
     operation,
@@ -74,15 +88,40 @@ export const fakeLogicFunctionSdk = {
 
       const connection = connections.get(id);
 
-      if (connection instanceof Error) {
-        throw connection;
-      }
-
       if (!isDefined(connection)) {
         throw new Error(`getConnection() failed: Connection ${id} not found`);
       }
 
-      return connection;
+      if (connection.status === 'disconnected') {
+        throw new Error(
+          `getConnection() failed: Connection ${id} could not be refreshed; ask the user to reconnect`,
+        );
+      }
+
+      if (connection.status === 'unreadable') {
+        throw connection.error;
+      }
+
+      return {
+        id,
+        providerName: ALLO_CONNECTION_PROVIDER_NAME,
+        accessToken: connection.accessToken,
+      };
+    },
+    listConnections: async ({ providerName }: { providerName?: string }) => {
+      const [listingFailure] = listingFailures;
+
+      if (isDefined(listingFailure)) {
+        throw listingFailure;
+      }
+
+      if (providerName !== ALLO_CONNECTION_PROVIDER_NAME) {
+        return [];
+      }
+
+      return [...connections]
+        .filter(([, connection]) => connection.status !== 'disconnected')
+        .map(([id]) => ({ id, providerName }));
     },
   },
 };

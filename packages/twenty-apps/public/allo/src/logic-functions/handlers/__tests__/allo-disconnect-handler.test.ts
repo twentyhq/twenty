@@ -101,10 +101,7 @@ describe('alloDisconnectHandler', () => {
     const warn = silenceWarnings();
 
     await runDisconnectHandlerOrThrow();
-    fakeLogicFunctionSdk.breakConnection({
-      id: CONNECTION_ID,
-      error: new Error(`Connection ${CONNECTION_ID} could not be refreshed`),
-    });
+    fakeLogicFunctionSdk.disconnectConnection(CONNECTION_ID);
 
     await expect(runDisconnectHandlerOrThrow()).resolves.toBeUndefined();
     expect(allo.fake.listWebhooks().map(({ id }) => id)).toEqual([
@@ -150,12 +147,13 @@ describe('alloDisconnectHandler', () => {
         }),
     },
     {
-      name: 'the connection has no API key',
+      name: 'the connection was disconnected',
       breakAccess: () =>
-        fakeLogicFunctionSdk.setConnection({
-          id: CONNECTION_ID,
-          accessToken: null,
-        }),
+        fakeLogicFunctionSdk.disconnectConnection(CONNECTION_ID),
+    },
+    {
+      name: 'the connection was deleted',
+      breakAccess: () => fakeLogicFunctionSdk.removeConnection(CONNECTION_ID),
     },
     {
       name: 'Allo no longer accepts the key',
@@ -176,7 +174,7 @@ describe('alloDisconnectHandler', () => {
       expect(fakeLogicFunctionSdk.values.size).toBe(0);
       expect(allo.fake.listWebhooks()).toHaveLength(2);
       expect(warn).toHaveBeenCalledExactlyOnceWith(
-        expect.stringContaining(STORED_WEBHOOK_ID),
+        expect.stringContaining(`(${STORED_WEBHOOK_ID}) may be left in Allo`),
       );
       expect(JSON.stringify(warn.mock.calls)).not.toContain('whsec_');
       expect(JSON.stringify(warn.mock.calls)).not.toContain(API_KEY_PREFIX);

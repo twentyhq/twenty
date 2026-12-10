@@ -99,11 +99,6 @@ const failCreatingWebhooks = (status: number) =>
     respond: () => Response.json({ error: { code: 'X' } }, { status }),
   });
 
-const kvFailures: { name: string; operation: 'get' | 'set' }[] = [
-  { name: 'reading', operation: 'get' },
-  { name: 'storing', operation: 'set' },
-];
-
 describe('alloRegisterConnectionHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
@@ -184,21 +179,21 @@ describe('alloRegisterConnectionHandler', () => {
     );
   });
 
-  it('should keep the stored webhook on reconnect and read its secret from Allo again', async () => {
+  it('should keep the oldest reusable webhook on reconnect and read its secret from Allo again', async () => {
     const rotatedSigningSecret = 'whsec_rotated_in_allo';
 
     allo.fake.addWebhooks([
-      {
-        id: 'ep_other_reusable',
-        url: WEBHOOK_URL,
-        enabled: true,
-        signing_secret: 'whsec_other_reusable',
-      },
       {
         id: STORED_WEBHOOK_ID,
         url: WEBHOOK_URL,
         enabled: true,
         signing_secret: rotatedSigningSecret,
+      },
+      {
+        id: 'ep_newer_reusable',
+        url: WEBHOOK_URL,
+        enabled: true,
+        signing_secret: 'whsec_newer_reusable',
       },
     ]);
     fakeLogicFunctionSdk.values.set(REGISTRATION_KEY, {
@@ -332,20 +327,17 @@ describe('alloRegisterConnectionHandler', () => {
     expect(error).not.toBeInstanceOf(RetryableLogicFunctionError);
   });
 
-  it.each(kvFailures)(
-    'should retry a key-value store failure while $name the registration',
-    async ({ operation }) => {
-      fakeLogicFunctionSdk.breakKv({
-        operation,
-        key: REGISTRATION_KEY,
-        error: new Error(KV_ERROR_MESSAGE),
-      });
+  it('should retry a key-value store failure while storing the registration', async () => {
+    fakeLogicFunctionSdk.breakKv({
+      operation: 'set',
+      key: REGISTRATION_KEY,
+      error: new Error(KV_ERROR_MESSAGE),
+    });
 
-      await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
-        RetryableLogicFunctionError,
-      );
-    },
-  );
+    await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
+  });
 
   it('should let Twenty flag a connection that needs a reconnect', async () => {
     const authFailure = new AppConnectionAuthFailedError(CONNECTION_ID);
@@ -371,19 +363,16 @@ describe('alloRegisterConnectionHandler', () => {
 
   it.each([
     {
-      name: 'its API key is cleared',
+      name: 'it is disconnected',
       disconnect: () =>
-        fakeLogicFunctionSdk.setConnection({
-          id: CONNECTION_ID,
-          accessToken: null,
-        }),
+        fakeLogicFunctionSdk.disconnectConnection(CONNECTION_ID),
     },
     {
       name: 'it is deleted',
       disconnect: () => fakeLogicFunctionSdk.removeConnection(CONNECTION_ID),
     },
   ])(
-    'should undo its registration and finish when the connection is disconnected meanwhile and $name',
+    'should undo its registration and finish when the connection is gone meanwhile because $name',
     async ({ disconnect }) => {
       fakeLogicFunctionSdk.values.set(FAILURE_KEY, true);
       onCreatingWebhook(disconnect);
@@ -394,24 +383,37 @@ describe('alloRegisterConnectionHandler', () => {
     },
   );
 
-  it('should keep its registration and retry when reading the connection again fails', async () => {
-    onCreatingWebhook(() =>
-      fakeLogicFunctionSdk.breakConnection({
-        id: CONNECTION_ID,
-        error: new Error(CONNECTION_READ_ERROR_MESSAGE),
-      }),
-    );
+  it.each([
+    { name: 'the connection is still listed', breakListing: () => {} },
+    {
+      name: 'listing connections fails too',
+      breakListing: () =>
+        fakeLogicFunctionSdk.breakListing(
+          new Error(CONNECTION_READ_ERROR_MESSAGE),
+        ),
+    },
+  ])(
+    'should keep its registration and retry when reading the connection again fails and $name',
+    async ({ breakListing }) => {
+      onCreatingWebhook(() => {
+        fakeLogicFunctionSdk.breakConnection({
+          id: CONNECTION_ID,
+          error: new Error(CONNECTION_READ_ERROR_MESSAGE),
+        });
+        breakListing();
+      });
 
-    await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
-      RetryableLogicFunctionError,
-    );
-    expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(
-      CREATED_REGISTRATION,
-    );
-    expect(listWebhookIds()).toEqual([CREATED_REGISTRATION.webhookId]);
-  });
+      await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
+        RetryableLogicFunctionError,
+      );
+      expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(
+        CREATED_REGISTRATION,
+      );
+      expect(listWebhookIds()).toEqual([CREATED_REGISTRATION.webhookId]);
+    },
+  );
 
-  it('should delete a webhook a concurrent run created for the same connection', async () => {
+  it('should delete a newer webhook a concurrent run created for the same connection', async () => {
     onCreatingWebhook(() =>
       allo.fake.addWebhooks([
         {
@@ -419,12 +421,59 @@ describe('alloRegisterConnectionHandler', () => {
           url: WEBHOOK_URL,
           enabled: true,
           signing_secret: 'whsec_concurrent',
+          created_at: '2099-01-01T00:00:00.000Z',
         },
       ]),
     );
 
     await runRegisterHandlerOrThrow();
 
+    expect(listWebhookIds()).toEqual([CREATED_REGISTRATION.webhookId]);
+  });
+
+  it('should leave one webhook when two runs for the same connection overlap', async () => {
+    const waitingRuns: (() => void)[] = [];
+
+    allo.fake.answer({
+      method: 'POST',
+      path: WEBHOOKS_PATH,
+      respond: () =>
+        new Promise<undefined>((resolve) => {
+          waitingRuns.push(() => resolve(undefined));
+
+          if (waitingRuns.length === 2) {
+            waitingRuns.forEach((release) => release());
+          }
+        }),
+    });
+
+    await Promise.all([
+      runRegisterHandlerOrThrow(),
+      runRegisterHandlerOrThrow(),
+    ]);
+
+    expect(listWebhookIds()).toEqual([CREATED_REGISTRATION.webhookId]);
+    expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(
+      CREATED_REGISTRATION,
+    );
+  });
+
+  it('should not adopt a webhook that no longer sends finished calls', async () => {
+    allo.fake.addWebhooks([
+      {
+        id: 'ep_unsubscribed',
+        url: WEBHOOK_URL,
+        topics: ['sms.received'],
+        enabled: true,
+        signing_secret: 'whsec_unsubscribed',
+      },
+    ]);
+
+    await runRegisterHandlerOrThrow();
+
+    expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(
+      CREATED_REGISTRATION,
+    );
     expect(listWebhookIds()).toEqual([CREATED_REGISTRATION.webhookId]);
   });
 

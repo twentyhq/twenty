@@ -3,11 +3,13 @@ import {
   AppConnectionAuthFailedError,
   getConnection,
   kv,
+  listConnections,
   RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
+import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
 import {
   AlloApiService,
@@ -28,6 +30,7 @@ export type AlloConnectionProblem =
   | 'NOT_SENDING_CALLS'
   | 'WEBHOOK_DELETED'
   | 'WEBHOOK_DISABLED'
+  | 'WEBHOOK_NOT_SUBSCRIBED'
   | 'WEBHOOK_URL_CHANGED'
   | 'API_KEY_REJECTED';
 
@@ -58,6 +61,19 @@ const toRetryableIfTransient = ({
   return toRetryableError({ operation, error });
 };
 
+// Allo may leave created_at empty, so such webhooks rank after every dated one
+const getCreatedTime = ({
+  createdAt,
+}: Pick<AlloWebhook, 'createdAt'>): number =>
+  isDefined(createdAt) ? Date.parse(createdAt) : Number.POSITIVE_INFINITY;
+
+const compareWebhookAge = (
+  first: Pick<AlloWebhook, 'id' | 'createdAt'>,
+  second: Pick<AlloWebhook, 'id' | 'createdAt'>,
+): number =>
+  getCreatedTime(first) - getCreatedTime(second) ||
+  first.id.localeCompare(second.id);
+
 export class AlloWebhookRegistrationService {
   private readonly registrationKey: string;
   private readonly failureKey: string;
@@ -76,24 +92,7 @@ export class AlloWebhookRegistrationService {
     const webhookUrl = getAlloWebhookUrlOrThrow(
       this.connectedAccountId,
     ).toString();
-    const storedRegistration = await this.findRegistrationOrThrow().catch(
-      (error: unknown) => {
-        throw toRetryableError({
-          operation: 'reading the stored registration',
-          error,
-        });
-      },
-    );
-    const reusableWebhooks = (
-      await this.listConnectionWebhooksOrThrow()
-    ).filter((webhook) => webhook.isEnabled && webhook.url === webhookUrl);
-    const registration = await this.adoptOrCreateWebhookOrThrow({
-      reusableWebhook:
-        reusableWebhooks.find(
-          (webhook) => webhook.id === storedRegistration?.webhookId,
-        ) ?? reusableWebhooks[0],
-      webhookUrl,
-    });
+    const registration = await this.adoptOrCreateWebhookOrThrow(webhookUrl);
 
     await kv.set(this.registrationKey, registration).catch((error: unknown) => {
       throw toRetryableError({ operation: 'storing the registration', error });
@@ -208,6 +207,10 @@ export class AlloWebhookRegistrationService {
         return 'WEBHOOK_DISABLED';
       }
 
+      if (!registeredWebhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC)) {
+        return 'WEBHOOK_NOT_SUBSCRIBED';
+      }
+
       if (
         registeredWebhook.url !==
         getAlloWebhookUrlOrThrow(this.connectedAccountId).toString()
@@ -228,26 +231,65 @@ export class AlloWebhookRegistrationService {
     }
   }
 
-  private async adoptOrCreateWebhookOrThrow({
-    reusableWebhook,
-    webhookUrl,
-  }: {
-    reusableWebhook: Pick<AlloWebhook, 'id'> | undefined;
-    webhookUrl: string;
-  }): Promise<AlloWebhookRegistration> {
-    if (isDefined(reusableWebhook)) {
-      const adoptedSigningSecret = await this.findSigningSecretOrThrow(
-        reusableWebhook.id,
-      );
+  private async adoptOrCreateWebhookOrThrow(
+    webhookUrl: string,
+  ): Promise<AlloWebhookRegistration> {
+    const adoptedRegistration = await this.adoptOldestReusableWebhookOrThrow({
+      webhookUrl,
+    });
 
-      if (isDefined(adoptedSigningSecret)) {
-        return {
-          webhookId: reusableWebhook.id,
-          signingSecret: adoptedSigningSecret,
-        };
-      }
+    if (isDefined(adoptedRegistration)) {
+      return adoptedRegistration;
     }
 
+    const createdRegistration =
+      await this.createRegistrationOrThrow(webhookUrl);
+
+    // Overlapping runs each create a webhook, and keeping the oldest makes them all keep the same one
+    return (
+      (await this.adoptOldestReusableWebhookOrThrow({
+        webhookUrl,
+        createdRegistration,
+      })) ?? createdRegistration
+    );
+  }
+
+  private async adoptOldestReusableWebhookOrThrow({
+    webhookUrl,
+    createdRegistration,
+  }: {
+    webhookUrl: string;
+    createdRegistration?: AlloWebhookRegistration;
+  }): Promise<AlloWebhookRegistration | null> {
+    const oldestWebhook = (await this.listConnectionWebhooksOrThrow())
+      .filter(
+        (webhook) =>
+          webhook.isEnabled &&
+          webhook.url === webhookUrl &&
+          webhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC),
+      )
+      .sort(compareWebhookAge)[0];
+
+    if (!isDefined(oldestWebhook)) {
+      return null;
+    }
+
+    if (oldestWebhook.id === createdRegistration?.webhookId) {
+      return createdRegistration;
+    }
+
+    const signingSecret = await this.findSigningSecretOrThrow(oldestWebhook.id);
+
+    if (!isDefined(signingSecret)) {
+      return null;
+    }
+
+    return { webhookId: oldestWebhook.id, signingSecret };
+  }
+
+  private async createRegistrationOrThrow(
+    webhookUrl: string,
+  ): Promise<AlloWebhookRegistration> {
     try {
       const { id, signingSecret } = await (
         await this.getAlloApiServiceOrThrow()
@@ -370,16 +412,26 @@ export class AlloWebhookRegistrationService {
         throw error;
       }
 
-      // getConnection tells a deleted connection apart only by its message
-      if (
-        toErrorMessage(error).endsWith(
-          `Connection ${this.connectedAccountId} not found`,
-        )
-      ) {
+      if (await this.isConnectionGone()) {
         return null;
       }
 
       throw toRetryableError({ operation: 'reading the connection', error });
+    }
+  }
+
+  // getConnection has no typed error for a disconnected or deleted connection, but the listing leaves both out
+  private async isConnectionGone(): Promise<boolean> {
+    try {
+      const connections = await listConnections({
+        providerName: ALLO_CONNECTION_PROVIDER_NAME,
+      });
+
+      return !connections.some(
+        (connection) => connection.id === this.connectedAccountId,
+      );
+    } catch {
+      return false;
     }
   }
 }

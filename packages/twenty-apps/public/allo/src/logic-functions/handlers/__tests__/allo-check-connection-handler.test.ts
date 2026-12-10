@@ -126,6 +126,27 @@ describe('alloCheckConnectionHandler', () => {
     });
   });
 
+  it('should report a webhook that no longer sends finished calls', async () => {
+    fakeLogicFunctionSdk.values.set(REGISTRATION_KEY, REGISTRATION);
+    allo.fake.addWebhooks([
+      {
+        id: REGISTRATION.webhookId,
+        url: WEBHOOK_URL,
+        topics: ['sms.received'],
+        enabled: true,
+        signing_secret: REGISTRATION.signingSecret,
+      },
+    ]);
+
+    await expect(runCheckHandlerOrThrow()).resolves.toEqual({
+      status: 'ERROR',
+      title: NOT_SENDING_CALLS_TITLE,
+      description:
+        'The link to Twenty in Allo no longer includes finished calls. Reconnect with the same API key to fix it.',
+      action: RECONNECT_ACTION,
+    });
+  });
+
   it('should report a webhook that still points at an old Twenty address', async () => {
     registerWebhook({ enabled: true });
     vi.stubEnv(FUNCTIONS_URL_VARIABLE, 'https://crm.acme.com');

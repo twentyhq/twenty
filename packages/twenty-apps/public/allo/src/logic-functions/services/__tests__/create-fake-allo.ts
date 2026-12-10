@@ -1,6 +1,7 @@
 import { isArray, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 
 type FakeAlloApiKey = {
@@ -14,12 +15,14 @@ export type FakeAlloWebhook = {
   topics?: string[];
   enabled: boolean;
   signing_secret: string | null;
+  created_at?: string | null;
 };
 
 type FakeAlloAnswer = () =>
   Response | undefined | Promise<Response | undefined>;
 
 const WEBHOOKS_PATH = '/v2/api/webhooks';
+const CLOCK_START = Date.UTC(2026, 0, 1);
 const API_KEY_PREFIX = 'Api-Key ';
 
 const jsonResponse = ({
@@ -58,6 +61,16 @@ export const createFakeAllo = () => {
   const answers = new Map<string, FakeAlloAnswer>();
   const webhooks = new Map<string, FakeAlloWebhook>();
   const created = { count: 0 };
+  const clock = { tick: 0 };
+
+  const storeWebhook = (webhook: FakeAlloWebhook) => {
+    clock.tick += 1;
+    webhooks.set(webhook.id, {
+      topics: [ALLO_CALL_COMPLETED_TOPIC],
+      created_at: new Date(CLOCK_START + clock.tick * 1_000).toISOString(),
+      ...webhook,
+    });
+  };
 
   const findApiKey = (
     authorization: string | null,
@@ -82,16 +95,19 @@ export const createFakeAllo = () => {
   const createWebhookOrThrow = (body: RequestInit['body']): Response => {
     created.count += 1;
 
-    const webhook = {
+    const webhookId = `ep_created_${created.count}`;
+
+    storeWebhook({
       ...parseWebhookRequestOrThrow(body),
-      id: `ep_created_${created.count}`,
+      id: webhookId,
       enabled: true,
       signing_secret: `whsec_created_${created.count}`,
-    };
+    });
 
-    webhooks.set(webhook.id, webhook);
-
-    return jsonResponse({ body: { data: webhook }, status: 201 });
+    return jsonResponse({
+      body: { data: webhooks.get(webhookId) },
+      status: 201,
+    });
   };
 
   const answerAuthorizedOrThrow = ({
@@ -173,7 +189,7 @@ export const createFakeAllo = () => {
     },
     addWebhooks: (webhooksToAdd: FakeAlloWebhook[]) => {
       for (const webhook of webhooksToAdd) {
-        webhooks.set(webhook.id, webhook);
+        storeWebhook(webhook);
       }
     },
     listWebhooks: () => [...webhooks.values()],

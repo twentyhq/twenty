@@ -40,6 +40,12 @@ const PROBLEMS: Record<
     description:
       'Allo turned off the link to Twenty after failing to reach it for 5 days. Reconnect with the same API key to turn it back on.',
   },
+  WEBHOOK_NOT_SUBSCRIBED: {
+    status: 'ERROR',
+    title: NOT_SENDING_CALLS_TITLE,
+    description:
+      'The link to Twenty in Allo no longer includes finished calls. Reconnect with the same API key to fix it.',
+  },
   WEBHOOK_URL_CHANGED: {
     status: 'ERROR',
     title: NOT_SENDING_CALLS_TITLE,

@@ -1,4 +1,10 @@
-import { isArray, isBoolean, isNonEmptyString, isString } from '@sniptt/guards';
+import {
+  isArray,
+  isBoolean,
+  isNonEmptyString,
+  isNull,
+  isString,
+} from '@sniptt/guards';
 
 import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 import { AlloInvalidResponseError } from 'src/logic-functions/types/allo-invalid-response-error';
@@ -18,7 +24,9 @@ type AlloRequest = {
 export type AlloWebhook = {
   id: string;
   url: string;
+  topics: string[];
   isEnabled: boolean;
+  createdAt: string | null;
 };
 
 type AlloTeam = { id: string; name: string | null };
@@ -92,12 +100,30 @@ const readWebhookOrThrow = ({
     !isJsonRecord(webhook) ||
     !isNonEmptyString(webhook.id) ||
     !isString(webhook.url) ||
+    !isArray(webhook.topics) ||
+    !webhook.topics.every(isString) ||
     !isBoolean(webhook.enabled)
   ) {
     throw new AlloInvalidResponseError(request);
   }
 
-  return { id: webhook.id, url: webhook.url, isEnabled: webhook.enabled };
+  const createdAt = webhook.created_at;
+
+  // Allo documents created_at as nullable
+  if (
+    !isNull(createdAt) &&
+    (!isString(createdAt) || Number.isNaN(Date.parse(createdAt)))
+  ) {
+    throw new AlloInvalidResponseError(request);
+  }
+
+  return {
+    id: webhook.id,
+    url: webhook.url,
+    topics: webhook.topics,
+    isEnabled: webhook.enabled,
+    createdAt,
+  };
 };
 
 const getWebhookPath = (webhookId: string): string =>
