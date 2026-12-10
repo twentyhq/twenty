@@ -19,9 +19,9 @@ const UNREAD_MESSAGE_COUNT_FIELD_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.agentChatThreadParticipant.fields.unreadMessageCount
     .universalIdentifier;
 
-@RegisteredWorkspaceCommand('2.72.0', 1796914028000)
+@RegisteredWorkspaceCommand('2.73.0', 1796917335000)
 @Command({
-  name: 'upgrade:2-72:add-chat-unread-message-count',
+  name: 'upgrade:2-73:add-chat-unread-message-count',
   description: 'Count unread messages per chat participant',
 })
 export class AddChatUnreadMessageCountCommand extends ProvisionedWorkspaceCommandRunner {
