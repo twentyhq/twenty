@@ -1,30 +1,19 @@
-import { APPLICATION_ACCESS_COLUMN_KEYS } from '@/settings/applications/access/constants/ApplicationAccessColumnKeys';
-import { APPLICATION_ACCESS_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessColumns';
-import { type ApplicationAccessValues } from '@/settings/applications/access/types/ApplicationAccessValues';
+import { APPLICATION_REQUESTED_RECORDS_PERMISSION_BY_OPERATION } from '@/settings/applications/access/constants/ApplicationRequestedRecordsPermissionByOperation';
+import { type ApplicationAccessOperations } from '@/settings/applications/access/types/ApplicationAccessOperations';
 import { type ApplicationGrantRole } from '@/settings/applications/access/types/ApplicationGrantRole';
+import { SETTINGS_ROLE_OBJECT_LEVEL_PERMISSION_TO_ROLE_OBJECT_PERMISSION_MAPPING } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectLevelPermissionToRoleObjectPermissionMapping';
+import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { isDefined } from 'twenty-shared/utils';
 import { type ApplicationPendingPermissions } from '~/generated-metadata/graphql';
 
-export type ApplicationAccessRow = {
+export type ApplicationObjectAccess = ApplicationAccessOperations & {
   objectMetadataId: string;
-  granted: ApplicationAccessValues;
-  requested: ApplicationAccessValues;
 };
 
 export type ApplicationAccess = {
-  allObjects: {
-    granted: ApplicationAccessValues;
-    requested: ApplicationAccessValues;
-  };
-  objects: ApplicationAccessRow[];
+  allObjects: ApplicationAccessOperations;
+  objects: ApplicationObjectAccess[];
 };
-
-const buildValues = (
-  getValue: (column: keyof typeof APPLICATION_ACCESS_COLUMN_KEYS) => boolean,
-): ApplicationAccessValues =>
-  Object.fromEntries(
-    APPLICATION_ACCESS_COLUMNS.map((column) => [column, getValue(column)]),
-  ) as ApplicationAccessValues;
 
 export const getApplicationAccess = ({
   grantRole,
@@ -33,10 +22,19 @@ export const getApplicationAccess = ({
   grantRole: ApplicationGrantRole;
   requestedPermissions: ApplicationPendingPermissions | null | undefined;
 }): ApplicationAccess => {
-  const requestedAllObjects = buildValues(
-    (column) =>
+  const isGrantedOnAllObjects = (
+    operation: (typeof SETTINGS_ROLE_OBJECT_PERMISSION_KEYS)[number],
+  ) =>
+    grantRole[
+      SETTINGS_ROLE_OBJECT_LEVEL_PERMISSION_TO_ROLE_OBJECT_PERMISSION_MAPPING[
+        operation
+      ]
+    ] ?? false;
+
+  const requiredOnAllObjects = SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+    (operation) =>
       requestedPermissions?.recordsPermissions[
-        APPLICATION_ACCESS_COLUMN_KEYS[column].requested
+        APPLICATION_REQUESTED_RECORDS_PERMISSION_BY_OPERATION[operation]
       ] ?? false,
   );
 
@@ -53,11 +51,10 @@ export const getApplicationAccess = ({
 
   return {
     allObjects: {
-      granted: buildValues(
-        (column) =>
-          grantRole[APPLICATION_ACCESS_COLUMN_KEYS[column].role] ?? false,
+      granted: SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+        isGrantedOnAllObjects,
       ),
-      requested: requestedAllObjects,
+      required: requiredOnAllObjects,
     },
     objects: objectMetadataIds.map((objectMetadataId) => {
       const objectPermission = grantRole.objectPermissions?.find(
@@ -72,18 +69,16 @@ export const getApplicationAccess = ({
 
       return {
         objectMetadataId,
-        granted: buildValues(
-          (column) =>
-            objectPermission?.[
-              APPLICATION_ACCESS_COLUMN_KEYS[column].objectPermission
-            ] ??
-            grantRole[APPLICATION_ACCESS_COLUMN_KEYS[column].role] ??
-            false,
+        granted: SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+          (operation) =>
+            objectPermission?.[operation] ?? isGrantedOnAllObjects(operation),
         ),
-        requested: buildValues((column) =>
+        required: SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter((operation) =>
           isDefined(requestedObject)
-            ? requestedObject[APPLICATION_ACCESS_COLUMN_KEYS[column].requested]
-            : requestedAllObjects[column],
+            ? requestedObject[
+                APPLICATION_REQUESTED_RECORDS_PERMISSION_BY_OPERATION[operation]
+              ]
+            : requiredOnAllObjects.includes(operation),
         ),
       };
     }),

@@ -1,31 +1,34 @@
 import { useRefetchOnApplicationOperation } from '@/applications/hooks/useRefetchOnApplicationOperation';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
-import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
+import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions/StyledSettingsSelectGroup';
 import { SettingsApplicationAccessAddObjectDropdown } from '@/settings/applications/access/components/SettingsApplicationAccessAddObjectDropdown';
-import { SettingsApplicationAccessRow } from '@/settings/applications/access/components/SettingsApplicationAccessRow';
-import { APPLICATION_ACCESS_COLUMN_KEYS } from '@/settings/applications/access/constants/ApplicationAccessColumnKeys';
-import { APPLICATION_ACCESS_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessColumns';
-import { APPLICATION_ACCESS_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessTableGridTemplateColumns';
-import { type ApplicationAccessColumn } from '@/settings/applications/access/types/ApplicationAccessColumn';
-import { type ApplicationAccessValues } from '@/settings/applications/access/types/ApplicationAccessValues';
+import { SettingsApplicationAccessObjectRow } from '@/settings/applications/access/components/SettingsApplicationAccessObjectRow';
 import { getApplicationAccess } from '@/settings/applications/access/utils/getApplicationAccess';
-import { toggleApplicationAccessValue } from '@/settings/applications/access/utils/toggleApplicationAccessValue';
+import { getNextApplicationAccessOperations } from '@/settings/applications/access/utils/getNextApplicationAccessOperations';
 import { SettingsApplicationPendingPermissionsSection } from '@/settings/applications/components/SettingsApplicationPendingPermissionsSection';
-import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { SettingsRolePermissionsObjectOperationsSelect } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect';
+import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
+import { SETTINGS_ROLE_OBJECT_LEVEL_PERMISSION_TO_ROLE_OBJECT_PERMISSION_MAPPING } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectLevelPermissionToRoleObjectPermissionMapping';
+import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
+import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
+import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableFooter } from '@/ui/layout/table/components/TableFooter';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { Section } from 'twenty-ui/components/layout';
 import { useToast } from 'twenty-ui/components/feedback';
+import { Section } from 'twenty-ui/components/layout';
 import { IconDatabase } from 'twenty-ui/icon';
+import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 import {
   ApplicationRegistrationSourceType,
@@ -37,10 +40,16 @@ import {
   UpsertApplicationGrantObjectPermissionsDocument,
 } from '~/generated-metadata/graphql';
 
+const ALL_OBJECTS_SELECT_WIDTH = 312;
+
 const StyledContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[8]};
+`;
+
+const StyledOverridesTable = styled.div`
+  margin-top: ${themeCssVariables.spacing[4]};
 `;
 
 type SettingsApplicationAccessTabProps = {
@@ -49,18 +58,24 @@ type SettingsApplicationAccessTabProps = {
 
 const toObjectPermissionInput = (
   objectMetadataId: string,
-  values: Partial<ApplicationAccessValues>,
+  operations?: SettingsRoleObjectPermissionKey[],
 ) => ({
   objectMetadataId,
-  ...Object.fromEntries(
-    APPLICATION_ACCESS_COLUMNS.filter((column) =>
-      isDefined(values[column]),
-    ).map((column) => [
-      APPLICATION_ACCESS_COLUMN_KEYS[column].objectPermission,
-      values[column],
-    ]),
-  ),
+  ...(isDefined(operations)
+    ? Object.fromEntries(
+        SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.map((operation) => [
+          operation,
+          operations.includes(operation),
+        ]),
+      )
+    : {}),
 });
+
+const toReasons = (
+  operations: SettingsRoleObjectPermissionKey[],
+  reason: string,
+): Partial<Record<SettingsRoleObjectPermissionKey, string>> =>
+  Object.fromEntries(operations.map((operation) => [operation, reason]));
 
 export const SettingsApplicationAccessTab = ({
   application,
@@ -132,9 +147,17 @@ export const SettingsApplicationAccessTab = ({
     ]),
   );
 
-  const rows = access.objects.filter(({ objectMetadataId }) =>
-    objectMetadataItemById.has(objectMetadataId),
-  );
+  const rows = access.objects
+    .filter(({ objectMetadataId }) =>
+      objectMetadataItemById.has(objectMetadataId),
+    )
+    .sort((first, second) =>
+      (
+        objectMetadataItemById.get(first.objectMetadataId)?.labelPlural ?? ''
+      ).localeCompare(
+        objectMetadataItemById.get(second.objectMetadataId)?.labelPlural ?? '',
+      ),
+    );
 
   const addableObjectMetadataItems = objectMetadataItemsThatCanHavePermission
     .filter(
@@ -153,53 +176,56 @@ export const SettingsApplicationAccessTab = ({
     }
   };
 
-  const saveObjectPermissions = (
-    changedObjectMetadataId: string | undefined,
-    changedValues: Partial<ApplicationAccessValues> | undefined,
-    removedObjectMetadataId?: string,
-  ) =>
-    runSave(() =>
+  // The role API replaces the role's whole object list, so untouched rows are sent back as they are
+  const saveObjectPermissions = ({
+    changedObjectMetadataId,
+    operations,
+    removedObjectMetadataId,
+  }: {
+    changedObjectMetadataId?: string;
+    operations?: SettingsRoleObjectPermissionKey[];
+    removedObjectMetadataId?: string;
+  }) => {
+    const existingObjectMetadataIds = (grantRole.objectPermissions ?? []).map(
+      ({ objectMetadataId }) => objectMetadataId,
+    );
+
+    return runSave(() =>
       upsertObjectPermissions({
         variables: {
           upsertObjectPermissionsInput: {
             roleId: grantRoleId,
             objectPermissions: [
-              ...(grantRole.objectPermissions ?? [])
-                .filter(
-                  ({ objectMetadataId }) =>
-                    objectMetadataId !== removedObjectMetadataId,
-                )
-                .map(({ objectMetadataId }) =>
-                  toObjectPermissionInput(
-                    objectMetadataId,
-                    objectMetadataId === changedObjectMetadataId
-                      ? (changedValues ?? {})
-                      : {},
-                  ),
-                ),
+              ...existingObjectMetadataIds,
               ...(isDefined(changedObjectMetadataId) &&
-              !(grantRole.objectPermissions ?? []).some(
-                ({ objectMetadataId }) =>
-                  objectMetadataId === changedObjectMetadataId,
-              )
-                ? [
-                    toObjectPermissionInput(
-                      changedObjectMetadataId,
-                      changedValues ?? {},
-                    ),
-                  ]
+              !existingObjectMetadataIds.includes(changedObjectMetadataId)
+                ? [changedObjectMetadataId]
                 : []),
-            ],
+            ]
+              .filter(
+                (objectMetadataId) =>
+                  objectMetadataId !== removedObjectMetadataId,
+              )
+              .map((objectMetadataId) =>
+                toObjectPermissionInput(
+                  objectMetadataId,
+                  objectMetadataId === changedObjectMetadataId
+                    ? operations
+                    : undefined,
+                ),
+              ),
           },
         },
       }),
     );
+  };
 
-  const handleAllObjectsToggle = (column: ApplicationAccessColumn) => {
-    const next = toggleApplicationAccessValue({
-      values: access.allObjects.granted,
-      requested: access.allObjects.requested,
-      column,
+  const handleAllObjectsChange = (
+    nextOperations: SettingsRoleObjectPermissionKey[],
+  ) => {
+    const operations = getNextApplicationAccessOperations({
+      access: access.allObjects,
+      nextOperations,
     });
 
     void runSave(() =>
@@ -208,9 +234,11 @@ export const SettingsApplicationAccessTab = ({
           updateRoleInput: {
             id: grantRoleId,
             update: Object.fromEntries(
-              APPLICATION_ACCESS_COLUMNS.map((accessColumn) => [
-                APPLICATION_ACCESS_COLUMN_KEYS[accessColumn].role,
-                next[accessColumn],
+              SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.map((operation) => [
+                SETTINGS_ROLE_OBJECT_LEVEL_PERMISSION_TO_ROLE_OBJECT_PERMISSION_MAPPING[
+                  operation
+                ],
+                operations.includes(operation),
               ]),
             ),
           },
@@ -219,24 +247,15 @@ export const SettingsApplicationAccessTab = ({
     );
   };
 
-  const handleObjectToggle = (
-    objectMetadataId: string,
-    granted: ApplicationAccessValues,
-    requested: ApplicationAccessValues,
-    column: ApplicationAccessColumn,
-  ) => {
-    const next = toggleApplicationAccessValue({
-      values: granted,
-      requested,
-      column,
+  const handleAddObject = (objectMetadataItem: EnrichedObjectMetadataItem) =>
+    void saveObjectPermissions({
+      changedObjectMetadataId: objectMetadataItem.id,
+      operations: ['canReadObjectRecords'],
     });
 
-    void saveObjectPermissions(objectMetadataId, next);
-  };
-
-  const handleAddObject = (objectMetadataItem: EnrichedObjectMetadataItem) => {
-    void saveObjectPermissions(objectMetadataItem.id, { read: true });
-  };
+  const allObjectsPendingOperations = access.allObjects.required.filter(
+    (operation) => !access.allObjects.granted.includes(operation),
+  );
 
   return (
     <StyledContainer>
@@ -250,84 +269,91 @@ export const SettingsApplicationAccessTab = ({
         )}
       <Section.Root>
         <Section.Header
-          title={t`Records`}
-          description={t`What this app can do with records. What the app asks for stays on; you can give it more.`}
+          title={t`Objects`}
+          description={t`What this app can do with records. What it asks for stays on; you can give it more.`}
         />
-        <Table>
-          <TableRow
-            gridTemplateColumns={APPLICATION_ACCESS_TABLE_GRID_TEMPLATE_COLUMNS}
-          >
-            <TableHeader>{t`Object`}</TableHeader>
-            <TableHeader align="center">{t`Read`}</TableHeader>
-            <TableHeader align="center">{t`Create`}</TableHeader>
-            <TableHeader align="center">{t`Update`}</TableHeader>
-            <TableHeader align="center">{t`Delete`}</TableHeader>
-            <TableHeader align="center">{t`Destroy`}</TableHeader>
-            <TableHeader />
-          </TableRow>
-          <TableBody>
-            <SettingsApplicationAccessRow
-              icon={
-                <IconDatabase
-                  size={themeCssVariables.icon.size.md}
-                  stroke={themeCssVariables.icon.stroke.sm}
-                />
-              }
-              label={t`All objects`}
-              granted={access.allObjects.granted}
-              requested={access.allObjects.requested}
-              isEditable={isEditable}
-              onToggle={handleAllObjectsToggle}
-            />
-            {rows.map(({ objectMetadataId, granted, requested }) => {
-              const objectMetadataItem =
-                objectMetadataItemById.get(objectMetadataId);
+        <StyledSettingsSelectGroup controlWidth={ALL_OBJECTS_SELECT_WIDTH}>
+          <Card.Root>
+            <SettingsOptionCardContentSelect
+              Icon={IconDatabase}
+              title={t`All objects`}
+              description={t`Applies to all objects before overrides`}
+            >
+              <SettingsRolePermissionsObjectOperationsSelect
+                dropdownId={`settings-application-access-all-objects-${application.id}`}
+                selectedOperations={access.allObjects.granted}
+                onChange={handleAllObjectsChange}
+                disabled={!isEditable}
+                requiredOperationReasons={toReasons(
+                  access.allObjects.required.filter((operation) =>
+                    access.allObjects.granted.includes(operation),
+                  ),
+                  t`Requested by the app`,
+                )}
+                disabledOperationReasons={toReasons(
+                  allObjectsPendingOperations,
+                  t`Waiting for an admin to approve`,
+                )}
+              />
+            </SettingsOptionCardContentSelect>
+          </Card.Root>
+        </StyledSettingsSelectGroup>
+        <StyledOverridesTable>
+          <Table>
+            <TableRow
+              gridTemplateColumns={OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS}
+            >
+              <TableHeader>{t`Overrides`}</TableHeader>
+              <TableHeader>{t`Access`}</TableHeader>
+              <TableHeader />
+            </TableRow>
+            <TableBody>
+              {rows.length > 0 ? (
+                rows.map(({ objectMetadataId, granted, required }) => {
+                  const objectMetadataItem =
+                    objectMetadataItemById.get(objectMetadataId);
 
-              if (!isDefined(objectMetadataItem)) {
-                return null;
-              }
+                  if (!isDefined(objectMetadataItem)) {
+                    return null;
+                  }
 
-              return (
-                <SettingsApplicationAccessRow
-                  key={objectMetadataId}
-                  icon={
-                    <ObjectMetadataIcon
+                  return (
+                    <SettingsApplicationAccessObjectRow
+                      key={objectMetadataId}
                       objectMetadataItem={objectMetadataItem}
+                      access={{ granted, required }}
+                      isEditable={isEditable}
+                      onChange={(operations) =>
+                        void saveObjectPermissions({
+                          changedObjectMetadataId: objectMetadataId,
+                          operations,
+                        })
+                      }
+                      onRemove={() =>
+                        void saveObjectPermissions({
+                          removedObjectMetadataId: objectMetadataId,
+                        })
+                      }
                     />
-                  }
-                  label={objectMetadataItem.labelPlural}
-                  granted={granted}
-                  requested={requested}
-                  isEditable={isEditable}
-                  onToggle={(column) =>
-                    handleObjectToggle(
-                      objectMetadataId,
-                      granted,
-                      requested,
-                      column,
-                    )
-                  }
-                  onRemove={() =>
-                    void saveObjectPermissions(
-                      undefined,
-                      undefined,
-                      objectMetadataId,
-                    )
-                  }
-                />
-              );
-            })}
-          </TableBody>
-        </Table>
-        {isEditable && (
-          <TableFooter>
-            <SettingsApplicationAccessAddObjectDropdown
-              applicationId={application.id}
-              objectMetadataItems={addableObjectMetadataItems}
-              onAdd={handleAddObject}
-            />
-          </TableFooter>
-        )}
+                  );
+                })
+              ) : (
+                <TableCell color={themeCssVariables.font.color.tertiary}>
+                  {t`Every object follows the all objects access.`}
+                </TableCell>
+              )}
+            </TableBody>
+          </Table>
+          {isEditable && (
+            <TableFooter>
+              <SettingsApplicationAccessAddObjectDropdown
+                applicationId={application.id}
+                objectMetadataItems={addableObjectMetadataItems}
+                onAdd={handleAddObject}
+              />
+            </TableFooter>
+          )}
+        </StyledOverridesTable>
       </Section.Root>
     </StyledContainer>
   );

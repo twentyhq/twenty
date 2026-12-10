@@ -1,13 +1,5 @@
 import { getApplicationAccess } from '@/settings/applications/access/utils/getApplicationAccess';
-import { toggleApplicationAccessValue } from '@/settings/applications/access/utils/toggleApplicationAccessValue';
-
-const NONE = {
-  read: false,
-  create: false,
-  update: false,
-  softDelete: false,
-  destroy: false,
-};
+import { getNextApplicationAccessOperations } from '@/settings/applications/access/utils/getNextApplicationAccessOperations';
 
 const NO_RECORDS_PERMISSIONS = {
   canReadAllRecords: false,
@@ -69,40 +61,53 @@ describe('getApplicationAccess', () => {
   it('tells what the app asked for from what the admin added', () => {
     const access = getApplicationAccess({ grantRole, requestedPermissions });
 
-    expect(access.allObjects).toEqual({ granted: NONE, requested: NONE });
+    expect(access.allObjects).toEqual({ granted: [], required: [] });
     expect(access.objects).toEqual([
       {
         objectMetadataId: 'person-id',
-        granted: { ...NONE, read: true, update: true },
-        requested: { ...NONE, read: true },
+        granted: ['canReadObjectRecords', 'canUpdateObjectRecords'],
+        required: ['canReadObjectRecords'],
       },
       {
         objectMetadataId: 'pet-id',
-        granted: { ...NONE, read: true, create: true },
-        requested: NONE,
+        granted: ['canReadObjectRecords'],
+        required: [],
       },
     ]);
   });
 });
 
-describe('toggleApplicationAccessValue', () => {
+describe('getNextApplicationAccessOperations', () => {
   it('turns read on with any other action', () => {
     expect(
-      toggleApplicationAccessValue({
-        values: NONE,
-        requested: NONE,
-        column: 'update',
+      getNextApplicationAccessOperations({
+        access: { granted: [], required: [] },
+        nextOperations: ['canUpdateObjectRecords'],
       }),
-    ).toEqual({ ...NONE, read: true, update: true });
+    ).toEqual(['canReadObjectRecords', 'canUpdateObjectRecords']);
   });
 
-  it('turning read off keeps only what the app asks for', () => {
+  it('keeps what the app asks for when read is turned off', () => {
     expect(
-      toggleApplicationAccessValue({
-        values: { ...NONE, read: true, update: true },
-        requested: NONE,
-        column: 'read',
+      getNextApplicationAccessOperations({
+        access: {
+          granted: ['canReadObjectRecords', 'canUpdateObjectRecords'],
+          required: ['canReadObjectRecords'],
+        },
+        nextOperations: ['canUpdateObjectRecords'],
       }),
-    ).toEqual(NONE);
+    ).toEqual(['canReadObjectRecords']);
+  });
+
+  it('does not grant a pending action', () => {
+    expect(
+      getNextApplicationAccessOperations({
+        access: {
+          granted: ['canReadObjectRecords'],
+          required: ['canReadObjectRecords', 'canDestroyObjectRecords'],
+        },
+        nextOperations: ['canReadObjectRecords', 'canSoftDeleteObjectRecords'],
+      }),
+    ).toEqual(['canReadObjectRecords', 'canSoftDeleteObjectRecords']);
   });
 });

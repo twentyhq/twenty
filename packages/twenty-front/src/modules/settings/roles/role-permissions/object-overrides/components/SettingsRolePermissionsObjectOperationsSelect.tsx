@@ -21,6 +21,9 @@ type SettingsRolePermissionsObjectOperationsSelectProps = {
   disabledOperationReasons?: Partial<
     Record<SettingsRoleObjectPermissionKey, string>
   >;
+  requiredOperationReasons?: Partial<
+    Record<SettingsRoleObjectPermissionKey, string>
+  >;
 };
 
 export const SettingsRolePermissionsObjectOperationsSelect = ({
@@ -29,6 +32,7 @@ export const SettingsRolePermissionsObjectOperationsSelect = ({
   onChange,
   disabled = false,
   disabledOperationReasons = {},
+  requiredOperationReasons = {},
 }: SettingsRolePermissionsObjectOperationsSelectProps) => {
   const { t } = useLingui();
 
@@ -36,8 +40,15 @@ export const SettingsRolePermissionsObjectOperationsSelect = ({
     (operation) => isDefined(disabledOperationReasons[operation]),
   );
 
-  const enabledSelectedOperations = selectedOperations.filter(
-    (operation) => !disabledOperations.includes(operation),
+  const requiredOperations = SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+    (operation) => isDefined(requiredOperationReasons[operation]),
+  );
+
+  const enabledSelectedOperations = SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+    (operation) =>
+      !disabledOperations.includes(operation) &&
+      (selectedOperations.includes(operation) ||
+        requiredOperations.includes(operation)),
   );
 
   const { label, Icon } = getObjectOperationsSummary({
@@ -76,13 +87,17 @@ export const SettingsRolePermissionsObjectOperationsSelect = ({
           value={enabledSelectedOperations}
           onValueChange={(nextSelectedValues) =>
             onChange(
-              getObjectOperationsWithReadDependency({
-                previousOperations: enabledSelectedOperations,
-                disabledOperations,
-                nextOperations: SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
-                  (key) => nextSelectedValues.includes(key),
-                ),
-              }),
+              SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+                (key) =>
+                  requiredOperations.includes(key) ||
+                  getObjectOperationsWithReadDependency({
+                    previousOperations: enabledSelectedOperations,
+                    disabledOperations,
+                    nextOperations: SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
+                      (operation) => nextSelectedValues.includes(operation),
+                    ),
+                  }).includes(key),
+              ),
             )
           }
         >
@@ -91,8 +106,13 @@ export const SettingsRolePermissionsObjectOperationsSelect = ({
               <Dropdown.OptionItem
                 key={key}
                 value={key}
-                disabled={disabledOperations.includes(key)}
-                description={disabledOperationReasons[key]}
+                disabled={
+                  disabledOperations.includes(key) ||
+                  requiredOperations.includes(key)
+                }
+                description={
+                  disabledOperationReasons[key] ?? requiredOperationReasons[key]
+                }
                 startIcon={
                   <SelectOptionIcon
                     Icon={SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[key].Icon}
