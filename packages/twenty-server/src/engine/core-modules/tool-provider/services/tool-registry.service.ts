@@ -20,6 +20,7 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
+import { buildUnknownToolArgumentsOutput } from 'src/engine/core-modules/tool-provider/utils/build-unknown-tool-arguments-output.util';
 import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
@@ -154,6 +155,16 @@ export class ToolRegistryService {
       const executeFn = async (
         args: Record<string, unknown>,
       ): Promise<ToolOutput> => {
+        const unknownArgumentsOutput = buildUnknownToolArgumentsOutput({
+          toolName: descriptor.name,
+          inputSchema: schema,
+          args,
+        });
+
+        if (isDefined(unknownArgumentsOutput)) {
+          return unknownArgumentsOutput;
+        }
+
         const result = await this.toolExecutorService.dispatch(
           descriptor,
           args,
@@ -336,6 +347,21 @@ export class ToolRegistryService {
             message: `Tool "${toolName}" not found`,
             error: `Tool "${toolName}" not found.${suggestionHint} Pass your best candidate name to learn_tools to confirm it before executing.`,
           };
+        }
+
+        const inputSchemas = await this.resolveSchemas({
+          toolNames: [toolName],
+          context,
+          precomputedCatalog: index,
+        });
+        const unknownArgumentsOutput = buildUnknownToolArgumentsOutput({
+          toolName,
+          inputSchema: inputSchemas.get(toolName),
+          args,
+        });
+
+        if (isDefined(unknownArgumentsOutput)) {
+          return unknownArgumentsOutput;
         }
 
         return this.executeCatalogEntry({ entry, args, context, options });
