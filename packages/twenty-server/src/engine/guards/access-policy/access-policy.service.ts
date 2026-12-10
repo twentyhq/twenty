@@ -95,7 +95,7 @@ export class AccessPolicyService {
       return { status: 'closedToCaller' };
     }
 
-    const isGrantedByPermissionFlag = await Promise.all(
+    const permissionFlagGrants = await Promise.all(
       accessPolicy.requiredPermissionFlags.map((permissionFlag) =>
         this.settingPermissionsService.hasPermissionFlag({
           authContext,
@@ -104,7 +104,7 @@ export class AccessPolicyService {
       ),
     );
     const missingPermissionFlags = accessPolicy.requiredPermissionFlags.filter(
-      (_, index) => !isGrantedByPermissionFlag[index],
+      (_, index) => !permissionFlagGrants[index],
     );
 
     return missingPermissionFlags.length === 0
