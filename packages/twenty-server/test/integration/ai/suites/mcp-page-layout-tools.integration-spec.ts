@@ -1,5 +1,4 @@
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
-import { createOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/create-one-page-layout-tab.util';
 import { destroyOnePageLayoutTab } from 'test/integration/metadata/suites/page-layout-tab/utils/destroy-one-page-layout-tab.util';
 import { createOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/create-one-page-layout-widget.util';
 import { destroyOnePageLayoutWidget } from 'test/integration/metadata/suites/page-layout-widget/utils/destroy-one-page-layout-widget.util';
@@ -31,6 +30,7 @@ import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
 import { type GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
+import { type ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
 import { type UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -45,12 +45,9 @@ type UpdateWidgetViewSettings = Omit<
   'id'
 >;
 
-type ListedRecordPageLayout = {
-  id: string;
-  tabs: {
-    widgets: { id: string; layout: string | null; fieldName: string | null }[];
-  }[];
-};
+type ListRecordPageLayoutsResult = NonNullable<
+  Awaited<ReturnType<ListRecordPageLayoutsTool['execute']>>['result']
+>;
 
 const runPageLayoutTool = async <TResult>({
   toolName,
@@ -166,12 +163,15 @@ describe('MCP page layout tools (integration)', () => {
 
     pageLayoutId = layoutData.createPageLayout.id;
 
-    const { data: tabData } = await createOnePageLayoutTab({
-      expectToFail: false,
-      input: { title: `${NAME_PREFIX} tab`, pageLayoutId },
+    const gridTab = await runPageLayoutTool<{ pageLayoutTabId: string }>({
+      toolName: 'create_page_layout_tab',
+      toolArguments: {
+        title: `${NAME_PREFIX} tab`,
+        pageLayoutId,
+        layoutMode: PageLayoutTabLayoutMode.GRID,
+      },
     });
-
-    pageLayoutTabId = tabData.createPageLayoutTab.id;
+    pageLayoutTabId = gridTab.pageLayoutTabId;
 
     const { data: viewData } = await createOneView({
       expectToFail: false,
@@ -243,10 +243,57 @@ describe('MCP page layout tools (integration)', () => {
     });
   });
 
-  it('should list each widget with its layout and field', async () => {
-    const { layouts } = await runPageLayoutTool<{
-      layouts: ListedRecordPageLayout[];
+  it('places a widget by list index on a new record-page tab', async () => {
+    const tab = await runPageLayoutTool<{
+      pageLayoutTabId: string;
+      layoutMode: PageLayoutTabLayoutMode;
     }>({
+      toolName: 'create_page_layout_tab',
+      toolArguments: { pageLayoutId, title: `${NAME_PREFIX} details` },
+    });
+    let widgetId: string | undefined;
+    try {
+      expect(tab.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
+      const position = { layoutMode: tab.layoutMode, index: 0 };
+      const widget = await runPageLayoutTool<{ widgetId: string }>({
+        toolName: 'create_page_layout_widget',
+        toolArguments: {
+          pageLayoutTabId: tab.pageLayoutTabId,
+          title: 'Company name',
+          type: WidgetType.FIELD,
+          configuration: {
+            configurationType: WidgetConfigurationType.FIELD,
+            fieldName: 'name',
+            fieldDisplayMode: FieldDisplayMode.FIELD,
+          },
+          position,
+        },
+      });
+      widgetId = widget.widgetId;
+      expect(
+        await runPageLayoutTool<GetPageLayoutWidgetResult>({
+          toolName: 'get_page_layout_widget',
+          toolArguments: { id: widgetId },
+        }),
+      ).toMatchObject({
+        widget: { pageLayoutTabId: tab.pageLayoutTabId, position },
+      });
+    } finally {
+      if (isDefined(widgetId)) {
+        await destroyOnePageLayoutWidget({
+          expectToFail: false,
+          input: { id: widgetId },
+        });
+      }
+      await destroyOnePageLayoutTab({
+        expectToFail: false,
+        input: { id: tab.pageLayoutTabId },
+      });
+    }
+  });
+
+  it('should list each widget with its layout and field', async () => {
+    const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
       toolName: 'list_record_page_layouts',
       toolArguments: { objectName: 'company' },
     });
@@ -271,6 +318,36 @@ describe('MCP page layout tools (integration)', () => {
     );
     expect(listedWidgets?.map(({ id }) => id)).not.toContain(inactiveWidgetId);
   });
+
+  it('renames a populated tab and changes only its icon through MCP', async () => {
+    const readTab = async () => {
+      const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
+        toolName: 'list_record_page_layouts',
+        toolArguments: { objectName: 'company' },
+      });
+      const tab = layouts
+        .find(({ id }) => id === pageLayoutId)
+        ?.tabs.find(({ id }) => id === pageLayoutTabId);
+      jestExpectToBeDefined(tab);
+      return tab;
+    };
+
+    const before = await readTab();
+    expect(before.widgets.map(({ id }) => id)).toContain(cardWidgetId);
+    const title = 'Company overview';
+    const icon = 'IconBuilding';
+    await runPageLayoutTool({
+      toolName: 'update_page_layout_tab',
+      toolArguments: { id: pageLayoutTabId, title },
+    });
+    await runPageLayoutTool({
+      toolName: 'update_page_layout_tab',
+      toolArguments: { id: pageLayoutTabId, icon },
+    });
+
+    expect(await readTab()).toEqual({ ...before, title, icon });
+  });
+
   it('reads the widget and returns a view ID the view tools can inspect', async () => {
     const { widget, view } = await runPageLayoutTool<GetPageLayoutWidgetResult>(
       {

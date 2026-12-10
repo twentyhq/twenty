@@ -17,7 +17,7 @@ import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/ut
 import { buildToolInputJsonSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/build-tool-input-json-schema-or-throw.util';
 import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
 import { toStrictToolInputSchema } from 'src/engine/core-modules/tool-provider/utils/to-strict-tool-input-schema.util';
-import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
+import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
 
@@ -90,6 +90,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
             icon,
             isDestructive,
             isReadOnly,
+            approval,
             isOpenWorld,
           },
           inputJsonSchema,
@@ -103,6 +104,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
             ...(isDefined(icon) && { icon }),
             ...(isDestructive && { isDestructive }),
             ...(isReadOnly && { isReadOnly }),
+            ...(isDefined(approval) && { approval }),
             ...(isOpenWorld && { isOpenWorld }),
           };
 
@@ -154,6 +156,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
   private async isToolAvailableToCaller({
     definedTool: {
       options: { accessPolicy },
+      tool,
     },
     context,
     featureFlagsMap,
@@ -162,11 +165,17 @@ export class DefinedToolRegistryService implements OnModuleInit {
     context: ToolContext;
     featureFlagsMap: FeatureFlagMap;
   }): Promise<boolean> {
-    return this.accessPolicyService.isToolAccessPolicySatisfied({
-      accessPolicy,
-      authContext: context.authContext,
-      featureFlagsMap,
-    });
+    const isAccessPolicySatisfied =
+      await this.accessPolicyService.isToolAccessPolicySatisfied({
+        accessPolicy,
+        authContext: context.authContext,
+        featureFlagsMap,
+      });
+
+    return (
+      isAccessPolicySatisfied &&
+      ((await tool.isAvailableToCaller?.(context)) ?? true)
+    );
   }
 
   private register(options: DefineToolOptions, instance: unknown): void {

@@ -6,10 +6,12 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { getActiveFieldMetadataItems } from '@/object-metadata/utils/getActiveFieldMetadataItems';
 import { objectMetadataItemSchema } from '@/object-metadata/validation-schemas/objectMetadataItemSchema';
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
+import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
+import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions/StyledSettingsSelectGroup';
+import { SETTINGS_ROW_CONTROL_WIDTH } from '@/settings/constants/SettingsRowControlWidth';
 import { Select } from '@/ui/input/components/Select';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { styled } from '@linaria/react';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -17,10 +19,10 @@ import {
   isLabelIdentifierFieldMetadataTypes,
   isSearchableFieldType,
 } from 'twenty-shared/utils';
-import { IconCircleOff, IconPlus } from 'twenty-ui/icon';
+import { IconCircleOff, IconPhoto, IconPlus, IconTag } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { type SelectOption } from 'twenty-ui/primitives/input';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { Card } from 'twenty-ui/primitives/surfaces';
 import { type z } from 'zod';
 import { useLingui } from '@lingui/react/macro';
 
@@ -42,11 +44,6 @@ const LABEL_IDENTIFIER_FIELD_METADATA_ID: SettingsDataModelObjectIdentifiers =
   'labelIdentifierFieldMetadataId';
 const IMAGE_IDENTIFIER_FIELD_METADATA_ID: SettingsDataModelObjectIdentifiers =
   'imageIdentifierFieldMetadataId';
-
-const StyledContainer = styled.div`
-  display: flex;
-  gap: ${themeCssVariables.spacing[4]};
-`;
 
 export const SettingsDataModelObjectIdentifiersForm = ({
   objectMetadataItem,
@@ -130,57 +127,86 @@ export const SettingsDataModelObjectIdentifiersForm = ({
   const navigate = useNavigate();
 
   return (
-    <StyledContainer>
-      {[
-        {
-          label: t`Record label`,
-          fieldName: LABEL_IDENTIFIER_FIELD_METADATA_ID,
-          options: labelIdentifierFieldOptions,
-          defaultValue: objectMetadataItem.labelIdentifierFieldMetadataId,
-          disabled: !isCustomObject || readonly,
-        },
-        {
-          label: t`Record image`,
-          fieldName: IMAGE_IDENTIFIER_FIELD_METADATA_ID,
-          options: imageIdentifierFieldOptions,
-          defaultValue: objectMetadataItem.imageIdentifierFieldMetadataId,
-          disabled: readonly,
-        },
-      ].map(({ fieldName, label, options, defaultValue, disabled }) => (
-        <Controller
-          key={fieldName}
-          name={fieldName}
-          control={formConfig.control}
-          defaultValue={defaultValue}
-          render={({ field: { onChange, value } }) => (
-            <Select
-              label={label}
-              fullWidth
-              dropdownId={`${fieldName}-select`}
-              emptyOption={emptyOption}
-              options={options}
-              value={value}
-              withSearchInput={label === t`Record label`}
-              disabled={disabled}
-              callToActionButton={
-                label === t`Record label`
-                  ? {
-                      text: t`Create Text Field`,
-                      Icon: IconPlus,
-                      onClick: () => {
-                        navigate('./new-field/select');
-                      },
+    <StyledSettingsSelectGroup controlWidth={SETTINGS_ROW_CONTROL_WIDTH}>
+      <Card.Root>
+        {[
+          {
+            label: t`Record label`,
+            description: t`Field shown as the name of each record`,
+            Icon: IconTag,
+            fieldName: LABEL_IDENTIFIER_FIELD_METADATA_ID,
+            options: labelIdentifierFieldOptions,
+            defaultValue: objectMetadataItem.labelIdentifierFieldMetadataId,
+            disabled: !isCustomObject || readonly,
+          },
+          {
+            label: t`Record image`,
+            description: t`Field shown as the picture of each record`,
+            Icon: IconPhoto,
+            fieldName: IMAGE_IDENTIFIER_FIELD_METADATA_ID,
+            options: imageIdentifierFieldOptions,
+            defaultValue: objectMetadataItem.imageIdentifierFieldMetadataId,
+            disabled: readonly,
+          },
+        ].map(
+          (
+            {
+              fieldName,
+              label,
+              description,
+              Icon,
+              options,
+              defaultValue,
+              disabled,
+            },
+            index,
+          ) => (
+            <SettingsOptionCardContentSelect
+              key={fieldName}
+              Icon={Icon}
+              title={label}
+              description={description}
+              divider={index === 0}
+            >
+              <Controller
+                key={fieldName}
+                name={fieldName}
+                control={formConfig.control}
+                defaultValue={defaultValue}
+                render={({ field: { onChange, value } }) => (
+                  <Select
+                    ariaLabel={label}
+                    dropdownWidthAuto
+                    fullWidth
+                    selectSizeVariant="small"
+                    dropdownId={`${fieldName}-select`}
+                    emptyOption={emptyOption}
+                    options={options}
+                    value={value}
+                    withSearchInput={label === t`Record label`}
+                    disabled={disabled}
+                    callToActionButton={
+                      label === t`Record label`
+                        ? {
+                            text: t`Create Text Field`,
+                            Icon: IconPlus,
+                            onClick: () => {
+                              navigate('./new-field/select');
+                            },
+                          }
+                        : undefined
                     }
-                  : undefined
-              }
-              onChange={(newValue) => {
-                onChange(newValue);
-                formConfig.handleSubmit(handleSave)();
-              }}
-            />
-          )}
-        />
-      ))}
-    </StyledContainer>
+                    onChange={(newValue) => {
+                      onChange(newValue);
+                      formConfig.handleSubmit(handleSave)();
+                    }}
+                  />
+                )}
+              />
+            </SettingsOptionCardContentSelect>
+          ),
+        )}
+      </Card.Root>
+    </StyledSettingsSelectGroup>
   );
 };

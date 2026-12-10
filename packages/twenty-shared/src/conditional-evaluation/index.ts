@@ -7,6 +7,7 @@
  *                              |___/
  */
 
+export { COMMAND_MENU_ITEM_CONDITIONAL_EVALUATION_CONFIGURATION } from './common/constants/CommandMenuItemConditionalEvaluationConfiguration';
 export { CONDITIONAL_EVALUATION_CONFIGURATION_BY_METADATA_NAME } from './common/constants/ConditionalEvaluationConfigurationByMetadataName';
 export { CONDITIONAL_EVALUATION_DEVICES } from './common/constants/ConditionalEvaluationDevices';
 export { CONDITIONAL_EVALUATION_FUNCTIONS } from './common/constants/ConditionalEvaluationFunctions';
