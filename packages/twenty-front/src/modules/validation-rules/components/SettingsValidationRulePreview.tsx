@@ -1,5 +1,4 @@
 import { styled } from '@linaria/react';
-import { isNonEmptyString } from '@sniptt/guards';
 import { useLingui } from '@lingui/react/macro';
 import { Fragment, type ReactNode, useState } from 'react';
 import { EXPRESSION_NOW_VARIABLE_NAME } from 'twenty-shared/constants';
@@ -11,7 +10,6 @@ import {
   isDefined,
   parseExpression,
 } from 'twenty-shared/utils';
-import { InlineBanner } from 'twenty-ui/components/feedback';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -113,16 +111,11 @@ const StyledMuted = styled.div`
   color: ${themeCssVariables.font.color.light};
 `;
 
-const StyledErrorMessage = styled.div`
-  margin-top: ${themeCssVariables.spacing[3]};
-`;
-
 type SettingsValidationRulePreviewProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   expression: string;
-  message: string;
   content: ReactNode;
 };
 
@@ -131,7 +124,6 @@ export const SettingsValidationRulePreview = ({
   fields,
   editorFields,
   expression,
-  message,
   content,
 }: SettingsValidationRulePreviewProps) => {
   const { t } = useLingui();
@@ -238,10 +230,6 @@ export const SettingsValidationRulePreview = ({
         now: new Date().toISOString(),
       })
     : undefined;
-
-  const trimmedMessage = message.trim();
-  const isErrorMessageVisible =
-    evaluationResult?.status === 'failed' && isNonEmptyString(trimmedMessage);
 
   const renderStatus = () => {
     if (!isDefined(evaluationResult)) {
@@ -358,13 +346,6 @@ export const SettingsValidationRulePreview = ({
             <StyledFieldValues>{referencedFieldValueRows}</StyledFieldValues>
           ) : (
             placeholderFieldValues
-          )}
-          {isErrorMessageVisible && (
-            <StyledErrorMessage>
-              <InlineBanner status="error" embedded>
-                {trimmedMessage}
-              </InlineBanner>
-            </StyledErrorMessage>
           )}
         </SettingsDataModelPreviewMiniCard>
       }

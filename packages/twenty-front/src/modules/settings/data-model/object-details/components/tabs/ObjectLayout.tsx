@@ -32,7 +32,7 @@ import { useNavigateApp } from '~/hooks/useNavigateApp';
 const StyledContentContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[10]};
+  gap: ${themeCssVariables.spacing[8]};
 `;
 
 const RESET_PAGE_LAYOUT_MODAL_ID = 'reset-page-layout-to-default-modal';

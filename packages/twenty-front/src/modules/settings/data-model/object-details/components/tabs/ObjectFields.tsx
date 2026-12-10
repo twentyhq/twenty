@@ -28,7 +28,7 @@ const StyledButtonContainer = styled.div`
 const StyledContentContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[10]};
+  gap: ${themeCssVariables.spacing[8]};
 `;
 
 const FIELDS_TAB =

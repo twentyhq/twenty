@@ -14,7 +14,7 @@ const StyledErrorMessage = styled.div`
 const StyledContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[10]};
+  gap: ${themeCssVariables.spacing[8]};
 `;
 
 export const SettingsAdminConnectedAccountHealthStatus = () => {
