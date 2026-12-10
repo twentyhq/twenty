@@ -10,7 +10,6 @@ import { TELEGRAM_NOT_CONNECTED_TEXT } from 'src/logic-functions/constants/teleg
 import { telegramUpdateHandler } from 'src/logic-functions/telegram-update-handler';
 import { telegramUpdatesResolverHandler } from 'src/logic-functions/telegram-updates-resolver';
 import { type TelegramUpdate } from 'src/logic-functions/types/telegram-update.type';
-import { type TelegramUser } from 'src/logic-functions/types/telegram-user.type';
 import { type TelegramUpdatesDispatchPayload } from 'src/logic-functions/types/telegram-updates-dispatch-payload.type';
 
 const { kvHolder, clientHolder, connectionsHolder } = vi.hoisted(() => {
@@ -59,15 +58,12 @@ const WEBHOOK_SECRET = 'webhook-secret';
 const TELEGRAM_USER = { id: 42, first_name: 'Ada', last_name: 'Lovelace' };
 const NOW = new Date('2026-11-24T10:00:00.000Z');
 
-const buildMessageUpdate = (
-  text: string,
-  user: TelegramUser = TELEGRAM_USER,
-): TelegramUpdate => ({
+const buildMessageUpdate = (text: string): TelegramUpdate => ({
   update_id: 1,
   message: {
     message_id: 1,
-    chat: { id: user.id, type: 'private' },
-    from: user,
+    chat: { id: TELEGRAM_USER.id, type: 'private' },
+    from: TELEGRAM_USER,
     text,
   },
 });
