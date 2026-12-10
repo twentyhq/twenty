@@ -27,6 +27,10 @@ import {
 const PAGE_LAYOUT_ID = 'dashboard';
 const CHART_ID = 'pipeline-chart';
 
+const FIELD_METADATA_ITEMS = [
+  { id: 'close-date', type: FieldMetadataType.DATE, isActive: true },
+];
+
 const pageLayout: PageLayout = {
   ...makeDraft([]),
   id: PAGE_LAYOUT_ID,
@@ -113,17 +117,17 @@ const renderChartRecordFilters = ({
     () =>
       useDashboardChartRecordFilters({
         widgetId: CHART_ID,
-        fieldMetadataItems: [
-          { id: 'close-date', type: FieldMetadataType.DATE, isActive: true },
-        ],
+        fieldMetadataItems: FIELD_METADATA_ITEMS,
       }),
     { wrapper },
-  ).result.current;
+  );
 };
 
 describe('useDashboardChartRecordFilters', () => {
   it('should filter on the saved value', () => {
-    expect(renderChartRecordFilters({ isInEditMode: false })).toEqual([
+    expect(
+      renderChartRecordFilters({ isInEditMode: false }).result.current,
+    ).toEqual([
       {
         fieldMetadataId: 'close-date',
         operand: ViewFilterOperand.IS_IN_PAST,
@@ -133,7 +137,9 @@ describe('useDashboardChartRecordFilters', () => {
   });
 
   it('should filter on the draft value in edit mode', () => {
-    expect(renderChartRecordFilters({ isInEditMode: true })).toEqual([
+    expect(
+      renderChartRecordFilters({ isInEditMode: true }).result.current,
+    ).toEqual([
       {
         fieldMetadataId: 'close-date',
         operand: ViewFilterOperand.IS_TODAY,
@@ -147,7 +153,30 @@ describe('useDashboardChartRecordFilters', () => {
       renderChartRecordFilters({
         isDashboardFiltersEnabled: false,
         isInEditMode: true,
-      }),
+      }).result.current,
     ).toEqual([]);
   });
+
+  it.each([
+    { mode: 'view mode', isDashboardFiltersEnabled: true, isInEditMode: false },
+    { mode: 'edit mode', isDashboardFiltersEnabled: true, isInEditMode: true },
+    {
+      mode: 'dashboard filters off',
+      isDashboardFiltersEnabled: false,
+      isInEditMode: false,
+    },
+  ])(
+    'should keep the same filters across renders in $mode',
+    ({ isDashboardFiltersEnabled, isInEditMode }) => {
+      const { result, rerender } = renderChartRecordFilters({
+        isDashboardFiltersEnabled,
+        isInEditMode,
+      });
+      const firstRecordFilters = result.current;
+
+      rerender();
+
+      expect(result.current).toBe(firstRecordFilters);
+    },
+  );
 });
