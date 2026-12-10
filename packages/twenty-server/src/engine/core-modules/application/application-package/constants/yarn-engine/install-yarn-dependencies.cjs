@@ -33,18 +33,27 @@ const YARN_INHERITED_ENVIRONMENT_VARIABLE_NAMES = [
   'YARN_HTTPS_CA_FILE_PATH',
 ];
 
-const getInheritedEnvironment = () =>
-  Object.fromEntries(
+const getYarnInstallEnvironment = ({
+  directory,
+  env = {},
+  hostEnvironment = process.env,
+}) => ({
+  ...Object.fromEntries(
     YARN_INHERITED_ENVIRONMENT_VARIABLE_NAMES.filter(
-      (name) => process.env[name] !== undefined,
-    ).map((name) => [name, process.env[name]]),
-  );
+      (name) => hostEnvironment[name] !== undefined,
+    ).map((name) => [name, hostEnvironment[name]]),
+  ),
+  HOME: directory,
+  YARN_CACHE_FOLDER: join(directory, '.yarn-cache'),
+  YARN_ENABLE_GLOBAL_CACHE: 'false',
+  ...env,
+});
 
 const installYarnDependencies = async ({
   directory,
   yarnEngineDirectory,
   args,
-  env = {},
+  env,
   timeout,
 }) => {
   await cp(yarnEngineDirectory, directory, { recursive: true });
@@ -54,13 +63,7 @@ const installYarnDependencies = async ({
     [join(directory, YARN_ENGINE_RELATIVE_PATH), ...args],
     {
       cwd: directory,
-      env: {
-        ...getInheritedEnvironment(),
-        HOME: directory,
-        YARN_CACHE_FOLDER: join(directory, '.yarn-cache'),
-        YARN_ENABLE_GLOBAL_CACHE: 'false',
-        ...env,
-      },
+      env: getYarnInstallEnvironment({ directory, env }),
       timeout,
     },
   );
@@ -68,5 +71,6 @@ const installYarnDependencies = async ({
 
 module.exports = {
   CHILD_PROCESS_INHERITED_ENVIRONMENT_VARIABLE_NAMES,
+  getYarnInstallEnvironment,
   installYarnDependencies,
 };
