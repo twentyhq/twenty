@@ -1,3 +1,4 @@
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { type Repository } from 'typeorm';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -7,6 +8,8 @@ import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/comm
 const APPLICATION_ID = 'application-id';
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace-id';
 const ACCOUNT_ID = '20202020-0000-4000-8000-000000000001';
+
+const applicationHasPermissionFlag = jest.fn();
 
 const buildService = ({
   connectedAccounts,
@@ -21,10 +24,9 @@ const buildService = ({
   const connectedAccountRepository = {
     find: jest.fn().mockResolvedValue(connectedAccounts),
   } as unknown as Repository<ConnectedAccountEntity>;
+  applicationHasPermissionFlag.mockResolvedValue(hasRunAsWorkspaceMemberFlag);
   const settingPermissionsService = {
-    applicationHasPermissionFlag: jest
-      .fn()
-      .mockResolvedValue(hasRunAsWorkspaceMemberFlag),
+    applicationHasPermissionFlag,
   } as unknown as SettingPermissionsService;
 
   return new WorkflowConnectedAccountAccessService(
@@ -45,6 +47,10 @@ const areUsable = (
   });
 
 describe('WorkflowConnectedAccountAccessService', () => {
+  beforeEach(() => {
+    applicationHasPermissionFlag.mockReset();
+  });
+
   it('accepts a workspace account of the application', async () => {
     const service = buildService({
       connectedAccounts: [
@@ -59,6 +65,7 @@ describe('WorkflowConnectedAccountAccessService', () => {
     });
 
     expect(await areUsable(service, [ACCOUNT_ID])).toBe(true);
+    expect(applicationHasPermissionFlag).not.toHaveBeenCalled();
   });
 
   it('accepts a personal account of the creator only with the flag', async () => {
@@ -77,6 +84,12 @@ describe('WorkflowConnectedAccountAccessService', () => {
         [ACCOUNT_ID],
       ),
     ).toBe(true);
+    expect(applicationHasPermissionFlag).toHaveBeenCalledTimes(1);
+    expect(applicationHasPermissionFlag).toHaveBeenCalledWith({
+      workspaceId: 'workspace-id',
+      applicationId: APPLICATION_ID,
+      permissionFlag: PermissionFlagType.RUN_AS_WORKSPACE_MEMBER,
+    });
     expect(
       await areUsable(
         buildService({ connectedAccounts, hasRunAsWorkspaceMemberFlag: false }),
