@@ -18,15 +18,12 @@ type CallUpsertOutcome = 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED';
 export type AlloCallSyncResult = {
   outcome: CallUpsertOutcome;
   createdParticipantCount: number;
-  createdTargetCount: number;
 };
 
 type CallFilter = {
   id: { eq: string };
   deletedAt?: { is: 'NOT_NULL' };
 };
-
-const CALL_TARGETS_PER_CALL_MAX = 100;
 
 export class AlloCallSyncService {
   private readonly coreApiClient = new CoreApiClient();
@@ -58,7 +55,7 @@ export class AlloCallSyncService {
     });
 
     if (outcome === 'SKIPPED_DELETED') {
-      return { outcome, createdParticipantCount: 0, createdTargetCount: 0 };
+      return { outcome, createdParticipantCount: 0 };
     }
 
     const [personIds, workspaceMemberId] = await Promise.all([
@@ -80,11 +77,6 @@ export class AlloCallSyncService {
           workspaceMemberId,
         }),
       ),
-      createdTargetCount: await this.createMissingTargetsOrThrow({
-        alloCallId: call.id,
-        callId,
-        personIds,
-      }),
     };
   }
 
@@ -235,92 +227,5 @@ export class AlloCallSyncService {
     ]);
 
     return new Set([...activeIds, ...trashedIds]);
-  }
-
-  private async createMissingTargetsOrThrow({
-    alloCallId,
-    callId,
-    personIds,
-  }: {
-    alloCallId: string;
-    callId: string;
-    personIds: string[];
-  }): Promise<number> {
-    if (!isNonEmptyArray(personIds)) {
-      return 0;
-    }
-
-    const targetedPersonIds = await this.findTargetedPersonIdsOrThrow(callId);
-    const missingTargets = [...new Set(personIds)]
-      .filter((personId) => !targetedPersonIds.has(personId))
-      .map((personId) => ({
-        id: computeAlloRecordId(`call-target:${alloCallId}:${personId}`),
-        callId,
-        targetPersonId: personId,
-        isAutomaticallyAssigned: true,
-        isManuallyAssigned: false,
-      }));
-
-    if (!isNonEmptyArray(missingTargets)) {
-      return 0;
-    }
-
-    try {
-      await this.coreApiClient.mutation({
-        createCallTargets: { __args: { data: missingTargets }, id: true },
-      });
-    } catch (error) {
-      const personIdsAfterFailure =
-        await this.findTargetedPersonIdsOrThrow(callId);
-
-      if (
-        !missingTargets.every((target) =>
-          personIdsAfterFailure.has(target.targetPersonId),
-        )
-      ) {
-        throw error;
-      }
-
-      return 0;
-    }
-
-    return missingTargets.length;
-  }
-
-  // Hand-added links have other ids, and a link the user removed must not come back
-  private async findTargetedPersonIdsOrThrow(
-    callId: string,
-  ): Promise<Set<string>> {
-    const findPersonIdsOrThrow = async (filter: {
-      callId: { eq: string };
-      deletedAt?: { is: 'NOT_NULL' };
-    }): Promise<string[]> => {
-      const { callTargets } = await this.coreApiClient.query({
-        callTargets: {
-          __args: { filter, first: CALL_TARGETS_PER_CALL_MAX },
-          edges: { node: { targetPersonId: true } },
-        },
-      });
-
-      if (!isDefined(callTargets)) {
-        throw new Error('Call targets query returned no connection');
-      }
-
-      return callTargets.edges
-        .map(
-          (edge: { node: { targetPersonId?: string | null } }) =>
-            edge.node.targetPersonId,
-        )
-        .filter(isDefined);
-    };
-    const [activePersonIds, trashedPersonIds] = await Promise.all([
-      findPersonIdsOrThrow({ callId: { eq: callId } }),
-      findPersonIdsOrThrow({
-        callId: { eq: callId },
-        deletedAt: { is: 'NOT_NULL' },
-      }),
-    ]);
-
-    return new Set([...activePersonIds, ...trashedPersonIds]);
   }
 }

@@ -35,7 +35,6 @@ const CALL: AlloCallCompletedEvent = {
 const CALL_ID = computeAlloRecordId('call:cll_1');
 const FROM_PARTICIPANT_ID = computeAlloRecordId('call-participant:cll_1:FROM');
 const TO_PARTICIPANT_ID = computeAlloRecordId('call-participant:cll_1:TO');
-const MARIE_TARGET_ID = computeAlloRecordId('call-target:cll_1:person-marie');
 
 const buildPerson = ({
   id,
@@ -101,11 +100,10 @@ describe('AlloCallSyncService', () => {
     vi.unstubAllEnvs();
   });
 
-  it('should write the call and both sides, matched to the person and the teammate, and file it on the person', async () => {
+  it('should write the call and both sides, matched to the person and the teammate', async () => {
     await expect(syncCall()).resolves.toEqual({
       outcome: 'CREATED',
       createdParticipantCount: 2,
-      createdTargetCount: 1,
     });
     expect(twenty.fake.list('calls')).toEqual([
       {
@@ -140,15 +138,6 @@ describe('AlloCallSyncService', () => {
         workspaceMemberId: null,
       },
     ]);
-    expect(twenty.fake.list('callTargets')).toEqual([
-      {
-        id: MARIE_TARGET_ID,
-        callId: CALL_ID,
-        targetPersonId: 'person-marie',
-        isAutomaticallyAssigned: true,
-        isManuallyAssigned: false,
-      },
-    ]);
   });
 
   it('should update the call and add nothing when Allo delivers it again', async () => {
@@ -156,16 +145,11 @@ describe('AlloCallSyncService', () => {
 
     await expect(
       syncCall({ ...CALL, toName: 'Marie Martin' }),
-    ).resolves.toEqual({
-      outcome: 'UPDATED',
-      createdParticipantCount: 0,
-      createdTargetCount: 0,
-    });
+    ).resolves.toEqual({ outcome: 'UPDATED', createdParticipantCount: 0 });
     expect(twenty.fake.list('calls')).toEqual([
       expect.objectContaining({ title: 'Call with Marie Martin' }),
     ]);
     expect(twenty.fake.list('callParticipants')).toHaveLength(2);
-    expect(twenty.fake.list('callTargets')).toHaveLength(1);
   });
 
   it('should leave a call in the trash alone', async () => {
@@ -177,91 +161,11 @@ describe('AlloCallSyncService', () => {
     await expect(syncCall()).resolves.toEqual({
       outcome: 'SKIPPED_DELETED',
       createdParticipantCount: 0,
-      createdTargetCount: 0,
     });
     expect(twenty.fake.list('calls')).toEqual([
       { id: CALL_ID, title: 'Kept', deletedAt: '2026-12-09' },
     ]);
     expect(twenty.fake.list('callParticipants')).toEqual([]);
-    expect(twenty.fake.list('callTargets')).toEqual([]);
-  });
-
-  it('should not file the call again on a person the user unlinked', async () => {
-    twenty.fake.seed({
-      collection: 'callTargets',
-      records: [
-        {
-          id: 'manual-target',
-          callId: CALL_ID,
-          targetPersonId: 'person-marie',
-          deletedAt: '2026-12-09',
-        },
-      ],
-    });
-
-    await expect(syncCall()).resolves.toMatchObject({ createdTargetCount: 0 });
-    expect(twenty.fake.list('callTargets')).toEqual([
-      expect.objectContaining({ id: 'manual-target' }),
-    ]);
-  });
-
-  it('should file the call once on a person the user already linked', async () => {
-    twenty.fake.seed({
-      collection: 'callTargets',
-      records: [
-        {
-          id: 'manual-target',
-          callId: CALL_ID,
-          targetPersonId: 'person-marie',
-        },
-      ],
-    });
-
-    await expect(syncCall()).resolves.toMatchObject({ createdTargetCount: 0 });
-    expect(twenty.fake.list('callTargets')).toHaveLength(1);
-  });
-
-  it('should accept targets another delivery created at the same moment', async () => {
-    twenty.fake.runBeforeNextMutation({
-      mutationName: 'createCallTargets',
-      run: () =>
-        twenty.fake.seed({
-          collection: 'callTargets',
-          records: [
-            {
-              id: MARIE_TARGET_ID,
-              callId: CALL_ID,
-              targetPersonId: 'person-marie',
-            },
-          ],
-        }),
-    });
-
-    await expect(syncCall()).resolves.toMatchObject({ createdTargetCount: 0 });
-  });
-
-  it('should rethrow when targets are still missing after a failed create', async () => {
-    twenty.fake.runBeforeNextMutation({
-      mutationName: 'createCallTargets',
-      run: () => {
-        throw new Error('server down');
-      },
-    });
-
-    await expect(syncCall()).rejects.toThrow('server down');
-  });
-
-  it('should file the call on every person with the number', async () => {
-    resetFakeTwenty({
-      people: [MARIE, { ...MARIE, id: 'person-marie-duplicate' }],
-    });
-
-    await expect(syncCall()).resolves.toMatchObject({ createdTargetCount: 2 });
-    expect(
-      twenty.fake
-        .list('callTargets')
-        .map(({ targetPersonId }) => targetPersonId),
-    ).toEqual(['person-marie', 'person-marie-duplicate']);
   });
 
   it('should not bring back a participant the user deleted', async () => {
@@ -305,7 +209,7 @@ describe('AlloCallSyncService', () => {
         }),
     });
 
-    await expect(syncCall()).resolves.toMatchObject({
+    await expect(syncCall()).resolves.toEqual({
       outcome: 'CREATED',
       createdParticipantCount: 0,
     });

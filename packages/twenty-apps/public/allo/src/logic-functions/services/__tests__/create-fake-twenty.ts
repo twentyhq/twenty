@@ -12,7 +12,6 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCall: 'calls',
   updateCall: 'calls',
   createCallParticipants: 'callParticipants',
-  createCallTargets: 'callTargets',
 };
 
 const isFakeRecord = (value: unknown): value is FakeRecord =>
@@ -193,7 +192,7 @@ export const createFakeTwenty = () => {
       const existingRecord = collection.get(parameters.id);
 
       if (!isDefined(existingRecord) || !isJsonRecord(parameters.data)) {
-        return;
+        throw new Error(`Cannot ${mutationName} record ${parameters.id}`);
       }
 
       collection.set(parameters.id, {
@@ -204,9 +203,14 @@ export const createFakeTwenty = () => {
       return;
     }
 
-    const records = (
-      isArray(parameters.data) ? parameters.data : [parameters.data]
-    ).filter(isFakeRecord);
+    const candidates = isArray(parameters.data)
+      ? parameters.data
+      : [parameters.data];
+    const records = candidates.filter(isFakeRecord);
+
+    if (records.length !== candidates.length) {
+      throw new Error(`Cannot ${mutationName} a record without an id`);
+    }
 
     if (records.some((record) => collection.has(record.id))) {
       throw new Error('duplicate key value violates unique constraint');

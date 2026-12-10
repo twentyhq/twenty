@@ -5,7 +5,6 @@
 ## What you get
 
 - **Every finished call logged** as a Call, with its direction, status and timing
-- **Filed on the people you talked to**, so it shows on their record
 - **Both sides matched**: the other person by phone number, your teammate by email
 - **No duplicates**: a call sent twice updates the same Call, and deleted calls stay deleted
 
@@ -20,6 +19,7 @@ If Allo stops sending calls, the connection says so in Twenty: reconnect to fix 
 
 ## Not yet
 
+- Filing calls on the people you talked to, so they show on their records
 - Recordings, transcripts and AI summaries
 - Tags and summary edits made in Allo after the call
 

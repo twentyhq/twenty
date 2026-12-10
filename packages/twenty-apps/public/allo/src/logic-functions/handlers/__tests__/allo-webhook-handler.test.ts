@@ -122,7 +122,6 @@ describe('alloWebhookHandler', () => {
       callId: 'cll_1',
       outcome: 'CREATED',
       createdParticipantCount: 2,
-      createdTargetCount: 0,
     });
     expect(twenty.fake.list('calls')).toEqual([
       expect.objectContaining({
