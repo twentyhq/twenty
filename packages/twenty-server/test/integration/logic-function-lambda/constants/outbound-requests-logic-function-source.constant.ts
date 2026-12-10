@@ -8,10 +8,19 @@ type OutboundRequest = {
 
 let keptAliveAgent: https.Agent | undefined;
 
-type RequestError = { code?: string; cause?: { code?: string } };
+type RequestError = {
+  code?: string;
+  message?: string;
+  cause?: { code?: string; message?: string };
+};
 
-const describeError = (error: RequestError): string =>
-  error?.cause?.code ?? error?.code ?? String(error);
+const describeError = (error: RequestError): string => {
+  const failure = error?.cause?.code ? error.cause : error;
+
+  return failure?.code === 'ERR_OUTBOUND_HOST_NOT_ALLOWED'
+    ? \`\${failure.code} \${failure.message}\`
+    : (failure?.code ?? String(error));
+};
 
 const getAgentModule = (url: string) =>
   url.startsWith('https:') ? https : http;
