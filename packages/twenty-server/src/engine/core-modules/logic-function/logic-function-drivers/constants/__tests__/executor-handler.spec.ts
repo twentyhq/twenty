@@ -20,6 +20,10 @@ export const main = async (params) => {
 
   return { params, variableReadAtModuleScope };
 };
+
+export const fetchUndeclaredHost = async () => {
+  await fetch('https://undeclared.example.com/');
+};
 `;
 
 const SCENARIO = `
@@ -52,6 +56,21 @@ console.log(
 );
 `;
 
+const REFUSED_FETCH_SCENARIO = `
+import { handler } from './index.mjs';
+
+try {
+  await handler({
+    params: {},
+    context: {},
+    env: { TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['api.twenty.com']) },
+    handlerName: 'fetchUndeclaredHost',
+  });
+} catch (error) {
+  console.log(JSON.stringify({ name: error.name, message: error.message }));
+}
+`;
+
 describe('executor handler', () => {
   let executorDirectory: string;
 
@@ -66,6 +85,10 @@ describe('executor handler', () => {
       PREBUILT_BUNDLE,
     );
     await fs.writeFile(join(executorDirectory, 'scenario.mjs'), SCENARIO);
+    await fs.writeFile(
+      join(executorDirectory, 'refused-fetch-scenario.mjs'),
+      REFUSED_FETCH_SCENARIO,
+    );
   });
 
   afterEach(async () => {
@@ -92,6 +115,20 @@ describe('executor handler', () => {
       handlerCallCountAfterExecution: 1,
       bundleEvaluationCount: 1,
       isVariableSetAfterExecution: false,
+    });
+  });
+
+  it('reports the refused host when the outbound host guard fails a fetch', async () => {
+    const { stdout } = await promisify(execFile)(
+      process.execPath,
+      ['refused-fetch-scenario.mjs'],
+      { cwd: executorDirectory },
+    );
+
+    expect(JSON.parse(stdout)).toEqual({
+      name: 'TypeError',
+      message:
+        'fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed: add it to allowedOutboundHosts in defineApplication()',
     });
   });
 });
