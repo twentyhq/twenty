@@ -19,8 +19,7 @@ const DESIGNED_BLOCK_NODE_TYPES = [
   TIPTAP_NODE_TYPES.HTML_DOCUMENT,
 ] as const;
 
-// message: emails one person writes to another (composer, replies, agent emails)
-// designed: emails built as templates (campaigns, workflow steps)
+// message: person-to-person emails (composer, agents); designed: templates (campaigns, workflows)
 export const EMAIL_DOCUMENT_SURFACES = {
   message: {
     blockNodeTypes: MESSAGE_BLOCK_NODE_TYPES,
