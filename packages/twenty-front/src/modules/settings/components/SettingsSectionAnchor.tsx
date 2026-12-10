@@ -11,7 +11,7 @@ const StyledAnchor = styled.div`
   border-radius: ${themeCssVariables.border.radius.md};
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[8]};
+  gap: ${themeCssVariables.spacing[10]};
   margin: calc(-1 * ${themeCssVariables.spacing[2]});
   padding: ${themeCssVariables.spacing[2]};
   scroll-margin-top: ${themeCssVariables.spacing[4]};

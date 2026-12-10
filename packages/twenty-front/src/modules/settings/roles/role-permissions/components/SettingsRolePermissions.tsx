@@ -15,7 +15,7 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 const StyledRolePermissionsContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[8]};
+  gap: ${themeCssVariables.spacing[10]};
 `;
 
 type SettingsRolePermissionsProps = {

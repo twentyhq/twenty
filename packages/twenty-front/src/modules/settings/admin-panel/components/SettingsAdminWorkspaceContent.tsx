@@ -48,7 +48,7 @@ type SettingsAdminWorkspaceContentProps = {
 const StyledContainer = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[8]};
+  gap: ${themeCssVariables.spacing[10]};
 `;
 
 const StyledWorkspaceInfo = styled.div`
