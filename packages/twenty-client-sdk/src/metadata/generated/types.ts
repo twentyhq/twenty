@@ -8,19 +8,19 @@ export default {
         13,
         15,
         17,
-        20,
-        31,
+        19,
+        30,
+        32,
         33,
-        34,
-        41,
-        45,
-        47,
-        54,
+        40,
+        44,
+        46,
+        53,
+        61,
         62,
         63,
         64,
-        65,
-        76,
+        75,
         84,
         97,
         103,
@@ -321,12 +321,6 @@ export default {
             "doneCount": [
                 2
             ],
-            "hasUnreadAssignedToMe": [
-                1
-            ],
-            "hasUnreadOpen": [
-                1
-            ],
             "mentionedCount": [
                 2
             ],
@@ -374,41 +368,6 @@ export default {
             ]
         },
         "AgentChatInboxAction": {},
-        "AgentChatOpenThreadsSummary": {
-            "assignedThreadCount": [
-                2
-            ],
-            "assignedToMeThreadCount": [
-                2
-            ],
-            "hasUnreadAssignedThread": [
-                1
-            ],
-            "hasUnreadMentionThread": [
-                1
-            ],
-            "hasUnreadOpenThread": [
-                1
-            ],
-            "mentionThreadCount": [
-                2
-            ],
-            "needsInputThreadCount": [
-                2
-            ],
-            "openThreadCount": [
-                2
-            ],
-            "unassignedThreadCount": [
-                2
-            ],
-            "unreadOpenThreadCount": [
-                2
-            ],
-            "__typename": [
-                4
-            ]
-        },
         "AgentChatThread": {
             "contextWindowTokens": [
                 2
@@ -423,7 +382,7 @@ export default {
                 239
             ],
             "id": [
-                20
+                19
             ],
             "isAssistantParticipant": [
                 1
@@ -528,13 +487,13 @@ export default {
                 1
             ],
             "parts": [
-                25
+                24
             ],
             "processedAt": [
                 239
             ],
             "reactions": [
-                26
+                25
             ],
             "role": [
                 4
@@ -666,7 +625,7 @@ export default {
                 609
             ],
             "status": [
-                31
+                30
             ],
             "__typename": [
                 4
@@ -716,7 +675,7 @@ export default {
                 239
             ],
             "status": [
-                31
+                30
             ],
             "threadId": [
                 609
@@ -742,7 +701,7 @@ export default {
                 9
             ],
             "dailyRunCounts": [
-                22
+                21
             ],
             "runCount": [
                 2
@@ -759,7 +718,7 @@ export default {
                 609
             ],
             "recentRuns": [
-                27
+                26
             ],
             "runCountLast14Days": [
                 2
@@ -774,7 +733,7 @@ export default {
                 609
             ],
             "aggregateOperation": [
-                33
+                32
             ],
             "configurationType": [
                 753
@@ -931,7 +890,7 @@ export default {
                 2
             ],
             "sections": [
-                44
+                43
             ],
             "__typename": [
                 4
@@ -1037,7 +996,7 @@ export default {
                 4
             ],
             "id": [
-                20
+                19
             ],
             "logoUrl": [
                 4
@@ -1075,7 +1034,7 @@ export default {
                 4
             ],
             "scope": [
-                54
+                53
             ],
             "value": [
                 370
@@ -1112,7 +1071,7 @@ export default {
         },
         "AppMessageInput": {
             "attachments": [
-                55
+                54
             ],
             "externalId": [
                 4
@@ -1121,7 +1080,7 @@ export default {
                 4
             ],
             "participants": [
-                58
+                57
             ],
             "receivedAt": [
                 239
@@ -1185,7 +1144,7 @@ export default {
                 180
             ],
             "content": [
-                71
+                70
             ],
             "createdAt": [
                 239
@@ -1324,19 +1283,19 @@ export default {
                 2
             ],
             "billingPeriod": [
-                63
+                62
             ],
             "currency": [
-                62
+                61
             ],
             "label": [
                 4
             ],
             "per": [
-                65
+                64
             ],
             "type": [
-                64
+                63
             ],
             "universalIdentifier": [
                 4
@@ -1456,7 +1415,7 @@ export default {
                 4
             ],
             "oauth": [
-                70
+                69
             ],
             "scope": [
                 191
@@ -1481,64 +1440,64 @@ export default {
         },
         "ApplicationContent": {
             "agents": [
-                72
+                71
             ],
             "commandMenuItems": [
-                72
+                71
             ],
             "connectionProviders": [
-                72
+                71
             ],
             "fields": [
-                72
+                71
             ],
             "frontComponents": [
-                72
+                71
             ],
             "indexes": [
-                72
+                71
             ],
             "logicFunctions": [
-                72
+                71
             ],
             "mcpServers": [
-                72
+                71
             ],
             "navigationMenuItems": [
-                72
+                71
             ],
             "objects": [
-                72
+                71
             ],
             "pageLayoutTabs": [
-                72
+                71
             ],
             "pageLayouts": [
-                72
+                71
             ],
             "permissionFlags": [
-                72
+                71
             ],
             "publicAssets": [
-                72
+                71
             ],
             "roles": [
-                72
+                71
             ],
             "skills": [
-                72
+                71
             ],
             "translations": [
-                72
+                71
             ],
             "viewFields": [
-                72
+                71
             ],
             "views": [
-                72
+                71
             ],
             "workflows": [
-                72
+                71
             ],
             "__typename": [
                 4
@@ -1593,13 +1552,13 @@ export default {
         },
         "ApplicationExport": {
             "application": [
-                74
+                73
             ],
             "coverage": [
-                75
+                74
             ],
             "files": [
-                77
+                76
             ],
             "manifest": [
                 370
@@ -1630,7 +1589,7 @@ export default {
                 4
             ],
             "status": [
-                76
+                75
             ],
             "universalIdentifier": [
                 4
@@ -1651,6 +1610,20 @@ export default {
                 4
             ],
             "path": [
+                4
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "ApplicationFile": {
+            "fileFolder": [
+                313
+            ],
+            "path": [
+                4
+            ],
+            "sha256": [
                 4
             ],
             "__typename": [
@@ -1989,7 +1962,7 @@ export default {
                 609
             ],
             "connectionProviders": [
-                69
+                68
             ],
             "settingsMenuItems": [
                 561
@@ -2360,7 +2333,7 @@ export default {
                 609
             ],
             "aggregateOperation": [
-                33
+                32
             ],
             "axisNameDisplay": [
                 116
@@ -2810,7 +2783,7 @@ export default {
                 4
             ],
             "applicationPricePer": [
-                65
+                64
             ],
             "billingProduct": [
                 136
@@ -3163,6 +3136,9 @@ export default {
             ]
         },
         "ClientAiEvaluationModelConfig": {
+            "dataResidency": [
+                4
+            ],
             "description": [
                 4
             ],
@@ -3198,6 +3174,9 @@ export default {
             ],
             "supportedQuestionTypes": [
                 4
+            ],
+            "zeroDataRetention": [
+                1
             ],
             "__typename": [
                 4
@@ -3282,7 +3261,7 @@ export default {
                 4
             ],
             "tier": [
-                41
+                40
             ],
             "__typename": [
                 4
@@ -3305,7 +3284,7 @@ export default {
                 1
             ],
             "api": [
-                48
+                47
             ],
             "appVersion": [
                 4
@@ -3426,7 +3405,7 @@ export default {
         },
         "CollectionHash": {
             "collectionName": [
-                45
+                44
             ],
             "hash": [
                 4
@@ -4587,7 +4566,7 @@ export default {
         },
         "CreateViewFieldInput": {
             "aggregateOperation": [
-                33
+                32
             ],
             "conditionalAvailability": [
                 370
@@ -4730,7 +4709,7 @@ export default {
                 1
             ],
             "kanbanAggregateOperation": [
-                33
+                32
             ],
             "kanbanAggregateOperationFieldMetadataId": [
                 609
@@ -6117,7 +6096,7 @@ export default {
                 4
             ],
             "usage": [
-                42
+                41
             ],
             "__typename": [
                 4
@@ -6623,7 +6602,7 @@ export default {
                 609
             ],
             "messages": [
-                57
+                56
             ],
             "__typename": [
                 4
@@ -6721,7 +6700,7 @@ export default {
                 609
             ],
             "aggregateOperation": [
-                33
+                32
             ],
             "axisNameDisplay": [
                 116
@@ -7000,7 +6979,7 @@ export default {
         "LogicFunctionExecutionStatus": {},
         "LogicFunctionIdInput": {
             "id": [
-                20
+                19
             ],
             "__typename": [
                 4
@@ -7102,7 +7081,7 @@ export default {
                 4
             ],
             "billingPrices": [
-                61
+                60
             ],
             "billsCredits": [
                 1
@@ -7114,7 +7093,7 @@ export default {
                 4
             ],
             "content": [
-                71
+                70
             ],
             "defaultRoleUniversalIdentifier": [
                 4
@@ -7753,7 +7732,7 @@ export default {
                 }
             ],
             "addAgentChatMessageReaction": [
-                26,
+                25,
                 {
                     "emoji": [
                         4,
@@ -7784,7 +7763,7 @@ export default {
                 }
             ],
             "approveApplicationIframeMediaPermissions": [
-                59,
+                58,
                 {
                     "applicationId": [
                         609,
@@ -7797,7 +7776,7 @@ export default {
                 }
             ],
             "approveApplicationPendingPermissions": [
-                59,
+                58,
                 {
                     "applicationId": [
                         609,
@@ -8033,7 +8012,7 @@ export default {
                 }
             ],
             "createApiKey": [
-                49,
+                48,
                 {
                     "input": [
                         194,
@@ -8094,7 +8073,7 @@ export default {
                 }
             ],
             "createChatThread": [
-                19,
+                18,
                 {
                     "channelId": [
                         609
@@ -8263,7 +8242,7 @@ export default {
                 }
             ],
             "createObjectEvent": [
-                46,
+                45,
                 {
                     "event": [
                         4,
@@ -8555,7 +8534,7 @@ export default {
                         "String!"
                     ],
                     "scope": [
-                        54
+                        53
                     ]
                 }
             ],
@@ -8674,7 +8653,7 @@ export default {
                 7,
                 {
                     "input": [
-                        23,
+                        22,
                         "AgentIdInput!"
                     ]
                 }
@@ -9100,7 +9079,7 @@ export default {
                 }
             ],
             "generateApiKeyToken": [
-                51,
+                50,
                 {
                     "apiKeyId": [
                         609,
@@ -9248,7 +9227,7 @@ export default {
                 452
             ],
             "grantApplicationCapabilities": [
-                66,
+                65,
                 {
                     "input": [
                         337,
@@ -9295,7 +9274,7 @@ export default {
                 367
             ],
             "installApplication": [
-                59,
+                58,
                 {
                     "universalIdentifier": [
                         4,
@@ -9373,7 +9352,7 @@ export default {
                 283
             ],
             "removeAgentChatMessageReaction": [
-                26,
+                25,
                 {
                     "emoji": [
                         4,
@@ -9493,7 +9472,7 @@ export default {
                 }
             ],
             "resetAiChatAssistantProfile": [
-                35
+                34
             ],
             "resetCommandMenuItem": [
                 180,
@@ -9559,7 +9538,7 @@ export default {
                 2
             ],
             "revokeApiKey": [
-                49,
+                48,
                 {
                     "input": [
                         513,
@@ -9772,7 +9751,7 @@ export default {
                 }
             ],
             "setAppKeyValue": [
-                53,
+                52,
                 {
                     "input": [
                         557,
@@ -10088,7 +10067,7 @@ export default {
                 }
             ],
             "trackAnalytics": [
-                46,
+                45,
                 {
                     "event": [
                         4
@@ -10100,7 +10079,7 @@ export default {
                         370
                     ],
                     "type": [
-                        47,
+                        46,
                         "AnalyticsType!"
                     ]
                 }
@@ -10195,7 +10174,7 @@ export default {
                 }
             ],
             "updateAgentChatThreadInboxState": [
-                21,
+                20,
                 {
                     "action": [
                         17,
@@ -10211,7 +10190,7 @@ export default {
                 }
             ],
             "updateApiKey": [
-                49,
+                48,
                 {
                     "input": [
                         616,
@@ -10229,7 +10208,7 @@ export default {
                 }
             ],
             "updateApplication": [
-                59,
+                58,
                 {
                     "id": [
                         609,
@@ -11505,6 +11484,9 @@ export default {
             "isFirstTabPinned": [
                 1
             ],
+            "isFullWidth": [
+                1
+            ],
             "isSystemSideEffect": [
                 1
             ],
@@ -11822,7 +11804,7 @@ export default {
                 609
             ],
             "aggregateOperation": [
-                33
+                32
             ],
             "color": [
                 4
@@ -11835,6 +11817,9 @@ export default {
             ],
             "description": [
                 4
+            ],
+            "displayCategoryLabel": [
+                1
             ],
             "displayDataLabel": [
                 1
@@ -12194,11 +12179,8 @@ export default {
             "agentChatChannels": [
                 8
             ],
-            "agentChatOpenThreadsSummary": [
-                18
-            ],
             "agentRunInsights": [
-                29,
+                28,
                 {
                     "agentId": [
                         609,
@@ -12211,10 +12193,10 @@ export default {
                 }
             ],
             "agentRunSummaries": [
-                30
+                29
             ],
             "agentRuns": [
-                28,
+                27,
                 {
                     "agentId": [
                         609,
@@ -12227,13 +12209,13 @@ export default {
                 }
             ],
             "aiChatUsage": [
-                37
+                36
             ],
             "aiChatUserCreditsUsage": [
-                38
+                37
             ],
             "apiKey": [
-                49,
+                48,
                 {
                     "input": [
                         326,
@@ -12242,19 +12224,19 @@ export default {
                 }
             ],
             "apiKeys": [
-                49
+                48
             ],
             "appConnection": [
-                52,
+                51,
                 {
                     "id": [
-                        20,
+                        19,
                         "ID!"
                     ]
                 }
             ],
             "appConnections": [
-                52,
+                51,
                 {
                     "filter": [
                         379
@@ -12262,14 +12244,14 @@ export default {
                 }
             ],
             "appKeyValue": [
-                53,
+                52,
                 {
                     "key": [
                         4,
                         "String!"
                     ],
                     "scope": [
-                        54
+                        53
                     ]
                 }
             ],
@@ -12290,7 +12272,7 @@ export default {
                 }
             ],
             "applicationConnectedAccounts": [
-                67,
+                66,
                 {
                     "applicationId": [
                         609,
@@ -12299,7 +12281,7 @@ export default {
                 }
             ],
             "applicationConnectionProviders": [
-                69,
+                68,
                 {
                     "applicationId": [
                         609,
@@ -12376,7 +12358,7 @@ export default {
                 }
             ],
             "chatMessages": [
-                24,
+                23,
                 {
                     "agentUniversalIdentifier": [
                         609
@@ -12404,7 +12386,7 @@ export default {
                 }
             ],
             "chatThread": [
-                19,
+                18,
                 {
                     "id": [
                         609,
@@ -12467,7 +12449,7 @@ export default {
                 715
             ],
             "currentUserApplicationAuthorizations": [
-                60
+                59
             ],
             "currentUserSessions": [
                 718
@@ -12504,7 +12486,7 @@ export default {
                 }
             ],
             "exportApplication": [
-                73,
+                72,
                 {
                     "shouldIncludeDependencies": [
                         1
@@ -12546,6 +12528,15 @@ export default {
                     "paging": [
                         237,
                         "CursorPaging!"
+                    ]
+                }
+            ],
+            "findApplicationFiles": [
+                77,
+                {
+                    "applicationUniversalIdentifier": [
+                        4,
+                        "String!"
                     ]
                 }
             ],
@@ -12645,7 +12636,7 @@ export default {
                 96
             ],
             "findManyApplications": [
-                59
+                58
             ],
             "findManyEventMetadata": [
                 294
@@ -12678,13 +12669,13 @@ export default {
                 7,
                 {
                     "input": [
-                        23,
+                        22,
                         "AgentIdInput!"
                     ]
                 }
             ],
             "findOneApplication": [
-                59,
+                58,
                 {
                     "id": [
                         609
@@ -12777,7 +12768,7 @@ export default {
                 }
             ],
             "getAiSystemPromptPreview": [
-                43
+                42
             ],
             "getApiKeyRoles": [
                 515
@@ -13402,7 +13393,7 @@ export default {
                 751
             ],
             "workspaceApplicationAuthorizations": [
-                60,
+                59,
                 {
                     "applicationId": [
                         609
@@ -13410,7 +13401,7 @@ export default {
                 }
             ],
             "workspaceApplicationConnectedMemberCounts": [
-                68
+                67
             ],
             "__typename": [
                 4
@@ -13537,7 +13528,7 @@ export default {
                 498
             ],
             "id": [
-                20
+                19
             ],
             "principalId": [
                 609
@@ -13660,7 +13651,7 @@ export default {
         },
         "ReportAppConnectionAuthFailureInput": {
             "id": [
-                20
+                19
             ],
             "reason": [
                 4
@@ -13704,7 +13695,7 @@ export default {
                 7
             ],
             "apiKeys": [
-                50
+                49
             ],
             "applicationId": [
                 609
@@ -14540,7 +14531,7 @@ export default {
                 4
             ],
             "scope": [
-                54
+                53
             ],
             "value": [
                 370
@@ -14578,7 +14569,7 @@ export default {
                 4
             ],
             "usage": [
-                42
+                41
             ],
             "__typename": [
                 4
@@ -14797,7 +14788,7 @@ export default {
                 777
             ],
             "thread": [
-                19
+                18
             ],
             "__typename": [
                 4
@@ -14923,7 +14914,7 @@ export default {
         "SupportDriver": {},
         "SyncAppMessageFoldersInput": {
             "folders": [
-                56
+                55
             ],
             "messageChannelId": [
                 609
@@ -15676,9 +15667,6 @@ export default {
             ]
         },
         "UpdateInboxNotificationSettingsInput": {
-            "inboxNotificationLevel": [
-                4
-            ],
             "isInboxNotificationPreviewEnabled": [
                 1
             ],
@@ -16390,7 +16378,7 @@ export default {
         },
         "UpdateViewFieldInputUpdates": {
             "aggregateOperation": [
-                33
+                32
             ],
             "conditionalAvailability": [
                 370
@@ -16534,7 +16522,7 @@ export default {
                 1
             ],
             "kanbanAggregateOperation": [
-                33
+                32
             ],
             "kanbanAggregateOperationFieldMetadataId": [
                 609
@@ -16662,22 +16650,22 @@ export default {
                 4
             ],
             "aiAgentModelTier": [
-                41
+                40
             ],
             "aiChatAssistantProfile": [
-                36
+                35
             ],
             "aiChatDirectMessageAssistantMode": [
-                34
+                33
             ],
             "aiChatInboxAssistantMode": [
-                34
+                33
             ],
             "aiChatModelTier": [
-                41
+                40
             ],
             "aiDataPolicy": [
-                40
+                39
             ],
             "aiEvaluationModelId": [
                 4
@@ -16919,7 +16907,7 @@ export default {
         },
         "UpsertViewWidgetViewFieldInput": {
             "aggregateOperation": [
-                33
+                32
             ],
             "fieldMetadataId": [
                 609
@@ -16997,7 +16985,7 @@ export default {
                 728
             ],
             "kanbanAggregateOperation": [
-                33
+                32
             ],
             "kanbanAggregateOperationFieldMetadataId": [
                 609
@@ -17700,7 +17688,7 @@ export default {
                 1
             ],
             "kanbanAggregateOperation": [
-                33
+                32
             ],
             "kanbanAggregateOperationFieldMetadataId": [
                 609
@@ -17783,7 +17771,7 @@ export default {
         },
         "ViewField": {
             "aggregateOperation": [
-                33
+                32
             ],
             "applicationId": [
                 609
@@ -17892,7 +17880,7 @@ export default {
         },
         "ViewFieldRelationScope": {
             "aggregateOperation": [
-                33
+                32
             ],
             "filterGroups": [
                 734
@@ -17992,7 +17980,7 @@ export default {
         },
         "ViewFieldRelationScopeInput": {
             "aggregateOperation": [
-                33
+                32
             ],
             "filterGroups": [
                 735
@@ -18219,7 +18207,7 @@ export default {
         },
         "WidgetConfiguration": {
             "on_AggregateChartConfiguration": [
-                32
+                31
             ],
             "on_BarChartConfiguration": [
                 117
@@ -18347,22 +18335,22 @@ export default {
                 4
             ],
             "aiAgentModelTier": [
-                41
+                40
             ],
             "aiChatAssistantProfile": [
-                35
+                34
             ],
             "aiChatDirectMessageAssistantMode": [
-                34
+                33
             ],
             "aiChatInboxAssistantMode": [
-                34
+                33
             ],
             "aiChatModelTier": [
-                41
+                40
             ],
             "aiDataPolicy": [
-                39
+                38
             ],
             "aiEvaluationModelId": [
                 4
@@ -18428,7 +18416,7 @@ export default {
                 342
             ],
             "installedApplications": [
-                59
+                58
             ],
             "inviteHash": [
                 4
@@ -18518,7 +18506,7 @@ export default {
                 727
             ],
             "workspaceCustomApplication": [
-                59
+                58
             ],
             "workspaceCustomApplicationId": [
                 4

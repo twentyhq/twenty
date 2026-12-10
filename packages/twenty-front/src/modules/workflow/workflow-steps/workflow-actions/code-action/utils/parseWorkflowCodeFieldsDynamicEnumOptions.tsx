@@ -1,4 +1,5 @@
 import { type WorkflowCodeFieldsDynamicEnumOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/types/WorkflowCodeFieldsDynamicEnumOptions';
+import { parseWorkflowCodeFieldsDynamicEnumCallToAction } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/parseWorkflowCodeFieldsDynamicEnumCallToAction';
 import { isArray, isString } from '@sniptt/guards';
 import { isHttpUrl, isPlainObject } from 'twenty-shared/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
@@ -10,11 +11,18 @@ export const parseWorkflowCodeFieldsDynamicEnumOptions = (
   const options: SelectOption[] = [];
   let defaultValue: string | null = null;
 
-  if (!isArray(logicFunctionResult)) {
-    return { options, defaultValue };
+  const { options: resultOptions, callToAction: resultCallToAction } =
+    isPlainObject(logicFunctionResult)
+      ? logicFunctionResult
+      : { options: logicFunctionResult, callToAction: undefined };
+  const callToAction =
+    parseWorkflowCodeFieldsDynamicEnumCallToAction(resultCallToAction);
+
+  if (!isArray(resultOptions)) {
+    return { options, defaultValue, callToAction };
   }
 
-  for (const option of logicFunctionResult) {
+  for (const option of resultOptions) {
     if (isString(option)) {
       options.push({ value: option, label: option });
       continue;
@@ -51,5 +59,5 @@ export const parseWorkflowCodeFieldsDynamicEnumOptions = (
     });
   }
 
-  return { options, defaultValue };
+  return { options, defaultValue, callToAction };
 };

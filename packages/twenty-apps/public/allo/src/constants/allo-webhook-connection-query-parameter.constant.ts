@@ -1,1 +1,0 @@
-export const ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER = 'connectionId';

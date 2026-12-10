@@ -4,18 +4,10 @@ import { type UpdatePageLayoutWithTabsInput } from '~/generated-metadata/graphql
 
 export const convertPageLayoutFiltersToUpdateInput = ({
   filters,
-  tabs,
 }: {
   filters: NonNullable<DraftPageLayout['filters']>;
-  tabs: DraftPageLayout['tabs'];
-}): NonNullable<UpdatePageLayoutWithTabsInput['filters']> => {
-  const savedWidgetIds = new Set(
-    tabs
-      .filter((tab) => tab.isActive)
-      .flatMap(({ widgets }) => widgets.map(({ id }) => id)),
-  );
-
-  return filters.map((filter) => ({
+}): NonNullable<UpdatePageLayoutWithTabsInput['filters']> =>
+  filters.map((filter) => ({
     id: filter.id,
     type: filter.type,
     label: filter.label,
@@ -27,13 +19,10 @@ export const convertPageLayoutFiltersToUpdateInput = ({
           value: filter.defaultValue.value,
         }
       : null,
-    bindings: filter.bindings
-      .filter(({ pageLayoutWidgetId }) =>
-        savedWidgetIds.has(pageLayoutWidgetId),
-      )
-      .map(({ pageLayoutWidgetId, fieldMetadataId }) => ({
+    bindings: filter.bindings.map(
+      ({ pageLayoutWidgetId, fieldMetadataId }) => ({
         pageLayoutWidgetId,
         fieldMetadataId,
-      })),
+      }),
+    ),
   }));
-};

@@ -65,13 +65,21 @@ describe('verifyStandardWebhookSignature', () => {
   });
 
   it.each([
-    ['five minutes early', -300, true],
-    ['five minutes late', 300, true],
-    ['more than five minutes early', -301, false],
-    ['more than five minutes late', 301, false],
+    { name: 'five minutes early', offsetSeconds: -300, isAccepted: true },
+    { name: 'five minutes late', offsetSeconds: 300, isAccepted: true },
+    {
+      name: 'more than five minutes early',
+      offsetSeconds: -301,
+      isAccepted: false,
+    },
+    {
+      name: 'more than five minutes late',
+      offsetSeconds: 301,
+      isAccepted: false,
+    },
   ])(
-    'should judge a delivery received %s',
-    (_label, offsetSeconds, isAccepted) => {
+    'should judge a delivery received $name',
+    ({ offsetSeconds, isAccepted }) => {
       expect(
         verify({ receivedAt: (TIMESTAMP_SECONDS + offsetSeconds) * 1000 }),
       ).toBe(isAccepted);
@@ -105,21 +113,24 @@ describe('verifyStandardWebhookSignature', () => {
   });
 
   it.each([
-    ['an empty header', ''],
-    ['a signature without its version', sign().slice(3)],
-    ['an unknown version', `v2,${sign().slice(3)}`],
-    ['a truncated signature', sign().slice(0, -8)],
-    ['a signature that is not base64', 'v1,@@@@'],
-  ])('should reject %s', (_label, signature) => {
+    { name: 'an empty header', signature: '' },
+    { name: 'a signature without its version', signature: sign().slice(3) },
+    { name: 'an unknown version', signature: `v2,${sign().slice(3)}` },
+    { name: 'a truncated signature', signature: sign().slice(0, -8) },
+    { name: 'a signature that is not base64', signature: 'v1,@@@@' },
+  ])('should reject $name', ({ signature }) => {
     expect(verify({ signature })).toBe(false);
   });
 
   it.each([
-    ['a timestamp in milliseconds', String(TIMESTAMP_SECONDS * 1000)],
-    ['a timestamp that is not a number', 'yesterday'],
-    ['a negative timestamp', `-${TIMESTAMP_SECONDS}`],
-    ['an empty timestamp', ''],
-  ])('should reject %s', (_label, timestamp) => {
+    {
+      name: 'a timestamp in milliseconds',
+      timestamp: String(TIMESTAMP_SECONDS * 1000),
+    },
+    { name: 'a timestamp that is not a number', timestamp: 'yesterday' },
+    { name: 'a negative timestamp', timestamp: `-${TIMESTAMP_SECONDS}` },
+    { name: 'an empty timestamp', timestamp: '' },
+  ])('should reject $name', ({ timestamp }) => {
     expect(verify({ timestamp })).toBe(false);
   });
 

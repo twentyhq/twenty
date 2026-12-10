@@ -1,180 +1,185 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { AppConnectionAuthFailedError } from 'twenty-sdk/logic-function';
-import { describe, expect, it, vi } from 'vitest';
 
 import { alloCheckConnectionHandler } from 'src/logic-functions/handlers/allo-check-connection-handler';
-import { createFakeAlloDependencies } from 'src/logic-functions/handlers/__tests__/create-fake-allo-dependencies';
-import { type GetConnection } from 'src/logic-functions/types/get-connection.type';
-import { AlloApiError } from 'src/logic-functions/utils/allo-api-error.util';
-import { AlloUnreachableError } from 'src/logic-functions/utils/allo-unreachable-error.util';
+import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
+import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
+  const { fakeLogicFunctionSdk: fakeSdk } =
+    await import('src/logic-functions/services/__tests__/fake-logic-function-sdk');
+
+  return {
+    ...(await importOriginal<Record<string, unknown>>()),
+    ...fakeSdk.module,
+  };
+});
+
+const API_KEY = 'ak_live_test_key';
 const CONNECTION_ID = '0b8f0d6e-6a53-4f7e-9b2b-3c1f5e7d9a10';
 const APPLICATION_ID = 'b6f1c0de-5a4e-4c2b-9d8f-7e6a5b4c3d21';
 const REGISTRATION_KEY = `allo-webhook:${CONNECTION_ID}`;
-const REGISTRATION_FAILURE_KEY = `allo-webhook-registration-failed:${CONNECTION_ID}`;
-const WEBHOOK_URL = `https://api.twenty.com/webhooks/server/7d0f3b8e-2c41-4a6f-9d35-5b1e8c4a2f60/3314bb18-60aa-4b1d-adcd-3550cb0c7ce0?connectionId=${CONNECTION_ID}`;
+const FAILURE_KEY = `allo-webhook-registration-failed:${CONNECTION_ID}`;
+const WEBHOOK_URL = `https://acme.withtwenty.com/webhook/allo?connectionId=${CONNECTION_ID}`;
 const RECONNECT_ACTION = {
   label: 'Reconnect',
   location: `/settings/applications/${APPLICATION_ID}/connect/allo?reconnectingConnectedAccountId=${CONNECTION_ID}`,
 };
 
-const REGISTERED = {
-  [REGISTRATION_KEY]: { webhookId: 'ep_1', signingSecret: 'whsec_1' },
+const allo = { fake: createFakeAllo() };
+
+const check = () =>
+  alloCheckConnectionHandler({
+    connectionProviderId: 'provider-1',
+    connectionProviderName: 'allo',
+    connectedAccountId: CONNECTION_ID,
+  });
+
+const registerWebhook = ({ enabled }: { enabled: boolean }) => {
+  fakeLogicFunctionSdk.values.set(REGISTRATION_KEY, {
+    webhookId: 'ep_1',
+    signingSecret: 'whsec_1',
+  });
+  allo.fake.addWebhooks([
+    { id: 'ep_1', url: WEBHOOK_URL, enabled, signing_secret: 'whsec_1' },
+  ]);
 };
 
-const check = ({
-  dependencies,
-  applicationId = APPLICATION_ID,
-  getConnection = async () => ({ accessToken: 'ak_live_test_key' }),
-}: {
-  dependencies: ReturnType<typeof createFakeAlloDependencies>;
-  applicationId?: string;
-  getConnection?: GetConnection;
-}) =>
-  alloCheckConnectionHandler({
-    payload: {
-      connectionProviderName: 'allo',
-      connectedAccountId: CONNECTION_ID,
-    },
-    applicationId,
-    getConnection,
-    createAlloApiClient: dependencies.createAlloApiClient,
-    keyValueStore: dependencies.keyValueStore,
-  });
-
-const buildRegisteredDependencies = ({ isEnabled }: { isEnabled: boolean }) =>
-  createFakeAlloDependencies({
-    webhooks: [
-      { id: 'ep_1', url: WEBHOOK_URL, isEnabled, signingSecret: 'whsec_1' },
-    ],
-    storedEntries: REGISTERED,
-  });
-
 describe('alloCheckConnectionHandler', () => {
-  it('should show nothing while the connection is still being set up', async () => {
-    const dependencies = createFakeAlloDependencies();
+  beforeEach(() => {
+    fakeLogicFunctionSdk.reset();
+    fakeLogicFunctionSdk.setConnection({
+      id: CONNECTION_ID,
+      accessToken: API_KEY,
+    });
+    allo.fake = createFakeAllo();
+    allo.fake.addApiKey({ apiKey: API_KEY, scopes: [], team: null });
+    vi.stubGlobal('fetch', vi.fn(allo.fake.fetch));
+    vi.stubEnv('APPLICATION_ID', APPLICATION_ID);
+  });
 
-    await expect(check({ dependencies })).resolves.toEqual({ status: 'OK' });
-    expect(dependencies.createAlloApiClient).not.toHaveBeenCalled();
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it('should say Allo is still being set up while nothing is registered', async () => {
+    await expect(check()).resolves.toEqual({
+      status: 'INFO',
+      title: 'Allo is still being set up',
+      description:
+        'Calls start arriving once setup finishes. If this message is still here after a minute, reconnect with the same API key.',
+      action: RECONNECT_ACTION,
+    });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it('should say Allo is not sending calls when setting it up failed for good', async () => {
-    const dependencies = createFakeAlloDependencies({
-      storedEntries: { [REGISTRATION_FAILURE_KEY]: true },
-    });
+    fakeLogicFunctionSdk.values.set(FAILURE_KEY, true);
 
-    await expect(check({ dependencies })).resolves.toEqual({
+    await expect(check()).resolves.toEqual({
       status: 'ERROR',
       title: 'Allo is not sending calls to Twenty',
-      description: expect.stringContaining('Reconnect'),
+      description:
+        'Twenty could not set up Allo to send it calls. Reconnect with the same API key to try again.',
       action: RECONNECT_ACTION,
     });
   });
 
   it('should be OK when the registered webhook is there and enabled', async () => {
-    await expect(
-      check({ dependencies: buildRegisteredDependencies({ isEnabled: true }) }),
-    ).resolves.toEqual({ status: 'OK' });
+    registerWebhook({ enabled: true });
+
+    await expect(check()).resolves.toEqual({ status: 'OK' });
   });
 
   it('should report a webhook Allo disabled', async () => {
-    await expect(
-      check({
-        dependencies: buildRegisteredDependencies({ isEnabled: false }),
-      }),
-    ).resolves.toMatchObject({
+    registerWebhook({ enabled: false });
+
+    await expect(check()).resolves.toEqual({
       status: 'ERROR',
       title: 'Allo stopped sending calls to Twenty',
+      description:
+        'Allo turned off the link to Twenty after failing to reach it for 5 days. Reconnect with the same API key to turn it back on.',
       action: RECONNECT_ACTION,
     });
   });
 
   it('should report a webhook deleted in Allo', async () => {
-    const dependencies = createFakeAlloDependencies({
-      storedEntries: REGISTERED,
+    fakeLogicFunctionSdk.values.set(REGISTRATION_KEY, {
+      webhookId: 'ep_1',
+      signingSecret: 'whsec_1',
     });
 
-    await expect(check({ dependencies })).resolves.toMatchObject({
+    await expect(check()).resolves.toEqual({
       status: 'ERROR',
       title: 'Allo is not sending calls to Twenty',
-      description: expect.stringContaining('deleted in Allo'),
+      description:
+        'The link that sends calls to Twenty was deleted in Allo. Reconnect with the same API key to restore it.',
+      action: RECONNECT_ACTION,
     });
   });
 
   it('should report a key Allo refuses without repeating it', async () => {
-    const dependencies = buildRegisteredDependencies({ isEnabled: true });
+    registerWebhook({ enabled: true });
+    fakeLogicFunctionSdk.setConnection({
+      id: CONNECTION_ID,
+      accessToken: 'ak_live_revoked_key',
+    });
 
-    vi.mocked(dependencies.alloApiClient.listWebhooks).mockRejectedValueOnce(
-      new AlloApiError({
-        method: 'GET',
-        path: '/v2/api/webhooks',
-        status: 401,
-        code: 'API_KEY_INVALID',
-      }),
-    );
+    const result = await check();
 
-    const result = await check({ dependencies });
-
-    expect(result).toMatchObject({
+    expect(result).toEqual({
       status: 'ERROR',
       title: 'This Allo API key no longer works',
+      description:
+        'Allo refused the key, so calls are not logged. Create a key with the WEBHOOKS_READ_WRITE scope in Allo under Settings, API, then reconnect with it.',
+      action: RECONNECT_ACTION,
     });
-    expect(JSON.stringify(result)).not.toContain('ak_live_test_key');
+    expect(JSON.stringify(result)).not.toContain('ak_live');
   });
 
   it.each([
-    [
-      'a network failure',
-      new AlloUnreachableError({
-        method: 'GET',
-        path: '/v2/api/webhooks',
-        error: new TypeError('fetch failed'),
-      }),
-    ],
-    [
-      'a rate limit',
-      new AlloApiError({
-        method: 'GET',
-        path: '/v2/api/webhooks',
-        status: 429,
-        code: null,
-      }),
-    ],
-    [
-      'an Allo outage',
-      new AlloApiError({
-        method: 'GET',
-        path: '/v2/api/webhooks',
-        status: 503,
-        code: null,
-      }),
-    ],
-  ])('should throw rather than guess after %s', async (_label, error) => {
-    const dependencies = buildRegisteredDependencies({ isEnabled: true });
+    {
+      name: 'a network failure',
+      respond: () => Promise.reject(new TypeError('fetch failed')),
+      expectedMessage: 'could not be reached',
+    },
+    {
+      name: 'a rate limit',
+      respond: () => new Response(null, { status: 429 }),
+      expectedMessage: 'HTTP 429',
+    },
+    {
+      name: 'an Allo outage',
+      respond: () => new Response(null, { status: 503 }),
+      expectedMessage: 'HTTP 503',
+    },
+  ])(
+    'should throw rather than guess after $name',
+    async ({ respond, expectedMessage }) => {
+      registerWebhook({ enabled: true });
+      allo.fake.answer({ method: 'GET', path: '/v2/api/webhooks', respond });
 
-    vi.mocked(dependencies.alloApiClient.listWebhooks).mockRejectedValueOnce(
-      error,
-    );
-
-    await expect(check({ dependencies })).rejects.toBe(error);
-  });
+      await expect(check()).rejects.toThrow(expectedMessage);
+    },
+  );
 
   it('should throw when Twenty cannot read the connection', async () => {
-    await expect(
-      check({
-        dependencies: buildRegisteredDependencies({ isEnabled: true }),
-        getConnection: () =>
-          Promise.reject(new AppConnectionAuthFailedError(CONNECTION_ID)),
-      }),
-    ).rejects.toBeInstanceOf(AppConnectionAuthFailedError);
+    registerWebhook({ enabled: true });
+    fakeLogicFunctionSdk.breakConnection({
+      id: CONNECTION_ID,
+      error: new AppConnectionAuthFailedError(CONNECTION_ID),
+    });
+
+    await expect(check()).rejects.toBeInstanceOf(AppConnectionAuthFailedError);
   });
 
   it('should leave out the action when the runtime gives no application id', async () => {
-    const result = await check({
-      dependencies: createFakeAlloDependencies({
-        storedEntries: { [REGISTRATION_FAILURE_KEY]: true },
-      }),
-      applicationId: '',
-    });
+    vi.stubEnv('APPLICATION_ID', '');
+    fakeLogicFunctionSdk.values.set(FAILURE_KEY, true);
+
+    const result = await check();
 
     expect(result).toMatchObject({ status: 'ERROR' });
     expect(result).not.toHaveProperty('action');

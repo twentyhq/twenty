@@ -78,7 +78,7 @@ export const GETTING_STARTED_STEP_CONTENT: Record<
     prompt: {
       label: msg`Follow-up instructions`,
       getText: () =>
-        msg`Every Monday, draft a follow-up email for each deal closing in the next 30 days.`,
+        msg`Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days.`,
     },
   },
 };

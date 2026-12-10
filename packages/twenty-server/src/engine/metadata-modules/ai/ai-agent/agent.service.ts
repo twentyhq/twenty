@@ -346,22 +346,20 @@ export class AgentService {
   async deleteOneAgent({
     id,
     workspaceId,
+    authContext,
   }: {
     id: string;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
-    await this.findOneAgentById({ id, workspaceId });
-
     const deletedAgents = await this.deleteManyAgents({
       ids: [id],
       workspaceId,
+      authContext,
     });
 
     if (deletedAgents.length !== 1) {
-      throw new AiException(
-        'Could not retrieve deleted agent',
-        AiExceptionCode.AGENT_NOT_FOUND,
-      );
+      throw new AiException(`Agent not found`, AiExceptionCode.AGENT_NOT_FOUND);
     }
 
     const [deletedAgent] = deletedAgents;
@@ -373,10 +371,12 @@ export class AgentService {
     ids,
     workspaceId,
     isSystemBuild = false,
+    authContext,
   }: {
     ids: string[];
     workspaceId: string;
     isSystemBuild?: boolean;
+    authContext?: WorkspaceAuthContext;
   }): Promise<FlatAgentWithRoleId[]> {
     if (ids.length === 0) {
       return [];
@@ -445,6 +445,7 @@ export class AgentService {
           },
           workspaceId,
           isSystemBuild,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },

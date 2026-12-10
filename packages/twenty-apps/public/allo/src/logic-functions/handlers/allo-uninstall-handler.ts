@@ -1,103 +1,36 @@
-import { isNonEmptyString } from '@sniptt/guards';
-import { type AppConnection } from 'twenty-sdk/logic-function';
+import { listConnections } from 'twenty-sdk/logic-function';
 
-import { type AlloApiClient } from 'src/logic-functions/types/allo-api-client.type';
-import { type KeyValueStore } from 'src/logic-functions/types/key-value-store.type';
-import { deleteAlloWebhooksOrThrow } from 'src/logic-functions/utils/delete-allo-webhooks-or-throw.util';
-import { getAlloRegistrationFailureKey } from 'src/logic-functions/utils/get-allo-registration-failure-key.util';
-import { getAlloWebhookRegistrationKey } from 'src/logic-functions/utils/get-allo-webhook-registration-key.util';
-import { listAlloWebhooksForConnection } from 'src/logic-functions/utils/list-allo-webhooks-for-connection.util';
+import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
-type AlloApiClientFactory = (
-  apiKey: string,
-) => Pick<AlloApiClient, 'listWebhooks' | 'deleteWebhook'>;
-
-type ConnectionCleanupResult =
-  | { isFailed: false; deletedWebhookCount: number }
-  | { isFailed: true; deletedWebhookCount: 0 };
-
-const deleteConnectionWebhooksOrThrow = async ({
-  connection,
-  createAlloApiClient,
-}: {
-  connection: Pick<AppConnection, 'id' | 'accessToken'>;
-  createAlloApiClient: AlloApiClientFactory;
-}): Promise<number> => {
-  if (!isNonEmptyString(connection.accessToken)) {
-    return 0;
-  }
-
-  const alloApiClient = createAlloApiClient(connection.accessToken);
-  const webhookIds = (
-    await listAlloWebhooksForConnection({
-      alloApiClient,
-      connectedAccountId: connection.id,
-    })
-  ).map((webhook) => webhook.id);
-
-  await deleteAlloWebhooksOrThrow({ alloApiClient, webhookIds });
-
-  return webhookIds.length;
-};
-
-const cleanUpConnection = async ({
-  connection,
-  createAlloApiClient,
-  keyValueStore,
-}: {
-  connection: Pick<AppConnection, 'id' | 'accessToken'>;
-  createAlloApiClient: AlloApiClientFactory;
-  keyValueStore: Pick<KeyValueStore, 'delete'>;
-}): Promise<ConnectionCleanupResult> => {
-  try {
-    await keyValueStore.delete(getAlloWebhookRegistrationKey(connection.id));
-    await keyValueStore.delete(getAlloRegistrationFailureKey(connection.id));
-
-    return {
-      isFailed: false,
-      deletedWebhookCount: await deleteConnectionWebhooksOrThrow({
-        connection,
-        createAlloApiClient,
-      }),
-    };
-  } catch (error) {
-    console.error(
-      `[allo] could not clean up connection ${connection.id}: ${toErrorMessage(error)}`,
-    );
-
-    return { isFailed: true, deletedWebhookCount: 0 };
-  }
-};
-
 // Twenty drops the connections with the app, so this is the last run that can reach Allo
-export const alloUninstallHandler = async ({
-  listConnections,
-  createAlloApiClient,
-  keyValueStore,
-}: {
-  listConnections: () => Promise<Pick<AppConnection, 'id' | 'accessToken'>[]>;
-  createAlloApiClient: AlloApiClientFactory;
-  keyValueStore: Pick<KeyValueStore, 'delete'>;
-}): Promise<{ deletedWebhookCount: number; failedConnectionCount: number }> => {
-  const cleanupResults: ConnectionCleanupResult[] = [];
+export const alloUninstallHandler = async (): Promise<{
+  deletedWebhookCount: number;
+  failedConnectionCount: number;
+}> => {
+  const deletedWebhookCounts: (number | null)[] = [];
 
   for (const connection of await listConnections()) {
-    cleanupResults.push(
-      await cleanUpConnection({
-        connection,
-        createAlloApiClient,
-        keyValueStore,
-      }),
+    deletedWebhookCounts.push(
+      await new AlloWebhookRegistrationService(connection.id)
+        .removeOnUninstallOrThrow(connection.accessToken)
+        .catch((error: unknown) => {
+          console.error(
+            `[allo] could not clean up connection ${connection.id}: ${toErrorMessage(error)}`,
+          );
+
+          return null;
+        }),
     );
   }
 
   return {
-    deletedWebhookCount: cleanupResults.reduce(
-      (total, result) => total + result.deletedWebhookCount,
+    deletedWebhookCount: deletedWebhookCounts.reduce<number>(
+      (total, count) => total + (count ?? 0),
       0,
     ),
-    failedConnectionCount: cleanupResults.filter((result) => result.isFailed)
-      .length,
+    failedConnectionCount: deletedWebhookCounts.filter(
+      (count) => count === null,
+    ).length,
   };
 };

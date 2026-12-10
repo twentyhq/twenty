@@ -5,44 +5,25 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { ALLO_WEBHOOK_SCOPE } from 'src/constants/allo-webhook-scope.constant';
-import { type AlloApiClient } from 'src/logic-functions/types/allo-api-client.type';
-import { getAlloWebhookUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-url-or-throw.util';
-import { isAlloUnauthorizedError } from 'src/logic-functions/utils/is-allo-unauthorized-error.util';
+import { AlloApiService } from 'src/logic-functions/services/allo-api.service';
+import { isAlloUnauthorizedError } from 'src/logic-functions/utils/allo-api-error.util';
+import { getAlloWebhookUrlOrThrow } from 'src/logic-functions/utils/allo-webhook-url.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
-const HTTPS_PROTOCOL = 'https:';
+const ALLO_WEBHOOK_SCOPE = 'WEBHOOKS_READ_WRITE';
 const PLACEHOLDER_CONNECTION_ID = '00000000-0000-4000-8000-000000000000';
 
-const getWebhookUrlOrNull = ({
-  functionsUrl,
-  apiUrl,
-}: {
-  functionsUrl: string | undefined;
-  apiUrl: string | undefined;
-}): URL | null => {
+const getWebhookUrlOrNull = (): URL | null => {
   try {
-    return new URL(
-      getAlloWebhookUrlOrThrow({
-        functionsUrl,
-        apiUrl,
-        connectedAccountId: PLACEHOLDER_CONNECTION_ID,
-      }),
-    );
+    return getAlloWebhookUrlOrThrow(PLACEHOLDER_CONNECTION_ID);
   } catch {
     return null;
   }
 };
 
 // Identify runs before the connection is saved; on-connect failures only surface later
-const assertAlloCanReachTwentyOrThrow = ({
-  functionsUrl,
-  apiUrl,
-}: {
-  functionsUrl: string | undefined;
-  apiUrl: string | undefined;
-}): void => {
-  const webhookUrl = getWebhookUrlOrNull({ functionsUrl, apiUrl });
+const assertAlloCanReachTwentyOrThrow = (): void => {
+  const webhookUrl = getWebhookUrlOrNull();
 
   if (!isDefined(webhookUrl)) {
     throw new Error(
@@ -50,7 +31,7 @@ const assertAlloCanReachTwentyOrThrow = ({
     );
   }
 
-  if (webhookUrl.protocol !== HTTPS_PROTOCOL) {
+  if (webhookUrl.protocol !== 'https:') {
     throw new Error(
       `Allo only sends webhooks over HTTPS, and this Twenty server is reached at ${webhookUrl.origin}. Serve Twenty over HTTPS, then connect Allo again.`,
     );
@@ -58,24 +39,16 @@ const assertAlloCanReachTwentyOrThrow = ({
 };
 
 export const alloIdentifyAccountHandler = async ({
-  payload,
-  functionsUrl,
-  apiUrl,
-  createAlloApiClient,
-}: {
-  payload: Pick<IdentifyAccountPayload, 'accessToken'>;
-  functionsUrl: string | undefined;
-  apiUrl: string | undefined;
-  createAlloApiClient: (apiKey: string) => Pick<AlloApiClient, 'getApiKeyInfo'>;
-}): Promise<IdentifyAccountResult> => {
-  if (!isNonEmptyString(payload.accessToken)) {
+  accessToken,
+}: IdentifyAccountPayload): Promise<IdentifyAccountResult> => {
+  if (!isNonEmptyString(accessToken)) {
     throw new Error('Paste an Allo API key to connect Allo.');
   }
 
-  assertAlloCanReachTwentyOrThrow({ functionsUrl, apiUrl });
+  assertAlloCanReachTwentyOrThrow();
 
-  const apiKeyInfo = await createAlloApiClient(payload.accessToken)
-    .getApiKeyInfo()
+  const apiKeyInfo = await new AlloApiService(accessToken)
+    .getApiKeyInfoOrThrow()
     .catch((error: unknown) => {
       if (isAlloUnauthorizedError(error)) {
         throw new Error(
