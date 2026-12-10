@@ -19162,7 +19162,7 @@ msgstr "دالة منطقية"
 #. js-lingui-id: dsUzXX
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Logic function egress proxy"
-msgstr ""
+msgstr "وكيل الخروج للدالة المنطقية"
 
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
@@ -28800,7 +28800,7 @@ msgstr "إرسال بريد إلكتروني تجريبي"
 #. js-lingui-id: rzmUYS
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
-msgstr ""
+msgstr "أرسل الدوال المنطقية للتطبيقات التي تعلن عن مضيفين صادرين عبر وكيل الخروج، الذي لا يربط كل عملية تشغيل إلا بهؤلاء المضيفين."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

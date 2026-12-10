@@ -6044,7 +6044,7 @@ msgstr "Ish maydoni a’zosi bilan bog‘langan hodisalar"
 #. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
-msgstr ""
+msgstr "Har dushanba kuni soat 9 da, keyingi 30 kun ichida yopiladigan har bir bitim uchun kuzatuv xatini tayyorlang."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts

@@ -19162,7 +19162,7 @@ msgstr "Συνάρτηση λογικής"
 #. js-lingui-id: dsUzXX
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Logic function egress proxy"
-msgstr ""
+msgstr "Διακομιστής μεσολάβησης εξόδου λογικής συνάρτησης"
 
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
@@ -28800,7 +28800,7 @@ msgstr "Αποστολή δοκιμαστικού email"
 #. js-lingui-id: rzmUYS
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
-msgstr ""
+msgstr "Στείλτε τις λογικές συναρτήσεις εφαρμογών που δηλώνουν εξερχόμενους κεντρικούς υπολογιστές μέσω του διακομιστή μεσολάβησης εξόδου, ο οποίος συνδέει κάθε εκτέλεση μόνο με αυτούς τους κεντρικούς υπολογιστές."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

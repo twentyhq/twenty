@@ -19162,7 +19162,7 @@ msgstr "Logická funkce"
 #. js-lingui-id: dsUzXX
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Logic function egress proxy"
-msgstr ""
+msgstr "Výstupní proxy logické funkce"
 
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
@@ -28800,7 +28800,7 @@ msgstr "Odeslat testovací e-mail"
 #. js-lingui-id: rzmUYS
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
-msgstr ""
+msgstr "Odesílejte logické funkce aplikací, které deklarují odchozí hostitele, prostřednictvím výstupní proxy, která každé spuštění připojí pouze k těmto hostitelům."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

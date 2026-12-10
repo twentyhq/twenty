@@ -19162,7 +19162,7 @@ msgstr "Logikai függvény"
 #. js-lingui-id: dsUzXX
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Logic function egress proxy"
-msgstr ""
+msgstr "Kimenő proxy a logikai függvényekhez"
 
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
@@ -28800,7 +28800,7 @@ msgstr "Teszt e-mail küldése"
 #. js-lingui-id: rzmUYS
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
-msgstr ""
+msgstr "A kimenő gazdagépeket deklaráló alkalmazások logikai függvényeinek küldése a kimenő proxyn keresztül, amely minden futtatáskor csak ezekhez a gazdagépekhez kapcsolódik."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

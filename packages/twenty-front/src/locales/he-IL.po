@@ -19162,7 +19162,7 @@ msgstr "פונקציה לוגית"
 #. js-lingui-id: dsUzXX
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Logic function egress proxy"
-msgstr ""
+msgstr "פרוקסי יציאה של פונקציות לוגיות"
 
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
@@ -28800,7 +28800,7 @@ msgstr "שליחת הודעת בדיקה"
 #. js-lingui-id: rzmUYS
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
-msgstr ""
+msgstr "שליחת הפונקציות הלוגיות של אפליקציות שמצהירות על מארחים יוצאים דרך פרוקסי היציאה, שמחבר כל הרצה למארחים אלה בלבד."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts

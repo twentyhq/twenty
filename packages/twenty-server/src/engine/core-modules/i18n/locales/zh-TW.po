@@ -6044,7 +6044,7 @@ msgstr "與工作區成員相關的事件"
 #. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
-msgstr ""
+msgstr "每週一上午 9 點，為每筆將在未來 30 天內成交的交易草擬一封後續追蹤電子郵件。"
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
