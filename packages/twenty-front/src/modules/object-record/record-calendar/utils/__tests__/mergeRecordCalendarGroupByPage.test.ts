@@ -30,10 +30,8 @@ describe('mergeRecordCalendarGroupByPage', () => {
         buildGroup({ day: '2026-12-11', recordIds: ['c'], totalCount: 1 }),
       ],
       pageGroups: [
-        buildGroup({ day: '2026-12-10', recordIds: ['d'], totalCount: 3 }),
-        buildGroup({ day: '2026-12-11', recordIds: [], totalCount: 1 }),
+        buildGroup({ day: '2026-12-10', recordIds: ['d'], totalCount: 1 }),
       ],
-      offsetForRecords: 2,
     });
 
     expect(getRecordIds(firstDay)).toEqual(['a', 'b', 'd']);
@@ -41,7 +39,7 @@ describe('mergeRecordCalendarGroupByPage', () => {
     expect(getRecordIds(secondDay)).toEqual(['c']);
   });
 
-  it('places the page at its offset instead of after records already loaded past it', () => {
+  it('skips page records the day already has', () => {
     const [day] = mergeRecordCalendarGroupByPage({
       loadedGroups: [
         buildGroup({
@@ -54,10 +52,9 @@ describe('mergeRecordCalendarGroupByPage', () => {
         buildGroup({
           day: '2026-12-10',
           recordIds: ['c', 'd', 'e'],
-          totalCount: 5,
+          totalCount: 3,
         }),
       ],
-      offsetForRecords: 2,
     });
 
     expect(getRecordIds(day)).toEqual(['a', 'b', 'c', 'd', 'e']);
@@ -75,7 +72,6 @@ describe('mergeRecordCalendarGroupByPage', () => {
       pageGroups: [
         buildGroup({ day: '2026-12-11', recordIds: ['b'], totalCount: 1 }),
       ],
-      offsetForRecords: 1,
     });
 
     expect(day).toBe(loadedGroup);

@@ -6,6 +6,7 @@ import { useGroupByRecordsQuery } from '@/object-record/hooks/useGroupByRecordsQ
 import { useRecordCalendarContextOrThrow } from '@/object-record/record-calendar/contexts/RecordCalendarContext';
 import { useRecordCalendarQueryDateRangeFilter } from '@/object-record/record-calendar/hooks/useRecordCalendarQueryDateRangeFilter';
 import { type RecordCalendarGroupByResult } from '@/object-record/record-calendar/types/RecordCalendarGroupByResult';
+import { getRecordCalendarDayRemainingRecordsFilter } from '@/object-record/record-calendar/utils/getRecordCalendarDayRemainingRecordsFilter';
 import { mergeRecordCalendarGroupByPage } from '@/object-record/record-calendar/utils/mergeRecordCalendarGroupByPage';
 import { useRelevantRecordsGqlFields } from '@/object-record/record-field/hooks/useRelevantRecordsGqlFields';
 import { recordIndexCalendarFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexCalendarFieldMetadataIdComponentState';
@@ -19,7 +20,8 @@ import {
   ObjectRecordGroupByDateGranularity,
   type RecordGqlOperationOrderBy,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { combineFilters, isDefined } from 'twenty-shared/utils';
+import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 export const useRecordCalendarGroupByRecords = (
   selectedDate: Temporal.PlainDate,
@@ -54,7 +56,7 @@ export const useRecordCalendarGroupByRecords = (
         }),
       ];
 
-  const positionOrderBy: RecordGqlOperationOrderBy =
+  const orderByForRecords: RecordGqlOperationOrderBy | undefined =
     !objectMetadataItem.isRemote &&
     hasObjectMetadataItemPositionField(objectMetadataItem)
       ? [
@@ -62,12 +64,7 @@ export const useRecordCalendarGroupByRecords = (
             position: 'AscNullsFirst',
           },
         ]
-      : [];
-
-  const orderByForRecords: RecordGqlOperationOrderBy = [
-    ...positionOrderBy,
-    { id: 'AscNullsFirst' },
-  ];
+      : undefined;
 
   const { groupByRecordsQuery } = useGroupByRecordsQuery({
     objectNameSingular: objectMetadataItem.nameSingular,
@@ -97,20 +94,48 @@ export const useRecordCalendarGroupByRecords = (
 
   const groupByResults = data?.[queryResultFieldName];
 
-  const fetchMoreRecords = useCallback(
-    (offsetForRecords: number) =>
-      fetchMore({
-        variables: { offsetForRecords },
+  const fetchMoreDayRecords = useCallback(
+    async ({
+      day,
+      loadedRecordIds,
+    }: {
+      day: Temporal.PlainDate;
+      loadedRecordIds: string[];
+    }) => {
+      if (!isDefined(calendarFieldMetadataItem)) {
+        return;
+      }
+
+      await fetchMore({
+        variables: {
+          filter: combineFilters([
+            dateRangeFilter,
+            getRecordCalendarDayRemainingRecordsFilter({
+              calendarFieldName: calendarFieldMetadataItem.name,
+              isDateTimeField:
+                calendarFieldMetadataItem.type === FieldMetadataType.DATE_TIME,
+              day,
+              timeZone: userTimezone,
+              loadedRecordIds,
+            }),
+          ]),
+        },
         updateQuery: (previousData, { fetchMoreResult }) => ({
           ...previousData,
           [queryResultFieldName]: mergeRecordCalendarGroupByPage({
             loadedGroups: previousData[queryResultFieldName] ?? [],
             pageGroups: fetchMoreResult[queryResultFieldName] ?? [],
-            offsetForRecords,
           }),
         }),
-      }),
-    [fetchMore, queryResultFieldName],
+      });
+    },
+    [
+      calendarFieldMetadataItem,
+      dateRangeFilter,
+      fetchMore,
+      queryResultFieldName,
+      userTimezone,
+    ],
   );
 
   const records: ObjectRecord[] = useMemo(() => {
@@ -146,7 +171,7 @@ export const useRecordCalendarGroupByRecords = (
     records,
     groupByDimensionValues,
     groupByResults,
-    fetchMoreRecords,
+    fetchMoreDayRecords,
     loading,
     error,
     calendarFieldMetadataItem,

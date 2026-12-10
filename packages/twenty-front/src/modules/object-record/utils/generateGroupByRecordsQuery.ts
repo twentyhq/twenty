@@ -31,13 +31,12 @@ query GroupBy${capitalize(
   objectMetadataItem.nameSingular,
 )}OrderByWithGroupByInput!], $orderByForRecords: [${capitalize(
   objectMetadataItem.nameSingular,
-)}OrderByInput], $offsetForRecords: Int, $viewId: UUID) {
+)}OrderByInput], $viewId: UUID) {
   ${objectMetadataItem.namePlural}GroupBy(
     groupBy: $groupBy
     filter: $filter
     orderBy: $orderBy
     orderByForRecords: $orderByForRecords
-    offsetForRecords: $offsetForRecords
     viewId: $viewId
   ) {
     edges {

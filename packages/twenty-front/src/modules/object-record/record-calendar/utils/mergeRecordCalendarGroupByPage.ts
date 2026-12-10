@@ -5,11 +5,9 @@ import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 export const mergeRecordCalendarGroupByPage = ({
   loadedGroups,
   pageGroups,
-  offsetForRecords,
 }: {
   loadedGroups: RecordCalendarGroupByResult[];
   pageGroups: RecordCalendarGroupByResult[];
-  offsetForRecords: number;
 }): RecordCalendarGroupByResult[] =>
   loadedGroups.map((loadedGroup) => {
     const pageGroup = pageGroups.find((group) =>
@@ -23,11 +21,15 @@ export const mergeRecordCalendarGroupByPage = ({
       return loadedGroup;
     }
 
+    const loadedRecordIds = new Set(
+      loadedGroup.edges.map((edge) => edge.node.id),
+    );
+
     return {
       ...loadedGroup,
       edges: [
-        ...loadedGroup.edges.slice(0, offsetForRecords),
-        ...pageGroup.edges,
+        ...loadedGroup.edges,
+        ...pageGroup.edges.filter((edge) => !loadedRecordIds.has(edge.node.id)),
       ],
     };
   });

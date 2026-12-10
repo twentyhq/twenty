@@ -15,6 +15,7 @@ import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
+import { Temporal } from 'temporal-polyfill';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
@@ -50,7 +51,7 @@ export const RecordIndexCalendarDataLoaderEffect = () => {
       recordCalendarId,
     );
 
-  const { records, groupByResults, fetchMoreRecords } =
+  const { records, groupByResults, fetchMoreDayRecords } =
     useRecordCalendarGroupByRecords(recordCalendarSelectedDate);
 
   const hasInitializedRecordCalendarSelectedDate = useAtomComponentStateValue(
@@ -94,14 +95,17 @@ export const RecordIndexCalendarDataLoaderEffect = () => {
       return;
     }
 
-    fetchMoreRecords(dayGroup.edges.length).catch(() =>
+    fetchMoreDayRecords({
+      day: Temporal.PlainDate.from(recordCalendarDayToFetchMore),
+      loadedRecordIds: dayGroup.edges.map((edge) => edge.node.id),
+    }).catch(() =>
       enqueueToast({ status: 'error', children: t`Failed to load records` }),
     );
   }, [
     recordCalendarDayToFetchMore,
     setRecordCalendarDayToFetchMore,
     groupByResults,
-    fetchMoreRecords,
+    fetchMoreDayRecords,
     enqueueToast,
     t,
   ]);
