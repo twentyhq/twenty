@@ -89,10 +89,13 @@ const ingestUnipileMessage = async ({
   return { handled: true };
 };
 
-const retryMessageReadLater = async (
-  event: LinkedinWebhookEventJobPayload,
-  delayMs: number,
-): Promise<LinkedinWebhookEventResult> => {
+const retryMessageReadLater = async ({
+  event,
+  delayMs,
+}: {
+  event: LinkedinWebhookEventJobPayload;
+  delayMs: number;
+}): Promise<LinkedinWebhookEventResult> => {
   const messageReadRetryCount = (event.messageReadRetryCount ?? 0) + 1;
 
   await enqueueJobs({
@@ -153,8 +156,8 @@ const handleWebhookEvent = async (
           event.messageReadRetryCount ?? 0
         ];
 
-      return isMessageMissing === true && isDefined(retryDelayMs)
-        ? retryMessageReadLater(event, retryDelayMs)
+      return isMessageMissing && isDefined(retryDelayMs)
+        ? retryMessageReadLater({ event, delayMs: retryDelayMs })
         : result;
     }
     case 'relation.new':

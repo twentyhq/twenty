@@ -11,6 +11,7 @@ import { findLinkedinMessageByExternalId } from 'src/logic-functions/utils/find-
 import { getLinkedinChatCounterparts } from 'src/logic-functions/utils/get-linkedin-chat-counterparts.util';
 import { getLinkedinProfileIdentifier } from 'src/logic-functions/utils/get-linkedin-profile-identifier.util';
 import { getLinkedinSettings } from 'src/logic-functions/utils/get-linkedin-settings.util';
+import { isLinkedinChatSelected } from 'src/logic-functions/utils/is-linkedin-chat-selected.util';
 import { matchLinkedinParticipantPersonId } from 'src/logic-functions/utils/match-linkedin-participant-person-id.util';
 import { type UnipileMessageReceipt } from 'src/unipile/types/unipile-message-receipt.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
@@ -30,6 +31,12 @@ export const handleLinkedinMessageRead = async ({
 
   if (!isDefined(channel)) {
     return { handled: false, reason: 'Connection has no message channel' };
+  }
+
+  const settings = await getLinkedinSettings(connectedAccountId);
+
+  if (!isLinkedinChatSelected({ settings, chatId: receipt.chat_id })) {
+    return { handled: false, reason: 'Conversation is not selected' };
   }
 
   const message = await findLinkedinMessageByExternalId({
@@ -62,7 +69,6 @@ export const handleLinkedinMessageRead = async ({
     return { handled: false, reason: 'Reader is not in the conversation' };
   }
 
-  const settings = await getLinkedinSettings(connectedAccountId);
   const reader = await createLinkedinCounterpartResolver(unipileAccountId, {
     dailyLookupLimit: LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT,
     deadlineAtMs,
@@ -78,11 +84,10 @@ export const handleLinkedinMessageRead = async ({
   await emitEvent({
     eventUniversalIdentifier: LINKEDIN_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER,
     // Webhook retries deliver a receipt again: a stable id runs each workflow once
-    id: buildLinkedinEventId('message-read', [
-      connectedAccountId,
-      message.messageId,
-      receipt.user_id,
-    ]),
+    id: buildLinkedinEventId({
+      eventName: 'message-read',
+      stableParts: [connectedAccountId, message.messageId, receipt.user_id],
+    }),
     properties: {
       connectedAccountId,
       accountProfileUrl: channel.handle,

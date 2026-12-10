@@ -51,10 +51,10 @@ export const handleLinkedinNewConnection = async ({
     eventUniversalIdentifier:
       LINKEDIN_NEW_CONNECTION_EVENT_UNIVERSAL_IDENTIFIER,
     // Unipile can report a relation again: a stable id runs each workflow once
-    id: buildLinkedinEventId('new-connection', [
-      connectedAccountId,
-      relation.user.id,
-    ]),
+    id: buildLinkedinEventId({
+      eventName: 'new-connection',
+      stableParts: [connectedAccountId, relation.user.id],
+    }),
     properties: {
       connectedAccountId,
       accountProfileUrl: channel.handle,
