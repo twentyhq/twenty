@@ -20,9 +20,12 @@ export const useMovePageLayoutTab = (pageLayoutIdFromProps?: string) => {
   const store = useStore();
 
   const swapWithNeighborTab = useCallback(
-    (tabId: string, direction: 'left' | 'right') => {
+    ({ tabId, direction }: { tabId: string; direction: 'left' | 'right' }) => {
       store.set(pageLayoutDraftState, (prev) => {
-        const placement = getPageLayoutTabPlacement(prev, tabId);
+        const placement = getPageLayoutTabPlacement({
+          pageLayout: prev,
+          tabId,
+        });
         const neighbor = placement?.[direction];
 
         if (!isDefined(placement) || !isDefined(neighbor)) {
@@ -47,12 +50,12 @@ export const useMovePageLayoutTab = (pageLayoutIdFromProps?: string) => {
   );
 
   const moveLeft = useCallback(
-    (tabId: string) => swapWithNeighborTab(tabId, 'left'),
+    (tabId: string) => swapWithNeighborTab({ tabId, direction: 'left' }),
     [swapWithNeighborTab],
   );
 
   const moveRight = useCallback(
-    (tabId: string) => swapWithNeighborTab(tabId, 'right'),
+    (tabId: string) => swapWithNeighborTab({ tabId, direction: 'right' }),
     [swapWithNeighborTab],
   );
 

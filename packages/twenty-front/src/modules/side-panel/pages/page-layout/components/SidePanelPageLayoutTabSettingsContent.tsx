@@ -77,10 +77,10 @@ export const SidePanelPageLayoutTabSettingsContent = ({
     return null;
   }
 
-  const placement = getPageLayoutTabPlacement(
-    pageLayoutDraft,
-    pageLayoutTabSettingsOpenTabId,
-  );
+  const placement = getPageLayoutTabPlacement({
+    pageLayout: pageLayoutDraft,
+    tabId: pageLayoutTabSettingsOpenTabId,
+  });
 
   if (!isDefined(placement)) {
     return null;

@@ -1,5 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
-import { getPageLayoutTabPlacement, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -7,8 +7,6 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-tab/services/page-layout-tab.service';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
-import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
-import { type UpdatePageLayoutTabInputWithId } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/from-update-page-layout-tab-input-to-flat-page-layout-tab-to-update-or-throw.util';
 
 const updatePageLayoutTabSchema = z
   .object({
@@ -32,7 +30,7 @@ const updatePageLayoutTabSchema = z
   })
   .refine(
     ({ title, icon, move }) =>
-      title !== undefined || icon !== undefined || move !== undefined,
+      isDefined(title) || icon !== undefined || isDefined(move),
     'Provide a title, an icon, or a move direction.',
   );
 
@@ -50,10 +48,7 @@ export class UpdatePageLayoutTabTool extends BaseTool<
 > {
   readonly inputSchema = updatePageLayoutTabSchema;
 
-  constructor(
-    private readonly pageLayoutTabService: PageLayoutTabService,
-    private readonly pageLayoutToolService: PageLayoutToolService,
-  ) {
+  constructor(private readonly pageLayoutTabService: PageLayoutTabService) {
     super();
   }
 
@@ -61,42 +56,10 @@ export class UpdatePageLayoutTabTool extends BaseTool<
     input: { id, move, ...updateData },
     context: { workspaceId },
   }: ToolExecuteArgs<typeof updatePageLayoutTabSchema>) {
-    const tabUpdate: UpdatePageLayoutTabInputWithId = {
+    const tab = await this.pageLayoutTabService.update({
       id,
-      update: updateData,
-    };
-    const updates = [tabUpdate];
-
-    if (isDefined(move)) {
-      const layout =
-        await this.pageLayoutToolService.findActivePageLayoutForTabOrThrow({
-          pageLayoutTabId: id,
-          workspaceId,
-        });
-      const placement = getPageLayoutTabPlacement(
-        { ...layout, tabs: layout.tabs ?? [] },
-        id,
-      );
-      const neighbor = placement?.[move];
-
-      if (
-        !isDefined(placement) ||
-        !isDefined(neighbor) ||
-        placement.tab.position === neighbor.position
-      ) {
-        const message = `The tab cannot move ${move} from its current position.`;
-        return { success: false, message, error: message };
-      }
-
-      tabUpdate.update.position = neighbor.position;
-      updates.push({
-        id: neighbor.id,
-        update: { position: placement.tab.position },
-      });
-    }
-
-    const [tab] = await this.pageLayoutTabService.updateMany({
-      updates,
+      updateData,
+      move,
       workspaceId,
     });
 

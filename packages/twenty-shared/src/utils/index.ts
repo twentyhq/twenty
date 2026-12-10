@@ -339,6 +339,7 @@ export { isNativePageKey } from './navigation/isNativePageKey';
 export { normalizeViewFieldLabel } from './normalizeViewFieldLabel';
 export { buildPageFilterRecordFilters } from './pageLayout/buildPageFilterRecordFilters';
 export { getDefaultTabLayoutMode } from './pageLayout/getDefaultTabLayoutMode';
+export { getIsFirstTabPinned } from './pageLayout/getIsFirstTabPinned';
 export { getPageLayoutTabPlacement } from './pageLayout/getPageLayoutTabPlacement';
 export { getPageLayoutWidgetHeightBehavior } from './pageLayout/getPageLayoutWidgetHeightBehavior';
 export { isFrontComponentAvailableInWidgetPicker } from './pageLayout/isFrontComponentAvailableInWidgetPicker';
