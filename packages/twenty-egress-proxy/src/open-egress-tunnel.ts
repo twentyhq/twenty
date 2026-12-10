@@ -1,21 +1,16 @@
 import { type Duplex } from 'node:stream';
 
-import { verifyEgressProxyToken } from 'twenty-shared/logic-function';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { type EgressProxyTokenClaims } from 'twenty-shared/logic-function';
 
+import { connectCheckedUpstream } from './connect-checked-upstream';
 import {
   type EgressProxyCloseReason,
   type EgressProxyLogEvent,
   type EgressProxyRefusalReason,
 } from './types/egress-proxy-log-event.type';
 import { buildRefusalResponse } from './utils/build-refusal-response';
-import { connectUpstream } from './utils/connect-upstream';
 import { type WorkspaceTunnelLimiter } from './utils/create-workspace-tunnel-limiter';
-import { formatInternalTarget } from './utils/format-internal-target';
-import { getProxyAuthorizationToken } from './utils/get-proxy-authorization-token';
-import { isOutboundHostAllowed } from './utils/is-outbound-host-allowed';
 import { isServerNameAllowed } from './utils/is-server-name-allowed';
-import { normalizeOutboundHost } from './utils/normalize-outbound-host';
 import { parseConnectTarget } from './utils/parse-connect-target';
 import { readClientHello } from './utils/read-client-hello';
 
@@ -47,25 +42,13 @@ export const openEgressTunnel = async ({
 
   clientSocket.on('error', () => clientSocket.destroy());
 
-  const token = getProxyAuthorizationToken(proxyAuthorization);
-  const claims = isDefined(token)
-    ? await verifyEgressProxyToken({
-        token,
-        publicKeys: options.tokenPublicKeys,
-        nowInSeconds: Math.floor(Date.now() / 1_000),
-      })
-    : null;
-
-  let releaseWorkspaceTunnel: (() => void) | null = null;
-
-  const refuse = ({
+  const logRefusal = ({
     reason,
-    statusCode,
+    claims,
   }: {
     reason: EgressProxyRefusalReason;
-    statusCode: number | null;
-  }) => {
-    releaseWorkspaceTunnel?.();
+    claims: EgressProxyTokenClaims | null;
+  }) =>
     options.log({
       event: 'refused',
       reason,
@@ -74,74 +57,34 @@ export const openEgressTunnel = async ({
       logicFunctionId: claims?.logicFunctionId ?? null,
     });
 
-    if (isDefined(statusCode)) {
-      clientSocket.end(buildRefusalResponse(statusCode));
-    } else {
-      clientSocket.destroy();
-    }
-  };
+  const checkedUpstream = await connectCheckedUpstream({
+    options,
+    workspaceTunnelLimiter,
+    proxyAuthorization,
+    target: parseConnectTarget(target),
+    isClientGone: () => clientSocket.destroyed,
+    onClientClose: (listener) => clientSocket.once('close', listener),
+  });
 
-  if (!isDefined(claims)) {
-    return refuse({ reason: 'invalid-token', statusCode: 407 });
+  if (checkedUpstream.status === 'client-gone') {
+    return;
   }
 
-  // Reserved before DNS, so a workspace's CONNECTs waiting on a slow lookup count against its own cap.
-  releaseWorkspaceTunnel = workspaceTunnelLimiter.reserve(claims.workspaceId);
-
-  if (!isDefined(releaseWorkspaceTunnel)) {
-    return refuse({ reason: 'too-many-tunnels', statusCode: 429 });
-  }
-
-  // A client that left during the token check has already emitted 'close', so the listener below would never run.
-  if (clientSocket.destroyed) {
-    releaseWorkspaceTunnel();
+  if (checkedUpstream.status === 'refused') {
+    logRefusal(checkedUpstream);
+    clientSocket.end(buildRefusalResponse(checkedUpstream.statusCode));
 
     return;
   }
 
-  clientSocket.once('close', releaseWorkspaceTunnel);
-
-  const connectTarget = parseConnectTarget(target);
-
-  if (!isDefined(connectTarget)) {
-    return refuse({ reason: 'invalid-target', statusCode: 400 });
-  }
-
-  if (
-    !isOutboundHostAllowed({
-      host: connectTarget.host,
-      allowedOutboundHosts: claims.allowedOutboundHosts,
-    })
-  ) {
-    return refuse({ reason: 'host-not-allowed', statusCode: 403 });
-  }
-
-  const hostname = normalizeOutboundHost(connectTarget.host);
-  const addresses = await options.lookupAddresses(hostname).catch(() => null);
-
-  if (!isNonEmptyArray(addresses)) {
-    return refuse({ reason: 'dns-failure', statusCode: 502 });
-  }
-
-  const isInternalTarget = options.internalTargets.includes(
-    formatInternalTarget({ hostname, port: connectTarget.port }),
-  );
-
-  // Connecting to the address checked here, not a name resolved again, closes DNS rebinding.
-  if (!isInternalTarget && !addresses.every(options.isAllowedAddress)) {
-    return refuse({ reason: 'address-not-allowed', statusCode: 403 });
-  }
-
-  const upstream = await connectUpstream({
-    addresses,
-    port: connectTarget.port,
-  });
-
-  if (!isDefined(upstream)) {
-    return refuse({ reason: 'upstream-unreachable', statusCode: 502 });
-  }
-
-  const { socket: upstreamSocket, address } = upstream;
+  const {
+    claims,
+    target: connectTarget,
+    hostname,
+    upstreamSocket,
+    address,
+    releaseWorkspaceTunnel,
+  } = checkedUpstream;
 
   // From here on, whatever ends the client also ends the upstream connection, an unexpected error included.
   clientSocket.once('close', () => upstreamSocket.destroy());
@@ -163,7 +106,11 @@ export const openEgressTunnel = async ({
     clientHello.status === 'invalid' ||
     !isServerNameAllowed({ serverName: clientHello.serverName, hostname })
   ) {
-    return refuse({ reason: 'server-name-mismatch', statusCode: null });
+    releaseWorkspaceTunnel();
+    logRefusal({ reason: 'server-name-mismatch', claims });
+    clientSocket.destroy();
+
+    return;
   }
 
   const tunnel = {

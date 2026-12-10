@@ -4,21 +4,14 @@ import {
   type ServerResponse,
 } from 'node:http';
 
-import {
-  type EgressProxyTokenClaims,
-  verifyEgressProxyToken,
-} from 'twenty-shared/logic-function';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { type EgressProxyTokenClaims } from 'twenty-shared/logic-function';
+import { isDefined } from 'twenty-shared/utils';
 
+import { connectCheckedUpstream } from './connect-checked-upstream';
 import { type EgressProxyOptions } from './open-egress-tunnel';
 import { type EgressProxyRefusalReason } from './types/egress-proxy-log-event.type';
 import { buildRefusalHeaders } from './utils/build-refusal-headers';
-import { connectUpstream } from './utils/connect-upstream';
 import { type WorkspaceTunnelLimiter } from './utils/create-workspace-tunnel-limiter';
-import { formatInternalTarget } from './utils/format-internal-target';
-import { getProxyAuthorizationToken } from './utils/get-proxy-authorization-token';
-import { isOutboundHostAllowed } from './utils/is-outbound-host-allowed';
-import { normalizeOutboundHost } from './utils/normalize-outbound-host';
 import { parseForwardTarget } from './utils/parse-forward-target';
 import { removeHeaders } from './utils/remove-headers';
 
@@ -52,17 +45,16 @@ export const forwardEgressRequest = async ({
 }): Promise<void> => {
   const startedAt = Date.now();
   const forwardTarget = parseForwardTarget(request.url);
-  let claims: EgressProxyTokenClaims | null = null;
-  let releaseWorkspaceRequest: (() => void) | null = null;
 
   const refuse = ({
     reason,
     statusCode,
+    claims,
   }: {
     reason: EgressProxyRefusalReason;
     statusCode: number;
+    claims: EgressProxyTokenClaims | null;
   }) => {
-    releaseWorkspaceRequest?.();
     options.log({
       event: 'refused',
       reason,
@@ -77,77 +69,31 @@ export const forwardEgressRequest = async ({
   };
 
   if (isPastSoftCap()) {
-    return refuse({ reason: 'too-many-connections', statusCode: 503 });
+    return refuse({
+      reason: 'too-many-connections',
+      statusCode: 503,
+      claims: null,
+    });
   }
 
-  const token = getProxyAuthorizationToken(
-    request.headers['proxy-authorization'],
-  );
+  const checkedUpstream = await connectCheckedUpstream({
+    options,
+    workspaceTunnelLimiter,
+    proxyAuthorization: request.headers['proxy-authorization'],
+    target: forwardTarget,
+    isClientGone: () => request.socket.destroyed,
+    onClientClose: (listener) => response.once('close', listener),
+  });
 
-  claims = isDefined(token)
-    ? await verifyEgressProxyToken({
-        token,
-        publicKeys: options.tokenPublicKeys,
-        nowInSeconds: Math.floor(Date.now() / 1_000),
-      })
-    : null;
-
-  if (!isDefined(claims)) {
-    return refuse({ reason: 'invalid-token', statusCode: 407 });
-  }
-
-  releaseWorkspaceRequest = workspaceTunnelLimiter.reserve(claims.workspaceId);
-
-  if (!isDefined(releaseWorkspaceRequest)) {
-    return refuse({ reason: 'too-many-tunnels', statusCode: 429 });
-  }
-
-  if (request.socket.destroyed) {
-    releaseWorkspaceRequest();
-
+  if (checkedUpstream.status === 'client-gone') {
     return;
   }
 
-  response.once('close', releaseWorkspaceRequest);
-
-  if (!isDefined(forwardTarget)) {
-    return refuse({ reason: 'invalid-target', statusCode: 400 });
+  if (checkedUpstream.status === 'refused') {
+    return refuse(checkedUpstream);
   }
 
-  if (
-    !isOutboundHostAllowed({
-      host: forwardTarget.host,
-      allowedOutboundHosts: claims.allowedOutboundHosts,
-    })
-  ) {
-    return refuse({ reason: 'host-not-allowed', statusCode: 403 });
-  }
-
-  const hostname = normalizeOutboundHost(forwardTarget.host);
-  const addresses = await options.lookupAddresses(hostname).catch(() => null);
-
-  if (!isNonEmptyArray(addresses)) {
-    return refuse({ reason: 'dns-failure', statusCode: 502 });
-  }
-
-  const isInternalTarget = options.internalTargets.includes(
-    formatInternalTarget({ hostname, port: forwardTarget.port }),
-  );
-
-  if (!isInternalTarget && !addresses.every(options.isAllowedAddress)) {
-    return refuse({ reason: 'address-not-allowed', statusCode: 403 });
-  }
-
-  const upstream = await connectUpstream({
-    addresses,
-    port: forwardTarget.port,
-  });
-
-  if (!isDefined(upstream)) {
-    return refuse({ reason: 'upstream-unreachable', statusCode: 502 });
-  }
-
-  const { socket: upstreamSocket, address } = upstream;
+  const { claims, target, hostname, upstreamSocket, address } = checkedUpstream;
 
   if (request.socket.destroyed) {
     upstreamSocket.destroy();
@@ -158,10 +104,10 @@ export const forwardEgressRequest = async ({
   const upstreamRequest = sendUpstreamRequest({
     createConnection: () => upstreamSocket,
     method: request.method,
-    path: forwardTarget.path,
+    path: target.path,
     headers: [
       'Host',
-      forwardTarget.authority,
+      target.authority,
       ...removeHeaders({
         rawHeaders: request.rawHeaders,
         names: REQUEST_HEADER_NAMES_NOT_FORWARDED,
@@ -187,7 +133,7 @@ export const forwardEgressRequest = async ({
       workspaceId,
       logicFunctionId,
       host: hostname,
-      port: forwardTarget.port,
+      port: target.port,
       address,
       method: request.method ?? '',
       statusCode: response.headersSent ? response.statusCode : null,
