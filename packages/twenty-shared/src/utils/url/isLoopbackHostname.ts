@@ -19,8 +19,11 @@ export const isLoopbackHostname = (hostname: string): boolean => {
     return true;
   }
 
-  const mappedHex = IPV4_MAPPED_HEX_REGEX.exec(host);
+  const firstMappedHextet = IPV4_MAPPED_HEX_REGEX.exec(host)?.[1];
 
   // The high byte of the first hextet is the first octet of the v4 address.
-  return isDefined(mappedHex) && Number.parseInt(mappedHex[1], 16) >> 8 === 127;
+  return (
+    isDefined(firstMappedHextet) &&
+    Number.parseInt(firstMappedHextet, 16) >> 8 === 127
+  );
 };
