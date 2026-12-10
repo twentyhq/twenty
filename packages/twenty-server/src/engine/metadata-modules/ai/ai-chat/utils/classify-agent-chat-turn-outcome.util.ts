@@ -12,6 +12,7 @@ const CREDITS_FAILURE_PHASE = {
 export const classifyAgentChatTurnOutcome = ({
   hasText,
   isAborted,
+  isInterrupted = false,
   isAwaitingUserAnswer,
   isSilent,
   isToolsOnly = false,
@@ -20,6 +21,7 @@ export const classifyAgentChatTurnOutcome = ({
 }: {
   hasText: boolean;
   isAborted: boolean;
+  isInterrupted?: boolean;
   isAwaitingUserAnswer: boolean;
   isSilent: boolean;
   isToolsOnly?: boolean;
@@ -36,6 +38,11 @@ export const classifyAgentChatTurnOutcome = ({
       kind: 'cancelled',
       reason: AgentChatTurnCancellationReason.USER_CANCELLED,
     };
+  }
+
+  // the provider stream ended without a finish signal, so whatever it wrote may be cut off
+  if (isInterrupted) {
+    return { kind: 'failed', failurePhase: 'interrupted' };
   }
 
   // a background run that ran out of credits fails, whatever it wrote before

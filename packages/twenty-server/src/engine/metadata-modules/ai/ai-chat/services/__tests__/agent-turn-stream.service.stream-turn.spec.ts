@@ -353,6 +353,29 @@ describe('AgentTurnStreamService streamTurn of a chat turn that only ran tools',
   });
 });
 
+describe('AgentTurnStreamService streamTurn of a chat turn whose stream was interrupted', () => {
+  it('fails the turn instead of keeping its partial reply as an answer', async () => {
+    const finish = jest.fn().mockResolvedValue(true);
+    const service = await buildService({ finish });
+
+    await streamPartsWithoutClaim({
+      service,
+      isBackgroundRun: false,
+      parts: [
+        ...REPLY_PARTS.slice(0, -1),
+        { type: 'finish', finishReason: 'interrupted', totalUsage: {} },
+      ],
+    });
+
+    expect(finish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: AgentTurnStatus.FAILED,
+        error: expect.objectContaining({ code: 'STREAM_INTERRUPTED' }),
+      }),
+    );
+  });
+});
+
 describe('AgentTurnStreamService streamTurn of a claimed turn', () => {
   it('keeps a finished turn completed when its end event cannot be sent', async () => {
     const finish = jest.fn().mockResolvedValue(true);

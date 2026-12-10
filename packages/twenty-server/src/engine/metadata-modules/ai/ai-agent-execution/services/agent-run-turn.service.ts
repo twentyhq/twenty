@@ -65,6 +65,7 @@ import { countNativeWebSearchCallsFromSteps } from 'src/engine/metadata-modules/
 import { EMPTY_LANGUAGE_MODEL_USAGE } from 'src/engine/metadata-modules/ai/ai-billing/constants/empty-language-model-usage';
 import { mergeLanguageModelUsage } from 'src/engine/metadata-modules/ai/ai-billing/utils/merge-language-model-usage.util';
 import { type AgentTurnStreamSource } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
+import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { createHumanInputTools } from 'src/engine/metadata-modules/ai/ai-chat/tools/create-human-input-tools.util';
 import { buildAiTelemetry } from 'src/engine/metadata-modules/ai/ai-models/utils/build-ai-telemetry.util';
 import {
@@ -455,11 +456,19 @@ export class AgentRunTurnService {
     steps: StepResult<ToolSet>[];
   }> {
     try {
-      const [text, usage, steps] = await Promise.all([
+      const [text, usage, steps, finishReason] = await Promise.all([
         turn.stream.text,
         turn.stream.usage,
         turn.stream.steps,
+        turn.stream.finishReason,
       ]);
+
+      if (finishReason === 'interrupted') {
+        throw new AiException(
+          AGENT_TURN_INTERRUPTED_ERROR.message,
+          AiExceptionCode.STREAM_INTERRUPTED,
+        );
+      }
 
       return { text, usage, steps };
     } catch (error) {

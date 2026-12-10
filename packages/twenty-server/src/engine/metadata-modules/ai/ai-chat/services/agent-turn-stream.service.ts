@@ -606,6 +606,7 @@ export class AgentTurnStreamService {
     const outcome = classifyAgentChatTurnOutcome({
       hasText,
       isAborted: result.isAborted,
+      isInterrupted: result.finishReason === 'interrupted',
       isAwaitingUserAnswer: awaitingParts.length > 0 || isWaiting,
       isSilent: isSilentAgentChatMessageParts(replyParts),
       isToolsOnly:
