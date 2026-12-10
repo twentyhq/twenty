@@ -13,6 +13,7 @@ import { SettingsDataModelSetLabelIdentifierRecordEffect } from '@/settings/data
 import { useFieldPreviewValue } from '@/settings/data-model/fields/preview/hooks/useFieldPreviewValue';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
+import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 type SettingsDataModelFieldPreviewProps = {
   fieldMetadataItem: Pick<
@@ -129,7 +130,8 @@ export const SettingsDataModelFieldPreview = ({
                   metadata,
                   defaultValue: fieldMetadataItem.defaultValue,
                 },
-                isRecordFieldReadOnly: false,
+                isRecordFieldReadOnly:
+                  fieldMetadataItem.type === FieldMetadataType.RATING,
                 disableChipClick: true,
               }}
             >

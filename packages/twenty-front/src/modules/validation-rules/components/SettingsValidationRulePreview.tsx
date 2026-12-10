@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useLingui } from '@lingui/react/macro';
 import { Fragment, type ReactNode, useState } from 'react';
 import { EXPRESSION_NOW_VARIABLE_NAME } from 'twenty-shared/constants';
@@ -10,6 +11,7 @@ import {
   isDefined,
   parseExpression,
 } from 'twenty-shared/utils';
+import { InlineBanner } from 'twenty-ui/components/feedback';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -111,11 +113,16 @@ const StyledMuted = styled.div`
   color: ${themeCssVariables.font.color.light};
 `;
 
+const StyledErrorMessage = styled.div`
+  margin-top: ${themeCssVariables.spacing[3]};
+`;
+
 type SettingsValidationRulePreviewProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   expression: string;
+  message: string;
   content: ReactNode;
 };
 
@@ -124,6 +131,7 @@ export const SettingsValidationRulePreview = ({
   fields,
   editorFields,
   expression,
+  message,
   content,
 }: SettingsValidationRulePreviewProps) => {
   const { t } = useLingui();
@@ -173,6 +181,7 @@ export const SettingsValidationRulePreview = ({
     return (
       <SettingsPreviewCard
         hasPreviewGutter={false}
+        isCoverHeightFixed={false}
         preview={
           <SettingsDataModelPreviewMiniCard
             header={
@@ -195,6 +204,7 @@ export const SettingsValidationRulePreview = ({
     return (
       <SettingsPreviewCard
         hasPreviewGutter={false}
+        isCoverHeightFixed={false}
         preview={
           <SettingsDataModelPreviewMiniCard
             header={
@@ -229,6 +239,10 @@ export const SettingsValidationRulePreview = ({
       })
     : undefined;
 
+  const trimmedMessage = message.trim();
+  const isErrorMessageVisible =
+    evaluationResult?.status === 'failed' && isNonEmptyString(trimmedMessage);
+
   const renderStatus = () => {
     if (!isDefined(evaluationResult)) {
       return null;
@@ -262,12 +276,48 @@ export const SettingsValidationRulePreview = ({
     }
   };
 
+  const referencedFieldValueRows = referencedPaths.map((path) => {
+    const editorField = editorFields.find(
+      (candidate) => candidate.path === path,
+    );
+    const fieldLabel = isDefined(editorField)
+      ? getValidationRuleEditorFieldChipLabel(editorField)
+      : path;
+    const FieldIcon = isDefined(editorField)
+      ? getIcon(editorField.iconName)
+      : undefined;
+    const formattedValue = formatValidationRulePreviewValue(
+      getValidationRulePreviewValue(
+        record,
+        getExpressionPreviousValueFieldPath(path) ?? path,
+      ),
+    );
+
+    return (
+      <Fragment key={path}>
+        <StyledFieldLabel>
+          {isDefined(FieldIcon) && (
+            <FieldIcon
+              size={theme.icon.size.md}
+              stroke={theme.icon.stroke.sm}
+            />
+          )}
+          {fieldLabel}
+        </StyledFieldLabel>
+        <StyledValue isEmpty={formattedValue.length === 0}>
+          {formattedValue.length > 0 ? formattedValue : t`Empty`}
+        </StyledValue>
+      </Fragment>
+    );
+  });
+
   const displayedRecordNumber = records.indexOf(record) + 1;
   const recordCount = records.length;
 
   return (
     <SettingsPreviewCard
       hasPreviewGutter={false}
+      isCoverHeightFixed={false}
       preview={
         <SettingsDataModelPreviewMiniCard
           header={
@@ -305,44 +355,16 @@ export const SettingsValidationRulePreview = ({
           }
         >
           {referencedPaths.length > 0 ? (
-            <StyledFieldValues>
-              {referencedPaths.map((path) => {
-                const editorField = editorFields.find(
-                  (candidate) => candidate.path === path,
-                );
-                const fieldLabel = isDefined(editorField)
-                  ? getValidationRuleEditorFieldChipLabel(editorField)
-                  : path;
-                const FieldIcon = isDefined(editorField)
-                  ? getIcon(editorField.iconName)
-                  : undefined;
-                const formattedValue = formatValidationRulePreviewValue(
-                  getValidationRulePreviewValue(
-                    record,
-                    getExpressionPreviousValueFieldPath(path) ?? path,
-                  ),
-                );
-
-                return (
-                  <Fragment key={path}>
-                    <StyledFieldLabel>
-                      {isDefined(FieldIcon) && (
-                        <FieldIcon
-                          size={theme.icon.size.md}
-                          stroke={theme.icon.stroke.sm}
-                        />
-                      )}
-                      {fieldLabel}
-                    </StyledFieldLabel>
-                    <StyledValue isEmpty={formattedValue.length === 0}>
-                      {formattedValue.length > 0 ? formattedValue : t`Empty`}
-                    </StyledValue>
-                  </Fragment>
-                );
-              })}
-            </StyledFieldValues>
+            <StyledFieldValues>{referencedFieldValueRows}</StyledFieldValues>
           ) : (
             placeholderFieldValues
+          )}
+          {isErrorMessageVisible && (
+            <StyledErrorMessage>
+              <InlineBanner status="error" embedded>
+                {trimmedMessage}
+              </InlineBanner>
+            </StyledErrorMessage>
           )}
         </SettingsDataModelPreviewMiniCard>
       }

@@ -109,7 +109,10 @@ export const OverflowingList = ({
     isMeasurementEnabled && showOverflowCount !== false
       ? visibleItemCount
       : inlineItemCount;
-  const hiddenItemCount = children.length - visibleItemCount;
+  const hiddenItemCount = Math.max(
+    children.length - visibleItemCount,
+    hasOverflow ? 1 : 0,
+  );
 
   const closeUnavailableOverflow = useStableCallback(() => {
     popoverActionsRef.current?.close();
@@ -161,7 +164,7 @@ export const OverflowingList = ({
               }
             }}
           >
-            {canExpand && hiddenItemCount > 0 && (
+            {canExpand && (
               <Popover.Trigger
                 type="button"
                 aria-label={`+${hiddenItemCount} ${overflowLabel}`}

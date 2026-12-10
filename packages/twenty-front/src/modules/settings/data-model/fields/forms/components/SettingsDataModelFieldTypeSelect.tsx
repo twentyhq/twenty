@@ -14,6 +14,15 @@ const EXCLUDED_FIELD_TYPES: FieldMetadataType[] = [
   FieldMetadataType.RELATION,
 ];
 
+const SELECTABLE_FIELD_TYPES = Object.keys(SETTINGS_FIELD_TYPE_CONFIGS)
+  .filter(isSettingsFieldType)
+  .filter(
+    (fieldType) =>
+      !EXCLUDED_FIELD_TYPES.some(
+        (excludedFieldType) => excludedFieldType === fieldType,
+      ),
+  );
+
 type SettingsDataModelFieldTypeSelectProps = {
   value: FieldMetadataType;
   onChange: (fieldType: SettingsFieldType) => void;
@@ -28,26 +37,18 @@ export const SettingsDataModelFieldTypeSelect = ({
   const { i18n, t } = useLingui();
 
   const options = SETTINGS_FIELD_TYPE_CATEGORIES.flatMap((category) =>
-    Object.entries(SETTINGS_FIELD_TYPE_CONFIGS).flatMap(
-      ([fieldType, config]) =>
-        isSettingsFieldType(fieldType) &&
-        config.category === category &&
-        !EXCLUDED_FIELD_TYPES.some(
-          (excludedFieldType) => excludedFieldType === fieldType,
-        )
-          ? [
-              {
-                value: fieldType,
-                Icon: config.Icon,
-                label: i18n._(
-                  fieldType === FieldMetadataType.MORPH_RELATION
-                    ? msg({ message: `Relation`, context: 'Field type' })
-                    : config.label,
-                ),
-              },
-            ]
-          : [],
-    ),
+    SELECTABLE_FIELD_TYPES.filter(
+      (fieldType) =>
+        SETTINGS_FIELD_TYPE_CONFIGS[fieldType].category === category,
+    ).map((fieldType) => ({
+      value: fieldType,
+      Icon: SETTINGS_FIELD_TYPE_CONFIGS[fieldType].Icon,
+      label: i18n._(
+        fieldType === FieldMetadataType.MORPH_RELATION
+          ? msg({ message: `Relation`, context: 'Field type' })
+          : SETTINGS_FIELD_TYPE_CONFIGS[fieldType].label,
+      ),
+    })),
   );
 
   return (

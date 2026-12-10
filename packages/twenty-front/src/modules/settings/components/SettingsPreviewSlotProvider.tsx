@@ -1,7 +1,13 @@
+import { styled } from '@linaria/react';
 import { type ReactNode, useState } from 'react';
 
-import { SettingsPreviewSlot } from '@/settings/components/SettingsPreviewSlot';
 import { SettingsPreviewSlotContext } from '@/settings/contexts/SettingsPreviewSlotContext';
+
+const StyledPreviewSlot = styled.div`
+  &:empty {
+    display: none;
+  }
+`;
 
 type SettingsPreviewSlotProviderProps = {
   children: ReactNode;
@@ -15,7 +21,7 @@ export const SettingsPreviewSlotProvider = ({
 
   return (
     <SettingsPreviewSlotContext.Provider value={previewSlotElement}>
-      <SettingsPreviewSlot onSlotElementChange={setPreviewSlotElement} />
+      <StyledPreviewSlot ref={setPreviewSlotElement} />
       {children}
     </SettingsPreviewSlotContext.Provider>
   );

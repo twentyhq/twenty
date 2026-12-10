@@ -82,6 +82,7 @@ export const SettingsValidationRuleForm = ({
           fields={fields}
           editorFields={editorFields}
           expression={values.expression}
+          message={values.message}
           content={
             <ValidationRuleExpressionEditor
               key={expressionEditorKey}

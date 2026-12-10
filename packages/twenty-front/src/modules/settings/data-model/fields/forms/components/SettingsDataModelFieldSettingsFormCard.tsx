@@ -66,6 +66,7 @@ export const SettingsDataModelFieldSettingsFormCard = ({
   ) {
     return (
       <SettingsDataModelFieldDateSettingsFormCard
+        key={fieldType}
         existingFieldMetadataId={existingFieldMetadataId}
         fieldType={fieldType}
         objectNameSingular={objectNameSingular}
@@ -133,6 +134,7 @@ export const SettingsDataModelFieldSettingsFormCard = ({
   ) {
     return (
       <SettingsDataModelFieldSelectSettingsFormCard
+        key={fieldType}
         existingFieldMetadataId={existingFieldMetadataId}
         fieldType={fieldType}
         objectNameSingular={objectNameSingular}
@@ -143,6 +145,7 @@ export const SettingsDataModelFieldSettingsFormCard = ({
 
   return (
     <SettingsPreviewCard
+      key={fieldType}
       hasPreviewGutter={false}
       preview={
         <SettingsDataModelFieldPreviewWidget

@@ -5,13 +5,13 @@ const StyledRow = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
-  height: 24px;
+  height: ${themeCssVariables.spacing[6]};
 `;
 
 const StyledBar = styled.div<{ width: number }>`
   background: ${themeCssVariables.background.transparent.light};
   border-radius: ${themeCssVariables.border.radius.sm};
-  height: 8px;
+  height: ${themeCssVariables.spacing[2]};
   width: ${({ width }) => width}px;
 `;
 
