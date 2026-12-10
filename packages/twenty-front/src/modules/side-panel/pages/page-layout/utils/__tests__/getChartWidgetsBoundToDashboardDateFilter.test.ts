@@ -6,24 +6,13 @@ import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { GraphType } from '@/side-panel/pages/page-layout/types/GraphType';
 import { getChartWidgetsBoundToDashboardDateFilter } from '@/side-panel/pages/page-layout/utils/getChartWidgetsBoundToDashboardDateFilter';
 import {
-  BarChartLayout,
-  WidgetConfigurationType,
-} from '~/generated-metadata/graphql';
-
-const BAR_CHART_CONFIGURATION = {
-  __typename: 'BarChartConfiguration',
-  configurationType: WidgetConfigurationType.BAR_CHART,
-  layout: BarChartLayout.VERTICAL,
-} as PageLayoutWidget['configuration'];
-
-const PIE_CHART_CONFIGURATION = {
-  __typename: 'PieChartConfiguration',
-  configurationType: WidgetConfigurationType.PIE_CHART,
-} as PageLayoutWidget['configuration'];
+  TEST_BAR_CHART_CONFIGURATION,
+  TEST_PIE_CHART_CONFIGURATION,
+} from '~/testing/mock-data/widget-configurations';
 
 const makeChartWidget = ({
   id,
-  configuration = BAR_CHART_CONFIGURATION,
+  configuration = TEST_BAR_CHART_CONFIGURATION,
   isActive = true,
 }: {
   id: string;
@@ -50,7 +39,7 @@ const dateFilter = {
 };
 
 describe('getChartWidgetsBoundToDashboardDateFilter', () => {
-  it('lists the active bound charts of active tabs with their graph type', () => {
+  it('lists the active bound charts of active tabs with their tab and graph type', () => {
     expect(
       getChartWidgetsBoundToDashboardDateFilter({
         dateFilter,
@@ -62,7 +51,7 @@ describe('getChartWidgetsBoundToDashboardDateFilter', () => {
             makeWidget('notes', 1),
             makeChartWidget({
               id: 'pipeline',
-              configuration: PIE_CHART_CONFIGURATION,
+              configuration: TEST_PIE_CHART_CONFIGURATION,
             }),
           ]),
           makeTab(
@@ -75,8 +64,18 @@ describe('getChartWidgetsBoundToDashboardDateFilter', () => {
         ],
       }),
     ).toEqual([
-      { id: 'revenue', title: 'revenue', graphType: GraphType.VERTICAL_BAR },
-      { id: 'pipeline', title: 'pipeline', graphType: GraphType.PIE },
+      {
+        id: 'revenue',
+        title: 'revenue',
+        tabId: 'overview',
+        graphType: GraphType.VERTICAL_BAR,
+      },
+      {
+        id: 'pipeline',
+        title: 'pipeline',
+        tabId: 'overview',
+        graphType: GraphType.PIE,
+      },
     ]);
   });
 });

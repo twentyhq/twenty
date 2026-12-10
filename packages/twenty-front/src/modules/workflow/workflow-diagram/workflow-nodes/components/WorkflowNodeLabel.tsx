@@ -13,6 +13,7 @@ type WorkflowNodeLabelProps = {
 const StyledNodeLabelWrapper = styled.div`
   box-sizing: border-box;
   flex: 1 0 0;
+  min-width: 0;
 `;
 
 export const WorkflowNodeLabel = ({
@@ -30,6 +31,7 @@ export const WorkflowNodeLabel = ({
         size="xs"
         weight="semibold"
         color="light"
+        truncate
         style={{ color: labelColor }}
       >
         {children}
