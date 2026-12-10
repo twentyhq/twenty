@@ -62,14 +62,20 @@ describe('communication targets after initial company assignment', () => {
   };
 
   const findTargets = async (
-    objectName: 'messageThreadTarget' | 'calendarEventTarget',
+    objectName: 'messageThreadTarget' | 'calendarEventTarget' | 'callTarget',
+    callId?: string,
   ): Promise<Target[]> => {
-    const parentField =
-      objectName === 'messageThreadTarget'
-        ? 'messageThreadId'
-        : 'calendarEventId';
-    const parentId =
-      objectName === 'messageThreadTarget' ? messageThreadId : calendarEventId;
+    const { parentField, parentId } = {
+      messageThreadTarget: {
+        parentField: 'messageThreadId',
+        parentId: messageThreadId,
+      },
+      calendarEventTarget: {
+        parentField: 'calendarEventId',
+        parentId: calendarEventId,
+      },
+      callTarget: { parentField: 'callId', parentId: callId },
+    }[objectName];
     const response = await makeGraphqlApiRequest(
       findManyOperationFactory({
         objectMetadataSingularName: objectName,
@@ -184,6 +190,39 @@ describe('communication targets after initial company assignment', () => {
         targets.filter((target) => target.targetCompanyId === companyId),
       ).toHaveLength(1);
     }
+  });
+
+  it('links existing calls when the first company is assigned', async () => {
+    const callId = await create('call', {
+      title: 'Initial company attribution',
+      direction: 'INBOUND',
+      status: 'ANSWERED',
+    });
+
+    await create('callParticipant', {
+      callId,
+      personId,
+      handle: 'urn:contact:imported',
+      role: 'FROM',
+    });
+    await waitForAllJobsToFinish();
+    await updateCompany(companyId);
+
+    const targets = await findTargets('callTarget', callId);
+
+    expect(targets).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          targetCompanyId: companyId,
+          isAutomaticallyAssigned: true,
+          isManuallyAssigned: false,
+        }),
+        expect.objectContaining({ targetPersonId: personId }),
+      ]),
+    );
+    expect(
+      targets.filter((target) => target.targetCompanyId === companyId),
+    ).toHaveLength(1);
   });
 
   it('preserves manual attribution and does not recreate explicitly removed company targets', async () => {

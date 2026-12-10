@@ -12,6 +12,7 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
+import { type CallParticipantWorkspaceEntity } from 'src/modules/call/standard-objects/call-participant.workspace-entity';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { type MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
 import {
@@ -19,14 +20,16 @@ import {
   type ExistingTarget,
   type TargetIdentity,
 } from 'src/modules/match-participant/utils/compute-target-reconciliation-operations.util';
+import { getParticipantSourceRecordId } from 'src/modules/match-participant/utils/get-participant-source-record-id.util';
 import { type OpportunityWorkspaceEntity } from 'src/modules/opportunity/standard-objects/opportunity.workspace-entity';
 import { type PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
 
-type TargetParentFieldName = 'calendarEventId' | 'messageThreadId';
+type TargetParentFieldName = 'calendarEventId' | 'messageThreadId' | 'callId';
 
 type TargetWorkspaceEntity = Omit<ExistingTarget, 'parentId' | 'deletedAt'> & {
   calendarEventId?: string | null;
   messageThreadId?: string | null;
+  callId?: string | null;
   deletedAt: string | null;
 };
 
@@ -45,7 +48,16 @@ export class ParticipantTargetReconciliationService {
       for (const objectMetadataName of [
         'messageParticipant',
         'calendarEventParticipant',
+        'callParticipant',
       ] as const) {
+        if (
+          !isDefined(
+            getWorkspaceContext().objectIdByNameSingular[objectMetadataName],
+          )
+        ) {
+          continue;
+        }
+
         for (const personIdChunk of chunk(
           [...new Set(personIds)],
           QUERY_MAX_RECORDS,
@@ -59,6 +71,7 @@ export class ParticipantTargetReconciliationService {
                 const participantRepository = await this.getRepository<
                   | MessageParticipantWorkspaceEntity
                   | CalendarEventParticipantWorkspaceEntity
+                  | CallParticipantWorkspaceEntity
                 >(objectMetadataName, transactionScope);
                 const participants = await participantRepository.find({
                   where: {
@@ -73,10 +86,8 @@ export class ParticipantTargetReconciliationService {
 
                 await this.reconcileParticipantTargets({
                   objectMetadataName,
-                  sourceRecordIds: participants.map((participant) =>
-                    'messageId' in participant
-                      ? participant.messageId
-                      : participant.calendarEventId,
+                  sourceRecordIds: participants.map(
+                    getParticipantSourceRecordId,
                   ),
                   transactionScope,
                 });
@@ -97,12 +108,24 @@ export class ParticipantTargetReconciliationService {
     transactionScope,
   }: {
     sourceRecordIds: string[];
-    objectMetadataName: 'messageParticipant' | 'calendarEventParticipant';
+    objectMetadataName:
+      | 'messageParticipant'
+      | 'calendarEventParticipant'
+      | 'callParticipant';
     transactionScope?: WorkspaceTransactionScope;
   }): Promise<void> {
     if (objectMetadataName === 'messageParticipant') {
       await this.reconcileMessageThreadTargetsFromMessageIds({
         messageIds: sourceRecordIds,
+        transactionScope,
+      });
+
+      return;
+    }
+
+    if (objectMetadataName === 'callParticipant') {
+      await this.reconcileCallTargets({
+        callIds: sourceRecordIds,
         transactionScope,
       });
 
@@ -145,6 +168,41 @@ export class ParticipantTargetReconciliationService {
           getParentId: (participant) => participant.calendarEventId,
         }),
         targetObjectName: 'calendarEventTarget',
+        transactionScope,
+      });
+    }
+  }
+
+  private async reconcileCallTargets({
+    callIds,
+    transactionScope,
+  }: {
+    callIds: string[];
+    transactionScope?: WorkspaceTransactionScope;
+  }): Promise<void> {
+    for (const callIdChunk of chunk(
+      [...new Set(callIds)].sort(),
+      QUERY_MAX_RECORDS,
+    )) {
+      const participantRepository =
+        await this.getRepository<CallParticipantWorkspaceEntity>(
+          'callParticipant',
+          transactionScope,
+        );
+
+      const participants = await participantRepository.find({
+        where: { callId: In(callIdChunk) },
+        select: { callId: true, personId: true },
+      });
+
+      await this.reconcileTargets({
+        parentIds: callIdChunk,
+        parentFieldName: 'callId',
+        participantPersonIdsByParentId: this.groupParticipantPersonIds({
+          participants,
+          getParentId: (participant) => participant.callId,
+        }),
+        targetObjectName: 'callTarget',
         transactionScope,
       });
     }
@@ -267,7 +325,10 @@ export class ParticipantTargetReconciliationService {
     parentIds: string[];
     parentFieldName: TargetParentFieldName;
     participantPersonIdsByParentId: Map<string, Set<string>>;
-    targetObjectName: 'calendarEventTarget' | 'messageThreadTarget';
+    targetObjectName:
+      | 'calendarEventTarget'
+      | 'messageThreadTarget'
+      | 'callTarget';
     transactionScope?: WorkspaceTransactionScope;
   }): Promise<void> {
     if (parentIds.length === 0) {

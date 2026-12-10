@@ -13,18 +13,23 @@ import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/work
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
 import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
+import { type CallParticipantWorkspaceEntity } from 'src/modules/call/standard-objects/call-participant.workspace-entity';
 import { ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
 import { addPersonEmailFiltersToQueryBuilder } from 'src/modules/match-participant/utils/add-person-email-filters-to-query-builder';
 import { type PersonHandleField } from 'src/modules/match-participant/person-handle-field/types/person-handle-field.type';
 import { addPersonHandleFiltersToQueryBuilder } from 'src/modules/match-participant/person-handle-field/utils/add-person-handle-filters-to-query-builder.util';
 import { findPersonByCanonicalHandle } from 'src/modules/match-participant/person-handle-field/utils/find-person-by-canonical-handle.util';
 import { findPersonByPrimaryOrAdditionalEmail } from 'src/modules/match-participant/utils/find-person-by-primary-or-additional-email';
+import { getParticipantSourceRecordId } from 'src/modules/match-participant/utils/get-participant-source-record-id.util';
 import { type MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { type PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
 import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 
-type ObjectMetadataName = 'messageParticipant' | 'calendarEventParticipant';
+type ObjectMetadataName =
+  | 'messageParticipant'
+  | 'calendarEventParticipant'
+  | 'callParticipant';
 
 type GetParticipantRepositoryArgs = {
   objectMetadataName: ObjectMetadataName;
@@ -64,6 +69,10 @@ export type MatchParticipantsArgs<
     | Pick<
         MessageParticipantWorkspaceEntity,
         'id' | 'handle' | 'workspaceMemberId' | 'personId' | 'messageId'
+      >
+    | Pick<
+        CallParticipantWorkspaceEntity,
+        'id' | 'handle' | 'workspaceMemberId' | 'personId' | 'callId'
       >,
 > = {
   participants: ParticipantWorkspaceEntity[];
@@ -83,7 +92,8 @@ export type MatchParticipantsArgs<
 export class MatchParticipantService<
   ParticipantWorkspaceEntity extends
     | CalendarEventParticipantWorkspaceEntity
-    | MessageParticipantWorkspaceEntity,
+    | MessageParticipantWorkspaceEntity
+    | CallParticipantWorkspaceEntity,
 > {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
@@ -353,7 +363,7 @@ export class MatchParticipantService<
         const participantsToRematch = participantsWithHandle.filter(
           (participant) =>
             messageIdsOnMatchingChannels.has(
-              this.getSourceRecordId(participant),
+              getParticipantSourceRecordId(participant),
             ) &&
             (!isDefined(participant.personId) ||
               changedPersonIds.includes(participant.personId)),
@@ -461,7 +471,7 @@ export class MatchParticipantService<
 
     return participants.filter(
       (participant) =>
-        !appChannelMessageIds.has(this.getSourceRecordId(participant)),
+        !appChannelMessageIds.has(getParticipantSourceRecordId(participant)),
     );
   }
 
@@ -520,13 +530,7 @@ export class MatchParticipantService<
     participants: ParticipantWorkspaceEntity[],
   ): string[] {
     return participants.map((participant) =>
-      this.getSourceRecordId(participant),
+      getParticipantSourceRecordId(participant),
     );
-  }
-
-  private getSourceRecordId(participant: ParticipantWorkspaceEntity): string {
-    return 'messageId' in participant
-      ? participant.messageId
-      : participant.calendarEventId;
   }
 }

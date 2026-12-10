@@ -23,7 +23,7 @@ const getHandles = ({
   return [...primary, ...additional];
 };
 
-type PersonChange = {
+export type PersonChange = {
   personId: string;
   before: object | null;
   after: object | null;
