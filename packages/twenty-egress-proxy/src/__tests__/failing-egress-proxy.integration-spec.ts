@@ -1,11 +1,12 @@
 import { once } from 'node:events';
-import { type Socket } from 'node:net';
+import { connect, type Socket } from 'node:net';
 
 import { signEgressProxyToken } from 'twenty-shared/logic-function';
 import { describe, expect, it } from 'vitest';
 
 import {
   ALLOWED_HOST,
+  buildConnectRequest,
   type EgressProxyTestContext,
   RUN_IDENTITY,
   sendClientHelloUntilClosed,
@@ -157,6 +158,27 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
       responseLines: refusedTunnel.responseLines,
       logEvents,
     }).toMatchSnapshot();
+  });
+
+  it("refuses a workspace's CONNECTs past its cap while earlier ones still wait on DNS", async () => {
+    const { proxyPort, sendConnect, signToken, logEvents } =
+      await startEgressProxy({
+        maxTunnelsPerWorkspace: 1,
+        lookupAddresses: () => new Promise<string[]>(() => undefined),
+      });
+    const token = await signToken();
+    const pendingConnection = connect({ host: '127.0.0.1', port: proxyPort });
+
+    pendingConnection.on('error', () => undefined);
+    pendingConnection.write(
+      buildConnectRequest({ host: ALLOWED_HOST, port: 443, token }),
+    );
+
+    const { responseLines } = await sendConnect({ port: 443, token });
+
+    pendingConnection.destroy();
+
+    expect({ responseLines, logEvents }).toMatchSnapshot();
   });
 
   it('logs an unexpected error and closes the connection', async () => {

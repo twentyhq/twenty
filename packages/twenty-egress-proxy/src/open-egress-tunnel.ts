@@ -54,6 +54,8 @@ export const openEgressTunnel = async ({
       })
     : null;
 
+  let releaseWorkspaceTunnel: (() => void) | null = null;
+
   const refuse = ({
     reason,
     statusCode,
@@ -61,6 +63,7 @@ export const openEgressTunnel = async ({
     reason: EgressProxyRefusalReason;
     statusCode: number | null;
   }) => {
+    releaseWorkspaceTunnel?.();
     options.log({
       event: 'refused',
       reason,
@@ -79,6 +82,22 @@ export const openEgressTunnel = async ({
   if (!isDefined(claims)) {
     return refuse({ reason: 'invalid-token', statusCode: 407 });
   }
+
+  // Reserved before DNS, so a workspace's CONNECTs waiting on a slow lookup count against its own cap.
+  releaseWorkspaceTunnel = workspaceTunnelLimiter.reserve(claims.workspaceId);
+
+  if (!isDefined(releaseWorkspaceTunnel)) {
+    return refuse({ reason: 'too-many-tunnels', statusCode: 429 });
+  }
+
+  // A client that left during the token check has already emitted 'close', so the listener below would never run.
+  if (clientSocket.destroyed) {
+    releaseWorkspaceTunnel();
+
+    return;
+  }
+
+  clientSocket.once('close', releaseWorkspaceTunnel);
 
   const connectTarget = parseConnectTarget(target);
 
@@ -107,32 +126,12 @@ export const openEgressTunnel = async ({
     return refuse({ reason: 'address-not-allowed', statusCode: 403 });
   }
 
-  // Reserved before connecting upstream, so parallel CONNECTs can't all slip past the cap.
-  const releaseWorkspaceTunnel = workspaceTunnelLimiter.reserve(
-    claims.workspaceId,
-  );
-
-  if (!isDefined(releaseWorkspaceTunnel)) {
-    return refuse({ reason: 'too-many-tunnels', statusCode: 429 });
-  }
-
-  // A client that left during DNS has already emitted 'close', so the listener below would never run.
-  if (clientSocket.destroyed) {
-    releaseWorkspaceTunnel();
-
-    return;
-  }
-
-  clientSocket.once('close', releaseWorkspaceTunnel);
-
   const upstream = await connectUpstream({
     addresses,
     port: connectTarget.port,
   });
 
   if (!isDefined(upstream)) {
-    releaseWorkspaceTunnel();
-
     return refuse({ reason: 'upstream-unreachable', statusCode: 502 });
   }
 

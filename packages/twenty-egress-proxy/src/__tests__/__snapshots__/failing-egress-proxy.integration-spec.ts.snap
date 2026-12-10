@@ -218,6 +218,27 @@ exports[`Egress proxy refuses what a run is not allowed to reach (integration) >
 }
 `;
 
+exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses a workspace's CONNECTs past its cap while earlier ones still wait on DNS 1`] = `
+{
+  "logEvents": [
+    {
+      "event": "refused",
+      "logicFunctionId": "logic-function-id",
+      "reason": "too-many-tunnels",
+      "target": "api.example.test:443",
+      "workspaceId": "workspace-id",
+    },
+  ],
+  "responseLines": [
+    "HTTP/1.1 429 Too Many Requests",
+    "Content-Length: 0",
+    "Connection: close",
+    "",
+    "",
+  ],
+}
+`;
+
 exports[`Egress proxy refuses what a run is not allowed to reach (integration) > refuses a workspace's tunnels past its cap, without affecting other workspaces 1`] = `
 {
   "logEvents": [
