@@ -177,7 +177,7 @@ export const createFakeTwenty = () => {
     );
   };
 
-  const writeRecords = ({
+  const writeRecordsOrThrow = ({
     mutationName,
     parameters,
   }: {
@@ -191,12 +191,14 @@ export const createFakeTwenty = () => {
     if (mutationName.startsWith('update') && isString(parameters.id)) {
       const existingRecord = collection.get(parameters.id);
 
-      if (isDefined(existingRecord) && isJsonRecord(parameters.data)) {
-        collection.set(parameters.id, {
-          ...existingRecord,
-          ...parameters.data,
-        });
+      if (!isDefined(existingRecord) || !isJsonRecord(parameters.data)) {
+        return;
       }
+
+      collection.set(parameters.id, {
+        ...existingRecord,
+        ...parameters.data,
+      });
 
       return;
     }
@@ -219,7 +221,7 @@ export const createFakeTwenty = () => {
 
       beforeMutation.delete(mutationName);
       run?.();
-      writeRecords({
+      writeRecordsOrThrow({
         mutationName,
         parameters:
           isJsonRecord(selection) && isJsonRecord(selection.__args)
