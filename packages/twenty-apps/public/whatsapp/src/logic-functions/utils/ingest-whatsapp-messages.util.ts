@@ -2,6 +2,7 @@ import { type AppMessageChannel } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { type WhatsappIngestResult } from 'src/logic-functions/types/whatsapp-ingest-result.type';
+import { type WhatsappIngestedMessage } from 'src/logic-functions/types/whatsapp-ingested-message.type';
 import { ingestWhatsappChatMessages } from 'src/logic-functions/utils/ingest-whatsapp-chat-messages.util';
 import { isWhatsappChatSelected } from 'src/logic-functions/utils/is-whatsapp-chat-selected.util';
 import { isWhatsappGroupChat } from 'src/logic-functions/utils/is-whatsapp-group-chat.util';
@@ -30,12 +31,15 @@ export const ingestWhatsappMessages = async ({
   chat: UnipileChat;
   counterparts: UnipileUser[];
   messages: UnipileMessage[];
-}): Promise<WhatsappIngestResult> => {
+}): Promise<
+  WhatsappIngestResult & { ingestedMessages: WhatsappIngestedMessage[] }
+> => {
   const emptyResult = {
     ingestedMessageCount: 0,
     matchedPersonCount: 0,
     createdPersonCount: 0,
     importedAttachmentCount: 0,
+    ingestedMessages: [],
   };
 
   if (!isWhatsappChatSelected({ settings, chatId: chat.id })) {

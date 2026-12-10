@@ -12,22 +12,34 @@ import { WHATSAPP_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS } from 'src/constants/wha
 import { WHATSAPP_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { WHATSAPP_WEBHOOK_RATE_LIMIT_RETRY_LIMIT } from 'src/constants/whatsapp-webhook-rate-limit-retry-limit.constant';
 import { type WhatsappIngestResult } from 'src/logic-functions/types/whatsapp-ingest-result.type';
+import { type WhatsappIngestedMessage } from 'src/logic-functions/types/whatsapp-ingested-message.type';
 import { type WhatsappWebhookEventJobPayload } from 'src/logic-functions/types/whatsapp-webhook-event-job-payload.type';
+import { emitWhatsappMessageReadEvent } from 'src/logic-functions/utils/emit-whatsapp-message-read-event.util';
+import { emitWhatsappMessageReceivedEvent } from 'src/logic-functions/utils/emit-whatsapp-message-received-event.util';
 import { findWhatsappConnectionByUnipileAccountId } from 'src/logic-functions/utils/find-whatsapp-connection-by-unipile-account-id.util';
 import { getWhatsappChatCounterparts } from 'src/logic-functions/utils/get-whatsapp-chat-counterparts.util';
 import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
 import { ingestWhatsappMessages } from 'src/logic-functions/utils/ingest-whatsapp-messages.util';
 import { isTransientWhatsappError } from 'src/logic-functions/utils/is-transient-whatsapp-error.util';
 import { isWhatsappChatSelected } from 'src/logic-functions/utils/is-whatsapp-chat-selected.util';
+import { isWhatsappGroupChat } from 'src/logic-functions/utils/is-whatsapp-group-chat.util';
 import { refreshWhatsappHistoryImportState } from 'src/logic-functions/utils/refresh-whatsapp-history-import-state.util';
 import { restartWhatsappHistoryImport } from 'src/logic-functions/utils/restart-whatsapp-history-import.util';
 import { withWhatsappGroupParticipants } from 'src/logic-functions/utils/with-whatsapp-group-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
+import { type UnipileMessageReadReceipt } from 'src/unipile/types/unipile-message-read-receipt.type';
 import { type UnipileWebhookEvent } from 'src/unipile/types/unipile-webhook-event.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
+import { getUnipileMessage } from 'src/unipile/utils/get-unipile-message.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
 type WhatsappWebhookEventResult = { handled: boolean; reason?: string };
+
+type WhatsappMessageIngestion = WhatsappWebhookEventResult & {
+  accountPhoneNumber?: string;
+  isGroupChat?: boolean;
+  ingestedMessage?: WhatsappIngestedMessage;
+};
 
 const NOT_IMPORTED_REASON_BY_SKIPPED_REASON: Record<
   NonNullable<WhatsappIngestResult['skippedReason']>,
@@ -49,7 +61,7 @@ const ingestUnipileMessage = async ({
   unipileAccountId: string;
   message: UnipileMessage;
   attachmentDeadlineAtMs: number;
-}): Promise<WhatsappWebhookEventResult> => {
+}): Promise<WhatsappMessageIngestion> => {
   const [channel] = await listMessageChannels({ connectedAccountId });
 
   if (!isDefined(channel)) {
@@ -80,15 +92,16 @@ const ingestUnipileMessage = async ({
       ? chatCounterparts
       : [...chatCounterparts, message.sender];
 
-  const { ingestedMessageCount, skippedReason } = await ingestWhatsappMessages({
-    unipileAccountId,
-    attachmentDeadlineAtMs,
-    channel,
-    settings,
-    chat,
-    counterparts,
-    messages: [message],
-  });
+  const { ingestedMessageCount, skippedReason, ingestedMessages } =
+    await ingestWhatsappMessages({
+      unipileAccountId,
+      attachmentDeadlineAtMs,
+      channel,
+      settings,
+      chat,
+      counterparts,
+      messages: [message],
+    });
 
   if (ingestedMessageCount === 0) {
     return {
@@ -98,7 +111,99 @@ const ingestUnipileMessage = async ({
     };
   }
 
-  return { handled: true };
+  return {
+    handled: true,
+    accountPhoneNumber: channel.handle,
+    isGroupChat: isWhatsappGroupChat(chat),
+    ingestedMessage: ingestedMessages.find(
+      ({ externalId }) => externalId === message.id,
+    ),
+  };
+};
+
+const handleNewMessage = async ({
+  connectedAccountId,
+  unipileAccountId,
+  message,
+  attachmentDeadlineAtMs,
+}: {
+  connectedAccountId: string;
+  unipileAccountId: string;
+  message: UnipileMessage;
+  attachmentDeadlineAtMs: number;
+}): Promise<WhatsappWebhookEventResult> => {
+  const { handled, reason, accountPhoneNumber, isGroupChat, ingestedMessage } =
+    await ingestUnipileMessage({
+      connectedAccountId,
+      unipileAccountId,
+      message,
+      attachmentDeadlineAtMs,
+    });
+
+  if (
+    !message.is_sender &&
+    isDefined(accountPhoneNumber) &&
+    isDefined(ingestedMessage)
+  ) {
+    await emitWhatsappMessageReceivedEvent({
+      connectedAccountId,
+      accountPhoneNumber,
+      isGroupChat: isGroupChat ?? false,
+      ingestedMessage,
+    });
+  }
+
+  return { handled, reason };
+};
+
+// The receipt only carries Unipile ids: ingesting the message again is a no-op that returns its Twenty records
+const handleMessageRead = async ({
+  connectedAccountId,
+  unipileAccountId,
+  receipt,
+  attachmentDeadlineAtMs,
+}: {
+  connectedAccountId: string;
+  unipileAccountId: string;
+  receipt: UnipileMessageReadReceipt;
+  attachmentDeadlineAtMs: number;
+}): Promise<WhatsappWebhookEventResult> => {
+  const message = await getUnipileMessage({
+    accountId: unipileAccountId,
+    chatId: receipt.chat_id,
+    messageId: receipt.message_id,
+    deadlineAtMs: attachmentDeadlineAtMs,
+  });
+
+  if (!message.is_sender) {
+    return {
+      handled: false,
+      reason: 'Read message was not sent by the account',
+    };
+  }
+
+  const { handled, reason, accountPhoneNumber, isGroupChat, ingestedMessage } =
+    await ingestUnipileMessage({
+      connectedAccountId,
+      unipileAccountId,
+      message,
+      attachmentDeadlineAtMs,
+    });
+
+  if (!isDefined(accountPhoneNumber) || !isDefined(ingestedMessage)) {
+    return { handled: false, reason: reason ?? 'Read message is not imported' };
+  }
+
+  await emitWhatsappMessageReadEvent({
+    connectedAccountId,
+    accountPhoneNumber,
+    isGroupChat: isGroupChat ?? false,
+    ingestedMessage,
+    readerUserId: receipt.user_id,
+    readAt: receipt.timestamp,
+  });
+
+  return { handled };
 };
 
 const restartHistoryImportAfterInitialSync = async ({
@@ -154,10 +259,17 @@ const handleWebhookEvent = async (
 
   switch (event.type) {
     case 'message.new':
-      return ingestUnipileMessage({
+      return handleNewMessage({
         connectedAccountId: connection.id,
         unipileAccountId: event.account_id,
         message: event.payload,
+        attachmentDeadlineAtMs,
+      });
+    case 'message.receipt.read':
+      return handleMessageRead({
+        connectedAccountId: connection.id,
+        unipileAccountId: event.account_id,
+        receipt: event.payload,
         attachmentDeadlineAtMs,
       });
     case 'account.status.disconnected':
@@ -235,7 +347,7 @@ export default defineLogicFunction({
   universalIdentifier: WHATSAPP_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-handle-webhook-event',
   description:
-    'Imports new WhatsApp messages into the connection message channel, flags connections unlinked from the phone and imports the history again once WhatsApp has handed it over.',
+    'Imports new WhatsApp messages into the connection message channel, emits the Message Received and Message Read workflow triggers, flags connections unlinked from the phone and imports the history again once WhatsApp has handed it over.',
   timeoutSeconds: WHATSAPP_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
   // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
   retryLimit: 3,

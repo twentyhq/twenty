@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   mutation: vi.fn(),
   restartWhatsappHistoryImport: vi.fn(),
   refreshWhatsappHistoryImportState: vi.fn(),
+  emitEvent: vi.fn(),
+  getUnipileMessage: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -36,6 +38,7 @@ vi.mock('twenty-sdk/logic-function', () => ({
   uploadMessageAttachment: mocks.uploadMessageAttachment,
   reportConnectionAuthFailure: mocks.reportConnectionAuthFailure,
   kv: { get: mocks.kvGet, set: mocks.kvSet },
+  emitEvent: mocks.emitEvent,
 }));
 
 vi.mock('twenty-client-sdk/core', () => ({
@@ -59,6 +62,10 @@ vi.mock(
 
 vi.mock('src/unipile/utils/get-unipile-chat.util', () => ({
   getUnipileChat: mocks.getUnipileChat,
+}));
+
+vi.mock('src/unipile/utils/get-unipile-message.util', () => ({
+  getUnipileMessage: mocks.getUnipileMessage,
 }));
 
 vi.mock('src/unipile/utils/list-unipile-chat-participants.util', () => ({
@@ -613,5 +620,160 @@ describe('whatsappHandleWebhookEventHandler', () => {
       ),
     ).resolves.toEqual({ handled: false, reason: 'Unknown WhatsApp account' });
     expect(mocks.ingestMessages).not.toHaveBeenCalled();
+  });
+
+  describe('workflow triggers', () => {
+    const INGESTED_MESSAGE = {
+      externalId: 'message-1',
+      messageId: 'message-id',
+      messageThreadId: 'thread-id',
+      hasAttachments: false,
+    };
+
+    const READ_RECEIPT_EVENT: UnipileWebhookEvent = {
+      id: 'evt_3',
+      created_at: '2026-10-29T07:45:00.000Z',
+      account_id: 'acc_1',
+      account_provider: 'whatsapp',
+      type: 'message.receipt.read',
+      payload: {
+        chat_id: 'chat-1',
+        message_id: 'message-1',
+        user_id: '33622222222@s.whatsapp.net',
+        timestamp: '2026-10-29T07:45:00.000Z',
+      },
+    };
+
+    beforeEach(() => {
+      mocks.ingestMessages.mockResolvedValue([INGESTED_MESSAGE]);
+    });
+
+    it('emits Message Received for a received message', async () => {
+      await whatsappHandleWebhookEventHandler(
+        buildMessageEvent({
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+        }),
+      );
+
+      expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
+        eventUniversalIdentifier: '1c939405-a8c6-469b-86a8-4860d6ee86e0',
+        id: 'whatsapp-message-received.connection-id.message-id',
+        properties: {
+          connectedAccountId: 'connection-id',
+          accountPhoneNumber: CHANNEL_HANDLE,
+          messageId: 'message-id',
+          messageThreadId: 'thread-id',
+          senderPhoneNumber: '+33622222222',
+          isGroupChat: false,
+          receivedAt: '2026-10-29T07:44:08.382Z',
+        },
+      });
+    });
+
+    it('does not emit Message Received for a message the account sent', async () => {
+      await whatsappHandleWebhookEventHandler(
+        buildMessageEvent({ sender_id: 'me', is_sender: true }),
+      );
+
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('still imports the message when the trigger cannot be emitted', async () => {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
+      mocks.emitEvent.mockRejectedValue(new Error('down'));
+
+      await expect(
+        whatsappHandleWebhookEventHandler(
+          buildMessageEvent({
+            sender_id: DAPHNE.id,
+            sender: DAPHNE,
+            is_sender: false,
+          }),
+        ),
+      ).resolves.toEqual({ handled: true });
+    });
+
+    it('emits Message Read with the reader for a read receipt of a sent message', async () => {
+      mocks.getUnipileMessage.mockResolvedValue(
+        buildMessageEvent({ sender_id: 'me', is_sender: true }).payload,
+      );
+      mocks.query.mockResolvedValue({
+        people: {
+          edges: [
+            {
+              node: {
+                id: 'daphne-person-id',
+                phones: {
+                  primaryPhoneNumber: '622222222',
+                  primaryPhoneCallingCode: '+33',
+                  additionalPhones: [],
+                },
+              },
+            },
+          ],
+        },
+      });
+
+      await expect(
+        whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
+      ).resolves.toEqual({ handled: true });
+
+      expect(mocks.getUnipileMessage).toHaveBeenCalledExactlyOnceWith({
+        accountId: 'acc_1',
+        chatId: 'chat-1',
+        messageId: 'message-1',
+        deadlineAtMs: expect.any(Number),
+      });
+      expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
+        eventUniversalIdentifier: '0cae6f37-922a-4bed-ae2e-1224fccdaa53',
+        id: 'whatsapp-message-read.connection-id.message-id.33622222222@s.whatsapp.net',
+        properties: {
+          connectedAccountId: 'connection-id',
+          accountPhoneNumber: CHANNEL_HANDLE,
+          messageId: 'message-id',
+          messageThreadId: 'thread-id',
+          readerPersonId: 'daphne-person-id',
+          readerPhoneNumber: '+33622222222',
+          isGroupChat: false,
+          readAt: '2026-10-29T07:45:00.000Z',
+        },
+      });
+    });
+
+    it('ignores a read receipt of a message the account received', async () => {
+      mocks.getUnipileMessage.mockResolvedValue(
+        buildMessageEvent({ sender_id: DAPHNE.id, is_sender: false }).payload,
+      );
+
+      await expect(
+        whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Read message was not sent by the account',
+      });
+      expect(mocks.ingestMessages).not.toHaveBeenCalled();
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('does not emit Message Read when the conversation is not imported', async () => {
+      mocks.kvGet.mockImplementation(async (key: string) =>
+        key === 'whatsapp-settings:connection-id'
+          ? { importPolicy: 'SELECTED', selectedChats: [] }
+          : null,
+      );
+      mocks.getUnipileMessage.mockResolvedValue(
+        buildMessageEvent({ sender_id: 'me', is_sender: true }).payload,
+      );
+
+      await expect(
+        whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Conversation is not selected',
+      });
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
   });
 });
