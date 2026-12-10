@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 import { type SettingsSectionDefinition } from '@/settings/types/SettingsSectionDefinition';
 import { type SettingsTabDefinition } from '@/settings/types/SettingsTabDefinition';
-import { getAccessibleSettingsTabs } from '@/settings/utils/getAccessibleSettingsTabs';
+import { filterSettingsTabs } from '@/settings/utils/filterSettingsTabs';
 
 export const getAccessibleSettingsPageDefinition = ({
   pageDefinition,
@@ -20,9 +20,9 @@ export const getAccessibleSettingsPageDefinition = ({
 
   return {
     ...pageDefinition,
-    tabs: getAccessibleSettingsTabs({
+    tabs: filterSettingsTabs({
       tabs: pageDefinition.tabs,
-      hasRequiredAccess,
+      isKept: ({ tabOrSection }) => hasRequiredAccess(tabOrSection),
     }),
   };
 };

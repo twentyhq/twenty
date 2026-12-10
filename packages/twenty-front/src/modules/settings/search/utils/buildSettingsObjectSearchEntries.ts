@@ -11,7 +11,7 @@ import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearch
 import { buildSettingsPageSearchEntries } from '@/settings/search/utils/buildSettingsPageSearchEntries';
 import { type SettingsSectionDefinition } from '@/settings/types/SettingsSectionDefinition';
 import { type SettingsTabDefinition } from '@/settings/types/SettingsTabDefinition';
-import { getAccessibleSettingsTabs } from '@/settings/utils/getAccessibleSettingsTabs';
+import { filterSettingsTabs } from '@/settings/utils/filterSettingsTabs';
 
 type BuildSettingsObjectSearchEntriesArgs = {
   objectMetadataItems: (Pick<
@@ -36,20 +36,22 @@ export const buildSettingsObjectSearchEntries = ({
   translate,
   getIcon,
 }: BuildSettingsObjectSearchEntriesArgs): SettingsSearchEntry[] =>
-  objectMetadataItems.flatMap((objectMetadataItem) =>
-    buildSettingsPageSearchEntries({
-      id: `${SettingsPath.Objects}/${objectMetadataItem.namePlural}`,
+  objectMetadataItems.flatMap((objectMetadataItem) => {
+    const objectEntryId = `${SettingsPath.Objects}/${objectMetadataItem.namePlural}`;
+
+    return buildSettingsPageSearchEntries({
+      id: objectEntryId,
       label: objectMetadataItem.labelPlural,
       keywords: [objectMetadataItem.labelSingular],
       breadcrumb: [dataModelPageLabel],
       Icon: getIcon(objectMetadataItem.icon),
-      tabs: getAccessibleSettingsTabs({
+      tabs: filterSettingsTabs({
         tabs: getVisibleSettingsObjectDetailTabs({
           objectMetadataItem,
           isReadOnly:
             isObjectMetadataReadOnly({ objectMetadataItem }) || isDDLLocked,
         }),
-        hasRequiredAccess,
+        isKept: ({ tabOrSection }) => hasRequiredAccess(tabOrSection),
       }),
       getLink: (hash) =>
         getSettingsPath(
@@ -59,5 +61,15 @@ export const buildSettingsObjectSearchEntries = ({
           hash,
         ),
       translate,
-    }),
-  );
+    }).map((entry) =>
+      entry.id === objectEntryId
+        ? entry
+        : {
+            ...entry,
+            objectLabels: [
+              objectMetadataItem.labelPlural,
+              objectMetadataItem.labelSingular,
+            ],
+          },
+    );
+  });

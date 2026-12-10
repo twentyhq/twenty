@@ -1,25 +1,29 @@
 import { type SettingsSectionDefinition } from '@/settings/types/SettingsSectionDefinition';
 import { type SettingsTabDefinition } from '@/settings/types/SettingsTabDefinition';
 
-export const getAccessibleSettingsTabs = ({
+export const filterSettingsTabs = ({
   tabs,
-  hasRequiredAccess,
+  isKept,
 }: {
   tabs: Record<string, SettingsTabDefinition>;
-  hasRequiredAccess: (
-    tabOrSection: SettingsTabDefinition | SettingsSectionDefinition,
-  ) => boolean;
+  isKept: ({
+    id,
+    tabOrSection,
+  }: {
+    id: string;
+    tabOrSection: SettingsTabDefinition | SettingsSectionDefinition;
+  }) => boolean;
 }): Record<string, SettingsTabDefinition> =>
   Object.fromEntries(
     Object.entries(tabs)
-      .filter(([, tab]) => hasRequiredAccess(tab))
+      .filter(([tabId, tab]) => isKept({ id: tabId, tabOrSection: tab }))
       .map(([tabId, tab]) => [
         tabId,
         {
           ...tab,
           sections: Object.fromEntries(
-            Object.entries(tab.sections ?? {}).filter(([, section]) =>
-              hasRequiredAccess(section),
+            Object.entries(tab.sections ?? {}).filter(([sectionId, section]) =>
+              isKept({ id: sectionId, tabOrSection: section }),
             ),
           ),
         },

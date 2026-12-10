@@ -4,6 +4,7 @@ import { SETTINGS_OBJECT_DETAIL_TABS } from '@/settings/data-model/object-detail
 import { type SettingsObjectDetailVisibilityObjectMetadataItem } from '@/settings/data-model/object-details/types/SettingsObjectDetailVisibilityObjectMetadataItem';
 import { getSettingsObjectDetailVisibility } from '@/settings/data-model/object-details/utils/getSettingsObjectDetailVisibility';
 import { type SettingsTabDefinition } from '@/settings/types/SettingsTabDefinition';
+import { filterSettingsTabs } from '@/settings/utils/filterSettingsTabs';
 
 export const getVisibleSettingsObjectDetailTabs = ({
   objectMetadataItem,
@@ -20,41 +21,18 @@ export const getVisibleSettingsObjectDetailTabs = ({
     isDangerZoneSectionShown,
   } = getSettingsObjectDetailVisibility({ objectMetadataItem, isReadOnly });
 
-  const hiddenTabIds: string[] = [
-    ...(isLayoutTabShown ? [] : [SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.LAYOUT]),
-  ];
+  const isShownById: Partial<Record<string, boolean>> = {
+    [SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.LAYOUT]: isLayoutTabShown,
+    [SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATIONS]: isRelationsSectionShown,
+    [SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS]:
+      isRelatedRecordsSectionShown,
+    [SETTINGS_OBJECT_DETAIL_SECTION_IDS.VALIDATION_RULES]:
+      isValidationRulesSectionShown,
+    [SETTINGS_OBJECT_DETAIL_SECTION_IDS.DANGER_ZONE]: isDangerZoneSectionShown,
+  };
 
-  const hiddenSectionIds: string[] = [
-    ...(isRelationsSectionShown
-      ? []
-      : [SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATIONS]),
-    ...(isRelatedRecordsSectionShown
-      ? []
-      : [SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS]),
-    ...(isValidationRulesSectionShown
-      ? []
-      : [SETTINGS_OBJECT_DETAIL_SECTION_IDS.VALIDATION_RULES]),
-    ...(isDangerZoneSectionShown
-      ? []
-      : [SETTINGS_OBJECT_DETAIL_SECTION_IDS.DANGER_ZONE]),
-  ];
-
-  const tabs: Record<string, SettingsTabDefinition> =
-    SETTINGS_OBJECT_DETAIL_PAGE_TABS;
-
-  return Object.fromEntries(
-    Object.entries(tabs)
-      .filter(([tabId]) => !hiddenTabIds.includes(tabId))
-      .map(([tabId, tab]) => [
-        tabId,
-        {
-          ...tab,
-          sections: Object.fromEntries(
-            Object.entries(tab.sections ?? {}).filter(
-              ([sectionId]) => !hiddenSectionIds.includes(sectionId),
-            ),
-          ),
-        },
-      ]),
-  );
+  return filterSettingsTabs({
+    tabs: SETTINGS_OBJECT_DETAIL_PAGE_TABS,
+    isKept: ({ id }) => isShownById[id] ?? true,
+  });
 };

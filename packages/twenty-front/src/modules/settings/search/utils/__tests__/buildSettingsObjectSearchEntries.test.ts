@@ -5,7 +5,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { IconBox, IconBuildingSkyscraper, IconUser } from 'twenty-ui/icon';
 
 import { buildSettingsObjectSearchEntries } from '@/settings/search/utils/buildSettingsObjectSearchEntries';
+import { buildSettingsSearchEntries } from '@/settings/search/utils/buildSettingsSearchEntries';
 import { searchSettingsEntries } from '@/settings/search/utils/searchSettingsEntries';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 
 const ICONS_BY_KEY: Record<string, typeof IconBox> = {
   IconBuildingSkyscraper,
@@ -31,6 +33,23 @@ const COMPANY_OBJECT = {
   ],
 };
 
+const OPPORTUNITY_OBJECT = {
+  ...COMPANY_OBJECT,
+  namePlural: 'opportunities',
+  nameSingular: 'opportunity',
+  labelSingular: 'Opportunity',
+  labelPlural: 'Opportunities',
+};
+
+const PERSON_OBJECT = {
+  ...COMPANY_OBJECT,
+  namePlural: 'people',
+  nameSingular: 'person',
+  labelSingular: 'Person',
+  labelPlural: 'People',
+  icon: 'IconUser',
+};
+
 const buildEntries = ({
   objectMetadataItems = [COMPANY_OBJECT],
   isDDLLocked = false,
@@ -54,11 +73,11 @@ describe('buildSettingsObjectSearchEntries', () => {
 
     expect(
       entries.map(
-        ({ label, keywords, breadcrumb, breadcrumbKeywords, Icon, link }) => ({
+        ({ label, keywords, breadcrumb, objectLabels, Icon, link }) => ({
           label,
           keywords,
           breadcrumb,
-          breadcrumbKeywords,
+          objectLabels,
           Icon,
           link,
         }),
@@ -68,19 +87,20 @@ describe('buildSettingsObjectSearchEntries', () => {
         label: 'Companies',
         keywords: ['Company'],
         breadcrumb: ['Data model'],
-        breadcrumbKeywords: [],
+        objectLabels: undefined,
         Icon: IconBuildingSkyscraper,
         link: '/settings/objects/companies',
       },
       expect.objectContaining({
         label: 'Fields',
         breadcrumb: ['Data model', 'Companies'],
+        objectLabels: ['Companies', 'Company'],
         link: '/settings/objects/companies#fields',
       }),
       expect.objectContaining({
         label: 'Relations',
         breadcrumb: ['Data model', 'Companies', 'Fields'],
-        breadcrumbKeywords: ['Company'],
+        objectLabels: ['Companies', 'Company'],
         Icon: IconBuildingSkyscraper,
         link: '/settings/objects/companies#fields/relations',
       }),
@@ -134,16 +154,55 @@ describe('buildSettingsObjectSearchEntries', () => {
     expect(new Set(entries.map(({ id }) => id)).size).toBe(entries.length);
   });
 
-  it('should find a section by the object name in its plural or singular form', () => {
-    const entries = buildEntries();
+  describe('searching', () => {
+    const OBJECT_ENTRIES = buildEntries({
+      objectMetadataItems: [COMPANY_OBJECT, OPPORTUNITY_OBJECT, PERSON_OBJECT],
+    });
 
-    expect(
-      searchSettingsEntries({ entries, search: 'companies relations' })[0]
-        ?.link,
-    ).toBe('/settings/objects/companies#fields/relations');
-    expect(
-      searchSettingsEntries({ entries, search: 'company relations' })[0]?.link,
-    ).toBe('/settings/objects/companies#fields/relations');
+    const searchLinks = (search: string) =>
+      getLinks(searchSettingsEntries({ entries: OBJECT_ENTRIES, search }));
+
+    it.each([
+      ['company fields', '/settings/objects/companies#fields'],
+      ['fields companies', '/settings/objects/companies#fields'],
+      ['companies relations', '/settings/objects/companies#fields/relations'],
+      ['company relations', '/settings/objects/companies#fields/relations'],
+      [
+        'validation rules opportunities',
+        '/settings/objects/opportunities#settings/validation-rules',
+      ],
+      [
+        'opportunity validation rules',
+        '/settings/objects/opportunities#settings/validation-rules',
+      ],
+    ])(
+      'should find the tab or section of the object named in "%s"',
+      (search, link) => {
+        expect(searchLinks(search)).toEqual([link]);
+      },
+    );
+
+    it('should list only the object entry for a search naming just the object', () => {
+      expect(searchLinks('companies')).toEqual(['/settings/objects/companies']);
+      expect(searchLinks('company')).toEqual(['/settings/objects/companies']);
+    });
+
+    it('should leave a search that names no object to settings pages', () => {
+      const entries = [
+        ...buildSettingsSearchEntries({
+          pageDefinitions: [SETTINGS_GENERAL_PAGE],
+          translate,
+        }),
+        ...OBJECT_ENTRIES,
+      ];
+
+      expect(
+        searchSettingsEntries({ entries, search: 'fields' }).map(
+          ({ label, breadcrumb }) => ({ label, breadcrumb }),
+        ),
+      ).toEqual([{ label: 'Other', breadcrumb: ['General', 'Security'] }]);
+      expect(searchLinks('validation rules')).toEqual([]);
+    });
   });
 
   it('should keep a tab entry whose label matches the object label, since the object link opens Fields', () => {
