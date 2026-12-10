@@ -1,14 +1,21 @@
 import { Buffer } from 'buffer';
+import http from 'http';
 import net from 'net';
 
-const HEAD_END = '\r\n\r\n';
-const MAX_HEAD_BYTES = 64 * 1_024;
-const HEAD_TIMEOUT_MS = 10_000;
+const MAX_HEADER_SIZE_BYTES = 64 * 1_024;
+const DEFAULT_HTTP_PORT = 80;
 
 const BAD_GATEWAY_RESPONSE =
   'HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n';
-const METHOD_NOT_ALLOWED_RESPONSE =
-  'HTTP/1.1 405 Method Not Allowed\r\nConnection: close\r\n\r\n';
+
+const PROXY_AUTHORIZATION_HEADER_NAMES = new Set(['proxy-authorization']);
+const HOP_BY_HOP_HEADER_NAMES = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authorization',
+  'proxy-connection',
+  'upgrade',
+]);
 
 const stripIpv6Brackets = (hostname) => hostname.replace(/^\[|\]$/g, '');
 
@@ -32,21 +39,21 @@ const parseAuthority = (authority) => {
   };
 };
 
-const relayConnect = ({ clientSocket, headLines, rest, upstreamProxy }) => {
-  const [requestLine, ...headerLines] = headLines;
-  const [method, authority = ''] = requestLine.split(' ');
+const removeHeaders = (rawHeaders, names) =>
+  rawHeaders.flatMap((value, index) =>
+    index % 2 === 0 && !names.has(value.toLowerCase())
+      ? [value, rawHeaders[index + 1]]
+      : [],
+  );
 
-  if (method !== 'CONNECT') {
-    clientSocket.end(METHOD_NOT_ALLOWED_RESPONSE);
-
-    return;
-  }
-
+const relayConnect = ({ request, clientSocket, head, upstreamProxy }) => {
   let upstreamSocket;
   let isConnected = false;
 
+  clientSocket.on('error', () => clientSocket.destroy());
+
   try {
-    upstreamSocket = net.connect(upstreamProxy ?? parseAuthority(authority));
+    upstreamSocket = net.connect(upstreamProxy ?? parseAuthority(request.url));
   } catch {
     clientSocket.end(BAD_GATEWAY_RESPONSE);
 
@@ -77,12 +84,20 @@ const relayConnect = ({ clientSocket, headLines, rest, upstreamProxy }) => {
     isConnected = true;
 
     if (upstreamProxy) {
+      const headers = removeHeaders(
+        request.rawHeaders,
+        PROXY_AUTHORIZATION_HEADER_NAMES,
+      );
+      const headerLines = [];
+
+      for (let index = 0; index < headers.length; index += 2) {
+        headerLines.push(`${headers[index]}: ${headers[index + 1]}`);
+      }
+
       upstreamSocket.write(
         [
-          requestLine,
-          ...headerLines.filter(
-            (headerLine) => !/^proxy-authorization:/i.test(headerLine),
-          ),
+          `CONNECT ${request.url} HTTP/1.1`,
+          ...headerLines,
           `Proxy-Authorization: ${upstreamProxy.authorization}`,
           '',
           '',
@@ -92,8 +107,8 @@ const relayConnect = ({ clientSocket, headLines, rest, upstreamProxy }) => {
       clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
     }
 
-    if (rest.length > 0) {
-      upstreamSocket.write(rest);
+    if (head.length > 0) {
+      upstreamSocket.write(head);
     }
 
     clientSocket.pipe(upstreamSocket);
@@ -101,47 +116,85 @@ const relayConnect = ({ clientSocket, headLines, rest, upstreamProxy }) => {
   });
 };
 
+const buildUpstreamRequestOptions = ({ request, targetUrl, upstreamProxy }) => {
+  const headers = removeHeaders(request.rawHeaders, HOP_BY_HOP_HEADER_NAMES);
+
+  return upstreamProxy
+    ? {
+        host: upstreamProxy.host,
+        port: upstreamProxy.port,
+        path: request.url,
+        headers: [
+          ...headers,
+          'Proxy-Authorization',
+          upstreamProxy.authorization,
+        ],
+      }
+    : {
+        host: stripIpv6Brackets(targetUrl.hostname),
+        port: Number(targetUrl.port || DEFAULT_HTTP_PORT),
+        path: `${targetUrl.pathname}${targetUrl.search}`,
+        headers,
+      };
+};
+
+const relayRequest = ({ request, response, upstreamProxy, upstreamAgent }) => {
+  const targetUrl = URL.canParse(request.url) ? new URL(request.url) : null;
+
+  if (targetUrl?.protocol !== 'http:') {
+    response.writeHead(400, { Connection: 'close' }).end();
+
+    return;
+  }
+
+  const upstreamRequest = http.request({
+    ...buildUpstreamRequestOptions({ request, targetUrl, upstreamProxy }),
+    method: request.method,
+    agent: upstreamAgent,
+  });
+
+  upstreamRequest.on('response', (upstreamResponse) => {
+    response.writeHead(
+      upstreamResponse.statusCode,
+      upstreamResponse.statusMessage,
+      removeHeaders(upstreamResponse.rawHeaders, HOP_BY_HOP_HEADER_NAMES),
+    );
+    upstreamResponse.once('close', () => {
+      if (!upstreamResponse.complete) {
+        response.destroy();
+      }
+    });
+    upstreamResponse.pipe(response);
+  });
+  upstreamRequest.on('error', () => {
+    if (response.headersSent) {
+      response.destroy();
+    } else {
+      response.writeHead(502, { Connection: 'close' }).end();
+    }
+  });
+  response.on('close', () => upstreamRequest.destroy());
+  request.pipe(upstreamRequest);
+};
+
 export const startEgressRelay = async () => {
   let upstreamProxy = null;
-  const openClientSockets = new Set();
+  const openSockets = new Set();
+  const upstreamAgent = new http.Agent({ keepAlive: true });
 
-  const server = net.createServer((clientSocket) => {
-    let head = Buffer.alloc(0);
-
-    openClientSockets.add(clientSocket);
-    clientSocket.once('close', () => openClientSockets.delete(clientSocket));
-    clientSocket.on('error', () => clientSocket.destroy());
-    clientSocket.setTimeout(HEAD_TIMEOUT_MS, () => clientSocket.destroy());
-
-    const onData = (chunk) => {
-      head = Buffer.concat([head, chunk]);
-
-      const headEndIndex = head.indexOf(HEAD_END);
-
-      if (headEndIndex === -1) {
-        if (head.length > MAX_HEAD_BYTES) {
-          clientSocket.destroy();
-        }
-
-        return;
-      }
-
-      clientSocket.off('data', onData);
-      clientSocket.pause();
-      clientSocket.setTimeout(0);
-      relayConnect({
-        clientSocket,
-        headLines: head
-          .subarray(0, headEndIndex)
-          .toString('latin1')
-          .split('\r\n'),
-        rest: head.subarray(headEndIndex + HEAD_END.length),
-        upstreamProxy,
-      });
-    };
-
-    clientSocket.on('data', onData);
-  });
+  const server = http
+    .createServer(
+      { maxHeaderSize: MAX_HEADER_SIZE_BYTES, requestTimeout: 0 },
+      (request, response) =>
+        relayRequest({ request, response, upstreamProxy, upstreamAgent }),
+    )
+    .on('connection', (socket) => {
+      openSockets.add(socket);
+      socket.once('close', () => openSockets.delete(socket));
+    })
+    .on('connect', (request, clientSocket, head) =>
+      relayConnect({ request, clientSocket, head, upstreamProxy }),
+    );
 
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   server.unref();
@@ -153,13 +206,16 @@ export const startEgressRelay = async () => {
         ? parseUpstreamProxy(egressProxyUrl)
         : null;
     },
-    closeTunnels: async () => {
-      if (openClientSockets.size === 0) {
+    // Lambda freezes the process between runs, so kept-alive sockets may be dead by the next one.
+    closeConnections: async () => {
+      upstreamAgent.destroy();
+
+      if (openSockets.size === 0) {
         return;
       }
 
-      for (const clientSocket of openClientSockets) {
-        clientSocket.destroy();
+      for (const socket of openSockets) {
+        socket.destroy();
       }
 
       await new Promise((resolve) => setTimeout(resolve, 0));
