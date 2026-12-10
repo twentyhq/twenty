@@ -40,7 +40,7 @@ export const handleLinkedinMessageRead = async ({
     return { handled: false, reason: 'Message is not in Twenty' };
   }
 
-  if (message.direction !== 'OUTGOING') {
+  if (!message.isOutgoing) {
     return { handled: false, reason: 'Message was not sent by the account' };
   }
 
