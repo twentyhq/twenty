@@ -56,7 +56,7 @@ export const useRecordCalendarGroupByRecords = (
         }),
       ];
 
-  const orderByForRecords: RecordGqlOperationOrderBy | undefined =
+  const positionOrderBy: RecordGqlOperationOrderBy =
     !objectMetadataItem.isRemote &&
     hasObjectMetadataItemPositionField(objectMetadataItem)
       ? [
@@ -64,7 +64,12 @@ export const useRecordCalendarGroupByRecords = (
             position: 'AscNullsFirst',
           },
         ]
-      : undefined;
+      : [];
+
+  const orderByForRecords: RecordGqlOperationOrderBy = [
+    ...positionOrderBy,
+    { id: 'AscNullsFirst' },
+  ];
 
   const { groupByRecordsQuery } = useGroupByRecordsQuery({
     objectNameSingular: objectMetadataItem.nameSingular,
@@ -105,7 +110,7 @@ export const useRecordCalendarGroupByRecords = (
           offsetForRecords,
         }),
       }),
-    }).catch(() => null);
+    });
 
   const records: ObjectRecord[] = useMemo(() => {
     if (!isDefined(groupByResults)) {

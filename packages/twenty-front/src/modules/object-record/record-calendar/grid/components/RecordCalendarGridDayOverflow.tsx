@@ -1,12 +1,13 @@
-import { RECORD_CALENDAR_VISIBLE_RECORD_LIMIT } from '@/object-record/record-calendar/constants/RecordCalendarVisibleRecordLimit';
 import { useRecordCalendarGroupByRecords } from '@/object-record/record-calendar/hooks/useRecordCalendarGroupByRecords';
 import { recordCalendarSelectedDateComponentState } from '@/object-record/record-calendar/states/recordCalendarSelectedDateComponentState';
+import { getRecordCalendarDayRemainingRecordCount } from '@/object-record/record-calendar/utils/getRecordCalendarDayRemainingRecordCount';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { type Temporal } from 'temporal-polyfill';
 import { isDefined } from 'twenty-shared/utils';
+import { useToast } from 'twenty-ui/components/feedback';
 import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
@@ -30,6 +31,7 @@ export const RecordCalendarGridDayOverflow = ({
   onExpandedChange,
 }: RecordCalendarGridDayOverflowProps) => {
   const { t } = useLingui();
+  const { enqueueToast } = useToast();
   const [isFetchingMore, setIsFetchingMore] = useState(false);
 
   const recordCalendarSelectedDate = useAtomComponentStateValue(
@@ -45,11 +47,11 @@ export const RecordCalendarGridDayOverflow = ({
     (group) => group.groupByDimensionValues?.[0] === day.toString(),
   );
 
-  const dayRecordCount = Math.max(dayGroup?.totalCount ?? 0, loadedRecordCount);
-
-  const remainingCount =
-    dayRecordCount -
-    (isExpanded ? loadedRecordCount : RECORD_CALENDAR_VISIBLE_RECORD_LIMIT);
+  const remainingCount = getRecordCalendarDayRemainingRecordCount({
+    totalCount: dayGroup?.totalCount,
+    loadedRecordCount,
+    isExpanded,
+  });
 
   const handleMoreClick = async () => {
     if (!isExpanded) {
@@ -62,8 +64,14 @@ export const RecordCalendarGridDayOverflow = ({
     }
 
     setIsFetchingMore(true);
-    await fetchMoreRecords(dayGroup.edges.length);
-    setIsFetchingMore(false);
+
+    try {
+      await fetchMoreRecords(dayGroup.edges.length);
+    } catch {
+      enqueueToast({ status: 'error', children: t`Failed to load records` });
+    } finally {
+      setIsFetchingMore(false);
+    }
   };
 
   return (
