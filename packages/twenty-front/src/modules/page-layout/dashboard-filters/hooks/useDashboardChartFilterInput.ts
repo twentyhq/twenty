@@ -6,8 +6,7 @@ export const useDashboardChartFilterInput = (widgetId: string) => {
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const chartFilterValues = useDashboardChartFilterValues(widgetId);
 
-  // The server only resolves saved filters, so edit mode sends the draft
-  // values in the chart configuration instead.
+  // The server only resolves saved filters, so edit mode sends draft values in the configuration.
   if (isPageLayoutInEditMode) {
     return undefined;
   }
