@@ -22,6 +22,20 @@ const getResolvedPageLayoutTabId = (widget: FlatPageLayoutWidget): string =>
     property: 'pageLayoutTabId',
   });
 
+export const getFlatPageLayoutTabs = ({
+  pageLayoutId,
+  flatPageLayoutTabMaps,
+}: {
+  pageLayoutId: string;
+  flatPageLayoutTabMaps: FlatPageLayoutTabMaps;
+}) =>
+  Object.values(flatPageLayoutTabMaps.byUniversalIdentifier)
+    .filter(isDefined)
+    .filter(
+      (tab) => tab.pageLayoutId === pageLayoutId && !isDefined(tab.deletedAt),
+    )
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+
 export const reconstructFlatPageLayoutWithTabsAndWidgets = ({
   layout,
   flatPageLayoutTabMaps,
@@ -31,12 +45,10 @@ export const reconstructFlatPageLayoutWithTabsAndWidgets = ({
   flatPageLayoutTabMaps: FlatPageLayoutTabMaps;
   flatPageLayoutWidgetMaps: FlatPageLayoutWidgetMaps;
 }): FlatPageLayoutWithTabsAndWidgets => {
-  const tabs = Object.values(flatPageLayoutTabMaps.byUniversalIdentifier)
-    .filter(isDefined)
-    .filter(
-      (tab) => tab.pageLayoutId === layout.id && !isDefined(tab.deletedAt),
-    )
-    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+  const tabs = getFlatPageLayoutTabs({
+    pageLayoutId: layout.id,
+    flatPageLayoutTabMaps,
+  });
 
   const tabsWithWidgets: FlatPageLayoutTabWithWidgets[] = tabs.map((tab) => {
     const widgets = Object.values(

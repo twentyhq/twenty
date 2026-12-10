@@ -4,7 +4,17 @@ import { getPageLayoutTabPlacement, isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
-import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { getFlatPageLayoutTabs } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
+import { fromFlatPageLayoutTabToPageLayoutTabDto } from 'src/engine/metadata-modules/page-layout-tab/utils/from-flat-page-layout-tab-to-page-layout-tab-dto.util';
+import {
+  PageLayoutException,
+  PageLayoutExceptionCode,
+  PageLayoutExceptionMessageKey,
+  generatePageLayoutExceptionMessage,
+} from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
 import {
   PageLayoutTabException,
   PageLayoutTabExceptionCode,
@@ -57,7 +67,7 @@ export class UpdatePageLayoutTabTool extends BaseTool<
 
   constructor(
     private readonly pageLayoutTabService: PageLayoutTabService,
-    private readonly pageLayoutService: PageLayoutService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly cacheLockService: CacheLockService,
   ) {
     super();
@@ -86,17 +96,41 @@ export class UpdatePageLayoutTabTool extends BaseTool<
       return this.pageLayoutTabService.update({ id, workspaceId, updateData });
     }
 
-    const tab = await this.pageLayoutTabService.findByIdOrThrow({
-      workspaceId,
-      id,
-    });
+    const { flatPageLayoutTabMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatPageLayoutTabMaps',
+      ]);
+    const tab = findFlatPageLayoutTabByIdOrThrow({ id, flatPageLayoutTabMaps });
+
     return this.cacheLockService.withLock(async () => {
-      const pageLayout = await this.pageLayoutService.findByIdOrThrow({
-        id: tab.pageLayoutId,
-        workspaceId,
+      const { flatPageLayoutMaps, flatPageLayoutTabMaps: currentTabs } =
+        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatPageLayoutMaps',
+          'flatPageLayoutTabMaps',
+        ]);
+      const layout = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityMaps: flatPageLayoutMaps,
+        flatEntityId: tab.pageLayoutId,
       });
+      if (!isDefined(layout) || isDefined(layout.deletedAt)) {
+        throw new PageLayoutException(
+          generatePageLayoutExceptionMessage(
+            PageLayoutExceptionMessageKey.PAGE_LAYOUT_NOT_FOUND,
+            tab.pageLayoutId,
+          ),
+          PageLayoutExceptionCode.PAGE_LAYOUT_NOT_FOUND,
+        );
+      }
+      const tabs = getFlatPageLayoutTabs({
+        pageLayoutId: layout.id,
+        flatPageLayoutTabMaps: currentTabs,
+      }).map(fromFlatPageLayoutTabToPageLayoutTabDto);
       const placement = getPageLayoutTabPlacement({
-        pageLayout,
+        pageLayout: {
+          type: layout.type,
+          isFirstTabPinned: layout.isFirstTabPinned,
+          tabs,
+        },
         tabId: tab.id,
       });
       const neighbor = placement?.[move];
