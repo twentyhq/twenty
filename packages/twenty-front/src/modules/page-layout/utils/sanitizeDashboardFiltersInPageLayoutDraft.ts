@@ -32,20 +32,20 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
 
   const isBindingTargetAvailable = ({
     binding: { pageLayoutWidgetId, fieldMetadataId },
-    isNewConnection,
+    hasPersistedBinding,
   }: {
     binding: Pick<
       PageLayoutFilterBinding,
       'pageLayoutWidgetId' | 'fieldMetadataId'
     >;
-    isNewConnection: boolean;
+    hasPersistedBinding: boolean;
   }) => {
     const widget = activeWidgetsById.get(pageLayoutWidgetId);
 
     return (
       isDefined(widget) &&
       isDefined(widget.objectMetadataId) &&
-      (!isNewConnection ||
+      (hasPersistedBinding ||
         isDashboardDateFilterChart(widget.configuration.configurationType)) &&
       (
         fieldMetadataItemsByObjectMetadataId.get(widget.objectMetadataId) ?? []
@@ -73,7 +73,7 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
         if (
           isBindingTargetAvailable({
             binding,
-            isNewConnection: !isDefined(persistedBinding),
+            hasPersistedBinding: isDefined(persistedBinding),
           })
         ) {
           return [binding];
