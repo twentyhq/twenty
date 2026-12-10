@@ -1,8 +1,4 @@
 import { msg } from '@lingui/core/macro';
-import {
-  RESERVED_SYSTEM_FIELD_TYPE_BY_NAME,
-  STANDARD_OBJECT_FIELDS,
-} from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -10,11 +6,7 @@ import {
   CommonQueryRunnerExceptionCode,
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { WORKSPACE_MEMBER_SETTINGS_UPDATE_ALLOWED_FIELD_NAMES } from 'src/engine/core-modules/user/utils/assert-workspace-member-update-non-custom-fields.util';
-
-const WORKSPACE_MEMBER_STANDARD_FIELD_NAMES = new Set<string>([
-  ...Object.keys(RESERVED_SYSTEM_FIELD_TYPE_BY_NAME),
-  ...Object.keys(STANDARD_OBJECT_FIELDS.workspaceMember),
-]);
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 
 const WORKSPACE_MEMBER_RECORD_UPDATE_ALLOWED_STANDARD_FIELD_NAMES =
   new Set<string>([
@@ -24,12 +16,23 @@ const WORKSPACE_MEMBER_RECORD_UPDATE_ALLOWED_STANDARD_FIELD_NAMES =
 
 export const assertWorkspaceMemberRecordUpdateUsesEditableFieldsOnlyOrThrow = ({
   update,
+  workspaceMemberFlatFieldMetadatas,
 }: {
   update: object;
+  workspaceMemberFlatFieldMetadatas: Pick<
+    FlatFieldMetadata,
+    'name' | 'isCustom'
+  >[];
 }): void => {
+  const standardFieldNames = new Set(
+    workspaceMemberFlatFieldMetadatas
+      .filter((flatFieldMetadata) => !flatFieldMetadata.isCustom)
+      .map((flatFieldMetadata) => flatFieldMetadata.name),
+  );
+
   const blockedFieldName = Object.keys(update).find(
     (fieldName) =>
-      WORKSPACE_MEMBER_STANDARD_FIELD_NAMES.has(fieldName) &&
+      standardFieldNames.has(fieldName) &&
       !WORKSPACE_MEMBER_RECORD_UPDATE_ALLOWED_STANDARD_FIELD_NAMES.has(
         fieldName,
       ),
