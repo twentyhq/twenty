@@ -2,10 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { type ToolSet } from 'ai';
 import { PREVIEW_FRONT_COMPONENT_TOOL_NAME } from 'twenty-shared/ai';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { AiFrontComponentService } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service';
 import { PUBLISH_FRONT_COMPONENT_TOOL } from 'src/engine/metadata-modules/ai/ai-front-component/constants/publish-front-component-tool.constant';
@@ -22,7 +20,6 @@ export class AiFrontComponentToolService {
   constructor(
     private readonly aiFrontComponentService: AiFrontComponentService,
     private readonly frontComponentService: FrontComponentService,
-    private readonly featureFlagService: FeatureFlagService,
     private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
@@ -31,10 +28,6 @@ export class AiFrontComponentToolService {
 
     if (
       !isDefined(userWorkspaceId) ||
-      !(await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_AI_CHAT_COMPONENT_BUILDER_ENABLED,
-        context.workspaceId,
-      )) ||
       !(await this.settingPermissionsService.hasPermissionFlag({
         authContext: context.authContext,
         permissionFlag: PermissionFlagType.APPLICATIONS,
