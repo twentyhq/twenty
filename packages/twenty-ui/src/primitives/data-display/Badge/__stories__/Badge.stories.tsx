@@ -80,6 +80,7 @@ export const Colors: CatalogStory<Story, typeof Badge> = {
             'inherit',
             'primary',
             'red',
+            'gray',
             'secondary',
             'accent',
           ] satisfies BadgeColor[],
@@ -192,6 +193,7 @@ export const VisualRegression: CatalogStory<Story, typeof Badge> = {
             'inherit',
             'primary',
             'red',
+            'gray',
             'secondary',
             'accent',
           ] satisfies BadgeColor[],
@@ -208,7 +210,7 @@ export const VisualRegression: CatalogStory<Story, typeof Badge> = {
   decorators: [CatalogDecorator],
   play: async ({ canvasElement }) => {
     const badges = within(canvasElement).getAllByText('3');
-    await expect(badges).toHaveLength(36);
+    await expect(badges).toHaveLength(42);
 
     for (const badge of badges) {
       await expect(badge).toBeVisible();

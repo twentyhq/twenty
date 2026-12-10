@@ -3,5 +3,6 @@ export type BadgeColor =
   | 'inherit'
   | 'primary'
   | 'red'
+  | 'gray'
   | 'secondary'
   | 'accent';
