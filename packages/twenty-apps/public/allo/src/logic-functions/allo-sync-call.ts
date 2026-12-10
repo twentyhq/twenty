@@ -1,7 +1,13 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
+import {
+  enqueueJobs,
+  type LogicFunctionExecutionContext,
+  type LogicFunctionJobFailure,
+} from 'twenty-sdk/logic-function';
 
 import { ALLO_SYNC_CALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { alloSyncCallFailureHandler } from 'src/logic-functions/handlers/allo-sync-call-failure-handler';
 import { alloSyncCallHandler } from 'src/logic-functions/handlers/allo-sync-call-handler';
 import { type AlloSyncCallPayload } from 'src/logic-functions/types/allo-sync-call-payload.type';
 
@@ -18,5 +24,14 @@ export default defineLogicFunction({
       payload,
       applicationId: process.env.APPLICATION_ID,
       coreApiClient: new CoreApiClient({ runAs: 'application' }),
+    }),
+  onJobFailure: (
+    failure: LogicFunctionJobFailure<unknown>,
+    { retryCount, maxRetries }: LogicFunctionExecutionContext,
+  ) =>
+    alloSyncCallFailureHandler({
+      failure,
+      retry: { retryCount, maxRetries },
+      enqueueJobs,
     }),
 });

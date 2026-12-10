@@ -7,6 +7,8 @@ import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call
 import { type AlloSyncCallPayload } from 'src/logic-functions/types/allo-sync-call-payload.type';
 import { computeAlloCallId } from 'src/logic-functions/utils/compute-allo-call-id.util';
 
+const CONNECTION_ID = 'c0a9a7a4-4f9e-4f43-9d6c-0b6f3d1d2e11';
+
 const CALL: AlloCallCompletedEvent = {
   id: 'cll_1',
   startDate: '2026-12-09T09:00:00.000Z',
@@ -125,8 +127,12 @@ const createFakeCoreApiClient = () => {
   return { coreApiClient: { query, mutation }, tables, outage };
 };
 
-const buildPayload = (): AlloSyncCallPayload => ({
+const buildPayload = (
+  delayedAttemptCount: number = 0,
+): AlloSyncCallPayload => ({
+  connectedAccountId: CONNECTION_ID,
   call: CALL,
+  delayedAttemptCount,
 });
 
 const runSync = ({
@@ -167,7 +173,9 @@ describe('alloSyncCallHandler', () => {
 
     const snapshot = structuredClone([...fakeCoreApi.tables]);
 
-    await expect(runSync({ fakeCoreApi })).resolves.toEqual({
+    await expect(
+      runSync({ fakeCoreApi, payload: buildPayload(2) }),
+    ).resolves.toEqual({
       success: true,
       outcome: 'UPDATED',
       createdParticipantCount: 0,

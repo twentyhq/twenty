@@ -94,7 +94,9 @@ export const alloWebhookHandler = async ({
   }
 
   const syncCallPayload: AlloSyncCallPayload = {
+    connectedAccountId,
     call,
+    delayedAttemptCount: 0,
   };
   const isQueued = await enqueueJobs({
     logicFunctionUniversalIdentifier:

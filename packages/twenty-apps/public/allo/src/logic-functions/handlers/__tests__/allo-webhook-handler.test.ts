@@ -97,10 +97,12 @@ describe('alloWebhookHandler', () => {
         jobId: expect.any(String),
         delayMs: 0,
         payload: {
+          connectedAccountId: CONNECTION_ID,
           call: expect.objectContaining({
             id: 'cll_1',
             toNumber: '+33112345678',
           }),
+          delayedAttemptCount: 0,
         },
       },
     ]);

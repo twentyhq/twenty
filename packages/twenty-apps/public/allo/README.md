@@ -14,7 +14,7 @@ When an Allo call ends, Allo sends a `call.completed` webhook about 30 seconds a
 
 Calls you delete in Twenty stay deleted, even if Allo sends the call again.
 
-Calls are saved in the background, normally within seconds of Allo's delivery. A call that comes up while the workspace is suspended or out of credits is not saved.
+Calls are saved in the background, normally within seconds of Allo's delivery. A call Twenty cannot save is retried for about a day, then dropped with an entry in the function logs. A call that comes up while the workspace is suspended or out of credits is not saved.
 
 ## Not yet
 
