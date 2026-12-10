@@ -11,14 +11,19 @@ let keptAliveAgent: https.Agent | undefined;
 type RequestError = {
   code?: string;
   message?: string;
-  cause?: { code?: string; message?: string };
+  stack?: string;
+  cause?: { code?: string; message?: string; stack?: string };
 };
 
 const describeError = (error: RequestError): string => {
   const failure = error?.cause?.code ? error.cause : error;
 
   return failure?.code === 'ERR_OUTBOUND_HOST_NOT_ALLOWED'
-    ? \`\${failure.code} \${failure.message}\`
+    ? [
+        \`\${failure.code} \${failure.message}\`,
+        \`node \${process.versions.node}, undici \${process.versions.undici}\`,
+        ...(failure.stack ?? '').split('\\n').slice(1, 14),
+      ].join(' | ')
     : (failure?.code ?? String(error));
 };
 
