@@ -229,6 +229,7 @@ describe('flatEntityDeletedCreatedUpdatedMatrixDispatcher', () => {
         to: to as any,
         metadataName,
         buildOptions,
+        isVisibleToCaller: () => true,
       });
 
       expect(result).toMatchSnapshot();

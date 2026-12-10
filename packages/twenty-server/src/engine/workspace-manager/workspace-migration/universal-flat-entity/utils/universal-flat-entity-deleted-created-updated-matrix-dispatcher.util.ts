@@ -18,6 +18,7 @@ export type DeletedCreatedUpdatedMatrix<T extends AllMetadataName> = {
   updatedFlatEntityMaps: {
     byUniversalIdentifier: Record<string, UniversalFlatEntityComparison<T>>;
   };
+  notVisibleToCallerFlatEntityMaps: MetadataUniversalFlatEntityMaps<T>;
 };
 
 export type UniversalIdentifierItem = {
@@ -29,6 +30,9 @@ type FlatEntityDeletedCreatedUpdatedMatrixDispatcherArgs<
 > = FromTo<MetadataUniversalFlatEntity<T>[]> & {
   metadataName: T;
   buildOptions: WorkspaceMigrationBuilderOptions;
+  isVisibleToCaller: (
+    universalFlatEntities: MetadataUniversalFlatEntity<T>[],
+  ) => boolean;
 };
 
 export const flatEntityDeletedCreatedUpdatedMatrixDispatcher = <
@@ -38,11 +42,13 @@ export const flatEntityDeletedCreatedUpdatedMatrixDispatcher = <
   to,
   metadataName,
   buildOptions,
+  isVisibleToCaller,
 }: FlatEntityDeletedCreatedUpdatedMatrixDispatcherArgs<T>): DeletedCreatedUpdatedMatrix<T> => {
   const initialDispatcher: DeletedCreatedUpdatedMatrix<T> = {
     createdFlatEntityMaps: { byUniversalIdentifier: {} },
     deletedFlatEntityMaps: { byUniversalIdentifier: {} },
     updatedFlatEntityMaps: { byUniversalIdentifier: {} },
+    notVisibleToCallerFlatEntityMaps: { byUniversalIdentifier: {} },
   };
 
   const fromMap = new Map(from.map((obj) => [obj.universalIdentifier, obj]));
@@ -78,6 +84,16 @@ export const flatEntityDeletedCreatedUpdatedMatrixDispatcher = <
     if (!isDefined(toUniversalFlatEntity)) {
       continue;
     }
+
+    if (!isVisibleToCaller([fromUniversalFlatEntity, toUniversalFlatEntity])) {
+      addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
+        universalFlatEntity: fromUniversalFlatEntity,
+        universalFlatEntityMapsToMutate:
+          initialDispatcher.notVisibleToCallerFlatEntityMaps,
+      });
+      continue;
+    }
+
     const comparison = compareTwoFlatEntity({
       fromUniversalFlatEntity,
       toUniversalFlatEntity,
