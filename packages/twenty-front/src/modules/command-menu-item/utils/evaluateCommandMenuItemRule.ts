@@ -23,8 +23,7 @@ export const evaluateCommandMenuItemRule = ({
       FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
     ] ?? false;
 
-  // A null tree beside an expression means the tree parser could not read it
-  // TODO(@FelixMalfait): drop this branch with the two legacy expression columns
+  // TODO(@FelixMalfait): drop with the legacy expression columns; a null tree beside an expression is one the parser could not read
   if (
     !isCommandMenuItemConditionalAvailabilityEnabled ||
     (!isDefined(conditionalRule) && isNonEmptyString(conditionalExpression))
