@@ -31,6 +31,7 @@ import { useTargetRecord } from '@/ui/layout/contexts/useTargetRecord';
 import { SidePanelProvider } from '@/ui/layout/side-panel/contexts/SidePanelContext';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 const StyledShowMoreButtonContainer = styled.div`
   padding-top: ${themeCssVariables.spacing[2]};
@@ -64,12 +65,14 @@ export const FieldWidgetRelationRecordsCard = ({
   );
   const targetRecord = useTargetRecord();
 
-  const instanceId = generateFieldWidgetInstanceId({
-    widgetId: widget.id,
-    recordId: targetRecord.id,
-    fieldName: fieldDefinition.metadata.fieldName,
-    isInSidePanel,
-  });
+  const instanceId = usePanePageScopedId(
+    generateFieldWidgetInstanceId({
+      widgetId: widget.id,
+      recordId: targetRecord.id,
+      fieldName: fieldDefinition.metadata.fieldName,
+      isInSidePanel,
+    }),
+  );
 
   const handleItemClick = (recordId: string) =>
     setExpandedItem(recordId === expandedItem ? '' : recordId);

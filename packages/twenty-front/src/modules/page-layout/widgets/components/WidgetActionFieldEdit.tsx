@@ -20,6 +20,7 @@ import { generateFieldWidgetInstanceId } from '@/page-layout/widgets/field/utils
 import { useTargetRecord } from '@/ui/layout/contexts/useTargetRecord';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 type WidgetActionFieldEditProps = {
   widget: PageLayoutWidget;
@@ -51,12 +52,14 @@ export const WidgetActionFieldEdit = ({
   const isRelationField =
     isFieldRelation(fieldDefinition) || isFieldMorphRelation(fieldDefinition);
 
-  const instanceId = generateFieldWidgetInstanceId({
-    widgetId: widget.id,
-    recordId: targetRecord.id,
-    fieldName: fieldMetadataItem.name,
-    isInSidePanel,
-  });
+  const instanceId = usePanePageScopedId(
+    generateFieldWidgetInstanceId({
+      widgetId: widget.id,
+      recordId: targetRecord.id,
+      fieldName: fieldMetadataItem.name,
+      isInSidePanel,
+    }),
+  );
 
   if (isRelationField) {
     return (
