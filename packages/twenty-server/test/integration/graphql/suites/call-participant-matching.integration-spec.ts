@@ -210,6 +210,34 @@ describe('call participant matching (e2e)', () => {
     expect(await findTargetPersonIds({ callId })).toEqual([]);
   });
 
+  it('stores an edited handle canonical, so a person who gains that phone later is linked', async () => {
+    const { participantId } = await createCallWithParticipant({
+      handle: 'anonymous',
+    });
+    const response = await makeGraphqlApiRequest(
+      updateOneOperationFactory({
+        objectMetadataSingularName: 'callParticipant',
+        recordId: participantId,
+        gqlFields: 'id',
+        data: { handle: '+33 7 05 17 28 39' },
+      }),
+    );
+
+    expect(response.body.errors).toBeUndefined();
+
+    const hedyId = await createPerson({
+      firstName: 'Hedy',
+      phones: toFrenchPhones('705172839'),
+    });
+
+    await waitForAllJobsToFinish();
+
+    expect(await findParticipant({ participantId })).toEqual({
+      handle: '+33705172839',
+      personId: hedyId,
+    });
+  });
+
   it('links a new participant on an additional phone', async () => {
     const graceId = await createPerson({
       firstName: 'Grace',
