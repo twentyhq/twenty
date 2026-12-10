@@ -17,7 +17,8 @@ export const useValidationRuleFormState = ({
   const [editedValues, setEditedValues] = useState<
     Partial<ValidationRuleFormValues>
   >({});
-  const [expressionEditorKey, setExpressionEditorKey] = useState(
+  const [expressionEditorKey, setExpressionEditorKey] = useState(() => v4());
+  const [previousSavedExpression, setPreviousSavedExpression] = useState(
     savedValues.expression,
   );
 
@@ -27,11 +28,12 @@ export const useValidationRuleFormState = ({
   };
   const formErrors = getValidationRuleFormErrors({ values, fields });
 
-  if (
-    !isDefined(editedValues.expression) &&
-    expressionEditorKey !== savedValues.expression
-  ) {
-    setExpressionEditorKey(savedValues.expression);
+  if (previousSavedExpression !== savedValues.expression) {
+    setPreviousSavedExpression(savedValues.expression);
+
+    if (!isDefined(editedValues.expression)) {
+      setExpressionEditorKey(v4());
+    }
   }
 
   const handleChange = (nextValues: ValidationRuleFormValues) =>

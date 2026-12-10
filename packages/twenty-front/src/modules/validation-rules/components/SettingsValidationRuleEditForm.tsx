@@ -89,7 +89,7 @@ export const SettingsValidationRuleEditForm = ({
 
   const handleEnable = () =>
     updateRule({
-      update: { ...values, isActive: true },
+      update: { isActive: true },
       successMessage: t`Rule enabled.`,
     });
 
@@ -164,7 +164,7 @@ export const SettingsValidationRuleEditForm = ({
               startIcon={<IconArchiveOff />}
               size="sm"
               variant="outline"
-              disabled={isSaving || formErrors.length > 0}
+              disabled={isSaving}
               onClick={handleEnable}
             >{t`Enable`}</Button>
           )}

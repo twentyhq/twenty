@@ -4,7 +4,6 @@ import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { IconChevronRight, IconPlus } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { Button } from 'twenty-ui/primitives/input';
 import { Status } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
@@ -14,10 +13,10 @@ import { TableBody } from '@/ui/layout/table/components/TableBody';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableFooter } from '@/ui/layout/table/components/TableFooter';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
+import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { VALIDATION_RULE_DEFAULT_ICON } from '@/validation-rules/constants/ValidationRuleDefaultIcon';
 import { useValidationRules } from '@/validation-rules/hooks/useValidationRules';
-import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 const VALIDATION_RULE_TABLE_GRID_TEMPLATE_COLUMNS = '1fr 1fr 28px';
 
@@ -63,12 +62,6 @@ export const SettingsObjectValidationRulesSection = ({
   });
 
   const objectNamePlural = objectMetadataItem.namePlural;
-  const navigateSettings = useNavigateSettings();
-
-  const handleAddRule = () =>
-    navigateSettings(SettingsPath.ObjectValidationRuleNew, {
-      objectNamePlural,
-    });
 
   return (
     <>
@@ -136,12 +129,14 @@ export const SettingsObjectValidationRulesSection = ({
       </Table>
       <TableFooter>
         {!isReadOnly && (
-          <Button
+          <NavigationButton
+            to={getSettingsPath(SettingsPath.ObjectValidationRuleNew, {
+              objectNamePlural,
+            })}
             startIcon={<IconPlus />}
             size="sm"
             variant="outline"
-            onClick={handleAddRule}
-          >{t`Add rule`}</Button>
+          >{t`Add rule`}</NavigationButton>
         )}
       </TableFooter>
     </>
