@@ -40,10 +40,10 @@ import { type JsonValue } from 'type-fest';
 
 export const AdvancedFilterSidePanelValueFormInput = ({
   recordFilterId,
-  dateInputRightElement,
+  dateInputRightComponent,
 }: {
   recordFilterId: string;
-  dateInputRightElement?: ReactElement;
+  dateInputRightComponent?: ReactElement;
 }) => {
   const {
     readonly,
@@ -265,7 +265,7 @@ export const AdvancedFilterSidePanelValueFormInput = ({
       onChange={handleChange}
       readonly={readonly}
       VariablePicker={VariablePicker}
-      dateInputRightElement={dateInputRightElement}
+      dateInputRightComponent={dateInputRightComponent}
       timeZone={timeZone}
     />
   );

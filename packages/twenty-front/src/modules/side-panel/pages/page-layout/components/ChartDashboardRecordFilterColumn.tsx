@@ -4,9 +4,9 @@ import {
 } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterColumn';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { ChartDashboardDateFilterControls } from '@/side-panel/pages/page-layout/components/ChartDashboardDateFilterControls';
+import { isRecordFilterConnectableToDashboardDateFilter } from '@/side-panel/pages/page-layout/utils/isRecordFilterConnectableToDashboardDateFilter';
 import { useContext } from 'react';
 import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
-import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
 
 type ChartDashboardRecordFilterColumnProps = Omit<
   AdvancedFilterSidePanelRecordFilterColumnProps,
@@ -19,18 +19,25 @@ export const ChartDashboardRecordFilterColumn = ({
   recordFilterIndex,
 }: ChartDashboardRecordFilterColumnProps) => {
   const { objectMetadataItem, readonly } = useContext(AdvancedFilterContext);
-  const field = objectMetadataItem.fields.find(
-    ({ id }) => id === recordFilter.fieldMetadataId,
-  );
+
   const canConnectDashboardDateFilter =
     !readonly &&
     recordFilterGroup.logicalOperator ===
       RecordFilterGroupLogicalOperator.AND &&
-    isDefined(field) &&
-    field.isActive &&
-    isFieldMetadataDateKind(field.type) &&
-    !isDefined(recordFilter.relationTargetFieldMetadataId) &&
-    !isDefined(recordFilter.subFieldName);
+    isRecordFilterConnectableToDashboardDateFilter({
+      recordFilter,
+      fieldMetadataItems: objectMetadataItem.fields,
+    });
+
+  if (!canConnectDashboardDateFilter) {
+    return (
+      <AdvancedFilterSidePanelRecordFilterColumn
+        recordFilter={recordFilter}
+        recordFilterGroup={recordFilterGroup}
+        recordFilterIndex={recordFilterIndex}
+      />
+    );
+  }
 
   return (
     <AdvancedFilterSidePanelRecordFilterColumn
@@ -38,13 +45,11 @@ export const ChartDashboardRecordFilterColumn = ({
       recordFilterGroup={recordFilterGroup}
       recordFilterIndex={recordFilterIndex}
     >
-      {canConnectDashboardDateFilter ? (
-        <ChartDashboardDateFilterControls
-          recordFilterId={recordFilter.id}
-          fieldMetadataId={recordFilter.fieldMetadataId}
-          operand={recordFilter.operand}
-        />
-      ) : undefined}
+      <ChartDashboardDateFilterControls
+        recordFilterId={recordFilter.id}
+        fieldMetadataId={recordFilter.fieldMetadataId}
+        operand={recordFilter.operand}
+      />
     </AdvancedFilterSidePanelRecordFilterColumn>
   );
 };

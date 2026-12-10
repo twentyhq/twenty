@@ -67,7 +67,7 @@ type FormDateTimeFieldInputProps = {
   onChange: (value: string | null) => void;
   placeholder?: string;
   VariablePicker?: VariablePickerComponent;
-  rightElement?: ReactElement;
+  rightComponent?: ReactElement;
   readonly?: boolean;
   timeZone?: string;
   variant?: FormFieldInputVariant;
@@ -78,7 +78,7 @@ export const FormDateTimeFieldInput = ({
   defaultValue,
   onChange,
   VariablePicker,
-  rightElement,
+  rightComponent,
   readonly,
   timeZone,
   variant = 'default',
@@ -256,15 +256,6 @@ export const FormDateTimeFieldInput = ({
             timeZone ?? userTimezone,
           );
 
-  const inputRightElement =
-    rightElement ??
-    (isDefined(VariablePicker) ? (
-      <VariablePicker
-        instanceId={instanceId}
-        onVariableSelect={handleVariableTagInsert}
-      />
-    ) : undefined);
-
   return (
     <FormFieldInputContainer>
       {label ? <Field.Label>{label}</Field.Label> : null}
@@ -275,7 +266,10 @@ export const FormDateTimeFieldInput = ({
             ref={refs.setReference}
             formFieldInputInstanceId={instanceId}
             enableGlobalEscapeHotkeysConflictingWithKeyboard={false}
-            hasRightElement={!readonly && isDefined(inputRightElement)}
+            hasRightElement={
+              (isDefined(VariablePicker) || isDefined(rightComponent)) &&
+              !readonly
+            }
             variant={variant}
           >
             {draftValue.type === 'static' ? (
@@ -330,7 +324,13 @@ export const FormDateTimeFieldInput = ({
             </div>
           </FloatingPortal>
         ) : null}
-        {!readonly && inputRightElement}
+        {!readonly && rightComponent}
+        {VariablePicker && !readonly ? (
+          <VariablePicker
+            instanceId={instanceId}
+            onVariableSelect={handleVariableTagInsert}
+          />
+        ) : null}
       </FormFieldInputRowContainer>
     </FormFieldInputContainer>
   );

@@ -58,7 +58,7 @@ export const ChartDashboardDateFilterControls = ({
         {operandSelect}
         <AdvancedFilterSidePanelValueFormInput
           recordFilterId={recordFilterId}
-          dateInputRightElement={picker}
+          dateInputRightComponent={picker}
         />
       </>
     );

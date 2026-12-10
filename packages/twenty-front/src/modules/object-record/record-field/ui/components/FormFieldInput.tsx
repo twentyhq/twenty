@@ -73,7 +73,7 @@ type FormFieldInputProps = {
   onChange: (value: JsonValue) => void;
   onClear?: () => void;
   VariablePicker?: VariablePickerComponent;
-  dateInputRightElement?: ReactElement;
+  dateInputRightComponent?: ReactElement;
   readonly?: boolean;
   placeholder?: string;
   subFieldPlaceholders?: FormFieldInputSubFieldPlaceholders;
@@ -89,7 +89,7 @@ export const FormFieldInput = ({
   onChange,
   onClear,
   VariablePicker,
-  dateInputRightElement,
+  dateInputRightComponent,
   readonly,
   placeholder,
   subFieldPlaceholders,
@@ -200,7 +200,7 @@ export const FormFieldInput = ({
       defaultValue={defaultValue as string | undefined}
       onChange={onChange}
       VariablePicker={VariablePicker}
-      rightElement={dateInputRightElement}
+      rightComponent={dateInputRightComponent}
       readonly={readonly}
       placeholder={placeholder}
     />
@@ -210,7 +210,7 @@ export const FormFieldInput = ({
       defaultValue={defaultValue as string | undefined}
       onChange={onChange}
       VariablePicker={VariablePicker}
-      rightElement={dateInputRightElement}
+      rightComponent={dateInputRightComponent}
       readonly={readonly}
       timeZone={timeZone}
     />
