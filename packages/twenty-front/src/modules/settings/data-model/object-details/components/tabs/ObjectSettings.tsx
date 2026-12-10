@@ -155,39 +155,25 @@ export const ObjectSettings = ({
 
   return (
     <StyledContentContainer>
-      <SettingsSectionAnchor
-        sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.ABOUT}
-      >
-        <Section.Root>
-          <Section.Header
-            title={t(
-              SETTINGS_TAB.sections[SETTINGS_OBJECT_DETAIL_SECTION_IDS.ABOUT]
-                .label,
-            )}
-            description={t`Name in both singular (e.g., 'Invoice') and plural (e.g., 'Invoices') forms.`}
-          />
-          <SettingsUpdateDataModelObjectAboutForm
-            objectMetadataItem={objectMetadataItem}
-            formConfig={aboutFormConfig}
-          />
-        </Section.Root>
-      </SettingsSectionAnchor>
-      <SettingsSectionAnchor
-        sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.OPTIONS}
-      >
-        <Section.Root>
-          <Section.Header
-            title={t(
-              SETTINGS_TAB.sections[SETTINGS_OBJECT_DETAIL_SECTION_IDS.OPTIONS]
-                .label,
-            )}
-            description={t`Choose the fields that will identify your records`}
-          />
-          <SettingsDataModelObjectSettingsFormCard
-            objectMetadataItem={objectMetadataItem}
-          />
-        </Section.Root>
-      </SettingsSectionAnchor>
+      <Section.Root>
+        <Section.Header
+          title={t`About`}
+          description={t`Name in both singular (e.g., 'Invoice') and plural (e.g., 'Invoices') forms.`}
+        />
+        <SettingsUpdateDataModelObjectAboutForm
+          objectMetadataItem={objectMetadataItem}
+          formConfig={aboutFormConfig}
+        />
+      </Section.Root>
+      <Section.Root>
+        <Section.Header
+          title={t`Options`}
+          description={t`Choose the fields that will identify your records`}
+        />
+        <SettingsDataModelObjectSettingsFormCard
+          objectMetadataItem={objectMetadataItem}
+        />
+      </Section.Root>
       {isRelatedRecordsSectionShown &&
         hasRequiredAccess(
           SETTINGS_TAB.sections[

@@ -109,14 +109,6 @@ describe('buildSettingsObjectSearchEntries', () => {
         link: '/settings/objects/companies#settings',
       }),
       expect.objectContaining({
-        label: 'About',
-        link: '/settings/objects/companies#settings/about',
-      }),
-      expect.objectContaining({
-        label: 'Options',
-        link: '/settings/objects/companies#settings/options',
-      }),
-      expect.objectContaining({
         label: 'Related records',
         link: '/settings/objects/companies#settings/related-records',
       }),
@@ -141,14 +133,6 @@ describe('buildSettingsObjectSearchEntries', () => {
       expect.objectContaining({
         label: 'Record page',
         link: '/settings/objects/companies#layout/record-page',
-      }),
-      expect.objectContaining({
-        label: 'Navigation',
-        link: '/settings/objects/companies#layout/navigation',
-      }),
-      expect.objectContaining({
-        label: 'Reset',
-        link: '/settings/objects/companies#layout/reset',
       }),
     ]);
     expect(new Set(entries.map(({ id }) => id)).size).toBe(entries.length);

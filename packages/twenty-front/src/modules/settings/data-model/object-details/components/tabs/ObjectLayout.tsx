@@ -141,40 +141,26 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
           />
         </Section.Root>
       </SettingsSectionAnchor>
-      <SettingsSectionAnchor
-        sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.NAVIGATION}
-      >
-        <Section.Root>
-          <Section.Header
-            title={t(
-              LAYOUT_TAB.sections[SETTINGS_OBJECT_DETAIL_SECTION_IDS.NAVIGATION]
-                .label,
-            )}
-            description={t`Where records of this object open`}
-          />
-          <ObjectOpenRecordInPicker objectMetadataItem={objectMetadataItem} />
-        </Section.Root>
-      </SettingsSectionAnchor>
-      <SettingsSectionAnchor
-        sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.RESET}
-      >
-        <Section.Root>
-          <Section.Header
-            title={t(
-              LAYOUT_TAB.sections[SETTINGS_OBJECT_DETAIL_SECTION_IDS.RESET]
-                .label,
-            )}
-            description={t`Reset all overrides on this layout to return it to the app default`}
-          />
-          <Button
-            size="sm"
-            startIcon={<IconReload />}
-            onClick={handleResetPageLayout}
-            disabled={!hasLayoutsPermission || !isDefined(pageLayout)}
-            variant="outline"
-          >{t`Reset to default`}</Button>
-        </Section.Root>
-      </SettingsSectionAnchor>
+      <Section.Root>
+        <Section.Header
+          title={t`Navigation`}
+          description={t`Where records of this object open`}
+        />
+        <ObjectOpenRecordInPicker objectMetadataItem={objectMetadataItem} />
+      </Section.Root>
+      <Section.Root>
+        <Section.Header
+          title={t`Reset`}
+          description={t`Reset all overrides on this layout to return it to the app default`}
+        />
+        <Button
+          size="sm"
+          startIcon={<IconReload />}
+          onClick={handleResetPageLayout}
+          disabled={!hasLayoutsPermission || !isDefined(pageLayout)}
+          variant="outline"
+        >{t`Reset to default`}</Button>
+      </Section.Root>
       <ConfirmationDialog
         dialogId={RESET_PAGE_LAYOUT_MODAL_ID}
         title={t`Reset to default`}

@@ -20,12 +20,6 @@ export const SETTINGS_OBJECT_DETAIL_PAGE_TABS = {
     label: msg`Settings`,
     Icon: IconSettings,
     sections: {
-      [SETTINGS_OBJECT_DETAIL_SECTION_IDS.ABOUT]: {
-        label: msg`About`,
-      },
-      [SETTINGS_OBJECT_DETAIL_SECTION_IDS.OPTIONS]: {
-        label: msg`Options`,
-      },
       [SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS]: {
         label: msg`Related records`,
         requiredAccess: { permissionFlag: PermissionFlagType.ROLES },
@@ -54,12 +48,6 @@ export const SETTINGS_OBJECT_DETAIL_PAGE_TABS = {
       [SETTINGS_OBJECT_DETAIL_SECTION_IDS.RECORD_PAGE]: {
         label: msg`Record page`,
         keywords: [msg`Customize record page`],
-      },
-      [SETTINGS_OBJECT_DETAIL_SECTION_IDS.NAVIGATION]: {
-        label: msg`Navigation`,
-      },
-      [SETTINGS_OBJECT_DETAIL_SECTION_IDS.RESET]: {
-        label: msg`Reset`,
       },
     },
   },
