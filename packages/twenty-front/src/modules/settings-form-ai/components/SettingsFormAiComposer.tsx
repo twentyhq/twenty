@@ -1,60 +1,91 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  type FocusEvent,
-  type KeyboardEvent,
-  useId,
-  useRef,
-  useState,
-} from 'react';
+import { isDefined } from 'twenty-shared/utils';
+import { type KeyboardEvent, useRef, useState } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiModelTierDropdown } from '@/ai-chat/components/AiModelTierDropdown';
+import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
+import { useAiChatAssistantProfile } from '@/ai-chat/hooks/useAiChatAssistantProfile';
 import { SettingsFormAiSendButton } from '@/settings-form-ai/components/SettingsFormAiSendButton';
-import { SETTINGS_FORM_AI_EXPANDED_WIDTH } from '@/settings-form-ai/constants/SettingsFormAiExpandedWidth';
-import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { EASE_OUT } from '@/ui/theme/constants/EaseOut';
 
-const EXPAND_TRANSITION = `calc(${themeCssVariables.animation.duration.normal} * 1s) cubic-bezier(0.2, 0.8, 0.2, 1)`;
+const EXPAND_TRANSITION = `calc(${themeCssVariables.animation.duration.normal} * 1s) cubic-bezier(${EASE_OUT.join(', ')})`;
+const FADE_TRANSITION = `calc(${themeCssVariables.animation.duration.fast} * 1s) ease-out`;
 
-const COLLAPSED_WIDTH = '240px';
-const COLLAPSED_HEIGHT = themeCssVariables.spacing[10];
+const COLLAPSED_HEIGHT = `calc(${themeCssVariables.spacing[10]} - 2px)`;
 const EXPANDED_HEIGHT = themeCssVariables.spacing[20];
-
 const COMPOSER_INSET = `calc(${themeCssVariables.spacing[2]} - 1px)`;
 
-const StyledComposer = styled.div<{ isExpanded: boolean }>`
-  background:
-    linear-gradient(
-      ${themeCssVariables.background.transparent.lighter},
-      ${themeCssVariables.background.transparent.lighter}
-    ),
-    ${themeCssVariables.background.primary};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${({ isExpanded }) =>
-    isExpanded
-      ? `calc(${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]})`
-      : themeCssVariables.border.radius.xl};
-  box-shadow: ${themeCssVariables.boxShadow.strong};
-  box-sizing: border-box;
-  cursor: ${({ isExpanded }) => (isExpanded ? 'default' : 'text')};
-  height: ${({ isExpanded }) =>
-    isExpanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT};
-  max-width: 100%;
+const getComposerHeight = ({
+  isExpanded,
+  isFolded,
+}: {
+  isExpanded: boolean;
+  isFolded: boolean;
+}) => {
+  if (isFolded) {
+    return '0';
+  }
+
+  return isExpanded ? EXPANDED_HEIGHT : COLLAPSED_HEIGHT;
+};
+
+const StyledComposer = styled.div<{ isExpanded: boolean; isFolded: boolean }>`
+  cursor: text;
+  flex-shrink: 0;
+  height: ${getComposerHeight};
+  opacity: ${({ isFolded }) => (isFolded ? 0 : 1)};
   overflow: hidden;
-  pointer-events: auto;
   position: relative;
   transition:
-    width ${EXPAND_TRANSITION},
     height ${EXPAND_TRANSITION},
-    border-radius ${EXPAND_TRANSITION};
-  width: ${({ isExpanded }) =>
-    isExpanded ? SETTINGS_FORM_AI_EXPANDED_WIDTH : COLLAPSED_WIDTH};
+    opacity ${FADE_TRANSITION};
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
+`;
+
+const StyledAvatar = styled.div<{ isExpanded: boolean }>`
+  display: flex;
+  left: calc(${themeCssVariables.spacing[2]} + 1px);
+  opacity: ${({ isExpanded }) => (isExpanded ? 0 : 1)};
+  pointer-events: none;
+  position: absolute;
+  top: calc(${themeCssVariables.spacing[2]} + 1px);
+  transition: opacity ${EXPAND_TRANSITION};
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+`;
+
+const StyledUnseenDot = styled.span`
+  background: ${themeCssVariables.accent.accent9};
+  border: 2px solid ${themeCssVariables.background.primary};
+  border-radius: ${themeCssVariables.border.radius.rounded};
+  box-sizing: content-box;
+  corner-shape: round;
+  height: ${themeCssVariables.spacing[1]};
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: ${themeCssVariables.spacing[1]};
+`;
+
+const StyledReplyPreview = styled.div`
+  color: ${themeCssVariables.font.color.primary};
+  font-size: ${themeCssVariables.font.size.md};
+  left: calc(${themeCssVariables.spacing[9]} + 1px);
+  line-height: ${themeCssVariables.spacing[4]};
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  right: ${themeCssVariables.spacing[10]};
+  text-overflow: ellipsis;
+  top: calc(${themeCssVariables.spacing[3]} - 1px);
+  white-space: nowrap;
 `;
 
 const StyledTextarea = styled.textarea<{ isExpanded: boolean }>`
@@ -65,11 +96,11 @@ const StyledTextarea = styled.textarea<{ isExpanded: boolean }>`
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.regular};
   height: ${({ isExpanded }) =>
-    isExpanded ? '34px' : themeCssVariables.spacing[4]};
+    isExpanded ? themeCssVariables.spacing[8] : themeCssVariables.spacing[4]};
   left: ${({ isExpanded }) =>
     isExpanded
-      ? COMPOSER_INSET
-      : `calc(${themeCssVariables.spacing[4]} - 1px)`};
+      ? themeCssVariables.spacing[3]
+      : `calc(${themeCssVariables.spacing[9]} + 1px)`};
   line-height: ${themeCssVariables.spacing[4]};
   margin: 0;
   outline: none;
@@ -79,12 +110,10 @@ const StyledTextarea = styled.textarea<{ isExpanded: boolean }>`
   position: absolute;
   resize: none;
   right: ${({ isExpanded }) =>
-    isExpanded
-      ? COMPOSER_INSET
-      : `calc(${themeCssVariables.spacing[10]} - 1px)`};
+    isExpanded ? themeCssVariables.spacing[2] : themeCssVariables.spacing[10]};
   top: ${({ isExpanded }) =>
     isExpanded
-      ? COMPOSER_INSET
+      ? themeCssVariables.spacing[2]
       : `calc(${themeCssVariables.spacing[3]} - 1px)`};
   transition:
     left ${EXPAND_TRANSITION},
@@ -113,60 +142,65 @@ const StyledActions = styled.div`
   align-items: center;
   bottom: ${COMPOSER_INSET};
   display: flex;
-  gap: ${themeCssVariables.spacing[2]};
   position: absolute;
   right: ${COMPOSER_INSET};
 `;
 
-const StyledModelTier = styled.div<{ isExpanded: boolean }>`
-  display: flex;
-  max-width: ${({ isExpanded }) =>
-    isExpanded ? themeCssVariables.spacing[12] : '0'};
-  opacity: ${({ isExpanded }) => (isExpanded ? 1 : 0)};
-  overflow: hidden;
-  transition:
-    max-width ${EXPAND_TRANSITION},
-    opacity ${EXPAND_TRANSITION};
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-`;
-
 type SettingsFormAiComposerProps = {
+  text: string;
+  isExpanded: boolean;
   isRunning: boolean;
+  isFollowUp: boolean;
+  examplePrompt: string;
+  isFolded: boolean;
+  unseenReplyPreview: string | null;
+  onTextChange: (text: string) => void;
   onSend: (text: string) => void;
   onStop: () => void;
 };
 
 export const SettingsFormAiComposer = ({
+  text,
+  isExpanded,
   isRunning,
+  isFollowUp,
+  examplePrompt,
+  isFolded,
+  unseenReplyPreview,
+  onTextChange,
   onSend,
   onStop,
 }: SettingsFormAiComposerProps) => {
   const { t } = useLingui();
+  const { displayName } = useAiChatAssistantProfile();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const modelTierDropdownId = `settings-form-ai-model-tier-${useId()}`;
-  const isDropdownOpen = useAtomComponentStateValue(
-    isDropdownOpenComponentState,
-    modelTierDropdownId,
-  );
-  const [text, setText] = useState('');
-  const [hasFocusWithin, setHasFocusWithin] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   const hasText = isNonEmptyString(text.trim());
-  const isExpanded = hasFocusWithin || hasText || isRunning || isDropdownOpen;
+
+  const shouldShowUnseenReply = !isExpanded && isDefined(unseenReplyPreview);
+
+  const getPlaceholder = () => {
+    if (isFolded || shouldShowUnseenReply) {
+      return '';
+    }
+
+    if (!isExpanded) {
+      return t`Ask ${displayName} to fill this form...`;
+    }
+
+    return isFollowUp ? t`Ask a follow-up...` : examplePrompt;
+  };
 
   const focusTextarea = () => textareaRef.current?.focus();
 
   const send = () => {
-    if (!hasText) {
+    if (!hasText || isRunning) {
       return;
     }
 
     onSend(text);
-    setText('');
-    textareaRef.current?.blur();
+    onTextChange('');
   };
 
   const handleSendClick = () => {
@@ -179,34 +213,18 @@ export const SettingsFormAiComposer = ({
     send();
   };
 
-  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      setHasFocusWithin(false);
-    }
-  };
-
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     const isSendKey =
       event.key === 'Enter' &&
       !event.shiftKey &&
       !event.nativeEvent.isComposing;
-    const isClearKey = event.key === 'Escape' && !isRunning;
+    const isEscapeKey = event.key === 'Escape' && !isRunning;
 
-    if (!isSendKey && !isClearKey) {
+    if (!isSendKey && !isEscapeKey) {
       return;
     }
 
     event.preventDefault();
-
-    if (isClearKey) {
-      event.stopPropagation();
-    }
-
-    if (!hasText) {
-      event.currentTarget.blur();
-
-      return;
-    }
 
     if (isSendKey) {
       send();
@@ -214,40 +232,56 @@ export const SettingsFormAiComposer = ({
       return;
     }
 
-    setText('');
+    event.stopPropagation();
+
+    if (hasText) {
+      onTextChange('');
+
+      return;
+    }
+
+    event.currentTarget.blur();
   };
 
   return (
     <StyledComposer
       isExpanded={isExpanded}
+      isFolded={isFolded}
       onClick={focusTextarea}
-      onFocus={() => setHasFocusWithin(true)}
-      onBlur={handleBlur}
+      onPointerEnter={(event) => setIsHovered(event.pointerType !== 'touch')}
+      onPointerLeave={() => setIsHovered(false)}
     >
+      <StyledAvatar isExpanded={isExpanded}>
+        <AiChatAssistantAvatar
+          size={20}
+          activity={isHovered ? 'idle' : 'static'}
+        />
+        {shouldShowUnseenReply && <StyledUnseenDot aria-hidden />}
+      </StyledAvatar>
       <StyledTextarea
+        tabIndex={isFolded ? -1 : undefined}
         ref={textareaRef}
         isExpanded={isExpanded}
         rows={1}
         aria-label={t`Ask AI to fill this form`}
-        placeholder={t`Ask AI to fill this form...`}
+        placeholder={getPlaceholder()}
         value={text}
         readOnly={isRunning}
-        onChange={(event) => setText(event.target.value)}
+        onChange={(event) => onTextChange(event.target.value)}
         onKeyDown={handleKeyDown}
       />
-      <StyledActions onClick={(event) => event.stopPropagation()}>
-        <StyledModelTier isExpanded={isExpanded} inert={!isExpanded}>
-          <AiModelTierDropdown
-            dropdownId={modelTierDropdownId}
-            disabled={isRunning}
+      {shouldShowUnseenReply && (
+        <StyledReplyPreview>{unseenReplyPreview}</StyledReplyPreview>
+      )}
+      {!isFolded && (
+        <StyledActions onClick={(event) => event.stopPropagation()}>
+          <SettingsFormAiSendButton
+            isRunning={isRunning}
+            onSend={handleSendClick}
+            onStop={onStop}
           />
-        </StyledModelTier>
-        <SettingsFormAiSendButton
-          isRunning={isRunning}
-          onSend={handleSendClick}
-          onStop={onStop}
-        />
-      </StyledActions>
+        </StyledActions>
+      )}
     </StyledComposer>
   );
 };
