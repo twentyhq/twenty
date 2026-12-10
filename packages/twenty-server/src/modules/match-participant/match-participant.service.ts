@@ -6,13 +6,12 @@ import { MessageChannelType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Any, In, Repository } from 'typeorm';
 
-import { isStandardObject } from 'src/engine/metadata-modules/flat-object-metadata/utils/is-standard-object.util';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
-import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { isStandardObjectInWorkspaceContext } from 'src/engine/twenty-orm/utils/is-standard-object-in-workspace-context.util';
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
 import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
 import { type CallParticipantWorkspaceEntity } from 'src/modules/call/standard-objects/call-participant.workspace-entity';
@@ -344,13 +343,7 @@ export class MatchParticipantService<
     await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       async (transactionScope) => {
         // TODO(@ehconitin): remove once the 2.72 call objects sync has left the cross-upgrade window
-        if (
-          !isStandardObject({
-            flatObjectMetadataMaps:
-              getWorkspaceContext().flatObjectMetadataMaps,
-            nameSingular: objectMetadataName,
-          })
-        ) {
+        if (!isStandardObjectInWorkspaceContext(objectMetadataName)) {
           return;
         }
 

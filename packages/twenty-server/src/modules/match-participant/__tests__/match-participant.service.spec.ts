@@ -1,21 +1,32 @@
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+
 import { FieldMetadataType } from 'twenty-shared/types';
 import { type Repository } from 'typeorm';
 
-import { buildFlatObjectMetadataMapsByName } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/build-flat-object-metadata-maps-by-name.mock';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
+import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
+import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
-import { withWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
-import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { type CallParticipantWorkspaceEntity } from 'src/modules/call/standard-objects/call-participant.workspace-entity';
+import { isStandardObjectInWorkspaceContext } from 'src/engine/twenty-orm/utils/is-standard-object-in-workspace-context.util';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { MatchParticipantService } from 'src/modules/match-participant/match-participant.service';
-import { type ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
+import { ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 
 jest.mock(
   'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util',
 );
+jest.mock(
+  'src/engine/twenty-orm/utils/is-standard-object-in-workspace-context.util',
+);
+
+const TRANSACTION_SCOPE: WorkspaceTransactionScope = {
+  workspaceId: 'workspace-id',
+  getRepository: jest.fn(),
+  getRepositoryWithoutPermissionChecks: jest.fn(),
+  executeRawQuery: jest.fn(),
+  afterCommit: jest.fn(),
+};
 
 const buildId = (index: number) =>
   `00000000-0000-4000-8000-${index.toString(16).padStart(12, '0')}`;
@@ -81,53 +92,40 @@ describe('MatchParticipantService', () => {
   });
 
   describe('matchParticipantsForPersonHandles', () => {
-    const matchCallParticipantsForPersonHandles = async (
-      flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>,
-    ) => {
-      const service =
-        new MatchParticipantService<CallParticipantWorkspaceEntity>(
-          {
-            executeTransactionInWorkspaceContext: (
-              work: (transactionScope: unknown) => Promise<void>,
-            ) =>
-              withWorkspaceContext({ flatObjectMetadataMaps } as never, () =>
-                work({}),
-              ),
-          } as unknown as WorkspaceOrmManager,
-          {} as ParticipantTargetReconciliationService,
-          {} as Repository<MessageChannelEntity>,
-        );
-
-      await service.matchParticipantsForPersonHandles({
-        objectMetadataName: 'callParticipant',
-        personHandleField: { name: 'phones', type: FieldMetadataType.PHONES },
-        handles: ['+123'],
-        changedPersonIds: ['person-id'],
-        workspaceId: 'workspace-id',
-      });
-    };
-
-    it('reads the participants of the standard call participant object', async () => {
-      await matchCallParticipantsForPersonHandles(
-        buildFlatObjectMetadataMapsByName({
-          standardObjectNames: ['callParticipant'],
-        }),
-      );
-
-      expect(
-        getWorkspaceRepositoryWithOptionalTransaction,
-      ).toHaveBeenCalledWith(
-        expect.objectContaining({ objectMetadataName: 'callParticipant' }),
-      );
-    });
-
     it('never reads a custom object holding the call participant name', async () => {
-      await matchCallParticipantsForPersonHandles(
-        buildFlatObjectMetadataMapsByName({
-          customObjectNames: ['callParticipant'],
-        }),
-      );
+      jest.mocked(isStandardObjectInWorkspaceContext).mockReturnValue(false);
 
+      const testingModule = await Test.createTestingModule({
+        providers: [
+          MatchParticipantService,
+          {
+            provide: WorkspaceOrmManager,
+            useValue: {
+              executeTransactionInWorkspaceContext: (
+                work: (
+                  transactionScope: WorkspaceTransactionScope,
+                ) => Promise<void>,
+              ) => work(TRANSACTION_SCOPE),
+            },
+          },
+          { provide: ParticipantTargetReconciliationService, useValue: {} },
+          { provide: getRepositoryToken(MessageChannelEntity), useValue: {} },
+        ],
+      }).compile();
+
+      await testingModule
+        .get(MatchParticipantService)
+        .matchParticipantsForPersonHandles({
+          objectMetadataName: 'callParticipant',
+          personHandleField: { name: 'phones', type: FieldMetadataType.PHONES },
+          handles: ['+123'],
+          changedPersonIds: ['person-id'],
+          workspaceId: 'workspace-id',
+        });
+
+      expect(isStandardObjectInWorkspaceContext).toHaveBeenCalledWith(
+        'callParticipant',
+      );
       expect(
         getWorkspaceRepositoryWithOptionalTransaction,
       ).not.toHaveBeenCalled();

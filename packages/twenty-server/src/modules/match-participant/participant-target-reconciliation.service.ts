@@ -5,11 +5,10 @@ import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { In, MoreThan, type ObjectLiteral } from 'typeorm';
 
-import { isStandardObject } from 'src/engine/metadata-modules/flat-object-metadata/utils/is-standard-object.util';
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
-import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { isStandardObjectInWorkspaceContext } from 'src/engine/twenty-orm/utils/is-standard-object-in-workspace-context.util';
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
@@ -52,13 +51,7 @@ export class ParticipantTargetReconciliationService {
         'callParticipant',
       ] as const) {
         // TODO(@ehconitin): remove once the 2.72 call objects sync has left the cross-upgrade window
-        if (
-          !isStandardObject({
-            flatObjectMetadataMaps:
-              getWorkspaceContext().flatObjectMetadataMaps,
-            nameSingular: objectMetadataName,
-          })
-        ) {
+        if (!isStandardObjectInWorkspaceContext(objectMetadataName)) {
           continue;
         }
 
@@ -341,12 +334,7 @@ export class ParticipantTargetReconciliationService {
 
     // Target junction objects exist only after the upgrade metadata sync; no-op until then so imports keep
     // succeeding, and the following backfill covers the gap
-    if (
-      !isStandardObject({
-        flatObjectMetadataMaps: getWorkspaceContext().flatObjectMetadataMaps,
-        nameSingular: targetObjectName,
-      })
-    ) {
+    if (!isStandardObjectInWorkspaceContext(targetObjectName)) {
       return;
     }
 
