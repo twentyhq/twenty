@@ -61,13 +61,14 @@ export class RecordAccessGroupPlanBuilderService {
     updatedColumnNames?: string[];
     transactionScope: RecordPermissionTransactionScope;
   }): Promise<RecordAccessGroupInMemoryPlanStep[]> {
-    if (
+    const shouldSkipWrittenRecordsRecompute =
       isRecomputingWrittenRecords &&
       isDefined(updatedColumnNames) &&
       !(await this.recordAccessGroupComputationService.isRecordUpdateAffectingOwnAccessGroups(
         { workspaceId, objectMetadataId, updatedColumnNames },
-      ))
-    ) {
+      ));
+
+    if (shouldSkipWrittenRecordsRecompute) {
       return this.buildStepsAfterRecordUpdated({
         workspaceId,
         objectMetadataId,
