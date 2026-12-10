@@ -5,6 +5,7 @@ import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/comm
 
 const APPLICATION_ID = 'application-id';
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace-id';
+const ACCOUNT_ID = '20202020-0000-4000-8000-000000000001';
 
 const buildService = ({
   connectedAccounts,
@@ -37,7 +38,7 @@ describe('WorkflowConnectedAccountAccessService', () => {
     const service = buildService({
       connectedAccounts: [
         {
-          id: 'account',
+          id: ACCOUNT_ID,
           applicationId: APPLICATION_ID,
           scope: 'WORKSPACE',
           userWorkspaceId: 'other-member',
@@ -45,14 +46,14 @@ describe('WorkflowConnectedAccountAccessService', () => {
       ],
     });
 
-    expect(await areUsable(service, ['account'])).toBe(true);
+    expect(await areUsable(service, [ACCOUNT_ID])).toBe(true);
   });
 
   it('accepts a personal account of the creator', async () => {
     const service = buildService({
       connectedAccounts: [
         {
-          id: 'account',
+          id: ACCOUNT_ID,
           applicationId: APPLICATION_ID,
           scope: 'USER',
           userWorkspaceId: CREATOR_USER_WORKSPACE_ID,
@@ -60,14 +61,14 @@ describe('WorkflowConnectedAccountAccessService', () => {
       ],
     });
 
-    expect(await areUsable(service, ['account'])).toBe(true);
+    expect(await areUsable(service, [ACCOUNT_ID])).toBe(true);
   });
 
   it.each([
     {
       title: 'another member personal account',
       connectedAccount: {
-        id: 'account',
+        id: ACCOUNT_ID,
         applicationId: APPLICATION_ID,
         scope: 'USER' as const,
         userWorkspaceId: 'other-member',
@@ -76,7 +77,7 @@ describe('WorkflowConnectedAccountAccessService', () => {
     {
       title: 'an account of another application',
       connectedAccount: {
-        id: 'account',
+        id: ACCOUNT_ID,
         applicationId: 'other-application',
         scope: 'WORKSPACE' as const,
         userWorkspaceId: 'other-member',
@@ -87,7 +88,13 @@ describe('WorkflowConnectedAccountAccessService', () => {
       connectedAccounts: [connectedAccount],
     });
 
-    expect(await areUsable(service, ['account'])).toBe(false);
+    expect(await areUsable(service, [ACCOUNT_ID])).toBe(false);
+  });
+
+  it('rejects a value that is not an id without querying', async () => {
+    const service = buildService({ connectedAccounts: [] });
+
+    expect(await areUsable(service, ['not-an-id'])).toBe(false);
   });
 
   it('rejects an unknown account', async () => {
@@ -95,6 +102,8 @@ describe('WorkflowConnectedAccountAccessService', () => {
       connectedAccounts: [],
     });
 
-    expect(await areUsable(service, ['missing'])).toBe(false);
+    expect(
+      await areUsable(service, ['20202020-0000-4000-8000-000000000002']),
+    ).toBe(false);
   });
 });
