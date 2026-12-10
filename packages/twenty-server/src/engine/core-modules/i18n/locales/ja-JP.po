@@ -6916,11 +6916,6 @@ msgstr "元メンバー"
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
 msgstr "数式フィールド {fieldName} は、次によってインデックスが作成されている間は読み取り時に計算できません: {indexNamesText}"
 
-#. js-lingui-id: Ngac6o
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "このワークスペースでは数式フィールドが有効になっていません"
-
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"

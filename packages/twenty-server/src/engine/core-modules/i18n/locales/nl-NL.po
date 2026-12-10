@@ -6916,11 +6916,6 @@ msgstr "Voormalig lid"
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
 msgstr "Formuleveld {fieldName} kan niet bij het lezen worden berekend terwijl het wordt geïndexeerd door: {indexNamesText}"
 
-#. js-lingui-id: Ngac6o
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "Formulevelden zijn niet ingeschakeld voor deze werkruimte"
-
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"

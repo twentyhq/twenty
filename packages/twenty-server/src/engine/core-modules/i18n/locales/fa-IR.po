@@ -6916,11 +6916,6 @@ msgstr "عضو پیشین"
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
 msgstr "فیلد فرمول {fieldName} در حالی که توسط موارد زیر نمایه‌سازی شده است، نمی‌تواند هنگام خواندن محاسبه شود: {indexNamesText}"
 
-#. js-lingui-id: Ngac6o
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "فیلدهای فرمول برای این فضای کاری فعال نیستند"
-
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"

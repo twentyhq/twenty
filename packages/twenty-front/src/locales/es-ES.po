@@ -2922,11 +2922,6 @@ msgstr "Añadir columna de resumen"
 msgid "Add tab"
 msgstr "Agregar pestaña"
 
-#. js-lingui-id: O6B1gJ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Add table columns that show a field of a related record, such as a person's company industry. Enable after the instance upgrade completes."
-msgstr "Añada columnas de tabla que muestren un campo de un registro relacionado, como el sector de la empresa de una persona. Habilítelas después de que se complete la actualización de la instancia."
-
 #. js-lingui-id: 3RqxtX
 #: src/modules/onboarding/components/OnboardingInviteTeamSkipDialog.tsx
 msgid "Add teammates"
@@ -15242,11 +15237,6 @@ msgstr "Fórmula"
 msgid "Formula currency"
 msgstr "Moneda de la fórmula"
 
-#. js-lingui-id: k7mCp1
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Formula fields"
-msgstr "Campos de fórmula"
-
 #. js-lingui-id: WXHRe0
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
 msgid "Formula fields cannot be unique"
@@ -18528,11 +18518,6 @@ msgstr "Permite que los tableros tengan filtros que los espectadores puedan camb
 msgid "Let each member decide for themselves"
 msgstr "Permitir que cada miembro decida por sí mismo"
 
-#. js-lingui-id: 4xSVLl
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr "Permite que los campos calculen su valor a partir de una expresión sobre el registro y sus registros relacionados."
-
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -19256,11 +19241,6 @@ msgstr "Longitud"
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Look up"
 msgstr "Buscar"
-
-#. js-lingui-id: PJeBuo
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Lookup columns"
-msgstr "Columnas de búsqueda"
 
 #. js-lingui-id: tL2lBI
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts

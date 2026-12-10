@@ -2922,11 +2922,6 @@ msgstr "Zusammenfassungsspalte hinzufügen"
 msgid "Add tab"
 msgstr "Tab hinzufügen"
 
-#. js-lingui-id: O6B1gJ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Add table columns that show a field of a related record, such as a person's company industry. Enable after the instance upgrade completes."
-msgstr "Fügen Sie Tabellenspalten hinzu, die ein Feld eines verknüpften Datensatzes anzeigen, z. B. die Branche des Unternehmens einer Person. Aktivieren Sie dies, nachdem das Instanz-Upgrade abgeschlossen ist."
-
 #. js-lingui-id: 3RqxtX
 #: src/modules/onboarding/components/OnboardingInviteTeamSkipDialog.tsx
 msgid "Add teammates"
@@ -15242,11 +15237,6 @@ msgstr "Formel"
 msgid "Formula currency"
 msgstr "Formelwährung"
 
-#. js-lingui-id: k7mCp1
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Formula fields"
-msgstr "Formelfelder"
-
 #. js-lingui-id: WXHRe0
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
 msgid "Formula fields cannot be unique"
@@ -18528,11 +18518,6 @@ msgstr "Ermöglichen Sie Dashboards Filter, die Betrachter ändern können. Jede
 msgid "Let each member decide for themselves"
 msgstr "Jedem Mitglied die Entscheidung selbst überlassen"
 
-#. js-lingui-id: 4xSVLl
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr "Lassen Sie Felder ihren Wert aus einem Ausdruck über den Datensatz und die zugehörigen Datensätze berechnen."
-
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes."
@@ -19256,11 +19241,6 @@ msgstr "Längengrad"
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Look up"
 msgstr "Suchen"
-
-#. js-lingui-id: PJeBuo
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Lookup columns"
-msgstr "Nachschlagespalten"
 
 #. js-lingui-id: tL2lBI
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
