@@ -354,7 +354,7 @@ describe('MCP page layout tools (integration)', () => {
     expect(await readTab()).toEqual({ ...before, title, icon });
   });
 
-  it('moves a tab in both directions across an inactive tab through MCP', async () => {
+  it('moves tabs to active indices through MCP and preserves widgets and inactive slots', async () => {
     const tabs = getAppProviderByClassName<DataSource>(
       'DataSource',
     ).getRepository<PageLayoutTabEntity>('PageLayoutTabEntity');
@@ -387,36 +387,32 @@ describe('MCP page layout tools (integration)', () => {
         last,
       ]);
 
-      const move = (direction: 'left' | 'right') =>
+      const move = (id: string, position: number) =>
         executeToolThroughMcp({
           toolName: 'update_page_layout_tab',
-          toolArguments: { id: first, move: direction },
+          toolArguments: { id, position },
         });
 
-      expect(await move('left')).toMatchObject({ success: false });
-      expect(await move('right')).toMatchObject({
+      expect(await move(first, 0)).toMatchObject({ success: false });
+      expect(await move(first, 3)).toMatchObject({ success: false });
+      expect(await readLayoutTabs()).toEqual(before);
+
+      expect(await move(pageLayoutTabId, 2)).toMatchObject({
         success: true,
-        result: { id: first, position: 30 },
+        result: { id: pageLayoutTabId, position: 30 },
       });
-      expect(await readLayoutTabs()).toEqual([before[0], before[2], before[1]]);
+      expect(await readLayoutTabs()).toEqual([before[1], before[2], before[0]]);
       expect(await tabs.findOneByOrFail({ id: hidden })).toMatchObject({
         isActive: false,
         position: 20,
       });
 
-      expect(await move('left')).toMatchObject({
-        success: true,
-        result: { id: first, position: 10 },
-      });
-      expect(await readLayoutTabs()).toEqual(before);
-
-      await Promise.all(
-        [pageLayoutTabId, first].map((id) =>
-          runPageLayoutTool({
-            toolName: 'update_page_layout_tab',
-            toolArguments: { id, move: 'right' },
-          }),
-        ),
+      const results = await Promise.all([move(first, 2), move(last, 2)]);
+      expect(results).toMatchObject([{ success: true }, { success: true }]);
+      const reordered = await readLayoutTabs();
+      expect(reordered[0]).toEqual(before[0]);
+      expect(reordered.slice(1)).toEqual(
+        expect.arrayContaining([before[1], before[2]]),
       );
       const saved = await tabs.find({
         where: { pageLayoutId },

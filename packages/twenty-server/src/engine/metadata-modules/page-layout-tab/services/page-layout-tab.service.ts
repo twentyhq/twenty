@@ -199,24 +199,11 @@ export class PageLayoutTabService {
     id,
     workspaceId,
     updateData,
-    adjacentTabPosition,
   }: {
     id: string;
     workspaceId: string;
     updateData: UpdatePageLayoutTabInput;
-    adjacentTabPosition?: { id: string; position: number };
   }): Promise<Omit<PageLayoutTabDTO, 'widgets'>> {
-    const updates: UpdatePageLayoutTabInputWithId[] = [
-      { id, update: updateData },
-    ];
-
-    if (isDefined(adjacentTabPosition)) {
-      updates.push({
-        id: adjacentTabPosition.id,
-        update: { position: adjacentTabPosition.position },
-      });
-    }
-
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
@@ -230,7 +217,12 @@ export class PageLayoutTabService {
         },
       );
 
-    const flatTabsToUpdate = updates.map((updatePageLayoutTabInput) =>
+    const updatePageLayoutTabInput: UpdatePageLayoutTabInputWithId = {
+      id,
+      update: updateData,
+    };
+
+    const flatPageLayoutTabToUpdate =
       fromUpdatePageLayoutTabInputToFlatPageLayoutTabToUpdateOrThrow({
         updatePageLayoutTabInput,
         flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps,
@@ -238,8 +230,7 @@ export class PageLayoutTabService {
           workspaceCustomFlatApplication.universalIdentifier,
         workspaceCustomApplicationUniversalIdentifier:
           workspaceCustomFlatApplication.universalIdentifier,
-      }),
-    );
+      });
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -248,7 +239,7 @@ export class PageLayoutTabService {
             pageLayoutTab: {
               flatEntityToCreate: [],
               flatEntityToDelete: [],
-              flatEntityToUpdate: flatTabsToUpdate,
+              flatEntityToUpdate: [flatPageLayoutTabToUpdate],
             },
           },
           workspaceId,
@@ -279,7 +270,7 @@ export class PageLayoutTabService {
     });
 
     await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByTabId({
-      tabId: updatedTab.id,
+      tabId: id,
       workspaceId,
       updatedAt: new Date(updatedTab.updatedAt),
     });

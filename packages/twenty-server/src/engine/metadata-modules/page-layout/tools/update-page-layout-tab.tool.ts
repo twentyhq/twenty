@@ -7,8 +7,9 @@ import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { getFlatPageLayoutTabs } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
-import { fromFlatPageLayoutTabToPageLayoutTabDto } from 'src/engine/metadata-modules/page-layout-tab/utils/from-flat-page-layout-tab-to-page-layout-tab-dto.util';
+import { reconstructFlatPageLayoutWithTabsAndWidgets } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
+import { fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto } from 'src/engine/metadata-modules/page-layout/utils/from-flat-page-layout-with-tabs-and-widgets-to-page-layout-dto.util';
+import { PageLayoutUpdateService } from 'src/engine/metadata-modules/page-layout/services/page-layout-update.service';
 import {
   PageLayoutException,
   PageLayoutExceptionCode,
@@ -30,10 +31,12 @@ const updatePageLayoutTabSchema = z
     id: z
       .uuid()
       .describe('Tab ID from list_record_page_layouts or get_dashboard.'),
-    move: z
-      .enum(['left', 'right'])
+    position: z
+      .number()
+      .int()
+      .nonnegative()
       .optional()
-      .describe('Move one active tab left or right, as in Edit Layout.'),
+      .describe('Target index among active tabs (0-based).'),
     title: z.string().trim().min(1).optional(),
     icon: z
       .string()
@@ -46,16 +49,16 @@ const updatePageLayoutTabSchema = z
       ),
   })
   .refine(
-    ({ title, icon, move }) =>
-      isDefined(title) || icon !== undefined || isDefined(move),
-    'Provide a title, an icon, or a move direction.',
+    ({ title, icon, position }) =>
+      isDefined(title) || icon !== undefined || isDefined(position),
+    'Provide a title, an icon, or a position.',
   );
 
 @DefineTool({
   name: 'update_page_layout_tab',
   isDestructive: true,
   description:
-    'Rename a dashboard or record-page tab, change its icon, or move it left or right. Record-page changes apply to all records of that object.',
+    'Rename a dashboard or record-page tab, change its icon, or move it to a target position. Record-page changes apply to all records of that object.',
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -67,6 +70,7 @@ export class UpdatePageLayoutTabTool extends BaseTool<
 
   constructor(
     private readonly pageLayoutTabService: PageLayoutTabService,
+    private readonly pageLayoutUpdateService: PageLayoutUpdateService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly cacheLockService: CacheLockService,
   ) {
@@ -89,10 +93,10 @@ export class UpdatePageLayoutTabTool extends BaseTool<
   }
 
   private async updateTab({
-    input: { id, move, ...updateData },
+    input: { id, position, ...updateData },
     context: { workspaceId },
   }: ToolExecuteArgs<typeof updatePageLayoutTabSchema>) {
-    if (!isDefined(move)) {
+    if (!isDefined(position)) {
       return this.pageLayoutTabService.update({ id, workspaceId, updateData });
     }
 
@@ -103,11 +107,19 @@ export class UpdatePageLayoutTabTool extends BaseTool<
     const tab = findFlatPageLayoutTabByIdOrThrow({ id, flatPageLayoutTabMaps });
 
     return this.cacheLockService.withLock(async () => {
-      const { flatPageLayoutMaps, flatPageLayoutTabMaps: currentTabs } =
-        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      const {
+        flatPageLayoutMaps,
+        flatPageLayoutTabMaps,
+        flatPageLayoutWidgetMaps,
+      } = await this.workspaceCacheService.getOrRecompute(
+        workspaceId,
+        [
           'flatPageLayoutMaps',
           'flatPageLayoutTabMaps',
-        ]);
+          'flatPageLayoutWidgetMaps',
+        ],
+        { checkFreshness: true },
+      );
       const layout = findFlatEntityByIdInFlatEntityMaps({
         flatEntityMaps: flatPageLayoutMaps,
         flatEntityId: tab.pageLayoutId,
@@ -121,40 +133,56 @@ export class UpdatePageLayoutTabTool extends BaseTool<
           PageLayoutExceptionCode.PAGE_LAYOUT_NOT_FOUND,
         );
       }
-      const tabs = getFlatPageLayoutTabs({
-        pageLayoutId: layout.id,
-        flatPageLayoutTabMaps: currentTabs,
-      }).map(fromFlatPageLayoutTabToPageLayoutTabDto);
+      const pageLayout = fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
+        reconstructFlatPageLayoutWithTabsAndWidgets({
+          layout,
+          flatPageLayoutTabMaps,
+          flatPageLayoutWidgetMaps,
+        }),
+      );
       const placement = getPageLayoutTabPlacement({
-        pageLayout: {
-          type: layout.type,
-          isFirstTabPinned: layout.isFirstTabPinned,
-          tabs,
-        },
+        pageLayout,
         tabId: tab.id,
       });
-      const neighbor = placement?.[move];
-
       if (
         !isDefined(placement) ||
-        !isDefined(neighbor) ||
-        placement.tab.position === neighbor.position
+        position < placement.minIndex ||
+        position >= placement.tabs.length
       ) {
         throw new PageLayoutTabException(
-          t`This tab cannot move in that direction from its current position.`,
+          t`This tab cannot move to the requested position.`,
           PageLayoutTabExceptionCode.INVALID_PAGE_LAYOUT_TAB_DATA,
         );
       }
-
-      return this.pageLayoutTabService.update({
+      const orderedTabs = [...placement.tabs];
+      orderedTabs.splice(placement.index, 1);
+      orderedTabs.splice(position, 0, placement.tab);
+      const positions = placement.tabs.map((activeTab) => activeTab.position);
+      const hasDuplicatePositions =
+        new Set(positions).size !== positions.length;
+      const tabs = orderedTabs.map((activeTab, index) => ({
+        ...activeTab,
+        ...(activeTab.id === tab.id && updateData),
+        position: hasDuplicatePositions ? index : positions[index],
+        widgets: (activeTab.widgets ?? [])
+          .filter((widget) => widget.isActive)
+          .map((widget) => ({
+            ...widget,
+            objectMetadataId: widget.objectMetadataId ?? null,
+            position: widget.position ?? undefined,
+          })),
+      }));
+      await this.pageLayoutUpdateService.updatePageLayoutWithTabs({
         workspaceId,
-        id,
-        updateData: { ...updateData, position: neighbor.position },
-        adjacentTabPosition: {
-          id: neighbor.id,
-          position: placement.tab.position,
+        id: layout.id,
+        input: {
+          name: layout.name,
+          type: layout.type,
+          objectMetadataId: layout.objectMetadataId,
+          tabs,
         },
       });
+      return tabs[position];
     }, `page-layout-tab-positions:${workspaceId}:${tab.pageLayoutId}`);
   }
 }

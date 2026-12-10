@@ -30,9 +30,14 @@ export const getPageLayoutTabPlacement = <
     pageLayout.type === PageLayoutType.RECORD_PAGE &&
     pageLayout.isFirstTabPinned;
 
+  const minIndex = hasPinnedTab && index > 0 ? 1 : 0;
+
   return {
+    tabs,
+    index,
+    minIndex,
     tab,
-    left: index > (hasPinnedTab ? 1 : 0) ? tabs[index - 1] : undefined,
+    left: index > minIndex ? tabs[index - 1] : undefined,
     right: index < tabs.length - 1 ? tabs[index + 1] : undefined,
     isPinned: hasPinnedTab && index === 0,
     hasOtherTabs,
