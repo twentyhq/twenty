@@ -1,7 +1,7 @@
 {
   "name": "@twentyhq/allo",
   "version": "0.1.0",
-  "description": "Log Allo phone calls in Twenty, filed on the people you talked to.",
+  "description": "Log Allo phone calls in Twenty as Calls.",
   "author": "Twenty",
   "license": "MIT",
   "engines": {
@@ -24,7 +24,10 @@
     "twenty": "twenty",
     "lint": "oxlint -c .oxlintrc.json .",
     "lint:fix": "oxlint --fix -c .oxlintrc.json .",
-    "typecheck": "tsgo --noEmit -p tsconfig.spec.json"
+    "typecheck": "tsgo --noEmit -p tsconfig.spec.json",
+    "test": "vitest run --config vitest.unit.config.ts",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:watch": "vitest --config vitest.unit.config.ts"
   },
   "dependencies": {
     "@sniptt/guards": "^0.2.0"

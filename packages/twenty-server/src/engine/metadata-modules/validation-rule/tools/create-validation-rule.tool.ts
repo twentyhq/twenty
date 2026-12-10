@@ -42,7 +42,7 @@ const createValidationRuleInputSchema = z.object({
   accessPolicy: VALIDATION_RULE_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    'Create a validation rule on an object. It blocks saves right away; pass isActive: false to save it as an inactive draft and activate it later with update_validation_rule. Check the expression first with validate_validation_rule_expression. An active rule rejects an invalid expression with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), they mean that rule: update it with update_validation_rule instead of creating another one.',
+    'Create a validation rule on an object. It blocks saves right away; pass isActive: false to save it as an inactive draft and activate it later with update_validation_rule. Check the expression first with validate_validation_rule_expression. An active rule rejects an invalid expression with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>, other than /validation-rules/new), they mean that rule: update it with update_validation_rule instead of creating another one.',
 })
 export class CreateValidationRuleTool extends BaseTool<
   typeof createValidationRuleInputSchema

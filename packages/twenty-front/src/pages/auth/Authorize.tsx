@@ -17,7 +17,11 @@ import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { getUrlSafely, isDefined } from 'twenty-shared/utils';
+import {
+  getUrlSafely,
+  isDefined,
+  validateRedirectUri,
+} from 'twenty-shared/utils';
 import {
   type IconComponent,
   IconDatabase,
@@ -229,7 +233,18 @@ export const Authorize = () => {
           resource: resource ?? undefined,
         },
         onCompleted: (responseData) => {
-          redirect(appendThemeToUrl(responseData.authorizeApp.redirectUrl));
+          const redirectUrlWithTheme = appendThemeToUrl(
+            responseData.authorizeApp.redirectUrl,
+          );
+
+          if (!validateRedirectUri(redirectUrlWithTheme).valid) {
+            setIsAuthorizing(false);
+            setAuthorizeError(t`Authorization failed. Please try again.`);
+
+            return;
+          }
+
+          redirect(redirectUrlWithTheme);
         },
         onError: (error) => {
           setIsAuthorizing(false);

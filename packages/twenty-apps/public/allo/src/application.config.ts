@@ -5,8 +5,7 @@ import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identi
 export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: 'Allo',
-  description:
-    'Log every Allo phone call in Twenty, filed on the people you talked to.',
+  description: 'Log every Allo phone call in Twenty as a Call.',
   author: 'Twenty',
   category: 'Communication',
   websiteUrl:
@@ -14,4 +13,5 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
+  allowedOutboundHosts: ['api.withallo.com'],
 });

@@ -19,7 +19,7 @@ export const readClientHello = ({
 }): Promise<ClientHelloReadResult> =>
   new Promise((resolve) => {
     // The client can leave while the proxy resolves DNS and connects upstream, before these listeners exist.
-    if (clientSocket.destroyed) {
+    if (clientSocket.destroyed || clientSocket.readableEnded) {
       resolve({ status: 'client-gone' });
 
       return;

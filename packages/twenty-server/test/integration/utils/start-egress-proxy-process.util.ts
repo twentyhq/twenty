@@ -19,12 +19,15 @@ const HEALTH_CHECK_ATTEMPTS = 50;
 const HEALTH_CHECK_INTERVAL_MS = 200;
 
 export type EgressProxyLogEvent = {
-  event: 'opened' | 'closed' | 'refused';
+  event: 'opened' | 'closed' | 'refused' | 'forwarded';
   workspaceId: string | null;
   logicFunctionId: string | null;
   host?: string;
+  port?: number;
   target?: string | null;
   reason?: string;
+  method?: string;
+  statusCode?: number | null;
 };
 
 type EgressProxyProcess = {
@@ -45,7 +48,7 @@ const findFreePort = async (): Promise<number> => {
   return port;
 };
 
-const getDockerHostAddress = async (): Promise<string> => {
+export const getDockerHostAddress = async (): Promise<string> => {
   const containerRuntimeClient = await getContainerRuntimeClient();
 
   if (
@@ -89,8 +92,10 @@ const waitUntilHealthy = async (port: number) => {
 
 export const startEgressProxyProcess = async ({
   tokenPublicKey,
+  internalTargets = [],
 }: {
   tokenPublicKey: string;
+  internalTargets?: string[];
 }): Promise<EgressProxyProcess> => {
   await promisify(execFile)('npx', ['vite', 'build'], {
     cwd: EGRESS_PROXY_PACKAGE_PATH,
@@ -103,6 +108,7 @@ export const startEgressProxyProcess = async ({
       PATH: process.env.PATH,
       EGRESS_PROXY_TOKEN_PUBLIC_KEYS: tokenPublicKey,
       EGRESS_PROXY_PORT: String(port),
+      EGRESS_PROXY_INTERNAL_TARGETS: internalTargets.join(','),
     },
     stdio: ['ignore', 'pipe', 'inherit'],
   });

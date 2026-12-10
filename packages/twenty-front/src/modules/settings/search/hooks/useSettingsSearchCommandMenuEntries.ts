@@ -16,8 +16,6 @@ import { getSettingsPageDefinitionsShownInSidebar } from '@/settings/search/util
 import { searchSettingsEntries } from '@/settings/search/utils/searchSettingsEntries';
 import { getAccessibleSettingsPageDefinition } from '@/settings/utils/getAccessibleSettingsPageDefinition';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useSettingsSearchCommandMenuEntries = ({
   search,
@@ -27,9 +25,6 @@ export const useSettingsSearchCommandMenuEntries = ({
   excludedLinks: string[];
 }): SettingsSearchEntry[] => {
   const { t } = useLingui();
-  const isSettingsSearchEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED,
-  );
   const navigationSections = useSettingsNavigationItems();
   const { hasRequiredAccess } = useSettingsRequiredAccess();
   const { activeNonSystemObjectMetadataItems } =
@@ -37,7 +32,7 @@ export const useSettingsSearchCommandMenuEntries = ({
   const { getIcon } = useIcons();
   const isDDLLocked = useAtomStateValue(isDDLLockedState);
 
-  if (!isSettingsSearchEnabled || !isNonEmptyString(search.trim())) {
+  if (!isNonEmptyString(search.trim())) {
     return [];
   }
 
@@ -71,15 +66,14 @@ export const useSettingsSearchCommandMenuEntries = ({
           getIcon,
         })
       : []),
-  ]
-    .filter(({ link }) => !excludedLinks.includes(link))
-    .map((entry) => ({
-      ...entry,
-      breadcrumb: [t`Settings`, ...entry.breadcrumb],
-    }));
+  ].filter(({ link }) => !excludedLinks.includes(link));
 
-  return searchSettingsEntries({ entries, search }).slice(
-    0,
-    SETTINGS_SEARCH_MAX_COMMAND_MENU_RESULTS,
-  );
+  const entriesWithSearchableRoot = entries.map((entry) => ({
+    ...entry,
+    breadcrumb: [t`Settings`, ...entry.breadcrumb],
+  }));
+
+  return searchSettingsEntries({ entries: entriesWithSearchableRoot, search })
+    .slice(0, SETTINGS_SEARCH_MAX_COMMAND_MENU_RESULTS)
+    .map((entry) => ({ ...entry, breadcrumb: entry.breadcrumb.slice(1) }));
 };

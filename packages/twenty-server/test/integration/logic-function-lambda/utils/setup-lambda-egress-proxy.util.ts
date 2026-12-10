@@ -14,6 +14,7 @@ import { updateConfigVariable } from 'test/integration/twenty-config/utils/updat
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import {
   type EgressProxyLogEvent,
+  getDockerHostAddress,
   startEgressProxyProcess,
 } from 'test/integration/utils/start-egress-proxy-process.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -37,6 +38,7 @@ export type OutboundRequest = {
 
 export type LambdaEgressProxy = {
   logicFunctionId: string;
+  internalServerUrl: string;
   setDeclaredHosts: (allowedOutboundHosts: string[] | null) => Promise<void>;
   setEgressProxyFlag: (value: boolean) => Promise<void>;
   runOutboundRequests: (
@@ -88,8 +90,11 @@ export const setupLambdaEgressProxy = async (): Promise<LambdaEgressProxy> => {
     true,
     ['sign', 'verify'],
   );
+  // Functions run in containers, so they reach this server at the Docker host's address, a private one on Linux.
+  const internalServerHost = `${await getDockerHostAddress()}:${APP_PORT}`;
   const egressProxy = await startEgressProxyProcess({
     tokenPublicKey: await exportKeyAsBase64({ key: publicKey, format: 'spki' }),
+    internalTargets: [internalServerHost],
   });
   const flociLambdaDriver = await switchToFlociLambdaDriver();
 
@@ -163,6 +168,7 @@ export const setupLambdaEgressProxy = async (): Promise<LambdaEgressProxy> => {
 
   return {
     logicFunctionId,
+    internalServerUrl: `http://${internalServerHost}`,
     setDeclaredHosts: setCustomApplicationAllowedOutboundHosts,
     setEgressProxyFlag,
     runOutboundRequests,
