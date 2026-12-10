@@ -60,7 +60,7 @@ export const MISSION_CONTROL_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER =
 
 ```tsx src/front-components/mission-control.front-component.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { Heading } from 'twenty-ui/primitives/typography';
+import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { MISSION_CONTROL_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER } from '../constants/universal-identifiers';
@@ -73,11 +73,10 @@ const MissionControl = () => {
         display: 'grid',
         minHeight: '100%',
         padding: themeCssVariables.spacing[4],
-        placeItems: 'center',
         width: '100%',
       }}
     >
-      <Heading level={1}>Mission Control</Heading>
+      <Text>Mission Control is ready.</Text>
     </main>
   );
 };
@@ -153,7 +152,6 @@ After the tiny page renders, replace the component body with a full-screen struc
 
 ```tsx
 import { LightButton } from 'twenty-ui/components/input';
-import { Section } from 'twenty-ui/components/layout';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -172,11 +170,9 @@ const MissionControl = () => {
         width: '100%',
       }}
     >
-      <Section.Header
-        level={1}
-        title="Mission Control"
-        actions={<LightButton>Refresh</LightButton>}
-      />
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <LightButton>Refresh</LightButton>
+      </div>
 
       <section
         style={{
@@ -330,12 +326,12 @@ Installed-app checks:
 Known-good component test:
 
 ```tsx
-import { Heading } from 'twenty-ui/primitives/typography';
+import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const KnownGoodStandalonePage = () => (
   <main style={{ minHeight: '100%', padding: themeCssVariables.spacing[4] }}>
-    <Heading level={1}>Standalone page runtime is working</Heading>
+    <Text>Standalone page runtime is working</Text>
   </main>
 );
 ```

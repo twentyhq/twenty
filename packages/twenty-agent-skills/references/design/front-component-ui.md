@@ -23,6 +23,7 @@ Keep the essentials below in mind, then read the relevant official component pag
 
 Prefer Twenty UI primitives and shared components for native-looking controls:
 
+- Check the components in `twenty-ui/components/input` before composing primitives: `ImageInput` for an image or logo upload, `CountrySelect` for a country, `PhoneCountryPicker`, `CurrencyPicker`, `DatePicker` and `NumberStepper` for their values.
 - Use `MainButton` for prominent actions and `LightButton` for lightweight actions, from `twenty-ui/components/input`. Use `Button` from `twenty-ui/primitives/input` when the foundational control is sufficient.
 - Use `Field`, `Input`, `Select`, `Checkbox`, and other controls from `twenty-ui/primitives/input` for forms. Compose their documented parts rather than recreating labels, selection, and focus behavior.
 - Use `Heading` and `Text` from `twenty-ui/primitives/typography`, or `Section.Header` from `twenty-ui/components/layout` for a heading with a description or action.
@@ -33,7 +34,7 @@ Prefer Twenty UI primitives and shared components for native-looking controls:
 
 ## Menus And Pickers
 
-Use `Dropdown` from `twenty-ui/components/navigation` for action menus, searchable pickers, and compact form panels. Compose `Dropdown.Root`, `Dropdown.Trigger`, and `Dropdown.Content`; provide a Twenty button through the trigger's `render` prop and give the content an accessible label.
+Use `Dropdown` from `twenty-ui/components/navigation` for action menus, pickers outside a form, and compact form panels. In a form, choose a value from a fixed list with `Select`, or with a dedicated component above when one fits. Use `Autocomplete` only for suggestions under a text input. Compose `Dropdown.Root`, `Dropdown.Trigger`, and `Dropdown.Content`; provide a Twenty button through the trigger's `render` prop and give the content an accessible label.
 
 Choose the root's `type` for its interaction:
 
@@ -121,7 +122,7 @@ Preserve keyboard navigation, focus handling, and accessible names when composin
 - A twenty-front piece missing from Twenty UI: do not recompose it. Use the primitives as they are, even if the screen looks less finished, and note the piece in `twenty-ui-gaps.md` so it can be exposed in Twenty UI.
 - To build something that does not exist, first check that it exists nowhere (components, primitives, twenty-front). Then take the closest piece and adapt the need to it. Only if nothing comes close: assemble it from Twenty UI pieces as they are and tokens, keep it in the app, and list it as custom in `twenty-ui-gaps.md`. What the app assembles must work in light and dark mode.
 - Do a task the way Twenty does it: reuse the product's pattern (saving, showing an error, confirming, empty state). Do not invent another one. Note any new pattern in `twenty-ui-gaps.md`.
-- Pick a piece for its role, as Twenty uses it: an action is a `MainButton` (the main action) or a `LightButton` (the others); a status or a label is a `Tag` or a `Status`; a field label is a `Field.Label`; a message about a block's state is a `Callout`. Never style a text, a link or a clickable block to imitate one of them.
+- Pick a piece for its role, as Twenty uses it: an action is a `MainButton` (the main action) or a `LightButton` (the others); a status or a label is a `Tag` or a `Status`; a field label is a `Field.Label`; a message about a block's state is a `Callout`; a value chosen from a list is a `Select` (or a `CountrySelect` for a country), never a button. Never style a text, a link or a clickable block to imitate one of them.
 - Create only the components the app needs, and reuse them: one need, one component, on every page of the app. No variant of a component for a single page. List each one in `twenty-ui-gaps.md`.
 - Space with `spacing[n]` (n × 4 px): multiples of 8, or of 4 for small gaps. Put the space between two pieces as a `gap` on their container.
 - Round corners with `border.radius` (`xs` to `xxl`, `pill`, `rounded`), the same as the neighbouring Twenty pieces. Never in px.
