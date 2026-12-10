@@ -1,12 +1,6 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
-type LinkedinMessageAssociationRecord = {
-  direction: 'INCOMING' | 'OUTGOING';
-  messageId: string;
-  message: { messageThreadId: string | null } | null;
-};
-
 export const findLinkedinMessageByExternalId = async ({
   messageChannelId,
   messageExternalId,
@@ -14,11 +8,7 @@ export const findLinkedinMessageByExternalId = async ({
   messageChannelId: string;
   messageExternalId: string;
 }): Promise<
-  | {
-      direction: LinkedinMessageAssociationRecord['direction'];
-      messageId: string;
-      messageThreadId: string;
-    }
+  | { isOutgoing: boolean; messageId: string; messageThreadId: string }
   | undefined
 > => {
   const { messageChannelMessageAssociations } = await new CoreApiClient({
@@ -42,17 +32,17 @@ export const findLinkedinMessageByExternalId = async ({
     },
   });
 
-  const association: LinkedinMessageAssociationRecord | undefined =
-    messageChannelMessageAssociations?.edges?.[0]?.node;
+  const association = messageChannelMessageAssociations?.edges?.[0]?.node;
+  const messageId = association?.messageId;
   const messageThreadId = association?.message?.messageThreadId;
 
-  if (!isDefined(association) || !isDefined(messageThreadId)) {
+  if (!isDefined(messageId) || !isDefined(messageThreadId)) {
     return undefined;
   }
 
   return {
-    direction: association.direction,
-    messageId: association.messageId,
+    isOutgoing: association?.direction === 'OUTGOING',
+    messageId,
     messageThreadId,
   };
 };
