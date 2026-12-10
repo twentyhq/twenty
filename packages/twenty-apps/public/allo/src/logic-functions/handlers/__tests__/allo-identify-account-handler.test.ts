@@ -5,13 +5,13 @@ import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fa
 import { AlloConnectionRefusedError } from 'src/logic-functions/types/allo-connection-refused-error';
 
 const API_KEY = 'ak_live_test_key';
-const FUNCTIONS_URL_VARIABLE = 'TWENTY_FUNCTIONS_URL';
+const SERVER_ROUTES_URL_VARIABLE = 'TWENTY_SERVER_ROUTES_URL';
 const PLAIN_HTTP_URL = 'http://localhost:3000';
 const TEAM_ID = 'team-1';
 const TEAM_NAME = 'Acme Sales';
 const READ_ONLY_SCOPE = 'CONVERSATIONS_READ';
-const NO_PUBLIC_ADDRESS_MESSAGE =
-  'This Twenty server has no valid public address, so Allo cannot send calls to it. Ask your Twenty administrator to set PUBLIC_DOMAIN_URL, or SERVER_URL on a server with a single workspace.';
+const NO_WEBHOOK_ADDRESS_MESSAGE =
+  'This Twenty server gives the Allo app no webhook address, so Allo cannot send calls to it. Ask your Twenty administrator to claim the Allo app and install it on its owner workspace.';
 
 const allo = { fake: createFakeAllo() };
 
@@ -26,7 +26,10 @@ describe('alloIdentifyAccountHandler', () => {
   beforeEach(() => {
     allo.fake = createFakeAllo();
     vi.stubGlobal('fetch', vi.fn(allo.fake.fetch));
-    vi.stubEnv(FUNCTIONS_URL_VARIABLE, 'https://acme.withtwenty.com');
+    vi.stubEnv(
+      SERVER_ROUTES_URL_VARIABLE,
+      'https://api.twenty.com/webhooks/server/registration-1',
+    );
   });
 
   afterEach(() => {
@@ -109,25 +112,24 @@ describe('alloIdentifyAccountHandler', () => {
 
   it.each([
     {
-      name: 'Twenty has no public address',
-      functionsUrl: '',
-      expectedMessage: NO_PUBLIC_ADDRESS_MESSAGE,
+      name: 'Twenty gives the app no webhook address',
+      serverRoutesUrl: '',
+      expectedMessage: NO_WEBHOOK_ADDRESS_MESSAGE,
     },
     {
-      name: 'its public address is not a URL',
-      functionsUrl: 'acme.withtwenty.com',
-      expectedMessage: NO_PUBLIC_ADDRESS_MESSAGE,
+      name: 'the webhook address is not a URL',
+      serverRoutesUrl: 'api.twenty.com',
+      expectedMessage: NO_WEBHOOK_ADDRESS_MESSAGE,
     },
     {
       name: 'Allo could only deliver over plain HTTP',
-      functionsUrl: PLAIN_HTTP_URL,
+      serverRoutesUrl: `${PLAIN_HTTP_URL}/webhooks/server/registration-1`,
       expectedMessage: `Allo only sends webhooks over HTTPS, and this Twenty server is reached at ${PLAIN_HTTP_URL}. Serve Twenty over HTTPS, then connect Allo again.`,
     },
   ])(
     'should refuse the key before checking it when $name',
-    async ({ functionsUrl, expectedMessage }) => {
-      vi.stubEnv(FUNCTIONS_URL_VARIABLE, functionsUrl);
-      vi.stubEnv('TWENTY_API_URL', '');
+    async ({ serverRoutesUrl, expectedMessage }) => {
+      vi.stubEnv(SERVER_ROUTES_URL_VARIABLE, serverRoutesUrl);
 
       await expect(runIdentifyHandlerOrThrow()).rejects.toThrow(
         expectedMessage,

@@ -7,24 +7,27 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { AlloApiService } from 'src/logic-functions/services/allo-api.service';
 import { AlloConnectionRefusedError } from 'src/logic-functions/types/allo-connection-refused-error';
-import { getFunctionsBaseUrlOrNull } from 'src/logic-functions/utils/get-functions-base-url.util';
+import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-route-url.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 const ALLO_WEBHOOK_SCOPE = 'WEBHOOKS_READ_WRITE';
 
-// Identify runs before the connection is saved; on-connect failures only surface later
-const assertAlloCanReachTwentyOrThrow = (): void => {
-  const functionsBaseUrl = getFunctionsBaseUrlOrNull();
-
-  if (!isDefined(functionsBaseUrl)) {
+// Twenty gives an app no server route address until the app has a registration
+const getWebhookRouteUrlOrThrow = (): URL => {
+  try {
+    return getAlloWebhookRouteUrlOrThrow();
+  } catch {
     throw new AlloConnectionRefusedError({
       message:
-        'This Twenty server has no valid public address, so Allo cannot send calls to it. Ask your Twenty administrator to set PUBLIC_DOMAIN_URL, or SERVER_URL on a server with a single workspace.',
+        'This Twenty server gives the Allo app no webhook address, so Allo cannot send calls to it. Ask your Twenty administrator to claim the Allo app and install it on its owner workspace.',
     });
   }
+};
 
-  const { protocol, origin } = new URL(functionsBaseUrl);
+// Identify runs before the connection is saved; on-connect failures only surface later
+const assertAlloCanReachTwentyOrThrow = (): void => {
+  const { protocol, origin } = getWebhookRouteUrlOrThrow();
 
   if (protocol !== 'https:') {
     throw new AlloConnectionRefusedError({

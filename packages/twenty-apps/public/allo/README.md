@@ -13,7 +13,7 @@
 1. In Allo, open **Settings → API** and create an API key with the **WEBHOOKS_READ_WRITE** scope (needs an Admin or Manager role in Allo). Allo shows the key only once.
 2. In Twenty, open **Settings → Applications → Allo**, click **Add connection** and paste the key.
 
-Self-hosted? Serve Twenty over HTTPS and set `PUBLIC_DOMAIN_URL`, or `SERVER_URL` with a single workspace.
+Self-hosted? Serve Twenty over HTTPS, then claim the Allo app and install it on its owner workspace: Allo sends every call to that workspace, which passes it on to yours.
 
 ## Not yet
 

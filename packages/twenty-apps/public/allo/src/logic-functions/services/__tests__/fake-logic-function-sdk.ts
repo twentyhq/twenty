@@ -7,6 +7,7 @@ type FakeConnectionState =
 type KeyValueOperation = 'get' | 'set' | 'delete';
 
 const values = new Map<string, unknown>();
+const serverClaims = new Set<string>();
 const connections = new Map<string, FakeConnectionState>();
 const keyValueFailures = new Map<string, Error>();
 const authFailureReports: { connectionId: string; reason?: string }[] = [];
@@ -28,9 +29,11 @@ const failIfBrokenOrThrow = ({
 
 export const fakeLogicFunctionSdk = {
   values,
+  serverClaims,
   authFailureReports,
   reset: () => {
     values.clear();
+    serverClaims.clear();
     connections.clear();
     keyValueFailures.clear();
     authFailureReports.length = 0;
@@ -63,8 +66,19 @@ export const fakeLogicFunctionSdk = {
 
         return values.get(key) ?? null;
       },
-      set: async (key: string, value: unknown) => {
+      set: async (
+        key: string,
+        value: unknown,
+        options?: { scope?: string },
+      ) => {
         failIfBrokenOrThrow({ operation: 'set', key });
+
+        if (options?.scope === 'SERVER') {
+          serverClaims.add(key);
+
+          return;
+        }
+
         values.set(key, value);
       },
       delete: async (key: string) => {

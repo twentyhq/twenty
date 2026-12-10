@@ -6,6 +6,7 @@ import {
 } from 'twenty-sdk/logic-function';
 
 import { ALLO_KEY_REJECTED_REASON } from 'src/constants/allo-key-rejected-reason.constant';
+import { ALLO_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { alloRegisterConnectionHandler } from 'src/logic-functions/handlers/allo-register-connection-handler';
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
@@ -25,10 +26,10 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
 const API_KEY = 'ak_live_test_key';
 const CONNECTION_ID = '0b8f0d6e-6a53-4f7e-9b2b-3c1f5e7d9a10';
 const OTHER_CONNECTION_ID = '9d1c2b3a-4e5f-4a6b-8c7d-0e1f2a3b4c5d';
-const FUNCTIONS_URL_VARIABLE = 'TWENTY_FUNCTIONS_URL';
-const API_URL_VARIABLE = 'TWENTY_API_URL';
-const FUNCTIONS_URL = 'https://acme.withtwenty.com';
-const WEBHOOK_URL = `${FUNCTIONS_URL}/webhook/allo?connectionId=${CONNECTION_ID}`;
+const SERVER_ROUTES_URL_VARIABLE = 'TWENTY_SERVER_ROUTES_URL';
+const WEBHOOK_ROUTE_URL = `https://api.twenty.com/webhooks/server/registration-1/${ALLO_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER}`;
+const WEBHOOK_URL = `${WEBHOOK_ROUTE_URL}?connectionId=${CONNECTION_ID}`;
+const CLAIM_KEY = `allo-connection:${CONNECTION_ID}`;
 const WEBHOOKS_PATH = '/v2/api/webhooks';
 const REGISTRATION_KEY = `allo-webhook:${CONNECTION_ID}`;
 const CREATED_REGISTRATION = {
@@ -104,8 +105,10 @@ describe('alloRegisterConnectionHandler', () => {
     allo.fake = createFakeAllo();
     allo.fake.addApiKey({ apiKey: API_KEY, scopes: [], team: null });
     vi.stubGlobal('fetch', allo.fake.fetch);
-    vi.stubEnv(FUNCTIONS_URL_VARIABLE, FUNCTIONS_URL);
-    vi.stubEnv(API_URL_VARIABLE, 'https://api.twenty.com');
+    vi.stubEnv(
+      SERVER_ROUTES_URL_VARIABLE,
+      'https://api.twenty.com/webhooks/server/registration-1',
+    );
   });
 
   afterEach(() => {
@@ -127,25 +130,41 @@ describe('alloRegisterConnectionHandler', () => {
     );
   });
 
-  it('should serve the webhook under /s on the API url when Twenty gives no functions url', async () => {
-    vi.stubEnv(FUNCTIONS_URL_VARIABLE, '');
-    vi.stubEnv(API_URL_VARIABLE, 'https://twenty.acme.com/');
-
+  it('should claim the connection for this workspace once its secret is stored', async () => {
     await runRegisterHandlerOrThrow();
 
-    expect(allo.fake.listWebhooks()).toEqual([
-      expect.objectContaining({
-        url: `https://twenty.acme.com/s/webhook/allo?connectionId=${CONNECTION_ID}`,
-      }),
-    ]);
+    expect(fakeLogicFunctionSdk.serverClaims.has(CLAIM_KEY)).toBe(true);
   });
 
-  it('should fail before calling Allo when no Twenty url is known', async () => {
-    vi.stubEnv(FUNCTIONS_URL_VARIABLE, '');
-    vi.stubEnv(API_URL_VARIABLE, '');
+  it('should not claim the connection when its secret could not be stored', async () => {
+    fakeLogicFunctionSdk.breakKv({
+      operation: 'set',
+      key: REGISTRATION_KEY,
+      error: new Error(KV_ERROR_MESSAGE),
+    });
+
+    await runRegisterHandlerError();
+
+    expect(fakeLogicFunctionSdk.serverClaims.has(CLAIM_KEY)).toBe(false);
+  });
+
+  it('should retry when the connection cannot be claimed', async () => {
+    fakeLogicFunctionSdk.breakKv({
+      operation: 'set',
+      key: CLAIM_KEY,
+      error: new Error(KV_ERROR_MESSAGE),
+    });
+
+    await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
+  });
+
+  it('should fail before calling Allo when Twenty gives the app no webhook address', async () => {
+    vi.stubEnv(SERVER_ROUTES_URL_VARIABLE, '');
 
     await expect(runRegisterHandlerOrThrow()).rejects.toThrow(
-      `${FUNCTIONS_URL_VARIABLE} or ${API_URL_VARIABLE}`,
+      'getServerRouteUrl',
     );
     expect(allo.fake.listWebhooks()).toEqual([]);
   });
@@ -249,13 +268,13 @@ describe('alloRegisterConnectionHandler', () => {
       DISABLED_WEBHOOK,
       {
         id: 'ep_old_domain',
-        url: `https://old.example.com/s/webhook/allo?connectionId=${CONNECTION_ID}`,
+        url: `https://old.example.com/webhooks/server/registration-1/${ALLO_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER}?connectionId=${CONNECTION_ID}`,
         enabled: true,
         signing_secret: 'whsec_old_domain',
       },
       {
         id: otherConnectionWebhookId,
-        url: `${FUNCTIONS_URL}/webhook/allo?connectionId=${OTHER_CONNECTION_ID}`,
+        url: `${WEBHOOK_ROUTE_URL}?connectionId=${OTHER_CONNECTION_ID}`,
         enabled: true,
         signing_secret: 'whsec_other',
       },

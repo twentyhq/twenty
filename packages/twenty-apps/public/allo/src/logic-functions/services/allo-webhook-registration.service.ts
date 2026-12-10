@@ -19,6 +19,7 @@ import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
 import { AlloWebhookRegistrationError } from 'src/logic-functions/types/allo-webhook-registration-error';
+import { getAlloConnectionClaimKey } from 'src/logic-functions/utils/get-allo-connection-claim-key.util';
 import { getAlloWebhookUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-url.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
@@ -85,6 +86,15 @@ export class AlloWebhookRegistrationService {
     await kv.set(this.registrationKey, registration).catch((error: unknown) => {
       throw toRetryableError({ operation: 'storing the registration', error });
     });
+
+    // Claimed last: a delivery routed here before the secret is stored would be refused for good
+    await kv
+      .set(getAlloConnectionClaimKey(this.connectedAccountId), undefined, {
+        scope: 'SERVER',
+      })
+      .catch((error: unknown) => {
+        throw toRetryableError({ operation: 'claiming the connection', error });
+      });
 
     // Calls already arrive, so a stale webhook left in Allo is not worth failing the job
     await this.deleteConnectionWebhooksOrThrow({
