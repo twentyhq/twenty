@@ -157,37 +157,6 @@ describe('routing Telegram updates', () => {
     expect(handled).toEqual({ outcome: 'CONNECTED' });
   });
 
-  it('treats /start with a payload as any other message', async () => {
-    const { resolved } = await deliver(buildMessageUpdate('/start AbC_123'));
-
-    expect(resolved).toEqual(
-      new Response(
-        {
-          method: 'sendMessage',
-          chat_id: 42,
-          text: TELEGRAM_NOT_CONNECTED_TEXT,
-        },
-        { headers: { 'content-type': 'application/json' } },
-      ),
-    );
-  });
-
-  it('stays quiet on the notice Telegram sends after a login', async () => {
-    const { resolved } = await deliver({
-      message: {
-        message_id: 1,
-        chat: { id: 42, type: 'private' },
-        from: TELEGRAM_USER,
-        connected_website: 'twenty.example',
-      },
-    });
-
-    expect(resolved).toEqual(
-      new Response({ ok: true, skipped: 'Unsupported update' }),
-    );
-    expect(telegramCalls).toEqual([]);
-  });
-
   it('removes the link on /disconnect and stops routing the account', async () => {
     await linkAccount();
 

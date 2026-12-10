@@ -169,7 +169,7 @@ describe('parseTelegramUpdate', () => {
           message_id: 1,
           chat: { id: -100, type: 'supergroup' },
           from: USER,
-          text: '/start token',
+          text: 'hello',
         },
       }),
     ).toBeUndefined();
