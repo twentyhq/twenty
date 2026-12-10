@@ -3,10 +3,14 @@ import { useIsOnAuthOrOnboardingPage } from '@/auth/hooks/useIsOnAuthOrOnboardin
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { isCurrentUserLoadedState } from '@/auth/states/isCurrentUserLoadedState';
+import { MINIMAL_METADATA_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/MinimalMetadataRetryDelayInMs';
+import { useInvalidateMetadataStore } from '@/metadata-store/hooks/useInvalidateMetadataStore';
 import { useLoadMinimalMetadata } from '@/metadata-store/hooks/useLoadMinimalMetadata';
 import { useLoadStaleMetadataEntities } from '@/metadata-store/hooks/useLoadStaleMetadataEntities';
+import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { minimalMetadataLoadedVersionState } from '@/metadata-store/states/minimalMetadataLoadedVersionState';
 import { metadataLoadedVersionState } from '@/metadata-store/states/metadataLoadedVersionState';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useReplaceStaleViewsWithMinimalViews } from '@/views/hooks/useReplaceStaleViewsWithMinimalViews';
@@ -29,6 +33,20 @@ export const MinimalMetadataLoadEffect = () => {
   const { loadStaleMetadataEntities } = useLoadStaleMetadataEntities();
   const { replaceStaleViewsWithMinimalViews } =
     useReplaceStaleViewsWithMinimalViews();
+  const { invalidateMetadataStore } = useInvalidateMetadataStore();
+
+  const areObjectMetadataItemsUpToDate = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
+    'objectMetadataItems',
+  );
+  const areFieldMetadataItemsUpToDate = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
+    'fieldMetadataItems',
+  );
+  const areViewsUpToDate = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
+    'views',
+  );
 
   const isOnAuthOrOnboardingPage = useIsOnAuthOrOnboardingPage();
 
@@ -82,6 +100,37 @@ export const MinimalMetadataLoadEffect = () => {
     loadStaleMetadataEntities,
     replaceStaleViewsWithMinimalViews,
     setMinimalMetadataLoadedVersion,
+  ]);
+
+  const shouldRetryMinimalMetadataLoad =
+    shouldLoadRealMetadata &&
+    (isCurrentUserLoaded || isDefined(currentUser)) &&
+    !(
+      areObjectMetadataItemsUpToDate &&
+      areFieldMetadataItemsUpToDate &&
+      areViewsUpToDate
+    );
+
+  useEffect(() => {
+    if (!shouldRetryMinimalMetadataLoad) {
+      return;
+    }
+
+    const retryTimeout = setTimeout(
+      () =>
+        invalidateMetadataStore([
+          'objectMetadataItems',
+          'fieldMetadataItems',
+          'views',
+        ]),
+      MINIMAL_METADATA_RETRY_DELAY_IN_MS,
+    );
+
+    return () => clearTimeout(retryTimeout);
+  }, [
+    shouldRetryMinimalMetadataLoad,
+    metadataLoadedVersion,
+    invalidateMetadataStore,
   ]);
 
   return null;
