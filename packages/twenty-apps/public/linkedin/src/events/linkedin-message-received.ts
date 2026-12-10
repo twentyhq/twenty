@@ -17,6 +17,12 @@ export default defineEvent({
     properties: {
       connectedAccountId: { type: 'string', label: 'Account ID' },
       accountProfileUrl: { type: 'string', label: 'Account profile URL' },
+      accountProfileHandle: {
+        type: 'string',
+        label: 'Account handle',
+        description:
+          'Such as john-ternus. Left out when the profile URL has none.',
+      },
       messageId: {
         type: 'record',
         label: 'Message',
@@ -38,6 +44,12 @@ export default defineEvent({
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
       },
       senderProfileUrl: { type: 'string', label: 'Sender profile URL' },
+      senderHandle: {
+        type: 'string',
+        label: 'Sender handle',
+        description:
+          'Such as john-ternus. Left out when the profile URL has none.',
+      },
       receivedAt: {
         type: 'string',
         format: 'date-time',
