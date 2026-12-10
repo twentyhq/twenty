@@ -116,7 +116,7 @@ export const createFakeAllo = () => {
     });
   };
 
-  const answerAuthorizedOrThrow = ({
+  const answerAuthorized = ({
     route,
     path,
     body,
@@ -180,7 +180,7 @@ export const createFakeAllo = () => {
       return errorResponse({ status: 401, code: 'API_KEY_INVALID' });
     }
 
-    return answerAuthorizedOrThrow({
+    return answerAuthorized({
       route,
       path: pathname,
       body: init?.body,
