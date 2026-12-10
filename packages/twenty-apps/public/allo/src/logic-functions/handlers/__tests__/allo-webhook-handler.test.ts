@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
 
 const mocks = vi.hoisted(() => ({
@@ -46,6 +47,7 @@ const CALL_COMPLETED_BODY = JSON.stringify({
     length_in_minutes: 5.5,
     type: 'INBOUND',
     result: 'ANSWERED',
+    user_email: 'john@acme.com',
   },
 });
 
@@ -88,25 +90,7 @@ const buildRoutePayload = ({
   userWorkspaceId: null,
 });
 
-const mockCallLookups = ({
-  isDeleted = false,
-  isExisting = false,
-}: {
-  isDeleted?: boolean;
-  isExisting?: boolean;
-} = {}) =>
-  mocks.query.mockImplementation(
-    async (request: {
-      calls: { __args: { filter: { deletedAt?: unknown } } };
-    }) => {
-      const isDeletedLookup = 'deletedAt' in request.calls.__args.filter;
-      const isMatching = isDeletedLookup ? isDeleted : isExisting;
-
-      return {
-        calls: { edges: isMatching ? [{ node: { id: 'call-1' } }] : [] },
-      };
-    },
-  );
+const twenty = { fake: createFakeTwenty() };
 
 describe('alloWebhookHandler', () => {
   beforeEach(() => {
@@ -117,8 +101,13 @@ describe('alloWebhookHandler', () => {
     mocks.kvGet.mockImplementation(async (key: string) =>
       key === `allo-webhook:${CONNECTION_ID}` ? REGISTRATION : null,
     );
-    mocks.mutation.mockResolvedValue({});
-    mockCallLookups();
+    twenty.fake = createFakeTwenty();
+    twenty.fake.seed({
+      collection: 'workspaceMembers',
+      records: [{ id: 'member-john', userEmail: 'john@acme.com' }],
+    });
+    mocks.query.mockImplementation(twenty.fake.query);
+    mocks.mutation.mockImplementation(twenty.fake.mutation);
   });
 
   afterEach(() => {
@@ -132,19 +121,18 @@ describe('alloWebhookHandler', () => {
       success: true,
       callId: 'cll_1',
       outcome: 'CREATED',
+      createdParticipantCount: 2,
     });
-    expect(mocks.mutation).toHaveBeenCalledExactlyOnceWith({
-      createCall: {
-        __args: {
-          data: expect.objectContaining({
-            title: 'Call with Marie Dupont',
-            externalId: 'cll_1',
-            applicationId: 'application-1',
-          }),
-        },
-        id: true,
-      },
-    });
+    expect(twenty.fake.list('calls')).toEqual([
+      expect.objectContaining({
+        title: 'Call with Marie Dupont',
+        externalId: 'cll_1',
+        applicationId: 'application-1',
+      }),
+    ]);
+    expect(twenty.fake.list('callParticipants')).toContainEqual(
+      expect.objectContaining({ role: 'TO', workspaceMemberId: 'member-john' }),
+    );
   });
 
   it.each([
@@ -185,7 +173,7 @@ describe('alloWebhookHandler', () => {
         }),
       ),
     ).resolves.toMatchObject({ status: 401 });
-    expect(mocks.mutation).not.toHaveBeenCalled();
+    expect(twenty.fake.list('calls')).toEqual([]);
   });
 
   it('should refuse a delivery that names no connection', async () => {
@@ -200,7 +188,7 @@ describe('alloWebhookHandler', () => {
     await expect(
       alloWebhookHandler(buildRoutePayload()),
     ).resolves.toMatchObject({ status: 410 });
-    expect(mocks.mutation).not.toHaveBeenCalled();
+    expect(twenty.fake.list('calls')).toEqual([]);
   });
 
   it('should refuse a call.completed event without a call id', async () => {
@@ -227,8 +215,7 @@ describe('alloWebhookHandler', () => {
     {
       name: 'Twenty cannot save the call',
       failure: 'server down',
-      breakDependency: () =>
-        mocks.mutation.mockRejectedValue(new Error('server down')),
+      breakDependency: () => twenty.fake.breakWith(new Error('server down')),
       expectedLog: `cll_1 of Allo connection ${CONNECTION_ID} failed: server down`,
     },
     {
