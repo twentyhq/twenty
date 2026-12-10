@@ -18,7 +18,7 @@ type EgressProxyRunIdentity = {
   logicFunctionId: string | null;
 };
 
-type EgressProxyTunnel = EgressProxyRunIdentity & {
+type EgressProxyUpstreamConnection = EgressProxyRunIdentity & {
   host: string;
   port: number;
   address: string;
@@ -30,10 +30,18 @@ export type EgressProxyLogEvent =
       reason: EgressProxyRefusalReason;
       target: string | null;
     })
-  | (EgressProxyTunnel & { event: 'opened' })
-  | (EgressProxyTunnel & {
+  | (EgressProxyUpstreamConnection & { event: 'opened' })
+  | (EgressProxyUpstreamConnection & {
       event: 'closed';
       closeReason: EgressProxyCloseReason;
+      bytesSent: number;
+      bytesReceived: number;
+      durationMs: number;
+    })
+  | (EgressProxyUpstreamConnection & {
+      event: 'forwarded';
+      method: string;
+      statusCode: number | null;
       bytesSent: number;
       bytesReceived: number;
       durationMs: number;

@@ -12,71 +12,58 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ai-sdk/amazon-bedrock@npm:^5.0.104":
-  version: 5.0.104
-  resolution: "@ai-sdk/amazon-bedrock@npm:5.0.104"
+"@ai-sdk/amazon-bedrock@npm:5.0.155":
+  version: 5.0.155
+  resolution: "@ai-sdk/amazon-bedrock@npm:5.0.155"
   dependencies:
-    "@ai-sdk/anthropic": "npm:4.0.71"
-    "@ai-sdk/openai": "npm:4.0.83"
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/anthropic": "npm:4.0.115"
+    "@ai-sdk/openai": "npm:4.0.130"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
     "@smithy/eventstream-codec": "npm:^4.3.3"
     "@smithy/util-utf8": "npm:^4.3.3"
     aws4fetch: "npm:^1.0.20"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/7674c1daa73b3546ba9f5b124d50acdcd50ee2d7964db5619463d5d1ede737c946b78869f3002c0fb340a7671f9e232df3cec6592300443b6773a8ced72b89e4
+  checksum: 10c0/b72d092643765c1ec9c024c92b4b3b9496f83ff5064dcdce15bf61a3898e7575dde8f37c15b1585c01f1b82606d6161fa428457723a6092ac6352cc1a62a1142
   languageName: node
   linkType: hard
 
-"@ai-sdk/anthropic@npm:4.0.71, @ai-sdk/anthropic@npm:^4.0.71":
-  version: 4.0.71
-  resolution: "@ai-sdk/anthropic@npm:4.0.71"
+"@ai-sdk/anthropic@npm:4.0.115":
+  version: 4.0.115
+  resolution: "@ai-sdk/anthropic@npm:4.0.115"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/8963e17cf9f89c291c038a86ae7556241afa1eb4f8be8d87831fac173108176f8a9f7a3efcfe9a6324765b0b83e60a281d89f94c802138783a87be07b9492180
+  checksum: 10c0/ab02e28acb65086a89dab923f941786230f2a5645a579f7e9b0dd774271902e5285999877a11fb5d5a0461b7c6f01121337210f8698e89be175c940edea344cb
   languageName: node
   linkType: hard
 
-"@ai-sdk/azure@npm:^4.0.89":
-  version: 4.0.89
-  resolution: "@ai-sdk/azure@npm:4.0.89"
+"@ai-sdk/azure@npm:4.0.138":
+  version: 4.0.138
+  resolution: "@ai-sdk/azure@npm:4.0.138"
   dependencies:
-    "@ai-sdk/deepseek": "npm:3.0.58"
-    "@ai-sdk/openai": "npm:4.0.83"
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/deepseek": "npm:3.0.94"
+    "@ai-sdk/openai": "npm:4.0.130"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/d65bfdd9c2ec90f659d6f45af70ae479be6cd6afd5e84fa1b77574314ba8b1715e52dc7da32212d9afc0234d1656740589754179717d04d5fda152a645d7d852
+  checksum: 10c0/5387bd1b2800ddd494e58089a79fce5e81b3868945cef6085c7378e4c9e71fbbc2765ee04f407867a356eea2cc9a312d6870f90f2035bd098ebd43c32327af35
   languageName: node
   linkType: hard
 
-"@ai-sdk/deepseek@npm:3.0.58":
-  version: 3.0.58
-  resolution: "@ai-sdk/deepseek@npm:3.0.58"
+"@ai-sdk/deepseek@npm:3.0.94":
+  version: 3.0.94
+  resolution: "@ai-sdk/deepseek@npm:3.0.94"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/4a50ea84d9511bf6eb469e84a6e5714f795e61bef04414ab97ca6a2a459ae3b54ec45957b45756a1c2d5ba6fe689dd387f86040e8788c88f321677a66e859c00
-  languageName: node
-  linkType: hard
-
-"@ai-sdk/gateway@npm:4.0.102":
-  version: 4.0.102
-  resolution: "@ai-sdk/gateway@npm:4.0.102"
-  dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
-    "@vercel/oidc": "npm:3.2.0"
-  peerDependencies:
-    zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/63d7516cb9b8e83e61217f8bdba3ea10814fe528232b2e6b12e0133446fae8ea1ba3b512ae00f765d5be2e6ebb02fd08f0c54bc3808adea23aa13fefef08392c
+  checksum: 10c0/cae361d88a987a5f5de97e2cf8359bae8070295ce8b754c89968a918b150fd8b8348dea8d07f877210c711920c1b56fab5be05819fcb748285cb4ddc3cd89121
   languageName: node
   linkType: hard
 
@@ -93,78 +80,80 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ai-sdk/google@npm:^4.0.87":
-  version: 4.0.87
-  resolution: "@ai-sdk/google@npm:4.0.87"
+"@ai-sdk/gateway@npm:4.0.162":
+  version: 4.0.162
+  resolution: "@ai-sdk/gateway@npm:4.0.162"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
+    "@vercel/oidc": "npm:3.2.0"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/95aa63d16e17e36d3ebd1ea239928b917c84b738e6e3f5e5777015f57e3c992474093d02fa156a6a87b1b4cb9d2eec8310bea8ee826e49c44f6f067db5b4441c
+  checksum: 10c0/31a1c905b8c33a41f5b90241b3eb5a2022ae96d148292209be9492f2bf2e12005a305bb4921ec142879cf156cdef20f549d7995fec2fe9cf5c12e734b5585bc1
   languageName: node
   linkType: hard
 
-"@ai-sdk/groq@npm:4.0.54":
-  version: 4.0.54
-  resolution: "@ai-sdk/groq@npm:4.0.54"
+"@ai-sdk/google@npm:4.0.133":
+  version: 4.0.133
+  resolution: "@ai-sdk/google@npm:4.0.133"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/7d81332deb470fd08e6802706284dc0fe9a51cfee09558806c278a675468b3ef76dbc6626c8bc839cd9828287d67e2f08d88a18e09cb1b68745225698c5b5f46
+  checksum: 10c0/d4965a7ad90c86fef6068e78f0b0727c4acf8ff32fc57ed294aa58885b5be5ca1ab2119eab5b18c6b01f2034b7df3acfeb9c7fa5261caa65615414107aff9fd7
   languageName: node
   linkType: hard
 
-"@ai-sdk/mistral@npm:^4.0.56":
-  version: 4.0.56
-  resolution: "@ai-sdk/mistral@npm:4.0.56"
+"@ai-sdk/groq@npm:4.0.91":
+  version: 4.0.91
+  resolution: "@ai-sdk/groq@npm:4.0.91"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/270f3c395ebf16829e85dd6cd9de3dc741a2bc0f0eb3aacfeb61b52c0c2a3db22109862caae9e92c31300d1f3a991eb60fea0bdfe4fba58e94136771bfa7b53a
+  checksum: 10c0/516c1f181bcc5ac548056372f37138b5131bfe4a4854f459b1cff67f7a2a89308f596429face5638729929d53655451ec71e1bc9df85922942f2f237caff6c3d
   languageName: node
   linkType: hard
 
-"@ai-sdk/openai-compatible@npm:^3.0.62":
-  version: 3.0.62
-  resolution: "@ai-sdk/openai-compatible@npm:3.0.62"
+"@ai-sdk/mistral@npm:4.0.95":
+  version: 4.0.95
+  resolution: "@ai-sdk/mistral@npm:4.0.95"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
+    livekit-client: ^2.23.0
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/9bfb186094b85b50cec63df6830e233ccb463b7f874fe423a4e2d1877ce965f8f6a0f1400b9f918273de724e462710ab9b293f0a03f89a605c37da68b20e73d4
+  peerDependenciesMeta:
+    livekit-client:
+      optional: true
+  checksum: 10c0/62c16218a6edae42f82394efb584a8364b1cc542d33571a461e4c4e67c5c79a6137195473bae4a74efdf04ec23c5fb4fcd708e99e518cd648065d0b687fbac13
   languageName: node
   linkType: hard
 
-"@ai-sdk/openai@npm:4.0.83, @ai-sdk/openai@npm:^4.0.83":
-  version: 4.0.83
-  resolution: "@ai-sdk/openai@npm:4.0.83"
+"@ai-sdk/openai-compatible@npm:3.0.100":
+  version: 3.0.100
+  resolution: "@ai-sdk/openai-compatible@npm:3.0.100"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/773d8c6834e67825a3186cde9811d08e0dc9234f15977fc58b949e4920afd0a5d97ecf3cb63a71cd61eca1c06865c5dcc2dff2218189cc91c652427a5ecd7183
+  checksum: 10c0/22f56760fc8769ad011c8a56ca121b1fb6840f1c84118a4d0ebd192640f411c71f49f0934a81f9314d2eeceb716ef2f3be70943bb6c044dea7218a60d086ba80
   languageName: node
   linkType: hard
 
-"@ai-sdk/provider-utils@npm:5.0.53, @ai-sdk/provider-utils@npm:^5.0.53":
-  version: 5.0.53
-  resolution: "@ai-sdk/provider-utils@npm:5.0.53"
+"@ai-sdk/openai@npm:4.0.130":
+  version: 4.0.130
+  resolution: "@ai-sdk/openai@npm:4.0.130"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@standard-schema/spec": "npm:^1.1.0"
-    "@workflow/serde": "npm:4.1.0"
-    eventsource-parser: "npm:^3.0.8"
-    undici: "npm:^7.29.0"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/8ef7202da59201e2e19e65e76c533e44fc4d7a3b2894b38e6b83739c7f63c0a7406d400d1c7adf4c8c7e50c595805f13349913584b590a8f1ab1cff49087428b
+  checksum: 10c0/35397166c183deee6953fd6ad2b1c8969b82f61fd30dcdb495a14e4ef877002b3f4c316dd2e113bd9f575c5baefcd8ccc58db9387f3e57b5fc00a7800ffccd01
   languageName: node
   linkType: hard
 
@@ -183,12 +172,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ai-sdk/provider@npm:4.0.21":
-  version: 4.0.21
-  resolution: "@ai-sdk/provider@npm:4.0.21"
+"@ai-sdk/provider-utils@npm:5.0.88":
+  version: 5.0.88
+  resolution: "@ai-sdk/provider-utils@npm:5.0.88"
   dependencies:
-    json-schema: "npm:^0.4.0"
-  checksum: 10c0/54853cafef755babbf0e1f3d7f2cdac28bb0b8d3bfcb28bb0eace9210fcfbc0e1448d331519ba879713c0fa5b6df7902117e54be047f451b9eecdb281e0a0b6e
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@standard-schema/spec": "npm:^1.1.0"
+    "@workflow/serde": "npm:4.1.0"
+    eventsource-parser: "npm:^3.1.1"
+  peerDependencies:
+    zod: ^3.25.76 || ^4.1.8
+  checksum: 10c0/2cc8e10dfb770ee6b6349cfefe00e28541f0b04aa6b6c52e809e75bd9358cf115cd9c5ab599b5605e57e92a005ed80c44a8e5a83522c6959e67ec2672a2cc2cf
   languageName: node
   linkType: hard
 
@@ -201,15 +195,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ai-sdk/typesafe-ai@npm:^3.0.12":
-  version: 3.0.12
-  resolution: "@ai-sdk/typesafe-ai@npm:3.0.12"
+"@ai-sdk/provider@npm:4.0.40":
+  version: 4.0.40
+  resolution: "@ai-sdk/provider@npm:4.0.40"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    json-schema: "npm:^0.4.0"
+  checksum: 10c0/53aabead73f6eb03752550c46084d8097cdc1a43022bb3d6836713a01d3afaadcab80287e236ea31ae208c2b6c7b1e2212784a5f112faf1d9f6d1cb493c6d9c5
+  languageName: node
+  linkType: hard
+
+"@ai-sdk/typesafe-ai@npm:3.0.47":
+  version: 3.0.47
+  resolution: "@ai-sdk/typesafe-ai@npm:3.0.47"
+  dependencies:
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/f162b5b4522b01dbdaad3a70595c9765ba02795fea66d00aade6f9863924a376fa02e58cff92b38c81a15910265381889f5bf008703c6fac536df56f3671b34c
+  checksum: 10c0/e9d47177f180d9df1589906cf69ea325ff3f35ad27fd2f3f2ab55cc2898e0cb4210899f6b229e138df92009fc45c93fe99f06984d1c442ca4a865d38e75e2c73
   languageName: node
   linkType: hard
 
@@ -226,15 +229,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@ai-sdk/xai@npm:^5.0.14":
-  version: 5.0.14
-  resolution: "@ai-sdk/xai@npm:5.0.14"
+"@ai-sdk/xai@npm:5.0.57":
+  version: 5.0.57
+  resolution: "@ai-sdk/xai@npm:5.0.57"
   dependencies:
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/1df24fdf5a11f5fc2a92518f182dd7b65aa339fa8682bc0007902ac68190959e3dd3847dfdc3367a3cd99f26046b465b04d4ff62ad038f9c5001fa58b34aa5cf
+  checksum: 10c0/0ac144b4a9311b8392bacce684adb6190fc64d18d5b79a9199b781ea2a7e8afce6f0623ffe18a90d4de1b308493b621b7697bc97fd15a0193ba046dec5d74ebe
   languageName: node
   linkType: hard
 
@@ -18319,12 +18322,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/archiver@npm:^6.0.0":
-  version: 6.0.4
-  resolution: "@types/archiver@npm:6.0.4"
+"@types/archiver@npm:^8.0.0":
+  version: 8.0.0
+  resolution: "@types/archiver@npm:8.0.0"
   dependencies:
+    "@types/node": "npm:*"
     "@types/readdir-glob": "npm:*"
-  checksum: 10c0/ac971a5a72d55064b0a62ccebff643f220c957f109a68486c48b51c566df3a7fdbf5ddce8eb1bbd644c4c6486f882cf90044f5ebb08ce16dfe0b1cbb491f8c2c
+  checksum: 10c0/8a211a4a8d326d881268c0a144688c52add044dbf2892dae7efc9c0c4d35eea70ea4ac0511ce5f285c061a3e060c978d9f14f79c72b48960ef0c9d3416235234
   languageName: node
   linkType: hard
 
@@ -22575,19 +22579,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ai@npm:7.0.126, ai@npm:^7.0.8":
-  version: 7.0.126
-  resolution: "ai@npm:7.0.126"
-  dependencies:
-    "@ai-sdk/gateway": "npm:4.0.102"
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:5.0.53"
-  peerDependencies:
-    zod: ^3.25.76 || ^4.1.8
-  checksum: 10c0/fd34811e688e7ceafcb01747f1442798128fbdc1c7db0ebb8d8b2c3cf8ba0acfbba47cd40284ea1a03bc6a5588343189125f268c4b7dede9c387bb9d0e6bb893
-  languageName: node
-  linkType: hard
-
 "ai@npm:7.0.142":
   version: 7.0.142
   resolution: "ai@npm:7.0.142"
@@ -22598,6 +22589,19 @@ __metadata:
   peerDependencies:
     zod: ^3.25.76 || ^4.1.8
   checksum: 10c0/b01321a7dae5b282029496e2fba700dcf2b0f6cb83ccd464cedd1c49a97df2bcd44987ac142c49bc634f3883336e74168bc3d8258be49ecb0d899d31e180cf0e
+  languageName: node
+  linkType: hard
+
+"ai@npm:7.0.189, ai@npm:^7.0.8":
+  version: 7.0.189
+  resolution: "ai@npm:7.0.189"
+  dependencies:
+    "@ai-sdk/gateway": "npm:4.0.162"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
+  peerDependencies:
+    zod: ^3.25.76 || ^4.1.8
+  checksum: 10c0/3e7c1a4c09958d86b695890dc20fcef8b83fdefdbb9bc7dd6da1a3fbf7d639f9848a3996a91c206da1f5ca4fd2da649ec7b48f2f5e3f5709febc2a82ebe08e09
   languageName: node
   linkType: hard
 
@@ -22890,6 +22894,23 @@ __metadata:
     tar-stream: "npm:^3.0.0"
     zip-stream: "npm:^6.0.1"
   checksum: 10c0/02afd87ca16f6184f752db8e26884e6eff911c476812a0e7f7b26c4beb09f06119807f388a8e26ed2558aa8ba9db28646ebd147a4f99e46813b8b43158e1438e
+  languageName: node
+  linkType: hard
+
+"archiver@npm:8.0.0":
+  version: 8.0.0
+  resolution: "archiver@npm:8.0.0"
+  dependencies:
+    async: "npm:^3.2.4"
+    buffer-crc32: "npm:^1.0.0"
+    is-stream: "npm:^4.0.0"
+    lazystream: "npm:^1.0.0"
+    normalize-path: "npm:^3.0.0"
+    readable-stream: "npm:^4.0.0"
+    readdir-glob: "npm:^3.0.0"
+    tar-stream: "npm:^3.0.0"
+    zip-stream: "npm:^7.0.2"
+  checksum: 10c0/bcb12f3c8c0baac15ab0b3e92d2b6a249a09c59ffded8b259bdf5ff7ea547a75a93d79e614f99d8ba9d5f4a8ee43bbcedcd07117b1faef3369249fd8070efec8
   languageName: node
   linkType: hard
 
@@ -25131,6 +25152,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"compress-commons@npm:^7.0.0":
+  version: 7.0.1
+  resolution: "compress-commons@npm:7.0.1"
+  dependencies:
+    crc-32: "npm:^1.2.0"
+    crc32-stream: "npm:^7.0.1"
+    is-stream: "npm:^4.0.0"
+    normalize-path: "npm:^3.0.0"
+    readable-stream: "npm:^4.0.0"
+  checksum: 10c0/9837b9971c7e536f14b113178e944741a0cb76051db2c84ff23da2b6321f2f6da8ed922d713bb643987d4cd39eeaa537c73d9d7843f9eb74f8fe47afe93d0733
+  languageName: node
+  linkType: hard
+
 "compressible@npm:~2.0.18":
   version: 2.0.18
   resolution: "compressible@npm:2.0.18"
@@ -25509,6 +25543,16 @@ __metadata:
     crc-32: "npm:^1.2.0"
     readable-stream: "npm:^4.0.0"
   checksum: 10c0/bf9c84571ede2d119c2b4f3a9ef5eeb9ff94b588493c0d3862259af86d3679dcce1c8569dd2b0a6eff2f35f5e2081cc1263b846d2538d4054da78cf34f262a3d
+  languageName: node
+  linkType: hard
+
+"crc32-stream@npm:^7.0.1":
+  version: 7.0.1
+  resolution: "crc32-stream@npm:7.0.1"
+  dependencies:
+    crc-32: "npm:^1.2.0"
+    readable-stream: "npm:^4.0.0"
+  checksum: 10c0/0d8d217ca4f328bba859a6bef8593028d24841bef2fe4dc44ae892c7cace4301ce6d5676b568642ddb0a709ee3f0f7af1d1ada4c9c399bc5a4ff9b93d5d1071d
   languageName: node
   linkType: hard
 
@@ -28170,7 +28214,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eventsource-parser@npm:^3.0.1":
+"eventsource-parser@npm:^3.0.1, eventsource-parser@npm:^3.1.1":
   version: 3.1.1
   resolution: "eventsource-parser@npm:3.1.1"
   checksum: 10c0/dd3236c61140587253dcaaf947de528ac0e7371caffdc53c77afaeee36a17661f00e251a6ea16af56c99be5ac138303e67b5d750630e7c41b02e3564e8ad8c44
@@ -29322,17 +29366,6 @@ __metadata:
     jsonfile: "npm:^6.0.1"
     universalify: "npm:^2.0.0"
   checksum: 10c0/61e5b7285b1ca72c68dfe1058b2514294a922683afac2a80aa90540f9bd85370763d675e3b408ef500077d355956fece3bd24b546790e261c3d3015967e2b2d9
-  languageName: node
-  linkType: hard
-
-"fs-extra@npm:^11.2.0":
-  version: 11.2.0
-  resolution: "fs-extra@npm:11.2.0"
-  dependencies:
-    graceful-fs: "npm:^4.2.0"
-    jsonfile: "npm:^6.0.1"
-    universalify: "npm:^2.0.0"
-  checksum: 10c0/d77a9a9efe60532d2e790e938c81a02c1b24904ef7a3efb3990b835514465ba720e99a6ea56fd5e2db53b4695319b644d76d5a0e9988a2beef80aa7b1da63398
   languageName: node
   linkType: hard
 
@@ -32069,7 +32102,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"is-stream@npm:^4.0.1":
+"is-stream@npm:^4.0.0, is-stream@npm:^4.0.1":
   version: 4.0.1
   resolution: "is-stream@npm:4.0.1"
   checksum: 10c0/2706c7f19b851327ba374687bc4a3940805e14ca496dc672b9629e744d143b1ad9c6f1b162dece81c7bfbc0f83b32b61ccc19ad2e05aad2dd7af347408f60c7f
@@ -36050,26 +36083,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:11.0.8":
-  version: 11.0.8
-  resolution: "minimatch@npm:11.0.8"
-  dependencies:
-    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
-    brace-expansion: "npm:^5.0.12"
-  checksum: 10c0/9f4cfaa792adbd78f3aed1fec74ff9af94bfed6832f31a4f5fa36cf9bb928b2f8fdacbeccc2ea6617e9ec09ce5f5d386eb3efb59b29915b43a1884fc689749c5
-  languageName: node
-  linkType: hard
-
-"minimatch@npm:11.0.9":
-  version: 11.0.9
-  resolution: "minimatch@npm:11.0.9"
-  dependencies:
-    "@isaacs/nonrecursive-glob-match": "npm:^1.1.0"
-    brace-expansion: "npm:^5.0.12"
-  checksum: 10c0/17c8b5caebaa8c1ecc1c6d58028d192f0e94ebe03976bb9f348920c107cde3185614f74543fe40dfc79ecf0bd74158b816633fc9a8f66da32c0d5327ecbb91e9
-  languageName: node
-  linkType: hard
-
 "minimatch@npm:^10.0.0, minimatch@npm:^10.0.3, minimatch@npm:^10.1.1, minimatch@npm:^10.2.2, minimatch@npm:^10.2.4, minimatch@npm:^10.2.5":
   version: 10.2.5
   resolution: "minimatch@npm:10.2.5"
@@ -36079,7 +36092,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^11.0.5":
+"minimatch@npm:^11.0.10, minimatch@npm:^11.0.5":
   version: 11.0.10
   resolution: "minimatch@npm:11.0.10"
   dependencies:
@@ -40924,6 +40937,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"readdir-glob@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "readdir-glob@npm:3.0.0"
+  dependencies:
+    minimatch: "npm:^10.2.2"
+  checksum: 10c0/9a358c8347b4db2a1f72168da67f7ef8d9ccd51f7fdaa127eed8170a1025e97942705f827b0b45e6fdc0e40f04d0859ba75c3d471ee1fcc9e2cfb9fc81606989
+  languageName: node
+  linkType: hard
+
 "readdirp@npm:~3.6.0":
   version: 3.6.0
   resolution: "readdirp@npm:3.6.0"
@@ -44391,9 +44413,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"terser@npm:5.46.0":
-  version: 5.46.0
-  resolution: "terser@npm:5.46.0"
+"terser@npm:5.51.4":
+  version: 5.51.4
+  resolution: "terser@npm:5.51.4"
   dependencies:
     "@jridgewell/source-map": "npm:^0.3.3"
     acorn: "npm:^8.15.0"
@@ -44401,7 +44423,7 @@ __metadata:
     source-map-support: "npm:~0.5.20"
   bin:
     terser: bin/terser
-  checksum: 10c0/93ad468f13187c4f66b609bbfc00a6aee752007779ca3157f2c1ee063697815748d6010fd449a16c30be33213748431d5f54cc0224ba6a3fbbf5acd3582a4356
+  checksum: 10c0/eae8fe3d3c7f3f214df468141ce85f6e9be99d34ce21500e335bb48e432f323b15058be9142f04f030c749e6f3db159d6c05e060f88a164e057887716df47785
   languageName: node
   linkType: hard
 
@@ -45417,7 +45439,7 @@ __metadata:
     "@vitest/coverage-istanbul": "npm:^4.1.0"
     "@wyw-in-js/vite": "npm:^1.1.0"
     "@xyflow/react": "npm:^12.4.2"
-    ai: "npm:7.0.126"
+    ai: "npm:7.0.189"
     apollo-link-rest: "npm:^0.10.0-rc.2"
     apollo-upload-client: "npm:^19.0.0"
     buffer: "npm:^6.0.3"
@@ -45573,18 +45595,18 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "twenty-server@workspace:packages/twenty-server"
   dependencies:
-    "@ai-sdk/amazon-bedrock": "npm:^5.0.104"
-    "@ai-sdk/anthropic": "npm:^4.0.71"
-    "@ai-sdk/azure": "npm:^4.0.89"
-    "@ai-sdk/google": "npm:^4.0.87"
-    "@ai-sdk/groq": "npm:4.0.54"
-    "@ai-sdk/mistral": "npm:^4.0.56"
-    "@ai-sdk/openai": "npm:^4.0.83"
-    "@ai-sdk/openai-compatible": "npm:^3.0.62"
-    "@ai-sdk/provider": "npm:4.0.21"
-    "@ai-sdk/provider-utils": "npm:^5.0.53"
-    "@ai-sdk/typesafe-ai": "npm:^3.0.12"
-    "@ai-sdk/xai": "npm:^5.0.14"
+    "@ai-sdk/amazon-bedrock": "npm:5.0.155"
+    "@ai-sdk/anthropic": "npm:4.0.115"
+    "@ai-sdk/azure": "npm:4.0.138"
+    "@ai-sdk/google": "npm:4.0.133"
+    "@ai-sdk/groq": "npm:4.0.91"
+    "@ai-sdk/mistral": "npm:4.0.95"
+    "@ai-sdk/openai": "npm:4.0.130"
+    "@ai-sdk/openai-compatible": "npm:3.0.100"
+    "@ai-sdk/provider": "npm:4.0.40"
+    "@ai-sdk/provider-utils": "npm:5.0.88"
+    "@ai-sdk/typesafe-ai": "npm:3.0.47"
+    "@ai-sdk/xai": "npm:5.0.57"
     "@aws-sdk/client-lambda": "npm:3.1169.0"
     "@aws-sdk/client-s3": "npm:3.1169.0"
     "@aws-sdk/client-ses": "npm:3.1169.0"
@@ -45652,7 +45674,7 @@ __metadata:
     "@swc/core": "npm:^1.15.11"
     "@swc/jest": "npm:^0.2.39"
     "@types/addressparser": "npm:^1.0.3"
-    "@types/archiver": "npm:^6.0.0"
+    "@types/archiver": "npm:^8.0.0"
     "@types/aws-lambda": "npm:^8.10.147"
     "@types/bcrypt": "npm:^5.0.0"
     "@types/bytes": "npm:^3.1.1"
@@ -45691,8 +45713,8 @@ __metadata:
     "@types/uuid": "npm:^9.0.2"
     "@types/web-push": "npm:3.6.4"
     addressparser: "npm:1.0.1"
-    ai: "npm:7.0.126"
-    archiver: "npm:7.0.1"
+    ai: "npm:7.0.189"
+    archiver: "npm:8.0.0"
     axios: "npm:^1.21.0"
     axios-retry: "npm:^4.5.0"
     bcrypt: "npm:^6.0.0"
@@ -45801,7 +45823,7 @@ __metadata:
     type-fest: "npm:4.10.1"
     typeorm: "patch:typeorm@0.3.31#./patches/typeorm+0.3.31.patch"
     typescript: "npm:^5.9.3"
-    unzipper: "npm:^0.12.3"
+    unzipper: "npm:^0.12.4"
     uuid: "npm:^11.1.1"
     web-push: "npm:3.6.7"
     xml-crypto: "npm:^6.1.2"
@@ -45831,7 +45853,7 @@ __metadata:
     "@types/uuid": "npm:^9.0.2"
     "@typescript/native-preview": "npm:^7.0.0-dev.20260116.1"
     addressparser: "npm:1.0.1"
-    ai: "npm:7.0.126"
+    ai: "npm:7.0.189"
     babel-plugin-module-resolver: "npm:^5.0.2"
     cjs-module-lexer: "npm:^2.2.0"
     class-validator: "npm:^0.14.0"
@@ -46967,16 +46989,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"unzipper@npm:^0.12.3":
-  version: 0.12.3
-  resolution: "unzipper@npm:0.12.3"
+"unzipper@npm:^0.12.4":
+  version: 0.12.5
+  resolution: "unzipper@npm:0.12.5"
   dependencies:
     bluebird: "npm:~3.7.2"
     duplexer2: "npm:~0.1.4"
-    fs-extra: "npm:^11.2.0"
+    fs-extra: "npm:11.3.1"
     graceful-fs: "npm:^4.2.2"
     node-int64: "npm:^0.4.0"
-  checksum: 10c0/4cae2ad23bfd47011d5f8a6d61fb1dc0e4b5008bc3896e6f3d5ab946a64e9482714992a988128bce541440aa646e16e5e5c9bf35e49097edbaf833e7f814d36d
+  checksum: 10c0/806e0ec3ee8f577f1ecabb0d0795b7b0e028e03db7d78d33380018be3704dd23d5f8b5c7c508766f13242daa29023c1ddc4e1174de4745a1706a705ac7aa2c94
   languageName: node
   linkType: hard
 
@@ -48939,6 +48961,17 @@ __metadata:
     compress-commons: "npm:^6.0.2"
     readable-stream: "npm:^4.0.0"
   checksum: 10c0/50f2fb30327fb9d09879abf7ae2493705313adf403e794b030151aaae00009162419d60d0519e807673ec04d442e140c8879ca14314df0a0192de3b233e8f28b
+  languageName: node
+  linkType: hard
+
+"zip-stream@npm:^7.0.2":
+  version: 7.0.5
+  resolution: "zip-stream@npm:7.0.5"
+  dependencies:
+    compress-commons: "npm:^7.0.0"
+    normalize-path: "npm:^3.0.0"
+    readable-stream: "npm:^4.0.0"
+  checksum: 10c0/e1669e17031c3c7243cb9014eacfaa66f4cd2e0d613a57dbee9caf7122ae869f8b2ea2e5891b5d9eee2897060c01db048b9b2a544ba83e227f6c162905282e48
   languageName: node
   linkType: hard
 

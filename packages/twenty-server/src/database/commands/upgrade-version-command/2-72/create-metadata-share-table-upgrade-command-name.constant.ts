@@ -1,0 +1,2 @@
+export const CREATE_METADATA_SHARE_TABLE_UPGRADE_COMMAND_NAME =
+  '2.70.0_CreateMetadataShareCoreTableFastInstanceCommand_1796647921000';

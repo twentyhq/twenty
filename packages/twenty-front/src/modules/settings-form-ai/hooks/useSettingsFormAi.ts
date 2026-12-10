@@ -5,6 +5,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { v4 } from 'uuid';
 
 import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForRequest';
@@ -14,6 +15,7 @@ import { settingsFormAiIntegrationComponentState } from '@/settings-form-ai/stat
 import { type SettingsFormAiReply } from '@/settings-form-ai/types/SettingsFormAiReply';
 import { type SettingsFormAiRun } from '@/settings-form-ai/types/SettingsFormAiRun';
 import { describeSettingsFormAiFieldUpdates } from '@/settings-form-ai/utils/describeSettingsFormAiFieldUpdates';
+import { findClosestIconName } from '@/settings-form-ai/utils/findClosestIconName';
 import { resolveSettingsFormAiUpdate } from '@/settings-form-ai/utils/resolveSettingsFormAiUpdate';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -31,6 +33,7 @@ export const useSettingsFormAi = () => {
   const apolloClient = useApolloClient();
   const store = useStore();
   const stopSettingsFormAiRun = useStopSettingsFormAiRun();
+  const { getIcons } = useIcons();
   const activeRunAtom = useAtomComponentStateCallbackState(
     settingsFormAiActiveRunComponentState,
   );
@@ -83,7 +86,6 @@ export const useSettingsFormAi = () => {
     };
 
     store.set(activeRunAtom, run);
-    setReply(null);
 
     try {
       const { data } = await apolloClient.mutate({
@@ -119,11 +121,14 @@ export const useSettingsFormAi = () => {
       }
 
       const currentIntegration = store.get(integrationAtom) ?? integration;
+      const iconNames = Object.keys(getIcons());
       const { appliedValues, outcomes } = resolveSettingsFormAiUpdate({
         update: result.formUpdate,
         editableFields: currentIntegration.editableFields,
         currentValues: currentIntegration.values,
         valuesKnownToAssistant: run.valuesKnownToAssistant,
+        resolveIconName: (requestedIconName) =>
+          findClosestIconName({ requestedIconName, iconNames }),
       });
 
       if (Object.keys(appliedValues).length > 0) {
@@ -191,6 +196,5 @@ export const useSettingsFormAi = () => {
     isRunning,
     sendMessage,
     stop,
-    dismissReply: () => setReply(null),
   };
 };

@@ -63,6 +63,8 @@ export const buildGlobalRecordCreationCommandMenuItems = ({
         availabilityObjectMetadataId: null,
         conditionalAvailabilityExpression: null,
         conditionalPinnedExpression: null,
+        conditionalAvailability: null,
+        conditionalPinned: null,
         navigationTargetObjectMetadataId: null,
         creationTargetObjectMetadataId: objectMetadataItem.id,
       };

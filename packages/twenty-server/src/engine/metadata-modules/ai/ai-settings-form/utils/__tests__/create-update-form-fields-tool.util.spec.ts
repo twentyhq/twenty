@@ -91,6 +91,19 @@ describe('createUpdateFormFieldsTool', () => {
     expect(onUpdate).toHaveBeenCalledWith({ errorFieldMetadataId: null });
   });
 
+  it('should tell the model an icon field takes a Tabler icon name', () => {
+    const tool = createUpdateFormFieldsTool({
+      editableFields: [
+        { name: 'icon', label: 'Icon', type: 'ICON', isNullable: false },
+      ],
+      onUpdate: jest.fn(),
+    });
+
+    expect(tool.inputSchema.shape.icon.description).toContain(
+      'Tabler icon name',
+    );
+  });
+
   it('should fail when no field is passed', async () => {
     const { tool, onUpdate } = buildTool();
 

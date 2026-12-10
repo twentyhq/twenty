@@ -12,6 +12,7 @@ import {
 } from 'typeorm';
 
 import { ADD_ROLE_TO_METADATA_SHARE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-role-to-metadata-share-upgrade-command-name.constant';
+import { CREATE_METADATA_SHARE_TABLE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/create-metadata-share-table-upgrade-command-name.constant';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
@@ -19,6 +20,9 @@ import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/workspace-related-entity.type';
 
 @Entity({ name: 'metadataShare', schema: 'core' })
+@WasIntroducedInUpgrade({
+  upgradeCommandName: CREATE_METADATA_SHARE_TABLE_UPGRADE_COMMAND_NAME,
+})
 @Index(
   'IDX_METADATA_SHARE_USER_WORKSPACE_UNIQUE',
   ['workspaceId', 'metadataName', 'metadataId', 'sharedWithUserWorkspaceId'],

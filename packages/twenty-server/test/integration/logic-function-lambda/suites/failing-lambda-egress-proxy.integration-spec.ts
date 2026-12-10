@@ -112,4 +112,33 @@ describe('Logic functions on the Lambda driver are refused by the egress proxy',
     },
     TEST_TIMEOUT_MS,
   );
+
+  it(
+    'refuses plain HTTP to a declared host that resolves to a private network, and logs it with the run',
+    async () => {
+      await lambdaEgressProxy.setDeclaredHosts(['10.0.0.1.sslip.io']);
+
+      const { result, readRunLogEvents } =
+        await lambdaEgressProxy.runOutboundRequests([
+          { url: 'http://10.0.0.1.sslip.io/', client: 'fetch' },
+          { url: 'http://10.0.0.1.sslip.io/', client: 'self-made-agent' },
+        ]);
+
+      expect(result.data).toEqual({ outcomes: ['status 403', 'status 403'] });
+      expect(
+        await readRunLogEvents((logEvents) => logEvents.length >= 2),
+      ).toEqual(
+        Array(2).fill(
+          expect.objectContaining({
+            event: 'refused',
+            reason: 'address-not-allowed',
+            target: '10.0.0.1.sslip.io:80',
+            workspaceId: SEED_APPLE_WORKSPACE_ID,
+            logicFunctionId: lambdaEgressProxy.logicFunctionId,
+          }),
+        ),
+      );
+    },
+    TEST_TIMEOUT_MS,
+  );
 });
