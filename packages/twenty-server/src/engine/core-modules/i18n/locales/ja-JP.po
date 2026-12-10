@@ -1074,7 +1074,7 @@ msgstr "ブロックを追加"
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
 msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
-msgstr ""
+msgstr "CARD モードでリレーションフィールドを追加してから、update_page_layout_widget を使用して TABLE に切り替えます。"
 
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1383,11 +1383,6 @@ msgstr "ワークスペースメンバーに割り当てられた AI チャッ�
 msgctxt "fieldMetadata.description"
 msgid "AI chat threads owned by the workspace member"
 msgstr "ワークスペースメンバーが所有するAIチャットスレッド"
-
-#. js-lingui-id: 1ahMBt
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "AI component builder is disabled."
-msgstr "AIコンポーネントビルダーは無効です。"
 
 #. js-lingui-id: eObJ3x
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -3571,7 +3566,7 @@ msgstr "日付または日時フィールドを選択してください。"
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
 msgid "Choose a shared Fields widget view on the record page object."
-msgstr ""
+msgstr "レコードページオブジェクトで共有フィールドウィジェットビューを選択します。"
 
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3768,6 +3763,11 @@ msgstr "コマンドメニュー項目が見つかりません"
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Command menu item not found."
 msgstr "コマンドメニュー項目が見つかりません。"
+
+#. js-lingui-id: gWH1l9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Command menu item rule cannot be read"
+msgstr "コマンドメニュー項目のルールを読み取れません"
 
 #. js-lingui-id: xO/lDZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6590,7 +6590,7 @@ msgstr "フィールド値が必要です"
 #. js-lingui-id: yy0EP5
 #: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Field widgets require a record page for the selected object."
-msgstr ""
+msgstr "フィールドウィジェットには、選択したオブジェクトのレコードページが必要です。"
 
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
@@ -6656,7 +6656,7 @@ msgstr "フィールドウィジェットが見つかりません"
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Fields widgets require a record page for the selected object."
-msgstr ""
+msgstr "フィールドウィジェットには、選択したオブジェクトのレコードページが必要です。"
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
@@ -6771,7 +6771,7 @@ msgstr "メッセージに添付されたファイル"
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "Files cannot be uploaded to this field."
-msgstr ""
+msgstr "このフィールドにファイルをアップロードすることはできません。"
 
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
@@ -7721,6 +7721,11 @@ msgstr "無効な分類リクエストです。"
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Invalid command menu item input."
 msgstr "無効なコマンドメニュー項目の入力です。"
+
+#. js-lingui-id: +HUkpT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Invalid command menu item rule: {untranslatedErrorMessage}"
+msgstr "無効なコマンドメニュー項目ルール: {untranslatedErrorMessage}"
 
 #. js-lingui-id: 5OY08H
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -18497,6 +18502,7 @@ msgid "View not found after upsert"
 msgstr "Upsert後にビューが見つかりません"
 
 #. js-lingui-id: RAcTQ1
+#: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "View not found for widget"
 msgstr "ウィジェット用のビューが見つかりません"

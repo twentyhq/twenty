@@ -1074,7 +1074,7 @@ msgstr "Adicionar Bloco"
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
 msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
-msgstr ""
+msgstr "Adicione o campo de relação no modo CARD e, em seguida, use update_page_layout_widget para alterná-lo para TABLE."
 
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1383,11 +1383,6 @@ msgstr "Conversas de chat de IA atribuídas ao membro do espaço de trabalho"
 msgctxt "fieldMetadata.description"
 msgid "AI chat threads owned by the workspace member"
 msgstr "Conversas de chat de IA detidas pelo membro do espaço de trabalho"
-
-#. js-lingui-id: 1ahMBt
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "AI component builder is disabled."
-msgstr "O construtor de componentes de IA está desativado."
 
 #. js-lingui-id: eObJ3x
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -3571,7 +3566,7 @@ msgstr "Escolha um campo de data ou data e hora."
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
 msgid "Choose a shared Fields widget view on the record page object."
-msgstr ""
+msgstr "Escolha uma visualização compartilhada do widget Fields no objeto da página de registro."
 
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3768,6 +3763,11 @@ msgstr "Item do menu de comando não encontrado"
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Command menu item not found."
 msgstr "Item do menu de comando não encontrado."
+
+#. js-lingui-id: gWH1l9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Command menu item rule cannot be read"
+msgstr "Não é possível ler a regra do item do menu de comando"
 
 #. js-lingui-id: xO/lDZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6590,7 +6590,7 @@ msgstr "Valor do campo é obrigatório"
 #. js-lingui-id: yy0EP5
 #: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Field widgets require a record page for the selected object."
-msgstr ""
+msgstr "Os widgets de campo exigem uma página de registro para o objeto selecionado."
 
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
@@ -6656,7 +6656,7 @@ msgstr "Widget de campos não encontrado"
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Fields widgets require a record page for the selected object."
-msgstr ""
+msgstr "Os widgets de campos exigem uma página de registro para o objeto selecionado."
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
@@ -6771,7 +6771,7 @@ msgstr "Arquivos anexados à mensagem"
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "Files cannot be uploaded to this field."
-msgstr ""
+msgstr "Não é possível carregar arquivos neste campo."
 
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
@@ -7721,6 +7721,11 @@ msgstr "Solicitação de classificação inválida."
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Invalid command menu item input."
 msgstr "Entrada inválida para o item do menu de comando."
+
+#. js-lingui-id: +HUkpT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Invalid command menu item rule: {untranslatedErrorMessage}"
+msgstr "Regra inválida do item do menu de comando: {untranslatedErrorMessage}"
 
 #. js-lingui-id: 5OY08H
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -18497,6 +18502,7 @@ msgid "View not found after upsert"
 msgstr "Visualização não encontrada após inserção/atualização"
 
 #. js-lingui-id: RAcTQ1
+#: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "View not found for widget"
 msgstr "Visualização não encontrada para o widget"
