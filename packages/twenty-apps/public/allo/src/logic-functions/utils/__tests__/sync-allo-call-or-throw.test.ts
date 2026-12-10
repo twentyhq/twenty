@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { computeAlloCallId } from 'src/logic-functions/utils/compute-allo-call-id.util';
 import { computeAlloCallParticipantId } from 'src/logic-functions/utils/compute-allo-call-participant-id.util';
+import { computeAlloCallTargetId } from 'src/logic-functions/utils/compute-allo-call-target-id.util';
 import { syncAlloCallOrThrow } from 'src/logic-functions/utils/sync-allo-call-or-throw.util';
 
 type QueryRequest = Partial<
@@ -36,7 +37,8 @@ const JANE = {
 
 const buildCoreApiClient = ({
   isCallDeleted = false,
-}: { isCallDeleted?: boolean } = {}) => ({
+  deletedTargetPersonIds = [],
+}: { isCallDeleted?: boolean; deletedTargetPersonIds?: string[] } = {}) => ({
   query: vi.fn().mockImplementation(async (request: QueryRequest) => {
     if (isDefined(request.calls)) {
       const isDeletedLookup = isDefined(request.calls.__args.filter.deletedAt);
@@ -58,6 +60,19 @@ const buildCoreApiClient = ({
       };
     }
 
+    if (
+      isDefined(request.callTargets) &&
+      isDefined(request.callTargets.__args.filter.deletedAt)
+    ) {
+      return {
+        callTargets: {
+          edges: deletedTargetPersonIds.map((targetPersonId) => ({
+            node: { id: 'manual-target', targetPersonId },
+          })),
+        },
+      };
+    }
+
     if (isDefined(request.workspaceMembers)) {
       return {
         workspaceMembers: { edges: [{ node: { id: 'member-john' } }] },
@@ -72,7 +87,7 @@ const buildCoreApiClient = ({
 });
 
 describe('syncAlloCallOrThrow', () => {
-  it('should write the call, both sides', async () => {
+  it('should write the call, both sides and file it on the matched person', async () => {
     const coreApiClient = buildCoreApiClient();
 
     await expect(
@@ -84,9 +99,10 @@ describe('syncAlloCallOrThrow', () => {
     ).resolves.toEqual({
       outcome: 'CREATED',
       createdParticipantCount: 2,
+      createdTargetCount: 1,
     });
 
-    expect(coreApiClient.mutation).toHaveBeenCalledTimes(2);
+    expect(coreApiClient.mutation).toHaveBeenCalledTimes(3);
     expect(coreApiClient.mutation).toHaveBeenNthCalledWith(1, {
       createCall: {
         __args: {
@@ -133,6 +149,44 @@ describe('syncAlloCallOrThrow', () => {
         id: true,
       },
     });
+    expect(coreApiClient.mutation).toHaveBeenNthCalledWith(3, {
+      createCallTargets: {
+        __args: {
+          data: [
+            {
+              id: computeAlloCallTargetId({
+                alloCallId: 'cll_1',
+                personId: 'person-jane',
+              }),
+              callId: CALL_ID,
+              targetPersonId: 'person-jane',
+              isAutomaticallyAssigned: true,
+              isManuallyAssigned: false,
+            },
+          ],
+        },
+        id: true,
+      },
+    });
+  });
+
+  it('should not file the call again on a person the user unlinked', async () => {
+    const coreApiClient = buildCoreApiClient({
+      deletedTargetPersonIds: ['person-jane'],
+    });
+
+    await expect(
+      syncAlloCallOrThrow({
+        coreApiClient,
+        call: OUTBOUND_CALL,
+        applicationId: 'application-1',
+      }),
+    ).resolves.toEqual({
+      outcome: 'CREATED',
+      createdParticipantCount: 2,
+      createdTargetCount: 0,
+    });
+    expect(coreApiClient.mutation).toHaveBeenCalledTimes(2);
   });
 
   it('should write nothing for a call the user deleted', async () => {
@@ -147,6 +201,7 @@ describe('syncAlloCallOrThrow', () => {
     ).resolves.toEqual({
       outcome: 'SKIPPED_DELETED',
       createdParticipantCount: 0,
+      createdTargetCount: 0,
     });
     expect(coreApiClient.mutation).not.toHaveBeenCalled();
   });

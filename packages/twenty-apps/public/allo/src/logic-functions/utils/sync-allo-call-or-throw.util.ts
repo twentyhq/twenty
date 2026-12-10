@@ -13,11 +13,13 @@ import { getAlloCallDirection } from 'src/logic-functions/utils/get-allo-call-di
 import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
 import { normalizePhoneHandle } from 'src/logic-functions/utils/normalize-phone-handle.util';
 import { syncCallParticipantsOrThrow } from 'src/logic-functions/utils/sync-call-participants-or-throw.util';
+import { syncCallTargetsOrThrow } from 'src/logic-functions/utils/sync-call-targets-or-throw.util';
 import { upsertCallOrThrow } from 'src/logic-functions/utils/upsert-call-or-throw.util';
 
 export type AlloCallSyncResult = {
   outcome: CallUpsertOutcome;
   createdParticipantCount: number;
+  createdTargetCount: number;
 };
 
 export const syncAlloCallOrThrow = async ({
@@ -38,7 +40,7 @@ export const syncAlloCallOrThrow = async ({
   });
 
   if (outcome === 'SKIPPED_DELETED') {
-    return { outcome, createdParticipantCount: 0 };
+    return { outcome, createdParticipantCount: 0, createdTargetCount: 0 };
   }
 
   const externalParty = getAlloCallExternalParty(call);
@@ -87,5 +89,12 @@ export const syncAlloCallOrThrow = async ({
     callParticipants,
   });
 
-  return { outcome, createdParticipantCount };
+  const createdTargetCount = await syncCallTargetsOrThrow({
+    coreApiClient,
+    alloCallId: call.id,
+    callId,
+    personIds,
+  });
+
+  return { outcome, createdParticipantCount, createdTargetCount };
 };

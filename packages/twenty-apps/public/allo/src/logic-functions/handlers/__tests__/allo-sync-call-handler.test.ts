@@ -27,6 +27,7 @@ type StoredRecord = { id: string; deletedAt?: string } & Record<
 
 type RecordFilter = {
   id?: { eq?: string; in?: string[] };
+  callId?: { eq: string };
   deletedAt?: { is: 'NOT_NULL' };
 };
 
@@ -35,11 +36,12 @@ type FakeRequest = Record<
   { __args: { filter?: RecordFilter; id?: string; data?: unknown } }
 >;
 
-const COLLECTIONS = ['calls', 'callParticipants'] as const;
+const COLLECTIONS = ['calls', 'callParticipants', 'callTargets'] as const;
 
 const COLLECTION_BY_CREATE_MUTATION: Record<string, string> = {
   createCall: 'calls',
   createCallParticipants: 'callParticipants',
+  createCallTargets: 'callTargets',
 };
 
 // Like Twenty's core API: records persist across runs and deleted ones match only a deletedAt filter
@@ -62,7 +64,8 @@ const createFakeCoreApiClient = () => {
   const matches = (record: StoredRecord, filter: RecordFilter = {}) =>
     isDefined(filter.deletedAt) === isDefined(record.deletedAt) &&
     (!isDefined(filter.id?.eq) || record.id === filter.id.eq) &&
-    (!isDefined(filter.id?.in) || filter.id.in.includes(record.id));
+    (!isDefined(filter.id?.in) || filter.id.in.includes(record.id)) &&
+    (!isDefined(filter.callId) || record.callId === filter.callId.eq);
 
   const assertUp = () => {
     if (outage.isDown) {
@@ -149,6 +152,7 @@ describe('alloSyncCallHandler', () => {
       success: true,
       outcome: 'CREATED',
       createdParticipantCount: 2,
+      createdTargetCount: 0,
     });
     expect(
       fakeCoreApi.tables.get('calls')?.has(computeAlloCallId('cll_1')),
@@ -167,6 +171,7 @@ describe('alloSyncCallHandler', () => {
       success: true,
       outcome: 'UPDATED',
       createdParticipantCount: 0,
+      createdTargetCount: 0,
     });
     expect([...fakeCoreApi.tables]).toEqual(snapshot);
   });

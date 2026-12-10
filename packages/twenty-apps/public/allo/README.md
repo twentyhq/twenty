@@ -10,6 +10,7 @@ When an Allo call ends, Allo sends a `call.completed` webhook about 30 seconds a
 
 - **A Call** with its direction, status, start and end time. The title is "Call with" the other person's name, or their number when Allo has no name.
 - **Two Call participants**, one per side. The other side is linked to the Person whose **Phones** field holds their number, calling code included. Your side is linked to the workspace member whose email matches the Allo user.
+- **A Call target** on each matching Person, so the call shows on their record.
 
 Calls you delete in Twenty stay deleted, even if Allo sends the call again.
 
