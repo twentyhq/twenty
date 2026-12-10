@@ -7,6 +7,7 @@ import { useSetAsPinnedTab } from '@/page-layout/hooks/useSetAsPinnedTab';
 import { useUnpinTab } from '@/page-layout/hooks/useUnpinTab';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutTabSettingsOpenTabIdComponentState } from '@/page-layout/states/pageLayoutTabSettingsOpenTabIdComponentState';
+import { getIsFirstTabPinned } from '@/page-layout/utils/getIsFirstTabPinned';
 import { getIsSingleWidgetTab } from '@/page-layout/utils/getIsSingleWidgetTab';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
@@ -78,7 +79,10 @@ export const SidePanelPageLayoutTabSettingsContent = ({
   }
 
   const placement = getPageLayoutTabPlacement({
-    pageLayout: pageLayoutDraft,
+    pageLayout: {
+      ...pageLayoutDraft,
+      isFirstTabPinned: getIsFirstTabPinned(pageLayoutDraft),
+    },
     tabId: pageLayoutTabSettingsOpenTabId,
   });
 

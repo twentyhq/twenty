@@ -1,4 +1,4 @@
-import { getIsFirstTabPinned } from '@/utils/pageLayout/getIsFirstTabPinned';
+import { getIsFirstTabPinned } from '@/page-layout/utils/getIsFirstTabPinned';
 
 describe('getIsFirstTabPinned', () => {
   it('should return true when the layout pins its first tab', () => {

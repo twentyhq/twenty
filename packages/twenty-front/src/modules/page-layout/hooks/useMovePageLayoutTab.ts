@@ -1,5 +1,6 @@
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { getIsFirstTabPinned } from '@/page-layout/utils/getIsFirstTabPinned';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useStore } from 'jotai';
@@ -23,7 +24,7 @@ export const useMovePageLayoutTab = (pageLayoutIdFromProps?: string) => {
     ({ tabId, direction }: { tabId: string; direction: 'left' | 'right' }) => {
       store.set(pageLayoutDraftState, (prev) => {
         const placement = getPageLayoutTabPlacement({
-          pageLayout: prev,
+          pageLayout: { ...prev, isFirstTabPinned: getIsFirstTabPinned(prev) },
           tabId,
         });
         const neighbor = placement?.[direction];

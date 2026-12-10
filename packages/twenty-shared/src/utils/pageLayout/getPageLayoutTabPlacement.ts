@@ -1,5 +1,4 @@
 import { PageLayoutType } from '@/types';
-import { getIsFirstTabPinned } from '@/utils/pageLayout/getIsFirstTabPinned';
 import { isDefined } from '@/utils/validation/isDefined';
 
 export const getPageLayoutTabPlacement = <
@@ -11,7 +10,7 @@ export const getPageLayoutTabPlacement = <
   pageLayout: {
     tabs?: TTab[] | null;
     type: PageLayoutType;
-    isFirstTabPinned?: boolean;
+    isFirstTabPinned: boolean;
   };
   tabId: string;
 }) => {
@@ -29,7 +28,7 @@ export const getPageLayoutTabPlacement = <
   const hasPinnedTab =
     hasOtherTabs &&
     pageLayout.type === PageLayoutType.RECORD_PAGE &&
-    getIsFirstTabPinned(pageLayout);
+    pageLayout.isFirstTabPinned;
 
   return {
     tab,

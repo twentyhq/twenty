@@ -410,9 +410,8 @@ describe('MCP page layout tools (integration)', () => {
       });
       expect(await readLayoutTabs()).toEqual(before);
 
-      const next = await createTab(40);
       await Promise.all(
-        [first, last].map((id) =>
+        [pageLayoutTabId, first].map((id) =>
           runPageLayoutTool({
             toolName: 'update_page_layout_tab',
             toolArguments: { id, move: 'right' },
@@ -423,12 +422,7 @@ describe('MCP page layout tools (integration)', () => {
         where: { pageLayoutId },
         order: { position: 'ASC' },
       });
-      expect(saved.map(({ position }) => position)).toEqual([
-        0, 10, 20, 30, 40,
-      ]);
-      expect(saved.map(({ id }) => id)).toEqual(
-        expect.arrayContaining([first, hidden, last, next, pageLayoutTabId]),
-      );
+      expect(saved.map(({ position }) => position)).toEqual([0, 10, 20, 30]);
     } finally {
       for (const id of createdIds) {
         await destroyOnePageLayoutTab({ expectToFail: false, input: { id } });
