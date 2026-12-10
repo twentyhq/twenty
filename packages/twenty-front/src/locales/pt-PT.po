@@ -14944,11 +14944,6 @@ msgstr "filtragem"
 msgid "Filters"
 msgstr "Filtros"
 
-#. js-lingui-id: u3U/7W
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr "Encontre páginas, abas e seções de configurações no menu de comandos assim que começar a digitar."
-
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Finding {objectLabel}"
@@ -29141,11 +29136,6 @@ msgstr "Configurações que a maioria dos espaços de trabalho nunca precisa alt
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Settings permission"
 msgstr "Permissão de configurações"
-
-#. js-lingui-id: DmycZp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Settings search"
-msgstr "Pesquisa de configurações"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx

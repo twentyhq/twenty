@@ -14944,11 +14944,6 @@ msgstr "筛选"
 msgid "Filters"
 msgstr "过滤器"
 
-#. js-lingui-id: u3U/7W
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr "开始输入后，即可从命令菜单中查找设置页面、标签页和部分。"
-
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Finding {objectLabel}"
@@ -29141,11 +29136,6 @@ msgstr "大多数工作区无需更改的设置"
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Settings permission"
 msgstr "设置权限"
-
-#. js-lingui-id: DmycZp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Settings search"
-msgstr "设置搜索"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx

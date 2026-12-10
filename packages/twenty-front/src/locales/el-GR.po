@@ -14944,11 +14944,6 @@ msgstr ""
 msgid "Filters"
 msgstr "Φίλτρα"
 
-#. js-lingui-id: u3U/7W
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr "Βρείτε σελίδες ρυθμίσεων, καρτέλες και ενότητες από το μενού εντολών μόλις αρχίσετε να πληκτρολογείτε."
-
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Finding {objectLabel}"
@@ -29141,11 +29136,6 @@ msgstr "Ρυθμίσεις που οι περισσότεροι χώροι ερ�
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Settings permission"
 msgstr "Δικαίωμα ρυθμίσεων"
-
-#. js-lingui-id: DmycZp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Settings search"
-msgstr "Αναζήτηση ρυθμίσεων"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx
