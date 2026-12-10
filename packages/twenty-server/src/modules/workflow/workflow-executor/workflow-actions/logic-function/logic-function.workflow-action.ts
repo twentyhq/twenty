@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { isString } from '@sniptt/guards';
-import { isDefined, isValidUuid, resolveInput } from 'twenty-shared/utils';
+import { isDefined, resolveInput } from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
@@ -154,7 +154,7 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       (value) => isDefined(value) && value !== '',
     );
     const connectedAccountIds = nonEmptyValues.filter(
-      (value): value is string => isString(value) && isValidUuid(value),
+      (value): value is string => isString(value),
     );
 
     const areUsable =

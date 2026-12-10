@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { isValidUuid } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -29,6 +30,10 @@ export class WorkflowConnectedAccountAccessService {
   }): Promise<boolean> {
     if (connectedAccountIds.length === 0) {
       return true;
+    }
+
+    if (!connectedAccountIds.every(isValidUuid)) {
+      return false;
     }
 
     const connectedAccounts = await this.connectedAccountRepository.find({
