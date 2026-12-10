@@ -4863,6 +4863,16 @@ msgstr "Oplopend"
 msgid "Asia Pacific"
 msgstr "Azië-Pacific"
 
+#. js-lingui-id: OsP6bd
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask {displayName} to fill this form..."
+msgstr ""
+
+#. js-lingui-id: S1hHTz
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask a follow-up..."
+msgstr ""
+
 #. js-lingui-id: 2pXVeV
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "Ask a workspace admin for the User Apps permission to connect a calendar account."
@@ -4893,11 +4903,6 @@ msgstr "Vraag AI"
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form"
 msgstr "Vraag AI om dit formulier in te vullen"
-
-#. js-lingui-id: xoJvpa
-#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
-msgid "Ask AI to fill this form..."
-msgstr "Vraag AI om dit formulier in te vullen..."
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -8891,6 +8896,11 @@ msgstr "Beschikbaarheid kon niet worden gecontroleerd. Probeer het opnieuw."
 msgid "Couldn't copy to clipboard"
 msgstr "Kon niet naar klembord kopiëren"
 
+#. js-lingui-id: m7zScf
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
+msgid "Couldn't find that icon, kept the current one"
+msgstr ""
+
 #. js-lingui-id: TU+LOV
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
 msgid "Couldn't load installed workspaces"
@@ -11337,7 +11347,6 @@ msgstr "Vindbaarheid op {defaultDomain}"
 
 #. js-lingui-id: 1QfxQT
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
-#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 msgid "Dismiss"
 msgstr "Sluiten"
 
@@ -13313,6 +13322,11 @@ msgstr "Evenementen"
 msgid "Every"
 msgstr "Elke"
 
+#. js-lingui-id: h78ScM
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+msgid "Every {objectLabel} needs a name"
+msgstr ""
+
 #. js-lingui-id: lbS/kF
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
 msgid "every {stepNum} days"
@@ -15191,6 +15205,11 @@ msgstr "Formulier ingevuld door {teammateDeciderName}"
 msgid "Form skipped"
 msgstr "Formulier overgeslagen"
 
+#. js-lingui-id: oRux1U
+#: src/modules/settings-form-ai/components/SettingsFormAiReply.tsx
+msgid "Form updated"
+msgstr ""
+
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
@@ -16539,6 +16558,7 @@ msgstr "iCal UID"
 
 #. js-lingui-id: wwu18a
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Icon"
@@ -17905,7 +17925,7 @@ msgid "Keep Twenty"
 msgstr "Twenty behouden"
 
 #. js-lingui-id: PIXdFZ
-#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Kept your edit to {label}"
 msgstr "Je bewerking voor {label} behouden"
 
@@ -20074,6 +20094,12 @@ msgstr "Min bereik"
 #: src/modules/ai/utils/getAiModelEffortLabel.ts
 msgid "Minimal"
 msgstr "Minimaal"
+
+#. js-lingui-id: 3TSz9S
+#: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
+msgid "Minimize"
+msgstr ""
 
 #. js-lingui-id: clKD2b
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -30350,6 +30376,7 @@ msgstr "Stappen van deze workflow die een sleutel delen, schrijven naar hetzelfd
 
 #. js-lingui-id: ygCKqB
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiStopButton.tsx
 msgid "Stop"
 msgstr "Stop"
 
@@ -30370,12 +30397,12 @@ msgstr "Stop met imiteren"
 
 #. js-lingui-id: lQeGNv
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
-#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiStopButton.tsx
 msgid "Stop response"
 msgstr "Reactie stoppen"
 
 #. js-lingui-id: NnvXp5
-#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiReply.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 msgid "Stopped"
 msgstr "Gestopt"
@@ -31844,6 +31871,7 @@ msgstr "Dikte"
 #: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
 #: src/modules/ai-chat/thinking-steps/utils/getThinkingStepsWorkingLabel.ts
+#: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
 msgid "Thinking"
 msgstr "Aan het denken"
 
@@ -34111,11 +34139,6 @@ msgstr "Bijgewerkt"
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Updated (on specific fields)"
 msgstr "Bijgewerkt (op specifieke velden)"
-
-#. js-lingui-id: /4YBZU
-#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
-msgid "Updated {label}"
-msgstr "{label} bijgewerkt"
 
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
