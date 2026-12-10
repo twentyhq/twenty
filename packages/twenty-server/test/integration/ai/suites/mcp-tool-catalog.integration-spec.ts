@@ -331,7 +331,7 @@ describe('MCP tool catalog (integration)', () => {
           'list_workflows',
           'create_complete_workflow',
           'create_complete_dashboard',
-          'get_views',
+          'list_views',
           'list_webhooks',
         ]),
       );
@@ -348,7 +348,7 @@ describe('MCP tool catalog (integration)', () => {
       }
     });
 
-    it('should flag the tools that overwrite or delete as destructive', async () => {
+    it('should flag the tools that overwrite, delete or send as destructive', async () => {
       const destructiveHintByToolName = Object.fromEntries(
         (await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)).map(
           (tool) => [tool.name, tool.annotations?.destructiveHint],
@@ -369,8 +369,25 @@ describe('MCP tool catalog (integration)', () => {
         delete_workflow: true,
         create_draft_from_workflow_version: true,
         save_campaign: true,
-        send_email: false,
-        get_views: false,
+        send_email: true,
+        send_campaign_test: true,
+        list_views: false,
+      });
+    });
+
+    it('should flag only the tools that reach outside the workspace as open world', async () => {
+      const openWorldHintByToolName = Object.fromEntries(
+        (await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)).map(
+          (tool) => [tool.name, tool.annotations?.openWorldHint],
+        ),
+      );
+
+      expect(openWorldHintByToolName).toMatchObject({
+        send_email: true,
+        find_records: false,
+        create_records: false,
+        delete_records: false,
+        create_object_metadata: false,
       });
     });
 
@@ -386,7 +403,7 @@ describe('MCP tool catalog (integration)', () => {
         create_records: false,
         get_object_metadata: true,
         get_field_metadata: true,
-        get_views: true,
+        list_views: true,
         list_workflows: true,
         search_help_center: true,
         search_records: true,
@@ -479,15 +496,54 @@ describe('MCP tool catalog (integration)', () => {
       );
     });
 
-    it('should keep running per-object names that a client listed earlier', async () => {
+    it('should run a per-object name as the generic record tool bound to its object', async () => {
       const result = await callMcpTool(
         adminApiKeyToken,
         'find_many_companies',
-        { limit: 1, select: ['id'] },
+        { limit: 1, select: ['id'], filter: { name: { ilike: '%' } } },
         GENERIC_MODE_PATH,
       );
 
       expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text).result.records).toHaveLength(1);
+
+      const invalidResult = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(invalidResult.isError).toBe(true);
+      expect(JSON.parse(invalidResult.content[0].text).message).toBe(
+        'Invalid arguments for find_records',
+      );
+
+      const flatFilterResult = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { select: ['id'], name: { ilike: '%' } },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(flatFilterResult.isError).toBe(true);
+      expect(JSON.parse(flatFilterResult.content[0].text).error).toContain(
+        'Unrecognized key: "name"',
+      );
+    });
+
+    it('should keep running a renamed tool under its old name', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_views',
+        { objectName: 'company', limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        success: true,
+      });
     });
 
     it('should keep execute_tool callable for clients that listed it earlier', async () => {
@@ -615,12 +671,12 @@ describe('MCP tool catalog (integration)', () => {
       });
       expect(annotationsByToolName.create_one_person).toMatchObject({
         readOnlyHint: false,
-        openWorldHint: true,
+        openWorldHint: false,
         destructiveHint: false,
       });
       expect(annotationsByToolName.update_one_person).toMatchObject({
         readOnlyHint: false,
-        openWorldHint: true,
+        openWorldHint: false,
         destructiveHint: true,
       });
     });

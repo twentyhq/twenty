@@ -11,6 +11,7 @@ export const DEFINE_ENTITY_KEYS = {
   definePostInstallLogicFunction: 'logicFunctions',
   definePreInstallLogicFunction: 'logicFunctions',
   defineUninstallLogicFunction: 'logicFunctions',
+  definePermissionsApprovalLogicFunction: 'logicFunctions',
   defineHealthCheck: 'logicFunctions',
   defineObject: 'objects',
   definePermissionFlag: 'permissionFlags',
@@ -35,6 +36,7 @@ export const DEFINE_ENTITY_KEYS = {
   defineSettingsMenuItem: 'settingsMenuItems',
   defineValidationRule: 'validationRules',
   defineRelatedRecordPath: 'relatedRecordPaths',
+  defineInboxChannel: 'inboxChannels',
 } as const;
 
 export type TargetFunction = keyof typeof DEFINE_ENTITY_KEYS;

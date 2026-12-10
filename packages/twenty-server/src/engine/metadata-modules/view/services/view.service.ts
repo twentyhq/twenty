@@ -30,7 +30,6 @@ import { DeleteViewInput } from 'src/engine/metadata-modules/view/dtos/inputs/de
 import { DestroyViewInput } from 'src/engine/metadata-modules/view/dtos/inputs/destroy-view.input';
 import { UpdateViewInput } from 'src/engine/metadata-modules/view/dtos/inputs/update-view.input';
 import { ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
-import { ViewEntity } from 'src/engine/metadata-modules/view/entities/view.entity';
 import {
   generateViewExceptionMessage,
   generateViewUserFriendlyExceptionMessage,
@@ -39,9 +38,7 @@ import {
   ViewExceptionMessageKey,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { fromFlatViewToViewDto } from 'src/engine/metadata-modules/view/utils/from-flat-view-to-view-dto.util';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { dispatchIsActiveUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-is-active-update-to-authored-override.util';
@@ -49,8 +46,6 @@ import { dispatchIsActiveUpdateToAuthoredOverride } from 'src/engine/metadata-mo
 @Injectable()
 export class ViewService {
   constructor(
-    @InjectWorkspaceScopedRepository(ViewEntity)
-    private readonly viewRepository: WorkspaceScopedRepository<ViewEntity>,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
@@ -240,22 +235,27 @@ export class ViewService {
   async deleteOne({
     deleteViewInput,
     workspaceId,
+    authContext,
   }: {
     deleteViewInput: DeleteViewInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewDTO> {
     return this.destroyOne({
       destroyViewInput: deleteViewInput,
       workspaceId,
+      authContext,
     });
   }
 
   async destroyOne({
     destroyViewInput,
     workspaceId,
+    authContext,
   }: {
     destroyViewInput: DestroyViewInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -320,6 +320,7 @@ export class ViewService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -369,7 +370,9 @@ export class ViewService {
           viewTypes.length === 0 ||
           viewTypes.includes(flatView.type),
       )
-      .filter((flatView) => isViewVisibleToCaller({ view: flatView }))
+      .filter((flatView) =>
+        isPrivatableEntityVisibleToCaller({ privatableEntity: flatView }),
+      )
       .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
   }
 
@@ -596,7 +599,10 @@ export class ViewService {
     view: ViewDTO | null;
     viewId: string;
   }): ViewDTO {
-    if (!isDefined(view) || !isViewVisibleToCaller({ view })) {
+    if (
+      !isDefined(view) ||
+      !isPrivatableEntityVisibleToCaller({ privatableEntity: view })
+    ) {
       throw new ViewException(
         generateViewExceptionMessage(
           ViewExceptionMessageKey.VIEW_NOT_FOUND,
@@ -612,26 +618,5 @@ export class ViewService {
     }
 
     return view;
-  }
-
-  async findByIdIncludingDeleted(
-    id: string,
-    workspaceId: string,
-  ): Promise<ViewEntity | null> {
-    const view = await this.viewRepository.findOne(workspaceId, {
-      where: {
-        id,
-      },
-      relations: [
-        'workspace',
-        'viewFields',
-        'viewFilters',
-        'viewSorts',
-        'viewGroups',
-        'viewFilterGroups',
-      ],
-    });
-
-    return view || null;
   }
 }

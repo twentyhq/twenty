@@ -39,6 +39,18 @@ describe('buildRecordExportQuery', () => {
     ).toContain('edges { node { id } }');
   });
 
+  it('names the root and types the way the server registers names that are not camelCase', () => {
+    expect(
+      buildRecordExportQuery({
+        objectNameSingular: 'demandeGRU',
+        objectNamePlural: 'demandesGRU',
+        selections: [],
+      }).query,
+    ).toBe(
+      'query ExportRecords($filter: DemandeGruFilterInput, $orderBy: [DemandeGruOrderByInput]) { demandesGru(filter: $filter, orderBy: $orderBy) { edges { node { id } } } }',
+    );
+  });
+
   it('passes the arguments of a related-record selection as variables', () => {
     const filter = { stage: { in: ['NEW'] } };
 

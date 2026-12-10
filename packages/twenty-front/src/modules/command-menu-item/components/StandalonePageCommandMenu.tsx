@@ -7,7 +7,7 @@ import { CommandMenuItemEditButton } from '@/command-menu-item/edit/components/C
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
 import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
-import { doesCommandMenuItemMatchCoreObjectName } from '@/command-menu-item/utils/doesCommandMenuItemMatchCoreObjectName';
+import { doesCommandMenuItemMatchNativePageKey } from '@/command-menu-item/utils/doesCommandMenuItemMatchNativePageKey';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
 import { resolveCommandMenuItemPinning } from '@/command-menu-item/utils/resolveCommandMenuItemPinning';
@@ -28,15 +28,7 @@ import {
   EngineComponentKey,
 } from '~/generated-metadata/graphql';
 
-type StandalonePageCommandMenuProps = {
-  pageType?: ContextStorePageType;
-  isEditable?: boolean;
-};
-
-export const StandalonePageCommandMenu = ({
-  pageType = ContextStorePageType.Standalone,
-  isEditable = true,
-}: StandalonePageCommandMenuProps) => {
+export const StandalonePageCommandMenu = () => {
   const isLayoutCustomizationAllowedOnCurrentPage =
     useIsLayoutCustomizationAllowedOnCurrentPage();
   const commandMenuItems = useAtomStateValue(commandMenuItemsSelector);
@@ -56,7 +48,7 @@ export const StandalonePageCommandMenu = ({
     );
 
     return {
-      pageType,
+      pageType: ContextStorePageType.Standalone,
       isInSidePanel: false,
       isDashboardPageLayoutInEditMode: false,
       isLayoutCustomizationModeEnabled,
@@ -74,11 +66,11 @@ export const StandalonePageCommandMenu = ({
       canAccessFullAdminPanel: currentUser?.canAccessFullAdminPanel === true,
       objectMetadataItem: {},
       objectMetadataLabel: '',
+      nativePageKey: null,
       coreObjectName: null,
       currentView: null,
     };
   }, [
-    pageType,
     currentWorkspace?.featureFlags,
     permissionFlagMap,
     currentUser?.canImpersonate,
@@ -97,7 +89,7 @@ export const StandalonePageCommandMenu = ({
           isLayoutCustomizationAllowedOnCurrentPage,
       )
       .filter(doesCommandMenuItemMatchObjectMetadataId(undefined))
-      .filter(doesCommandMenuItemMatchCoreObjectName(null))
+      .filter(doesCommandMenuItemMatchNativePageKey(null))
       .filter(
         (item) =>
           item.availabilityType !==
@@ -134,7 +126,7 @@ export const StandalonePageCommandMenu = ({
       }}
     >
       <PinnedCommandMenuItemButtons />
-      {isEditable && <CommandMenuItemEditButton />}
+      <CommandMenuItemEditButton />
     </CommandMenuContext.Provider>
   );
 };

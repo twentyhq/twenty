@@ -1,13 +1,19 @@
 import { Injectable } from '@nestjs/common';
 
 import { type ObjectRecordBaseEvent } from 'twenty-shared/database-events';
-import { type ObjectRecord } from 'twenty-shared/types';
+import {
+  type ActorMetadata,
+  FieldActorSource,
+  type ObjectRecord,
+} from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
 import { fromArrayToValuesByKeyRecord, isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import { type DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -25,6 +31,7 @@ import { type ResolvedTimelineActivityTarget } from 'src/modules/timeline/types/
 import { type TimelineActivityPayload } from 'src/modules/timeline/types/timeline-activity-payload.type';
 import { type TimelineActivityRuleAction } from 'src/modules/timeline/types/timeline-activity-rule-action.type';
 import { type TimelineActivityRule } from 'src/modules/timeline/types/timeline-activity-rule.type';
+import { buildTimelineActivityActor } from 'src/modules/timeline/utils/build-timeline-activity-actor.util';
 import { buildLinkedTimelineActivityHappensAtSyncUpdates } from 'src/modules/timeline/utils/build-linked-timeline-activity-happens-at-sync-updates.util';
 import { resolveLinkedRecordCachedName } from 'src/modules/timeline/utils/resolve-linked-record-cached-name.util';
 import {
@@ -37,12 +44,17 @@ import { excludeNonAuditLoggedFieldsFromEvents } from 'src/modules/timeline/util
 import { resolveTimelineActivityRuleAction } from 'src/modules/timeline/utils/resolve-timeline-activity-rule-action.util';
 import { resolveTimelineActivityTypeForRule } from 'src/modules/timeline/utils/resolve-timeline-activity-type-for-rule.util';
 
+type TimelineActivityActorResolver = (
+  eventActor: ObjectRecordBaseEvent['actor'],
+) => ActorMetadata | undefined;
+
 type BuildPayloadsForRuleArgs = {
   rule: TimelineActivityRule;
   events: ObjectRecordBaseEvent[];
   action: DatabaseEventAction;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   resolveTimelineActivityType: TimelineActivityTypeResolver;
+  resolveActor: TimelineActivityActorResolver;
 };
 
 const hasNonEmptyDiff = (
@@ -76,6 +88,7 @@ const buildLinkedPayload = ({
   timelineActivityType,
   target,
   workspaceMemberId,
+  actor,
   linkedRecordId,
   linkedRecordCachedName,
   happensAt,
@@ -85,6 +98,7 @@ const buildLinkedPayload = ({
   timelineActivityType: ResolvedTimelineActivityType;
   target: ResolvedTimelineActivityTarget;
   workspaceMemberId: string | undefined;
+  actor: ActorMetadata | undefined;
   linkedRecordId: string;
   linkedRecordCachedName: string | undefined;
   happensAt: Date;
@@ -96,6 +110,7 @@ const buildLinkedPayload = ({
   objectSingularName: target.targetObjectNameSingular,
   recordId: target.targetRecordId,
   workspaceMemberId,
+  actor,
   linkedRecordId,
   linkedObjectMetadataId: rule.sourceFlatObjectMetadata.id,
   linkedRecordCachedName,
@@ -109,6 +124,7 @@ export class TimelineActivityService {
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly timelineActivityRoutingPlanService: TimelineActivityRoutingPlanService,
     private readonly timelineActivityTargetQueryService: TimelineActivityTargetQueryService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   async upsertEvents({
@@ -143,6 +159,11 @@ export class TimelineActivityService {
       nonAuditLoggedFieldNames,
     });
 
+    const resolveActor = await this.buildActorResolver({
+      workspaceId,
+      events: auditLoggedEvents,
+    });
+
     const payloads = (
       await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
         // After the rule check so batches without rules skip the workspace member query
@@ -158,6 +179,7 @@ export class TimelineActivityService {
               action,
               flatFieldMetadataMaps,
               resolveTimelineActivityType,
+              resolveActor,
             }),
           ),
           ...junctionRules.map((rule) =>
@@ -167,6 +189,7 @@ export class TimelineActivityService {
               action,
               flatFieldMetadataMaps,
               resolveTimelineActivityType,
+              resolveActor,
             }),
           ),
         ]);
@@ -247,6 +270,7 @@ export class TimelineActivityService {
     action,
     flatFieldMetadataMaps,
     resolveTimelineActivityType,
+    resolveActor,
   }: BuildPayloadsForRuleArgs): Promise<TimelineActivityPayload[]> {
     const ruleAction = resolveTimelineActivityRuleAction({
       actions: rule.actions,
@@ -303,6 +327,7 @@ export class TimelineActivityService {
           objectSingularName: nameSingular,
           recordId: event.recordId,
           workspaceMemberId: event.workspaceMemberId,
+          actor: resolveActor(event.actor),
           properties,
         };
       });
@@ -331,6 +356,7 @@ export class TimelineActivityService {
             timelineActivityType,
             target,
             workspaceMemberId: event.workspaceMemberId,
+            actor: resolveActor(event.actor),
             linkedRecordId: event.recordId,
             linkedRecordCachedName: resolveLinkedRecordCachedName({
               rule,
@@ -364,6 +390,7 @@ export class TimelineActivityService {
           timelineActivityType,
           target,
           workspaceMemberId: event.workspaceMemberId,
+          actor: resolveActor(event.actor),
           linkedRecordId: event.recordId,
           linkedRecordCachedName: resolveLinkedRecordCachedName({
             rule,
@@ -388,6 +415,7 @@ export class TimelineActivityService {
     action,
     flatFieldMetadataMaps,
     resolveTimelineActivityType,
+    resolveActor,
   }: BuildPayloadsForRuleArgs): Promise<TimelineActivityPayload[]> {
     const ruleAction = resolveTimelineActivityRuleAction({
       actions: rule.actions,
@@ -474,6 +502,7 @@ export class TimelineActivityService {
         timelineActivityType,
         target,
         workspaceMemberId: event.workspaceMemberId,
+        actor: resolveActor(event.actor),
         linkedRecordId: sourceRecordId,
         linkedRecordCachedName: resolveLinkedRecordCachedName({
           rule,
@@ -489,6 +518,61 @@ export class TimelineActivityService {
         properties: {},
       });
     });
+  }
+
+  private async buildActorResolver({
+    workspaceId,
+    events,
+  }: {
+    workspaceId: string;
+    events: ObjectRecordBaseEvent[];
+  }): Promise<TimelineActivityActorResolver> {
+    const hasActorToName = events.some(
+      (event) =>
+        isDefined(event.actor) &&
+        event.actor.source !== FieldActorSource.MANUAL,
+    );
+
+    if (!hasActorToName) {
+      return () => undefined;
+    }
+
+    const { flatWorkflowMaps, flatAgentMaps, apiKeyMap, flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkflowMaps',
+        'flatAgentMaps',
+        'apiKeyMap',
+        'flatApplicationMaps',
+      ]);
+
+    return (eventActor) => {
+      if (!isDefined(eventActor)) {
+        return undefined;
+      }
+
+      const { workflowId, agentId, apiKeyId, applicationId } =
+        eventActor.context;
+
+      return buildTimelineActivityActor({
+        eventActor,
+        workflow: isDefined(workflowId)
+          ? findFlatEntityByIdInFlatEntityMaps({
+              flatEntityId: workflowId,
+              flatEntityMaps: flatWorkflowMaps,
+            })
+          : undefined,
+        agent: isDefined(agentId)
+          ? findFlatEntityByIdInFlatEntityMaps({
+              flatEntityId: agentId,
+              flatEntityMaps: flatAgentMaps,
+            })
+          : undefined,
+        apiKey: isDefined(apiKeyId) ? apiKeyMap[apiKeyId] : undefined,
+        application: isDefined(applicationId)
+          ? flatApplicationMaps.byId[applicationId]
+          : undefined,
+      });
+    };
   }
 
   private async enrichEventsWithWorkspaceMemberId({

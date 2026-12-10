@@ -5,7 +5,7 @@ description: Ajoutez des métadonnées de marketplace et publiez votre applicati
 
 Votre application fonctionne. La dernière étape consiste à la décrire pour le marché et à la publier.
 
-## Ajouter des métadonnées de marketplace
+## Ajouter des métadonnées de marketplace {#add-marketplace-metadata}
 
 La [configuration de l'application](/fr/developers/extend/apps/config/application) porte l'identité
 qui apparaît sur le marché : auteur, catégorie, logo et liens de support
@@ -40,7 +40,7 @@ Ajoute également le mot-clé `21app` à `package.json` pour que l'application s
 { "keywords": ["twenty-app"] }
 ```
 
-## Ajouter des captures d'écran de la galerie
+## Ajouter des captures d'écran de la galerie {#add-gallery-screenshots}
 
 Une annonce boursière se vend avec des captures d'écran. Déposez quelques PNG dans
 `public/gallery/` et référencez-les avec `galleryImages` — ils sont affichés comme une
@@ -68,7 +68,7 @@ Donnez le même traitement à `README.md` - c'est la première page sur npm et G
 Ouvrez avec la proposition de valeur et une capture d'écran, listez les fonctionnalités du titre,
 puis gardez les détails de construction sous le pli.
 
-## Vérifiez avant d'expédier
+## Vérifiez avant d'expédier {#check-before-you-ship}
 
 Exécuter les mêmes portes CI :
 
@@ -84,7 +84,7 @@ un bon dernier contrôle de cohérence. Voir
 [Testing](/fr/developers/extend/apps/operations/testing) et
 [Synchronisation et récupération](/fr/developers/extend/apps/operations/sync-and-recovery).
 
-## Publier
+## Publier {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -105,7 +105,7 @@ yarn twenty dev:catalog-sync -r <remote>
 Tous les détails et la liste de vérification de la version :
 [Publishing](/fr/developers/extend/apps/operations/publishing).
 
-## Vous avez construit une application 🎉
+## Vous avez construit une application 🎉 {#you-built-an-app-}
 
 Dans six chapitres, vous avez utilisé la plupart des surfaces du SDK :
 
@@ -118,7 +118,7 @@ Dans six chapitres, vous avez utilisé la plupart des surfaces du SDK :
 L'application terminée est à
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator).
 
-## Où aller ensuite
+## Où aller ensuite {#where-to-go-next}
 
 <CardGroup cols={2}>
   <Card title="Référence des données" icon="database" href="/fr/developers/extend/apps/data/overview">

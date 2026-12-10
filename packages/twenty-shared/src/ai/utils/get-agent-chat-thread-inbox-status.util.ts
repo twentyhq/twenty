@@ -1,6 +1,7 @@
 import { type AgentChatInboxState } from '@/ai/types/AgentChatInboxState';
 import { type AgentChatThreadInboxStatus } from '@/ai/types/AgentChatThreadInboxStatus';
 import { isAgentChatMentionUnresolved } from '@/ai/utils/is-agent-chat-mention-unresolved.util';
+import { isInboxThreadUnread } from '@/ai/utils/is-inbox-thread-unread.util';
 import { isDefined } from '@/utils/validation/isDefined';
 
 const isAfter = (date: string, dateToCompare: string): boolean =>
@@ -23,10 +24,11 @@ export const getAgentChatThreadInboxStatus = ({
   participant: AgentChatInboxState | undefined;
 }): Omit<AgentChatThreadInboxStatus, 'isAssignedToMe' | 'isChannelCopy'> => {
   const isUnread =
-    isDefined(lastActivityAt) &&
     isDefined(participant) &&
-    (!isDefined(participant.lastReadAt) ||
-      isAfter(lastActivityAt, participant.lastReadAt));
+    isInboxThreadUnread({
+      lastActivityAt: lastActivityAt ?? null,
+      participant,
+    });
   const isSubscribed = participant?.isSubscribed ?? false;
   const isMentioned = isAgentChatMentionUnresolved({
     lastMentionedAt: participant?.lastMentionedAt,

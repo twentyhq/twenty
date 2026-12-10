@@ -9,13 +9,19 @@ export const updateTeamsUserLink = async ({
   id,
   workspaceMemberId,
   name,
+  email,
   source,
+  personalServiceUrl,
+  personalConversationId,
 }: {
   client: Pick<CoreApiClient, 'mutation'>;
   id: string;
   workspaceMemberId?: string;
   name?: string;
+  email?: string;
   source?: TeamsUserLinkSource;
+  personalServiceUrl?: string;
+  personalConversationId?: string;
 }): Promise<void> => {
   await client.mutation({
     updateTeamsUserLink: {
@@ -24,7 +30,14 @@ export const updateTeamsUserLink = async ({
         data: {
           ...(isNonEmptyString(workspaceMemberId) ? { workspaceMemberId } : {}),
           ...(isNonEmptyString(name) ? { name } : {}),
+          ...(isNonEmptyString(email) ? { email } : {}),
           ...(isDefined(source) ? { source } : {}),
+          ...(isNonEmptyString(personalServiceUrl)
+            ? { personalServiceUrl }
+            : {}),
+          ...(isNonEmptyString(personalConversationId)
+            ? { personalConversationId }
+            : {}),
         },
       },
       id: true,

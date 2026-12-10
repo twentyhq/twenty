@@ -5,7 +5,7 @@ description: Află mai multe despre diferiții declanșatori care îți încep f
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Despre declanşatori
+## Despre declanşatori {#about-triggers}
 
 Fluxurile de lucru întotdeauna încep cu un declanșator unic care definește când ar trebui să ruleze automatizarea.
 
@@ -23,7 +23,7 @@ Acest lucru deschide automate puternice cum ar fi notificarea membrilor echipei 
 Fluxurile de lucru pot declanşa şi căuta aceste înregistrări, dar creează, actualizează, şterge, şi paşii de creare sau actualizare a înregistrărilor nu pot scrie în membrii spaţiului de lucru, Mesaje sau Evenimente Calendar.
 </Tip>
 
-## Înregistrarea este creată
+## Înregistrarea este creată {#record-is-created}
 
 Pornește fluxul de lucru când este creată o nouă înregistrare într-un obiect selectat (Persoane, Companii, Oportunități sau orice obiect personalizat).
 
@@ -35,7 +35,7 @@ Pornește fluxul de lucru când este creată o nouă înregistrare într-un obie
   Pentru a declanșa acest flux de lucru pe înregistrările create manual, este recomandat să utilizați declanșatorul `Record este creat sau actualizat`.
 </Note>
 
-## Înregistrarea este actualizată
+## Înregistrarea este actualizată {#record-is-updated}
 
 Pornește fluxul de lucru când se fac modificări într-o înregistrare existentă.
 
@@ -44,7 +44,7 @@ Pornește fluxul de lucru când se fac modificări într-o înregistrare existen
 * Selectați tipul de obiect
 * Specificați opțional care câmpuri să fie monitorizate pentru modificări
 
-## Înregistrarea este creată sau actualizată
+## Înregistrarea este creată sau actualizată {#record-is-created-or-updated}
 
 Pornește fluxul de lucru când o înregistrare este fie creată, fie actualizată într-un obiect selectat.
 
@@ -59,13 +59,13 @@ Pornește fluxul de lucru când o înregistrare este fie creată, fie actualizat
 * Specificați opțional care câmpuri să fie monitorizate pentru modificări
 * Fluxul de lucru va fi declanșat atât la crearea inițială, cât și la orice actualizări ulterioare
 
-## Înregistrarea este ștearsă
+## Înregistrarea este ștearsă {#record-is-deleted}
 
 Pornește fluxul de lucru când o înregistrare este eliminată dintr-un obiect.
 
 **Configurare**: Selectați tipul de obiect pentru a monitoriza ștergerile.
 
-## Declanșare manuală
+## Declanșare manuală {#manual-trigger}
 
 Pornește fluxul de lucru când este declanșat de o acțiune a utilizatorului. Acest declanșator poate fi accesat prin meniul `Cmd+K` sau printr-un buton personalizat care va fi afișat în bara de navigare de sus după selectarea înregistrării(lor).
 
@@ -103,7 +103,7 @@ Acest lucru este mai avansat, și cel mai bine pentru cei care doresc să optimi
 * Meniul `Cmd+K` pentru a găsi și lansa fluxuri de lucru manuale
 * Buton personalizat în navbarul superior (dacă este configurat)
 
-## Declanșator temporal: Pe un program
+## Declanșator temporal: Pe un program {#time-based-trigger-on-a-schedule}
 
 Pornește fluxul de lucru în mod recurent, conform configurării pe care o definiți.
 
@@ -116,7 +116,7 @@ Pornește fluxul de lucru în mod recurent, conform configurării pe care o defi
 **Fus orar**: Fluxuri de lucru programate rulează în **UTC**. Când sunt stabilite ore pentru orarele zilnice, convertiți ora locală în UTC.
 </Note>
 
-## Declanșator extern: Webhook
+## Declanșator extern: Webhook {#external-trigger-webhook}
 
 Pornește fluxul de lucru când este primită o cerere GET sau POST de la un serviciu extern.
 
@@ -133,7 +133,7 @@ Pornește fluxul de lucru când este primită o cerere GET sau POST de la un ser
 URL-ul începe să ruleze doar după activarea fluxului de lucru. Înainte de asta, utilizaţi **Test** pentru a rula fluxul de lucru. Pentru POST, testul utilizează corpul așteptat ca date eșantion.
 </Note>
 
-## Eveniment aplicație
+## Eveniment aplicație {#app-event}
 
 Pornește workflow-ul atunci când o aplicație instalată raportează unul dintre evenimentele sale, cum ar fi primirea unui mesaj. Evenimentele fiecărei aplicații sunt listate la **Aplicații** în selectorul de declanșatoare și apar numai după ce o aplicație instalată declară evenimente.
 
@@ -146,7 +146,7 @@ Pornește workflow-ul atunci când o aplicație instalată raportează unul dint
 **Test** rulează workflow-ul cu un eveniment eșantion creat din proprietățile declarate de aplicație.
 </Note>
 
-## Alegerea Declanșatorului din dreapta
+## Alegerea Declanșatorului din dreapta {#choosing-the-right-trigger}
 
 | Utilizare Caz                                 | Declanșator recomandat                    |
 | --------------------------------------------- | ----------------------------------------- |

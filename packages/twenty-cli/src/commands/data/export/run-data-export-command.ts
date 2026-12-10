@@ -1,5 +1,14 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
-import { isDefined, isPlainObject, isValidUuid } from 'twenty-shared/utils';
+import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import {
+  buildRecordExportQuery,
+  computeRelationGqlFieldJoinColumnName,
+  getRecordExportFieldSelections,
+  isDefined,
+  isPlainObject,
+  isValidUuid,
+  mergeRecordExportSelections,
+} from 'twenty-shared/utils';
 
 import {
   readBooleanOption,
@@ -23,6 +32,8 @@ import { createMetadataClient } from '@/transport/metadata/create-metadata-clien
 
 const invalidInput = (message: string) =>
   new CliError({ code: 'USAGE', exitCode: EXIT_CODE.USAGE, message });
+const isManyToOne = (field: { settings?: Record<string, unknown> | null }) =>
+  field.settings?.relationType === RelationType.MANY_TO_ONE;
 const invalidExport = () =>
   new CliError({
     code: 'INVALID_RESPONSE',
@@ -81,16 +92,42 @@ export const runDataExportCommand: CommandRun<TargetCommandContext> = async ({
         'Select between 1 and 500 active fields with --fields.',
       );
     }
-    const fieldMetadataIds = names.map((name) => {
-      const field = fields.find(
-        (field) => field.name === name && field.isActive,
-      );
-      if (!isDefined(field)) {
-        throw invalidInput(
-          `No active field named ${name} on ${object.namePlural}. Use twenty metadata field list ${object.namePlural}.`,
-        );
-      }
-      return field.id;
+    const activeFields = fields.filter((field) => field.isActive);
+    const selections = mergeRecordExportSelections([
+      { fieldName: 'id', selections: [] },
+      ...names.flatMap((name) => {
+        const field = activeFields.find((field) => field.name === name);
+        if (!isDefined(field)) {
+          throw invalidInput(
+            `No active field named ${name} on ${object.namePlural}. Use twenty metadata field list ${object.namePlural}.`,
+          );
+        }
+        if (field.type !== FieldMetadataType.MORPH_RELATION) {
+          return getRecordExportFieldSelections({
+            ...field,
+            relation: isManyToOne(field)
+              ? { type: RelationType.MANY_TO_ONE }
+              : null,
+          });
+        }
+        // Targets keep their own names when the head is renamed, so join columns come from each target
+        return activeFields
+          .filter(
+            (target) =>
+              target.morphId === field.morphId &&
+              target.universalIdentifier !== field.morphId &&
+              isManyToOne(target),
+          )
+          .map((target) => ({
+            fieldName: computeRelationGqlFieldJoinColumnName(target),
+            selections: [],
+          }));
+      }),
+    ]);
+    const { query, variables } = buildRecordExportQuery({
+      objectNameSingular: object.nameSingular,
+      objectNamePlural: object.namePlural,
+      selections,
     });
     await output.event(
       'start',
@@ -118,23 +155,18 @@ export const runDataExportCommand: CommandRun<TargetCommandContext> = async ({
       signal,
       interruptionHint:
         'Run the export again. Interrupted exports cannot be resumed.',
-      query: `subscription ExportRecords($input: CreateRecordExportInput!) {
-        exportRecords(input: $input) { id filename progress downloadPath errorMessage }
+      query: `subscription ExportQueryResults($input: ExportQueryResultsInput!) {
+        exportQueryResults(input: $input) { id filename progress downloadPath errorMessage }
       }`,
       variables: {
-        input: {
-          objectMetadataId: object.id,
-          fieldMetadataIds,
-          filter,
-          orderBy,
-        },
+        input: { query, variables: { ...variables, filter, orderBy } },
       },
       onConnected: async () => undefined,
       onData: async (data) => {
-        if (!isPlainObject(data) || !isPlainObject(data.exportRecords)) {
+        if (!isPlainObject(data) || !isPlainObject(data.exportQueryResults)) {
           throw invalidExport();
         }
-        const update = data.exportRecords;
+        const update = data.exportQueryResults;
         if (
           !isString(update.id) ||
           !isValidUuid(update.id) ||

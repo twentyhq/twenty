@@ -40,6 +40,7 @@ describe('RecordExportExceptionFilter', () => {
     ['EXPORT_NOT_FOUND', NotFoundError],
     ['EXPORT_ALREADY_RUNNING', ConflictError],
     ['DOWNLOAD_ALREADY_STARTED', ConflictError],
+    ['CONNECTION_CLOSED', ConflictError],
   ] as const)('maps %s to a client error', (code, errorClass) => {
     expect(() =>
       filter.catch(new RecordExportException('Export rejected', code)),

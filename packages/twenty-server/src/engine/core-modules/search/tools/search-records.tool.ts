@@ -210,14 +210,12 @@ export class SearchRecordsTool extends BaseTool<
       locale,
     });
 
-    const records = edges.map(
-      ({ node }): SearchRecordsHit => ({
-        objectName: node.objectNameSingular,
-        id: node.recordId,
-        label: node.label,
-        ...(isNonEmptyString(node.imageUrl) && { imageUrl: node.imageUrl }),
-      }),
-    );
+    const records = edges.map(({ node }): SearchRecordsHit => ({
+      objectName: node.objectNameSingular,
+      id: node.recordId,
+      label: node.label,
+      ...(isNonEmptyString(node.imageUrl) && { imageUrl: node.imageUrl }),
+    }));
 
     return {
       success: true,
@@ -230,11 +228,6 @@ export class SearchRecordsTool extends BaseTool<
             endCursor: pageInfo.endCursor,
           }),
       },
-      recordReferences: records.map(({ objectName, id, label }) => ({
-        objectNameSingular: objectName,
-        recordId: id,
-        displayName: label,
-      })),
     };
   }
 }

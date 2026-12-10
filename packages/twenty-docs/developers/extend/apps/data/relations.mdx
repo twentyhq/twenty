@@ -11,7 +11,7 @@ Relations connect two objects together. In Twenty, relations are always **bidire
 
 | Relation type | Description | Has foreign key? |
 |---------------|-------------|------------------|
-| `MANY_TO_ONE` | Many records of this object point to one record of the target | Yes (`joinColumnName`) |
+| `MANY_TO_ONE` | Many records of this object point to one record of the target | Yes (`<fieldName>Id`) |
 | `ONE_TO_MANY` | One record of this object has many records of the target | No (the inverse side) |
 
 Every relation requires **two fields** that reference each other:
@@ -76,7 +76,6 @@ export default defineField({
   universalSettings: {
     relationType: RelationType.MANY_TO_ONE,
     onDelete: OnDeleteAction.CASCADE,
-    joinColumnName: 'postCardId',
   },
 });
 ```
@@ -141,7 +140,6 @@ export default defineField({
   universalSettings: {
     relationType: RelationType.MANY_TO_ONE,
     onDelete: OnDeleteAction.SET_NULL,
-    joinColumnName: 'personId',
   },
 });
 ```
@@ -184,7 +182,6 @@ export default defineField({
 | `relationTargetFieldMetadataUniversalIdentifier` | Yes | The `universalIdentifier` of the matching field on the target object |
 | `universalSettings.relationType` | Yes | `RelationType.MANY_TO_ONE` or `RelationType.ONE_TO_MANY` |
 | `universalSettings.onDelete` | MANY_TO_ONE only | What happens when the referenced record is deleted: `CASCADE`, `SET_NULL`, `RESTRICT`, or `NO_ACTION` |
-| `universalSettings.joinColumnName` | MANY_TO_ONE only | Database column name for the foreign key (e.g., `postCardId`) |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Junction ONE_TO_MANY only | Relation field on the junction object that points to the fan-out target |
 
 ## Inline relation fields
@@ -207,7 +204,6 @@ export default defineObject({
       universalSettings: {
         relationType: RelationType.MANY_TO_ONE,
         onDelete: OnDeleteAction.CASCADE,
-        joinColumnName: 'postCardId',
       },
     },
     // … other fields

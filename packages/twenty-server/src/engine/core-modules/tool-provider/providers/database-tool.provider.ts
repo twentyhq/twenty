@@ -16,6 +16,8 @@ import { type ObjectRecordGroupBy } from 'src/engine/api/graphql/workspace-query
 import { CreateManyRecordsService } from 'src/engine/core-modules/record-crud/services/create-many-records.service';
 import { CreateRecordService } from 'src/engine/core-modules/record-crud/services/create-record.service';
 import { DeleteManyRecordsService } from 'src/engine/core-modules/record-crud/services/delete-many-records.service';
+import { DestroyManyRecordsService } from 'src/engine/core-modules/record-crud/services/destroy-many-records.service';
+import { RestoreManyRecordsService } from 'src/engine/core-modules/record-crud/services/restore-many-records.service';
 import { DeleteRecordService } from 'src/engine/core-modules/record-crud/services/delete-record.service';
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { GroupByRecordsService } from 'src/engine/core-modules/record-crud/services/group-by-records.service';
@@ -45,8 +47,9 @@ import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { buildDatabaseCrudToolName } from 'src/engine/core-modules/tool-provider/utils/build-database-crud-tool-name.util';
 import { buildExplicitObjectPermissionByObjectId } from 'src/engine/core-modules/tool-provider/utils/build-explicit-object-permission-by-object-id.util';
-import { getDatabaseCrudToolFlatObjects } from 'src/engine/metadata-modules/ai/ai-agent/utils/get-database-crud-tool-flat-objects.util';
+import { getDatabaseCrudToolFlatObjects } from 'src/engine/core-modules/tool-provider/utils/get-database-crud-tool-flat-objects.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
@@ -85,6 +88,8 @@ export class DatabaseToolProvider implements ToolProvider {
     private readonly upsertManyRecordsService: UpsertManyRecordsService,
     private readonly deleteRecordService: DeleteRecordService,
     private readonly deleteManyRecordsService: DeleteManyRecordsService,
+    private readonly restoreManyRecordsService: RestoreManyRecordsService,
+    private readonly destroyManyRecordsService: DestroyManyRecordsService,
     private readonly mergeManyRecordsService: MergeManyRecordsService,
     private readonly recordFilesResolverService: RecordFilesResolverService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -115,11 +120,11 @@ export class DatabaseToolProvider implements ToolProvider {
 
     switch (executionRef.operation) {
       case 'find_many': {
-        const { limit, offset, orderBy, select, ...filter } = args;
+        const { limit, offset, orderBy, select, filter } = args;
 
         return this.findRecordsService.execute({
           objectName: executionRef.objectNameSingular,
-          filter,
+          filter: filter as FindRecordsParams['filter'],
           orderBy: orderBy as FindRecordsParams['orderBy'],
           limit: limit as number | undefined,
           offset: offset as number | undefined,
@@ -247,6 +252,20 @@ export class DatabaseToolProvider implements ToolProvider {
           authContext,
         });
 
+      case 'restore_many':
+        return this.restoreManyRecordsService.execute({
+          objectName: executionRef.objectNameSingular,
+          filter: args.filter as Record<string, unknown>,
+          authContext,
+        });
+
+      case 'destroy_many':
+        return this.destroyManyRecordsService.execute({
+          objectName: executionRef.objectNameSingular,
+          filter: args.filter as Record<string, unknown>,
+          authContext,
+        });
+
       case 'merge_many':
         return this.mergeManyRecordsService.execute({
           objectName: executionRef.objectNameSingular,
@@ -263,7 +282,7 @@ export class DatabaseToolProvider implements ToolProvider {
           aggregateFieldName,
           limit: groupByLimit,
           orderBy: groupByOrderBy,
-          ...groupByFilter
+          filter: groupByFilter,
         } = args;
 
         return this.groupByRecordsService.execute({
@@ -275,7 +294,7 @@ export class DatabaseToolProvider implements ToolProvider {
           aggregateFieldName: aggregateFieldName as string | undefined,
           limit: groupByLimit as number | undefined,
           orderBy: groupByOrderBy as 'ASC' | 'DESC' | undefined,
-          filter: groupByFilter,
+          filter: groupByFilter as Record<string, unknown> | undefined,
           authContext,
         });
       }
@@ -366,7 +385,6 @@ export class DatabaseToolProvider implements ToolProvider {
 
     const resolveRelationTargets = this.buildRelationTargetsResolver({
       flatObjects: allFlatObjects,
-      resolveFields,
       principals,
       isReadExplicitlyGranted: (objectMetadataId) =>
         !requireExplicitObjectGrants ||
@@ -432,14 +450,17 @@ export class DatabaseToolProvider implements ToolProvider {
         isSystem: flatObject.isSystem,
       };
       const snakePlural = camelToSnakeCase(flatObject.namePlural);
-      const snakeSingular = camelToSnakeCase(flatObject.nameSingular);
       const availableTools = DATABASE_CRUD_TOOL_SPEC_ENTRIES.filter(
         ([, spec]) => spec.isAvailable(objectAccess),
       )
         .map(([operation, spec]) => ({
           operation: operation as DatabaseCrudOperation,
           spec,
-          name: `${operation}_${spec.isPlural ? snakePlural : snakeSingular}`,
+          name: buildDatabaseCrudToolName({
+            operation: operation as DatabaseCrudOperation,
+            nameSingular: flatObject.nameSingular,
+            namePlural: flatObject.namePlural,
+          }),
         }))
         .filter(({ name }) => !isDefined(toolNames) || toolNames.has(name));
 
@@ -461,7 +482,7 @@ export class DatabaseToolProvider implements ToolProvider {
         ]);
 
       const relationTargetObjectMetadataById = availableTools.some(
-        ({ spec }) => includeSchemas && spec.usesRelationTargets,
+        ({ spec }) => includeSchemas && spec.shouldResolveRelationTargets,
       )
         ? await resolveRelationTargets(fields)
         : undefined;
@@ -472,9 +493,10 @@ export class DatabaseToolProvider implements ToolProvider {
               objectMetadata,
               unreadableFieldMetadataIds,
               nonUpdatableFieldMetadataIds,
-              relationTargetObjectMetadataById: spec.usesRelationTargets
-                ? relationTargetObjectMetadataById
-                : undefined,
+              relationTargetObjectMetadataById:
+                spec.shouldResolveRelationTargets
+                  ? relationTargetObjectMetadataById
+                  : undefined,
             })
           : undefined;
 
@@ -558,12 +580,10 @@ export class DatabaseToolProvider implements ToolProvider {
   // Relation filters expose the target's fields, so only targets the role can read are offered
   private buildRelationTargetsResolver({
     flatObjects,
-    resolveFields,
     principals,
     isReadExplicitlyGranted,
   }: {
     flatObjects: FlatObjectMetadata[];
-    resolveFields: (flatObject: FlatObjectMetadata) => FlatFieldMetadata[];
     principals: PermissionsPrincipalsWithRolesContext;
     isReadExplicitlyGranted: (objectMetadataId: string) => boolean;
   }): (
@@ -586,20 +606,12 @@ export class DatabaseToolProvider implements ToolProvider {
 
       const relationTargetEntries = await Promise.all(
         [...targetFlatObjects].map(async (flatObject) => {
-          const objectQuestion = {
-            principals,
-            objectMetadataId: flatObject.id,
-          };
-          const [canReadRecords, unreadableFieldMetadataIds] =
-            await Promise.all([
-              this.recordPermissionsReadService.canAccessSomeRecords({
-                ...objectQuestion,
-                operationType: 'read',
-              }),
-              this.recordFieldPermissionsReadService.findUnreadableFields(
-                objectQuestion,
-              ),
-            ]);
+          const canReadRecords =
+            await this.recordPermissionsReadService.canAccessSomeRecords({
+              principals,
+              objectMetadataId: flatObject.id,
+              operationType: 'read',
+            });
 
           if (!canReadRecords) {
             return undefined;
@@ -610,8 +622,11 @@ export class DatabaseToolProvider implements ToolProvider {
             {
               nameSingular: flatObject.nameSingular,
               isSystem: flatObject.isSystem,
-              fields: resolveFields(flatObject),
-              unreadableFieldMetadataIds,
+              findManyToolName: buildDatabaseCrudToolName({
+                operation: 'find_many',
+                nameSingular: flatObject.nameSingular,
+                namePlural: flatObject.namePlural,
+              }),
             },
           ] as const;
         }),

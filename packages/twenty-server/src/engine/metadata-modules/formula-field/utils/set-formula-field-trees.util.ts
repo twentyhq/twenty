@@ -1,3 +1,4 @@
+import { type ExpressionNode } from 'twenty-shared/expression';
 import {
   type FieldMetadataFormula,
   type FieldMetadataFormulaEvaluation,
@@ -14,6 +15,9 @@ import {
   resolveExpressionFieldReferences,
 } from 'twenty-shared/utils';
 
+import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
+import { type FieldInputTranspilationResult } from 'src/engine/metadata-modules/flat-field-metadata/types/field-input-transpilation-result.type';
+import { buildInvalidFormulaError } from 'src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util';
 import {
   buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps,
   type FormulaSourceUniversalFlatFieldMetadata,
@@ -22,7 +26,6 @@ import {
 import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
 import { keepStoredFormulaEvaluation } from 'src/engine/metadata-modules/formula-field/utils/keep-stored-formula-evaluation.util';
 
-// A formula that does not compile is left as written, with its evaluation, for the validator to report
 export const setFormulaFieldTrees = <
   TUniversalFlatFieldMetadata extends FormulaSourceUniversalFlatFieldMetadata,
 >({
@@ -43,7 +46,7 @@ export const setFormulaFieldTrees = <
     >;
   };
   existingFormula?: FieldMetadataFormula | null;
-}): TUniversalFlatFieldMetadata => {
+}): FieldInputTranspilationResult<TUniversalFlatFieldMetadata> => {
   const { formula: writtenFormula, name } = universalFlatFieldMetadata;
   const universalFlatObjectMetadata =
     universalFlatObjectMetadataMaps.byUniversalIdentifier[
@@ -55,7 +58,7 @@ export const setFormulaFieldTrees = <
     !isFormulaFieldMetadata({ formula: writtenFormula }) ||
     !isFieldMetadataFormulaEvaluationValid(writtenFormula?.evaluation)
   ) {
-    return universalFlatFieldMetadata;
+    return { status: 'success', result: universalFlatFieldMetadata };
   }
 
   const fields = buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps({
@@ -77,24 +80,38 @@ export const setFormulaFieldTrees = <
     : printFieldMetadataFormula({ formula: writtenFormula, fields });
 
   if (!isDefined(expression)) {
-    return universalFlatFieldMetadata;
+    return { status: 'success', result: universalFlatFieldMetadata };
   }
 
   const evaluation: FieldMetadataFormulaEvaluation =
     writtenFormula?.evaluation ??
     getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ??
     'QUERY_TIME';
-  const compileToTree = (formulaExpression: string) => {
+  const errors: FlatFieldMetadataValidationError[] = [];
+  const compileToTree = (
+    formulaExpression: string,
+  ): ExpressionNode | undefined => {
     const compilation = compileFormulaExpression({
       expression: formulaExpression,
       fields,
       evaluation,
     });
-    const parsing = parseExpressionNode(formulaExpression);
+    const parsing = compilation.isValid
+      ? parseExpressionNode(formulaExpression)
+      : compilation;
 
-    return compilation.isValid && parsing.isValid
-      ? resolveExpressionFieldReferences({ node: parsing.node, fields })
-      : undefined;
+    if (!parsing.isValid) {
+      errors.push(
+        buildInvalidFormulaError({
+          errorMessage: parsing.errorMessage,
+          value: formulaExpression,
+        }),
+      );
+
+      return undefined;
+    }
+
+    return resolveExpressionFieldReferences({ node: parsing.node, fields });
   };
 
   const tree = compileToTree(expression);
@@ -102,14 +119,8 @@ export const setFormulaFieldTrees = <
     ? compileToTree(currencyCodeExpression)
     : undefined;
 
-  if (
-    !isDefined(tree) ||
-    (isDefined(currencyCodeExpression) && !isDefined(currencyCodeTree))
-  ) {
-    return {
-      ...universalFlatFieldMetadata,
-      formula: { ...writtenFormula, evaluation },
-    };
+  if (!isDefined(tree) || errors.length > 0) {
+    return { status: 'fail', errors };
   }
 
   const formula: FieldMetadataFormula = {
@@ -118,5 +129,8 @@ export const setFormulaFieldTrees = <
     ...keepStoredFormulaEvaluation(evaluation),
   };
 
-  return { ...universalFlatFieldMetadata, formula };
+  return {
+    status: 'success',
+    result: { ...universalFlatFieldMetadata, formula },
+  };
 };

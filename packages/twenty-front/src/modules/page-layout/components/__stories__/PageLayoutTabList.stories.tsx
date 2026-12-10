@@ -256,6 +256,7 @@ const meta: Meta<typeof PageLayoutTabListPlayground> = {
       {
         ...draft,
         applicationId: '',
+        isFullWidth: true,
         universalIdentifier: 'instance-id',
         isSystemSideEffect: false,
         createdAt: '2026-08-01T00:00:00.000Z',

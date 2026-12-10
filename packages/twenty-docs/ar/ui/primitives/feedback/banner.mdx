@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import BannerReference from '/snippets/ui/generated/feedback/banner.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 ينسّق `Banner` المحتوى الذي يوفّره المستدعي، وعقدة `icon` اختيارية وعقدة `action` اختيارية. تصف `status` معنى الملاحظات: `neutral` أو `info` أو `success` أو `warning` أو `error`. تحدد `variant` المظهر `solid` أو `soft`. تتجاوز `color` الصريحة لوحة ألوان الحالة دون تغيير معناها.
 
@@ -16,7 +16,7 @@ import BannerReference from '/snippets/ui/generated/feedback/banner.mdx';
 
 <StoryEmbed storyId="ui-feedback-banner--display" title="مثال على اللافتة" height={130} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Banner } from 'twenty-ui/primitives/feedback';
@@ -28,7 +28,7 @@ export const SyncBanner = () => (
 );
 ```
 
-## الإجراءات والمظهر
+## الإجراءات والمظهر {#actions-and-appearance}
 
 <StoryEmbed storyId="ui-feedback-banner--catalog" title="لوحات ألوان ومتغيرات لافتة الملاحظات" height={560} />
 
@@ -72,7 +72,7 @@ export const SyncResult = () => (
 
 لا تعيّن الحالة تلقائيًا `role` أو `aria-live` أو الإعلانات. اخترها لدى المستدعي عندما ينبغي الإعلان عن التحديثات. وفّر أسماء يمكن الوصول إليها لعناصر التحكم، وعلّم عقد الأيقونات الزخرفية باستخدام `aria-hidden`. يتحكم المستدعي في الرؤية والإغلاق.
 
-## الإغلاق
+## الإغلاق {#dismissal}
 
 مرّر `onDismiss` لعرض عنصر تحكم إغلاق شفاف بحجم 24px عند النهاية المنطقية للسطر. يرث عنصر التحكم لون اللافتة ويتضمن `type="button"`. القيمة الافتراضية لـ `closeLabel` هي `Close`؛ وفّر نصًا مترجمًا في تطبيقك. تحافظ المسافات المتوازنة ضمن السطر على وضوح المحتوى والإجراءات المتمركزة بعيدًا عن عنصر التحكم.
 
@@ -98,11 +98,11 @@ export const DismissibleSyncBanner = () => {
 
 <StoryEmbed storyId="ui-feedback-banner--dismissible" title="لافتة قابلة للإغلاق" height={160} />
 
-## الترحيل
+## الترحيل {#migration}
 
 استبدل `variant="primary"` بـ `variant="solid"` و`variant="secondary"` بـ `variant="soft"`. استبدل `color="danger"` بـ `status="error"`، أو بـ `color="red"` عندما ينبغي تغيير لوحة الألوان فقط. يمكن لشعارات المعلومات الزرقاء استخدام `status="info"`.
 
-## الخصائص
+## الخصائص {#props}
 
 <BannerReference />
 

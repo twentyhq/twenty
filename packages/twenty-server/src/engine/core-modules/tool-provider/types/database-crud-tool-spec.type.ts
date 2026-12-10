@@ -28,7 +28,7 @@ export type DatabaseCrudToolSpec = {
   isDestructive?: true;
   approval?: ToolApproval;
   // Read tools only: a relation filter makes a bulk update or delete easy to aim too wide
-  usesRelationTargets?: true;
+  shouldResolveRelationTargets?: true;
   isAvailable: (access: DatabaseCrudObjectAccess) => boolean;
   buildDescription: (names: {
     labelSingular: string;

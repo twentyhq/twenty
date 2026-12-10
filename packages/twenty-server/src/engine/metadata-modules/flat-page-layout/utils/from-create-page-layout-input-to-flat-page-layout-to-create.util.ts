@@ -46,6 +46,7 @@ export const fromCreatePageLayoutInputToFlatPageLayoutToCreate = ({
     objectMetadataUniversalIdentifier,
     isSystemSideEffect: false,
     isFirstTabPinned: true,
+    isFullWidth: true,
     workspaceId,
     createdAt,
     updatedAt: createdAt,
@@ -55,8 +56,10 @@ export const fromCreatePageLayoutInputToFlatPageLayoutToCreate = ({
     applicationUniversalIdentifier: flatApplication.universalIdentifier,
     navigationMenuItemIds: [],
     tabIds: [],
+    filterIds: [],
     navigationMenuItemUniversalIdentifiers: [],
     tabUniversalIdentifiers: [],
+    filterUniversalIdentifiers: [],
     defaultTabToFocusOnMobileAndSidePanelId: null,
     defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: null,
   };

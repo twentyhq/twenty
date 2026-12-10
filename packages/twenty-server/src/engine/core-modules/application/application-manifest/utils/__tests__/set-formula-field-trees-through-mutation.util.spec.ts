@@ -228,15 +228,15 @@ describe('setFormulaFieldTreesThroughMutation', () => {
     ).toEqual({ tree: expect.any(Object), evaluation: 'STORED' });
   });
 
-  it('should leave a formula reading a live formula as text computed on read, for the validator to report', () => {
+  it('should refuse a formula reading a live formula', () => {
     const tax = buildManifestField({ name: 'tax', expression: 'price * 0.2' });
     const taxTwice = buildManifestField({
       name: 'taxTwice',
       expression: 'tax * 2',
     });
 
-    expect(
-      setTreesOf([tax, taxTwice])[taxTwice.universalIdentifier]?.formula,
-    ).toEqual({ expression: 'tax * 2', evaluation: 'QUERY_TIME' });
+    expect(() => setTreesOf([tax, taxTwice])).toThrow(
+      'Validation errors occurred while syncing application manifest metadata',
+    );
   });
 });

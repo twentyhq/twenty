@@ -89,37 +89,44 @@ export const fetchCalendarEventsByFilter = async (
     },
   );
 
-  return calendarEventNodes.map((calendarEvent) => ({
-    id: calendarEvent.id,
-    title: stripRestrictedFieldValue(calendarEvent.title ?? undefined),
-    isCanceled: calendarEvent.isCanceled ?? false,
-    startsAt: calendarEvent.startsAt ?? undefined,
-    endsAt: calendarEvent.endsAt ?? undefined,
-    iCalUid: calendarEvent.iCalUid ?? undefined,
-    conferenceLinkUrl: resolveConferenceLinkUrl({
-      conferenceLinkUrl: calendarEvent.conferenceLink?.primaryLinkUrl,
-      location: stripRestrictedFieldValue(calendarEvent.location ?? undefined),
-      description: stripRestrictedFieldValue(
-        calendarEvent.description ?? undefined,
-      ),
-    }),
-    callRecorderPreference: isString(calendarEvent.callRecorderPreference)
-      ? calendarEvent.callRecorderPreference
-      : undefined,
-    calendarChannelIds: (
-      calendarEvent.calendarChannelEventAssociations?.edges ?? []
-    )
-      .map((edge) => edge.node?.calendarChannelId)
-      .filter(isString),
-    participants: (calendarEvent.calendarEventParticipants?.edges ?? [])
-      .map((edge) => edge.node)
-      .filter(isDefined)
-      .map((participant) => ({
-        handle: normalizeOptionalString(participant.handle),
-        isWorkspaceMember: isNonEmptyString(participant.workspaceMemberId),
-      })),
-    hasUnlistedParticipants:
-      (calendarEvent.calendarEventParticipants?.totalCount ?? 0) >
-      (calendarEvent.calendarEventParticipants?.edges ?? []).length,
-  }));
+  return calendarEventNodes.map((calendarEvent) => {
+    const description = stripRestrictedFieldValue(
+      calendarEvent.description ?? undefined,
+    );
+
+    return {
+      id: calendarEvent.id,
+      title: stripRestrictedFieldValue(calendarEvent.title ?? undefined),
+      isCanceled: calendarEvent.isCanceled ?? false,
+      startsAt: calendarEvent.startsAt ?? undefined,
+      endsAt: calendarEvent.endsAt ?? undefined,
+      iCalUid: calendarEvent.iCalUid ?? undefined,
+      conferenceLinkUrl: resolveConferenceLinkUrl({
+        conferenceLinkUrl: calendarEvent.conferenceLink?.primaryLinkUrl,
+        location: stripRestrictedFieldValue(
+          calendarEvent.location ?? undefined,
+        ),
+        description,
+      }),
+      description,
+      callRecorderPreference: isString(calendarEvent.callRecorderPreference)
+        ? calendarEvent.callRecorderPreference
+        : undefined,
+      calendarChannelIds: (
+        calendarEvent.calendarChannelEventAssociations?.edges ?? []
+      )
+        .map((edge) => edge.node?.calendarChannelId)
+        .filter(isString),
+      participants: (calendarEvent.calendarEventParticipants?.edges ?? [])
+        .map((edge) => edge.node)
+        .filter(isDefined)
+        .map((participant) => ({
+          handle: normalizeOptionalString(participant.handle),
+          isWorkspaceMember: isNonEmptyString(participant.workspaceMemberId),
+        })),
+      hasUnlistedParticipants:
+        (calendarEvent.calendarEventParticipants?.totalCount ?? 0) >
+        (calendarEvent.calendarEventParticipants?.edges ?? []).length,
+    };
+  });
 };

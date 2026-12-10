@@ -44,6 +44,8 @@ describe('createGenericRecordTools', () => {
       'update_records',
       'upsert_records',
       'delete_records',
+      'restore_records',
+      'destroy_records',
       'merge_records',
     ]);
   });
@@ -69,7 +71,7 @@ describe('createGenericRecordTools', () => {
         limit: 5,
       },
       'find_many',
-      { name: { ilike: '%acme%' }, select: ['id'], limit: 5 },
+      { filter: { name: { ilike: '%acme%' } }, select: ['id'], limit: 5 },
     ],
     [
       'group_records',
@@ -79,7 +81,11 @@ describe('createGenericRecordTools', () => {
         filter: { closeDate: { is: 'NOT_NULL' } },
       },
       'group_by',
-      { closeDate: { is: 'NOT_NULL' }, groupBy: [{ stage: true }], limit: 50 },
+      {
+        filter: { closeDate: { is: 'NOT_NULL' } },
+        groupBy: [{ stage: true }],
+        limit: 50,
+      },
     ],
     [
       'create_records',
@@ -117,6 +123,18 @@ describe('createGenericRecordTools', () => {
       'delete_records',
       { objectName: 'company', filter: { id: { in: ['a'] } } },
       'delete_many',
+      { filter: { id: { in: ['a'] } } },
+    ],
+    [
+      'restore_records',
+      { objectName: 'company', filter: { id: { in: ['a'] } } },
+      'restore_many',
+      { filter: { id: { in: ['a'] } } },
+    ],
+    [
+      'destroy_records',
+      { objectName: 'company', filter: { id: { in: ['a'] } } },
+      'destroy_many',
       { filter: { id: { in: ['a'] } } },
     ],
     [
@@ -162,7 +180,6 @@ describe('createGenericRecordTools', () => {
       .fn()
       .mockResolvedValue({ success: true, message: 'ok' });
     const outputOptions = {
-      shouldAddChatReferences: true,
       compactOutput: true,
     };
     const tools = createGenericRecordTools({
@@ -178,6 +195,7 @@ describe('createGenericRecordTools', () => {
       ToolCategory.DATABASE_CRUD,
     );
 
+    expect(resolveAndExecuteDatabaseCrud).toHaveBeenCalledTimes(1);
     expect(resolveAndExecuteDatabaseCrud).toHaveBeenCalledWith(
       expect.objectContaining({ outputOptions }),
     );
@@ -198,11 +216,11 @@ describe('createGenericRecordTools', () => {
   });
 
   it.each(['limit', 'offset', 'orderBy', 'select'])(
-    'should refuse a find_records filter on a field named %s instead of dropping it',
+    'should filter find_records on a field named %s',
     async (fieldName) => {
       const { call, resolveAndExecuteDatabaseCrud } = setup();
 
-      const output = await call({
+      await call({
         toolName: 'find_records',
         toolArguments: {
           objectName: 'company',
@@ -211,11 +229,16 @@ describe('createGenericRecordTools', () => {
         },
       });
 
-      expect(output).toMatchObject({
-        success: false,
-        message: `Cannot filter find_records on "${fieldName}"`,
-      });
-      expect(resolveAndExecuteDatabaseCrud).not.toHaveBeenCalled();
+      expect(resolveAndExecuteDatabaseCrud).toHaveBeenCalledTimes(1);
+      expect(resolveAndExecuteDatabaseCrud).toHaveBeenCalledWith(
+        expect.objectContaining({
+          args: {
+            select: ['id'],
+            limit: 10,
+            filter: { [fieldName]: { eq: 1 } },
+          },
+        }),
+      );
     },
   );
 

@@ -45,6 +45,7 @@ export const buildDefaultFieldsWidgetGroups = ({
       name: t`General`,
       position: 0,
       isVisible: true,
+      isCollapsedByDefault: false,
       fields: nonCustomFields.map((field, index) => ({
         fieldMetadataItem: field,
         position: index,
@@ -60,6 +61,7 @@ export const buildDefaultFieldsWidgetGroups = ({
       name: t`Other`,
       position: 1,
       isVisible: true,
+      isCollapsedByDefault: false,
       fields: customFields.map((field, index) => ({
         fieldMetadataItem: field,
         position: index,

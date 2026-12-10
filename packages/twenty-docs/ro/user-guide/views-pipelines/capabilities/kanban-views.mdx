@@ -7,31 +7,31 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Despre vizualizările Kanban
+## Despre vizualizările Kanban {#about-kanban-views}
 
 Vizualizările Kanban cartografiază vizual fluxurile de proces, unde fiecare coloană reprezintă o etapă distinctă și fiecare card reprezintă o înregistrare.
 
-## Mută Carduri între Etape
+## Mută Carduri între Etape {#move-cards-between-stages}
 
 Poți muta fiecare card între etape pe măsură ce trece prin fluxul tău de lucru, făcând clic pe card și ținând cont, apoi glisându-l până la etapa următoare.
 
 <VimeoEmbed videoId="927888627" title="Demonstrație video" />
 
-## Adăugați și ștergeți etape
+## Adăugați și ștergeți etape {#add-and-delete-stages}
 
 Puteți adapta fluxul de lucru pentru a se potrivi nevoilor dvs. folosind etape, fiecare reprezentând o valoare într-un câmp selectat:
 
-### Adaugă Etape
+### Adaugă Etape {#add-stages}
 
 Pentru a adăuga o etapă, accesați setările câmpului selectând navigând la Setări > Modelul de date, selectarea obiectului și apoi selectarea câmpului de care depinde panoul Kanban.
 
 <VimeoEmbed videoId="927890428" title="Demonstrație video" />
 
-### Elimină Etape
+### Elimină Etape {#remove-stages}
 
 Pentru a elimina o etapă, apăsați pe numele scenei sau pe pictograma `ounc` și faceți clic pe `Edit` pentru a deschide setările câmpului Selectați (acest lucru necesită permisiunea **Modelul de date**). Apoi deschideți meniul lângă etapa relevantă și faceți clic pe **Opțiuni de eliminare**.
 
-## Afișare câmpuri
+## Afișare câmpuri {#display-fields}
 
 Poți configura panoul Kanban pentru a afișa unele câmpuri și a ascunde altele. Pentru a afișa sau ascunde un câmp, faceți clic pe **Opțiuni** din dreapta sus, apoi pe **Câmpuri** pentru a aduce lista de opțiuni și faceți clic pe pictograma de ochi de lângă câmp pentru a o afișa sau ascunde.
 
@@ -39,7 +39,7 @@ Poți, de asemenea, să rearanjezi ordinea câmpurilor ținând apăsat numele c
 
 <img src="/images/user-guide/kanban-views/filter.png" style={{width:'100%'}} />
 
-## Vizualizare compactă
+## Vizualizare compactă {#compact-view}
 
 Puteți ascunde toate câmpurile și obține o imagine de ansamblu a tuturor înregistrărilor dintr-o privire. Pentru activare:
 
@@ -48,11 +48,11 @@ Puteți ascunde toate câmpurile și obține o imagine de ansamblu a tuturor în
 
 <img src="/images/user-guide/kanban-views/compact-view.png" style={{width:'100%'}} />
 
-## Agregări pe coloană
+## Agregări pe coloană {#column-aggregations}
 
 Fiecare coloană dintr-o vizualizare Kanban poate afișa valori agregate în partea de sus, ajutându-vă să înțelegeți datele dintr-o privire.
 
-### Agregări disponibile
+### Agregări disponibile {#available-aggregations}
 
 | Agregare                                                              | Descriere                                                                         |
 | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
@@ -66,7 +66,7 @@ Fiecare coloană dintr-o vizualizare Kanban poate afișa valori agregate în par
 | **Data anterioară**, **Ultima dată**                                  | Prima sau ultima valoare a unui câmp dată                                         |
 | **Numărați adevărat**, **Numărați falși**                             | Numărul de înregistrări unde un câmp adevărat/False este adevărat sau fals        |
 
-### Configurarea agregărilor
+### Configurarea agregărilor {#configuring-aggregations}
 
 1. Faceți clic pe numărul afișat lângă valoarea etapei, în partea de sus a unei coloane
 2. Selectați tipul de agregare
@@ -74,7 +74,7 @@ Fiecare coloană dintr-o vizualizare Kanban poate afișa valori agregate în par
 
 **Exemplu:** Afișați valoarea totală a tranzacțiilor pe etapă prin agregarea câmpului Sumă cu operația Sumă.
 
-## Când să utilizați vizualizările Kanban
+## Când să utilizați vizualizările Kanban {#when-to-use-kanban-views}
 
 Vizualizările Kanban sunt ideale pentru:
 
@@ -83,21 +83,21 @@ Vizualizările Kanban sunt ideale pentru:
 * **Recrutare**: Urmăriți candidații prin etapele de angajare
 * **Orice proces etapizat**: Vizualizați orice flux de lucru cu etape definite
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
-### Organizați-vă etapele
+### Organizați-vă etapele {#organize-your-stages}
 
 * **Limitați etapele**: 5-7 etape sunt ideale pentru vizibilitate
 * **Denumire clară**: Folosiți denumiri de etape descriptive
 * **Ordine logică**: Aranjați etapele în ordinea procesului
 
-### Optimizați afișarea cardurilor
+### Optimizați afișarea cardurilor {#optimize-card-display}
 
 * **Afișați câmpurile cheie**: Afișați doar cele mai importante informații
 * **Utilizați vizualizarea compactă**: Pentru prezentări generale la nivel înalt
 * **Coduri de culoare**: Folosiți culorile etapelor pentru a identifica rapid starea
 
-### Mențineți calitatea datelor
+### Mențineți calitatea datelor {#maintain-data-quality}
 
 * **Actualizați regulat**: Mențineți cardurile în mișcare prin etape
 * **Arhivați elementele finalizate**: Mutați elementele închise în afara vizualizării active

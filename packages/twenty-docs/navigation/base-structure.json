@@ -240,7 +240,8 @@
               "label": "How-Tos",
               "pages": [
                 "user-guide/ai/how-tos/ai-faq",
-                "user-guide/ai/how-tos/inbox-notifications"
+                "user-guide/ai/how-tos/inbox-notifications",
+                "user-guide/ai/how-tos/use-twenty-in-slack"
               ]
             }
           ]
@@ -588,6 +589,7 @@
                     "ui/primitives/input/field",
                     "ui/primitives/input/input",
                     "ui/primitives/input/input-group",
+                    "ui/primitives/input/chips-combobox",
                     "ui/primitives/input/number-field",
                     "ui/primitives/input/textarea",
                     "ui/primitives/input/checkbox",
@@ -649,13 +651,16 @@
                   "key": "uiComponentsDataDisplay",
                   "label": "Data display",
                   "pages": [
-                    "ui/components/data-display/assistant-avatar",
+                    "ui/components/data-display/auto-link-text",
                     "ui/components/data-display/avatar-group",
+                    "ui/components/data-display/boolean-value",
+                    "ui/components/data-display/chip-link",
                     "ui/components/data-display/command-block",
                     "ui/components/data-display/details-row",
                     "ui/components/data-display/json-tree",
                     "ui/components/data-display/metric-row",
                     "ui/components/data-display/stack-icon",
+                    "ui/components/data-display/text-link",
                     "ui/components/data-display/tinted-icon-tile"
                   ]
                 },
@@ -663,6 +668,7 @@
                   "key": "uiComponentsFeedback",
                   "label": "Feedback",
                   "pages": [
+                    "ui/components/feedback/approval-card",
                     "ui/components/feedback/callout",
                     "ui/components/feedback/inline-banner",
                     "ui/components/feedback/toast"
@@ -711,9 +717,23 @@
                   "pages": ["ui/components/settings/settings-row"]
                 },
                 {
+                  "key": "uiComponentsAssistantAvatar",
+                  "label": "Assistant avatar",
+                  "pages": ["ui/components/assistant-avatar/assistant-avatar"]
+                },
+                {
                   "key": "uiComponentsCodeEditor",
                   "label": "Code editor",
                   "pages": ["ui/components/code-editor/code-editor"]
+                },
+                {
+                  "key": "uiComponentsCharts",
+                  "label": "Charts",
+                  "pages": [
+                    "ui/components/charts/bar-chart",
+                    "ui/components/charts/line-chart",
+                    "ui/components/charts/pie-chart"
+                  ]
                 }
               ]
             }

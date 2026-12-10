@@ -70,6 +70,7 @@ export const createStandardViewFieldGroupFlatMetadata = <
     name,
     position,
     isVisible,
+    isCollapsedByDefault: false,
     isSystemSideEffect: true,
     overrides: null,
     createdAt: now,

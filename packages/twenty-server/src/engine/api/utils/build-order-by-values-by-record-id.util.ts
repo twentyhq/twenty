@@ -5,7 +5,7 @@ import { computeOrderByLeafColumn } from 'src/engine/api/utils/compute-order-by-
 import {
   checkIfLeafCanCarryCursorValue,
   type OrderByLeaf,
-} from 'src/engine/api/utils/resolve-order-by-leaves.utils';
+} from 'src/engine/api/utils/resolve-order-by-leaves.util';
 
 export type OrderByValuesByRecordId = Record<string, Record<string, unknown>>;
 

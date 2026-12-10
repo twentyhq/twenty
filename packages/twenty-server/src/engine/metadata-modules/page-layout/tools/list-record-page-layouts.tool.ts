@@ -4,7 +4,7 @@ import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type PageLayoutWidgetDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto';
-import { getPageLayoutWidgetLayout } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout.util';
+import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
@@ -149,10 +149,10 @@ export class ListRecordPageLayoutsTool extends BaseTool<
                         title: widget.title,
                         type: widget.type,
                         position: widget.position,
-                        layout: getPageLayoutWidgetLayout({
-                          flatWidget: widget,
+                        layout: getPageLayoutWidgetLayoutAndView({
+                          configuration: widget.configuration,
                           flatViewMaps,
-                        }),
+                        }).layout,
                         fieldName: getWidgetFieldName({
                           widget,
                           flatFieldMetadataMaps,

@@ -4,6 +4,7 @@ import {
   RestrictToHorizontalAxis,
   RestrictToVerticalAxis,
 } from '@dnd-kit/abstract/modifiers';
+import { useDragOperation } from '@dnd-kit/react';
 import { type UseSortableInput, useSortable } from '@dnd-kit/react/sortable';
 import { styled } from '@linaria/react';
 import { type ReactNode, useCallback, useState } from 'react';
@@ -24,6 +25,11 @@ const SORTABLE_TRANSITION = {
   duration: 180,
   easing: 'cubic-bezier(0.2, 0, 0, 1)',
   idle: true,
+};
+
+const SORTABLE_DRAG_SOURCE_TRANSITION = {
+  duration: 0,
+  idle: false,
 };
 
 const StyledSortableRoot = styled.div<{
@@ -94,6 +100,12 @@ export const DragDropItemSortableCell = ({
   orientation,
   type,
 }: DragDropItemSortableCellProps) => {
+  const dragOperation = useDragOperation();
+  const dragSourceTransition =
+    !hasTransition && dragOperation.source?.id === id
+      ? SORTABLE_DRAG_SOURCE_TRANSITION
+      : null;
+
   const { handleRef, ref, isDragging, isDragSource } = useSortable({
     id,
     index,
@@ -110,7 +122,7 @@ export const DragDropItemSortableCell = ({
       ...(isDefined(orientation) ? { orientation } : {}),
     },
     disabled,
-    transition: hasTransition ? SORTABLE_TRANSITION : null,
+    transition: hasTransition ? SORTABLE_TRANSITION : dragSourceTransition,
     plugins: DND_KIT_PLUGINS_WITHOUT_OPTIMISTIC,
     modifiers: [
       ...(restrictMovementTo === 'x' ? [RestrictToHorizontalAxis] : []),

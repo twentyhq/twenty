@@ -531,19 +531,20 @@ export default defineFrontComponent({
 
 Available hooks:
 
-| Hook                                          | Returns                                          | Description                                                                                                      |
-| --------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `useUserId()`                                 | `string` or `null`                               | The current user's ID                                                                                            |
-| `useSelectedRecordIds()`                      | `string[]`                                       | All selected record IDs (empty array if none selected)                                                           |
-| `useSelectedRecordsFilter()`                  | `RecordGqlOperationFilter` or `null`             | Filter matching exactly the selected records, including under Select all                                         |
-| `useSelectedObjectMetadata()`                 | `FrontComponentSelectedObjectMetadata` or `null` | The object metadata associated with this front component's record context                                        |
-| `useRecordId()`                               | `string` or `null`                               | **Deprecated.** Use `useSelectedRecordIds()` instead                                                             |
-| `useFrontComponentId()`                       | `string`                                         | This component instance's ID                                                                                     |
-| `useTimelineActivityId()`                     | `string` or `null`                               | The current timeline activity ID when rendering a custom timeline row                                            |
-| `useColorScheme()`                            | `'light'` or `'dark'`                            | The host UI's active color scheme (`System` is already resolved)                                                 |
-| `useLocation()`                               | `FrontComponentLocation` or `null`               | The host route's pathname, query string, and hash, plus the host app's origin                                    |
-| `useToolCall()`                               | `FrontComponentToolCall` or `null`               | The AI tool call this component is rendering, when it was surfaced from a logic function's `toolTriggerSettings` |
-| `useFrontComponentExecutionContext(selector)` | varies                                           | Access the full execution context with a selector function                                                       |
+| Hook                                          | Returns                                           | Description                                                                                                                  |
+| --------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `useUserId()`                                 | `string` or `null`                                | The current user's ID                                                                                                        |
+| `useSelectedRecordIds()`                      | `string[]`                                        | All selected record IDs (empty array if none selected)                                                                       |
+| `useSelectedRecordsFilter()`                  | `RecordGqlOperationFilter` or `null`              | Filter matching exactly the selected records, including under Select all                                                     |
+| `useSelectedObjectMetadata()`                 | `FrontComponentSelectedObjectMetadata` or `null`  | The object metadata associated with this front component's record context                                                    |
+| `useRecordId()`                               | `string` or `null`                                | **Deprecated.** Use `useSelectedRecordIds()` instead                                                                         |
+| `useFrontComponentId()`                       | `string`                                          | This component instance's ID                                                                                                 |
+| `useTimelineActivityId()`                     | `string` or `null`                                | The current timeline activity ID when rendering a custom timeline row                                                        |
+| `useColorScheme()`                            | `'light'` or `'dark'`                             | The host UI's active color scheme (`System` is already resolved)                                                             |
+| `useLocation()`                               | `FrontComponentLocation` or `null`                | The host route's pathname, query string, and hash, plus the host app's origin                                                |
+| `useToolCall()`                               | `FrontComponentToolCall` or `null`                | The AI tool call this component is rendering, when it was surfaced from a logic function's `toolTriggerSettings`             |
+| `useToolCallApproval()`                       | `{ approve, reject, canAnswer, pendingDecision }` | Answers the approval that the component's card asks for. See [approval cards](/developers/extend/apps/logic/logic-functions) |
+| `useFrontComponentExecutionContext(selector)` | varies                                            | Access the full execution context with a selector function                                                                   |
 
 ### Object metadata
 
@@ -710,7 +711,6 @@ Front components can trigger navigation, modals, and notifications using functio
 | `enqueueSnackbar(params)`                          | Show a toast notification                                                                                                                                                                    |
 | `unmountFrontComponent()`                          | Unmount the component                                                                                                                                                                        |
 | `updateProgress(progress)`                         | Update a progress indicator                                                                                                                                                                  |
-| `setToolCallArguments(arguments)`                  | In a tool's approval card, replace the arguments that **Approve** submits. Ignored outside a pending approval                                                                                |
 | `uploadFile(file, { fieldMetadataId, fileName? })` | Upload a `Blob` into a FILES field; resolves to `{ status: 'uploaded', file: { fileId, path, url, size, mimeType } }` or `{ status: 'failed', reason: 'invalid-params' \| 'upload-failed' }` |
 
 Use `openCommandConfirmationModal` from `twenty-sdk/front-component` for dialogs. It accepts structured title, subtitle and button options, and resolves to `'confirm'` or `'cancel'`. Twenty owns the modal, focus management, dismissal and page scrolling. Front components must not render `Dialog`, `AlertDialog`, native `dialog` elements or native browser popovers directly. Supplying a local portal container does not make direct app-owned modality supported.

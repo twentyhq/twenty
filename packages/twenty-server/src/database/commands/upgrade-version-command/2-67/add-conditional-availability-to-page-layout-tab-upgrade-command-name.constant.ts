@@ -1,0 +1,2 @@
+export const ADD_CONDITIONAL_AVAILABILITY_TO_PAGE_LAYOUT_TAB_UPGRADE_COMMAND_NAME =
+  '2.67.0_AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand_1796244922739';

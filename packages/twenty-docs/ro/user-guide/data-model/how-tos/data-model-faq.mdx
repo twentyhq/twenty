@@ -5,7 +5,7 @@ description: Întrebări frecvente despre modelul de date al Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Gestionarea obiectelor
+## Gestionarea obiectelor {#object-management}
 
 <AccordionGroup>
 <Accordion title="Pot să șterg un obiect personalizat?">
@@ -29,7 +29,7 @@ Da, poți schimba pictograma atât pentru obiectele standard, cât și pentru ce
 </Accordion>
 
 <Accordion title="Pot să rearanjez obiectele în bara laterală?">
-Da. Cu permisiunea **Aspecte**, intrați în modul de personalizare a barei laterale pentru a glisa și fixa elemente în secțiunea **Spațiu de lucru**. Această ordine este partajată în întregul spațiu de lucru. Elementele din **Favorite** sunt personale pentru fiecare utilizator și pot fi rearanjate fără a intra în modul de personalizare. Consultați [ghidul barei laterale](/ro/user-guide/layout/capabilities/navigation).
+Da. Cu permisiunea **Layouts**, intrați în modul de personalizare a barei laterale pentru a glisa și plasa elemente. Această ordine este partajată în întregul spațiu de lucru. Elementele din **Favorite** sunt personale pentru fiecare utilizator și pot fi rearanjate fără a intra în modul de personalizare. Consultați [ghidul barei laterale](/ro/user-guide/layout/capabilities/navigation).
 </Accordion>
 
 <Accordion title="Pot să ascund obiectele din bara laterală?">
@@ -37,7 +37,7 @@ Puteți ascunde din bara laterală obiectele pe care nu le utilizați fără a l
 </Accordion>
 </AccordionGroup>
 
-## Capabilitățile câmpurilor
+## Capabilitățile câmpurilor {#field-capabilities}
 
 <AccordionGroup>
 <Accordion title="Pot să schimb tipul unui câmp după creare?">
@@ -74,11 +74,15 @@ Nu există comutator obligatoriu pe câmpuri. În planul organizației, adăuga�
 </Accordion>
 
 <Accordion title="Pot să creez câmpuri cu formule?">
-Câmpurile de formulă vin în **H2 2026**. Între timp, poți folosi fluxuri de lucru pentru a calcula și actualiza automat valorile câmpurilor.
+Da. Câmpurile de formulă sunt o funcționalitate cu Acces timpuriu: activează **Câmpuri de formulă** în **Setări → Comunitate → Funcționalități** (consultă [Setări comunitate](/ro/user-guide/settings/capabilities/community-settings)). Apoi, deschide setările unui câmp Text, Număr, Adevărat/Fals, Dată, Dată și oră, Selectare, Evaluare sau Monedă și scrie o expresie în secțiunea sa **Formulă**. Câmpul își calculează valoarea din alte câmpuri din înregistrare și din înregistrările asociate acesteia.
+
+Pentru logică pe care o formulă nu o poate exprima, poți în continuare să [folosești fluxuri de lucru](/ro/user-guide/workflows/how-tos/crm-automations/formula-fields) pentru a calcula și actualiza valorile câmpurilor.
 </Accordion>
 
 <Accordion title="Pot să am câmpuri imbricate în obiectele mele?">
-Câmpurile imbricate vin în **H2 2026**. În prezent, poți folosi fluxuri de lucru pentru a prelua valorile câmpurilor din obiectele înrudite. De exemplu, pentru a afișa industria unei companii pe un document despre o Persoană, creează un câmp personalizat la Persoane și folosește un flux de lucru pentru a sincroniza valoarea.
+Pentru a afișa o valoare dintr-o înregistrare asociată, folosește **Coloane rezumat**, o funcționalitate cu Acces timpuriu pe care o poți activa în **Setări → Comunitate → Funcționalități** (consultă [Setări comunitate](/ro/user-guide/settings/capabilities/community-settings)). Coloanele rezumat adaugă coloane în tabel care afișează un câmp dintr-o înregistrare asociată sau numără, însumează ori listează înregistrările asociate. Un câmp de formulă poate citi și câmpurile înregistrărilor asociate.
+
+Pentru a stoca valoarea în înregistrarea însăși, creează un câmp personalizat și folosește un flux de lucru pentru a o sincroniza. De exemplu, pentru a păstra industria unei companii într-o înregistrare Persoană, creează un câmp personalizat în Persoane și copiază valoarea cu un flux de lucru.
 </Accordion>
 
 <Accordion title="Pot să rearanjez câmpurile din obiecte?">
@@ -86,7 +90,7 @@ Da, mergi la Setări → Model de date → obiect la alegere → Layout şi apas
 </Accordion>
 </AccordionGroup>
 
-## Relații
+## Relații {#relations}
 
 <AccordionGroup>
 <Accordion title="Pot să am o relație care indică către același obiect?">
@@ -122,7 +126,7 @@ Deși sunt posibile tehnic, relațiile circulare (A → B → C → A) ar trebui
 </Accordion>
 </AccordionGroup>
 
-## Acces și permisiuni
+## Acces și permisiuni {#access-and-permissions}
 
 <AccordionGroup>
 <Accordion title="Unde pot vedea și edita modelul de date?">
@@ -134,7 +138,7 @@ Necesită permisiunea **Modelului de date** pe rolul tău. Contactează-ți admi
 </Accordion>
 </AccordionGroup>
 
-## Gestionarea datelor
+## Gestionarea datelor {#data-management}
 
 <AccordionGroup>
 <Accordion title="Există o limită pentru câte înregistrări pot avea?">
@@ -154,7 +158,7 @@ Numărul maxim de câmpuri pe care un singur obiect poate să le aibă este de 1
 </Accordion>
 </AccordionGroup>
 
-## Ai nevoie de mai mult ajutor?
+## Ai nevoie de mai mult ajutor? {#need-more-help}
 
 Consultă [Serviciile noastre de implementare](/ro/user-guide/getting-started/capabilities/implementation-services) pentru ajutor cu proiectarea complexă a modelului de date.
 

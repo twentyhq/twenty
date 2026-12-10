@@ -25,6 +25,7 @@ describe('getResolverArgs', () => {
         isNullable: true,
         isArray: true,
       },
+      viewId: { type: UUIDScalarType, isNullable: true },
       offset: { type: GraphQLInt, isNullable: true },
     },
     findOne: {

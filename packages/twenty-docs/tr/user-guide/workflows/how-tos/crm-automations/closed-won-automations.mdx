@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Bir anlaşma kapandığında birden çok şeyin olması gerekir: şirket durumunu güncelleyin, ekip üyelerini bilgilendirin, müşteri işe alıştırma görevleri oluşturun. Bunların tümünü tek bir iş akışıyla otomatikleştirin.
 
-## Sorun
+## Sorun {#the-problem}
 
 Bir fırsat "Closed Won" aşamasına geçtiğinde:
 
@@ -18,30 +18,30 @@ Bir fırsat "Closed Won" aşamasına geçtiğinde:
 
 Bunu elle yapmak zaman alıcıdır ve hataya açıktır.
 
-## Çözüm
+## Çözüm {#the-solution}
 
 Kazanım sonrası tüm faaliyetleri otomatik olarak yöneten bir iş akışı oluşturun.
 
-## Tam İş Akışı Kurulumu
+## Tam İş Akışı Kurulumu {#complete-workflow-setup}
 
-### Adım 1: İş akışını oluşturun
+### Adım 1: İş akışını oluşturun {#step-1-create-the-workflow}
 
 1. **Ayarlar → İş Akışları** bölümüne gidin
 2. **+ Yeni İş Akışı**'na tıklayın
 3. Adını "Deal Won - Post-Win Automation" olarak verin
 
-### Adım 2: Tetikleyiciyi yapılandırın
+### Adım 2: Tetikleyiciyi yapılandırın {#step-2-configure-the-trigger}
 
 1. **Kayıt Güncellendi**'yi seçin
 2. **Fırsatlar**'ı seçin
 3. "Fields to monitor" altında, **Stage**'i seçin
 
-### Adım 3: Aşama Filtresi ekleyin
+### Adım 3: Aşama Filtresi ekleyin {#step-3-add-stage-filter}
 
 1. **Filtre** eylemi ekleyin
 2. Koşul: `{{trigger.object.stage}}` "Closed Won" değerine eşittir
 
-### Adım 4: Şirket Türünü Güncelleyin
+### Adım 4: Şirket Türünü Güncelleyin {#step-4-update-company-type}
 
 1. **Kayıt Güncelle** eylemini ekleyin
 2. Alanı Yapılandır:
@@ -54,7 +54,7 @@ Kazanım sonrası tüm faaliyetleri otomatik olarak yöneten bir iş akışı ol
 | **İlk Anlaşma Tarihi** | `{{trigger.object.closedAt}}`   |
 | **Hesap Sahibi**       | `{{trigger.object.owner.id}}`   |
 
-### Adım 5: Onboarding Görevi Oluşturun
+### Adım 5: Onboarding Görevi Oluşturun {#step-5-create-onboarding-task}
 
 1. **Kayıt Oluştur** eylemini ekleyin
 2. Alanı Yapılandır:
@@ -70,7 +70,7 @@ Kazanım sonrası tüm faaliyetleri otomatik olarak yöneten bir iş akışı ol
 | **İlgili Fırsat** | `{{trigger.object.id}}`                                                                                       |
 | **Açıklama**      | `{{trigger.object.company.name}} için yeni müşteri uyumlandırması. Anlaşma değeri: {{trigger.object.amount}}` |
 
-### Adım 6: Müşteri Başarı Ekibini Bilgilendirin
+### Adım 6: Müşteri Başarı Ekibini Bilgilendirin {#step-6-notify-customer-success}
 
 1. **E-posta Gönder** eylemini ekleyin
 2. Alanı Yapılandır:
@@ -99,7 +99,7 @@ An onboarding task has been created automatically.
 Let's give them a great start!
 ```
 
-### Adım 7: Satış temsilcisine onay gönderin
+### Adım 7: Satış temsilcisine onay gönderin {#step-7-confirm-to-sales-rep}
 
 1. Bir tane daha **E-posta Gönder** eylemi ekleyin
 2. Alanı Yapılandır:
@@ -110,7 +110,7 @@ Let's give them a great start!
 | **Konu**  | `✅ Anlaşma Kapandı: {{trigger.object.name}}`                                                        |
 | **Gövde** | Tebrikler! Anlaşmanız işleme alındı. Müşteri başarı ekibi bilgilendirildi ve onboarding başlatıldı. |
 
-### Adım 8: Test Edin ve Etkinleştirin
+### Adım 8: Test Edin ve Etkinleştirin {#step-8-test-and-activate}
 
 1. Bir test fırsatını "Closed Won" aşamasına taşıyarak test edin
 2. Doğrula:
@@ -120,21 +120,21 @@ Let's give them a great start!
    * Satış temsilcisi onayı aldı
 3. Hazır olduğunuzda etkinleştirin
 
-## Closed Lost'u Yönetme
+## Closed Lost'u Yönetme {#handling-closed-lost}
 
 Kaybedilen anlaşmalar için benzer bir iş akışı oluşturun:
 
-### Tetikleyici
+### Tetikleyici {#trigger}
 
 * Kayıt Güncellendi (Fırsatlar, Aşama = "Closed Lost")
 
-### Eylemler
+### Eylemler {#actions}
 
 1. **Kayıt Oluştur**: "Lost Deal Analysis" için görev
 2. **Kayıt Güncelle**: Şirket kaydına kaybetme nedenini ekleyin
 3. **E-posta Gönder**: Kaybedilen anlaşmayı yöneticiye bildirin
 
-## Gelişmiş: Çok Aşamalı Onboarding
+## Gelişmiş: Çok Aşamalı Onboarding {#advanced-multi-step-onboarding}
 
 Karmaşık onboarding için birden fazla görev oluşturun:
 
@@ -153,13 +153,13 @@ export const main = async (params) => {
 
 Diziden her bir görevi oluşturmak için **Iterator** kullanın.
 
-## Özelleştirme Fikirleri
+## Özelleştirme Fikirleri {#customization-ideas}
 
-### Diğer araçlarınızı güncel tutun
+### Diğer araçlarınızı güncel tutun {#keep-your-other-tools-up-to-date}
 
 * Faturalama sisteminde bir **HTTP Request** ile müşteri oluşturun
 
-### Koşullu Eylemler
+### Koşullu Eylemler {#conditional-actions}
 
 **Filtre** eylemlerini şunlar için kullanın:
 
@@ -167,7 +167,7 @@ Diziden her bir görevi oluşturmak için **Iterator** kullanın.
 * Bölgeye göre farklı atanan kişiler
 * Küçük anlaşmalar için bildirimleri atlayın
 
-### Anlaşma Ayrıntılarını Dahil Edin
+### Anlaşma Ayrıntılarını Dahil Edin {#include-deal-details}
 
 Biçimlendirmek için **Kod** eylemini kullanın:
 
@@ -175,7 +175,7 @@ Biçimlendirmek için **Kod** eylemini kullanın:
 * CS ekibi için devir notları
 * Özel onboarding kontrol listeleri
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışı Eylemleri](/tr/user-guide/workflows/capabilities/workflow-actions)
 * [İş Akışlarından E-posta Gönderme](/tr/user-guide/workflows/capabilities/send-emails-from-workflows)

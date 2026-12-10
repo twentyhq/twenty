@@ -5,6 +5,7 @@ import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
+import { FILTER_RANGE_HINT } from 'src/engine/core-modules/record-crud/constants/filter-range-hint.constant';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 
 import { validateAndTransformValueOrThrow } from './validate-and-transform-value-or-throw.util';
@@ -29,7 +30,7 @@ export const validateAndTransformOperatorAndValue = (
 
   if (entries.length !== 1) {
     throw new CommonQueryRunnerException(
-      `Filter for field "${fieldName}" must have exactly one operator`,
+      `Filter for field "${fieldName}" must have exactly one operator. ${FILTER_RANGE_HINT}`,
       CommonQueryRunnerExceptionCode.INVALID_ARGS_FILTER,
       {
         userFriendlyMessage: msg`Invalid filter: exactly one operator per field is required`,

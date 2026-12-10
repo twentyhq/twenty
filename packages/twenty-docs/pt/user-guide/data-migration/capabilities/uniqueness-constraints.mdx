@@ -5,11 +5,11 @@ description: Como o Twenty impõe a unicidade dos dados durante a importação.
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Visão geral
+## Visão geral {#overview}
 
 O Twenty impõe unicidade em determinados campos para evitar registos duplicados e garantir a integridade dos dados. Compreender estas restrições é essencial para importações bem-sucedidas.
 
-## Campos Únicos por Predefinição
+## Campos Únicos por Predefinição {#default-unique-fields}
 
 | Objeto                     | Campos Únicos                  |
 | -------------------------- | ------------------------------ |
@@ -19,7 +19,7 @@ O Twenty impõe unicidade em determinados campos para evitar registos duplicados
 
 <Note>O campo `id` é o identificador interno do Twenty, gerado automaticamente para cada registo. Utiliza o formato UUID (por exemplo, `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-## Campos Únicos Personalizados
+## Campos Únicos Personalizados {#custom-unique-fields}
 
 Pode definir campos únicos adicionais em **Definições → Modelo de Dados**:
 
@@ -28,7 +28,7 @@ Pode definir campos únicos adicionais em **Definições → Modelo de Dados**:
 3. Clique num campo
 4. Ative **Único** nas definições do campo
 
-### Casos de Utilização para Campos Únicos Personalizados
+### Casos de Utilização para Campos Únicos Personalizados {#use-cases-for-custom-unique-fields}
 
 * **IDs externos**: Guardar IDs de outros sistemas (Salesforce ID, HubSpot ID)
 * **Identificadores empresariais**: Números de colaborador, códigos de cliente
@@ -36,18 +36,18 @@ Pode definir campos únicos adicionais em **Definições → Modelo de Dados**:
 
 <Note>O nome do campo `id` é reservado para o ID interno do Twenty. Utilize um nome diferente, como `externalId` ou `legacyId`, para identificadores externos.</Note>
 
-## Comportamento da Importação
+## Comportamento da Importação {#import-behavior}
 
-### Criação de Novos Registos
+### Criação de Novos Registos {#creating-new-records}
 
 Se o valor de um campo único não existir, é criado um novo registo.
 
-### Atualização de Registos Existentes
+### Atualização de Registos Existentes {#updating-existing-records}
 
 Se o valor de um campo único corresponder a um registo existente, esse registo é **atualizado** com os novos dados.
 <Warning>Para **atualizar registos existentes**, recomenda-se **corresponder apenas a um campo único**.</Warning>
 
-### Registos Eliminados Logicamente
+### Registos Eliminados Logicamente {#soft-deleted-records}
 
 <Warning>
 **Os registos eliminados contam para a unicidade.**
@@ -55,7 +55,7 @@ Se o valor de um campo único corresponder a um registo existente, esse registo 
 Registos eliminados logicamente (visíveis em Menu de Comandos → Ver registos eliminados) são incluídos nas verificações de unicidade. Se importar um registo com o mesmo valor único que um registo eliminado, o registo eliminado será **restaurado** com os novos dados.
 </Warning>
 
-## Deteção de Duplicados Durante a Importação
+## Deteção de Duplicados Durante a Importação {#duplicate-detection-during-import}
 
 Durante a fase de validação:
 
@@ -64,7 +64,7 @@ Durante a fase de validação:
 
 <VimeoEmbed videoId="1145246326" title="Demonstração em vídeo" />
 
-## Melhores Práticas
+## Melhores Práticas {#best-practices}
 
 1. **Remova os duplicados** do seu ficheiro antes de importar
 2. **Verifique se existem registos** no Twenty antes de importar

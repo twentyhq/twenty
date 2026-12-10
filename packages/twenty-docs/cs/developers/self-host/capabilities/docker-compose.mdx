@@ -6,7 +6,7 @@ title: Docker Compose
 Docker kontejnery jsou určeny pro produkční provoz nebo vlastní hostování. Pro přispívání se podívejte na [Lokální nastavení](/cs/developers/contribute/capabilities/local-setup).
 </Warning>
 
-## Přehled
+## Přehled {#overview}
 
 Tato příručka poskytuje podrobný návod k instalaci a konfiguraci aplikace Twenty pomocí Docker Compose. Cílem je zjednodušit proces a zabránit běžným úskalím, která by mohla narušit vaše nastavení.
 
@@ -14,12 +14,12 @@ Tato příručka poskytuje podrobný návod k instalaci a konfiguraci aplikace T
 
 Viz [Nastavení proměnných prostředí](/cs/developers/self-host/capabilities/setup) pro pokročilou konfiguraci. Všechny proměnné prostředí musí být deklarovány v souboru `docker-compose.yml` na úrovni serveru a/nebo pracovníka, v závislosti na proměnné.
 
-## Systémové Požadavky
+## Systémové Požadavky {#system-requirements}
 
 * RAM: Ujistěte se, že vaše prostředí má alespoň 2GB RAM. Nedostatek paměti může způsobit zhroucení procesů.
 * Docker & Docker Compose: Ujistěte se, že obě jsou nainstalovány a aktuální.
 
-## Možnost 1: Jednořádkový skript
+## Možnost 1: Jednořádkový skript {#option-1-one-line-script}
 
 Nainstalujte nejnovější stabilní verzi Twenty jedním příkazem:
 
@@ -36,11 +36,11 @@ VERSION=vx.y.z BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.
 * Nahraďte x.y.z požadovaným číslem verze.
 * Nahraďte branch-name názvem větve, kterou chcete nainstalovat.
 
-## Možnost 2: Manuální kroky
+## Možnost 2: Manuální kroky {#option-2-manual-steps}
 
 Postupujte podle těchto kroků pro ruční nastavení.
 
-### Krok 1: Nastavení souboru Prostředí
+### Krok 1: Nastavení souboru Prostředí {#step-1-set-up-the-environment-file}
 
 1. **Vytvořte soubor .env**
 
@@ -78,7 +78,7 @@ Postupujte podle těchto kroků pro ruční nastavení.
    PG_DATABASE_PASSWORD=my_strong_password
    ```
 
-### Krok 2: Získání souboru Docker Compose
+### Krok 2: Získání souboru Docker Compose {#step-2-obtain-the-docker-compose-file}
 
 Stáhněte soubor `docker-compose.yml` do svého pracovního adresáře:
 
@@ -86,7 +86,7 @@ Stáhněte soubor `docker-compose.yml` do svého pracovního adresáře:
 curl -o docker-compose.yml https://raw.githubusercontent.com/twentyhq/twenty/refs/heads/main/packages/twenty-docker/docker-compose.yml
 ```
 
-### Krok 3: Spuštění aplikace
+### Krok 3: Spuštění aplikace {#step-3-launch-the-application}
 
 Spusťte Docker kontejnery:
 
@@ -94,7 +94,7 @@ Spusťte Docker kontejnery:
 docker compose up -d
 ```
 
-### Krok 4: Přístup k aplikaci
+### Krok 4: Přístup k aplikaci {#step-4-access-the-application}
 
 Pokud hostujete twentyCRM na svém vlastním počítači, otevřete svůj prohlížeč a přejděte na stránku [http://localhost:3000](http://localhost:3000).
 
@@ -104,13 +104,13 @@ Pokud to hostujete na serveru, zkontrolujte, že server běží a že je vše v 
 curl http://localhost:3000
 ```
 
-## Konfigurace
+## Konfigurace {#configuration}
 
-### Otevření Twenty pro Externí Přístup
+### Otevření Twenty pro Externí Přístup {#expose-twenty-to-external-access}
 
 Ve výchozím nastavení běží Twenty na `localhost` na portu `3000`. Uživatelské rozhraní určuje adresu API podle původu (origin) prohlížeče, takže se načte z libovolného názvu hostitele, který směřuje na kontejner — přesto však nastavte `SERVER_URL` na svou veřejnou adresu URL: server ji používá pro generované odkazy (e-maily, zpětná volání OAuth) a ke zjištění, zda se používá HTTPS, pro zabezpečené soubory cookie.
 
-#### Porozumění `SERVER_URL`
+#### Porozumění `SERVER_URL` {#understanding-server_url}
 
 * **Protokol:** Použijte `http` nebo `https` v závislosti na vašem nastavení.
   * Použijte `http` pokud nemáte nastavené SSL.
@@ -118,7 +118,7 @@ Ve výchozím nastavení běží Twenty na `localhost` na portu `3000`. Uživate
 * **Doména/IP:** Toto je doménové jméno nebo IP adresa, kde je vaše aplikace přístupná.
 * **Port:** Uveďte číslo portu, pokud nepoužíváte výchozí porty (`80` pro `http`, `443` pro `https`).
 
-### Požadavky na SSL
+### Požadavky na SSL {#ssl-requirements}
 
 SSL (HTTPS) je potřebné pro správné fungování některých funkcí prohlížeče. I když tyto funkce mohou fungovat během místního vývoje (protože prohlížeče zacházejí s localhost jinak), správná konfigurace SSL je nutná při hostování Twenty na běžné doméně.
 
@@ -126,7 +126,7 @@ Například rozhraní schránky může vyžadovat zabezpečený kontext - někte
 
 Důrazně doporučujeme nastavit Twenty za reverzní proxy se SSL ukončením pro optimální bezpečnost a funkčnost.
 
-#### Konfigurace `SERVER_URL`
+#### Konfigurace `SERVER_URL` {#configuring-server_url}
 
 1. **Určete svou přístupovou URL**
    * **Bez Reverzní Proxy (Přímý Přístup):**
@@ -181,7 +181,7 @@ Důrazně doporučujeme nastavit Twenty za reverzní proxy se SSL ukončením pr
    docker compose up -d
    ```
 
-#### Úvahy
+#### Úvahy {#considerations}
 
 * **Konfigurace reverzního proxy:**
 
@@ -195,7 +195,7 @@ Důrazně doporučujeme nastavit Twenty za reverzní proxy se SSL ukončením pr
 
   `SERVER_URL` musí odpovídat způsobu, jakým uživatelé přistupují k vaší aplikaci ve svých prohlížečích.
 
-#### Perzistence
+#### Perzistence {#persistence}
 
 * **Datové svazky:**
 
@@ -205,17 +205,17 @@ Důrazně doporučujeme nastavit Twenty za reverzní proxy se SSL ukončením pr
 
   Pokud nasazujete do bezstavového prostředí (např. některé cloudové služby), nakonfigurujte externí úložiště pro uchování dat.
 
-## Zálohování a obnovení
+## Zálohování a obnovení {#backup-and-restore}
 
 Pravidelné zálohy chrání vaše data v CRM před ztrátou.
 
-### Vytvořte zálohu databáze
+### Vytvořte zálohu databáze {#create-a-database-backup}
 
 ```bash
 docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).sql
 ```
 
-### Automatizujte denní zálohy
+### Automatizujte denní zálohy {#automate-daily-backups}
 
 Přidejte do svého crontabu (`crontab -e`):
 
@@ -223,7 +223,7 @@ Přidejte do svého crontabu (`crontab -e`):
 0 2 * * * docker exec twenty-postgres pg_dump -U postgres twenty > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
-### Obnovte ze zálohy
+### Obnovte ze zálohy {#restore-from-backup}
 
 1. Zastavte aplikaci:
 
@@ -243,18 +243,18 @@ docker exec -i twenty-postgres psql -U postgres twenty < backup_20240115.sql
 docker compose up -d
 ```
 
-### Osvědčené postupy pro zálohování
+### Osvědčené postupy pro zálohování {#backup-best-practices}
 
 * **Pravidelně testujte obnovy** — ověřte, že zálohy skutečně fungují
 * **Ukládejte zálohy mimo lokalitu** — použijte cloudové úložiště (S3, GCS, atd.)
 * **Šifrujte citlivá data** — chraňte zálohy šifrováním
 * **Uchovávejte více kopií** — mějte denní, týdenní a měsíční zálohy
 
-## Řešení potíží
+## Řešení potíží {#troubleshooting}
 
 Pokud narazíte na jakýkoli problém, zkontrolujte sekci [Řešení potíží](/cs/developers/self-host/capabilities/troubleshooting) pro možná řešení.
 
-## Spravovaný hosting
+## Spravovaný hosting {#managed-hosting}
 
 <Tip>
   Nechcete Twenty provozovat a spravovat sami? [Najděte si certifikovaného hostingového partnera Twenty](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-docker-compose), který pro vás zajistí nasazení, hosting a kompletní správu vaší instance od začátku do konce. *(Nebo kontaktujte náš tým: [contact@twenty.com](mailto:contact@twenty.com).)*

@@ -19,6 +19,9 @@ const RUN_ON_WORKSPACE_ARGUMENTS = {
 const EXCLUDE_DIRECT_MESSAGES_CLAUSE =
   ' and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
+const EXCLUDE_RULE_ACCESS_CLAUSE =
+  ' and not featureFlags.IS_AGENT_CHAT_RULE_ACCESS_ENABLED';
+
 const CHAT_COMMAND_MENU_ITEMS = [
   STANDARD_COMMAND_MENU_ITEMS.shareRecord,
   STANDARD_COMMAND_MENU_ITEMS.subscribeToAiChat,
@@ -26,10 +29,16 @@ const CHAT_COMMAND_MENU_ITEMS = [
 ].map(({ universalIdentifier, conditionalAvailabilityExpression }) => {
   assertIsDefinedOrThrow(conditionalAvailabilityExpression);
 
+  const expressionAfterCommand = conditionalAvailabilityExpression.replace(
+    EXCLUDE_RULE_ACCESS_CLAUSE,
+    '',
+  );
+
   return {
     universalIdentifier,
     currentExpression: conditionalAvailabilityExpression,
-    formerExpression: conditionalAvailabilityExpression.replace(
+    expressionAfterCommand,
+    formerExpression: expressionAfterCommand.replace(
       EXCLUDE_DIRECT_MESSAGES_CLAUSE,
       '',
     ),
@@ -95,9 +104,11 @@ describe('2-66 workspace command - hide chat share and subscribe on direct messa
 
     for (const {
       universalIdentifier,
-      currentExpression,
+      expressionAfterCommand,
     } of CHAT_COMMAND_MENU_ITEMS) {
-      expect(await readExpression(universalIdentifier)).toBe(currentExpression);
+      expect(await readExpression(universalIdentifier)).toBe(
+        expressionAfterCommand,
+      );
     }
   });
 

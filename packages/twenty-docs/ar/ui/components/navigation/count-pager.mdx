@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CountPagerReference from '/snippets/ui/generated/components/navigation/count-pager.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يجمع `CountPager` بين زري السابق والتالي ونص موضع ينسّقه المستدعي. استخدمه للتنقّل عبر مجموعة صغيرة، مثل عناصر المراجعة أو الطلبات.
 
 <StoryEmbed storyId="ui-components-countpager--display" title="مثال على عدّاد الصفحات" height={100} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -37,7 +37,7 @@ export const ReviewPager = () => {
 };
 ```
 
-## تنقّل متحكَّم به
+## تنقّل متحكَّم به {#controlled-navigation}
 
 وفّر `index` يبدأ من الصفر، و`count` الخاص بالمجموعة، و`onIndexChange`. يؤدي تفعيل زر متاح إلى طلب الفهرس المجاور. يحدّث تطبيقك الفهرس ويعرض المحتوى المقابل.
 
@@ -45,7 +45,7 @@ export const ReviewPager = () => {
 
 لا يؤدي تغيير الخصائص أبدًا إلى استدعاء `onIndexChange`. عندما تختفي العناصر أو تتغير المجموعة، يختار تطبيقك العنصر النشط التالي. يبقى تحميل البيانات، والهويات الثابتة للعناصر، والحفاظ على المسودات، وتنفيذ العنصر المعروض مسؤولية التطبيق.
 
-## نص الموضع وموضعه
+## نص الموضع وموضعه {#position-text-and-placement}
 
 `positionText` مطلوب ويبقى تحت تحكم التطبيق. نسّق الأرقام والوحدات والترجمات قبل تمريرها إلى عدّاد الصفحات. بالنسبة إلى مجموعة فارغة، وفّر قيمة ذات معنى مثل `No items`؛ لا ينشئ المكوّن تسمية لحالة فارغة.
 
@@ -74,7 +74,7 @@ export const RequestPager = () => {
 };
 ```
 
-## إمكانية الوصول والتركيب
+## إمكانية الوصول والتركيب {#accessibility-and-composition}
 
 يكون الجذر افتراضيًا مجموعة. وفّر اسمًا متاحًا سياقيًا باستخدام `aria-label` أو `aria-labelledby`، بالإضافة إلى `previousLabel` و`nextLabel` لزري الأيقونات. يستخدم نص الموضع منطقة مباشرة مهذبة بحيث يمكن الإعلان عن التغييرات دون نقل التركيز.
 
@@ -82,7 +82,7 @@ export const RequestPager = () => {
 
 تستهدف السمات الأصلية و`className` و`style` و`ref` الجذر. استخدم `render` لتركيب عنصر جذر مختلف مع الحفاظ على الخصائص وref المقدَّمين. أبقِ الأزرار ودلالات تفاعلها كما هي.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <CountPagerReference />
 

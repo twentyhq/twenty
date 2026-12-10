@@ -5,7 +5,7 @@ description: Twenty からデータをエクスポートするための完全な
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## 概要
+## 概要 {#overview}
 
 バックアップ、レポート作成、または移行のために、ワークスペースのデータを CSV にエクスポートします。
 
@@ -16,9 +16,9 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * **移行** — データを別のシステムに移す
 * **一括更新** — エクスポートして編集し、再インポートしてレコードを更新
 
-## 知っておくべきこと
+## 知っておくべきこと {#what-you-need-to-know}
 
-### エクスポートの制限
+### エクスポートの制限 {#export-limits}
 
 * 1 回のエクスポートにつき **最大 20,000 件のレコード**
 * **表示されている列**のみがエクスポートされます
@@ -26,11 +26,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <Note>大規模なエクスポート（20,000 件超）では、フィルターを使ってバッチに分けてエクスポートするか、[API](/ja/developers/extend/api) を使用してください。</Note>
 
-### 権限
+### 権限 {#permissions}
 
 データをエクスポートするには **"Export CSV"** 権限が必要です。 このオプションがない場合は、ワークスペース管理者に連絡してください。
 
-## ステップ 1：対象オブジェクトに移動
+## ステップ 1：対象オブジェクトに移動 {#step-1-navigate-to-the-object}
 
 エクスポートしたいオブジェクトに移動します：
 
@@ -39,17 +39,17 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * **Opportunities** — 商談
 * **カスタムオブジェクト** — 作成した任意のオブジェクト
 
-## ステップ 2：ビューを設定
+## ステップ 2：ビューを設定 {#step-2-configure-your-view}
 
 **重要:** エクスポートには現在のビューで表示されているもののみが含まれます。
 
-### 列の追加/削除
+### 列の追加/削除 {#add/remove-columns}
 
 1. **Options → Fields** をクリックします（または列の末尾の **+** をクリックします）
 2. エクスポートしたいフィールドにチェックを入れる
 3. 不要なフィールドのチェックを外す
 
-### レコードをフィルター（任意）
+### レコードをフィルター（任意） {#filter-records-optional}
 
 データの一部だけが必要な場合：
 
@@ -57,21 +57,21 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 2. フィルター条件を追加します（例："Created date > January 1, 2024"）
 3. 条件に一致するレコードのみがエクスポートされます
 
-### レコードを並べ替え（任意）
+### レコードを並べ替え（任意） {#sort-records-optional}
 
 1. 列ヘッダーをクリックして並べ替えます
 2. エクスポートは並べ替え順に従います
 
 <Note>**エクスポート専用のビューを作成しましょう。** エクスポート用に設定したビューを保存しておくと、毎回再設定する必要がありません。</Note>
 
-## ステップ 3：データをエクスポート
+## ステップ 3：データをエクスポート {#step-3-export-the-data}
 
 1. テーブル右上の **⋮** アイコンをクリックします
 2. **Export view** を選択します
 3. CSV ファイルの保存場所を選択します
 4. ダウンロードの完了を待ちます
 
-## エクスポートされる内容
+## エクスポートされる内容 {#what-gets-exported}
 
 | 含まれるもの            | 含まれないもの          |
 | ----------------- | ---------------- |
@@ -81,7 +81,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 | レコード ID           | 添付ファイル           |
 | リレーション ID         | 画像               |
 
-### リレーションフィールド
+### リレーションフィールド {#relation-fields}
 
 リレーション ID はリレーションシップの **"many" 側** でのみエクスポートされます：
 
@@ -90,9 +90,9 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 つまり、People のエクスポートを使用して再インポートすれば Company とのリンクを維持できますが、関係を再作成するには Companies の後に People を再インポートする必要があります。
 
-## 目的別のエクスポート
+## 目的別のエクスポート {#exporting-for-specific-purposes}
 
-### バックアップの場合
+### バックアップの場合 {#for-backups}
 
 1. **すべてのフィールド** を表示したビューを作成
 2. すべてのフィルターを解除して全レコードを含める
@@ -100,13 +100,13 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 4. エクスポートファイルを安全な場所に保管
 5. 定期的なリマインダーを設定（毎週/毎月）
 
-### 外部レポーティングの場合
+### 外部レポーティングの場合 {#for-external-reporting}
 
 1. 分析に必要なフィールドのみを含める
 2. フィルターを適用して関連データに絞り込む
 3. 分析対象のフィールドで並べ替えることを検討
 
-### 一括更新の場合
+### 一括更新の場合 {#for-bulk-updates}
 
 1. 更新したいレコードをエクスポート
 2. 一意の識別子（`email`、`domain`、または `id`）を含める
@@ -114,7 +114,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 4. 再インポートしてレコードを更新します
    参照：[既存レコードを更新する方法](/ja/user-guide/data-migration/how-tos/update-existing-records-via-import)
 
-### マイグレーションの場合
+### マイグレーションの場合 {#for-migration}
 
 別のシステムへマイグレーションするためにエクスポートする場合：
 
@@ -122,11 +122,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 2. **ID フィールドを含める** — 関係の維持に役立ちます
 3. **フィールドのマッピングを文書化** — Twenty のフィールドが対象システムにどのように対応するかを記録
 
-## 大規模データセットの扱い（20,000 件超）
+## 大規模データセットの扱い（20,000 件超） {#handling-large-datasets}
 
 エクスポートの上限は 20,000 件です。 より大きなデータセットの場合：
 
-### オプション 1：バッチでエクスポート
+### オプション 1：バッチでエクスポート {#option-1-export-in-batches}
 
 1. フィルターを追加（例："Created date" の範囲）
 2. 最初のバッチをエクスポート
@@ -140,7 +140,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * 担当者別（チームメンバー A、チームメンバー B...）
 * ステータス別（Active、Inactive...）
 
-### オプション 2：API を使用
+### オプション 2：API を使用 {#option-2-use-the-api}
 
 API にはレコード数の上限がありません：
 
@@ -150,9 +150,9 @@ API にはレコード数の上限がありません：
 
 参照：[API ドキュメント](/ja/developers/extend/api)
 
-## ヒントとベストプラクティス
+## ヒントとベストプラクティス {#tips-and-best-practices}
 
-### エクスポート用ビューを作成
+### エクスポート用ビューを作成 {#create-export-views}
 
 エクスポート用に設定したビューを保存します：
 
@@ -160,7 +160,7 @@ API にはレコード数の上限がありません：
 2. **View options** → **Save as new view** をクリック
 3. 名前を "Export - [Purpose]" にします
 
-### エクスポートを安全に管理
+### エクスポートを安全に管理 {#secure-your-exports}
 
 エクスポートされたファイルには機密データが含まれる場合があります：
 
@@ -168,7 +168,7 @@ API にはレコード数の上限がありません：
 * 不要になった古いエクスポートを削除する
 * エクスポートファイルの共有に注意する
 
-### エクスポート前の確認
+### エクスポート前の確認 {#check-before-exporting}
 
 <Check>正しい列が表示されている</Check>
 <Check>フィルターが正しく設定されている（または全件エクスポートのために解除済み）</Check>
@@ -202,7 +202,7 @@ API にはレコード数の上限がありません：
   </Accordion>
 </AccordionGroup>
 
-## 次のステップ
+## 次のステップ {#next-steps}
 
 * [既存レコードを更新する方法](/ja/user-guide/data-migration/how-tos/update-existing-records-via-import) — エクスポートを編集して再インポート
 * [API でデータをインポートする方法](/ja/user-guide/data-migration/how-tos/import-data-via-api) — 大規模データセット向け

@@ -42,7 +42,7 @@ export class WorkspaceMigrationAgentActionsBuilderService extends WorkspaceEntit
       action: {
         type: 'create',
         metadataName: 'agent',
-        flatEntity: flatAgentToValidate,
+        flatEntities: [flatAgentToValidate],
       },
     };
   }

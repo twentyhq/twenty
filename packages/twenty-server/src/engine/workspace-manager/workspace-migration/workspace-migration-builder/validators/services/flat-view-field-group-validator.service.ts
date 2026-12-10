@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { ViewExceptionCode } from 'src/engine/metadata-modules/view/exceptions/view.exception';
@@ -147,6 +147,17 @@ export class FlatViewFieldGroupValidatorService {
         code: ViewExceptionCode.INVALID_VIEW_DATA,
         message: t`View field group parent view not found`,
         userFriendlyMessage: msg`View field group parent view not found`,
+      });
+    }
+
+    if (
+      'viewUniversalIdentifier' in flatEntityUpdate &&
+      isNonEmptyArray(existingFlatViewFieldGroup.viewFieldUniversalIdentifiers)
+    ) {
+      validationResult.errors.push({
+        code: ViewExceptionCode.INVALID_VIEW_DATA,
+        message: t`View field group cannot move to another view while it has view fields on its current view`,
+        userFriendlyMessage: msg`View field group cannot move to another view while it has view fields on its current view`,
       });
     }
 

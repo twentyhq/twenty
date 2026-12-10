@@ -3,7 +3,7 @@ title: Yerel Kurulum
 description: Twenty'i yerel olarak çalıştırmak isteyen katkıda bulunanlar (veya meraklı geliştiriciler) için kılavuz.
 ---
 
-## Ön Gereksinimler
+## Ön Gereksinimler {#prerequisites}
 
 <Tabs>
 <Tab title="Linux ve macOS">
@@ -70,7 +70,7 @@ corepack enable
 
 ---
 
-## Adım 1: Git Clone
+## Adım 1: Git Clone {#step-1-git-clone}
 
 Terminalinizde aşağıdaki komutu çalıştırın.
 
@@ -90,7 +90,7 @@ git clone https://github.com/twentyhq/twenty.git
 </Tab>
 </Tabs>
 
-## Adım 2: Kök Dizine Konuçlanın
+## Adım 2: Kök Dizine Konuçlanın {#step-2-position-yourself-at-the-root}
 
 ```bash
 cd twenty
@@ -98,7 +98,7 @@ cd twenty
 
 Sonraki adımlardaki tüm komutları projenin kök dizininden çalıştırmalısınız.
 
-## Adım 3: Bir PostgreSQL Veritabanı Kurun
+## Adım 3: Bir PostgreSQL Veritabanı Kurun {#step-3-set-up-a-postgresql-database}
 
 <Tabs>
   <Tab title="Linux">
@@ -192,7 +192,7 @@ Artık veritabanına `localhost:5432` üzerinden erişebilirsiniz.
 
 Yukarıdaki Docker seçeneğini kullandıysanız, varsayılan kimlik bilgileri kullanıcı adı `postgres` ve parola `postgres` şeklindedir. Yerel PostgreSQL kurulumları için, makinenizde yapılandırılmış kimlik bilgilerini ve rolleri kullanın.
 
-## Adım 4: Redis Veritabanı (önbellek) Kurun
+## Adım 4: Redis Veritabanı (önbellek) Kurun {#step-4-set-up-a-redis-database-cache}
 
 Twenty, en iyi performansı sağlamak için bir Redis önbelleği gerektirir.
 
@@ -234,7 +234,7 @@ Twenty, en iyi performansı sağlamak için bir Redis önbelleği gerektirir.
 
 Bir istemci GUI'ye ihtiyacınız varsa, [Redis Insight](https://redis.io/insight/) (ücretsiz sürüm mevcut) öneriyoruz.
 
-## Adım 5: Ortam değişkenlerini ayarlayın
+## Adım 5: Ortam değişkenlerini ayarlayın {#step-5-set-up-environment-variables}
 
 Projenizi yapılandırmak için çevresel değişkenler veya `.env` dosyaları kullanın. Daha fazla bilgi [burada](/tr/developers/self-host/capabilities/setup).
 
@@ -249,7 +249,7 @@ cp ./packages/twenty-server/.env.example ./packages/twenty-server/.env
 **Çoklu Çalışma Alanı Modu:** Varsayılan olarak, Twenty yalnızca bir çalışma alanının oluşturulabildiği tek çalışma alanı modunda çalışır. Çoklu çalışma alanı desteğini etkinleştirmek için (alt alan adına dayalı özellikleri test etmek açısından kullanışlıdır), sunucunuzdaki `.env` dosyanızda `IS_MULTIWORKSPACE_ENABLED=true` değerini ayarlayın. Ayrıntılar için [Çoklu Çalışma Alanı Modu](/tr/developers/self-host/capabilities/setup#multi-workspace-mode) bölümüne bakın.
 </Info>
 
-## Adım 6: Bağımlılıkların yüklenmesi
+## Adım 6: Bağımlılıkların yüklenmesi {#step-6-installing-dependencies}
 
 Twenty server'ı oluşturup veritabanınıza bazı veriler yerleştirmek için aşağıdaki komutu çalıştırın:
 
@@ -259,7 +259,7 @@ yarn
 
 `npm` veya `pnpm` çalışmaz
 
-## Adım 7: Projeyi çalıştırma
+## Adım 7: Projeyi çalıştırma {#step-7-running-the-project}
 
 <Tabs>
   <Tab title="Linux">
@@ -298,7 +298,7 @@ Alternatif olarak, tüm hizmetleri aynı anda başlatabilirsiniz:
 npx nx start
 ```
 
-## Adım 8: Twenty'yi kullanın
+## Adım 8: Twenty'yi kullanın {#step-8-use-twenty}
 
 **Ön Uç**
 
@@ -311,6 +311,6 @@ Varsayılan demo hesabıyla giriş yapabilirsiniz: `tim@apple.dev` (şifre: `tim
 * GraphQL API'sine [http://localhost:3000/graphql](http://localhost:3000/graphql) adresinden erişebilirsiniz.
 * REST API'sine [http://localhost:3000/rest](http://localhost:3000/rest) adresinden ulaşabilirsiniz.
 
-## Sorun Giderme
+## Sorun Giderme {#troubleshooting}
 
 Herhangi bir sorunla karşılaşırsanız, çözümler için [Sorun Giderme](/tr/developers/self-host/capabilities/troubleshooting) sayfasına bakın.

@@ -35,6 +35,8 @@ import { type AgentRunCaller } from 'src/engine/metadata-modules/ai/ai-agent-exe
 import { type AgentRunCallerHandler } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-handler.type';
 import { type AgentRunCallerOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-caller-outcome.type';
 import { type AgentRunContinuationCompletion } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-continuation-completion.type';
+import { type AgentRunToolsetOverride } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-toolset-override.type';
+import { type AgentRunUsageOperationType } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-usage-operation-type.type';
 import { type AgentRunStream } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-stream.type';
 import { type AgentRunSuspension } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-suspension.type';
 import { type AgentRunnerOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-runner-outcome.type';
@@ -46,7 +48,7 @@ import { buildAgentRunFailedOutcome } from 'src/engine/metadata-modules/ai/ai-ag
 import { buildAgentRunSummary } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-summary.util';
 import { sumAgentRunSummaries } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/sum-agent-run-summaries.util';
 import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
-import { AgentChatWaitingRunService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-waiting-run.service';
+import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
 import {
   type AgentTurnStreamResult,
   AgentTurnStreamService,
@@ -66,7 +68,6 @@ type OpenedAgentRunTurn = {
   priorMessages: ExtendedUIMessage[];
 };
 
-// a run that paused goes on through AgentRunContinuationService
 @Injectable()
 export class AgentRunnerService {
   private readonly logger = new Logger(AgentRunnerService.name);
@@ -81,12 +82,12 @@ export class AgentRunnerService {
     private readonly pendingWakeUpService: PendingWakeUpService,
     private readonly turnStreamService: AgentTurnStreamService,
     private readonly eventPublisherService: AgentChatEventPublisherService,
-    private readonly waitingRunService: AgentChatWaitingRunService,
     private readonly agentRunJobScopeService: AgentRunJobScopeService,
     @InjectMessageQueue(MessageQueue.aiQueue)
     private readonly messageQueueService: MessageQueueService,
     private readonly agentRunPersonaService: AgentRunPersonaService,
     private readonly turnRecorderService: AgentTurnRecorderService,
+    private readonly threadRecordEventService: AgentChatThreadRecordEventService,
   ) {}
 
   async start(input: RunAgentJobData): Promise<void> {
@@ -104,10 +105,14 @@ export class AgentRunnerService {
   async runInRequest({
     streamChannelId,
     abortSignal,
+    toolsetOverride,
+    usageOperationType,
     ...input
   }: Omit<AgentRunnerRunInput, 'conversation' | 'caller' | 'persona'> & {
     streamChannelId?: string;
     abortSignal?: AbortSignal;
+    toolsetOverride?: AgentRunToolsetOverride;
+    usageOperationType?: AgentRunUsageOperationType;
   }): Promise<InRequestAgentRun> {
     const persona = await this.agentRunPersonaService.resolveOrThrow({
       workspaceId: input.workspaceId,
@@ -134,6 +139,8 @@ export class AgentRunnerService {
           stream: null,
           streamChannelId,
           abortSignal,
+          toolsetOverride,
+          usageOperationType,
           openedTurn,
         }).then(
           (result): AgentRunnerOutcome => result.outcome,
@@ -160,18 +167,8 @@ export class AgentRunnerService {
   }
 
   async runStarted(jobData: RunAgentJobData): Promise<void> {
-    const { workspaceId, conversation, caller, parkId } = jobData;
+    const { workspaceId, conversation, caller } = jobData;
     const threadId = conversation?.threadId ?? null;
-
-    if (
-      isDefined(threadId) &&
-      !(await this.waitingRunService.shouldRunLegacyParkedCopy({
-        threadId,
-        parkId,
-      }))
-    ) {
-      return;
-    }
 
     const handler = this.callerHandlerRegistry.getHandlerOrThrow(caller.type);
 
@@ -337,6 +334,8 @@ export class AgentRunnerService {
     streamChannelId,
     // a claimed run is stopped through its thread; an unclaimed one only by the signal its caller passes
     abortSignal = stream?.abortSignal,
+    toolsetOverride,
+    usageOperationType,
     continuationWakeUpId,
     openedTurn: { turnId, priorMessages },
   }: {
@@ -345,6 +344,8 @@ export class AgentRunnerService {
     stream: AgentRunStream | null;
     streamChannelId?: string;
     abortSignal?: AbortSignal;
+    toolsetOverride?: AgentRunToolsetOverride;
+    usageOperationType?: AgentRunUsageOperationType;
     continuationWakeUpId?: string;
     openedTurn: OpenedAgentRunTurn;
   }): Promise<AgentRunnerResult> {
@@ -370,8 +371,9 @@ export class AgentRunnerService {
       workspaceId,
       threadId: input.conversation?.threadId,
       executionContext,
-      additionalExcludedToolNames: spec.additionalExcludedToolNames,
       toolLoadingStrategy: spec.toolLoadingStrategy,
+      toolsetOverride,
+      usageOperationType,
       abortSignal,
     };
 
@@ -441,6 +443,23 @@ export class AgentRunnerService {
         isBackgroundRun: true,
       }),
     );
+
+    const threadBefore = finish?.threadBefore;
+
+    if (
+      finish?.isAwaitingAnswer === true &&
+      !finish.isSuperseded &&
+      isDefined(threadBefore)
+    ) {
+      await this.tryRecording(
+        `emit the update of thread ${threadBefore.id}`,
+        () =>
+          this.threadRecordEventService.emitThreadUpdated({
+            workspaceId,
+            threadBefore,
+          }),
+      );
+    }
 
     const summary =
       continuationCompletion?.summary ??

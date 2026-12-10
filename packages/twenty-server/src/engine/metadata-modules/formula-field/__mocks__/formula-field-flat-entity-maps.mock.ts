@@ -241,14 +241,19 @@ const UNIVERSAL_FLAT_FIELD_METADATA_MAPS_WITHOUT_BINDINGS = {
   ),
 };
 
-const FIELDS = FIELDS_WITHOUT_BINDINGS.map((field) =>
-  setFormulaFieldTrees({
+// A formula that does not compile stays as text, like one the 2.65 upgrade could not convert
+const FIELDS = FIELDS_WITHOUT_BINDINGS.map((field) => {
+  const formulaTranspilationResult = setFormulaFieldTrees({
     universalFlatFieldMetadata: field,
     universalFlatObjectMetadataMaps: FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
     universalFlatFieldMetadataMaps:
       UNIVERSAL_FLAT_FIELD_METADATA_MAPS_WITHOUT_BINDINGS,
-  }),
-);
+  });
+
+  return formulaTranspilationResult.status === 'success'
+    ? formulaTranspilationResult.result
+    : field;
+});
 
 export const FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK: FlatEntityMaps<FlatFieldMetadata> =
   addAllFlatEntitiesToFlatEntityMaps({

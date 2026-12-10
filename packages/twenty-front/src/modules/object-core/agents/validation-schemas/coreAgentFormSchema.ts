@@ -9,6 +9,7 @@ export const coreAgentFormSchema = z.object({
   icon: z.string().optional(),
   avatarColor: z.string().nullish(),
   avatarShape: z.string().nullish(),
+  avatarFace: z.string().nullish(),
   modelId: z.string().min(1, { error: () => t`Model is required` }),
   prompt: zodNonEmptyString,
   modelConfiguration: z

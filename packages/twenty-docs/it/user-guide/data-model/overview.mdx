@@ -6,13 +6,13 @@ description: Scopri cos'è un modello di dati e come progettarne uno che si adat
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Cos'è un modello di dati?
+## Cos'è un modello di dati? {#what-is-a-data-model}
 
 Un modello di dati è la struttura che definisce come le informazioni sono organizzate nel tuo CRM. Consideralo come il **progetto** dei dati dei tuoi clienti — lo progetti una volta, poi lo popoli con i tuoi dati reali.
 
-## Concetti chiave
+## Concetti chiave {#key-concepts}
 
-### Oggetti
+### Oggetti {#objects}
 
 Gli **oggetti** sono le principali categorie di dati nel tuo CRM. Ogni oggetto rappresenta un tipo di elemento che vuoi monitorare.
 
@@ -26,7 +26,7 @@ Twenty include oggetti standard:
 
 Puoi anche creare **oggetti personalizzati** per qualsiasi aspetto specifico della tua azienda (ad es., Progetti, Abbonamenti, Eventi).
 
-### Campi
+### Campi {#fields}
 
 I **campi** sono le proprietà o gli attributi che descrivono ogni oggetto. Memorizzano le informazioni effettive.
 
@@ -40,7 +40,7 @@ Ad esempio, l'oggetto **Persone** ha campi come:
 
 I campi hanno diversi **tipi**: testo, numero, data, selezione, multiselezione, relazione e altro. Puoi aggiungere campi personalizzati a qualsiasi oggetto.
 
-### Record
+### Record {#records}
 
 I **record** sono le singole voci all'interno di un oggetto — i dati effettivi che crei e gestisci.
 
@@ -59,7 +59,7 @@ Ad esempio:
 
 Progetti il modello di dati (oggetti + campi) una volta, poi crei molti record all'interno di quella struttura.
 
-## Perché personalizzare il tuo modello di dati?
+## Perché personalizzare il tuo modello di dati? {#why-customize-your-data-model}
 
 Ogni azienda lavora in modo diverso. Personalizzare il tuo modello di dati significa poter modellare Twenty attorno ai **tuoi** processi invece di forzarli dentro un sistema rigido.
 
@@ -69,9 +69,9 @@ Twenty offre massima flessibilità:
 * Aggiungi campi personalizzati illimitati
 * Il prezzo non cambia in base alla personalizzazione
 
-## Consigli per progettare il tuo modello di dati
+## Consigli per progettare il tuo modello di dati {#tips-to-design-your-data-model}
 
-### 1. Inizia dai tuoi oggetti principali
+### 1. Inizia dai tuoi oggetti principali {#1-start-with-your-core-objects}
 
 Identifica i concetti principali con cui lavori. Twenty offre già:
 
@@ -85,7 +85,7 @@ Pensa a cos'altro potrebbe servirti:
 * Airbnb avrebbe bisogno di un oggetto `Trips`
 * Un acceleratore avrebbe bisogno di un oggetto `Batches`
 
-### 2. Usa i campi per le varianti, non nuovi oggetti
+### 2. Usa i campi per le varianti, non nuovi oggetti {#2-use-fields-for-variations-not-new-objects}
 
 Se qualcosa è solo una caratteristica di un oggetto esistente, rendila un **campo**.
 
@@ -95,7 +95,7 @@ Se qualcosa è solo una caratteristica di un oggetto esistente, rendila un **cam
 * Valori di stato (ad es., `Stage` per Opportunità)
 * Attributi e proprietà
 
-### 3. Crea un oggetto quando è autonomo
+### 3. Crea un oggetto quando è autonomo {#3-create-an-object-when-it-stands-on-its-own}
 
 Se il concetto ha un proprio ciclo di vita, proprietà o relazioni, merita un oggetto.
 
@@ -107,7 +107,7 @@ Se il concetto ha un proprio ciclo di vita, proprietà o relazioni, merita un og
 
 Questi vanno oltre un singolo campo perché contengono i propri dati e relazioni.
 
-### 4. Crea un oggetto quando i record sono a numero indefinito
+### 4. Crea un oggetto quando i record sono a numero indefinito {#4-create-an-object-when-records-are-open-ended}
 
 Se qualcosa può essere collegato più volte e non sai quante volte, usa un oggetto.
 
@@ -117,7 +117,7 @@ Creare campi come `Product 1`, `Product 2`, `Product 3`...
 **Approccio corretto:**
 Crea un oggetto `Products` e collegalo ai record. In questo modo, puoi supportare uno, due o un centinaio di prodotti senza cambiare il tuo modello.
 
-### 5. Mantienilo semplice all'inizio
+### 5. Mantienilo semplice all'inizio {#5-keep-it-simple-first}
 
 Inizia dai campi. Passa a nuovi oggetti solo quando raggiungi i limiti:
 
@@ -125,7 +125,7 @@ Inizia dai campi. Passa a nuovi oggetti solo quando raggiungi i limiti:
 * Record ripetuti che dovrebbero essere separati
 * Relazioni che non si adattano perfettamente
 
-## Nota speciale su Persone, Aziende e Opportunità
+## Nota speciale su Persone, Aziende e Opportunità {#special-note-on-people-companies-and-opportunities}
 
 <Warning>
 **La sincronizzazione di email e calendario funziona solo con Persone, Aziende e Opportunità.**
@@ -141,7 +141,7 @@ Questi sono gli unici oggetti in cui puoi accedere a email e riunioni sincronizz
 
 **Va bene avere campi che non si applicano a ogni record.** Ad esempio, un campo `Referral Link` su Persone che si applica solo quando `Person Type = Partner`. Nascondi questo campo dalle visualizzazioni in cui non è pertinente.
 
-## Domande per guidare la tua scelta
+## Domande per guidare la tua scelta {#questions-to-guide-your-choice}
 
 Chiediti:
 
@@ -152,7 +152,7 @@ Chiediti:
 
 Se la risposta è "sì" a una o più di queste, probabilmente è il momento di creare un nuovo oggetto.
 
-## Accedere al tuo modello di dati
+## Accedere al tuo modello di dati {#accessing-your-data-model}
 
 1. Vai su **Impostazioni** nella barra laterale sinistra
 2. Fai clic su **Modello dati**
@@ -165,7 +165,7 @@ Se la risposta è "sì" a una o più di queste, probabilmente è il momento di c
 L'accesso al modello di dati richiede l'autorizzazione **Data Model** sul tuo ruolo. Contatta l'amministratore del tuo spazio di lavoro se ti serve l'accesso.
 </Note>
 
-## Prossimi Passi
+## Prossimi Passi {#next-steps}
 
 Una volta pianificato il tuo modello di dati:
 
@@ -173,7 +173,7 @@ Una volta pianificato il tuo modello di dati:
 * [Come creare campi personalizzati](/it/user-guide/data-model/how-tos/create-custom-fields)
 * [Come creare campi di relazione](/it/user-guide/data-model/how-tos/create-relation-fields)
 
-## Hai Bisogno di Aiuto?
+## Hai Bisogno di Aiuto? {#need-help}
 
 <Tip>
   Vuoi aiuto a progettare il tuo modello di dati? [Trova un partner di 20 certificati](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-data-model) per progettare e costruire i tuoi oggetti, campi e relazioni.

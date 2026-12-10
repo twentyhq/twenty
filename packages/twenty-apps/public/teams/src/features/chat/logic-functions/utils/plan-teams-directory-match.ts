@@ -43,6 +43,7 @@ const planDirectoryUser = ({
       displayName: isNonEmptyString(user.displayName)
         ? user.displayName
         : undefined,
+      email,
     },
   };
 };

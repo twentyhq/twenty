@@ -11,4 +11,5 @@ export const fromFlatViewFieldGroupToViewFieldGroupManifest = ({
   name: flatViewFieldGroup.name,
   position: flatViewFieldGroup.position,
   isVisible: flatViewFieldGroup.isVisible,
+  isCollapsedByDefault: flatViewFieldGroup.isCollapsedByDefault,
 });

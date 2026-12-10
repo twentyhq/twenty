@@ -10,6 +10,7 @@ import { AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai
 import { AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
+import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type AgentChatAssistantParticipation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-participation.type';
 import { type AgentChatAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-reply-context.type';
 import { type AgentChatInboxDeliveryResult } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-inbox-delivery-result.type';
@@ -35,6 +36,7 @@ export class AgentChatMemberMessageWriterService {
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
     private readonly eventPublisherService: AgentChatEventPublisherService,
+    private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
   async writeMemberMessage({
@@ -76,6 +78,11 @@ export class AgentChatMemberMessageWriterService {
         };
       },
     );
+    const lastMessageText =
+      await this.inboxThreadLastMessageTextService.toPlainText({
+        workspaceId: actor.workspaceId,
+        markdown: message.text,
+      });
     const persistedMessage =
       await this.conversationWriterService.runInTransaction({
         workspaceId: actor.workspaceId,
@@ -177,7 +184,7 @@ export class AgentChatMemberMessageWriterService {
 
     await this.chatThreadService.notifyThreadActivityUpdated({
       ...threadAccess,
-      text: message.text,
+      text: lastMessageText,
     });
 
     return { ...persistedMessage, delivery };

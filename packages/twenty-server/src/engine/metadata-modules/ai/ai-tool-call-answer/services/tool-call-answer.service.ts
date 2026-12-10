@@ -1,4 +1,3 @@
-import { buildAgentChatAssistantReplyProviderMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-assistant-reply-provider-metadata.util';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
@@ -14,7 +13,6 @@ import { PendingWakeUpOwnerHandlerRegistryService } from 'src/engine/core-module
 import { PendingWakeUpResolverService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up-resolver.service';
 import { PendingWakeUpService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up.service';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { isAwaitingPausingToolOutput } from 'src/engine/metadata-modules/ai/ai-history/utils/is-awaiting-pausing-tool-output.util';
 import { parsePausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/parse-pausing-tool-call.util';
 import { readProposedToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-proposed-tool-call-answer.util';
@@ -24,9 +22,10 @@ import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/a
 import { AgentChatStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-streaming.service';
 import { AgentChatThreadLifecycleService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-lifecycle.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { AgentChatTurnPreflightService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-turn-preflight.service';
 import { AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
-import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
+import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { mapErrorToStreamError } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { AgentConversationReaderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-reader.service';
@@ -55,7 +54,7 @@ type AnswerToolCallArgs = {
 
 type AnswerToolCallOutcome = {
   streamId: string | null;
-  turnId: string;
+  turnId: string | null;
 };
 
 // an answer takes the stream claim only while the conversation still waits, so each call is answered once
@@ -81,6 +80,7 @@ export class ToolCallAnswerService {
     private readonly conversationReaderService: AgentConversationReaderService,
     private readonly threadLifecycleService: AgentChatThreadLifecycleService,
     private readonly toolCallCompletionService: ToolCallCompletionService,
+    private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
   // a run holds its conversation's stream until it has suspended, so an answer that comes sooner is
@@ -335,47 +335,23 @@ export class ToolCallAnswerService {
 
     // the answer is recorded and cannot be resubmitted, so failures fail the turn or run for retry
     try {
-      const answerMessage = await this.agentChatService.addMessage({
-        threadId,
-        workspaceMemberId: args.workspaceMemberId,
-        turnStatus:
-          isDefined(wakeUp) || !isLastAnswer
-            ? AgentTurnStatus.COMPLETED
-            : AgentTurnStatus.RUNNING,
-        uiMessage: {
-          role: AgentMessageRole.USER,
-          parts: [
-            {
-              type: 'text',
-              text: answerText,
-              providerMetadata: buildAgentChatAssistantReplyProviderMetadata({
-                isAssistantMentioned: false,
-                isDirectAssistantChat: false,
-                isStructuredRequestContinuation: true,
-              }),
-            },
-          ],
-        },
-        workspaceId,
-      });
-
       await this.publishToolCallResolved({ threadId, toolCallId, workspaceId });
 
-      // An answer is a message the member sent, so the chat moves up and
-      // comes back to their inbox. The answer is already recorded and cannot
-      // be given again, so a failure here must not fail the turn
-      await this.threadService
-        .notifyThreadActivityUpdated({
+      try {
+        await this.threadService.notifyThreadActivityUpdated({
           threadId,
           workspaceMemberId: args.workspaceMemberId,
           workspaceId,
-          text: answerText,
-        })
-        .catch((error: unknown) =>
-          this.logger.warn(
-            `Could not record answer activity on thread ${threadId}: ${formatErrorWithCause(error)}`,
-          ),
+          text: await this.inboxThreadLastMessageTextService.fromText({
+            workspaceId,
+            text: answerText,
+          }),
+        });
+      } catch (error) {
+        this.logger.warn(
+          `Could not record answer activity on thread ${threadId}: ${formatErrorWithCause(error)}`,
         );
+      }
 
       // a suspended run continues in its own job and takes the queue itself; a chat waits for its last answer
       if (isDefined(wakeUp) || !isLastAnswer) {
@@ -401,23 +377,28 @@ export class ToolCallAnswerService {
           });
         }
 
-        return { streamId: null, turnId: answerMessage.turnId };
+        return { streamId: null, turnId: null };
       }
+
+      const turnId = await this.agentChatService.addAnswerTurn({
+        threadId,
+        workspaceId,
+        workspaceMemberId: args.workspaceMemberId,
+      });
 
       await this.agentChatStreamingService.enqueueStreamJob({
         threadId,
         workspaceId,
         userWorkspaceId,
         workspaceMemberId: args.workspaceMemberId,
-        turnId: answerMessage.turnId,
+        turnId,
         streamId,
         modelId: args.modelId,
-        messageId: answerMessage.id,
         // the answer resumes the turn rather than opens the thread, so it never titles it
         lastUserMessageText: '',
       });
 
-      return { streamId, turnId: answerMessage.turnId };
+      return { streamId, turnId };
     } catch (error) {
       await this.failAfterAnswer({
         threadId,

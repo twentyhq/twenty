@@ -5,11 +5,11 @@ description: Überprüfen und beheben Sie Importfehler direkt in der Benutzerobe
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Vorabvalidierung
+## Vorabvalidierung {#pre-import-validation}
 
 Nachdem Sie Ihre Datei hochgeladen und die Felder zugeordnet haben, validiert Twenty Ihre Daten, **bevor** sie importiert werden. So können Sie Fehler erkennen und beheben, ohne Ihre vorhandenen Daten zu beeinträchtigen.
 
-## Wie es funktioniert
+## Wie es funktioniert {#how-it-works}
 
 1. **Hochladen** Ihrer CSV-Datei
 2. **Zuordnen** Ihrer Spalten zu Twenty-Feldern
@@ -19,7 +19,7 @@ Nachdem Sie Ihre Datei hochgeladen und die Felder zugeordnet haben, validiert Tw
 
 <VimeoEmbed videoId="1145273857" title="Video-Demonstration" />
 
-## Fehleranzeige
+## Fehleranzeige {#error-display}
 
 Zeilen mit Fehlern sind **gelb** hervorgehoben. Sie können:
 
@@ -28,9 +28,9 @@ Zeilen mit Fehlern sind **gelb** hervorgehoben. Sie können:
 
 Diese Inline-Bearbeitung spart Zeit – Sie müssen nicht zu Ihrer Tabellenkalkulation zurückkehren, Fehler beheben und erneut hochladen.
 
-## Häufige Fehlertypen
+## Häufige Fehlertypen {#common-error-types}
 
-### Doppelte Werte
+### Doppelte Werte {#duplicate-values}
 
 **Ursache**: Ein eindeutiges Feld (E-Mail, Domain) existiert bereits in Twenty oder kommt in Ihrer Datei doppelt vor.
 
@@ -41,7 +41,7 @@ Diese Inline-Bearbeitung spart Zeit – Sie müssen nicht zu Ihrer Tabellenkalku
 
 Weitere Details dazu, wie die Eindeutigkeit erzwungen wird, finden Sie unter [Eindeutigkeitsbeschränkungen](/de/user-guide/data-migration/capabilities/uniqueness-constraints).
 
-### Ungültiges Format
+### Ungültiges Format {#invalid-format}
 
 **Ursache**: Daten entsprechen nicht dem erwarteten Format (z. B. ungültige E-Mail, falsches Datumsformat).
 
@@ -49,13 +49,13 @@ Weitere Details dazu, wie die Eindeutigkeit erzwungen wird, finden Sie unter [Ei
 
 Siehe [Feldzuordnung](/de/user-guide/data-migration/capabilities/field-mapping) für das erwartete Format jedes Feldtyps.
 
-### Erforderliche Felder fehlen
+### Erforderliche Felder fehlen {#missing-required-fields}
 
 **Ursache**: Ein erforderliches Feld ist leer.
 
 **Lösung**: Geben Sie im erforderlichen Feld einen Wert ein oder entfernen Sie die Zeile.
 
-### Beziehung nicht gefunden
+### Beziehung nicht gefunden {#relation-not-found}
 
 **Ursache**: Der referenzierte Datensatz existiert nicht (z. B. eine Unternehmensdomain, die nicht importiert wurde).
 
@@ -66,7 +66,7 @@ Siehe [Feldzuordnung](/de/user-guide/data-migration/capabilities/field-mapping) 
 
 Siehe [Beziehungen importieren](/de/user-guide/data-migration/capabilities/import-relations) für die korrekte Importreihenfolge und wie Datensätze verknüpft werden.
 
-## Tipps für weniger Fehler
+## Tipps für weniger Fehler {#tips-for-fewer-errors}
 
 1. **Laden Sie die Vorlage herunter** um das erwartete Format zu sehen, bevor Sie Ihre Datei importieren
 2. **Bereinigen Sie Ihre Daten** zunächst in der Tabellenkalkulation

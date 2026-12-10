@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Ahora el núcleo: una [función lógica](/es/developers/extend/apps/logic/logic-functions)
 que carga una plantilla y un registro, rellena los marcadores de posición y guarda un nuevo documento
@@ -17,7 +17,7 @@ Escribiremos la lógica de negocio una sola vez como un **handler**, y luego la 
 diversos desencadenadores. Este capítulo conecta dos de ellos: una **herramienta de IA** y una
 **acción de flujo de trabajo**.
 
-## El ayudante de renderizado
+## El ayudante de renderizado {#the-rendering-helper}
 
 Mantenga la lógica pura en su propio archivo para que sea fácil de unir-test. Esto arrastra un registro
 en `{{dot.path}}` tokens y los sustituye.
@@ -41,7 +41,7 @@ Debido a que este archivo no tiene efectos secundarios, puedes cubrirlo con prue
 (`yarn test:unit`). Ver [Testing](/es/developers/extend/apps/operations/testing).
 </Tip>
 
-## El manejador
+## El manejador {#the-handler}
 
 El manejador utiliza el [`CoreApiClient`](/es/developers/extend/apps/logic/logic-functions)
 generado para leer y escribir datos CRM. Carga la plantilla, carga el registro de destino, rellena
@@ -91,7 +91,7 @@ export const generateDocumentHandler = async (
 el resultado — vea
 [`load-record-values.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/utils/load-record-values.ts).
 
-## Exponerlo como una herramienta y una acción de flujo de trabajo
+## Exponerlo como una herramienta y una acción de flujo de trabajo {#expose-it-as-a-tool-and-a-workflow-action}
 
 Un solo `defineLogicFunction` puede llevar varios disparadores. Aquí, `toolTriggerSettings`
 hace que sea llamable por agentes IA, y `workflowActionTriggerSettings` lo convierte en un paso
@@ -127,7 +127,7 @@ export default defineLogicFunction({
 El esquema de entrada es un esquema JSON simple que describe `templateId` y `recordId` —
 see [`generate-document-input.schema.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/schemas/generate-document-input.schema.ts).
 
-## Conceder acceso
+## Conceder acceso {#grant-it-access}
 
 Funciones lógicas ejecutadas como el rol de la aplicación. Necesita leer plantillas y registrar
 y crear documentos, así que permita eso en `src/roles/default-role.ts`:
@@ -146,7 +146,7 @@ export default defineApplicationRole({
 `UPLOAD_FILE` permite a la función cargar el PDF generado en la siguiente sección.
 Ver [Roles](/es/developers/extend/apps/config/roles) para obtener permisos más finos.
 
-## Adjuntar un archivo PDF real
+## Adjuntar un archivo PDF real {#attach-a-real-pdf-file}
 
 Un campo de texto renderizado es útil, pero los usuarios quieren un documento real. Vamos a generar un
 **PDF** y almacenarlo en el registro como un archivo descargable.

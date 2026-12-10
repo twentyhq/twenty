@@ -1,10 +1,11 @@
-import { type ComponentProps, useId } from 'react';
+import { type ComponentProps, type CSSProperties, useId } from 'react';
 import { Heading, Text } from '@ui/primitives/typography';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { ComponentDecorator } from '@ui/testing';
 
 import { Button } from '@ui/primitives/input/Button/Button';
 import { Card } from '@ui/primitives/surfaces/Card/Card';
+import { themeCssVariables } from '@ui/theme';
 
 const meta: Meta<typeof Card.Root> = {
   title: 'UI/Surfaces/Card',
@@ -33,6 +34,38 @@ export const Display: Story = {
 export const Compact: Story = {
   args: { variant: 'compact' },
   parameters: { container: { width: 480 } },
+};
+
+const DOCKED_HOST_STYLE: CSSProperties &
+  Record<`--dock-bottom-${string}`, string> = {
+  '--dock-bottom-border-width': '0',
+  '--dock-bottom-radius': '0',
+  padding: `0 ${themeCssVariables.spacing[2]}`,
+};
+
+const COMPOSER_STYLE: CSSProperties = {
+  border: `1px solid ${themeCssVariables.border.color.medium}`,
+  borderRadius: themeCssVariables.border.radius.md,
+  height: themeCssVariables.spacing[16],
+};
+
+export const Docked: Story = {
+  parameters: { container: { width: 480 } },
+  render: (args) => (
+    <div>
+      <div style={DOCKED_HOST_STYLE}>
+        <Card.Root {...args} fullWidth>
+          <Card.Header>Customer import</Card.Header>
+          <Card.Content>
+            <Card.Root>
+              <Card.Content>A nested card keeps its own edges.</Card.Content>
+            </Card.Root>
+          </Card.Content>
+        </Card.Root>
+      </div>
+      <div style={COMPOSER_STYLE} />
+    </div>
+  ),
 };
 
 const CardDisplayExample = (props: ComponentProps<typeof Card.Root>) => {

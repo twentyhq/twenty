@@ -9,6 +9,7 @@ import { type PageLayoutConfig } from '@/sdk/define/page-layouts/page-layout-con
 import { type PageLayoutTabConfig } from '@/sdk/define/page-layouts/page-layout-tab-config';
 import { type PermissionFlagConfig } from '@/sdk/define/permission-flags/permission-flag-config';
 import { type ViewConfig } from '@/sdk/define/views/view-config';
+import { type PermissionsApprovalLogicFunctionConfig } from '@/sdk/define/logic-functions/permissions-approval-logic-function-config';
 import { type PostInstallLogicFunctionConfig } from '@/sdk/define/logic-functions/post-install-logic-function-config';
 import { type PreInstallLogicFunctionConfig } from '@/sdk/define/logic-functions/pre-install-logic-function-config';
 import { type UninstallLogicFunctionConfig } from '@/sdk/define/logic-functions/uninstall-logic-function-config';
@@ -18,6 +19,7 @@ import {
   type AgentManifest,
   type ConnectionProviderManifest,
   type FieldManifest,
+  type InboxChannelManifest,
   type McpServerManifest,
   type MessagingProviderManifest,
   type NavigationMenuItemManifest,
@@ -45,6 +47,7 @@ export type DefinableEntity =
   | PostInstallLogicFunctionConfig
   | PreInstallLogicFunctionConfig
   | UninstallLogicFunctionConfig
+  | PermissionsApprovalLogicFunctionConfig
   | AgentManifest
   | ConnectionProviderManifest
   | MessagingProviderManifest
@@ -54,6 +57,7 @@ export type DefinableEntity =
   | ViewConfig
   | StandaloneViewFieldManifest
   | NavigationMenuItemManifest
+  | InboxChannelManifest
   | RelatedRecordPathManifest
   | PageLayoutConfig
   | PageLayoutTabConfig

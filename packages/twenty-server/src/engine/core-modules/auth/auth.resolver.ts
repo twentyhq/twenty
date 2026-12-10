@@ -375,10 +375,10 @@ export class AuthResolver {
       appToken.context?.email &&
       appToken.context.email !== appToken.user.email
     ) {
-      await this.userService.updateEmailFromVerificationToken(
-        appToken.user.id,
-        appToken.context.email,
-      );
+      await this.userService.updateEmailFromVerificationToken({
+        userId: appToken.user.id,
+        email: appToken.context.email,
+      });
     }
 
     const user = await this.userService.markEmailAsVerified(appToken.user.id);
@@ -422,10 +422,10 @@ export class AuthResolver {
       appToken.context?.email &&
       appToken.context.email !== appToken.user.email
     ) {
-      await this.userService.updateEmailFromVerificationToken(
-        appToken.user.id,
-        appToken.context.email,
-      );
+      await this.userService.updateEmailFromVerificationToken({
+        userId: appToken.user.id,
+        email: appToken.context.email,
+      });
     }
 
     const user = await this.userService.markEmailAsVerified(appToken.user.id);

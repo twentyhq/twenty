@@ -4,7 +4,7 @@ import {
   UseInterceptors,
   UsePipes,
 } from '@nestjs/common';
-import { Args, Mutation } from '@nestjs/graphql';
+import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import bytes from 'bytes';
 import GraphQLUpload from 'graphql-upload/GraphQLUpload.mjs';
@@ -16,6 +16,7 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { settings } from 'src/engine/constants/settings';
 import { ApplicationDevelopmentService } from 'src/engine/core-modules/application/application-development/application-development.service';
 import { ApplicationFileUploadService } from 'src/engine/core-modules/application/application-development/application-file-upload.service';
+import { ApplicationFileDTO } from 'src/engine/core-modules/application/application-development/dtos/application-file.dto';
 import { ApplicationInput } from 'src/engine/core-modules/application/application-development/dtos/application.input';
 import { CompleteApplicationFileUploadsResultDTO } from 'src/engine/core-modules/application/application-development/dtos/complete-application-file-uploads-result.dto';
 import { CompleteApplicationFileUploadsInput } from 'src/engine/core-modules/application/application-development/dtos/complete-application-file-uploads.input';
@@ -29,6 +30,7 @@ import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/
 import { FileDTO } from 'src/engine/core-modules/file/dtos/file.dto';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
 import { ApplicationTargetArgs } from 'src/engine/decorators/auth/application-target-args.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
@@ -159,6 +161,25 @@ export class ApplicationDevelopmentResolver {
           createReadStream(),
           bytes(settings.storage.maxMultipartFileSize) ?? undefined,
         ),
+    });
+  }
+
+  @Query(() => [ApplicationFileDTO])
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_FILE_UPLOAD_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  async findApplicationFiles(
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @ApplicationTargetArg('applicationUniversalIdentifier', {
+      kind: 'applicationUniversalIdentifier',
+      requireApplicationRegistrationOwnership: true,
+    })
+    applicationUniversalIdentifier: string,
+  ): Promise<ApplicationFileDTO[]> {
+    return this.applicationFileUploadService.findApplicationFiles({
+      workspaceId,
+      applicationUniversalIdentifier,
     });
   }
 
