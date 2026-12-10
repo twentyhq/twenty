@@ -308,9 +308,11 @@ export class RecordAccessGroupComputationService {
     objectMetadataId: string;
     updatedColumnNames: string[];
   }): Promise<boolean> {
+    const metadataMaps =
+      await this.recordAccessGroupMetadataMapsService.find(workspaceId);
+
     return isRecordUpdateAffectingAccessGroupsOfWrittenRecords({
-      metadataMaps:
-        await this.recordAccessGroupMetadataMapsService.find(workspaceId),
+      metadataMaps,
       objectMetadataId,
       updatedColumnNames,
     });

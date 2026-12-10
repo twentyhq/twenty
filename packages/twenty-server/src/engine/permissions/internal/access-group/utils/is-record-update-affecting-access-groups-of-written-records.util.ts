@@ -30,12 +30,15 @@ export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
     return true;
   }
 
-  const rowLevelPermissionPredicates = Object.values(rolesPermissions)
-    .flatMap(
-      ({ objects }) =>
-        objects[objectMetadataId]?.rowLevelRecordsPermissions ?? [],
-    )
-    .flatMap((rowLevelPermissionRule) => rowLevelPermissionRule.predicates);
+  const rowLevelPermissionRulesOfObject = Object.values(
+    rolesPermissions,
+  ).flatMap(
+    ({ objects }) =>
+      objects[objectMetadataId]?.rowLevelRecordsPermissions ?? [],
+  );
+  const rowLevelPermissionPredicates = rowLevelPermissionRulesOfObject.flatMap(
+    ({ predicates }) => predicates,
+  );
   const areAllRowLevelPermissionPredicatesDependingOnlyOnColumnsWrittenByRecordUpdates =
     rowLevelPermissionPredicates.every((rowLevelPermissionPredicate) =>
       isRowLevelPermissionPredicateDependingOnlyOnColumnsWrittenByRecordUpdates(
@@ -59,22 +62,30 @@ export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
       flatObjectMetadata,
       flatFieldMetadataMaps,
     });
+  const accessGroupValueLookups = findAccessGroupValueLookups({
+    flatObjectMetadata,
+    metadataMaps,
+  });
+  const accessGroupValueLookupKeys = accessGroupValueLookups.flatMap(
+    ({ keys }) => keys,
+  );
   const objectColumnNamesReadByAccessGroupValueLookups =
-    findAccessGroupValueLookups({ flatObjectMetadata, metadataMaps })
-      .flatMap(({ keys }) => keys)
-      .map(
-        ({ columnName, relationHop }) =>
-          relationHop?.sourceColumnName ?? columnName,
-      );
-  const objectColumnNamesJoinedByRelatedRecordPaths =
+    accessGroupValueLookupKeys.map(
+      ({ columnName, relationHop }) =>
+        relationHop?.sourceColumnName ?? columnName,
+    );
+  const resolvedRelatedRecordPathsFeedingAccessGroups =
     findRelatedRecordPathsFeedingAccessGroups({
       ...metadataMaps,
       objectMetadataId,
-    }).flatMap((resolvedRelatedRecordPath) =>
-      findObjectColumnNamesJoinedByRelatedRecordPath({
-        resolvedRelatedRecordPath,
-        objectMetadataId,
-      }),
+    });
+  const objectColumnNamesJoinedByRelatedRecordPaths =
+    resolvedRelatedRecordPathsFeedingAccessGroups.flatMap(
+      (resolvedRelatedRecordPath) =>
+        findObjectColumnNamesJoinedByRelatedRecordPath({
+          resolvedRelatedRecordPath,
+          objectMetadataId,
+        }),
     );
   const objectColumnNamesAffectingAccessGroups = new Set([
     'deletedAt',

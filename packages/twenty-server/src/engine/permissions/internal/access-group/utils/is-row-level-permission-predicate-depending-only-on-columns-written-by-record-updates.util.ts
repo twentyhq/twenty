@@ -1,6 +1,7 @@
 /* @license Enterprise */
 
 import { type RowLevelPermissionPredicate } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -25,18 +26,31 @@ export const isRowLevelPermissionPredicateDependingOnlyOnColumnsWrittenByRecordU
     objectMetadataId: string;
     flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   }): boolean => {
+    const fieldMetadataIdReadOnObject =
+      relationFieldMetadataId ?? fieldMetadataId;
     const flatFieldMetadataReadOnObject = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: relationFieldMetadataId ?? fieldMetadataId,
+      flatEntityId: fieldMetadataIdReadOnObject,
       flatEntityMaps: flatFieldMetadataMaps,
     });
 
-    return (
+    if (!isDefined(flatFieldMetadataReadOnObject)) {
+      return false;
+    }
+
+    const isOperandDependingOnlyOnColumnValues =
       ROW_LEVEL_PERMISSION_PREDICATE_OPERANDS_DEPENDING_ONLY_ON_COLUMN_VALUES.includes(
         operand,
-      ) &&
-      flatFieldMetadataReadOnObject?.objectMetadataId === objectMetadataId &&
+      );
+    const isFieldMetadataOfObject =
+      flatFieldMetadataReadOnObject.objectMetadataId === objectMetadataId;
+    const isFieldMetadataStoredInColumnsWrittenByRecordUpdates =
       FIELD_METADATA_TYPES_WITH_COLUMNS_WRITTEN_BY_RECORD_UPDATES.includes(
         flatFieldMetadataReadOnObject.type,
-      )
+      );
+
+    return (
+      isOperandDependingOnlyOnColumnValues &&
+      isFieldMetadataOfObject &&
+      isFieldMetadataStoredInColumnsWrittenByRecordUpdates
     );
   };

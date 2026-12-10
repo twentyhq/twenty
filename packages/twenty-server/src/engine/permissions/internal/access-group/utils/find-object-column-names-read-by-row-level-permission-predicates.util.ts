@@ -29,34 +29,43 @@ export const findObjectColumnNamesReadByRowLevelPermissionPredicates = ({
       ])
       .filter(isDefined),
   );
+  const flatFieldMetadatasReadByPredicates = [
+    ...fieldMetadataIdsReadByPredicates,
+  ]
+    .map((fieldMetadataId) =>
+      findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: fieldMetadataId,
+        flatEntityMaps: flatFieldMetadataMaps,
+      }),
+    )
+    .filter(isDefined);
   const morphIdsReadByPredicates = new Set(
-    [...fieldMetadataIdsReadByPredicates]
-      .map(
-        (fieldMetadataId) =>
-          findFlatEntityByIdInFlatEntityMaps({
-            flatEntityId: fieldMetadataId,
-            flatEntityMaps: flatFieldMetadataMaps,
-          })?.morphId,
-      )
+    flatFieldMetadatasReadByPredicates
+      .map(({ morphId }) => morphId)
       .filter(isDefined),
   );
   const fieldMetadataIdByObjectColumnName = getColumnNameToFieldMetadataIdMap(
     flatObjectMetadata,
     flatFieldMetadataMaps,
   );
+  const objectColumnNames = Object.keys(fieldMetadataIdByObjectColumnName);
 
-  return Object.entries(fieldMetadataIdByObjectColumnName)
-    .filter(([, columnFieldMetadataId]) => {
-      const columnMorphId = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: columnFieldMetadataId,
-        flatEntityMaps: flatFieldMetadataMaps,
-      })?.morphId;
+  return objectColumnNames.filter((objectColumnName) => {
+    const columnFieldMetadataId =
+      fieldMetadataIdByObjectColumnName[objectColumnName];
+    const columnFlatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: columnFieldMetadataId,
+      flatEntityMaps: flatFieldMetadataMaps,
+    });
+    const columnMorphId = columnFlatFieldMetadata?.morphId;
+    const isColumnFieldMetadataReadByPredicates =
+      fieldMetadataIdsReadByPredicates.has(columnFieldMetadataId);
+    const isColumnOfMorphRelationReadByPredicates =
+      isDefined(columnMorphId) && morphIdsReadByPredicates.has(columnMorphId);
 
-      return (
-        fieldMetadataIdsReadByPredicates.has(columnFieldMetadataId) ||
-        (isDefined(columnMorphId) &&
-          morphIdsReadByPredicates.has(columnMorphId))
-      );
-    })
-    .map(([objectColumnName]) => objectColumnName);
+    return (
+      isColumnFieldMetadataReadByPredicates ||
+      isColumnOfMorphRelationReadByPredicates
+    );
+  });
 };

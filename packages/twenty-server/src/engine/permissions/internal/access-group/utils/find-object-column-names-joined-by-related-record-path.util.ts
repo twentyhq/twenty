@@ -12,25 +12,22 @@ export const findObjectColumnNamesJoinedByRelatedRecordPath = ({
   >;
   objectMetadataId: string;
 }): string[] =>
-  hops.flatMap(
-    (
-      {
-        flatObjectMetadata: hopSourceFlatObjectMetadata,
-        sourceColumnName,
-        targetColumnName,
-      },
-      hopIndex,
-    ) => {
-      const hopTargetObjectMetadataId =
-        hops[hopIndex + 1]?.flatObjectMetadata.id ?? targetObjectMetadataId;
+  hops.flatMap((hop, hopIndex) => {
+    const nextHop = hops[hopIndex + 1];
+    const hopSourceObjectMetadataId = hop.flatObjectMetadata.id;
+    const hopTargetObjectMetadataId =
+      nextHop?.flatObjectMetadata.id ?? targetObjectMetadataId;
+    const objectColumnNamesJoinedAsHopSource =
+      hopSourceObjectMetadataId === objectMetadataId
+        ? [hop.sourceColumnName]
+        : [];
+    const objectColumnNamesJoinedAsHopTarget =
+      hopTargetObjectMetadataId === objectMetadataId
+        ? [hop.targetColumnName]
+        : [];
 
-      return [
-        ...(hopSourceFlatObjectMetadata.id === objectMetadataId
-          ? [sourceColumnName]
-          : []),
-        ...(hopTargetObjectMetadataId === objectMetadataId
-          ? [targetColumnName]
-          : []),
-      ];
-    },
-  );
+    return [
+      ...objectColumnNamesJoinedAsHopSource,
+      ...objectColumnNamesJoinedAsHopTarget,
+    ];
+  });

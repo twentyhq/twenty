@@ -13,7 +13,9 @@ import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-module
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
+import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
 import { isRecordUpdateAffectingAccessGroupsOfWrittenRecords } from 'src/engine/permissions/internal/access-group/utils/is-record-update-affecting-access-groups-of-written-records.util';
+import { type AccessGroupValueLookup } from 'src/engine/permissions/internal/access-group/value-lookup/types/access-group-value-lookup.type';
 import { findAccessGroupValueLookups } from 'src/engine/permissions/internal/access-group/value-lookup/utils/find-access-group-value-lookups.util';
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -157,22 +159,33 @@ const NESTED_OR_ROW_LEVEL_PERMISSION_PREDICATE_GROUP: RowLevelPermissionPredicat
     roleId: ROLE_ID,
   };
 
-const OPPORTUNITY_ROW_LEVEL_PERMISSION_PREDICATES = [
+const STAGE_ROW_LEVEL_PERMISSION_PREDICATE_IN_NESTED_OR_GROUP =
   buildRowLevelPermissionPredicate({
     fieldMetadataId: 'stage',
     rowLevelPermissionPredicateGroupId:
       NESTED_OR_ROW_LEVEL_PERMISSION_PREDICATE_GROUP.id,
-  }),
+  });
+const AMOUNT_CURRENCY_CODE_ROW_LEVEL_PERMISSION_PREDICATE =
   buildRowLevelPermissionPredicate({
     fieldMetadataId: 'amount',
     subFieldName: 'currencyCode',
-  }),
+  });
+const OWNER_WORKSPACE_MEMBER_ROW_LEVEL_PERMISSION_PREDICATE =
   buildRowLevelPermissionPredicate({
     fieldMetadataId: 'owner',
     value: null,
     workspaceMemberFieldMetadataId: 'workspace-member-id-field-id',
-  }),
+  });
+const OPPORTUNITY_ROW_LEVEL_PERMISSION_PREDICATES = [
+  STAGE_ROW_LEVEL_PERMISSION_PREDICATE_IN_NESTED_OR_GROUP,
+  AMOUNT_CURRENCY_CODE_ROW_LEVEL_PERMISSION_PREDICATE,
+  OWNER_WORKSPACE_MEMBER_ROW_LEVEL_PERMISSION_PREDICATE,
 ];
+const COMPANY_INDUSTRY_ROW_LEVEL_PERMISSION_PREDICATE_THROUGH_COMPANY_RELATION =
+  buildRowLevelPermissionPredicate({
+    fieldMetadataId: COMPANY_INDUSTRY_FLAT_FIELD_METADATA.id,
+    relationFieldMetadataId: 'company',
+  });
 
 const COMPANY_TO_OPPORTUNITY_RESOLVED_RELATED_RECORD_PATH: ResolvedRelatedRecordPath =
   {
@@ -223,38 +236,44 @@ const isOpportunityUpdateAffectingAccessGroupsOfWrittenRecords = ({
   updatedColumnNames: string[];
   rowLevelPermissionPredicates?: RowLevelPermissionPredicate[];
   resolvedRelatedRecordPaths?: ResolvedRelatedRecordPath[];
-}) =>
-  isRecordUpdateAffectingAccessGroupsOfWrittenRecords({
+}) => {
+  const companyRecordsPermissions =
+    buildObjectRecordsPermissionsWithRowLevelPermissionRule([]);
+  const opportunityRecordsPermissionsByObjectMetadataId = isDefined(
+    rowLevelPermissionPredicates,
+  )
+    ? {
+        [OPPORTUNITY_OBJECT_METADATA_ID]:
+          buildObjectRecordsPermissionsWithRowLevelPermissionRule(
+            rowLevelPermissionPredicates,
+          ),
+      }
+    : {};
+  const roleRecordsPermissions: RoleRecordsPermissions = {
+    canReadAllRecords: false,
+    canUpdateAllRecords: false,
+    canSoftDeleteAllRecords: false,
+    canDestroyAllRecords: false,
+    objects: {
+      [COMPANY_OBJECT_METADATA_ID]: companyRecordsPermissions,
+      ...opportunityRecordsPermissionsByObjectMetadataId,
+    },
+  };
+  const metadataMaps: RecordAccessGroupComputationMetadataMaps = {
+    featureFlagsMap: {},
+    flatObjectMetadataMaps,
+    flatFieldMetadataMaps,
+    flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
+    resolvedRelatedRecordPaths,
+    rolesPermissions: { [ROLE_ID]: roleRecordsPermissions },
+  };
+
+  return isRecordUpdateAffectingAccessGroupsOfWrittenRecords({
     updatedColumnNames,
     objectMetadataId: OPPORTUNITY_OBJECT_METADATA_ID,
-    metadataMaps: {
-      featureFlagsMap: {},
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
-      resolvedRelatedRecordPaths,
-      rolesPermissions: {
-        [ROLE_ID]: {
-          canReadAllRecords: false,
-          canUpdateAllRecords: false,
-          canSoftDeleteAllRecords: false,
-          canDestroyAllRecords: false,
-          objects: {
-            [COMPANY_OBJECT_METADATA_ID]:
-              buildObjectRecordsPermissionsWithRowLevelPermissionRule([]),
-            ...(isDefined(rowLevelPermissionPredicates)
-              ? {
-                  [OPPORTUNITY_OBJECT_METADATA_ID]:
-                    buildObjectRecordsPermissionsWithRowLevelPermissionRule(
-                      rowLevelPermissionPredicates,
-                    ),
-                }
-              : {}),
-          },
-        },
-      },
-    },
+    metadataMaps,
   });
+};
 
 describe('isRecordUpdateAffectingAccessGroupsOfWrittenRecords', () => {
   it('should be affected by a column a rule predicate reads', () => {
@@ -282,15 +301,17 @@ describe('isRecordUpdateAffectingAccessGroupsOfWrittenRecords', () => {
   });
 
   it('should be affected by a column an access group value lookup reads', () => {
-    jest.mocked(findAccessGroupValueLookups).mockReturnValueOnce([
-      {
-        type: 'RLS_LITERAL_VALUE',
-        ruleShapeHash: 'rule-shape-hash',
-        keys: [{ memberFieldKey: null, columnName: 'name', relationHop: null }],
-        residualRule: { predicates: [], predicateGroups: [] },
-        residualMemberFieldKeys: [],
-      },
-    ]);
+    const nameColumnAccessGroupValueLookup: AccessGroupValueLookup = {
+      type: 'RLS_LITERAL_VALUE',
+      ruleShapeHash: 'rule-shape-hash',
+      keys: [{ memberFieldKey: null, columnName: 'name', relationHop: null }],
+      residualRule: { predicates: [], predicateGroups: [] },
+      residualMemberFieldKeys: [],
+    };
+
+    jest
+      .mocked(findAccessGroupValueLookups)
+      .mockReturnValueOnce([nameColumnAccessGroupValueLookup]);
 
     expect(
       isOpportunityUpdateAffectingAccessGroupsOfWrittenRecords({
@@ -304,10 +325,7 @@ describe('isRecordUpdateAffectingAccessGroupsOfWrittenRecords', () => {
       isOpportunityUpdateAffectingAccessGroupsOfWrittenRecords({
         updatedColumnNames: ['companyId'],
         rowLevelPermissionPredicates: [
-          buildRowLevelPermissionPredicate({
-            fieldMetadataId: COMPANY_INDUSTRY_FLAT_FIELD_METADATA.id,
-            relationFieldMetadataId: 'company',
-          }),
+          COMPANY_INDUSTRY_ROW_LEVEL_PERMISSION_PREDICATE_THROUGH_COMPANY_RELATION,
         ],
       }),
     ).toBe(true);
@@ -325,6 +343,9 @@ describe('isRecordUpdateAffectingAccessGroupsOfWrittenRecords', () => {
   });
 
   it('should be affected by deletedAt and by a formula column a rule reads', () => {
+    const scoreFormulaRowLevelPermissionPredicate =
+      buildRowLevelPermissionPredicate({ fieldMetadataId: 'score' });
+
     expect(
       isOpportunityUpdateAffectingAccessGroupsOfWrittenRecords({
         updatedColumnNames: ['deletedAt'],
@@ -333,60 +354,64 @@ describe('isRecordUpdateAffectingAccessGroupsOfWrittenRecords', () => {
     expect(
       isOpportunityUpdateAffectingAccessGroupsOfWrittenRecords({
         updatedColumnNames: ['name', 'score'],
-        rowLevelPermissionPredicates: [
-          buildRowLevelPermissionPredicate({ fieldMetadataId: 'score' }),
-        ],
+        rowLevelPermissionPredicates: [scoreFormulaRowLevelPermissionPredicate],
       }),
     ).toBe(true);
   });
 
   it('should be affected by every join column of a morph relation a rule reads', () => {
+    const targetPersonMorphRelationRowLevelPermissionPredicate =
+      buildRowLevelPermissionPredicate({ fieldMetadataId: 'targetPerson' });
+
     expect(
       isOpportunityUpdateAffectingAccessGroupsOfWrittenRecords({
         updatedColumnNames: ['targetCompanyId'],
         rowLevelPermissionPredicates: [
-          buildRowLevelPermissionPredicate({ fieldMetadataId: 'targetPerson' }),
+          targetPersonMorphRelationRowLevelPermissionPredicate,
         ],
       }),
     ).toBe(true);
   });
 
   it('should be affected by any column when a rule reads the current time or a generated column', () => {
+    const closeDateInPastRowLevelPermissionPredicate =
+      buildRowLevelPermissionPredicate({
+        fieldMetadataId: 'closeDate',
+        operand: RowLevelPermissionPredicateOperand.IS_IN_PAST,
+      });
+    const searchVectorRowLevelPermissionPredicate =
+      buildRowLevelPermissionPredicate({
+        fieldMetadataId: 'searchVector',
+        operand: RowLevelPermissionPredicateOperand.VECTOR_SEARCH,
+      });
+
     expect(
       isOpportunityUpdateAffectingAccessGroupsOfWrittenRecords({
         updatedColumnNames: ['name'],
         rowLevelPermissionPredicates: [
-          buildRowLevelPermissionPredicate({
-            fieldMetadataId: 'closeDate',
-            operand: RowLevelPermissionPredicateOperand.IS_IN_PAST,
-          }),
+          closeDateInPastRowLevelPermissionPredicate,
         ],
       }),
     ).toBe(true);
     expect(
       isOpportunityUpdateAffectingAccessGroupsOfWrittenRecords({
         updatedColumnNames: ['name'],
-        rowLevelPermissionPredicates: [
-          buildRowLevelPermissionPredicate({
-            fieldMetadataId: 'searchVector',
-            operand: RowLevelPermissionPredicateOperand.VECTOR_SEARCH,
-          }),
-        ],
+        rowLevelPermissionPredicates: [searchVectorRowLevelPermissionPredicate],
       }),
     ).toBe(true);
   });
 
   it('should not be affected by a column nothing reads', () => {
+    const rowLevelPermissionPredicatesNotReadingName = [
+      ...OPPORTUNITY_ROW_LEVEL_PERMISSION_PREDICATES,
+      COMPANY_INDUSTRY_ROW_LEVEL_PERMISSION_PREDICATE_THROUGH_COMPANY_RELATION,
+    ];
+
     expect(
       isOpportunityUpdateAffectingAccessGroupsOfWrittenRecords({
         updatedColumnNames: ['name'],
-        rowLevelPermissionPredicates: [
-          ...OPPORTUNITY_ROW_LEVEL_PERMISSION_PREDICATES,
-          buildRowLevelPermissionPredicate({
-            fieldMetadataId: COMPANY_INDUSTRY_FLAT_FIELD_METADATA.id,
-            relationFieldMetadataId: 'company',
-          }),
-        ],
+        rowLevelPermissionPredicates:
+          rowLevelPermissionPredicatesNotReadingName,
         resolvedRelatedRecordPaths: [
           COMPANY_TO_OPPORTUNITY_RESOLVED_RELATED_RECORD_PATH,
         ],
