@@ -2,8 +2,6 @@
 
 Logs every [Allo](https://www.withallo.com) phone call in Twenty as a **Call**, filed on the people you talked to.
 
-Allo does not send calls to Twenty yet, because nothing registers the app's webhook in Allo.
-
 ## What lands in Twenty
 
 When an Allo call ends, Allo sends a `call.completed` webhook about 30 seconds after hang-up. The app then writes:
@@ -20,9 +18,15 @@ Calls you delete in Twenty stay deleted, even if Allo sends the call again.
 2. In Twenty, install the app.
 3. Open **Settings → Applications → Allo**, click **Add connection** and paste the key.
 
-Twenty checks the key with Allo and names the connection after your Allo team. Connecting only checks the key for now.
+Twenty checks the key with Allo and names the connection after your Allo team. The app then creates a `call.completed` webhook in Allo, pointed at this workspace, and keeps its signing secret. There is nothing to copy back.
+
+Allo only delivers to HTTPS, so the key is refused when your Twenty server is not reachable over HTTPS. Allo's webhook reaches the workspace by its own address: on Twenty Cloud and on single-workspace servers this works as is, but a self-hosted multi-workspace server needs a public domain for the app or `PUBLIC_DOMAIN_URL` set, otherwise deliveries reach no workspace.
 
 Calls are saved in the background, normally within seconds of Allo's delivery. A call Twenty cannot save is retried for about a day, then dropped with an entry in the function logs. A call that comes up while the workspace is suspended or out of credits is not saved.
+
+If Allo stops sending calls, because the webhook could not be set up, was deleted, or was turned off by Allo after 5 days of failed deliveries, or because Allo no longer accepts the key, the app's connections page says so. Use **Reconnect** there, with the same key or a new one, to set it up again.
+
+Removing the connection deletes the webhook in Allo. If Allo cannot be reached at that moment, the webhook stays in Allo: Twenty refuses its deliveries and Allo disables it after 5 days, or you can delete it in Allo under **Settings → Webhooks**.
 
 ## Not yet
 

@@ -1,16 +1,22 @@
-import { isArray, isNonEmptyString, isString } from '@sniptt/guards';
+import { isArray, isBoolean, isNonEmptyString, isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_API_BASE_URL } from 'src/constants/allo-api-base-url.constant';
 import { ALLO_API_REQUEST_TIMEOUT_MS } from 'src/constants/allo-api-request-timeout-ms.constant';
 import { type AlloApiClient } from 'src/logic-functions/types/allo-api-client.type';
 import { type AlloApiKeyInfo } from 'src/logic-functions/types/allo-api-key-info.type';
+import { type AlloWebhook } from 'src/logic-functions/types/allo-webhook.type';
 import { AlloApiError } from 'src/logic-functions/utils/allo-api-error.util';
 import { AlloUnreachableError } from 'src/logic-functions/utils/allo-unreachable-error.util';
-import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import {
+  isJsonRecord,
+  type JsonRecord,
+} from 'src/logic-functions/utils/is-json-record.util';
 
 type AlloRequest = {
-  method: 'GET';
+  method: 'GET' | 'POST' | 'DELETE';
   path: string;
+  body?: JsonRecord;
 };
 
 const readJsonOrNull = async ({
@@ -49,6 +55,22 @@ const throwInvalidResponse = ({
   throw new Error(`Allo ${method} ${path} returned an unexpected response`);
 };
 
+const parseWebhook = (data: unknown): AlloWebhook | null => {
+  if (
+    !isJsonRecord(data) ||
+    !isNonEmptyString(data.id) ||
+    !isString(data.url)
+  ) {
+    return null;
+  }
+
+  return {
+    id: data.id,
+    url: data.url,
+    isEnabled: isBoolean(data.enabled) && data.enabled,
+  };
+};
+
 const parseTeam = (data: unknown): AlloApiKeyInfo['team'] => {
   if (!isJsonRecord(data) || !isNonEmptyString(data.id)) {
     return null;
@@ -73,7 +95,11 @@ export const createAlloApiClient = ({
       headers: {
         Accept: 'application/json',
         Authorization: `Api-Key ${apiKey}`,
+        ...(isDefined(request.body)
+          ? { 'Content-Type': 'application/json' }
+          : {}),
       },
+      body: isDefined(request.body) ? JSON.stringify(request.body) : undefined,
       signal: AbortSignal.timeout(ALLO_API_REQUEST_TIMEOUT_MS),
     }).catch((error: unknown) => {
       throw new AlloUnreachableError({
@@ -94,9 +120,24 @@ export const createAlloApiClient = ({
       });
     }
 
+    if (request.method === 'DELETE') {
+      return null;
+    }
+
     const body = await readJsonOrNull({ response, request });
 
     return isJsonRecord(body) ? body.data : undefined;
+  };
+
+  const getWebhookSigningSecret = async (webhookId: string) => {
+    const data = await requestDataOrThrow({
+      method: 'GET',
+      path: `/v2/api/webhooks/${encodeURIComponent(webhookId)}`,
+    });
+
+    return isJsonRecord(data) && isNonEmptyString(data.signing_secret)
+      ? data.signing_secret
+      : null;
   };
 
   return {
@@ -112,6 +153,43 @@ export const createAlloApiClient = ({
         scopes: data.scopes.filter(isString),
         team: parseTeam(data.team),
       };
+    },
+    listWebhooks: async () => {
+      const request: AlloRequest = { method: 'GET', path: '/v2/api/webhooks' };
+      const data = await requestDataOrThrow(request);
+
+      if (!isArray(data)) {
+        return throwInvalidResponse(request);
+      }
+
+      return data.map(parseWebhook).filter(isDefined);
+    },
+    getWebhookSigningSecret,
+    createWebhook: async ({ url, topics }) => {
+      const request: AlloRequest = {
+        method: 'POST',
+        path: '/v2/api/webhooks',
+        body: { url, topics },
+      };
+      const data = await requestDataOrThrow(request);
+
+      if (!isJsonRecord(data) || !isNonEmptyString(data.id)) {
+        return throwInvalidResponse(request);
+      }
+
+      const signingSecret = isNonEmptyString(data.signing_secret)
+        ? data.signing_secret
+        : await getWebhookSigningSecret(data.id);
+
+      return isDefined(signingSecret)
+        ? { id: data.id, signingSecret }
+        : throwInvalidResponse(request);
+    },
+    deleteWebhook: async (webhookId) => {
+      await requestDataOrThrow({
+        method: 'DELETE',
+        path: `/v2/api/webhooks/${encodeURIComponent(webhookId)}`,
+      });
     },
   };
 };

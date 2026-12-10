@@ -54,6 +54,92 @@ describe('createAlloApiClient', () => {
     expect(headers.get('Authorization')).toBe(`Api-Key ${API_KEY}`);
   });
 
+  it('should create a webhook and return the secret Allo shows only once', async () => {
+    const { fetch, client } = buildClient(
+      jsonResponse({
+        body: {
+          data: {
+            id: 'ep_1',
+            url: 'https://acme.withtwenty.com/webhook/allo',
+            topics: ['call.completed'],
+            enabled: true,
+            signing_secret: 'whsec_created',
+          },
+        },
+        status: 201,
+      }),
+    );
+
+    await expect(
+      client.createWebhook({
+        url: 'https://acme.withtwenty.com/webhook/allo',
+        topics: ['call.completed'],
+      }),
+    ).resolves.toEqual({ id: 'ep_1', signingSecret: 'whsec_created' });
+
+    const [, init] = fetch.mock.calls[0];
+
+    expect(init?.method).toBe('POST');
+    expect(JSON.parse(String(init?.body))).toEqual({
+      url: 'https://acme.withtwenty.com/webhook/allo',
+      topics: ['call.completed'],
+    });
+  });
+
+  it('should list webhooks without their secrets', async () => {
+    const { client } = buildClient(
+      jsonResponse({
+        body: {
+          data: [
+            {
+              id: 'ep_1',
+              url: 'https://acme.withtwenty.com/webhook/allo',
+              topics: ['call.completed'],
+              enabled: false,
+            },
+          ],
+        },
+      }),
+    );
+
+    await expect(client.listWebhooks()).resolves.toEqual([
+      {
+        id: 'ep_1',
+        url: 'https://acme.withtwenty.com/webhook/allo',
+        isEnabled: false,
+      },
+    ]);
+  });
+
+  it('should treat a listed webhook that does not say it is enabled as disabled', async () => {
+    const { client } = buildClient(
+      jsonResponse({
+        body: {
+          data: [
+            { id: 'ep_1', url: 'https://acme.withtwenty.com/webhook/allo' },
+          ],
+        },
+      }),
+    );
+
+    await expect(client.listWebhooks()).resolves.toEqual([
+      {
+        id: 'ep_1',
+        url: 'https://acme.withtwenty.com/webhook/allo',
+        isEnabled: false,
+      },
+    ]);
+  });
+
+  it('should accept the empty 204 answer of a delete', async () => {
+    const { fetch, client } = buildClient(new Response(null, { status: 204 }));
+
+    await expect(client.deleteWebhook('ep_1')).resolves.toBeUndefined();
+    expect(fetch.mock.calls[0][0]).toBe(
+      'https://api.withallo.com/v2/api/webhooks/ep_1',
+    );
+  });
+
   it('should surface the Allo error code without the key', async () => {
     const { client } = buildClient(
       jsonResponse({
@@ -69,7 +155,7 @@ describe('createAlloApiClient', () => {
       }),
     );
 
-    const error = await client.getApiKeyInfo().catch((caught) => caught);
+    const error = await client.listWebhooks().catch((caught) => caught);
 
     expect(error).toBeInstanceOf(AlloApiError);
     expect(error).toMatchObject({
@@ -79,14 +165,22 @@ describe('createAlloApiClient', () => {
     expect(error.message).not.toContain(API_KEY);
   });
 
+  it('should answer null for a webhook read without a signing secret', async () => {
+    const { client } = buildClient(
+      jsonResponse({ body: { data: { id: 'ep_1', signing_secret: null } } }),
+    );
+
+    await expect(client.getWebhookSigningSecret('ep_1')).resolves.toBeNull();
+  });
+
   it('should read a success body that is not JSON as an unexpected response', async () => {
     const { client } = buildClient(new Response('<html>', { status: 200 }));
 
-    const error = await client.getApiKeyInfo().catch((caught) => caught);
+    const error = await client.listWebhooks().catch((caught) => caught);
 
     expect(error).not.toBeInstanceOf(AlloUnreachableError);
     expect(error.message).toBe(
-      'Allo GET /v2/api/me returned an unexpected response',
+      'Allo GET /v2/api/webhooks returned an unexpected response',
     );
   });
 
@@ -102,7 +196,7 @@ describe('createAlloApiClient', () => {
 
     const { client } = buildClient(response);
 
-    const error = await client.getApiKeyInfo().catch((caught) => caught);
+    const error = await client.listWebhooks().catch((caught) => caught);
 
     expect(error).toBeInstanceOf(AlloUnreachableError);
     expect(error.message).not.toContain(API_KEY);
@@ -114,7 +208,7 @@ describe('createAlloApiClient', () => {
       .mockRejectedValueOnce(new TypeError('fetch failed'));
     const client = createAlloApiClient({ apiKey: API_KEY, fetch });
 
-    const error = await client.getApiKeyInfo().catch((caught) => caught);
+    const error = await client.listWebhooks().catch((caught) => caught);
 
     expect(error).toBeInstanceOf(AlloUnreachableError);
     expect(error.message).not.toContain(API_KEY);

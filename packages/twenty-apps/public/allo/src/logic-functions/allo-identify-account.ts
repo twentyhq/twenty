@@ -15,6 +15,8 @@ export default defineLogicFunction({
   handler: (payload: IdentifyAccountPayload) =>
     alloIdentifyAccountHandler({
       payload,
+      functionsUrl: process.env.TWENTY_FUNCTIONS_URL,
+      apiUrl: process.env.TWENTY_API_URL,
       createAlloApiClient: (apiKey) => createAlloApiClient({ apiKey }),
     }),
 });
