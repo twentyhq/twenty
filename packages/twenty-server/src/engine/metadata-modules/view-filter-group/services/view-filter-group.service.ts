@@ -128,6 +128,8 @@ export class ViewFilterGroupService {
     updateViewFilterGroupInput: UpdateViewFilterGroupInput;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterGroupDTO> {
+    await this.findByIdOrThrow({ id, workspaceId });
+
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         {

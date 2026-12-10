@@ -192,6 +192,12 @@ export class ViewGroupService {
       return [];
     }
 
+    await Promise.all(
+      updateViewGroupInputs.map(({ id }) =>
+        this.findByIdOrThrow({ id, workspaceId }),
+      ),
+    );
+
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         {

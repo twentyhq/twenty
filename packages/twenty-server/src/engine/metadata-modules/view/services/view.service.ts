@@ -149,6 +149,11 @@ export class ViewService {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewDTO> {
+    await this.findByIdVisibleToCallerOrThrow({
+      id: updateViewInput.id,
+      workspaceId,
+    });
+
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         {

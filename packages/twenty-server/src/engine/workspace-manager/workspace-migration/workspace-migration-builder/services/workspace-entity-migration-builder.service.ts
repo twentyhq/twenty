@@ -497,36 +497,6 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       );
     }
 
-    for (const unchangedUniversalIdentifier in fromFlatEntityMaps.byUniversalIdentifier) {
-      const unchangedUniversalFlatEntity =
-        toFlatEntityMaps.byUniversalIdentifier[unchangedUniversalIdentifier];
-
-      if (
-        !isDefined(unchangedUniversalFlatEntity) ||
-        isDefined(
-          updatedFlatEntityMaps.byUniversalIdentifier[
-            unchangedUniversalIdentifier
-          ],
-        )
-      ) {
-        continue;
-      }
-
-      const privatableEntityVisibilityFailure =
-        this.getPrivatableEntityVisibilityFailure({
-          type: 'update',
-          universalIdentifier: unchangedUniversalIdentifier,
-          universalFlatEntities: [unchangedUniversalFlatEntity],
-          buildOptions,
-          optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
-          additionalCacheDataMaps,
-        });
-
-      if (isDefined(privatableEntityVisibilityFailure)) {
-        allValidationResult.push(privatableEntityVisibilityFailure);
-      }
-    }
-
     this.logger.perfTimeEnd(
       `EntityBuilder ${this.metadataName}`,
       'update validation',

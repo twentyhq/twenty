@@ -119,6 +119,8 @@ export class ViewSortService {
     updateViewSortInput: UpdateViewSortInput;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewSortDTO> {
+    await this.findByIdOrThrow({ id: updateViewSortInput.id, workspaceId });
+
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         {
