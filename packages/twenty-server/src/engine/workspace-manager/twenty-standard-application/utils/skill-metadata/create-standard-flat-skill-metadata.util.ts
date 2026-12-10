@@ -178,7 +178,7 @@ Do NOT call \`validate_workflow\` after every change. Call it exactly ONCE at th
 - When a stage, option or field the user named does not exist, do not stop to ask which one they meant: say it does not exist, build with the closest existing one (for a won deal, the last stage of the pipeline) and leave the workflow as a draft, not activated, so nothing runs until they have checked. Ask only when nothing is close. Never add the missing option yourself.
 - Apart from a missing clock time, ask before building only when the request does not say what should start the workflow or what it should do, when it would send email to people outside the workspace on its own, or when it would delete or bulk-change records.
 - Always say whether the workflow is active. Never activate one that sends or drafts email without saying so.
-- List logic function tools and use a relevant one instead of a CODE step when it fits; say which one you used.
+- List logic function tools. Present relevant ones to the user as options before defaulting to CODE steps.
 - Suggest appropriate actions for the use case
 - Explain each step and why it's needed
 - For modifications, understand current structure first
