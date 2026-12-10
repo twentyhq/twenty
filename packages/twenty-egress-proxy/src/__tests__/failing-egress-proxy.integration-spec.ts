@@ -1,6 +1,7 @@
 import { once } from 'node:events';
 import { Agent, type IncomingMessage, request } from 'node:http';
 import { connect, type Socket } from 'node:net';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import { signEgressProxyToken } from 'twenty-shared/logic-function';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -333,6 +334,43 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     pendingConnection.destroy();
 
     expect({ responseLines, logEvents }).toMatchSnapshot();
+  });
+
+  it("frees a workspace's slot when a CONNECT client ends its side while the proxy resolves DNS", async () => {
+    let lookupCount = 0;
+    let finishLookups: () => void = () => undefined;
+    const lookupsFinished = new Promise<void>((resolve) => {
+      finishLookups = resolve;
+    });
+    const { proxyPort, upstreamPort, sendConnect, signToken } =
+      await startEgressProxy({
+        maxTunnelsPerWorkspace: 1,
+        lookupAddresses: async () => {
+          lookupCount++;
+          await lookupsFinished;
+
+          return ['127.0.0.1'];
+        },
+      });
+    const token = await signToken();
+    const leavingConnection = connect({ host: '127.0.0.1', port: proxyPort });
+
+    leavingConnection.on('error', () => undefined);
+    leavingConnection.write(
+      buildConnectRequest({ host: ALLOWED_HOST, port: upstreamPort, token }),
+    );
+    await vi.waitFor(() => expect(lookupCount).toBe(1));
+    leavingConnection.end();
+    await once(leavingConnection, 'finish');
+    await sleep(50);
+    finishLookups();
+
+    await vi.waitFor(async () => {
+      const { statusCode, socket } = await sendConnect({ token });
+
+      socket.destroy();
+      expect(statusCode).toBe(200);
+    });
   });
 
   it('logs an unexpected error and closes the connection', async () => {

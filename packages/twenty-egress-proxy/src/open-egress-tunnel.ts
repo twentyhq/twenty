@@ -62,7 +62,8 @@ export const openEgressTunnel = async ({
     workspaceTunnelLimiter,
     proxyAuthorization,
     target: parseConnectTarget(target),
-    isClientGone: () => clientSocket.destroyed,
+    // Before the tunnel opens, a client that ended its side can't finish a TLS handshake, so it has left.
+    isClientGone: () => clientSocket.destroyed || clientSocket.readableEnded,
     onClientClose: (listener) => clientSocket.once('close', listener),
   });
 
