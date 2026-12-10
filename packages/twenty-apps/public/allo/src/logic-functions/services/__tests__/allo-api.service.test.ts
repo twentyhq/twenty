@@ -71,15 +71,16 @@ describe('AlloApiService', () => {
     },
     {
       name: 'a body cut off while reading as unreachable',
-      respond: () => {
-        const response = new Response('{"data": []}', { status: 200 });
-
-        vi.spyOn(response, 'json').mockRejectedValueOnce(
-          new DOMException('The operation was aborted', 'TimeoutError'),
-        );
-
-        return response;
-      },
+      respond: () =>
+        new Response(
+          new ReadableStream({
+            start: (controller) =>
+              controller.error(
+                new DOMException('The operation was aborted', 'TimeoutError'),
+              ),
+          }),
+          { status: 200 },
+        ),
       isUnreachable: true,
       expectedMessage: 'could not be reached',
     },
