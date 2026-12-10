@@ -10,7 +10,18 @@ export const toMcpServerToolResult = ({
   tools,
   toolsSyncedAt,
   toolsSyncError,
-}: McpServerDTO) => ({
+}: Pick<
+  McpServerDTO,
+  | 'id'
+  | 'name'
+  | 'label'
+  | 'url'
+  | 'isActive'
+  | 'signInScope'
+  | 'tools'
+  | 'toolsSyncedAt'
+  | 'toolsSyncError'
+>) => ({
   id,
   name,
   label,
