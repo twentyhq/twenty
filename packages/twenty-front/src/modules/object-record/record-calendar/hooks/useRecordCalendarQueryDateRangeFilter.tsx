@@ -1,6 +1,7 @@
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { useRecordCalendarContextOrThrow } from '@/object-record/record-calendar/contexts/RecordCalendarContext';
 import { useRecordCalendarDaysRange } from '@/object-record/record-calendar/hooks/useRecordCalendarDaysRange';
+import { getRecordCalendarDateRangeBoundFilters } from '@/object-record/record-calendar/utils/getRecordCalendarDateRangeBoundFilters';
 import { recordIndexCalendarFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexCalendarFieldMetadataIdComponentState';
 import { recordIndexCalendarLayoutComponentState } from '@/object-record/record-index/states/recordIndexCalendarLayoutComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
@@ -17,7 +18,6 @@ import {
   computeRecordGqlOperationFilter,
   isDefined,
   turnAnyFieldFilterIntoRecordGqlFilter,
-  turnPlainDateIntoUserTimeZoneInstantString,
 } from 'twenty-shared/utils';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
@@ -67,23 +67,14 @@ export const useRecordCalendarQueryDateRangeFilter = (
     };
   }
 
-  const nextDay = lastDay.add({ days: 1 });
-  const isDateTimeField =
-    calendarFieldMetadataItem.type === FieldMetadataType.DATE_TIME;
-  const dateRangeFilterAfter = {
-    [calendarFieldMetadataItem.name]: {
-      gte: isDateTimeField
-        ? turnPlainDateIntoUserTimeZoneInstantString(firstDay, userTimezone)
-        : firstDay.toString(),
-    },
-  };
-  const dateRangeFilterBefore = {
-    [calendarFieldMetadataItem.name]: {
-      lt: isDateTimeField
-        ? turnPlainDateIntoUserTimeZoneInstantString(nextDay, userTimezone)
-        : nextDay.toString(),
-    },
-  };
+  const dateRangeBoundFilters = getRecordCalendarDateRangeBoundFilters({
+    calendarFieldName: calendarFieldMetadataItem.name,
+    isDateTimeField:
+      calendarFieldMetadataItem.type === FieldMetadataType.DATE_TIME,
+    firstDay,
+    lastDay,
+    timeZone: userTimezone,
+  });
   const viewFilter = computeRecordGqlOperationFilter({
     filterValueDependencies,
     recordFilters: currentRecordFilters,
@@ -97,8 +88,7 @@ export const useRecordCalendarQueryDateRangeFilter = (
     });
 
   const dateRangeFilterWithoutViewPresetFilter = combineFilters([
-    dateRangeFilterAfter,
-    dateRangeFilterBefore,
+    ...dateRangeBoundFilters,
     viewFilter,
     anyFieldFilter,
   ]);

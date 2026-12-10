@@ -1,8 +1,6 @@
+import { getRecordCalendarDateRangeBoundFilters } from '@/object-record/record-calendar/utils/getRecordCalendarDateRangeBoundFilters';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
-import {
-  combineFilters,
-  turnPlainDateIntoUserTimeZoneInstantString,
-} from 'twenty-shared/utils';
+import { combineFilters } from 'twenty-shared/utils';
 import { type Temporal } from 'temporal-polyfill';
 
 export const getRecordCalendarDayRemainingRecordsFilter = ({
@@ -17,15 +15,14 @@ export const getRecordCalendarDayRemainingRecordsFilter = ({
   day: Temporal.PlainDate;
   timeZone: string;
   loadedRecordIds: string[];
-}): RecordGqlOperationFilter => {
-  const formatDay = (plainDate: Temporal.PlainDate) =>
-    isDateTimeField
-      ? turnPlainDateIntoUserTimeZoneInstantString(plainDate, timeZone)
-      : plainDate.toString();
-
-  return combineFilters([
-    { [calendarFieldName]: { gte: formatDay(day) } },
-    { [calendarFieldName]: { lt: formatDay(day.add({ days: 1 })) } },
+}): RecordGqlOperationFilter =>
+  combineFilters([
+    ...getRecordCalendarDateRangeBoundFilters({
+      calendarFieldName,
+      isDateTimeField,
+      firstDay: day,
+      lastDay: day,
+      timeZone,
+    }),
     { not: { id: { in: loadedRecordIds } } },
   ]);
-};
