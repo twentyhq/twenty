@@ -3,7 +3,7 @@ import { Agent, type IncomingMessage, request } from 'node:http';
 import { connect, type Socket } from 'node:net';
 
 import { signEgressProxyToken } from 'twenty-shared/logic-function';
-import { describe, expect, it, onTestFinished } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   ALLOWED_HOST,
@@ -188,6 +188,29 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
 
     expect(statusCodes).toEqual([204, 407]);
     expect(proxyConnectionCount).toBe(1);
+  });
+
+  it('closes a forwarded response that the internal target cuts short', async () => {
+    const { sendPlainHttpRequest, signToken, upstreamPort, logEvents } =
+      await startEgressProxy({
+        internalHosts: [ALLOWED_HOST],
+        upstreamResponse: Buffer.from(
+          'HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nabc',
+        ),
+      });
+
+    const { statusCode, responseLines } = await sendPlainHttpRequest({
+      port: upstreamPort,
+      token: await signToken(),
+    });
+
+    expect(statusCode).toBe(200);
+    expect(responseLines.at(-1)).toBe('abc');
+    await vi.waitFor(() =>
+      expect(logEvents).toEqual([
+        expect.objectContaining({ event: 'forwarded', statusCode: 200 }),
+      ]),
+    );
   });
 
   it('answers 503 past the soft connection cap', async () => {

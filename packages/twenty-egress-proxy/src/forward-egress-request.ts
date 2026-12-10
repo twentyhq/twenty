@@ -210,6 +210,11 @@ export const forwardEgressRequest = async ({
         names: HOP_BY_HOP_HEADER_NAMES,
       }),
     );
+    upstreamResponse.once('close', () => {
+      if (!upstreamResponse.complete) {
+        response.destroy();
+      }
+    });
     upstreamResponse.pipe(response);
   });
   upstreamRequest.on('error', () => {
