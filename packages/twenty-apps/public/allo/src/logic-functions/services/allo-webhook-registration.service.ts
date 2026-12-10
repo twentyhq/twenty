@@ -3,13 +3,11 @@ import {
   AppConnectionAuthFailedError,
   getConnection,
   kv,
-  listConnections,
   RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
-import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
 import {
   AlloApiService,
@@ -20,19 +18,9 @@ import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
 import { AlloWebhookRegistrationError } from 'src/logic-functions/types/allo-webhook-registration-error';
 import { getAlloWebhookUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-url.util';
-import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 import { parseAlloWebhookRegistration } from 'src/logic-functions/utils/parse-allo-webhook-registration.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
-
-export type AlloConnectionProblem =
-  | 'NOT_SET_UP_YET'
-  | 'NOT_SENDING_CALLS'
-  | 'WEBHOOK_DELETED'
-  | 'WEBHOOK_DISABLED'
-  | 'WEBHOOK_NOT_SUBSCRIBED'
-  | 'WEBHOOK_URL_CHANGED'
-  | 'API_KEY_REJECTED';
 
 type FailedOperation = { operation: string; error: unknown };
 
@@ -69,12 +57,10 @@ const getCreatedTime = ({
 
 export class AlloWebhookRegistrationService {
   private readonly registrationKey: string;
-  private readonly failureKey: string;
   private apiKeyPromise?: Promise<string | null>;
 
   constructor(private readonly connectedAccountId: string) {
     this.registrationKey = `allo-webhook:${connectedAccountId}`;
-    this.failureKey = `allo-webhook-registration-failed:${connectedAccountId}`;
   }
 
   async findRegistrationOrThrow(): Promise<AlloWebhookRegistration | null> {
@@ -91,21 +77,7 @@ export class AlloWebhookRegistrationService {
       throw toRetryableError({ operation: 'storing the registration', error });
     });
 
-    // Twenty runs the disconnect hook once, so nothing else would remove what this run registered
-    if (!isDefined(await this.readApiKeyOrThrow())) {
-      await this.undoRegistrationOrThrow();
-
-      return;
-    }
-
-    // The registration works, so a leftover failure flag only costs a wrong health check
-    await kv.delete(this.failureKey).catch((error: unknown) => {
-      console.warn(
-        `[allo] Could not clear the recorded registration failure of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
-      );
-    });
-
-    // A failed job makes onJobFailure flag a connection whose ingest already works
+    // Calls already arrive, so a stale webhook left in Allo is not worth failing the job
     await this.deleteConnectionWebhooksOrThrow({
       keptWebhookId: registration.webhookId,
     }).catch((error: unknown) => {
@@ -113,105 +85,6 @@ export class AlloWebhookRegistrationService {
         `[allo] Could not delete the stale webhooks of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
       );
     });
-  }
-
-  async recordFailureOrThrow(): Promise<void> {
-    await kv.set(this.failureKey, true);
-  }
-
-  // Twenty runs this once without retries, then clears the key and reruns it keyless on delete
-  async disconnectOrThrow(): Promise<void> {
-    const registration = await this.findRegistrationOrThrow();
-
-    await kv.delete(this.registrationKey);
-    await kv.delete(this.failureKey);
-
-    const leftWebhook = `the webhook of Allo connection ${this.connectedAccountId} (${registration?.webhookId ?? 'not stored'}) may be left in Allo`;
-
-    try {
-      if (!isDefined(await this.findApiKeyOrThrow())) {
-        if (isDefined(registration)) {
-          console.warn(
-            `[allo] ${leftWebhook}: the connection or its API key is gone`,
-          );
-        }
-
-        return;
-      }
-    } catch (error) {
-      if (error instanceof AppConnectionAuthFailedError) {
-        console.warn(`[allo] ${leftWebhook}: the API key no longer works`);
-
-        return;
-      }
-
-      throw new AlloWebhookRegistrationError({
-        message: `Could not read the Allo connection, so ${leftWebhook}: ${toErrorMessage(error)}`,
-      });
-    }
-
-    try {
-      await this.deleteConnectionWebhooksOrThrow();
-    } catch (error) {
-      if (isAlloKeyRejectedError(error)) {
-        console.warn(`[allo] ${leftWebhook}: Allo refused the API key`);
-
-        return;
-      }
-
-      throw new AlloWebhookRegistrationError({
-        message: `Could not delete the webhook in Allo, so ${leftWebhook}: ${toErrorMessage(error)}`,
-      });
-    }
-  }
-
-  async findProblemOrThrow(): Promise<AlloConnectionProblem | null> {
-    const registration = await this.findRegistrationOrThrow();
-
-    // On-connect is queued, so a new connection has nothing registered for a moment
-    if (!isDefined(registration)) {
-      if (isDefined(await kv.get(this.failureKey))) {
-        return 'NOT_SENDING_CALLS';
-      }
-
-      return 'NOT_SET_UP_YET';
-    }
-
-    try {
-      const registeredWebhook = (
-        await (await this.getAlloApiServiceOrThrow()).listWebhooksOrThrow()
-      ).find((webhook) => webhook.id === registration.webhookId);
-
-      if (!isDefined(registeredWebhook)) {
-        return 'WEBHOOK_DELETED';
-      }
-
-      if (!registeredWebhook.isEnabled) {
-        return 'WEBHOOK_DISABLED';
-      }
-
-      if (!registeredWebhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC)) {
-        return 'WEBHOOK_NOT_SUBSCRIBED';
-      }
-
-      if (
-        registeredWebhook.url !==
-        getAlloWebhookUrlOrThrow(this.connectedAccountId).toString()
-      ) {
-        return 'WEBHOOK_URL_CHANGED';
-      }
-
-      return null;
-    } catch (error) {
-      if (
-        isAlloKeyRejectedError(error) ||
-        error instanceof AppConnectionAuthFailedError
-      ) {
-        return 'API_KEY_REJECTED';
-      }
-
-      throw error;
-    }
   }
 
   private async adoptOrCreateWebhookOrThrow(
@@ -314,21 +187,11 @@ export class AlloWebhookRegistrationService {
     }
   }
 
-  private async undoRegistrationOrThrow(): Promise<void> {
-    const warnUndoFailure = (error: unknown) => {
-      console.warn(
-        `[allo] Could not fully remove the webhooks of disconnected Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
-      );
-    };
-
-    await kv.delete(this.registrationKey).catch(warnUndoFailure);
-    await kv.delete(this.failureKey).catch(warnUndoFailure);
-    await this.deleteConnectionWebhooksOrThrow().catch(warnUndoFailure);
-  }
-
   private async deleteConnectionWebhooksOrThrow({
     keptWebhookId,
-  }: { keptWebhookId?: string } = {}): Promise<void> {
+  }: {
+    keptWebhookId: string;
+  }): Promise<void> {
     await (
       await this.getAlloApiServiceOrThrow()
     ).deleteWebhooksOrThrow(
@@ -377,7 +240,6 @@ export class AlloWebhookRegistrationService {
     return new AlloApiService(apiKey);
   }
 
-  // Read once per run, so the undo can still delete the webhook once the connection is gone
   private findApiKeyOrThrow(): Promise<string | null> {
     this.apiKeyPromise ??= this.readApiKeyOrThrow();
 
@@ -395,24 +257,7 @@ export class AlloWebhookRegistrationService {
         throw error;
       }
 
-      if (await this.isConnectionGoneOrThrow()) {
-        return null;
-      }
-
       throw toRetryableError({ operation: 'reading the connection', error });
     }
-  }
-
-  // getConnection has no typed error for a disconnected or deleted connection, but the listing leaves both out
-  private async isConnectionGoneOrThrow(): Promise<boolean> {
-    const connections = await listConnections({
-      providerName: ALLO_CONNECTION_PROVIDER_NAME,
-    }).catch((error: unknown) => {
-      throw toRetryableError({ operation: 'listing the connections', error });
-    });
-
-    return !connections.some(
-      (connection) => connection.id === this.connectedAccountId,
-    );
   }
 }

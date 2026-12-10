@@ -15,14 +15,13 @@
 
 Self-hosted? Serve Twenty over HTTPS and set `PUBLIC_DOMAIN_URL`, or `SERVER_URL` with a single workspace.
 
-If Allo stops sending calls, the connection says so in Twenty: reconnect to fix it.
-
 ## Not yet
 
 - Filing calls on the people you talked to, so they show on their records
 - Recordings, transcripts and AI summaries
 - Tags and summary edits made in Allo after the call
-- Removing the Allo webhooks when the app is uninstalled
+- Telling you in Twenty when Allo stops sending calls
+- Removing the Allo webhook when a connection is removed or the app is uninstalled
 
 ## Development
 
