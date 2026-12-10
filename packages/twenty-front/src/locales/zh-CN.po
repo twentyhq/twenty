@@ -12487,11 +12487,6 @@ msgstr "空白标签页"
 msgid "Empty toggle. Click to add a block."
 msgstr "空切换块。点击以添加块。"
 
-#. js-lingui-id: PaQ3df
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Enable"
-msgstr "启用"
-
 #. js-lingui-id: q11Dk2
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Enable bypass options"
@@ -27138,11 +27133,6 @@ msgstr "规则已删除。"
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Rule disabled."
 msgstr "规则已禁用。"
-
-#. js-lingui-id: XdExw+
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Rule enabled."
-msgstr "规则已启用。"
 
 #. js-lingui-id: N/BlR5
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
