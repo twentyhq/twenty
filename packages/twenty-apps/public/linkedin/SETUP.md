@@ -15,7 +15,7 @@ LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API 
    Optionally, also create a **Service key** (API keys → Service key). With it, each workspace links its accounts in its own Unipile Scope, so the same LinkedIn account can be connected in several workspaces. Without it, Unipile refuses an account already connected in another workspace with `Account already exists`.
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/67c42401-744a-4cc6-afd8-ba9f5accded3`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
-   - **Events**: `message.new`, `account.status.disconnected`, `account.status.errored`
+   - **Events**: `message.new`, `message.receipt.read`, `relation.new`, `account.status.disconnected`, `account.status.errored`
    - **Accounts**: leave empty so every connected account is covered, including future ones.
 
 The WhatsApp app can share the same Unipile application: give each app its own webhook endpoint, each one ignores the events of the other provider.
@@ -36,7 +36,7 @@ The WhatsApp app can share the same Unipile application: give each app its own w
 | Connect | `linkedin-authorize`, `linkedin-callback` | Sends the member to Unipile's hosted sign-in, then confirms the account it returns |
 | On connect | `linkedin-on-connect` | Creates a private message channel matched on the Person **LinkedIn** field and bound to the `linkedin-messaging` provider, and routes the Unipile account's webhooks to this workspace |
 | Webhook | `linkedin-webhook-resolver` | Checks the `unipile-signature` header and dispatches the event to the workspace that connected the account |
-| New message | `linkedin-handle-webhook-event` | Ingests the message into the member's channel; flags the connection when LinkedIn signs the account out |
+| New message, read receipt, new connection | `linkedin-handle-webhook-event` | Ingests the message into the member's channel, emits the **LinkedIn Message Read** and **LinkedIn New Connection** triggers, and flags the connection when LinkedIn signs the account out |
 | Connection check | `linkedin-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `linkedin-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Install, upgrade | `linkedin-post-install` | Binds channels connected before replies existed to the `linkedin-messaging` provider, and keeps connections made before 1.2.0 on **All chats**, their import policy until **Selected chats** became the default |
@@ -58,7 +58,11 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 - **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it.
 - **Settings are per connection.** Import, visibility, contact auto-creation and people matching live in **Settings → Apps preferences → LinkedIn → Sync** and apply to one of your connections: with several, pick the one to configure at the top of the page.
 
-## Workflow trigger
+## Workflow triggers
+
+Pick them under **Apps** when choosing a workflow trigger. Each runs for every account connected in the workspace: to keep one, add a condition on **Account profile URL** under the trigger's **Conditions** (Twenty 2.72.0 or later). Runs have no member, so the LinkedIn workflow actions cannot send from a personal account in them.
+
+### LinkedIn Message Received
 
 **LinkedIn Message Received** starts a workflow each time a connected LinkedIn account receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it.
 
@@ -81,6 +85,35 @@ The workflow runs for the messages of every account connected in the workspace. 
 - **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
 - **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
 - **Runs have no member.** A run started by this trigger cannot send from a personal account, so the LinkedIn workflow actions fail in it.
+
+### LinkedIn New Connection
+
+**LinkedIn New Connection** starts a workflow each time a connected account gets a new LinkedIn connection, whether it accepted an invitation or had its own accepted. LinkedIn sends no live notification for this: Unipile checks the account's connections periodically, so a run can start up to about 6 hours after the connection was made.
+
+| Property | Value |
+|---|---|
+| `connectedAccountId`, `accountProfileUrl`, `accountProfileHandle` | The account, as in **LinkedIn Message Received** |
+| `personId` | The Person linked to the new connection, left out when nobody matches. Nobody is created |
+| `profileUrl` | LinkedIn profile URL of the new connection |
+| `handle` | LinkedIn handle of the new connection, such as `john-ternus` |
+| `name`, `firstName`, `lastName` | Name of the new connection |
+| `connectedAt` | When the connection was made, or when Unipile reported it if LinkedIn gives no date |
+
+### LinkedIn Message Read
+
+**LinkedIn Message Read** starts a workflow each time someone reads a message a connected account sent. Only messages imported into Twenty count: a conversation that is not imported starts no run. LinkedIn sends read receipts for Classic and Sales Navigator accounts, not Recruiter.
+
+| Property | Value |
+|---|---|
+| `connectedAccountId`, `accountProfileUrl`, `accountProfileHandle` | The account that sent the message, as in **LinkedIn Message Received** |
+| `messageId` | The Message record that was read |
+| `messageThreadId` | The conversation the message belongs to |
+| `readerPersonId` | The Person linked to the reader, left out when nobody matches |
+| `readerProfileUrl` | LinkedIn profile URL of the reader |
+| `readerHandle` | LinkedIn handle of the reader, such as `john-ternus` |
+| `readAt` | When the message was read |
+
+In a group conversation, each member who reads the message starts a run.
 
 ## Workflow actions
 

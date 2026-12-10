@@ -10,7 +10,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'LinkedIn function role',
   description:
-    'Matches LinkedIn participants to People by profile link or name, creates People for new contacts, sets their LinkedIn profile picture when missing and reads company names to tell namesakes apart.',
+    'Matches LinkedIn participants to People by profile link or name, creates People for new contacts, sets their LinkedIn profile picture when missing and reads company names to tell namesakes apart, and reads imported messages to tell which one a LinkedIn read receipt is about.',
   canReadAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
   canSoftDeleteAllObjectRecords: false,
@@ -36,6 +36,17 @@ export default defineApplicationRole({
       canSoftDeleteObjectRecords: false,
       canDestroyObjectRecords: false,
     },
+    ...[
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.message.universalIdentifier,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageChannelMessageAssociation
+        .universalIdentifier,
+    ].map((objectUniversalIdentifier) => ({
+      objectUniversalIdentifier,
+      canReadObjectRecords: true,
+      canUpdateObjectRecords: false,
+      canSoftDeleteObjectRecords: false,
+      canDestroyObjectRecords: false,
+    })),
   ],
   fieldPermissions: [],
   permissionFlagUniversalIdentifiers: [SystemPermissionFlag.UPLOAD_FILE],
