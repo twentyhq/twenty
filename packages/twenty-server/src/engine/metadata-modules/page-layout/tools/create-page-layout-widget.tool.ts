@@ -15,6 +15,10 @@ import { getToolExecutionErrorMessage } from 'src/engine/core-modules/tool-provi
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
+import {
+  PageLayoutWidgetException,
+  PageLayoutWidgetExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import {
   widgetPositionSchema,
@@ -63,7 +67,7 @@ You can reference the object and fields by NAME instead of UUID: pass objectName
 
 Chart widgets (AGGREGATE_CHART, BAR_CHART, LINE_CHART, PIE_CHART) accept configuration.filter to restrict which records feed the chart, e.g. filter: { recordFilters: [{ fieldName: "createdAt", operand: "IS_RELATIVE", value: "PAST_7_DAY" }] }. Filter fields can be referenced by fieldName or fieldMetadataId and must belong to the widget object.
 
-On a record page, add a FIELD by fieldName or fieldMetadataId. For Related Records, add the relation field in CARD mode (TABLE for nested relations), then call update_page_layout_widget with the returned widgetId and fieldDisplayMode TABLE. The update creates the default columns and current-record filter. For a Fields group, first use create_view with type FIELDS_WIDGET on the record page object, then add a FIELDS widget with its viewId.
+On a record page, add a FIELD by fieldName or fieldMetadataId. For Related Records, add the relation field in CARD mode (TABLE for nested relations), then call update_page_layout_widget with id set to the returned widgetId and fieldDisplayMode TABLE. The update creates the default columns and current-record filter. For a Fields group, first use create_view with type FIELDS_WIDGET on the record page object, then add a FIELDS widget with its viewId.
 
 For RECORD_TABLE widgets: create a dedicated view first with upsert_complete_view (type TABLE, with its fields/filters/sorts in one call), then pass its viewId in configuration. Never reuse an existing record index view.
 
@@ -136,8 +140,9 @@ export class CreatePageLayoutWidgetTool extends BaseTool<
           (isDefined(objectMetadataId) &&
             objectMetadataId !== pageLayout.objectMetadataId)
         ) {
-          throw new Error(
+          throw new PageLayoutWidgetException(
             t`Field widgets require a record page for the selected object.`,
+            PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
           );
         }
         objectMetadataId = pageLayout.objectMetadataId;
@@ -160,7 +165,7 @@ export class CreatePageLayoutWidgetTool extends BaseTool<
         message:
           configuration.configurationType === WidgetConfigurationType.FIELD &&
           configuration.fieldDisplayMode === FieldDisplayMode.TABLE
-            ? `Widget "${widget.title}" added. Call update_page_layout_widget with this widgetId and fieldDisplayMode TABLE to create its scoped view.`
+            ? `Widget "${widget.title}" added. Call update_page_layout_widget with id set to this widgetId and fieldDisplayMode TABLE to create its scoped view.`
             : `Widget "${widget.title}" added`,
         result: {
           widgetId: widget.id,

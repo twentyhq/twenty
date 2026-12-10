@@ -1,5 +1,5 @@
 import { msg, t } from '@lingui/core/macro';
-import { PageLayoutType, ViewType } from 'twenty-shared/types';
+import { PageLayoutType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
@@ -98,7 +98,7 @@ export const validateFieldsFlatPageLayoutWidget = ({
         })
       : undefined;
     if (
-      view?.type !== ViewType.FIELDS_WIDGET ||
+      !isDefined(view) ||
       !view.isActive ||
       view.isPrivate ||
       isDefined(view.deletedAt) ||

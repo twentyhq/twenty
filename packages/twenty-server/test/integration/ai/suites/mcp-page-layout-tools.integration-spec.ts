@@ -64,7 +64,8 @@ const runPageLayoutTool = async <TResult>({
     toolArguments,
   });
 
-  expect(output).toMatchObject({ success: true });
+  expect(output.error).toBeUndefined();
+  expect(output.success).toBe(true);
   jestExpectToBeDefined(output.result);
 
   return output.result;
@@ -306,7 +307,7 @@ describe('MCP page layout tools (integration)', () => {
       toolName: 'create_view',
       toolArguments: {
         name: `${NAME_PREFIX} company fields`,
-        objectNameSingular: 'company',
+        objectName: 'company',
         type: ViewType.FIELDS_WIDGET,
         icon: 'IconListDetails',
       },
@@ -325,13 +326,22 @@ describe('MCP page layout tools (integration)', () => {
         toolArguments: fieldsWidget,
       });
       widgetId = added.widgetId;
+      const { data: opportunityViews } = await findViews({
+        objectMetadataId: await findObjectMetadataIdByName('opportunity'),
+        gqlFields: 'id type',
+        expectToFail: false,
+      });
+      const opportunityFields = opportunityViews.getViews.find(
+        (view) => view.type === ViewType.FIELDS_WIDGET,
+      );
+      jestExpectToBeDefined(opportunityFields);
       const { errors } = await updateOnePageLayoutWidget({
         expectToFail: true,
         input: {
           id: widgetId,
           configuration: {
             configurationType: WidgetConfigurationType.FIELDS,
-            viewId,
+            viewId: opportunityFields.id,
             newFieldDefaultVisibility: true,
           },
         },
@@ -347,7 +357,7 @@ describe('MCP page layout tools (integration)', () => {
       expect(
         await runPageLayoutTool<GetPageLayoutWidgetResult>({
           toolName: 'get_page_layout_widget',
-          toolArguments: { widgetId },
+          toolArguments: { id: widgetId },
         }),
       ).toMatchObject({
         widget: { configuration: { newFieldDefaultVisibility: true } },
@@ -897,7 +907,7 @@ describe('MCP page layout tools (integration)', () => {
       });
       const { view } = await runPageLayoutTool<GetPageLayoutWidgetResult>({
         toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId },
+        toolArguments: { id: widgetId },
       });
       jestExpectToBeDefined(view);
       createdViewId = view.id;
