@@ -689,6 +689,11 @@ msgstr "{applicationName} ei voi enää käyttää käyttäjän {memberName} til
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} ei voi enää käyttää tiliäsi"
 
+#. js-lingui-id: kTY4Gc
+#: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
+msgid "{applicationName} trigger"
+msgstr ""
+
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"
@@ -1426,11 +1431,6 @@ msgstr "{selectedCount, plural, one {Yritä {selectedCount} työtä uudelleen} o
 msgid "{selectedCount} records selected · {skippedCount} records skipped"
 msgstr "{selectedCount} tietuetta valittu · {skippedCount} tietuetta ohitettu"
 
-#. js-lingui-id: saqVE2
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "{selectedCount} selected"
-msgstr "{selectedCount} valittuna"
-
 #. js-lingui-id: px4Svg
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 msgid "{selectedOptionCount} options"
@@ -2080,6 +2080,7 @@ msgid "Above the commitment"
 msgstr "Yli sitoumuksen"
 
 #. js-lingui-id: lBdPxu
+#: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
@@ -3227,7 +3228,7 @@ msgstr "Ylläpitäjät"
 #. js-lingui-id: sxkWRg
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -4857,6 +4858,16 @@ msgstr "Nouseva"
 msgid "Asia Pacific"
 msgstr "Aasian ja Tyynenmeren alue"
 
+#. js-lingui-id: OsP6bd
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask {displayName} to fill this form..."
+msgstr ""
+
+#. js-lingui-id: S1hHTz
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask a follow-up..."
+msgstr ""
+
 #. js-lingui-id: 2pXVeV
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "Ask a workspace admin for the User Apps permission to connect a calendar account."
@@ -4887,11 +4898,6 @@ msgstr "Kysy AI:lta"
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form"
 msgstr "Pyydä tekoälyä täyttämään tämä lomake"
-
-#. js-lingui-id: xoJvpa
-#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
-msgid "Ask AI to fill this form..."
-msgstr "Pyydä tekoälyä täyttämään tämä lomake..."
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -5518,12 +5524,12 @@ msgid "Backups"
 msgstr "Varmuuskopiot"
 
 #. js-lingui-id: puOJ0l
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Badge"
 msgstr "Merkki"
 
 #. js-lingui-id: JSffYc
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Badge for {label}"
 msgstr "Merkki kohteelle {label}"
 
@@ -6627,11 +6633,6 @@ msgstr "Vaihda teemaksi järjestelmän teema"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "Muuta, missä tekoälypalveluntarjoajat käsittelevät pyyntöjä ja mitä ne säilyttävät"
 
-#. js-lingui-id: cNsIJf
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
-msgid "Changed"
-msgstr "Muutettu"
-
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
@@ -7003,6 +7004,11 @@ msgstr "Valitse kuvakkeen väri"
 msgid "Choose plan"
 msgstr "Valitse paketti"
 
+#. js-lingui-id: q6J+Ve
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
+msgstr ""
+
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 msgid "Choose the default currency that will apply"
@@ -7059,7 +7065,7 @@ msgid "Choose when you are available and which calendar sends invitations."
 msgstr "Valitse, milloin olet käytettävissä ja mikä kalenteri lähettää kutsut."
 
 #. js-lingui-id: kTDEu6
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Choose where records open by default. Some objects may use a workspace setting"
 msgstr "Valitse, missä tietueet avataan oletusarvoisesti. Jotkin objektit voivat käyttää työtilan asetusta"
 
@@ -7193,7 +7199,6 @@ msgid "Clear search, go back, or close"
 msgstr "Tyhjennä haku, palaa takaisin tai sulje"
 
 #. js-lingui-id: FBIuPX
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxSelectionPane.tsx
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
 msgid "Clear selection"
@@ -7555,7 +7560,6 @@ msgstr "Väri"
 
 #. js-lingui-id: 1HfW/F
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "Colors"
@@ -7931,7 +7935,7 @@ msgid "Configure CalDAV settings to sync your calendar events."
 msgstr "Määritä CalDAV-asetukset synkronoidaksesi kalenteritapahtumasi."
 
 #. js-lingui-id: ahqAfe
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Configure date, time, number, timezone, and calendar start day"
 msgstr "Aseta päivämäärä, aika, numero, aikavyöhyke ja kalenterin aloituspäivä"
 
@@ -7957,6 +7961,7 @@ msgstr "Määritä IMAP-asetukset vastaanottaaksesi ja synkronoidaksesi sähköp
 
 #. js-lingui-id: ROMyy/
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Configure search"
 msgstr "Määritä haku"
 
@@ -8884,6 +8889,11 @@ msgstr "Saatavuutta ei voitu tarkistaa. Yritä uudelleen."
 #: src/hooks/useCopyToClipboard.tsx
 msgid "Couldn't copy to clipboard"
 msgstr "Ei voitu kopioida leikepöydälle"
+
+#. js-lingui-id: m7zScf
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
+msgid "Couldn't find that icon, kept the current one"
+msgstr ""
 
 #. js-lingui-id: TU+LOV
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -9927,6 +9937,7 @@ msgstr "Mukauta sivun asetteluja ja käyttöliittymän rakennetta"
 
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Customize record page"
 msgstr "Mukauta tietuesivua"
 
@@ -9993,7 +10004,7 @@ msgstr "Päivittäin, säilytetään 30 päivää"
 
 #. js-lingui-id: Zz6Cxn
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
@@ -10035,6 +10046,12 @@ msgstr "Koontinäyttö"
 #: src/modules/command-menu-item/engine-command/record/single-record/dashboard/components/DuplicateDashboardSingleRecordCommand.tsx
 msgid "Dashboard duplicated successfully"
 msgstr "Hallintapaneeli monistettiin onnistuneesti"
+
+#. js-lingui-id: yqvwJp
+#: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
+#: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
+msgid "Dashboard filter"
+msgstr ""
 
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
@@ -10299,6 +10316,7 @@ msgstr "Poista kenttä käytöstä"
 
 #. js-lingui-id: T2YbXF
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Deactivate object"
 msgstr "Poista objekti käytöstä"
 
@@ -10378,7 +10396,6 @@ msgid "Default Models"
 msgstr "Oletusmallit"
 
 #. js-lingui-id: 4HDpKr
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorPaletteOption.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 msgid "Default palette"
 msgstr "Oletuspaletti"
@@ -10679,6 +10696,11 @@ msgstr "Poista sarake"
 #: src/modules/workflow/workflow-diagram/workflow-edges/components/WorkflowDiagramDefaultEdgeEditable.tsx
 msgid "Delete connection"
 msgstr "Poista yhteys"
+
+#. js-lingui-id: HLdoUD
+#: src/modules/side-panel/pages/page-layout/components/DashboardDateFilterSettingsFooter.tsx
+msgid "Delete dashboard filter"
+msgstr ""
 
 #. js-lingui-id: 4xlcyV
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -11319,7 +11341,6 @@ msgstr "Löydettävyys verkkotunnuksessa {defaultDomain}"
 
 #. js-lingui-id: 1QfxQT
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
-#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 msgid "Dismiss"
 msgstr "Ohita"
 
@@ -11515,7 +11536,6 @@ msgstr "Älä tuo yksityisiksi merkittyjä tapahtumia"
 
 #. js-lingui-id: DPfwMq
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
@@ -12088,6 +12108,7 @@ msgid "Edit tools"
 msgstr "Muokkaa työkaluja"
 
 #. js-lingui-id: /VLYQj
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Edit translations"
@@ -12486,11 +12507,6 @@ msgstr "Tyhjä välilehti"
 #: src/modules/advanced-text-editor/extensions/toggle/createToggleNodeView.ts
 msgid "Empty toggle. Click to add a block."
 msgstr "Tyhjä kytkin. Napsauta lisätäksesi lohkon."
-
-#. js-lingui-id: PaQ3df
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Enable"
-msgstr "Ota käyttöön"
 
 #. js-lingui-id: q11Dk2
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -13299,6 +13315,11 @@ msgstr "Tapahtumat"
 msgid "Every"
 msgstr "Joka"
 
+#. js-lingui-id: h78ScM
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+msgid "Every {objectLabel} needs a name"
+msgstr ""
+
 #. js-lingui-id: lbS/kF
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
 msgid "every {stepNum} days"
@@ -13672,7 +13693,6 @@ msgid "Expected Response Body"
 msgstr "Vastauksen odotettu viestirunko"
 
 #. js-lingui-id: bKBhgb
-#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Experience"
 msgstr "Kokemus"
@@ -14646,6 +14666,7 @@ msgstr "Kenttätason käyttöoikeudet"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -14655,7 +14676,6 @@ msgstr "Kenttätason käyttöoikeudet"
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Fields"
 msgstr "Kentät"
@@ -15177,6 +15197,11 @@ msgstr "Lomakkeen täytti {teammateDeciderName}"
 msgid "Form skipped"
 msgstr "Lomake ohitettu"
 
+#. js-lingui-id: oRux1U
+#: src/modules/settings-form-ai/components/SettingsFormAiReply.tsx
+msgid "Form updated"
+msgstr ""
+
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
@@ -15519,6 +15544,7 @@ msgstr "Gemini CLI"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -15638,10 +15664,10 @@ msgstr "Hanki Organisaatio"
 msgid "Get Organization Key"
 msgstr "Hanki Organisaatio-avain"
 
-#. js-lingui-id: KM2jCC
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
-msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr "Saat push-ilmoituksia tällä laitteella, kun et katso Twentyä. Alla tekemäsi valinnat koskevat kaikkia laitteita"
+#. js-lingui-id: tSEBGq
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Get push notifications on this device when you are not looking at Twenty"
+msgstr ""
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -16525,6 +16551,7 @@ msgstr "iCal-tunniste"
 
 #. js-lingui-id: wwu18a
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Icon"
@@ -16915,6 +16942,7 @@ msgstr "Passiivisen taidon valinnat"
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
 msgstr "Saapuneet"
 
@@ -17891,7 +17919,7 @@ msgid "Keep Twenty"
 msgstr "Pidä Twenty"
 
 #. js-lingui-id: PIXdFZ
-#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Kept your edit to {label}"
 msgstr "Säilytettiin muokkauksesi kohteeseen {label}"
 
@@ -17998,7 +18026,7 @@ msgstr "Tunnisteet ja teksti muilla kielillä"
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Language"
 msgstr "Kieli"
 
@@ -18334,6 +18362,7 @@ msgstr "ulkoasu"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/layout/constants/SettingsLayoutPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
@@ -18344,7 +18373,6 @@ msgstr "ulkoasu"
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableLayoutSelectionSection.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 msgid "Layout"
 msgstr "Ulkoasu"
 
@@ -19164,6 +19192,11 @@ msgstr "logiikkafunktio"
 msgid "Logic function"
 msgstr "Logiikkafunktio"
 
+#. js-lingui-id: dsUzXX
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Logic function egress proxy"
+msgstr "Logiikkafunktion ulosmenevän liikenteen välityspalvelin"
+
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Logic function runs across every install in this period"
@@ -19367,6 +19400,7 @@ msgstr "Hallitse tämän työtilan ominaisuuslippuja"
 
 #. js-lingui-id: 4JpqYw
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Manage indexes"
 msgstr "Hallitse indeksejä"
 
@@ -19511,11 +19545,6 @@ msgstr "Valittu manuaalisesti tälle tilalle."
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Margin"
 msgstr "Marginaali"
-
-#. js-lingui-id: SYhBoR
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Mark all done"
-msgstr "Merkitse kaikki tehdyiksi"
 
 #. js-lingui-id: yYix7P
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsGeneral.ts
@@ -20054,6 +20083,12 @@ msgstr "Minimirajoitus"
 #: src/modules/ai/utils/getAiModelEffortLabel.ts
 msgid "Minimal"
 msgstr "Vähäinen"
+
+#. js-lingui-id: 3TSz9S
+#: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
+msgid "Minimize"
+msgstr ""
 
 #. js-lingui-id: clKD2b
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -21460,6 +21495,11 @@ msgstr "Ei ehtoa"
 msgid "No config variables match your current filters. Try adjusting your filters or search criteria."
 msgstr "Mikään määritysmuuttuja ei vastaa nykyisiä suodattimiasi. Yritä muuttaa suodattimia tai hakuehtoja."
 
+#. js-lingui-id: VWIT0z
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
+msgid "No connected widgets"
+msgstr ""
+
 #. js-lingui-id: zsslJv
 #: src/modules/activities/emails/components/CampaignSentPreview.tsx
 msgid "No content"
@@ -22011,10 +22051,10 @@ msgstr "Ei tuloksia"
 #. js-lingui-id: AxPAXW
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/side-panel/components/SidePanelList.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
+#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "No results found"
 msgstr "Tuloksia ei löytynyt"
 
@@ -22544,10 +22584,10 @@ msgstr "Täällä ei ole mitään ehdotettavaa."
 
 #. js-lingui-id: iDNBZe
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/components/AppToaster.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Notifications"
 msgstr "Ilmoitukset"
 
@@ -22572,7 +22612,7 @@ msgid "Notified within 72 hours"
 msgstr "Ilmoitetaan 72 tunnin kuluessa"
 
 #. js-lingui-id: ygLx+D
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Notify me about"
 msgstr "Ilmoita minulle seuraavista"
 
@@ -24334,11 +24374,6 @@ msgstr "Valitse {0} tietue"
 msgid "Pick a color"
 msgstr "Valitse väri"
 
-#. js-lingui-id: B8mlc2
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Pick a date"
-msgstr "Valitse päivämäärä"
-
 #. js-lingui-id: T1yaeQ
 #: src/modules/activities/emails/utils/buildCampaignDeliveryHint.ts
 msgid "Pick a send time in the future."
@@ -25109,14 +25144,19 @@ msgid "Purple"
 msgstr "Purppura"
 
 #. js-lingui-id: uO9WLl
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push"
 msgstr "Push-ilmoitus"
 
 #. js-lingui-id: n6H6v/
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push for {label}"
 msgstr "Push-ilmoitukset: {label}"
+
+#. js-lingui-id: SZJG6+
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Push notifications"
+msgstr ""
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -25730,7 +25770,7 @@ msgstr "Tietueen otsikko"
 
 #. js-lingui-id: XueM/X
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Record page"
 msgstr "Tietuesivu"
 
@@ -25995,7 +26035,7 @@ msgid "related record path"
 msgstr "liittyvän tietueen polku"
 
 #. js-lingui-id: uGfOFe
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Related records"
 msgstr "Liittyvät tietueet"
@@ -26030,7 +26070,7 @@ msgstr "Suhdetyyppi"
 
 #. js-lingui-id: g87L9j
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Relations"
 msgstr "Suhteet"
 
@@ -26495,7 +26535,6 @@ msgstr "Replit-asennuslinkit edellyttävät HTTPS MCP -URL-osoitetta."
 
 #. js-lingui-id: ImOQa9
 #: src/modules/ai-chat/messages/components/AiChatMessageActions.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
@@ -26665,11 +26704,6 @@ msgstr "Palauta asetukseen {AGENT_CHAT_ASSISTANT_NAME}"
 msgid "Reset to default"
 msgstr "Palauta oletukseksi"
 
-#. js-lingui-id: cdQnFM
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Reset to defaults"
-msgstr "Palauta oletusasetukset"
-
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Reset variable"
@@ -26734,11 +26768,6 @@ msgstr "Resurssityyppi"
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 msgid "Resources"
 msgstr "Resurssit"
-
-#. js-lingui-id: qrqIfV
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
-msgid "Respond to request"
-msgstr "Vastaa pyyntöön"
 
 #. js-lingui-id: ZlCDf+
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -27139,11 +27168,6 @@ msgstr "Sääntö poistettu."
 msgid "Rule disabled."
 msgstr "Sääntö poistettu käytöstä."
 
-#. js-lingui-id: XdExw+
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Rule enabled."
-msgstr "Sääntö otettu käyttöön."
-
 #. js-lingui-id: N/BlR5
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
 msgid "Rule group options"
@@ -27441,7 +27465,7 @@ msgstr "Luo sovelluksen runko, rekisteröi se tähän työtilaan ja synkronoi mu
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Scale"
 msgstr "Skaala"
 
@@ -27726,16 +27750,10 @@ msgid "Search chat titles..."
 msgstr "Hae keskustelujen otsikoita..."
 
 #. js-lingui-id: yI4D/V
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
+#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "Search colors"
 msgstr "Etsi värejä"
-
-#. js-lingui-id: AR3FV/
-#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
-msgid "Search colors..."
-msgstr "Etsi värejä..."
 
 #. js-lingui-id: 3UPqHL
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableSearchInput.tsx
@@ -28649,7 +28667,7 @@ msgid "Select workspace members"
 msgstr "Valitse työtilan jäsenet"
 
 #. js-lingui-id: 7c7atJ
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Select your language and adjust the size of the interface"
 msgstr "Valitse kieli ja säädä käyttöliittymän kokoa"
 
@@ -28659,11 +28677,6 @@ msgstr "Valitse kieli ja säädä käyttöliittymän kokoa"
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Selected"
 msgstr "Valittuna"
-
-#. js-lingui-id: CRzfBf
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Selected chats"
-msgstr "Valitut keskustelut"
 
 #. js-lingui-id: AM0pWl
 #: src/modules/settings/components/__stories__/SettingsRadioCards.stories.tsx
@@ -28801,6 +28814,11 @@ msgstr "Lähetä testisähköposti"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "Lähetä testisähköposti"
+
+#. js-lingui-id: rzmUYS
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
+msgstr "Lähetä ulospäin suuntautuvat isännät määrittävien sovellusten logiikkafunktiot ulosmenevän liikenteen välityspalvelimen kautta, joka yhdistää kunkin suorituksen vain näihin isäntiin."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -29082,6 +29100,7 @@ msgstr "Asetetaan <0>tietokantaasi</0>..."
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-record/record-merge/hooks/useMergeRecordsContainerTabs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -29094,7 +29113,6 @@ msgstr "Asetetaan <0>tietokantaasi</0>..."
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/applications/utils/__tests__/getSettingsMenuItemDisplayTitle.test.ts
 #: src/pages/settings/applications/utils/getSettingsMenuItemDisplayTitle.ts
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Settings"
 msgstr "Asetukset"
@@ -29159,8 +29177,6 @@ msgid "Shape, color, face"
 msgstr "Muoto, väri, kasvot"
 
 #. js-lingui-id: Z8lGw6
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
 msgid "Share"
@@ -29598,7 +29614,7 @@ msgid "Size"
 msgstr "Koko"
 
 #. js-lingui-id: UHXOrH
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Size of the interface, or the workspace default"
 msgstr "Käyttöliittymän koko tai työtilan oletusasetus"
 
@@ -29759,18 +29775,11 @@ msgid "snippet"
 msgstr "katkelma"
 
 #. js-lingui-id: 7+i6oV
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
 #: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
 msgid "Snooze"
 msgstr "Torkuta"
-
-#. js-lingui-id: aqkwib
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Snooze chat"
-msgstr "Torkuta keskustelu"
 
 #. js-lingui-id: xKw3A1
 #: src/modules/ai-chat/threads/components/AiChatThreadActivityTime.tsx
@@ -29839,11 +29848,6 @@ msgstr "Jotkin tietueet"
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Some selected calendars are no longer available."
 msgstr "Jotkin valitut kalenterit eivät ole enää saatavilla."
-
-#. js-lingui-id: 2c+W2z
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Someone replies"
-msgstr "Joku vastaa"
 
 #. js-lingui-id: nwtY4N
 #: src/modules/object-core/components/CoreObjectIndexPageLayout.tsx
@@ -30331,6 +30335,7 @@ msgstr "Tämän työnkulun samaa avainta käyttävät vaiheet kirjoittavat samaa
 
 #. js-lingui-id: ygCKqB
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiStopButton.tsx
 msgid "Stop"
 msgstr "Pysäytä"
 
@@ -30351,12 +30356,12 @@ msgstr "Lopeta käyttäjän teeskentely"
 
 #. js-lingui-id: lQeGNv
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
-#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiStopButton.tsx
 msgid "Stop response"
 msgstr "Lopeta vastaus"
 
 #. js-lingui-id: NnvXp5
-#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiReply.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 msgid "Stopped"
 msgstr "Pysäytetty"
@@ -31825,6 +31830,7 @@ msgstr "Paksuus"
 #: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
 #: src/modules/ai-chat/thinking-steps/utils/getThinkingStepsWorkingLabel.ts
+#: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
 msgid "Thinking"
 msgstr "Ajattelu"
 
@@ -34091,11 +34097,6 @@ msgstr "Päivitetty"
 msgid "Updated (on specific fields)"
 msgstr "Päivitetty (tietyt kentät)"
 
-#. js-lingui-id: /4YBZU
-#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
-msgid "Updated {label}"
-msgstr "Päivitettiin {label}"
-
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34608,12 +34609,14 @@ msgid "Used a tool"
 msgstr "Käytti työkalua"
 
 #. js-lingui-id: bWCdIw
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Used across the interface for you"
 msgstr "Käytössä koko käyttöliittymässä sinulle"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
 msgid "Used by"
 msgstr "Käytössä sovelluksissa"
 
@@ -34765,7 +34768,7 @@ msgid "validation rule"
 msgstr "validointisääntö"
 
 #. js-lingui-id: 8Dcl1Z
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Validation rules"
 msgstr "Validointisäännöt"
 
@@ -35668,11 +35671,6 @@ msgstr "WhatsApp"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionLogicalOperatorCell.tsx
 msgid "When"
 msgstr "Kun"
-
-#. js-lingui-id: 8ssTdk
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "When {assistantName} finishes"
-msgstr "Kun {assistantName} valmistuu"
 
 #. js-lingui-id: m7GziZ
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts

@@ -180,6 +180,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           universalFlatEntities: [universalFlatEntityToDelete],
           buildOptions,
           optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+          additionalCacheDataMaps,
         });
 
       if (isDefined(privatableEntityVisibilityFailure)) {
@@ -296,6 +297,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           universalFlatEntities: [universalFlatEntityToCreate],
           buildOptions,
           optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+          additionalCacheDataMaps,
         });
 
       if (isDefined(privatableEntityVisibilityFailure)) {
@@ -390,6 +392,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           ].filter(isDefined),
           buildOptions,
           optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+          additionalCacheDataMaps,
         });
 
       if (isDefined(privatableEntityVisibilityFailure)) {
@@ -578,12 +581,14 @@ export abstract class WorkspaceEntityMigrationBuilderService<
     universalFlatEntities,
     buildOptions,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+    additionalCacheDataMaps,
   }: {
     type: WorkspaceMigrationActionType;
     universalIdentifier: string;
     universalFlatEntities: MetadataUniversalFlatEntity<T>[];
     buildOptions: WorkspaceMigrationValidationBuildOptions;
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: AllUniversalFlatEntityMaps;
+    additionalCacheDataMaps: WorkspaceMigrationBuilderAdditionalCacheDataMaps;
   }): FailedFlatEntityValidateAndBuild<T>['errors'][number] | undefined {
     // Engine cascades reach rows on views the caller cannot see, such as sorts on a deleted field
     const isCascadeDeletion =
@@ -604,6 +609,7 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           allUniversalFlatEntityMaps:
             optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
           authContext: buildOptions.authContext,
+          metadataShareCacheDataMaps: additionalCacheDataMaps,
         }),
       )
     ) {

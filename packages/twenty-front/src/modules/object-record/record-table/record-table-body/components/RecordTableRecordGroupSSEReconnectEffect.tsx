@@ -11,7 +11,7 @@ import { SSE_RESYNC_DEBOUNCE_TIME_IN_MS } from '@/sse-db-event/constants/SseResy
 export const RecordTableRecordGroupSSEReconnectEffect = () => {
   const { objectNameSingular } = useRecordTableContextOrThrow();
 
-  const { refetch } = useRecordIndexTableQuery(objectNameSingular);
+  const { refetch } = useRecordIndexTableQuery({ objectNameSingular });
 
   const reloadRecordGroup = useCallback(() => {
     void refetch();

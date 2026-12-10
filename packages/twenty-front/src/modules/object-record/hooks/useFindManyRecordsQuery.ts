@@ -15,11 +15,13 @@ export const useFindManyRecordsQuery = ({
   recordGqlFields,
   computeReferences,
   cursorDirection = 'after',
+  shouldIncludeTotalCount,
 }: {
   objectNameSingular: string;
   recordGqlFields?: RecordGqlFields;
   computeReferences?: boolean;
   cursorDirection?: QueryCursorDirection;
+  shouldIncludeTotalCount?: boolean;
 }) => {
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
@@ -37,6 +39,7 @@ export const useFindManyRecordsQuery = ({
         recordGqlFields,
         computeReferences,
         cursorDirection,
+        shouldIncludeTotalCount,
         objectPermissionsByObjectMetadataId,
       }),
     [
@@ -45,6 +48,7 @@ export const useFindManyRecordsQuery = ({
       recordGqlFields,
       computeReferences,
       cursorDirection,
+      shouldIncludeTotalCount,
       objectPermissionsByObjectMetadataId,
     ],
   );
