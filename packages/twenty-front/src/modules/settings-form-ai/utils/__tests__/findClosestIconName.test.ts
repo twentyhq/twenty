@@ -7,6 +7,10 @@ const ICON_NAMES = [
   'IconSpaceOff',
   'IconTextSpellcheck',
   'IconListCheck',
+  'IconBrandX',
+  'IconBrandYoutube',
+  'IconABOff',
+  'IconMail',
 ];
 
 describe('findClosestIconName', () => {
@@ -32,6 +36,24 @@ describe('findClosestIconName', () => {
         iconNames: ICON_NAMES,
       }),
     ).toBe('IconWorld');
+  });
+
+  it('matches an icon whose name differs only in case', () => {
+    expect(
+      findClosestIconName({
+        requestedIconName: 'IconBrandYouTube',
+        iconNames: ICON_NAMES,
+      }),
+    ).toBe('IconBrandYoutube');
+  });
+
+  it('ignores icons that share only a modifier word', () => {
+    expect(
+      findClosestIconName({
+        requestedIconName: 'IconEmailOff',
+        iconNames: ICON_NAMES,
+      }),
+    ).toBeNull();
   });
 
   it('finds nothing when no word matches', () => {

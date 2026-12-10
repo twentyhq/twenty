@@ -7,7 +7,16 @@ describe('getSettingsFormAiReplyPreview', () => {
         text: 'Set the **condition**.\n\n- Message: `Required`',
         error: null,
       }),
-    ).toBe('Set the condition. - Message: Required');
+    ).toBe('Set the condition. Message: Required');
+  });
+
+  it('keeps comparison operators and underscores', () => {
+    expect(
+      getSettingsFormAiReplyPreview({
+        text: 'Rejects when amount_micros > 100.',
+        error: null,
+      }),
+    ).toBe('Rejects when amount_micros > 100.');
   });
 
   it('falls back to the error when there is no answer', () => {

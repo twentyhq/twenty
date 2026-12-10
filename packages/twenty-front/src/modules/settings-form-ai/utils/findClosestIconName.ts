@@ -1,6 +1,9 @@
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { isDefined } from 'twenty-shared/utils';
 
 const ICON_PREFIX = doNotTranslate('Icon');
+
+const MODIFIER_WORDS = new Set(['off', 'x', 'plus', 'minus', 'filled']);
 
 const splitIconName = (iconName: string): string[] =>
   iconName
@@ -9,6 +12,9 @@ const splitIconName = (iconName: string): string[] =>
     .filter((word) => word.length > 0)
     .map((word) => word.toLowerCase());
 
+const isMeaningfulWord = (word: string) =>
+  word.length > 1 && !MODIFIER_WORDS.has(word);
+
 export const findClosestIconName = ({
   requestedIconName,
   iconNames,
@@ -16,8 +22,12 @@ export const findClosestIconName = ({
   requestedIconName: string;
   iconNames: string[];
 }): string | null => {
-  if (iconNames.includes(requestedIconName)) {
-    return requestedIconName;
+  const caseInsensitiveMatch = iconNames.find(
+    (iconName) => iconName.toLowerCase() === requestedIconName.toLowerCase(),
+  );
+
+  if (isDefined(caseInsensitiveMatch)) {
+    return caseInsensitiveMatch;
   }
 
   const requestedWords = splitIconName(requestedIconName);
@@ -27,18 +37,22 @@ export const findClosestIconName = ({
 
   for (const iconName of iconNames) {
     const iconWords = splitIconName(iconName);
-    const sharedWordCount = requestedWords.filter((word) =>
+    const sharedWords = requestedWords.filter((word) =>
       iconWords.includes(word),
-    ).length;
+    );
+
+    if (!sharedWords.some(isMeaningfulWord)) {
+      continue;
+    }
+
     const isCloser =
-      sharedWordCount > closestScore ||
-      (sharedWordCount === closestScore &&
-        sharedWordCount > 0 &&
+      sharedWords.length > closestScore ||
+      (sharedWords.length === closestScore &&
         iconName.length < (closestIconName?.length ?? Infinity));
 
     if (isCloser) {
       closestIconName = iconName;
-      closestScore = sharedWordCount;
+      closestScore = sharedWords.length;
     }
   }
 
