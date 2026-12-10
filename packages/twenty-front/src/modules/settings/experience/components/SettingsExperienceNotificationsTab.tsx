@@ -1,43 +1,35 @@
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { Section } from 'twenty-ui/components/layout';
 import { Card } from 'twenty-ui/primitives/surfaces';
-import { themeCssVariables } from 'twenty-ui/theme';
 
-import { useIsInboxWebPushEnabled } from '@/inbox/hooks/useIsInboxWebPushEnabled';
 import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
 import { BrowserNotificationPermissionCardContent } from '@/settings/experience/components/BrowserNotificationPermissionCardContent';
 import { InboxNotificationPreferences } from '@/settings/experience/components/InboxNotificationPreferences';
 import { InboxNotificationPreviewSwitch } from '@/settings/experience/components/InboxNotificationPreviewSwitch';
 
-const StyledNotificationControls = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[4]};
-`;
-
-export const SettingsExperienceNotificationsSection = () => {
+export const SettingsExperienceNotificationsTab = () => {
   const { t } = useLingui();
-  const isInboxWebPushEnabled = useIsInboxWebPushEnabled();
-
-  if (!isInboxWebPushEnabled) {
-    return null;
-  }
 
   return (
-    <Section.Root>
-      <Section.Header
-        title={t`Notifications`}
-        description={t`Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device`}
-      />
-      <StyledNotificationControls>
+    <>
+      <Section.Root>
+        <Section.Header
+          title={t`Push notifications`}
+          description={t`Get push notifications on this device when you are not looking at Twenty`}
+        />
         <Card.Root fullWidth>
           <BrowserNotificationPermissionCardContent />
           <SettingsCardSeparator />
           <InboxNotificationPreviewSwitch />
         </Card.Root>
+      </Section.Root>
+      <Section.Root>
+        <Section.Header
+          title={t`Inbox`}
+          description={t`Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device`}
+        />
         <InboxNotificationPreferences />
-      </StyledNotificationControls>
-    </Section.Root>
+      </Section.Root>
+    </>
   );
 };
