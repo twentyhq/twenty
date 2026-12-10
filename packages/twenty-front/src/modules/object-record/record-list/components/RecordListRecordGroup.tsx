@@ -7,7 +7,7 @@ import { RecordListRecordGroupSection } from '@/object-record/record-list/compon
 import { RecordListRecords } from '@/object-record/record-list/components/RecordListRecords';
 import { RecordListRecordsEffect } from '@/object-record/record-list/components/RecordListRecordsEffect';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
-import { getRecordListInboxThreadAvatarFieldMetadataIds } from '@/object-record/record-list/utils/getRecordListInboxThreadAvatarFieldMetadataIds';
+import { getRecordListInboxThreadFieldMetadataIds } from '@/object-record/record-list/utils/getRecordListInboxThreadFieldMetadataIds';
 import { isRecordListGroupSectionToggledComponentState } from '@/object-record/record-list/states/isRecordListGroupSectionToggledComponentState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
@@ -32,7 +32,7 @@ export const RecordListRecordGroup = () => {
     useRecordIndexTableQuery({
       objectNameSingular,
       additionalFieldMetadataIds:
-        getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
+        getRecordListInboxThreadFieldMetadataIds(objectMetadataItem),
     });
 
   const isRecordListGroupSectionToggled = useAtomComponentFamilyStateValue(
