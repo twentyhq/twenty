@@ -2,7 +2,6 @@ import { msg } from '@lingui/core/macro';
 import {
   formatToolFrontComponentWithoutApprovalCard,
   getToolFrontComponentsWithoutApprovalCard,
-  type Manifest,
 } from 'twenty-shared/application';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -14,7 +13,9 @@ import {
 export const assertToolFrontComponentsUseApprovalCardOrThrow = ({
   manifest,
 }: {
-  manifest: Pick<Manifest, 'logicFunctions' | 'frontComponents'>;
+  manifest: Partial<
+    Parameters<typeof getToolFrontComponentsWithoutApprovalCard>[0]['manifest']
+  >;
 }): void => {
   const violations = getToolFrontComponentsWithoutApprovalCard({
     manifest: {

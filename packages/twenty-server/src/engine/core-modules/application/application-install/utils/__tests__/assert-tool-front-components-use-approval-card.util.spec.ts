@@ -1,32 +1,31 @@
-import { type Manifest } from 'twenty-shared/application';
+import { type FrontComponentManifest } from 'twenty-shared/application';
 
 import { assertToolFrontComponentsUseApprovalCardOrThrow } from 'src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util';
 import { ApplicationExceptionCode } from 'src/engine/core-modules/application/application.exception';
 
 const buildManifest = (
   frontComponent: Pick<
-    Manifest['frontComponents'][number],
+    FrontComponentManifest,
     'usesToolCallApproval' | 'usesApprovalCard'
   >,
-) =>
-  ({
-    logicFunctions: [
-      {
-        universalIdentifier: 'tool-id',
-        name: 'book-meeting',
-        toolTriggerSettings: {
-          frontComponentUniversalIdentifier: 'front-component-id',
-        },
+) => ({
+  logicFunctions: [
+    {
+      universalIdentifier: 'tool-id',
+      name: 'book-meeting',
+      toolTriggerSettings: {
+        frontComponentUniversalIdentifier: 'front-component-id',
       },
-    ],
-    frontComponents: [
-      {
-        universalIdentifier: 'front-component-id',
-        componentName: 'BookMeetingCard',
-        ...frontComponent,
-      },
-    ],
-  }) as Pick<Manifest, 'logicFunctions' | 'frontComponents'>;
+    },
+  ],
+  frontComponents: [
+    {
+      universalIdentifier: 'front-component-id',
+      componentName: 'BookMeetingCard',
+      ...frontComponent,
+    },
+  ],
+});
 
 describe('assertToolFrontComponentsUseApprovalCardOrThrow', () => {
   it.each([
@@ -68,7 +67,7 @@ describe('assertToolFrontComponentsUseApprovalCardOrThrow', () => {
   it('accepts a package whose manifest lists no tools or front components', () => {
     expect(() =>
       assertToolFrontComponentsUseApprovalCardOrThrow({
-        manifest: {} as Pick<Manifest, 'logicFunctions' | 'frontComponents'>,
+        manifest: {},
       }),
     ).not.toThrow();
   });
