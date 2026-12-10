@@ -62,7 +62,7 @@ describe('buildInboxSelectAllCommandMenuItemExpressionUpdates', () => {
     ).toEqual([
       buildCommandMenuItem({
         conditionalAvailabilityExpression:
-          'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and (isSelectAll or (noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "INBOX")))',
+          'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and ((isSelectAll and currentView.presetFilter != "INBOX_DONE" and currentView.presetFilter != "INBOX_CHANNEL_DONE") or (noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "INBOX")))',
         updatedAt: NOW,
       }),
     ]);

@@ -6,6 +6,7 @@ import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-comma
 type InboxSelectionRule = {
   minimumNumberOfSelectedRecords: number;
   selectedRecordChecks: string;
+  selectAllCondition?: string;
 };
 
 const INBOX_SELECTION_RULE_BY_UNIVERSAL_IDENTIFIER: Record<
@@ -26,11 +27,15 @@ const INBOX_SELECTION_RULE_BY_UNIVERSAL_IDENTIFIER: Record<
     minimumNumberOfSelectedRecords: 1,
     selectedRecordChecks:
       'noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "INBOX")',
+    selectAllCondition:
+      '(isSelectAll and currentView.presetFilter != "INBOX_DONE" and currentView.presetFilter != "INBOX_CHANNEL_DONE")',
   },
   'c3166829-0e0e-4821-9851-de5cf18945f3': {
     minimumNumberOfSelectedRecords: 1,
     selectedRecordChecks:
       'noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "ARCHIVED")',
+    selectAllCondition:
+      '(isSelectAll and currentView.presetFilter != "INBOX_OPEN" and currentView.presetFilter != "INBOX_MENTIONS" and currentView.presetFilter != "INBOX_CHANNEL_OPEN")',
   },
   '9fbb747d-2e09-4822-a1e5-6792d0a28fb7': {
     minimumNumberOfSelectedRecords: 1,
@@ -51,6 +56,7 @@ const INBOX_SELECTION_RULE_BY_UNIVERSAL_IDENTIFIER: Record<
     minimumNumberOfSelectedRecords: 2,
     selectedRecordChecks:
       'noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+    selectAllCondition: '(isSelectAll and objectPermissions.canUpdateObjectRecords)',
   },
 };
 
@@ -84,8 +90,11 @@ export const buildInboxSelectAllCommandMenuItemExpressionUpdates = ({
       return [];
     }
 
-    const { minimumNumberOfSelectedRecords, selectedRecordChecks } =
-      inboxSelectionRule;
+    const {
+      minimumNumberOfSelectedRecords,
+      selectedRecordChecks,
+      selectAllCondition = 'isSelectAll',
+    } = inboxSelectionRule;
 
     const formerExpression = buildInboxAvailabilityExpression({
       minimumNumberOfSelectedRecords,
@@ -101,7 +110,7 @@ export const buildInboxSelectAllCommandMenuItemExpressionUpdates = ({
         ...commandMenuItem,
         conditionalAvailabilityExpression: buildInboxAvailabilityExpression({
           minimumNumberOfSelectedRecords,
-          selectionCondition: `not hasAnySoftDeleteFilterOnView and (isSelectAll or (${selectedRecordChecks}))`,
+          selectionCondition: `not hasAnySoftDeleteFilterOnView and (${selectAllCondition} or (${selectedRecordChecks}))`,
         }),
         updatedAt: now,
       },
