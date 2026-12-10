@@ -105,10 +105,12 @@ Preserve keyboard navigation, focus handling, and accessible names when composin
 
 ## Screen Rules
 
+`twenty-ui-gaps.md` sits at the app's root. One line per entry: what is missing or custom, where in the app, what was done instead. It is read when the app is reviewed.
+
 ### Layout
 
-- Choose each tab's layout: `VERTICAL_LIST` (one column) or `GRID` (Twenty's 12-column grid). Never code a grid or column widths in the app.
-- On a standalone page, choose the width: full (the default) or narrow (`isFullWidth: false`) for a form or a reading page. Narrow centers the content and the tabs. Same kind of content, same width on every page of the app. Never set a width or center the page content in the app.
+- Choose each tab's layout: `VERTICAL_LIST` (one column) or `GRID` (Twenty's 12-column grid). Never code a page grid or page column widths in the app.
+- On a standalone page, choose the width: full (the default) or narrow (`isFullWidth: false`) for a form or a reading page. Narrow centers the content and the tabs. Same kind of content, same width on every page of the app. Never set a fixed width or center the page content in the app.
 - Do not choose the page padding: Twenty provides it.
 - Page tabs: declare them in the page layout, Twenty draws and places them. Tabs inside a block: use `Tabs` from Twenty UI. Never draw tabs by hand.
 - Do not add a page title: Twenty shows the navigation item's name and icon.
