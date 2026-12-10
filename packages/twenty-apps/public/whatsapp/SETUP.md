@@ -70,9 +70,9 @@ Pick them under **Apps** when choosing a workflow trigger. The steps read `{{tri
 |---|---|
 | `connectedAccountId` | Twenty connection ID of the account that received the message |
 | `accountPhoneNumber` | Phone number of that account, such as `+33611111111` |
-| `messageId` | The Message record |
-| `messageThreadId` | The conversation the message belongs to |
-| `senderPersonId` | The Person linked to the sender, left out when nobody matches |
+| `messageId` | ID of the Message record |
+| `messageThreadId` | ID of the Message Thread record the message belongs to |
+| `senderPersonId` | ID of the Person linked to the sender, left out when nobody matches |
 | `senderPhoneNumber` | Phone number of the sender |
 | `isGroupChat` | Whether the conversation is a group |
 | `receivedAt` | When WhatsApp received the message |
@@ -82,7 +82,7 @@ Pick them under **Apps** when choosing a workflow trigger. The steps read `{{tri
 | Property | Value |
 |---|---|
 | `connectedAccountId`, `accountPhoneNumber`, `messageId`, `messageThreadId`, `isGroupChat` | As above, for the message that was read |
-| `readerPersonId` | The Person linked to the reader, left out when nobody matches |
+| `readerPersonId` | ID of the Person linked to the reader, left out when nobody matches |
 | `readerPhoneNumber` | Phone number of the reader, left out when WhatsApp hides it |
 | `readAt` | When the message was read |
 

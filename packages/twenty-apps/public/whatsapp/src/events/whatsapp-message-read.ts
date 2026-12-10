@@ -1,7 +1,4 @@
-import {
-  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
-  defineEvent,
-} from 'twenty-sdk/define';
+import { defineEvent } from 'twenty-sdk/define';
 
 import { WHATSAPP_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
@@ -18,24 +15,17 @@ export default defineEvent({
       connectedAccountId: { type: 'string', label: 'Account ID' },
       accountPhoneNumber: { type: 'string', label: 'Account phone number' },
       messageId: {
-        type: 'record',
-        label: 'Message',
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.message.universalIdentifier,
+        type: 'string',
+        label: 'Message ID',
       },
       messageThreadId: {
-        type: 'record',
-        label: 'Conversation',
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageThread
-            .universalIdentifier,
+        type: 'string',
+        label: 'Conversation ID',
       },
       readerPersonId: {
-        type: 'record',
-        label: 'Reader',
+        type: 'string',
+        label: 'Reader person ID',
         description: 'Left out when the reader matches no Person.',
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
       },
       readerPhoneNumber: {
         type: 'string',
