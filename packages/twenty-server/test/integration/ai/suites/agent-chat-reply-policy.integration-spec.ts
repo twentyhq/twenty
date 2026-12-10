@@ -560,9 +560,14 @@ describe('Assistant reply selection with stored conversation participants', () =
       expect(models.evaluate).toHaveBeenCalledTimes(1);
       expect(models.evaluate).toHaveBeenCalledWith(
         expect.objectContaining({
-          state: expect.objectContaining({
-            assistant: { displayName: 'Scout "CRM"' },
-          }),
+          state: [
+            {
+              type: 'json',
+              value: expect.objectContaining({
+                assistant: { displayName: 'Scout "CRM"' },
+              }),
+            },
+          ],
         }),
       );
     } finally {
@@ -997,16 +1002,21 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     expect(models.evaluate).toHaveBeenCalledWith(
       expect.objectContaining({
-        state: {
-          assistant: { displayName: expect.any(String) },
-          conversation: texts
-            .slice(-20)
-            .map((text) => ({ role: 'user', text })),
-          message: {
-            text: 'Can Marcel help with the latest task?',
-            isAssistantMentioned: false,
+        state: [
+          {
+            type: 'json',
+            value: {
+              assistant: { displayName: expect.any(String) },
+              conversation: texts
+                .slice(-20)
+                .map((text) => ({ role: 'user', text })),
+              message: {
+                text: 'Can Marcel help with the latest task?',
+                isAssistantMentioned: false,
+              },
+            },
           },
-        },
+        ],
       }),
     );
   });
@@ -1056,19 +1066,24 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     expect(models.evaluate).toHaveBeenCalledWith(
       expect.objectContaining({
-        state: {
-          assistant: { displayName: expect.any(String) },
-          conversation: [
-            {
-              role: 'assistant',
-              text: 'I will check the latest status.\n\nThe task is complete.',
+        state: [
+          {
+            type: 'json',
+            value: {
+              assistant: { displayName: expect.any(String) },
+              conversation: [
+                {
+                  role: 'assistant',
+                  text: 'I will check the latest status.\n\nThe task is complete.',
+                },
+              ],
+              message: {
+                text: 'Can Marcel help with the latest task?',
+                isAssistantMentioned: false,
+              },
             },
-          ],
-          message: {
-            text: 'Can Marcel help with the latest task?',
-            isAssistantMentioned: false,
           },
-        },
+        ],
       }),
     );
   });
