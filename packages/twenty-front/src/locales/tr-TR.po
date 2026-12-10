@@ -5514,16 +5514,6 @@ msgstr "Yedek kodlar panoya kopyalandı"
 msgid "Backups"
 msgstr "Yedeklemeler"
 
-#. js-lingui-id: puOJ0l
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Badge"
-msgstr "Rozet"
-
-#. js-lingui-id: JSffYc
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Badge for {label}"
-msgstr "{label} için rozet"
-
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Balance by"
@@ -6973,6 +6963,11 @@ msgstr "Kısa ve Tam seçenekleri arasında seçim yapın"
 msgid "Choose folders to sync"
 msgstr "Senkronize edilecek klasörleri seçin"
 
+#. js-lingui-id: T61B0S
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Choose how each chat shows in the app and when to get a push notification. Applies to every device"
+msgstr ""
+
 #. js-lingui-id: jDhTLC
 #: src/modules/side-panel/components/SidePanelPageLayoutInfo.tsx
 #: src/modules/ui/input/components/IconPicker.tsx
@@ -6994,11 +6989,6 @@ msgstr "Simge rengi seç"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlansWithoutSubscription.tsx
 msgid "Choose plan"
 msgstr "Plan seç"
-
-#. js-lingui-id: q6J+Ve
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
-msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
-msgstr "Gelen kutunuzda her sohbetin gösterdiği rozeti ve anlık bildirim alma zamanını seçin. Tüm cihazlar için geçerlidir"
 
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -16171,11 +16161,6 @@ msgstr "Sağlık Durumu"
 msgid "Hebrew"
 msgstr "İbranice"
 
-#. js-lingui-id: c3XJ18
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
-msgid "Help"
-msgstr "Yardım"
-
 #. js-lingui-id: CRzGla
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Help center"
@@ -16865,6 +16850,16 @@ msgstr "{dateDiff} sonra"
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignRecipientsCard.tsx
 msgid "In {listName}"
 msgstr "{listName} sonra"
+
+#. js-lingui-id: RXEbZy
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "In app"
+msgstr ""
+
+#. js-lingui-id: xBhko+
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "In app for {label}"
+msgstr ""
 
 #. js-lingui-id: gnVxUW
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -25416,6 +25411,7 @@ msgid "Read the availability and pinning rules of command menu items from their 
 msgstr "Komut menüsü öğelerinin kullanılabilirlik ve sabitleme kurallarını yalnızca ağaç biçimlerinden okuyun. Çalışma alanı yükseltmesi depolanan kuralları kopyaladıktan sonra etkinleştirilir."
 
 #. js-lingui-id: 4X88Wc
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Read the guide"
 msgstr "Kılavuzu okuyun"
