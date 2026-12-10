@@ -210,6 +210,7 @@ msgstr "(seleccionado: {selectedIconKey})"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "[empty string]"
 msgstr "[cadeia vazia]"
@@ -3691,11 +3692,6 @@ msgstr "Todas las aplicaciones"
 msgid "All channels"
 msgstr "Todos los canales"
 
-#. js-lingui-id: 7cbQyX
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "All chats you follow"
-msgstr "Todos los chats que sigues"
-
 #. js-lingui-id: tZLcDK
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
 msgid "All Companies"
@@ -3893,7 +3889,7 @@ msgid "All workspaces"
 msgstr "Todos los espacios de trabajo"
 
 #. js-lingui-id: h7peZQ
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow"
 msgstr "Permitir"
 
@@ -3983,10 +3979,10 @@ msgstr "Permitir acceso al equipo de soporte"
 msgid "Allow the invitation of new users by sharing an invite link."
 msgstr "Permitir la invitación de nuevos usuarios compartiendo un enlace de invitación."
 
-#. js-lingui-id: lIfNCI
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "Allow this browser to show new inbox messages as notifications"
-msgstr "Permitir que este navegador muestre los nuevos mensajes de la bandeja de entrada como notificaciones"
+#. js-lingui-id: /4L9Bi
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "Allow this browser to show push notifications"
+msgstr "Permitir que este navegador muestre notificaciones push"
 
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -5297,6 +5293,11 @@ msgstr "Autorizando..."
 msgid "Auto"
 msgstr "Auto"
 
+#. js-lingui-id: o3Pqrk
+#: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
+msgid "Auto relies on Jev model, not available in this workspace."
+msgstr "Auto se basa en el modelo Jev, que no está disponible en este espacio de trabajo."
+
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
 msgid "Auto update"
@@ -5457,6 +5458,11 @@ msgstr "Volver al contenido"
 msgid "Back to customization"
 msgstr "Volver a la personalización"
 
+#. js-lingui-id: hIZQjn
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Back to dashboard filters"
+msgstr "Volver a los filtros del panel"
+
 #. js-lingui-id: dGEega
 #: src/pages/inbox/InboxPage.tsx
 msgid "Back to inbox"
@@ -5510,6 +5516,16 @@ msgstr "Códigos de respaldo copiados al portapapeles"
 #: src/modules/settings/privacy/components/SettingsPrivacySafeguards.tsx
 msgid "Backups"
 msgstr "Copias de seguridad"
+
+#. js-lingui-id: puOJ0l
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Badge"
+msgstr "Insignia"
+
+#. js-lingui-id: JSffYc
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Badge for {label}"
+msgstr "Insignia para {label}"
 
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -5706,7 +5722,7 @@ msgid "Blocked"
 msgstr "Bloqueado"
 
 #. js-lingui-id: z3pfdo
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Blocked in this browser. Allow notifications for this site in the browser settings"
 msgstr "Bloqueadas en este navegador. Permite las notificaciones de este sitio en la configuración del navegador"
 
@@ -6611,6 +6627,11 @@ msgstr "Cambiar tema al sistema"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "Cambia dónde los proveedores de IA procesan las solicitudes y qué conservan"
 
+#. js-lingui-id: cNsIJf
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Changed"
+msgstr "Modificado"
+
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
@@ -6749,6 +6770,11 @@ msgstr "Chats"
 msgctxt "navigationMenuItem.name"
 msgid "Chats"
 msgstr "Chats"
+
+#. js-lingui-id: 6PmRvN
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Chats assigned to you"
+msgstr "Chats asignados a ti"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7290,6 +7316,7 @@ msgstr "El portapapeles requiere una conexión segura (HTTPS). Accede a esta apl
 
 #. js-lingui-id: yz7wBu
 #: src/modules/ai-chat/components/AiChatCloseButton.tsx
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
@@ -7298,6 +7325,8 @@ msgstr "El portapapeles requiere una conexión segura (HTTPS). Accede a esta apl
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
@@ -7469,6 +7498,7 @@ msgstr "colapsar"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Collapse"
 msgstr "Colapsar"
@@ -8101,6 +8131,12 @@ msgstr "Conectar una cuenta"
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessageCompose.tsx
 msgid "Connect an email account"
 msgstr "Conectar una cuenta de correo electrónico"
+
+#. js-lingui-id: jm9kp5
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
+msgid "Connect dashboard filter"
+msgstr "Conectar filtro del panel"
 
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
@@ -8971,6 +9007,7 @@ msgstr "crear"
 
 #. js-lingui-id: hYgDIe
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -10002,6 +10039,7 @@ msgstr "Se duplicó el tablero con éxito"
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Dashboard filters"
 msgstr "Filtros del tablero"
 
@@ -11185,18 +11223,9 @@ msgstr "Identidad de pares de mensajes directos"
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection.tsx
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Direct messages"
 msgstr "Mensajes directos"
-
-#. js-lingui-id: yBEIpe
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Direct messages and mentions"
-msgstr "Mensajes directos y menciones"
-
-#. js-lingui-id: +ILAOG
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Direct messages, mentions and chats assigned to you"
-msgstr "Mensajes directos, menciones y chats asignados a ti"
 
 #. js-lingui-id: 8n9Unw
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -12422,6 +12451,7 @@ msgstr "Vacío"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Empty Array"
 msgstr "Array vacío"
@@ -12440,6 +12470,7 @@ msgstr "Array vacío"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Empty Object"
 msgstr "Objeto vacío"
@@ -13350,11 +13381,6 @@ msgstr "cada minuto"
 msgid "Every Monday"
 msgstr "Cada lunes"
 
-#. js-lingui-id: WZ4tRP
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Every new message in a chat you take part in or follow"
-msgstr "Cada mensaje nuevo en un chat en el que participas o que sigues"
-
 #. js-lingui-id: QU6LCC
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Every object follows the all objects access."
@@ -13561,6 +13587,7 @@ msgstr "Salir del flujo de importación"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Expand"
 msgstr "Expandir"
@@ -13635,6 +13662,7 @@ msgstr "Cuerpo esperado"
 
 #. js-lingui-id: oe5UIm
 #: src/modules/workflow/workflow-steps/components/WorkflowExpectedOutputBodyInput.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 msgid "Expected Output Body"
 msgstr "Cuerpo de salida esperado"
 
@@ -14857,6 +14885,11 @@ msgstr "Opciones de reglas del grupo de filtros"
 msgid "Filter limits"
 msgstr "Filtrar límites"
 
+#. js-lingui-id: j4aLwW
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
+msgid "Filter name"
+msgstr "Nombre del filtro"
+
 #. js-lingui-id: iSXrBT
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "Filter opt-outs"
@@ -15588,11 +15621,6 @@ msgstr "Obtener ayuda"
 msgid "Get more credits"
 msgstr "Obtener más créditos"
 
-#. js-lingui-id: LBG67E
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
-msgid "Get notified of new inbox messages on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr "Recibe notificaciones de nuevos mensajes de la bandeja de entrada en este dispositivo cuando no estés usando Twenty. Las opciones que elijas a continuación se aplican a todos los dispositivos"
-
 #. js-lingui-id: AvbPI1
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
@@ -15609,6 +15637,11 @@ msgstr "Obtener Organización"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Get Organization Key"
 msgstr "Obtener clave de Organización"
+
+#. js-lingui-id: KM2jCC
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
+msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
+msgstr "Recibe notificaciones push en este dispositivo cuando no estés viendo Twenty. Las opciones que elijas a continuación se aplicarán a todos los dispositivos"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -15825,6 +15858,7 @@ msgstr "Hierba"
 #. js-lingui-id: qS5//Q
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Gray"
 msgstr "Gris"
@@ -16131,7 +16165,7 @@ msgid "Hebrew"
 msgstr "Hebreo"
 
 #. js-lingui-id: c3XJ18
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Help"
 msgstr "Ayuda"
 
@@ -17716,6 +17750,16 @@ msgstr "Japonés"
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 msgid "JetBrains AI / Junie"
 msgstr "JetBrains AI / Junie"
+
+#. js-lingui-id: UgqRSs
+#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
+msgid "Jev API key not configured"
+msgstr "Clave de API de Jev no configurada"
+
+#. js-lingui-id: zZ9chg
+#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
+msgid "Jev not allowed by privacy settings"
+msgstr "Jev no permitido por la configuración de privacidad"
 
 #. js-lingui-id: FVzmEZ
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
@@ -19757,6 +19801,16 @@ msgstr "Miembros e invitados"
 msgid "Members who let this app access the workspace on their behalf"
 msgstr "Miembros que permiten que esta aplicación acceda al espacio de trabajo en su nombre"
 
+#. js-lingui-id: c4dyAu
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+msgid "Mention @{assistantName} to get a reply"
+msgstr "Menciona a @{assistantName} para obtener una respuesta"
+
+#. js-lingui-id: Rj34QX
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+msgid "Mention @{assistantName} to get a reply or update {assistantName} participation behavior in settings"
+msgstr "Menciona a @{assistantName} para obtener una respuesta o actualiza el comportamiento de participación de {assistantName} en la configuración"
+
 #. js-lingui-id: pbIEgB
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
 msgid "Mentioned you"
@@ -19764,6 +19818,7 @@ msgstr "Te mencionó"
 
 #. js-lingui-id: /bZzdR
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Mentions"
 msgstr "Menciones"
 
@@ -20831,6 +20886,12 @@ msgstr "Nueva conversación"
 msgid "New credit pack"
 msgstr "Nuevo paquete de créditos"
 
+#. js-lingui-id: RHiIv2
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "New dashboard filter"
+msgstr "Nuevo filtro de panel"
+
 #. js-lingui-id: ctNfZE
 #: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
 msgid "New direct message"
@@ -20880,11 +20941,6 @@ msgstr "Nuevo grupo"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "New Group"
 msgstr "Nuevo grupo"
-
-#. js-lingui-id: TC11mZ
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "New inbox messages notify you while your browser is running"
-msgstr "Los nuevos mensajes de la bandeja de entrada te notifican mientras el navegador está en ejecución"
 
 #. js-lingui-id: Wi5Riu
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -21768,11 +21824,6 @@ msgstr "No hay ningún modelo disponible para este modo."
 msgid "No notes"
 msgstr "Sin notas"
 
-#. js-lingui-id: 9F6fiv
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "No notification for new messages"
-msgstr "Sin notificaciones de mensajes nuevos"
-
 #. js-lingui-id: arel2K
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 msgid "No objects found"
@@ -22275,6 +22326,7 @@ msgstr "Configuración del nodo"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -22491,7 +22543,7 @@ msgid "Nothing to suggest here."
 msgstr "No hay nada que sugerir aquí."
 
 #. js-lingui-id: iDNBZe
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
@@ -22518,6 +22570,11 @@ msgstr "Las notificaciones están configuradas"
 #: src/modules/settings/privacy/components/SettingsPrivacySafeguards.tsx
 msgid "Notified within 72 hours"
 msgstr "Notificación en un plazo de 72 horas"
+
+#. js-lingui-id: ygLx+D
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Notify me about"
+msgstr "Notificarme sobre"
 
 #. js-lingui-id: YwzE9K
 #: src/utils/date-utils.ts
@@ -22756,11 +22813,6 @@ msgstr "Ocurrió el"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "of"
 msgstr "de"
-
-#. js-lingui-id: az8lvo
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Off"
-msgstr "Desactivado"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -23575,6 +23627,11 @@ msgstr "Mensaje original no disponible"
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Other"
 msgstr "Otros"
+
+#. js-lingui-id: 2H5Whn
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Other chats you follow"
+msgstr "Otros chats que sigues"
 
 #. js-lingui-id: Rq/8BA
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -25051,6 +25108,21 @@ msgstr "Compra"
 msgid "Purple"
 msgstr "Púrpura"
 
+#. js-lingui-id: uO9WLl
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Push"
+msgstr "Enviar"
+
+#. js-lingui-id: n6H6v/
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Push for {label}"
+msgstr "Push para {label}"
+
+#. js-lingui-id: hgEnUO
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "Push notifications show while your browser is running"
+msgstr "Las notificaciones push se muestran mientras el navegador está en ejecución"
+
 #. js-lingui-id: GUpZQM
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 msgid "Python Code Execution"
@@ -25137,6 +25209,11 @@ msgstr "Preguntas respondidas por {teammateDeciderName}:"
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered:"
 msgstr "Preguntas respondidas:"
+
+#. js-lingui-id: H87taI
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Questions on chats assigned to you"
+msgstr "Preguntas sobre chats asignados a ti"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25794,6 +25871,7 @@ msgstr "Código de recuperación revocado."
 #. js-lingui-id: wRTiSD
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Red"
 msgstr "Rojo"
@@ -26587,6 +26665,11 @@ msgstr "Restablecer a {AGENT_CHAT_ASSISTANT_NAME}"
 msgid "Reset to default"
 msgstr "Restablecer a predeterminado"
 
+#. js-lingui-id: cdQnFM
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "Reset to defaults"
+msgstr "Restablecer a valores predeterminados"
+
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Reset variable"
@@ -26605,7 +26688,7 @@ msgstr "Redimensionar entrada"
 #. js-lingui-id: 16Ic6d
 #: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
 msgid "Resize list"
-msgstr ""
+msgstr "Cambiar el tamaño de la lista"
 
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
@@ -27734,6 +27817,12 @@ msgstr "Buscar campos"
 msgid "Search fields..."
 msgstr "Buscar campos..."
 
+#. js-lingui-id: 3Z98AW
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Search filters"
+msgstr "Buscar filtros"
+
 #. js-lingui-id: rXrG+N
 #: src/modules/settings/accounts/components/message-folders/SettingsAccountsMessageFoldersCard.tsx
 msgid "Search folders..."
@@ -28698,7 +28787,7 @@ msgid "Send request"
 msgstr "Enviar solicitud"
 
 #. js-lingui-id: eus61c
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Send test"
 msgstr "Enviar prueba"
@@ -29302,7 +29391,7 @@ msgid "Show logs"
 msgstr "Mostrar registros"
 
 #. js-lingui-id: /l2KYB
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
 msgid "Show message preview"
 msgstr "Mostrar vista previa del mensaje"
 
@@ -29331,10 +29420,10 @@ msgstr "Mostrar solo filas con errores"
 msgid "Show the Privacy tab and enforce its AI data policy and data sharing settings. Turning this off lifts any stored policy. Enable after the instance upgrade completes."
 msgstr "Muestra la pestaña Privacidad y aplica su política de datos de IA y configuración de uso compartido de datos. Al desactivar esta opción, se elimina cualquier política almacenada. Actívala después de que se complete la actualización de la instancia."
 
-#. js-lingui-id: soWlp2
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Show the sender, the chat and the message text in notifications. Leave it off on shared screens and devices"
-msgstr "Muestra el remitente, el chat y el texto del mensaje en las notificaciones. Desactívalo en pantallas y dispositivos compartidos"
+#. js-lingui-id: OA41b5
+#: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
+msgid "Show the sender, chat and message text in push notifications"
+msgstr "Mostrar el remitente, el chat y el texto del mensaje en las notificaciones push"
 
 #. js-lingui-id: P1iyUf
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -31962,10 +32051,10 @@ msgstr "El registro de esta aplicación ha sido reclamado por tu espacio de trab
 msgid "This billing period"
 msgstr "Este período de facturación"
 
-#. js-lingui-id: YDcfdL
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "This browser cannot show notifications"
-msgstr "Este navegador no puede mostrar notificaciones"
+#. js-lingui-id: W3qsam
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "This browser cannot show push notifications"
+msgstr "Este navegador no puede mostrar notificaciones push"
 
 #. js-lingui-id: 47wc2N
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -33317,11 +33406,6 @@ msgstr "Tipos de contenido que este modelo puede procesar además de texto"
 msgid "Types of records in your workspace"
 msgstr "Tipos de registros en tu espacio de trabajo"
 
-#. js-lingui-id: G7gWQo
-#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
-msgid "TypeSafe AI API key missing"
-msgstr "Falta la clave de API de TypeSafe AI"
-
 #. js-lingui-id: V9+2pH
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Ukrainian"
@@ -34209,7 +34293,7 @@ msgstr "Error al subir"
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowSendEmailAttachments.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowFilesInput.tsx
 msgid "Upload file"
 msgstr "Subir archivo"
 

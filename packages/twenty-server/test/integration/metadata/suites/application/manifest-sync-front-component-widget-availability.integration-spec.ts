@@ -339,9 +339,9 @@ describe('Manifest sync - front component widgetAvailability', () => {
         categories: [ToolCategory.PAGE_LAYOUT],
       });
       expect(catalog.map(({ name }) => name).sort()).toEqual([
-        'add_page_layout_tab',
-        'add_page_layout_widget',
         'create_complete_dashboard',
+        'create_page_layout_tab',
+        'create_page_layout_widget',
         'delete_page_layout_widget',
         'duplicate_dashboard',
         'get_dashboard',
@@ -449,7 +449,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
     it('rejects a missing widget configuration without creating a widget', async () => {
       expect(
         await executeTool({
-          name: 'add_page_layout_widget',
+          name: 'create_page_layout_widget',
           arguments: {
             pageLayoutTabId,
             title: 'Missing configuration',

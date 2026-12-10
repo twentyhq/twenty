@@ -98,7 +98,7 @@ msgstr "{action} はオブジェクト {0} で無効です"
 #. js-lingui-id: RFIIO5
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "{assignerName} assigned you"
-msgstr ""
+msgstr "{assignerName}があなたを担当者に割り当てました"
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
@@ -2022,7 +2022,7 @@ msgstr "私に担当されている"
 #. js-lingui-id: 7RNUhk
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Assigned to you"
-msgstr ""
+msgstr "あなたに割り当て済み"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -7164,6 +7164,12 @@ msgstr "円グラフにはグループ化フィールドが必須です"
 msgid "Group by field is required for pie chart widget \"{widgetTitle}\""
 msgstr "円グラフウィジェット \"{widgetTitle}\" にはグループ化フィールドが必須です"
 
+#. js-lingui-id: PhIuKA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+msgid "Group by field must belong to the view object"
+msgstr "グループ化フィールドはビューオブジェクトに属している必要があります"
+
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -7391,7 +7397,7 @@ msgstr "アイデンティティプロバイダは既に存在します。"
 #. js-lingui-id: 6cVc+b
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Identity provider not found."
-msgstr "アイデンティティプロバイダが見つかりません"
+msgstr "アイデンティティプロバイダが見つかりません。"
 
 #. js-lingui-id: YcVn4w
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
@@ -8764,21 +8770,17 @@ msgstr "6月"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field metadata not found"
 msgstr "カンバンのメインのグループ化対象フィールドのメタデータが見つかりません"
 
 #. js-lingui-id: Ce++y2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a select or a many-to-one relation field"
 msgstr "カンバンのメインのグループ化対象フィールドは、選択フィールドまたは多対一リレーションフィールドである必要があります"
 
 #. js-lingui-id: 9SKooF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a SELECT or a many-to-one relation field"
 msgstr "カンバンのメインのグループ化対象フィールドは、SELECT フィールドまたは多対一リレーションフィールドである必要があります"
@@ -10246,7 +10248,7 @@ msgstr "入力が必要"
 #. js-lingui-id: 1OU+O9
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Needs your input"
-msgstr ""
+msgstr "入力が必要です"
 
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
@@ -10316,7 +10318,7 @@ msgstr "分類モデルが設定されていません。"
 #. js-lingui-id: stulJR
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No connected account found for id \"{connectedAccountId}\""
-msgstr "id \"{connectedAccountId}\"の接続済みアカウントが見つかりません"
+msgstr "接続済みアカウントのid \"{connectedAccountId}\"が見つかりません"
 
 #. js-lingui-id: hQQZse
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -11971,7 +11973,7 @@ msgstr "更新されたメールアドレスを確認してください"
 #. js-lingui-id: Zm9s4F
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-links-field-or-throw.util.ts
 msgid "Please enter a domain name, like twenty.com"
-msgstr "twenty.com のようなドメイン名を入力してください"
+msgstr "たとえば、twenty.com のようなドメイン名を入力してください"
 
 #. js-lingui-id: qgasuj
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection-validator.service.ts
@@ -12287,7 +12289,7 @@ msgstr "公開ドメインが見つかりません。"
 #. js-lingui-id: Capzni
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
 msgid "Public domain URL is not defined. Please set the PUBLIC_DOMAIN_URL environment variable"
-msgstr "公開ドメインURLが定義されていません。PUBLIC_DOMAIN_URL環境変数を設定してください。"
+msgstr "公開ドメインURLが定義されていません。PUBLIC_DOMAIN_URL 環境変数を設定してください"
 
 #. js-lingui-id: 9jW/sT
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -12621,13 +12623,13 @@ msgstr "関連レコードが見つかりません。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 msgid "Related record path cannot skip its second relation"
-msgstr "関連レコードパスで第2のリレーションをスキップすることはできません"
+msgstr "関連レコードパスで第二のリレーションをスキップすることはできません"
 
 #. js-lingui-id: 4sEoVQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
 msgid "Related record path cannot visit the same object twice"
-msgstr "関連レコードパスで同じオブジェクトを2回経由することはできません"
+msgstr "関連レコードパスで同じオブジェクトを二回経由することはできません"
 
 #. js-lingui-id: fXYaod
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service.ts
@@ -13802,7 +13804,7 @@ msgstr "ワークスペースが有料プランに加入し、請求済みにな
 #. js-lingui-id: CTcVpP
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "Sending is currently suspended for this email domain."
-msgstr "このメールドメインでは現在送信が一時停止されています."
+msgstr "このメールドメインでは現在送信が一時停止されています。"
 
 #. js-lingui-id: qo/IO1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -14201,7 +14203,7 @@ msgstr "ソース"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source app bot/session id, when the source supports bots"
-msgstr "ソースがボットをサポートしている場合の、ソースアプリのボット／セッション ID"
+msgstr "ソースがボットをサポートしている場合の、ソースアプリのボット／セッション id"
 
 #. js-lingui-id: 8Abqd4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
@@ -14213,7 +14215,7 @@ msgstr "ソースアプリの通話ID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source app recording id, when present"
-msgstr "存在する場合のソースアプリの録音 ID"
+msgstr "存在する場合のソースアプリの録音 id"
 
 #. js-lingui-id: Oa7nLQ
 #: src/engine/core-modules/application/application.exception.ts
@@ -15085,7 +15087,7 @@ msgstr "ワークスペースが有効化される前は、アシスタントプ
 #. js-lingui-id: VqGyEL
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The attachments are too large to send in one email."
-msgstr "添付ファイルのサイズが大きすぎるため、1通のメールで送信できません。"
+msgstr "添付ファイルのサイズが大きすぎるため、一通のメールで送信できません。"
 
 #. js-lingui-id: KHtcGn
 #: src/modules/calendar/calendar-event-creation-manager/exceptions/calendar-event-creation.exception.ts
@@ -15969,7 +15971,7 @@ msgstr "これらのレコードには、あなたのロールでは表示でき
 #. js-lingui-id: YZk5x6
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "These two relation fields do not point to the same object"
-msgstr "この2つのリレーションフィールドは同じオブジェクトを指していません"
+msgstr "この二つのリレーションフィールドは同じオブジェクトを指していません"
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
@@ -17191,7 +17193,7 @@ msgstr "タイムラインアクティビティタイプのトリガーフィー
 #. placeholder {0}: timelineActivityType.name
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Timeline activity type with name {0} already exists for this application"
-msgstr "このアプリケーションには、名前 {0} のタイムラインアクティビティタイプが既に存在します。"
+msgstr "このアプリケーションには、名前 {0} のタイムラインアクティビティタイプが既に存在します"
 
 #. js-lingui-id: zwBOko
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -17668,7 +17670,7 @@ msgstr "配信停止"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unsubscribe topic id"
-msgstr "配信停止トピック ID"
+msgstr "配信停止トピック id"
 
 #. js-lingui-id: 93kbO/
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
@@ -18958,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "アクセスが付与された理由"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "ウィジェットの設定が必要です。"
 
@@ -18972,6 +18974,11 @@ msgstr "ウィジェットがグリッドの高さを超えています"
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid width"
 msgstr "ウィジェットがグリッドの幅を超えています"
+
+#. js-lingui-id: E8H/HK
+#: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
+msgid "Widget group by field must be a select field"
+msgstr "フィールドによるウィジェットのグループ化は選択フィールドである必要があります"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19911,7 +19918,7 @@ msgstr "このビューを変更する権限がありません。"
 #. js-lingui-id: 8xBNwo
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "You have been mentioned"
-msgstr ""
+msgstr "あなたがメンションされました"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

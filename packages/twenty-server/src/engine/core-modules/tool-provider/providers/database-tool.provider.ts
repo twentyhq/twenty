@@ -120,11 +120,11 @@ export class DatabaseToolProvider implements ToolProvider {
 
     switch (executionRef.operation) {
       case 'find_many': {
-        const { limit, offset, orderBy, select, ...filter } = args;
+        const { limit, offset, orderBy, select, filter } = args;
 
         return this.findRecordsService.execute({
           objectName: executionRef.objectNameSingular,
-          filter,
+          filter: filter as FindRecordsParams['filter'],
           orderBy: orderBy as FindRecordsParams['orderBy'],
           limit: limit as number | undefined,
           offset: offset as number | undefined,
@@ -282,7 +282,7 @@ export class DatabaseToolProvider implements ToolProvider {
           aggregateFieldName,
           limit: groupByLimit,
           orderBy: groupByOrderBy,
-          ...groupByFilter
+          filter: groupByFilter,
         } = args;
 
         return this.groupByRecordsService.execute({
@@ -294,7 +294,7 @@ export class DatabaseToolProvider implements ToolProvider {
           aggregateFieldName: aggregateFieldName as string | undefined,
           limit: groupByLimit as number | undefined,
           orderBy: groupByOrderBy as 'ASC' | 'DESC' | undefined,
-          filter: groupByFilter,
+          filter: groupByFilter as Record<string, unknown> | undefined,
           authContext,
         });
       }

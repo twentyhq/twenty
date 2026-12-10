@@ -50,6 +50,7 @@ describe('useExecuteTasksOnAnyLocationChange', () => {
       updatedAt: '2024-01-01',
       deletedAt: null,
       isFirstTabPinned: false,
+      isFullWidth: true,
       defaultTabToFocusOnMobileAndSidePanelId: 'tab-1',
     };
     const draftState = pageLayoutDraftComponentState.atomFamily({

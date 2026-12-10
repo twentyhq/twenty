@@ -19,7 +19,7 @@ import { buildResolvedGroupBy } from 'src/engine/metadata-modules/page-layout/to
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 
 const getDashboardSchema = z.object({
-  dashboardId: z.string().uuid().describe('The UUID of the dashboard to fetch'),
+  id: z.string().uuid().describe('The UUID of the dashboard to fetch'),
 });
 
 @DefineTool({
@@ -94,13 +94,13 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
         await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
           const repo = this.workspaceOrmManager.getRepository('dashboard');
 
-          return repo.findOne({ where: { id: parameters.dashboardId } });
+          return repo.findOne({ where: { id: parameters.id } });
         }, context.authContext);
 
       if (!isDefined(dashboard)) {
         return {
           success: false,
-          message: `Dashboard "${parameters.dashboardId}" not found`,
+          message: `Dashboard "${parameters.id}" not found`,
           error: 'DASHBOARD_NOT_FOUND',
         };
       }

@@ -243,6 +243,7 @@ const PAGE_LAYOUT_MANIFEST: PageLayoutManifest = {
   objectUniversalIdentifier: OBJECT_UID,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: PAGE_LAYOUT_TAB_UID,
   isFirstTabPinned: false,
+  isFullWidth: false,
   tabs: [PAGE_LAYOUT_TAB_MANIFEST],
 };
 
