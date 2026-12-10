@@ -23,7 +23,7 @@ export const assertCliSatisfiesEngineRange = ({
   throw new CliError({
     code: 'CLI_VERSION_UNSUPPORTED',
     message: `This app requires twenty ${engineRange} in engines.twenty; this is twenty ${cliVersion}.`,
-    hint: 'Install a twenty CLI version that satisfies engines.twenty, then try again.',
+    hint: 'Run `npm install -g twenty@latest`, then try again.',
     details: { cliVersion, engineRange },
   });
 };
