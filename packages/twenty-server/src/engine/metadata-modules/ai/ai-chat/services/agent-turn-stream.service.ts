@@ -168,10 +168,12 @@ const getTurnEndEvent = ({
 const getTurnWithoutTextReason = ({
   isAborted,
   streamError,
+  finishReason,
   stopReason,
 }: {
   isAborted: boolean;
   streamError: unknown;
+  finishReason: FinishReason | undefined;
   stopReason: StepDebitResult['stopReason'];
 }): string => {
   if (isAborted) {
@@ -180,6 +182,10 @@ const getTurnWithoutTextReason = ({
 
   if (isDefined(streamError)) {
     return 'stream-error';
+  }
+
+  if (finishReason === 'content-filter') {
+    return 'content-filtered';
   }
 
   if (stopReason === 'userAllowance') {
@@ -640,6 +646,7 @@ export class AgentTurnStreamService {
         canEndWithToolsOnly &&
         result.finishReason === 'stop' &&
         isToolsOnlyAgentChatMessageParts(replyParts),
+      isContentFiltered: result.finishReason === 'content-filter',
       stopReason,
       isTextReplyRequired: !isBackgroundRun,
     });
@@ -775,7 +782,7 @@ export class AgentTurnStreamService {
 
   private logTurnWithoutText({
     claim: { threadId, workspaceId },
-    result: { replyParts, isAborted, streamError, usage },
+    result: { replyParts, isAborted, streamError, finishReason, usage },
     modelId,
     stopReason,
     hasText,
@@ -785,7 +792,7 @@ export class AgentTurnStreamService {
     claim: Pick<AgentChatStreamClaim, 'threadId' | 'workspaceId'>;
     result: Pick<
       AgentTurnStreamResult,
-      'replyParts' | 'isAborted' | 'streamError' | 'usage'
+      'replyParts' | 'isAborted' | 'streamError' | 'finishReason' | 'usage'
     >;
     modelId: string;
     stopReason: StepDebitResult['stopReason'];
@@ -800,6 +807,7 @@ export class AgentTurnStreamService {
     const reason = getTurnWithoutTextReason({
       isAborted,
       streamError,
+      finishReason,
       stopReason,
     });
 
