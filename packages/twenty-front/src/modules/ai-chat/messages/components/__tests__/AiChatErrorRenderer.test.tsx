@@ -137,3 +137,24 @@ describe('AiChatErrorRenderer with spent user credits', () => {
     ).not.toBeInTheDocument();
   });
 });
+
+describe('AiChatErrorRenderer with a provider refusal', () => {
+  it('explains the refusal in its own words and offers a retry', async () => {
+    renderError({
+      error: createAiChatCodedError(
+        'The model provider declined to answer.',
+        AiChatErrorCode.CONTENT_FILTERED,
+      ),
+    });
+
+    expect(
+      screen.getByText(
+        'The AI provider declined to answer this message. Try rephrasing it.',
+      ),
+    ).toBeVisible();
+    expect(
+      screen.queryByText('The model provider declined to answer.'),
+    ).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /Retry/ })).toBeVisible();
+  });
+});

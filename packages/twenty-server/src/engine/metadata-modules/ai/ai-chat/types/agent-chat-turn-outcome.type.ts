@@ -16,6 +16,7 @@ export type AgentChatTurnOutcome =
         | 'no_text'
         | 'credits_exhausted'
         | 'user_credits_exhausted'
+        | 'content_filtered'
         | 'execution';
       errorCode?: string;
     };

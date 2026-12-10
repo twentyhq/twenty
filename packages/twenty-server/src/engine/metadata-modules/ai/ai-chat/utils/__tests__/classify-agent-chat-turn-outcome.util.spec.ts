@@ -125,6 +125,35 @@ describe('classifyAgentChatTurnOutcome', () => {
     ).toEqual({ kind: 'completed', outcome: 'answered' });
   });
 
+  it('fails a turn the provider refused without any text as content filtered', () => {
+    expect(
+      classifyAgentChatTurnOutcome({
+        ...baseTurn,
+        hasText: false,
+        isContentFiltered: true,
+      }),
+    ).toEqual({ kind: 'failed', failurePhase: 'content_filtered' });
+  });
+
+  it('fails a reply the provider cut off midway rather than counting it as answered', () => {
+    expect(
+      classifyAgentChatTurnOutcome({ ...baseTurn, isContentFiltered: true }),
+    ).toEqual({ kind: 'failed', failurePhase: 'content_filtered' });
+  });
+
+  it('keeps a turn the member stopped as cancelled even if the provider refused it', () => {
+    expect(
+      classifyAgentChatTurnOutcome({
+        ...baseTurn,
+        isAborted: true,
+        isContentFiltered: true,
+      }),
+    ).toEqual({
+      kind: 'cancelled',
+      reason: AgentChatTurnCancellationReason.USER_CANCELLED,
+    });
+  });
+
   it('still counts a turn that produced text before credits ran out as answered', () => {
     expect(
       classifyAgentChatTurnOutcome({
@@ -157,6 +186,16 @@ describe('classifyAgentChatTurnOutcome for a background run', () => {
         stopReason: 'workspaceAllowance',
       }),
     ).toEqual({ kind: 'failed', failurePhase: 'credits_exhausted' });
+  });
+
+  it('fails a run the provider refused rather than completing it', () => {
+    expect(
+      classifyAgentChatTurnOutcome({
+        ...runTurn,
+        isContentFiltered: true,
+        stopReason: null,
+      }),
+    ).toEqual({ kind: 'failed', failurePhase: 'content_filtered' });
   });
 
   it('fails a run that ran out of credits even after writing a reply', () => {

@@ -47,6 +47,7 @@ const StyledErrorMessage = styled.div`
 
 type AiChatErrorMessageProps = {
   error: AiChatError;
+  message?: string;
   hint?: string;
   onRetry?: () => void;
   action?: ReactNode;
@@ -54,15 +55,18 @@ type AiChatErrorMessageProps = {
 
 export const AiChatErrorMessage = ({
   error,
+  message,
   hint,
   onRetry,
   action,
 }: AiChatErrorMessageProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const errorMessage = CombinedGraphQLErrors.is(error)
-    ? getErrorMessageFromApolloError(error)
-    : error.message;
+  const errorMessage =
+    message ??
+    (CombinedGraphQLErrors.is(error)
+      ? getErrorMessageFromApolloError(error)
+      : error.message);
 
   return (
     <StyledErrorContainer>

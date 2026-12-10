@@ -19,6 +19,10 @@ const FAILURE_ERRORS: Record<
   },
   credits_exhausted: AGENT_TURN_CREDITS_EXHAUSTED_ERROR,
   user_credits_exhausted: AGENT_TURN_USER_CREDITS_EXHAUSTED_ERROR,
+  content_filtered: {
+    code: 'CONTENT_FILTERED',
+    message: 'The model provider declined to answer.',
+  },
 };
 
 export const mapAgentChatTurnOutcomeToTurnStatus = (

@@ -1,3 +1,5 @@
+import { useLingui } from '@lingui/react/macro';
+
 import { AiChatApiKeyNotConfiguredMessage } from '@/ai-chat/components/AiChatApiKeyNotConfiguredMessage';
 import { AiChatErrorMessage } from '@/ai-chat/components/AiChatErrorMessage';
 import { AiChatQuotaLimitExhaustedMessage } from '@/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage';
@@ -16,6 +18,7 @@ type AiChatErrorRendererProps = {
 };
 
 export const AiChatErrorRenderer = ({ error }: AiChatErrorRendererProps) => {
+  const { t } = useLingui();
   const { retryChatMessage } = useRetryAiChatMessage();
   const canRetry = useCanRetryCurrentAiChatTurn();
 
@@ -32,6 +35,16 @@ export const AiChatErrorRenderer = ({ error }: AiChatErrorRendererProps) => {
     isGraphqlErrorOfType(error, AiChatErrorCode.CONNECTION_LOST)
   ) {
     return <AiChatErrorMessage error={error} />;
+  }
+
+  if (isGraphqlErrorOfType(error, AiChatErrorCode.CONTENT_FILTERED)) {
+    return (
+      <AiChatErrorMessage
+        error={error}
+        message={t`The AI provider declined to answer this message. Try rephrasing it.`}
+        onRetry={canRetry ? retryChatMessage : undefined}
+      />
+    );
   }
 
   if (isAiChatUserCreditsExhaustedError(error)) {
