@@ -163,7 +163,7 @@ $colors: (
     &[data-variant='solid'] {
       --tw-button-background: #{map.get($tokens, base)};
       --tw-button-border: var(--t-background-transparent-light);
-      --tw-button-color: color(display-p3 1 1 1);
+      --tw-button-color: var(--t-font-color-on-accent);
       --tw-button-hover: #{map.get($tokens, hover)};
       --tw-button-active: #{map.get($tokens, active)};
     }
