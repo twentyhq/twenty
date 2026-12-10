@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type ReactNode } from 'react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
@@ -156,14 +156,16 @@ const PaneList = ({ panePosition }: PaneListProps) => (
   </ContextStoreComponentInstanceContext.Provider>
 );
 
-let resetFocusStackFromTableOutsidePane: (() => void) | undefined;
+const TABLE_OUTSIDE_PANE_FOCUS_RESET_LABEL = 'Leave the table outside a pane';
 
-const TableOutsidePaneFocusResetEffect = () => {
+const TableOutsidePaneFocusResetButton = () => {
   const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex();
 
-  resetFocusStackFromTableOutsidePane = resetFocusStackToRecordIndex;
-
-  return null;
+  return (
+    <button onClick={() => resetFocusStackToRecordIndex()}>
+      {TABLE_OUTSIDE_PANE_FOCUS_RESET_LABEL}
+    </button>
+  );
 };
 
 const renderPageChangeEffect = (lists?: ReactNode) => {
@@ -624,7 +626,7 @@ describe('PageChangeEffect', () => {
         <ContextStoreComponentInstanceContext.Provider
           value={{ instanceId: 'side-panel-table' }}
         >
-          <TableOutsidePaneFocusResetEffect />
+          <TableOutsidePaneFocusResetButton />
         </ContextStoreComponentInstanceContext.Provider>
       </>,
     );
@@ -641,7 +643,11 @@ describe('PageChangeEffect', () => {
       );
     });
 
-    act(() => resetFocusStackFromTableOutsidePane?.());
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: TABLE_OUTSIDE_PANE_FOCUS_RESET_LABEL,
+      }),
+    );
 
     await userEvent.keyboard('{Escape}');
 
