@@ -1,5 +1,6 @@
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
+import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { getPageLayoutFiltersWithChartBinding } from '@/side-panel/pages/page-layout/utils/getPageLayoutFiltersWithChartBinding';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
@@ -13,6 +14,10 @@ export const useSetChartDashboardDateFilterBinding = () => {
     pageLayoutEditingWidgetIdComponentState,
     pageLayoutId,
   );
+  const pageLayoutPersistedState = useAtomComponentStateCallbackState(
+    pageLayoutPersistedComponentState,
+    pageLayoutId,
+  );
   const setPageLayoutDraft = useSetAtomComponentState(
     pageLayoutDraftComponentState,
     pageLayoutId,
@@ -22,27 +27,35 @@ export const useSetChartDashboardDateFilterBinding = () => {
   const setChartDashboardDateFilterBinding = ({
     filterId,
     fieldMetadataId,
+    label,
   }: {
     filterId: string;
     fieldMetadataId: string | null;
+    label?: string;
   }) => {
     const widgetId = store.get(pageLayoutEditingWidgetIdState);
 
     if (!isDefined(widgetId)) {
-      return;
+      return false;
     }
+
+    const savedFilterIds = (
+      store.get(pageLayoutPersistedState)?.filters ?? []
+    ).map(({ id }) => id);
 
     setPageLayoutDraft((draft) => ({
       ...draft,
-      filters: isDefined(draft.filters)
-        ? getPageLayoutFiltersWithChartBinding({
-            filters: draft.filters,
-            filterId,
-            widgetId,
-            fieldMetadataId,
-          })
-        : draft.filters,
+      filters: getPageLayoutFiltersWithChartBinding({
+        filters: draft.filters ?? [],
+        savedFilterIds,
+        filterId,
+        widgetId,
+        fieldMetadataId,
+        label,
+      }),
     }));
+
+    return true;
   };
 
   return { setChartDashboardDateFilterBinding };

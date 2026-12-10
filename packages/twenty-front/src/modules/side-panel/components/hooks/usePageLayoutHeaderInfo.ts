@@ -1,3 +1,4 @@
+import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { getFieldWidgetEffectiveDisplayMode } from '@/page-layout/widgets/field/utils/getFieldWidgetEffectiveDisplayMode';
@@ -10,6 +11,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
+  IconCalendarEvent,
   IconFrame,
   IconLayoutDashboard,
   IconListDetails,
@@ -39,9 +41,11 @@ type UsePageLayoutHeaderInfoParams = {
   sidePanelPage: SidePanelPages;
   draftPageLayout: {
     tabs: PageLayoutTab[];
+    filters?: DraftPageLayout['filters'];
   };
   pageLayoutEditingWidgetId: string | null | undefined;
   openTabId: string | null | undefined;
+  dashboardDateFilterEditingId: string | null | undefined;
   editedTitle: string | null | undefined;
 };
 
@@ -80,6 +84,7 @@ export const usePageLayoutHeaderInfo = ({
   draftPageLayout,
   pageLayoutEditingWidgetId,
   openTabId,
+  dashboardDateFilterEditingId,
   editedTitle,
 }: UsePageLayoutHeaderInfoParams): PageLayoutHeaderInfo | null => {
   const { t } = useLingui();
@@ -125,6 +130,28 @@ export const usePageLayoutHeaderInfo = ({
         widgetInEditMode: undefined,
         isIconEditable: true,
         selectedIconKey: tab.icon ?? null,
+      };
+    }
+
+    case SidePanelPages.DashboardDateFilterSettings: {
+      const dateFilter = draftPageLayout.filters?.find(
+        ({ id }) => id === dashboardDateFilterEditingId,
+      );
+
+      if (!isDefined(dateFilter)) {
+        return null;
+      }
+
+      return {
+        headerIcon: IconCalendarEvent,
+        headerIconColor: iconColor,
+        headerType: t`Dashboard filter`,
+        title: isDefined(editedTitle) ? editedTitle : dateFilter.label,
+        isReadonly: false,
+        tab: undefined,
+        widgetInEditMode: undefined,
+        isIconEditable: false,
+        selectedIconKey: null,
       };
     }
 

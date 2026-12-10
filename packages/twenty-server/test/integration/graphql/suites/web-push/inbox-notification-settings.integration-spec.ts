@@ -6,18 +6,11 @@ import {
   signInWithCookieCapture,
 } from 'test/integration/graphql/suites/auth/user-sessions/utils/sign-in-with-cookie-capture.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
-import { AGENT_CHAT_INBOX_NOTIFICATION_LEVEL } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 
-const updateInboxNotificationSettings = ({
-  cookieHeader,
-  inboxNotificationLevel,
-}: {
-  cookieHeader: string;
-  inboxNotificationLevel: string;
-}) =>
+const updateInboxNotificationSettings = (cookieHeader: string) =>
   postMetadataOperationWithHeaders(
     {
       query: gql`
@@ -26,16 +19,12 @@ const updateInboxNotificationSettings = ({
         ) {
           updateInboxNotificationSettings(input: $input) {
             id
-            inboxNotificationLevel
             isInboxNotificationPreviewEnabled
           }
         }
       `,
       variables: {
-        input: {
-          inboxNotificationLevel,
-          isInboxNotificationPreviewEnabled: false,
-        },
+        input: { isInboxNotificationPreviewEnabled: false },
       },
     },
     { originHeader: ALLOWED_ORIGIN, cookieHeader },
@@ -63,32 +52,22 @@ describe('inbox notification settings (integration)', () => {
 
     await getCoreRepository<UserWorkspaceEntity>(UserWorkspaceEntity).update(
       { id: updatedUserWorkspaceId },
-      {
-        inboxNotificationLevel:
-          AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.ALL_FOLLOWED,
-        isInboxNotificationPreviewEnabled: true,
-      },
+      { isInboxNotificationPreviewEnabled: true },
     );
     updatedUserWorkspaceId = undefined;
   });
 
   it('should save the settings on the caller user workspace', async () => {
-    const response = await updateInboxNotificationSettings({
-      cookieHeader: await signInCookieHeader('tim@apple.dev'),
-      inboxNotificationLevel:
-        AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.DIRECT_MENTIONS_AND_ASSIGNED,
-    });
+    const response = await updateInboxNotificationSettings(
+      await signInCookieHeader('tim@apple.dev'),
+    );
 
     const updatedUserWorkspace =
       response.body.data.updateInboxNotificationSettings;
 
     updatedUserWorkspaceId = updatedUserWorkspace.id;
 
-    const expectedSettings = {
-      inboxNotificationLevel:
-        AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.DIRECT_MENTIONS_AND_ASSIGNED,
-      isInboxNotificationPreviewEnabled: false,
-    };
+    const expectedSettings = { isInboxNotificationPreviewEnabled: false };
 
     expect(updatedUserWorkspace).toMatchObject(expectedSettings);
     expect(
@@ -96,14 +75,5 @@ describe('inbox notification settings (integration)', () => {
         UserWorkspaceEntity,
       ).findOneByOrFail({ id: updatedUserWorkspace.id }),
     ).toMatchObject(expectedSettings);
-  });
-
-  it('should refuse an unknown notification level', async () => {
-    const response = await updateInboxNotificationSettings({
-      cookieHeader: await signInCookieHeader('tim@apple.dev'),
-      inboxNotificationLevel: 'EVERY_MESSAGE',
-    });
-
-    expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
   });
 });

@@ -30,12 +30,18 @@ import { type PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layou
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
+import { type UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const NAME_PREFIX = 'MCP page layout tools';
 
 type GetPageLayoutWidgetResult = NonNullable<
   Awaited<ReturnType<GetPageLayoutWidgetTool['execute']>>['result']
+>;
+
+type UpdateWidgetViewSettings = Omit<
+  Parameters<UpdatePageLayoutWidgetViewTool['execute']>[0]['input'],
+  'id'
 >;
 
 type ListedRecordPageLayout = {
@@ -239,7 +245,7 @@ describe('MCP page layout tools (integration)', () => {
     const { widget, view } = await runPageLayoutTool<GetPageLayoutWidgetResult>(
       {
         toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId: relatedRecordsWidgetId },
+        toolArguments: { id: relatedRecordsWidgetId },
       },
     );
 
@@ -260,13 +266,13 @@ describe('MCP page layout tools (integration)', () => {
     expect(view).not.toHaveProperty('overrides');
 
     const fields = await runPageLayoutTool({
-      toolName: 'get_view_fields',
+      toolName: 'list_view_fields',
       toolArguments: { viewId: view.id },
     });
     expect(fields).toMatchObject({ viewFields: expect.any(Array) });
   });
 
-  it('switches a related-records Kanban to List with the same view, columns and current-record filter', async () => {
+  it('updates a related-records layout and grouping with the same view, columns and current-record filter', async () => {
     const currentRecord = {
       isCurrentRecordSelected: true,
       selectedRecordIds: [],
@@ -275,7 +281,7 @@ describe('MCP page layout tools (integration)', () => {
       toolName: 'upsert_complete_view',
       toolArguments: {
         name: NAME_PREFIX + ' pipeline',
-        objectNameSingular: 'opportunity',
+        objectName: 'opportunity',
         type: ViewType.KANBAN_WIDGET,
         mainGroupByFieldName: 'stage',
         fields: [
@@ -306,16 +312,16 @@ describe('MCP page layout tools (integration)', () => {
       const readWidget = () =>
         runPageLayoutTool<GetPageLayoutWidgetResult>({
           toolName: 'get_page_layout_widget',
-          toolArguments: { widgetId },
+          toolArguments: { id: widgetId },
         });
       const readFields = () =>
         runPageLayoutTool({
-          toolName: 'get_view_fields',
+          toolName: 'list_view_fields',
           toolArguments: { viewId: pipelineViewId },
         });
       const readFilters = () =>
         runPageLayoutTool({
-          toolName: 'get_view_filters',
+          toolName: 'list_view_filters',
           toolArguments: { viewId: pipelineViewId },
         });
 
@@ -335,14 +341,39 @@ describe('MCP page layout tools (integration)', () => {
         viewFilters: [{ operand: ViewFilterOperand.IS, value: currentRecord }],
       });
 
-      await runPageLayoutTool({
-        toolName: 'update_page_layout_widget_view',
-        toolArguments: { widgetId, type: ViewType.LIST_WIDGET },
-      });
+      const updateView = (settings: UpdateWidgetViewSettings) =>
+        runPageLayoutTool({
+          toolName: 'update_page_layout_widget_view',
+          toolArguments: { id: widgetId, ...settings },
+        });
+
+      await updateView({ type: ViewType.LIST_WIDGET });
 
       expect(await readWidget()).toMatchObject({
         widget: { layout: 'LIST' },
         view: { id: pipelineViewId, type: ViewType.LIST_WIDGET },
+      });
+      await updateView({ mainGroupByFieldMetadataId: null });
+      expect((await readWidget()).view?.mainGroupByFieldMetadataId).toBeNull();
+
+      await updateView({
+        mainGroupByFieldMetadataId: stageFieldMetadataId,
+        shouldHideEmptyGroups: true,
+      });
+      const groupedList = {
+        id: pipelineViewId,
+        type: ViewType.LIST_WIDGET,
+        mainGroupByFieldMetadataId: stageFieldMetadataId,
+      };
+      expect((await readWidget()).view).toMatchObject({
+        ...groupedList,
+        shouldHideEmptyGroups: true,
+      });
+
+      await updateView({ shouldHideEmptyGroups: false });
+      expect((await readWidget()).view).toMatchObject({
+        ...groupedList,
+        shouldHideEmptyGroups: false,
       });
       expect(await readFields()).toEqual(fields);
       expect(await readFilters()).toEqual(filters);
@@ -357,16 +388,48 @@ describe('MCP page layout tools (integration)', () => {
     }
   });
 
+  it.each([
+    ['task', 'status', 'Group by field must belong to the view object'],
+    ['opportunity', 'company', 'Widget group by field must be a select field'],
+  ])(
+    'rejects grouping an Opportunities widget by %s.%s',
+    async (objectName, fieldName, message) => {
+      const groupByFieldMetadataId = await findFieldMetadataIdByName({
+        objectMetadataId: await findObjectMetadataIdByName(objectName),
+        fieldName,
+      });
+
+      expect(
+        await executeToolThroughMcp({
+          toolName: 'update_page_layout_widget_view',
+          toolArguments: {
+            id: relatedRecordsWidgetId,
+            mainGroupByFieldMetadataId: groupByFieldMetadataId,
+          },
+        }),
+      ).toMatchObject({
+        success: false,
+        error: expect.stringContaining(message),
+      });
+
+      const { view } = await runPageLayoutTool<GetPageLayoutWidgetResult>({
+        toolName: 'get_page_layout_widget',
+        toolArguments: { id: relatedRecordsWidgetId },
+      });
+      expect(view?.mainGroupByFieldMetadataId).toBe(stageFieldMetadataId);
+    },
+  );
+
   it('restores a related-records view only when it is scoped to the current record', async () => {
     const updateDisplay = (displaySettings: Record<string, unknown>) =>
       executeToolThroughMcp({
         toolName: 'update_page_layout_widget',
-        toolArguments: { widgetId: relatedRecordsWidgetId, ...displaySettings },
+        toolArguments: { id: relatedRecordsWidgetId, ...displaySettings },
       });
     const readWidget = () =>
       runPageLayoutTool<GetPageLayoutWidgetResult>({
         toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId: relatedRecordsWidgetId },
+        toolArguments: { id: relatedRecordsWidgetId },
       });
 
     expect(await readWidget()).toMatchObject({
@@ -439,7 +502,7 @@ describe('MCP page layout tools (integration)', () => {
       expect(
         await executeToolThroughMcp({
           toolName: 'update_page_layout_widget',
-          toolArguments: { widgetId: cardWidgetId, ...settings },
+          toolArguments: { id: cardWidgetId, ...settings },
         }),
       ).toMatchObject({
         success: false,
@@ -474,7 +537,7 @@ describe('MCP page layout tools (integration)', () => {
       const updated = await runPageLayoutTool({
         toolName: 'update_page_layout_widget',
         toolArguments: {
-          widgetId,
+          id: widgetId,
           isUIEditable: false,
           configuration: {
             configurationType: WidgetConfigurationType.RECORD_TABLE,
@@ -489,7 +552,10 @@ describe('MCP page layout tools (integration)', () => {
       expect(
         await runPageLayoutTool({
           toolName: 'update_page_layout_widget',
-          toolArguments: { widgetId, title: NAME_PREFIX + ' renamed table' },
+          toolArguments: {
+            id: widgetId,
+            title: NAME_PREFIX + ' renamed table',
+          },
         }),
       ).toMatchObject({
         configuration: { viewId, recordLimit: 15, isUIEditable: false },
@@ -497,7 +563,7 @@ describe('MCP page layout tools (integration)', () => {
       expect(
         await runPageLayoutTool({
           toolName: 'get_page_layout_widget',
-          toolArguments: { widgetId },
+          toolArguments: { id: widgetId },
         }),
       ).toMatchObject({
         widget: { isUIEditable: false, configuration: { recordLimit: 15 } },
@@ -515,13 +581,13 @@ describe('MCP page layout tools (integration)', () => {
     expect(
       await executeToolThroughMcp({
         toolName: 'update_page_layout_widget_view',
-        toolArguments: { widgetId: cardWidgetId, type: ViewType.LIST_WIDGET },
+        toolArguments: { id: cardWidgetId, type: ViewType.LIST_WIDGET },
       }),
     ).toMatchObject({ success: false });
     expect(
       await runPageLayoutTool({
         toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId: cardWidgetId },
+        toolArguments: { id: cardWidgetId },
       }),
     ).toMatchObject({ widget: { layout: 'CARD' }, view: null });
   });
@@ -565,7 +631,10 @@ describe('MCP page layout tools (integration)', () => {
       const switchToTable = () =>
         runPageLayoutTool<{ configuration: { viewId: string } }>({
           toolName: 'update_page_layout_widget',
-          toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
+          toolArguments: {
+            id: widgetId,
+            fieldDisplayMode: FieldDisplayMode.TABLE,
+          },
         });
       let createdViewId: string | undefined;
 
@@ -578,7 +647,7 @@ describe('MCP page layout tools (integration)', () => {
         const { viewFields } = await runPageLayoutTool<{
           viewFields: { fieldMetadataId: string; position: number }[];
         }>({
-          toolName: 'get_view_fields',
+          toolName: 'list_view_fields',
           toolArguments: { viewId: createdViewId },
         });
         expect(viewFields).toContainEqual(
@@ -685,7 +754,10 @@ describe('MCP page layout tools (integration)', () => {
         configuration: { viewId: string };
       }>({
         toolName: 'update_page_layout_widget',
-        toolArguments: { widgetId, fieldDisplayMode: FieldDisplayMode.TABLE },
+        toolArguments: {
+          id: widgetId,
+          fieldDisplayMode: FieldDisplayMode.TABLE,
+        },
       });
       createdViewId = configuration.viewId;
       const { data } = await findViewFilters({
@@ -728,7 +800,7 @@ describe('MCP page layout tools (integration)', () => {
       await executeToolThroughMcp({
         toolName: 'update_page_layout_widget',
         toolArguments: {
-          widgetId: cardWidgetId,
+          id: cardWidgetId,
           fieldDisplayMode: FieldDisplayMode.TABLE,
           type: WidgetType.RECORD_TABLE,
         },
@@ -765,7 +837,7 @@ describe('MCP page layout tools (integration)', () => {
       expect(
         await executeToolThroughMcp({
           toolName: 'get_page_layout_widget',
-          toolArguments: { widgetId: cardWidgetId },
+          toolArguments: { id: cardWidgetId },
         }),
       ).toMatchObject({
         success: false,
@@ -775,7 +847,7 @@ describe('MCP page layout tools (integration)', () => {
         await executeToolThroughMcp({
           toolName: 'update_page_layout_widget',
           toolArguments: {
-            widgetId: cardWidgetId,
+            id: cardWidgetId,
             fieldDisplayMode: FieldDisplayMode.FIELD,
           },
         }),
@@ -793,7 +865,7 @@ describe('MCP page layout tools (integration)', () => {
     expect(
       await executeToolThroughMcp({
         toolName: 'get_page_layout_widget',
-        toolArguments: { widgetId: inactiveWidgetId },
+        toolArguments: { id: inactiveWidgetId },
       }),
     ).toMatchObject({ success: false });
   });

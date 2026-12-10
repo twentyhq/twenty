@@ -624,6 +624,13 @@ export interface ApplicationExportFile {
     __typename: 'ApplicationExportFile'
 }
 
+export interface ApplicationFile {
+    fileFolder: FileFolder
+    path: Scalars['String']
+    sha256?: Scalars['String']
+    __typename: 'ApplicationFile'
+}
+
 export interface ApplicationFileCompletionError {
     fileId: Scalars['UUID']
     message: Scalars['String']
@@ -1316,6 +1323,7 @@ export interface ClaimableApplicationRegistration {
 }
 
 export interface ClientAiEvaluationModelConfig {
+    dataResidency?: Scalars['String']
     description?: Scalars['String']
     inputCostPerMillionTokens?: Scalars['Float']
     isAvailable: Scalars['Boolean']
@@ -1328,6 +1336,7 @@ export interface ClientAiEvaluationModelConfig {
     outputCostPerMillionTokens?: Scalars['Float']
     providerLabel?: Scalars['String']
     supportedQuestionTypes: Scalars['String'][]
+    zeroDataRetention?: Scalars['Boolean']
     __typename: 'ClientAiEvaluationModelConfig'
 }
 
@@ -1756,7 +1765,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_FORM_AI_ENABLED' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_COMPONENT_BUILDER_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_FORM_AI_ENABLED' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -3184,6 +3193,7 @@ export interface PageLayout {
     filters: PageLayoutFilter[]
     id: Scalars['UUID']
     isFirstTabPinned: Scalars['Boolean']
+    isFullWidth: Scalars['Boolean']
     isSystemSideEffect: Scalars['Boolean']
     name: Scalars['String']
     objectMetadataId?: Scalars['UUID']
@@ -3505,6 +3515,7 @@ export interface Query {
     exportApplication: ApplicationExport
     field: Field
     fields: FieldConnection
+    findApplicationFiles: ApplicationFile[]
     findApplicationPendingDeferredOperationCount: Scalars['Int']
     findApplicationRegistrationByClientId?: PublicApplicationRegistration
     findApplicationRegistrationByUniversalIdentifier?: ApplicationRegistration
@@ -4410,6 +4421,7 @@ export interface UserWorkspace {
     deletedAt?: Scalars['DateTime']
     id: Scalars['UUID']
     inboxAttentionPreferences: InboxAttentionPreferences
+    /** @deprecated Use inboxAttentionPreferences instead. */
     inboxNotificationLevel?: Scalars['String']
     isImpersonating?: Scalars['Boolean']
     isInboxNotificationPreviewEnabled?: Scalars['Boolean']
@@ -5536,6 +5548,14 @@ export interface ApplicationExportFileGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ApplicationFileGenqlSelection{
+    fileFolder?: boolean | number
+    path?: boolean | number
+    sha256?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ApplicationFileCompletionErrorGenqlSelection{
     fileId?: boolean | number
     message?: boolean | number
@@ -6263,6 +6283,7 @@ export interface ClaimableApplicationRegistrationGenqlSelection{
 }
 
 export interface ClientAiEvaluationModelConfigGenqlSelection{
+    dataResidency?: boolean | number
     description?: boolean | number
     inputCostPerMillionTokens?: boolean | number
     isAvailable?: boolean | number
@@ -6275,6 +6296,7 @@ export interface ClientAiEvaluationModelConfigGenqlSelection{
     outputCostPerMillionTokens?: boolean | number
     providerLabel?: boolean | number
     supportedQuestionTypes?: boolean | number
+    zeroDataRetention?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8414,6 +8436,7 @@ export interface PageLayoutGenqlSelection{
     filters?: PageLayoutFilterGenqlSelection
     id?: boolean | number
     isFirstTabPinned?: boolean | number
+    isFullWidth?: boolean | number
     isSystemSideEffect?: boolean | number
     name?: boolean | number
     objectMetadataId?: boolean | number
@@ -8771,6 +8794,7 @@ export interface QueryGenqlSelection{
     filter: FieldFilter, 
     /** Limit or page results. */
     paging: CursorPaging} })
+    findApplicationFiles?: (ApplicationFileGenqlSelection & { __args: {applicationUniversalIdentifier: Scalars['String']} })
     findApplicationPendingDeferredOperationCount?: { __args: {universalIdentifier: Scalars['String']} }
     findApplicationRegistrationByClientId?: (PublicApplicationRegistrationGenqlSelection & { __args: {clientId: Scalars['String']} })
     findApplicationRegistrationByUniversalIdentifier?: (ApplicationRegistrationGenqlSelection & { __args: {universalIdentifier: Scalars['String']} })
@@ -9640,7 +9664,7 @@ export interface UpdateFrontComponentInputUpdates {description?: (Scalars['Strin
 
 export interface UpdateGettingStartedInput {completedStepActionKey?: (GettingStartedStepActionKey | null),completedStepChatThreadId?: (Scalars['String'] | null),isHidden?: (Scalars['Boolean'] | null),selectedStepActionKey?: (GettingStartedStepActionKey | null),snoozedUntil?: (Scalars['String'] | null)}
 
-export interface UpdateInboxNotificationSettingsInput {inboxNotificationLevel: Scalars['String'],isInboxNotificationPreviewEnabled: Scalars['Boolean']}
+export interface UpdateInboxNotificationSettingsInput {isInboxNotificationPreviewEnabled: Scalars['Boolean']}
 
 export interface UpdateLabPublicFeatureFlagInput {publicFeatureFlag: Scalars['String'],value: Scalars['Boolean']}
 
@@ -10041,6 +10065,7 @@ export interface UserWorkspaceGenqlSelection{
     deletedAt?: boolean | number
     id?: boolean | number
     inboxAttentionPreferences?: InboxAttentionPreferencesGenqlSelection
+    /** @deprecated Use inboxAttentionPreferences instead. */
     inboxNotificationLevel?: boolean | number
     isImpersonating?: boolean | number
     isInboxNotificationPreviewEnabled?: boolean | number
@@ -10926,6 +10951,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationExportFile = (obj?: { __typename?: any } | null): obj is ApplicationExportFile => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationExportFile"')
       return ApplicationExportFile_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationFile_possibleTypes: string[] = ['ApplicationFile']
+    export const isApplicationFile = (obj?: { __typename?: any } | null): obj is ApplicationFile => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationFile"')
+      return ApplicationFile_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14208,6 +14241,7 @@ export const enumFeatureFlagKey = {
    IS_FORMULA_FIELD_ENABLED: 'IS_FORMULA_FIELD_ENABLED' as const,
    IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED: 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' as const,
    IS_INTERNAL_IMPORT_COLUMN_ENABLED: 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' as const,
+   IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED: 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED' as const,
    IS_LOOKUP_COLUMNS_ENABLED: 'IS_LOOKUP_COLUMNS_ENABLED' as const,
    IS_MCP_APPS_ENABLED: 'IS_MCP_APPS_ENABLED' as const,
    IS_MCP_SERVERS_ENABLED: 'IS_MCP_SERVERS_ENABLED' as const,
