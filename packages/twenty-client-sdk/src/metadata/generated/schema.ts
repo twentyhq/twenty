@@ -2103,7 +2103,6 @@ export interface InboxChannelAttention {
 }
 
 export interface InboxDirectMessageAttention {
-    count: Scalars['Int']
     level: InboxAttentionLevel
     threadId: Scalars['UUID']
     __typename: 'InboxDirectMessageAttention'
@@ -7295,7 +7294,6 @@ export interface InboxChannelAttentionGenqlSelection{
 }
 
 export interface InboxDirectMessageAttentionGenqlSelection{
-    count?: boolean | number
     level?: boolean | number
     threadId?: boolean | number
     __typename?: boolean | number

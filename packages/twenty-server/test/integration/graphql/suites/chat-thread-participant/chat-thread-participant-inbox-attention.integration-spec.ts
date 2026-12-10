@@ -20,7 +20,6 @@ import {
   openDirectMessageWithJony,
   openDirectMessageWithJonyMessage,
   openQuestion,
-  sendMessageAsJane,
   sendMessageAsJony,
   storeJanePreferences,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/inbox-attention-test.util';
@@ -105,45 +104,9 @@ describe('inboxAttention (integration)', () => {
 
     expect(findDirectMessageAttention(after, threadId)).toEqual({
       threadId,
-      count: 1,
       level: 'RED',
     });
     expect(computeCountChange(before, after)).toEqual({ total: 1, triage: 0 });
-  });
-
-  it('should count the messages of a direct message sent since my last reply', async () => {
-    const threadId = await openDirectMessageWithJony();
-
-    threadIdsJaneCannotDestroy.push(threadId);
-    await sendMessageAsJony(threadId);
-    await sendMessageAsJony(threadId);
-
-    expect(
-      findDirectMessageAttention(await findInboxAttention(), threadId)?.count,
-    ).toBe(2);
-
-    await sendMessageAsJane(threadId);
-    await sendMessageAsJony(threadId);
-
-    expect(
-      findDirectMessageAttention(await findInboxAttention(), threadId)?.count,
-    ).toBe(1);
-  });
-
-  it('should count only the messages after my last reply on a direct message marked unread', async () => {
-    const threadId = await openDirectMessageWithJony();
-
-    threadIdsJaneCannotDestroy.push(threadId);
-    await sendMessageAsJony(threadId);
-    await sendMessageAsJony(threadId);
-    await sendMessageAsJane(threadId);
-    await sendMessageAsJony(threadId);
-    await markReadByJane(threadId);
-    assertGraphQLSuccessfulResponse(await runInboxAction('UNREAD', threadId));
-
-    expect(
-      findDirectMessageAttention(await findInboxAttention(), threadId),
-    ).toEqual({ threadId, count: 1, level: 'RED' });
   });
 
   it('should keep a read question on my chat red and counted', async () => {

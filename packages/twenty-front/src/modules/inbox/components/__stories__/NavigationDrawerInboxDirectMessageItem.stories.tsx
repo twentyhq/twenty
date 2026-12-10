@@ -1,9 +1,9 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, within } from 'storybook/test';
+import { INBOX_ATTENTION_LEVEL } from 'twenty-shared/ai';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { NavigationDrawerInboxDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxDirectMessageItem';
-import { InboxAttentionLevel } from '~/generated-metadata/graphql';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 
 const meta = {
@@ -20,7 +20,7 @@ const meta = {
       },
       isUnread: false,
     },
-    attention: { count: 0, level: InboxAttentionLevel.NONE },
+    attentionLevel: INBOX_ATTENTION_LEVEL.NONE,
     isActive: false,
     onSelect: fn(),
   },
@@ -30,41 +30,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const NeedsAttention: Story = {
-  args: { attention: { count: 3, level: InboxAttentionLevel.RED } },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(
-      canvas.getByRole('button', {
-        name: /^Ada Lovelace\s*·\s*Needs your attention · 3$/,
-      }),
-    ).toBeVisible();
-    await expect(canvas.getByText('3')).toHaveAttribute(
-      'data-badge-color',
-      'red',
-    );
-  },
-};
-
-export const HasUpdates: Story = {
-  args: { attention: { count: 2, level: InboxAttentionLevel.GRAY } },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(
-      canvas.getByRole('button', {
-        name: /^Ada Lovelace\s*·\s*Has updates · 2$/,
-      }),
-    ).toBeVisible();
-    await expect(canvas.getByText('2')).toHaveAttribute(
-      'data-badge-color',
-      'tertiary',
-    );
-  },
-};
-
-export const NeedsAttentionWithoutUnreadMessages: Story = {
-  args: { attention: { count: 0, level: InboxAttentionLevel.RED } },
+  args: { attentionLevel: INBOX_ATTENTION_LEVEL.RED },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -73,7 +39,17 @@ export const NeedsAttentionWithoutUnreadMessages: Story = {
         name: /^Ada Lovelace\s*·\s*Needs your attention$/,
       }),
     ).toBeVisible();
-    await expect(canvas.queryByText('0')).not.toBeInTheDocument();
+  },
+};
+
+export const HasUpdates: Story = {
+  args: { attentionLevel: INBOX_ATTENTION_LEVEL.GRAY },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getByRole('button', { name: /^Ada Lovelace\s*·\s*Has updates$/ }),
+    ).toBeVisible();
   },
 };
 

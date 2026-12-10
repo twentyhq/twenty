@@ -6458,9 +6458,6 @@ export default {
             ]
         },
         "InboxDirectMessageAttention": {
-            "count": [
-                2
-            ],
             "level": [
                 350
             ],

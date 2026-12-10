@@ -47,10 +47,7 @@ const mockInboxAttention = (total: InboxAttentionCount) =>
     channels: [],
     directMessages: [],
     getChannelAttention: () => ({ count: 0, level: InboxAttentionLevel.NONE }),
-    getDirectMessageAttention: () => ({
-      count: 0,
-      level: InboxAttentionLevel.NONE,
-    }),
+    getDirectMessageAttentionLevel: () => InboxAttentionLevel.NONE,
     isInboxAttentionLoaded: true,
   });
 

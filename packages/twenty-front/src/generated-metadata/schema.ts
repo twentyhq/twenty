@@ -3299,7 +3299,6 @@ export type InboxChannelAttention = {
 
 export type InboxDirectMessageAttention = {
   __typename?: 'InboxDirectMessageAttention';
-  count: Scalars['Int']['output'];
   level: InboxAttentionLevel;
   threadId: Scalars['UUID']['output'];
 };

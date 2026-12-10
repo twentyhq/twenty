@@ -18,15 +18,11 @@ import { type InboxAttention } from 'src/engine/metadata-modules/ai/ai-chat/type
 import { type InboxTriageCounts } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-triage-counts.type';
 import { buildInboxAttentionSummary } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-attention-summary.util';
 import { buildInboxThreadFacts } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-facts.util';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
-import { AgentMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-status.enum';
-import { AgentHistoryWorkspaceStorageService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { type AgentChatThreadParticipantWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread-participant.workspace-entity';
 import {
   PermissionsException,
   PermissionsExceptionCode,
 } from 'src/engine/permissions/permissions.exception';
-import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 const PARTICIPANT_COLUMN_NAMES = [
@@ -62,7 +58,6 @@ export class InboxAttentionService {
     private readonly channelAccessService: AgentChatChannelAccessService,
     private readonly userWorkspaceService: UserWorkspaceService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    private readonly storageService: AgentHistoryWorkspaceStorageService,
   ) {}
 
   async findInboxAttention({
@@ -82,7 +77,6 @@ export class InboxAttentionService {
           preferences: {},
           accessibleChannelIds: [],
         }),
-        directMessages: [],
         triageCounts: EMPTY_INBOX_TRIAGE_COUNTS,
       };
     }
@@ -102,26 +96,14 @@ export class InboxAttentionService {
         }),
       ]);
 
-    const summary = buildInboxAttentionSummary({
-      threads,
-      preferences:
-        settingsByUserId[authContext.user.id]?.inboxAttentionPreferences ?? {},
-      accessibleChannelIds: accessibleChannels.map(({ id }) => id),
-    });
-
-    const unreadMessageCountByThreadId = await this.countUnreadMessagesByThread(
-      {
-        authContext,
-        threadIds: summary.directMessages.map(({ threadId }) => threadId),
-      },
-    );
-
     return {
-      ...summary,
-      directMessages: summary.directMessages.map((directMessage) => ({
-        ...directMessage,
-        count: unreadMessageCountByThreadId.get(directMessage.threadId) ?? 0,
-      })),
+      ...buildInboxAttentionSummary({
+        threads,
+        preferences:
+          settingsByUserId[authContext.user.id]?.inboxAttentionPreferences ??
+          {},
+        accessibleChannelIds: accessibleChannels.map(({ id }) => id),
+      }),
       triageCounts,
     };
   }
@@ -242,63 +224,6 @@ export class InboxAttentionService {
         return triageCounts ?? EMPTY_INBOX_TRIAGE_COUNTS;
       },
     });
-  }
-
-  private async countUnreadMessagesByThread({
-    authContext,
-    threadIds,
-  }: {
-    authContext: UserWorkspaceAuthContext;
-    threadIds: string[];
-  }): Promise<Map<string, number>> {
-    if (threadIds.length === 0) {
-      return new Map();
-    }
-
-    const { table } = this.storageService.getContext(authContext.workspace.id);
-
-    // Like chat history, read without permission checks: members cannot read messages through their role
-    const counts = await this.workspaceOrmManager.executeInWorkspaceContext(
-      () =>
-        this.workspaceOrmManager
-          .getRepositoryWithoutPermissionChecks('inboxThreadParticipant')
-          .executeRaw<{ threadId: string; count: number }>(
-            // Delivery clears the read cursor, so your last message also bounds what is read
-            `WITH reader AS (
-               SELECT participant."threadId",
-                 GREATEST(participant."lastReadAt", MAX(own."createdAt")) AS "readUpTo"
-               FROM ${table('agentChatThreadParticipant')} participant
-               LEFT JOIN ${table('agentMessage')} own
-                 ON own."threadId" = participant."threadId"
-                 AND own."senderWorkspaceMemberId" = :readerWorkspaceMemberId
-                 AND own.status <> :queuedStatus
-                 AND own."deletedAt" IS NULL
-               WHERE participant."workspaceMemberId" = :readerWorkspaceMemberId
-                 AND participant."threadId" IN (:...threadIds)
-                 AND participant."deletedAt" IS NULL
-               GROUP BY participant."threadId", participant."lastReadAt"
-             )
-             SELECT reader."threadId", COUNT(*)::int AS count
-             FROM reader
-             JOIN ${table('agentMessage')} message ON message."threadId" = reader."threadId"
-             WHERE message.role <> :systemRole
-               AND message.status <> :queuedStatus
-               AND message."deletedAt" IS NULL
-               AND message."senderWorkspaceMemberId" IS DISTINCT FROM :readerWorkspaceMemberId
-               AND (reader."readUpTo" IS NULL OR message."createdAt" > reader."readUpTo")
-             GROUP BY reader."threadId"`,
-            {
-              readerWorkspaceMemberId: authContext.workspaceMemberId,
-              threadIds,
-              systemRole: AgentMessageRole.SYSTEM,
-              queuedStatus: AgentMessageStatus.QUEUED,
-            },
-          ),
-      buildSystemAuthContext(authContext.workspace.id),
-      { lite: true },
-    );
-
-    return new Map(counts.map(({ threadId, count }) => [threadId, count]));
   }
 
   private createInboxQueryBuilder(workspaceMemberId: string) {
