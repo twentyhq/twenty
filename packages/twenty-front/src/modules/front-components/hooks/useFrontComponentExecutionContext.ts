@@ -416,7 +416,7 @@ export const useFrontComponentExecutionContext = ({
           serializedDocument: serializePlainTextAsAdvancedTextEditorDocument(
             params.preprompt.text,
           ),
-          mode: params.preprompt.mode,
+          mode: 'PREFILL',
           model: params.preprompt.model,
         });
 

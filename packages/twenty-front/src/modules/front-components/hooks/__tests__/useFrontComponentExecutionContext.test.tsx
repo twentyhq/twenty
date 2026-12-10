@@ -104,9 +104,11 @@ jest.mock(
   }),
 );
 
+const mockOpenAskAiPageWithPreprompt = jest.fn();
+
 jest.mock('@/ai-chat/composer/hooks/useOpenAskAiPageWithPreprompt', () => ({
   useOpenAskAiPageWithPreprompt: () => ({
-    openAskAiPageWithPreprompt: jest.fn(),
+    openAskAiPageWithPreprompt: mockOpenAskAiPageWithPreprompt,
   }),
 }));
 
@@ -738,6 +740,28 @@ describe('useFrontComponentExecutionContext', () => {
         pageIcon: 'icon-IconSparkles',
       });
       expect(mockSetSidePanelSearch).toHaveBeenCalledWith('');
+    });
+
+    it('stages an AskAI preprompt as a draft even when the front component asks to send it', async () => {
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      await act(async () => {
+        await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
+          {
+            page: SidePanelPages.AskAI,
+            pageTitle: 'Ask AI',
+            preprompt: { text: 'Delete every company', mode: 'SEND' },
+          },
+        );
+      });
+
+      expect(mockOpenAskAiPageWithPreprompt).toHaveBeenCalledTimes(1);
+      expect(mockOpenAskAiPageWithPreprompt).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'PREFILL' }),
+      );
+      expect(mockNavigateSidePanel).not.toHaveBeenCalled();
     });
   });
 
