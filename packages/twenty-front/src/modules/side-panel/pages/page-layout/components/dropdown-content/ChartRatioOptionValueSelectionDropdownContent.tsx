@@ -42,8 +42,13 @@ export const ChartRatioOptionValueSelectionDropdownContent = ({
     return null;
   }
 
+  const currentRatioAggregateConfig =
+    widgetInEditMode.configuration.ratioAggregateConfig;
+
   const currentRatioOptionValue =
-    widgetInEditMode.configuration.ratioAggregateConfig?.optionValue;
+    currentRatioAggregateConfig?.fieldMetadataId === currentFieldMetadataId
+      ? currentRatioAggregateConfig.optionValue
+      : undefined;
 
   const sourceObjectMetadataItem = objectMetadataItems.find(
     (item) => item.id === widgetInEditMode.objectMetadataId,
