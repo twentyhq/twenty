@@ -25,6 +25,7 @@ import { type RecordPermissionTransactionScope } from 'src/engine/permissions/ty
 import { AccessGroupReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group-read.repository';
 import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
 import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
+import { isRecordUpdateAffectingOwnAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-record-update-affecting-own-access-groups.util';
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
 import { RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
@@ -295,6 +296,23 @@ export class RecordAccessGroupComputationService {
     return isObjectRestrictedByRecordAccessGroups({
       ...(await this.recordAccessGroupMetadataMapsService.find(workspaceId)),
       objectMetadataId,
+    });
+  }
+
+  async isRecordUpdateAffectingOwnAccessGroups({
+    workspaceId,
+    objectMetadataId,
+    updatedColumnNames,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    updatedColumnNames: string[];
+  }): Promise<boolean> {
+    return isRecordUpdateAffectingOwnAccessGroups({
+      metadataMaps:
+        await this.recordAccessGroupMetadataMapsService.find(workspaceId),
+      objectMetadataId,
+      updatedColumnNames,
     });
   }
 

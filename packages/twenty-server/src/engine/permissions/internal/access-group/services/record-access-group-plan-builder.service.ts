@@ -63,6 +63,24 @@ export class RecordAccessGroupPlanBuilderService {
   }): Promise<RecordAccessGroupInMemoryPlanStep[]> {
     if (
       isRecomputingWrittenRecords &&
+      isDefined(updatedColumnNames) &&
+      !(await this.recordAccessGroupComputationService.isRecordUpdateAffectingOwnAccessGroups(
+        { workspaceId, objectMetadataId, updatedColumnNames },
+      ))
+    ) {
+      return this.buildStepsAfterRecordUpdated({
+        workspaceId,
+        objectMetadataId,
+        writtenRecordIds,
+        changedRecordIds: [],
+        recordsBefore,
+        updatedColumnNames,
+        transactionScope,
+      });
+    }
+
+    if (
+      isRecomputingWrittenRecords &&
       writtenRecordIds.length <= MAX_RECORDS_RECOMPUTED_IN_WRITE &&
       (await this.recordAccessGroupComputationService.isObjectRestrictedByRecordAccessGroups(
         { workspaceId, objectMetadataId },
