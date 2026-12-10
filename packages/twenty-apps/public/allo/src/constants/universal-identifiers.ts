@@ -1,0 +1,2 @@
+export const APPLICATION_UNIVERSAL_IDENTIFIER =
+  '5810a4e8-b409-4ed8-ae4f-5948da86ee77';

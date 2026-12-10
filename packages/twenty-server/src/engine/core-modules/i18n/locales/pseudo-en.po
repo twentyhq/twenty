@@ -6036,9 +6036,9 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr ""
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
 msgstr ""
 
 #. js-lingui-id: fVkHAH
@@ -18955,7 +18955,7 @@ msgid "Why the access was granted"
 msgstr ""
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr ""
 

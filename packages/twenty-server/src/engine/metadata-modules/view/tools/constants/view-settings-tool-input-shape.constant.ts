@@ -11,7 +11,7 @@ export const VIEW_SETTINGS_TOOL_INPUT_SHAPE = {
     .enum(CREATABLE_VIEW_TYPES)
     .optional()
     .describe(
-      'View type. Use the *_WIDGET variants for views backing a dashboard widget so they stay out of record index view pickers.',
+      'View type. Use FIELDS_WIDGET for a Fields group on a record page. Use the other *_WIDGET types for embedded record views.',
     ),
   isPrivate: z
     .boolean()

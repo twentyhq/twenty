@@ -6041,10 +6041,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "Çalışma Alanı Üyesiyle İlişkili Etkinlikler"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "Her pazartesi, önümüzdeki 30 gün içinde kapanacak her fırsat için bir takip e-postası taslağı oluşturun."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "Her Pazartesi saat 9'da, önümüzdeki 30 gün içinde kapanacak her anlaşma için bir takip e-postası taslağı hazırlayın."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18960,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "Erişimin neden verildiği"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "Widget yapılandırması gerekli."
 

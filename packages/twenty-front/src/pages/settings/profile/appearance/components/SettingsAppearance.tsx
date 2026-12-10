@@ -4,7 +4,7 @@ import { useLingui } from '@lingui/react/macro';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { SETTINGS_EXPERIENCE_PAGE } from '@/settings/experience/constants/SettingsExperiencePage';
 import { SETTINGS_EXPERIENCE_SECTION_IDS } from '@/settings/experience/constants/SettingsExperienceSectionIds';
-import { SETTINGS_EXPERIENCE_TAB_ID } from '@/settings/experience/constants/SettingsExperienceTabId';
+import { SETTINGS_EXPERIENCE_TABS } from '@/settings/experience/constants/SettingsExperienceTabs';
 // Salesfarce: on removal, import useColorScheme from '@/workspace-member/hooks/useColorScheme'
 import { useSalesfarceColorScheme } from '@/salesfarce/hooks/useSalesfarceColorScheme';
 // Salesfarce: remove with the theme
@@ -28,9 +28,8 @@ const StyledChoices = styled.div`
 `;
 
 const APPEARANCE_SECTION =
-  SETTINGS_EXPERIENCE_PAGE.tabs[SETTINGS_EXPERIENCE_TAB_ID].sections[
-    SETTINGS_EXPERIENCE_SECTION_IDS.APPEARANCE
-  ];
+  SETTINGS_EXPERIENCE_PAGE.tabs[SETTINGS_EXPERIENCE_TABS.TABS_IDS.GENERAL]
+    .sections[SETTINGS_EXPERIENCE_SECTION_IDS.APPEARANCE];
 
 export const SettingsAppearance = () => {
   const { t } = useLingui();

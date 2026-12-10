@@ -1,5 +1,4 @@
 import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
-import { isDashboardDateFilterChart } from '@/page-layout/dashboard-filters/utils/isDashboardDateFilterChart';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -102,11 +101,7 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
     (item) => item.id === widget.objectMetadataId,
   );
 
-  const canConnectDashboardDateFilter =
-    isDashboardFiltersEnabled &&
-    isDashboardDateFilterChart(configuration.configurationType);
-
-  const connectedDateFilterCount = canConnectDashboardDateFilter
+  const connectedDateFilterCount = isDashboardFiltersEnabled
     ? getChartDashboardDateFilterRules({
         dateFilters: draftDateFilters,
         widgetId: widget.id,
