@@ -30,9 +30,6 @@ const isDeclarationOrMemberName = (identifier: ts.Identifier) => {
   );
 };
 
-// Any value use counts: whether a referenced card ends up rendered cannot be
-// followed through styled(), memo() or a local alias, and a wrong "unused"
-// blocks a working app from being published.
 export const doSourcesUseNamedExport = ({
   sources,
   exportName,
@@ -50,8 +47,6 @@ export const doSourcesUseNamedExport = ({
   const isFromModule = (specifier: ts.Expression | undefined) =>
     moduleSpecifiers.includes(getSpecifierText(specifier) ?? '');
 
-  // Names under which the app's own files re-export the export, so a file
-  // importing it from a local barrel is linked back to the package
   const reExportedNames = new Set<string>();
   const reExportedNamespaceNames = new Set<string>();
 
@@ -118,7 +113,6 @@ export const doSourcesUseNamedExport = ({
     }
   };
 
-  // A barrel can rename what another barrel re-exports, so one pass is not enough
   const collectReExportsUntilStable = (): void => {
     const knownReExportCount =
       reExportedNames.size + reExportedNamespaceNames.size;
@@ -208,7 +202,6 @@ export const doSourcesUseNamedExport = ({
         if (isPackageNamespace || barrelNamespaceNames.has(node.text)) {
           const { parent } = node;
 
-          // A namespace used whole (destructured, passed on) may reach the export
           return (
             !ts.isPropertyAccessExpression(parent) ||
             isExportName({

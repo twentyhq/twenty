@@ -16,7 +16,6 @@ export const assertToolFrontComponentsUseApprovalCardOrThrow = ({
 }: {
   manifest: Pick<Manifest, 'logicFunctions' | 'frontComponents'>;
 }): void => {
-  // A package manifest is parsed JSON, so an older one can miss these lists
   const violations = getToolFrontComponentsWithoutApprovalCard({
     manifest: {
       logicFunctions: manifest.logicFunctions ?? [],

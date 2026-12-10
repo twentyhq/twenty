@@ -34,7 +34,6 @@ export const getToolFrontComponentsWithoutApprovalCard = ({
         universalIdentifier === frontComponentUniversalIdentifier,
     );
 
-    // Packages built before these flags existed leave them undefined and stay installable
     if (
       !isDefined(frontComponent?.usesToolCallApproval) ||
       !isDefined(frontComponent.usesApprovalCard) ||
