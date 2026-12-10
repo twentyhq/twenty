@@ -28,6 +28,14 @@ const LISTED_WEBHOOK = {
   created_at: CREATED_AT,
 };
 
+const SIGNING_SECRET = 'whsec_1';
+const STORED_WEBHOOK = {
+  id: WEBHOOK_ID,
+  url: WEBHOOK_URL,
+  enabled: true,
+  signing_secret: SIGNING_SECRET,
+};
+
 const allo = { fake: createFakeAllo() };
 
 const getApiKeyInfoError = () =>
@@ -251,15 +259,23 @@ describe('AlloApiService', () => {
     ).rejects.toBeInstanceOf(AlloInvalidResponseError);
   });
 
+  it('should read the signing secret of one webhook by its id', async () => {
+    const fetchSpy = vi.fn(allo.fake.fetch);
+
+    vi.stubGlobal('fetch', fetchSpy);
+    allo.fake.addWebhooks([STORED_WEBHOOK]);
+
+    await expect(
+      new AlloApiService(API_KEY).getWebhookSigningSecretOrThrow(WEBHOOK_ID),
+    ).resolves.toBe(SIGNING_SECRET);
+    expect(fetchSpy).toHaveBeenCalledExactlyOnceWith(
+      `${ALLO_API_BASE_URL}${WEBHOOKS_PATH}/${WEBHOOK_ID}`,
+      expect.objectContaining({ method: 'GET' }),
+    );
+  });
+
   it('should refuse a webhook read without a signing secret', async () => {
-    allo.fake.addWebhooks([
-      {
-        id: WEBHOOK_ID,
-        url: WEBHOOK_URL,
-        enabled: true,
-        signing_secret: null,
-      },
-    ]);
+    allo.fake.addWebhooks([{ ...STORED_WEBHOOK, signing_secret: null }]);
 
     await expect(
       new AlloApiService(API_KEY).getWebhookSigningSecretOrThrow(WEBHOOK_ID),
@@ -267,14 +283,7 @@ describe('AlloApiService', () => {
   });
 
   it('should delete webhooks, counting one already gone as deleted', async () => {
-    allo.fake.addWebhooks([
-      {
-        id: WEBHOOK_ID,
-        url: WEBHOOK_URL,
-        enabled: true,
-        signing_secret: 'whsec_1',
-      },
-    ]);
+    allo.fake.addWebhooks([STORED_WEBHOOK]);
 
     await expect(
       new AlloApiService(API_KEY).deleteWebhooksOrThrow([
@@ -292,8 +301,16 @@ describe('AlloApiService', () => {
       respond: () => new Response(null, { status: 500 }),
     });
 
+    allo.fake.addWebhooks([STORED_WEBHOOK]);
+
     await expect(
-      new AlloApiService(API_KEY).deleteWebhooksOrThrow(['ep_broken']),
+      new AlloApiService(API_KEY).deleteWebhooksOrThrow([
+        'ep_broken',
+        WEBHOOK_ID,
+      ]),
     ).rejects.toBeInstanceOf(AlloApiError);
+    expect(allo.fake.listWebhooks()).toEqual([
+      expect.objectContaining({ id: WEBHOOK_ID }),
+    ]);
   });
 });
