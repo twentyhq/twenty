@@ -102,6 +102,7 @@ A Telegram account can be claimed by one workspace at a time on a server.
 - **The bot stays silent after connecting.** Telegram may not let the bot
   write first. The member opens the bot's chat in Telegram and presses
   **Start**.
-- **"Reconnect needed" on a connection.** The Telegram account is connected
-  to another workspace or member, or it sent `/disconnect` or blocked the bot.
-  Send `/disconnect` from that account if needed, then connect again.
+- **"Sync failed" on a connection.** The Telegram account is connected to
+  another workspace or member, or it sent `/disconnect` or blocked the bot.
+  Send `/disconnect` from that account if needed, then choose **Reconnect** in
+  the connection's menu.
