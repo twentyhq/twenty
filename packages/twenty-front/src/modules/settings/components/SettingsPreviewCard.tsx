@@ -1,18 +1,21 @@
 import { styled } from '@linaria/react';
 import { Trans } from '@lingui/react/macro';
-import { type ReactNode } from 'react';
+import { type ReactNode, useContext } from 'react';
+import { createPortal } from 'react-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { SettingsPreviewCover } from '@/settings/components/SettingsPreviewCover';
 import { StyledFormCardTitle } from '@/settings/components/StyledFormCardTitle';
+import { SettingsPreviewSlotContext } from '@/settings/contexts/SettingsPreviewSlotContext';
 
 type SettingsPreviewCardProps = {
   preview?: ReactNode;
   content?: ReactNode;
   isPreviewTitleVisible?: boolean;
-  previewTitleAction?: ReactNode;
   hasPreviewGutter?: boolean;
+  isCoverHeightFixed?: boolean;
 };
 
 const StyledContainer = styled.div`
@@ -20,14 +23,6 @@ const StyledContainer = styled.div`
   flex-direction: column;
   gap: ${themeCssVariables.spacing[2]};
   width: 100%;
-`;
-
-const StyledPreviewTitleRow = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  justify-content: space-between;
-  min-height: 24px;
 `;
 
 const StyledPreviewTitle = styled(StyledFormCardTitle)`
@@ -50,30 +45,51 @@ export const SettingsPreviewCard = ({
   preview,
   content,
   isPreviewTitleVisible = true,
-  previewTitleAction,
   hasPreviewGutter = true,
+  isCoverHeightFixed = true,
 }: SettingsPreviewCardProps) => {
+  const previewSlotElement = useContext(SettingsPreviewSlotContext);
+
   const PreviewContent = hasPreviewGutter
     ? StyledPreviewContent
     : StyledFlushPreviewContent;
 
+  const hasContent = isDefined(content);
+
+  if (isDefined(previewSlotElement) && isDefined(preview)) {
+    return (
+      <>
+        {createPortal(
+          <Card.Root fullWidth>
+            <StyledFlushPreviewContent>
+              <SettingsPreviewCover isHeightFixed={isCoverHeightFixed}>
+                {preview}
+              </SettingsPreviewCover>
+            </StyledFlushPreviewContent>
+          </Card.Root>,
+          previewSlotElement,
+        )}
+        {hasContent && (
+          <Card.Root fullWidth>
+            <StyledContent>{content}</StyledContent>
+          </Card.Root>
+        )}
+      </>
+    );
+  }
+
   return (
     <StyledContainer>
       {isPreviewTitleVisible && (
-        <StyledPreviewTitleRow>
-          <StyledPreviewTitle>
-            <Trans>Preview</Trans>
-          </StyledPreviewTitle>
-          {previewTitleAction}
-        </StyledPreviewTitleRow>
+        <StyledPreviewTitle>
+          <Trans>Preview</Trans>
+        </StyledPreviewTitle>
       )}
       <Card.Root fullWidth>
         {isDefined(preview) && (
-          <PreviewContent divider={isDefined(content)}>
-            {preview}
-          </PreviewContent>
+          <PreviewContent divider={hasContent}>{preview}</PreviewContent>
         )}
-        {isDefined(content) && <StyledContent>{content}</StyledContent>}
+        {hasContent && <StyledContent>{content}</StyledContent>}
       </Card.Root>
     </StyledContainer>
   );

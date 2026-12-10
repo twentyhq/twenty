@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { Fragment, type ReactNode, useState } from 'react';
 import { EXPRESSION_NOW_VARIABLE_NAME } from 'twenty-shared/constants';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
@@ -11,7 +10,6 @@ import {
   isDefined,
   parseExpression,
 } from 'twenty-shared/utils';
-import { InlineBanner } from 'twenty-ui/components/feedback';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -54,6 +52,13 @@ const StyledStatus = styled.span`
   flex-shrink: 0;
 `;
 
+const StyledHeaderEnd = styled.div`
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: ${themeCssVariables.spacing[3]};
+`;
+
 const StyledNavigation = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.tertiary};
@@ -61,6 +66,12 @@ const StyledNavigation = styled.div`
   flex-shrink: 0;
   font-size: ${themeCssVariables.font.size.sm};
   gap: ${themeCssVariables.spacing[1]};
+  margin-right: calc(-1 * ${themeCssVariables.spacing[1]});
+`;
+
+const StyledNavigationButtons = styled.div`
+  display: flex;
+  gap: ${themeCssVariables.spacing['0.5']};
 `;
 
 const StyledFieldValues = styled.div`
@@ -90,17 +101,27 @@ const StyledValue = styled.span<{ isEmpty: boolean }>`
   overflow-wrap: anywhere;
 `;
 
+const StyledPlaceholderRow = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[2]};
+  height: 24px;
+`;
+
+const StyledPlaceholderBar = styled.div<{ width: number }>`
+  background: ${themeCssVariables.background.transparent.light};
+  border-radius: ${themeCssVariables.border.radius.sm};
+  height: 8px;
+  width: ${({ width }) => width}px;
+`;
+
+const PLACEHOLDER_ROW_WIDTHS = [
+  [72, 120],
+  [56, 160],
+];
+
 const StyledMuted = styled.div`
   color: ${themeCssVariables.font.color.light};
-`;
-
-const StyledFieldValuesPlaceholder = styled(StyledMuted)`
-  font-size: ${themeCssVariables.font.size.md};
-  line-height: 24px;
-`;
-
-const StyledErrorMessage = styled.div`
-  margin-top: ${themeCssVariables.spacing[3]};
 `;
 
 type SettingsValidationRulePreviewProps = {
@@ -108,7 +129,6 @@ type SettingsValidationRulePreviewProps = {
   fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   expression: string;
-  message: string;
   content: ReactNode;
 };
 
@@ -117,7 +137,6 @@ export const SettingsValidationRulePreview = ({
   fields,
   editorFields,
   expression,
-  message,
   content,
 }: SettingsValidationRulePreviewProps) => {
   const { t } = useLingui();
@@ -150,8 +169,41 @@ export const SettingsValidationRulePreview = ({
     },
   });
 
+  const placeholderFieldValues = (
+    <StyledFieldValues>
+      {PLACEHOLDER_ROW_WIDTHS.map(([labelWidth, valueWidth]) => (
+        <Fragment key={labelWidth}>
+          <StyledPlaceholderRow>
+            <StyledPlaceholderBar width={16} />
+            <StyledPlaceholderBar width={labelWidth} />
+          </StyledPlaceholderRow>
+          <StyledPlaceholderRow>
+            <StyledPlaceholderBar width={valueWidth} />
+          </StyledPlaceholderRow>
+        </Fragment>
+      ))}
+    </StyledFieldValues>
+  );
+
   if (loading) {
-    return <SettingsPreviewCard content={content} />;
+    return (
+      <SettingsPreviewCard
+        hasPreviewGutter={false}
+        preview={
+          <SettingsDataModelPreviewMiniCard
+            header={
+              <StyledPlaceholderRow>
+                <StyledPlaceholderBar width={16} />
+                <StyledPlaceholderBar width={120} />
+              </StyledPlaceholderRow>
+            }
+          >
+            {placeholderFieldValues}
+          </SettingsDataModelPreviewMiniCard>
+        }
+        content={content}
+      />
+    );
   }
 
   const record = records[Math.min(recordIndex, records.length - 1)];
@@ -194,10 +246,6 @@ export const SettingsValidationRulePreview = ({
       })
     : undefined;
 
-  const trimmedMessage = message.trim();
-  const isErrorMessageVisible =
-    evaluationResult?.status === 'failed' && isNonEmptyString(trimmedMessage);
-
   const renderStatus = () => {
     if (!isDefined(evaluationResult)) {
       return null;
@@ -237,25 +285,6 @@ export const SettingsValidationRulePreview = ({
   return (
     <SettingsPreviewCard
       hasPreviewGutter={false}
-      previewTitleAction={
-        <StyledNavigation>
-          {t`Record ${displayedRecordNumber} of ${recordCount}`}
-          <LightIconButton
-            aria-label={t`Previous record`}
-            disabled={displayedRecordNumber === 1}
-            onClick={() => setRecordIndex(displayedRecordNumber - 2)}
-          >
-            <IconChevronUp />
-          </LightIconButton>
-          <LightIconButton
-            aria-label={t`Next record`}
-            disabled={displayedRecordNumber === recordCount}
-            onClick={() => setRecordIndex(displayedRecordNumber)}
-          >
-            <IconChevronDown />
-          </LightIconButton>
-        </StyledNavigation>
-      }
       preview={
         <SettingsDataModelPreviewMiniCard
           header={
@@ -267,17 +296,32 @@ export const SettingsValidationRulePreview = ({
                   forceDisableClick
                 />
               </StyledRecord>
-              {renderStatus()}
+              <StyledHeaderEnd>
+                {renderStatus()}
+                <StyledNavigation>
+                  {t`Record ${displayedRecordNumber} of ${recordCount}`}
+                  <StyledNavigationButtons>
+                    <LightIconButton
+                      aria-label={t`Previous record`}
+                      disabled={displayedRecordNumber === 1}
+                      onClick={() => setRecordIndex(displayedRecordNumber - 2)}
+                    >
+                      <IconChevronUp />
+                    </LightIconButton>
+                    <LightIconButton
+                      aria-label={t`Next record`}
+                      disabled={displayedRecordNumber === recordCount}
+                      onClick={() => setRecordIndex(displayedRecordNumber)}
+                    >
+                      <IconChevronDown />
+                    </LightIconButton>
+                  </StyledNavigationButtons>
+                </StyledNavigation>
+              </StyledHeaderEnd>
             </StyledRecordHeader>
           }
         >
-          {referencedPaths.length === 0 ? (
-            <StyledFieldValuesPlaceholder>
-              {compilationResult.isValid
-                ? t`This condition doesn't read any field.`
-                : t`Fields used in the condition show their values here.`}
-            </StyledFieldValuesPlaceholder>
-          ) : (
+          {referencedPaths.length > 0 ? (
             <StyledFieldValues>
               {referencedPaths.map((path) => {
                 const editorField = editorFields.find(
@@ -314,13 +358,8 @@ export const SettingsValidationRulePreview = ({
                 );
               })}
             </StyledFieldValues>
-          )}
-          {isErrorMessageVisible && (
-            <StyledErrorMessage>
-              <InlineBanner status="error" embedded>
-                {trimmedMessage}
-              </InlineBanner>
-            </StyledErrorMessage>
+          ) : (
+            placeholderFieldValues
           )}
         </SettingsDataModelPreviewMiniCard>
       }

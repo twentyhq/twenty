@@ -1,3 +1,5 @@
+import { SettingsDataModelFieldPreviewFocusProvider } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewFocusProvider';
+import { SettingsDataModelFieldPreviewLabel } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewLabel';
 import { styled } from '@linaria/react';
 
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
@@ -121,7 +123,9 @@ export const SettingsDataModelRelationFieldPreview = ({
                 size={theme.icon.size.md}
                 stroke={theme.icon.stroke.sm}
               />
-              {fieldMetadataItem.label}:
+              <SettingsDataModelFieldPreviewLabel
+                label={fieldMetadataItem.label}
+              />
             </StyledFieldLabel>
           )}
           <FieldContext.Provider
@@ -140,7 +144,9 @@ export const SettingsDataModelRelationFieldPreview = ({
               disableChipClick: true,
             }}
           >
-            <FieldDisplay />
+            <SettingsDataModelFieldPreviewFocusProvider>
+              <FieldDisplay />
+            </SettingsDataModelFieldPreviewFocusProvider>
           </FieldContext.Provider>
         </StyledFieldPreview>
       </RecordFieldComponentInstanceContext.Provider>

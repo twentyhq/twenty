@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { SettingsPreviewSlot } from '@/settings/components/SettingsPreviewSlot';
+import { SettingsPreviewSlotContext } from '@/settings/contexts/SettingsPreviewSlotContext';
 import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { useDeleteOneObjectMetadataItem } from '@/object-metadata/hooks/useDeleteOneObjectMetadataItem';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
@@ -137,131 +140,136 @@ export const ObjectSettings = ({
   };
 
   const objectLabel = objectMetadataItem.labelPlural;
+  const [previewSlotElement, setPreviewSlotElement] =
+    useState<HTMLDivElement | null>(null);
 
   return (
-    <StyledContentContainer>
-      <Section.Root>
-        <Section.Header
-          title={t`About`}
-          description={t`Name in both singular (e.g., 'Invoice') and plural (e.g., 'Invoices') forms.`}
-        />
-        <SettingsUpdateDataModelObjectAboutForm
-          objectMetadataItem={objectMetadataItem}
-          formConfig={aboutFormConfig}
-        />
-      </Section.Root>
-      <Section.Root>
-        <Section.Header
-          title={t`Options`}
-          description={t`Choose the fields that will identify your records`}
-        />
-        <SettingsDataModelObjectSettingsFormCard
-          objectMetadataItem={objectMetadataItem}
-        />
-      </Section.Root>
-      {hasRolesPermission && !objectMetadataItem.isRemote && (
+    <SettingsPreviewSlotContext.Provider value={previewSlotElement}>
+      <StyledContentContainer>
+        <SettingsPreviewSlot onSlotElementChange={setPreviewSlotElement} />
         <Section.Root>
           <Section.Header
-            title={t`Related records`}
-            description={t`Records reached through these relations follow access to ${objectLabel}.`}
-            actions={
-              <OrganizationAdornment
-                tooltipContent={
-                  hasRelatedRecordPathsEntitlement
-                    ? undefined
-                    : t`Upgrade to Organization to change related records`
-                }
-              />
-            }
+            title={t`About`}
+            description={t`Name in both singular (e.g., 'Invoice') and plural (e.g., 'Invoices') forms.`}
           />
-          <SettingsObjectRelatedRecordPathsSection
+          <SettingsUpdateDataModelObjectAboutForm
             objectMetadataItem={objectMetadataItem}
-            isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
+            formConfig={aboutFormConfig}
           />
         </Section.Root>
-      )}
-      {!objectMetadataItem.isRemote && !objectMetadataItem.isSystem && (
         <Section.Root>
           <Section.Header
-            title={t`Validation rules`}
-            description={t`Block records that break your rules, like an opportunity marked Won with no amount. Checked on every save.`}
-            actions={<OrganizationAdornment />}
+            title={t`Options`}
+            description={t`Choose the fields that will identify your records`}
           />
-          {hasValidationRulesEntitlement ? (
-            <SettingsObjectValidationRulesSection
+          <SettingsDataModelObjectSettingsFormCard
+            objectMetadataItem={objectMetadataItem}
+          />
+        </Section.Root>
+        {hasRolesPermission && !objectMetadataItem.isRemote && (
+          <Section.Root>
+            <Section.Header
+              title={t`Related records`}
+              description={t`Records reached through these relations follow access to ${objectLabel}.`}
+              actions={
+                <OrganizationAdornment
+                  tooltipContent={
+                    hasRelatedRecordPathsEntitlement
+                      ? undefined
+                      : t`Upgrade to Organization to change related records`
+                  }
+                />
+              }
+            />
+            <SettingsObjectRelatedRecordPathsSection
               objectMetadataItem={objectMetadataItem}
-              isReadOnly={isReadOnly}
+              isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
             />
-          ) : (
-            <SettingsEnterpriseFeatureGateCard
-              title={t`Organization feature`}
-              description={t`Upgrade to Organization to set validation rules.`}
-              buttonTitle={t`Activate`}
+          </Section.Root>
+        )}
+        {!objectMetadataItem.isRemote && !objectMetadataItem.isSystem && (
+          <Section.Root>
+            <Section.Header
+              title={t`Validation rules`}
+              description={t`Block records that break your rules, like an opportunity marked Won with no amount. Checked on every save.`}
+              actions={<OrganizationAdornment />}
             />
-          )}
-        </Section.Root>
-      )}
-      <Section.Root>
-        <Section.Header
-          title={t`Advanced`}
-          description={t`Settings most workspaces never need to change`}
-        />
-        <StyledLinkCardsContainer>
-          <SettingsTranslationsCard
-            objectNamePlural={objectMetadataItem.namePlural}
-            disabled={hasUnsavedAboutEdits}
-          />
-          <SettingsCard
-            to={getSettingsPath(SettingsPath.ObjectSearch, {
-              objectNamePlural: objectMetadataItem.namePlural,
-            })}
-            Icon={<IconSearch size={theme.icon.size.md} />}
-            title={t`Configure search`}
-          />
-          <SettingsCard
-            to={getSettingsPath(SettingsPath.ObjectIndexes, {
-              objectNamePlural: objectMetadataItem.namePlural,
-            })}
-            Icon={<IconBolt size={theme.icon.size.md} />}
-            title={t`Manage indexes`}
-          />
-        </StyledLinkCardsContainer>
-      </Section.Root>
-      {!isReadOnly && (
+            {hasValidationRulesEntitlement ? (
+              <SettingsObjectValidationRulesSection
+                objectMetadataItem={objectMetadataItem}
+                isReadOnly={isReadOnly}
+              />
+            ) : (
+              <SettingsEnterpriseFeatureGateCard
+                title={t`Organization feature`}
+                description={t`Upgrade to Organization to set validation rules.`}
+                buttonTitle={t`Activate`}
+              />
+            )}
+          </Section.Root>
+        )}
         <Section.Root>
           <Section.Header
-            title={t`Danger zone`}
-            description={t`Deactivate object`}
+            title={t`Advanced`}
+            description={t`Settings most workspaces never need to change`}
           />
-          <StyledDangerButtonsContainer>
-            <Button
-              startIcon={<IconArchive />}
-              size="sm"
-              onClick={handleDisable}
-            >{t`Deactivate`}</Button>
-            {getIsMetadataItemCustom(objectMetadataItem) && (
-              <Button
-                startIcon={<IconTrash />}
-                size="sm"
-                onClick={handleDelete}
-                variant="outline"
-                color="danger"
-              >{t`Delete`}</Button>
-            )}
-          </StyledDangerButtonsContainer>
+          <StyledLinkCardsContainer>
+            <SettingsTranslationsCard
+              objectNamePlural={objectMetadataItem.namePlural}
+              disabled={hasUnsavedAboutEdits}
+            />
+            <SettingsCard
+              to={getSettingsPath(SettingsPath.ObjectSearch, {
+                objectNamePlural: objectMetadataItem.namePlural,
+              })}
+              Icon={<IconSearch size={theme.icon.size.md} />}
+              title={t`Configure search`}
+            />
+            <SettingsCard
+              to={getSettingsPath(SettingsPath.ObjectIndexes, {
+                objectNamePlural: objectMetadataItem.namePlural,
+              })}
+              Icon={<IconBolt size={theme.icon.size.md} />}
+              title={t`Manage indexes`}
+            />
+          </StyledLinkCardsContainer>
         </Section.Root>
-      )}
-      <ConfirmationDialog
-        dialogId={DELETE_OBJECT_MODAL_ID}
-        title={t`Delete ${objectLabel} object?`}
-        subtitle={t`This will permanently delete the object and all its records. Type "yes" to confirm.`}
-        confirmButtonText={t`Delete`}
-        onConfirmClick={confirmDelete}
-        onClose={() => closeDialog(DELETE_OBJECT_MODAL_ID)}
-        confirmationValue="yes"
-        confirmationPlaceholder="yes"
-        loading={isDeleting}
-      />
-    </StyledContentContainer>
+        {!isReadOnly && (
+          <Section.Root>
+            <Section.Header
+              title={t`Danger zone`}
+              description={t`Deactivate object`}
+            />
+            <StyledDangerButtonsContainer>
+              <Button
+                startIcon={<IconArchive />}
+                size="sm"
+                onClick={handleDisable}
+              >{t`Deactivate`}</Button>
+              {getIsMetadataItemCustom(objectMetadataItem) && (
+                <Button
+                  startIcon={<IconTrash />}
+                  size="sm"
+                  onClick={handleDelete}
+                  variant="outline"
+                  color="danger"
+                >{t`Delete`}</Button>
+              )}
+            </StyledDangerButtonsContainer>
+          </Section.Root>
+        )}
+        <ConfirmationDialog
+          dialogId={DELETE_OBJECT_MODAL_ID}
+          title={t`Delete ${objectLabel} object?`}
+          subtitle={t`This will permanently delete the object and all its records. Type "yes" to confirm.`}
+          confirmButtonText={t`Delete`}
+          onConfirmClick={confirmDelete}
+          onClose={() => closeDialog(DELETE_OBJECT_MODAL_ID)}
+          confirmationValue="yes"
+          confirmationPlaceholder="yes"
+          loading={isDeleting}
+        />
+      </StyledContentContainer>
+    </SettingsPreviewSlotContext.Provider>
   );
 };

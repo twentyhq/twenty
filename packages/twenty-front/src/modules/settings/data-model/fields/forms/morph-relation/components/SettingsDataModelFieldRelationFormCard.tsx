@@ -1,4 +1,7 @@
+import { styled } from '@linaria/react';
+import { type ReactNode } from 'react';
 import { useFormContext } from 'react-hook-form';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
@@ -18,16 +21,24 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { FieldMetadataType, RelationType } from '~/generated-metadata/graphql';
 import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
 
+const StyledContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing[4]};
+`;
+
 type SettingsDataModelFieldRelationFormCardProps = {
   existingFieldMetadataId: string;
   objectNameSingular: string;
   disabled?: boolean;
+  sourceFieldNameInput?: ReactNode;
 };
 
 export const SettingsDataModelFieldRelationFormCard = ({
   existingFieldMetadataId,
   objectNameSingular,
   disabled = false,
+  sourceFieldNameInput,
 }: SettingsDataModelFieldRelationFormCardProps) => {
   const { t } = useLingui();
   const { watch } = useFormContext<
@@ -72,66 +83,77 @@ export const SettingsDataModelFieldRelationFormCard = ({
       : RelationType.MANY_TO_ONE;
 
   return (
-    <SettingsPreviewCard
-      preview={
-        <SettingsDataModelFieldRelationPreviewContent isMobile={isMobile}>
-          <SettingsDataModelRelationFieldPreviewSubWidget
-            fieldMetadataItem={{
-              icon: watch('icon'),
-              label: watch('label'),
-              type: FieldMetadataType.RELATION,
-              settings: {
-                relationType,
-                joinColumnName: 'previewJoinColumnId',
-              },
-            }}
-            objectNameSingulars={[objectNameSingular]}
-            fieldPreviewTargetObjectNameSingular={
-              relationObjectMetadataItems[0]?.nameSingular ??
-              fallbackRelationObjectMetadataItem.nameSingular
-            }
-            pluralizeLabel={watch('relationType') === RelationType.MANY_TO_ONE}
-          />
-          <SettingsDataModelRelationPreviewImage
-            src={relationTypeConfig.imageSrc}
-            flip={relationTypeConfig.isImageFlipped}
-            alt={t(relationTypeConfig.label)}
-            isMobile={isMobile}
-          />
-          <SettingsDataModelRelationFieldPreviewSubWidget
-            fieldMetadataItem={{
-              icon: watch('iconOnDestination'),
-              label: watch('targetFieldLabel'),
-              type: FieldMetadataType.RELATION,
-              settings: {
-                relationType: oppositeRelationType,
-                joinColumnName: 'previewJoinColumnId',
-              },
-            }}
-            objectNameSingulars={
-              relationObjectMetadataItems.length > 0
-                ? relationObjectMetadataItems.map((item) => item.nameSingular)
-                : [fallbackRelationObjectMetadataItem.nameSingular]
-            }
-            fieldPreviewTargetObjectNameSingular={objectNameSingular}
-            pluralizeLabel={watch('relationType') !== RelationType.MANY_TO_ONE}
-          />
-        </SettingsDataModelFieldRelationPreviewContent>
-      }
-      content={
-        <>
-          <SettingsDataModelFieldRelationForm
-            existingFieldMetadataId={existingFieldMetadataId}
-            sourceObjectMetadataId={sourceObjectMetadataItem?.id}
-            disabled={disabled}
-          />
-          <SettingsDataModelFieldRelationJunctionForm
-            objectNameSingular={objectNameSingular}
-            existingFieldMetadataId={existingFieldMetadataId}
-            disabled={disabled}
-          />
-        </>
-      }
-    />
+    <StyledContainer>
+      <SettingsPreviewCard
+        isCoverHeightFixed={false}
+        preview={
+          <SettingsDataModelFieldRelationPreviewContent isMobile={isMobile}>
+            <SettingsDataModelRelationFieldPreviewSubWidget
+              fieldMetadataItem={{
+                icon: watch('icon'),
+                label: watch('label'),
+                type: FieldMetadataType.RELATION,
+                settings: {
+                  relationType,
+                  joinColumnName: 'previewJoinColumnId',
+                },
+              }}
+              objectNameSingulars={[objectNameSingular]}
+              fieldPreviewTargetObjectNameSingular={
+                relationObjectMetadataItems[0]?.nameSingular ??
+                fallbackRelationObjectMetadataItem.nameSingular
+              }
+              pluralizeLabel={
+                watch('relationType') === RelationType.MANY_TO_ONE
+              }
+            />
+            <SettingsDataModelRelationPreviewImage
+              src={relationTypeConfig.imageSrc}
+              flip={relationTypeConfig.isImageFlipped}
+              alt={t(relationTypeConfig.label)}
+              isMobile={isMobile}
+            />
+            <SettingsDataModelRelationFieldPreviewSubWidget
+              fieldMetadataItem={{
+                icon: watch('iconOnDestination'),
+                label: watch('targetFieldLabel'),
+                type: FieldMetadataType.RELATION,
+                settings: {
+                  relationType: oppositeRelationType,
+                  joinColumnName: 'previewJoinColumnId',
+                },
+              }}
+              objectNameSingulars={
+                relationObjectMetadataItems.length > 0
+                  ? relationObjectMetadataItems.map((item) => item.nameSingular)
+                  : [fallbackRelationObjectMetadataItem.nameSingular]
+              }
+              fieldPreviewTargetObjectNameSingular={objectNameSingular}
+              pluralizeLabel={
+                watch('relationType') !== RelationType.MANY_TO_ONE
+              }
+            />
+          </SettingsDataModelFieldRelationPreviewContent>
+        }
+      />
+      <SettingsDataModelFieldRelationForm
+        existingFieldMetadataId={existingFieldMetadataId}
+        sourceObjectMetadataId={sourceObjectMetadataItem?.id}
+        disabled={disabled}
+        sourceFieldNameInput={sourceFieldNameInput}
+        sourceObjectLabelSingular={sourceObjectMetadataItem.labelSingular}
+        sourceObjectLabelPlural={sourceObjectMetadataItem.labelPlural}
+        destinationObjectLabelPlural={
+          relationObjectMetadataItems.length === 1
+            ? relationObjectMetadataItems[0].labelPlural
+            : t`destination objects`
+        }
+      />
+      <SettingsDataModelFieldRelationJunctionForm
+        objectNameSingular={objectNameSingular}
+        existingFieldMetadataId={existingFieldMetadataId}
+        disabled={disabled}
+      />
+    </StyledContainer>
   );
 };

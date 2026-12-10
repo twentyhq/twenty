@@ -1,9 +1,18 @@
+import { styled } from '@linaria/react';
+
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { SettingsDataModelPreviewMiniCard } from '@/settings/data-model/components/SettingsDataModelPreviewMiniCard';
 import { SettingsDataModelFieldPreview } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreview';
 import { SettingsDataModelObjectPreview } from '@/settings/data-model/objects/components/SettingsDataModelObjectSummary';
+import { SettingsDataModelFieldTypeIcon } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldTypeIcon';
+import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
+
+const StyledContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+`;
 
 type SettingsDataModelFieldPreviewWidgetProps = {
   className?: string;
@@ -29,12 +38,19 @@ export const SettingsDataModelFieldPreviewWidget = ({
   });
 
   return (
-    <div className={className}>
+    <StyledContainer className={className}>
       <SettingsDataModelPreviewMiniCard
         header={
           <SettingsDataModelObjectPreview
             objectMetadataItems={[objectMetadataItem]}
             pluralizeLabel={pluralizeLabel}
+            typeTag={
+              withFieldLabel ? (
+                <SettingsDataModelFieldTypeIcon
+                  fieldType={fieldMetadataItem.type as SettingsFieldType}
+                />
+              ) : undefined
+            }
           />
         }
       >
@@ -52,6 +68,6 @@ export const SettingsDataModelFieldPreviewWidget = ({
           withFieldLabel={withFieldLabel}
         />
       </SettingsDataModelPreviewMiniCard>
-    </div>
+    </StyledContainer>
   );
 };

@@ -1,5 +1,7 @@
+import { useLingui } from '@lingui/react/macro';
 import { useLabelIdentifierFieldMetadataItem } from '@/object-metadata/hooks/useLabelIdentifierFieldMetadataItem';
 import {
+  FieldMetadataType,
   StandardObjectNameSingular,
   type RecordGqlFields,
 } from 'twenty-shared/types';
@@ -18,6 +20,7 @@ export const usePreviewRecord = ({
   objectNameSingular,
   skip: skipFromProps,
 }: UsePreviewRecordParams): ObjectRecord | null => {
+  const { t } = useLingui();
   const { labelIdentifierFieldMetadataItem } =
     useLabelIdentifierFieldMetadataItem({
       objectNameSingular,
@@ -42,6 +45,13 @@ export const usePreviewRecord = ({
 
   if (skip) {
     return null;
+  }
+
+  if (labelIdentifierFieldMetadataItem.type === FieldMetadataType.UUID) {
+    return {
+      __typename: pascalCase(objectNameSingular),
+      id: t`Untitled`,
+    };
   }
 
   const [firstRecord] = records;

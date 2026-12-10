@@ -15,6 +15,8 @@ import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparat
 import { SettingsDataModelFieldLinksVariantForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm';
 import { SettingsDataModelFieldOnClickActionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm';
 import { SettingsDataModelFieldRelationFormCard } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationFormCard';
+import { SETTINGS_PREVIEWABLE_FIELD_TYPES } from '@/settings/data-model/constants/SettingsPreviewableFieldTypes';
+import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
 import { useFormContext } from 'react-hook-form';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
@@ -26,30 +28,6 @@ type SettingsDataModelFieldSettingsFormCardProps = {
   disabled?: boolean;
 };
 
-const previewableTypes = [
-  FieldMetadataType.ARRAY,
-  FieldMetadataType.ADDRESS,
-  FieldMetadataType.BOOLEAN,
-  FieldMetadataType.CURRENCY,
-  FieldMetadataType.DATE,
-  FieldMetadataType.DATE_TIME,
-  FieldMetadataType.EMAILS,
-  FieldMetadataType.FILES,
-  FieldMetadataType.FULL_NAME,
-  FieldMetadataType.LINKS,
-  FieldMetadataType.MULTI_SELECT,
-  FieldMetadataType.NUMBER,
-  FieldMetadataType.PHONES,
-  FieldMetadataType.RATING,
-  FieldMetadataType.RAW_JSON,
-  FieldMetadataType.RELATION,
-  FieldMetadataType.MORPH_RELATION,
-  FieldMetadataType.RICH_TEXT,
-  FieldMetadataType.SELECT,
-  FieldMetadataType.TEXT,
-  FieldMetadataType.UUID,
-];
-
 export const SettingsDataModelFieldSettingsFormCard = ({
   existingFieldMetadataId,
   fieldType,
@@ -58,7 +36,7 @@ export const SettingsDataModelFieldSettingsFormCard = ({
 }: SettingsDataModelFieldSettingsFormCardProps) => {
   const { watch } = useFormContext<SettingsDataModelFieldEditFormValues>();
 
-  if (!previewableTypes.includes(fieldType)) {
+  if (!SETTINGS_PREVIEWABLE_FIELD_TYPES.includes(fieldType)) {
     return null;
   }
 
@@ -179,54 +157,56 @@ export const SettingsDataModelFieldSettingsFormCard = ({
         />
       }
       content={
-        <>
-          {[
-            FieldMetadataType.EMAILS,
-            FieldMetadataType.LINKS,
-            FieldMetadataType.ARRAY,
-            FieldMetadataType.FILES,
-          ].includes(fieldType) && (
-            <>
-              <SettingsDataModelFieldMaxValuesForm
-                existingFieldMetadataId={existingFieldMetadataId}
-                fieldType={fieldType}
-                disabled={disabled}
-              />
-              <SettingsCardSeparator />
-            </>
-          )}
-          {fieldType === FieldMetadataType.LINKS && (
-            <>
-              <SettingsDataModelFieldLinksVariantForm
-                existingFieldMetadataId={existingFieldMetadataId}
-                disabled={disabled}
-              />
-              <SettingsCardSeparator />
-            </>
-          )}
-          {[FieldMetadataType.EMAILS, FieldMetadataType.LINKS].includes(
-            fieldType,
-          ) && (
-            <>
-              <SettingsDataModelFieldOnClickActionForm
-                existingFieldMetadataId={existingFieldMetadataId}
-                fieldType={
-                  fieldType as
-                    | FieldMetadataType.EMAILS
-                    | FieldMetadataType.LINKS
-                }
-                disabled={disabled}
-              />
-              <SettingsCardSeparator />
-            </>
-          )}
-          <SettingsDataModelFieldIsUniqueForm
-            fieldType={fieldType}
-            existingFieldMetadataId={existingFieldMetadataId}
-            objectNameSingular={objectNameSingular}
-            disabled={disabled}
-          />
-        </>
+        hasFieldTypeSettings(fieldType) ? (
+          <>
+            {[
+              FieldMetadataType.EMAILS,
+              FieldMetadataType.LINKS,
+              FieldMetadataType.ARRAY,
+              FieldMetadataType.FILES,
+            ].includes(fieldType) && (
+              <>
+                <SettingsDataModelFieldMaxValuesForm
+                  existingFieldMetadataId={existingFieldMetadataId}
+                  fieldType={fieldType}
+                  disabled={disabled}
+                />
+                <SettingsCardSeparator />
+              </>
+            )}
+            {fieldType === FieldMetadataType.LINKS && (
+              <>
+                <SettingsDataModelFieldLinksVariantForm
+                  existingFieldMetadataId={existingFieldMetadataId}
+                  disabled={disabled}
+                />
+                <SettingsCardSeparator />
+              </>
+            )}
+            {[FieldMetadataType.EMAILS, FieldMetadataType.LINKS].includes(
+              fieldType,
+            ) && (
+              <>
+                <SettingsDataModelFieldOnClickActionForm
+                  existingFieldMetadataId={existingFieldMetadataId}
+                  fieldType={
+                    fieldType as
+                      | FieldMetadataType.EMAILS
+                      | FieldMetadataType.LINKS
+                  }
+                  disabled={disabled}
+                />
+                <SettingsCardSeparator />
+              </>
+            )}
+            <SettingsDataModelFieldIsUniqueForm
+              fieldType={fieldType}
+              existingFieldMetadataId={existingFieldMetadataId}
+              objectNameSingular={objectNameSingular}
+              disabled={disabled}
+            />
+          </>
+        ) : undefined
       }
     />
   );

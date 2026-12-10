@@ -1,0 +1,25 @@
+import { FieldMetadataType } from '~/generated-metadata/graphql';
+
+export const SETTINGS_PREVIEWABLE_FIELD_TYPES: FieldMetadataType[] = [
+  FieldMetadataType.ARRAY,
+  FieldMetadataType.ADDRESS,
+  FieldMetadataType.BOOLEAN,
+  FieldMetadataType.CURRENCY,
+  FieldMetadataType.DATE,
+  FieldMetadataType.DATE_TIME,
+  FieldMetadataType.EMAILS,
+  FieldMetadataType.FILES,
+  FieldMetadataType.FULL_NAME,
+  FieldMetadataType.LINKS,
+  FieldMetadataType.MULTI_SELECT,
+  FieldMetadataType.NUMBER,
+  FieldMetadataType.PHONES,
+  FieldMetadataType.RATING,
+  FieldMetadataType.RAW_JSON,
+  FieldMetadataType.RELATION,
+  FieldMetadataType.MORPH_RELATION,
+  FieldMetadataType.RICH_TEXT,
+  FieldMetadataType.SELECT,
+  FieldMetadataType.TEXT,
+  FieldMetadataType.UUID,
+];

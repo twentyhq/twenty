@@ -1,11 +1,11 @@
+import { SettingsDataModelFieldPreviewFocusProvider } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewFocusProvider';
+import { SettingsDataModelFieldPreviewLabel } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewLabel';
 import { styled } from '@linaria/react';
 
 import { useLabelIdentifierFieldMetadataItem } from '@/object-metadata/hooks/useLabelIdentifierFieldMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
-import { BooleanFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/BooleanFieldInput';
-import { RatingFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/RatingFieldInput';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
 import { SettingsDataModelLabelIdentifierPreviewContextWrapper } from '@/settings/data-model/fields/preview/components/SettingsDataModelLabelIdentifierPreviewContextWrapper';
 import { SettingsDataModelSetFieldValueEffect } from '@/settings/data-model/fields/preview/components/SettingsDataModelSetFieldValueEffect';
@@ -13,7 +13,6 @@ import { SettingsDataModelSetLabelIdentifierRecordEffect } from '@/settings/data
 import { useFieldPreviewValue } from '@/settings/data-model/fields/preview/hooks/useFieldPreviewValue';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
-import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 type SettingsDataModelFieldPreviewProps = {
   fieldMetadataItem: Pick<
@@ -25,7 +24,7 @@ type SettingsDataModelFieldPreviewProps = {
 };
 
 const StyledFieldPreview = styled.div`
-  align-items: center;
+  align-items: flex-start;
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
   line-height: 24px;
@@ -37,7 +36,16 @@ const StyledFieldLabel = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
+  flex-shrink: 0;
   gap: ${themeCssVariables.spacing[1]};
+  height: 24px;
+`;
+
+const StyledFieldValue = styled.div`
+  align-items: center;
+  display: flex;
+  min-height: 24px;
+  min-width: 0;
 `;
 
 export const SettingsDataModelFieldPreview = ({
@@ -104,7 +112,9 @@ export const SettingsDataModelFieldPreview = ({
                   size={theme.icon.size.md}
                   stroke={theme.icon.stroke.sm}
                 />
-                {fieldMetadataItem.label}:
+                <SettingsDataModelFieldPreviewLabel
+                  label={fieldMetadataItem.label}
+                />
               </StyledFieldLabel>
             )}
             <FieldContext.Provider
@@ -119,21 +129,15 @@ export const SettingsDataModelFieldPreview = ({
                   metadata,
                   defaultValue: fieldMetadataItem.defaultValue,
                 },
-                isRecordFieldReadOnly:
-                  fieldMetadataItem.type === FieldMetadataType.BOOLEAN ||
-                  fieldMetadataItem.type === FieldMetadataType.RATING
-                    ? true
-                    : false,
+                isRecordFieldReadOnly: false,
                 disableChipClick: true,
               }}
             >
-              {fieldMetadataItem.type === FieldMetadataType.BOOLEAN ? (
-                <BooleanFieldInput />
-              ) : fieldMetadataItem.type === FieldMetadataType.RATING ? (
-                <RatingFieldInput />
-              ) : (
-                <FieldDisplay />
-              )}
+              <StyledFieldValue>
+                <SettingsDataModelFieldPreviewFocusProvider>
+                  <FieldDisplay />
+                </SettingsDataModelFieldPreviewFocusProvider>
+              </StyledFieldValue>
             </FieldContext.Provider>
           </StyledFieldPreview>
         </RecordFieldComponentInstanceContext.Provider>

@@ -89,9 +89,11 @@ export const ObjectFields = ({ objectMetadataItem }: ObjectFieldsProps) => {
         <StyledButtonContainer>
           {!readonly && (
             <NavigationButton
-              to={getSettingsPath(SettingsPath.ObjectNewFieldSelect, {
-                objectNamePlural: objectMetadataItem.namePlural,
-              })}
+              to={getSettingsPath(
+                SettingsPath.ObjectNewFieldConfigure,
+                { objectNamePlural: objectMetadataItem.namePlural },
+                { fieldType: FieldMetadataType.TEXT },
+              )}
               startIcon={<IconPlus />}
               size="sm"
               variant="outline"

@@ -161,7 +161,7 @@ export const OverflowingList = ({
               }
             }}
           >
-            {canExpand && (
+            {canExpand && hiddenItemCount > 0 && (
               <Popover.Trigger
                 type="button"
                 aria-label={`+${hiddenItemCount} ${overflowLabel}`}

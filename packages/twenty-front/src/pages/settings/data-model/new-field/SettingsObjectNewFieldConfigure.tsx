@@ -3,13 +3,20 @@ import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { useFieldMetadataItem } from '@/object-metadata/hooks/useFieldMetadataItem';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
+import { SettingsPreviewSlot } from '@/settings/components/SettingsPreviewSlot';
+import { SettingsPreviewSlotContext } from '@/settings/contexts/SettingsPreviewSlotContext';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsWizardStepBar } from '@/settings/components/layout/SettingsWizardStepBar';
-import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { SettingsObjectNewFieldHeaderIcon } from '@/settings/data-model/fields/components/SettingsObjectNewFieldHeaderIcon';
-import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
+import { SettingsDataModelFieldTypeSelect } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect';
+import { SettingsDataModelFieldRelationFormCard } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationFormCard';
+import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
+import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
+import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
+import { SettingsDataModelNewFieldNameAndTypeForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelNewFieldNameAndTypeForm';
+import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -49,7 +56,7 @@ export const SettingsObjectNewFieldConfigure = () => {
   const workspaceSurface = useWorkspaceSurface();
 
   const { objectNamePlural = '' } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const fieldType =
     (searchParams.get('fieldType') as FieldMetadataType) ||
     FieldMetadataType.TEXT;
@@ -86,7 +93,24 @@ export const SettingsObjectNewFieldConfigure = () => {
     );
   }, [fieldType, formConfig]);
 
+  const isRelationField = fieldType === FieldMetadataType.MORPH_RELATION;
+
+  const handleFieldTypeChange = (nextFieldType: SettingsFieldType) => {
+    const { label, name } = formConfig.getValues();
+
+    formConfig.reset({
+      type: nextFieldType,
+      icon:
+        FIELD_TYPE_DEFAULT_ICONS[nextFieldType] ?? DEFAULT_ICON_FOR_NEW_FIELD,
+      label,
+      name,
+    });
+    setSearchParams({ fieldType: nextFieldType }, { replace: true });
+  };
+
   const [isSaving, setIsSaving] = useState(false);
+  const [previewSlotElement, setPreviewSlotElement] =
+    useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (
@@ -217,13 +241,9 @@ export const SettingsObjectNewFieldConfigure = () => {
         ]}
         secondaryBar={
           <SettingsWizardStepBar
-            label={t`2. Configure field`}
+            label={t`New field`}
             onBack={() =>
-              navigate(
-                SettingsPath.ObjectNewFieldSelect,
-                { objectNamePlural },
-                { fieldType },
-              )
+              navigate(SettingsPath.ObjectDetail, { objectNamePlural })
             }
             trailing={
               <Button
@@ -237,33 +257,78 @@ export const SettingsObjectNewFieldConfigure = () => {
           />
         }
       >
-        <SettingsPageContainer>
-          <Section.Root>
-            <Section.Header
-              title={t`Icon and Name`}
-              description={t`The name and icon of this field`}
-            />
-            <SettingsDataModelFieldIconLabelForm
-              maxLength={FIELD_NAME_MAXIMUM_LENGTH}
-              isCreationMode={true}
-            />
-          </Section.Root>
-          <Section.Root>
-            <Section.Header
-              title={t`Customization`}
-              description={t`Customize field settings`}
-            />
-            <SettingsDataModelFieldSettingsFormCard
+        <SettingsPreviewSlotContext.Provider value={previewSlotElement}>
+          <SettingsPageContainer>
+            <SettingsPreviewSlot onSlotElementChange={setPreviewSlotElement} />
+            {isRelationField ? (
+              <>
+                <Section.Root>
+                  <Section.Header
+                    title={t`Type`}
+                    description={t`What this field holds`}
+                  />
+                  <SettingsDataModelFieldTypeSelect
+                    value={fieldType as SettingsFieldType}
+                    onChange={handleFieldTypeChange}
+                    isLabelVisible={false}
+                  />
+                </Section.Root>
+                <Section.Root>
+                  <Section.Header
+                    title={t`Relation`}
+                    description={t`How ${activeObjectMetadataItem.labelPlural} connect to another object`}
+                  />
+                  <SettingsDataModelFieldRelationFormCard
+                    existingFieldMetadataId=""
+                    objectNameSingular={activeObjectMetadataItem.nameSingular}
+                    sourceFieldNameInput={
+                      <SettingsDataModelFieldIconLabelForm
+                        maxLength={FIELD_NAME_MAXIMUM_LENGTH}
+                        isCreationMode={true}
+                      />
+                    }
+                  />
+                </Section.Root>
+              </>
+            ) : (
+              <>
+                <Section.Root>
+                  <Section.Header
+                    title={t`Name and type`}
+                    description={t`What this field is called and what it holds`}
+                  />
+                  <SettingsDataModelNewFieldNameAndTypeForm
+                    fieldType={fieldType as SettingsFieldType}
+                    onFieldTypeChange={handleFieldTypeChange}
+                  />
+                </Section.Root>
+                {hasFieldTypeSettings(fieldType) ? (
+                  <Section.Root>
+                    <Section.Header
+                      title={t`Customization`}
+                      description={t`Customize field settings`}
+                    />
+                    <SettingsDataModelFieldSettingsFormCard
+                      fieldType={fieldType}
+                      existingFieldMetadataId=""
+                      objectNameSingular={activeObjectMetadataItem.nameSingular}
+                    />
+                  </Section.Root>
+                ) : (
+                  <SettingsDataModelFieldSettingsFormCard
+                    fieldType={fieldType}
+                    existingFieldMetadataId=""
+                    objectNameSingular={activeObjectMetadataItem.nameSingular}
+                  />
+                )}
+              </>
+            )}
+            <SettingsDataModelFieldFormulaSection
+              objectMetadataItem={activeObjectMetadataItem}
               fieldType={fieldType}
-              existingFieldMetadataId=""
-              objectNameSingular={activeObjectMetadataItem.nameSingular}
             />
-          </Section.Root>
-          <SettingsDataModelFieldFormulaSection
-            objectMetadataItem={activeObjectMetadataItem}
-            fieldType={fieldType}
-          />
-        </SettingsPageContainer>
+          </SettingsPageContainer>
+        </SettingsPreviewSlotContext.Provider>
       </SettingsPageLayout>
     </FormProvider>
   );
