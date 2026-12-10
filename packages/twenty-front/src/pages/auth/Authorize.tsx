@@ -11,6 +11,7 @@ import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActio
 import { AuthorizeClientIdentityNotice } from '@/applications/components/AuthorizeClientIdentityNotice';
 import { OAUTH_SCOPE_LABELS } from '@/applications/constants/OAuthScopeLabels';
 import { getKnownOAuthClientLogoUrl } from '@/applications/utils/getKnownOAuthClientLogoUrl';
+import { isAllowedOAuthRedirectUrl } from '@/applications/utils/isAllowedOAuthRedirectUrl';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useRedirect } from '@/domain-manager/hooks/useRedirect';
 import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
@@ -229,7 +230,18 @@ export const Authorize = () => {
           resource: resource ?? undefined,
         },
         onCompleted: (responseData) => {
-          redirect(appendThemeToUrl(responseData.authorizeApp.redirectUrl));
+          const redirectUrlWithTheme = appendThemeToUrl(
+            responseData.authorizeApp.redirectUrl,
+          );
+
+          if (!isAllowedOAuthRedirectUrl(redirectUrlWithTheme)) {
+            setIsAuthorizing(false);
+            setAuthorizeError(t`Authorization failed. Please try again.`);
+
+            return;
+          }
+
+          redirect(redirectUrlWithTheme);
         },
         onError: (error) => {
           setIsAuthorizing(false);

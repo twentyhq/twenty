@@ -77,6 +77,22 @@ describe('validateRedirectUri', () => {
     }
   });
 
+  it.each([
+    'javascript://localhost/%0aalert(1)//',
+    'javascript://127.0.0.1/x',
+    'data://localhost/x',
+  ])('should reject non-HTTP schemes on loopback hosts: %s', (uri) => {
+    const result = validateRedirectUri(uri);
+
+    expect(result.valid).toBe(false);
+  });
+
+  it('should accept the bare cursor:// custom scheme', () => {
+    const result = validateRedirectUri('cursor://cb');
+
+    expect(result.valid).toBe(true);
+  });
+
   it('should accept HTTPS with query parameters', () => {
     const result = validateRedirectUri(
       'https://example.com/callback?state=abc',
