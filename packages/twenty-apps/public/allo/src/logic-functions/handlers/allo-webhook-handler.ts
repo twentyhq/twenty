@@ -3,6 +3,7 @@ import { type RoutePayload } from 'twenty-sdk/define';
 import { kv, Response } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-route.constant';
 import {
   AlloCallSyncService,
   type AlloCallSyncResult,
@@ -13,8 +14,6 @@ import { parseAlloWebhookRegistration } from 'src/logic-functions/utils/parse-al
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 import { verifyStandardWebhookSignature } from 'src/logic-functions/utils/verify-standard-webhook-signature.util';
 
-const CONNECTION_QUERY_PARAMETER = 'connectionId';
-
 type AlloWebhookResult =
   | ({ success: true; callId: string } & AlloCallSyncResult)
   | { success: true; skipped: true; topic: string }
@@ -24,7 +23,9 @@ const handleAlloDeliveryOrThrow = async (
   routePayload: RoutePayload<unknown>,
 ): Promise<AlloWebhookResult> => {
   const connectedAccountId =
-    routePayload.queryStringParameters?.[CONNECTION_QUERY_PARAMETER];
+    routePayload.queryStringParameters?.[
+      ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER
+    ];
   const registration = isNonEmptyString(connectedAccountId)
     ? parseAlloWebhookRegistration(
         await kv.get(getAlloWebhookRegistrationKey(connectedAccountId)),

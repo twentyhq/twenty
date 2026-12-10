@@ -2,8 +2,6 @@
 
 **Every Allo phone call, logged in Twenty.**
 
-Calls do not arrive yet: the app does not register its webhook in Allo yet.
-
 ## What you get
 
 - **A Call for every finished Allo call**, with its direction, status, start and end time
@@ -18,13 +16,15 @@ Calls do not arrive yet: the app does not register its webhook in Allo yet.
 1. In Allo, open **Settings → API** and create an API key with the **WEBHOOKS_READ_WRITE** scope (needs an Admin or Manager role in Allo). Allo shows the key only once.
 2. In Twenty, open **Settings → Applications → Allo**, click **Add connection** and paste the key.
 
-Twenty checks the key and names the connection after your Allo team. Connecting only checks the key for now.
+Twenty checks the key, names the connection after your Allo team and sets up Allo to send it every finished call. There is nothing to copy back. Allo only sends to HTTPS, so Twenty must be served over HTTPS. On a self-hosted server with several workspaces, give the app a public domain or set `PUBLIC_DOMAIN_URL`, otherwise Allo's calls reach no workspace.
+
+If Allo stops sending calls, the connection says so in Twenty. **Reconnect** there to fix it. Removing the connection deletes its webhook in Allo when Allo is reachable and still accepts the key.
 
 ## Not yet
 
-- Registering the webhook in Allo
 - Recordings, transcripts and AI summaries
 - Tags and summary edits made in Allo after the call
+- Deleting the Allo webhooks when the app is uninstalled
 
 ## Development
 

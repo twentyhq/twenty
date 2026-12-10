@@ -1,14 +1,28 @@
-import { isArray, isNonEmptyString, isString } from '@sniptt/guards';
+import { isArray, isBoolean, isNonEmptyString, isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import {
   AlloApiError,
   AlloUnreachableError,
+  isAlloNotFoundError,
 } from 'src/logic-functions/utils/allo-api-error.util';
-import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import {
+  isJsonRecord,
+  type JsonRecord,
+} from 'src/logic-functions/utils/is-json-record.util';
 
 type AlloRequest = {
-  method: 'GET';
+  method: 'GET' | 'POST' | 'DELETE';
   path: string;
+  body?: JsonRecord;
+};
+
+type AlloRequestLabel = Pick<AlloRequest, 'method' | 'path'>;
+
+export type AlloWebhook = {
+  id: string;
+  url: string;
+  isEnabled: boolean;
 };
 
 type AlloApiKeyInfo = {
@@ -25,7 +39,7 @@ const readJsonOrNull = async ({
   request: { method, path },
 }: {
   response: Response;
-  request: AlloRequest;
+  request: AlloRequestLabel;
 }): Promise<unknown> => {
   try {
     return await response.json();
@@ -34,6 +48,7 @@ const readJsonOrNull = async ({
       return null;
     }
 
+    // An abort or reset while reading the body is as transient as a failed fetch
     throw new AlloUnreachableError({ method, path, error });
   }
 };
@@ -48,9 +63,28 @@ const readErrorCode = (errorBody: unknown): string | null => {
   return isNonEmptyString(code) ? code : null;
 };
 
-const throwInvalidResponse = ({ method, path }: AlloRequest): never => {
+const throwInvalidResponse = ({ method, path }: AlloRequestLabel): never => {
   throw new Error(`Allo ${method} ${path} returned an unexpected response`);
 };
+
+const parseWebhook = (data: unknown): AlloWebhook | null => {
+  if (
+    !isJsonRecord(data) ||
+    !isNonEmptyString(data.id) ||
+    !isString(data.url)
+  ) {
+    return null;
+  }
+
+  return {
+    id: data.id,
+    url: data.url,
+    isEnabled: isBoolean(data.enabled) && data.enabled,
+  };
+};
+
+const getWebhookPath = (webhookId: string): string =>
+  `/v2/api/webhooks/${encodeURIComponent(webhookId)}`;
 
 const parseTeam = (data: unknown): AlloApiKeyInfo['team'] => {
   if (!isJsonRecord(data) || !isNonEmptyString(data.id)) {
@@ -80,13 +114,81 @@ export class AlloApiService {
     };
   }
 
+  async listWebhooksOrThrow(): Promise<AlloWebhook[]> {
+    const request: AlloRequest = { method: 'GET', path: '/v2/api/webhooks' };
+    const data = await this.requestDataOrThrow(request);
+
+    if (!isArray(data)) {
+      return throwInvalidResponse(request);
+    }
+
+    return data.map(parseWebhook).filter(isDefined);
+  }
+
+  async getWebhookSigningSecretOrThrow(
+    webhookId: string,
+  ): Promise<string | null> {
+    const data = await this.requestDataOrThrow({
+      method: 'GET',
+      path: getWebhookPath(webhookId),
+    });
+
+    return isJsonRecord(data) && isNonEmptyString(data.signing_secret)
+      ? data.signing_secret
+      : null;
+  }
+
+  async createWebhookOrThrow({
+    url,
+    topics,
+  }: {
+    url: string;
+    topics: string[];
+  }): Promise<{ id: string; signingSecret: string }> {
+    const request: AlloRequest = {
+      method: 'POST',
+      path: '/v2/api/webhooks',
+      body: { url, topics },
+    };
+    const data = await this.requestDataOrThrow(request);
+
+    if (!isJsonRecord(data) || !isNonEmptyString(data.id)) {
+      return throwInvalidResponse(request);
+    }
+
+    const signingSecret = isNonEmptyString(data.signing_secret)
+      ? data.signing_secret
+      : await this.getWebhookSigningSecretOrThrow(data.id);
+
+    return isDefined(signingSecret)
+      ? { id: data.id, signingSecret }
+      : throwInvalidResponse(request);
+  }
+
+  async deleteWebhooksOrThrow(webhookIds: string[]): Promise<void> {
+    for (const webhookId of webhookIds) {
+      await this.requestDataOrThrow({
+        method: 'DELETE',
+        path: getWebhookPath(webhookId),
+      }).catch((error: unknown) => {
+        if (!isAlloNotFoundError(error)) {
+          throw error;
+        }
+      });
+    }
+  }
+
   private async requestDataOrThrow(request: AlloRequest): Promise<unknown> {
     const response = await fetch(`${ALLO_API_BASE_URL}${request.path}`, {
       method: request.method,
       headers: {
         Accept: 'application/json',
         Authorization: `Api-Key ${this.apiKey}`,
+        ...(isDefined(request.body)
+          ? { 'Content-Type': 'application/json' }
+          : {}),
       },
+      body: isDefined(request.body) ? JSON.stringify(request.body) : undefined,
       signal: AbortSignal.timeout(ALLO_API_REQUEST_TIMEOUT_MS),
     }).catch((error: unknown) => {
       throw new AlloUnreachableError({
@@ -105,6 +207,10 @@ export class AlloApiService {
           await readJsonOrNull({ response, request }).catch(() => null),
         ),
       });
+    }
+
+    if (request.method === 'DELETE') {
+      return null;
     }
 
     const body = await readJsonOrNull({ response, request });

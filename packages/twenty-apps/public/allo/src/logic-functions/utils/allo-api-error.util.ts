@@ -34,3 +34,11 @@ export class AlloUnreachableError extends Error {
 
 export const isAlloUnauthorizedError = (error: unknown): boolean =>
   error instanceof AlloApiError && error.status === 401;
+
+export const isAlloNotFoundError = (error: unknown): boolean =>
+  error instanceof AlloApiError && error.status === 404;
+
+export const isTransientAlloError = (error: unknown): boolean =>
+  error instanceof AlloUnreachableError ||
+  (error instanceof AlloApiError &&
+    (error.status === 429 || error.status >= 500));

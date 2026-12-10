@@ -5,7 +5,8 @@ import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identi
 export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: 'Allo',
-  description: 'Log every Allo phone call in Twenty as a Call.',
+  description:
+    'Log every Allo phone call in Twenty as a Call, filed on the people you talked to.',
   author: 'Twenty',
   category: 'Communication',
   websiteUrl:

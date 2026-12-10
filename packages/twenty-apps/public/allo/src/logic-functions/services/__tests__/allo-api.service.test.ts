@@ -8,6 +8,8 @@ import {
 } from 'src/logic-functions/utils/allo-api-error.util';
 
 const API_KEY = 'ak_live_test_key';
+const WEBHOOK_URL =
+  'https://acme.withtwenty.com/webhook/allo?connectionId=connection-1';
 
 const allo = { fake: createFakeAllo() };
 
@@ -38,6 +40,16 @@ describe('AlloApiService', () => {
       scopes: ['WEBHOOKS_READ_WRITE'],
       team: { id: 'team-1', name: 'Acme Sales' },
     });
+  });
+
+  it('should put a timeout on every request to Allo', async () => {
+    const fetch = vi.fn(allo.fake.fetch);
+
+    vi.stubGlobal('fetch', fetch);
+
+    await new AlloApiService(API_KEY).getApiKeyInfoOrThrow();
+
+    expect(fetch.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it('should surface the Allo error code without the key', async () => {
@@ -103,4 +115,84 @@ describe('AlloApiService', () => {
       expect(String(error)).not.toContain(API_KEY);
     },
   );
+
+  it('should create a webhook and return the secret Allo shows only once', async () => {
+    const fetch = vi.fn(allo.fake.fetch);
+
+    vi.stubGlobal('fetch', fetch);
+
+    await expect(
+      new AlloApiService(API_KEY).createWebhookOrThrow({
+        url: WEBHOOK_URL,
+        topics: ['call.completed'],
+      }),
+    ).resolves.toEqual({
+      id: 'ep_created_1',
+      signingSecret: 'whsec_created_1',
+    });
+    expect(
+      new Headers(fetch.mock.calls[0][1]?.headers).get('Content-Type'),
+    ).toBe('application/json');
+    expect(allo.fake.listWebhooks()).toEqual([
+      expect.objectContaining({ url: WEBHOOK_URL, topics: ['call.completed'] }),
+    ]);
+  });
+
+  it('should read the secret of a created webhook when Allo leaves it out', async () => {
+    allo.fake.addWebhooks([
+      { id: 'ep_1', url: WEBHOOK_URL, signing_secret: 'whsec_read_back' },
+    ]);
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/webhooks',
+      respond: () => Response.json({ data: { id: 'ep_1' } }, { status: 201 }),
+    });
+
+    await expect(
+      new AlloApiService(API_KEY).createWebhookOrThrow({
+        url: WEBHOOK_URL,
+        topics: ['call.completed'],
+      }),
+    ).resolves.toEqual({ id: 'ep_1', signingSecret: 'whsec_read_back' });
+  });
+
+  it('should list webhooks, reading one that does not say it is enabled as disabled', async () => {
+    allo.fake.addWebhooks([
+      {
+        id: 'ep_1',
+        url: WEBHOOK_URL,
+        enabled: true,
+        signing_secret: 'whsec_1',
+      },
+      { id: 'ep_2', url: WEBHOOK_URL, signing_secret: 'whsec_2' },
+    ]);
+
+    await expect(
+      new AlloApiService(API_KEY).listWebhooksOrThrow(),
+    ).resolves.toEqual([
+      { id: 'ep_1', url: WEBHOOK_URL, isEnabled: true },
+      { id: 'ep_2', url: WEBHOOK_URL, isEnabled: false },
+    ]);
+  });
+
+  it('should answer null for a webhook read without a signing secret', async () => {
+    allo.fake.addWebhooks([
+      { id: 'ep_1', url: WEBHOOK_URL, signing_secret: null },
+    ]);
+
+    await expect(
+      new AlloApiService(API_KEY).getWebhookSigningSecretOrThrow('ep_1'),
+    ).resolves.toBeNull();
+  });
+
+  it('should delete webhooks, counting one already gone as deleted', async () => {
+    allo.fake.addWebhooks([
+      { id: 'ep_1', url: WEBHOOK_URL, signing_secret: 'whsec_1' },
+    ]);
+
+    await expect(
+      new AlloApiService(API_KEY).deleteWebhooksOrThrow(['ep_gone', 'ep_1']),
+    ).resolves.toBeUndefined();
+    expect(allo.fake.listWebhooks()).toEqual([]);
+  });
 });

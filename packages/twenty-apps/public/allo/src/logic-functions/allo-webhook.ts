@@ -1,5 +1,6 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 
+import { ALLO_WEBHOOK_PATH } from 'src/constants/allo-webhook-route.constant';
 import { ALLO_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { alloWebhookHandler } from 'src/logic-functions/handlers/allo-webhook-handler';
 
@@ -11,7 +12,7 @@ export default defineLogicFunction({
   timeoutSeconds: 20,
   handler: alloWebhookHandler,
   httpRouteTriggerSettings: {
-    path: '/webhook/allo',
+    path: ALLO_WEBHOOK_PATH,
     httpMethod: 'POST',
     isAuthRequired: false,
     forwardedRequestHeaders: [
