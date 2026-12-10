@@ -22,25 +22,25 @@
   &[data-color='blue'] {
     --banner-solid-background: var(--t-color-blue);
     --banner-soft-background: var(--t-background-transparent-blue);
-    --banner-soft-color: var(--t-color-blue);
+    --banner-soft-color: var(--t-color-blue11);
   }
 
   &[data-color='green'] {
     --banner-solid-background: var(--t-color-green);
     --banner-soft-background: var(--t-background-transparent-success);
-    --banner-soft-color: var(--t-color-green);
+    --banner-soft-color: var(--t-color-green11);
   }
 
   &[data-color='orange'] {
     --banner-solid-background: var(--t-color-orange);
     --banner-soft-background: var(--t-background-transparent-orange);
-    --banner-soft-color: var(--t-color-orange);
+    --banner-soft-color: var(--t-color-orange11);
   }
 
   &[data-color='red'] {
     --banner-solid-background: var(--t-color-red);
     --banner-soft-background: var(--t-background-transparent-danger);
-    --banner-soft-color: var(--t-color-red);
+    --banner-soft-color: var(--t-color-red11);
   }
 
   &[data-variant='solid'] {

@@ -1,3 +1,5 @@
+import { isFormulaEvaluationWrittenToColumn } from 'twenty-shared/utils';
+
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -57,7 +59,9 @@ export const buildFormulaComputedColumnShapes = (compilationInput: {
       formulaFields.filter(({ evaluation }) => evaluation === 'QUERY_TIME'),
     ),
     storedComputedColumnPasses: buildPasses(
-      formulaFields.filter(({ evaluation }) => evaluation !== 'QUERY_TIME'),
+      formulaFields.filter(({ evaluation }) =>
+        isFormulaEvaluationWrittenToColumn(evaluation),
+      ),
     ),
     writeTimeComputedColumnPasses: buildPasses(
       formulaFields.filter(({ evaluation }) => evaluation === 'WRITE_TIME'),

@@ -13,7 +13,7 @@ import { AppPath, FeatureFlagKey } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { getAuthContextApplication } from 'src/engine/core-modules/auth/utils/get-auth-context-application.util';
-import { type CodeExecutionStreamEmitter } from 'src/engine/core-modules/tool-provider/interfaces/code-execution-stream-emitter.type';
+import { type CodeExecutionStreamEmitter } from 'src/engine/core-modules/tool/types/code-execution-stream-emitter.type';
 
 import { CodeInterpreterService } from 'src/engine/core-modules/code-interpreter/code-interpreter.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
@@ -31,9 +31,9 @@ import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-a
 import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { AGENT_CHAT_KEEPALIVE_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-keepalive-interval-ms.constant';
 import { AI_CHAT_INSTRUCTION_SECTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-instruction-sections.constant';
-import { AI_CHAT_EXCLUDED_TOOL_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-excluded-tool-names.const';
+import { AI_CHAT_EXCLUDED_TOOL_NAMES } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-excluded-tool-names.constant';
 import { AI_CHAT_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-stream-function-id.constant';
-import { AI_CHAT_TOOL_NAMES_TO_PRELOAD } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-tool-names-to-preload.const';
+import { AI_CHAT_TOOL_NAMES_TO_PRELOAD } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-tool-names-to-preload.constant';
 import { AI_CHAT_WORKSPACE_SETUP_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-workspace-setup-stream-function-id.constant';
 import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
 import { AgentChatMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-message-reaction.service';
@@ -46,6 +46,7 @@ import { type AgentChatSender } from 'src/engine/metadata-modules/ai/ai-chat/typ
 import { type AgentChatAuthorizedConversation } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-authorized-conversation.type';
 import { type SystemPromptSection } from 'src/engine/metadata-modules/ai/ai-chat/types/system-prompt-section.type';
 import { type UploadedFileReference } from 'src/engine/metadata-modules/ai/ai-chat/types/uploaded-file-reference.type';
+import { buildAgentChatThreadMembers } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-members.util';
 import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
 import { type WorkspaceSchemaObject } from 'src/engine/core-modules/tool-provider/types/workspace-schema-object.type';
 import { buildFullSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-full-system-prompt.util';
@@ -54,7 +55,8 @@ import { collectReferencedSkillIds } from 'src/engine/metadata-modules/ai/ai-cha
 import { collectUploadedFileReferences } from 'src/engine/metadata-modules/ai/ai-chat/utils/collect-uploaded-file-references.util';
 import { createTurnAuthorizer } from 'src/engine/metadata-modules/ai/ai-chat/utils/create-turn-authorizer.util';
 import { extractCodeInterpreterFiles } from 'src/engine/metadata-modules/ai/ai-chat/utils/extract-code-interpreter-files.util';
-import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
+import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
+import { getAgentChatThreadMemberIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-chat-thread-member-ids.util';
 import { getWorkspaceSetupSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-workspace-setup-system-prompt.util';
 import { hasNoAssistantMessage } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-no-assistant-message.util';
 import { hasSucceededWorkspaceSetupCompletion } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-succeeded-workspace-setup-completion.util';
@@ -72,6 +74,7 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type ChatExecutionOptions = {
   workspace: WorkspaceEntity;
@@ -114,6 +117,7 @@ type ChatExecutionProfile = Pick<
       'skillCatalog' | 'referencedSkills'
     >
   >;
+  canMentionThreadMembers: boolean;
   hasFileTools: boolean;
 };
 
@@ -131,6 +135,7 @@ export class ChatExecutionService {
     private readonly agentChatMessageReactionService: AgentChatMessageReactionService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly agentTurnService: AgentTurnService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
   ) {}
 
@@ -194,6 +199,14 @@ export class ChatExecutionService {
       resolveExecutionContext,
     };
 
+    const { flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspace.id, [
+        'flatWorkspaceMemberMaps',
+      ]);
+    const threadMembers = buildAgentChatThreadMembers({
+      workspaceMemberIds: getAgentChatThreadMemberIds(thread),
+      workspaceMemberById: flatWorkspaceMemberMaps.byId,
+    });
     const executionProfile = await this.buildExecutionProfile({
       thread,
       workspace,
@@ -287,6 +300,8 @@ export class ChatExecutionService {
             workspaceInstructions: executionProfile.workspaceInstructions,
             workspaceSchema,
             userContext,
+            threadMembers,
+            canMentionThreadMembers: executionProfile.canMentionThreadMembers,
             userWorkspaceId,
           });
 
@@ -376,6 +391,7 @@ export class ChatExecutionService {
         browsingContext: null,
         loadSkillContext: () =>
           Promise.resolve({ skillCatalog: [], referencedSkills: [] }),
+        canMentionThreadMembers: false,
         hasFileTools: false,
       };
     }
@@ -394,13 +410,15 @@ export class ChatExecutionService {
       toolset: {
         registryAccess: {
           type: 'assistant',
-          toolContext,
-          excludedToolNames: isWorkspaceSetupConversation
-            ? new Set([
-                ...AI_CHAT_EXCLUDED_TOOL_NAMES,
-                ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
-              ])
-            : AI_CHAT_EXCLUDED_TOOL_NAMES,
+          toolContext: {
+            ...toolContext,
+            excludedToolNames: isWorkspaceSetupConversation
+              ? new Set([
+                  ...AI_CHAT_EXCLUDED_TOOL_NAMES,
+                  ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+                ])
+              : AI_CHAT_EXCLUDED_TOOL_NAMES,
+          },
           preloadedToolNames: AI_CHAT_TOOL_NAMES_TO_PRELOAD,
         },
         pausingTools: createHumanInputTools(),
@@ -428,6 +446,7 @@ export class ChatExecutionService {
           workspace.id,
         ),
       }),
+      canMentionThreadMembers: isAiChatInboxEnabled,
       hasFileTools: true,
     };
 

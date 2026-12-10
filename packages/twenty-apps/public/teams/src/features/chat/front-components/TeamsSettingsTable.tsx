@@ -40,7 +40,8 @@ export const TeamsTableCell = styled.div<{ align?: 'left' | 'right' }>`
     align === 'right' ? 'flex-end' : 'flex-start'};
   min-height: ${() => themeCssVariables.spacing[8]};
   min-width: 0;
-  padding: 0 ${() => themeCssVariables.spacing[2]};
+  padding: ${() => themeCssVariables.spacing[1]}
+    ${() => themeCssVariables.spacing[2]};
 `;
 
 export const TeamsTableBody = styled.div`

@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import MetricRowReference from '/snippets/ui/generated/components/data-display/metric-row.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `MetricRow` alinea una etiqueta, un icono opcional y un valor con formato previo. Un [ProgressRing](/es/ui/primitives/feedback/progress-ring) opcional usa la etiqueta visible como su nombre accesible.
 
 <StoryEmbed storyId="ui-data-display-metricrow--display" title="Ejemplo de fila de métrica" height={100} />
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { MetricRow } from 'twenty-ui/components/data-display';
@@ -35,7 +35,7 @@ Pasa una etiqueta de texto no vacía como elementos secundarios obligatorios y e
 
 La aplicación gestiona los cálculos, las unidades, el formato de los números y el significado de la métrica. `progressColor` acepta un color CSS para el arco relleno.
 
-## Valores sin progreso
+## Valores sin progreso {#values-without-progress}
 
 Omite `progress` para mostrar un valor simple. El cero numérico se muestra como `0`; el contenido nunca se reemplaza por un marcador de posición. Proporciona tu propio marcador de posición cuando los datos no estén disponibles.
 
@@ -47,7 +47,7 @@ export const CompletedMetric = () => (
 );
 ```
 
-## Composición y accesibilidad
+## Composición y accesibilidad {#composition-and-accessibility}
 
 El contenido de la etiqueta acepta nodos. Su texto accesible nombra el anillo de progreso mediante `aria-labelledby`, incluido el texto anidado. Proporciona una etiqueta visible significativa. Un valor de cadena no vacío también se expone como su texto de valor accesible. Para el contenido de valores con formato, proporciona `progressValueText` cuando un porcentaje no describa completamente la métrica. Este texto reemplaza el valor alternativo de cadena. Sin él, otro contenido conserva el texto de valor porcentual del anillo. Un `progressValueText` vacío también usa el porcentaje, incluso cuando `value` es una cadena. El nodo opcional `startIcon` es decorativo. Quien realiza la llamada controla sus dimensiones y trazo.
 

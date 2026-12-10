@@ -30,11 +30,11 @@ export class CreateViewFilterTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof createViewFilterInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.viewId,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const filter = await this.viewFilterService.createOne({
@@ -46,6 +46,7 @@ export class CreateViewFilterTool extends BaseTool<
         subFieldName: input.subFieldName,
       },
       workspaceId,
+      authContext,
     });
 
     return {

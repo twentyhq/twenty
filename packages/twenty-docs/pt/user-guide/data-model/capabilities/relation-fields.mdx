@@ -3,21 +3,21 @@ title: Campos de Relação
 description: Ligue registos entre diferentes objetos usando campos de relação.
 ---
 
-## Tipos de Relações
+## Tipos de Relações {#types-of-relations}
 
-### Um-para-Muitos
+### Um-para-Muitos {#one-to-many}
 
 Um registo no Objeto A pode estar ligado a muitos registos no Objeto B.
 
 **Exemplo:** Uma Empresa pode ter muitas Pessoas (colaboradores).
 
-### Muitos-para-Um
+### Muitos-para-Um {#many-to-one}
 
 Muitos registos no Objeto A podem estar ligados a um registo no Objeto B.
 
 **Exemplo:** Muitas Pessoas podem pertencer a uma Empresa.
 
-### Relações com Múltiplos Tipos de Objeto
+### Relações com Múltiplos Tipos de Objeto {#relations-to-multiple-object-types}
 
 Alguns objetos podem ligar-se a vários tipos de objeto de um dos lados da relação.
 
@@ -33,7 +33,7 @@ De forma semelhante, um Projeto (do lado "um") pode receber ligações de vária
 **Limitação de Importação/Exportação**: Relações que apontam para vários tipos de objeto ainda não são suportadas para importação/exportação CSV. Isto está no nosso roadmap.
 </Warning>
 
-### Muitos-para-Muitos
+### Muitos-para-Muitos {#many-to-many}
 
 Muitos registos no Objeto A podem estar ligados a muitos registos no Objeto B.
 
@@ -47,7 +47,7 @@ As relações muitos-para-muitos utilizam um padrão de **objeto de junção**: 
 
 Consulte [Como criar relações muitos-para-muitos](/pt/user-guide/data-model/how-tos/create-many-to-many-relations) para um guia passo a passo completo.
 
-## Criar um Campo de Relação
+## Criar um Campo de Relação {#creating-a-relation-field}
 
 1. Vá a **Definições → Modelo de Dados**
 2. Selecione o objeto onde pretende adicionar a relação
@@ -60,7 +60,7 @@ Consulte [Como criar relações muitos-para-muitos](/pt/user-guide/data-model/ho
    * Tipo de relação (um-para-muitos, muitos-para-um)
 7. Clique em **Salvar**
 
-## Relações Padrão
+## Relações Padrão {#standard-relations}
 
 O Twenty inclui relações pré-criadas entre objetos padrão:
 
@@ -70,25 +70,25 @@ O Twenty inclui relações pré-criadas entre objetos padrão:
 | Oportunidades    | Empresas          | Muitos-para-Um  |
 | Oportunidades    | Pessoas           | Muitos-para-Um  |
 
-## Melhores Práticas
+## Melhores Práticas {#best-practices}
 
-### Planear Relações
+### Planear Relações {#planning-relations}
 
 * **Mapeie o seu modelo de dados**: Planeie as relações antes de as criar
 * **Considere a direção**: Pense em que objeto "detém" a relação
 * **Evite dependências circulares**: Mantenha o seu modelo de dados limpo
 
-### Nomear Relações
+### Nomear Relações {#naming-relations}
 
 * **Use nomes claros**: Torne óbvio o que a relação representa
 * **Seja consistente**: Utilize padrões de nomenclatura semelhantes em todas as relações
 * **Considere ambos os lados**: Nomeie adequadamente ambos os lados da relação
 
-### Desempenho
+### Desempenho {#performance}
 
 * **Não exagere nas relações**: Relações em excesso podem abrandar o seu espaço de trabalho
 
-## Limitações
+## Limitações {#limitations}
 
 * **Eliminar relações** remove a ligação mas não os registos relacionados
 * **Relações circulares** devem ser evitadas para garantir a integridade dos dados

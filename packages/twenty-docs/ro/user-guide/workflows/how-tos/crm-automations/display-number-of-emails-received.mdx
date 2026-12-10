@@ -6,13 +6,13 @@ description: Creați un flux de lucru pentru a număra automat și afișa număr
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
 Acest flux de lucru declanșează de fiecare dată când se primește un nou e-mail și actualizează un câmp personalizat în Înregistrarea Persoanei cu numărul total de e-mailuri de la acel expeditor.
 
-## Cerințe
+## Cerințe {#prerequisites}
 
 Înainte de a configura acest flux de lucru, creaţi un câmp personalizat pe obiectul **Persoane**:
 
@@ -20,11 +20,11 @@ Acest flux de lucru declanșează de fiecare dată când se primește un nou e-m
 2. Adauga un nou camp **Numărul**
 3. Numește-l ceva ca "Numărul de e-mailuri primite de la această persoană"
 
-## Configurare pas cu pas
+## Configurare pas cu pas {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="Demonstrație video" />
 
-### Pasul 1: Configurați Declanșatorul
+### Pasul 1: Configurați Declanșatorul {#step-1-configure-the-trigger}
 
 1. Mergeți la **Fluxuri de lucru** și creați un nou flux de lucru
 2. Selectați **Înregistrarea este creată** ca declanșator
@@ -34,14 +34,14 @@ Acest flux de lucru declanșează de fiecare dată când se primește un nou e-m
 Un participant la mesaj este o combinație între un ID de mesaj și un ID de persoană, creând o înregistrare unică per mesaj. Acest lucru este mai uşor de urmărit decât mesajele direct, deoarece putem accesa câmpul "handle", care conţine adresa de e-mail a expeditorului (sau a destinatarului).
 </Note>
 
-### Pasul 2: Filtrare pe rol
+### Pasul 2: Filtrare pe rol {#step-2-filter-on-role}
 
 1. Adaugă o acțiune **filtru**
 2. Setaţi condiţia: **Rol** este egal cu **FROM**
 
 Acest lucru vă asigură că numărați doar mesajele trimise de această persoană, nu le sunt trimise.
 
-### Pasul 3: Caută toţi participanţii la mesaje cu acelaşi manual
+### Pasul 3: Caută toţi participanţii la mesaje cu acelaşi manual {#step-3-search-all-message-participants-with-same-handle}
 
 1. Adăugați o **acțiune de căutare Records**
 2. Selectați **Participanții la mesaje** ca obiect
@@ -54,7 +54,7 @@ Aceasta găsește toate mesajele de la această adresă de e-mail pentru a obți
 Acțiunea de căutare Înregistrări este limitată la maxim 200 de înregistrări. Cu toate acestea, deoarece utilizaţi doar valoarea `totalCount` (nu înregistrările individuale), acest pas va returna numărul total de e-mailuri trimise de această persoană.
 </Note>
 
-### Pasul 4: Actualizați înregistrarea persoanei cu o acțiune de creare sau actualizare a înregistrării
+### Pasul 4: Actualizați înregistrarea persoanei cu o acțiune de creare sau actualizare a înregistrării {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. Adăugați o acțiune **Creare sau Actualizare Înregistrare**
 2. Selectează **persoane** ca obiect
@@ -63,7 +63,7 @@ Acțiunea de căutare Înregistrări este limitată la maxim 200 de înregistră
 
 Valoarea `totalCount` din acțiunea de căutare Înregistrări reprezintă numărul total de e-mailuri primite de la această persoană.
 
-## Conexe
+## Conexe {#related}
 
 * [Acțiuni flux de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
 * [Creare câmpuri personalizate](/ro/user-guide/data-model/how-tos/customize-your-data-model)

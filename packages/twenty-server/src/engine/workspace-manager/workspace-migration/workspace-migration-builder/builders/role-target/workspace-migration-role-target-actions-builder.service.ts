@@ -44,7 +44,7 @@ export class WorkspaceMigrationRoleTargetActionsBuilderService extends Workspace
       action: {
         type: 'create',
         metadataName: 'roleTarget',
-        flatEntity: flatRoleTargetToValidate,
+        flatEntities: [flatRoleTargetToValidate],
       },
     };
   }

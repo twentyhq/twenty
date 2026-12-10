@@ -1,0 +1,72 @@
+.root[data-full-width] {
+  --card-border-radius: calc(var(--t-border-radius-md) + var(--t-spacing-1));
+
+  background-color: var(--t-background-transparent-lighter);
+  color: inherit;
+  overflow: visible;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-spacing-2);
+  padding: var(--t-spacing-2);
+}
+
+.header {
+  align-items: center;
+  display: flex;
+  gap: var(--t-spacing-2);
+  min-height: var(--t-spacing-6);
+  min-width: 0;
+  padding-inline-start: var(--t-spacing-1);
+}
+
+.icon {
+  color: var(--t-font-color-secondary);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.title {
+  color: var(--t-font-color-primary);
+  flex: 1;
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-medium);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.content {
+  background-color: var(--t-background-primary);
+  border: 1px solid var(--t-border-color-medium);
+  border-radius: calc(var(--card-border-radius) - var(--t-spacing-2));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-spacing-2);
+  min-width: 0;
+  padding: var(--t-spacing-2);
+}
+
+.contentList {
+  gap: 0;
+  padding: 0;
+}
+
+.footer {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--t-spacing-2);
+  justify-content: flex-end;
+  padding-inline-start: var(--t-spacing-1);
+}
+
+.hint {
+  color: var(--t-font-color-tertiary);
+  flex: 1;
+  font-size: var(--t-font-size-sm);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -4,6 +4,7 @@ import { Args, Context, Subscription } from '@nestjs/graphql';
 import { type Request } from 'express';
 import { PermissionFlagType } from 'twenty-shared/constants';
 
+import { workspaceQueryRunnerGraphqlApiExceptionHandler } from 'src/engine/api/graphql/workspace-query-runner/utils/workspace-query-runner-graphql-api-exception-handler.util';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
@@ -51,15 +52,7 @@ export class RecordExportResolver {
     @Args('input') input: CreateRecordExportInput,
     @Context() context: { req: Request },
   ): Promise<AsyncIterableIterator<RecordExportDTO>> {
-    const authContext = getWorkspaceAuthContext();
-    return this.recordExportWorkspaceService.stream({
-      parameters: input,
-      authContext,
-      requestTokenHash:
-        this.recordExportWorkspaceService.getRequestTokenHashOrThrow(
-          context.req,
-        ),
-    });
+    return this.stream({ parameters: input, request: context.req });
   }
 
   @Subscription(() => RecordExportDTO, {
@@ -69,14 +62,26 @@ export class RecordExportResolver {
     @Args('input') input: ExportQueryResultsInput,
     @Context() context: { req: Request },
   ): Promise<AsyncIterableIterator<RecordExportDTO>> {
-    const authContext = getWorkspaceAuthContext();
-    return this.recordExportWorkspaceService.stream({
-      parameters: input,
-      authContext,
-      requestTokenHash:
-        this.recordExportWorkspaceService.getRequestTokenHashOrThrow(
-          context.req,
-        ),
-    });
+    return this.stream({ parameters: input, request: context.req });
+  }
+
+  // The first page is read before the stream starts, so query runner errors surface here
+  private async stream({
+    parameters,
+    request,
+  }: {
+    parameters: CreateRecordExportInput | ExportQueryResultsInput;
+    request: Request;
+  }): Promise<AsyncIterableIterator<RecordExportDTO>> {
+    try {
+      return await this.recordExportWorkspaceService.stream({
+        parameters,
+        authContext: getWorkspaceAuthContext(),
+        requestTokenHash:
+          this.recordExportWorkspaceService.getRequestTokenHashOrThrow(request),
+      });
+    } catch (error) {
+      return workspaceQueryRunnerGraphqlApiExceptionHandler(error);
+    }
   }
 }

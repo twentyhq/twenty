@@ -41,6 +41,8 @@ export const useMetadataErrorHandler = () => {
     skill: t`skill`,
     pageLayout: t`page layout`,
     pageLayoutTab: t`page layout tab`,
+    pageLayoutFilter: t`page layout filter`,
+    pageLayoutFilterBinding: t`page layout filter binding`,
     pageLayoutWidget: t`page layout widget`,
     rowLevelPermissionPredicate: t`row level permission predicate`,
     rowLevelPermissionPredicateGroup: t`row level permission predicate group`,

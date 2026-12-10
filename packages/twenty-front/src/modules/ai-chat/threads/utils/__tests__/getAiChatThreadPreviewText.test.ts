@@ -55,23 +55,32 @@ describe('getAiChatThreadPreviewText', () => {
     ).toBeNull();
   });
 
-  it('reads chat references and markdown as plain text', () => {
+  it('shows the stored text as is', () => {
     expect(
       getText({
         lastMessageSenderWorkspaceMemberId: null,
-        lastMessageText:
-          '## Ready\n- Linked to [[record:company:20202020-a305-41e7-8c72-ba44072a4c58:Airbnb]] **today**',
+        lastMessageText: '2. Renewal for <customer-id> is *due*, see [[ in it',
       }),
-    ).toBe('Ready Linked to Airbnb today');
+    ).toBe('2. Renewal for <customer-id> is *due*, see [[ in it');
   });
 
-  it('keeps replacement patterns in a reference name as written', () => {
+  it('turns mentions left in older previews into names', () => {
     expect(
       getText({
         lastMessageSenderWorkspaceMemberId: null,
         lastMessageText:
-          'Contact [[record:company:a1b2c3d4-e5f6-7890-abcd-ef1234567890:A$&B $$ Co]] next',
+          'Ask [[record:agentChatAssistant:agentChatAssistant:Ada]] to contact [[record:company:a1b2c3d4-e5f6-7890-abcd-ef1234567890:A$&B $$ Co]] next',
       }),
-    ).toBe('Contact A$&B $$ Co next');
+    ).toBe('Ask @Scout to contact A$&B $$ Co next');
+  });
+
+  it('drops a reference cut short at the end of a stored preview', () => {
+    expect(
+      getText({
+        lastMessageSenderWorkspaceMemberId: null,
+        lastMessageText:
+          'Ask [[record:workspaceMember:20202020-0000-4000-8000-000000000001:Jane Austen]] about [[record:company:20202020-0000-4000-8000-0000',
+      }),
+    ).toBe('Ask Jane Austen about');
   });
 });

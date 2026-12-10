@@ -77,6 +77,7 @@ export {
   isLayoutCustomizationModeEnabled,
   isNonEmptyString,
   isSelectAll,
+  nativePageKey,
   none,
   noneDefined,
   noneEquals,
@@ -111,13 +112,22 @@ export type {
 
 export { defineHealthCheck } from '@/sdk/define/logic-functions/define-health-check';
 export { defineLogicFunction } from '@/sdk/define/logic-functions/define-logic-function';
+export { definePermissionsApprovalLogicFunction } from '@/sdk/define/logic-functions/define-permissions-approval-logic-function';
 export { definePostInstallLogicFunction } from '@/sdk/define/logic-functions/define-post-install-logic-function';
 export { definePreInstallLogicFunction } from '@/sdk/define/logic-functions/define-pre-install-logic-function';
 export { defineUninstallLogicFunction } from '@/sdk/define/logic-functions/define-uninstall-logic-function';
 export type {
   InstallHandler,
   InstallPayload,
+  PostInstallHandler,
+  PostInstallPayload,
 } from '@/sdk/define/logic-functions/install-payload-type';
+export type {
+  ApprovedPermissions,
+  ApprovedRecordsPermissions,
+  PermissionsApprovalHandler,
+  PermissionsApprovalPayload,
+} from '@/sdk/define/logic-functions/permissions-approval-payload-type';
 export type {
   UninstallHandler,
   UninstallPayload,
@@ -166,6 +176,9 @@ export type { EventManifest } from 'twenty-shared/application';
 
 export { defineNavigationMenuItem } from '@/sdk/define/navigation-menu-items/define-navigation-menu-item';
 
+export { defineInboxChannel } from '@/sdk/define/inbox-channels/define-inbox-channel';
+export type { InboxChannelManifest } from 'twenty-shared/application';
+
 export { defineObject } from '@/sdk/define/objects/define-object';
 export {
   STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS as STANDARD_OBJECT,
@@ -176,6 +189,7 @@ export type { TwentyRecord } from '@/sdk/define/objects/twenty-record.type';
 export { definePageLayout } from '@/sdk/define/page-layouts/define-page-layout';
 export { definePageLayoutTab } from '@/sdk/define/page-layouts/define-page-layout-tab';
 export { definePageLayoutWidget } from '@/sdk/define/page-layouts/define-page-layout-widget';
+export type { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 export type {
   PageLayoutConfig,
   PageLayoutTabConfig,

@@ -1,7 +1,7 @@
 import {
   TEST_PERSON_1_ID,
   TEST_PERSON_2_ID,
-} from 'test/integration/constants/test-person-ids.constants';
+} from 'test/integration/constants/test-person-ids.constant';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { deleteAllRecords } from 'test/integration/utils/delete-all-records';
 

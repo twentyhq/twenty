@@ -1,9 +1,9 @@
-import { type FrontComponentThread } from '@/types/FrontComponentThread';
+import { type FrontComponentRuntimeThread } from '@/types/FrontComponentRuntimeThread';
 import { type FrontComponentExecutionContext } from 'twenty-sdk/front-component';
 import { useEffect } from 'react';
 
 type FrontComponentUpdateContextEffectProps = {
-  thread: FrontComponentThread;
+  thread: FrontComponentRuntimeThread;
   executionContext: FrontComponentExecutionContext;
   onExecutionContextInitialized: () => void;
 };

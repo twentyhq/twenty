@@ -48,7 +48,7 @@ export class WorkspaceMigrationIndexActionsBuilderService extends WorkspaceEntit
       action: {
         type: 'create',
         metadataName: 'index',
-        flatEntity: flatIndexToValidate,
+        flatEntities: [flatIndexToValidate],
       },
     };
   }

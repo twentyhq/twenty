@@ -33,7 +33,6 @@ export { canAccessThroughAllRecordsOrRlsPermission } from './canAccessThroughAll
 export { canAccessThroughAllRecordsPermission } from './canAccessThroughAllRecordsPermission';
 export { canAccessThroughRlsPermission } from './canAccessThroughRlsPermission';
 export { canRlsRuleAccessOperation } from './canRlsRuleAccessOperation';
-export { isCommandMenuCoreObjectName } from './command-menu-items/isCommandMenuCoreObjectName';
 export { resolveObjectMetadataLabel } from './command-menu-items/resolveObjectMetadataLabel';
 export { safeGetNestedProperty } from './command-menu-items/safeGetNestedProperty';
 export { computeDiffBetweenObjects } from './compute-diff-between-objects';
@@ -65,6 +64,8 @@ export {
   formatRecordExportRow,
 } from './csv/formatRecordExportRow';
 export { formatValueForCSV } from './csv/formatValueForCSV';
+export type { RecordExportFieldMetadata } from './csv/getRecordExportFieldSelections';
+export { getRecordExportFieldSelections } from './csv/getRecordExportFieldSelections';
 export { sanitizeValueForCSVExport } from './csv/sanitizeValueForCSVExport';
 export { convertCurrencyAmountToCurrencyMicros } from './currency/convertCurrencyAmountToCurrencyMicros';
 export { convertCurrencyMicrosToCurrencyAmount } from './currency/convertCurrencyMicrosToCurrencyAmount';
@@ -305,6 +306,7 @@ export { getFieldMetadataFormulaTree } from './formula/getFieldMetadataFormulaTr
 export { getFormulaAggregateCall } from './formula/getFormulaAggregateCall';
 export { getFormulaEvaluationFromBindings } from './formula/getFormulaEvaluationFromBindings';
 export { isFormulaAggregateFunctionName } from './formula/isFormulaAggregateFunctionName';
+export { isFormulaEvaluationWrittenToColumn } from './formula/isFormulaEvaluationWrittenToColumn';
 export { isFormulaFieldMetadata } from './formula/isFormulaFieldMetadata';
 export { isFormulaFieldMetadataType } from './formula/isFormulaFieldMetadataType';
 export { isQueryTimeFormulaFieldMetadata } from './formula/isQueryTimeFormulaFieldMetadata';
@@ -335,6 +337,7 @@ export { getSettingsPath } from './navigation/getSettingsPath';
 export { isBuiltInSectionKey } from './navigation/isBuiltInSectionKey';
 export { isNativePageKey } from './navigation/isNativePageKey';
 export { normalizeViewFieldLabel } from './normalizeViewFieldLabel';
+export { buildPageFilterRecordFilters } from './pageLayout/buildPageFilterRecordFilters';
 export { getPageLayoutWidgetHeightBehavior } from './pageLayout/getPageLayoutWidgetHeightBehavior';
 export { isFrontComponentAvailableInWidgetPicker } from './pageLayout/isFrontComponentAvailableInWidgetPicker';
 export { reindexWidgetsToVerticalListPositions } from './pageLayout/reindexWidgetsToVerticalListPositions';
@@ -503,8 +506,16 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
+export { getDefaultRecordTableWidgetViewFields } from './views/getDefaultRecordTableWidgetViewFields';
+export { getFieldWidgetDisplayModeConfig } from './views/getFieldWidgetDisplayModeConfig';
+export { getFieldWidgetRelationFilterPath } from './views/getFieldWidgetRelationFilterPath';
+export { getRecordTableWidgetIsUIEditable } from './views/getRecordTableWidgetIsUIEditable';
+export type { RecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
+export { getRecordTableWidgetLayout } from './views/getRecordTableWidgetLayout';
 export { getViewLayoutFromViewType } from './views/getViewLayoutFromViewType';
 export { isCurrentRecordViewFilter } from './views/isCurrentRecordViewFilter';
+export { isRecordTableWidgetContentEditingSupported } from './views/isRecordTableWidgetContentEditingSupported';
+export { isRecordTableWidgetViewType } from './views/isRecordTableWidgetViewType';
 export { isViewCompactByDefault } from './views/isViewCompactByDefault';
 export { isWidgetViewType } from './views/isWidgetViewType';
 export { normalizeRecordTableWidgetViewFields } from './views/normalizeRecordTableWidgetViewFields';

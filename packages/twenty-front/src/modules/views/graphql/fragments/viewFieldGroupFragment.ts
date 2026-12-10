@@ -8,6 +8,7 @@ export const VIEW_FIELD_GROUP_FRAGMENT = gql`
     name
     position
     isVisible
+    isCollapsedByDefault
     viewId
     isActive
     createdAt

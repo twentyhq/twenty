@@ -55,6 +55,10 @@ import {
   type WorkspaceDataExportRequestedTrackEvent,
 } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/workspace-data-export/workspace-data-export-requested';
 import {
+  type USER_EMAIL_CHANGED_EVENT,
+  type UserEmailChangedTrackEvent,
+} from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-email-changed';
+import {
   type USER_SIGNUP_EVENT,
   type UserSignupTrackEvent,
 } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-signup';
@@ -85,6 +89,7 @@ export type TrackEventName =
   | typeof OBJECT_RECORD_RESTORED_EVENT
   | typeof OBJECT_RECORD_DESTROYED_EVENT
   | typeof USER_SIGNUP_EVENT
+  | typeof USER_EMAIL_CHANGED_EVENT
   | typeof WORKSPACE_CREATED_EVENT
   | typeof PAYMENT_RECEIVED_EVENT
   | typeof SERVER_ADMIN_ACCESS_CHANGED_EVENT
@@ -98,6 +103,7 @@ export interface TrackEvents {
   [LOGIC_FUNCTION_EXECUTED_EVENT]: LogicFunctionExecutedTrackEvent;
   [WEBHOOK_RESPONSE_EVENT]: WebhookResponseTrackEvent;
   [USER_SIGNUP_EVENT]: UserSignupTrackEvent;
+  [USER_EMAIL_CHANGED_EVENT]: UserEmailChangedTrackEvent;
   [IMPERSONATION_EVENT]: ImpersonationTrackEvent;
   [OBJECT_RECORD_DELETED_EVENT]: ObjectRecordDeletedTrackEvent;
   [OBJECT_RECORD_CREATED_EVENT]: ObjectRecordCreatedTrackEvent;

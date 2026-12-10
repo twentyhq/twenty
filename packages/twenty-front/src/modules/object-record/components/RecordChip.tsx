@@ -1,17 +1,16 @@
 import { getChipLabel } from '@/ui/field/display/utils/getChipLabel';
 import { getLinkToShowPage } from '@/object-metadata/utils/getLinkToShowPage';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { useRecordChipData } from '@/object-record/hooks/useRecordChipData';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
-import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon';
 import { LinkChip } from '@/ui/navigation/link/components/LinkChip/LinkChip';
 import { type TriggerEventType } from '@/ui/navigation/types/TriggerEventType';
 import { type MouseEvent } from 'react';
 import { StandardObjectNameSingular, OpenRecordIn } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Chip, type ChipSize } from 'twenty-ui/primitives/data-display';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type RecordChipProps = {
   objectNameSingular: string;
@@ -77,14 +76,7 @@ export const RecordChip = ({
         maxWidth={maxWidth}
         variant="plain"
         startElement={
-          isIconHidden ? null : (
-            <AvatarOrIcon
-              name={recordChipData.name}
-              colorSeed={record.id}
-              shape={recordChipData.avatarShape}
-              src={getAbsoluteImageUrl(recordChipData.avatarUrl ?? '')}
-            />
-          )
+          isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
         }
       >
         {isLabelHidden ? undefined : content}
@@ -99,14 +91,7 @@ export const RecordChip = ({
       weight={isBold ? 'medium' : 'regular'}
       aria-label={isLabelHidden ? label : undefined}
       startElement={
-        isIconHidden ? null : (
-          <AvatarOrIcon
-            name={recordChipData.name}
-            colorSeed={record.id}
-            shape={recordChipData.avatarShape}
-            src={getAbsoluteImageUrl(recordChipData.avatarUrl ?? '')}
-          />
-        )
+        isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
       }
       variant={variant === 'ghost' ? 'plain' : (variant ?? 'soft')}
       clickable={variant !== 'ghost'}

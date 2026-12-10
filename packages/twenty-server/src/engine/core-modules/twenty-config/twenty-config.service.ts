@@ -246,11 +246,9 @@ export class TwentyConfigService {
 
   private maskSensitiveValue<T extends keyof ConfigVariables>(
     key: T,
-    // oxlint-disable-next-line typescript/no-explicit-any
-    value: any,
+    value: NonNullable<ConfigVariables[keyof ConfigVariables]>,
     metadata: ConfigVariablesMetadataOptions,
-    // oxlint-disable-next-line typescript/no-explicit-any
-  ): any {
+  ): NonNullable<ConfigVariables[keyof ConfigVariables]> {
     if (key in CONFIG_VARIABLES_MASKING_CONFIG) {
       if (!isString(value)) {
         return value;

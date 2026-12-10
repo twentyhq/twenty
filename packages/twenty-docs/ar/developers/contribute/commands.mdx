@@ -5,11 +5,11 @@ description: أوامر مفيدة لتطوير Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يمكن تشغيل الأوامر من جذر المستودع باستخدام `npx nx`. استخدم `npx nx run {project}:{command}` للاستهداف الصريح.
 
-## بدء التطبيق
+## بدء التطبيق {#starting-the-app}
 
 ```bash
 npx nx start twenty-front          # Frontend dev server (http://localhost:3001)
@@ -17,7 +17,7 @@ npx nx start twenty-server         # Backend server (http://localhost:3000)
 npx nx run twenty-server:worker    # Background worker
 ```
 
-## قاعدة البيانات
+## قاعدة البيانات {#database}
 
 ```bash
 npx nx database:reset twenty-server                          # Reset and seed database
@@ -25,7 +25,7 @@ npx nx run twenty-server:database:migrate:prod               # Run migrations
 npx nx run twenty-server:database:migrate:generate --name <name> --type <fast|slow>  # Generate a migration
 ```
 
-## فحص الشيفرة
+## فحص الشيفرة {#linting}
 
 ```bash
 npx nx lint:diff-with-main twenty-front    # Lint changed files (fastest)
@@ -33,14 +33,14 @@ npx nx lint:diff-with-main twenty-server
 npx nx lint twenty-front --configuration=fix  # Auto-fix
 ```
 
-## التحقق من الأنواع
+## التحقق من الأنواع {#type-checking}
 
 ```bash
 npx nx typecheck twenty-front
 npx nx typecheck twenty-server
 ```
 
-## الاختبار
+## الاختبار {#testing}
 
 ```bash
 # Frontend
@@ -57,21 +57,21 @@ npx nx run twenty-server:test:integration:with-db-reset  # Integration with DB r
 npx jest path/to/test.test.ts --config=packages/{project}/jest.config.mjs
 ```
 
-## جراف كيو إل
+## جراف كيو إل {#graphql}
 
 ```bash
 npx nx run twenty-front:graphql:generate                        # Regenerate types
 npx nx run twenty-front:graphql:generate --configuration=metadata  # Metadata schema
 ```
 
-## الترجمات
+## الترجمات {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract   # Extract strings
 npx nx run twenty-front:lingui:compile   # Compile translations
 ```
 
-## البناء
+## البناء {#build}
 
 ```bash
 npx nx build twenty-shared   # Must be built first

@@ -5,7 +5,7 @@ description: Încărcați ambele palete Twenty UI și comutați schema de culori
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Încărcați ambele foi de stil ale temei atunci când aplicația dvs. poate comuta între scheme. `ThemeProvider` selectează o paletă aplicând clasa `light` sau `dark`.
 
@@ -34,7 +34,7 @@ export const App = () => {
 
 Furnizorul acceptă o schemă explicită. Aplicația dvs. gestionează persistența preferințelor și orice procesare a preferințelor de sistem. Dacă redați pe server, utilizați aceeași schemă inițială pe server și pe client pentru a evita o neconcordanță inițială a paletei.
 
-## Combinați palete
+## Combinați palete {#mix-palettes}
 
 Setați `applyToRoot={false}` pe un furnizor imbricat pentru a oferi unui subarbore o paletă diferită. Ambele foi de stil trebuie încărcate:
 

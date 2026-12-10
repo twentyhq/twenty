@@ -6,10 +6,15 @@ import { useFieldsWidgetGroups } from '@/page-layout/widgets/fields/hooks/useFie
 import { type FieldsWidgetDisplayMode } from '@/page-layout/widgets/fields/types/FieldsWidgetDisplayMode';
 import { type FieldsWidgetGroup } from '@/page-layout/widgets/fields/types/FieldsWidgetGroup';
 import { filterDraftGroupsForDisplay } from '@/page-layout/widgets/fields/utils/filterDraftGroupsForDisplay';
+import { filterFieldsWidgetGroupsByConditionalAvailability } from '@/page-layout/widgets/fields/utils/filterFieldsWidgetGroupsByConditionalAvailability';
+import { useWidgetVisibilityContext } from '@/page-layout/hooks/useWidgetVisibilityContext';
+import { useWidgetVisibilityFields } from '@/page-layout/hooks/useWidgetVisibilityFields';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type UseFieldsWidgetGroupsForDisplayParams = {
   widgetId: string;
@@ -42,6 +47,12 @@ export const useFieldsWidgetGroupsForDisplay = ({
     viewId,
     objectNameSingular,
   });
+
+  const isConditionalAvailabilityEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
+  );
+  const widgetVisibilityContext = useWidgetVisibilityContext();
+  const widgetVisibilityFields = useWidgetVisibilityFields();
 
   const draftGroupsForWidget = fieldsWidgetGroupsDraft[widgetId];
   const draftEditorMode = fieldsWidgetEditorModeDraft[widgetId];
@@ -77,6 +88,7 @@ export const useFieldsWidgetGroupsForDisplay = ({
           name: t`General`,
           position: 0,
           isVisible: true,
+          isCollapsedByDefault: false,
           fields: visibleFields,
         },
       ];
@@ -86,9 +98,20 @@ export const useFieldsWidgetGroupsForDisplay = ({
       return filterDraftGroupsForDisplay(draftGroupsForWidget);
     }
 
-    return viewGroups.groups;
+    if (isPageLayoutInEditMode || !isConditionalAvailabilityEnabled) {
+      return viewGroups.groups;
+    }
+
+    return filterFieldsWidgetGroupsByConditionalAvailability({
+      groups: viewGroups.groups,
+      context: widgetVisibilityContext,
+      fields: widgetVisibilityFields,
+    });
   }, [
     isPageLayoutInEditMode,
+    isConditionalAvailabilityEnabled,
+    widgetVisibilityContext,
+    widgetVisibilityFields,
     draftEditorMode,
     hasDraftGroups,
     hasDraftUngroupedFields,

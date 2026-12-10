@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { RecordAccessGroupDeferredPlanExecutorService } from 'src/engine/permissions/internal/access-group/services/record-access-group-deferred-plan-executor.service';
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
+import { type DeferredWorkspaceOperationOutcome } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-outcome.type';
 import { type DeferredWorkspaceOperationExecutionArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-execution-args.type';
 import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 
@@ -21,9 +22,11 @@ export class ComputeRecordAccessGroupIdsDeferredOperationHandlerService implemen
     workspaceId,
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_recordAccessGroupIds'>
-  >): Promise<void> {
+  >): Promise<DeferredWorkspaceOperationOutcome> {
     await this.recordAccessGroupDeferredPlanExecutorService.executePlan(
       workspaceId,
     );
+
+    return 'completed';
   }
 }

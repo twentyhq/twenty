@@ -6,6 +6,7 @@ export type ViewFieldGroup = {
   position: number;
   isActive: boolean;
   isVisible: boolean;
+  isCollapsedByDefault: boolean;
   viewId: string;
   viewFields: ViewField[];
 };

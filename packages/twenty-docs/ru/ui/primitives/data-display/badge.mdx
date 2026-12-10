@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import BadgeReference from '/snippets/ui/generated/data-display/badge.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `Badge` отображает компактную встроенную информацию, включая короткие метки и количества. Используйте [Tag](/ru/ui/primitives/data-display/tag) для категорий, [Chip](/ru/ui/primitives/data-display/chip) для компактных элементов управления или [Status](/ru/ui/primitives/data-display/status) для именованного состояния с индикатором.
 
 <StoryEmbed storyId="ui-data-display-badge--display" title="Пример Badge" height={90} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -25,7 +25,7 @@ export const PreviewLabel = () => <Badge>Preview</Badge>;
 
 Передавайте текст, числа или узлы в качестве дочерних элементов. Badge отображает предоставленное вами содержимое и не добавляет форматирование количества или правила видимости. Элементом по умолчанию является неинтерактивный `span`.
 
-## С иконкой
+## С иконкой {#with-an-icon}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -41,7 +41,7 @@ export const AttachmentLabel = () => (
 
 Иконки являются обычными дочерними узлами. Задайте для декоративных иконок `aria-hidden` и оставьте видимую метку, поясняющую содержимое.
 
-## Внешний вид
+## Внешний вид {#appearance}
 
 <StoryEmbed storyId="ui-data-display-badge--catalog" title="Размеры и формы бейджей" height={200} />
 
@@ -74,7 +74,7 @@ export const BadgeAppearances = () => (
 
 <StoryEmbed storyId="ui-data-display-badge--accent" title="Мягкие акцентные бейджи в светлой и тёмной темах" height={140} />
 
-## Количество и видимость
+## Количество и видимость {#counts-and-visibility}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -98,7 +98,7 @@ export const InboxButton = ({ count }: InboxButtonProps) => (
 
 Ваше приложение отвечает за форматирование чисел, сокращения, ограничение значений, видимость нуля и переведенные метки. Если компактное количество является декоративным, укажите его полное значение в доступном имени окружающего элемента управления. Автономный Badge может использовать нативные атрибуты доступности, включая `aria-label` или `aria-labelledby`.
 
-## Нативная композиция
+## Нативная композиция {#native-composition}
 
 ```tsx
 import { useRef } from 'react';
@@ -130,7 +130,7 @@ export const ReleaseLink = () => (
 
 Отрисованный Button отвечает за поведение навигации и семантику ссылки. Badge сохраняет свое представительное поведение по умолчанию и не определяет интерактивность на основе содержимого.
 
-## Свойства
+## Свойства {#props}
 
 Типы и значения по умолчанию генерируются из публичного типа `BadgeProps`. Также поддерживаются нативные атрибуты и обработчики событий.
 

@@ -1,7 +1,6 @@
-import { ToolCategory } from 'twenty-shared/ai';
+import { EXECUTE_TOOL_TOOL_NAME, ToolCategory } from 'twenty-shared/ai';
 import { assertUnreachable } from 'twenty-shared/utils';
 
-import { EXECUTE_TOOL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 import { LEARN_TOOLS_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 
@@ -25,12 +24,16 @@ const getCategoryLabel = (category: ToolCategory): string => {
       return 'Logic Functions (custom tools)';
     case ToolCategory.NAVIGATION_MENU_ITEM:
       return 'Navigation Menu Item Tools (sidebar entries, folders, and user favorites)';
+    case ToolCategory.INBOX_CHANNEL:
+      return 'Inbox Channel Tools (channels of the AI chat inbox and the roles they are open to)';
     case ToolCategory.WEBHOOK:
       return 'Webhook Tools (outgoing webhooks)';
     case ToolCategory.ROLE:
-      return 'Role Tools (manage roles and permissions)';
+      return 'Roles & Permissions Tools (roles, object, field and row-level permissions)';
     case ToolCategory.AGENT:
       return 'Agent Tools (create/manage AI agents and their triggers)';
+    case ToolCategory.SKILL:
+      return 'Skill Tools (read and edit the instructions agents load with load_skills)';
     case ToolCategory.MCP:
       return 'MCP Server Tools (external tools, grouped by server)';
     default:

@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## React
 
-### Solo componenti funzionali
+### Solo componenti funzionali {#functional-components-only}
 
 Usa sempre componenti funzionali TSX con export nominati.
 
@@ -36,7 +36,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-### Niente spread di una singola variabile nelle props
+### Niente spread di una singola variabile nelle props {#no-single-variable-prop-spreading}
 
 ```tsx
 // ❌ Bad
@@ -46,9 +46,9 @@ const MyComponent = (props: MyComponentProps) => <Other {...props} />;
 const MyComponent = ({ prop1, prop2 }: MyComponentProps) => <Other {...{ prop1, prop2 }} />;
 ```
 
-## Gestione dello stato
+## Gestione dello stato {#state-management}
 
-### Atomi Jotai per lo stato globale
+### Atomi Jotai per lo stato globale {#jotai-atoms-for-global-state}
 
 ```tsx
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
@@ -64,7 +64,7 @@ export const myAtomState = createAtomState<string>({
 * Non usare `useRef` per lo stato — usa `useState` o gli atomi
 * Usa famiglie di atomi e selettori per le liste
 
-### Evita i re-render inutili
+### Evita i re-render inutili {#avoid-unnecessary-re-renders}
 
 * Estrai `useEffect` e il recupero dei dati in componenti sidecar fratelli
 * Preferisci i gestori di eventi (`handleClick`, `handleChange`) a `useEffect`
@@ -111,7 +111,7 @@ const value = process.env.MY_VALUE ?? 'default';
 onClick?.();
 ```
 
-## Denominazione
+## Denominazione {#naming}
 
 * **Variabili**: camelCase, descrittive (`email` non `value`, `fieldMetadata` non `fm`)
 * **Costanti**: SCREAMING_SNAKE_CASE
@@ -121,7 +121,7 @@ onClick?.();
 * **Props dei componenti**: metti come prefisso il nome del componente (`ButtonProps`)
 * **Componenti styled**: metti come prefisso `Styled` (`StyledTitle`)
 
-## Stile
+## Stile {#styling}
 
 Usa i componenti styled di [Linaria](https://github.com/callstack/linaria). Usa i valori del tema — evita `px`, `rem` o colori hardcoded.
 
@@ -144,7 +144,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## Importazioni
+## Importazioni {#imports}
 
 Usa gli alias invece dei percorsi relativi:
 
@@ -157,7 +157,7 @@ import { Foo } from '~/testing/decorators/Foo';
 import { Bar } from '@/bar/components/Bar';
 ```
 
-## Struttura delle cartelle
+## Struttura delle cartelle {#folder-structure}
 
 ```
 front

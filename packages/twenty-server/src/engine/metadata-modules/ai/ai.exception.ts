@@ -28,6 +28,7 @@ export enum AiExceptionCode {
   CHAT_CHANNEL_NOT_EMPTY = 'CHAT_CHANNEL_NOT_EMPTY',
   CHAT_CHANNEL_BUSY = 'CHAT_CHANNEL_BUSY',
   CHAT_CHANNEL_IS_STANDARD = 'CHAT_CHANNEL_IS_STANDARD',
+  CHAT_CHANNEL_IS_FROM_APPLICATION = 'CHAT_CHANNEL_IS_FROM_APPLICATION',
   INVALID_CHAT_CHANNEL_NAME = 'INVALID_CHAT_CHANNEL_NAME',
   INVALID_CHAT_CHANNEL_ROLE = 'INVALID_CHAT_CHANNEL_ROLE',
   INVALID_CHAT_CHANNEL_DESTINATION = 'INVALID_CHAT_CHANNEL_DESTINATION',
@@ -99,6 +100,8 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`This channel is being changed. Try again in a moment.`;
     case AiExceptionCode.CHAT_CHANNEL_IS_STANDARD:
       return msg`Standard channels cannot be deleted.`;
+    case AiExceptionCode.CHAT_CHANNEL_IS_FROM_APPLICATION:
+      return msg`This channel comes with an app. Remove it from the app, or uninstall the app, to delete it.`;
     case AiExceptionCode.INVALID_CHAT_CHANNEL_NAME:
       return msg`A channel needs a name.`;
     case AiExceptionCode.INVALID_CHAT_CHANNEL_ROLE:

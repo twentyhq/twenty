@@ -1,6 +1,6 @@
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { useCurrentCommandMenuContextApi } from '@/command-menu-item/hooks/useCurrentCommandMenuContextApi';
-import { doesCommandMenuItemMatchCoreObjectName } from '@/command-menu-item/utils/doesCommandMenuItemMatchCoreObjectName';
+import { doesCommandMenuItemMatchNativePageKey } from '@/command-menu-item/utils/doesCommandMenuItemMatchNativePageKey';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
 import { doesCommandMenuItemMatchObjectContext } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectContext';
@@ -30,8 +30,8 @@ export const useEditableCommandMenuItems = () => {
         doesCommandMenuItemMatchObjectContext(currentObjectMetadataItemId),
       )
       .filter(
-        doesCommandMenuItemMatchCoreObjectName(
-          commandMenuContextApi.coreObjectName,
+        doesCommandMenuItemMatchNativePageKey(
+          commandMenuContextApi.nativePageKey,
         ),
       )
       .filter(doesCommandMenuItemMatchPageType(commandMenuContextApi.pageType))

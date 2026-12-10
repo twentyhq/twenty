@@ -15,6 +15,7 @@ import { useDeleteInboxChannel } from '@/inbox/hooks/useDeleteInboxChannel';
 import { useIsInboxShowingDirectMessage } from '@/inbox/hooks/useIsInboxShowingDirectMessage';
 import { useUpdateInboxChannel } from '@/inbox/hooks/useUpdateInboxChannel';
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
+import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
 import { type InboxChannelSummary } from '@/inbox/types/InboxChannelSummary';
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -38,6 +39,7 @@ const stopPropagation = (event: MouseEvent) => event.stopPropagation();
 type NavigationDrawerInboxChannelItemProps = {
   channel: AiChatChannel;
   summary: InboxChannelSummary | undefined;
+  attention: InboxAttentionCount | undefined;
   destinationChannels: AiChatChannel[];
   canManage: boolean;
 };
@@ -45,6 +47,7 @@ type NavigationDrawerInboxChannelItemProps = {
 export const NavigationDrawerInboxChannelItem = ({
   channel,
   summary,
+  attention,
   destinationChannels,
   canManage,
 }: NavigationDrawerInboxChannelItemProps) => {
@@ -143,6 +146,7 @@ export const NavigationDrawerInboxChannelItem = ({
       <NavigationDrawerInboxChannelNavigation
         channel={channel}
         summary={summary}
+        attention={attention}
         icon={icon}
         channelView={inboxSelectedChannelView}
         isActive={

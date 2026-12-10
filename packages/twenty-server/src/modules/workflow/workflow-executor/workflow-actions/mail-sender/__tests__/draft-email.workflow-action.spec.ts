@@ -72,9 +72,10 @@ describe('DraftEmailWorkflowAction', () => {
         {
           provide: WorkflowExecutionContextService,
           useValue: {
-            getExecutionContext: jest
-              .fn()
-              .mockResolvedValue({ authContext: { type: 'application' } }),
+            getExecutionContext: jest.fn().mockResolvedValue({
+              authContext: { type: 'application' },
+              application: { id: 'application-id' },
+            }),
           },
         },
         {

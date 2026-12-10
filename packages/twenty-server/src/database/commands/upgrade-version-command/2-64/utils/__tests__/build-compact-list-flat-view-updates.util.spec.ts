@@ -87,7 +87,6 @@ describe('buildCompactListFlatViewUpdates', () => {
           type: ViewType.LIST,
           isCompact: true,
         }),
-        buildFlatView({ universalIdentifier: 'inbox', type: ViewType.INBOX }),
         buildFlatView({ universalIdentifier: 'kanban', type: ViewType.KANBAN }),
         buildFlatView({ universalIdentifier: 'table', type: ViewType.TABLE }),
         buildFlatView({

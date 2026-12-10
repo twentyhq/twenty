@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import JsonTreeReference from '/snippets/ui/generated/components/data-display/json-tree.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `JsonTree` afișează fie o `value` JSON, fie o matrice de `entries` denumite. Furnizați toate etichetele pentru valori goale și extindere/restrângere, astfel încât aplicația dvs. să controleze textul.
 
 <StoryEmbed storyId="ui-jsonvisualizer-jsontree--display" title="Detalii extensibile ale înregistrării" height={320} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { JsonTree } from 'twenty-ui/components/data-display';
@@ -38,7 +38,7 @@ Fiecare intrare are un `id`, o `label` și o `value` JSON. Utilizați intrări a
 
 Când este furnizat `onNodeValueClick`, valorile sunt butoane native denumite după textul lor afișat. Tab mută focalizarea la o valoare; Enter, Spațiu sau un clic cu un dispozitiv de indicare o activează. Fără callback, valorile rămân text neinteractiv. Butoanele pentru valori nu trimit formularele care le conțin.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <JsonTreeReference />
 

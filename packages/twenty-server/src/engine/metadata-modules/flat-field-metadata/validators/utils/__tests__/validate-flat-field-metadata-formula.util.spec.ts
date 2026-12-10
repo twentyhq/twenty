@@ -95,7 +95,7 @@ const validate = (
     validateFormulaArguments.pendingUniversalFlatFieldMetadataMaps
       ?.byUniversalIdentifier ?? {},
   ).filter(isDefined);
-  const { formula } = setFormulaFieldTrees({
+  const formulaTranspilationResult = setFormulaFieldTrees({
     universalFlatFieldMetadata: {
       ...validateFormulaArguments.flatFieldMetadataToValidate,
       universalSettings: null,
@@ -132,12 +132,16 @@ const validate = (
     existingFormula: validateFormulaArguments.existingFormula,
   });
 
+  if (formulaTranspilationResult.status === 'fail') {
+    return toMessages(formulaTranspilationResult.errors);
+  }
+
   return toMessages(
     validateFlatFieldMetadataFormula({
       ...validateFormulaArguments,
       flatFieldMetadataToValidate: {
         ...validateFormulaArguments.flatFieldMetadataToValidate,
-        formula,
+        formula: formulaTranspilationResult.result.formula,
       },
     }),
   );
@@ -380,15 +384,6 @@ describe('validateFlatFieldMetadataFormula', () => {
         },
       }),
     ).toEqual([{ message }]);
-  });
-
-  it('should refuse a formula that compiles but was left as text', () => {
-    expect(validateAsWritten({ flatFieldMetadataToValidate: {} })).toEqual([
-      {
-        message:
-          'Invalid formula: it could not be compiled together with the formulas it reads',
-      },
-    ]);
   });
 
   it('should let an unchanged formula left as text through, so other properties stay editable', () => {

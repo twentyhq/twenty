@@ -1,5 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import {
+  IconChevronDown,
+  IconChevronUp,
   IconDotsVertical,
   IconNewSection,
   IconPencil,
@@ -15,6 +17,9 @@ import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/Gene
 
 type FieldsConfigurationGroupDropdownProps = {
   groupId: string;
+  canCollapseByDefault: boolean;
+  isCollapsedByDefault: boolean;
+  onToggleCollapsedByDefault: () => void;
   onStartRename: () => void;
   onDelete: () => void;
   onAddGroup?: () => void;
@@ -22,6 +27,9 @@ type FieldsConfigurationGroupDropdownProps = {
 
 export const FieldsConfigurationGroupDropdown = ({
   groupId,
+  canCollapseByDefault,
+  isCollapsedByDefault,
+  onToggleCollapsedByDefault,
   onStartRename,
   onDelete,
   onAddGroup,
@@ -39,21 +47,33 @@ export const FieldsConfigurationGroupDropdown = ({
           </LightIconButton>
         }
       />
-      <DropdownContent width={GenericDropdownContentWidth.Narrow}>
+      <DropdownContent width={GenericDropdownContentWidth.Medium}>
         <Dropdown.Section>
           <Dropdown.ActionItem
             startIcon={<IconPencil />}
             onClick={onStartRename}
           >{t`Rename`}</Dropdown.ActionItem>
+          {canCollapseByDefault && (
+            <Dropdown.ActionItem
+              startIcon={
+                isCollapsedByDefault ? <IconChevronDown /> : <IconChevronUp />
+              }
+              onClick={onToggleCollapsedByDefault}
+            >
+              {isCollapsedByDefault
+                ? t`Expand by default`
+                : t`Collapse by default`}
+            </Dropdown.ActionItem>
+          )}
+          <Dropdown.ActionItem
+            startIcon={<IconNewSection />}
+            onClick={() => onAddGroup?.()}
+          >{t`Add a Group`}</Dropdown.ActionItem>
           <Dropdown.ActionItem
             startIcon={<IconTrash />}
             onClick={onDelete}
             color="danger"
           >{t`Delete`}</Dropdown.ActionItem>
-          <Dropdown.ActionItem
-            startIcon={<IconNewSection />}
-            onClick={() => onAddGroup?.()}
-          >{t`Add a Group`}</Dropdown.ActionItem>
         </Dropdown.Section>
       </DropdownContent>
     </DropdownRoot>

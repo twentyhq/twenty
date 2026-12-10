@@ -5,7 +5,7 @@ description: Distribuisci file statici — immagini, icone, font — insieme all
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 La cartella `public/` alla radice della tua app contiene file statici — immagini, icone, font o qualsiasi altro asset di cui la tua app ha bisogno a runtime. Questi file sono inclusi automaticamente nelle build, sincronizzati durante la modalità di sviluppo e caricati sul server.
 
@@ -18,7 +18,7 @@ I file posizionati in `public/` sono:
 * **Sincronizzati automaticamente in modalità dev** — quando aggiungi, aggiorni o elimini un file in `public/`, viene sincronizzato automaticamente con il server. Nessun riavvio necessario.
 * **Inclusi nelle build** — `twenty app build` raggruppa tutti gli asset pubblici nell'output di distribuzione.
 
-## Accedere agli asset pubblici con `getPublicAssetUrl`
+## Accedere agli asset pubblici con `getPublicAssetUrl` {#accessing-public-assets-with-getpublicasseturl}
 
 Usa l'helper `getPublicAssetUrl` da `twenty-sdk` per ottenere l'URL completo di un file nella tua directory `public/`. Funziona sia nelle funzioni logiche che nei componenti front-end.
 

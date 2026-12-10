@@ -17,6 +17,7 @@ import { useCurrentUserWorkspaceTwoFactorAuthentication } from '@/settings/two-f
 import { useTwoFactorVerificationForSettings } from '@/settings/two-factor-authentication/hooks/useTwoFactorVerificationForSettings';
 import { extractSecretFromOtpUri } from '@/settings/two-factor-authentication/utils/extractSecretFromOtpUri';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
+import { SETTINGS_PROFILE_PAGE } from '@/settings/profile/constants/SettingsProfilePage';
 import { SettingsPath } from 'twenty-shared/types';
 import {
   getSettingsPath,
@@ -123,7 +124,7 @@ export const SettingsTwoFactorAuthenticationMethod = () => {
             href: getSettingsPath(SettingsPath.ProfilePage),
           },
           {
-            children: <Trans>Profile</Trans>,
+            children: t(SETTINGS_PROFILE_PAGE.label),
             href: getSettingsPath(SettingsPath.ProfilePage),
           },
           {

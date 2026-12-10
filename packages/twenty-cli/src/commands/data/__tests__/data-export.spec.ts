@@ -32,11 +32,63 @@ vi.mock('node:fs/promises', async (importOriginal) => {
 const EXPORT_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const CSV = '\uFEFFId,Name\nrecord-1,Acme\n';
 const DOWNLOAD_PATH = `/file/record-export/${EXPORT_ID}?token=private.signed.token`;
+const field = ({
+  name,
+  ...overrides
+}: {
+  name: string;
+  type: string;
+  [property: string]: unknown;
+}) => ({
+  id: `field-${name}`,
+  universalIdentifier: `field-${name}`,
+  morphId: null,
+  name,
+  isActive: true,
+  isSystem: false,
+  settings: null,
+  ...overrides,
+});
+const MANY_TO_ONE = { relationType: 'MANY_TO_ONE' };
+const morphFields = ({
+  morphId,
+  members,
+}: {
+  morphId: string;
+  members: { name: string; isActive?: boolean }[];
+}) =>
+  members.map((member) =>
+    field({
+      ...member,
+      type: 'MORPH_RELATION',
+      morphId: `field-${morphId}`,
+      settings: MANY_TO_ONE,
+    }),
+  );
 const fields = [
-  { id: 'field-name', name: 'name', isActive: true, isSystem: false },
-  { id: 'field-employees', name: 'employees', isActive: true, isSystem: false },
-  { id: 'field-position', name: 'position', isActive: true, isSystem: true },
-  { id: 'field-inactive', name: 'inactive', isActive: false, isSystem: false },
+  field({ name: 'name', type: 'TEXT' }),
+  field({ name: 'employees', type: 'NUMBER' }),
+  field({ name: 'domainName', type: 'LINKS' }),
+  field({ name: 'accountOwner', type: 'RELATION', settings: MANY_TO_ONE }),
+  field({
+    name: 'people',
+    type: 'RELATION',
+    settings: { relationType: 'ONE_TO_MANY' },
+  }),
+  ...morphFields({
+    morphId: 'target',
+    members: [
+      { name: 'target' },
+      { name: 'targetPerson' },
+      { name: 'targetOpportunity', isActive: false },
+    ],
+  }),
+  ...morphFields({
+    morphId: 'contact',
+    members: [{ name: 'contact' }, { name: 'recipientPerson' }],
+  }),
+  field({ name: 'position', type: 'POSITION', isSystem: true }),
+  field({ name: 'inactive', type: 'TEXT', isActive: false }),
 ];
 const next = (data: unknown) =>
   `event: next\ndata: ${JSON.stringify(data)}\n\n`;
@@ -94,7 +146,7 @@ const server = await startTestServer((request, response) => {
     return;
   }
   const { query } = JSON.parse(request.body);
-  if (query.includes('subscription ExportRecords')) {
+  if (query.includes('subscription ExportQueryResults')) {
     response.writeHead(200, { 'content-type': 'text/event-stream' });
     if (isDefined(subscriptionError)) {
       response.end(
@@ -109,7 +161,7 @@ const server = await startTestServer((request, response) => {
     response.write(
       next({
         data: {
-          exportRecords: {
+          exportQueryResults: {
             id: EXPORT_ID,
             filename: 'company.csv',
             progress: 20,
@@ -131,7 +183,7 @@ const server = await startTestServer((request, response) => {
       response.write(
         next({
           data: {
-            exportRecords: {
+            exportQueryResults: {
               id: EXPORT_ID,
               filename: 'company.csv',
               progress: isDefined(exportError) ? 20 : 100,
@@ -230,15 +282,17 @@ describe('twenty data export', () => {
     });
     expect(await readFile(outputPath, 'utf8')).toBe(CSV);
     const subscription = server.requests.find((request) =>
-      request.body.includes('subscription ExportRecords'),
+      request.body.includes('subscription ExportQueryResults'),
     )!;
     expect(JSON.parse(subscription.body).variables.input).toEqual({
-      objectMetadataId: 'company-object',
-      fieldMetadataIds: ['field-name', 'field-employees'],
-      filter: {
-        and: [{ employees: { gte: '5000' } }, { name: { neq: 'Other' } }],
+      query:
+        'query ExportRecords($filter: CompanyFilterInput, $orderBy: [CompanyOrderByInput]) { companies(filter: $filter, orderBy: $orderBy) { edges { node { id name employees } } } }',
+      variables: {
+        filter: {
+          and: [{ employees: { gte: '5000' } }, { name: { neq: 'Other' } }],
+        },
+        orderBy: [{ employees: 'DescNullsLast' }, { id: 'AscNullsLast' }],
       },
-      orderBy: [{ employees: 'DescNullsLast' }, { id: 'AscNullsLast' }],
     });
     expect(server.requests.at(-1)).toMatchObject({
       method: 'GET',
@@ -295,7 +349,7 @@ describe('twenty data export', () => {
     expect(result.exitCode).toBe(0);
     expect(await readFile(outputPath, 'utf8')).toBe(CSV);
     const subscription = server.requests.find((request) =>
-      request.body.includes('subscription ExportRecords'),
+      request.body.includes('subscription ExportQueryResults'),
     );
     expect(subscription?.headers.authorization).toBe(`Bearer ${accessToken}`);
     expect(server.requests.at(-1)).toMatchObject({
@@ -321,11 +375,38 @@ describe('twenty data export', () => {
     ]);
     expect(events[1].data).toEqual({ id: EXPORT_ID, progress: 20 });
     const subscription = server.requests.find((request) =>
-      request.body.includes('subscription ExportRecords'),
+      request.body.includes('subscription ExportQueryResults'),
     )!;
-    expect(
-      JSON.parse(subscription.body).variables.input.fieldMetadataIds,
-    ).toEqual(['field-employees', 'field-name']);
+    expect(JSON.parse(subscription.body).variables.input.query).toContain(
+      '{ node { id accountOwnerId recipientPersonId domainName { primaryLinkLabel primaryLinkUrl secondaryLinks } employees name targetPersonId } }',
+    );
+  });
+
+  it.each([
+    [
+      'a morph target field through its active targets',
+      'targetPerson',
+      '{ node { id targetPersonId } }',
+    ],
+    [
+      'a morph head renamed after its targets were created, through their own names',
+      'contact',
+      '{ node { id recipientPersonId } }',
+    ],
+    [
+      'only the id when every field is a one-to-many relation',
+      'people',
+      '{ node { id } }',
+    ],
+  ])('exports %s', async (_, fieldNames, expectedNode) => {
+    const result = await run('--fields', fieldNames, '--format', 'json');
+    expect(result.exitCode).toBe(0);
+    const subscription = server.requests.find((request) =>
+      request.body.includes('subscription ExportQueryResults'),
+    )!;
+    expect(JSON.parse(subscription.body).variables.input.query).toContain(
+      expectedNode,
+    );
   });
 
   it('prints a human success message only after saving the CSV', async () => {

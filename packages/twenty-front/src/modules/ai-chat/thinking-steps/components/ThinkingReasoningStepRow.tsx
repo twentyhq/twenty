@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ReasoningUIPart } from 'ai';
 import { IconCpu, ThinkingOrbitLoaderIcon } from 'twenty-ui/icon';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { LazyMarkdownRenderer } from '@/ai-chat/message-content/components/LazyMarkdownRenderer';
 import { StyledParagraph } from '@/ai-chat/message-content/components/LazyMarkdownRendererStyledComponents';
@@ -28,17 +28,27 @@ type ThinkingReasoningStepRowProps = {
 export const ThinkingReasoningStepRow = ({
   isActive,
   part,
-}: ThinkingReasoningStepRowProps) => (
-  <ThinkingStepRowLayout
-    icon={isActive ? <ThinkingOrbitLoaderIcon /> : <IconCpu size={14} />}
-    label={getReasoningStepLabel({ text: part.text, isActive })}
-    isActive={isActive}
-    details={
-      isNonEmptyString(part.text.trim()) ? (
-        <StyledReasoningText>
-          <LazyMarkdownRenderer text={part.text} />
-        </StyledReasoningText>
-      ) : undefined
-    }
-  />
-);
+}: ThinkingReasoningStepRowProps) => {
+  const theme = useTheme();
+
+  return (
+    <ThinkingStepRowLayout
+      icon={
+        isActive ? (
+          <ThinkingOrbitLoaderIcon size={theme.icon.size.sm} />
+        ) : (
+          <IconCpu size={theme.icon.size.sm} />
+        )
+      }
+      label={getReasoningStepLabel({ text: part.text, isActive })}
+      isActive={isActive}
+      details={
+        isNonEmptyString(part.text.trim()) ? (
+          <StyledReasoningText>
+            <LazyMarkdownRenderer text={part.text} />
+          </StyledReasoningText>
+        ) : undefined
+      }
+    />
+  );
+};

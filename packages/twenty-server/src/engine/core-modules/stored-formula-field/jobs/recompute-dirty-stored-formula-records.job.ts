@@ -7,6 +7,7 @@ import { RECOMPUTE_DIRTY_STORED_FORMULA_RECORDS_JOB_NAME } from 'src/engine/core
 import { STORED_FORMULA_FIELD_RECORDS_PER_RUN } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-records-per-run.constant';
 import { StoredFormulaFieldComputationService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-computation.service';
 import { StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-dirty-record.service';
+import { StoredFormulaFieldStaleRecordService } from 'src/engine/core-modules/stored-formula-field/services/stored-formula-field-stale-record.service';
 import { type RecomputeDirtyStoredFormulaRecordsJobData } from 'src/engine/core-modules/stored-formula-field/types/recompute-dirty-stored-formula-records-job-data.type';
 
 @Processor(MessageQueue.storedFormulaFieldQueue)
@@ -14,6 +15,7 @@ export class RecomputeDirtyStoredFormulaRecordsJob {
   constructor(
     private readonly storedFormulaFieldComputationService: StoredFormulaFieldComputationService,
     private readonly storedFormulaFieldDirtyRecordService: StoredFormulaFieldDirtyRecordService,
+    private readonly storedFormulaFieldStaleRecordService: StoredFormulaFieldStaleRecordService,
   ) {}
 
   @Process(RECOMPUTE_DIRTY_STORED_FORMULA_RECORDS_JOB_NAME)
@@ -58,37 +60,44 @@ export class RecomputeDirtyStoredFormulaRecordsJob {
   private async recomputeNextDirtyRecords(
     jobData: RecomputeDirtyStoredFormulaRecordsJobData,
   ): Promise<boolean> {
-    const recordIds =
-      await this.storedFormulaFieldDirtyRecordService.popDirtyRecordIds({
-        ...jobData,
-        size: STORED_FORMULA_FIELD_RECORDS_PER_RUN,
-      });
-
-    if (!isNonEmptyArray(recordIds)) {
-      return false;
-    }
-
     try {
+      const hasMoreStaleParentRecords =
+        await this.storedFormulaFieldStaleRecordService.resolveNextStaleParentRecords(
+          jobData,
+        );
+      const recordIds =
+        await this.storedFormulaFieldDirtyRecordService.popDirtyRecordIds({
+          ...jobData,
+          size: STORED_FORMULA_FIELD_RECORDS_PER_RUN,
+        });
+
+      if (!isNonEmptyArray(recordIds)) {
+        return hasMoreStaleParentRecords;
+      }
+
       await this.storedFormulaFieldComputationService.recomputeStoredFormulaFieldsOfRecords(
         {
           ...jobData,
           recordIds,
         },
       );
+
+      await this.storedFormulaFieldDirtyRecordService.completeDirtyRecordIds({
+        ...jobData,
+        recordIds,
+      });
+
+      return (
+        hasMoreStaleParentRecords ||
+        recordIds.length === STORED_FORMULA_FIELD_RECORDS_PER_RUN
+      );
     } catch (error) {
-      // The ids stay in the processing set and the next run picks them up
+      // The ids stay in the processing set, and the parents in the draining set, for the next run
       await this.storedFormulaFieldDirtyRecordService.scheduleRecompute(
         jobData,
       );
 
       throw error;
     }
-
-    await this.storedFormulaFieldDirtyRecordService.completeDirtyRecordIds({
-      ...jobData,
-      recordIds,
-    });
-
-    return recordIds.length === STORED_FORMULA_FIELD_RECORDS_PER_RUN;
   }
 }

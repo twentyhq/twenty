@@ -73,18 +73,16 @@ export class CreateRecordService {
       return {
         success: true,
         message: `Record created successfully in ${objectName}`,
-        result: params.slimResponse ? { id: createdRecord.id } : createdRecord,
-        recordReferences: [
-          {
-            objectNameSingular: objectName,
-            recordId: createdRecord.id,
-            displayName: getRecordDisplayName(
-              createdRecord,
-              flatObjectMetadata,
-              flatFieldMetadataMaps,
-            ),
-          },
-        ],
+        result: params.slimResponse
+          ? {
+              id: createdRecord.id,
+              displayName: getRecordDisplayName(
+                createdRecord,
+                flatObjectMetadata,
+                flatFieldMetadataMaps,
+              ),
+            }
+          : createdRecord,
       };
     } catch (error) {
       if (error instanceof RecordCrudException) {

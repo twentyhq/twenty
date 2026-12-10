@@ -148,7 +148,7 @@ export const RichTextFieldEditor = ({
       persistDebounceMs: 300,
       resetKey: recordId,
       onPersist: ({ tiptap }) => {
-        if (isRecordFieldReadOnly === true) {
+        if (isRecordFieldReadOnly) {
           return;
         }
 

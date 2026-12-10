@@ -65,7 +65,7 @@ export const fromDeleteObjectInputToFlatFieldMetadatasToDelete = ({
     });
   const flatFieldMetadatasToDelete = objectFlatFieldMetadatas.flatMap(
     (flatFieldMetadata) => {
-      if (flatFieldMetadata.isSystemSideEffect === true) {
+      if (flatFieldMetadata.isSystemSideEffect) {
         return [];
       }
 
@@ -98,7 +98,7 @@ export const fromDeleteObjectInputToFlatFieldMetadatasToDelete = ({
     (flatIndex): flatIndex is FlatIndexMetadata =>
       isDefined(flatIndex) &&
       !(
-        flatIndex.isSystemSideEffect === true &&
+        flatIndex.isSystemSideEffect &&
         flatIndex.objectMetadataId === flatObjectMetadataToDelete.id
       ) &&
       (flatIndex.objectMetadataId === flatObjectMetadataToDelete.id ||

@@ -10,7 +10,7 @@ description: 双方向の MANY_TO_ONE / ONE_TO_MANY リレーションでオブ�
 | `MANY_TO_ONE` | このオブジェクトの多数のレコードが、対象の 1 件のレコードを指す | はい（`joinColumnName`） |
 | `ONE_TO_MANY` | このオブジェクトの 1 件のレコードが、対象の多数のレコードを持つ | いいえ（逆側）              |
 
-## リレーションの仕組み
+## リレーションの仕組み {#how-relations-work}
 
 すべてのリレーションには、互いを参照する**2 つのフィールド**が必要です:
 
@@ -19,7 +19,7 @@ description: 双方向の MANY_TO_ONE / ONE_TO_MANY リレーションでオブ�
 
 両方のフィールドは `FieldType.RELATION` を使用し、`relationTargetFieldMetadataUniversalIdentifier` を介して相互参照します。
 
-## 例: PostCard は多数の Recipient を持つ
+## 例: PostCard は多数の Recipient を持つ {#example-post-card-has-many-recipients}
 
 `PostCard` は多数の `PostCardRecipient` レコードに送信できます。 各受取人は厳密に 1 件の PostCard に属します。
 
@@ -83,7 +83,7 @@ export default defineField({
 **循環インポート:** 両方のリレーションフィールドは互いの `universalIdentifier` を参照します。 循環インポートの問題を避けるため、各ファイルからフィールド ID を名前付き定数としてエクスポートし、相手のファイルでインポートしてください。 ビルドシステムがコンパイル時にこれらを解決します。
 </Note>
 
-## 中間リレーション
+## 中間リレーション {#junction-relations}
 
 中間オブジェクトは、1つのソースレコードを1つ以上のターゲットレコードに接続します。 たとえば、`PostCardRecipient` は `postCard` リレーションと `recipient` リレーションの両方を保持できます。 ソースオブジェクトの `ONE_TO_MANY` フィールドで、`junctionTargetFieldUniversalIdentifier` を、ターゲットを指す中間オブジェクト上のリレーションフィールドに設定します:
 
@@ -106,7 +106,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID` は、中間オブジェクト上の `MANY_TO_ONE` または morph リレーションを識別する必要があります。 これにより、[タイムラインアクティビティのファンアウト](/ja/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events)などの機能が中間オブジェクトをたどる際に、どの関連レコードがターゲットであるかをTwentyに伝えます。
 
-## 標準オブジェクトとのリレーション
+## 標準オブジェクトとのリレーション {#relating-to-standard-objects}
 
 組み込みの Twenty オブジェクト（Person、Company など）とリレーションを作成するには、`STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS` を使用します:
 
@@ -142,7 +142,7 @@ export default defineField({
 });
 ```
 
-## リレーションフィールドのプロパティ
+## リレーションフィールドのプロパティ {#relation-field-properties}
 
 | プロパティ                                                      | 必須                  | 説明                                                                  |
 | ---------------------------------------------------------- | ------------------- | ------------------------------------------------------------------- |
@@ -154,7 +154,7 @@ export default defineField({
 | `universalSettings.joinColumnName`                         | MANY_TO_ONE のみ      | 外部キーのデータベース列名（例: `postCardId`）                                      |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | 中間 `ONE_TO_MANY` のみ | ファンアウトターゲットを指す、中間オブジェクト上のリレーションフィールド                                |
 
-## インラインのリレーションフィールド
+## インラインのリレーションフィールド {#inline-relation-fields}
 
 [`defineObject`](/ja/developers/extend/apps/data/objects) の中で、リレーションを直接宣言することもできます。 インラインで宣言する場合は、`objectUniversalIdentifier` を省略します — 親オブジェクトから継承されます:
 

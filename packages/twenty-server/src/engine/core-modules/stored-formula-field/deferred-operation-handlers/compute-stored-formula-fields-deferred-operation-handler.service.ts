@@ -7,6 +7,7 @@ import { StoredFormulaFieldDirtyRecordService } from 'src/engine/core-modules/st
 import { DeferredWorkspaceOperationHandlerDecorator } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/decorators/deferred-workspace-operation-handler.decorator';
 import { type DeferredWorkspaceOperationHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/deferred-operation-handlers/interfaces/deferred-workspace-operation-handler.interface';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
+import { type DeferredWorkspaceOperationOutcome } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-outcome.type';
 import { type DeferredWorkspaceOperationExecutionArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation-execution-args.type';
 import { type DeferredWorkspaceOperationPayload } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
 
@@ -30,7 +31,20 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
     },
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>
-  >): Promise<void> {
+  >): Promise<DeferredWorkspaceOperationOutcome> {
+    const areFormulaFieldsInCachedMetadata =
+      await this.storedFormulaFieldComputationService.areFormulaFieldsInCachedMetadata(
+        {
+          workspaceId,
+          objectMetadataId,
+          formulaFieldMetadataIds,
+        },
+      );
+
+    if (!areFormulaFieldsInCachedMetadata) {
+      return 'retryWithFreshMetadata';
+    }
+
     // A live run already holding ids may have loaded the previous expression of the formula
     await this.storedFormulaFieldDirtyRecordService.markProcessingRecordsDirty({
       workspaceId,
@@ -66,5 +80,7 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
         );
       }
     } while (isDefined(nextAfterRecordId));
+
+    return 'completed';
   }
 }

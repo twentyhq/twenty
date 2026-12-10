@@ -18,6 +18,7 @@ import { bindLinkedinMessagingProvider } from 'src/logic-functions/utils/bind-li
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { getLinkedinSettings } from 'src/logic-functions/utils/get-linkedin-settings.util';
 import { restartLinkedinHistoryImport } from 'src/logic-functions/utils/restart-linkedin-history-import.util';
+import { storeLinkedinDefaultImportPolicy } from 'src/logic-functions/utils/store-linkedin-default-import-policy.util';
 import { getUnipileAccountClaimKey } from 'src/unipile/utils/get-unipile-account-claim-key.util';
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
@@ -59,6 +60,10 @@ export const linkedinOnConnectHandler = async ({
         },
       });
     })());
+
+  if (!isDefined(existingChannel)) {
+    await storeLinkedinDefaultImportPolicy(connectedAccountId);
+  }
 
   await kv.set(getUnipileAccountClaimKey(unipileAccountId), undefined, {
     scope: 'SERVER',

@@ -264,6 +264,7 @@ describe('filterVisibleWidgets', () => {
         context: {
           ...context,
           currentRole: {
+            ...context.currentRole,
             universalIdentifier: 'sales-role-universal-identifier',
           },
         },

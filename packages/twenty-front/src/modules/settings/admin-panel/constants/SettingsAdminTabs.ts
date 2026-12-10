@@ -5,4 +5,4 @@ export const SETTINGS_ADMIN_TABS = {
   CONFIG_VARIABLES: 'config-variables',
   HEALTH_STATUS: 'health-status',
   ORGANIZATION: 'organization',
-};
+} as const;
