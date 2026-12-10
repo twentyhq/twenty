@@ -28,7 +28,7 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/stringifyRelativeDateFilter';
 import { WORKFLOW_TIMEZONE } from '@/workflow/constants/WorkflowTimeZone';
 import { isObject, isString } from '@sniptt/guards';
-import { type ReactElement, useContext } from 'react';
+import { useContext } from 'react';
 import {
   RecordFilterOperand,
   StandardObjectNameSingular,
@@ -40,10 +40,8 @@ import { type JsonValue } from 'type-fest';
 
 export const AdvancedFilterSidePanelValueFormInput = ({
   recordFilterId,
-  dateInputRightComponent,
 }: {
   recordFilterId: string;
-  dateInputRightComponent?: ReactElement;
 }) => {
   const {
     readonly,
@@ -265,7 +263,6 @@ export const AdvancedFilterSidePanelValueFormInput = ({
       onChange={handleChange}
       readonly={readonly}
       VariablePicker={VariablePicker}
-      dateInputRightComponent={dateInputRightComponent}
       timeZone={timeZone}
     />
   );
