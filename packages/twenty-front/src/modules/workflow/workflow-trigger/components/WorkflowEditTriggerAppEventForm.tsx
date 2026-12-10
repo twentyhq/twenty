@@ -1,10 +1,9 @@
+import { useApplicationConnectedAccountSelectOptions } from '@/accounts/hooks/useApplicationConnectedAccountSelectOptions';
 import { myConnectedAccountsState } from '@/accounts/states/myConnectedAccountsState';
 import { filterActiveConnectedAccountsOfApplication } from '@/accounts/utils/filterActiveConnectedAccountsOfApplication';
 import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { Select } from '@/ui/input/components/Select';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -19,12 +18,8 @@ import { getAppEventSelectOptions } from '@/workflow/workflow-trigger/utils/getA
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { getEventSchemaConnectionPropertyName } from 'twenty-shared/application';
-import { SettingsPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
-import { IconPlus } from 'twenty-ui/icon';
-import { PermissionFlagType } from '~/generated-metadata/graphql';
-import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 type WorkflowEditTriggerAppEventFormProps = {
   trigger: WorkflowAppEventTrigger;
@@ -48,11 +43,6 @@ export const WorkflowEditTriggerAppEventForm = ({
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const myConnectedAccounts = useAtomStateValue(myConnectedAccountsState);
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
-  const hasConnectedAccountsPermission = useHasPermissionFlag(
-    PermissionFlagType.CONNECTED_ACCOUNTS,
-  );
-  const navigateSettings = useNavigateSettings();
-  const { closeSidePanelMenu } = useSidePanelMenu();
   const { eventUniversalIdentifier, connectedAccountId } = trigger.settings;
 
   const selectedAppEvent = appEvents.find(
@@ -63,16 +53,10 @@ export const WorkflowEditTriggerAppEventForm = ({
     isDefined(selectedAppEvent) &&
     isDefined(getEventSchemaConnectionPropertyName(selectedAppEvent.schema));
 
-  const connectedAccountOptions = filterActiveConnectedAccountsOfApplication({
-    connectedAccounts: myConnectedAccounts,
-    applicationId: selectedAppEvent?.applicationId,
-  }).map((connectedAccount) => ({
-    label: connectedAccount.name ?? connectedAccount.handle,
-    value: connectedAccount.id,
-    LeftComponent: (
-      <AppMenuItemIcon applicationId={selectedAppEvent?.applicationId} />
-    ),
-  }));
+  const { options: connectedAccountOptions, addAccountCallToAction } =
+    useApplicationConnectedAccountSelectOptions(
+      selectedAppEvent?.applicationId,
+    );
 
   // A workflow can be bound to a personal account of its creator, which other members do not list
   const isConnectedAccountListed = connectedAccountOptions.some(
@@ -199,20 +183,7 @@ export const WorkflowEditTriggerAppEventForm = ({
               ...selectedConnectedAccountOptions,
             ]}
             onChange={handleConnectedAccountChange}
-            callToActionButton={
-              hasConnectedAccountsPermission && isDefined(selectedAppEvent)
-                ? {
-                    onClick: () => {
-                      closeSidePanelMenu();
-                      navigateSettings(SettingsPath.AppPreferencesApp, {
-                        applicationId: selectedAppEvent.applicationId,
-                      });
-                    },
-                    Icon: IconPlus,
-                    text: t`Add account`,
-                  }
-                : undefined
-            }
+            callToActionButton={addAccountCallToAction}
             dropdownSideOffset={4}
             dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
           />
