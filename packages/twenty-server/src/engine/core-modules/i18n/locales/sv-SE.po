@@ -6044,7 +6044,7 @@ msgstr "Händelser länkade till arbetsområdesmedlemmen"
 #. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
-msgstr ""
+msgstr "Varje måndag klockan 9, skapa ett utkast till ett uppföljningsmejl för varje affär som avslutas inom de kommande 30 dagarna."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts

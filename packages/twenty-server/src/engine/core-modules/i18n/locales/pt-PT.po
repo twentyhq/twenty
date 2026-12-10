@@ -6044,7 +6044,7 @@ msgstr "Eventos Ligados ao Membro do Espaço de Trabalho"
 #. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
-msgstr ""
+msgstr "Todas as segundas-feiras, às 9h, redija um e-mail de acompanhamento para cada negócio que será fechado nos próximos 30 dias."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
