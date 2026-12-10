@@ -21,8 +21,8 @@ type PageFilterBinding = {
   fieldMetadataId: string;
   relationTargetFieldMetadataId?: string | null;
   fieldType: FieldMetadataType;
-  // Option values of a bound select field: options it lacks are dropped, since its enum column cannot compare them.
-  optionValues?: string[];
+  // Option values of a bound select field, null for other fields: options it lacks are dropped, since its enum column cannot compare them.
+  optionValues: string[] | null;
 };
 
 type PageFilterValue = {
@@ -47,13 +47,13 @@ const buildSelectPageFilterRecordFilters = ({
       : operand;
   const chosenOptions = arrayOfStringsOrVariablesSchema.safeParse(value).data;
 
-  if (!isDefined(optionValues) || !isDefined(chosenOptions)) {
+  if (!isDefined(chosenOptions)) {
     return [{ ...field, operand: fieldOperand, value }];
   }
 
   // An empty option stands for "No value", which every select field can match.
   const knownOptions = chosenOptions.filter(
-    (option: string) => option === '' || optionValues.includes(option),
+    (option: string) => option === '' || (optionValues ?? []).includes(option),
   );
 
   if (knownOptions.length > 0) {

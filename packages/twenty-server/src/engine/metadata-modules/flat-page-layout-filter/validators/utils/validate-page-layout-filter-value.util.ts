@@ -17,17 +17,17 @@ const SELECT_PAGE_LAYOUT_FILTER_OPERANDS: ViewFilterOperand[] = [
   ViewFilterOperand.IS_NOT,
 ];
 
-type DefaultValueErrorsArgs = {
-  defaultValue: PageLayoutFilterDefaultValue;
+type FilterValueErrorsArgs = {
+  filterValue: PageLayoutFilterDefaultValue;
   sourceFlatFieldMetadata: UniversalFlatFieldMetadata | undefined;
   flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMapsForOptions;
 };
 
-type DefaultValueError = Omit<FlatEntityValidationError, 'code'>;
+type FilterValueError = Omit<FlatEntityValidationError, 'code'>;
 
-const getDateDefaultValueErrors = ({
-  defaultValue: { operand, value },
-}: Pick<DefaultValueErrorsArgs, 'defaultValue'>): DefaultValueError[] => {
+const getDateValueErrors = ({
+  filterValue: { operand, value },
+}: Pick<FilterValueErrorsArgs, 'filterValue'>): FilterValueError[] => {
   if (operand === ViewFilterOperand.IS_RELATIVE) {
     return [
       {
@@ -56,11 +56,11 @@ const getDateDefaultValueErrors = ({
   ].filter(isDefined);
 };
 
-const getSelectDefaultValueErrors = ({
-  defaultValue: { operand, value },
+const getSelectValueErrors = ({
+  filterValue: { operand, value },
   sourceFlatFieldMetadata,
   flatFieldMetadataOptionMaps,
-}: DefaultValueErrorsArgs): DefaultValueError[] => {
+}: FilterValueErrorsArgs): FilterValueError[] => {
   if (!SELECT_PAGE_LAYOUT_FILTER_OPERANDS.includes(operand)) {
     return [
       {
@@ -81,32 +81,32 @@ const getSelectDefaultValueErrors = ({
   });
 };
 
-const GET_DEFAULT_VALUE_ERRORS_BY_FILTER_TYPE: Record<
+const GET_VALUE_ERRORS_BY_FILTER_TYPE: Record<
   PageLayoutFilterType,
-  (args: DefaultValueErrorsArgs) => DefaultValueError[]
+  (args: FilterValueErrorsArgs) => FilterValueError[]
 > = {
-  DATE: getDateDefaultValueErrors,
-  SELECT: getSelectDefaultValueErrors,
+  DATE: getDateValueErrors,
+  SELECT: getSelectValueErrors,
 };
 
-// Without a source field, select options are not checked: dashboard viewers may keep stale ones.
-export const validatePageLayoutFilterDefaultValue = ({
+// Without a source field, select options are not checked: viewer values and unchanged defaults may hold stale ones.
+export const validatePageLayoutFilterValue = ({
   type,
-  defaultValue,
+  filterValue,
   sourceFlatFieldMetadata,
   flatFieldMetadataOptionMaps = { byUniversalIdentifier: {} },
 }: {
   type: PageLayoutFilterType;
-  defaultValue: PageLayoutFilterDefaultValue | null | undefined;
+  filterValue: PageLayoutFilterDefaultValue | null | undefined;
   sourceFlatFieldMetadata?: UniversalFlatFieldMetadata;
   flatFieldMetadataOptionMaps?: FlatFieldMetadataOptionMapsForOptions;
 }): FlatEntityValidationError[] => {
-  if (!isDefined(defaultValue)) {
+  if (!isDefined(filterValue)) {
     return [];
   }
 
-  return GET_DEFAULT_VALUE_ERRORS_BY_FILTER_TYPE[type]({
-    defaultValue,
+  return GET_VALUE_ERRORS_BY_FILTER_TYPE[type]({
+    filterValue,
     sourceFlatFieldMetadata,
     flatFieldMetadataOptionMaps,
   }).map((error) => ({

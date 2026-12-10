@@ -6,11 +6,13 @@ const closeDateBinding = {
   pageLayoutFilterId: 'period',
   fieldMetadataId: 'close-date',
   fieldType: FieldMetadataType.DATE,
+  optionValues: null,
 };
 const createdAtBinding = {
   pageLayoutFilterId: 'period',
   fieldMetadataId: 'created-at',
   fieldType: FieldMetadataType.DATE_TIME,
+  optionValues: null,
 };
 
 const buildFilters = ({
@@ -134,6 +136,7 @@ describe('buildPageFilterRecordFilters', () => {
           fieldMetadataId: 'company',
           relationTargetFieldMetadataId: 'company-created-at',
           fieldType: FieldMetadataType.DATE_TIME,
+          optionValues: null,
         },
         operand: ViewFilterOperand.IS_BEFORE,
         value: '2026-12-31',
@@ -187,6 +190,7 @@ describe('buildPageFilterRecordFilters', () => {
             pageLayoutFilterId: 'period',
             fieldMetadataId: 'stage',
             fieldType,
+            optionValues: ['PROPOSAL', 'NEGOTIATION'],
           },
           operand,
           value: '["PROPOSAL","NEGOTIATION"]',
@@ -208,6 +212,7 @@ describe('buildPageFilterRecordFilters', () => {
           pageLayoutFilterId: 'period',
           fieldMetadataId: 'stage',
           fieldType: FieldMetadataType.MULTI_SELECT,
+          optionValues: ['PROPOSAL'],
         },
         operand: ViewFilterOperand.IS,
         value: '[]',

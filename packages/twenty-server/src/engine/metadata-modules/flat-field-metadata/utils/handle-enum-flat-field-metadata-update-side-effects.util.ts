@@ -3,7 +3,6 @@ import { type EnumFieldMetadataType, type FromTo } from 'twenty-shared/types';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { recomputePageLayoutFiltersOnFlatFieldMetadataOptionsUpdate } from 'src/engine/metadata-modules/flat-field-metadata/utils/recompute-page-layout-filters-on-flat-field-metadata-options-update.util';
 import { recomputeViewFieldRelationScopesOnFlatFieldMetadataOptionsUpdate } from 'src/engine/metadata-modules/flat-field-metadata/utils/recompute-view-field-relation-scopes-on-flat-field-metadata-options-update.util';
 import {
   type FlatViewFiltersToDeleteAndUpdate,
@@ -14,7 +13,6 @@ import {
   type FlatViewGroupsToDeleteUpdateAndCreate,
   recomputeViewGroupsOnFlatFieldMetadataOptionsUpdate,
 } from 'src/engine/metadata-modules/flat-field-metadata/utils/recompute-view-groups-on-flat-field-metadata-options-update.util';
-import { type FlatPageLayoutFilter } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter.type';
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
 
 type HandleEnumFlatFieldMetadataOptionsUpdateSideEffectsArgs = FromTo<
@@ -28,13 +26,11 @@ type HandleEnumFlatFieldMetadataOptionsUpdateSideEffectsArgs = FromTo<
     | 'flatViewGroupMaps'
     | 'flatViewMaps'
     | 'flatFieldMetadataOptionMaps'
-    | 'flatPageLayoutFilterMaps'
   >;
 
 type EnumFieldMetadataSideEffectResult = FlatViewGroupsToDeleteUpdateAndCreate &
   FlatViewFiltersToDeleteAndUpdate & {
     flatViewFieldsToUpdate: FlatViewField[];
-    flatPageLayoutFiltersToUpdate: FlatPageLayoutFilter[];
   };
 
 const EMPTY_ENUM_FIELD_METADATA_SIDE_EFFECT_RESULT: EnumFieldMetadataSideEffectResult =
@@ -42,7 +38,6 @@ const EMPTY_ENUM_FIELD_METADATA_SIDE_EFFECT_RESULT: EnumFieldMetadataSideEffectR
     flatViewFiltersToDelete: [],
     flatViewFiltersToUpdate: [],
     flatViewFieldsToUpdate: [],
-    flatPageLayoutFiltersToUpdate: [],
     flatViewGroupsToCreate: [],
     flatViewGroupsToDelete: [],
     flatViewGroupsToUpdate: [],
@@ -56,7 +51,6 @@ export const handleEnumFlatFieldMetadataUpdateSideEffects = ({
   flatViewGroupMaps,
   flatViewMaps,
   flatFieldMetadataOptionMaps,
-  flatPageLayoutFilterMaps,
 }: HandleEnumFlatFieldMetadataOptionsUpdateSideEffectsArgs): EnumFieldMetadataSideEffectResult => {
   const sideEffectResult = structuredClone(
     EMPTY_ENUM_FIELD_METADATA_SIDE_EFFECT_RESULT,
@@ -87,15 +81,6 @@ export const handleEnumFlatFieldMetadataUpdateSideEffects = ({
     sideEffectResult.flatViewFieldsToUpdate.push(
       ...recomputeViewFieldRelationScopesOnFlatFieldMetadataOptionsUpdate({
         flatViewFieldMaps,
-        fromFlatFieldMetadata,
-        fromOptions,
-        toOptions,
-      }),
-    );
-
-    sideEffectResult.flatPageLayoutFiltersToUpdate.push(
-      ...recomputePageLayoutFiltersOnFlatFieldMetadataOptionsUpdate({
-        flatPageLayoutFilterMaps,
         fromFlatFieldMetadata,
         fromOptions,
         toOptions,

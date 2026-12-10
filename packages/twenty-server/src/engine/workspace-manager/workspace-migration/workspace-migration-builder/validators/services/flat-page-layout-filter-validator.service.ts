@@ -76,6 +76,7 @@ export class FlatPageLayoutFilterValidatorService {
         flatPageLayoutFilter,
         flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
         isInactiveSourceFieldAllowed: false,
+        shouldCheckDefaultValueOptions: true,
       }),
     );
 
@@ -202,6 +203,10 @@ export class FlatPageLayoutFilterValidatorService {
         isInactiveSourceFieldAllowed:
           toFlatPageLayoutFilter.fieldMetadataUniversalIdentifier ===
           fromFlatPageLayoutFilter.fieldMetadataUniversalIdentifier,
+        // A default saved earlier must not block unrelated edits once options change.
+        shouldCheckDefaultValueOptions:
+          'defaultValue' in flatEntityUpdate ||
+          'fieldMetadataUniversalIdentifier' in flatEntityUpdate,
       }),
     );
 

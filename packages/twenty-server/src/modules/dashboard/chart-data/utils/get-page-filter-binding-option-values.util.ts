@@ -13,14 +13,14 @@ export const getPageFilterBindingOptionValues = ({
 }: {
   filteredFlatFieldMetadata: FlatFieldMetadata;
   flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMapsForOptions;
-}): string[] | undefined => {
+}): string[] | null => {
   if (
     !isFlatFieldMetadataOfTypes(filteredFlatFieldMetadata, [
       FieldMetadataType.SELECT,
       FieldMetadataType.MULTI_SELECT,
     ])
   ) {
-    return undefined;
+    return null;
   }
 
   const options = resolveFlatFieldMetadataOptions({

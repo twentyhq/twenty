@@ -1,23 +1,20 @@
 import { ViewFilterOperand } from 'twenty-shared/types';
 
-import { validatePageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util';
+import { validatePageLayoutFilterValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 
-describe('validatePageLayoutFilterDefaultValue', () => {
-  it.each([null, undefined])(
-    'accepts an empty default (%s)',
-    (defaultValue) => {
-      expect(
-        validatePageLayoutFilterDefaultValue({ type: 'DATE', defaultValue }),
-      ).toEqual([]);
-    },
-  );
+describe('validatePageLayoutFilterValue', () => {
+  it.each([null, undefined])('accepts an empty default (%s)', (filterValue) => {
+    expect(
+      validatePageLayoutFilterValue({ type: 'DATE', filterValue }),
+    ).toEqual([]);
+  });
 
   it('accepts a date range', () => {
     expect(
-      validatePageLayoutFilterDefaultValue({
+      validatePageLayoutFilterValue({
         type: 'DATE',
-        defaultValue: {
+        filterValue: {
           operand: ViewFilterOperand.IS_BETWEEN,
           value: '{"start":"2026-12-01","end":"2026-12-31"}',
         },
@@ -29,15 +26,15 @@ describe('validatePageLayoutFilterDefaultValue', () => {
     'accepts date-only and timestamp boundaries for %s',
     (operand) => {
       expect(
-        validatePageLayoutFilterDefaultValue({
+        validatePageLayoutFilterValue({
           type: 'DATE',
-          defaultValue: { operand, value: '2026-12-04' },
+          filterValue: { operand, value: '2026-12-04' },
         }),
       ).toEqual([]);
       expect(
-        validatePageLayoutFilterDefaultValue({
+        validatePageLayoutFilterValue({
           type: 'DATE',
-          defaultValue: {
+          filterValue: {
             operand,
             value: '2026-12-04T09:00:00Z',
           },
@@ -48,9 +45,9 @@ describe('validatePageLayoutFilterDefaultValue', () => {
 
   it('rejects an operand incompatible with dates', () => {
     expect(
-      validatePageLayoutFilterDefaultValue({
+      validatePageLayoutFilterValue({
         type: 'DATE',
-        defaultValue: {
+        filterValue: {
           operand: ViewFilterOperand.CONTAINS,
           value: 'Acme',
         },
@@ -64,9 +61,9 @@ describe('validatePageLayoutFilterDefaultValue', () => {
 
   it('rejects a relative date', () => {
     expect(
-      validatePageLayoutFilterDefaultValue({
+      validatePageLayoutFilterValue({
         type: 'DATE',
-        defaultValue: {
+        filterValue: {
           operand: ViewFilterOperand.IS_RELATIVE,
           value: 'PAST_7_DAY',
         },
@@ -80,9 +77,9 @@ describe('validatePageLayoutFilterDefaultValue', () => {
 
   it('rejects reversed date bounds', () => {
     expect(
-      validatePageLayoutFilterDefaultValue({
+      validatePageLayoutFilterValue({
         type: 'DATE',
-        defaultValue: {
+        filterValue: {
           operand: ViewFilterOperand.IS_BETWEEN,
           value: '{"start":"2026-12-31","end":"2026-12-01"}',
         },
@@ -98,9 +95,9 @@ describe('validatePageLayoutFilterDefaultValue', () => {
     'accepts select options for %s',
     (operand) => {
       expect(
-        validatePageLayoutFilterDefaultValue({
+        validatePageLayoutFilterValue({
           type: 'SELECT',
-          defaultValue: { operand, value: '["PROPOSAL","NEGOTIATION"]' },
+          filterValue: { operand, value: '["PROPOSAL","NEGOTIATION"]' },
         }),
       ).toEqual([]);
     },
@@ -112,9 +109,9 @@ describe('validatePageLayoutFilterDefaultValue', () => {
     ViewFilterOperand.IS_BETWEEN,
   ])('rejects the %s operand on a select filter', (operand) => {
     expect(
-      validatePageLayoutFilterDefaultValue({
+      validatePageLayoutFilterValue({
         type: 'SELECT',
-        defaultValue: { operand, value: '["PROPOSAL"]' },
+        filterValue: { operand, value: '["PROPOSAL"]' },
       }),
     ).toEqual([
       expect.objectContaining({
@@ -125,9 +122,9 @@ describe('validatePageLayoutFilterDefaultValue', () => {
 
   it('rejects a select value that is not a list of options', () => {
     expect(
-      validatePageLayoutFilterDefaultValue({
+      validatePageLayoutFilterValue({
         type: 'SELECT',
-        defaultValue: { operand: ViewFilterOperand.IS, value: 'PROPOSAL' },
+        filterValue: { operand: ViewFilterOperand.IS, value: 'PROPOSAL' },
       }),
     ).toEqual([
       expect.objectContaining({

@@ -254,6 +254,22 @@ describe('Page layout select filters', () => {
   describe('when the source field changes', () => {
     let tierFieldMetadataId: string;
     let tierOptions: FieldMetadataComplexOption[];
+    let isTierFieldDeleted: boolean;
+
+    const deleteTierField = async () => {
+      await updateOneFieldMetadata({
+        expectToFail: false,
+        input: {
+          idToUpdate: tierFieldMetadataId,
+          updatePayload: { isActive: false },
+        },
+      });
+      await deleteOneFieldMetadata({
+        expectToFail: false,
+        input: { idToDelete: tierFieldMetadataId },
+      });
+      isTierFieldDeleted = true;
+    };
 
     beforeEach(async () => {
       const { data, errors } =
@@ -282,23 +298,17 @@ describe('Page layout select filters', () => {
 
       tierFieldMetadataId = data.createOneField.id;
       tierOptions = data.createOneField.options ?? [];
+      isTierFieldDeleted = false;
     });
 
     afterEach(async () => {
       await updateOnePageLayoutWithTabsAndWidgets({
         input: { ...getLayoutInput(), filters: [] },
       });
-      await updateOneFieldMetadata({
-        expectToFail: false,
-        input: {
-          idToUpdate: tierFieldMetadataId,
-          updatePayload: { isActive: false },
-        },
-      });
-      await deleteOneFieldMetadata({
-        expectToFail: false,
-        input: { idToDelete: tierFieldMetadataId },
-      });
+
+      if (!isTierFieldDeleted) {
+        await deleteTierField();
+      }
     });
 
     const saveTierFilter = async (value: string[]) => {
@@ -360,6 +370,20 @@ describe('Page layout select filters', () => {
       expect((await reloadLayout())?.filters).toMatchObject([
         { defaultValue: null },
       ]);
+    });
+
+    it('removes the filter when its source field is deleted', async () => {
+      await saveTierFilter(['GOLD']);
+
+      await deleteTierField();
+
+      expect((await reloadLayout())?.filters).toEqual([]);
+
+      const { errors } = await updateOnePageLayoutWithTabsAndWidgets({
+        input: { ...getLayoutInput(), filters: [] },
+      });
+
+      expect(errors).toBeUndefined();
     });
 
     it('still saves edits to a filter whose source field was deactivated', async () => {

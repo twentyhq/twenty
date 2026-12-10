@@ -38,7 +38,6 @@ type FromUpdateFieldInputToFlatFieldMetadataArgs = {
   | 'flatViewFieldMaps'
   | 'flatViewSortMaps'
   | 'flatFieldMetadataOptionMaps'
-  | 'flatPageLayoutFilterMaps'
 >;
 
 type FlatFieldMetadataAndIndexToUpdate = {
@@ -57,7 +56,6 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
   flatViewFieldMaps,
   flatViewSortMaps,
   flatFieldMetadataOptionMaps,
-  flatPageLayoutFilterMaps,
   isSystemBuild,
   workspaceCustomApplicationUniversalIdentifier,
 }: FromUpdateFieldInputToFlatFieldMetadataArgs): FieldInputTranspilationResult<FlatFieldMetadataAndIndexToUpdate> => {
@@ -162,7 +160,6 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
       flatViewFieldMaps,
       flatViewSortMaps,
       flatFieldMetadataOptionMaps,
-      flatPageLayoutFilterMaps,
     });
 
     if (sideEffectResult.status === 'fail') {
@@ -186,7 +183,6 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
       flatViewFieldsToUpdate,
       flatViewSortsToDelete,
       flatViewsToUpdate,
-      flatPageLayoutFiltersToUpdate,
     } = sideEffectResult.result;
 
     return {
@@ -246,10 +242,6 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
       flatViewsToUpdate: [
         ...accumulator.flatViewsToUpdate,
         ...flatViewsToUpdate,
-      ],
-      flatPageLayoutFiltersToUpdate: [
-        ...accumulator.flatPageLayoutFiltersToUpdate,
-        ...flatPageLayoutFiltersToUpdate,
       ],
       errors: accumulator.errors,
     };
