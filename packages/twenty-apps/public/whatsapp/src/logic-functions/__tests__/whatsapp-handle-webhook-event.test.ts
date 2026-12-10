@@ -811,6 +811,7 @@ describe('whatsappHandleWebhookEventHandler', () => {
         handled: false,
         reason: 'Conversation is not selected',
       });
+      expect(mocks.getUnipileMessage).not.toHaveBeenCalled();
       expect(mocks.emitEvent).not.toHaveBeenCalled();
     });
   });

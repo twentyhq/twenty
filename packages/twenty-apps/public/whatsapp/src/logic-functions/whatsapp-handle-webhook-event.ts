@@ -168,6 +168,12 @@ const handleMessageRead = async ({
   receipt: UnipileMessageReadReceipt;
   attachmentDeadlineAtMs: number;
 }): Promise<WhatsappWebhookEventResult> => {
+  const settings = await getWhatsappSettings(connectedAccountId);
+
+  if (!isWhatsappChatSelected({ settings, chatId: receipt.chat_id })) {
+    return { handled: false, reason: 'Conversation is not selected' };
+  }
+
   const message = await getUnipileMessage({
     accountId: unipileAccountId,
     chatId: receipt.chat_id,
