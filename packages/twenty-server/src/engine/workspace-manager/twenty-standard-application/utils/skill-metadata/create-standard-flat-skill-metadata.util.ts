@@ -411,9 +411,8 @@ For each of People, Companies, and Opportunities:
 
 STEP 6: For each new custom object, repeat ALL of the following sub-steps before moving to the next object:
 - Create the view fields for the default view, use the create_many_view_fields tool, and make sure to include all created fields, including the relation fields, so that we have a complete view of the object with all its fields.
-  BE CAREFUL to use a position that will put those view fields right after the first label identifier field
-  which has a position of 0 and the next system created fields which begin at 1, *so use decimal positions between 0 and 1*
-  *YOU MUST CREATE ALL VIEW FIELDS FOR ALL FIELDS, INCLUDING RELATION FIELDS, IN THIS STEP, DO NOT LEAVE ANY FIELD WITHOUT A VIEW FIELD, OTHERWISE IT WILL NOT BE VISIBLE IN THE DEFAULT VIEW AND THE USER WON'T KNOW IT EXISTS*
+  Place them after the label identifier field (position 0) and before the system fields (which start at 1), so use decimal positions between 0 and 1.
+  A field left without a view field doesn't appear in the default view, and the user won't know it exists.
 
 - Seed relevant and realistic mock data for this object:
   - use the relevant tool to create many records for this object
@@ -521,7 +520,7 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
 - Match by name or label, but write UUIDs into all *MetadataId fields.
 - Subfield names use FIELD NAMES, not labels.
 - Composite group-by requires a subfield (e.g. address → "addressCity").
-- **CRITICAL: Relation fields (RELATION, MORPH_RELATION) MUST always include a subFieldName** (e.g. "name", "email", "stage"). Without a subFieldName, the chart groups by raw UUIDs which produces unreadable charts. Always pick a meaningful scalar field from the target object.
+- Group a relation field (RELATION, MORPH_RELATION) by a readable scalar field of the target object, given as subFieldName (e.g. "name", "email", "stage"): without one, the chart groups by raw UUIDs.
 
 ## Subfield Syntax
 
