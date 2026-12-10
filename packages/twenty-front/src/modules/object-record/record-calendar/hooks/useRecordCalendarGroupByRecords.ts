@@ -12,9 +12,8 @@ import { recordIndexCalendarFieldMetadataIdComponentState } from '@/object-recor
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { buildGroupByFieldObject } from '@/page-layout/widgets/graph/utils/buildGroupByFieldObject';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
-import { type WatchQueryFetchPolicy } from '@apollo/client';
 import { useQuery } from '@apollo/client/react';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { type Temporal } from 'temporal-polyfill';
 import {
   ObjectRecordGroupByDateGranularity,
@@ -24,7 +23,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 export const useRecordCalendarGroupByRecords = (
   selectedDate: Temporal.PlainDate,
-  fetchPolicy: WatchQueryFetchPolicy = 'cache-and-network',
 ) => {
   const { objectMetadataItem } = useRecordCalendarContextOrThrow();
 
@@ -87,7 +85,7 @@ export const useRecordCalendarGroupByRecords = (
       !isDefined(calendarFieldMetadataItem) ||
       groupBy.length === 0 ||
       Object.keys(dateRangeFilter).length === 0,
-    fetchPolicy,
+    fetchPolicy: 'cache-and-network',
     variables: {
       groupBy,
       filter: dateRangeFilter,
@@ -99,18 +97,21 @@ export const useRecordCalendarGroupByRecords = (
 
   const groupByResults = data?.[queryResultFieldName];
 
-  const fetchMoreRecords = (offsetForRecords: number) =>
-    fetchMore({
-      variables: { offsetForRecords },
-      updateQuery: (previousData, { fetchMoreResult }) => ({
-        ...previousData,
-        [queryResultFieldName]: mergeRecordCalendarGroupByPage({
-          loadedGroups: previousData[queryResultFieldName] ?? [],
-          pageGroups: fetchMoreResult[queryResultFieldName] ?? [],
-          offsetForRecords,
+  const fetchMoreRecords = useCallback(
+    (offsetForRecords: number) =>
+      fetchMore({
+        variables: { offsetForRecords },
+        updateQuery: (previousData, { fetchMoreResult }) => ({
+          ...previousData,
+          [queryResultFieldName]: mergeRecordCalendarGroupByPage({
+            loadedGroups: previousData[queryResultFieldName] ?? [],
+            pageGroups: fetchMoreResult[queryResultFieldName] ?? [],
+            offsetForRecords,
+          }),
         }),
       }),
-    });
+    [fetchMore, queryResultFieldName],
+  );
 
   const records: ObjectRecord[] = useMemo(() => {
     if (!isDefined(groupByResults)) {

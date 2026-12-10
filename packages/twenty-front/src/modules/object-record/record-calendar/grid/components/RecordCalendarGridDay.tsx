@@ -13,7 +13,14 @@ import { RecordCalendarAddNew } from '@/object-record/record-calendar/components
 import { RECORD_CALENDAR_CARD_DND_TYPE } from '@/object-record/record-calendar/constants/RecordCalendarCardDndType';
 import { RECORD_CALENDAR_DAY_COLLISION_PRIORITY } from '@/object-record/record-calendar/constants/RecordCalendarDayCollisionPriority';
 import { DragDropItemDropTarget } from '@/ui/utilities/drag-and-drop/components/DragDropItemDropTarget';
-import { RecordCalendarGridDayOverflow } from '@/object-record/record-calendar/grid/components/RecordCalendarGridDayOverflow';
+import { recordCalendarDayToFetchMoreComponentState } from '@/object-record/record-calendar/states/recordCalendarDayToFetchMoreComponentState';
+import { recordCalendarRecordCountByDayComponentState } from '@/object-record/record-calendar/states/recordCalendarRecordCountByDayComponentState';
+import { getRecordCalendarDayRemainingRecordCount } from '@/object-record/record-calendar/utils/getRecordCalendarDayRemainingRecordCount';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { useLingui } from '@lingui/react/macro';
+import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div<{
@@ -92,6 +99,11 @@ const StyledCardsContainer = styled.div<{ isDraggedOver?: boolean }>`
   transition: background-color 0.1s ease;
 `;
 
+const StyledOverflowButtonsContainer = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+`;
+
 type RecordCalendarGridDayProps = {
   day: Temporal.PlainDate;
   isOtherMonth: boolean;
@@ -101,6 +113,7 @@ export const RecordCalendarGridDay = ({
   day,
   isOtherMonth,
 }: RecordCalendarGridDayProps) => {
+  const { t } = useLingui();
   const { userTimezone } = useUserTimezone();
 
   const dayKey = day.toString();
@@ -130,6 +143,29 @@ export const RecordCalendarGridDay = ({
     type: RECORD_CALENDAR_CARD_DND_TYPE,
     accept: RECORD_CALENDAR_CARD_DND_TYPE,
   });
+
+  const recordCalendarRecordCountByDay = useAtomComponentStateValue(
+    recordCalendarRecordCountByDayComponentState,
+  );
+
+  const setRecordCalendarDayToFetchMore = useSetAtomComponentState(
+    recordCalendarDayToFetchMoreComponentState,
+  );
+
+  const remainingRecordCount = getRecordCalendarDayRemainingRecordCount({
+    totalCount: recordCalendarRecordCountByDay[dayKey],
+    loadedRecordCount: recordIds.length,
+    isExpanded,
+  });
+
+  const handleMoreClick = () => {
+    if (isExpanded) {
+      setRecordCalendarDayToFetchMore(dayKey);
+      return;
+    }
+
+    setIsExpanded(true);
+  };
 
   const visibleRecordIds = isExpanded
     ? recordIds
@@ -171,13 +207,32 @@ export const RecordCalendarGridDay = ({
           orientation="horizontal"
           compact
         />
-        {recordIds.length > RECORD_CALENDAR_VISIBLE_RECORD_LIMIT && (
-          <RecordCalendarGridDayOverflow
-            day={day}
-            loadedRecordCount={recordIds.length}
-            isExpanded={isExpanded}
-            onExpandedChange={setIsExpanded}
-          />
+        {(remainingRecordCount > 0 || isExpanded) && (
+          <StyledOverflowButtonsContainer>
+            {remainingRecordCount > 0 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                color="neutral"
+                startIcon={<IconChevronDown />}
+                aria-expanded={isExpanded}
+                onClick={handleMoreClick}
+              >
+                {t`${remainingRecordCount} more`}
+              </Button>
+            )}
+            {isExpanded && (
+              <Button
+                size="sm"
+                variant="ghost"
+                color="neutral"
+                startIcon={<IconChevronUp />}
+                onClick={() => setIsExpanded(false)}
+              >
+                {t`Show less`}
+              </Button>
+            )}
+          </StyledOverflowButtonsContainer>
         )}
       </StyledCardsContainer>
     </StyledContainer>
