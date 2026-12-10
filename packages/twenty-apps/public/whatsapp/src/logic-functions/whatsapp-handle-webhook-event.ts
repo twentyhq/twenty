@@ -17,6 +17,7 @@ import { type WhatsappWebhookEventJobPayload } from 'src/logic-functions/types/w
 import { emitWhatsappMessageReadEvent } from 'src/logic-functions/utils/emit-whatsapp-message-read-event.util';
 import { emitWhatsappMessageReceivedEvent } from 'src/logic-functions/utils/emit-whatsapp-message-received-event.util';
 import { findWhatsappConnectionByUnipileAccountId } from 'src/logic-functions/utils/find-whatsapp-connection-by-unipile-account-id.util';
+import { findWhatsappMessageByExternalId } from 'src/logic-functions/utils/find-whatsapp-message-by-external-id.util';
 import { getWhatsappChatCounterparts } from 'src/logic-functions/utils/get-whatsapp-chat-counterparts.util';
 import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
 import { ingestWhatsappMessages } from 'src/logic-functions/utils/ingest-whatsapp-messages.util';
@@ -30,7 +31,6 @@ import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipileMessageReadReceipt } from 'src/unipile/types/unipile-message-read-receipt.type';
 import { type UnipileWebhookEvent } from 'src/unipile/types/unipile-webhook-event.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
-import { getUnipileMessage } from 'src/unipile/utils/get-unipile-message.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
 type WhatsappWebhookEventResult = { handled: boolean; reason?: string };
@@ -156,7 +156,6 @@ const handleNewMessage = async ({
   return { handled, reason };
 };
 
-// The receipt only carries Unipile ids: ingesting the message again is a no-op that returns its Twenty records
 const handleMessageRead = async ({
   connectedAccountId,
   unipileAccountId,
@@ -168,48 +167,50 @@ const handleMessageRead = async ({
   receipt: UnipileMessageReadReceipt;
   attachmentDeadlineAtMs: number;
 }): Promise<WhatsappWebhookEventResult> => {
+  const [channel] = await listMessageChannels({ connectedAccountId });
+
+  if (!isDefined(channel)) {
+    return { handled: false, reason: 'Connection has no message channel' };
+  }
+
   const settings = await getWhatsappSettings(connectedAccountId);
 
   if (!isWhatsappChatSelected({ settings, chatId: receipt.chat_id })) {
     return { handled: false, reason: 'Conversation is not selected' };
   }
 
-  const message = await getUnipileMessage({
-    accountId: unipileAccountId,
-    chatId: receipt.chat_id,
-    messageId: receipt.message_id,
-    deadlineAtMs: attachmentDeadlineAtMs,
+  const message = await findWhatsappMessageByExternalId({
+    messageChannelId: channel.id,
+    messageExternalId: receipt.message_id,
   });
 
-  if (!message.is_sender) {
+  if (!isDefined(message)) {
+    return { handled: false, reason: 'Read message is not in Twenty' };
+  }
+
+  if (!message.isOutgoing) {
     return {
       handled: false,
       reason: 'Read message was not sent by the account',
     };
   }
 
-  const { handled, reason, accountPhoneNumber, isGroupChat, ingestedMessage } =
-    await ingestUnipileMessage({
-      connectedAccountId,
-      unipileAccountId,
-      message,
-      attachmentDeadlineAtMs,
-    });
-
-  if (!isDefined(accountPhoneNumber) || !isDefined(ingestedMessage)) {
-    return { handled: false, reason: reason ?? 'Read message is not imported' };
-  }
+  const chat = await getUnipileChat({
+    accountId: unipileAccountId,
+    chatId: receipt.chat_id,
+    deadlineAtMs: attachmentDeadlineAtMs,
+  });
 
   await emitWhatsappMessageReadEvent({
     connectedAccountId,
-    accountPhoneNumber,
-    isGroupChat: isGroupChat ?? false,
-    ingestedMessage,
+    accountPhoneNumber: channel.handle,
+    isGroupChat: isWhatsappGroupChat(chat),
+    ingestedMessage: message,
     readerUserId: receipt.user_id,
     readAt: receipt.timestamp,
   });
 
-  return { handled };
+  return { handled: true };
 };
 
 const restartHistoryImportAfterInitialSync = async ({

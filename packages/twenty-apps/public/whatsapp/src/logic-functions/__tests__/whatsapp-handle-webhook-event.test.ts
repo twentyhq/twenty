@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 
+import { isNull } from '@sniptt/guards';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
@@ -22,7 +23,6 @@ const mocks = vi.hoisted(() => ({
   restartWhatsappHistoryImport: vi.fn(),
   refreshWhatsappHistoryImportState: vi.fn(),
   emitEvent: vi.fn(),
-  getUnipileMessage: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -64,10 +64,6 @@ vi.mock(
 
 vi.mock('src/unipile/utils/get-unipile-chat.util', () => ({
   getUnipileChat: mocks.getUnipileChat,
-}));
-
-vi.mock('src/unipile/utils/get-unipile-message.util', () => ({
-  getUnipileMessage: mocks.getUnipileMessage,
 }));
 
 vi.mock('src/unipile/utils/list-unipile-chat-participants.util', () => ({
@@ -646,6 +642,50 @@ describe('whatsappHandleWebhookEventHandler', () => {
       },
     };
 
+    const mockTwentyQueries = ({
+      direction,
+      messageId = INGESTED_MESSAGE.messageId,
+      messageThreadId = INGESTED_MESSAGE.messageThreadId,
+    }: {
+      direction: 'INCOMING' | 'OUTGOING' | null;
+      messageId?: string;
+      messageThreadId?: string;
+    }) =>
+      mocks.query.mockImplementation(async (query: Record<string, unknown>) =>
+        'messageChannelMessageAssociations' in query
+          ? {
+              messageChannelMessageAssociations: {
+                edges: isNull(direction)
+                  ? []
+                  : [
+                      {
+                        node: {
+                          direction,
+                          messageId,
+                          message: { messageThreadId },
+                        },
+                      },
+                    ],
+              },
+            }
+          : {
+              people: {
+                edges: [
+                  {
+                    node: {
+                      id: 'daphne-person-id',
+                      phones: {
+                        primaryPhoneNumber: '622222222',
+                        primaryPhoneCallingCode: '+33',
+                        additionalPhones: [],
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+      );
+
     beforeEach(() => {
       mocks.ingestMessages.mockResolvedValue([INGESTED_MESSAGE]);
     });
@@ -665,9 +705,11 @@ describe('whatsappHandleWebhookEventHandler', () => {
       mocks.ingestMessages.mockResolvedValue([
         { ...INGESTED_MESSAGE, messageId: uuid, messageThreadId: uuid },
       ]);
-      mocks.getUnipileMessage.mockResolvedValue(
-        buildMessageEvent({ sender_id: 'me', is_sender: true }).payload,
-      );
+      mockTwentyQueries({
+        direction: 'OUTGOING',
+        messageId: uuid,
+        messageThreadId: uuid,
+      });
 
       await whatsappHandleWebhookEventHandler(
         buildMessageEvent({
@@ -716,9 +758,8 @@ describe('whatsappHandleWebhookEventHandler', () => {
       expect(mocks.emitEvent).not.toHaveBeenCalled();
     });
 
-    it('still imports the message when the trigger cannot be emitted', async () => {
-      vi.spyOn(console, 'error').mockImplementation(() => {});
-      mocks.emitEvent.mockRejectedValue(new Error('down'));
+    it('fails the job so it is retried when the trigger cannot be emitted', async () => {
+      mocks.emitEvent.mockRejectedValueOnce(new Error('down'));
 
       await expect(
         whatsappHandleWebhookEventHandler(
@@ -728,40 +769,30 @@ describe('whatsappHandleWebhookEventHandler', () => {
             is_sender: false,
           }),
         ),
-      ).resolves.toEqual({ handled: true });
+      ).rejects.toMatchObject({ name: 'RetryableLogicFunctionError' });
     });
 
     it('emits Message Read with the reader for a read receipt of a sent message', async () => {
-      mocks.getUnipileMessage.mockResolvedValue(
-        buildMessageEvent({ sender_id: 'me', is_sender: true }).payload,
-      );
-      mocks.query.mockResolvedValue({
-        people: {
-          edges: [
-            {
-              node: {
-                id: 'daphne-person-id',
-                phones: {
-                  primaryPhoneNumber: '622222222',
-                  primaryPhoneCallingCode: '+33',
-                  additionalPhones: [],
-                },
-              },
-            },
-          ],
-        },
-      });
+      mockTwentyQueries({ direction: 'OUTGOING' });
 
       await expect(
         whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
       ).resolves.toEqual({ handled: true });
 
-      expect(mocks.getUnipileMessage).toHaveBeenCalledExactlyOnceWith({
-        accountId: 'acc_1',
-        chatId: 'chat-1',
-        messageId: 'message-1',
-        deadlineAtMs: expect.any(Number),
-      });
+      expect(mocks.query).toHaveBeenCalledWith(
+        expect.objectContaining({
+          messageChannelMessageAssociations: expect.objectContaining({
+            __args: {
+              filter: {
+                messageChannelId: { eq: 'channel-id' },
+                messageExternalId: { eq: 'message-1' },
+              },
+              first: 1,
+            },
+          }),
+        }),
+      );
+      expect(mocks.ingestMessages).not.toHaveBeenCalled();
       expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
         eventUniversalIdentifier: '0cae6f37-922a-4bed-ae2e-1224fccdaa53',
         id: `whatsapp-message-read.${createHash('sha256')
@@ -781,9 +812,7 @@ describe('whatsappHandleWebhookEventHandler', () => {
     });
 
     it('ignores a read receipt of a message the account received', async () => {
-      mocks.getUnipileMessage.mockResolvedValue(
-        buildMessageEvent({ sender_id: DAPHNE.id, is_sender: false }).payload,
-      );
+      mockTwentyQueries({ direction: 'INCOMING' });
 
       await expect(
         whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
@@ -791,7 +820,18 @@ describe('whatsappHandleWebhookEventHandler', () => {
         handled: false,
         reason: 'Read message was not sent by the account',
       });
-      expect(mocks.ingestMessages).not.toHaveBeenCalled();
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('ignores a read receipt of a message that is not in Twenty', async () => {
+      mockTwentyQueries({ direction: null });
+
+      await expect(
+        whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Read message is not in Twenty',
+      });
       expect(mocks.emitEvent).not.toHaveBeenCalled();
     });
 
@@ -801,9 +841,6 @@ describe('whatsappHandleWebhookEventHandler', () => {
           ? { importPolicy: 'SELECTED', selectedChats: [] }
           : null,
       );
-      mocks.getUnipileMessage.mockResolvedValue(
-        buildMessageEvent({ sender_id: 'me', is_sender: true }).payload,
-      );
 
       await expect(
         whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
@@ -811,7 +848,8 @@ describe('whatsappHandleWebhookEventHandler', () => {
         handled: false,
         reason: 'Conversation is not selected',
       });
-      expect(mocks.getUnipileMessage).not.toHaveBeenCalled();
+      expect(mocks.query).not.toHaveBeenCalled();
+      expect(mocks.getUnipileChat).not.toHaveBeenCalled();
       expect(mocks.emitEvent).not.toHaveBeenCalled();
     });
   });

@@ -1,4 +1,4 @@
-import { isNonEmptyString, isString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
@@ -50,6 +50,10 @@ export const whatsappCreateGroupActionHandler = async (
     throw new Error('groupName is required.');
   }
 
+  if (isDefined(messageText) && !isString(messageText)) {
+    throw new Error('messageText must be text.');
+  }
+
   const memberUserIds = [
     ...new Set(
       splitPhoneNumbers(memberPhoneNumbers).map(
@@ -58,7 +62,7 @@ export const whatsappCreateGroupActionHandler = async (
     ),
   ];
 
-  if (memberUserIds.length === 0) {
+  if (!isNonEmptyArray(memberUserIds)) {
     throw new Error('memberPhoneNumbers needs at least one phone number.');
   }
 

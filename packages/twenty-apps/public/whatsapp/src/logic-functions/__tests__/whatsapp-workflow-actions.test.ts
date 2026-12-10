@@ -165,6 +165,13 @@ describe('Create WhatsApp Group', () => {
     ).rejects.toThrow('groupName is required.');
   });
 
+  it('rejects a first message that is not text', async () => {
+    await expect(
+      whatsappCreateGroupActionHandler({ ...INPUT, messageText: 42 }, CONTEXT),
+    ).rejects.toThrow('messageText must be text.');
+    expect(mocks.startChat).not.toHaveBeenCalled();
+  });
+
   it.each([undefined, '', ' , '])(
     'rejects a group without members (%j)',
     async (memberPhoneNumbers) => {

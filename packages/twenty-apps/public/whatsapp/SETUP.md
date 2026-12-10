@@ -90,6 +90,8 @@ Pick them under **Apps** when choosing a workflow trigger. The steps read `{{tri
 - **A message starts a workflow once.** A webhook delivered again does not start it again.
 - **They run for every account connected in the workspace.** To keep one, add a condition on **Account phone number** under the trigger's **Conditions**.
 - **Readers must share their read receipts.** WhatsApp sends no receipt for someone who turned them off.
+- **Only imported messages are read.** A receipt for a message Twenty did not import, such as one in a chat with nobody in Twenty, starts nothing.
+- **Workflows see the phone numbers.** Anyone who can build workflows in the workspace can read the sender's and reader's numbers from these triggers, even for conversations that stay private on timelines.
 - **Runs have no member**, so the WhatsApp workflow actions below cannot send from them.
 
 ## Workflow actions

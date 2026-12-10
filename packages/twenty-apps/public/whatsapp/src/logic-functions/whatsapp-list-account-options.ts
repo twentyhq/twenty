@@ -1,32 +1,14 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
-import {
-  listConnections,
-  type LogicFunctionExecutionContext,
-} from 'twenty-sdk/logic-function';
-import { isDefined } from 'twenty-sdk/utils';
+import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
-import { WHATSAPP_PROVIDER_NAME } from 'src/constants/whatsapp-provider-name.constant';
 import { WHATSAPP_LIST_ACCOUNT_OPTIONS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { findOwnWhatsappConnections } from 'src/logic-functions/utils/find-own-whatsapp-connections.util';
 
 export const whatsappListAccountOptionsHandler = async (
   _input: Record<string, unknown>,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<{ value: string; label: string; isDefault?: true }[]> => {
-  if (!isDefined(context.userWorkspaceId)) {
-    return [];
-  }
-
-  const ownConnections = (
-    await listConnections({ providerName: WHATSAPP_PROVIDER_NAME })
-  )
-    .filter(
-      (connection) => connection.userWorkspaceId === context.userWorkspaceId,
-    )
-    .sort(
-      (first, second) =>
-        first.name.localeCompare(second.name) ||
-        first.id.localeCompare(second.id),
-    );
+  const ownConnections = await findOwnWhatsappConnections(context);
 
   return ownConnections.map((connection) => ({
     value: connection.id,

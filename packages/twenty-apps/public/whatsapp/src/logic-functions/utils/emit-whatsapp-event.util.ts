@@ -1,4 +1,8 @@
-import { type EmitEventInput, emitEvent } from 'twenty-sdk/logic-function';
+import {
+  type EmitEventInput,
+  emitEvent,
+  RetryableLogicFunctionError,
+} from 'twenty-sdk/logic-function';
 
 export const emitWhatsappEvent = async (
   input: EmitEventInput,
@@ -6,7 +10,9 @@ export const emitWhatsappEvent = async (
   try {
     await emitEvent(input);
   } catch (error) {
-    // Syncing messages must not depend on the workflows listening to them
-    console.error(`[whatsapp] could not emit event ${input.id}`, error);
+    // The import is idempotent and the event id stable: a retried job emits it once
+    throw new RetryableLogicFunctionError(
+      `Could not emit event ${input.id}: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 };
