@@ -9,6 +9,7 @@ import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/com
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 import { useEffect } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 export const RecordIndexCalendarDataLoaderEffect = () => {
   const recordCalendarId = useAvailableComponentInstanceIdOrThrow(
@@ -28,9 +29,8 @@ export const RecordIndexCalendarDataLoaderEffect = () => {
     recordCalendarId,
   );
 
-  const { records } = useRecordCalendarGroupByRecords(
-    recordCalendarSelectedDate,
-  );
+  const { records, nextOffsetForRecords, fetchMoreRecords } =
+    useRecordCalendarGroupByRecords(recordCalendarSelectedDate);
 
   const hasInitializedRecordCalendarSelectedDate = useAtomComponentStateValue(
     hasInitializedRecordCalendarSelectedDateComponentState,
@@ -51,6 +51,14 @@ export const RecordIndexCalendarDataLoaderEffect = () => {
     setRecordIndexRecordIdsByGroup,
     upsertRecordsInStore,
   ]);
+
+  useEffect(() => {
+    if (!isDefined(nextOffsetForRecords)) {
+      return;
+    }
+
+    fetchMoreRecords(nextOffsetForRecords);
+  }, [fetchMoreRecords, nextOffsetForRecords]);
 
   return <></>;
 };

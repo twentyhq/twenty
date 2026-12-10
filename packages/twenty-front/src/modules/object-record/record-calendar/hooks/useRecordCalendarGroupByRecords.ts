@@ -2,27 +2,25 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { hasObjectMetadataItemPositionField } from '@/object-metadata/utils/hasObjectMetadataItemPositionField';
 import { getRecordsFromRecordConnection } from '@/object-record/cache/utils/getRecordsFromRecordConnection';
-import { type RecordGqlConnectionEdgesRequired } from '@/object-record/graphql/types/RecordGqlConnectionEdgesRequired';
 import { useGroupByRecordsQuery } from '@/object-record/hooks/useGroupByRecordsQuery';
 import { useRecordCalendarContextOrThrow } from '@/object-record/record-calendar/contexts/RecordCalendarContext';
 import { useRecordCalendarQueryDateRangeFilter } from '@/object-record/record-calendar/hooks/useRecordCalendarQueryDateRangeFilter';
+import { type RecordCalendarGroupByResult } from '@/object-record/record-calendar/types/RecordCalendarGroupByResult';
+import { getRecordCalendarNextOffsetForRecords } from '@/object-record/record-calendar/utils/getRecordCalendarNextOffsetForRecords';
+import { mergeRecordCalendarGroupByPage } from '@/object-record/record-calendar/utils/mergeRecordCalendarGroupByPage';
 import { useRelevantRecordsGqlFields } from '@/object-record/record-field/hooks/useRelevantRecordsGqlFields';
 import { recordIndexCalendarFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexCalendarFieldMetadataIdComponentState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { buildGroupByFieldObject } from '@/page-layout/widgets/graph/utils/buildGroupByFieldObject';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useQuery } from '@apollo/client/react';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { type Temporal } from 'temporal-polyfill';
 import {
   ObjectRecordGroupByDateGranularity,
   type RecordGqlOperationOrderBy,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-
-type CalendarGroupByResult = RecordGqlConnectionEdgesRequired & {
-  groupByDimensionValues?: unknown[];
-};
 
 export const useRecordCalendarGroupByRecords = (
   selectedDate: Temporal.PlainDate,
@@ -75,7 +73,9 @@ export const useRecordCalendarGroupByRecords = (
 
   const apolloCoreClient = useApolloCoreClient();
 
-  const { data, loading, error } = useQuery(groupByRecordsQuery, {
+  const { data, loading, error, fetchMore } = useQuery<
+    Record<string, RecordCalendarGroupByResult[]>
+  >(groupByRecordsQuery, {
     client: apolloCoreClient,
     skip:
       !isDefined(calendarFieldMetadataItem) ||
@@ -89,16 +89,36 @@ export const useRecordCalendarGroupByRecords = (
     },
   });
 
-  const groupByResults = (data as Record<string, any>)?.[
-    `${objectMetadataItem.namePlural}GroupBy`
-  ];
+  const queryResultFieldName = `${objectMetadataItem.namePlural}GroupBy`;
+
+  const groupByResults = data?.[queryResultFieldName];
+
+  const nextOffsetForRecords = isDefined(groupByResults)
+    ? getRecordCalendarNextOffsetForRecords(groupByResults)
+    : undefined;
+
+  const fetchMoreRecords = useCallback(
+    (offsetForRecords: number) =>
+      fetchMore({
+        variables: { offsetForRecords },
+        updateQuery: (previousData, { fetchMoreResult }) => ({
+          ...previousData,
+          [queryResultFieldName]: mergeRecordCalendarGroupByPage({
+            loadedGroups: previousData[queryResultFieldName] ?? [],
+            pageGroups: fetchMoreResult[queryResultFieldName] ?? [],
+            offsetForRecords,
+          }),
+        }),
+      }).catch(() => null),
+    [fetchMore, queryResultFieldName],
+  );
 
   const records: ObjectRecord[] = useMemo(() => {
     if (!isDefined(groupByResults)) {
       return [];
     }
 
-    const allRecords = groupByResults.flatMap((group: CalendarGroupByResult) =>
+    const allRecords = groupByResults.flatMap((group) =>
       getRecordsFromRecordConnection<ObjectRecord>({
         recordConnection: group,
       }),
@@ -118,16 +138,15 @@ export const useRecordCalendarGroupByRecords = (
     () =>
       !isDefined(groupByResults)
         ? []
-        : groupByResults.flatMap(
-            (group: CalendarGroupByResult) =>
-              group.groupByDimensionValues || [],
-          ),
+        : groupByResults.flatMap((group) => group.groupByDimensionValues || []),
     [groupByResults],
   );
 
   return {
     records,
     groupByDimensionValues,
+    nextOffsetForRecords,
+    fetchMoreRecords,
     loading,
     error,
     calendarFieldMetadataItem,

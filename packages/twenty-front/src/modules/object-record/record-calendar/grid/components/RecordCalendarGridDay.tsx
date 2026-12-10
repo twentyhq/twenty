@@ -13,6 +13,9 @@ import { RecordCalendarAddNew } from '@/object-record/record-calendar/components
 import { RECORD_CALENDAR_CARD_DND_TYPE } from '@/object-record/record-calendar/constants/RecordCalendarCardDndType';
 import { RECORD_CALENDAR_DAY_COLLISION_PRIORITY } from '@/object-record/record-calendar/constants/RecordCalendarDayCollisionPriority';
 import { DragDropItemDropTarget } from '@/ui/utilities/drag-and-drop/components/DragDropItemDropTarget';
+import { useLingui } from '@lingui/react/macro';
+import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div<{
@@ -91,6 +94,11 @@ const StyledCardsContainer = styled.div<{ isDraggedOver?: boolean }>`
   transition: background-color 0.1s ease;
 `;
 
+const StyledMoreButtonContainer = styled.div`
+  display: flex;
+  justify-content: flex-start;
+`;
+
 type RecordCalendarGridDayProps = {
   day: Temporal.PlainDate;
   isOtherMonth: boolean;
@@ -100,6 +108,7 @@ export const RecordCalendarGridDay = ({
   day,
   isOtherMonth,
 }: RecordCalendarGridDayProps) => {
+  const { t } = useLingui();
   const { userTimezone } = useUserTimezone();
 
   const dayKey = day.toString();
@@ -116,6 +125,7 @@ export const RecordCalendarGridDay = ({
     Temporal.Now.zonedDateTimeISO(userTimezone).toPlainDate();
 
   const [hovered, setHovered] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   const isToday = isSamePlainDate(day, todayInUserTimeZone);
 
@@ -129,10 +139,12 @@ export const RecordCalendarGridDay = ({
     accept: RECORD_CALENDAR_CARD_DND_TYPE,
   });
 
-  const visibleRecordIds = recordIds.slice(
-    0,
-    RECORD_CALENDAR_VISIBLE_RECORD_LIMIT,
-  );
+  const remainingCount =
+    recordIds.length - RECORD_CALENDAR_VISIBLE_RECORD_LIMIT;
+
+  const visibleRecordIds = isExpanded
+    ? recordIds
+    : recordIds.slice(0, RECORD_CALENDAR_VISIBLE_RECORD_LIMIT);
 
   return (
     <StyledContainer
@@ -170,6 +182,22 @@ export const RecordCalendarGridDay = ({
           orientation="horizontal"
           compact
         />
+        {remainingCount > 0 && (
+          <StyledMoreButtonContainer>
+            <Button
+              size="sm"
+              variant="ghost"
+              color="neutral"
+              startIcon={isExpanded ? <IconChevronUp /> : <IconChevronDown />}
+              aria-expanded={isExpanded}
+              onClick={() =>
+                setIsExpanded((previousIsExpanded) => !previousIsExpanded)
+              }
+            >
+              {isExpanded ? t`Show less` : t`${remainingCount} more`}
+            </Button>
+          </StyledMoreButtonContainer>
+        )}
       </StyledCardsContainer>
     </StyledContainer>
   );
