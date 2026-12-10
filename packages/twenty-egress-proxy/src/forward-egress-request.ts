@@ -13,6 +13,7 @@ import { type EgressProxyOptions } from './open-egress-tunnel';
 import { type EgressProxyRefusalReason } from './types/egress-proxy-log-event.type';
 import { buildRefusalHeaders } from './utils/build-refusal-headers';
 import { type WorkspaceTunnelLimiter } from './utils/create-workspace-tunnel-limiter';
+import { getConnectionHeaderNames } from './utils/get-connection-header-names';
 import { parseForwardTarget } from './utils/parse-forward-target';
 import { removeHeaders } from './utils/remove-headers';
 
@@ -111,7 +112,10 @@ export const forwardEgressRequest = async ({
       target.authority,
       ...removeHeaders({
         rawHeaders: request.rawHeaders,
-        names: REQUEST_HEADER_NAMES_NOT_FORWARDED,
+        names: new Set([
+          ...REQUEST_HEADER_NAMES_NOT_FORWARDED,
+          ...getConnectionHeaderNames(request.rawHeaders),
+        ]),
       }),
       'Connection',
       'close',
@@ -167,7 +171,10 @@ export const forwardEgressRequest = async ({
         upstreamResponse.statusMessage,
         removeHeaders({
           rawHeaders: upstreamResponse.rawHeaders,
-          names: HOP_BY_HOP_HEADER_NAMES,
+          names: new Set([
+            ...HOP_BY_HOP_HEADER_NAMES,
+            ...getConnectionHeaderNames(upstreamResponse.rawHeaders),
+          ]),
         }),
       );
     } catch {

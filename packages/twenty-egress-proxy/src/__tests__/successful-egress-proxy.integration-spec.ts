@@ -122,6 +122,43 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
     );
   });
 
+  it('drops the headers a request or a response names in its Connection header', async () => {
+    const {
+      sendPlainHttpRequest,
+      signToken,
+      upstreamPort,
+      upstreamReceivedData,
+    } = await startEgressProxy({
+      upstreamResponse: Buffer.from(
+        'HTTP/1.1 200 OK\r\nConnection: X-Upstream-Hop\r\nX-Upstream-Hop: 1\r\nX-Upstream-End: 1\r\nContent-Length: 0\r\n\r\n',
+      ),
+    });
+
+    const { responseLines } = await sendPlainHttpRequest({
+      port: upstreamPort,
+      headerLines: [
+        'Connection: X-Client-Hop',
+        'X-Client-Hop: 1',
+        'X-Client-End: 1',
+      ],
+      token: await signToken(),
+    });
+
+    expect(
+      Buffer.concat(upstreamReceivedData).toString().split('\r\n'),
+    ).toEqual([
+      'GET / HTTP/1.1',
+      `Host: ${ALLOWED_HOST}:${upstreamPort}`,
+      'X-Client-End: 1',
+      'Content-Length: 0',
+      'Connection: close',
+      '',
+      '',
+    ]);
+    expect(responseLines).toContain('X-Upstream-End: 1');
+    expect(responseLines).not.toContain('X-Upstream-Hop: 1');
+  });
+
   it('forwards plain HTTP to an internal target that resolves to a private address', async () => {
     const { sendPlainHttpRequest, signToken, upstreamPort } =
       await startEgressProxy({

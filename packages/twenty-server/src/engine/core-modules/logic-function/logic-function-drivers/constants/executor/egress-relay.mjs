@@ -46,6 +46,25 @@ const removeHeaders = (rawHeaders, names) =>
       : [],
   );
 
+const getConnectionHeaderNames = (rawHeaders) =>
+  rawHeaders.flatMap((value, index) =>
+    index % 2 === 0 && value.toLowerCase() === 'connection'
+      ? rawHeaders[index + 1]
+          .split(',')
+          .map((name) => name.trim().toLowerCase())
+          .filter((name) => name !== '')
+      : [],
+  );
+
+const removeHopByHopHeaders = (rawHeaders) =>
+  removeHeaders(
+    rawHeaders,
+    new Set([
+      ...HOP_BY_HOP_HEADER_NAMES,
+      ...getConnectionHeaderNames(rawHeaders),
+    ]),
+  );
+
 const relayConnect = ({ request, clientSocket, head, upstreamProxy }) => {
   let upstreamSocket;
   let isConnected = false;
@@ -117,7 +136,7 @@ const relayConnect = ({ request, clientSocket, head, upstreamProxy }) => {
 };
 
 const buildUpstreamRequestOptions = ({ request, targetUrl, upstreamProxy }) => {
-  const headers = removeHeaders(request.rawHeaders, HOP_BY_HOP_HEADER_NAMES);
+  const headers = removeHopByHopHeaders(request.rawHeaders);
 
   return upstreamProxy
     ? {
@@ -157,7 +176,7 @@ const relayRequest = ({ request, response, upstreamProxy, upstreamAgent }) => {
     response.writeHead(
       upstreamResponse.statusCode,
       upstreamResponse.statusMessage,
-      removeHeaders(upstreamResponse.rawHeaders, HOP_BY_HOP_HEADER_NAMES),
+      removeHopByHopHeaders(upstreamResponse.rawHeaders),
     );
     upstreamResponse.once('close', () => {
       if (!upstreamResponse.complete) {

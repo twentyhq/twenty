@@ -36,6 +36,7 @@ export type EgressProxyTestContext = {
     port?: number;
     method?: string;
     path?: string;
+    headerLines?: string[];
     body?: string;
     token: string | null;
   }) => Promise<{ statusCode: number | null; responseLines: string[] }>;
@@ -179,6 +180,7 @@ export const startEgressProxy = async ({
       port = 80,
       method = 'GET',
       path = '/',
+      headerLines = [],
       body = '',
       token,
     }) => {
@@ -191,6 +193,7 @@ export const startEgressProxy = async ({
           `${method} http://${host}:${port}${path} HTTP/1.1`,
           `Host: ${host}:${port}`,
           ...buildProxyAuthorizationHeaders(token),
+          ...headerLines,
           'Connection: close',
           `Content-Length: ${Buffer.byteLength(body)}`,
           '',
