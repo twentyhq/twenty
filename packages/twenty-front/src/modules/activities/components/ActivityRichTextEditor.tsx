@@ -20,6 +20,7 @@ import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { type Editor } from '@tiptap/core';
 import { type StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 type ActivityRichTextEditorProps = {
   activityId: string;
@@ -54,11 +55,13 @@ export const ActivityRichTextEditor = ({
       objectNameSingular: activityObjectNameSingular,
     });
 
-  const recordTitleCellId = getRecordFieldInputInstanceId({
-    recordId: activityId,
-    fieldName: labelIdentifierFieldMetadataItem?.name,
-    prefix: RecordTitleCellContainerType.ShowPage,
-  });
+  const recordTitleCellId = usePanePageScopedId(
+    getRecordFieldInputInstanceId({
+      recordId: activityId,
+      fieldName: labelIdentifierFieldMetadataItem?.name,
+      prefix: RecordTitleCellContainerType.ShowPage,
+    }),
+  );
 
   const handlePersistBody = useCallback(
     (richTextValue: FieldRichTextValue) => {

@@ -7,17 +7,29 @@ import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePush
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 
 export const useOpenNewRecordTitleCell = () => {
   const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
   const store = useStore();
 
   const openNewRecordTitleCell = useCallback(
-    ({ recordId, fieldName }: { recordId: string; fieldName: string }) => {
-      const instanceId = getRecordFieldInputInstanceId({
-        recordId,
-        fieldName,
-        prefix: RecordTitleCellContainerType.PageHeader,
+    ({
+      recordId,
+      fieldName,
+      panePageId = null,
+    }: {
+      recordId: string;
+      fieldName: string;
+      panePageId?: string | null;
+    }) => {
+      const instanceId = getPanePageScopedId({
+        id: getRecordFieldInputInstanceId({
+          recordId,
+          fieldName,
+          prefix: RecordTitleCellContainerType.PageHeader,
+        }),
+        panePageId,
       });
 
       pushFocusItemToFocusStack({

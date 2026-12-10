@@ -35,6 +35,8 @@ import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEf
 import { getPageLayoutIdForLocation } from '@/app/utils/getPageLayoutIdForLocation';
 import { isEditedDashboardShownAtPathname } from '@/app/utils/isEditedDashboardShownAtPathname';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
+import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
+import { getRecordShowPanePosition } from '@/pane-page/utils/getRecordShowPanePosition';
 
 // TODO: break down into smaller functions and / or hooks
 export const PageChangeEffect = () => {
@@ -448,8 +450,20 @@ export const PageChangeEffect = () => {
       return;
     }
 
-    if (shownRecordIds.includes(newRecordTitleCellToOpen.recordId)) {
-      openNewRecordTitleCell(newRecordTitleCellToOpen);
+    const newRecordPanePosition = getRecordShowPanePosition({
+      pathname: location.pathname,
+      recordId: newRecordTitleCellToOpen.recordId,
+    });
+
+    if (isDefined(newRecordPanePosition)) {
+      openNewRecordTitleCell({
+        ...newRecordTitleCellToOpen,
+        panePageId: store.get(
+          contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
+            newRecordPanePosition,
+          ),
+        ),
+      });
     }
 
     store.set(newRecordTitleCellToOpenState.atom, null);

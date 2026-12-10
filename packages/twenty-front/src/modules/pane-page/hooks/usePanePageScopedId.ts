@@ -1,5 +1,3 @@
-import { isDefined } from 'twenty-shared/utils';
-
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
@@ -13,7 +11,8 @@ export const usePanePageScopedId = (id: string) => {
     contextStoreInstanceId,
   );
 
-  return isDefined(contextStoreEntryIdByInstanceId)
-    ? getPanePageScopedId({ id, panePageId: contextStoreEntryIdByInstanceId })
-    : id;
+  return getPanePageScopedId({
+    id,
+    panePageId: contextStoreEntryIdByInstanceId,
+  });
 };
