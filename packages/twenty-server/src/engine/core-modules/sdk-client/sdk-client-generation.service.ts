@@ -20,6 +20,7 @@ import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service'
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { SDK_CLIENT_ARCHIVE_NAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-archive-name';
 import { SDK_CLIENT_ARCHIVE_SIZE_BUCKET_BOUNDARIES_BYTES } from 'src/engine/core-modules/sdk-client/constants/sdk-client-archive-size-bucket-boundaries';
+import { SDK_CLIENT_TYPES_ARCHIVE_NAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-types-archive-name';
 import {
   SdkClientException,
   SdkClientExceptionCode,
@@ -115,25 +116,14 @@ export class SdkClientGenerationService {
     const generationStart = performance.now();
 
     try {
-      // Uninstall hooks of a soft-deleted workspace still need its SDK client
-      const workspaceEntity = await this.workspaceRepository.findOneOrFail({
-        where: { id: workspaceId },
-        withDeleted: true,
-      });
-
-      const schemaSDLResult =
-        await this.workspaceGraphqlSchemaSDLService.getOrComputeSchemaSDL(
-          fromWorkspaceEntityToFlat(workspaceEntity),
-          applicationId,
-        );
-
       const archiveBuffer = await this.generateAndStore({
         workspaceId,
         applicationId,
         applicationUniversalIdentifier,
-        schema: isDefined(schemaSDLResult)
-          ? printSchema(buildSchema(schemaSDLResult.sdl))
-          : '',
+        schema: await this.computeApplicationSchema({
+          workspaceId,
+          applicationId,
+        }),
       });
 
       const generationDurationMs = performance.now() - generationStart;
@@ -179,6 +169,74 @@ export class SdkClientGenerationService {
     }
   }
 
+  // The stored client only holds what executes: its types are built on demand.
+  async generateSdkClientTypesForApplication({
+    workspaceId,
+    applicationId,
+    applicationUniversalIdentifier,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+    applicationUniversalIdentifier: string;
+  }): Promise<Buffer> {
+    try {
+      const archiveBuffer = await this.sdkClientArchiveBuilderFactory
+        .getCurrentDriver()
+        .buildArchive({
+          schema: await this.computeApplicationSchema({
+            workspaceId,
+            applicationId,
+          }),
+          content: 'types',
+        });
+
+      await this.fileStorageService.writeFile({
+        workspaceId,
+        applicationId,
+        applicationUniversalIdentifier,
+        fileFolder: FileFolder.GeneratedSdkClient,
+        resourcePath: SDK_CLIENT_TYPES_ARCHIVE_NAME,
+        sourceFile: archiveBuffer,
+        settings: { isTemporaryFile: false, toDelete: false },
+      });
+
+      return archiveBuffer;
+    } catch (error) {
+      throw new SdkClientException(
+        `Failed to generate SDK client types for application "${applicationUniversalIdentifier}" in workspace "${workspaceId}": ${error instanceof Error ? error.message : String(error)}`,
+        SdkClientExceptionCode.GENERATION_FAILED,
+        {
+          failureCode:
+            error instanceof SdkClientException ? error.failureCode : undefined,
+        },
+      );
+    }
+  }
+
+  private async computeApplicationSchema({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<string> {
+    // Uninstall hooks of a soft-deleted workspace still need its SDK client
+    const workspaceEntity = await this.workspaceRepository.findOneOrFail({
+      where: { id: workspaceId },
+      withDeleted: true,
+    });
+
+    const schemaSDLResult =
+      await this.workspaceGraphqlSchemaSDLService.getOrComputeSchemaSDL(
+        fromWorkspaceEntityToFlat(workspaceEntity),
+        applicationId,
+      );
+
+    return isDefined(schemaSDLResult)
+      ? printSchema(buildSchema(schemaSDLResult.sdl))
+      : '';
+  }
+
   private async generateAndStore({
     workspaceId,
     applicationId,
@@ -193,10 +251,19 @@ export class SdkClientGenerationService {
     try {
       const archiveBuffer = await this.sdkClientArchiveBuilderFactory
         .getCurrentDriver()
-        .buildArchive({ schema });
+        .buildArchive({ schema, content: 'runtime' });
 
       const sdkClientCoreChecksum =
         await computeSdkClientCoreChecksumFromArchive(archiveBuffer);
+
+      // Types of the previous client: rebuilt from the new schema on next use.
+      await this.fileStorageService.deleteFile({
+        workspaceId,
+        applicationId,
+        applicationUniversalIdentifier,
+        fileFolder: FileFolder.GeneratedSdkClient,
+        resourcePath: SDK_CLIENT_TYPES_ARCHIVE_NAME,
+      });
 
       await this.fileStorageService.writeFile({
         workspaceId,
