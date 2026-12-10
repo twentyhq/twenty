@@ -78,6 +78,7 @@ const meta: Meta<typeof SettingsObjectRelatedRecordPathsSection> = {
   args: {
     objectMetadataItem: company,
     isReadOnly: false,
+    hasOrganizationPlan: true,
   },
   parameters: {
     msw: {
@@ -133,6 +134,21 @@ export const ReadOnly: Story = {
     expect(
       canvas.queryByRole('button', { name: 'Delete related record path' }),
     ).not.toBeInTheDocument();
+  },
+};
+
+export const WithoutOrganizationPlan: Story = {
+  args: { hasOrganizationPlan: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Note')).toBeVisible();
+    expect(
+      canvas.queryByRole('button', { name: 'Add path' }),
+    ).not.toBeInTheDocument();
+    expect(
+      canvas.getByText('Upgrade to Organization to set related records.'),
+    ).toBeVisible();
   },
 };
 

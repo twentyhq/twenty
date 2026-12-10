@@ -15,7 +15,7 @@ import { useLingui } from '@lingui/react/macro';
 const pillClassName = css`
   align-items: center;
   background: ${themeCssVariables.background.secondary};
-  block-size: 24px;
+  block-size: ${themeCssVariables.spacing[6]};
   border: 1px solid ${themeCssVariables.border.color.light};
   border-radius: ${themeCssVariables.border.radius.pill};
   box-sizing: border-box;
@@ -28,7 +28,7 @@ const pillClassName = css`
 `;
 
 const labelledPillClassName = css`
-  margin-block: -12px;
+  margin-block: calc(${themeCssVariables.spacing[6]} / -2);
 `;
 
 const pillLinkClassName = css`
@@ -41,7 +41,7 @@ const pillLinkClassName = css`
 `;
 
 const iconOnlyPillClassName = css`
-  inline-size: 24px;
+  inline-size: ${themeCssVariables.spacing[6]};
   justify-content: center;
   padding: 0;
 `;
