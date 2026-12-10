@@ -37,7 +37,7 @@ const updateViewFilterInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FILTER_ACCESS_POLICY,
   description:
-    'Update a filter on a view. Use get_view_filters to find the filter ID.',
+    'Update a filter on a view. Use list_view_filters to find the filter ID.',
 })
 export class UpdateViewFilterTool extends BaseTool<
   typeof updateViewFilterInputSchema
