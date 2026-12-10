@@ -3,14 +3,17 @@ import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDr
 import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
+import { initializeChartDateRule } from '@/side-panel/pages/page-layout/components/__stories__/initializeChartDateRule';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   FeatureFlagKey,
   PageLayoutFilterType,
+  ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
@@ -165,6 +168,86 @@ export const SwitchToAnotherDashboardFilter: Story = {
     await canvas.findByText('Fiscal year');
     expect(canvas.queryByText('Reporting period')).toBeNull();
     expect(canvas.getByText('Creation period')).toBeVisible();
+  },
+};
+
+export const ConvertDateRuleToExistingDashboardFilter: Story = {
+  beforeEach: () =>
+    initializeChartDateRule({
+      operand: ViewFilterOperand.IS_BEFORE,
+      value: '2026-12-04',
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText('Is before');
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Connect dashboard filter' }),
+    );
+    await userEvent.click(await page.findByText('Reporting period'));
+
+    await canvas.findByRole('button', { name: 'Disconnect Reporting period' });
+    expect(canvas.queryByText('Is before')).toBeNull();
+  },
+};
+
+export const ConvertDateRuleToNewDashboardFilter: Story = {
+  beforeEach: () =>
+    initializeChartDateRule({
+      operand: ViewFilterOperand.IS_IN_PAST,
+      value: '',
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Connect dashboard filter' }),
+    );
+    await userEvent.click(await page.findByText('New dashboard filter'));
+    expect(canvas.getByText('Is in past')).toBeVisible();
+
+    await userEvent.click(await page.findByRole('button', { name: 'Create' }));
+
+    await canvas.findByRole('button', { name: 'Disconnect Close date' });
+    expect(canvas.queryByText('Is in past')).toBeNull();
+  },
+};
+
+export const DateRuleInOrGroupCannotBeConverted: Story = {
+  beforeEach: () =>
+    initializeChartDateRule({
+      operand: ViewFilterOperand.IS_BEFORE,
+      value: '2026-12-04',
+      logicalOperator: RecordFilterGroupLogicalOperator.OR,
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('Is before');
+    expect(
+      canvas.queryByRole('button', { name: 'Connect dashboard filter' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const DateRangePickerAlignment: Story = {
+  beforeEach: () =>
+    initializeChartDateRule({
+      operand: ViewFilterOperand.IS_BETWEEN,
+      value: '',
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const connectButton = await canvas.findByRole('button', {
+      name: 'Connect dashboard filter',
+    });
+    const endDateLabel = canvas.getByText('End date');
+
+    expect(connectButton.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      endDateLabel.getBoundingClientRect().bottom,
+    );
   },
 };
 
