@@ -28,16 +28,19 @@ const buildObject = ({
   nameSingular,
   applicationUniversalIdentifier,
   labelIdentifierFieldMetadataUniversalIdentifier,
+  isSearchable = true,
 }: {
   nameSingular: string;
   applicationUniversalIdentifier: string;
   labelIdentifierFieldMetadataUniversalIdentifier: string;
+  isSearchable?: boolean;
 }) =>
   getFlatObjectMetadataMock({
     universalIdentifier: nameSingular,
     nameSingular,
     applicationUniversalIdentifier,
     labelIdentifierFieldMetadataUniversalIdentifier,
+    isSearchable,
   });
 
 const buildField = ({
@@ -101,6 +104,13 @@ const flatObjectMetadataMaps = buildMaps([
     applicationUniversalIdentifier: CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
     labelIdentifierFieldMetadataUniversalIdentifier: 'invoice-amount',
   }),
+  buildObject({
+    nameSingular: 'timelineActivity',
+    applicationUniversalIdentifier:
+      TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+    labelIdentifierFieldMetadataUniversalIdentifier: 'timeline-activity-name',
+    isSearchable: false,
+  }),
 ]) as FlatEntityMaps<FlatObjectMetadata>;
 
 const flatFieldMetadataMaps = buildMaps([
@@ -131,6 +141,14 @@ const flatFieldMetadataMaps = buildMaps([
   }),
   buildField({
     universalIdentifier: 'invoice-search-vector',
+    type: FieldMetadataType.TS_VECTOR,
+  }),
+  buildField({
+    universalIdentifier: 'timeline-activity-name',
+    type: FieldMetadataType.TEXT,
+  }),
+  buildField({
+    universalIdentifier: 'timelineActivity-search-vector',
     type: FieldMetadataType.TS_VECTOR,
   }),
 ]) as FlatEntityMaps<FlatFieldMetadata>;
@@ -176,6 +194,23 @@ describe('buildSearchVectorLabelWeightBackfillOperations', () => {
       buildSearchField({
         objectUniversalIdentifier: 'company',
         fieldUniversalIdentifier: 'company-domain-name',
+      }),
+    ]) as FlatEntityMaps<FlatSearchFieldMetadata>;
+
+    expect(
+      buildSearchVectorLabelWeightBackfillOperations({
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+        flatSearchFieldMetadataMaps,
+      }),
+    ).toEqual([]);
+  });
+
+  it('should skip objects that are not searchable', () => {
+    const flatSearchFieldMetadataMaps = buildMaps([
+      buildSearchField({
+        objectUniversalIdentifier: 'timelineActivity',
+        fieldUniversalIdentifier: 'timeline-activity-name',
       }),
     ]) as FlatEntityMaps<FlatSearchFieldMetadata>;
 

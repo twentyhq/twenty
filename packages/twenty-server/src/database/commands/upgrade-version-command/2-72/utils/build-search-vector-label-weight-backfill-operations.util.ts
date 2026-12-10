@@ -44,6 +44,7 @@ export const buildSearchVectorLabelWeightBackfillOperations = ({
 
         if (
           !isDefined(flatObjectMetadata) ||
+          !flatObjectMetadata.isSearchable ||
           flatObjectMetadata.labelIdentifierFieldMetadataUniversalIdentifier !==
             flatSearchFieldMetadata.fieldMetadataUniversalIdentifier ||
           !isDefined(indexedFlatFieldMetadata) ||
