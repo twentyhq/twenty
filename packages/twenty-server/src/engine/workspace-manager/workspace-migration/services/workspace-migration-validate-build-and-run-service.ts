@@ -39,9 +39,6 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
 import { WorkspaceMigrationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/workspace-migration-runner.service';
-import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
-import { findRequestedUpdatesNotVisibleToCaller } from 'src/engine/workspace-manager/workspace-migration/utils/find-requested-updates-not-visible-to-caller.util';
-import { pushToOrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/utils/merge-orchestrator-failure-reports.util';
 
 type ValidateBuildAndRunWorkspaceMigrationFromMatriceArgs = {
   workspaceId: string;
@@ -398,28 +395,6 @@ export class WorkspaceMigrationValidateBuildAndRunService {
           callerMetadataNames,
         },
       );
-
-    const requestedUpdatesNotVisibleToCaller = isSystemBuild
-      ? []
-      : findRequestedUpdatesNotVisibleToCaller({
-          allFlatEntityOperationRecordByMetadataName,
-          allRelatedFlatEntityMaps,
-          authContext,
-        });
-
-    if (requestedUpdatesNotVisibleToCaller.length > 0) {
-      const report = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
-
-      for (const requestedUpdateNotVisibleToCaller of requestedUpdatesNotVisibleToCaller) {
-        pushToOrchestratorFailureReport({
-          report,
-          metadataName: requestedUpdateNotVisibleToCaller.metadataName,
-          items: [requestedUpdateNotVisibleToCaller],
-        });
-      }
-
-      return { status: 'fail', report };
-    }
 
     const {
       workspaceCustomFlatApplication: {

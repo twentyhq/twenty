@@ -22,7 +22,7 @@ import { MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-en
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
-import { buildPrivatableEntityNotFoundFailure } from 'src/engine/permissions/metadata-permissions/utils/build-privatable-entity-not-found-failure.util';
+import { PRIVATABLE_ENTITY_NOT_FOUND_CODE } from 'src/engine/permissions/metadata-permissions/constants/privatable-entity-not-found-code.constant';
 import { assignPrivatableEntityCreatorOnCreate } from 'src/engine/permissions/metadata-permissions/utils/assign-privatable-entity-creator-on-create.util';
 import { getPrivatableEntityPrivacyValidationErrors } from 'src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util';
 import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
@@ -362,6 +362,36 @@ export abstract class WorkspaceEntityMigrationBuilderService<
 
     const updateValidationStart = performance.now();
 
+    const universalIdentifiersNotVisibleToCaller = new Set<string>();
+
+    for (const fromFlatEntity of fromFlatEntities) {
+      const toFlatEntity =
+        toFlatEntityMaps.byUniversalIdentifier[
+          fromFlatEntity.universalIdentifier
+        ];
+
+      if (!isDefined(toFlatEntity)) {
+        continue;
+      }
+
+      const privatableEntityVisibilityFailure =
+        this.getPrivatableEntityVisibilityFailure({
+          type: 'update',
+          universalIdentifier: fromFlatEntity.universalIdentifier,
+          universalFlatEntities: [fromFlatEntity, toFlatEntity],
+          buildOptions,
+          optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+          additionalCacheDataMaps,
+        });
+
+      if (isDefined(privatableEntityVisibilityFailure)) {
+        allValidationResult.push(privatableEntityVisibilityFailure);
+        universalIdentifiersNotVisibleToCaller.add(
+          fromFlatEntity.universalIdentifier,
+        );
+      }
+    }
+
     for (const flatEntityToUpdateUniversalIdentifier in updatedFlatEntityMaps.byUniversalIdentifier) {
       const flatEntityUpdate =
         updatedFlatEntityMaps.byUniversalIdentifier[
@@ -380,23 +410,11 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           flatEntityToUpdateUniversalIdentifier
         ];
 
-      const privatableEntityVisibilityFailure =
-        this.getPrivatableEntityVisibilityFailure({
-          type: 'update',
-          universalIdentifier: flatEntityToUpdateUniversalIdentifier,
-          universalFlatEntities: [
-            fromFlatEntity,
-            toFlatEntityMaps.byUniversalIdentifier[
-              flatEntityToUpdateUniversalIdentifier
-            ],
-          ].filter(isDefined),
-          buildOptions,
-          optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
-          additionalCacheDataMaps,
-        });
-
-      if (isDefined(privatableEntityVisibilityFailure)) {
-        allValidationResult.push(privatableEntityVisibilityFailure);
+      if (
+        universalIdentifiersNotVisibleToCaller.has(
+          flatEntityToUpdateUniversalIdentifier,
+        )
+      ) {
         continue;
       }
 
@@ -616,11 +634,20 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       return undefined;
     }
 
-    return buildPrivatableEntityNotFoundFailure({
+    return {
       type,
       metadataName: this.metadataName,
-      universalIdentifier,
-    });
+      errors: [
+        {
+          code: PRIVATABLE_ENTITY_NOT_FOUND_CODE,
+          message: `${this.metadataName} ${universalIdentifier} not found`,
+          userFriendlyMessage: msg`Not found`,
+        },
+      ],
+      flatEntityMinimalInformation: {
+        universalIdentifier,
+      } as Partial<MetadataFlatEntity<T>>,
+    };
   }
 
   private validateNoNonUpdatablePropertyDivergence(
