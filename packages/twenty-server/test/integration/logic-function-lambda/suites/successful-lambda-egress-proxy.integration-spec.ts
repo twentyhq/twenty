@@ -2,6 +2,7 @@ import {
   type LambdaEgressProxy,
   setupLambdaEgressProxy,
 } from 'test/integration/logic-function-lambda/utils/setup-lambda-egress-proxy.util';
+import { mockConfigVariables } from 'test/integration/utils/mock-config-variables.util';
 
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -60,6 +61,52 @@ describe('Logic functions on the Lambda driver go out through the egress proxy',
           }),
         ),
       );
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    "sends fetch, the default agent and a self-made agent to Twenty's internal API through the proxy over plain HTTP, logged with the run",
+    async () => {
+      const { internalServerUrl } = lambdaEgressProxy;
+
+      await lambdaEgressProxy.setDeclaredHosts(['twenty.com']);
+      mockConfigVariables({ SERVER_INTERNAL_URL: internalServerUrl });
+
+      try {
+        const { result, readRunLogEvents } =
+          await lambdaEgressProxy.runOutboundRequests([
+            { url: `${internalServerUrl}/healthz`, client: 'fetch' },
+            { url: `${internalServerUrl}/healthz`, client: 'default-agent' },
+            { url: `${internalServerUrl}/healthz`, client: 'self-made-agent' },
+          ]);
+
+        expect(result.data).toEqual({
+          outcomes: ['status 200', 'status 200', 'status 200'],
+        });
+
+        const forwardedLogEvents = (
+          await readRunLogEvents(
+            (logEvents) =>
+              logEvents.filter(({ event }) => event === 'forwarded').length >=
+              3,
+          )
+        ).filter(({ event }) => event === 'forwarded');
+
+        expect(forwardedLogEvents).toEqual(
+          Array(3).fill(
+            expect.objectContaining({
+              host: new URL(internalServerUrl).hostname,
+              method: 'GET',
+              statusCode: 200,
+              workspaceId: SEED_APPLE_WORKSPACE_ID,
+              logicFunctionId: lambdaEgressProxy.logicFunctionId,
+            }),
+          ),
+        );
+      } finally {
+        jest.restoreAllMocks();
+      }
     },
     TEST_TIMEOUT_MS,
   );

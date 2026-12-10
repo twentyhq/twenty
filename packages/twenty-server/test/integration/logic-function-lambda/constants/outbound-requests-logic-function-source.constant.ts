@@ -1,4 +1,5 @@
-export const OUTBOUND_REQUESTS_LOGIC_FUNCTION_SOURCE = `import https from 'https';
+export const OUTBOUND_REQUESTS_LOGIC_FUNCTION_SOURCE = `import http from 'http';
+import https from 'https';
 
 type OutboundRequest = {
   url: string;
@@ -12,9 +13,12 @@ type RequestError = { code?: string; cause?: { code?: string } };
 const describeError = (error: RequestError): string =>
   error?.cause?.code ?? error?.code ?? String(error);
 
-const getThroughAgent = (url: string, agent?: https.Agent): Promise<string> =>
+const getAgentModule = (url: string) =>
+  url.startsWith('https:') ? https : http;
+
+const getThroughAgent = (url: string, agent?: http.Agent): Promise<string> =>
   new Promise((resolve) => {
-    https
+    getAgentModule(url)
       .get(url, agent ? { agent } : {}, (response) => {
         response.resume();
         resolve(\`status \${response.statusCode}\`);
@@ -38,7 +42,9 @@ const send = ({ url, client }: OutboundRequest): Promise<string> => {
 
   return getThroughAgent(
     url,
-    client === 'self-made-agent' ? new https.Agent({ keepAlive: false }) : undefined,
+    client === 'self-made-agent'
+      ? new (getAgentModule(url).Agent)({ keepAlive: false })
+      : undefined,
   );
 };
 
