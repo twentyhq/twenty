@@ -555,7 +555,7 @@ describe('linkedinHandleWebhookEventHandler', () => {
 
       expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
         eventUniversalIdentifier: expect.any(String),
-        id: 'linkedin-new-connection.connection-id.ACoDAPHNE',
+        id: expect.stringMatching(/^linkedin-new-connection\.[0-9a-f]{64}$/),
         properties: {
           connectedAccountId: 'connection-id',
           accountProfileUrl: CHANNEL_HANDLE,
@@ -633,7 +633,7 @@ describe('linkedinHandleWebhookEventHandler', () => {
       );
       expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
         eventUniversalIdentifier: expect.any(String),
-        id: 'linkedin-message-read.connection-id.message-record-id.ACoDAPHNE',
+        id: expect.stringMatching(/^linkedin-message-read\.[0-9a-f]{64}$/),
         properties: {
           connectedAccountId: 'connection-id',
           accountProfileUrl: CHANNEL_HANDLE,
@@ -660,19 +660,81 @@ describe('linkedinHandleWebhookEventHandler', () => {
       expect(mocks.emitEvent).not.toHaveBeenCalled();
     });
 
-    it('ignores a message that was not imported into Twenty', async () => {
+    it('retries a receipt that arrives before its message is imported', async () => {
+      mocks.query.mockResolvedValue({
+        messageChannelMessageAssociations: { edges: [] },
+      });
+      const event = buildReadEvent();
+
+      await expect(linkedinHandleWebhookEventHandler(event)).resolves.toEqual({
+        handled: false,
+        reason: 'Message is not in Twenty yet, retried in 60s',
+      });
+      expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith({
+        logicFunctionUniversalIdentifier: expect.any(String),
+        jobs: [
+          {
+            jobId: 'linkedin-webhook-event-evt_1-message-read-1',
+            payload: { ...event, messageReadRetryCount: 1 },
+          },
+        ],
+        delayMs: 60_000,
+      });
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+
+      mockMessageAssociation('OUTGOING');
+
+      await expect(
+        linkedinHandleWebhookEventHandler({
+          ...event,
+          messageReadRetryCount: 1,
+        }),
+      ).resolves.toEqual({ handled: true });
+      expect(mocks.emitEvent).toHaveBeenCalledOnce();
+    });
+
+    it('gives up on a message that never gets imported into Twenty', async () => {
       mocks.query.mockResolvedValue({
         messageChannelMessageAssociations: { edges: [] },
       });
 
       await expect(
-        linkedinHandleWebhookEventHandler(buildReadEvent()),
+        linkedinHandleWebhookEventHandler({
+          ...buildReadEvent(),
+          messageReadRetryCount: 5,
+        }),
       ).resolves.toEqual({
         handled: false,
         reason: 'Message is not in Twenty',
       });
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
       expect(mocks.getUnipileChat).not.toHaveBeenCalled();
       expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('keeps the event id within 128 characters for real-length ids', async () => {
+      const longMemberId = 'ACoAAA' + 'x'.repeat(35);
+
+      mockMessageAssociation('OUTGOING');
+      mocks.listConnections.mockResolvedValue([
+        {
+          id: '2f2b7f3e-5a0a-4c1b-9d1e-1c6c2a5f8e01',
+          externalAccountId: 'acc_1',
+        },
+      ]);
+      mocks.getUnipileChat.mockResolvedValue({
+        id: 'chat-1',
+        name: 'Daphné Müller',
+        is_group: false,
+        is_1to1: true,
+        user: { ...DAPHNE, id: longMemberId },
+      });
+
+      await linkedinHandleWebhookEventHandler(
+        buildReadEvent({ user_id: longMemberId }),
+      );
+
+      expect(mocks.emitEvent.mock.calls[0][0].id).toMatch(/^[\w.-]{1,128}$/);
     });
 
     it('ignores a reader who is not a counterpart of the conversation', async () => {

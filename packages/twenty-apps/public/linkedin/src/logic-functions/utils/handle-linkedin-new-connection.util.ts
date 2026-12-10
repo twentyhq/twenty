@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { LINKEDIN_DAILY_PROFILE_LOOKUP_LIMIT } from 'src/constants/linkedin-daily-profile-lookup-limit.constant';
 import { LINKEDIN_NEW_CONNECTION_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinWebhookEventResult } from 'src/logic-functions/types/linkedin-webhook-event-result.type';
+import { buildLinkedinEventId } from 'src/logic-functions/utils/build-linkedin-event-id.util';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { createLinkedinCounterpartResolver } from 'src/logic-functions/utils/create-linkedin-counterpart-resolver.util';
 import { getLinkedinProfileIdentifier } from 'src/logic-functions/utils/get-linkedin-profile-identifier.util';
@@ -50,7 +51,10 @@ export const handleLinkedinNewConnection = async ({
     eventUniversalIdentifier:
       LINKEDIN_NEW_CONNECTION_EVENT_UNIVERSAL_IDENTIFIER,
     // Unipile can report a relation again: a stable id runs each workflow once
-    id: `linkedin-new-connection.${connectedAccountId}.${relation.user.id}`,
+    id: buildLinkedinEventId('new-connection', [
+      connectedAccountId,
+      relation.user.id,
+    ]),
     properties: {
       connectedAccountId,
       accountProfileUrl: channel.handle,
