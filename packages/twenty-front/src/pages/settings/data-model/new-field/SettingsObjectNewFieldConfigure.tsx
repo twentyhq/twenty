@@ -8,6 +8,7 @@ import { SettingsWizardStepBar } from '@/settings/components/layout/SettingsWiza
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { SettingsObjectNewFieldHeaderIcon } from '@/settings/data-model/fields/components/SettingsObjectNewFieldHeaderIcon';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
+import { SettingsDataModelNewFieldFormAi } from '@/settings/data-model/fields/forms/components/SettingsDataModelNewFieldFormAi';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
@@ -198,6 +199,12 @@ export const SettingsObjectNewFieldConfigure = () => {
           />
         }
         titleColor={themeCssVariables.font.color.tertiary}
+        floatingContent={
+          <SettingsDataModelNewFieldFormAi
+            objectMetadataItem={activeObjectMetadataItem}
+            fieldType={fieldType}
+          />
+        }
         links={[
           {
             children: t`Workspace`,
