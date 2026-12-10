@@ -98,6 +98,10 @@ export { isWorkDomain } from './email/isWorkDomain';
 export { isWorkEmail } from './email/isWorkEmail';
 export type { ParsedEmailAddress } from './email/parseEmailAddressList';
 export { parseEmailAddressList } from './email/parseEmailAddressList';
+export {
+  keepOnlyContentTypeHttpEquiv,
+  sanitizeOutboundEmailHtmlWithPurifier,
+} from './email/sanitizeOutboundEmailHtmlWithPurifier';
 export { CustomError } from './errors/CustomError';
 export { evalFromContext } from './evalFromContext';
 export { getEventLogRetentionInHours } from './event-logs/getEventLogRetentionInHours';

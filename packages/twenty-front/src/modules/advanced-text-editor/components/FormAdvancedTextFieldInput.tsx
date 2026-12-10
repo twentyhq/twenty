@@ -20,7 +20,13 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isUndefined } from '@sniptt/guards';
 import { type Editor } from '@tiptap/core';
-import { type ComponentType, useCallback, useId, useState } from 'react';
+import {
+  type ComponentType,
+  type ReactNode,
+  useCallback,
+  useId,
+  useState,
+} from 'react';
 import { flushSync } from 'react-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -85,6 +91,12 @@ const StyledEditorActionButtonContainer = styled.div<{
   z-index: 1;
 `;
 
+const StyledEditorActionButtons = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[1]};
+`;
+
 const StyledFullScreenEditorContainer = styled.div`
   background-color: ${themeCssVariables.background.secondary};
   border: 1px solid ${themeCssVariables.border.color.medium};
@@ -95,7 +107,7 @@ const StyledFullScreenEditorContainer = styled.div`
   padding: ${themeCssVariables.spacing[2]};
 `;
 
-type FormAdvancedTextFieldInputProps = {
+export type FormAdvancedTextFieldInputProps = {
   label?: string;
   error?: string;
   hint?: string;
@@ -117,6 +129,7 @@ type FormAdvancedTextFieldInputProps = {
   fullScreenBreadcrumbs?: BreadcrumbProps['links'];
   onEditorReady?: (editor: Editor | null) => void;
   autoFocus?: boolean;
+  actions?: ReactNode;
 };
 
 export const FormAdvancedTextFieldInput = ({
@@ -141,6 +154,7 @@ export const FormAdvancedTextFieldInput = ({
   fullScreenBreadcrumbs,
   onEditorReady,
   autoFocus = false,
+  actions,
 }: FormAdvancedTextFieldInputProps) => {
   const { chrome, variant, minHeight: profileMinHeight } = profile;
 
@@ -312,20 +326,23 @@ export const FormAdvancedTextFieldInput = ({
                 />
               )}
 
-              {isFullScreenEnabled && (
+              {(isFullScreenEnabled || isDefined(actions)) && (
                 <StyledEditorActionButtonContainer
                   hasVariablePicker={isDefined(VariablePicker) && !readonly}
                 >
-                  {!readonly && !isFullScreen && (
-                    <LightIconButton
-                      size="sm"
-                      onClick={() => handleFullScreenChange(true)}
-                      emphasis="subtle"
-                      aria-label={t`Expand to full screen`}
-                    >
-                      <IconMaximize />
-                    </LightIconButton>
-                  )}
+                  <StyledEditorActionButtons>
+                    {actions}
+                    {isFullScreenEnabled && !readonly && !isFullScreen && (
+                      <LightIconButton
+                        size="sm"
+                        onClick={() => handleFullScreenChange(true)}
+                        emphasis="subtle"
+                        aria-label={t`Expand to full screen`}
+                      >
+                        <IconMaximize />
+                      </LightIconButton>
+                    )}
+                  </StyledEditorActionButtons>
                 </StyledEditorActionButtonContainer>
               )}
 
