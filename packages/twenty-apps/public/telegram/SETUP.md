@@ -5,6 +5,7 @@ creates it once.
 
 ## Requirements
 
+- Twenty 2.68.0 or later.
 - Twenty must be reachable from the internet over HTTPS on port 443, 80, 88 or
   8443, with a valid certificate. Telegram delivers updates to
   `/webhooks/server/...` and does not support IPv6-only hosts.
@@ -36,16 +37,9 @@ Generate a secret with:
 openssl rand -hex 32
 ```
 
-## 3. Register the webhook
+## 3. Turn on Log in with Telegram
 
-Nothing to do by hand. The app registers the webhook with Telegram, with the
-secret, each time a member starts connecting their account. After rotating
-`TELEGRAM_WEBHOOK_SECRET`, start one connection to put the new secret in use.
-
-## 4. Optional: Log in with Telegram
-
-Members can also connect with Telegram's own sign-in page from the app's
-connections. It needs Twenty 2.68.0 or later.
+Members connect their account through Telegram's own sign-in page.
 
 1. In @BotFather, open the bot, select **Login Widget** and switch it to
    OpenID Connect login.
@@ -66,25 +60,25 @@ connections. It needs Twenty 2.68.0 or later.
 
 Until both are set, the Telegram connection cannot be added.
 
+## 4. Register the webhook
+
+Nothing to do by hand. The app registers the webhook with Telegram, with the
+secret, when it is installed or upgraded and each time a member connects their
+account. After rotating `TELEGRAM_WEBHOOK_SECRET`, connect one account to put
+the new secret in use.
+
 ## Record links in answers
 
 The bot links records to the workspace URL. Telegram drops links to
 `localhost`, so on a local stack record names arrive as plain text. Links work
 once the workspace is served from a public URL.
 
-## Who can connect
-
-Only admins can open the app's settings screen. Every other member connects
-their account with **Connect Telegram** in the command menu.
-
 ## How messages are routed
 
 Telegram has no notion of a workspace, so routing is per Telegram account:
 
-- Starting a connection in Twenty creates a one-time token claimed by that
-  workspace. The link `https://t.me/<bot>?start=<token>` carries it to the bot.
-- When the account presses **Start**, the workspace claims the Telegram user id
-  and saves a Telegram User Link to the member.
+- When a member connects with Telegram, the workspace claims the Telegram user
+  id that Telegram signed in and saves a Telegram User Link to the member.
 - Every later direct message from that account goes to that workspace.
 
 A Telegram account can be claimed by one workspace at a time on a server.
@@ -103,7 +97,11 @@ A Telegram account can be claimed by one workspace at a time on a server.
   ```
 
   `last_error_message` reports delivery failures. A 401 means the secret
-  Telegram holds differs from `TELEGRAM_WEBHOOK_SECRET`: start a connection
+  Telegram holds differs from `TELEGRAM_WEBHOOK_SECRET`: connect an account
   from Twenty to register it again.
-- **"This connection link has expired".** Links work once and last 10 minutes.
-  Start a new connection from Twenty.
+- **The bot stays silent after connecting.** Telegram may not let the bot
+  write first. The member opens the bot's chat in Telegram and presses
+  **Start**.
+- **"Reconnect needed" on a connection.** The Telegram account is connected
+  to another workspace or member, or it sent `/disconnect` or blocked the bot.
+  Send `/disconnect` from that account if needed, then connect again.
