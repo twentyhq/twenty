@@ -1,3 +1,4 @@
+import { dashboardDateFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardDateFilterEditingIdComponentState';
 import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
   PageLayoutTestWrapper,
@@ -13,10 +14,16 @@ import {
 import { PageLayoutContentProvider } from '@/page-layout/contexts/PageLayoutContentContext';
 import { WidgetCardShell } from '@/page-layout/widgets/components/WidgetCardShell';
 import { type WidgetCardVariant } from '@/page-layout/widgets/types/WidgetCardVariant';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
+import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { createStore } from 'jotai';
 import { expect, waitFor, within } from 'storybook/test';
+import { SidePanelPages } from 'twenty-shared/types';
+import { IconCalendarEvent } from 'twenty-ui/icon';
+import { themeCssVariables } from 'twenty-ui/theme';
 import {
+  PageLayoutFilterType,
   PageLayoutTabLayoutMode,
   PageLayoutType,
   PageLayoutWidgetVerticalListHeightBehavior,
@@ -25,6 +32,7 @@ import {
 
 type WidgetCardShellStoryProps = {
   isEditable: boolean;
+  isDashboardDateFilterSettingsOpen?: boolean;
   heightBehavior?: PageLayoutWidgetVerticalListHeightBehavior;
   pageLayoutType: PageLayoutType;
   variant: WidgetCardVariant;
@@ -34,6 +42,7 @@ type WidgetCardShellStoryProps = {
 const WidgetCardShellStory = ({
   heightBehavior,
   isEditable,
+  isDashboardDateFilterSettingsOpen,
   pageLayoutType,
   variant,
   widgetType,
@@ -57,6 +66,21 @@ const WidgetCardShellStory = ({
     isSystemSideEffect: false,
     type: pageLayoutType,
     universalIdentifier: 'widget-card-shell-layout',
+    filters: [
+      {
+        id: 'reporting-period',
+        type: PageLayoutFilterType.DATE,
+        label: 'Reporting period',
+        position: 0,
+        bindings: [
+          {
+            id: 'reporting-period-binding',
+            pageLayoutWidgetId: widget.id,
+            fieldMetadataId: 'close-date',
+          },
+        ],
+      },
+    ],
     updatedAt: '2026-08-22T00:00:00.000Z',
   };
 
@@ -72,6 +96,31 @@ const WidgetCardShellStory = ({
     }),
     pageLayout,
   );
+
+  if (isDashboardDateFilterSettingsOpen === true) {
+    store.set(
+      dashboardDateFilterEditingIdComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+      }),
+      'reporting-period',
+    );
+    store.set(isSidePanelOpenedState.atom, true);
+    store.set(sidePanelNavigationStackState.atom, [
+      {
+        page: SidePanelPages.DashboardDateFilterSettings,
+        pageTitle: 'Reporting period',
+        pageIcon: IconCalendarEvent,
+        pageId: 'dashboard-date-filter-settings',
+        pageLayoutSidePanelTarget: {
+          pageLayoutId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+          targetRecordIdentifier: {
+            id: 'dashboard-record',
+            targetObjectNameSingular: 'dashboard',
+          },
+        },
+      },
+    ]);
+  }
 
   return (
     <div style={{ height: 200, width: 300 }}>
@@ -198,6 +247,26 @@ export const FlushTasks: Story = {
 
     await waitFor(() =>
       expect(getComputedStyle(content).paddingTop).not.toBe('0px'),
+    );
+  },
+};
+
+export const HighlightedByDashboardDateFilter: Story = {
+  args: {
+    isEditable: true,
+    isDashboardDateFilterSettingsOpen: true,
+    pageLayoutType: PageLayoutType.DASHBOARD,
+  },
+  play: async ({ canvasElement }) => {
+    const card = within(canvasElement).getByTestId('widget-card-shell-story');
+    const accentProbe = document.createElement('span');
+    accentProbe.style.color = themeCssVariables.accent.accent9;
+    canvasElement.append(accentProbe);
+
+    await waitFor(() =>
+      expect(getComputedStyle(card).borderTopColor).toBe(
+        getComputedStyle(accentProbe).color,
+      ),
     );
   },
 };
