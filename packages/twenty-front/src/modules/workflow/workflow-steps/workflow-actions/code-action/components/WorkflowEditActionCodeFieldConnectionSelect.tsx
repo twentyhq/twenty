@@ -1,11 +1,10 @@
 import { useApplicationConnectedAccountSelectOptions } from '@/accounts/hooks/useApplicationConnectedAccountSelectOptions';
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
-import { isString } from '@sniptt/guards';
 
 type WorkflowEditActionCodeFieldConnectionSelectProps = {
   label: string;
-  inputValue: unknown;
+  inputValue: string | undefined;
   applicationId?: string;
   readonly?: boolean;
   onChange: (value: unknown) => void;
@@ -26,7 +25,7 @@ export const WorkflowEditActionCodeFieldConnectionSelect = ({
   return (
     <FormSelectFieldInput
       label={label}
-      defaultValue={isString(inputValue) ? inputValue : undefined}
+      defaultValue={inputValue}
       options={options}
       onChange={onChange}
       VariablePicker={VariablePicker}
