@@ -342,10 +342,16 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
   });
 
   it("refuses a workspace's CONNECTs past its cap while earlier ones still wait on DNS", async () => {
+    const { promise: firstLookupStarted, resolve: startFirstLookup } =
+      Promise.withResolvers<void>();
     const { proxyPort, sendConnect, signToken, logEvents } =
       await startEgressProxy({
         maxTunnelsPerWorkspace: 1,
-        lookupAddresses: () => new Promise<string[]>(() => undefined),
+        lookupAddresses: () => {
+          startFirstLookup();
+
+          return new Promise<string[]>(() => undefined);
+        },
       });
     const token = await signToken();
     const pendingConnection = connect({ host: '127.0.0.1', port: proxyPort });
@@ -354,6 +360,7 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     pendingConnection.write(
       buildConnectRequest({ host: ALLOWED_HOST, port: 443, token }),
     );
+    await firstLookupStarted;
 
     const { responseLines } = await sendConnect({ port: 443, token });
 
