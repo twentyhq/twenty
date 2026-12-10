@@ -16,7 +16,13 @@ export type FakeAlloWebhook = {
 type FakeAlloAnswer = () =>
   Response | undefined | Promise<Response | undefined>;
 
-const jsonResponse = ({ body, status }: { body: unknown; status: number }) =>
+const jsonResponse = ({
+  body,
+  status = 200,
+}: {
+  body: unknown;
+  status?: number;
+}) =>
   new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json' },
@@ -25,7 +31,9 @@ const jsonResponse = ({ body, status }: { body: unknown; status: number }) =>
 const errorResponse = ({ status, code }: { status: number; code: string }) =>
   jsonResponse({ body: { error: { code } }, status });
 
-const WEBHOOK_PATH_PATTERN = /^\/v2\/api\/webhooks\/([^/]+)$/;
+const WEBHOOKS_PATH = '/v2/api/webhooks';
+const WEBHOOK_PATH_PATTERN = new RegExp(`^${WEBHOOKS_PATH}/([^/]+)$`);
+const API_KEY_PREFIX = 'Api-Key ';
 
 // Answers like Allo's public API, from the key and the request alone
 export const createFakeAllo = () => {
@@ -55,34 +63,32 @@ export const createFakeAllo = () => {
   const answerAuthorized = ({
     method,
     path,
-    init,
+    body,
     apiKey,
   }: {
     method: string;
     path: string;
-    init?: RequestInit;
+    body: RequestInit['body'];
     apiKey: FakeAlloApiKey;
   }): Response => {
     if (method === 'GET' && path === '/v2/api/me') {
       return jsonResponse({
         body: { data: { api_key_id: 'api-key-1', ...apiKey } },
-        status: 200,
       });
     }
 
-    if (method === 'GET' && path === '/v2/api/webhooks') {
+    if (method === 'GET' && path === WEBHOOKS_PATH) {
       return jsonResponse({
         body: {
           data: [...webhooks.values()].map(
             ({ signing_secret: _secret, ...listed }) => listed,
           ),
         },
-        status: 200,
       });
     }
 
-    if (method === 'POST' && path === '/v2/api/webhooks') {
-      return createWebhook(init?.body);
+    if (method === 'POST' && path === WEBHOOKS_PATH) {
+      return createWebhook(body);
     }
 
     const webhookId = WEBHOOK_PATH_PATTERN.exec(path)?.[1];
@@ -100,7 +106,7 @@ export const createFakeAllo = () => {
       return new Response(null, { status: 204 });
     }
 
-    return jsonResponse({ body: { data: webhook }, status: 200 });
+    return jsonResponse({ body: { data: webhook } });
   };
 
   const fetch = async (
@@ -116,15 +122,20 @@ export const createFakeAllo = () => {
     }
 
     const authorization = new Headers(init?.headers).get('Authorization') ?? '';
-    const apiKey = authorization.startsWith('Api-Key ')
-      ? apiKeys.get(authorization.slice('Api-Key '.length))
+    const apiKey = authorization.startsWith(API_KEY_PREFIX)
+      ? apiKeys.get(authorization.slice(API_KEY_PREFIX.length))
       : undefined;
 
     if (!isDefined(apiKey)) {
       return errorResponse({ status: 401, code: 'API_KEY_INVALID' });
     }
 
-    return answerAuthorized({ method, path: url.pathname, init, apiKey });
+    return answerAuthorized({
+      method,
+      path: url.pathname,
+      body: init?.body,
+      apiKey,
+    });
   };
 
   return {

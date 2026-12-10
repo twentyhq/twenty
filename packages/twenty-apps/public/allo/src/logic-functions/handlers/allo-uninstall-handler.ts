@@ -13,7 +13,7 @@ export const alloUninstallHandler = async (): Promise<{
   for (const connection of await listConnections()) {
     deletedWebhookCounts.push(
       await new AlloWebhookRegistrationService(connection.id)
-        .removeOnUninstallOrThrow(connection.accessToken)
+        .removeOnUninstallOrThrow()
         .catch((error: unknown) => {
           console.error(
             `[allo] could not clean up connection ${connection.id}: ${toErrorMessage(error)}`,

@@ -47,6 +47,7 @@ const CALL_COMPLETED_BODY = JSON.stringify({
     length_in_minutes: 5.5,
     type: 'INBOUND',
     result: 'ANSWERED',
+    user_email: 'john@acme.com',
   },
 });
 
@@ -101,6 +102,10 @@ describe('alloWebhookHandler', () => {
       key === `allo-webhook:${CONNECTION_ID}` ? REGISTRATION : null,
     );
     twenty.fake = createFakeTwenty();
+    twenty.fake.seed({
+      collection: 'workspaceMembers',
+      records: [{ id: 'member-john', userEmail: 'john@acme.com' }],
+    });
     mocks.query.mockImplementation(twenty.fake.query);
     mocks.mutation.mockImplementation(twenty.fake.mutation);
   });
@@ -126,6 +131,9 @@ describe('alloWebhookHandler', () => {
         applicationId: 'application-1',
       }),
     ]);
+    expect(twenty.fake.list('callParticipants')).toContainEqual(
+      expect.objectContaining({ role: 'TO', workspaceMemberId: 'member-john' }),
+    );
   });
 
   it.each([

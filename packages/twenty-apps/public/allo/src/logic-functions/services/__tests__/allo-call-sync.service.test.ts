@@ -56,6 +56,16 @@ const buildPerson = ({
   },
 });
 
+// Same local number as Marie under another calling code, so they pass the coarse filter only
+const buildOtherCountryPeople = (count: number) =>
+  Array.from({ length: count }, (_, index) =>
+    buildPerson({
+      id: `other-country-${index}`,
+      callingCode: '+1',
+      number: '612345678',
+    }),
+  );
+
 const MARIE = buildPerson({
   id: 'person-marie',
   callingCode: '+33',
@@ -211,6 +221,36 @@ describe('AlloCallSyncService', () => {
     expect(twenty.fake.list('callTargets')).toHaveLength(1);
   });
 
+  it('should accept targets another delivery created at the same moment', async () => {
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'createCallTargets',
+      run: () =>
+        twenty.fake.seed({
+          collection: 'callTargets',
+          records: [
+            {
+              id: MARIE_TARGET_ID,
+              callId: CALL_ID,
+              targetPersonId: 'person-marie',
+            },
+          ],
+        }),
+    });
+
+    await expect(syncCall()).resolves.toMatchObject({ createdTargetCount: 0 });
+  });
+
+  it('should rethrow when targets are still missing after a failed create', async () => {
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'createCallTargets',
+      run: () => {
+        throw new Error('server down');
+      },
+    });
+
+    await expect(syncCall()).rejects.toThrow('server down');
+  });
+
   it('should file the call on every person with the number', async () => {
     resetFakeTwenty({
       people: [MARIE, { ...MARIE, id: 'person-marie-duplicate' }],
@@ -336,16 +376,7 @@ describe('AlloCallSyncService', () => {
 
   it('should follow the cursor to a person past the first page', async () => {
     resetFakeTwenty({
-      people: [
-        ...Array.from({ length: 200 }, (_, index) =>
-          buildPerson({
-            id: `other-country-${index}`,
-            callingCode: '+1',
-            number: '612345678',
-          }),
-        ),
-        MARIE,
-      ],
+      people: [...buildOtherCountryPeople(200), MARIE],
     });
 
     await syncCall();
@@ -357,16 +388,7 @@ describe('AlloCallSyncService', () => {
 
   it('should stop looking for people after two pages', async () => {
     resetFakeTwenty({
-      people: [
-        ...Array.from({ length: 400 }, (_, index) =>
-          buildPerson({
-            id: `other-country-${index}`,
-            callingCode: '+1',
-            number: '612345678',
-          }),
-        ),
-        MARIE,
-      ],
+      people: [...buildOtherCountryPeople(400), MARIE],
     });
 
     await syncCall();

@@ -2,10 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
 import { AlloApiService } from 'src/logic-functions/services/allo-api.service';
-import {
-  AlloApiError,
-  AlloUnreachableError,
-} from 'src/logic-functions/utils/allo-api-error.util';
+import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
+import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
 
 const API_KEY = 'ak_live_test_key';
 const WEBHOOK_URL =

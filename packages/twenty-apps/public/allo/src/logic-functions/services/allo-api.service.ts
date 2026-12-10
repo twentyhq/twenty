@@ -1,11 +1,9 @@
-import { isArray, isBoolean, isNonEmptyString, isString } from '@sniptt/guards';
+import { isArray, isNonEmptyString, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import {
-  AlloApiError,
-  AlloUnreachableError,
-  isAlloNotFoundError,
-} from 'src/logic-functions/utils/allo-api-error.util';
+import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
+import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
+import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 import {
   isJsonRecord,
   type JsonRecord,
@@ -16,8 +14,6 @@ type AlloRequest = {
   path: string;
   body?: JsonRecord;
 };
-
-type AlloRequestLabel = Pick<AlloRequest, 'method' | 'path'>;
 
 export type AlloWebhook = {
   id: string;
@@ -31,6 +27,8 @@ type AlloApiKeyInfo = {
 };
 
 const ALLO_API_BASE_URL = 'https://api.withallo.com';
+const ALLO_WEBHOOKS_PATH = '/v2/api/webhooks';
+const JSON_CONTENT_TYPE = 'application/json';
 // Leaves room inside the 10 second cap Twenty puts on the identify function
 const ALLO_API_REQUEST_TIMEOUT_MS = 8_000;
 
@@ -39,7 +37,7 @@ const readJsonOrNull = async ({
   request: { method, path },
 }: {
   response: Response;
-  request: AlloRequestLabel;
+  request: AlloRequest;
 }): Promise<unknown> => {
   try {
     return await response.json();
@@ -63,39 +61,12 @@ const readErrorCode = (errorBody: unknown): string | null => {
   return isNonEmptyString(code) ? code : null;
 };
 
-const throwInvalidResponse = ({ method, path }: AlloRequestLabel): never => {
+const throwInvalidResponse = ({ method, path }: AlloRequest): never => {
   throw new Error(`Allo ${method} ${path} returned an unexpected response`);
 };
 
-const parseWebhook = (data: unknown): AlloWebhook | null => {
-  if (
-    !isJsonRecord(data) ||
-    !isNonEmptyString(data.id) ||
-    !isString(data.url)
-  ) {
-    return null;
-  }
-
-  return {
-    id: data.id,
-    url: data.url,
-    isEnabled: isBoolean(data.enabled) && data.enabled,
-  };
-};
-
 const getWebhookPath = (webhookId: string): string =>
-  `/v2/api/webhooks/${encodeURIComponent(webhookId)}`;
-
-const parseTeam = (data: unknown): AlloApiKeyInfo['team'] => {
-  if (!isJsonRecord(data) || !isNonEmptyString(data.id)) {
-    return null;
-  }
-
-  return {
-    id: data.id,
-    name: isNonEmptyString(data.name) ? data.name : null,
-  };
-};
+  `${ALLO_WEBHOOKS_PATH}/${encodeURIComponent(webhookId)}`;
 
 export class AlloApiService {
   constructor(private readonly apiKey: string) {}
@@ -108,21 +79,41 @@ export class AlloApiService {
       return throwInvalidResponse(request);
     }
 
+    const { team } = data;
+
     return {
       scopes: data.scopes.filter(isString),
-      team: parseTeam(data.team),
+      team:
+        isJsonRecord(team) && isNonEmptyString(team.id)
+          ? {
+              id: team.id,
+              name: isNonEmptyString(team.name) ? team.name : null,
+            }
+          : null,
     };
   }
 
   async listWebhooksOrThrow(): Promise<AlloWebhook[]> {
-    const request: AlloRequest = { method: 'GET', path: '/v2/api/webhooks' };
+    const request: AlloRequest = { method: 'GET', path: ALLO_WEBHOOKS_PATH };
     const data = await this.requestDataOrThrow(request);
 
     if (!isArray(data)) {
       return throwInvalidResponse(request);
     }
 
-    return data.map(parseWebhook).filter(isDefined);
+    return data.flatMap((webhook) =>
+      isJsonRecord(webhook) &&
+      isNonEmptyString(webhook.id) &&
+      isString(webhook.url)
+        ? [
+            {
+              id: webhook.id,
+              url: webhook.url,
+              isEnabled: webhook.enabled === true,
+            },
+          ]
+        : [],
+    );
   }
 
   async getWebhookSigningSecretOrThrow(
@@ -147,7 +138,7 @@ export class AlloApiService {
   }): Promise<{ id: string; signingSecret: string }> {
     const request: AlloRequest = {
       method: 'POST',
-      path: '/v2/api/webhooks',
+      path: ALLO_WEBHOOKS_PATH,
       body: { url, topics },
     };
     const data = await this.requestDataOrThrow(request);
@@ -182,10 +173,10 @@ export class AlloApiService {
     const response = await fetch(`${ALLO_API_BASE_URL}${request.path}`, {
       method: request.method,
       headers: {
-        Accept: 'application/json',
+        Accept: JSON_CONTENT_TYPE,
         Authorization: `Api-Key ${this.apiKey}`,
         ...(isDefined(request.body)
-          ? { 'Content-Type': 'application/json' }
+          ? { 'Content-Type': JSON_CONTENT_TYPE }
           : {}),
       },
       body: isDefined(request.body) ? JSON.stringify(request.body) : undefined,

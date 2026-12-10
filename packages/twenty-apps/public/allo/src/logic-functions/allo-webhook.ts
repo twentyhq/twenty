@@ -1,6 +1,6 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 
-import { ALLO_WEBHOOK_PATH } from 'src/constants/allo-webhook-route.constant';
+import { ALLO_WEBHOOK_PATH } from 'src/constants/allo-webhook-path.constant';
 import { ALLO_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { alloWebhookHandler } from 'src/logic-functions/handlers/allo-webhook-handler';
 

@@ -11,7 +11,7 @@ import {
 } from 'src/logic-functions/handlers/allo-register-connection-handler';
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
-import { AlloApiError } from 'src/logic-functions/utils/allo-api-error.util';
+import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =

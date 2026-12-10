@@ -10,6 +10,8 @@ import {
   AlloWebhookRegistrationService,
 } from 'src/logic-functions/services/allo-webhook-registration.service';
 
+const NOT_SENDING_CALLS_TITLE = 'Allo is not sending calls to Twenty';
+
 const PROBLEMS: Record<
   AlloConnectionProblem,
   { status: 'INFO' | 'ERROR'; title: string; description: string }
@@ -22,13 +24,13 @@ const PROBLEMS: Record<
   },
   NOT_SENDING_CALLS: {
     status: 'ERROR',
-    title: 'Allo is not sending calls to Twenty',
+    title: NOT_SENDING_CALLS_TITLE,
     description:
       'Twenty could not set up Allo to send it calls. Reconnect with the same API key to try again.',
   },
   WEBHOOK_DELETED: {
     status: 'ERROR',
-    title: 'Allo is not sending calls to Twenty',
+    title: NOT_SENDING_CALLS_TITLE,
     description:
       'The link that sends calls to Twenty was deleted in Allo. Reconnect with the same API key to restore it.',
   },
@@ -49,18 +51,19 @@ const PROBLEMS: Record<
 const buildReconnectLocationOrNull = ({
   connectionProviderName,
   connectedAccountId,
-}: CheckConnectionPayload): string | null => {
+}: Pick<
+  CheckConnectionPayload,
+  'connectionProviderName' | 'connectedAccountId'
+>): string | null => {
   const applicationId = process.env.APPLICATION_ID;
 
   if (!isNonEmptyString(applicationId)) {
     return null;
   }
 
-  const searchParameters = new URLSearchParams({
-    reconnectingConnectedAccountId: connectedAccountId,
-  });
-
-  return `/settings/applications/${encodeURIComponent(applicationId)}/connect/${encodeURIComponent(connectionProviderName)}?${searchParameters.toString()}`;
+  return `/settings/applications/${encodeURIComponent(applicationId)}/connect/${encodeURIComponent(connectionProviderName)}?${new URLSearchParams(
+    { reconnectingConnectedAccountId: connectedAccountId },
+  ).toString()}`;
 };
 
 export const alloCheckConnectionHandler = async (

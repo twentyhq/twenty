@@ -4,6 +4,7 @@ import { isNonEmptyString } from 'twenty-shared/utils';
 import { createEgressProxyServer } from './create-egress-proxy-server';
 import { drainEgressProxyServer } from './utils/drain-egress-proxy-server';
 import { isPublicAddress } from './utils/is-public-address';
+import { parseInternalTargets } from './utils/parse-internal-targets';
 import { resolveHostAddresses } from './utils/resolve-host-addresses';
 import { writeLogEvent } from './utils/write-log-event';
 
@@ -56,6 +57,10 @@ const maxTunnelsPerWorkspace = readIntegerSetting({
   name: 'EGRESS_PROXY_MAX_TUNNELS_PER_WORKSPACE',
   defaultValue: DEFAULT_MAX_TUNNELS_PER_WORKSPACE,
 });
+// Twenty's own private hosts, for example its internal API: only these may resolve to private addresses.
+const internalTargets = parseInternalTargets(
+  process.env.EGRESS_PROXY_INTERNAL_TARGETS ?? '',
+);
 
 const server = createEgressProxyServer({
   tokenPublicKeys: await Promise.all(
@@ -66,6 +71,7 @@ const server = createEgressProxyServer({
   idleTimeoutMs: TUNNEL_IDLE_TIMEOUT_MS,
   lookupAddresses: resolveHostAddresses,
   isAllowedAddress: isPublicAddress,
+  internalTargets,
   log: writeLogEvent,
   maxConnections,
   maxTunnelsPerWorkspace,

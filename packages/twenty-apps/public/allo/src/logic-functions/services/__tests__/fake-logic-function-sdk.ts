@@ -8,7 +8,7 @@ const values = new Map<string, unknown>();
 const connections = new Map<string, FakeConnection | Error>();
 const kvFailures = new Map<string, Error>();
 
-const failIfBroken = ({
+const failIfBrokenOrThrow = ({
   operation,
   key,
 }: {
@@ -53,16 +53,16 @@ export const fakeLogicFunctionSdk = {
   module: {
     kv: {
       get: async (key: string) => {
-        failIfBroken({ operation: 'get', key });
+        failIfBrokenOrThrow({ operation: 'get', key });
 
         return values.get(key) ?? null;
       },
       set: async (key: string, value: unknown) => {
-        failIfBroken({ operation: 'set', key });
+        failIfBrokenOrThrow({ operation: 'set', key });
         values.set(key, value);
       },
       delete: async (key: string) => {
-        failIfBroken({ operation: 'delete', key });
+        failIfBrokenOrThrow({ operation: 'delete', key });
 
         return values.delete(key);
       },

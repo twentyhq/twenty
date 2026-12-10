@@ -18,6 +18,8 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
 const isFakeRecord = (value: unknown): value is FakeRecord =>
   isJsonRecord(value) && isNonEmptyString(value.id);
 
+const REGEX_SPECIAL_CHARACTERS = '[.*+?^${}()|[\\]\\\\]';
+
 const matchesLikePattern = ({
   value,
   pattern,
@@ -28,10 +30,13 @@ const matchesLikePattern = ({
   isCaseInsensitive: boolean;
 }): boolean => {
   const source = pattern.replace(
-    /\\(.)|(%)|(_)|([.*+?^${}()|[\]\\])/g,
+    new RegExp(`\\\\(.)|(%)|(_)|(${REGEX_SPECIAL_CHARACTERS})`, 'g'),
     (_match, escaped, percent, underscore, special) => {
       if (isDefined(escaped)) {
-        return escaped.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return escaped.replace(
+          new RegExp(REGEX_SPECIAL_CHARACTERS, 'g'),
+          '\\$&',
+        );
       }
 
       if (isDefined(percent)) {
@@ -126,7 +131,7 @@ export const createFakeTwenty = () => {
     ...getCollection(collection).values(),
   ];
 
-  const throwIfBroken = () => {
+  const failIfBrokenOrThrow = () => {
     if (isDefined(failure.error)) {
       throw failure.error;
     }
@@ -163,7 +168,7 @@ export const createFakeTwenty = () => {
   };
 
   const query = async (request: JsonRecord) => {
-    throwIfBroken();
+    failIfBrokenOrThrow();
 
     return Object.fromEntries(
       Object.entries(request).map(([collection, selection]) => [
@@ -173,7 +178,7 @@ export const createFakeTwenty = () => {
     );
   };
 
-  const writeRecords = ({
+  const writeRecordsOrThrow = ({
     mutationName,
     parameters,
   }: {
@@ -187,12 +192,14 @@ export const createFakeTwenty = () => {
     if (mutationName.startsWith('update') && isString(parameters.id)) {
       const existingRecord = collection.get(parameters.id);
 
-      if (isDefined(existingRecord) && isJsonRecord(parameters.data)) {
-        collection.set(parameters.id, {
-          ...existingRecord,
-          ...parameters.data,
-        });
+      if (!isDefined(existingRecord) || !isJsonRecord(parameters.data)) {
+        return;
       }
+
+      collection.set(parameters.id, {
+        ...existingRecord,
+        ...parameters.data,
+      });
 
       return;
     }
@@ -209,13 +216,13 @@ export const createFakeTwenty = () => {
   };
 
   const mutation = async (request: JsonRecord) => {
-    throwIfBroken();
+    failIfBrokenOrThrow();
     Object.entries(request).forEach(([mutationName, selection]) => {
       const run = beforeMutation.get(mutationName);
 
       beforeMutation.delete(mutationName);
       run?.();
-      writeRecords({
+      writeRecordsOrThrow({
         mutationName,
         parameters:
           isJsonRecord(selection) && isJsonRecord(selection.__args)

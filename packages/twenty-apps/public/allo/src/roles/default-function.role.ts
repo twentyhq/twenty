@@ -10,11 +10,6 @@ import {
   DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
-const READ_AND_CREATE = {
-  canReadAllRecords: true,
-  canCreateAllRecords: true,
-};
-
 export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Allo sync role',
@@ -29,16 +24,19 @@ export default defineApplicationRole({
     objects: [
       {
         objectUniversalIdentifier: CALL_OBJECT_UNIVERSAL_IDENTIFIER,
-        ...READ_AND_CREATE,
+        canReadAllRecords: true,
+        canCreateAllRecords: true,
         canUpdateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CALL_PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIER,
-        ...READ_AND_CREATE,
+        canReadAllRecords: true,
+        canCreateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CALL_TARGET_OBJECT_UNIVERSAL_IDENTIFIER,
-        ...READ_AND_CREATE,
+        canReadAllRecords: true,
+        canCreateAllRecords: true,
       },
       {
         objectUniversalIdentifier:
