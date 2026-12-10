@@ -106,11 +106,11 @@ export const compileCampaignBatchTemplate = async ({
   const compileTaggedDocument = (
     tagFamilyByContext: CampaignBatchTagFamilyByContext,
   ) =>
-    compileOutboundEmailContent(
-      resolveEmailDocumentBindings(emailDocument, (value, context) =>
+    compileOutboundEmailContent({
+      document: resolveEmailDocumentBindings(emailDocument, (value, context) =>
         toTags(value, tagFamilyByContext[context]),
       ),
-    );
+    });
 
   const { html } = await compileTaggedDocument(HTML_BODY_TAG_FAMILY_BY_CONTEXT);
   const { html: plainTextSourceHtml, plainText } = await compileTaggedDocument(

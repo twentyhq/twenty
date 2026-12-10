@@ -24,7 +24,8 @@ export const compileEmailDocumentHtmlTemplate = async (
     }),
   );
 
-  const { html } = await compileOutboundEmailContent(documentWithTokens, {
+  const { html } = await compileOutboundEmailContent({
+    document: documentWithTokens,
     pretty: true,
   });
 
