@@ -10,6 +10,7 @@ import {
   type UIMessageStreamWriter,
 } from 'ai';
 import {
+  type AgentChatSubscriptionEvent,
   type ExtendedUIMessage,
   type ExtendedUIMessagePart,
   isSilentAgentChatMessageParts,
@@ -134,6 +135,34 @@ export type AgentTurnFinish = {
   // the thread as it was before this turn, absent when no reply was saved to it
   threadBefore: AgentChatThreadWorkspaceEntity | null;
   isSuperseded: boolean;
+};
+
+const getTurnEndEvent = ({
+  turnId,
+  threadId,
+  assistantMessageId,
+  stopReason,
+  outcome,
+}: {
+  turnId: string;
+  threadId: string | null;
+  assistantMessageId: string;
+  stopReason: StepDebitResult['stopReason'];
+  outcome: AgentChatTurnOutcome | undefined;
+}): AgentChatSubscriptionEvent => {
+  if (stopReason === 'workspaceAllowance') {
+    return { type: 'credits-exhausted', turnId };
+  }
+
+  if (outcome?.kind === 'failed' && outcome.failurePhase === 'interrupted') {
+    return { type: 'stream-error', ...AGENT_TURN_INTERRUPTED_ERROR };
+  }
+
+  if (isDefined(threadId)) {
+    return { type: 'message-persisted', messageId: assistantMessageId, turnId };
+  }
+
+  return { type: 'run-finished', turnId };
 };
 
 const getTurnWithoutTextReason = ({
@@ -371,19 +400,13 @@ export class AgentTurnStreamService {
       .publish({
         threadId: channelId,
         workspaceId,
-        event:
-          completion.stopReason === 'workspaceAllowance'
-            ? { type: 'credits-exhausted', turnId }
-            : finish?.outcome.kind === 'failed' &&
-                finish.outcome.failurePhase === 'interrupted'
-              ? { type: 'stream-error', ...AGENT_TURN_INTERRUPTED_ERROR }
-              : isDefined(threadId)
-                ? {
-                    type: 'message-persisted',
-                    messageId: streamed.assistantMessageId,
-                    turnId,
-                  }
-                : { type: 'run-finished', turnId },
+        event: getTurnEndEvent({
+          turnId,
+          threadId,
+          assistantMessageId: streamed.assistantMessageId,
+          stopReason: completion.stopReason,
+          outcome: finish?.outcome,
+        }),
         shouldKeepCatchup: isDefined(threadId),
       })
       .catch((error: unknown) =>
