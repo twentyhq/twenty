@@ -2081,6 +2081,7 @@ msgstr "Above the commitment"
 
 #. js-lingui-id: lBdPxu
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
 msgstr "Accent color"
@@ -3227,7 +3228,7 @@ msgstr "Administrators"
 #. js-lingui-id: sxkWRg
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -7555,7 +7556,6 @@ msgstr "Color"
 
 #. js-lingui-id: 1HfW/F
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "Colors"
@@ -7957,6 +7957,7 @@ msgstr "Configure IMAP settings to receive and sync your emails."
 
 #. js-lingui-id: ROMyy/
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Configure search"
 msgstr "Configure search"
 
@@ -9927,6 +9928,7 @@ msgstr "Customize page layouts and UI structure"
 
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Customize record page"
 msgstr "Customize record page"
 
@@ -9993,7 +9995,7 @@ msgstr "Daily, kept 30 days"
 
 #. js-lingui-id: Zz6Cxn
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
@@ -10305,6 +10307,7 @@ msgstr "Deactivate field"
 
 #. js-lingui-id: T2YbXF
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Deactivate object"
 msgstr "Deactivate object"
 
@@ -10384,7 +10387,6 @@ msgid "Default Models"
 msgstr "Default Models"
 
 #. js-lingui-id: 4HDpKr
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorPaletteOption.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 msgid "Default palette"
 msgstr "Default palette"
@@ -10685,6 +10687,11 @@ msgstr "Delete column"
 #: src/modules/workflow/workflow-diagram/workflow-edges/components/WorkflowDiagramDefaultEdgeEditable.tsx
 msgid "Delete connection"
 msgstr "Delete connection"
+
+#. js-lingui-id: HLdoUD
+#: src/modules/side-panel/pages/page-layout/components/DashboardDateFilterSettingsFooter.tsx
+msgid "Delete dashboard filter"
+msgstr "Delete dashboard filter"
 
 #. js-lingui-id: 4xlcyV
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -12094,6 +12101,7 @@ msgid "Edit tools"
 msgstr "Edit tools"
 
 #. js-lingui-id: /VLYQj
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Edit translations"
@@ -14647,6 +14655,7 @@ msgstr "Field-level permissions"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -14656,7 +14665,6 @@ msgstr "Field-level permissions"
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Fields"
 msgstr "Fields"
@@ -18335,6 +18343,7 @@ msgstr "layout"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/layout/constants/SettingsLayoutPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
@@ -18345,7 +18354,6 @@ msgstr "layout"
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableLayoutSelectionSection.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 msgid "Layout"
 msgstr "Layout"
 
@@ -19373,6 +19381,7 @@ msgstr "Manage feature flags for this workspace"
 
 #. js-lingui-id: 4JpqYw
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Manage indexes"
 msgstr "Manage indexes"
 
@@ -22022,10 +22031,10 @@ msgstr "No Results"
 #. js-lingui-id: AxPAXW
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/side-panel/components/SidePanelList.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
+#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "No results found"
 msgstr "No results found"
 
@@ -25741,7 +25750,7 @@ msgstr "Record label"
 
 #. js-lingui-id: XueM/X
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Record page"
 msgstr "Record page"
 
@@ -26006,7 +26015,7 @@ msgid "related record path"
 msgstr "related record path"
 
 #. js-lingui-id: uGfOFe
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Related records"
 msgstr "Related records"
@@ -26041,7 +26050,7 @@ msgstr "Relation type"
 
 #. js-lingui-id: g87L9j
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Relations"
 msgstr "Relations"
 
@@ -27732,16 +27741,10 @@ msgid "Search chat titles..."
 msgstr "Search chat titles..."
 
 #. js-lingui-id: yI4D/V
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
+#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "Search colors"
 msgstr "Search colors"
-
-#. js-lingui-id: AR3FV/
-#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
-msgid "Search colors..."
-msgstr "Search colors..."
 
 #. js-lingui-id: 3UPqHL
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableSearchInput.tsx
@@ -29093,6 +29096,7 @@ msgstr "Setting up your <0>database</0>..."
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-record/record-merge/hooks/useMergeRecordsContainerTabs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -29105,7 +29109,6 @@ msgstr "Setting up your <0>database</0>..."
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/applications/utils/__tests__/getSettingsMenuItemDisplayTitle.test.ts
 #: src/pages/settings/applications/utils/getSettingsMenuItemDisplayTitle.ts
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Settings"
 msgstr "Settings"
@@ -34780,7 +34783,7 @@ msgid "validation rule"
 msgstr "validation rule"
 
 #. js-lingui-id: 8Dcl1Z
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Validation rules"
 msgstr "Validation rules"
 
