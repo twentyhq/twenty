@@ -67,10 +67,11 @@ writeFileSync('install-result.json', JSON.stringify({
     const destination = join(directory, 'install');
     jest.replaceProperty(process, 'env', {
       PATH: '/usr/bin:/bin',
-      HTTPS_PROXY: 'http://proxy.internal:3128',
+      YARN_HTTPS_PROXY: 'http://proxy.internal:3128',
       APP_SECRET: 'app-secret',
       PG_DATABASE_URL: 'postgres://twenty:secret@database/twenty',
       AWS_SECRET_ACCESS_KEY: 'aws-secret',
+      YARN_NPM_AUTH_TOKEN: 'registry-token',
       NODE_OPTIONS: '--require=/missing-parent-loader.cjs',
     });
     await writeFile(
@@ -91,7 +92,7 @@ writeFileSync('install-result.json', JSON.stringify({
     );
     expect(environment).toMatchObject({
       PATH: '/usr/bin:/bin',
-      HTTPS_PROXY: 'http://proxy.internal:3128',
+      YARN_HTTPS_PROXY: 'http://proxy.internal:3128',
       HOME: destination,
       YARN_CACHE_FOLDER: join(destination, '.yarn-cache'),
       YARN_ENABLE_GLOBAL_CACHE: 'false',
@@ -100,6 +101,7 @@ writeFileSync('install-result.json', JSON.stringify({
     expect(environment).not.toHaveProperty('APP_SECRET');
     expect(environment).not.toHaveProperty('PG_DATABASE_URL');
     expect(environment).not.toHaveProperty('AWS_SECRET_ACCESS_KEY');
+    expect(environment).not.toHaveProperty('YARN_NPM_AUTH_TOKEN');
     expect(environment).not.toHaveProperty('NODE_OPTIONS');
   });
 

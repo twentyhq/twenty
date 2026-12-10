@@ -7,10 +7,27 @@ const execFilePromise = promisify(execFile);
 const YARN_ENGINE_RELATIVE_PATH = '.yarn/releases/yarn-4.9.2.cjs';
 const INHERITED_ENVIRONMENT_VARIABLE_NAMES = [
   'PATH',
+  'LD_LIBRARY_PATH',
+  'LANG',
+  'LC_ALL',
+  'LC_CTYPE',
+  'TZ',
+  'NODE_ENV',
+  'NODE_EXTRA_CA_CERTS',
+  'NODE_USE_SYSTEM_CA',
+  'NODE_USE_ENV_PROXY',
+  'NODE_TLS_REJECT_UNAUTHORIZED',
+  'SSL_CERT_FILE',
+  'SSL_CERT_DIR',
   'HTTP_PROXY',
   'HTTPS_PROXY',
   'NO_PROXY',
-  'NODE_EXTRA_CA_CERTS',
+  'http_proxy',
+  'https_proxy',
+  'no_proxy',
+  'YARN_HTTP_PROXY',
+  'YARN_HTTPS_PROXY',
+  'YARN_HTTPS_CA_FILE_PATH',
 ];
 
 const getInheritedEnvironment = () =>

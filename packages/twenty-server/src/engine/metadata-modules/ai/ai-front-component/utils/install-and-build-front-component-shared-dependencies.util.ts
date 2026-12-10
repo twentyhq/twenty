@@ -52,6 +52,7 @@ export const installAndBuildFrontComponentSharedDependencies = async ({
       args: ['install', '--immutable'],
       env: {
         YARN_ENABLE_SCRIPTS: 'false',
+        YARN_ENABLE_GLOBAL_CACHE: 'false',
         YARN_GLOBAL_FOLDER: join(directory, '.yarn/global'),
       },
       timeout: INSTALL_TIMEOUT_MS,
