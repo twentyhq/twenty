@@ -29,10 +29,11 @@ export const RecordListRecordGroup = () => {
   const shouldHideRecordGroup = useShouldHideRecordGroup(currentRecordGroupId);
 
   const { records, loading, error, hasNextPage, fetchMoreRecords } =
-    useRecordIndexTableQuery(
+    useRecordIndexTableQuery({
       objectNameSingular,
-      getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
-    );
+      additionalFieldMetadataIds:
+        getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
+    });
 
   const isRecordListGroupSectionToggled = useAtomComponentFamilyStateValue(
     isRecordListGroupSectionToggledComponentState,

@@ -17,10 +17,11 @@ export const RecordListBody = () => {
     useRecordIndexContextOrThrow();
 
   const { records, loading, error, hasNextPage, fetchMoreRecords } =
-    useRecordIndexTableQuery(
+    useRecordIndexTableQuery({
       objectNameSingular,
-      getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
-    );
+      additionalFieldMetadataIds:
+        getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
+    });
 
   const isEmpty = !loading && !isDefined(error) && records.length === 0;
 
