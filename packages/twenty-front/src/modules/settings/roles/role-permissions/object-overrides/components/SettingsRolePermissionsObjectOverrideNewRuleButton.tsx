@@ -50,38 +50,35 @@ export const SettingsRolePermissionsObjectOverrideNewRuleButton = ({
     openRowLevelPermissionRulePage(createRule(objectMetadataItem.id));
   };
 
-  if (!hasRowLevelPermissionsEntitlement) {
-    return (
-      <StyledContainer>
+  const isFullAccessTooltipShown =
+    hasRowLevelPermissionsEntitlement && hasFullObjectAccess;
+
+  return (
+    <StyledContainer>
+      {!hasRowLevelPermissionsEntitlement && (
         <OrganizationAdornment
           tooltipContent={t`Upgrade to Organization to add record-level permissions`}
         />
-        <Button size="sm" variant="outline" startIcon={<IconPlus />} disabled>
-          {t`New record-level permission`}
-        </Button>
-      </StyledContainer>
-    );
-  }
-
-  return (
-    <Tooltip
-      content={t`Record-level permissions only add access, and this role already has full access to ${objectLabelPlural}`}
-      side="bottom"
-      positionMethod="fixed"
-      delay={TooltipDelay.shortDelay}
-      disabled={!hasFullObjectAccess}
-    >
-      <span tabIndex={hasFullObjectAccess ? 0 : undefined}>
-        <Button
-          size="sm"
-          variant="outline"
-          startIcon={<IconPlus />}
-          disabled={hasFullObjectAccess}
-          onClick={handleClick}
-        >
-          {t`New record-level permission`}
-        </Button>
-      </span>
-    </Tooltip>
+      )}
+      <Tooltip
+        content={t`Record-level permissions only add access, and this role already has full access to ${objectLabelPlural}`}
+        side="bottom"
+        positionMethod="fixed"
+        delay={TooltipDelay.shortDelay}
+        disabled={!isFullAccessTooltipShown}
+      >
+        <span tabIndex={isFullAccessTooltipShown ? 0 : undefined}>
+          <Button
+            size="sm"
+            variant="outline"
+            startIcon={<IconPlus />}
+            disabled={hasFullObjectAccess || !hasRowLevelPermissionsEntitlement}
+            onClick={handleClick}
+          >
+            {t`New record-level permission`}
+          </Button>
+        </span>
+      </Tooltip>
+    </StyledContainer>
   );
 };
