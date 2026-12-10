@@ -36,16 +36,22 @@ export const relayTunnel = async ({
   );
   let clientDrainTimeout: NodeJS.Timeout | undefined;
 
+  // A closed upstream takes its idle timer with it, so a client that stops reading gets its own deadline.
+  const startClientDrainTimeout = () => {
+    clientDrainTimeout = setTimeout(() => closeTunnel('idle'), idleTimeoutMs);
+  };
+
   upstreamSocket.setTimeout(idleTimeoutMs, () => closeTunnel('idle'));
+  upstreamSocket.once('close', startClientDrainTimeout);
 
   try {
     // Ends rather than destroys the client after the upstream ends, so bytes queued for a slow one still go out.
     await pipeline(upstreamSocket, clientSocket);
-    clientDrainTimeout = setTimeout(() => closeTunnel('idle'), idleTimeoutMs);
     await finished(clientSocket);
   } catch {
     // A reset or a side closing early ends the tunnel like a normal close.
   } finally {
+    upstreamSocket.off('close', startClientDrainTimeout);
     clearTimeout(tokenExpiryTimeout);
     clearTimeout(clientDrainTimeout);
     clientSocket.destroy();
