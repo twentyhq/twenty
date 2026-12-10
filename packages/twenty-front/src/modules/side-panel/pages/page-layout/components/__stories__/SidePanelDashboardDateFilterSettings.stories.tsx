@@ -100,3 +100,16 @@ export const EmptyNameKeepsLastName: Story = {
     );
   },
 };
+
+export const Delete: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await body.findByRole('button', { name: 'Options' }));
+    await userEvent.click(
+      await body.findByRole('menuitem', { name: 'Delete dashboard filter' }),
+    );
+
+    await waitFor(() => expect(jotaiStore.get(draftState).filters).toEqual([]));
+  },
+};
