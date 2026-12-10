@@ -713,6 +713,30 @@ describe('buildRecordFilterForRule with access group member values', () => {
     ).toEqual({ status: { in: ['OPEN'] } });
   });
 
+  it('should match any value of a member list for an operand taking one value', () => {
+    expect(
+      buildForAccessGroup({
+        roleId: LOCALE_BOUND_ROLE_ID,
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: ['fr-FR', 'en-US'],
+        },
+      }),
+    ).toEqual({
+      or: [{ name: { ilike: '%fr-FR%' } }, { name: { ilike: '%en-US%' } }],
+    });
+  });
+
+  it('should filter on the only value of a member list as on the value alone', () => {
+    expect(
+      buildForAccessGroup({
+        roleId: LOCALE_BOUND_ROLE_ID,
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: ['fr-FR'],
+        },
+      }),
+    ).toEqual({ name: { ilike: '%fr-FR%' } });
+  });
+
   it('should compare a relation field to the id of the member', () => {
     expect(
       buildRecordFilterForRule({

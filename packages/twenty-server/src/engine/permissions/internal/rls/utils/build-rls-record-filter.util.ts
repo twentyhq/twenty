@@ -265,20 +265,38 @@ const buildPredicateRecordFilter = ({
   }
 
   // A member value the filter would drop or misread must not widen the rule
-  if (
-    !isRecordFilterValueValid({
+  const isValueReadableByFilter = (
+    value: RowLevelPermissionPredicateValue,
+  ): boolean =>
+    isRecordFilterValueValid({
       operand,
-      value: convertViewFilterValueToString(predicateValue),
-    }) ||
-    isDefined(
+      value: convertViewFilterValueToString(value),
+    }) &&
+    !isDefined(
       getFilterValueValidationIssue({
         fieldType: fieldMetadata.type,
         operand,
         subFieldName,
-        value: predicateValue,
+        value,
       }),
-    )
-  ) {
+    );
+
+  if (Array.isArray(predicateValue)) {
+    const valueRecordFilters = predicateValue
+      .filter(isValueReadableByFilter)
+      .map(buildValueRecordFilter)
+      .filter(isDefined);
+
+    if (!isNonEmptyArray(valueRecordFilters)) {
+      return UNSATISFIABLE_RECORD_FILTER;
+    }
+
+    return valueRecordFilters.length === 1
+      ? valueRecordFilters[0]
+      : { or: valueRecordFilters };
+  }
+
+  if (!isValueReadableByFilter(predicateValue)) {
     return UNSATISFIABLE_RECORD_FILTER;
   }
 
