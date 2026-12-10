@@ -117,13 +117,9 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       to: toFlatEntities,
       metadataName: this.metadataName,
       buildOptions,
-      isVisibleToCaller: (universalFlatEntities) =>
-        this.isEveryUniversalFlatEntityVisibleToCaller({
-          universalFlatEntities,
-          buildOptions,
-          optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
-          additionalCacheDataMaps,
-        }),
+      allUniversalFlatEntityMaps:
+        optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+      metadataShareCacheDataMaps: additionalCacheDataMaps,
     });
 
     this.logger.perfTimeEnd(
@@ -599,36 +595,8 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       );
 
     if (
-      isCascadeDeletion ||
-      this.isEveryUniversalFlatEntityVisibleToCaller({
-        universalFlatEntities,
-        buildOptions,
-        optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
-        additionalCacheDataMaps,
-      })
-    ) {
-      return undefined;
-    }
-
-    return this.buildPrivatableEntityNotFoundFailure({
-      type,
-      universalIdentifier,
-    });
-  }
-
-  private isEveryUniversalFlatEntityVisibleToCaller({
-    universalFlatEntities,
-    buildOptions,
-    optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
-    additionalCacheDataMaps,
-  }: {
-    universalFlatEntities: MetadataUniversalFlatEntity<T>[];
-    buildOptions: WorkspaceMigrationValidationBuildOptions;
-    optimisticFlatEntityMapsAndRelatedFlatEntityMaps: AllUniversalFlatEntityMaps;
-    additionalCacheDataMaps: WorkspaceMigrationBuilderAdditionalCacheDataMaps;
-  }): boolean {
-    return (
       buildOptions.isSystemBuild ||
+      isCascadeDeletion ||
       universalFlatEntities.every((universalFlatEntity) =>
         isUniversalFlatEntityVisibleToCaller({
           metadataName: this.metadataName,
@@ -639,7 +607,14 @@ export abstract class WorkspaceEntityMigrationBuilderService<
           metadataShareCacheDataMaps: additionalCacheDataMaps,
         }),
       )
-    );
+    ) {
+      return undefined;
+    }
+
+    return this.buildPrivatableEntityNotFoundFailure({
+      type,
+      universalIdentifier,
+    });
   }
 
   private buildPrivatableEntityNotFoundFailure({
