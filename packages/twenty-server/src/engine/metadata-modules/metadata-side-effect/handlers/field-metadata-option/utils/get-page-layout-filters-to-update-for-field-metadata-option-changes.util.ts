@@ -1,3 +1,4 @@
+import { type EnumFieldMetadataType } from 'twenty-shared/types';
 import {
   arrayOfStringsOrVariablesSchema,
   isDefined,
@@ -6,7 +7,12 @@ import {
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { computeSelectFilterValueAfterOptionsUpdate } from 'src/engine/metadata-modules/flat-field-metadata/utils/compute-select-filter-value-after-options-update.util';
 import { type FlatPageLayoutFilter } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter.type';
+
+type EnumFieldMetadataOption =
+  FlatFieldMetadata<EnumFieldMetadataType>['options'][number];
 
 const NO_VALUE_OPTION = '';
 
@@ -38,43 +44,50 @@ export const getPageLayoutFiltersToUpdateForFieldMetadataOptionChanges = ({
 
   const optionOperations =
     allFlatEntityOperationRecordByMetadataName.fieldMetadataOption;
-  const isOptionOfField = (
-    option: MetadataUniversalFlatEntity<'fieldMetadataOption'> | undefined,
-  ): option is MetadataUniversalFlatEntity<'fieldMetadataOption'> =>
+  const isOptionOfField = <
+    TOption extends { fieldMetadataUniversalIdentifier: string },
+  >(
+    option: TOption | undefined,
+  ): option is TOption =>
     isDefined(option) &&
     option.fieldMetadataUniversalIdentifier ===
       fieldMetadataUniversalIdentifier;
+  const toEnumOption = (
+    option: MetadataUniversalFlatEntity<'fieldMetadataOption'>,
+  ): EnumFieldMetadataOption => ({
+    id: option.universalIdentifier,
+    value: option.value,
+    label: option.label,
+    position: option.position,
+  });
 
-  const renamedValues = new Map<string, string>();
+  const fromOptions = Object.values(
+    flatFieldMetadataOptionMaps.byUniversalIdentifier,
+  )
+    .filter(isOptionOfField)
+    .map(toEnumOption);
+  const findFromOption = (universalIdentifier: string) =>
+    fromOptions.find((option) => option.id === universalIdentifier);
 
-  for (const updatedOption of Object.values(
+  const updatedOptions = Object.values(
     optionOperations?.flatEntityToUpdate ?? {},
-  ).filter(isOptionOfField)) {
-    const existingOption =
-      flatFieldMetadataOptionMaps.byUniversalIdentifier[
-        updatedOption.universalIdentifier
-      ];
+  )
+    .filter(isOptionOfField)
+    .flatMap((updatedOption) => {
+      const fromOption = findFromOption(updatedOption.universalIdentifier);
 
-    if (
-      isDefined(existingOption) &&
-      existingOption.value !== updatedOption.value
-    ) {
-      renamedValues.set(existingOption.value, updatedOption.value);
-    }
-  }
+      return isDefined(fromOption) && fromOption.value !== updatedOption.value
+        ? [{ from: fromOption, to: toEnumOption(updatedOption) }]
+        : [];
+    });
+  const deletedOptions = Object.values(
+    optionOperations?.flatEntityToDelete ?? {},
+  )
+    .filter(isOptionOfField)
+    .map((deletedOption) => findFromOption(deletedOption.universalIdentifier))
+    .filter(isDefined);
 
-  const deletedValues = new Set(
-    Object.values(optionOperations?.flatEntityToDelete ?? {})
-      .filter(isOptionOfField)
-      .map(
-        (deletedOption) =>
-          flatFieldMetadataOptionMaps.byUniversalIdentifier[
-            deletedOption.universalIdentifier
-          ]?.value ?? deletedOption.value,
-      ),
-  );
-
-  if (renamedValues.size === 0 && deletedValues.size === 0) {
+  if (updatedOptions.length === 0 && deletedOptions.length === 0) {
     return [];
   }
 
@@ -102,20 +115,24 @@ export const getPageLayoutFiltersToUpdateForFieldMetadataOptionChanges = ({
         return [];
       }
 
-      const chosenOptions = arrayOfStringsOrVariablesSchema.safeParse(
-        defaultValue.value,
-      ).data;
+      const optionValues = computeSelectFilterValueAfterOptionsUpdate({
+        operand: defaultValue.operand,
+        value: defaultValue.value,
+        fromOptions,
+        deletedOptions,
+        updatedOptions,
+      });
 
-      if (!isDefined(chosenOptions)) {
+      if (!isDefined(optionValues)) {
         return [];
       }
 
-      const keptOptions = chosenOptions
-        .filter(
-          (option: string) =>
-            option === NO_VALUE_OPTION || !deletedValues.has(option),
-        )
-        .map((option: string) => renamedValues.get(option) ?? option);
+      // The shared view filter rule drops "No value", which page filters keep.
+      const keptOptions = arrayOfStringsOrVariablesSchema
+        .safeParse(defaultValue.value)
+        .data?.includes(NO_VALUE_OPTION)
+        ? [NO_VALUE_OPTION, ...optionValues]
+        : optionValues;
 
       if (keptOptions.length === 0) {
         return [{ ...flatPageLayoutFilter, defaultValue: null }];

@@ -1,14 +1,17 @@
-import { ViewFilterOperand } from 'twenty-shared/types';
+import { FieldMetadataType, ViewFilterOperand } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type AllFlatEntityOperationRecordByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
+import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadataOption } from 'src/engine/metadata-modules/flat-field-metadata-option/types/flat-field-metadata-option.type';
 import { type FlatPageLayoutFilter } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter.type';
 import { getPageLayoutFiltersToUpdateForFieldMetadataOptionChanges } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata-option/utils/get-page-layout-filters-to-update-for-field-metadata-option-changes.util';
 
 const FIELD_ID = '22222222-2222-4222-8222-222222222222';
 const OTHER_FIELD_ID = '33333333-3333-4333-8333-333333333333';
+const OBJECT_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const FILTER_ID = '11111111-1111-4111-8111-111111111111';
 const APPLICATION_ID = '77777777-7777-4777-8777-777777777777';
 const NOW = '2026-01-01T00:00:00.000Z';
@@ -63,10 +66,9 @@ const buildFilter = (defaultValue: string[] | null): FlatPageLayoutFilter => ({
   type: 'SELECT',
   fieldMetadataId: FIELD_ID,
   fieldMetadataUniversalIdentifier: FIELD_ID,
-  defaultValue:
-    defaultValue === null
-      ? null
-      : { operand: ViewFilterOperand.IS, value: JSON.stringify(defaultValue) },
+  defaultValue: isDefined(defaultValue)
+    ? { operand: ViewFilterOperand.IS, value: JSON.stringify(defaultValue) }
+    : null,
   overrides: null,
   isActive: true,
   createdAt: NOW,
@@ -198,7 +200,11 @@ describe('getPageLayoutFiltersToUpdateForFieldMetadataOptionChanges', () => {
             flatEntityToCreate: {},
             flatEntityToUpdate: {},
             flatEntityToDelete: {
-              [FIELD_ID]: {} as never,
+              [FIELD_ID]: getFlatFieldMetadataMock({
+                universalIdentifier: FIELD_ID,
+                objectMetadataId: OBJECT_ID,
+                type: FieldMetadataType.SELECT,
+              }),
             },
           },
         },

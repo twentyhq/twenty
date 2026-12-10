@@ -199,7 +199,6 @@ export class FlatPageLayoutFilterValidatorService {
       ...validatePageLayoutFilterSourceFieldAndDefaultValue({
         flatPageLayoutFilter: toFlatPageLayoutFilter,
         flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
-        // A deactivated source field must not block edits that keep it.
         isInactiveSourceFieldAllowed:
           toFlatPageLayoutFilter.fieldMetadataUniversalIdentifier ===
           fromFlatPageLayoutFilter.fieldMetadataUniversalIdentifier,
