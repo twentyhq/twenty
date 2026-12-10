@@ -14944,11 +14944,6 @@ msgstr "suodatus"
 msgid "Filters"
 msgstr "Suodattimet"
 
-#. js-lingui-id: u3U/7W
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr "Etsi asetussivuja, välilehtiä ja osioita komentovalikosta, kun alat kirjoittaa."
-
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 msgid "Finding {objectLabel}"
@@ -29141,11 +29136,6 @@ msgstr "Asetukset, joita useimpien työtilojen ei tarvitse koskaan muuttaa"
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Settings permission"
 msgstr "Asetusten käyttöoikeus"
-
-#. js-lingui-id: DmycZp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Settings search"
-msgstr "Asetushaku"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx
