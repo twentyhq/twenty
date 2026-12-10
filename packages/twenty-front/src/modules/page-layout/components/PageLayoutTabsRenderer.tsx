@@ -294,7 +294,6 @@ export const PageLayoutTabsRenderer = () => {
               {!shouldRenderRecordIdentifierBar && tabList}
 
               {isDashboardFilteringEnabled &&
-                !isPageLayoutInEditMode &&
                 isDefined(activeTabId) &&
                 activeTabExistsInRenderableTabs && (
                   <DashboardDateFiltersBar activeTabId={activeTabId} />
