@@ -1,4 +1,5 @@
 import { PageLayoutType } from '@/types';
+import { isDefined } from '@/utils/validation/isDefined';
 
 export const getPageLayoutTabPlacement = <
   TTab extends { id: string; position: number; isActive: boolean },
@@ -15,7 +16,9 @@ export const getPageLayoutTabPlacement = <
     .sort((a, b) => a.position - b.position);
   const index = tabs.findIndex((tab) => tab.id === tabId);
 
-  if (index === -1) {
+  const tab = tabs[index];
+
+  if (!isDefined(tab)) {
     return undefined;
   }
 
@@ -26,7 +29,7 @@ export const getPageLayoutTabPlacement = <
     (pageLayout.isFirstTabPinned ?? true);
 
   return {
-    tab: tabs[index],
+    tab,
     left: index > (hasPinnedTab ? 1 : 0) ? tabs[index - 1] : undefined,
     right: index < tabs.length - 1 ? tabs[index + 1] : undefined,
     isPinned: hasPinnedTab && index === 0,
