@@ -60,9 +60,15 @@ const relayConnect = ({ clientSocket, headLines, rest, upstreamProxy }) => {
       clientSocket.end(BAD_GATEWAY_RESPONSE);
     }
   });
-  upstreamSocket.on('close', () => {
-    if (isConnected) {
+  upstreamSocket.on('close', (hadError) => {
+    if (!isConnected) {
+      return;
+    }
+
+    if (hadError) {
       clientSocket.destroy();
+    } else {
+      clientSocket.end();
     }
   });
   clientSocket.on('close', () => upstreamSocket.destroy());

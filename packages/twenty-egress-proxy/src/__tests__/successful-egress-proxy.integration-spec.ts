@@ -3,9 +3,10 @@ import { connect, type Socket } from 'node:net';
 import { connect as connectTls } from 'node:tls';
 
 import { MAX_ALLOWED_OUTBOUND_HOSTS } from 'twenty-shared/constants';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { drainEgressProxyServer } from '../utils/drain-egress-proxy-server';
+import { captureClientHello } from './utils/capture-client-hello';
 import {
   ALLOWED_HOST,
   buildConnectRequest,
@@ -33,23 +34,25 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
     await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
 
     expect(upstreamReceivedData[0]?.[0]).toBe(0x16);
-    expect(logEvents).toEqual([
-      {
-        event: 'opened',
-        ...RUN_IDENTITY,
-        host: ALLOWED_HOST,
-        port: upstreamPort,
-        address: '127.0.0.1',
-      },
-      expect.objectContaining({
-        event: 'closed',
-        ...RUN_IDENTITY,
-        host: ALLOWED_HOST,
-        port: upstreamPort,
-        address: '127.0.0.1',
-        closeReason: 'ended',
-      }),
-    ]);
+    await vi.waitFor(() =>
+      expect(logEvents).toEqual([
+        {
+          event: 'opened',
+          ...RUN_IDENTITY,
+          host: ALLOWED_HOST,
+          port: upstreamPort,
+          address: '127.0.0.1',
+        },
+        expect.objectContaining({
+          event: 'closed',
+          ...RUN_IDENTITY,
+          host: ALLOWED_HOST,
+          port: upstreamPort,
+          address: '127.0.0.1',
+          closeReason: 'ended',
+        }),
+      ]),
+    );
   });
 
   it('accepts a token carrying the longest host list an app can declare', async () => {
@@ -148,6 +151,38 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
     await once(upstreamSocket, 'close');
 
     expect(logEvents).toEqual([]);
+  });
+
+  it('keeps a tunnel open after its upstream closes until the client has read the whole response', async () => {
+    const response = Buffer.alloc(64 * 1_024, 120);
+    const { sendConnect, signToken, upstreamServer, logEvents } =
+      await startEgressProxy({ upstreamResponse: response });
+    const upstreamConnection = once(upstreamServer, 'connection');
+
+    const { socket } = await sendConnect({ token: await signToken() });
+    const [upstreamSocket]: Socket[] = await upstreamConnection;
+
+    socket.pause();
+    socket.write(await captureClientHello(ALLOWED_HOST));
+    await once(upstreamSocket, 'close');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    expect(logEvents.map(({ event }) => event)).toEqual(['opened']);
+
+    let receivedByteCount = 0;
+
+    socket.on('data', (chunk: Buffer) => {
+      receivedByteCount += chunk.length;
+    });
+    socket.resume();
+    await once(socket, 'close');
+
+    expect(receivedByteCount).toBe(response.length);
+    await vi.waitFor(() =>
+      expect(logEvents.at(-1)).toEqual(
+        expect.objectContaining({ event: 'closed', closeReason: 'ended' }),
+      ),
+    );
   });
 
   it('stops accepting connections on drain but lets open tunnels finish', async () => {

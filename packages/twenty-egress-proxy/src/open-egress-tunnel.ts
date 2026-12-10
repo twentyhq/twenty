@@ -179,6 +179,7 @@ export const openEgressTunnel = async ({
 
     isClosed = true;
     clearTimeout(tokenExpiryTimeout);
+    clearTimeout(clientDrainTimeout);
     clientSocket.destroy();
     upstreamSocket.destroy();
     options.log({
@@ -197,9 +198,21 @@ export const openEgressTunnel = async ({
     claims.exp * 1_000 - Date.now(),
   );
 
+  let clientDrainTimeout: NodeJS.Timeout | undefined;
+
   upstreamSocket.setTimeout(options.idleTimeoutMs, () => close('idle'));
   clientSocket.on('close', () => close('ended'));
-  upstreamSocket.on('close', () => close('ended'));
+  upstreamSocket.on('close', (hadError) => {
+    if (hadError) {
+      close('ended');
+
+      return;
+    }
+
+    // Ends rather than destroys the client, so response bytes still queued for a slow one go out first.
+    clientSocket.end();
+    clientDrainTimeout = setTimeout(() => close('idle'), options.idleTimeoutMs);
+  });
   upstreamSocket.write(clientHello.data);
   clientSocket.pipe(upstreamSocket);
   upstreamSocket.pipe(clientSocket);

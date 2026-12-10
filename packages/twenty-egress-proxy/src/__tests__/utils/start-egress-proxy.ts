@@ -84,8 +84,10 @@ export const startEgressProxy = async ({
     hostname.endsWith('.test') ? ['127.0.0.1'] : [],
   maxConnections = 1_000,
   maxTunnelsPerWorkspace = 1_000,
+  upstreamResponse,
 }: {
   isUpstreamKeptOpen?: boolean;
+  upstreamResponse?: Buffer;
   idleTimeoutMs?: number;
   maxConnections?: number;
   maxTunnelsPerWorkspace?: number;
@@ -100,7 +102,9 @@ export const startEgressProxy = async ({
     socket.on('data', (data) => {
       upstreamReceivedData.push(data);
 
-      if (!isUpstreamKeptOpen) {
+      if (upstreamResponse !== undefined) {
+        socket.end(upstreamResponse);
+      } else if (!isUpstreamKeptOpen) {
         socket.destroy();
       }
     });
