@@ -2,15 +2,15 @@
 title: Comandos do Frontend
 ---
 
-## Comandos Úteis
+## Comandos Úteis {#useful-commands}
 
-### Iniciando o aplicativo
+### Iniciando o aplicativo {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### Regenerar esquema GraphQL baseado no esquema de API GraphQL
+### Regenerar esquema GraphQL baseado no esquema de API GraphQL {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -28,14 +28,14 @@ npx nx run twenty-front:graphql:generate
 npx nx run twenty-front:lint # pass --fix to fix lint errors
 ```
 
-## Traduções
+## Traduções {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
 npx nx run twenty-front:lingui:compile
 ```
 
-### Teste
+### Teste {#test}
 
 ```bash
 npx nx run twenty-front:test # run jest tests
@@ -44,7 +44,7 @@ npx nx run twenty-front:storybook:test # run tests # (needs yarn storybook:serve
 npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to be running)
 ```
 
-## Pilha de Tecnologias
+## Pilha de Tecnologias {#tech-stack}
 
 O projeto possui uma pilha limpa e simples, com pouco código boilerplate.
 
@@ -67,21 +67,21 @@ O projeto possui uma pilha limpa e simples, com pouco código boilerplate.
 * [Craco](https://craco.js.org/docs/)
 * [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 
-## Arquitetura
+## Arquitetura {#architecture}
 
-### Roteamento
+### Roteamento {#routing}
 
 [React Router](https://reactrouter.com/) gerencia o roteamento.
 
 Para evitar [re-renders]desnecessário (/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders) toda a lógica de roteamento está em um `useEffect` em `PageChangeEffect`.
 
-### Gerenciamento de Estado
+### Gerenciamento de Estado {#state-management}
 
 [Jotai](https://jotai.org/) gerencia o estado.
 
 Veja [melhores práticas](/pt/developers/contribute/capabilities/frontend-development/best-practices-front#state-management) para mais informações sobre gerenciamento de estado.
 
-## Testes
+## Testes {#testing}
 
 [Jest](https://jestjs.io/) serve como ferramenta para testes unitários enquanto [Storybook](https://storybook.js.org/) para teste de componentes.
 

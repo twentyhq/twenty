@@ -5,7 +5,6 @@ export type InboxChannelSummary = Pick<
   | 'openCount'
   | 'needsInputCount'
   | 'mentionedCount'
-  | 'hasUnreadOpen'
   | 'assignedToMeCount'
   | 'assignedCount'
   | 'unassignedCount'

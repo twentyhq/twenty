@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import ThemeProviderReference from '/snippets/ui/generated/theme/theme-provider.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Componentele Twenty UI citesc proprietăți personalizate CSS publice prefixate cu `--t-`. Preferați tokenuri semantice precum `background.secondary` și `font.color.primary` atunci când stilizați propriile componente; aceste valori se adaptează la paleta activă.
 
-## Utilizați tokenuri în stiluri
+## Utilizați tokenuri în stiluri {#use-tokens-in-styles}
 
 `themeCssVariables` mapează căile tokenurilor la referințe de variabile CSS. Utilizați-l pentru valori pe care CSS le rezolvă:
 
@@ -43,7 +43,7 @@ Echivalentul CSS utilizează variabilele direct:
 }
 ```
 
-## Citiți valorile rezolvate
+## Citiți valorile rezolvate {#read-resolved-values}
 
 `useTheme()` citește tokenurile calculate ale furnizorului activ. Utilizați-l atunci când o componentă așteaptă un număr JavaScript, cum ar fi dimensiunea unei pictograme. Furnizorul are nevoie ca foaia de stil a temei să fie încărcată în browser pentru a rezolva variabilele CSS.
 
@@ -60,7 +60,7 @@ export const CompleteIcon = () => {
 
 Fiecare intrare din `themeCssVariables` este un șir de referință CSS, inclusiv tokenurile numerice. Nu efectuați operații aritmetice asupra acelor șiruri. Pe server, valorile rezolvate din browser nu sunt disponibile; consultați [randarea pe server](/ro/ui/ssr).
 
-## Limitați domeniul unei suprascrieri
+## Limitați domeniul unei suprascrieri {#scope-an-override}
 
 Transmiteți `applyToRoot={false}` pentru a aplica o temă unui subarbore. Suprascrieți variabilele CSS publice folosind numele lor complet:
 
@@ -85,13 +85,13 @@ Variabilele prefixate cu `--tw-` sunt detalii private ale componentelor. Utiliza
 
 Consultați [referința tokenurilor](/ro/ui/tokens) pentru numele disponibile și valorile paletei.
 
-## Valori explicite și scală
+## Valori explicite și scală {#explicit-values-and-scale}
 
 Proprietatea `theme` furnizează valori JavaScript ale temei rezolvate, în loc să citească stilurile calculate. De asemenea, se propagă la furnizorii imbricați, cu excepția cazului în care aceștia furnizează o altă temă explicită. Aceasta modifică valorile citite de hook-uri; încărcați foaia de stiluri corespunzătoare și utilizați suprascrieri CSS pentru a stiliza componentele.
 
 `scale` scrie `--t-scale-user` în rădăcina documentului. Afectează numai interfețele al căror CSS utilizează acea variabilă și este ignorată de furnizorii cu domeniu de aplicare. `className` se aplică unui înveliș cu domeniu de aplicare; transmiterea sa singură nu creează un înveliș. `overrides` creează un domeniu de aplicare chiar și atunci când `applyToRoot` rămâne true.
 
-## Proprietățile ThemeProvider
+## Proprietățile ThemeProvider {#themeprovider-props}
 
 <ThemeProviderReference />
 

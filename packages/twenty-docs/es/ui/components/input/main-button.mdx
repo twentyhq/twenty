@@ -9,7 +9,7 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import MainButtonReference from '/snippets/ui/generated/components/input/main-button.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Usa el componente compartido `MainButton` para una acción destacada. Compone
 [Button](/es/ui/primitives/input/button) con una superficie sólida, elevación, texto en seminegrita
@@ -17,7 +17,7 @@ y relleno horizontal de 12px. Su color predeterminado es neutro y su tamaño es 
 
 <StoryEmbed storyId="ui-components-mainbutton--display" title="Ejemplo de MainButton" height={110} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { MainButton } from 'twenty-ui/components/input';
@@ -25,17 +25,17 @@ import { MainButton } from 'twenty-ui/components/input';
 export const SaveAction = () => <MainButton>Save changes</MainButton>;
 ```
 
-## Opciones visuales
+## Opciones visuales {#visual-options}
 
 Compare las apariencias sólidas y con contorno en los tamaños predeterminado y pequeño, además de los estados deshabilitado y de carga.
 
 <StoryEmbed storyId="ui-components-mainbutton--catalog" title="Variantes y estados del botón principal" height={230} />
 
-## Propiedad del estado
+## Propiedad del estado {#state-ownership}
 
 `MainButton` usa el modelo de estado de Button y no añade ningún estado propio. Tu aplicación proporciona `loading` y `disabled`; no hay modos de selección controlados ni no controlados. Consulta el [ejemplo de propiedad del estado de Button](/es/ui/primitives/input/button#state-ownership) para gestionar una acción asíncrona.
 
-## Formas y ancho
+## Formas y ancho {#forms-and-width}
 
 ```tsx
 import { MainButton } from 'twenty-ui/components/input';
@@ -55,7 +55,7 @@ Con `color="inherit"`, elige explícitamente una variante no sólida o hereda un
 
 Mantén el diseño de la página en los estilos de tu aplicación.
 
-## Interacción
+## Interacción {#interaction}
 
 `MainButton` acepta los atributos nativos, controladores de eventos, refs, ranuras de iconos,
 las props `loading` y `disabled` de Button. Los botones usan `type="button"` de forma predeterminada;

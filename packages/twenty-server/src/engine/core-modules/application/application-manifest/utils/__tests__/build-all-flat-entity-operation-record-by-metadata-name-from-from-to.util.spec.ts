@@ -47,6 +47,7 @@ const PAGE_LAYOUT: FlatPageLayout = {
   filterUniversalIdentifiers: [],
   isSystemSideEffect: false,
   isFirstTabPinned: true,
+  isFullWidth: true,
   deletedAt: null,
 };
 
@@ -83,7 +84,7 @@ const COMMAND_MENU_ITEM: FlatCommandMenuItem = {
   hotKeys: null,
   conditionalAvailabilityExpression: null,
   conditionalPinnedExpression: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,
   navigationTargetObjectMetadataId: null,

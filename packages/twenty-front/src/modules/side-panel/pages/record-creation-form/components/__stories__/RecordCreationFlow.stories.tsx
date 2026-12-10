@@ -98,6 +98,7 @@ const RecordCreationFlow = ({ commandOrigin }: RecordCreationFlowProps) => {
         type: PageLayoutType.RECORD_FORM,
         objectMetadataId: objectMetadataItem.id,
         isFirstTabPinned: false,
+        isFullWidth: true,
       },
     ]);
     replaceDraft('pageLayoutTabs', [

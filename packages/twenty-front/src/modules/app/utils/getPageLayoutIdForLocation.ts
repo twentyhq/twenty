@@ -1,5 +1,5 @@
 import { type getDefaultStore } from 'jotai';
-import { type Location, matchPath } from 'react-router-dom';
+import { matchPath, type Path } from 'react-router-dom';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -12,7 +12,7 @@ export const getPageLayoutIdForLocation = ({
   location,
   store,
 }: {
-  location: Location;
+  location: Pick<Path, 'pathname'>;
   store: ReturnType<typeof getDefaultStore>;
 }): string | null => {
   const recordShowMatch = matchPath(AppPath.RecordShowPage, location.pathname);

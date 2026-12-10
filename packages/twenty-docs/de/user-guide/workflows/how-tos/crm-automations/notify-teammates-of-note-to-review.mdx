@@ -9,11 +9,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 **Das direkte Taggen von Teammitgliedern in Notizen wird noch nicht unterstützt.** Diese Funktion ist für die zweite Jahreshälfte 2026 geplant. In der Zwischenzeit bietet dieser Workflow einen praktischen Workaround.
 </Note>
 
-## Die Herausforderung
+## Die Herausforderung {#the-challenge}
 
 Sie möchten einen Kollegen in einer Notiz taggen, damit er eine Benachrichtigung zur Überprüfung erhält. Derzeit unterstützt Twenty keine @-Erwähnungen in Notizen oder Aufgaben.
 
-## Der Workaround
+## Der Workaround {#the-workaround}
 
 Anstatt im Notiztext zu taggen, können Sie:
 
@@ -25,9 +25,9 @@ Anstatt im Notiztext zu taggen, können Sie:
 **Einschränkung**: Mit diesem Ansatz kann pro Feld nur ein Reviewer zugewiesen werden. Wenn Sie mehrere Personen benachrichtigen müssen, erstellen Sie zusätzliche Beziehungsfelder (z. B. Reviewer 1, Reviewer 2). Das skaliert nicht gut, wenn Sie viele Teammitglieder auf einmal taggen müssen.
 </Warning>
 
-## Schritt-für-Schritt-Einrichtung
+## Schritt-für-Schritt-Einrichtung {#step-by-step-setup}
 
-### Schritt 1: Reviewer-Feld erstellen
+### Schritt 1: Reviewer-Feld erstellen {#step-1-create-the-reviewer-field}
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
@@ -44,18 +44,18 @@ Anstatt im Notiztext zu taggen, können Sie:
 
 4. Speichern Sie das Feld
 
-### Schritt 2: Workflow erstellen
+### Schritt 2: Workflow erstellen {#step-2-create-the-workflow}
 
 <VimeoEmbed videoId="1151897168" title="Video-Demonstration" />
 
-#### Workflow-Trigger erstellen
+#### Workflow-Trigger erstellen {#create-the-workflow-trigger}
 
 1. Gehen Sie zur Hauptansicht und erstellen Sie einen neuen Workflow
 2. Wählen Sie **Record Updated** als Auslöser
 3. Wählen Sie **Note** als Objekt und geben Sie das Reviewer-Feld an.
 4. Dadurch wird der Workflow immer dann ausgelöst, wenn der Reviewer einer Notiz aktualisiert wird.
 
-#### Filter hinzufügen, um zu prüfen, ob der Reviewer gerade zugewiesen wurde
+#### Filter hinzufügen, um zu prüfen, ob der Reviewer gerade zugewiesen wurde {#add-a-filter-to-check-reviewer-was-just-assigned}
 
 Fügen Sie eine **Filter**-Aktion hinzu, damit der Workflow nur fortgesetzt wird, wenn ein Reviewer zugewiesen ist:
 
@@ -63,7 +63,7 @@ Fügen Sie eine **Filter**-Aktion hinzu, damit der Workflow nur fortgesetzt wird
 | ------------ | -------------- |
 | **Reviewer** | ist nicht leer |
 
-#### Nach dem Arbeitsbereichsmitglied suchen
+#### Nach dem Arbeitsbereichsmitglied suchen {#search-for-the-workspace-member}
 
 1. Fügen Sie eine **Datensätze suchen**-Aktion hinzu
 2. Wählen Sie **Arbeitsbereichsmitglied** (unter Erweiterten Objekten)
@@ -75,7 +75,7 @@ Fügen Sie eine **Filter**-Aktion hinzu, damit der Workflow nur fortgesetzt wird
 
 Dadurch wird der vollständige Datensatz des Arbeitsbereichsmitglieds abgerufen, einschließlich der E-Mail-Adresse und des Namens.
 
-#### Benachrichtigungs-E-Mail senden
+#### Benachrichtigungs-E-Mail senden {#send-the-notification-email}
 
 1. Fügen Sie eine **E-Mail senden**-Aktion hinzu
 2. Konfigurieren:
@@ -104,14 +104,14 @@ Twenty
 Ersetzen Sie `yourSubDomain` durch die tatsächliche Subdomain Ihres Twenty-Arbeitsbereichs.
 </Note>
 
-#### Testen und Aktivieren
+#### Testen und Aktivieren {#test-and-activate}
 
 1. Klicken Sie auf **Test**, um den Workflow manuell auszuführen
 2. Erstellen oder bearbeiten Sie eine Notiz und weisen Sie einen Reviewer zu
 3. Prüfen Sie den Posteingang des Reviewers auf die Benachrichtigungs-E-Mail
 4. Aktivieren Sie den Workflow
 
-## Verwendung
+## Verwendung {#usage}
 
 Sobald eingerichtet, kann Ihr Team diesen Workflow wie folgt verwenden:
 
@@ -119,7 +119,7 @@ Sobald eingerichtet, kann Ihr Team diesen Workflow wie folgt verwenden:
 2. Auswählen eines Kollegen im Feld **Reviewer**
 3. Der Kollege erhält automatisch eine E-Mail mit einem direkten Link zur Notiz
 
-## Verwandt
+## Verwandt {#related}
 
 * [Workflow-Trigger](/de/user-guide/workflows/capabilities/workflow-triggers)
 * [E-Mails aus Workflows senden](/de/user-guide/workflows/capabilities/send-emails-from-workflows)

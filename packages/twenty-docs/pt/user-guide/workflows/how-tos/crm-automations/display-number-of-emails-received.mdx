@@ -7,11 +7,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
-## Visão Geral
+## Visão Geral {#overview}
 
 Esse fluxo de trabalho é acionado sempre que um novo e-mail é recebido e atualiza um campo personalizado no registro de Pessoa com a contagem total de e-mails desse remetente.
 
-## Pré-requisitos
+## Pré-requisitos {#prerequisites}
 
 Antes de configurar esse fluxo de trabalho, crie um campo personalizado no objeto **Pessoas**:
 
@@ -19,11 +19,11 @@ Antes de configurar esse fluxo de trabalho, crie um campo personalizado no objet
 2. Adicione um novo campo **Número**
 3. Dê a ele um nome como "Número de e-mails recebidos desta pessoa"
 
-## Configuração passo a passo
+## Configuração passo a passo {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="Demonstração em vídeo" />
 
-### Etapa 1: Configurar o gatilho
+### Etapa 1: Configurar o gatilho {#step-1-configure-the-trigger}
 
 1. Vá para **Fluxos de Trabalho** e crie um novo fluxo de trabalho
 2. Selecione **Registro é criado** como o gatilho
@@ -33,14 +33,14 @@ Antes de configurar esse fluxo de trabalho, crie um campo personalizado no objet
 Um Participante da Mensagem é a combinação de um ID de mensagem e um ID de pessoa, criando um registro exclusivo por mensagem. Isso é mais fácil de acompanhar do que Mensagens diretamente porque podemos acessar o campo `handle`, que contém o endereço de e-mail do remetente (ou do destinatário).
 </Note>
 
-### Etapa 2: Filtrar por função
+### Etapa 2: Filtrar por função {#step-2-filter-on-role}
 
 1. Adicione a ação **Filtro**
 2. Defina a condição: **Role** igual a **FROM**
 
 Isso garante que você conte apenas as mensagens enviadas por essa pessoa, e não as mensagens enviadas para ela.
 
-### Etapa 3: Pesquisar todos os Participantes da Mensagem com o mesmo handle
+### Etapa 3: Pesquisar todos os Participantes da Mensagem com o mesmo handle {#step-3-search-all-message-participants-with-same-handle}
 
 1. Adicione a ação **Pesquisar Registros**
 2. Selecione **Participantes da Mensagem** como o objeto
@@ -53,7 +53,7 @@ Isso encontra todas as mensagens desse endereço de e-mail para obter a contagem
 A ação Pesquisar Registros é limitada a retornar no máximo 200 registros. No entanto, como você está usando apenas o valor `totalCount` (não os registros individuais), esta etapa retornará o número total de e-mails enviados por essa pessoa.
 </Note>
 
-### Etapa 4: Atualizar o registro de Pessoa com uma ação Criar ou Atualizar Registro
+### Etapa 4: Atualizar o registro de Pessoa com uma ação Criar ou Atualizar Registro {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. Adicione a ação **Criar ou Atualizar Registro**
 2. Selecione **Pessoas** como o objeto
@@ -62,7 +62,7 @@ A ação Pesquisar Registros é limitada a retornar no máximo 200 registros. No
 
 O valor `totalCount` da ação Pesquisar Registros representa o número total de e-mails recebidos dessa pessoa.
 
-## Relacionados
+## Relacionados {#related}
 
 * [Ações de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-actions)
 * [Criar campos personalizados](/pt/user-guide/data-model/how-tos/customize-your-data-model)

@@ -5,7 +5,7 @@ description: Importieren und exportieren Sie Ihre CRM-Daten über CSV-Dateien od
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Importmethoden
+## Importmethoden {#import-methods}
 
 Twenty unterstützt zwei Hauptmethoden zum Importieren von Daten:
 
@@ -16,13 +16,13 @@ Twenty unterstützt zwei Hauptmethoden zum Importieren von Daten:
 
 <Note>Für sehr große Datensätze (Hunderttausende von Datensätzen) verwenden Sie die API. Unsere [Implementierungspartner](/de/user-guide/getting-started/capabilities/implementation-services) können bei Bedarf diese Skripte ausführen.</Note>
 
-## Grundlagen des CSV-Imports
+## Grundlagen des CSV-Imports {#csv-import-basics}
 
 Sie können Daten für jedes Objekt mit CSV-, XLSX- oder XLS-Dateien importieren. Jede Datei sollte **nur einen Objekttyp** enthalten (z. B. nur Personen-Datensätze).
 
 <Note>**Felder müssen vor dem Import existieren.** Das Hochladen einer CSV erstellt Datensätze, erstellt jedoch keine Felder. Wenn Sie benutzerdefinierte Felder benötigen, erstellen Sie diese zuerst unter **Einstellungen → Datenmodell**.</Note>
 
-### Schritte
+### Schritte {#steps}
 
 1. Navigieren Sie zu dem Objekt, in das Sie Daten importieren möchten
 2. Klicken Sie oben rechts auf das Symbol **⋮** (dies ist das Befehlsmenü) und klicken Sie auf **Datensätze importieren**
@@ -32,7 +32,7 @@ Sie können Daten für jedes Objekt mit CSV-, XLSX- oder XLS-Dateien importieren
 6. Überprüfen Sie Fehler (gelb hervorgehoben) und beheben Sie sie, indem Sie sie direkt in der Benutzeroberfläche bearbeiten
 7. Bestätigen Sie den Import
 
-### Beziehungen zwischen Objekten importieren
+### Beziehungen zwischen Objekten importieren {#importing-relations-between-objects}
 
 Sie können Beziehungen zwischen Objekten mit der CSV-Importfunktion importieren. Sie müssen auf das verknüpfte Objekt über ein eindeutiges Feld dieses Objekts verweisen: die `id`, die `email` für Personen und Workspace-Mitglieder, die `domain` für Unternehmen, jedes andere im Datenmodell als eindeutig festgelegte Feld für andere Objekte.
 
@@ -52,11 +52,11 @@ Warum? Die „one“-Seite einer Eins-zu-viele-Beziehung muss existieren, bevor 
 
 Weitere Informationen finden Sie in [diesem Artikel](/de/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) mit einer Schritt-für-Schritt-Anleitung zum Vorgehen.
 
-## Daten exportieren
+## Daten exportieren {#export-data}
 
 Exportieren Sie die Daten Ihres Arbeitsbereichs für Backups, Berichte oder Migrationen.
 
-### Schritte
+### Schritte {#steps-2}
 
 1. Navigieren Sie zu dem Objekt, das Sie exportieren möchten
 2. Konfigurieren Sie die Ansicht mit den benötigten Spalten
@@ -67,7 +67,7 @@ Exportieren Sie die Daten Ihres Arbeitsbereichs für Backups, Berichte oder Migr
 
 <Note>**Exportgrenzen**: Bis zu 20.000 Datensätze pro Export.</Note>
 
-## Berechtigungen
+## Berechtigungen {#permissions}
 
 Datenimport und -export erfordern bestimmte Berechtigungen:
 
@@ -76,7 +76,7 @@ Datenimport und -export erfordern bestimmte Berechtigungen:
 
 Wenden Sie sich an Ihren Arbeitsbereichsadministrator, wenn Sie diese Berechtigungen nicht haben.
 
-## Nächste Schritte
+## Nächste Schritte {#next-steps}
 
 * [Bereiten Sie Ihre CSV-Dateien vor](/de/user-guide/data-migration/how-tos/prepare-your-csv-files)
 * [Beziehungen zwischen Objekten importieren](/de/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)

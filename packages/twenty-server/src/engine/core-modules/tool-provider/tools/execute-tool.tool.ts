@@ -10,6 +10,7 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
 import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 
 const executeToolInputZodSchema = z.object({
   toolName: z.string().describe('Tool name, as confirmed by learn_tools.'),
@@ -88,10 +89,10 @@ export const createExecuteToolTool = (
   execute: async (
     parameters: AcceptedExecuteToolInput | undefined,
   ): Promise<ToolOutput> => {
-    const { toolName, arguments: toolArguments = {} } =
+    const { toolName: requestedToolName, arguments: toolArguments = {} } =
       unwrapNestedExecuteToolInput(parameters);
 
-    if (!isNonEmptyString(toolName)) {
+    if (!isNonEmptyString(requestedToolName)) {
       return {
         success: false,
         message: 'Tool name is required',
@@ -99,6 +100,7 @@ export const createExecuteToolTool = (
       };
     }
 
+    const toolName = resolveToolNameAlias(requestedToolName);
     const isToolAllowed = options?.isToolAllowed?.(toolName);
 
     if (isDefined(isToolAllowed) && !isToolAllowed) {

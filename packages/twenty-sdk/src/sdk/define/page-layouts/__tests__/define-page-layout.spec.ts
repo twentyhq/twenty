@@ -89,4 +89,26 @@ describe('definePageLayout', () => {
       'PageLayoutWidget header command menu item universalIdentifiers must be unique',
     );
   });
+
+  it('accepts isFullWidth on a standalone page', () => {
+    const result = definePageLayout({
+      ...makePageLayoutConfig(),
+      type: 'STANDALONE_PAGE',
+      isFullWidth: false,
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects isFullWidth on other page layout types', () => {
+    const result = definePageLayout({
+      ...makePageLayoutConfig(),
+      isFullWidth: false,
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain(
+      'PageLayout isFullWidth is only supported on STANDALONE_PAGE',
+    );
+  });
 });

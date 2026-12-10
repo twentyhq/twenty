@@ -5,7 +5,7 @@ description: Recevez des données de services externes pour déclencher des flux
 
 Les déclencheurs de webhook permettent à des services externes de démarrer vos flux de travail en envoyant des données vers une URL unique. Utilisez-les pour connecter des formulaires, des applications tierces et des intégrations personnalisées.
 
-## Quand utiliser les webhooks
+## Quand utiliser les webhooks {#when-to-use-webhooks}
 
 | Cas d'utilisation               | Exemple                                                        |
 | ------------------------------- | -------------------------------------------------------------- |
@@ -14,15 +14,15 @@ Les déclencheurs de webhook permettent à des services externes de démarrer vo
 | **Intégrations personnalisées** | Votre application → automatisation dans Twenty                 |
 | **Outils sans code**            | Connexions Zapier, Make, n8n                                   |
 
-## Configuration pas à pas
+## Configuration pas à pas {#step-by-step-setup}
 
-### Étape 1 : Créer le flux de travail
+### Étape 1 : Créer le flux de travail {#step-1-create-the-workflow}
 
 1. Allez dans **Paramètres → Flux de travail**
 2. Cliquez sur **+ Nouveau flux de travail**
 3. Nommez-le (par exemple, "Soumission de formulaire de site web")
 
-### Étape 2 : Configurer le déclencheur de webhook
+### Étape 2 : Configurer le déclencheur de webhook {#step-2-configure-the-webhook-trigger}
 
 1. Cliquez sur le bloc de déclenchement
 2. Sélectionnez **Webhook**
@@ -32,7 +32,7 @@ Les déclencheurs de webhook permettent à des services externes de démarrer vo
    ```
 4. Copiez cette URL — vous en aurez besoin pour votre service externe
 
-### Étape 3 : Définir la structure de données attendue
+### Étape 3 : Définir la structure de données attendue {#step-3-define-expected-data-structure}
 
 Pour les requêtes **POST**, définissez la structure du corps attendue :
 
@@ -51,7 +51,7 @@ Pour les requêtes **POST**, définissez la structure du corps attendue :
 
 3. Cliquez sur **Enregistrer** — cela crée des variables que vous pouvez utiliser dans les étapes suivantes
 
-### Étape 4 : Ajouter des actions
+### Étape 4 : Ajouter des actions {#step-4-add-actions}
 
 Ajoutez maintenant des actions qui utilisent les données du webhook :
 
@@ -68,7 +68,7 @@ Ajoutez maintenant des actions qui utilisent les données du webhook :
 | E-mail         | `{{trigger.body.email}}`                                      |
 | Entreprise     | Rechercher ou créer en fonction de `{{trigger.body.company}}` |
 
-### Étape 5 : Tester le webhook
+### Étape 5 : Tester le webhook {#step-5-test-the-webhook}
 
 Avant l'activation, testez votre webhook :
 
@@ -87,13 +87,13 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 3. Ajoutez votre corps JSON de test
 4. Envoyez et vérifiez les exécutions du flux de travail
 
-### Étape 6 : Activer
+### Étape 6 : Activer {#step-6-activate}
 
 Une fois testé, cliquez sur **Activer** pour rendre le flux de travail actif.
 
-## Gestion de différentes structures de données
+## Gestion de différentes structures de données {#handling-different-data-structures}
 
-### Données imbriquées
+### Données imbriquées {#nested-data}
 
 Si votre webhook envoie des données imbriquées :
 
@@ -109,7 +109,7 @@ Si votre webhook envoie des données imbriquées :
 
 Faites référence avec : `{{trigger.body.contact.email}}`
 
-### Tableaux
+### Tableaux {#arrays}
 
 Si les données comprennent des tableaux :
 
@@ -164,7 +164,7 @@ Vous pouvez maintenant sélectionner `product.name` et `product.qty` individuell
 Pour plus de détails sur la gestion des tableaux, voir [Gérer les tableaux dans les actions Code](/fr/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-## Connexes
+## Connexes {#related}
 
 * [Déclencheurs de flux de travail](/fr/user-guide/workflows/capabilities/workflow-triggers)
 * [Actions de flux de travail](/fr/user-guide/workflows/capabilities/workflow-actions)

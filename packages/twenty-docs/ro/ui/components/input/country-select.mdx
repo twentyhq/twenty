@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CountrySelectReference from '/snippets/ui/generated/components/input/country-select.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `CountrySelect` oferă un selector complet de țări cu un declanșator etichetat, steaguri decorative, căutare și o opțiune fără țară. `CountrySelect.Root`, `CountrySelect.Trigger` și `CountrySelect.Options` expun aceeași implementare pentru compunere cu [Dropdown](/ro/ui/components/navigation/dropdown). Aplicația dvs. furnizează date despre țări și text tradus și decide cum sunt corelați identificatorii selectați cu valorile stocate.
 
 <StoryEmbed storyId="ui-input-countryselect--display" title="Selectarea țării" height={340} />
 
-## Utilizare
+## Utilizare {#usage}
 
 Furnizați opțiuni pregătite cu identificatori unici și stabili de tip șir și etichete de afișare. Selectorul returnează identificatorii nemodificați, independent de limba afișată. Steagurile sunt noduri React decorative opționale. O opțiune poate seta `disabled: true` pentru a rămâne vizibilă fără a permite selectarea.
 
@@ -63,7 +63,7 @@ export const ControlledCountry = ({
 };
 ```
 
-## Părți partajate
+## Părți partajate {#shared-parts}
 
 `Root` gestionează opțiunile pregătite și identificatorul selectat. Nu adaugă niciun element DOM. `Trigger` citește acea selecție și afișează eticheta și steagul acesteia. `Options` citește aceleași date și redă rânduri care pot fi căutate în `Dropdown.SelectionGroup`. Dropdown gestionează deschiderea, poziționarea ferestrei pop-up, paginile, navigarea și focalizarea.
 
@@ -92,7 +92,7 @@ export const ShippingCountryParts = ({
 
 Forma prescurtată asamblează intern aceste părți. Ambele forme partajează selecția, golirea, comportamentul dezactivat, potrivirea la căutare și prezentarea opțiunii selectate. `closeOnSelect` are implicit valoarea `true`. Setați-l la `false` în forma prescurtată sau în `Options` când selecția trebuie să mențină fereastra pop-up deschisă.
 
-## Golire și anulare
+## Golire și anulare {#clearing-and-cancellation}
 
 `null` reprezintă absența unei țări. Selectarea rândului fără țară raportează `null`; transmiterea lui `value={null}` golește un selector controlat. Un șir gol (`''`) este un identificator valid de opțiune furnizat și rămâne distinct de `null`.
 
@@ -100,7 +100,7 @@ Forma prescurtată asamblează intern aceste părți. Ambele forme partajează s
 
 Un identificator absent din `countries` afișează `noCountryLabel` și pictograma pentru lipsa țării. Redarea acestuia nu emite o modificare și nu suprascrie valoarea gazdei. Aplicația decide cum să gestioneze valorile stocate care lipsesc din opțiunile curente.
 
-## Căutare și interacțiune
+## Căutare și interacțiune {#search-and-interaction}
 
 Căutarea potrivește etichetele de afișare pregătite. Ignoră diferențele dintre majuscule și minuscule, accentele opționale din textul latin, grec, arab și ebraic, precum și semnele de accent din chirilică, tratează `ё` chirilic ca `е` și transformă litere precum `ø`, `æ` și `ß` în `o`, `ae` și `ss`. Ignoră, de asemenea, caracterele de accent independente, precum `^`, `` ` ``, `´`, `¨` și `ˇ`, astfel încât o tastă moartă în așteptare să nu ascundă potrivirile. Semnele care formează litere distincte rămân semnificative, cum ar fi semnele japoneze de sonorizare, semnele vocalice indiene și `й` chirilic. O silabă coreeană tastată parțial, precum ㅎ sau 하, se potrivește cu silabele care încep cu aceasta, precum 한. `noCountryLabel` participă la aceeași căutare. O interogare fără opțiuni corespunzătoare afișează `noResultsLabel`.
 
@@ -110,7 +110,7 @@ Activarea căutării Dropdown și protecția IME necesită încă integrare, la 
 
 `disabled` pe `Root` sau pe forma prescurtată împiedică deschiderea și selectarea. Un selector fără țări furnizate este, de asemenea, dezactivat. Dacă oricare dintre condiții apare cât timp fereastra pop-up este deschisă, selectorul solicită închiderea. Închiderea readuce focalizarea la declanșator. Gazdele controlate trebuie să accepte acea solicitare de închidere prin `onOpenChange`; forma prescurtată suprimă și fereastra pop-up când este dezactivată. După acceptarea solicitării de închidere, reactivarea selectorului nu îl redeschide automat. Declanșatorul rămâne focalizabil și expune `aria-disabled`. Declanșatoarele dezactivate omit gestionarii de activare ai consumatorului. Formele de funcție ale `className`, `style` și `render` primesc `disabled: true` în starea declanșatorului.
 
-## Etichete și personalizare
+## Etichete și personalizare {#labels-and-customization}
 
 Furnizați un `label` vizibil sau utilizați `aria-label` ori `aria-labelledby` pe declanșator. Etichetele referențiate au prioritate față de un `aria-label` nevid, care are prioritate față de eticheta vizibilă. Cu unul dintre aceste nume, țara selectată descrie declanșatorul. În caz contrar, țara selectată îl denumește. Fereastra pop-up moștenește numele declanșatorului, cu excepția cazului în care etichetele ferestrei pop-up deținute de apelant sau un titlu Dropdown o denumesc. Forma prescurtată denumește, de asemenea, caseta sa de listă de opțiuni folosind acele etichete ale declanșatorului, cu excepția cazului în care `optionsProps` furnizează propriul nume accesibil. În utilizarea compusă, oferiți lui `Options` un `aria-label` sau un `aria-labelledby` pentru un nume explicit al casetei de listă. În caz contrar, face referire la titlul Dropdown înregistrat sau la conținutul declanșatorului. O indicație contextuală dezvăluie întreaga etichetă selectată atunci când aceasta este trunchiată.
 
@@ -118,7 +118,7 @@ Furnizați un `label` vizibil sau utilizați `aria-label` ori `aria-labelledby` 
 
 Atributele native ale declanșatorului, gestionarii de evenimente, `className`, `style`, `ref` și `render` vizează butonul declanșator. `wrapperProps` vizează div-ul înconjurător care conține și eticheta vizibilă. Proprietățile native ale `Options`, `ref` și `render` vizează div-ul grupului său de selecție. Funcția sa `render` primește `{ value, multiple: false }`, unde `value` este identificatorul public al țării sau `null`, nu un identificator intern de opțiune. `searchProps` vizează intrarea de căutare; valoarea căutării și gestionarea modificărilor rămân în responsabilitatea selectorului. Forma prescurtată acceptă direct aceleași proprietăți de căutare și atribute de grup prin `optionsProps`. Transmiteți mai departe proprietățile și referințele furnizate când înlocuiți un element prin `render`.
 
-## Integrarea gazdei și stocare
+## Integrarea gazdei și stocare {#host-integration-and-storage}
 
 Forma prescurtată acceptă `open`, `defaultOpen`, `onOpenChange`, `onEscapeKeyDown`, `onInteractOutside` și `defaultPage` ale Dropdown. Utilizarea compusă le setează pe `Dropdown.Root`. `onOpenChange` raportează în prezent doar o valoare booleană, corespunzând contractului public al Dropdown. Detaliile evenimentului de deschidere și anularea generală a deschiderii rămân indisponibile în amonte. Callbackurile pentru închiderea cu Escape și din exterior pot apela `event.preventDefault()` pentru a menține fereastra pop-up deschisă.
 
@@ -128,11 +128,11 @@ Păstrați ID-urile meniului derulant, stivele de focalizare, metadatele câmpul
 
 Trimiterea formularelor native, resetarea, `required`, `readOnly` și integrarea Field pentru acest selector personalizat rămân amânate.
 
-## Rendererul componentei Front
+## Rendererul componentei Front {#front-component-renderer}
 
 Fixture-urile componentelor frontend React și Preact verifică deschiderea prin indicator, filtrarea și selecția prin API-urile prescurtate și compuse, inclusiv valorile controlate și necontrolate, golirea și reselectarea null, modificările anulate, actualizările externe controlate, interacțiunea dezactivată, etichetele traduse și steagurile decorative. Acestea verifică, de asemenea, proprietățile native și referințele declanșatorului și ale intrării de căutare, precum și țintele și referințele de redare ale declanșatorului și grupului de opțiuni. Activarea de la tastatură a căutării și gestionarea IME, durata de viață a sesiunii de pagină și acceptarea completă pentru portalul rendererului, geometrie, derulare, închiderea din exterior și restaurarea focalizării rămân deschise.
 
-## Migrare
+## Migrare {#migration}
 
 Înlocuiți sentinelul anterior pentru lipsa țării, reprezentat de șirul gol, cu `null` în valorile controlate și starea de selecție. Un șir gol (`''`) este acum un identificator valid de opțiune, astfel încât `value=""` nu mai înseamnă lipsa unei țări. Păstrați stabilă fiecare valoare `CountryChoice.value`; identificatorii șir existenți pot rămâne neschimbați, iar etichetele de afișare pot fi traduse independent.
 
@@ -140,7 +140,7 @@ Actualizați gestionarii `onValueChange` pentru a accepta `string | null`. Callb
 
 Dacă stocarea dvs. utilizează `''` pentru lipsa unei țări, convertiți-l la `null` înainte de a-l transmite selectorului și convertiți `null` raportat înapoi la `''` la persistență. Păstrați această conversie de compatibilitate în adaptorul aplicației și omiteți-o atunci când `''` este un identificator intenționat de opțiune.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <CountrySelectReference />
 

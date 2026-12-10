@@ -182,7 +182,7 @@ export const UnreadRequest: Story = {
       <StyledSubtitle>
         <AiChatThreadReasonBadge reason="needsInput" isUnread />
         <Text size="sm" color="secondary" truncate>
-          Ada: Five renewal drafts are ready for your review.
+          Marcel: Five renewal drafts are ready for your review.
         </Text>
       </StyledSubtitle>
     ),

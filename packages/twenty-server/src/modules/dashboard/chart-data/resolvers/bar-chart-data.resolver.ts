@@ -43,6 +43,8 @@ export class BarChartDataResolver {
     return this.barChartDataService.getBarChartData({
       objectMetadataId: input.objectMetadataId,
       configuration: input.configuration,
+      widgetId: input.widgetId,
+      pageFilterValues: input.pageFilterValues,
       workspaceId: authContext.workspace.id,
       authContext,
       locale: context.req.locale,

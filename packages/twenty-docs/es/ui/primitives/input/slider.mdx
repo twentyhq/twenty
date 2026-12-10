@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SliderReference from '/snippets/ui/generated/input/slider.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Slider` admite un único número o una matriz de números para un intervalo. Componga su etiqueta, pista, indicador y controladores dentro de `Root`.
 
 <StoryEmbed storyId="ui-input-slider--display" title="Ejemplo de deslizador" height={120} />
 
-## "Uso"
+## "Uso" {#usage}
 
-### Estado no controlado.
+### Estado no controlado. {#uncontrolled-state}
 
 Usa `defaultValue` para establecer el volumen inicial. El control deslizante gestiona los cambios posteriores.
 
@@ -43,13 +43,13 @@ export const VolumeSlider = () => (
 );
 ```
 
-## Opciones visuales
+## Opciones visuales {#visual-choices}
 
 Compare los colores de acento y éxito en los valores mínimo, medio, máximo y deshabilitado. Los controles deslizantes habilitados siguen siendo interactivos.
 
 <StoryEmbed storyId="ui-input-slider--catalog" title="Opciones visuales para el control deslizante" height={340} />
 
-## Anatomía
+## Anatomía {#anatomy}
 
 Coloca la pista y los controles dentro de `Slider.Control`, que gestiona la interacción del puntero. Este árbol muestra un control deslizante con un solo control.
 
@@ -75,7 +75,7 @@ Slider.Root
 
 Para un intervalo, añade un control para cada valor con su `index` correspondiente y un nombre accesible distinto. Las etiquetas y la salida numérica permanecen fuera de `Control`, por lo que no pasan a formar parte del área arrastrable.
 
-## Estado controlado.
+## Estado controlado. {#controlled-state}
 
 Pasa `value` y actualízalo con `onValueChange` para gestionar el mismo volumen en el estado de React. La devolución de llamada recibe el siguiente valor y los detalles del evento.
 
@@ -112,7 +112,7 @@ Usa `onValueChange` para mantener actualizado el valor controlado durante una in
 
 Los detalles del cambio incluyen el `event` de origen, el `reason` de la interacción, el `activeThumbIndex` y `cancel()`. Los detalles de confirmación utilizan el contrato de eventos genérico de Base UI y no incluyen la cancelación de cambios. Un cambio cancelado no se confirma.
 
-## Rango
+## Rango {#range}
 
 ```tsx
 import { Slider } from 'twenty-ui/primitives/input';
@@ -141,7 +141,7 @@ Asigne nombres accesibles distintos a los controladores del intervalo y un `inde
 
 Para controlar un intervalo, almacena la matriz en el estado de React y pásala mediante `value` y `onValueChange`, igual que para un único valor.
 
-## Teclado y apariencia
+## Teclado y apariencia {#keyboard-and-appearance}
 
 Las teclas de flecha ajustan un controlador enfocado en un paso. Inicio y Fin lo mueven hacia los límites respetando las restricciones del intervalo. `orientation="vertical"` cambia el diseño y la dirección del teclado. Use `disabled` en `Root` para impedir cambios.
 
@@ -159,7 +159,7 @@ El valor predeterminado de `thumbAlignment` es `edge`. Pasa `center` o `edge-cli
   ([mui/base-ui#6000](https://github.com/mui/base-ui/pull/6000)).
 </Note>
 
-## Integración y tipos nativos
+## Integración y tipos nativos {#native-integration-and-types}
 
 `Slider.Root` infiere un número o un arreglo numérico de solo lectura a partir de `value` o `defaultValue`, y conserva ese tipo en ambas devoluciones de llamada. `SliderRootProps` acepta ambos de forma predeterminada; usa `SliderRootProps\<number>` para los ayudantes de valor único o `SliderRootProps\<readonly number[]>` para los ayudantes de rango.
 

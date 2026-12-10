@@ -155,6 +155,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
       upload: {
         fileCount: applyResult.upload.fileCount,
         byteCount: applyResult.upload.byteCount,
+        unchangedFileCount: applyResult.upload.unchangedFileCount,
       },
       clientGeneration,
       pullBase,

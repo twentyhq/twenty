@@ -3,19 +3,19 @@ title: Migrace z vlastních serverů do cloudu
 description: Podrobný průvodce krok za krokem pro migraci vaší instance Twenty hostované na vlastním serveru do Twenty Cloud.
 ---
 
-## Přehled
+## Přehled {#overview}
 
 Tento průvodce vás provede migrací vašich dat z instance Twenty hostované na vlastním serveru do Twenty Cloud. Proces zahrnuje zřízení vašeho cloudového pracovního prostoru, export dat a jejich opětovný import.
 
 <Note>Zobrazení, pracovní postupy a role je po migraci nutné vytvořit ručně. Naplánujte si čas na tuto konfigurační práci.</Note>
 
-## Krok 1: Vytvořte svůj cloudový pracovní prostor
+## Krok 1: Vytvořte svůj cloudový pracovní prostor {#step-1-create-your-cloud-workspace}
 
 1. Přejděte na [app.twenty.com](https://app.twenty.com) a vytvořte nový pracovní prostor
 2. Dokončete úvodní nastavení pomocí průvodce
 3. Poznamenejte si URL vašeho nového pracovního prostoru
 
-## Krok 2: Znovu vytvořte svůj datový model
+## Krok 2: Znovu vytvořte svůj datový model {#step-2-recreate-your-data-model}
 
 Před importem dat znovu vytvořte své vlastní objekty a pole:
 
@@ -26,7 +26,7 @@ Před importem dat znovu vytvořte své vlastní objekty a pole:
 
 <Note>Pořiďte si pro referenci snímky obrazovky vašeho datového modelu na vlastním serveru, nebo mějte obě instance otevřené vedle sebe.</Note>
 
-## Krok 3: Pozvěte všechny uživatele
+## Krok 3: Pozvěte všechny uživatele {#step-3-invite-all-users}
 
 <Warning>
 **Důležité: Pozvěte uživatele PŘED importem dat.**
@@ -39,7 +39,7 @@ Uživatelé musí přijmout své pozvánky, než importujete jakékoli záznamy,
 3. **Počkejte, až všichni přijmou** své pozvání
 4. Ověřte, že se všichni uživatelé zobrazují v seznamu Members
 
-## Krok 4: Export dat z instance hostované na vlastním serveru
+## Krok 4: Export dat z instance hostované na vlastním serveru {#step-4-export-data-from-self-hosted}
 
 Exportujte každý objekt ze své instance hostované na vlastním serveru:
 
@@ -56,7 +56,7 @@ Exportujte každý objekt ze své instance hostované na vlastním serveru:
 4. Vlastní objekty (podle jejich závislostí)
 5. Úkoly, Poznámky
 
-## Krok 5: Aktualizujte reference na členy pracovního prostoru
+## Krok 5: Aktualizujte reference na členy pracovního prostoru {#step-5-update-workspace-member-references}
 
 Exportované soubory CSV obsahují ID uživatelů z vaší instance hostované na vlastním serveru. Tyto ID nebudou odpovídat vaší cloudové instanci, proto je musíte nahradit e-mailovými adresami.
 
@@ -85,7 +85,7 @@ Acme Corp,https://acme.com,john@yourcompany.com
 
 <Note>Použijte stejné e-mailové adresy, které uživatelé použili k přijetí pozvánky do cloudového pracovního prostoru.</Note>
 
-## Krok 6: Naplánujte pořadí importu
+## Krok 6: Naplánujte pořadí importu {#step-6-plan-your-import-order}
 
 Importujte soubory ve správném pořadí, abyste zachovali relace:
 
@@ -97,7 +97,7 @@ Importujte soubory ve správném pořadí, abyste zachovali relace:
 
 Viz [Jak importovat relace](/cs/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) pro podrobnosti o zachování relací.
 
-## Krok 7: Import do cloudu
+## Krok 7: Import do cloudu {#step-7-import-to-cloud}
 
 Pro každý soubor CSV, v daném pořadí:
 
@@ -111,31 +111,31 @@ Pro každý soubor CSV, v daném pořadí:
 6. Potvrďte import
 7. Ověřte několik záznamů, než přejdete k dalšímu souboru
 
-## Krok 8: Znovu vytvořte konfiguraci
+## Krok 8: Znovu vytvořte konfiguraci {#step-8-recreate-configuration}
 
 Po importu dat ručně znovu vytvořte:
 
-### Zobrazení
+### Zobrazení {#views}
 
 * Znovu vytvořte uložená zobrazení s filtry, řazením a nastavením sloupců
 * Nastavte případná kanbanová nebo kalendářová zobrazení
 
-### Pracovní postupy
+### Pracovní postupy {#workflows}
 
 * Znovu vytvořte automatizace v **Settings → Workflows**
 * Otestujte každý pracovní postup, než se na něj spolehnete
 
-### Role a oprávnění
+### Role a oprávnění {#roles-and-permissions}
 
 * Nakonfigurujte role v **Settings → Members → Roles**
 * Přiřaďte uživatele ke vhodným rolím
 
-### Integrace
+### Integrace {#integrations}
 
 * Znovu připojte synchronizaci e-mailu a kalendáře pro každého uživatele
 * Znovu nakonfigurujte případné integrace API s novými klíči API
 
-## Post-migrační kontrolní seznam
+## Post-migrační kontrolní seznam {#post-migration-checklist}
 
 <Check>Všechna data byla úspěšně importována</Check>
 <Check>Relace mezi objekty fungují správně</Check>
@@ -146,7 +146,7 @@ Po importu dat ručně znovu vytvořte:
 <Check>Synchronizace e-mailu/kalendáře znovu připojena</Check>
 <Check>Integrace API aktualizovány s novými klíči</Check>
 
-## Časté dotazy
+## Časté dotazy {#faq}
 
 <AccordionGroup>
   <Accordion title="Mohu migrovat pracovní postupy automaticky?">
@@ -166,7 +166,7 @@ Po importu dat ručně znovu vytvořte:
   </Accordion>
 </AccordionGroup>
 
-## Potřebujete pomoc?
+## Potřebujete pomoc? {#need-help}
 
 <Tip>
   Migrujete velký nebo složitý pracovní prostor? [Najměte si certifikovaného partnera Twenty](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-migrate-cloud), který za vás zajistí kompletní přesun od začátku do konce. *(Nebo do komunikace zapojte náš tým: [contact@twenty.com](mailto:contact@twenty.com).)*
