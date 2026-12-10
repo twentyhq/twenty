@@ -262,6 +262,7 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
       now,
       workspaceId,
       twentyStandardApplicationId,
+      isWorkspaceCreation,
     });
 
   const flatAgentChatChannelMaps = buildStandardFlatAgentChatChannelMaps({

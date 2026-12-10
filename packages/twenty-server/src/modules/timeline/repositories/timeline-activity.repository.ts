@@ -4,7 +4,7 @@ import chunk from 'lodash.chunk';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { type ObjectRecord } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { fromArrayToValuesByKeyRecord, isDefined } from 'twenty-shared/utils';
 import { Any, In, IsNull, MoreThan, type ObjectLiteral } from 'typeorm';
 
 import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
@@ -14,6 +14,7 @@ import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/work
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type TimelineActivityPayload } from 'src/modules/timeline/types/timeline-activity-payload.type';
+import { type TimelineActivityRuleTargetShape } from 'src/modules/timeline/types/timeline-activity-rule-target-shape.type';
 import { type LinkedTimelineActivityDeletion } from 'src/modules/timeline/types/linked-timeline-activity-deletion.type';
 import { type LinkedTimelineActivityHappensAtSyncUpdate } from 'src/modules/timeline/utils/build-linked-timeline-activity-happens-at-sync-updates.util';
 import {
@@ -39,6 +40,12 @@ const isForeignKeyViolation = (error: unknown): boolean =>
   (error as Error & { cause?: { code?: unknown } }).cause?.code ===
   POSTGRESQL_ERROR_CODES.FOREIGN_KEY_VIOLATION;
 
+const buildCallTargetKey = (
+  callId: string,
+  targetObjectName: string,
+  targetRecordId: string,
+): string => JSON.stringify([callId, targetObjectName, targetRecordId]);
+
 @Injectable()
 export class TimelineActivityRepository {
   constructor(private readonly workspaceOrmManager: WorkspaceOrmManager) {}
@@ -61,6 +68,166 @@ export class TimelineActivityRepository {
         shouldFilterMissingTargets: true,
       });
     }
+  }
+
+  async reconcileCallTargetTimelineActivities({
+    workspaceId,
+    callIds,
+    callObjectMetadataId,
+    timelineActivityTypeId,
+    targetShape,
+    payloads,
+  }: {
+    workspaceId: string;
+    callIds: string[];
+    callObjectMetadataId: string;
+    timelineActivityTypeId: string;
+    targetShape: Extract<TimelineActivityRuleTargetShape, { kind: 'JUNCTION' }>;
+    payloads: TimelineActivityPayload[];
+  }) {
+    if (callIds.length === 0) {
+      return;
+    }
+
+    await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+      async (transactionScope) => {
+        // A queue retry or a concurrent filing can overtake the original event.
+        await transactionScope.executeRawQuery(
+          ACQUIRE_TIMELINE_ACTIVITY_MERGE_LOCK,
+          [
+            callIds
+              .map((callId) =>
+                JSON.stringify(['call-timeline-targets', workspaceId, callId]),
+              )
+              .sort(),
+          ],
+        );
+
+        const {
+          junctionObjectNameSingular,
+          junctionSourceJoinColumnName,
+          targetJoinColumns,
+        } = targetShape;
+        const targetRepository =
+          transactionScope.getRepositoryWithoutPermissionChecks(
+            junctionObjectNameSingular,
+          );
+        const timelineActivityRepository =
+          transactionScope.getRepositoryWithoutPermissionChecks<ObjectLiteral>(
+            'timelineActivity',
+          );
+        const callTargets = await targetRepository.find({
+          where: { [junctionSourceJoinColumnName]: In(callIds) },
+        });
+        const timelineActivities = await timelineActivityRepository.find({
+          where: {
+            linkedObjectMetadataId: callObjectMetadataId,
+            linkedRecordId: In(callIds),
+            timelineActivityTypeId,
+          },
+          order: { createdAt: 'ASC' },
+        });
+        const activeKeys = new Set<string>();
+
+        for (const callTarget of callTargets) {
+          const callId = callTarget[junctionSourceJoinColumnName];
+
+          for (const {
+            joinColumnName,
+            targetObjectNameSingular,
+          } of targetJoinColumns) {
+            const targetRecordId = callTarget[joinColumnName];
+
+            if (isNonEmptyString(callId) && isNonEmptyString(targetRecordId)) {
+              activeKeys.add(
+                buildCallTargetKey(
+                  callId,
+                  targetObjectNameSingular,
+                  targetRecordId,
+                ),
+              );
+            }
+          }
+        }
+
+        const retainedKeys = new Set<string>();
+        const activityIdsToDelete = [];
+
+        for (const activity of timelineActivities) {
+          const { linkedRecordId } = activity;
+          const target = targetJoinColumns.find(
+            ({ targetObjectNameSingular }) =>
+              isNonEmptyString(
+                activity[
+                  this.getTimelineActivityPropertyName(targetObjectNameSingular)
+                ],
+              ),
+          );
+
+          if (isDefined(target) && isNonEmptyString(linkedRecordId)) {
+            const { targetObjectNameSingular } = target;
+            const targetRecordId =
+              activity[
+                this.getTimelineActivityPropertyName(targetObjectNameSingular)
+              ];
+            const key = buildCallTargetKey(
+              linkedRecordId,
+              targetObjectNameSingular,
+              targetRecordId,
+            );
+
+            if (activeKeys.has(key) && !retainedKeys.has(key)) {
+              retainedKeys.add(key);
+              continue;
+            }
+          }
+
+          activityIdsToDelete.push(activity.id);
+        }
+
+        for (const ids of chunk(activityIdsToDelete, QUERY_MAX_RECORDS)) {
+          await timelineActivityRepository.delete(ids);
+        }
+
+        const payloadsToInsert = payloads.filter((payload) => {
+          if (
+            !isDefined(payload.linkedRecordId) ||
+            !isDefined(payload.objectSingularName)
+          ) {
+            return false;
+          }
+
+          const key = buildCallTargetKey(
+            payload.linkedRecordId,
+            payload.objectSingularName,
+            payload.recordId,
+          );
+
+          if (!activeKeys.has(key) || retainedKeys.has(key)) {
+            return false;
+          }
+
+          retainedKeys.add(key);
+
+          return true;
+        });
+        const payloadsByTarget = fromArrayToValuesByKeyRecord({
+          array: payloadsToInsert,
+          key: 'objectSingularName',
+        });
+
+        for (const [objectSingularName, targetPayloads] of Object.entries(
+          payloadsByTarget,
+        )) {
+          await this.insertTimelineActivities({
+            timelineActivityRepository,
+            objectSingularName,
+            payloads: targetPayloads,
+          });
+        }
+      },
+      buildSystemAuthContext(workspaceId),
+    );
   }
 
   async updateLinkedTimelineActivitiesHappensAt({

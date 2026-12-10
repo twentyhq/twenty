@@ -14,6 +14,7 @@ export const buildStandardFlatTimelineActivityTypeMaps = ({
   now,
   workspaceId,
   twentyStandardApplicationId,
+  isWorkspaceCreation = false,
   hiddenTimelineActivityTypeColumnPropertyNames = UpgradeAwareRepositoryState.getInstance().getHiddenColumnPropertyNames(
     TimelineActivityTypeEntity,
   ),
@@ -21,11 +22,17 @@ export const buildStandardFlatTimelineActivityTypeMaps = ({
   now: string;
   workspaceId: string;
   twentyStandardApplicationId: string;
+  isWorkspaceCreation?: boolean;
   hiddenTimelineActivityTypeColumnPropertyNames?: ReadonlySet<string>;
 }): FlatEntityMaps<FlatTimelineActivityType> => {
   let flatTimelineActivityTypeMaps = createEmptyFlatEntityMaps();
 
   for (const definition of STANDARD_TIMELINE_ACTIVITY_TYPE_DEFINITIONS) {
+    // Existing workspaces get this type in 2.72, after the Call object exists.
+    if (definition.name === 'callLinked' && !isWorkspaceCreation) {
+      continue;
+    }
+
     flatTimelineActivityTypeMaps = addFlatEntityToFlatEntityMapsOrThrow({
       flatEntity: {
         id: v4(),

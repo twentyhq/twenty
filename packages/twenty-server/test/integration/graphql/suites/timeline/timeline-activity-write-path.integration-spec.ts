@@ -6,6 +6,7 @@ import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graph
 import { makeGraphqlApiRequestWithApiKey } from 'test/integration/graphql/utils/make-graphql-api-request-with-api-key.util';
 import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
 import { deleteOneOperationFactory } from 'test/integration/graphql/utils/delete-one-operation-factory.util';
+import { restoreOneOperationFactory } from 'test/integration/graphql/utils/restore-one-operation-factory.util';
 import { gql } from 'graphql-tag';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
@@ -198,6 +199,7 @@ const ROUTED_CALL_ID = '20202020-7171-4000-8000-000000000020';
 const CALL_PERSON_ID = '20202020-7171-4000-8000-000000000021';
 const CALL_COMPANY_ID = '20202020-7171-4000-8000-000000000022';
 const CALL_OPPORTUNITY_ID = '20202020-7171-4000-8000-000000000023';
+const OTHER_CALL_OPPORTUNITY_ID = '20202020-7171-4000-8000-000000000027';
 const CALL_TARGET_IDS = {
   person: '20202020-7171-4000-8000-000000000024',
   company: '20202020-7171-4000-8000-000000000025',
@@ -218,6 +220,10 @@ const CREATED_RECORD_IDS: { objectMetadataSingularName: string; id: string }[] =
     })),
     { objectMetadataSingularName: 'call', id: ROUTED_CALL_ID },
     { objectMetadataSingularName: 'opportunity', id: CALL_OPPORTUNITY_ID },
+    {
+      objectMetadataSingularName: 'opportunity',
+      id: OTHER_CALL_OPPORTUNITY_ID,
+    },
     { objectMetadataSingularName: 'person', id: CALL_PERSON_ID },
     { objectMetadataSingularName: 'company', id: CALL_COMPANY_ID },
     { objectMetadataSingularName: 'attachment', id: ATTACHMENT_ID },
@@ -977,7 +983,7 @@ describe('timeline activity write path (integration)', () => {
   });
 
   describe('call routing', () => {
-    it('should write a linked entry on every record a call is filed on and move it with the call start', async () => {
+    it('keeps timeline entries in sync with call filings and the call start time', async () => {
       const callLinkedTimelineActivityTypeId =
         timelineActivityTypeIdByObjectAndAction.get(
           buildKey('linked', CALL_UNIVERSAL_IDENTIFIER),
@@ -1070,6 +1076,77 @@ describe('timeline activity write path (integration)', () => {
       expect(
         new Date(activitiesAfterReschedule[0].happensAt).toISOString(),
       ).toBe(ROUTED_CALL_RESCHEDULED_STARTED_AT);
+
+      await createRecord({
+        objectMetadataSingularName: 'opportunity',
+        data: {
+          id: OTHER_CALL_OPPORTUNITY_ID,
+          name: 'Corrected call opportunity',
+        },
+      });
+      await updateRecord({
+        objectMetadataSingularName: 'callTarget',
+        recordId: CALL_TARGET_IDS.opportunity,
+        data: { targetOpportunityId: OTHER_CALL_OPPORTUNITY_ID },
+      });
+
+      const findCallActivitiesForOpportunity = (opportunityId: string) =>
+        findTimelineActivities({
+          targetOpportunityId: { eq: opportunityId },
+          timelineActivityTypeId: { eq: callLinkedTimelineActivityTypeId },
+        });
+
+      expect(
+        await findCallActivitiesForOpportunity(CALL_OPPORTUNITY_ID),
+      ).toEqual([]);
+      expect(
+        await findCallActivitiesForOpportunity(OTHER_CALL_OPPORTUNITY_ID),
+      ).toHaveLength(1);
+
+      const deleteResponse = await makeGraphqlApiRequest(
+        deleteOneOperationFactory({
+          objectMetadataSingularName: 'callTarget',
+          gqlFields: 'id',
+          recordId: CALL_TARGET_IDS.opportunity,
+        }),
+      );
+
+      expect(deleteResponse.body.errors).toBeUndefined();
+      expect(
+        await findCallActivitiesForOpportunity(OTHER_CALL_OPPORTUNITY_ID),
+      ).toEqual([]);
+
+      const restoreResponse = await makeGraphqlApiRequest(
+        restoreOneOperationFactory({
+          objectMetadataSingularName: 'callTarget',
+          gqlFields: 'id',
+          recordId: CALL_TARGET_IDS.opportunity,
+        }),
+      );
+
+      expect(restoreResponse.body.errors).toBeUndefined();
+      expect(
+        await findCallActivitiesForOpportunity(OTHER_CALL_OPPORTUNITY_ID),
+      ).toHaveLength(1);
+
+      const destroyResponse = await makeGraphqlApiRequest(
+        destroyOneOperationFactory({
+          objectMetadataSingularName: 'callTarget',
+          gqlFields: 'id',
+          recordId: CALL_TARGET_IDS.opportunity,
+        }),
+      );
+
+      expect(destroyResponse.body.errors).toBeUndefined();
+      expect(
+        await findCallActivitiesForOpportunity(OTHER_CALL_OPPORTUNITY_ID),
+      ).toEqual([]);
+      expect(
+        await findTimelineActivities({
+          targetPersonId: { eq: CALL_PERSON_ID },
+          timelineActivityTypeId: { eq: callLinkedTimelineActivityTypeId },
+        }),
+      ).toHaveLength(1);
     });
   });
 

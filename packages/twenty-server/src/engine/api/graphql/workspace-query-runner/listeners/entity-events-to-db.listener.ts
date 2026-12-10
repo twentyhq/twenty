@@ -5,7 +5,6 @@ import {
   type ObjectRecordDeleteEvent,
   type ObjectRecordDestroyEvent,
   type ObjectRecordEvent,
-  type ObjectRecordNonDestructiveEvent,
   type ObjectRecordRestoreEvent,
   type ObjectRecordUpdateEvent,
   type ObjectRecordUpsertEvent,
@@ -107,7 +106,9 @@ export class EntityEventsToDbListener {
 
     const isAuditLogBatchEvent = batchEvent.objectMetadata?.isAuditLogged;
     const shouldCreateTimelineActivity =
-      action !== DatabaseEventAction.DESTROYED &&
+      (action !== DatabaseEventAction.DESTROYED ||
+        batchEvent.objectMetadata.universalIdentifier ===
+          STANDARD_OBJECTS.callTarget.universalIdentifier) &&
       (await this.timelineActivityRoutingPlanService.shouldProcessEvent({
         flatObjectMetadata: batchEvent.objectMetadata,
         workspaceId: batchEvent.workspaceId,
@@ -130,11 +131,9 @@ export class EntityEventsToDbListener {
 
     if (shouldCreateTimelineActivity) {
       promises.push(
-        this.entityEventsToDbQueueService.add<
-          WorkspaceEventBatch<ObjectRecordNonDestructiveEvent>
-        >(
+        this.entityEventsToDbQueueService.add<WorkspaceEventBatch<T>>(
           UpsertTimelineActivityFromInternalEvent.name,
-          batchEvent as WorkspaceEventBatch<ObjectRecordNonDestructiveEvent>,
+          batchEvent,
           {
             retryLimit: 1,
             workspaceId: batchEvent.workspaceId,

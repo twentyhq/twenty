@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { type ObjectRecordBaseEvent } from 'twenty-shared/database-events';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   type ActorMetadata,
   FieldActorSource,
@@ -10,7 +11,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { fromArrayToValuesByKeyRecord, isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
-import { type DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
+import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -154,6 +155,21 @@ export class TimelineActivityService {
       return;
     }
 
+    const callLinkRule =
+      objectMetadata.universalIdentifier ===
+      STANDARD_OBJECTS.callTarget.universalIdentifier
+        ? junctionRules.find(
+            (rule) =>
+              rule.sourceFlatObjectMetadata.universalIdentifier ===
+                STANDARD_OBJECTS.call.universalIdentifier &&
+              rule.actions.includes('linked'),
+          )
+        : undefined;
+
+    if (action === DatabaseEventAction.DESTROYED && !isDefined(callLinkRule)) {
+      return;
+    }
+
     const auditLoggedEvents = excludeNonAuditLoggedFieldsFromEvents({
       events,
       nonAuditLoggedFieldNames,
@@ -196,7 +212,7 @@ export class TimelineActivityService {
       }, buildSystemAuthContext(workspaceId))
     ).flat();
 
-    if (action === 'updated') {
+    if (action === DatabaseEventAction.UPDATED) {
       await this.timelineActivityRepository.updateLinkedTimelineActivitiesHappensAt(
         {
           workspaceId,
@@ -210,12 +226,47 @@ export class TimelineActivityService {
       );
     }
 
-    if (payloads.length === 0) {
-      return;
+    const callLinkTypeId = callLinkRule?.timelineActivityType?.id;
+
+    if (
+      isDefined(callLinkTypeId) &&
+      callLinkRule?.targetShape.kind === 'JUNCTION'
+    ) {
+      const { targetShape } = callLinkRule;
+      const { junctionSourceJoinColumnName } = targetShape;
+      const callIds = [
+        ...new Set(
+          events
+            .flatMap(({ properties }) => [
+              (properties.before as ObjectRecord | undefined)?.[
+                junctionSourceJoinColumnName
+              ],
+              (properties.after as ObjectRecord | undefined)?.[
+                junctionSourceJoinColumnName
+              ],
+            ])
+            .filter(isNonEmptyString),
+        ),
+      ];
+
+      await this.timelineActivityRepository.reconcileCallTargetTimelineActivities(
+        {
+          workspaceId,
+          callIds,
+          callObjectMetadataId: callLinkRule.sourceFlatObjectMetadata.id,
+          timelineActivityTypeId: callLinkTypeId,
+          targetShape,
+          payloads: payloads.filter(
+            (payload) => payload.timelineActivityTypeId === callLinkTypeId,
+          ),
+        },
+      );
     }
 
     const payloadsByObjectSingularName = fromArrayToValuesByKeyRecord({
-      array: payloads,
+      array: payloads.filter(
+        (payload) => payload.timelineActivityTypeId !== callLinkTypeId,
+      ),
       key: 'objectSingularName',
     });
 

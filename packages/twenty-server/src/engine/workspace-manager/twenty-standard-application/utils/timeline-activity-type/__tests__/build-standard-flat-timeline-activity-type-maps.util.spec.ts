@@ -23,12 +23,14 @@ const getTimelineActivityTypeOrThrow = (
 
 const buildMaps = (
   hiddenTimelineActivityTypeColumnPropertyNames: ReadonlySet<string>,
+  isWorkspaceCreation = false,
 ) =>
   buildStandardFlatTimelineActivityTypeMaps({
     now: '2026-08-22T00:00:00.000Z',
     workspaceId: '20202020-0000-4000-8000-000000000001',
     twentyStandardApplicationId: '20202020-0000-4000-8000-000000000002',
     hiddenTimelineActivityTypeColumnPropertyNames,
+    isWorkspaceCreation,
   });
 
 describe('buildStandardFlatTimelineActivityTypeMaps', () => {
@@ -92,7 +94,7 @@ describe('buildStandardFlatTimelineActivityTypeMaps', () => {
 
   it('should route linked calls through call targets at the call start', () => {
     const callLinked = getTimelineActivityTypeOrThrow(
-      buildMaps(new Set()),
+      buildMaps(new Set(), true),
       'callLinked',
     );
 
@@ -105,5 +107,13 @@ describe('buildStandardFlatTimelineActivityTypeMaps', () => {
         STANDARD_OBJECTS.call.fields.startedAt.universalIdentifier,
       frontComponentUniversalIdentifier: null,
     });
+  });
+
+  it('should leave call timeline type creation to the 2.72 upgrade for existing workspaces', () => {
+    const maps = buildMaps(new Set());
+
+    expect(Object.values(maps.byUniversalIdentifier)).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ name: 'callLinked' })]),
+    );
   });
 });
