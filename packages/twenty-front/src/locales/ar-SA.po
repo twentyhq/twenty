@@ -27138,7 +27138,7 @@ msgstr "تم تنشيط القاعدة."
 #. js-lingui-id: jXsttb
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "Rule created."
-msgstr ""
+msgstr "تم إنشاء القاعدة."
 
 #. js-lingui-id: Tz7o+/
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx

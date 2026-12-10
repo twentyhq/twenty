@@ -40,7 +40,7 @@ msgstr "\"{0}\" non è un sotto-campo valido di \"{1}\"."
 #. js-lingui-id: e5zKcy
 #: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
 msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
-msgstr ""
+msgstr "Non è possibile aggiornare \"{blockedFieldName}\" in un membro dello spazio di lavoro."
 
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts
