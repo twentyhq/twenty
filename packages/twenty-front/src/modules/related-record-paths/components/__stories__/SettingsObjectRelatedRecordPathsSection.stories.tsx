@@ -2,9 +2,9 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { HttpResponse } from 'msw';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { isDefined } from 'twenty-shared/utils';
-import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsObjectRelatedRecordPathsSection } from '@/related-record-paths/components/SettingsObjectRelatedRecordPathsSection';
+import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
@@ -70,7 +70,7 @@ const meta: Meta<typeof SettingsObjectRelatedRecordPathsSection> = {
   title: 'Modules/RelatedRecordPaths/SettingsObjectRelatedRecordPathsSection',
   component: SettingsObjectRelatedRecordPathsSection,
   decorators: [
-    ComponentDecorator,
+    ComponentWithRouterDecorator,
     IconsProviderDecorator,
     ObjectMetadataItemsDecorator,
     ToastDecorator,
