@@ -5,13 +5,14 @@ import { type UploadedImage } from '@/advanced-text-editor/types/UploadedImage';
 import { buildAdvancedTextEditorExtensions } from '@/advanced-text-editor/utils/buildAdvancedTextEditorExtensions';
 import { deserializeAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/deserializeAdvancedTextEditorDocument';
 import { type Content } from '@tiptap/core';
+import { type PlaceholderOptions } from '@tiptap/extensions/placeholder';
 import { type Editor, type EditorOptions, useEditor } from '@tiptap/react';
 import { type DependencyList, useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 type UseAdvancedTextEditorProps = {
   profile: AdvancedTextEditorProfile;
-  placeholder: string | undefined;
+  placeholder: PlaceholderOptions['placeholder'] | undefined;
   readonly: boolean | undefined;
   defaultValue: string | undefined | null;
   onUpdate: (editor: Editor) => void;
@@ -23,6 +24,7 @@ type UseAdvancedTextEditorProps = {
   onFileUploadError?: UploadErrorHandler;
   content?: Content;
   editorProps?: EditorOptions['editorProps'];
+  autofocus?: EditorOptions['autofocus'];
 };
 
 export const useAdvancedTextEditor = (
@@ -40,6 +42,7 @@ export const useAdvancedTextEditor = (
     onFileUploadError,
     content,
     editorProps,
+    autofocus = false,
   }: UseAdvancedTextEditorProps,
   dependencies?: DependencyList,
 ) => {
@@ -87,6 +90,7 @@ export const useAdvancedTextEditor = (
       extensions,
       content: getEditorContent(),
       editable: !readonly,
+      autofocus,
       onUpdate: ({ editor }) => {
         onUpdate(editor);
       },

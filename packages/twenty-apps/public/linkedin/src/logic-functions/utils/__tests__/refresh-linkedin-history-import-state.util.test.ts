@@ -127,6 +127,21 @@ describe('refreshLinkedinHistoryImportState', () => {
     );
   });
 
+  it('leaves a run that was just saved the time to queue its planner', async () => {
+    const startedState = {
+      ...RUNNING_STATE,
+      startedAt: new Date().toISOString(),
+    };
+
+    mocks.kvStore.set(STATE_KEY, startedState);
+    mockJobStates({});
+
+    await expect(
+      refreshLinkedinHistoryImportState('connection-id'),
+    ).resolves.toEqual(expect.objectContaining({ status: 'IMPORTING' }));
+    expect(mocks.kvStore.get(STATE_KEY)).toEqual(startedState);
+  });
+
   it('fails a run whose planner from before this format already finished', async () => {
     mocks.kvStore.set(PLANNING_KEY, {
       plannedChunkCount: 3,
@@ -345,6 +360,123 @@ describe('refreshLinkedinHistoryImportState', () => {
     expect(mocks.kvStore.get(getChatKey('chat-1'))).toEqual(
       expect.objectContaining({ status: 'IMPORTING', recoveryCount: 1 }),
     );
+  });
+
+  it('leaves a conversation to the failure handler of its job until that has run', async () => {
+    const jobId = `linkedin-history-contacts-run-1-${getLinkedinChatJobIdSegment('chat-1')}-0`;
+    const progress: LinkedinHistoryImportChatProgress = {
+      status: 'IMPORTING',
+      job: buildContactsJob({ chatId: 'chat-1' }),
+    };
+
+    mockJobStates({ [jobId]: 'COMPLETED', [`${jobId}.on-failure`]: 'WAITING' });
+    setChats({ 'chat-1': progress });
+
+    await refreshLinkedinHistoryImportState('connection-id');
+
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+    expect(mocks.kvStore.get(getChatKey('chat-1'))).toEqual(progress);
+
+    mockJobStates({
+      [jobId]: 'COMPLETED',
+      [`${jobId}.on-failure`]: 'COMPLETED',
+    });
+
+    await refreshLinkedinHistoryImportState('connection-id');
+
+    expect(mocks.kvStore.get(getChatKey('chat-1'))).toEqual(
+      expect.objectContaining({ status: 'IMPORTING', recoveryCount: 1 }),
+    );
+  });
+
+  it('keeps what the failure handler settled while the import was being refreshed', async () => {
+    const jobId = `linkedin-history-contacts-run-1-${getLinkedinChatJobIdSegment('chat-1')}-0`;
+    const failedProgress: LinkedinHistoryImportChatProgress = {
+      status: 'FAILED',
+      error: { code: 'UNKNOWN', message: 'Timed out' },
+    };
+
+    setChats({
+      'chat-1': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-1' }),
+      },
+    });
+    mocks.getJobs.mockImplementation(async (jobIds: string[]) => {
+      if (jobIds.includes(`${jobId}.on-failure`)) {
+        mocks.kvStore.set(getChatKey('chat-1'), failedProgress);
+      }
+
+      return jobIds.map((id) => ({ jobId: id, state: 'COMPLETED' }));
+    });
+
+    await expect(
+      refreshLinkedinHistoryImportState('connection-id'),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        status: 'FAILED',
+        error: failedProgress.error,
+      }),
+    );
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
+  it('keeps the page a job queued while the import was being refreshed', async () => {
+    const jobId = `linkedin-history-contacts-run-1-${getLinkedinChatJobIdSegment('chat-1')}-0`;
+    const nextProgress: LinkedinHistoryImportChatProgress = {
+      status: 'IMPORTING',
+      job: {
+        kind: 'MESSAGES',
+        payload: {
+          connectedAccountId: 'connection-id',
+          runId: 'run-1',
+          chat: buildChat('chat-1'),
+          counterparts: [],
+          personIdByHandle: {},
+          pageIndex: 0,
+        },
+      },
+    };
+
+    setChats({
+      'chat-1': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-1' }),
+      },
+    });
+    mocks.getJobs.mockImplementation(async (jobIds: string[]) => {
+      if (!jobIds.includes(jobId)) {
+        return [];
+      }
+
+      mocks.kvStore.set(getChatKey('chat-1'), nextProgress);
+
+      return [{ jobId, state: 'COMPLETED' }];
+    });
+
+    await expect(
+      refreshLinkedinHistoryImportState('connection-id'),
+    ).resolves.toEqual(expect.objectContaining({ status: 'IMPORTING' }));
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+    expect(mocks.kvStore.get(getChatKey('chat-1'))).toEqual(nextProgress);
+  });
+
+  it('does not fail a run whose planner paused while the import was being refreshed', async () => {
+    mocks.kvStore.set(PLANNING_KEY, {
+      planJobId: 'linkedin-history-plan-run-1-0',
+    });
+    mocks.getJobs.mockImplementation(async () => {
+      mocks.kvStore.set(PLANNING_KEY, {
+        planJobId: 'linkedin-history-plan-run-1-1',
+      });
+
+      return [{ jobId: 'linkedin-history-plan-run-1-0', state: 'COMPLETED' }];
+    });
+
+    await expect(
+      refreshLinkedinHistoryImportState('connection-id'),
+    ).resolves.toEqual(expect.objectContaining({ status: 'IMPORTING' }));
+    expect(mocks.kvStore.get(STATE_KEY)).toEqual(RUNNING_STATE);
   });
 
   it('gives up on a conversation after three recoveries', async () => {

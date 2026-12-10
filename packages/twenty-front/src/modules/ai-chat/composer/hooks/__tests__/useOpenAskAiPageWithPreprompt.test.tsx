@@ -8,6 +8,7 @@ import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatCompo
 import { aiChatRequiredThreadListenersState } from '@/ai-chat/states/aiChatRequiredThreadListenersState';
 import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
+import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { type AiChatFileUIPart } from '@/ai-chat/types/AiChatFileUIPart';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -83,6 +84,12 @@ describe('useOpenAskAiPageWithPreprompt', () => {
       }),
       [],
     );
+    jotaiStore.set(
+      aiChatComposerLocalFilesFamilyState.atomFamily({
+        threadId: NEW_CHAT_THREAD_ID,
+      }),
+      [],
+    );
   });
 
   it('sends the prompt in the new chat once the files have uploaded', async () => {
@@ -116,18 +123,54 @@ describe('useOpenAskAiPageWithPreprompt', () => {
     ).toEqual([uploadedFile]);
   });
 
-  it('drops the prompt and its files when the user switches chats during the upload', async () => {
+  it('fills the composer instead of sending when one of the files failed to upload', async () => {
     const { result } = renderHook(() => useOpenAskAiPageWithPreprompt(), {
       wrapper: Wrapper,
     });
+    const failedFile = new File(['name'], 'leads.csv');
 
     await act(async () => {
       const opening = result.current.openAskAiPageWithPreprompt({
         serializedDocument: 'Import these contacts',
         mode: 'SEND',
-        files: [new File(['name'], 'contacts.csv')],
+        files: [new File(['name'], 'contacts.csv'), failedFile],
       });
 
+      jotaiStore.set(
+        aiChatComposerLocalFilesFamilyState.atomFamily({
+          threadId: NEW_CHAT_THREAD_ID,
+        }),
+        [{ id: 'failed-local-file-id', file: failedFile, status: 'failed' }],
+      );
+      finishUpload();
+      await opening;
+    });
+
+    expect(jotaiStore.get(aiChatComposerDraftsState.atom)).toEqual({
+      [NEW_CHAT_THREAD_ID]: 'Import these contacts',
+    });
+    expect(sendAiChatMessage).not.toHaveBeenCalled();
+  });
+
+  it('drops the prompt and its files when the user switches chats during the upload', async () => {
+    const { result } = renderHook(() => useOpenAskAiPageWithPreprompt(), {
+      wrapper: Wrapper,
+    });
+    const failedFile = new File(['name'], 'leads.csv');
+
+    await act(async () => {
+      const opening = result.current.openAskAiPageWithPreprompt({
+        serializedDocument: 'Import these contacts',
+        mode: 'SEND',
+        files: [new File(['name'], 'contacts.csv'), failedFile],
+      });
+
+      jotaiStore.set(
+        aiChatComposerLocalFilesFamilyState.atomFamily({
+          threadId: NEW_CHAT_THREAD_ID,
+        }),
+        [{ id: 'failed-local-file-id', file: failedFile, status: 'failed' }],
+      );
       jotaiStore.set(aiChatRequiredThreadListenersState.atom, {
         'side-panel': OTHER_CHAT_THREAD_ID,
       });
@@ -140,6 +183,13 @@ describe('useOpenAskAiPageWithPreprompt', () => {
     expect(
       jotaiStore.get(
         aiChatComposerAttachmentsFamilyState.atomFamily({
+          threadId: NEW_CHAT_THREAD_ID,
+        }),
+      ),
+    ).toEqual([]);
+    expect(
+      jotaiStore.get(
+        aiChatComposerLocalFilesFamilyState.atomFamily({
           threadId: NEW_CHAT_THREAD_ID,
         }),
       ),

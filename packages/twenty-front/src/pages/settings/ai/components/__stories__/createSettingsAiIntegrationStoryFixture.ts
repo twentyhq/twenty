@@ -127,21 +127,32 @@ export const createSettingsAiIntegrationStoryFixture = () => {
   };
 
   const handlers = [
-    graphql.query('GetAgentChatOpenThreadsSummary', () =>
+    graphql.query('GetInboxAttention', () =>
       HttpResponse.json({
         data: {
-          agentChatOpenThreadsSummary: {
-            __typename: 'AgentChatOpenThreadsSummary',
-            openThreadCount: 0,
-            unreadOpenThreadCount: 0,
-            needsInputThreadCount: 0,
-            mentionThreadCount: 0,
-            assignedToMeThreadCount: 0,
-            assignedThreadCount: 0,
-            unassignedThreadCount: 0,
-            hasUnreadOpenThread: false,
-            hasUnreadMentionThread: false,
-            hasUnreadAssignedThread: false,
+          inboxAttention: {
+            __typename: 'InboxAttention',
+            total: {
+              __typename: 'InboxAttentionCount',
+              count: 0,
+              level: 'NONE',
+            },
+            triage: {
+              __typename: 'InboxAttentionCount',
+              count: 0,
+              level: 'NONE',
+            },
+            channels: [],
+            directMessages: [],
+            triageCounts: {
+              __typename: 'InboxTriageCounts',
+              openCount: 0,
+              needsInputCount: 0,
+              mentionedCount: 0,
+              assignedToMeCount: 0,
+              assignedCount: 0,
+              unassignedCount: 0,
+            },
           },
         },
       }),

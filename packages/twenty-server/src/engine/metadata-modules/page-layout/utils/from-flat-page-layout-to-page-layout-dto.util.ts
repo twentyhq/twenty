@@ -9,6 +9,7 @@ export const fromFlatPageLayoutToPageLayoutDto = (
     updatedAt,
     deletedAt,
     tabIds: _tabIds,
+    filterIds: _filterIds,
     defaultTabToFocusOnMobileAndSidePanelId,
     ...rest
   } = flatPageLayout;

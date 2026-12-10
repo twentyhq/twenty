@@ -211,6 +211,69 @@ describe('Writing a file whose stored content is unchanged', () => {
     expect(readFileSync(getStoredFilePath(resourcePath), 'utf-8')).toBe('aaaa');
   });
 
+  const promoteDirectUpload = async (content: string) => {
+    const resourcePath = `unchanged-content/${v4()}.txt`;
+    const pendingFile = await fileStorageService.createPendingFile({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationUniversalIdentifier,
+      fileFolder: FILE_FOLDER,
+      resourcePath,
+      fileId: v4(),
+      size: 4,
+      mimeType: 'application/octet-stream',
+      settings: FILE_SETTINGS,
+    });
+    const pendingResourcePath = buildPendingUploadResourcePath({
+      fileId: pendingFile.id,
+      resourcePath,
+    });
+
+    writtenResourcePaths.add(resourcePath);
+    mkdirSync(dirname(getStoredFilePath(pendingResourcePath)), {
+      recursive: true,
+    });
+    writeFileSync(getStoredFilePath(pendingResourcePath), content);
+
+    const storageLocation = {
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationUniversalIdentifier,
+      fileFolder: FILE_FOLDER,
+    };
+    const from = { ...storageLocation, resourcePath: pendingResourcePath };
+    const metadata = await fileStorageService.getFileMetadata(from);
+
+    const { affected } = await fileStorageService.promotePendingFile({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      file: pendingFile,
+      from,
+      to: { ...storageLocation, resourcePath },
+      ifMatchChecksum: metadata?.checksum,
+      size: 4,
+      mimeType: 'text/plain',
+    });
+
+    expect(affected).toBe(1);
+
+    return { pendingFile, storageLocation, resourcePath };
+  };
+
+  it('saves the checksum of a promoted direct upload from storage', async () => {
+    const { pendingFile, storageLocation, resourcePath } =
+      await promoteDirectUpload('bbbb');
+
+    expect(await findRowContentSha256(resourcePath)).toBeNull();
+
+    await fileStorageService.saveContentSha256({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      fileId: pendingFile.id,
+      resourceIdentifier: { ...storageLocation, resourcePath },
+    });
+
+    expect(await findRowContentSha256(resourcePath)).toBe(
+      computeSha256('bbbb'),
+    );
+  });
+
   it('keeps the row hash in step with the stored bytes when writes race on one path', async () => {
     const resourcePath = `unchanged-content/${v4()}.txt`;
 

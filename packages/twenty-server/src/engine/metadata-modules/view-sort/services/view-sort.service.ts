@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -40,9 +41,11 @@ export class ViewSortService {
   async createOne({
     createViewSortInput,
     workspaceId,
+    authContext,
   }: {
     createViewSortInput: CreateViewSortInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewSortDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -78,6 +81,7 @@ export class ViewSortService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -109,9 +113,11 @@ export class ViewSortService {
   async updateOne({
     updateViewSortInput,
     workspaceId,
+    authContext,
   }: {
     workspaceId: string;
     updateViewSortInput: UpdateViewSortInput;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewSortDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -150,6 +156,7 @@ export class ViewSortService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
@@ -182,11 +189,14 @@ export class ViewSortService {
   async deleteOne({
     deleteViewSortInput,
     workspaceId,
+    authContext,
   }: {
     deleteViewSortInput: DeleteViewSortInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewSortDTO> {
     return this.destroyOne({
+      authContext,
       destroyViewSortInput: deleteViewSortInput,
       workspaceId,
     });
@@ -195,9 +205,11 @@ export class ViewSortService {
   async destroyOne({
     destroyViewSortInput,
     workspaceId,
+    authContext,
   }: {
     destroyViewSortInput: DestroyViewSortInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewSortDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -237,6 +249,7 @@ export class ViewSortService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },

@@ -1,3 +1,5 @@
+import { isFormulaEvaluationWrittenToColumn } from 'twenty-shared/utils';
+
 import { type CompiledFormulaField } from 'src/engine/metadata-modules/formula-field/types/compiled-formula-field.type';
 import { COMPUTED_COLUMN_RECORD_ALIAS } from 'src/engine/twenty-orm/table-shape/constants/computed-column-record-alias.constant';
 
@@ -9,8 +11,8 @@ export const selectStoredFormulaFieldsToBackfill = ({
   formulaFields: CompiledFormulaField[];
   formulaFieldMetadataIds: string[];
 }): CompiledFormulaField[] => {
-  const writtenFormulaFields = formulaFields.filter(
-    ({ evaluation }) => evaluation !== 'QUERY_TIME',
+  const writtenFormulaFields = formulaFields.filter(({ evaluation }) =>
+    isFormulaEvaluationWrittenToColumn(evaluation),
   );
   const selectedFieldMetadataIds = new Set(formulaFieldMetadataIds);
   let previousSize: number;

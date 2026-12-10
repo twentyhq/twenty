@@ -11,6 +11,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import { WARM_UP_INVOKE_TIMEOUT_MS } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
+import { LambdaExecutorCodeService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-code.service';
+import { LambdaExecutorConfigurationService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-configuration.service';
 import { LambdaExecutorManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-manager.service';
 import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
 import { LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
@@ -54,7 +56,6 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
-import { toPrebuiltBundleInstallException } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/to-prebuilt-bundle-install-exception';
 import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
 import { redactSecretValues } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-secret-values.util';
 
@@ -97,9 +98,12 @@ export class LambdaDriver implements LogicFunctionDriver {
     this.executorManager = new LambdaExecutorManagerService(
       options,
       this.awsClient,
-      this.layerManager,
+      new LambdaExecutorConfigurationService(this.awsClient, this.layerManager),
+      new LambdaExecutorCodeService(
+        this.awsClient,
+        options.logicFunctionResourceService,
+      ),
       options.cacheLockService,
-      options.logicFunctionResourceService,
       options.workspaceCacheService,
     );
   }
@@ -146,20 +150,10 @@ export class LambdaDriver implements LogicFunctionDriver {
     flatLogicFunction,
     flatApplication,
   }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
-    await this.executorManager.buildExecutor({
+    await this.executorManager.ensureExecutorUpToDate({
       flatLogicFunction,
       flatApplication,
     });
-
-    if (
-      flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
-    ) {
-      await this.executorManager
-        .ensurePrebuiltBundleInstalled({ flatLogicFunction, flatApplication })
-        .catch((error) => {
-          throw toPrebuiltBundleInstallException({ error, flatLogicFunction });
-        });
-    }
   }
 
   async warmUp({

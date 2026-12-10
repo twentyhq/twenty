@@ -5,6 +5,7 @@ describe('getWidgetCardContentPadding', () => {
   it('returns no padding for the only app of a standalone page', () => {
     expect(
       getWidgetCardContentPadding({
+        hasSectionedContent: false,
         isEditable: false,
         pageLayoutType: PageLayoutType.STANDALONE_PAGE,
         presentation: 'solo',
@@ -14,9 +15,23 @@ describe('getWidgetCardContentPadding', () => {
     ).toBe('none');
   });
 
+  it('returns no padding when the content draws its own sections', () => {
+    expect(
+      getWidgetCardContentPadding({
+        hasSectionedContent: true,
+        isEditable: true,
+        pageLayoutType: PageLayoutType.RECORD_PAGE,
+        presentation: 'stack',
+        variant: 'framed',
+        widgetType: WidgetType.FIELDS,
+      }),
+    ).toBe('none');
+  });
+
   it('returns default padding for a framed card', () => {
     expect(
       getWidgetCardContentPadding({
+        hasSectionedContent: false,
         isEditable: false,
         pageLayoutType: PageLayoutType.DASHBOARD,
         presentation: 'stack',
@@ -29,6 +44,7 @@ describe('getWidgetCardContentPadding', () => {
   it('returns the widget type padding for a flush card in view mode', () => {
     expect(
       getWidgetCardContentPadding({
+        hasSectionedContent: false,
         isEditable: false,
         pageLayoutType: PageLayoutType.RECORD_PAGE,
         presentation: 'solo',

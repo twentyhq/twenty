@@ -141,7 +141,7 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       );
     }
 
-    const candidateFlatFieldMetadata = setFormulaFieldTrees({
+    const formulaTranspilationResult = setFormulaFieldTrees({
       universalFlatFieldMetadata: {
         name: existingFlatFieldMetadata?.name ?? 'formulaExpressionPreview',
         type,
@@ -164,9 +164,19 @@ export class ValidateFormulaExpressionTool extends BaseTool<
       existingFormula: existingFlatFieldMetadata?.formula,
     });
 
-    const errors = validateFlatFieldMetadataFormula({
+    const buildInvalidFormulaException = (errors: { message: string }[]) =>
+      new FieldMetadataException(
+        errors.map((error) => error.message).join('. '),
+        FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+      );
+
+    if (formulaTranspilationResult.status === 'fail') {
+      throw buildInvalidFormulaException(formulaTranspilationResult.errors);
+    }
+
+    const validationErrors = validateFlatFieldMetadataFormula({
       flatFieldMetadataToValidate: {
-        ...candidateFlatFieldMetadata,
+        ...formulaTranspilationResult.result,
         isUnique: false,
         isSearchable: false,
       },
@@ -177,15 +187,12 @@ export class ValidateFormulaExpressionTool extends BaseTool<
         featureFlagsMap[FeatureFlagKey.IS_FORMULA_FIELD_ENABLED] ?? false,
     });
 
-    if (errors.length > 0) {
-      throw new FieldMetadataException(
-        errors.map((error) => error.message).join('. '),
-        FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-      );
+    if (validationErrors.length > 0) {
+      throw buildInvalidFormulaException(validationErrors);
     }
 
     const candidateEvaluation = getFieldMetadataFormulaEvaluation(
-      candidateFlatFieldMetadata,
+      formulaTranspilationResult.result,
     );
 
     return {

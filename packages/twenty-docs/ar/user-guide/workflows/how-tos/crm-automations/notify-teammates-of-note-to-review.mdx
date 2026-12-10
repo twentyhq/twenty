@@ -6,7 +6,7 @@ description: أرسل إشعارات بريد إلكتروني تلقائية ع
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## التحدّي
+## التحدّي {#the-challenge}
 
 <Note>
 **الإشارة إلى الزملاء مباشرةً داخل الملاحظات غير مدعومة بعد.** من المخطط طرح هذه الميزة في النصف الثاني من عام 2026. في هذه الأثناء، يوفّر سير العمل هذا حلاً عمليًا بديلاً.
@@ -14,7 +14,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 تريد الإشارة إلى زميل في ملاحظة ليصله إشعار لمراجعتها. حاليًا، Twenty لا يدعم @mentions في الملاحظات أو المهام.
 
-## الحل البديل
+## الحل البديل {#the-workaround}
 
 بدلًا من الإشارة في نص الملاحظة، يمكنك:
 
@@ -26,9 +26,9 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 **قيد**: يتيح هذا الأسلوب تعيين مراجع واحد لكل حقل. إذا كنت بحاجة إلى إشعار عدة أشخاص، فأنشئ حقول علاقة إضافية (مثلًا: Reviewer 1، Reviewer 2). لن يكون ذلك قابلًا للتوسّع بشكلٍ جيد إذا احتجت إلى الإشارة إلى العديد من المتعاونين دفعةً واحدة.
 </Warning>
 
-## إعداد خطوة بخطوة
+## إعداد خطوة بخطوة {#step-by-step-setup}
 
-### الخطوة 1: إنشاء حقل المراجع
+### الخطوة 1: إنشاء حقل المراجع {#step-1-create-the-reviewer-field}
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
@@ -45,18 +45,18 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 4. احفظ الحقل
 
-### الخطوة 2: إنشاء سير العمل
+### الخطوة 2: إنشاء سير العمل {#step-2-create-the-workflow}
 
 <VimeoEmbed videoId="1151897168" title="عرض توضيحي بالفيديو" />
 
-#### إنشاء مشغّل سير العمل
+#### إنشاء مشغّل سير العمل {#create-the-workflow-trigger}
 
 1. انتقل إلى العرض الرئيسي وأنشئ سير عمل جديدًا
 2. اختر **Record Updated** كمشغِّل
 3. اختر **Note** كالكائن وحدِّد حقل Reviewer.
 4. سيؤدي ذلك إلى التشغيل كلما تم تحديث مُراجع الملاحظة.
 
-#### أضِف عامل تصفية للتحقق من أنه تم تعيين المراجع للتو
+#### أضِف عامل تصفية للتحقق من أنه تم تعيين المراجع للتو {#add-a-filter-to-check-reviewer-was-just-assigned}
 
 أضِف إجراء **Filter** للتأكد من أن سير العمل يستمر فقط عند تعيين مراجع:
 
@@ -64,7 +64,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 | ------------ | -------- |
 | **Reviewer** | غير فارغ |
 
-#### ابحث عن عضو مساحة العمل
+#### ابحث عن عضو مساحة العمل {#search-for-the-workspace-member}
 
 1. أضف إجراء **Search Records**
 2. حدِّد **Workspace Member** (ضمن الكائنات المتقدمة)
@@ -76,7 +76,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 هذا يجلب سجل عضو مساحة العمل الكامل، بما في ذلك عنوان بريده الإلكتروني واسمه.
 
-#### إرسال بريد الإشعار الإلكتروني
+#### إرسال بريد الإشعار الإلكتروني {#send-the-notification-email}
 
 1. أضف إجراء **Send Email**
 2. التكوين:
@@ -105,14 +105,14 @@ Twenty
 استبدل `yourSubDomain` بنطاقك الفرعي الفعلي لمساحة عمل Twenty.
 </Note>
 
-#### الاختبار والتفعيل
+#### الاختبار والتفعيل {#test-and-activate}
 
 1. انقر **Test** لتشغيل سير العمل يدويًا
 2. أنشئ ملاحظة (أو حرّر ملاحظة موجودة) وعيّن مراجعًا
 3. تحقّق من بريد المراجع الوارد بحثًا عن رسالة الإشعار
 4. فعّل سير العمل
 
-## استخدام
+## استخدام {#usage}
 
 بعد الإعداد، يمكن لفريقك استخدام سير العمل هذا عبر:
 
@@ -120,7 +120,7 @@ Twenty
 2. اختيار زميل في حقل **Reviewer**
 3. سيتلقى الزميل تلقائيًا بريدًا إلكترونيًا يحتوي على رابط مباشر إلى الملاحظة
 
-## ذات صلة
+## ذات صلة {#related}
 
 * [مشغلات سير العمل](/ar/user-guide/workflows/capabilities/workflow-triggers)
 * [إرسال رسائل البريد الإلكتروني من سير العمل](/ar/user-guide/workflows/capabilities/send-emails-from-workflows)

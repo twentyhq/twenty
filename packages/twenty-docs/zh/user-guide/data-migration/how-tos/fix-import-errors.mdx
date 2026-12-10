@@ -3,11 +3,11 @@ title: 修复导入错误
 description: 解决 CSV 导入错误的完整故障排除指南。
 ---
 
-## 概览
+## 概览 {#overview}
 
 导入无法正常工作？ 本指南将逐步帮助你识别并修复常见的导入错误。
 
-## 导入验证的工作原理
+## 导入验证的工作原理 {#how-import-validation-works}
 
 上传文件并完成列映射后，Twenty 会对你的数据进行验证：
 
@@ -18,9 +18,9 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 
 <Note>**在界面中修复错误。** 无需返回电子表格。 在导入过程中直接编辑单元格以节省时间。</Note>
 
-## 分步故障排查
+## 分步故障排查 {#step-by-step-troubleshooting}
 
-### 步骤 1：确定错误类型
+### 步骤 1：确定错误类型 {#step-1-identify-the-error-type}
 
 点击高亮的行查看具体的错误信息。 常见错误类型：
 
@@ -32,26 +32,26 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 | `Can't connect to {object}. No unique record found...`（导入失败） | 被引用的记录不存在                    |
 | `Too many records. Up to 10000 allowed`（已阻止上传）               | 文件包含超过 10,000 条记录            |
 
-### 步骤 2：修复错误
+### 步骤 2：修复错误 {#step-2-fix-the-error}
 
 根据下面针对每种错误类型的具体说明进行处理。
 
 ---
 
-## 错误：重复值
+## 错误：重复值 {#error-duplicate-value}
 
 ### 您将会看到什么
 
 在开始导入之前，导入界面中包含重复值的行会被**黄色高亮**。
 
-### 含义
+### 含义 {#what-it-means}
 
 唯一字段（电子邮件、域名）可能：
 
 * 已存在于 Twenty 中
 * 在你的文件中出现了两次
 
-### 修复方法
+### 修复方法 {#how-to-fix}
 
 **选项 1：编辑重复值**
 
@@ -79,7 +79,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 只要至少有一个唯一标识符匹配，Twenty 就会更新该记录。
 </Note>
 
-### 如何避免此错误
+### 如何避免此错误 {#how-to-prevent-this-error}
 
 导入前：
 
@@ -97,7 +97,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 
 ---
 
-## 错误：格式无效
+## 错误：格式无效 {#error-invalid-format}
 
 ### 您将会看到什么
 
@@ -107,13 +107,13 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 {field name} is not a valid {field type}
 ```
 
-### 含义
+### 含义 {#what-it-means-2}
 
 该数据与该字段类型的预期格式不匹配。
 
-### 修复方法 — 按字段类型
+### 修复方法 — 按字段类型 {#how-to-fix-—-by-field-type}
 
-#### 电子邮件
+#### 电子邮件 {#email}
 
 **问题：** 电子邮件格式无效
 **解决方案：** 使用 `name@domain.com` 格式
@@ -124,7 +124,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 ✓ john.smith@acme.com
 ```
 
-#### 域
+#### 域 {#domain}
 
 **问题：** 格式不一致可能导致重复
 **解决方案：** 使用 `https://domain.com` 格式（推荐）
@@ -137,7 +137,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 
 <Note>所有格式都有效，但推荐使用 `https://domain.com`，因为它与电子邮件/日历同步所用的格式一致。 使用其他格式可能会创建重复的公司。</Note>
 
-#### 日期
+#### 日期 {#date}
 
 **问题：** 无法识别的日期格式
 **解决方案：** 在整个文件中一致使用 `YYYY-MM-DD` 格式
@@ -148,7 +148,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 ❌ 15/03/2024        (DD/MM/YYYY)
 ```
 
-#### 电话
+#### 电话 {#phone}
 
 **问题：** 缺少必需的列
 **解决方案：** 包含所有电话相关列
@@ -159,7 +159,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-#### 布尔值
+#### 布尔值 {#boolean}
 
 **问题：** 布尔值不正确
 **解决方案：** 使用大写的 `TRUE` 或 `FALSE`
@@ -172,7 +172,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 ✓ FALSE
 ```
 
-#### 选择/多选
+#### 选择/多选 {#select-/-multi-select}
 
 **问题：** 值与现有选项不匹配
 **解决方案：** 使用**API 名称**，而非显示标签
@@ -189,7 +189,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 ✓ HIGH_PRIORITY
 ```
 
-#### 货币
+#### 货币 {#currency}
 
 **问题：** 缺少金额或货币代码
 **解决方案：** 同时填写这两列
@@ -199,7 +199,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 | **Amount / Amount**   | `1234.56` |
 | **Amount / Currency** | `USD`     |
 
-#### 数字
+#### 数字 {#number}
 
 **问题：** 含非数字字符
 **解决方案：** 只能使用数字，小数点用英文句点
@@ -214,17 +214,17 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 
 ---
 
-## 错误：缺少必填字段
+## 错误：缺少必填字段 {#error-required-field-missing}
 
 ### 您将会看到什么
 
 该行将以黄色高亮，并标出缺失的必填字段单元格。
 
-### 含义
+### 含义 {#what-it-means-3}
 
 此行存在必填字段为空。
 
-### 修复方法
+### 修复方法 {#how-to-fix-2}
 
 **选项 1：输入一个值**
 
@@ -236,7 +236,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 
 1. 如果没有该数据，点击 X 跳过该行
 
-### 如何避免此错误
+### 如何避免此错误 {#how-to-prevent-this-error-2}
 
 在导入之前，确定必填字段：
 
@@ -246,7 +246,7 @@ description: 解决 CSV 导入错误的完整故障排除指南。
 
 ---
 
-## 错误：未找到关系
+## 错误：未找到关系 {#error-relation-not-found}
 
 ### 您将会看到什么
 
@@ -260,11 +260,11 @@ Can't connect to company. No unique record found with condition: id = 7776ee49-f
 
 <Note>与其他错误不同，此错误不会在数据审核步骤中被捕获。 导入会开始执行，但在遇到缺失的关联时失败。</Note>
 
-### 含义
+### 含义 {#what-it-means-4}
 
 你正在尝试关联一条在 Twenty 中不存在的记录。
 
-### 修复方法
+### 修复方法 {#how-to-fix-3}
 
 **选项 1：先导入父级记录**
 
@@ -283,7 +283,7 @@ Can't connect to company. No unique record found with condition: id = 7776ee49-f
 1. 清空该单元格，以不带关联地进行导入
 2. 稍后手动添加该关联
 
-### 如何避免此错误
+### 如何避免此错误 {#how-to-prevent-this-error-3}
 
 1. **按正确顺序导入：**
    * 先导入公司
@@ -305,7 +305,7 @@ Can't connect to company. No unique record found with condition: id = 7776ee49-f
 
 ---
 
-## 错误：文件过大
+## 错误：文件过大 {#error-file-too-large}
 
 ### 您将会看到什么
 
@@ -317,11 +317,11 @@ Too many records. Up to 10000 allowed
 
 在减小文件大小之前，你将无法进入数据审核步骤。
 
-### 含义
+### 含义 {#what-it-means-5}
 
 你的文件包含超过 10,000 条记录。
 
-### 修复方法
+### 修复方法 {#how-to-fix-4}
 
 **选项 1：拆分为多个文件**
 
@@ -335,13 +335,13 @@ Too many records. Up to 10000 allowed
 
 ---
 
-## 错误：无法识别字段
+## 错误：无法识别字段 {#error-field-not-recognized}
 
-### 含义
+### 含义 {#what-it-means-6}
 
 文件中的某一列无法映射，因为 Twenty 中不存在该字段。
 
-### 修复方法
+### 修复方法 {#how-to-fix-5}
 
 1. 进入 **设置 → 数据模型**
 2. 选择你要导入的对象
@@ -353,19 +353,19 @@ Too many records. Up to 10000 allowed
 
 ---
 
-## 错误：用户关联为空
+## 错误：用户关联为空 {#error-user-relation-empty}
 
-### 含义
+### 含义 {#what-it-means-7}
 
 你正在尝试将记录分配给某个用户（所有者、被指派者），但该关联未被映射。
 
-### 常见原因
+### 常见原因 {#common-causes}
 
 1. **用户尚未接受邀请** — 该用户在 Twenty 中尚不存在
 2. **使用旧系统的用户 ID** — Twenty 无法匹配来自其他系统的 ID
 3. **电子邮件格式错误** — 该邮箱与用户的 Twenty 账户不匹配
 
-### 修复方法
+### 修复方法 {#how-to-fix-6}
 
 1. 确保所有用户都已接受邀请加入你的 Twenty 工作区
 2. 使用用户的电子邮箱地址（而不是姓名或旧系统的 ID）
@@ -379,44 +379,44 @@ Too many records. Up to 10000 allowed
 
 ---
 
-## 导入前清单
+## 导入前清单 {#pre-import-checklist}
 
 导入前检查以下项目以避免错误：
 
-### 文件要求
+### 文件要求 {#file-requirements}
 
 <Check>文件为 CSV、XLSX 或 XLS 格式</Check>
 <Check>文件少于 10,000 条记录</Check>
 <Check>文件使用 UTF-8 编码</Check>
 
-### 数据质量
+### 数据质量 {#data-quality}
 
 <Check>无重复电子邮件（针对联系人）</Check>
 <Check>无重复域名（针对公司）</Check>
 <Check>所有日期采用一致的格式</Check>
 <Check>所有域名使用 `https://domain.com` 格式</Check>
 
-### 字段格式
+### 字段格式 {#field-formats}
 
 <Check>布尔字段使用 `TRUE` 或 `FALSE`（大写）</Check>
 <Check>选择字段使用 API 名称，而非显示标签</Check>
 <Check>电话字段包含所有必需的列</Check>
 <Check>货币字段同时包含金额和货币代码</Check>
 
-### 关系
+### 关系 {#relations}
 
 <Check>先导入父级记录，再导入子级记录</Check>
 <Check>关联列引用现有记录</Check>
 <Check>域名格式与 Twenty 的格式完全一致</Check>
 
-### 数据模型
+### 数据模型 {#data-model}
 
 <Check>设置 → 数据模型 中已存在所有自定义字段</Check>
 <Check>在导入前先创建所有选择项</Check>
 
 ---
 
-## 仍有问题？
+## 仍有问题？ {#still-having-issues}
 
 如果你已尝试以上解决方案：
 

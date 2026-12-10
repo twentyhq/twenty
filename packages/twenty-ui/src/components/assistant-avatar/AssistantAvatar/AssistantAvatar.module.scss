@@ -1,0 +1,285 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.body {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: var(--assistant-avatar-body-color);
+  mask: var(--assistant-avatar-body-image) center / contain no-repeat;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--assistant-avatar-shade-color);
+    opacity: 0.32;
+    mask: inherit;
+    mask-mode: luminance;
+  }
+}
+
+@each $shape in arch, burst, circle, cloud, clover, cookie, flower, gem,
+  hexagon, pill
+{
+  .root[data-shape='#{$shape}'] {
+    --assistant-avatar-body-image: url('./internal/assets/body-#{$shape}.webp?no-inline');
+  }
+}
+
+.face {
+  background-color: var(--assistant-avatar-face-color);
+}
+
+@property --assistant-avatar-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --assistant-avatar-pitch {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --assistant-avatar-idle-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --assistant-avatar-idle-pitch {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --assistant-avatar-pointer-turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --assistant-avatar-pointer-pitch {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --assistant-avatar-motion {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --assistant-avatar-pointer-weight {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root[data-activity] > .face {
+    transition: opacity 140ms ease-out;
+  }
+
+  .root[data-activity]:not([data-activity='static']) > .face {
+    opacity: 0;
+  }
+
+  @supports (mask-position: calc(round(nearest, 1deg / 9deg, 1) * 10%) center) {
+    .turns {
+      container-type: size;
+      --pose-rows: 30;
+      --assistant-avatar-left-row: 30;
+      --assistant-avatar-right-row: 35;
+      animation:
+        headTurn 6.4s cubic-bezier(0.35, 0, 0.2, 1) infinite,
+        verticalGlance 10.7s ease-in-out infinite;
+      animation-delay: var(--assistant-avatar-head-delay, 0s);
+      transition:
+        --assistant-avatar-motion 180ms ease-out,
+        --assistant-avatar-idle-turn 350ms cubic-bezier(0.35, 0, 0.2, 1)
+          var(--idle-return-delay, 0ms),
+        --assistant-avatar-idle-pitch 410ms ease-in-out
+          var(--idle-return-delay, 0ms),
+        --assistant-avatar-pointer-weight 140ms ease-out;
+
+      &[data-idle-expression] {
+        --idle-return-delay: 100ms;
+      }
+
+      &[data-tracks-pointer] {
+        --eye-lead-x: clamp(
+          -1cqw,
+          calc(
+            var(--assistant-avatar-gaze-turn, 0) *
+              var(--assistant-avatar-pointer-weight) * 0.6cqw
+          ),
+          1cqw
+        );
+        --eye-lead-y: clamp(
+          -1cqh,
+          calc(
+            -1 * sin(var(--assistant-avatar-gaze-pitch, 0deg)) *
+              var(--assistant-avatar-pointer-weight) * 9cqh
+          ),
+          1cqh
+        );
+      }
+      --auto-weight: calc(
+        var(--assistant-avatar-motion) *
+          (1 - var(--assistant-avatar-pointer-weight))
+      );
+      --turn: calc(
+        var(--assistant-avatar-turn) * var(--auto-weight) +
+          var(--assistant-avatar-idle-turn) *
+          (1 - var(--assistant-avatar-pointer-weight)) +
+          var(--assistant-avatar-pointer-turn) *
+          var(--assistant-avatar-pointer-weight)
+      );
+      --pitch: calc(
+        var(--assistant-avatar-pitch) * var(--auto-weight) +
+          var(--assistant-avatar-idle-pitch) *
+          (1 - var(--assistant-avatar-pointer-weight)) +
+          var(--assistant-avatar-pointer-pitch) *
+          var(--assistant-avatar-pointer-weight)
+      );
+
+      &[data-activity='static'],
+      &[data-activity='idle'] {
+        animation-play-state: paused;
+      }
+
+      &[data-activity='busy'] {
+        --assistant-avatar-motion: 1;
+      }
+
+      &[data-following-pointer] {
+        --assistant-avatar-pointer-weight: 1;
+      }
+
+      --pose-image: var(--assistant-avatar-turn-image);
+      --frame-turn: round(nearest, var(--turn), 1);
+      --frame-pitch: round(nearest, var(--pitch), 9deg);
+      --pose-yaw: calc(var(--frame-turn) * 6deg);
+      --eye-plane: rotateX(var(--frame-pitch)) rotateY(var(--pose-yaw))
+        translateZ(calc(var(--assistant-avatar-eye-depth) * 1cqw));
+      --pose-row: calc(2 + var(--frame-pitch) / 9deg);
+      --pose-x: calc(50% + var(--frame-turn) * 10%);
+      --eye-offset-x: calc(
+        (sin(var(--turn) * 6deg) - sin(var(--frame-turn) * 6deg)) *
+          var(--assistant-avatar-eye-depth) * 1cqw
+      );
+      --eye-offset-y: calc(
+        (
+            sin(var(--frame-pitch)) * cos(var(--frame-turn) * 6deg) -
+              sin(var(--pitch)) * cos(var(--turn) * 6deg)
+          ) *
+          var(--assistant-avatar-eye-depth) * 1cqh
+      );
+      --pose-body-y: calc(var(--pose-row) * 100% / (var(--pose-rows) - 1));
+      --pose-eye-inset: 18.75%;
+      --pose-eye-size: 1100% calc(var(--pose-rows) * 160%);
+      --pose-eye-clip: none;
+      --pose-midline: calc(50% + sin(calc(var(--turn) * 6deg)) * 36%);
+      --pose-blink-origin: calc(50% - sin(var(--pitch)) * 32%);
+      --pose-pulse-origin: calc(50% - sin(var(--pitch)) * 51.2%);
+
+      &[data-size='14'],
+      &[data-size='16'] {
+        --assistant-avatar-surprised-row: 30;
+        --assistant-avatar-love-row: 35;
+      }
+
+      &[data-size='14'],
+      &[data-size='16'],
+      &[data-size='20'],
+      &[data-size='24'] {
+        --pose-rows: 36.25;
+        --assistant-avatar-left-row: 40;
+        --assistant-avatar-right-row: 45;
+      }
+
+      &[data-tracks-pointer] {
+        mask: var(--pose-image) var(--pose-x) var(--pose-body-y) / 1100%
+          calc(var(--pose-rows) * 100%) no-repeat;
+      }
+
+      .body {
+        mask-image: var(--pose-image);
+        mask-position: var(--pose-x) var(--pose-body-y);
+        mask-size: 1100% calc(var(--pose-rows) * 100%);
+      }
+
+      &[data-tracks-pointer] .body {
+        mask: none;
+
+        &::after {
+          mask: var(--pose-image) var(--pose-x) var(--pose-body-y) / 1100%
+            calc(var(--pose-rows) * 100%) no-repeat luminance;
+        }
+      }
+
+      > :not(.body) {
+        translate: calc(var(--eye-offset-x) + var(--eye-lead-x, 0px))
+          calc(var(--eye-offset-y) + var(--eye-lead-y, 0px));
+      }
+    }
+  }
+}
+
+@keyframes headTurn {
+  0%,
+  12%,
+  100% {
+    --assistant-avatar-turn: 0;
+  }
+  21% {
+    --assistant-avatar-turn: 4;
+  }
+  26%,
+  36% {
+    --assistant-avatar-turn: 3.4;
+  }
+  49%,
+  57% {
+    --assistant-avatar-turn: 0.3;
+  }
+  68%,
+  75% {
+    --assistant-avatar-turn: -2.8;
+  }
+  84% {
+    --assistant-avatar-turn: -1.6;
+  }
+  94% {
+    --assistant-avatar-turn: 0;
+  }
+}
+
+@keyframes verticalGlance {
+  0%,
+  15%,
+  42%,
+  63%,
+  94%,
+  100% {
+    --assistant-avatar-pitch: 0deg;
+  }
+  22% {
+    --assistant-avatar-pitch: 13deg;
+  }
+  29% {
+    --assistant-avatar-pitch: 10deg;
+  }
+  72%,
+  77% {
+    --assistant-avatar-pitch: -9deg;
+  }
+}

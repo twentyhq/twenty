@@ -1,6 +1,6 @@
 import { objectColorsDraftState } from '@/layout-customization/states/objectColorsDraftState';
-import { isNavigationMenuAddSectionRequestedState } from '@/navigation-menu-item/common/states/isNavigationMenuAddSectionRequestedState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
+import { navigationMenuTabIdToPickIconState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToPickIconState';
 import { navigationMenuSectionIdAddingItemState } from '@/navigation-menu-item/common/states/navigationMenuSectionIdAddingItemState';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
@@ -52,8 +52,8 @@ export const useExitLayoutCustomizationMode = () => {
     setNavigationMenuItemsDraft(null);
     setSelectedNavigationMenuItemIdInEditMode(null);
     store.set(navigationMenuItemIdToRenameState.atom, null);
+    store.set(navigationMenuTabIdToPickIconState.atom, null);
     store.set(navigationMenuSectionIdAddingItemState.atom, null);
-    store.set(isNavigationMenuAddSectionRequestedState.atom, false);
     store.set(commandMenuItemsDraftState.atom, null);
     setIsLayoutCustomizationModeEnabled(false);
     closeSidePanelMenu();

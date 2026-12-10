@@ -9,10 +9,7 @@ import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDr
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { useAddDraftViewForRecordTableWidget } from '@/page-layout/widgets/record-table/hooks/useAddDraftViewForRecordTableWidget';
-import {
-  RECORD_TABLE_WIDGET_LAYOUT_OPTIONS,
-  RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES,
-} from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
+import { RECORD_TABLE_WIDGET_LAYOUT_OPTIONS } from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { isRecordTableWidgetLayoutAvailable } from '@/page-layout/widgets/record-table/utils/isRecordTableWidgetLayoutAvailable';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
@@ -28,6 +25,7 @@ import { SelectableListItem } from '@/ui/layout/selectable-list/components/Selec
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useQuery } from '@apollo/client/react';
+import { RECORD_TABLE_WIDGET_LAYOUT_VIEW_TYPES } from 'twenty-shared/constants';
 import {
   StandardObjectNameSingular,
   SidePanelPages,

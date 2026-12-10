@@ -72,6 +72,12 @@ export const ALL_OVERRIDABLE_UNIVERSAL_PROPERTIES_BY_METADATA_NAME: Record<
   pageLayoutTab: getOverridableUniversalProperties(
     ALL_METADATA_NAME.pageLayoutTab,
   ),
+  pageLayoutFilter: getOverridableUniversalProperties(
+    ALL_METADATA_NAME.pageLayoutFilter,
+  ),
+  pageLayoutFilterBinding: getOverridableUniversalProperties(
+    ALL_METADATA_NAME.pageLayoutFilterBinding,
+  ),
   commandMenuItem: getOverridableUniversalProperties(
     ALL_METADATA_NAME.commandMenuItem,
   ),

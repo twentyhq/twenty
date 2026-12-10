@@ -36,35 +36,20 @@ const singleQuestion: AiChatPendingQuestion = {
   question: EMAIL_TYPE_QUESTION,
 };
 
-const TONE_QUESTION = {
-  header: 'Tone',
-  question: 'Which tone should the email use?',
-  options: [{ label: 'Friendly', isRecommended: true }, { label: 'Formal' }],
-};
-
-const multipleQuestions: AiChatPendingQuestion = {
-  toolCallId: 'call-2',
-  kind: 'questions',
-  questions: [EMAIL_TYPE_QUESTION, TONE_QUESTION],
-};
-
 const longQuestion: AiChatPendingQuestion = {
   toolCallId: 'call-3',
-  kind: 'questions',
-  questions: [
-    {
-      header: 'Improvement',
-      question:
-        'What is the one improvement you would make to the "Send follow-up emails to stale opportunities" workflow before we roll it out to the whole team?',
-      options: [
-        { label: 'Wording clarity' },
-        { label: 'Better layout' },
-        { label: 'More flexibility', isRecommended: true },
-        { label: 'Fewer steps' },
-      ],
-    },
-    TONE_QUESTION,
-  ],
+  kind: 'question',
+  question: {
+    header: 'Improvement',
+    question:
+      'What is the one improvement you would make to the "Send follow-up emails to stale opportunities" workflow before we roll it out to the whole team?',
+    options: [
+      { label: 'Wording clarity' },
+      { label: 'Better layout' },
+      { label: 'More flexibility', isRecommended: true },
+      { label: 'Fewer steps' },
+    ],
+  },
 };
 
 const multiSelectQuestion: AiChatPendingQuestion = {
@@ -106,41 +91,6 @@ type Story = StoryObj<typeof AiChatQuestionCard>;
 
 export const SingleQuestion: Story = {
   args: { pendingQuestion: singleQuestion },
-};
-
-export const MultipleQuestions: Story = {
-  args: { pendingQuestion: multipleQuestions },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const previous = await canvas.findByRole('button', { name: 'Previous' });
-    const next = canvas.getByRole('button', { name: 'Next question' });
-
-    expect(previous).toBeDisabled();
-    expect(canvas.getByText('1/2')).toBeVisible();
-    await userEvent.type(
-      canvas.getByPlaceholderText('Or write your own response'),
-      'Welcome email draft',
-    );
-    await userEvent.click(next);
-
-    expect(canvas.getByText(TONE_QUESTION.question)).toBeVisible();
-    expect(canvas.getByText('2/2')).toBeVisible();
-    expect(next).toBeDisabled();
-    await userEvent.type(
-      canvas.getByPlaceholderText('Or write your own response'),
-      'Friendly tone draft',
-    );
-    await userEvent.click(previous);
-
-    expect(canvas.getByText(EMAIL_TYPE_QUESTION.question)).toBeVisible();
-    expect(
-      canvas.getByPlaceholderText('Or write your own response'),
-    ).toHaveValue('Welcome email draft');
-    await userEvent.click(next);
-    expect(
-      canvas.getByPlaceholderText('Or write your own response'),
-    ).toHaveValue('Friendly tone draft');
-  },
 };
 
 export const LongQuestion: Story = {

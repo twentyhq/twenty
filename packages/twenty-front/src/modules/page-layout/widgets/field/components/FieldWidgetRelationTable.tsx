@@ -19,6 +19,7 @@ import { useViewById } from '@/views/hooks/useViewById';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useMemo } from 'react';
+import { DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE } from 'twenty-shared/constants';
 import {
   computeRelationGqlFieldJoinColumnName,
   isDefined,
@@ -54,16 +55,14 @@ export const FieldWidgetRelationTable = ({
 
   const { objectMetadataItems } = useObjectMetadataItems();
 
-  const viewId = isFieldWidget(widget)
-    ? widget.configuration.viewId
+  const fieldConfiguration = isFieldWidget(widget)
+    ? widget.configuration
     : undefined;
-  // Record page relation widget content defaults to editable, unlike dashboards.
-  const isUIEditable = isFieldWidget(widget)
-    ? (widget.configuration.isUIEditable ?? true)
-    : true;
-  const nestedRelationFieldMetadataId = isFieldWidget(widget)
-    ? widget.configuration.nestedRelationFieldMetadataId
-    : undefined;
+  const viewId = fieldConfiguration?.viewId;
+  const isUIEditable =
+    fieldConfiguration?.isUIEditable ?? DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE;
+  const nestedRelationFieldMetadataId =
+    fieldConfiguration?.nestedRelationFieldMetadataId;
 
   const relationObjectMetadataId =
     fieldDefinition.metadata.relationObjectMetadataId;

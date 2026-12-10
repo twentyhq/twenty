@@ -70,6 +70,7 @@ export const NavigationMenuItemInsertionPreview = ({
   return (
     <StyledPreview
       ref={setAnchor}
+      data-navigation-menu-insertion-preview
       isInFolder={isInFolder}
       role="status"
       aria-label={t`Select a menu item`}

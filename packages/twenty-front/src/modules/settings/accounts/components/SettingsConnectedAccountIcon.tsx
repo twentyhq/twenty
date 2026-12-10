@@ -13,8 +13,12 @@ import {
 } from 'twenty-ui/icon';
 import { useTheme } from 'twenty-ui/theme';
 
+type SettingsConnectedAccountIconAccount = Partial<
+  Pick<ConnectedAccount, 'provider' | 'connectionParameters'>
+>;
+
 const ImapSmtpCaldavIcon = (
-  props: IconComponentProps & { account: ConnectedAccount },
+  props: IconComponentProps & { account: SettingsConnectedAccountIconAccount },
 ) => {
   const theme = useTheme();
   const { account } = props;
@@ -52,7 +56,9 @@ const ImapSmtpCaldavIcon = (
   );
 };
 
-const getIconForProvider = (account: ConnectedAccount): IconComponent => {
+const getIconForProvider = (
+  account: SettingsConnectedAccountIconAccount,
+): IconComponent => {
   switch (account.provider) {
     case ConnectedAccountProvider.IMAP_SMTP_CALDAV:
       return (props) => (
@@ -77,7 +83,7 @@ const getIconForProvider = (account: ConnectedAccount): IconComponent => {
 export const SettingsConnectedAccountIcon = ({
   account,
 }: {
-  account: ConnectedAccount;
+  account: SettingsConnectedAccountIconAccount;
 }): IconComponent => {
   return getIconForProvider(account);
 };

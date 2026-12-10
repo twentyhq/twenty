@@ -538,7 +538,7 @@ export class ApplicationInstallService {
 
       await progressReporter.reportStepCompleted('PRE_INSTALL_HOOK');
 
-      const { workspaceMigration } =
+      const { workspaceMigration, hasPendingPermissions } =
         await this.applicationManifestApplyService.applyManifestToWorkspace({
           workspaceId: params.workspaceId,
           manifest: resolvedPackage.manifest,
@@ -576,6 +576,7 @@ export class ApplicationInstallService {
         previousVersion,
         newVersion,
         isVersionUpgrade,
+        hasPendingPermissions,
         applicationUniversalIdentifier: application.universalIdentifier,
       });
 
@@ -803,6 +804,7 @@ export class ApplicationInstallService {
     previousVersion?: string;
     newVersion: string;
     isVersionUpgrade: boolean;
+    hasPendingPermissions: boolean;
     applicationUniversalIdentifier: string;
   }): Promise<void> {
     const {
@@ -811,6 +813,7 @@ export class ApplicationInstallService {
       previousVersion,
       newVersion,
       isVersionUpgrade,
+      hasPendingPermissions,
       applicationUniversalIdentifier,
     } = params;
 
@@ -849,7 +852,7 @@ export class ApplicationInstallService {
       );
     }
 
-    const payload = { previousVersion, newVersion };
+    const payload = { previousVersion, newVersion, hasPendingPermissions };
 
     this.logger.log(
       `Enqueuing post-install hook for app ${applicationUniversalIdentifier} with payload:`,

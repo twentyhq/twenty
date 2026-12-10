@@ -5,7 +5,6 @@ import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command
 import { CommandComponentInstanceContext } from '@/command-menu-item/engine-command/states/contexts/CommandComponentInstanceContext';
 import { commandMenuItemProgressFamilyState } from '@/command-menu-item/states/commandMenuItemProgressFamilyState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { useExportSingleRecord } from '@/object-record/record-show/hooks/useExportSingleRecord';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
@@ -35,29 +34,8 @@ const ExportIndexRecordsContent = ({
   );
 };
 
-const ExportShowRecordContent = ({
-  objectMetadataItem,
-  recordId,
-}: {
-  objectMetadataItem: EnrichedObjectMetadataItem;
-  recordId: string;
-}) => {
-  const { download, cancel } = useExportSingleRecord({
-    objectMetadataItem,
-    recordId,
-  });
-
-  return (
-    <>
-      <RecordExportConnectionEffect cancel={cancel} />
-      <HeadlessEngineCommandWrapperEffect execute={download} />
-    </>
-  );
-};
-
 export const ExportRecordsCommand = () => {
-  const { objectMetadataItem, recordIndexId, selectedRecords } =
-    useHeadlessCommandContextApi();
+  const { objectMetadataItem, recordIndexId } = useHeadlessCommandContextApi();
 
   const engineCommandId = useAvailableComponentInstanceIdOrThrow(
     CommandComponentInstanceContext,
@@ -71,18 +49,6 @@ export const ExportRecordsCommand = () => {
   if (!isDefined(objectMetadataItem)) {
     throw new Error(
       doNotTranslate('Object metadata item is required to export records'),
-    );
-  }
-
-  const recordId = selectedRecords[0]?.id;
-  const isShowPageExport = !isDefined(recordIndexId) && isDefined(recordId);
-
-  if (isShowPageExport) {
-    return (
-      <ExportShowRecordContent
-        objectMetadataItem={objectMetadataItem}
-        recordId={recordId}
-      />
     );
   }
 

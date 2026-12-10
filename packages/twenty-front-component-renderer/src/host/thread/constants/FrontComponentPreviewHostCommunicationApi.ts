@@ -12,7 +12,7 @@ export const FRONT_COMPONENT_PREVIEW_HOST_COMMUNICATION_API: FrontComponentHostC
     closeSidePanel: rejectPreviewHostActionOrThrow,
     updateProgress: rejectPreviewHostActionOrThrow,
     copyToClipboard: rejectPreviewHostActionOrThrow,
-    setToolCallArguments: rejectPreviewHostActionOrThrow,
+    answerToolCallApproval: rejectPreviewHostActionOrThrow,
     uploadFile: rejectPreviewHostActionOrThrow,
     storageSet: rejectPreviewHostActionOrThrow,
     storageDelete: rejectPreviewHostActionOrThrow,

@@ -4,6 +4,7 @@ import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMeta
 import { useAggregateRecords } from '@/object-record/hooks/useAggregateRecords';
 import { transformAggregateRawValueIntoAggregateDisplayValue } from '@/object-record/record-aggregate/utils/transformAggregateRawValueIntoAggregateDisplayValue';
 import { getAggregateOperationLabel } from '@/object-record/record-board/record-board-column/utils/getAggregateOperationLabel';
+import { type PersistedRecordFilter } from '@/object-record/record-filter/types/PersistedRecordFilter';
 import { AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';
 import { convertAggregateOperationToExtendedAggregateOperation } from '@/object-record/utils/convertAggregateOperationToExtendedAggregateOperation';
 import { CHART_NUMBER_FORMAT_DEFAULT } from '@/page-layout/widgets/graph/constants/ChartNumberFormatDefault';
@@ -21,6 +22,7 @@ type UsePieChartCenterMetricDataProps = {
   objectMetadataItemId: string;
   configuration: PieChartConfiguration;
   skip: boolean;
+  dashboardRecordFilters?: PersistedRecordFilter[];
 };
 
 type UsePieChartCenterMetricDataResult = {
@@ -32,6 +34,7 @@ export const usePieChartCenterMetricData = ({
   objectMetadataItemId,
   configuration,
   skip,
+  dashboardRecordFilters,
 }: UsePieChartCenterMetricDataProps): UsePieChartCenterMetricDataResult => {
   const { t } = useLingui();
   const { objectMetadataItem } = useObjectMetadataItemById({
@@ -41,6 +44,7 @@ export const usePieChartCenterMetricData = ({
   const { gqlOperationFilter, aggregateField } = useGraphWidgetQueryCommon({
     objectMetadataItemId,
     configuration,
+    dashboardRecordFilters,
   });
 
   const groupByFieldName = findChartGroupByFieldMetadataItem({

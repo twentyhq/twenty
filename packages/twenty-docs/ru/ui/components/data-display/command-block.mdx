@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CommandBlockReference from '/snippets/ui/generated/components/data-display/command-block.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `CommandBlock` отображает каждую переданную команду с маркером приглашения. Он не выполняет команды и не обеспечивает автоматическое копирование. Передайте в `actions` любой узел React, например [кнопку](/ru/ui/primitives/input/button), ссылку или статус. Текст команды использует семантику `pre` и `code`, сохраняет разрывы строк и переносится в пределах доступной ширины. Маркеры приглашения являются декоративными.
 
 <StoryEmbed storyId="ui-components-data-display-commandblock--display" title="Пример CommandBlock" height={130} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -50,7 +50,7 @@ export const InstallCommand = () => {
 
 При миграции замените `button` на `actions`.
 
-## Свойства
+## Свойства {#props}
 
 <CommandBlockReference />
 

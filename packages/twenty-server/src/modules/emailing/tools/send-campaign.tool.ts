@@ -34,6 +34,8 @@ const sendCampaignInputSchema = z.object({
   name: SEND_CAMPAIGN_TOOL_NAME,
   category: ToolCategory.ACTION,
   accessPolicy: MESSAGE_CAMPAIGN_SEND_ACCESS_POLICY,
+  isDestructive: true,
+  isOpenWorld: true,
   description:
     'Send an email campaign to its list now, or schedule it. This emails real people and cannot be undone once sending starts. ' +
     'Only call it after the person explicitly asked to send this campaign and approved the recipient count from preview_campaign_send. ' +
@@ -52,7 +54,7 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
 
   async execute({
     input: { campaignId, scheduledAt, expectedRecipientCount },
-    context: { workspaceId, userWorkspaceId },
+    context: { workspaceId, userWorkspaceId, application },
   }: ToolExecuteArgs<typeof sendCampaignInputSchema>): Promise<ToolOutput> {
     if (!isDefined(userWorkspaceId)) {
       return {
@@ -72,6 +74,7 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
       await this.messageCampaignScheduleService.sendNowOrScheduleOrThrow({
         workspaceId,
         userWorkspaceId,
+        applicationId: application?.id,
         campaignId,
         scheduledAt: scheduledAtDate,
         expectedRecipientCount,

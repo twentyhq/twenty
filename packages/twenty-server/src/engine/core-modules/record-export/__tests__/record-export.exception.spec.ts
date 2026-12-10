@@ -3,9 +3,13 @@ import { shouldCaptureException } from 'src/engine/utils/global-exception-handle
 
 describe('RecordExportException', () => {
   it.each([
-    'CONNECTION_CLOSED',
-    'EXPORT_ALREADY_RUNNING',
+    'INVALID_QUERY',
+    'MORPH_TARGET_NOT_FOUND',
     'FORBIDDEN',
+    'EXPORT_NOT_FOUND',
+    'EXPORT_ALREADY_RUNNING',
+    'DOWNLOAD_ALREADY_STARTED',
+    'CONNECTION_CLOSED',
   ] as const)('does not report %s as a server error', (code) => {
     expect(
       shouldCaptureException(new RecordExportException('Export ended', code)),

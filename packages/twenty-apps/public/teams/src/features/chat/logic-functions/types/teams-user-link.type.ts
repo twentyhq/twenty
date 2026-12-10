@@ -4,4 +4,6 @@ export type TeamsUserLink = {
   id: string;
   workspaceMemberId: string | undefined;
   source: TeamsUserLinkSource | undefined;
+  personalServiceUrl: string | undefined;
+  personalConversationId: string | undefined;
 };

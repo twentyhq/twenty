@@ -302,8 +302,11 @@ type IdentifyAccountPayload = {
   connectionProviderId: string;
   connectionProviderName: string; // e.g. 'slack'
   accessToken: string;
+  idToken?: string; // OpenID Connect providers only
 };
 ```
+
+`idToken` is the raw `id_token` of an OpenID Connect provider, for providers that identify the account in its claims instead of behind a "who am I" endpoint. Twenty received it straight from the provider's token endpoint over TLS, the case in which OpenID Connect lets a client rely on the connection instead of the signature, so Twenty does not verify the signature and sends no `nonce`. Decode it and check `iss` and `aud` before trusting a claim. It ships with Twenty 2.67.0: if your function reads it, declare `"engines": { "twenty": ">=2.67.0" }` in the app's `package.json`.
 
 **Result.** Return the account's id, and optionally a handle to display:
 
@@ -539,6 +542,7 @@ Each connection has:
 | `name`              | The connection's display name (auto-derived at OAuth callback, user-renameable)                                                                                                                                            |
 | `handle`            | The connected upstream account's label, refreshed on each reconnect: the `handle` returned by the identify function when there is one, otherwise the email from the OIDC `id_token` returned at token exchange, falling back to the connecting Twenty user's email |
 | `externalAccountId` | Stable id of the upstream account returned by the identify function, or `null` when the provider declares none or the connection predates it. Not unique: use it to deduplicate connections yourself                         |
+| `logoUrl`           | Absolute URL of the connection provider's `logo`, or `null` when the provider declares none                                                                                                                                  |
 | `authFailedAt`      | Set when the most recent refresh failed, or when the app reported the credential dead via `reportConnectionAuthFailure`; the user must reconnect                                                                           |
 | `authFailedReason`  | Human-readable explanation for `authFailedAt`, when the reporter gave one; shown on the connection detail page in settings                                                                                                 |
 
@@ -547,6 +551,7 @@ Key points:
 - Pass `{ providerName }` to filter by provider; omit it to get all connections this app owns across all providers.
 - The server transparently refreshes the access token before returning. Your handler always sees a usable token (or `authFailedAt` set).
 - `getConnection(id)` is the single-row equivalent.
+- `logoUrl` ships with Twenty 2.72.0. From that SDK version `listConnections` and `getConnection` always request it: declare `"engines": { "twenty": ">=2.72.0" }` in your app's `package.json`.
 
 </Accordion>
 

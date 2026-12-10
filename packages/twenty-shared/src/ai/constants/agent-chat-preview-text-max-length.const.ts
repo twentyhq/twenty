@@ -1,0 +1,1 @@
+export const AGENT_CHAT_PREVIEW_TEXT_MAX_LENGTH = 1_000;

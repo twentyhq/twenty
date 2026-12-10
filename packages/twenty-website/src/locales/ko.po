@@ -8,7 +8,7 @@ msgstr ""
 "Language: ko\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-18 18:13\n"
+"PO-Revision-Date: 2026-12-03 14:17\n"
 "Last-Translator: \n"
 "Language-Team: Korean\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -4571,6 +4571,16 @@ msgstr "Google 및 Microsoft 이메일과 캘린더 동기화"
 msgid "Google Calendar Integration"
 msgstr "Google Calendar 연동"
 
+#. js-lingui-id: ufa9Gq
+#: src/app/[locale]/(site)/privacy-policy/google-user-data/page.tsx
+msgid "Google User Data"
+msgstr "Google 사용자 데이터"
+
+#. js-lingui-id: Sd4rz/
+#: src/platform/routing/static-website-routes.ts
+msgid "Google User Data | Twenty"
+msgstr "Google 사용자 데이터 | Twenty"
+
 #. js-lingui-id: lW8GOS
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Granola meeting notes in Twenty"
@@ -4851,6 +4861,11 @@ msgid ""
 msgstr ""
 "팀이 Twenty로\n"
 "*어떻게 구축했는지*"
+
+#. js-lingui-id: OvyVf2
+#: src/platform/routing/static-website-routes.ts
+msgid "How Twenty accesses, uses, shares, stores, and deletes the Google user data of Gmail, Google Calendar, and Google Meet, under Google's Limited Use requirements."
+msgstr "Google의 제한된 사용 요구사항에 따라 Twenty가 Gmail, Google Calendar, Google Meet의 Google 사용자 데이터에 액세스하고, 사용, 공유, 저장 및 삭제하는 방식입니다."
 
 #. js-lingui-id: Z3Cabh
 #: src/platform/routing/static-website-routes.ts

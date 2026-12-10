@@ -8,10 +8,11 @@ which can differ from the address members open Twenty at.
 
 ## Google Cloud project
 
-1. Create or pick a Google Cloud project with billing enabled. If your server
-   already uses a Google project to sign in with Google or to sync Gmail and
-   Calendar, use that one: Google verifies a project, not each client, so a
-   verified project only needs the new scopes reviewed.
+1. Create a Google Cloud project with billing enabled, dedicated to this app.
+   Google verifies a project as a whole, its scopes against its one privacy
+   policy, so a dedicated project keeps the Meet review, and its restricted
+   Drive scope, apart from the project your server uses to sign in with Google
+   or to sync Gmail and Calendar.
 
    ```bash
    gcloud config set project <project-id>
@@ -44,7 +45,7 @@ In the Google Cloud console, open **Google Auth Platform**.
 
    | Scope                                                     | Purpose                                                     |
    | --------------------------------------------------------- | ----------------------------------------------------------- |
-   | `openid`, `email`                                         | Identify the connected Google account                       |
+   | `openid`, `email`, `profile`                              | Identify the connected Google account and show its name     |
    | `https://www.googleapis.com/auth/meetings.space.readonly` | Read conferences and transcripts, and subscribe to events   |
    | `https://www.googleapis.com/auth/documents.readonly`      | Read the call's name and Gemini notes from Meet's documents |
    | `https://www.googleapis.com/auth/drive.meet.readonly`     | Download the video of Meet recordings from Google Drive     |
@@ -67,7 +68,10 @@ Submit the app from **Verification center**:
 
 - The Meet and Docs scopes are sensitive: Google asks why each scope is needed
   and for a short video showing it in use. The Branding page also needs a
-  homepage and a privacy policy link.
+  homepage and a privacy policy link. The policy must say how the app uses
+  Google data and commit to Google's
+  [Limited Use requirements](https://developers.google.com/terms/api-services-user-data-policy),
+  or Google rejects the scopes.
 - The Drive scope is restricted: on top of that, the app needs a security
   assessment by a Google-approved assessor, renewed every year.
 
@@ -177,5 +181,5 @@ variable still missing.
 - Only calls the member organized are imported, and only when transcription,
   Gemini notes or recording was on. Google keeps conference data for 30 days.
 - A call keeps the video of its first recording, up to 500 MB.
-- A Google account delivers events to one workspace per Twenty server. A second
-  workspace connecting the same account only gets the daily import.
+- A Google account delivers events to one workspace per Twenty server, so
+  connecting it in a second workspace is refused.

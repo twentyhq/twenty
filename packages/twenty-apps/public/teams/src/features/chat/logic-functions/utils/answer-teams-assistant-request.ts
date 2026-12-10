@@ -65,6 +65,7 @@ export const answerTeamsAssistantRequest = async ({
       client,
       serviceUrl: teamsServiceUrl,
       conversationId: teamsConversationId,
+      conversationType: teamsConversationType,
       teamsUserId,
       teamsUserAadObjectId,
       teamsTenantId,

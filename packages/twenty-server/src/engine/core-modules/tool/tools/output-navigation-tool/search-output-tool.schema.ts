@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+import { DEFAULT_SEARCH_OUTPUT_CONTEXT_CHARS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-search-output-context-chars.constant';
+import { DEFAULT_SEARCH_OUTPUT_MAX_MATCHES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-search-output-max-matches.constant';
+import { MAX_SEARCH_OUTPUT_CONTEXT_CHARS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-context-chars.constant';
+import { MAX_SEARCH_OUTPUT_MATCHES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-matches.constant';
+
 export const SearchOutputInputZodSchema = z.object({
   fileId: z
     .string()
@@ -16,9 +21,10 @@ export const SearchOutputInputZodSchema = z.object({
     .number()
     .int()
     .positive()
-    .max(100)
     .optional()
-    .describe('Maximum number of occurrences to return (default 10).'),
+    .describe(
+      `Maximum number of occurrences to return (default ${DEFAULT_SEARCH_OUTPUT_MAX_MATCHES}, max ${MAX_SEARCH_OUTPUT_MATCHES}). Larger values are capped to the max; use offset to page through the rest.`,
+    ),
   offset: z
     .number()
     .int()
@@ -31,9 +37,8 @@ export const SearchOutputInputZodSchema = z.object({
     .number()
     .int()
     .nonnegative()
-    .max(2000)
     .optional()
     .describe(
-      'Number of characters of context to include before and after each occurrence (default 100).',
+      `Number of characters of context to include before and after each occurrence (default ${DEFAULT_SEARCH_OUTPUT_CONTEXT_CHARS}, max ${MAX_SEARCH_OUTPUT_CONTEXT_CHARS}). Larger values are capped to the max.`,
     ),
 });

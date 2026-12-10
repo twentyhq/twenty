@@ -5,7 +5,7 @@ description: Guide complet étape par étape pour exporter des données depuis T
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Exportez les données de votre espace de travail en CSV pour des sauvegardes, des rapports ou des migrations.
 
@@ -16,9 +16,9 @@ Exportez les données de votre espace de travail en CSV pour des sauvegardes, de
 * **Migration** — déplacez les données vers un autre système
 * **Mises à jour en masse** — exportez, modifiez et réimportez pour mettre à jour les enregistrements
 
-## Ce que vous devez savoir
+## Ce que vous devez savoir {#what-you-need-to-know}
 
-### Limites d'exportation
+### Limites d'exportation {#export-limits}
 
 * **20 000 enregistrements maximum** par export
 * Seules les **colonnes visibles** sont exportées
@@ -26,11 +26,11 @@ Exportez les données de votre espace de travail en CSV pour des sauvegardes, de
 
 <Note>Pour des exports plus volumineux (plus de 20 000 enregistrements), utilisez des filtres pour exporter par lots ou utilisez l'[API](/fr/developers/extend/api).</Note>
 
-### Autorisations
+### Autorisations {#permissions}
 
 Vous avez besoin de l'autorisation **"Export CSV"** pour exporter des données. Contactez l'administrateur de votre espace de travail si vous n'avez pas cette option.
 
-## Étape 1 : Accédez à l'objet
+## Étape 1 : Accédez à l'objet {#step-1-navigate-to-the-object}
 
 Accédez à l'objet que vous souhaitez exporter :
 
@@ -39,17 +39,17 @@ Accédez à l'objet que vous souhaitez exporter :
 * **Opportunities** — pour les affaires
 * **Objets personnalisés** — tout objet que vous avez créé
 
-## Étape 2 : Configurez votre vue
+## Étape 2 : Configurez votre vue {#step-2-configure-your-view}
 
 **Important :** L'export n'inclut que ce qui est visible dans votre vue actuelle.
 
-### Ajouter/Supprimer des colonnes
+### Ajouter/Supprimer des colonnes {#add/remove-columns}
 
 1. Cliquez sur **Options → Fields** (ou sur le **+** à la fin des colonnes)
 2. Cochez les champs que vous souhaitez exporter
 3. Décochez les champs dont vous n'avez pas besoin
 
-### Filtrer les enregistrements (optionnel)
+### Filtrer les enregistrements (optionnel) {#filter-records-optional}
 
 Si vous avez seulement besoin d'un sous-ensemble de données :
 
@@ -57,21 +57,21 @@ Si vous avez seulement besoin d'un sous-ensemble de données :
 2. Ajoutez des conditions de filtrage (p. ex. "Created date > January 1, 2024")
 3. Seuls les enregistrements correspondants seront exportés
 
-### Trier les enregistrements (optionnel)
+### Trier les enregistrements (optionnel) {#sort-records-optional}
 
 1. Cliquez sur l'en-tête d'une colonne pour trier
 2. L'export respectera votre ordre de tri
 
 <Note>**Créez une vue dédiée à l'export.** Enregistrez une vue spécialement configurée pour les exports afin d'éviter de reconfigurer à chaque fois.</Note>
 
-## Étape 3 : Exportez les données
+## Étape 3 : Exportez les données {#step-3-export-the-data}
 
 1. Cliquez sur l'icône **⋮** en haut à droite du tableau
 2. Sélectionnez **Export view**
 3. Choisissez où enregistrer le fichier CSV
 4. Attendez la fin du téléchargement
 
-## Ce qui est exporté
+## Ce qui est exporté {#what-gets-exported}
 
 | Inclus                                            | Non inclus                             |
 | ------------------------------------------------- | -------------------------------------- |
@@ -81,7 +81,7 @@ Si vous avez seulement besoin d'un sous-ensemble de données :
 | ID des enregistrements                            | Fichiers joints                        |
 | ID des relations                                  | Images                                 |
 
-### Champs de relation
+### Champs de relation {#relation-fields}
 
 Les ID de relations ne sont exportés que du côté **"many"** d'une relation :
 
@@ -90,9 +90,9 @@ Les ID de relations ne sont exportés que du côté **"many"** d'une relation :
 
 Cela signifie que vous pouvez utiliser l'export People pour réimporter et conserver le lien avec Company, mais vous devrez réimporter People après Companies pour recréer les relations.
 
-## Exporter pour des besoins spécifiques
+## Exporter pour des besoins spécifiques {#exporting-for-specific-purposes}
 
-### Pour les sauvegardes
+### Pour les sauvegardes {#for-backups}
 
 1. Créez une vue avec **tous les champs** visibles
 2. Retirez tous les filtres pour inclure tous les enregistrements
@@ -100,13 +100,13 @@ Cela signifie que vous pouvez utiliser l'export People pour réimporter et conse
 4. Stockez les exports dans un emplacement sécurisé
 5. Définissez un rappel récurrent (hebdomadaire/mensuel)
 
-### Pour le reporting externe
+### Pour le reporting externe {#for-external-reporting}
 
 1. N'incluez que les champs nécessaires à l'analyse
 2. Appliquez des filtres pour vous concentrer sur les données pertinentes
 3. Envisagez de trier selon le champ que vous analyserez
 
-### Pour les mises à jour en masse
+### Pour les mises à jour en masse {#for-bulk-updates}
 
 1. Exportez les enregistrements que vous souhaitez mettre à jour
 2. Incluez l'identifiant unique (`email`, `domain` ou `id`)
@@ -114,7 +114,7 @@ Cela signifie que vous pouvez utiliser l'export People pour réimporter et conse
 4. Réimportez pour mettre à jour les enregistrements
    Voir : [Comment mettre à jour des enregistrements existants](/fr/user-guide/data-migration/how-tos/update-existing-records-via-import)
 
-### Pour la migration
+### Pour la migration {#for-migration}
 
 Si vous exportez pour migrer vers un autre système :
 
@@ -122,11 +122,11 @@ Si vous exportez pour migrer vers un autre système :
 2. **Incluez les champs d'ID** — ils aident à maintenir les relations
 3. **Documentez les correspondances de champs** — notez comment les champs Twenty sont mis en correspondance avec votre système cible
 
-## Gestion de grands jeux de données (plus de 20 000 enregistrements)
+## Gestion de grands jeux de données (plus de 20 000 enregistrements) {#handling-large-datasets}
 
 La limite d'export est de 20 000 enregistrements. Pour des jeux de données plus volumineux :
 
-### Option 1 : Exporter par lots
+### Option 1 : Exporter par lots {#option-1-export-in-batches}
 
 1. Ajoutez un filtre (p. ex. des plages de "Created date")
 2. Exportez le premier lot
@@ -140,7 +140,7 @@ La limite d'export est de 20 000 enregistrements. Pour des jeux de données plus
 * Par propriétaire (membre de l'équipe A, membre de l'équipe B...)
 * Par statut (Actif, Inactif...)
 
-### Option 2 : Utiliser l'API
+### Option 2 : Utiliser l'API {#option-2-use-the-api}
 
 L'API n'a pas de limite d'enregistrements :
 
@@ -150,9 +150,9 @@ L'API n'a pas de limite d'enregistrements :
 
 Voir : [Documentation de l'API](/fr/developers/extend/api)
 
-## Conseils et bonnes pratiques
+## Conseils et bonnes pratiques {#tips-and-best-practices}
 
-### Créez des vues d'export
+### Créez des vues d'export {#create-export-views}
 
 Enregistrez des vues configurées spécifiquement pour les exports :
 
@@ -160,7 +160,7 @@ Enregistrez des vues configurées spécifiquement pour les exports :
 2. Cliquez sur **View options** → **Save as new view**
 3. Nommez-la "Export - [Purpose]"
 
-### Sécurisez vos exports
+### Sécurisez vos exports {#secure-your-exports}
 
 Les fichiers exportés peuvent contenir des données sensibles :
 
@@ -168,7 +168,7 @@ Les fichiers exportés peuvent contenir des données sensibles :
 * Supprimez les anciens exports lorsqu'ils ne sont plus nécessaires
 * Soyez prudent lors du partage des fichiers d'export
 
-### À vérifier avant l'export
+### À vérifier avant l'export {#check-before-exporting}
 
 <Check>Les colonnes appropriées sont visibles</Check>
 <Check>Les filtres sont correctement définis (ou supprimés pour un export complet)</Check>
@@ -202,7 +202,7 @@ Les fichiers exportés peuvent contenir des données sensibles :
   </Accordion>
 </AccordionGroup>
 
-## Prochaines étapes
+## Prochaines étapes {#next-steps}
 
 * [Comment mettre à jour des enregistrements existants](/fr/user-guide/data-migration/how-tos/update-existing-records-via-import) — modifiez et réimportez votre export
 * [Comment importer des données via l'API](/fr/user-guide/data-migration/how-tos/import-data-via-api) — pour de grands jeux de données

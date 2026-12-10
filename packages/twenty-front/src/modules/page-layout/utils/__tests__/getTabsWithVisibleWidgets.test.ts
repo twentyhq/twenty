@@ -2,7 +2,9 @@ import { EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT } from '@/condition
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { buildWidgetVisibilityContext } from '@/page-layout/utils/buildWidgetVisibilityContext';
 import { getTabsWithVisibleWidgets } from '@/page-layout/utils/getTabsWithVisibleWidgets';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
+  FeatureFlagKey,
   PageLayoutTabLayoutMode,
   WidgetConfigurationType,
   WidgetType,
@@ -468,6 +470,87 @@ describe('getTabsWithVisibleWidgets', () => {
 
       expect(result).toHaveLength(1);
       expect(result[0].id).toBe('always');
+    });
+  });
+
+  describe('with a tab rule', () => {
+    const buildContext = ({
+      isWidgetConditionalAvailabilityEnabled,
+      isMobile,
+    }: {
+      isWidgetConditionalAvailabilityEnabled: boolean;
+      isMobile: boolean;
+    }) =>
+      buildWidgetVisibilityContext({
+        currentUserContext: {
+          ...EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
+          featureFlags: {
+            [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]:
+              isWidgetConditionalAvailabilityEnabled,
+          },
+        },
+        isMobile,
+        isInSidePanel: false,
+      });
+
+    const tabs = [
+      {
+        ...createMockTab('mobile-only', [createMockWidget('widget-1')]),
+        conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
+      },
+      createMockTab('always', [createMockWidget('widget-2')]),
+    ];
+
+    it('should drop a tab whose rule does not match', () => {
+      const result = getTabsWithVisibleWidgets({
+        tabs,
+        isEditMode: false,
+        context: buildContext({
+          isWidgetConditionalAvailabilityEnabled: true,
+          isMobile: false,
+        }),
+      });
+
+      expect(result.map((tab) => tab.id)).toEqual(['always']);
+    });
+
+    it('should keep a tab whose rule matches', () => {
+      const result = getTabsWithVisibleWidgets({
+        tabs,
+        isEditMode: false,
+        context: buildContext({
+          isWidgetConditionalAvailabilityEnabled: true,
+          isMobile: true,
+        }),
+      });
+
+      expect(result.map((tab) => tab.id)).toEqual(['mobile-only', 'always']);
+    });
+
+    it('should ignore the tab rule when the feature flag is off', () => {
+      const result = getTabsWithVisibleWidgets({
+        tabs,
+        isEditMode: false,
+        context: buildContext({
+          isWidgetConditionalAvailabilityEnabled: false,
+          isMobile: false,
+        }),
+      });
+
+      expect(result.map((tab) => tab.id)).toEqual(['mobile-only', 'always']);
+    });
+
+    it('should show a tab hidden by its rule in edit mode', () => {
+      const result = getTabsWithVisibleWidgets({
+        tabs,
+        isEditMode: true,
+        context: buildContext({
+          isWidgetConditionalAvailabilityEnabled: true,
+          isMobile: false,
+        }),
+      });
+
+      expect(result.map((tab) => tab.id)).toEqual(['mobile-only', 'always']);
     });
   });
 });

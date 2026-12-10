@@ -38,6 +38,8 @@ export const optimisticallyApplyDeleteActionOnAllFlatEntityMaps = ({
     case 'pageLayout':
     case 'pageLayoutWidget':
     case 'pageLayoutTab':
+    case 'pageLayoutFilter':
+    case 'pageLayoutFilterBinding':
     case 'commandMenuItem':
     case 'frontComponent':
     case 'navigationMenuItem':

@@ -66,6 +66,7 @@ export const updateOnePageLayoutWithTabsAndWidgetsQueryFactory = ({
       type: input.type,
       objectMetadataId: input.objectMetadataId,
       tabs: input.tabs,
+      filters: input.filters,
     },
   },
 });

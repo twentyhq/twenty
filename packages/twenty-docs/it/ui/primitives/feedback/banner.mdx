@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import BannerReference from '/snippets/ui/generated/feedback/banner.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Banner` dispone il contenuto fornito dal chiamante, un nodo `icon` facoltativo e un nodo `action` facoltativo. `status` descrive il significato del feedback: `neutral`, `info`, `success`, `warning` o `error`. `variant` seleziona l'aspetto `solid` o `soft`. Un valore `color` esplicito sostituisce la palette dello stato senza modificarne il significato.
 
@@ -16,7 +16,7 @@ I valori predefiniti sono `status="info"` e `variant="solid"`. Le palette di sta
 
 <StoryEmbed storyId="ui-feedback-banner--display" title="Esempio di banner" height={130} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Banner } from 'twenty-ui/primitives/feedback';
@@ -28,7 +28,7 @@ export const SyncBanner = () => (
 );
 ```
 
-## Azioni e aspetto
+## Azioni e aspetto {#actions-and-appearance}
 
 <StoryEmbed storyId="ui-feedback-banner--catalog" title="Palette e varianti del banner di feedback" height={560} />
 
@@ -72,7 +72,7 @@ export const SyncResult = () => (
 
 Lo stato non assegna automaticamente `role`, `aria-live` o annunci. Sceglili nel chiamante quando gli aggiornamenti devono essere annunciati. Fornisci nomi accessibili per i controlli e contrassegna i nodi delle icone decorative con `aria-hidden`. Il chiamante gestisce la visibilità e la chiusura.
 
-## Chiusura
+## Chiusura {#dismissal}
 
 Passa `onDismiss` per visualizzare un controllo di chiusura ghost da 24 px all'estremità logica in linea. Il controllo eredita il colore del banner e ha `type="button"`. Per impostazione predefinita, `closeLabel` è `Close`; fornisci testo localizzato nella tua applicazione. Una spaziatura in linea equilibrata mantiene il contenuto centrato e le azioni ben distanti dal controllo.
 
@@ -98,7 +98,7 @@ export const DismissibleSyncBanner = () => {
 
 <StoryEmbed storyId="ui-feedback-banner--dismissible" title="Banner chiudibile" height={160} />
 
-## Migrazione
+## Migrazione {#migration}
 
 Sostituisci `variant="primary"` con `variant="solid"` e `variant="secondary"` con `variant="soft"`. Sostituisci `color="danger"` con `status="error"`, oppure con `color="red"` quando deve cambiare solo la palette. I banner informativi blu possono usare `status="info"`.
 

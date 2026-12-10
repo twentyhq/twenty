@@ -1,13 +1,13 @@
-import { getToolName, isToolUIPart } from 'ai';
+import { isToolUIPart } from 'ai';
 import {
   type ExtendedUIMessage,
   type ExtendedUIMessagePart,
-  PROPOSE_TOOL_CALL_TOOL_NAME,
   type ProposeToolCallToolResult,
   type ProposedToolCall,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
+import { isQueuedToolCallPart } from '@/ai-chat/tool-calls/utils/isQueuedToolCallPart';
 import { parsePendingToolCall } from '@/ai-chat/tool-calls/utils/parsePendingToolCall';
 
 type AiChatPendingToolCallApproval = {
@@ -27,20 +27,14 @@ const parsePendingToolCallApproval = (
     };
   }
 
-  if (
-    !isToolUIPart(part) ||
-    getToolName(part) !== PROPOSE_TOOL_CALL_TOOL_NAME
-  ) {
+  if (!isToolUIPart(part) || !isQueuedToolCallPart(part)) {
     return null;
   }
 
-  const result = (
-    part.output as { result?: ProposeToolCallToolResult } | undefined
-  )?.result;
+  const { proposal } = (part.output as { result: ProposeToolCallToolResult })
+    .result;
 
-  return result?.status === 'queued'
-    ? { toolCallId: part.toolCallId, proposal: result.proposal }
-    : null;
+  return { toolCallId: part.toolCallId, proposal };
 };
 
 export const getPendingAiChatToolCallApprovals = (

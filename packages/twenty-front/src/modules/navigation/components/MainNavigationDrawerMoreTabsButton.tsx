@@ -1,9 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
+import { useCallback, useState } from 'react';
+import {
+  getLoudestInboxAttentionLevel,
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconChevronUp, IconPlus, IconSettings } from 'twenty-ui/icon';
 
-import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
 import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
@@ -11,6 +16,7 @@ import { isNavigationMenuTabDraggingState } from '@/navigation-menu-item/common/
 import { MainNavigationDrawerMoreTabsMenuItem } from '@/navigation/components/MainNavigationDrawerMoreTabsMenuItem';
 import { MainNavigationDrawerMoreTabsOpenEffect } from '@/navigation/components/MainNavigationDrawerMoreTabsOpenEffect';
 import { MainNavigationDrawerMoreTabsDropTarget } from '@/navigation/components/MainNavigationDrawerMoreTabsDropTarget';
+import { MainNavigationDrawerRestoreTabOptions } from '@/navigation/components/MainNavigationDrawerRestoreTabOptions';
 import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
 import { NAVIGATION_DRAWER_MORE_TABS_DROPDOWN_ID } from '@/navigation/constants/NavigationDrawerMoreTabsDropdownId';
@@ -34,7 +40,7 @@ type MainNavigationDrawerMoreTabsButtonProps = {
   isExpanded: boolean;
   shouldShowTooltip: boolean;
   isLabelHidden: boolean;
-  getTabAttention: (tabId: string) => InboxChatAttention | null;
+  getTabAttentionLevel: (tabId: string) => InboxAttentionLevel;
 };
 
 export const MainNavigationDrawerMoreTabsButton = ({
@@ -47,7 +53,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
   isExpanded,
   shouldShowTooltip,
   isLabelHidden,
-  getTabAttention,
+  getTabAttentionLevel,
 }: MainNavigationDrawerMoreTabsButtonProps) => {
   const { t } = useLingui();
   const { switchNavigationDrawerTab, switchToNavigationMenuTab } =
@@ -67,21 +73,30 @@ export const MainNavigationDrawerMoreTabsButton = ({
   const isRenamedTabHidden = hiddenTabs.some(
     (tab) => tab.id === navigationMenuItemIdToRename,
   );
+  const [isOpenedToRenameTab, setIsOpenedToRenameTab] = useState(false);
+  const markOpenedToRenameTab = useCallback(
+    () => setIsOpenedToRenameTab(true),
+    [],
+  );
 
   const label = t`More`;
   const hasTabItems = hiddenTabs.length > 0 || isSettingsInMenu;
   const isActive =
     hiddenTabs.some((tab) => tab.id === activeTabId) ||
     (isSettingsInMenu && isSettingsActive);
-  const attention =
-    hiddenTabs
-      .map((tab) => getTabAttention(tab.id))
-      .find((tabAttention) => isDefined(tabAttention)) ?? null;
+  const attentionLevel = getLoudestInboxAttentionLevel(
+    hiddenTabs.map((tab) => getTabAttentionLevel(tab.id)),
+  );
 
   return (
     <DropdownRoot
       dropdownId={NAVIGATION_DRAWER_MORE_TABS_DROPDOWN_ID}
       type="menu"
+      onOpenChange={(open) => {
+        if (!open) {
+          setIsOpenedToRenameTab(false);
+        }
+      }}
       onInteractOutside={(event) => {
         const isTabBarTabPress = isDefined(
           event.target?.closest('[data-navigation-menu-tab-sortable]'),
@@ -98,12 +113,15 @@ export const MainNavigationDrawerMoreTabsButton = ({
       }}
     >
       {isLayoutCustomizationModeEnabled && isRenamedTabHidden && (
-        <MainNavigationDrawerMoreTabsOpenEffect />
+        <MainNavigationDrawerMoreTabsOpenEffect
+          onOpen={markOpenedToRenameTab}
+        />
       )}
       <MainNavigationDrawerMoreTabsDropTarget>
         <Dropdown.Trigger
           render={
             <MainNavigationDrawerTab
+              data-navigation-drawer-tab-key="more"
               Icon={IconChevronUp}
               label={label}
               isActive={isActive}
@@ -114,9 +132,9 @@ export const MainNavigationDrawerMoreTabsButton = ({
               isLabelHidden={isLabelHidden}
               onClick={() => {}}
               iconAccessory={
-                isDefined(attention) && (
+                attentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
                   <StyledNavigationDrawerAttentionDot
-                    data-attention={attention}
+                    data-attention-level={attentionLevel}
                     aria-hidden="true"
                   />
                 )
@@ -129,6 +147,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
         side="top"
         align="start"
         width={GenericDropdownContentWidth.Medium}
+        initialFocus={isOpenedToRenameTab ? false : undefined}
         aria-label={t`More tabs`}
       >
         {isAddTabInMenu && (
@@ -141,6 +160,7 @@ export const MainNavigationDrawerMoreTabsButton = ({
               >
                 {t`Add tab`}
               </Dropdown.OptionItem>
+              <MainNavigationDrawerRestoreTabOptions />
             </Dropdown.Section>
             {hasTabItems && <Dropdown.Separator />}
           </>

@@ -52,6 +52,9 @@ describe('linkedinSyncHistoryHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    mocks.kvStore.set('linkedin-settings:connection-id', {
+      importPolicy: 'ALL',
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'connection-id',

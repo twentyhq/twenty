@@ -42,7 +42,7 @@ Apply that reference when selecting the right Twenty MCP workspace, querying rec
 
 Before the final answer for retrieved workspace records:
 
-- If the tool output includes `recordReferences`, the first record-name column or record heading MUST link each display name back to Twenty.
-- Build links as `{workspaceOrigin}/object/{objectNameSingular}/{recordId}` using the selected workspace origin and the returned `recordReferences`.
+- If the tool output includes record `id`s, the first record-name column or record heading MUST link each display name back to Twenty.
+- Build links as `{workspaceOrigin}/object/{objectNameSingular}/{recordId}` using the selected workspace origin, the record's `id` and its singular object name.
 - If the workspace origin is not known, resolve it from the selected MCP server URL when possible. If it still cannot be resolved, state that direct record links need the workspace URL instead of inventing a host.
-- Never show unlinked record names in a record table when `recordReferences` and the workspace origin are available.
+- Never show unlinked record names in a record table when record `id`s and the workspace origin are available.

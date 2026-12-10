@@ -5,19 +5,19 @@ description: Crea percorsi paralleli e logica condizionale nei tuoi flussi di la
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 I rami ti consentono di suddividere il tuo workflow in più percorsi che possono essere eseguiti simultaneamente o in modo condizionale in base ai tuoi dati.
 
 <img src="/images/user-guide/workflows/branches.png" style={{width:'100%'}} />
 
-## Come funzionano i rami
+## Come funzionano i rami {#how-branches-work}
 
 Quando crei più connessioni da un singolo nodo, ogni percorso diventa un ramo. Per impostazione predefinita, **tutti i rami vengono eseguiti in parallelo**—non si attendono a vicenda.
 
-## Creazione dei rami
+## Creazione dei rami {#creating-branches}
 
-### Aggiungi un nuovo ramo
+### Aggiungi un nuovo ramo {#add-a-new-branch}
 
 1. **Fai clic con il tasto destro sull'area di lavoro principale** del workflow (non su un nodo esistente)
 2. Clicca su **Aggiungi nodo**
@@ -29,11 +29,11 @@ Quando crei più connessioni da un singolo nodo, ogni percorso diventa un ramo. 
 Ogni ramo è indipendente. L'aggiunta di un ramo non influisce sugli altri percorsi esistenti da quel nodo.
 </Note>
 
-### Layout visivo
+### Layout visivo {#visual-layout}
 
 I rami appaiono come percorsi paralleli nell'editor del workflow. Puoi trascinare i nodi per riorganizzare il layout visivo senza influire sull'esecuzione.
 
-## Rami If/Else
+## Rami If/Else {#if/else-branches}
 
 Per percorsi mutuamente esclusivi, in cui vuoi che venga eseguito esattamente un ramo e non più di uno, aggiungi un'azione **If/else** invece di suddividere manualmente l'area di lavoro.
 
@@ -45,7 +45,7 @@ Per percorsi mutuamente esclusivi, in cui vuoi che venga eseguito esattamente un
 
 **Come funziona**: le condizioni vengono valutate in ordine, dall'alto verso il basso. Il workflow prosegue lungo il primo ramo la cui condizione corrisponde; tutti gli altri rami vengono ignorati.
 
-## Rami condizionali (manuali, con filtro)
+## Rami condizionali (manuali, con filtro) {#conditional-branches-manual-with-filter}
 
 If/else copre la maggior parte dei casi, ma puoi anche creare manualmente lo stesso schema: poiché tutti i rami creati manualmente vengono eseguiti per impostazione predefinita, usa i nodi **Filter** per controllare quali percorsi vengono effettivamente eseguiti:
 
@@ -62,7 +62,7 @@ If/else copre la maggior parte dei casi, ma puoi anche creare manualmente lo ste
 
 Solo i rami in cui la condizione del filtro è soddisfatta continueranno l'esecuzione.
 
-## Unione dei rami
+## Unione dei rami {#merging-branches}
 
 **I rami non si uniscono automaticamente.** Ogni ramo viene eseguito in modo indipendente fino a quando non termina. Hai la massima flessibilità su come gestirlo:
 
@@ -76,7 +76,7 @@ Solo i rami in cui la condizione del filtro è soddisfatta continueranno l'esecu
 Sebbene tu possa usare un nodo [Delay](/it/user-guide/workflows/capabilities/workflow-actions#delay) per mettere in pausa l'esecuzione, al momento non è configurabile per attendere "fino a quando termina un altro ramo".
 </Note>
 
-## Correlati
+## Correlati {#related}
 
 * [Come usare i rami nei workflow](/it/user-guide/workflows/capabilities/use-branches-in-workflows) - Guida passo passo
 * [Azioni del workflow](/it/user-guide/workflows/capabilities/workflow-actions) - Azioni disponibili, incluso Filtro

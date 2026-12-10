@@ -29,6 +29,5 @@ export default defineField({
   universalSettings: {
     relationType: RelationType.MANY_TO_ONE,
     onDelete: OnDeleteAction.SET_NULL,
-    joinColumnName: 'templateId',
   },
 });

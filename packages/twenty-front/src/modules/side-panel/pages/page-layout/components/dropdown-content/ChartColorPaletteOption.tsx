@@ -1,11 +1,9 @@
 import { CHART_SETTINGS_PALETTE_COLOR_GROUP_COUNT } from '@/side-panel/pages/page-layout/constants/ChartSettingsPaletteColorGroupCount';
-import { createGraphColorRegistry } from '@/page-layout/widgets/graph/utils/createGraphColorRegistry';
-import { getColorSchemeByIndex } from '@/page-layout/widgets/graph/utils/getColorSchemeByIndex';
 import { styled } from '@linaria/react';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
+import { useChartColors } from 'twenty-ui/utilities';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { getMainColorNameFromPaletteColorName } from 'twenty-ui/utilities';
-import { useTheme, themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
 const StyledColorSamplesContainer = styled.div`
@@ -16,31 +14,14 @@ const StyledColorSamplesContainer = styled.div`
 
 export const ChartColorPaletteOption = () => {
   const { t } = useLingui();
-  const theme = useTheme();
-  const colorRegistry = createGraphColorRegistry(theme.color);
-
-  const paletteColors = Array.from(
-    { length: CHART_SETTINGS_PALETTE_COLOR_GROUP_COUNT },
-    (_, index) => {
-      const colorScheme = getColorSchemeByIndex(colorRegistry, index);
-
-      return {
-        colorName: colorScheme.name,
-        color: colorScheme.solid,
-      };
-    },
-  );
+  const paletteColors = useChartColors({
+    count: CHART_SETTINGS_PALETTE_COLOR_GROUP_COUNT,
+  });
 
   const colorSamples = (
     <StyledColorSamplesContainer>
-      {paletteColors.map((paletteColor) => (
-        <ColorSample
-          key={paletteColor.colorName}
-          colorName={getMainColorNameFromPaletteColorName(
-            paletteColor.colorName,
-          )}
-          color={paletteColor.color}
-        />
+      {paletteColors.map(({ colorName, value }) => (
+        <ColorSample key={colorName} colorName={colorName} color={value} />
       ))}
     </StyledColorSamplesContainer>
   );

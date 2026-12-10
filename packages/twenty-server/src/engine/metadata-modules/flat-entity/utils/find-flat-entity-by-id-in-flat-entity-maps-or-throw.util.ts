@@ -11,7 +11,10 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 export type FindFlatEntityByIdInFlatEntityMapsOrThrowArgs<
   T extends SyncableFlatEntity,
 > = {
-  flatEntityMaps: FlatEntityMaps<T>;
+  flatEntityMaps: Pick<
+    FlatEntityMaps<T>,
+    'byUniversalIdentifier' | 'universalIdentifierById'
+  >;
   flatEntityId: string;
 };
 export const findFlatEntityByIdInFlatEntityMapsOrThrow = <

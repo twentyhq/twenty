@@ -3,13 +3,13 @@ title: Diğer CRM'lerden Taşınma
 description: Verilerinizi herhangi bir CRM'den Twenty'ye taşımak için adım adım kılavuz.
 ---
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Bu kılavuz, verilerinizi herhangi bir CRM'den Twenty'ye taşıma sürecinde size yol gösterir. Süreç, verilerinizi denetlemeyi, Twenty çalışma alanınızı hazırlamayı, mevcut sisteminizden dışa aktarmayı ve Twenty'ye içe aktarmayı içerir.
 
 <Note>Görünümler, iş akışları ve izinler geçişten sonra manuel olarak yeniden oluşturulmalıdır. Bu yapılandırma çalışması için zaman planlayın.</Note>
 
-## Adım 1: Mevcut Verilerinizi Denetleyin
+## Adım 1: Mevcut Verilerinizi Denetleyin {#step-1-audit-your-current-data}
 
 Geçiş, yeni bir başlangıç için bir fırsattır. Gereksiz karmaşayı taşımayın.
 
@@ -27,7 +27,7 @@ Geçiş, yeni bir başlangıç için bir fırsattır. Gereksiz karmaşayı taş�
 * Test verileri
 * Kullanılmayan özel alanlar
 
-## Adım 2: Veri Modelinizi Eşleyin
+## Adım 2: Veri Modelinizi Eşleyin {#step-2-map-your-data-model}
 
 Mevcut CRM'iniz ile Twenty arasında bir eşleme belgesi oluşturun:
 
@@ -47,11 +47,11 @@ Mevcut CRM'iniz ile Twenty arasında bir eşleme belgesi oluşturun:
 
 <Note>İçe aktarma sırasında bu eşleme belgesini elinizin altında bulundurun—sütunları eşlerken ona başvuracaksınız.</Note>
 
-## Adım 3: Twenty Çalışma Alanınızı Kurun
+## Adım 3: Twenty Çalışma Alanınızı Kurun {#step-3-set-up-your-twenty-workspace}
 
 Verileri içe aktarmadan önce Twenty çalışma alanınızı hazırlayın:
 
-### Özel Nesneler ve Alanlar Oluşturun
+### Özel Nesneler ve Alanlar Oluşturun {#create-custom-objects-and-fields}
 
 1. **Ayarlar → Veri Modeli** bölümüne gidin
 2. Gereksinim duyduğunuz özel nesneleri oluşturun
@@ -64,7 +64,7 @@ Verileri içe aktarmadan önce Twenty çalışma alanınızı hazırlayın:
 CSV içe aktarma alanları değil, kayıtları oluşturur. İçe aktarmadan önce tüm özel alanları Ayarlar → Veri Modeli içinde oluşturun.
 </Warning>
 
-### Ekibinizi Davet Edin
+### Ekibinizi Davet Edin {#invite-your-team}
 
 <Warning>
 **Kullanıcıları verileri içe aktarmadan ÖNCE davet edin.**
@@ -77,7 +77,7 @@ Verileriniz kullanıcı referansları içeriyorsa (Hesap Sahibi, Atanan vb.), bu
 3. **Herkesin davetini kabul etmesini bekleyin**
 4. Tüm kullanıcıların Üyeler listenizde göründüğünü doğrulayın
 
-## Adım 4: Mevcut CRM'inizden Dışa Aktarın
+## Adım 4: Mevcut CRM'inizden Dışa Aktarın {#step-4-export-from-your-current-crm}
 
 Verilerinizi mevcut CRM'inizden dışa aktarın:
 
@@ -94,17 +94,17 @@ Verilerinizi mevcut CRM'inizden dışa aktarın:
 4. Notlar ve Aktiviteler
 5. Özel nesneler
 
-## Adım 5: Verilerinizi Temizleyin ve Biçimlendirin
+## Adım 5: Verilerinizi Temizleyin ve Biçimlendirin {#step-5-clean-and-format-your-data}
 
 Dışa aktarılan her CSV'yi bir hesap tablosu uygulamasında açın ve Twenty için hazırlayın.
 
-### Yinelenenleri Kaldırın
+### Yinelenenleri Kaldırın {#remove-duplicates}
 
 1. Benzersiz alana göre sıralayın (Kişiler için e-posta, Şirketler için alan adı)
 2. Yinelenen satırları kaldırın veya birleştirin
 3. Twenty'de halihazırda yinelenen olmadığını doğrulayın
 
-### Alanları Doğru Biçimlendirin
+### Alanları Doğru Biçimlendirin {#format-fields-correctly}
 
 | Alan tipi          | Gerekli Biçim                                   |
 | ------------------ | ----------------------------------------------- |
@@ -123,7 +123,7 @@ Dışa aktarılan her CSV'yi bir hesap tablosu uygulamasında açın ve Twenty i
 
 Tüm alan türleri için tam biçimlendirme gereksinimleri için [CSV Dosyalarınızı Nasıl Hazırlarsınız](/tr/user-guide/data-migration/how-tos/prepare-your-csv-files) bölümüne bakın.
 
-### İlişki Sütunları Ekleyin
+### İlişki Sütunları Ekleyin {#add-relation-columns}
 
 Kayıtları bağlamak için (ör. Kişileri Şirketlere), ana kaydın benzersiz tanımlayıcısını içeren bir sütun ekleyin.
 
@@ -137,7 +137,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 Kayıtları bağlamaya ilişkin ayrıntılı talimatlar için [İlişkiler Nasıl İçe Aktarılır](/tr/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) bölümüne bakın.
 
-### Kullanıcı Referanslarını Güncelleyin
+### Kullanıcı Referanslarını Güncelleyin {#update-user-references}
 
 Verileriniz kullanıcı atamaları içeriyorsa (Sahip, Atanan):
 
@@ -146,7 +146,7 @@ Verileriniz kullanıcı atamaları içeriyorsa (Sahip, Atanan):
 
 Tam biçimlendirme kılavuzu için [CSV Dosyalarınızı Nasıl Hazırlarsınız](/tr/user-guide/data-migration/how-tos/prepare-your-csv-files) bölümüne bakın.
 
-## Adım 6: Twenty'ye İçe Aktarın
+## Adım 6: Twenty'ye İçe Aktarın {#step-6-import-to-twenty}
 
 <Warning>
 **İçe Aktarma Sırası Önemlidir!**
@@ -161,7 +161,7 @@ Her zaman şu sırayla içe aktarın:
 Ona referans verebilmeden önce ana kayıt mevcut olmalıdır.
 </Warning>
 
-### Her Nesneyi İçe Aktarın
+### Her Nesneyi İçe Aktarın {#import-each-object}
 
 Her CSV dosyası için, sırayla:
 
@@ -181,7 +181,7 @@ Her CSV dosyası için, sırayla:
 * [Kişiler Nasıl İçe Aktarılır](/tr/user-guide/data-migration/how-tos/import-contacts-via-csv)
 * [İlişkiler Nasıl İçe Aktarılır](/tr/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)
 
-## Adım 7: Büyük Geçişler (50.000+ Kayıt)
+## Adım 7: Büyük Geçişler (50.000+ Kayıt) {#step-7-large-migrations-50000+-records}
 
 Büyük geçişler için:
 
@@ -197,38 +197,38 @@ Büyük geçişler için:
 * Toplu işlemleri destekler (çağrı başına 60 kayda kadar)
 * Bkz.: [API ile Veri Nasıl İçe Aktarılır](/tr/user-guide/data-migration/how-tos/import-data-via-api)
 
-## Adım 8: Geçiş Sonrası Kurulum
+## Adım 8: Geçiş Sonrası Kurulum {#step-8-post-migration-setup}
 
 Verileri içe aktardıktan sonra çalışma alanı yapılandırmanızı tamamlayın:
 
-### Görünümleri Yeniden Oluşturun
+### Görünümleri Yeniden Oluşturun {#recreate-views}
 
 * Kaydedilmiş görünümleri filtreler, sıralamalar ve sütun yapılandırmalarıyla yeniden oluşturun
 * Gereksinim duyduğunuz kanban veya takvim görünümlerini oluşturun
 
-### İş Akışlarını Yeniden Oluşturun
+### İş Akışlarını Yeniden Oluşturun {#recreate-workflows}
 
 * Otomasyonlarınızı **Ayarlar → İş Akışları** içinde yeniden oluşturun
 * En kritik iş akışlarıyla başlayın
 * Kullanmaya başlamadan önce her birini test edin
 
-### Rolleri ve İzinleri Yapılandırın
+### Rolleri ve İzinleri Yapılandırın {#configure-roles-and-permissions}
 
 * Rolleri **Ayarlar → Üyeler → Roller** bölümünde yapılandırın
 * Kullanıcıları uygun rollere atayın
 
-### E-posta ve Takvimi Bağlayın
+### E-posta ve Takvimi Bağlayın {#connect-email-and-calendar}
 
 * Her kullanıcı kendi hesabını **Ayarlar → Hesaplar** bölümünde bağlar
 * Twenty, e-postaları kişi kayıtlarıyla eşzamanlamaya başlayacaktır
 * Bkz. [E-posta ve Takvim](/tr/user-guide/calendar-emails/overview)
 
-### Ekibinizi Eğitin
+### Ekibinizi Eğitin {#train-your-team}
 
 * Yeni arayüzü birlikte gözden geçirin
 * Takıma özgü süreçleri belgelendirin
 
-## Sık Görülen Sorunlar ve Çözümleri
+## Sık Görülen Sorunlar ve Çözümleri {#common-issues-and-solutions}
 
 | Sorun                      | Neden                              | Çözüm                                                                                                    |
 | -------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -240,9 +240,9 @@ Verileri içe aktardıktan sonra çalışma alanı yapılandırmanızı tamamlay
 
 Ayrıntılı sorun giderme adımları için [İçe Aktarma Hataları Nasıl Düzeltilir](/tr/user-guide/data-migration/how-tos/fix-import-errors) bölümüne bakın.
 
-## Taşındıktan Sonra Kontrol Listesi
+## Taşındıktan Sonra Kontrol Listesi {#post-migration-checklist}
 
-### Veri Bütünlüğü
+### Veri Bütünlüğü {#data-integrity}
 
 <Check>Tüm kayıtlar içe aktarıldı (sayıları kaynak sistemle karşılaştırın)</Check>
 <Check>İlişkiler düzgün çalışıyor (Kişiler Şirketlere bağlı)</Check>
@@ -250,19 +250,19 @@ Ayrıntılı sorun giderme adımları için [İçe Aktarma Hataları Nasıl Düz
 <Check>Özel alanlar dolduruldu</Check>
 <Check>Beklenmeyen yinelenen yok</Check>
 
-### Yapılandırma
+### Yapılandırma {#configuration}
 
 <Check>Görünümler yeniden oluşturuldu</Check>
 <Check>İş akışları yeniden oluşturuldu ve test edildi</Check>
 <Check>Roller ve izinler yapılandırıldı</Check>
 <Check>E-posta/takvim eşzamanlaması bağlandı</Check>
 
-### Ekip Hazırlığı
+### Ekip Hazırlığı {#team-readiness}
 
 <Check>Ekibe yeni sistem konusunda eğitim verildi</Check>
 <Check>Eski CRM erişim planı kararlaştırıldı (referans için saklansın mı? Ne zaman devre dışı bırakılacak?)</Check>
 
-## SSS
+## SSS {#faq}
 
 <AccordionGroup>
   <Accordion title="İş akışlarını otomatik olarak taşıyabilir miyim?">
@@ -282,7 +282,7 @@ Ayrıntılı sorun giderme adımları için [İçe Aktarma Hataları Nasıl Düz
   </Accordion>
 </AccordionGroup>
 
-## Yardıma mı ihtiyacınız var?
+## Yardıma mı ihtiyacınız var? {#need-help}
 
 <Tip>
   Geçişiniz için yardıma mı ihtiyacınız var? Verilerinizi, pipeline'larınızı ve kullanıcılarınızı uçtan uca taşımak için [sertifikalı bir Twenty iş ortağı bulun](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-migrate-crm).

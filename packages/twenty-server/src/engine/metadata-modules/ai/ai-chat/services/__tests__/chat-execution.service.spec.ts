@@ -16,7 +16,7 @@ import { AgentActorContextService } from 'src/engine/metadata-modules/ai/ai-agen
 import { AgentTurnService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-turn.service';
 import { AI_CHAT_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-stream-function-id.constant';
 import { AI_CHAT_WORKSPACE_SETUP_STREAM_FUNCTION_ID } from 'src/engine/metadata-modules/ai/ai-chat/constants/ai-chat-workspace-setup-stream-function-id.constant';
-import { CHAT_SYSTEM_PROMPTS } from 'src/engine/metadata-modules/ai/ai-chat/constants/chat-system-prompts.const';
+import { CHAT_SYSTEM_PROMPTS } from 'src/engine/metadata-modules/ai/ai-chat/constants/chat-system-prompts.constant';
 import { AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
 import { AgentChatMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-message-reaction.service';
 import { ChatExecutionService } from 'src/engine/metadata-modules/ai/ai-chat/services/chat-execution.service';
@@ -28,6 +28,7 @@ import {
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { getWorkspaceSetupSystemPrompt } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-workspace-setup-system-prompt.util';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 const USER_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea411';
@@ -37,17 +38,17 @@ const SETUP_THREAD_ID = buildWorkspaceSetupChatThreadId({
 });
 const WORKSPACE_INSTRUCTIONS_TEXT = 'Always answer in bullet points.';
 
-const USER_MESSAGE = {
+const USER_MESSAGE: ExtendedUIMessage = {
   id: 'user-message',
   role: 'user',
   parts: [{ type: 'text', text: 'Hello' }],
-} as ExtendedUIMessage;
-const ASSISTANT_MESSAGE = {
+};
+const ASSISTANT_MESSAGE: ExtendedUIMessage = {
   id: 'assistant-message',
   role: 'assistant',
   parts: [{ type: 'text', text: 'Hi' }],
-} as ExtendedUIMessage;
-const SETUP_COMPLETION_MESSAGE = {
+};
+const SETUP_COMPLETION_MESSAGE: ExtendedUIMessage = {
   id: 'setup-completion-message',
   role: 'assistant',
   parts: [
@@ -59,7 +60,7 @@ const SETUP_COMPLETION_MESSAGE = {
       output: { success: true, message: 'Setup marked as finished.' },
     },
   ],
-} as unknown as ExtendedUIMessage;
+};
 
 const WORKSPACE = {
   id: WORKSPACE_ID,
@@ -139,6 +140,14 @@ const streamChatAndCaptureTurn = async ({
       {
         provide: WorkspaceSchemaCardService,
         useValue: { findQueryableObjects: jest.fn().mockResolvedValue([]) },
+      },
+      {
+        provide: WorkspaceCacheService,
+        useValue: {
+          getOrRecompute: jest
+            .fn()
+            .mockResolvedValue({ flatWorkspaceMemberMaps: { byId: {} } }),
+        },
       },
     ],
   }).compile();
