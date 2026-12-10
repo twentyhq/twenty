@@ -29,18 +29,14 @@ export const unionGrantRolePermissions = (
     ),
   );
 
-  const objectPermissions = [...objectUniversalIdentifiers].map(
-    (objectUniversalIdentifier) => {
+  const objectPermissions = [...objectUniversalIdentifiers]
+    .map((objectUniversalIdentifier) => {
       const objectPermission = {
         objectMetadataUniversalIdentifier: objectUniversalIdentifier,
       } as GrantRoleObjectPermission;
 
       for (const objectPermissionColumn of OBJECT_PERMISSION_COLUMNS) {
         const lookup = { objectUniversalIdentifier, objectPermissionColumn };
-        const isDeclared = [grantPermissions, requestedPermissions].some(
-          (permissions) =>
-            getDeclaredObjectPermission({ ...lookup, permissions }) !== null,
-        );
         const value =
           getEffectiveObjectPermission({
             ...lookup,
@@ -51,19 +47,33 @@ export const unionGrantRolePermissions = (
             permissions: requestedPermissions,
           });
 
+        const switchValue =
+          role[ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]];
+
+        // A grant row equal to the approved switch folds into it, so Approve leaves no redundant row
         objectPermission[objectPermissionColumn] =
-          !isDeclared &&
-          value ===
-            role[
-              ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
-            ]
+          getDeclaredObjectPermission({
+            ...lookup,
+            permissions: requestedPermissions,
+          }) === null && value === switchValue
             ? null
             : value;
       }
 
       return objectPermission;
-    },
-  );
+    })
+    .filter(
+      (objectPermission) =>
+        requestedPermissions.objectPermissions.some(
+          ({ objectMetadataUniversalIdentifier }) =>
+            objectMetadataUniversalIdentifier ===
+            objectPermission.objectMetadataUniversalIdentifier,
+        ) ||
+        OBJECT_PERMISSION_COLUMNS.some(
+          (objectPermissionColumn) =>
+            objectPermission[objectPermissionColumn] !== null,
+        ),
+    );
 
   return {
     role,

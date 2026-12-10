@@ -83,25 +83,28 @@ export const mergeApplicationGrantRolePermissions = ({
         permissions: grantPermissions,
       });
 
+      const isDroppedFromGrant =
+        grantDeclaredValue === true &&
+        isDroppedByApplication(
+          getDeclaredObjectPermission({
+            ...lookup,
+            permissions: previousRequestedPermissions,
+          }) === true,
+          requestedValue,
+        );
+
       // A grant row the previous request didn't name is the admin's, even under a dropped switch
       const grantValue =
-        grantDeclaredValue === null
+        grantDeclaredValue === null || isDroppedFromGrant
           ? role[
               ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn]
             ]
-          : grantDeclaredValue &&
-            !isDroppedByApplication(
-              getDeclaredObjectPermission({
-                ...lookup,
-                permissions: previousRequestedPermissions,
-              }) === true,
-              requestedValue,
-            );
+          : grantDeclaredValue;
 
       const value = grantValue || (isOwnObject && requestedValue);
 
       const isDeclared =
-        grantDeclaredValue !== null ||
+        (grantDeclaredValue !== null && !isDroppedFromGrant) ||
         getDeclaredObjectPermission({
           ...lookup,
           permissions: requestedPermissions,
