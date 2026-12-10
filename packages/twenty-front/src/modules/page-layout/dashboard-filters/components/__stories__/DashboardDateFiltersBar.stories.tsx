@@ -1,6 +1,8 @@
 import { DashboardDateFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersBar';
 import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/dashboardFilterOverridesFamilyState';
 import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
+import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
+import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import {
   makeDraft,
@@ -8,6 +10,7 @@ import {
   makeWidget,
 } from '@/page-layout/testing/pageLayoutDraftFixtures';
 import { type PageLayout } from '@/page-layout/types/PageLayout';
+import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -95,6 +98,14 @@ const SAVED_DAY: SavedValue = {
   value: '2020-01-15',
 };
 
+const VIEWER_OVERRIDES = {
+  'reporting-period': {
+    __typename: 'PageLayoutFilterDefaultValue' as const,
+    operand: ViewFilterOperand.IS_IN_FUTURE,
+    value: '',
+  },
+};
+
 const setSavedValue = (defaultValue: SavedValue) => {
   jotaiStore.set(
     pageLayoutPersistedComponentState.atomFamily({
@@ -141,6 +152,16 @@ const meta: Meta<typeof DashboardDateFiltersBar> = {
     jotaiStore.set(
       dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
       {},
+    );
+    jotaiStore.set(
+      pageLayoutDraftComponentState.atomFamily({ instanceId: PAGE_LAYOUT_ID }),
+      toDraftPageLayout(pageLayout),
+    );
+    jotaiStore.set(
+      isDashboardInEditModeComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      false,
     );
   },
 };
@@ -255,5 +276,41 @@ export const FilterWithoutSavedValueTakesTheHighlightedDay: Story = {
 
     await canvas.findByText(/^: /);
     await canvas.findByRole('button', { name: 'Reset' });
+  },
+};
+
+export const EditorChangesTheSavedDefault: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      VIEWER_OVERRIDES,
+    );
+    jotaiStore.set(
+      isDashboardInEditModeComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      true,
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(': Past');
+    expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
+
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    await userEvent.click(await body.findByText('Is in past'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Is today' }),
+    );
+
+    await canvas.findByText(': Today');
+    expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
+    expect(
+      jotaiStore.get(
+        dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      ),
+    ).toEqual(VIEWER_OVERRIDES);
   },
 };
