@@ -45,6 +45,8 @@ export const fromWorkflowManifestToUniversalFlatCommandMenuItem = ({
       : CommandMenuItemAvailabilityType.GLOBAL,
     conditionalAvailabilityExpression: null,
     conditionalPinnedExpression: null,
+    conditionalAvailability: null,
+    conditionalPinned: null,
     frontComponentUniversalIdentifier: null,
     availabilityObjectMetadataUniversalIdentifier: isRecordSelection
       ? availability.objectUniversalIdentifier

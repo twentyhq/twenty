@@ -140,20 +140,77 @@ const getConnectTarget = (connectArguments) => {
         typeof options.path === 'string'
           ? options.path
           : (options.host ?? 'localhost'),
-      lookup: options.lookup,
+      options,
     };
   }
 
   if (typeof firstArgument === 'string' && !isDigitsOnly(firstArgument)) {
-    return { isSocketPath: true, target: firstArgument, lookup: undefined };
+    return { isSocketPath: true, target: firstArgument, options: undefined };
   }
 
   return {
     isSocketPath: false,
     target: typeof secondArgument === 'string' ? secondArgument : 'localhost',
-    lookup: undefined,
+    options: undefined,
   };
 };
+
+// Reads each address once into a copy, so Node connects to exactly the addresses checked here.
+const checkLookupAddresses = (lookup) =>
+  function (hostname, lookupOptions, callback) {
+    return apply(lookup, this, [
+      hostname,
+      lookupOptions,
+      (error, address, family) => {
+        if (error) {
+          callback(error);
+
+          return;
+        }
+
+        const isAddressList = isArray(address);
+        const entries = isAddressList ? address : [{ address, family }];
+        const checkedEntries = [];
+
+        for (let index = 0; index < entries.length; index++) {
+          const entry = entries[index];
+          const checkedEntry = objectCreate(null);
+
+          defineValue({
+            target: checkedEntry,
+            key: 'address',
+            value: entry?.address,
+          });
+          defineValue({
+            target: checkedEntry,
+            key: 'family',
+            value: entry?.family,
+          });
+
+          if (
+            typeof checkedEntry.address !== 'string' ||
+            !isHostAllowed(checkedEntry.address)
+          ) {
+            callback(buildNotAllowedError(checkedEntry.address));
+
+            return;
+          }
+
+          defineValue({
+            target: checkedEntries,
+            key: index,
+            value: checkedEntry,
+          });
+        }
+
+        if (isAddressList) {
+          callback(null, checkedEntries);
+        } else {
+          callback(null, checkedEntries[0].address, checkedEntries[0].family);
+        }
+      },
+    ]);
+  };
 
 const reportNotAllowed = ({ callback, error }) => {
   if (typeof callback === 'function') {
@@ -237,19 +294,27 @@ const install = () => {
           return apply(getConnect(), this, connectArguments);
         }
 
-        const { isSocketPath, target, lookup } =
+        const { isSocketPath, target, options } =
           getConnectTarget(connectArguments);
 
-        // A custom lookup could resolve an allowed name to any address.
-        const hasCustomLookup =
-          typeof lookup === 'function' && lookup !== guardedLookup;
-
-        if (isSocketPath || hasCustomLookup || !isHostAllowed(target)) {
+        if (isSocketPath || !isHostAllowed(target)) {
           const error = buildNotAllowedError(target);
 
           processNextTick(() => this.destroy(error));
 
           return this;
+        }
+
+        // A custom lookup could resolve an allowed name to any address, so the addresses it returns are checked too.
+        if (
+          typeof options?.lookup === 'function' &&
+          options.lookup !== guardedLookup
+        ) {
+          defineValue({
+            target: options,
+            key: 'lookup',
+            value: checkLookupAddresses(options.lookup),
+          });
         }
 
         return apply(getConnect(), this, connectArguments);
