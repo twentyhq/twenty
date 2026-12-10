@@ -13,6 +13,7 @@ const INBOUND_CALL: AlloCallCompletedEvent = {
   toNumber: '+33112345678',
   toName: 'Acme',
   lengthInMinutes: 5.5,
+  userEmail: null,
 };
 
 const build = (call: Partial<AlloCallCompletedEvent> = {}) =>
