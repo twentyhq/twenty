@@ -119,9 +119,15 @@ export const computeApplicationSchemaScopeFlatEntityIds = ({
         })
           .filter(
             (flatIndexMetadata) =>
-              scopeApplicationIds.includes(flatIndexMetadata.applicationId) ||
-              flatIndexMetadata.applicationId ===
-                flatObjectMetadata.applicationId,
+              (scopeApplicationIds.includes(flatIndexMetadata.applicationId) ||
+                flatIndexMetadata.applicationId ===
+                  flatObjectMetadata.applicationId) &&
+              // An index is owned by whoever created it, not by its fields' owner:
+              // the workspace can make another application's field unique.
+              flatIndexMetadata.flatIndexFieldMetadatas.every(
+                ({ fieldMetadataId }) =>
+                  flatFieldMetadataIds.has(fieldMetadataId),
+              ),
           )
           .map((flatIndexMetadata) => flatIndexMetadata.id);
       })
