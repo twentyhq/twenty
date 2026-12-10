@@ -11,6 +11,13 @@ Calls do not arrive yet: the app does not register its webhook in Allo yet.
 - **Both sides matched**: the other person by phone number, your teammate by email
 - **No duplicates**: a call sent twice updates the same Call, and deleted calls stay deleted
 
+## Connect Allo
+
+1. In Allo, open **Settings → API** and create an API key with the **WEBHOOKS_READ_WRITE** scope (needs an Admin or Manager role in Allo). Allo shows the key only once.
+2. In Twenty, open **Settings → Applications → Allo**, click **Add connection** and paste the key.
+
+Twenty checks the key and names the connection after your Allo team. Connecting only checks the key for now.
+
 ## Not yet
 
 - Registering the webhook in Allo
