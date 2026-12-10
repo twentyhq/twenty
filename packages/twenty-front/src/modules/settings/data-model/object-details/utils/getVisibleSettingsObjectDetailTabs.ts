@@ -45,6 +45,6 @@ export const getVisibleSettingsObjectDetailTabs = ({
 
   return filterSettingsTabs({
     tabs: SETTINGS_OBJECT_DETAIL_PAGE_TABS,
-    isKept: ({ id }) => isShownById[id] === true,
+    isKept: ({ id }) => isShownById[id],
   });
 };
