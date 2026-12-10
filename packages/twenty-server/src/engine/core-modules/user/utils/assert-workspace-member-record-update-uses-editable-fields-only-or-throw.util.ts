@@ -7,6 +7,7 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { WORKSPACE_MEMBER_SETTINGS_UPDATE_ALLOWED_FIELD_NAMES } from 'src/engine/core-modules/user/utils/assert-workspace-member-update-non-custom-fields.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
 
 const WORKSPACE_MEMBER_RECORD_UPDATE_ALLOWED_STANDARD_FIELD_NAMES =
   new Set<string>([
@@ -19,14 +20,13 @@ export const assertWorkspaceMemberRecordUpdateUsesEditableFieldsOnlyOrThrow = ({
   workspaceMemberFlatFieldMetadatas,
 }: {
   update: object;
-  workspaceMemberFlatFieldMetadatas: Pick<
-    FlatFieldMetadata,
-    'name' | 'isCustom'
-  >[];
+  workspaceMemberFlatFieldMetadatas: FlatFieldMetadata[];
 }): void => {
   const standardFieldNames = new Set(
     workspaceMemberFlatFieldMetadatas
-      .filter((flatFieldMetadata) => !flatFieldMetadata.isCustom)
+      .filter((flatFieldMetadata) =>
+        belongsToTwentyStandardApp(flatFieldMetadata),
+      )
       .map((flatFieldMetadata) => flatFieldMetadata.name),
   );
 

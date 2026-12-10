@@ -1,5 +1,24 @@
+import { FieldMetadataType } from 'twenty-shared/types';
+
 import { CommonQueryRunnerException } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { assertWorkspaceMemberRecordUpdateUsesEditableFieldsOnlyOrThrow } from 'src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util';
+import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
+
+const buildWorkspaceMemberFlatFieldMetadata = ({
+  name,
+  applicationUniversalIdentifier,
+}: {
+  name: string;
+  applicationUniversalIdentifier: string;
+}) =>
+  getFlatFieldMetadataMock({
+    name,
+    applicationUniversalIdentifier,
+    universalIdentifier: name,
+    objectMetadataId: 'workspace-member-object-metadata-id',
+    type: FieldMetadataType.TEXT,
+  });
 
 const WORKSPACE_MEMBER_FLAT_FIELD_METADATAS = [
   ...[
@@ -16,9 +35,19 @@ const WORKSPACE_MEMBER_FLAT_FIELD_METADATAS = [
     'userId',
     'userEmail',
     'inboxMessages',
-  ].map((name) => ({ name, isCustom: false })),
-  { name: 'agentMessages', isCustom: true },
-  { name: 'customFavoriteColor', isCustom: true },
+  ].map((name) =>
+    buildWorkspaceMemberFlatFieldMetadata({
+      name,
+      applicationUniversalIdentifier:
+        TWENTY_STANDARD_APPLICATION.universalIdentifier,
+    }),
+  ),
+  ...['agentMessages', 'customFavoriteColor'].map((name) =>
+    buildWorkspaceMemberFlatFieldMetadata({
+      name,
+      applicationUniversalIdentifier: 'workspace-custom-application',
+    }),
+  ),
 ];
 
 const assertUpdate = (update: object) =>
