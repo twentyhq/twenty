@@ -92,7 +92,6 @@ export const SettingsExperienceGeneralTab = () => {
           <FormatPreferencesSettings />
         </Section.Root>
       </SettingsSectionAnchor>
-      {/* Unified into FormatPreferencesSettings */}
     </>
   );
 };
