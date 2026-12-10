@@ -258,11 +258,16 @@ const expectNoDashboardFilterRule = async (canvasElement: HTMLElement) => {
   expect(canvas.queryByText('Reporting period')).toBeNull();
 };
 
-export const HiddenOnChartsWithoutDashboardFilters: Story = {
+export const ConnectedDashboardFilterOnNumberChart: Story = {
   beforeEach: () => {
     initializeDashboardDateFilterStory({ chartType: 'aggregate' });
   },
-  play: ({ canvasElement }) => expectNoDashboardFilterRule(canvasElement),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('Reporting period');
+    await canvas.findByRole('button', { name: 'Connect dashboard filter' });
+  },
 };
 
 export const HiddenWhenDashboardFiltersAreOff: Story = {
