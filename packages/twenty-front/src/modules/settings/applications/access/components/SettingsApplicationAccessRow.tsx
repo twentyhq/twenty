@@ -1,4 +1,4 @@
-import { APPLICATION_ACCESS_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessColumnKeys';
+import { APPLICATION_ACCESS_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessColumns';
 import { APPLICATION_ACCESS_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessTableGridTemplateColumns';
 import { type ApplicationAccessColumn } from '@/settings/applications/access/types/ApplicationAccessColumn';
 import { type ApplicationAccessValues } from '@/settings/applications/access/types/ApplicationAccessValues';
@@ -64,7 +64,9 @@ export const SettingsApplicationAccessRow = ({
       : undefined;
 
   return (
-    <TableRow gridTemplateColumns={APPLICATION_ACCESS_TABLE_GRID_TEMPLATE_COLUMNS}>
+    <TableRow
+      gridTemplateColumns={APPLICATION_ACCESS_TABLE_GRID_TEMPLATE_COLUMNS}
+    >
       <TableCell color={themeCssVariables.font.color.primary}>
         <StyledNameCell>
           {icon}

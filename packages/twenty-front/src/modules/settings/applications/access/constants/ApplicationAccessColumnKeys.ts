@@ -30,7 +30,3 @@ export const APPLICATION_ACCESS_COLUMN_KEYS = {
   ApplicationAccessColumn,
   { role: string; objectPermission: string; requested: string }
 >;
-
-export const APPLICATION_ACCESS_COLUMNS = Object.keys(
-  APPLICATION_ACCESS_COLUMN_KEYS,
-) as ApplicationAccessColumn[];

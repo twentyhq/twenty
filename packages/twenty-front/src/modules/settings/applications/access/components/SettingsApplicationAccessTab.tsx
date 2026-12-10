@@ -3,10 +3,8 @@ import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataI
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsApplicationAccessAddObjectDropdown } from '@/settings/applications/access/components/SettingsApplicationAccessAddObjectDropdown';
 import { SettingsApplicationAccessRow } from '@/settings/applications/access/components/SettingsApplicationAccessRow';
-import {
-  APPLICATION_ACCESS_COLUMN_KEYS,
-  APPLICATION_ACCESS_COLUMNS,
-} from '@/settings/applications/access/constants/ApplicationAccessColumnKeys';
+import { APPLICATION_ACCESS_COLUMN_KEYS } from '@/settings/applications/access/constants/ApplicationAccessColumnKeys';
+import { APPLICATION_ACCESS_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessColumns';
 import { APPLICATION_ACCESS_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessTableGridTemplateColumns';
 import { type ApplicationAccessColumn } from '@/settings/applications/access/types/ApplicationAccessColumn';
 import { type ApplicationAccessValues } from '@/settings/applications/access/types/ApplicationAccessValues';

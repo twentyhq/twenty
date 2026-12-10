@@ -1,7 +1,5 @@
-import {
-  APPLICATION_ACCESS_COLUMN_KEYS,
-  APPLICATION_ACCESS_COLUMNS,
-} from '@/settings/applications/access/constants/ApplicationAccessColumnKeys';
+import { APPLICATION_ACCESS_COLUMN_KEYS } from '@/settings/applications/access/constants/ApplicationAccessColumnKeys';
+import { APPLICATION_ACCESS_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessColumns';
 import { type ApplicationAccessValues } from '@/settings/applications/access/types/ApplicationAccessValues';
 import { type ApplicationGrantRole } from '@/settings/applications/access/types/ApplicationGrantRole';
 import { isDefined } from 'twenty-shared/utils';

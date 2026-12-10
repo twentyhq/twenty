@@ -1,4 +1,4 @@
-import { APPLICATION_ACCESS_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessColumnKeys';
+import { APPLICATION_ACCESS_COLUMNS } from '@/settings/applications/access/constants/ApplicationAccessColumns';
 import { type ApplicationAccessColumn } from '@/settings/applications/access/types/ApplicationAccessColumn';
 import { type ApplicationAccessValues } from '@/settings/applications/access/types/ApplicationAccessValues';
 
