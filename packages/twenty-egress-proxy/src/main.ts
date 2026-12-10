@@ -77,9 +77,28 @@ const server = createEgressProxyServer({
   maxTunnelsPerWorkspace,
 }).listen(port);
 
-process.once('SIGTERM', () => {
-  void drainEgressProxyServer({
+let drained: Promise<void> | undefined;
+
+const drainThenExit = () => {
+  drained ??= drainEgressProxyServer({
     server,
     gracePeriodMs: SHUTDOWN_GRACE_PERIOD_MS,
-  }).then(() => process.exit(0));
+  }).then(() => process.exit());
+};
+
+process.once('SIGTERM', drainThenExit);
+
+// Node advises against resuming after an uncaught error, so open tunnels get the grace period and the process exits.
+process.on('uncaughtException', (error, origin) => {
+  process.exitCode = 1;
+  // Only the code: a message can carry request data.
+  writeLogEvent({
+    event: 'crashed',
+    origin,
+    errorCode:
+      error instanceof Error && 'code' in error && isNonEmptyString(error.code)
+        ? error.code
+        : null,
+  });
+  drainThenExit();
 });
