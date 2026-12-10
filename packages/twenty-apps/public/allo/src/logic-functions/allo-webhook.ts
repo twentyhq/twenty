@@ -7,7 +7,7 @@ export default defineLogicFunction({
   universalIdentifier: ALLO_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'allo-webhook',
   description:
-    'Receives Allo call.completed webhooks, checks their signature and saves each finished call as a Call in Twenty.',
+    'Receives Allo call.completed webhooks, checks their signature and saves each finished call as a Call in Twenty, filed on the people whose phone number matches.',
   timeoutSeconds: 20,
   handler: alloWebhookHandler,
   httpRouteTriggerSettings: {
