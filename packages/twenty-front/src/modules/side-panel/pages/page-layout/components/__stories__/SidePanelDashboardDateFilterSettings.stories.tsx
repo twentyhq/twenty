@@ -1,6 +1,7 @@
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
+import { SidePanelPageLayoutInfo } from '@/side-panel/components/SidePanelPageLayoutInfo';
 import { SidePanelDashboardDateFilterSettings } from '@/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
@@ -26,6 +27,9 @@ const meta: Meta<typeof SidePanelDashboardDateFilterSettings> = {
   decorators: [
     (Story) => (
       <DashboardDateFilterStoryPanel>
+        <SidePanelPageLayoutInfo
+          pageLayoutId={CHART_SETTINGS_STORY_DATA.pageLayoutId}
+        />
         <Story />
       </DashboardDateFilterStoryPanel>
     ),
@@ -61,25 +65,24 @@ export const ConnectedToOneChart: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByRole('textbox', { name: 'Name' })).toHaveValue(
-      'Reporting period',
-    );
+    expect(await canvas.findByText('Dashboard filter')).toBeVisible();
+    expect(canvas.getByText('Reporting period')).toBeVisible();
     await canvas.findByRole('button', {
       name: CHART_SETTINGS_STORY_DATA.widgetId,
     });
   },
 };
 
-export const Rename: Story = {
+export const RenameFromTheHeader: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const nameInput = await canvas.findByRole('textbox', { name: 'Name' });
 
-    await userEvent.clear(nameInput);
-    await userEvent.type(nameInput, 'Closing window');
-    await userEvent.tab();
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    const titleInput = await canvas.findByRole('textbox');
+    await userEvent.clear(titleInput);
+    await userEvent.type(titleInput, 'Closing window{Enter}');
 
-    await waitFor(() => expect(nameInput).toHaveValue('Closing window'));
+    expect(await canvas.findByText('Closing window')).toBeVisible();
     expect(jotaiStore.get(draftState).filters?.[0].label).toBe(
       'Closing window',
     );
@@ -92,15 +95,21 @@ export const Rename: Story = {
 export const EmptyNameKeepsLastName: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const nameInput = await canvas.findByRole('textbox', { name: 'Name' });
 
-    await userEvent.clear(nameInput);
-    await userEvent.tab();
+    await userEvent.click(await canvas.findByText('Reporting period'));
+    const titleInput = await canvas.findByRole('textbox');
+    await userEvent.clear(titleInput);
+    await userEvent.keyboard('{Enter}');
 
-    await waitFor(() => expect(nameInput).toHaveValue('Reporting period'));
+    await waitFor(() =>
+      expect(canvas.queryByRole('textbox')).not.toBeInTheDocument(),
+    );
     expect(jotaiStore.get(draftState).filters?.[0].label).toBe(
       'Reporting period',
     );
+    expect(
+      jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)?.pageTitle,
+    ).toBe('Reporting period');
   },
 };
 

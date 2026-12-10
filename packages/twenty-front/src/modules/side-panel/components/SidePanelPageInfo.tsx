@@ -1,4 +1,3 @@
-import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { SidePanelAskAiInfo } from '@/side-panel/components/SidePanelAskAiInfo';
@@ -18,7 +17,6 @@ type SidePanelPageInfoProps = {
 
 export const SidePanelPageInfo = ({ pageChip }: SidePanelPageInfoProps) => {
   const theme = useTheme();
-  const { t } = useLingui();
 
   if (!isDefined(pageChip)) {
     return null;
@@ -43,10 +41,7 @@ export const SidePanelPageInfo = ({ pageChip }: SidePanelPageInfoProps) => {
 
   const pageLayoutSidePanelTarget = pageChip.page?.pageLayoutSidePanelTarget;
 
-  if (
-    isDefined(pageLayoutSidePanelTarget) &&
-    pageChip.page?.page !== SidePanelPages.DashboardDateFilterSettings
-  ) {
+  if (isDefined(pageLayoutSidePanelTarget)) {
     return (
       <SidePanelPageLayoutInfo
         pageLayoutId={pageLayoutSidePanelTarget.pageLayoutId}
@@ -84,7 +79,6 @@ export const SidePanelPageInfo = ({ pageChip }: SidePanelPageInfoProps) => {
 
   const shouldShowPageIcon = pageChip.page?.page
     ? [
-        SidePanelPages.DashboardDateFilterSettings,
         SidePanelPages.EmailBlockSettings,
         SidePanelPages.EmailPageStyle,
         SidePanelPages.EmailBlockStyle,
@@ -105,11 +99,6 @@ export const SidePanelPageInfo = ({ pageChip }: SidePanelPageInfoProps) => {
         }
         iconColor={theme.font.color.tertiary}
         title={pageChip.text ?? ''}
-        label={
-          pageChip.page.page === SidePanelPages.DashboardDateFilterSettings
-            ? t`Dashboard filter`
-            : undefined
-        }
       />
     );
   }

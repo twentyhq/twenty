@@ -3,7 +3,6 @@ import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashbo
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
-import { DashboardDateFilterNameInput } from '@/side-panel/pages/page-layout/components/DashboardDateFilterNameInput';
 import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants/GraphTypeInformation';
 import { useNavigatePageLayoutSidePanel } from '@/side-panel/pages/page-layout/hooks/useNavigatePageLayoutSidePanel';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
@@ -20,13 +19,6 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-const StyledContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[4]};
-  padding: ${themeCssVariables.spacing[3]};
-`;
-
 const StyledDescription = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
 `;
@@ -35,6 +27,7 @@ const StyledBoundCharts = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[1]};
+  padding: ${themeCssVariables.spacing[3]};
 `;
 
 export const SidePanelDashboardDateFilterSettings = () => {
@@ -102,32 +95,26 @@ export const SidePanelDashboardDateFilterSettings = () => {
   };
 
   return (
-    <StyledContent>
-      <DashboardDateFilterNameInput
-        key={dateFilter.id}
-        filterId={dateFilter.id}
-      />
-      <StyledBoundCharts role="group" aria-label={t`Used by`}>
-        <span>{t`Used by`}</span>
-        {boundChartWidgets.map(({ id, title, tabId, graphType }) => {
-          const GraphTypeIcon = GRAPH_TYPE_INFORMATION[graphType].icon;
+    <StyledBoundCharts role="group" aria-label={t`Used by`}>
+      <span>{t`Used by`}</span>
+      {boundChartWidgets.map(({ id, title, tabId, graphType }) => {
+        const GraphTypeIcon = GRAPH_TYPE_INFORMATION[graphType].icon;
 
-          return (
-            <ListItemButton
-              key={id}
-              startIcon={<GraphTypeIcon />}
-              onClick={() =>
-                handleBoundChartClick({ widgetId: id, tabId, title })
-              }
-            >
-              {title}
-            </ListItemButton>
-          );
-        })}
-        {!isNonEmptyArray(boundChartWidgets) && (
-          <StyledDescription>{t`No connected widgets`}</StyledDescription>
-        )}
-      </StyledBoundCharts>
-    </StyledContent>
+        return (
+          <ListItemButton
+            key={id}
+            startIcon={<GraphTypeIcon />}
+            onClick={() =>
+              handleBoundChartClick({ widgetId: id, tabId, title })
+            }
+          >
+            {title}
+          </ListItemButton>
+        );
+      })}
+      {!isNonEmptyArray(boundChartWidgets) && (
+        <StyledDescription>{t`No connected widgets`}</StyledDescription>
+      )}
+    </StyledBoundCharts>
   );
 };
