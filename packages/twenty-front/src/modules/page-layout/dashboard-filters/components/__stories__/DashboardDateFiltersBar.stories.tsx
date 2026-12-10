@@ -1,4 +1,5 @@
 import { DashboardDateFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersBar';
+import { dashboardDateFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardDateFilterEditingIdComponentState';
 import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/dashboardFilterOverridesFamilyState';
 import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
@@ -11,9 +12,12 @@ import {
 } from '@/page-layout/testing/pageLayoutDraftFixtures';
 import { type PageLayout } from '@/page-layout/types/PageLayout';
 import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
+import { PageLayoutSidePanelTargetProvider } from '@/side-panel/pages/page-layout/components/PageLayoutSidePanelTargetProvider';
+import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { SidePanelPages } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import {
   PageLayoutFilterType,
@@ -131,7 +135,15 @@ const meta: Meta<typeof DashboardDateFiltersBar> = {
         layoutType={PageLayoutType.DASHBOARD}
         store={jotaiStore}
       >
-        <Story />
+        <PageLayoutSidePanelTargetProvider
+          pageLayoutId={PAGE_LAYOUT_ID}
+          targetRecordIdentifier={{
+            id: 'dashboard-record',
+            targetObjectNameSingular: 'dashboard',
+          }}
+        >
+          <Story />
+        </PageLayoutSidePanelTargetProvider>
       </PageLayoutTestWrapper>
     ),
     ComponentDecorator,
@@ -163,6 +175,13 @@ const meta: Meta<typeof DashboardDateFiltersBar> = {
       }),
       false,
     );
+    jotaiStore.set(
+      dashboardDateFilterEditingIdComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      null,
+    );
+    jotaiStore.set(sidePanelNavigationStackState.atom, []);
   },
 };
 
@@ -191,6 +210,7 @@ export const ViewerPicksAnotherOperandThenResets: Story = {
     );
 
     await canvas.findByText(': Today');
+    expect(jotaiStore.get(sidePanelNavigationStackState.atom)).toEqual([]);
     await userEvent.click(await body.findByRole('button', { name: 'Go back' }));
 
     await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
@@ -300,6 +320,21 @@ export const EditorChangesTheSavedDefault: Story = {
     expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
 
     await userEvent.click(await canvas.findByText('Reporting period'));
+    await waitFor(() =>
+      expect(jotaiStore.get(sidePanelNavigationStackState.atom)).toEqual([
+        expect.objectContaining({
+          page: SidePanelPages.DashboardDateFilterSettings,
+          pageTitle: 'Reporting period',
+        }),
+      ]),
+    );
+    expect(
+      jotaiStore.get(
+        dashboardDateFilterEditingIdComponentState.atomFamily({
+          instanceId: PAGE_LAYOUT_ID,
+        }),
+      ),
+    ).toBe('reporting-period');
     await userEvent.click(await body.findByText('Is in past'));
     await userEvent.click(
       await body.findByRole('option', { name: 'Is today' }),

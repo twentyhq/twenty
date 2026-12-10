@@ -44,6 +44,7 @@ import { SidePanelRecordPageFieldsSettings } from '@/side-panel/pages/page-layou
 import { SidePanelPageLayoutDashboardWidgetTypeSelect } from '@/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect';
 import { SidePanelPageLayoutRecordPageWidgetTypeSelect } from '@/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect';
 import { SidePanelPageLayoutTabSettings } from '@/side-panel/pages/page-layout/components/SidePanelPageLayoutTabSettings';
+import { SidePanelDashboardDateFilterSettings } from '@/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings';
 import { SidePanelPageLayoutWidgetSettings } from '@/side-panel/pages/page-layout/components/SidePanelPageLayoutWidgetSettings';
 import { SidePanelMergeRecordPage } from '@/side-panel/pages/record-page/components/SidePanelMergeRecordPage';
 import { SidePanelMergeWithRecordPage } from '@/side-panel/pages/merge-with-record/components/SidePanelMergeWithRecordPage';
@@ -93,6 +94,10 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
     <SidePanelDashboardIframeSettings />,
   ],
   [SidePanelPages.PageLayoutTabSettings, <SidePanelPageLayoutTabSettings />],
+  [
+    SidePanelPages.DashboardDateFilterSettings,
+    <SidePanelDashboardDateFilterSettings />,
+  ],
   [
     SidePanelPages.PageLayoutWidgetSettings,
     <SidePanelPageLayoutWidgetSettings />,
