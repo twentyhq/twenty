@@ -370,11 +370,7 @@ export class AgentRunTurnService {
       const structuredResult = await generateText({
         instructions: STRUCTURED_OUTPUT_SYSTEM_PROMPT,
         model: registeredModel.model,
-        prompt: `Based on the following execution results, generate the structured output according to the schema:
-
-                 Execution Results: ${text}
-
-                 Please generate the structured output based on the execution results and context above.`,
+        prompt: `The agent's written reply:\n\n${text}`,
         output: buildStructuredOutput(agentSchema),
         abortSignal,
         providerOptions: getCallLevelProviderOptions({
