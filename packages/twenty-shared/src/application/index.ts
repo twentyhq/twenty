@@ -385,7 +385,6 @@ export type {
   TimelineActivityTypeEmitManifest,
   TimelineActivityTypeManifest,
 } from './timelineActivityTypeManifestType';
-export type { ToolFrontComponentWithoutApprovalCard } from './toolFrontComponentWithoutApprovalCardType';
 export type { ToolTriggerSettings } from './toolTriggerSettingsType';
 export type { UninstallLogicFunctionApplicationManifest } from './uninstallLogicFunctionApplicationType';
 export type { UsageOperationTypeValue } from './usageOperationTypesType';
@@ -414,7 +413,6 @@ export type {
   FlattenedRowLevelPermissionRuleManifests,
 } from './utils/flattenRowLevelPermissionRuleManifests';
 export { flattenRowLevelPermissionRuleManifests } from './utils/flattenRowLevelPermissionRuleManifests';
-export { formatToolFrontComponentWithoutApprovalCard } from './utils/formatToolFrontComponentWithoutApprovalCard';
 export type { ApplicationManifestRoleViolation } from './utils/getApplicationManifestRoleViolations';
 export {
   getApplicationManifestRoleViolations,
@@ -437,7 +435,6 @@ export { getRecordsPermissionsFromRoleManifest } from './utils/getRecordsPermiss
 export { getRoleManifestGrantsNotCoveredBy } from './utils/getRoleManifestGrantsNotCoveredBy';
 export { getRowLevelPermissionPredicatesFromRoleManifest } from './utils/getRowLevelPermissionPredicatesFromRoleManifest';
 export { getRowLevelRestrictionSignature } from './utils/getRowLevelRestrictionSignature';
-export { getToolFrontComponentsWithoutApprovalCard } from './utils/getToolFrontComponentsWithoutApprovalCard';
 export { hasRunAgentMessageContentOrAttachments } from './utils/hasRunAgentMessageContentOrAttachments';
 export { isConnectionProviderScope } from './utils/isConnectionProviderScope';
 export { isFrontComponentWidgetPageLayoutType } from './utils/isFrontComponentWidgetPageLayoutType';

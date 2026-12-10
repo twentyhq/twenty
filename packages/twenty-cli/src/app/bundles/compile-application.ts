@@ -1,9 +1,4 @@
-import {
-  formatToolFrontComponentWithoutApprovalCard,
-  getToolFrontComponentsWithoutApprovalCard,
-  OUTPUT_DIR,
-  type Manifest,
-} from 'twenty-shared/application';
+import { OUTPUT_DIR, type Manifest } from 'twenty-shared/application';
 
 import {
   type ToolingDiagnostic,
@@ -14,7 +9,6 @@ import {
   type BuiltFileInfo,
 } from '@/app/bundles/build-application';
 import { applyGeneratedCover } from '@/app/bundles/cover/apply-generated-cover';
-import { getFrontComponentToolCallApprovalUsage } from '@/app/bundles/get-front-component-tool-call-approval-usage';
 import { buildAndValidateManifest } from '@/app/manifest/build-and-validate-manifest';
 import { manifestUpdateChecksums } from '@/app/manifest/manifest-update-checksums';
 import { writeManifestToOutput } from '@/app/manifest/manifest-writer';
@@ -126,38 +120,16 @@ export const compileApplication = async ({
     return { ...typecheckResult, diagnostics };
   }
 
-  const frontComponentToolCallApprovalUsage =
-    await getFrontComponentToolCallApprovalUsage({
-      appPath,
-      frontComponentSourcePaths,
-    });
-  const manifestWithChecksums = manifestUpdateChecksums({
-    manifest,
-    builtFileInfos,
-    outputDir,
-    frontComponentSourcePaths,
-    logicFunctionSourcePaths,
-  });
   const updatedManifest = {
-    ...manifestWithChecksums,
-    frontComponents: manifestWithChecksums.frontComponents.map(
-      (frontComponent) => ({
-        ...frontComponent,
-        ...frontComponentToolCallApprovalUsage.get(
-          frontComponent.sourceComponentPath,
-        ),
-      }),
-    ),
+    ...manifestUpdateChecksums({
+      manifest,
+      builtFileInfos,
+      outputDir,
+      frontComponentSourcePaths,
+      logicFunctionSourcePaths,
+    }),
     translations,
   };
-
-  getToolFrontComponentsWithoutApprovalCard({
-    manifest: updatedManifest,
-  }).forEach((violation) =>
-    warn(
-      `${formatToolFrontComponentWithoutApprovalCard(violation)} Publishing the app and installing its package fail until it does.`,
-    ),
-  );
 
   await writeManifestToOutput({
     appPath,

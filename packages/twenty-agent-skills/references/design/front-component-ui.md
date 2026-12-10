@@ -28,7 +28,6 @@ Prefer Twenty UI primitives and shared components for native-looking controls:
 - Use `Heading` and `Text` from `twenty-ui/primitives/typography`, or `Section.Header` from `twenty-ui/components/layout` for a heading with a description or action.
 - Use `Tag`, `Status`, `Chip`, and `Avatar` from `twenty-ui/primitives/data-display` for metadata, state, people, and small summaries.
 - Use `Callout` from `twenty-ui/components/feedback` for explanatory loading, empty, error, and blocked states; use a loader or progress primitive when progress alone is enough.
-- Use `ApprovalCard` from `twenty-ui/components/feedback` for a tool call that waits for approval: `title` for the action, the proposal as children, and the reject and approve `Button`s in `actions`. A tool's front component must render it; follow `../develop-app/front-components.md`.
 - Use individual icons from `twenty-ui/icon`. Follow Twenty's established icon for the product concept before creating custom SVG.
 - Use the host confirmation dialog for confirmation actions. Keep forms inline or in a side panel; follow `../develop-app/front-components.md` for supported overlay APIs.
 

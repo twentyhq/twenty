@@ -9,8 +9,6 @@ export type FrontComponentConfig = Omit<
   | 'builtComponentChecksum'
   | 'componentName'
   | 'usesSdkClient'
-  | 'usesToolCallApproval'
-  | 'usesApprovalCard'
 > & {
   component: FrontComponentType;
 };
