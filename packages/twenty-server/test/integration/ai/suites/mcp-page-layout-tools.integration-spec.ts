@@ -372,13 +372,16 @@ describe('MCP page layout tools (integration)', () => {
 
     try {
       const first = await createTab(10);
-      const hidden = await createTab(20);
+      const hidden = await createTab(25);
       const last = await createTab(30);
       const { workspaceId } = await tabs.findOneByOrFail({ id: hidden });
       await tabs.update(hidden, { isActive: false });
-      await getAppProviderByClassName<WorkspaceCacheService>(
+      const cache = getAppProviderByClassName<WorkspaceCacheService>(
         'WorkspaceCacheService',
-      ).invalidateAndRecompute(workspaceId, ['flatPageLayoutTabMaps']);
+      );
+      await cache.invalidateAndRecompute(workspaceId, [
+        'flatPageLayoutTabMaps',
+      ]);
 
       const before = await readLayoutTabs();
       expect(before.map(({ id }) => id)).toEqual([
@@ -399,26 +402,52 @@ describe('MCP page layout tools (integration)', () => {
 
       expect(await move(pageLayoutTabId, 2)).toMatchObject({
         success: true,
-        result: { id: pageLayoutTabId, position: 30 },
+        result: { id: pageLayoutTabId, position: 2 },
       });
       expect(await readLayoutTabs()).toEqual([before[1], before[2], before[0]]);
-      expect(await tabs.findOneByOrFail({ id: hidden })).toMatchObject({
-        isActive: false,
-        position: 20,
+
+      expect(await move(pageLayoutTabId, 1)).toMatchObject({
+        success: true,
+        result: { id: pageLayoutTabId, position: 1 },
+      });
+      const stored = await tabs.findBy({ pageLayoutId });
+      expect(
+        Object.fromEntries(stored.map(({ id, position }) => [id, position])),
+      ).toEqual({
+        [first]: 10,
+        [pageLayoutTabId]: 20,
+        [hidden]: 25,
+        [last]: 30,
       });
 
-      const results = await Promise.all([move(first, 2), move(last, 2)]);
+      const results = await Promise.all([
+        move(first, 2),
+        move(pageLayoutTabId, 2),
+      ]);
       expect(results).toMatchObject([{ success: true }, { success: true }]);
       const reordered = await readLayoutTabs();
-      expect(reordered[0]).toEqual(before[0]);
+      expect(reordered[0]).toEqual(before[2]);
       expect(reordered.slice(1)).toEqual(
-        expect.arrayContaining([before[1], before[2]]),
+        expect.arrayContaining([before[0], before[1]]),
       );
-      const saved = await tabs.find({
-        where: { pageLayoutId },
-        order: { position: 'ASC' },
+
+      const activeTabs = await tabs.findBy({ pageLayoutId, isActive: true });
+      expect(new Set(activeTabs.map(({ position }) => position)).size).toBe(3);
+
+      await tabs.update([first, last], { position: 10 });
+      await cache.invalidateAndRecompute(workspaceId, [
+        'flatPageLayoutTabMaps',
+      ]);
+      const tied = await readLayoutTabs();
+      expect(await move(pageLayoutTabId, 1)).toMatchObject({
+        success: true,
+        result: { position: 1 },
       });
-      expect(saved.map(({ position }) => position)).toEqual([0, 10, 20, 30]);
+      expect(await readLayoutTabs()).toEqual([tied[0], before[0], tied[1]]);
+      expect(await tabs.findOneByOrFail({ id: hidden })).toMatchObject({
+        isActive: false,
+        position: 25,
+      });
     } finally {
       for (const id of createdIds) {
         await destroyOnePageLayoutTab({ expectToFail: false, input: { id } });

@@ -1,4 +1,4 @@
-import { getPositionBetween } from '@/navigation-menu-item/common/utils/getPositionBetween';
+import { getPositionBetween } from 'twenty-shared/utils';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
 export const getNavigationMenuItemMovedPosition = ({

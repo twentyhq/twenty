@@ -21,7 +21,7 @@ const renderUseMovePageLayoutTab = (tabs: ReturnType<typeof makeTab>[]) => {
     pageLayoutDraftComponentState.atomFamily({
       instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
     }),
-    { ...makeDraft(tabs), isFirstTabPinned: false },
+    makeDraft(tabs),
   );
 
   const { result } = renderHook(() => useMovePageLayoutTab(), {

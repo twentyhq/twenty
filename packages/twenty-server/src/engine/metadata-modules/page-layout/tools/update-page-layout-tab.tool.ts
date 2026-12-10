@@ -1,6 +1,10 @@
 import { t } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
-import { getPageLayoutTabPlacement, isDefined } from 'twenty-shared/utils';
+import {
+  canMovePageLayoutTabToIndex,
+  getPositionBetween,
+  isDefined,
+} from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -8,7 +12,8 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { reconstructFlatPageLayoutWithTabsAndWidgets } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
-import { fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto } from 'src/engine/metadata-modules/page-layout/utils/from-flat-page-layout-with-tabs-and-widgets-to-page-layout-dto.util';
+import { fromFlatPageLayoutTabToPageLayoutTabDto } from 'src/engine/metadata-modules/page-layout-tab/utils/from-flat-page-layout-tab-to-page-layout-tab-dto.util';
+import { fromFlatPageLayoutWidgetToPageLayoutWidgetDto } from 'src/engine/metadata-modules/page-layout-widget/utils/from-flat-page-layout-widget-to-page-layout-widget-dto.util';
 import { PageLayoutUpdateService } from 'src/engine/metadata-modules/page-layout/services/page-layout-update.service';
 import {
   PageLayoutException,
@@ -87,7 +92,9 @@ export class UpdatePageLayoutTabTool extends BaseTool<
         id: tab.id,
         title: tab.title,
         icon: tab.icon,
-        position: tab.position,
+        ...(isDefined(args.input.position) && {
+          position: args.input.position,
+        }),
       },
     };
   }
@@ -107,19 +114,12 @@ export class UpdatePageLayoutTabTool extends BaseTool<
     const tab = findFlatPageLayoutTabByIdOrThrow({ id, flatPageLayoutTabMaps });
 
     return this.cacheLockService.withLock(async () => {
-      const {
-        flatPageLayoutMaps,
-        flatPageLayoutTabMaps,
-        flatPageLayoutWidgetMaps,
-      } = await this.workspaceCacheService.getOrRecompute(
-        workspaceId,
-        [
-          'flatPageLayoutMaps',
-          'flatPageLayoutTabMaps',
-          'flatPageLayoutWidgetMaps',
-        ],
-        { checkFreshness: true },
-      );
+      const { flatPageLayoutMaps, flatPageLayoutTabMaps } =
+        await this.workspaceCacheService.getOrRecompute(
+          workspaceId,
+          ['flatPageLayoutMaps', 'flatPageLayoutTabMaps'],
+          { checkFreshness: true },
+        );
       const layout = findFlatEntityByIdInFlatEntityMaps({
         flatEntityMaps: flatPageLayoutMaps,
         flatEntityId: tab.pageLayoutId,
@@ -133,45 +133,78 @@ export class UpdatePageLayoutTabTool extends BaseTool<
           PageLayoutExceptionCode.PAGE_LAYOUT_NOT_FOUND,
         );
       }
-      const pageLayout = fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
-        reconstructFlatPageLayoutWithTabsAndWidgets({
-          layout,
-          flatPageLayoutTabMaps,
-          flatPageLayoutWidgetMaps,
-        }),
+      const activeTabs = Object.values(
+        flatPageLayoutTabMaps.byUniversalIdentifier,
+      )
+        .filter(isDefined)
+        .filter(
+          (candidate) =>
+            candidate.pageLayoutId === layout.id &&
+            !isDefined(candidate.deletedAt),
+        )
+        .sort((a, b) => a.position - b.position)
+        .map(fromFlatPageLayoutTabToPageLayoutTabDto)
+        .filter((candidate) => candidate.isActive)
+        .sort((a, b) => a.position - b.position);
+      const currentIndex = activeTabs.findIndex(
+        (candidate) => candidate.id === tab.id,
       );
-      const placement = getPageLayoutTabPlacement({
-        pageLayout,
-        tabId: tab.id,
-      });
       if (
-        !isDefined(placement) ||
-        position < placement.minIndex ||
-        position >= placement.tabs.length
+        !canMovePageLayoutTabToIndex({
+          pageLayoutType: layout.type,
+          isFirstTabPinned: layout.isFirstTabPinned,
+          currentIndex,
+          targetIndex: position,
+          activeTabCount: activeTabs.length,
+        })
       ) {
         throw new PageLayoutTabException(
           t`This tab cannot move to the requested position.`,
           PageLayoutTabExceptionCode.INVALID_PAGE_LAYOUT_TAB_DATA,
         );
       }
-      const orderedTabs = [...placement.tabs];
-      orderedTabs.splice(placement.index, 1);
-      orderedTabs.splice(position, 0, placement.tab);
-      const positions = placement.tabs.map((activeTab) => activeTab.position);
-      const hasDuplicatePositions =
-        new Set(positions).size !== positions.length;
-      const tabs = orderedTabs.map((activeTab, index) => ({
-        ...activeTab,
-        ...(activeTab.id === tab.id && updateData),
-        position: hasDuplicatePositions ? index : positions[index],
-        widgets: (activeTab.widgets ?? [])
-          .filter((widget) => widget.isActive)
-          .map((widget) => ({
-            ...widget,
-            objectMetadataId: widget.objectMetadataId ?? null,
-            position: widget.position ?? undefined,
-          })),
-      }));
+
+      if (currentIndex === position) {
+        return isDefined(updateData.title) || updateData.icon !== undefined
+          ? this.pageLayoutTabService.update({ id, workspaceId, updateData })
+          : activeTabs[currentIndex];
+      }
+
+      const otherTabs = activeTabs.filter(
+        (candidate) => candidate.id !== tab.id,
+      );
+      const previous = otherTabs[position - 1]?.position;
+      const next = otherTabs[position]?.position;
+      const sortPosition = getPositionBetween(previous, next);
+
+      if (
+        Number.isFinite(sortPosition) &&
+        (!isDefined(previous) || previous < sortPosition) &&
+        (!isDefined(next) || sortPosition < next)
+      ) {
+        return this.pageLayoutTabService.update({
+          id,
+          workspaceId,
+          updateData: { ...updateData, position: sortPosition },
+        });
+      }
+
+      // Tied or consecutive float values leave no sortable position between these tabs.
+      otherTabs.splice(position, 0, activeTabs[currentIndex]);
+      const { flatPageLayoutWidgetMaps } =
+        await this.workspaceCacheService.getOrRecompute(
+          workspaceId,
+          ['flatPageLayoutWidgetMaps'],
+          { checkFreshness: true },
+        );
+      const { tabs } = reconstructFlatPageLayoutWithTabsAndWidgets({
+        layout,
+        flatPageLayoutTabMaps,
+        flatPageLayoutWidgetMaps,
+      });
+      const widgetsByTabId = new Map(
+        tabs.map(({ id, widgets }) => [id, widgets]),
+      );
       await this.pageLayoutUpdateService.updatePageLayoutWithTabs({
         workspaceId,
         id: layout.id,
@@ -179,10 +212,22 @@ export class UpdatePageLayoutTabTool extends BaseTool<
           name: layout.name,
           type: layout.type,
           objectMetadataId: layout.objectMetadataId,
-          tabs,
+          tabs: otherTabs.map((activeTab, index) => ({
+            ...activeTab,
+            ...(activeTab.id === tab.id && updateData),
+            position: index,
+            widgets: (widgetsByTabId.get(activeTab.id) ?? [])
+              .map(fromFlatPageLayoutWidgetToPageLayoutWidgetDto)
+              .filter((widget) => widget.isActive)
+              .map((widget) => ({
+                ...widget,
+                objectMetadataId: widget.objectMetadataId ?? null,
+                position: widget.position ?? undefined,
+              })),
+          })),
         },
       });
-      return tabs[position];
+      return { ...activeTabs[currentIndex], ...updateData };
     }, `page-layout-tab-positions:${workspaceId}:${tab.pageLayoutId}`);
   }
 }

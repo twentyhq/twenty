@@ -10,6 +10,7 @@ import { pageLayoutTabSettingsOpenTabIdComponentState } from '@/page-layout/stat
 import { getIsFirstTabPinned } from '@/page-layout/utils/getIsFirstTabPinned';
 import { getIsSingleWidgetTab } from '@/page-layout/utils/getIsSingleWidgetTab';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
+import { sortTabsByPosition } from '@/page-layout/utils/sortTabsByPosition';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { RegularTabSettingsContent } from '@/side-panel/pages/page-layout/components/RegularTabSettingsContent';
 import { SingleWidgetTabSettingsContent } from '@/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent';
@@ -20,7 +21,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useNavigate } from 'react-router-dom';
-import { getPageLayoutTabPlacement, isDefined } from 'twenty-shared/utils';
+import { canMovePageLayoutTabToIndex, isDefined } from 'twenty-shared/utils';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 
 type SidePanelPageLayoutTabSettingsContentProps = {
@@ -78,25 +79,36 @@ export const SidePanelPageLayoutTabSettingsContent = ({
     return null;
   }
 
-  const placement = getPageLayoutTabPlacement({
-    pageLayout: {
-      ...pageLayoutDraft,
-      isFirstTabPinned: getIsFirstTabPinned(pageLayoutDraft),
-    },
-    tabId: pageLayoutTabSettingsOpenTabId,
-  });
-
-  if (!isDefined(placement)) {
+  // Deleted tabs are only deactivated in the draft, so placement must follow the active ones
+  const tabsSorted = sortTabsByPosition(
+    pageLayoutDraft.tabs.filter((draftTab) => draftTab.isActive),
+  );
+  const currentIndex = tabsSorted.findIndex(
+    (tabItem) => tabItem.id === pageLayoutTabSettingsOpenTabId,
+  );
+  if (currentIndex < 0) {
     return null;
   }
-
-  const { tab, isPinned: canUnpin, hasOtherTabs: canDelete } = placement;
-  const canMoveLeft = isDefined(placement.left);
-  const canMoveRight = isDefined(placement.right);
+  const tab = tabsSorted[currentIndex];
+  const isRecordPage = pageLayoutDraft.type === PageLayoutType.RECORD_PAGE;
+  const isFirstTabPinned = getIsFirstTabPinned(pageLayoutDraft);
+  const hasPinnedTab =
+    isRecordPage && tabsSorted.length > 1 && isFirstTabPinned;
+  const canMoveToIndex = (targetIndex: number) =>
+    canMovePageLayoutTabToIndex({
+      pageLayoutType: pageLayoutDraft.type,
+      isFirstTabPinned,
+      activeTabCount: tabsSorted.length,
+      currentIndex,
+      targetIndex,
+    });
+  const canMoveLeft = canMoveToIndex(currentIndex - 1);
+  const canMoveRight = canMoveToIndex(currentIndex + 1);
+  const canDelete = tabsSorted.length > 1;
+  const isAlreadyPinned = hasPinnedTab && currentIndex === 0;
   const canSetAsPinned =
-    pageLayoutDraft.type === PageLayoutType.RECORD_PAGE &&
-    canDelete &&
-    !canUnpin;
+    isRecordPage && !isAlreadyPinned && tabsSorted.length > 1;
+  const canUnpin = isAlreadyPinned;
 
   const isResetToDefaultDisabled =
     !isNonEmptyString(tab.applicationId) ||
