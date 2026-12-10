@@ -28,12 +28,12 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
     expect(context.existingFields).toHaveLength(company.fields.length);
   });
 
-  it('should pass on only non-empty label and icon updates', () => {
+  it('should pass on only the fields the update sets', () => {
     const onUpdate = jest.fn();
 
     buildIntegration(onUpdate).onUpdate({
       label: 'Renewal date',
-      icon: '',
+      icon: null,
     });
 
     expect(onUpdate).toHaveBeenCalledWith({ label: 'Renewal date' });

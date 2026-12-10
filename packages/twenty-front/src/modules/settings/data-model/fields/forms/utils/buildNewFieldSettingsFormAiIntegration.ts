@@ -1,9 +1,11 @@
 import { t } from '@lingui/core/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { type SettingsFormAiForm } from 'twenty-shared/ai';
+import { doNotTranslate } from 'twenty-shared/i18n';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
+import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import {
   type FieldMetadataType,
   SettingsFormAiFormType,
@@ -33,7 +35,15 @@ export const buildNewFieldSettingsFormAiIntegration = ({
   formType: SettingsFormAiFormType.FIELD,
   examplePrompt: t`What should this field hold?`,
   editableFields: [
-    { name: 'label', label: t`Name`, type: 'TEXT', isNullable: false },
+    {
+      name: 'label',
+      label: t`Name`,
+      description: doNotTranslate(
+        `At most ${FIELD_NAME_MAXIMUM_LENGTH} characters.`,
+      ),
+      type: 'TEXT',
+      isNullable: false,
+    },
     { name: 'icon', label: t`Icon`, type: 'ICON', isNullable: false },
   ],
   values: {
@@ -55,7 +65,7 @@ export const buildNewFieldSettingsFormAiIntegration = ({
   },
   onUpdate: (update) =>
     onUpdate({
-      ...(isNonEmptyString(update.label) && { label: update.label }),
-      ...(isNonEmptyString(update.icon) && { icon: update.icon }),
+      ...(isDefined(update.label) && { label: update.label }),
+      ...(isDefined(update.icon) && { icon: update.icon }),
     }),
 });

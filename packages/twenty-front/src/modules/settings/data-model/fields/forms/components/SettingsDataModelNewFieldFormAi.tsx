@@ -1,9 +1,12 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
+import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
+import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import {
   buildNewFieldSettingsFormAiIntegration,
   type NewFieldSettingsFormAiValues,
@@ -27,14 +30,18 @@ export const SettingsDataModelNewFieldFormAi = ({
   const { control, setValue, formState } =
     useFormContext<SettingsDataModelNewFieldFormAiFormValues>();
   const [label, icon] = useWatch({ control, name: ['label', 'icon'] });
-  const labelErrorMessage = formState.errors.label?.message;
+  const labelErrorMessage = getErrorMessageFromError(
+    formState.errors.label?.message,
+  );
 
   const handleUpdate = (update: Partial<NewFieldSettingsFormAiValues>) => {
     if (isDefined(update.label)) {
-      setValue('name', computeMetadataNameFromLabel(update.label), {
+      const label = update.label.slice(0, FIELD_NAME_MAXIMUM_LENGTH);
+
+      setValue('name', computeMetadataNameFromLabel(label), {
         shouldDirty: true,
       });
-      setValue('label', update.label, {
+      setValue('label', label, {
         shouldDirty: true,
         shouldValidate: true,
       });
@@ -54,7 +61,7 @@ export const SettingsDataModelNewFieldFormAi = ({
         objectMetadataItem,
         fieldType,
         values: { label, icon },
-        validationErrors: isDefined(labelErrorMessage)
+        validationErrors: isNonEmptyString(labelErrorMessage)
           ? [{ field: 'label', message: labelErrorMessage }]
           : [],
         onUpdate: handleUpdate,
