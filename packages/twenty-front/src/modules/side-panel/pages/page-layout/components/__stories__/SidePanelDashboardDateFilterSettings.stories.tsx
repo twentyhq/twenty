@@ -1,9 +1,12 @@
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
+import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
+import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { SidePanelDashboardDateFilterSettings } from '@/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
+import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -98,5 +101,48 @@ export const EmptyNameKeepsLastName: Story = {
     expect(jotaiStore.get(draftState).filters?.[0].label).toBe(
       'Reporting period',
     );
+  },
+};
+
+export const OpenChartOnAnotherTab: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const activeTabIdState = activeTabIdComponentState.atomFamily({
+      instanceId: getTabListInstanceIdFromPageLayoutAndRecord({
+        pageLayoutId: CHART_SETTINGS_STORY_DATA.pageLayoutId,
+        layoutType: jotaiStore.get(draftState).type,
+        targetRecordIdentifier: {
+          id: 'dashboard-date-filter-story-record',
+          targetObjectNameSingular: 'opportunity',
+        },
+      }),
+    });
+    jotaiStore.set(activeTabIdState, 'another-tab');
+    jotaiStore.set(
+      pageLayoutEditingWidgetIdComponentState.atomFamily({
+        instanceId: CHART_SETTINGS_STORY_DATA.pageLayoutId,
+      }),
+      null,
+    );
+
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: CHART_SETTINGS_STORY_DATA.widgetId,
+      }),
+    );
+
+    expect(jotaiStore.get(activeTabIdState)).toBe(
+      CHART_SETTINGS_STORY_DATA.tabId,
+    );
+    expect(
+      jotaiStore.get(
+        pageLayoutEditingWidgetIdComponentState.atomFamily({
+          instanceId: CHART_SETTINGS_STORY_DATA.pageLayoutId,
+        }),
+      ),
+    ).toBe(CHART_SETTINGS_STORY_DATA.widgetId);
+    expect(jotaiStore.get(sidePanelNavigationStackState.atom)).toEqual([
+      expect.objectContaining({ page: SidePanelPages.DashboardChartSettings }),
+    ]);
   },
 };

@@ -9,7 +9,7 @@ export const getChartWidgetsBoundToDashboardDateFilter = ({
   tabs,
 }: {
   dateFilter: Pick<PageLayoutFilter, 'bindings'>;
-  tabs: (Pick<PageLayoutTab, 'isActive'> & {
+  tabs: (Pick<PageLayoutTab, 'id' | 'isActive'> & {
     widgets: Pick<
       PageLayoutWidget,
       'id' | 'title' | 'isActive' | 'configuration'
@@ -22,18 +22,24 @@ export const getChartWidgetsBoundToDashboardDateFilter = ({
 
   return tabs
     .filter(({ isActive }) => isActive)
-    .flatMap(({ widgets }) => widgets)
-    .flatMap(({ id, title, isActive, configuration }) => {
-      if (
-        !isActive ||
-        !boundWidgetIds.has(id) ||
-        !isWidgetConfigurationOfTypeGraph(configuration)
-      ) {
-        return [];
-      }
+    .flatMap(({ id: tabId, widgets }) =>
+      widgets.flatMap(({ id, title, isActive, configuration }) => {
+        if (
+          !isActive ||
+          !boundWidgetIds.has(id) ||
+          !isWidgetConfigurationOfTypeGraph(configuration)
+        ) {
+          return [];
+        }
 
-      return [
-        { id, title, graphType: getCurrentGraphTypeFromConfig(configuration) },
-      ];
-    });
+        return [
+          {
+            id,
+            title,
+            tabId,
+            graphType: getCurrentGraphTypeFromConfig(configuration),
+          },
+        ];
+      }),
+    );
 };
