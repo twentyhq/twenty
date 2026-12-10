@@ -17,6 +17,7 @@ describe('SettingsAdvancedSections', () => {
       cancel: jest.fn(),
       finished: Promise.resolve(),
     })) as unknown as Element['animate'];
+    Element.prototype.getAnimations = jest.fn(() => []);
   });
 
   it('names the hidden sections and shows none of them', () => {

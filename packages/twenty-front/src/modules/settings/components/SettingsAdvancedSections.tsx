@@ -1,13 +1,13 @@
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useReducedMotion } from 'framer-motion';
 import { type ReactNode, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { IconChevronDown } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { useHintWidthAnimation } from '@/settings/hooks/useHintWidthAnimation';
 import { holdElementInViewport } from '@/settings/utils/holdElementInViewport';
 
 type SettingsAdvancedSectionsProps = {
@@ -165,52 +165,22 @@ export const SettingsAdvancedSections = ({
 }: SettingsAdvancedSectionsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const prefersReducedMotion = useReducedMotion() === true;
   const [isToggledOpen, setIsToggledOpen] = useState(false);
-  const [isHintSettled, setIsHintSettled] = useState(true);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const hintTrackRef = useRef<HTMLSpanElement>(null);
-  const hintRef = useRef<HTMLSpanElement>(null);
-  const hintAnimationRef = useRef<Animation | null>(null);
+  const { hintTrackRef, hintRef, isHintSettled, animateHintWidth } =
+    useHintWidthAnimation({
+      durationInMs: theme.animation.duration.normal * 1000,
+      easing: MOTION_EASING,
+    });
 
   const isOpen = isToggledOpen || hasError;
 
   const hiddenLabelCount = sectionLabels.length - VISIBLE_HINT_LABEL_COUNT;
   const hint = sectionLabels.slice(0, VISIBLE_HINT_LABEL_COUNT).join(', ');
 
-  const animateHintWidth = (nextIsOpen: boolean) => {
-    const hintTrack = hintTrackRef.current;
-    const hint = hintRef.current;
-
-    if (!isDefined(hintTrack) || !isDefined(hint)) {
-      return;
-    }
-
-    hintAnimationRef.current?.cancel();
-
-    const hintAnimation = hintTrack.animate(
-      [
-        { width: `${hintTrack.getBoundingClientRect().width}px` },
-        { width: `${nextIsOpen ? 0 : hint.scrollWidth}px` },
-      ],
-      {
-        duration: theme.animation.duration.normal * 1000,
-        easing: MOTION_EASING,
-      },
-    );
-
-    hintAnimationRef.current = hintAnimation;
-    hintAnimation.finished
-      .then(() => setIsHintSettled(true))
-      .catch(() => undefined);
-  };
-
   const handleOpenChange = (nextIsOpen: boolean) => {
-    setIsHintSettled(prefersReducedMotion);
-    if (!prefersReducedMotion) {
-      animateHintWidth(nextIsOpen);
-    }
+    animateHintWidth(nextIsOpen);
 
     if (isDefined(triggerRef.current)) {
       holdElementInViewport({

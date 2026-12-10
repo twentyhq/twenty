@@ -1,6 +1,6 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { computeMetadataNamesFromLabels } from '@/object-metadata/utils/computeMetadataNamesFromLabels';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
+import { useFillObjectNamesFromLabels } from '@/settings/data-model/objects/forms/hooks/useFillObjectNamesFromLabels';
 import { OBJECT_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/ObjectNameMaximumLength';
 import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-model/validation-schemas/settingsDataModelObjectAboutFormSchema';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
@@ -37,26 +37,11 @@ export const SettingsDataModelObjectApiNamesForm = ({
 }: SettingsDataModelObjectApiNamesFormProps) => {
   const theme = useTheme();
   const { t } = useLingui();
-  const { control, watch, setValue } =
+  const { fillObjectNamesFromLabels } = useFillObjectNamesFromLabels();
+  const { control, watch } =
     useFormContext<SettingsDataModelObjectAboutFormValues>();
 
   const isLabelSyncedWithName = watch('isLabelSyncedWithName') ?? true;
-
-  const fillNamesFromLabels = () => {
-    const { nameSingular, namePlural } = computeMetadataNamesFromLabels(
-      watch('labelSingular'),
-      watch('labelPlural'),
-    );
-
-    setValue('nameSingular', nameSingular, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-    setValue('namePlural', namePlural, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-  };
 
   return (
     <>
@@ -76,7 +61,10 @@ export const SettingsDataModelObjectApiNamesForm = ({
                 onChange={(value) => {
                   onChange(value);
                   if (value) {
-                    fillNamesFromLabels();
+                    fillObjectNamesFromLabels(
+                      watch('labelSingular'),
+                      watch('labelPlural'),
+                    );
                   }
                   onNewDirtyField?.();
                 }}

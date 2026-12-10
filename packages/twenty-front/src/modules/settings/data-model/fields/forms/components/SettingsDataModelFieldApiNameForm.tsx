@@ -7,7 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
-import { type SettingsDataModelFieldIconLabelFormValues } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
+import { type SettingsDataModelFieldIconLabelFormValues } from '@/settings/data-model/types/SettingsDataModelFieldIconLabelFormValues';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { IconInfoCircle, IconRefresh } from 'twenty-ui/icon';

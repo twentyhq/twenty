@@ -2,6 +2,7 @@ import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMeta
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
+import { useFillObjectNamesFromLabels } from '@/settings/data-model/objects/forms/hooks/useFillObjectNamesFromLabels';
 import { OBJECT_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/ObjectNameMaximumLength';
 import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-model/validation-schemas/settingsDataModelObjectAboutFormSchema';
 import { IconPicker } from '@/ui/input/components/IconPicker';
@@ -18,7 +19,6 @@ import { IconLink } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
-import { computeMetadataNamesFromLabels } from '@/object-metadata/utils/computeMetadataNamesFromLabels';
 
 type SettingsDataModelObjectAboutFormProps = {
   disableEdition?: boolean;
@@ -65,6 +65,7 @@ export const SettingsDataModelObjectAboutForm = ({
   const { t } = useLingui();
   const navigateSettings = useNavigateSettings();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
+  const { fillObjectNamesFromLabels } = useFillObjectNamesFromLabels();
 
   const isLabelSyncedWithName = watch('isLabelSyncedWithName') ?? true;
   const labelSingular = watch('labelSingular');
@@ -95,27 +96,8 @@ export const SettingsDataModelObjectAboutForm = ({
       shouldValidate: true,
     });
     if (isLabelSyncedWithName) {
-      fillNamesFromLabels(labelSingular, labelPluralFromSingularLabel);
+      fillObjectNamesFromLabels(labelSingular, labelPluralFromSingularLabel);
     }
-  };
-
-  const fillNamesFromLabels = (
-    currentLabelSingular: string,
-    currentLabelPlural: string,
-  ) => {
-    const { nameSingular, namePlural } = computeMetadataNamesFromLabels(
-      currentLabelSingular,
-      currentLabelPlural,
-    );
-
-    setValue('nameSingular', nameSingular, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-    setValue('namePlural', namePlural, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
   };
 
   const hasApiSettings =
@@ -211,7 +193,7 @@ export const SettingsDataModelObjectAboutForm = ({
               onChange={(value) => {
                 onChange(capitalize(value));
                 if (isLabelSyncedWithName) {
-                  fillNamesFromLabels(labelSingular, capitalize(value));
+                  fillObjectNamesFromLabels(labelSingular, capitalize(value));
                 }
               }}
               onBlur={() => onNewDirtyField?.()}

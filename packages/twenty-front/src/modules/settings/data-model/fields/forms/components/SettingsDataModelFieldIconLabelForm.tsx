@@ -1,9 +1,9 @@
 import { styled } from '@linaria/react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { type z } from 'zod';
 
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { type SettingsDataModelFieldIconLabelFormValues } from '@/settings/data-model/types/SettingsDataModelFieldIconLabelFormValues';
 import { fieldMetadataItemSchema } from '@/object-metadata/validation-schemas/fieldMetadataItemSchema';
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
 import { IconPicker } from '@/ui/input/components/IconPicker';
@@ -31,10 +31,6 @@ export const settingsDataModelFieldIconLabelFormSchema = (
         .partial(),
     );
 };
-
-export type SettingsDataModelFieldIconLabelFormValues = z.infer<
-  ReturnType<typeof settingsDataModelFieldIconLabelFormSchema>
->;
 
 const StyledInputsContainer = styled.div`
   display: flex;
