@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TabButtonReference from '/snippets/ui/generated/components/navigation/tab-button.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Usa `TabButton` per i link di percorso e le azioni, ad esempio l'aggiunta di una scheda o l'apertura di un menu di overflow. Condivide l'aspetto di [Tabs](/it/ui/primitives/navigation/tabs) e usa [Button](/it/ui/primitives/input/button) per l'interazione.
 
 <StoryEmbed storyId="ui-components-tabbutton--display" title="Esempio di TabButton" height={120} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { TabButton } from 'twenty-ui/components/navigation';
@@ -27,13 +27,13 @@ export const GeneralAction = ({ onOpen }: { onOpen: () => void }) => (
 );
 ```
 
-## Stato e semantica
+## Stato e semantica {#state-and-semantics}
 
 L'applicazione fornisce `active` dalla route corrente o dallo stato del menu. Questa proprietà evidenzia il controllo. Imposta `aria-current="page"` sul link del percorso corrente. I link di percorso e le azioni adiacenti mantengono la semantica di link o pulsante, senza ruolo di scheda, `aria-selected` o relazione con il pannello.
 
 Usa `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, `Tabs.Panel` e l'opzionale `Tabs.Indicator` per passare da un pannello di contenuti correlati all'altro. Mantieni i controlli di route e azione al di fuori di `Tabs.List`.
 
-## Navigazione
+## Navigazione {#navigation}
 
 Imposta `href` per eseguire il rendering di un link nativo. La route corrente gestisce il proprio aspetto `active` e il valore `aria-current`.
 
@@ -74,7 +74,7 @@ export const ComposedBillingLink = () => (
 
 Un valore esplicito di `nativeButton` controlla il contratto di interazione anche quando `href` è presente. Abbinalo all'elemento effettivamente sottoposto a rendering. I link disabilitati mantengono il ruolo di link e bloccano l'attivazione.
 
-## Azioni
+## Azioni {#actions}
 
 Senza `href`, il controllo renderizza un pulsante nativo con `type="button"`. Attributi nativi, ref, stili, nomi delle classi e gestori di eventi vengono inoltrati. `render` accetta un elemento o una funzione che riceve i props e lo stato di Button. I ref puntano al pulsante o all'anchor effettivamente sottoposto a rendering, inclusi i ref forniti su un elemento composto.
 

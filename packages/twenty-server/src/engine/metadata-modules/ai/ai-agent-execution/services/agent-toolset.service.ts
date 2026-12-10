@@ -10,6 +10,7 @@ import {
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
+import { MAX_INLINE_LEARN_TOOLS_OUTPUT_BYTES } from 'src/engine/core-modules/tool-provider/constants/max-inline-learn-tools-output-bytes.constant';
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { buildRecordToolSurface } from 'src/engine/core-modules/tool-provider/utils/build-record-tool-surface.util';
 import { createExecuteToolTool } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
@@ -55,6 +56,12 @@ export type AgentRegistryAccess =
       explicitObjectGrants: ExplicitObjectGrants;
       categories: readonly ToolCategory[];
       isToolOffered: (tool: ToolIndexEntry) => boolean;
+    }
+  | {
+      type: 'allowlisted';
+      toolContext: ToolContext;
+      toolCategories: readonly ToolCategory[];
+      toolNames: readonly string[];
     }
   | { type: 'none' };
 
@@ -245,6 +252,17 @@ export class AgentToolsetService {
           },
         };
       }
+      case 'allowlisted':
+        return {
+          directTools: await this.toolRegistry.getToolsByName(
+            [...registryAccess.toolNames],
+            toolContext,
+            { categories: [...registryAccess.toolCategories] },
+          ),
+          metaTools: {},
+          toolCatalog: [],
+          replacedRecordToolNames: NO_TOOL_NAMES,
+        };
     }
   }
 
@@ -273,7 +291,10 @@ export class AgentToolsetService {
         [LEARN_TOOLS_TOOL_NAME]: createLearnToolsTool(
           this.toolRegistry,
           toolContext,
-          { isToolAllowed: isLearnableToolAllowed, spillLargeOutput: true },
+          {
+            isToolAllowed: isLearnableToolAllowed,
+            maxInlineOutputBytes: MAX_INLINE_LEARN_TOOLS_OUTPUT_BYTES,
+          },
         ),
         [EXECUTE_TOOL_TOOL_NAME]: createExecuteToolTool(
           this.toolRegistry,

@@ -7,11 +7,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
-## Übersicht
+## Übersicht {#overview}
 
 Dieser Workflow wird jedes Mal ausgelöst, wenn eine neue E-Mail eingeht, und aktualisiert ein benutzerdefiniertes Feld im Personendatensatz mit der Gesamtanzahl der E-Mails dieses Absenders.
 
-## Voraussetzungen
+## Voraussetzungen {#prerequisites}
 
 Erstellen Sie vor der Einrichtung dieses Workflows ein benutzerdefiniertes Feld am Objekt **People**:
 
@@ -19,11 +19,11 @@ Erstellen Sie vor der Einrichtung dieses Workflows ein benutzerdefiniertes Feld 
 2. Fügen Sie ein neues Feld vom Typ **Number** hinzu
 3. Nennen Sie es etwa "Anzahl der von dieser Person empfangenen E-Mails"
 
-## Schritt-für-Schritt-Einrichtung
+## Schritt-für-Schritt-Einrichtung {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="Video-Demonstration" />
 
-### Schritt 1: Trigger konfigurieren
+### Schritt 1: Trigger konfigurieren {#step-1-configure-the-trigger}
 
 1. Gehen Sie zu **Workflows** und erstellen Sie einen neuen Workflow
 2. Wählen Sie **Record is Created** als Auslöser
@@ -33,14 +33,14 @@ Erstellen Sie vor der Einrichtung dieses Workflows ein benutzerdefiniertes Feld 
 Ein Message Participant ist eine Kombination aus einer Nachrichten-ID und einer Personen-ID und erzeugt einen eindeutigen Datensatz pro Nachricht. Dies ist einfacher nachzuverfolgen als die Nachrichten direkt, da wir auf das Feld `handle` zugreifen können, das die E-Mail-Adresse des Absenders (oder Empfängers) enthält.
 </Note>
 
-### Schritt 2: Nach Rolle filtern
+### Schritt 2: Nach Rolle filtern {#step-2-filter-on-role}
 
 1. Fügen Sie eine **Filter**-Aktion hinzu
 2. Legen Sie die Bedingung fest: **Role** ist gleich **FROM**
 
 So stellen Sie sicher, dass Sie nur Nachrichten zählen, die von dieser Person gesendet wurden, nicht Nachrichten, die an sie gesendet wurden.
 
-### Schritt 3: Alle Message Participants mit demselben Handle suchen
+### Schritt 3: Alle Message Participants mit demselben Handle suchen {#step-3-search-all-message-participants-with-same-handle}
 
 1. Fügen Sie eine **Datensätze suchen**-Aktion hinzu
 2. Wählen Sie **Message Participants** als Objekt
@@ -53,7 +53,7 @@ Dadurch werden alle Nachrichten von dieser E-Mail-Adresse gefunden, um die Gesam
 Die Aktion Datensätze suchen ist auf die Rückgabe von maximal 200 Datensätzen beschränkt. Da Sie jedoch nur den Wert `totalCount` verwenden (nicht die einzelnen Datensätze), liefert dieser Schritt die Gesamtanzahl der von dieser Person gesendeten E-Mails.
 </Note>
 
-### Schritt 4: Den Personendatensatz mit einer Create or Update Record-Aktion aktualisieren
+### Schritt 4: Den Personendatensatz mit einer Create or Update Record-Aktion aktualisieren {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. Fügen Sie eine **Create or Update Record**-Aktion hinzu
 2. Wählen Sie **People** als Objekt
@@ -62,7 +62,7 @@ Die Aktion Datensätze suchen ist auf die Rückgabe von maximal 200 Datensätzen
 
 Der Wert `totalCount` aus der Aktion Datensätze suchen steht für die Gesamtanzahl der von dieser Person empfangenen E-Mails.
 
-## Verwandt
+## Verwandt {#related}
 
 * [Workflow-Aktionen](/de/user-guide/workflows/capabilities/workflow-actions)
 * [Benutzerdefinierte Felder erstellen](/de/user-guide/data-model/how-tos/customize-your-data-model)

@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AlertDialogReference from '/snippets/ui/generated/surfaces/alert-dialog.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați `AlertDialog` pentru o decizie care întrerupe fluxul de lucru curent, cum ar fi confirmarea ștergerii. Oferă semantica `alertdialog`, gestionarea focalizării și confirmare sau anulare explicită.
 
@@ -16,9 +16,9 @@ Această componentă primitivă este destinată interfețelor Twenty UI autonome
 
 <StoryEmbed storyId="ui-surfaces-alertdialog--display" title="Exemplu AlertDialog" height={440} />
 
-## Utilizare
+## Utilizare {#usage}
 
-### Stare necontrolată
+### Stare necontrolată {#uncontrolled-state}
 
 Utilizați `defaultOpen` pentru a seta vizibilitatea inițială. Dialogul gestionează modificările ulterioare prin declanșatorul său, controalele de închidere și interacțiunile de anulare.
 
@@ -60,7 +60,7 @@ export const DeleteConfirmation = ({ onDelete }: DeleteConfirmationProps) => (
 
 `defaultOpen` are implicit valoarea `false`, deci poate fi omis. Acest exemplu utilizează un callback de confirmare sincron și se închide după rularea acțiunii.
 
-## Anatomie
+## Anatomie {#anatomy}
 
 Păstrați părțile asociate în `AlertDialog.Root` sau conectați declanșatoarele detașate printr-un handle. Compuneți separat portalul, fundalul, viewportul și fereastra pop-up.
 
@@ -97,7 +97,7 @@ Setați `container` și `keepMounted` pe `Portal`, atributele de fundal pe `Back
 
 Acțiunea de confirmare este conținut al aplicației, nu o parte exportată. Utilizați `Close` cu un gestionar sincron sau un `Button` cu stare de deschidere controlată pentru confirmarea asincronă.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Transmiteți `open` și actualizați-l cu `onOpenChange` pentru a gestiona vizibilitatea aceluiași dialog în starea React. Callbackul primește valoarea booleană solicitată și detaliile evenimentului upstream, inclusiv `reason`, `event` și `cancel()`. Apelați `eventDetails.cancel()` pentru a respinge o modificare solicitată. `onOpenChangeComplete` se execută după finalizarea tranzițiilor de deschidere sau închidere.
 
@@ -144,7 +144,7 @@ export const DeleteConfirmation = ({ onDelete }: DeleteConfirmationProps) => {
 
 Pentru confirmarea asincronă, utilizați un `Button` cu handlerul acțiunii în loc de `AlertDialog.Close`. Mențineți `open` la valoarea true cât timp acțiunea este în așteptare, apelați `setOpen(false)` după ce reușește și afișați o eroare în dialog dacă eșuează.
 
-## Compuneți cu butoane
+## Compuneți cu butoane {#compose-with-buttons}
 
 Utilizați `render` pentru a oferi declanșatorului și controalelor de închidere stilul de buton Twenty UI. Părțile casetei de dialog furnizează butoanelor gestionarele de interacțiune și referințele lor.
 
@@ -186,13 +186,13 @@ export const DeleteConfirmation = ({ onDelete }: DeleteConfirmationProps) => (
 
 Păstrați fiecare acțiune ca un singur control interactiv. Dacă încapsulați `Button` în propriul component, [transmiteți mai departe proprietățile și referința furnizate](/ro/ui/primitives/overview#custom-components).
 
-## Declanșatoare detașate și acțiuni imperative
+## Declanșatoare detașate și acțiuni imperative {#detached-triggers-and-imperative-actions}
 
 Creați o dată un handle cu `AlertDialog.createHandle\<Payload>()` și transmiteți-l către `handle` pe `Root` și pe fiecare `Trigger` detașat. `payload` tipizat al unui declanșator este disponibil pentru funcția de randare copil a rădăcinii. Un handle acceptă și `open(triggerId)`, `openWithPayload(payload)`, `close()` și getterul `isOpen` cât timp rădăcina sa este montată. Transmiteți un ID de declanșator corespunzător către `open` sau `null` pentru a deschide fără un declanșator. Apelați metode imperative din handlere de evenimente sau efecte.
 
 `Root.actionsRef` expune `close()` și `unmount()`. Pentru o animație de închidere controlată extern, apelați `eventDetails.preventUnmountOnClose()` în `onOpenChange`, apoi apelați `actionsRef.current?.unmount()` după finalizarea animației. Părțile stilizate obișnuite își gestionează propriile tranziții fără aceste acțiuni imperative.
 
-## Dimensionare și portaluri
+## Dimensionare și portaluri {#sizing-and-portals}
 
 `Popup.size` acceptă `sm`, `md`, `lg`, `xl` și `fullscreen` și are implicit valoarea `md`. Dimensiunea și aspectul aparțin suprafeței AlertDialog și nu trebuie să corespundă presetărilor Dialog.
 
@@ -200,13 +200,13 @@ Creați o dată un handle cu `AlertDialog.createHandle\<Payload>()` și transmit
 
 Conținutul portalizat păstrează contextul temei. `Portal` și `Viewport` moștenesc direcția de text furnizată, cu excepția cazului în care setați explicit `dir`. Setați `Portal.keepMounted` pentru a păstra conținutul montat și starea formularului cât timp este închis.
 
-## Focalizare și închidere
+## Focalizare și închidere {#focus-and-dismissal}
 
 Alerta reține focalizarea, blochează interacțiunea din exterior și blochează derularea paginii cât timp este deschisă. Escape solicită închiderea; clicul în exterior nu o solicită. Pentru a preveni închiderea prin Escape, anulați modificarea `escape-key` în `onOpenChange`. Oferiți întotdeauna o acțiune vizibilă Anulare sau Închidere.
 
 Implicit, focalizarea se mută la primul control accesibil cu Tab sau la fereastra pop-up pentru o deschidere prin atingere. Puneți prima acțiunea cea mai puțin distructivă sau utilizați `Popup.initialFocus` pentru a o selecta. Focalizarea revine la declanșator sau la elementul focalizat anterior când alerta se închide. Utilizați `Popup.finalFocus` când o acțiune reușită elimină acea țintă. Ambele proprietăți de focalizare acceptă o valoare booleană, un ref de element sau un callback pentru tipul de interacțiune, conform contractului upstream.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile publice ale componentei. Atributele native, inclusiv numele accesibile și gestionarii de evenimente, sunt acceptate și pentru părțile care redau elemente.
 

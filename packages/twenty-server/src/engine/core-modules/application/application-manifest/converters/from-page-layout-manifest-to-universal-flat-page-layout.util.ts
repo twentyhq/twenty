@@ -26,6 +26,7 @@ export const fromPageLayoutManifestToUniversalFlatPageLayout = ({
     filterUniversalIdentifiers: [],
     isSystemSideEffect: false,
     isFirstTabPinned: pageLayoutManifest.isFirstTabPinned ?? true,
+    isFullWidth: pageLayoutManifest.isFullWidth ?? true,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

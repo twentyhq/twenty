@@ -38,7 +38,7 @@ const MERGE_COMMAND_MENU_ITEM: FlatCommandMenuItem = {
   conditionalPinnedExpression: null,
   conditionalAvailability: null,
   conditionalPinned: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,
   navigationTargetObjectMetadataId: null,

@@ -19,7 +19,8 @@ import { NAVIGATION_DRAWER_CONSTRAINTS } from '@/ui/navigation/navigation-drawer
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
   FeatureFlagKey,
-  GetAgentChatOpenThreadsSummaryDocument,
+  GetInboxAttentionDocument,
+  InboxAttentionLevel,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
@@ -55,22 +56,33 @@ const meta: Meta = {
       <MockedProvider
         mocks={[
           {
-            request: { query: GetAgentChatOpenThreadsSummaryDocument },
+            request: { query: GetInboxAttentionDocument },
             delay: 0,
             result: {
               data: {
-                agentChatOpenThreadsSummary: {
-                  __typename: 'AgentChatOpenThreadsSummary',
-                  openThreadCount: 3,
-                  unreadOpenThreadCount: 0,
-                  needsInputThreadCount: 1,
-                  mentionThreadCount: 0,
-                  assignedToMeThreadCount: 0,
-                  assignedThreadCount: 0,
-                  unassignedThreadCount: 3,
-                  hasUnreadOpenThread: false,
-                  hasUnreadMentionThread: false,
-                  hasUnreadAssignedThread: false,
+                inboxAttention: {
+                  __typename: 'InboxAttention',
+                  total: {
+                    __typename: 'InboxAttentionCount',
+                    count: 1,
+                    level: InboxAttentionLevel.RED,
+                  },
+                  triage: {
+                    __typename: 'InboxAttentionCount',
+                    count: 1,
+                    level: InboxAttentionLevel.RED,
+                  },
+                  channels: [],
+                  directMessages: [],
+                  triageCounts: {
+                    __typename: 'InboxTriageCounts',
+                    openCount: 0,
+                    needsInputCount: 0,
+                    mentionedCount: 0,
+                    assignedToMeCount: 0,
+                    assignedCount: 0,
+                    unassignedCount: 0,
+                  },
                 },
               },
             },

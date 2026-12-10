@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Come funzionano le app
+## Come funzionano le app {#how-apps-work}
 
 Un'app è una raccolta di **entità** dichiarate utilizzando le funzioni `defineEntity()` del pacchetto `twenty-sdk`. Il CLI rileva queste dichiarazioni tramite analisi AST al momento della costruzione e produce un **manifest** — una descrizione completa di ciò che la tua app aggiunge a uno spazio di lavoro. Queste funzioni convalidano la configurazione in fase di build e offrono il completamento automatico nell'IDE e la sicurezza dei tipi.
 
@@ -40,7 +40,7 @@ your-app/
   . La struttura delle cartelle sopra è una convenzione, non un requisito.
 </Note>
 
-## Tipi di entità
+## Tipi di entità {#entity-types}
 
 | Entità                           | Scopo                                                                               | Documentazione                                                                                                       |
 | -------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -72,7 +72,7 @@ your-app/
 * **I componenti front-end** vengono eseguiti in Web Workers utilizzando il Remote DOM — isolati dalla pagina principale ma renderizzando elementi DOM nativi (non iframe). Comunicano con Twenty tramite un'API host basata sul passaggio di messaggi.
 * **Le autorizzazioni** vengono applicate a livello di API. Vengono iniettati due token di runtime, entrambi derivati dal ruolo dichiarato con `defineApplicationRole()`; quello predefinito si restringe ulteriormente a ciò che la persona che innesca può fare ogni volta che qualcuno è dietro la corsa.
 
-## Ciclo di vita dell'app
+## Ciclo di vita dell'app {#app-lifecycle}
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -95,7 +95,7 @@ your-app/
 * **`venti app build`** — compila TypeScript, raggruppa funzioni logiche e componenti frontali con esbuild, e produce un manifesto.
 * **Hook di pre/post-installazione e disinstallazione** — funzioni opzionali che vengono eseguite durante l’installazione o subito prima della rimozione. Vedi [Hook di installazione](/it/developers/extend/apps/config/install-hooks) per i dettagli.
 
-## Prossimi passaggi
+## Prossimi passaggi {#next-steps}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/it/developers/extend/apps/config/overview" img="/images/documentation/section-overview-icons-v1/apps-config.svg">

@@ -18,6 +18,8 @@ import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provide
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { ToolModule } from 'src/engine/core-modules/tool/tool.module';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
+import { McpServerToolsModule } from 'src/engine/metadata-modules/mcp-server/tools/mcp-server-tools.module';
+import { SkillToolsModule } from 'src/engine/metadata-modules/skill/tools/skill-tools.module';
 import { AgentToolsModule } from 'src/engine/metadata-modules/ai/ai-agent/tools/agent-tools.module';
 import { AgentChatToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/agent-chat-tools.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
@@ -27,8 +29,9 @@ import { NavigationMenuItemToolsModule } from 'src/engine/metadata-modules/navig
 import { MetadataToolsModule } from 'src/engine/metadata-modules/object-metadata/tools/metadata-tools.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
-import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
+import { RecordSharingToolsModule } from 'src/engine/permissions/record-share/tools/record-sharing-tools.module';
 import { SearchToolsModule } from 'src/engine/core-modules/search/tools/search-tools.module';
+import { RelatedRecordPathToolsModule } from 'src/engine/metadata-modules/related-record-path/tools/related-record-path-tools.module';
 import { RoleToolsModule } from 'src/engine/metadata-modules/role/tools/role-tools.module';
 import { ViewToolsModule } from 'src/engine/metadata-modules/view/tools/view-tools.module';
 import { WebhookToolsModule } from 'src/engine/metadata-modules/webhook/tools/webhook-tools.module';
@@ -51,7 +54,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     FeatureFlagModule,
     FilesFieldModule,
     PermissionsModule,
-    RecordShareModule,
+    RecordSharingToolsModule,
     ViewToolsModule,
     WorkspaceCacheModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
@@ -59,7 +62,10 @@ import { ToolRegistryService } from './services/tool-registry.service';
     NavigationMenuItemToolsModule,
     WebhookToolsModule,
     RoleToolsModule,
+    RelatedRecordPathToolsModule,
     AgentToolsModule,
+    McpServerToolsModule,
+    SkillToolsModule,
     AgentChatToolsModule,
     MetadataToolsModule,
     SearchToolsModule,

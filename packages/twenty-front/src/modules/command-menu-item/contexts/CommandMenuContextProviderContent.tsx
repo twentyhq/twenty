@@ -6,7 +6,7 @@ import {
 } from '@/command-menu-item/contexts/CommandMenuContext';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
-import { doesCommandMenuItemMatchCoreObjectName } from '@/command-menu-item/utils/doesCommandMenuItemMatchCoreObjectName';
+import { doesCommandMenuItemMatchNativePageKey } from '@/command-menu-item/utils/doesCommandMenuItemMatchNativePageKey';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
 import { evaluateCommandMenuItemRule } from '@/command-menu-item/utils/evaluateCommandMenuItemRule';
@@ -66,7 +66,7 @@ export const CommandMenuContextProviderContent = ({
   commandMenuContextApi,
   isInPreviewMode,
 }: CommandMenuContextProviderContentProps) => {
-  const isCoreWorkflow = commandMenuContextApi.coreObjectName === 'workflow';
+  const isCoreWorkflow = commandMenuContextApi.nativePageKey === 'workflows';
   const isCoreWorkflowIndex =
     isCoreWorkflow &&
     commandMenuContextApi.pageType === ContextStorePageType.Index;
@@ -136,8 +136,8 @@ export const CommandMenuContextProviderContent = ({
         doesCommandMenuItemMatchObjectContext(currentObjectMetadataItemId),
       )
       .filter(
-        doesCommandMenuItemMatchCoreObjectName(
-          commandMenuContextApi.coreObjectName,
+        doesCommandMenuItemMatchNativePageKey(
+          commandMenuContextApi.nativePageKey,
         ),
       )
       .filter(doesCommandMenuItemMatchPageType(commandMenuContextApi.pageType))

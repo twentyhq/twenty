@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
 import {
+  FieldMetadataType,
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewSortDirection,
@@ -198,6 +199,33 @@ export class ViewWidgetUpsertService {
           t`Widget views must use a widget view type`,
           ViewExceptionCode.INVALID_VIEW_DATA,
         );
+      }
+
+      const groupByFieldMetadataId = input.view.mainGroupByFieldMetadataId;
+
+      if (
+        isDefined(groupByFieldMetadataId) &&
+        groupByFieldMetadataId !==
+          resolveEffectiveFlatEntityProperty({
+            metadataName: 'view',
+            flatEntity: flatView,
+            property: 'mainGroupByFieldMetadataId',
+          })
+      ) {
+        const groupByField = findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: groupByFieldMetadataId,
+          flatEntityMaps: flatFieldMetadataMaps,
+        });
+
+        if (
+          isDefined(groupByField) &&
+          groupByField.type !== FieldMetadataType.SELECT
+        ) {
+          throw new ViewException(
+            t`Widget group by field must be a select field`,
+            ViewExceptionCode.INVALID_VIEW_DATA,
+          );
+        }
       }
     }
 

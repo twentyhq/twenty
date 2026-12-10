@@ -12,8 +12,6 @@ import { SettingsNavigationDrawerContent } from '@/navigation/components/Setting
 import { NavigationDrawer } from '@/ui/navigation/navigation-drawer/components/NavigationDrawer';
 import { useNavigationDrawerExpanded } from '@/ui/navigation/navigation-drawer/hooks/useNavigationDrawerExpanded';
 import { NavigationDrawerFixedContent } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerFixedContent';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
@@ -55,17 +53,11 @@ export const AppNavigationDrawer = ({
   const isMobile = useIsMobile();
   const isExpanded = useNavigationDrawerExpanded();
   const isSettingsDrawer = useIsSettingsDrawer();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
 
   // The main navigation is the home page on mobile, not a drawer.
   if (isMobile && !isSettingsDrawer) {
     return null;
   }
-
-  const shouldPinTabsToBottom = isCustomizableSidebarEnabled && !isMobile;
-  const gettingStartedCard = !isSettingsDrawer && <GettingStartedSidebarCard />;
 
   return (
     <NavigationDrawer className={className} header={<NavigationDrawerHeader />}>
@@ -73,11 +65,7 @@ export const AppNavigationDrawer = ({
         {/* Mobile switches modes from the bottom navigation bar instead. */}
         {!isMobile && (
           <NavigationDrawerFixedContent>
-            {shouldPinTabsToBottom ? (
-              <MainNavigationDrawerSearchField />
-            ) : (
-              <MainNavigationDrawerTabSwitcher />
-            )}
+            <MainNavigationDrawerSearchField />
           </NavigationDrawerFixedContent>
         )}
 
@@ -89,10 +77,10 @@ export const AppNavigationDrawer = ({
           )}
         </NavigationDrawerModeTransition>
 
-        {shouldPinTabsToBottom && (
+        {!isMobile && (
           <>
             <StyledGettingStartedCardContainer>
-              {gettingStartedCard}
+              {!isSettingsDrawer && <GettingStartedSidebarCard />}
             </StyledGettingStartedCardContainer>
             <StyledBottomTabs isExpanded={isExpanded}>
               <MainNavigationDrawerTabSwitcher isPinnedToBottom />
@@ -100,7 +88,6 @@ export const AppNavigationDrawer = ({
           </>
         )}
       </MainNavigationDrawerContextMenu>
-      {!shouldPinTabsToBottom && gettingStartedCard}
     </NavigationDrawer>
   );
 };

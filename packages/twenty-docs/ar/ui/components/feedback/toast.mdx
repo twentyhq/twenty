@@ -11,13 +11,13 @@ import ToastReference from '/snippets/ui/generated/components/feedback/toast.mdx
 import ToastProviderReference from '/snippets/ui/generated/components/feedback/toast-provider.mdx';
 import ToasterReference from '/snippets/ui/generated/components/feedback/toaster.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 `Toast` يعرض إشعارًا واحدًا. يتحكم تطبيقك في وقت ظهوره وموضعه ووقت إزالته.
 
 <StoryEmbed storyId="ui-feedback-toast--display" title="مثال على الإشعار المنبثق" height={120} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -40,7 +40,7 @@ export const SavedNotification = () => {
 };
 ```
 
-## خيارات مرئية
+## خيارات مرئية {#visual-options}
 
 قارن بين التغذية الراجعة المحايدة والناجحة والخاطئة والإعلامية والتحذيرية باستخدام الرسالة نفسها والتقدم نفسه.
 
@@ -48,7 +48,7 @@ export const SavedNotification = () => {
 
 لإشعارات التطبيق، لفّ التطبيق بـ `ToastProvider`، وثبّت `Toaster` بداخله، واستخدم `useToast()` من المكوّنات التابعة. يمتلك كل موفّر مخزن إشعارات مستقلاً، وعدّادات تنازلية، ودورة حياة للإغلاق. يمكن لعدة مكوّنات Toaster أن تعكس الموفّر نفسه.
 
-## إشعارات التطبيق
+## إشعارات التطبيق {#application-notifications}
 
 ```tsx
 import { useState } from 'react';
@@ -95,7 +95,7 @@ export const Notifications = () => {
 
 يكون الإعداد الافتراضي للموفّر هو ثلاثة إشعارات مرئية. يجب أن يكون `limit` عدداً صحيحاً موجباً، ويمكن أن يتغير أثناء تثبيت الموفّر. يؤدي خفضه أو الإضافة فوقه إلى إغلاق أقدم الإشعارات المرئية أولاً. تؤدي زيادتها إلى إبقاء الإشعارات الحالية دون تغيير ولا تستعيد الإشعارات المغلقة. تحافظ تغييرات التهيئة على المخزن والمُعرّفات الباقية والترتيب والوقت المتبقي للعد التنازلي.
 
-## دورة حياة الموفّر
+## دورة حياة الموفّر {#provider-lifecycle}
 
 <StoryEmbed storyId="ui-feedback-toaster-lifecycle--documentation" title="دورة حياة الإشعارات المشتركة" height={430} />
 
@@ -111,7 +111,7 @@ export const Notifications = () => {
 
 <StoryEmbed storyId="ui-feedback-toaster-lifecycle--portal-documentation" title="بوابة إشعارات ذات نطاق محدد" height={430} />
 
-## تحديث إشعار مباشر
+## تحديث إشعار مباشر {#update-a-live-notification}
 
 استخدم المعرّف الذي يعيده `enqueueToast` لتحديث المحتوى أو حالة الملاحظات أو الإجراءات أو دوال الاستدعاء في مكانها. تحافظ التحديثات على معرّف الإشعار وموضعه. لا يكون للمعرّفات غير المعروفة أو المرفوضة أي تأثير، بما في ذلك أثناء تشغيل حركة الرفض. يستهدف كل استدعاء لـ `useToast()` أقرب موفّر له.
 
@@ -161,7 +161,7 @@ export const SaveButton = ({ saveRecord, onViewRecord }: SaveButtonProps) => {
 
 يتطلب `ToastUpdate` وجود `id` ويقبل خيارات Toast جزئية. تحتفظ الحقول المحذوفة بقيمها الحالية. يؤدي `undefined` الصريح إلى مسح حقل اختياري أو استعادة القيمة الافتراضية للمكوّن، مثل `progress: undefined` أو `status: undefined`. مرّر `null` لإزالة موضع محتوى، بما في ذلك `description` أو `icon` أو `action`. يؤدي ضبط `cancelLabel: null` إلى إخفاء عنصر التحكم بالإلغاء مع الحفاظ على دالة الاستدعاء الخاصة به. تسري تغييرات دالة الاستدعاء على الإشعار الحالي. ينتمي `dedupeKey` إلى الإدراج في قائمة الانتظار ولا يمكن تحديثه.
 
-## توقيت الإخفاء
+## توقيت الإخفاء {#dismissal-timing}
 
 يكون العد التنازلي مضبوطًا افتراضيًا على 6,000 مللي ثانية. يتوقف مؤقتًا عندما يكون المؤشر فوق الإشعار المنبثق أو يكون تركيز لوحة المفاتيح داخله، ولا يُستأنف إلا بعد مغادرتهما معًا. مع وجود عناصر Toaster متعددة، تكون حالة الإيقاف المؤقت مشتركة بين نسخها المتطابقة. يتبع العد التنازلي المرئي الوقت المتبقي للإخفاء. يعمل الإخفاء التلقائي أيضًا عندما تؤدي الحركة المخففة إلى تعطيل الرسوم المتحركة.
 
@@ -179,7 +179,7 @@ export const SaveButton = ({ saveRecord, onViewRecord }: SaveButtonProps) => {
 
 على سبيل المثال، يحافظ `updateToast({ id, children: 'Still saving' })` على الوقت المتبقي، بينما يمنح `updateToast({ id, duration: 6000 })` القارئ ست ثوانٍ إضافية. تنطبق هذه القواعد على الإشعار الحالي دون تغيير معرّفه أو موضعه.
 
-## إشعار قابل للرفض
+## إشعار قابل للرفض {#dismissible-notification}
 
 ```tsx
 import { useState } from 'react';
@@ -209,7 +209,7 @@ export const SaveNotification = () => {
 
 يتم استدعاء `onClose` مرة واحدة بواسطة زر الإغلاق أو عند اكتمال العد التنازلي. أزل الإشعار المنبثق في دالة الاستدعاء هذه. استخدم `duration={0}` لإشعار يبقى مفتوحًا حتى رفضه.
 
-## التقدم والإلغاء
+## التقدم والإلغاء {#progress-and-cancellation}
 
 ```tsx
 import { Toast } from 'twenty-ui/components/feedback';
@@ -231,13 +231,13 @@ export const ImportProgress = ({ progress, onCancel }: ImportProgressProps) => (
 
 يؤدي تمرير `progress` إلى توفير نسبة مئوية وتعطيل العد التنازلي. أزله بعد انتهاء العملية لبدء مدة جديدة. يستدعي الإلغاء `onCancel`؛ ويتولى العنصر الأب الإلغاء والإزالة. يقبل `cancelLabel` عقدة React لمحتوى الزر. تقبل Children و`description` و`icon` و`action` أيضًا عقد React يملكها المستدعي. استخدم عناصر التحكم في واجهة مستخدم Twenty للإجراءات التفاعلية وقدّم أسماءها المتاحة.
 
-## المظهر والإعلانات
+## المظهر والإعلانات {#appearance-and-announcements}
 
 يقبل `status` القيم `neutral` أو `info` أو `success` أو `warning` أو `error`، وتكون قيمته الافتراضية `neutral`. يعبّر عن معنى الملاحظات ويختار الأيقونة ولوحة ألوان النسق. لدى Toast مظهر واحد مدعوم، لذا لا يوفّر خيار `variant` للمظهر أو خيار `color` للوحة الألوان. استخدم `icon` لاستبدال الأيقونة، و`icon={null}` لحذفها، و`iconLabel` عندما تحتاج الأيقونة الافتراضية إلى اسم متاح خاص بها.
 
 الدور الافتراضي هو `status` مع إعلانات غير ملحّة. استخدم `role="alert"` للملاحظات العاجلة. عيّن `cancelLabel` و`closeLabel` لترجمة عناصر التحكم، وأتِح وقتًا كافيًا لقراءة المحتوى أو التفاعل مع إجراءاته.
 
-## الإزاحة
+## الإزاحة {#props}
 
 يتم إنشاء المرجع من أنواع المكوّنات العامة. تستهدف السمات الأصلية والأنماط وأسماء الفئات ومعالجات الأحداث والمراجع العنصر الجذر. استخدم `render` لتكوين عنصر أو مكوّن آخر مع الاحتفاظ بهذه الخصائص والمرجع. ترث بوابات Toaster النسق المحيط واتجاه النص.
 

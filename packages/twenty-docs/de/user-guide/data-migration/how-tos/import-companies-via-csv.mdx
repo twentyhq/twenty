@@ -3,13 +3,13 @@ title: Unternehmen über CSV importieren
 description: Vollständige Schritt-für-Schritt-Anleitung zum Importieren von Unternehmen in Twenty.
 ---
 
-## Übersicht
+## Übersicht {#overview}
 
 Diese Anleitung führt Sie durch den Import Ihrer Unternehmen in Twenty. **Unternehmen sollten zuerst importiert werden**, da Personen und Verkaufschancen mit Unternehmen verknüpft werden.
 
-## Bevor Sie beginnen
+## Bevor Sie beginnen {#before-you-start}
 
-### Checkliste der Voraussetzungen
+### Checkliste der Voraussetzungen {#prerequisites-checklist}
 
 <Check>
 Ihre Datei ist im CSV-, XLSX- oder XLS-Format
@@ -31,9 +31,9 @@ Alle benutzerdefinierten Felder existieren in **Einstellungen → Datenmodell**
 Müssen Sie mehr als 10.000 Unternehmen importieren? Teilen Sie in mehrere Dateien auf oder verwenden Sie den [API-Import](/de/user-guide/data-migration/how-tos/import-data-via-api).
 </Note>
 
-## Schritt 1: Bereiten Sie Ihre Unternehmensdaten vor
+## Schritt 1: Bereiten Sie Ihre Unternehmensdaten vor {#step-1-prepare-your-company-data}
 
-### Erforderliche und empfohlene Felder
+### Erforderliche und empfohlene Felder {#required-and-recommended-fields}
 
 | Feld                          | Erforderlich? | Format               | Notizen                        |
 | ----------------------------- | ------------- | -------------------- | ------------------------------ |
@@ -56,7 +56,7 @@ Dies entspricht dem Format, das verwendet wird, wenn Unternehmen durch E-Mail-/K
 * **Domain / Domain Label**: `acme.com`
 * **Domain / Domain URL**: `https://acme.com`
 
-### Adressformat
+### Adressformat {#address-format}
 
 Adresse ist ein verschachteltes Feld mit mehreren Spalten:
 
@@ -65,7 +65,7 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 123 Main Street,San Francisco,CA,USA,94105
 ```
 
-### Beispielhafte CSV-Struktur
+### Beispielhafte CSV-Struktur {#sample-csv-structure}
 
 ```csv
 name,Domain / Domain URL,Domain / Domain Label,Address / City,Address / Country,employees
@@ -77,7 +77,7 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 **Profi-Tipp:** Klicken Sie während des Imports auf **Beispieldatei herunterladen**, um die genauen Spaltennamen zu sehen, die Twenty erwartet.
 </Note>
 
-## Schritt 2: Zugriff auf die Importfunktion
+## Schritt 2: Zugriff auf die Importfunktion {#step-2-access-the-import-feature}
 
 **Option 1: Aus der Unternehmensansicht**
 
@@ -92,13 +92,13 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 3. Wählen Sie **Datensätze importieren**
 4. Wählen Sie **Unternehmen**
 
-## Schritt 3: Laden Sie Ihre Datei hoch
+## Schritt 3: Laden Sie Ihre Datei hoch {#step-3-upload-your-file}
 
 1. Klicken Sie auf **Datei auswählen**
 2. Wählen Sie Ihre CSV-, XLSX- oder XLS-Datei aus
 3. Warten Sie, bis Twenty Ihre Datei analysiert
 
-## Schritt 4: Ordnen Sie Ihre Spalten zu
+## Schritt 4: Ordnen Sie Ihre Spalten zu {#step-4-map-your-columns}
 
 Twenty versucht automatisch, Ihre Spalten den Feldern zuzuordnen. Prüfen und anpassen:
 
@@ -106,7 +106,7 @@ Twenty versucht automatisch, Ihre Spalten den Feldern zuzuordnen. Prüfen und an
 2. **Falsche Zuordnungen korrigieren** — klicken Sie auf das Dropdown, um das richtige Feld auszuwählen
 3. **Spalten überspringen** — wählen Sie **Do not map** für Spalten, die Sie nicht importieren möchten
 
-### Wichtige Zuordnungsregeln
+### Wichtige Zuordnungsregeln {#important-mapping-rules}
 
 * **Domain**: Ordnen Sie **Domain / Domain URL** zu (nicht Domain Label)
 * **Adresse**: Ordnen Sie jeden Teil der jeweiligen Spalte zu (Stadt, Bundesstaat usw.)
@@ -114,7 +114,7 @@ Twenty versucht automatisch, Ihre Spalten den Feldern zuzuordnen. Prüfen und an
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-## Schritt 5: Werte von Auswahlfeldern zuordnen
+## Schritt 5: Werte von Auswahlfeldern zuordnen {#step-5-map-select-field-values}
 
 Wenn Sie Auswahl- oder Mehrfachauswahlfelder haben:
 
@@ -126,7 +126,7 @@ Wenn Sie Auswahl- oder Mehrfachauswahlfelder haben:
 Auswahloptionen verwenden **API-Namen**, nicht Anzeigenamen. Prüfen Sie **Einstellungen → Datenmodell** → Aktivieren Sie den **Erweiterten Modus**, um API-Namen zu sehen.
 </Note>
 
-## Schritt 6: Fehler prüfen und beheben
+## Schritt 6: Fehler prüfen und beheben {#step-6-review-and-fix-errors}
 
 Bevor der Import abgeschlossen wird, validiert Twenty Ihre Daten:
 
@@ -135,7 +135,7 @@ Bevor der Import abgeschlossen wird, validiert Twenty Ihre Daten:
 3. **Fehler direkt beheben** — klicken Sie auf eine Zelle und bearbeiten Sie den Wert
 4. **Problematische Zeilen entfernen** — klicken Sie auf das X, um die Zeile zu überspringen
 
-### Häufige Fehler beim Unternehmensimport
+### Häufige Fehler beim Unternehmensimport {#common-company-import-errors}
 
 | Fehler                        | Ursache                            | Lösung                                                       |
 | ----------------------------- | ---------------------------------- | ------------------------------------------------------------ |
@@ -143,14 +143,14 @@ Bevor der Import abgeschlossen wird, validiert Twenty Ihre Daten:
 | **Ungültiges Domain-Format**  | Falsches Format                    | Verwenden Sie `https://domain.com`                           |
 | **Erforderliches Feld fehlt** | Erforderliches Feld ist leer       | Wert ausfüllen oder Zeile entfernen                          |
 
-## Schritt 7: Import abschließen
+## Schritt 7: Import abschließen {#step-7-complete-the-import}
 
 1. Importzusammenfassung prüfen
 2. Klicken Sie auf **Bestätigen**, um zu importieren
 3. Warten Sie, bis der Import abgeschlossen ist
 4. Überprüfen Sie dies, indem Sie einige Datensätze prüfen
 
-## Nach dem Import von Unternehmen
+## Nach dem Import von Unternehmen {#after-importing-companies}
 
 Jetzt können Sie Datensätze importieren, die mit Unternehmen verknüpft sind:
 
@@ -158,7 +158,7 @@ Jetzt können Sie Datensätze importieren, die mit Unternehmen verknüpft sind:
 2. **Verkaufschancen importieren** — verknüpfen Sie sie mit Unternehmen
 3. **Import verifizieren** — prüfen Sie stichprobenartig einige Datensätze, um sicherzustellen, dass die Daten korrekt sind
 
-## Vorhandene Unternehmen aktualisieren
+## Vorhandene Unternehmen aktualisieren {#updating-existing-companies}
 
 So aktualisieren Sie Unternehmen, statt neue zu erstellen:
 
@@ -192,7 +192,7 @@ Details finden Sie unter [So aktualisieren Sie vorhandene Datensätze](/de/user-
   </Accordion>
 </AccordionGroup>
 
-## Fehlerbehebung
+## Fehlerbehebung {#troubleshooting}
 
 Gibt es Probleme? Prüfen Sie:
 

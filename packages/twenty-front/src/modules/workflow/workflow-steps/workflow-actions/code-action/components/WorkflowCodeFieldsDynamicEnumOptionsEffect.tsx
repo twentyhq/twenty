@@ -93,7 +93,11 @@ export const WorkflowCodeFieldsDynamicEnumOptionsEffect = ({
         }
 
         enqueueToast(getToastOptionsFromError({ error }));
-        setWorkflowCodeFieldsDynamicEnumOptions([]);
+        setWorkflowCodeFieldsDynamicEnumOptions({
+          options: [],
+          defaultValue: null,
+          callToAction: null,
+        });
       });
 
     return () => {

@@ -24,7 +24,7 @@ import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/
 import { belongsToTwentyStandardApp } from 'src/engine/metadata-modules/utils/belongs-to-twenty-standard-app.util';
 import { buildViewNameObjectLabels } from 'src/engine/metadata-modules/view/utils/build-view-name-object-labels.util';
 import { fromFlatViewToViewDto } from 'src/engine/metadata-modules/view/utils/from-flat-view-to-view-dto.util';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
+import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { resolveViewName } from 'src/engine/metadata-modules/view/utils/resolve-view-name.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceCacheKeyName } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
@@ -149,7 +149,9 @@ export class MinimalMetadataService {
     const availableFlatViews = Object.values(flatViewMaps.byUniversalIdentifier)
       .filter(isDefined)
       .filter((flatView) => flatView.workspaceId === workspaceId)
-      .filter((flatView) => isViewVisibleToCaller({ view: flatView }));
+      .filter((flatView) =>
+        isPrivatableEntityVisibleToCaller({ privatableEntity: flatView }),
+      );
 
     const views = await this.buildMinimalViews({
       flatViews: availableFlatViews,

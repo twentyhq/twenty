@@ -1,14 +1,10 @@
-import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
+import { getNativePageKeyFromPathname } from '@/navigation-menu-item/display/native-page/utils/getNativePageKeyFromPathname';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type View } from '@/views/types/View';
 import { computeObjectViewTargetIds } from '@/views/utils/computeObjectViewTargetIds';
 import { isUsableLastVisitedView } from '@/views/utils/isUsableLastVisitedView';
 import { type Params } from 'react-router-dom';
-import {
-  AppPath,
-  type CommandMenuCoreObjectName,
-  StandardObjectNameSingular,
-} from 'twenty-shared/types';
+import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { ViewType } from '~/generated-metadata/graphql';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
@@ -16,6 +12,7 @@ import { isSettingsPath } from '~/utils/isSettingsPath';
 
 export const getRouteContextStoreValues = ({
   pathname,
+  routePath,
   routeParams,
   viewIdFromQueryParams,
   objectMetadataItems,
@@ -24,6 +21,7 @@ export const getRouteContextStoreValues = ({
   isViewsMetadataUpToDate,
 }: {
   pathname: string;
+  routePath: string | undefined;
   routeParams: Params | undefined;
   viewIdFromQueryParams: string | null;
   objectMetadataItems: EnrichedObjectMetadataItem[];
@@ -31,14 +29,12 @@ export const getRouteContextStoreValues = ({
   lastVisitedViewPerObjectMetadataItem: Record<string, string> | null;
   isViewsMetadataUpToDate: boolean;
 }) => {
-  // TODO(bosiraphael): read the page of the pane being filled once split view is mounted
-  const recordPage = parseSplitViewPagesFromWorkspacePathname(pathname)?.first;
   const isCoreWorkflowIndexPage = isMatchingPathname(
     pathname,
     AppPath.WorkflowIndexPage,
   );
   const isRecordIndexPage =
-    isCoreWorkflowIndexPage || recordPage?.type === 'list';
+    isCoreWorkflowIndexPage || routePath === AppPath.RecordIndexPage;
   const isCoreWorkflowShowPage = isMatchingPathname(
     pathname,
     AppPath.WorkflowCoreShowPage,
@@ -50,7 +46,9 @@ export const getRouteContextStoreValues = ({
     isMatchingPathname(pathname, AppPath.AiChat) ||
     isMatchingPathname(pathname, AppPath.AiChatInbox);
   const isRecordShowPage =
-    isCoreWorkflowShowPage || isAiChatPage || recordPage?.type === 'record';
+    isCoreWorkflowShowPage ||
+    isAiChatPage ||
+    routePath === AppPath.RecordShowPage;
   const isStandalonePage = isMatchingPathname(pathname, AppPath.PageLayoutPage);
   const isCoreAgentPage =
     isMatchingPathname(pathname, AppPath.AgentIndexPage) ||
@@ -108,12 +106,8 @@ export const getRouteContextStoreValues = ({
     firstSelectableViewId ??
     indexViewId;
 
-  const coreObjectName: CommandMenuCoreObjectName | null = isCoreWorkflowPage
-    ? 'workflow'
-    : null;
-
   return {
-    coreObjectName,
+    nativePageKey: getNativePageKeyFromPathname(pathname),
     shouldComputeContextStore:
       (isRecordIndexPage ||
         isRecordShowPage ||

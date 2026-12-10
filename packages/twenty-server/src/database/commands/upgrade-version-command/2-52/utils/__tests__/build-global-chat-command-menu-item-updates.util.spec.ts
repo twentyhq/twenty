@@ -51,7 +51,7 @@ const NEW_CHAT: FlatCommandMenuItem = {
   conditionalPinnedExpression: NEW_CHAT_PINNED_EXPRESSION,
   conditionalAvailability: null,
   conditionalPinned: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,
   navigationTargetObjectMetadataId: null,

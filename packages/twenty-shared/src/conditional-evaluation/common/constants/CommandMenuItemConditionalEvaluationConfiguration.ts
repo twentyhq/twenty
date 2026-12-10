@@ -23,6 +23,7 @@ export const COMMAND_MENU_ITEM_CONDITIONAL_EVALUATION_CONFIGURATION = {
     canAccessFullAdminPanel: true,
     objectMetadataItem: true,
     objectMetadataLabel: true,
+    nativePageKey: true,
     coreObjectName: true,
     currentView: true,
   } as const satisfies Record<keyof CommandMenuContextApi, true>,

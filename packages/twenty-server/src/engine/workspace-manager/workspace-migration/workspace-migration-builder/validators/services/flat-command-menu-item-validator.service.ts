@@ -8,7 +8,7 @@ import {
 } from 'twenty-shared/conditional-evaluation';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isCommandMenuCoreObjectName, isDefined } from 'twenty-shared/utils';
+import { isDefined, isNativePageKey } from 'twenty-shared/utils';
 
 import { CommandMenuItemExceptionCode } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.exception';
 import { isObjectMetadataCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/utils/is-object-metadata-command-menu-item-payload.util';
@@ -93,8 +93,7 @@ export class FlatCommandMenuItemValidatorService {
     this.validateAvailabilityTarget({
       availabilityObjectMetadataUniversalIdentifier:
         flatCommandMenuItem.availabilityObjectMetadataUniversalIdentifier,
-      availabilityCoreObjectName:
-        flatCommandMenuItem.availabilityCoreObjectName,
+      availabilityNativePageKey: flatCommandMenuItem.availabilityNativePageKey,
       validationResult,
     });
 
@@ -216,18 +215,24 @@ export class FlatCommandMenuItemValidatorService {
       validationResult,
     });
 
-    this.validateAvailabilityTarget({
-      availabilityObjectMetadataUniversalIdentifier:
-        flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier !==
-        undefined
-          ? flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier
-          : fromFlatCommandMenuItem.availabilityObjectMetadataUniversalIdentifier,
-      availabilityCoreObjectName:
-        flatEntityUpdate.availabilityCoreObjectName !== undefined
-          ? flatEntityUpdate.availabilityCoreObjectName
-          : fromFlatCommandMenuItem.availabilityCoreObjectName,
-      validationResult,
-    });
+    const isAvailabilityTargetUpdated =
+      flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier !==
+        undefined || flatEntityUpdate.availabilityNativePageKey !== undefined;
+
+    if (isAvailabilityTargetUpdated) {
+      this.validateAvailabilityTarget({
+        availabilityObjectMetadataUniversalIdentifier:
+          flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier !==
+          undefined
+            ? flatEntityUpdate.availabilityObjectMetadataUniversalIdentifier
+            : fromFlatCommandMenuItem.availabilityObjectMetadataUniversalIdentifier,
+        availabilityNativePageKey:
+          flatEntityUpdate.availabilityNativePageKey !== undefined
+            ? flatEntityUpdate.availabilityNativePageKey
+            : fromFlatCommandMenuItem.availabilityNativePageKey,
+        validationResult,
+      });
+    }
 
     this.validateConditionalRules({
       rules: [
@@ -273,35 +278,35 @@ export class FlatCommandMenuItemValidatorService {
 
   private validateAvailabilityTarget({
     availabilityObjectMetadataUniversalIdentifier,
-    availabilityCoreObjectName,
+    availabilityNativePageKey,
     validationResult,
   }: Pick<
     UniversalFlatCommandMenuItem,
     | 'availabilityObjectMetadataUniversalIdentifier'
-    | 'availabilityCoreObjectName'
+    | 'availabilityNativePageKey'
   > & {
     validationResult: FailedFlatEntityValidation<
       'commandMenuItem',
       'create' | 'update'
     >;
   }) {
-    if (!isDefined(availabilityCoreObjectName)) {
+    if (!isDefined(availabilityNativePageKey)) {
       return;
     }
 
-    if (!isCommandMenuCoreObjectName(availabilityCoreObjectName)) {
+    if (!isNativePageKey(availabilityNativePageKey)) {
       validationResult.errors.push({
         code: CommandMenuItemExceptionCode.INVALID_COMMAND_MENU_ITEM_INPUT,
-        message: t`Unknown availabilityCoreObjectName ${availabilityCoreObjectName}`,
-        userFriendlyMessage: msg`Unknown core object for this command menu item`,
+        message: t`Unknown availabilityNativePageKey ${availabilityNativePageKey}`,
+        userFriendlyMessage: msg`Unknown native page for this command menu item`,
       });
     }
 
     if (isDefined(availabilityObjectMetadataUniversalIdentifier)) {
       validationResult.errors.push({
         code: CommandMenuItemExceptionCode.INVALID_COMMAND_MENU_ITEM_INPUT,
-        message: t`A command menu item cannot target both an object and a core object`,
-        userFriendlyMessage: msg`A command menu item cannot target both an object and a core object`,
+        message: t`A command menu item cannot target both an object and a native page`,
+        userFriendlyMessage: msg`A command menu item cannot target both an object and a native page`,
       });
     }
   }

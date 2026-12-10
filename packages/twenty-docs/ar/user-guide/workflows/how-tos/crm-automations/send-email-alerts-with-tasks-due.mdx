@@ -6,7 +6,7 @@ description: إخطار أعضاء الفريق تلقائيًا بمهامهم 
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 <img src="/images/user-guide/workflows/email_tasks_due.png" style={{width:'100%'}} />
 
@@ -19,29 +19,29 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 3. يعثر على مهامهم المستحقة اليوم
 4. ينسّق ويرسل بريدًا إلكترونيًا مخصصًا
 
-## إعداد خطوة بخطوة
+## إعداد خطوة بخطوة {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="عرض توضيحي بالفيديو" />
 
-### الخطوة 1: تهيئة المشغّل
+### الخطوة 1: تهيئة المشغّل {#step-1-configure-the-trigger}
 
 1. انتقل إلى **الإعدادات → سير العمل** وأنشئ سير عمل جديد
 2. حدّد **وفق جدول** كمشغّل
 3. استخدم تعبير cron للتشغيل يوميًا عند الساعة 8:00 صباحًا: `0 8 * * *`
 
-### الخطوة 2: البحث عن جميع أعضاء مساحة العمل
+### الخطوة 2: البحث عن جميع أعضاء مساحة العمل {#step-2-search-for-all-workspace-members}
 
 1. أضف إجراء **Search Records**
 2. حدّد **Workspace Members** (ضمن الكائنات المتقدمة)
 3. لا حاجة إلى فلاتر — فهذا يعيد جميع الأعضاء
 
-### الخطوة 3: إضافة Iterator
+### الخطوة 3: إضافة Iterator {#step-3-add-an-iterator}
 
 1. أضف إجراء **Iterator**
 2. اضبط مصفوفة الإدخال على أعضاء مساحة العمل من الخطوة السابقة
 3. ستُنفَّذ جميع الإجراءات داخل المكرّر مرة واحدة لكل عضو
 
-### الخطوة 4: البحث عن المهام المستحقة اليوم (داخل المكرّر)
+### الخطوة 4: البحث عن المهام المستحقة اليوم (داخل المكرّر) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. داخل المكرّر، أضف إجراء **Search Records**
 2. حدّد **Tasks** كالكائن
@@ -49,7 +49,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
    * **Assignee** = عضو مساحة العمل الحالي (من المكرّر)
    * **Due Date** = اليوم
 
-### الخطوة 5: تنسيق المهام ضمن محتوى البريد الإلكتروني (داخل المكرّر)
+### الخطوة 5: تنسيق المهام ضمن محتوى البريد الإلكتروني (داخل المكرّر) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 أضف إجراء **Code** لتنسيق المهام في قائمة قابلة للقراءة مع روابط:
 
@@ -83,7 +83,7 @@ export const main = async (params: {
 استبدل `yourSubDomain` بنطاقك الفرعي الفعلي لمساحة عمل Twenty.
 </Note>
 
-### الخطوة 6: إرسال بريد إلكتروني (داخل المكرّر)
+### الخطوة 6: إرسال بريد إلكتروني (داخل المكرّر) {#step-6-send-email-inside-iterator}
 
 1. أضف إجراء **Send Email** (ما زال داخل المكرّر)
 2. التكوين:
@@ -94,13 +94,13 @@ export const main = async (params: {
 | **الموضوع** | مهامك المستحقة اليوم                                                      |
 | **المحتوى** | `{{code.formattedTasks}}`                                                 |
 
-### الخطوة 7: الاختبار والتفعيل
+### الخطوة 7: الاختبار والتفعيل {#step-7-test-and-activate}
 
 1. انقر **Test** لتشغيل سير العمل يدويًا
 2. تحقّق من صناديق الوارد للرسائل الإلكترونية
 3. فعّل سير العمل
 
-## ذات صلة
+## ذات صلة {#related}
 
 * [إجراءات سير العمل](/ar/user-guide/workflows/capabilities/workflow-actions)
 * [إرسال رسائل البريد الإلكتروني من سير العمل](/ar/user-guide/workflows/capabilities/send-emails-from-workflows)

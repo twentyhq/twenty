@@ -5,11 +5,11 @@ description: Guia completo passo a passo para formatar seus dados para importaç
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Visão Geral
+## Visão Geral {#overview}
 
 Este guia orienta você na preparação do seu arquivo CSV para uma importação bem-sucedida. Siga estas etapas para evitar erros.
 
-## Etapa 1: Verifique os requisitos do arquivo
+## Etapa 1: Verifique os requisitos do arquivo {#step-1-check-file-requirements}
 
 Antes de começar, verifique se o seu arquivo atende a estes requisitos:
 
@@ -22,7 +22,7 @@ Antes de começar, verifique se o seu arquivo atende a estes requisitos:
 
 <Note>Para conjuntos de dados maiores que 10.000 registros, divida em vários arquivos ou use a [importação via API](/pt/user-guide/data-migration/how-tos/import-data-via-api).</Note>
 
-## Etapa 2: Baixe o arquivo de exemplo
+## Etapa 2: Baixe o arquivo de exemplo {#step-2-download-the-sample-file}
 
 **Esta é a etapa mais importante.** O arquivo de exemplo mostra os nomes exatos das colunas e o formato que o Twenty espera.
 
@@ -33,7 +33,7 @@ Antes de começar, verifique se o seu arquivo atende a estes requisitos:
 
 <Note>**Dica de especialista:** Em vez disso, exporte alguns registros existentes. Isso fornece exemplos reais de como os dados devem ser formatados, e os nomes das colunas serão mapeados automaticamente durante a importação.</Note>
 
-## Etapa 3: Remova valores duplicados
+## Etapa 3: Remova valores duplicados {#step-3-remove-duplicate-values}
 
 O Twenty impõe unicidade em determinados campos. Duplicados causarão erros de importação.
 
@@ -51,16 +51,16 @@ O Twenty impõe unicidade em determinados campos. Duplicados causarão erros de 
 
 <Warning>**Registros excluídos logicamente contam para a unicidade.** Registros em Menu de Comando → Ver registros excluídos causarão erros de duplicação. Exclua-os permanentemente ou restaure e atualize-os.</Warning>
 
-## Etapa 4: Formate corretamente cada tipo de campo
+## Etapa 4: Formate corretamente cada tipo de campo {#step-4-format-each-field-type-correctly}
 
 Tipos de campo diferentes exigem formatos específicos. Aqui está a referência completa:
 
-### Campos de texto
+### Campos de texto {#text-fields}
 
 * Nenhuma formatação especial é necessária
 * Espaços no início/fim são automaticamente removidos
 
-### Campos de email
+### Campos de email {#email-fields}
 
 * Deve estar em um formato de email válido: `name@domain.com`
 * Deve ser exclusivo (sem duplicados no arquivo ou no Twenty)
@@ -70,7 +70,7 @@ Tipos de campo diferentes exigem formatos específicos. Aqui está a referência
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Campos de domínio
+### Campos de domínio {#domain-fields}
 
 * **Formato recomendado**: `https://domain.com`
 * Isso corresponde ao formato usado pela sincronização de caixa de correio/calendário (evita duplicados)
@@ -79,7 +79,7 @@ Tipos de campo diferentes exigem formatos específicos. Aqui está a referência
   * **Domain / Domain URL**: `https://domain.com`
 * Deve ser exclusivo dentro do seu arquivo e no Twenty
 
-### Campos de telefone
+### Campos de telefone {#phone-fields}
 
 Telefone é um **campo aninhado** que requer várias colunas:
 
@@ -89,7 +89,7 @@ Telefone é um **campo aninhado** que requer várias colunas:
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Campos de Endereço
+### Campos de Endereço {#address-fields}
 
 Endereço é um **campo aninhado** com várias colunas (algumas podem ficar em branco):
 
@@ -100,20 +100,20 @@ Endereço é um **campo aninhado** com várias colunas (algumas podem ficar em b
 * **Endereço / País**: Nome do país
 * **Endereço / Código Postal**: Código Postal/CEP
 
-### Campos de Data
+### Campos de Data {#date-fields}
 
 Use formatação consistente em todo o seu arquivo:
 
 * `YYYY-MM-DD` (recomendado): `2024-03-15`
 * ISO 8601: `2024-03-15T10:30:00Z`
 
-### Campos Numéricos
+### Campos Numéricos {#number-fields}
 
 * Apenas números (sem texto)
 * Use ponto para decimais: `1234.56`
 * Sem separadores de milhares (não `1,234.56`)
 
-### Campos de Moeda
+### Campos de Moeda {#currency-fields}
 
 Moeda é um **campo aninhado** que requer duas colunas que **ambas devem ser preenchidas**:
 
@@ -122,13 +122,13 @@ Moeda é um **campo aninhado** que requer duas colunas que **ambas devem ser pre
 | **Valor / Valor** | `1234.56` |
 | **Valor / Moeda** | `USD`     |
 
-### Campos Booleanos
+### Campos Booleanos {#boolean-fields}
 
 Use maiúsculas: `TRUE` ou `FALSE`
 
 <Warning>`true` ou `false` em minúsculas não funcionam.</Warning>
 
-### Campos de Seleção
+### Campos de Seleção {#select-fields}
 
 Use o **nome da API** da opção, não o rótulo de exibição.
 
@@ -141,7 +141,7 @@ Use o **nome da API** da opção, não o rótulo de exibição.
 
 <Note>Novas opções de seleção não são criadas automaticamente. Adicione-as em **Configurações → Modelo de Dados** antes de importar.</Note>
 
-### Campos de Seleção Múltipla
+### Campos de Seleção Múltipla {#multi-select-fields}
 
 Use os nomes da API no formato de array:
 
@@ -149,7 +149,7 @@ Use os nomes da API no formato de array:
 ["VALUE1","VALUE2"]
 ```
 
-### Campos de Array
+### Campos de Array {#array-fields}
 
 Use o formato de array JSON:
 
@@ -157,11 +157,11 @@ Use o formato de array JSON:
 ["value1","value2"]
 ```
 
-### Campos de Classificação
+### Campos de Classificação {#rating-fields}
 
 Use o formato: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4` ou `RATING_5`
 
-### Campos de Links/URL
+### Campos de Links/URL {#links/url-fields}
 
 Preencha ambas as colunas:
 
@@ -174,7 +174,7 @@ Para links secundários, use a coluna **Links / Links Secundários**:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Campos JSON
+### Campos JSON {#json-fields}
 
 Use um formato JSON válido:
 
@@ -182,13 +182,13 @@ Use um formato JSON válido:
 {"key":"value","key2":"value2"}
 ```
 
-### Campos de ID
+### Campos de ID {#id-fields}
 
 * **Opcional**: a Twenty gera IDs automaticamente se não forem fornecidos
 * **Formato**: UUID (por exemplo, `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`)
 * **Caso de uso**: Inclua o ID para atualizar registros existentes em vez de criar novos
 
-## Etapa 5: Adicione Colunas de Relação (se estiver vinculando registros)
+## Etapa 5: Adicione Colunas de Relação (se estiver vinculando registros) {#step-5-add-relation-columns-if-linking-records}
 
 Para vincular registros a outros objetos (por exemplo, Pessoas a Empresas), adicione uma coluna com o identificador exclusivo do registro relacionado.
 
@@ -222,7 +222,7 @@ O registro pai deve existir antes de você poder referenciá-lo.
 
 Veja [Como importar relações](/pt/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) para instruções detalhadas.
 
-## Etapa 6: Garanta que os campos existam na Twenty
+## Etapa 6: Garanta que os campos existam na Twenty {#step-6-ensure-fields-exist-in-twenty}
 
 A importação cria registros, não campos. Todos os campos que você deseja importar já devem existir no seu modelo de dados.
 
@@ -233,7 +233,7 @@ A importação cria registros, não campos. Todos os campos que você deseja imp
 3. Crie todos os campos personalizados necessários
 4. Anote os nomes exatos dos campos (eles devem corresponder aos cabeçalhos das suas colunas)
 
-## Etapa 7: Lista de Verificação Final
+## Etapa 7: Lista de Verificação Final {#step-7-final-checklist}
 
 Antes de enviar seu arquivo, verifique:
 
@@ -249,7 +249,7 @@ Antes de enviar seu arquivo, verifique:
 <Check>Registros pai importados antes dos registros filho</Check>
 <Check>As colunas de relação referenciam registros existentes</Check>
 
-## Erros Comuns a Evitar
+## Erros Comuns a Evitar {#common-mistakes-to-avoid}
 
 | Erro                                            | Solução                                         |
 | ----------------------------------------------- | ----------------------------------------------- |
@@ -260,7 +260,7 @@ Antes de enviar seu arquivo, verifique:
 | Formato de domínio incorreto                    | Use `https://domain.com` de forma consistente   |
 | Mapeando vários campos exclusivos para relações | Mapeie apenas UM (domínio OU ID, não ambos)     |
 
-## Próximos Passos
+## Próximos Passos {#next-steps}
 
 Seu arquivo está pronto! Agora:
 

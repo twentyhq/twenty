@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TagReference from '/snippets/ui/generated/data-display/tag.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Use `Tag` para categorías, prioridades u otros atributos breves. Conserve una etiqueta de texto para que el significado no dependa del color. Use [Estado](/es/ui/primitives/data-display/status) cuando necesite un indicador de estado y comentarios de carga.
 
 <StoryEmbed storyId="ui-data-display-tag--display" title="Ejemplo de etiqueta" height={90} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Tag } from 'twenty-ui/primitives/data-display';
@@ -25,7 +25,7 @@ export const PriorityTag = () => <Tag color="red">Urgent</Tag>;
 
 `color` es obligatorio y acepta un color del tema o `transparent`. El elemento predeterminado siempre es un `span`, incluso cuando se proporciona un controlador de clic nativo. Añada un icono decorativo con `startIcon`; la etiqueta proporciona su significado accesible.
 
-## Variantes
+## Variantes {#variants}
 
 <StoryEmbed storyId="ui-data-display-tag--catalog" title="Variantes de etiquetas" height={140} />
 
@@ -52,13 +52,13 @@ export const CategoryTags = () => (
 
 `soft` es el estilo predeterminado. `solid` resalta la etiqueta, `outline` añade un borde y `ghost` elimina el fondo. Use `borderStyle="dashed"` con `outline` y `weight="medium"` para una etiqueta más destacada.
 
-## Colores
+## Colores {#colors}
 
 <StoryEmbed storyId="ui-data-display-tag--colors" title="Colores del tema de las etiquetas" height={240} />
 
 Mantén la etiqueta significativa sin depender de su color. El catálogo compara el tratamiento suave predeterminado; la misma paleta está disponible para las demás variantes.
 
-## Filtrar por una etiqueta
+## Filtrar por una etiqueta {#filter-by-a-tag}
 
 ```tsx
 import { Tag } from 'twenty-ui/primitives/data-display';
@@ -81,7 +81,7 @@ export const CategoryFilter = ({ selected, onToggle }: CategoryFilterProps) => (
 
 Componga un propietario interactivo mediante `render`. Coloque su controlador de clic, atributos nativos, ref y estado deshabilitado en ese propietario. Un botón real proporciona foco y activación con Intro y Espacio. El estado de selección corresponde a su aplicación; use `aria-pressed` para un interruptor y un estilo visible para el estado seleccionado. Para la navegación, renderiza un enlace con su destino, como `<a href="/records" />`. Los propietarios nativos conservan la apariencia de Tag.
 
-## Etiquetas largas
+## Etiquetas largas {#long-labels}
 
 De forma predeterminada, `truncate={true}` trunca las etiquetas de texto con restricciones y muestra su texto completo en una descripción emergente al pasar el cursor. Establece `truncate={false}` para mantener la etiqueta completa en su ancho natural sin una descripción emergente, incluso cuando su elemento principal sea más estrecho. El diseño del elemento principal gestiona el ajuste de línea, el desplazamiento y el recorte.
 

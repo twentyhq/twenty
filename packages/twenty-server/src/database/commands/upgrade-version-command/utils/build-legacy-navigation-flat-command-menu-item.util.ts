@@ -75,7 +75,7 @@ export const buildLegacyNavigationFlatCommandMenuItem = ({
       : null,
     workflowVersionId: null,
     coreWorkflowVersionId: null,
-    availabilityCoreObjectName: null,
+    availabilityNativePageKey: null,
     availabilityObjectMetadataId: null,
     availabilityObjectMetadataUniversalIdentifier: null,
     pageLayoutId: null,

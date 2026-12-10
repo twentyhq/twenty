@@ -1,4 +1,7 @@
-import { type CommandMenuItemManifest } from 'twenty-shared/application';
+import {
+  type CommandMenuItemManifest,
+  normalizeCommandMenuItemManifest,
+} from 'twenty-shared/application';
 
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
@@ -39,8 +42,9 @@ export const fromCommandMenuItemManifestToUniversalFlatCommandMenuItem = ({
       commandMenuItemManifest.frontComponentUniversalIdentifier,
     availabilityObjectMetadataUniversalIdentifier:
       commandMenuItemManifest.availabilityObjectUniversalIdentifier ?? null,
-    availabilityCoreObjectName:
-      commandMenuItemManifest.availabilityCoreObjectName ?? null,
+    availabilityNativePageKey:
+      normalizeCommandMenuItemManifest(commandMenuItemManifest)
+        .availabilityNativePageKey ?? null,
     navigationTargetObjectMetadataUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.FRONT_COMPONENT_RENDERER,
     payload: null,

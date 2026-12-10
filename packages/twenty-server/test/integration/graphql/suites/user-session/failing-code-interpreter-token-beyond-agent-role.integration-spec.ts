@@ -116,11 +116,13 @@ const findCompanyIdsThroughMcp = async ({
     toolArguments: {
       toolName: 'find_many_companies',
       arguments: {
-        id: {
-          in: [
-            globalTestContext.visibleCompanyId,
-            globalTestContext.hiddenCompanyId,
-          ],
+        filter: {
+          id: {
+            in: [
+              globalTestContext.visibleCompanyId,
+              globalTestContext.hiddenCompanyId,
+            ],
+          },
         },
         select: ['id'],
       },

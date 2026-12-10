@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import HeadingReference from '/snippets/ui/generated/typography/heading.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Heading` redă implicit un `h2`. Folosiți `children` pentru conținutul său, `level` pentru structura documentului și `size` pentru aspect.
 
 <StoryEmbed storyId="ui-typography-heading--display" title="Exemplu de titlu" height={90} />
 
-## Utilizare
+## Utilizare {#usage}
 
 Alegeți nivelurile în ordinea documentului. O dimensiune vizuală mai mică nu modifică nivelul anunțat de tehnologia de asistență.
 
@@ -26,7 +26,7 @@ export const WorkspaceTitle = () => <Heading>Workspace settings</Heading>;
 
 Dimensiunile `xs`, `sm`, `md`, `lg`, `xl` și `xxl` utilizează tokenurile de font corespunzătoare. Dimensiunile mai mari utilizează `1.54rem` și, respectiv, `1.85rem`. Toate dimensiunile păstrează grosimea semibold și o înălțime a liniei de `1.1`. `Section.Header` și `Dialog.Title` acceptă aceleași valori pentru dimensiune. Titlurile nu au margine exterioară; aspectul din jur gestionează spațierea.
 
-## Culoare și compoziție
+## Culoare și compoziție {#color-and-composition}
 
 <StoryEmbed storyId="ui-typography-heading--catalog" title="Dimensiuni și culori ale titlurilor" height={480} />
 
@@ -36,7 +36,7 @@ Atributele native, stilurile, numele claselor și referințele sunt transmise ti
 
 Pentru un titlu cu text de susținere sau acțiuni, utilizați [Section](/ro/ui/components/layout/section).
 
-## Proprietăți
+## Proprietăți {#props}
 
 <HeadingReference />
 

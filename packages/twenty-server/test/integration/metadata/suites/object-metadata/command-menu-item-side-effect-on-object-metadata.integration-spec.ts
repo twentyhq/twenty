@@ -96,7 +96,7 @@ describe('Command menu item side effect on object metadata', () => {
 
     expect(navigationItem).toEqual(
       expect.objectContaining({
-        label: `Go to ${createObjectInput.labelPlural}`,
+        label: createObjectInput.labelPlural,
         icon: createObjectInput.icon,
         engineComponentKey: EngineComponentKey.NAVIGATION,
       }),
@@ -333,7 +333,7 @@ describe('Command menu item side effect on object metadata', () => {
 
     expect(navigationItem).toEqual(
       expect.objectContaining({
-        label: `Go to ${createObjectInput.labelPlural}`,
+        label: createObjectInput.labelPlural,
         icon: createObjectInput.icon,
         engineComponentKey: EngineComponentKey.NAVIGATION,
         isActive: true,

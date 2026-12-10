@@ -2,7 +2,11 @@ import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-
 import { Injectable, Logger } from '@nestjs/common';
 
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  assertIsDefinedOrThrow,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { In, IsNull, Not } from 'typeorm';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -74,12 +78,13 @@ export class AgentChatThreadService {
     shouldApplyAssistantParticipation = true,
     shouldValidateRecipients = false,
     isReplyRequested,
+    callerAuthContext,
     ...args
   }: AgentChatThreadCreationArgs): Promise<AgentChatThreadCreationResult> {
     if (isDefined(args.channelId)) {
-      await this.channelAccessService.assertChannelAccess({
-        workspaceId: args.workspaceId,
-        workspaceMemberId: args.workspaceMemberId,
+      assertIsDefinedOrThrow(callerAuthContext);
+      await this.channelAccessService.assertCallerChannelAccessOrThrow({
+        authContext: callerAuthContext,
         channelId: args.channelId,
       });
     }
@@ -567,6 +572,7 @@ export class AgentChatThreadService {
     await this.threadRecordEventService.emitThreadUpdated({
       workspaceId: args.workspaceId,
       threadBefore: thread,
+      workspaceMemberId: args.workspaceMemberId,
     });
   }
 
@@ -689,16 +695,25 @@ export class AgentChatThreadService {
   async moveOwnThreadToChannel({
     thread,
     channelId,
+    callerAuthContext,
     ...args
   }: AgentChatThreadAccessArgs & {
     thread: AgentChatThreadWorkspaceEntity;
     channelId: string | null;
+    callerAuthContext: AgentInboxCallerAuthContext;
   }): Promise<AgentChatThreadWorkspaceEntity> {
     if (
       thread.workspaceMemberId !== args.workspaceMemberId ||
       (thread.channelId ?? null) === channelId
     ) {
       return thread;
+    }
+
+    if (isDefined(channelId)) {
+      await this.channelAccessService.assertCallerChannelAccessOrThrow({
+        authContext: callerAuthContext,
+        channelId,
+      });
     }
 
     await this.moveToChannel({

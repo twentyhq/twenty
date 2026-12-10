@@ -130,8 +130,9 @@ export type AgentTurnStreamOutput<
 export type AgentTurnFinish = {
   outcome: AgentChatTurnOutcome;
   isAwaitingAnswer: boolean;
-  // the thread as it was before this turn, absent when another stream took the thread over
+  // the thread as it was before this turn, absent when no reply was saved to it
   threadBefore: AgentChatThreadWorkspaceEntity | null;
+  isSuperseded: boolean;
 };
 
 const getTurnWithoutTextReason = ({
@@ -654,7 +655,12 @@ export class AgentTurnStreamService {
     if (replyParts.length === 0 || !isDefined(claim)) {
       await finishTurn();
 
-      return { outcome, isAwaitingAnswer, threadBefore: null };
+      return {
+        outcome,
+        isAwaitingAnswer,
+        threadBefore: null,
+        isSuperseded: false,
+      };
     }
 
     const threadBefore = await this.threadRepository.findOne(workspaceId, {
@@ -666,6 +672,7 @@ export class AgentTurnStreamService {
         outcome: resolveSupersededTurnOutcome(outcome),
         isAwaitingAnswer,
         threadBefore: null,
+        isSuperseded: true,
       };
     }
 
@@ -721,7 +728,8 @@ export class AgentTurnStreamService {
       return {
         outcome: resolveSupersededTurnOutcome(outcome),
         isAwaitingAnswer,
-        threadBefore: null,
+        threadBefore,
+        isSuperseded: true,
       };
     }
 
@@ -734,7 +742,7 @@ export class AgentTurnStreamService {
 
     await finishTurn();
 
-    return { outcome, isAwaitingAnswer, threadBefore };
+    return { outcome, isAwaitingAnswer, threadBefore, isSuperseded: false };
   }
 
   private logTurnWithoutText({

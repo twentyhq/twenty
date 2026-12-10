@@ -76,7 +76,7 @@ describe('Attaching a conversation to a record from a chat turn', () => {
   });
 
   const attach = async (
-    records: { objectNameSingular: string; recordId: string }[],
+    records: { objectName: string; recordId: string }[],
   ) => {
     const {
       authorizedConversation: { authContext },
@@ -115,14 +115,14 @@ describe('Attaching a conversation to a record from a chat turn', () => {
   it('links the conversation to the record once, however often it is asked', async () => {
     await expect(
       attach([
-        { objectNameSingular: 'company', recordId: companyId },
-        { objectNameSingular: 'company', recordId: companyId },
+        { objectName: 'company', recordId: companyId },
+        { objectName: 'company', recordId: companyId },
       ]),
     ).resolves.toMatchObject({ success: true });
     await expect(
       attach([
-        { objectNameSingular: 'company', recordId: companyId },
-        { objectNameSingular: 'company', recordId: companyId },
+        { objectName: 'company', recordId: companyId },
+        { objectName: 'company', recordId: companyId },
       ]),
     ).resolves.toMatchObject({ success: true });
 
@@ -140,7 +140,7 @@ describe('Attaching a conversation to a record from a chat turn', () => {
     const missingRecordId = randomUUID();
 
     await expect(
-      attach([{ objectNameSingular: 'company', recordId: missingRecordId }]),
+      attach([{ objectName: 'company', recordId: missingRecordId }]),
     ).resolves.toMatchObject({
       success: false,
       message: 'Failed to attach this conversation to records',
@@ -153,17 +153,17 @@ describe('Attaching a conversation to a record from a chat turn', () => {
 
     await expect(
       attach([
-        { objectNameSingular: 'company', recordId: companyId },
-        { objectNameSingular: 'company', recordId: missingRecordId },
+        { objectName: 'company', recordId: companyId },
+        { objectName: 'company', recordId: missingRecordId },
       ]),
     ).resolves.toMatchObject({
       success: true,
       message: 'Attached this conversation to 1 of 2 records',
       result: {
-        attached: [{ objectNameSingular: 'company', recordId: companyId }],
+        attached: [{ objectName: 'company', recordId: companyId }],
         failed: [
           {
-            objectNameSingular: 'company',
+            objectName: 'company',
             recordId: missingRecordId,
             error: 'Record not found',
           },
@@ -175,7 +175,7 @@ describe('Attaching a conversation to a record from a chat turn', () => {
 
   it('reports an object conversations cannot be attached to', async () => {
     await expect(
-      attach([{ objectNameSingular: 'unknownObject', recordId: companyId }]),
+      attach([{ objectName: 'unknownObject', recordId: companyId }]),
     ).resolves.toMatchObject({
       success: false,
       error: expect.stringContaining('Unknown object "unknownObject"'),

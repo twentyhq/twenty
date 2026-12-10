@@ -5,13 +5,13 @@ description: Trimiteți e-mailuri dintr-o căsuță poștală partajată Microso
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Un canal de e-mail oferă spațiului dvs. de lucru o adresă partajată, precum `contact@yourcompany.com`. E-mailurile trimise la acea adresă trebuie să ajungă cumva în Twenty. Faceți acest lucru redirecționând căsuța poștală către adresa privată oferită de Twenty.
 
 Configurarea are două părți: creați canalul în Twenty, apoi direcționați Microsoft către acesta.
 
-## Partea 1: Creați canalul în Twenty
+## Partea 1: Creați canalul în Twenty {#part-1-create-the-channel-in-twenty}
 
 1. Accesați **Setări → Comunicare**.
 2. Faceți clic pe **Adăugați canal de e-mail**.
@@ -33,7 +33,7 @@ Configurarea are două părți: creați canalul în Twenty, apoi direcționați 
   aceeași adresă, altfel e-mailurile lor vor ajunge în același loc.
 </Note>
 
-## Partea 2: Creați căsuța poștală partajată
+## Partea 2: Creați căsuța poștală partajată {#part-2-create-the-shared-mailbox}
 
 Omiteți această parte dacă `contact@yourcompany.com` există deja în Microsoft 365.
 
@@ -49,7 +49,7 @@ Omiteți această parte dacă `contact@yourcompany.com` există deja în Microso
 
 <img src="/images/user-guide/emails/inbound-channels/02-exchange-shared-mailbox-form.png" style={{ width: '100%' }} />
 
-## Partea 3: Redirecționați căsuța poștală către Twenty
+## Partea 3: Redirecționați căsuța poștală către Twenty {#part-3-forward-the-mailbox-to-twenty}
 
 1. În **Destinatari → Căsuțe poștale**, faceți clic pe căsuța poștală pentru a o deschide.
 2. Faceți clic pe **Redirecționare e-mail**.
@@ -67,7 +67,7 @@ Omiteți această parte dacă `contact@yourcompany.com` există deja în Microso
 
 Microsoft spune că aplicarea modificărilor poate dura până la 5 minute.
 
-## Partea 4: Permiteți redirecționarea către adrese externe
+## Partea 4: Permiteți redirecționarea către adrese externe {#part-4-allow-forwarding-to-external-addresses}
 
 Acest pas este ușor de omis. Fără acesta, niciun e-mail nu ajunge în Twenty.
 
@@ -92,11 +92,11 @@ Pentru a permite acest lucru:
   conectați, în loc să editați politica implicită.
 </Warning>
 
-## Partea 5: Testați
+## Partea 5: Testați {#part-5-test-it}
 
 Trimiteți un e-mail de la o adresă externă (un cont Gmail personal funcționează) către `contact@yourcompany.com`. Ar trebui să apară în Twenty într-un minut sau două.
 
-## Depanare
+## Depanare {#troubleshooting}
 
 <Accordion title="Expeditorii primesc un mesaj de respingere 5.7.520">
   Redirecționarea externă este încă blocată. Repetați Partea 4 și confirmați că politica pe care ați
