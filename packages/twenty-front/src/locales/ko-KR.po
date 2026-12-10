@@ -210,6 +210,7 @@ msgstr "(선택됨: {selectedIconKey})"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "[empty string]"
 msgstr "[빈 문자열]"
@@ -3484,6 +3485,11 @@ msgstr "AI가 일시 중지됨"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "AI가 이름이 변경된 열을 포함하여 열을 필드에 매칭합니다."
 
+#. js-lingui-id: OCOAU3
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "AI on settings forms"
+msgstr "설정 양식의 AI"
+
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -3686,11 +3692,6 @@ msgstr "모든 응용 프로그램"
 msgid "All channels"
 msgstr "모든 채널"
 
-#. js-lingui-id: 7cbQyX
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "All chats you follow"
-msgstr "내가 팔로우하는 모든 채팅"
-
 #. js-lingui-id: tZLcDK
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
 msgid "All Companies"
@@ -3888,7 +3889,7 @@ msgid "All workspaces"
 msgstr "모든 워크스페이스"
 
 #. js-lingui-id: h7peZQ
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow"
 msgstr "허용"
 
@@ -3978,10 +3979,10 @@ msgstr "지원 팀 액세스 허용"
 msgid "Allow the invitation of new users by sharing an invite link."
 msgstr "초대 링크 공유를 통한 새 사용자 초대 허용."
 
-#. js-lingui-id: lIfNCI
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "Allow this browser to show new inbox messages as notifications"
-msgstr "이 브라우저에서 새 받은편지함 메시지를 알림으로 표시하도록 허용"
+#. js-lingui-id: /4L9Bi
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "Allow this browser to show push notifications"
+msgstr "이 브라우저에서 푸시 알림 표시 허용"
 
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -4203,6 +4204,7 @@ msgstr "및"
 #. js-lingui-id: qVyNMm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
 msgstr "및"
@@ -4881,6 +4883,16 @@ msgstr "워크스페이스 관리자에게 발신자를 추가해 달라고 요�
 msgid "Ask AI"
 msgstr "AI에게 질문하기"
 
+#. js-lingui-id: hwRbaA
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form"
+msgstr "AI에게 이 양식 작성을 요청하세요"
+
+#. js-lingui-id: xoJvpa
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form..."
+msgstr "AI에게 이 양식 작성을 요청하세요..."
+
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
 msgid "Ask an admin to raise the limit."
@@ -5281,6 +5293,11 @@ msgstr "승인 중..."
 msgid "Auto"
 msgstr "자동"
 
+#. js-lingui-id: o3Pqrk
+#: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
+msgid "Auto relies on Jev model, not available in this workspace."
+msgstr "Auto는 Jev 모델에 의존하며, 이 워크스페이스에서는 사용할 수 없습니다."
+
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
 msgid "Auto update"
@@ -5441,6 +5458,11 @@ msgstr "콘텐츠로 돌아가기"
 msgid "Back to customization"
 msgstr "사용자 지정으로 돌아가기"
 
+#. js-lingui-id: hIZQjn
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Back to dashboard filters"
+msgstr "대시보드 필터로 돌아가기"
+
 #. js-lingui-id: dGEega
 #: src/pages/inbox/InboxPage.tsx
 msgid "Back to inbox"
@@ -5494,6 +5516,16 @@ msgstr "백업 코드가 클립보드에 복사되었습니다."
 #: src/modules/settings/privacy/components/SettingsPrivacySafeguards.tsx
 msgid "Backups"
 msgstr "백업"
+
+#. js-lingui-id: puOJ0l
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Badge"
+msgstr "배지"
+
+#. js-lingui-id: JSffYc
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Badge for {label}"
+msgstr "{label}의 배지"
 
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -5690,7 +5722,7 @@ msgid "Blocked"
 msgstr "차단됨"
 
 #. js-lingui-id: z3pfdo
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Blocked in this browser. Allow notifications for this site in the browser settings"
 msgstr "이 브라우저에서 차단되었습니다. 브라우저 설정에서 이 사이트의 알림을 허용하세요"
 
@@ -6595,6 +6627,11 @@ msgstr "테마를 시스템 설정으로 변경"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "AI 제공업체가 요청을 처리하는 위치와 보관하는 데이터를 변경"
 
+#. js-lingui-id: cNsIJf
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Changed"
+msgstr "변경됨"
+
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
@@ -6733,6 +6770,11 @@ msgstr "채팅"
 msgctxt "navigationMenuItem.name"
 msgid "Chats"
 msgstr "채팅"
+
+#. js-lingui-id: 6PmRvN
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Chats assigned to you"
+msgstr "나에게 할당된 채팅"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7274,6 +7316,7 @@ msgstr "클립보드는 보안 연결(HTTPS)이 필요합니다. 복사 기능�
 
 #. js-lingui-id: yz7wBu
 #: src/modules/ai-chat/components/AiChatCloseButton.tsx
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
@@ -7282,6 +7325,8 @@ msgstr "클립보드는 보안 연결(HTTPS)이 필요합니다. 복사 기능�
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
@@ -7338,6 +7383,11 @@ msgstr "설정 닫기"
 #: src/modules/side-panel/components/SidePanelCloseButton.tsx
 msgid "Close side panel"
 msgstr "사이드 패널 닫기"
+
+#. js-lingui-id: DywiB6
+#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+msgid "Close split view"
+msgstr "분할 보기 닫기"
 
 #. js-lingui-id: H4meUz
 #: src/modules/settings/components/SettingsCustomizeVideoModal.tsx
@@ -7448,6 +7498,7 @@ msgstr "접기"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Collapse"
 msgstr "접기"
@@ -7790,6 +7841,7 @@ msgstr "읽을 때 계산되므로 인덱싱할 저장된 값이 없습니다"
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Condition"
 msgstr "조건"
 
@@ -8080,6 +8132,11 @@ msgstr "계정 연결"
 msgid "Connect an email account"
 msgstr "이메일 계정 연결"
 
+#. js-lingui-id: jm9kp5
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Connect dashboard filter"
+msgstr "대시보드 필터 연결"
+
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
 msgid "Connect email, WhatsApp or LinkedIn to see your conversations here."
@@ -8252,6 +8309,7 @@ msgid "Contains"
 msgstr "포함"
 
 #. js-lingui-id: 4b3oEV
+#: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
@@ -8948,6 +9006,7 @@ msgstr "생성"
 
 #. js-lingui-id: hYgDIe
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -9977,7 +10036,9 @@ msgid "Dashboard duplicated successfully"
 msgstr "대시보드가 성공적으로 복제되었습니다"
 
 #. js-lingui-id: OFfvOb
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Dashboard filters"
 msgstr "대시보드 필터"
 
@@ -10137,6 +10198,11 @@ msgstr "날짜 및 시간"
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
 msgid "Date field"
 msgstr "날짜 필드"
+
+#. js-lingui-id: SkfL05
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Date field: {fieldLabel}"
+msgstr "날짜 필드: {fieldLabel}"
 
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
@@ -10968,6 +11034,7 @@ msgstr "AI에 원하는 작업을 설명하세요..."
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
@@ -11155,18 +11222,9 @@ msgstr "다이렉트 메시지 쌍 식별자"
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection.tsx
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Direct messages"
 msgstr "다이렉트 메시지"
-
-#. js-lingui-id: yBEIpe
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Direct messages and mentions"
-msgstr "다이렉트 메시지 및 멘션"
-
-#. js-lingui-id: +ILAOG
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Direct messages, mentions and chats assigned to you"
-msgstr "다이렉트 메시지, 멘션 및 나에게 할당된 채팅"
 
 #. js-lingui-id: 8n9Unw
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -11213,6 +11271,11 @@ msgstr "비활성화"
 msgid "Discard"
 msgstr "버리기"
 
+#. js-lingui-id: DXsVbj
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Disconnect {filterLabel}"
+msgstr "{filterLabel} 연결 해제"
+
 #. js-lingui-id: 43Pqom
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
@@ -11255,6 +11318,7 @@ msgstr "{defaultDomain}에서 검색 가능"
 
 #. js-lingui-id: 1QfxQT
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 msgid "Dismiss"
 msgstr "해제"
 
@@ -12386,6 +12450,7 @@ msgstr "비어 있음"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Empty Array"
 msgstr "빈 배열"
@@ -12404,6 +12469,7 @@ msgstr "빈 배열"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Empty Object"
 msgstr "빈 객체"
@@ -13314,11 +13380,6 @@ msgstr "매 분마다"
 msgid "Every Monday"
 msgstr "매주 월요일"
 
-#. js-lingui-id: WZ4tRP
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Every new message in a chat you take part in or follow"
-msgstr "참여하거나 팔로우하는 채팅의 모든 새 메시지"
-
 #. js-lingui-id: QU6LCC
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Every object follows the all objects access."
@@ -13525,6 +13586,7 @@ msgstr "가져오기 흐름 종료"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Expand"
 msgstr "확장"
@@ -13599,6 +13661,7 @@ msgstr "예상 요청 본문"
 
 #. js-lingui-id: oe5UIm
 #: src/modules/workflow/workflow-steps/components/WorkflowExpectedOutputBodyInput.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 msgid "Expected Output Body"
 msgstr "예상 출력 본문"
 
@@ -14821,6 +14884,11 @@ msgstr "필터 그룹 규칙 옵션"
 msgid "Filter limits"
 msgstr "제한 필터"
 
+#. js-lingui-id: j4aLwW
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
+msgid "Filter name"
+msgstr "필터 이름"
+
 #. js-lingui-id: iSXrBT
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "Filter opt-outs"
@@ -15552,11 +15620,6 @@ msgstr "도움 받기"
 msgid "Get more credits"
 msgstr "크레딧 추가하기"
 
-#. js-lingui-id: LBG67E
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
-msgid "Get notified of new inbox messages on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr "Twenty를 보고 있지 않을 때 이 기기에서 새 받은편지함 메시지 알림을 받습니다. 아래에서 선택한 사항은 모든 기기에 적용됩니다"
-
 #. js-lingui-id: AvbPI1
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
@@ -15573,6 +15636,11 @@ msgstr "조직 이용하기"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Get Organization Key"
 msgstr "조직 키 받기"
+
+#. js-lingui-id: KM2jCC
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
+msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
+msgstr "Twenty를 보고 있지 않을 때 이 기기에서 푸시 알림을 받습니다. 아래 선택 사항은 모든 기기에 적용됩니다"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -15789,6 +15857,7 @@ msgstr "잔디색"
 #. js-lingui-id: qS5//Q
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Gray"
 msgstr "회색"
@@ -16095,7 +16164,7 @@ msgid "Hebrew"
 msgstr "히브리어"
 
 #. js-lingui-id: c3XJ18
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Help"
 msgstr "도움말"
 
@@ -16864,6 +16933,7 @@ msgid "Included per seat"
 msgstr "좌석당 포함"
 
 #. js-lingui-id: 11h9eK
+#: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 msgid "Includes"
 msgstr "포함 항목"
@@ -17680,6 +17750,16 @@ msgstr "일본어"
 msgid "JetBrains AI / Junie"
 msgstr "JetBrains AI / Junie"
 
+#. js-lingui-id: UgqRSs
+#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
+msgid "Jev API key not configured"
+msgstr "Jev API 키가 설정되지 않았습니다"
+
+#. js-lingui-id: zZ9chg
+#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
+msgid "Jev not allowed by privacy settings"
+msgstr "개인정보 보호 설정에서 Jev가 허용되지 않았습니다"
+
 #. js-lingui-id: FVzmEZ
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
 msgid "Job Actions"
@@ -17808,6 +17888,11 @@ msgstr "내 이메일 열람 및 클릭 추적 계속"
 #: src/modules/getting-started/components/GettingStartedKeepPlanButton.tsx
 msgid "Keep Twenty"
 msgstr "Twenty 유지"
+
+#. js-lingui-id: PIXdFZ
+#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+msgid "Kept your edit to {label}"
+msgstr "{label}에 대한 편집 내용을 유지했습니다"
 
 #. js-lingui-id: 7sMeHQ
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
@@ -18645,7 +18730,6 @@ msgstr "링크 콘텐츠"
 #. js-lingui-id: pQjjYo
 #: src/modules/command-menu-item/display/hooks/useCommandMenuAppActions.ts
 #: src/modules/marketplace/hooks/useCopyMarketplaceAppLink.ts
-#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
@@ -19716,6 +19800,16 @@ msgstr "멤버 및 초대받은 사람"
 msgid "Members who let this app access the workspace on their behalf"
 msgstr "이 앱이 대신하여 워크스페이스에 액세스하도록 허용한 멤버"
 
+#. js-lingui-id: c4dyAu
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+msgid "Mention @{assistantName} to get a reply"
+msgstr "응답을 받으려면 @{assistantName}을 멘션하세요"
+
+#. js-lingui-id: Rj34QX
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+msgid "Mention @{assistantName} to get a reply or update {assistantName} participation behavior in settings"
+msgstr "응답을 받으려면 @{assistantName}을 멘션하거나 설정에서 {assistantName} 참여 동작을 업데이트하세요"
+
 #. js-lingui-id: pbIEgB
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
 msgid "Mentioned you"
@@ -19723,6 +19817,7 @@ msgstr "나를 멘션함"
 
 #. js-lingui-id: /bZzdR
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Mentions"
 msgstr "멘션"
 
@@ -19799,6 +19894,7 @@ msgstr "병합 중..."
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Message"
 msgstr "메시지"
@@ -19814,6 +19910,11 @@ msgstr "{recipientName}에게 메시지 보내기"
 #: src/modules/chat/components/ChatMessageFloatingActions.tsx
 msgid "Message actions"
 msgstr "메시지 작업"
+
+#. js-lingui-id: Vjat/X
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
+msgid "Message is required"
+msgstr "메시지는 필수 항목입니다"
 
 #. js-lingui-id: U15XwX
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -20198,6 +20299,7 @@ msgstr "더 보기 ({remainingCount})"
 
 #. js-lingui-id: JcD7qf
 #: src/modules/command-menu-item/components/RecordIndexCommandMenuDropdown.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "More actions"
 msgstr "추가 작업"
 
@@ -20499,6 +20601,7 @@ msgstr "해당 없음"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
@@ -20547,6 +20650,7 @@ msgstr "단수형 (예: 'Invoice')과 복수형 (예: 'Invoices')으로 이름�
 
 #. js-lingui-id: 8/brI5
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
 msgid "Name is required"
 msgstr "이름이 필요합니다"
 
@@ -20781,6 +20885,12 @@ msgstr "새 대화"
 msgid "New credit pack"
 msgstr "새 크레딧 팩"
 
+#. js-lingui-id: RHiIv2
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "New dashboard filter"
+msgstr "새 대시보드 필터"
+
 #. js-lingui-id: ctNfZE
 #: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
 msgid "New direct message"
@@ -20830,11 +20940,6 @@ msgstr "새 그룹"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "New Group"
 msgstr "새 그룹"
-
-#. js-lingui-id: TC11mZ
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "New inbox messages notify you while your browser is running"
-msgstr "브라우저가 실행 중인 동안 새 받은편지함 메시지가 알림으로 표시됩니다"
 
 #. js-lingui-id: Wi5Riu
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -21718,11 +21823,6 @@ msgstr "이 모드에 사용할 수 있는 모델이 없습니다."
 msgid "No notes"
 msgstr "메모 없음"
 
-#. js-lingui-id: 9F6fiv
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "No notification for new messages"
-msgstr "새 메시지 알림 없음"
-
 #. js-lingui-id: arel2K
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 msgid "No objects found"
@@ -22225,6 +22325,7 @@ msgstr "노드 설정"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -22441,7 +22542,7 @@ msgid "Nothing to suggest here."
 msgstr "여기에는 제안할 내용이 없습니다."
 
 #. js-lingui-id: iDNBZe
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
@@ -22468,6 +22569,11 @@ msgstr "알림이 설정되었습니다"
 #: src/modules/settings/privacy/components/SettingsPrivacySafeguards.tsx
 msgid "Notified within 72 hours"
 msgstr "72시간 이내에 통지"
+
+#. js-lingui-id: ygLx+D
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Notify me about"
+msgstr "다음에 대해 알림 받기"
 
 #. js-lingui-id: YwzE9K
 #: src/utils/date-utils.ts
@@ -22706,11 +22812,6 @@ msgstr "발생 시각"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "of"
 msgstr "의"
-
-#. js-lingui-id: az8lvo
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Off"
-msgstr "끔"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -23071,6 +23172,7 @@ msgid "Open an email editor to edit the page style."
 msgstr "이메일 편집기를 열어 페이지 스타일을 편집하세요."
 
 #. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 msgid "Open app preferences"
 msgstr "앱 환경설정 열기"
@@ -23178,6 +23280,12 @@ msgstr "레코드 열기"
 msgid "Open records alongside the current page"
 msgstr "현재 페이지와 나란히 레코드를 열기"
 
+#. js-lingui-id: EBIp8F
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
+#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
+msgid "Open records beside their list"
+msgstr "목록 옆에서 레코드 열기"
+
 #. js-lingui-id: p9J4lB
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownOpenRecordInComponents.tsx
 msgid "Open records in"
@@ -23258,6 +23366,7 @@ msgstr "열람 및 클릭만"
 #. js-lingui-id: Fzfj4N
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
 msgstr "피연산자"
@@ -23517,6 +23626,11 @@ msgstr "원본 메시지를 사용할 수 없음"
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Other"
 msgstr "기타"
+
+#. js-lingui-id: 2H5Whn
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Other chats you follow"
+msgstr "팔로우 중인 다른 채팅"
 
 #. js-lingui-id: Rq/8BA
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -24106,10 +24220,20 @@ msgstr "영구 삭제. 날짜를 입력하세요."
 msgid "Permanently deleted"
 msgstr "영구 삭제됨"
 
+#. js-lingui-id: kPkXFE
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleted {objectLabel}"
+msgstr "{objectLabel} 영구적으로 삭제됨"
+
 #. js-lingui-id: Qun2bc
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
 msgid "Permanently deleted records keep no values."
 msgstr "영구 삭제된 레코드에는 값이 보관되지 않습니다."
+
+#. js-lingui-id: DSzW1B
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleting {objectLabel}"
+msgstr "{objectLabel} 영구적으로 삭제 중"
 
 #. js-lingui-id: EPkrPQ
 #: src/modules/command-menu-item/engine-command/record/components/DestroyRecordsCommand.tsx
@@ -24453,7 +24577,7 @@ msgid "Please type \"{confirmationValue}\" to confirm you want to delete this ap
 msgstr "이 앱을 삭제하려면 확인을 위해 \"{confirmationValue}\"를 입력하세요. 연결된 모든 워크스페이스 설치는 OAuth 자격 증명을 잃게 됩니다."
 
 #. js-lingui-id: L0SEpC
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Please type \"{confirmationValue}\" to confirm you want to uninstall this application."
 msgstr ""
 
@@ -24983,6 +25107,21 @@ msgstr "구매"
 msgid "Purple"
 msgstr "보라색"
 
+#. js-lingui-id: uO9WLl
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Push"
+msgstr "푸시"
+
+#. js-lingui-id: n6H6v/
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Push for {label}"
+msgstr "{label}에 대한 푸시"
+
+#. js-lingui-id: hgEnUO
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "Push notifications show while your browser is running"
+msgstr "브라우저가 실행 중일 때 푸시 알림이 표시됩니다"
+
 #. js-lingui-id: GUpZQM
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 msgid "Python Code Execution"
@@ -25069,6 +25208,11 @@ msgstr "{teammateDeciderName}님이 답변한 질문:"
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered:"
 msgstr "답변된 질문 수:"
+
+#. js-lingui-id: H87taI
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Questions on chats assigned to you"
+msgstr "나에게 할당된 채팅의 질문"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25561,12 +25705,12 @@ msgid "Record is deleted"
 msgstr "레코드 삭제됨"
 
 #. js-lingui-id: B6/jGB
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is permanently deleted"
 msgstr "레코드가 영구적으로 삭제됨"
 
 #. js-lingui-id: 72O3vf
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is restored"
 msgstr "레코드 복원됨"
 
@@ -25726,6 +25870,7 @@ msgstr "복구 코드가 취소되었습니다."
 #. js-lingui-id: wRTiSD
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Red"
 msgstr "빨간색"
@@ -26452,6 +26597,7 @@ msgstr "초대 다시 보내기"
 #. js-lingui-id: OfhWJH
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersResetButton.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -26518,6 +26664,11 @@ msgstr "{AGENT_CHAT_ASSISTANT_NAME}(으)로 재설정"
 msgid "Reset to default"
 msgstr "기본값으로 재설정"
 
+#. js-lingui-id: cdQnFM
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "Reset to defaults"
+msgstr "기본값으로 재설정"
+
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Reset variable"
@@ -26532,6 +26683,11 @@ msgstr "{label} 열 크기 조정"
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
 msgid "Resize input"
 msgstr "입력 크기 조정"
+
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr "목록 크기 조절"
 
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
@@ -26638,10 +26794,20 @@ msgstr "애플리케이션에서 정의한 활동 유형 설정 복원"
 msgid "Restored"
 msgstr "복원됨"
 
+#. js-lingui-id: 5D/gOm
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restored {objectLabel}"
+msgstr "{objectLabel} 복원됨"
+
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Restored from trash"
 msgstr "휴지통에서 복원됨"
+
+#. js-lingui-id: DjXITL
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restoring {objectLabel}"
+msgstr "{objectLabel} 복원 중"
 
 #. js-lingui-id: rNDhLF
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
@@ -27650,6 +27816,12 @@ msgstr "필드 검색"
 msgid "Search fields..."
 msgstr "필드 검색..."
 
+#. js-lingui-id: 3Z98AW
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Search filters"
+msgstr "필터 검색"
+
 #. js-lingui-id: rXrG+N
 #: src/modules/settings/accounts/components/message-folders/SettingsAccountsMessageFoldersCard.tsx
 msgid "Search folders..."
@@ -28594,6 +28766,7 @@ msgstr "나중에 전송"
 
 #. js-lingui-id: pi1oME
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Send message"
 msgstr "메시지 보내기"
 
@@ -28613,7 +28786,7 @@ msgid "Send request"
 msgstr "요청 보내기"
 
 #. js-lingui-id: eus61c
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Send test"
 msgstr "테스트 보내기"
@@ -28836,6 +29009,11 @@ msgstr "필수 서버 변수 설정: {missingVariableKeys}"
 #: src/modules/settings/applications/components/SettingsApplicationConfigurationSection.tsx
 msgid "Set up {applicationName} for your workspace"
 msgstr "워크스페이스에 {applicationName} 설정하기"
+
+#. js-lingui-id: 7LqHQ2
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Set up {displayName} for your account"
+msgstr "계정에 {displayName} 설정"
 
 #. js-lingui-id: tG3Y2G
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
@@ -29113,6 +29291,11 @@ msgstr "{0} 표시"
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "선택적 인수 {hiddenOptionalCount}개 표시"
 
+#. js-lingui-id: 0gwNwd
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
+msgstr "검토하고 저장할 수 있도록 필드를 채워 주는 부동 AI 입력란을 설정 양식에 표시합니다."
+
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
 msgid "Show all"
@@ -29207,7 +29390,7 @@ msgid "Show logs"
 msgstr "로그 표시"
 
 #. js-lingui-id: /l2KYB
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
 msgid "Show message preview"
 msgstr "메시지 미리보기 표시"
 
@@ -29221,6 +29404,7 @@ msgstr "더 보기"
 
 #. js-lingui-id: wdogIE
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Show on"
 msgstr "표시 위치"
 
@@ -29235,10 +29419,10 @@ msgstr "오류가 있는 행만 표시"
 msgid "Show the Privacy tab and enforce its AI data policy and data sharing settings. Turning this off lifts any stored policy. Enable after the instance upgrade completes."
 msgstr "개인정보 보호 탭을 표시하고 해당 AI 데이터 정책 및 데이터 공유 설정을 적용합니다. 이 기능을 끄면 저장된 모든 정책이 해제됩니다. 인스턴스 업그레이드가 완료된 후 활성화하세요."
 
-#. js-lingui-id: soWlp2
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Show the sender, the chat and the message text in notifications. Leave it off on shared screens and devices"
-msgstr "알림에 발신자, 채팅 및 메시지 텍스트를 표시합니다. 공유 화면 및 기기에서는 끄세요"
+#. js-lingui-id: OA41b5
+#: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
+msgid "Show the sender, chat and message text in push notifications"
+msgstr "푸시 알림에 발신자, 채팅 및 메시지 텍스트 표시"
 
 #. js-lingui-id: P1iyUf
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -29502,6 +29686,11 @@ msgstr "건너뜀"
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Sky"
 msgstr "하늘색"
+
+#. js-lingui-id: mYvccP
+#: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
+msgid "Slice names"
+msgstr "슬라이스 이름"
 
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
@@ -29857,6 +30046,8 @@ msgstr "여러 값 분리"
 #. js-lingui-id: /xCSTz
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
+#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 msgid "Split view"
 msgstr "분할 보기"
 
@@ -30159,10 +30350,12 @@ msgstr "대행 중지"
 
 #. js-lingui-id: lQeGNv
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Stop response"
 msgstr "응답 중지"
 
 #. js-lingui-id: NnvXp5
+#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 msgid "Stopped"
 msgstr "중지됨"
@@ -31100,6 +31293,13 @@ msgstr "OpenAI 호환 공급자용 API 엔드포인트"
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "관리자가 승인할 때까지 앱은 현재 액세스 권한으로 계속 실행됩니다."
 
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr "어시스턴트가 답변하지 못했습니다."
+
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The average of a number field over the related records, or over those matching the condition."
@@ -31848,10 +32048,10 @@ msgstr "이 애플리케이션 등록은 사용자의 작업공간이 보유하�
 msgid "This billing period"
 msgstr "이번 청구 기간"
 
-#. js-lingui-id: YDcfdL
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "This browser cannot show notifications"
-msgstr "이 브라우저는 알림을 표시할 수 없습니다"
+#. js-lingui-id: W3qsam
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "This browser cannot show push notifications"
+msgstr "이 브라우저에서는 푸시 알림을 표시할 수 없습니다"
 
 #. js-lingui-id: 47wc2N
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -33203,11 +33403,6 @@ msgstr "이 모델이 텍스트 외에 처리할 수 있는 콘텐츠 유형"
 msgid "Types of records in your workspace"
 msgstr "워크스페이스의 레코드 유형"
 
-#. js-lingui-id: G7gWQo
-#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
-msgid "TypeSafe AI API key missing"
-msgstr "TypeSafe AI API 키가 없습니다"
-
 #. js-lingui-id: V9+2pH
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Ukrainian"
@@ -33320,13 +33515,13 @@ msgstr "cron 표현식 구문 분석 중 예기치 않은 오류"
 
 #. js-lingui-id: fo0VXg
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstall"
 msgstr ""
 
 #. js-lingui-id: Qtg9Qc
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstall Application?"
 msgstr ""
 
@@ -33341,7 +33536,7 @@ msgid "Uninstalled"
 msgstr "제거됨"
 
 #. js-lingui-id: v3XLn7
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstalling {displayedUninstallProgress}"
 msgstr "제거 중 {displayedUninstallProgress}"
 
@@ -33895,6 +34090,11 @@ msgstr "업데이트됨"
 msgid "Updated (on specific fields)"
 msgstr "업데이트됨 (특정 필드 변경 시)"
 
+#. js-lingui-id: /4YBZU
+#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+msgid "Updated {label}"
+msgstr "{label} 업데이트됨"
+
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34090,7 +34290,7 @@ msgstr "업로드 실패"
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowSendEmailAttachments.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowFilesInput.tsx
 msgid "Upload file"
 msgstr "파일 업로드"
 
@@ -35397,6 +35597,7 @@ msgid "Welcome, {workspaceName}."
 msgstr "{workspaceName}에 오신 것을 환영합니다"
 
 #. js-lingui-id: mAi8YZ
+#: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 msgid "What {applicationName} adds to your workspace"
 msgstr "{applicationName}이 워크스페이스에 추가하는 항목"
@@ -35541,6 +35742,7 @@ msgstr "평가판이 종료되면 {priceLabel}이 청구됩니다."
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
 msgstr "조건"
@@ -36199,7 +36401,7 @@ msgid "Yellow"
 msgstr "노란색"
 
 #. js-lingui-id: 3d1wCB
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx

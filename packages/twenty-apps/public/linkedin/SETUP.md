@@ -58,6 +58,40 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 - **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it.
 - **Settings are per connection.** Import, visibility, contact auto-creation and people matching live in **Settings → Apps preferences → LinkedIn → Sync** and apply to one of your connections: with several, pick the one to configure at the top of the page.
 
+## Workflow trigger
+
+**LinkedIn Message Received** starts a workflow each time a connected LinkedIn account receives a message. Pick it under **Apps** when choosing the trigger. Messages the member sent do not start it.
+
+The steps read `{{trigger.properties.<name>}}`:
+
+| Property | Value |
+|---|---|
+| `connectedAccountId` | Twenty connection ID of the account that received the message |
+| `accountProfileUrl` | LinkedIn profile URL of the account that received the message |
+| `messageId` | The Message record |
+| `messageThreadId` | The conversation the message belongs to |
+| `senderPersonId` | The Person linked to the sender, left out when nobody matches |
+| `senderProfileUrl` | LinkedIn profile URL of the sender |
+| `receivedAt` | When LinkedIn received the message |
+
+The workflow runs for the messages of every account connected in the workspace. To keep one account, add a condition on **Account profile URL** under the trigger's **Conditions**; messages that do not match start no run. Conditions need Twenty 2.72.0 or later.
+
+- **History imports start it too.** Each received message of an imported conversation starts a run, however old. Add a condition on `receivedAt` in a workflow that must only react to new messages.
+- **A message starts a workflow once.** A message imported again within a day does not start it again; importing the history again later does.
+- **Runs have no member.** A run started by this trigger cannot send from a personal account, so the LinkedIn workflow actions fail in it.
+
+## Workflow actions
+
+**Send LinkedIn Message** sends text to an existing conversation with a recipient profile. **Send LinkedIn Connection Request** sends an invitation with an optional note. **Follow LinkedIn Person** follows a profile, or sends a follow request to a private one (`status` is `followed`, `requested`, or `alreadyFollowing` when the account already follows them). **Follow LinkedIn Company** follows a company page from its URL or identifier, and succeeds with `status` `alreadyFollowing` when the account already follows it. **Visit LinkedIn Profile** views a profile, so the visit shows in that person's "Who viewed your profile". All have a **Send from** dropdown listing the personal LinkedIn accounts of the member configuring the workflow step, alongside the recipient's LinkedIn profile URL or identifier (a company URL or identifier for **Follow LinkedIn Company**). This uses Twenty's dynamic workflow input options; older versions render a text input accepting the Twenty connection ID returned by `listConnections({ providerName: 'linkedin' })`.
+
+The input remains a regular string, with `optionsLogicFunctionUniversalIdentifier` pointing to `linkedin-list-account-options`. The dropdown displays account names and saves the chosen Twenty connection ID in `connectedAccountId`. An unknown or inaccessible ID fails at execution; the action never falls back to another account. Opening an existing step preserves its selection. A member with a single LinkedIn account gets it preselected when the field is empty; with several accounts, the choice stays theirs.
+
+Personal accounts can only be used by a workflow running as their owner, and only a workflow launched manually runs as a member. The actions therefore fail in a workflow started by a record, schedule or webhook trigger. A run without a member can only use a workspace-shared account; the app currently declares personal connections. Entering an account ID does not grant permission to use it.
+
+In **Send LinkedIn Message**, the recipient is a searchable dropdown too. It lists the people of the one-to-one conversations among the 100 most recent conversations of the account chosen in **Send from**, with their LinkedIn picture, and saves their profile URL. It stays empty until an account of the member configuring the step is chosen. The list is kept for five minutes per account, so a conversation started in the meantime shows up after that. For anyone else, map the field to a previous step that holds a LinkedIn profile URL or identifier. The connection request recipient stays a text input: its recipients are not contacts yet.
+
+Message sending requires an existing LinkedIn conversation. Start the conversation on LinkedIn first. A failed action fails its workflow step with the error message, and profile lookups count against the account's existing daily limit. A recipient is looked up once: later sends and follows to the same profile reuse the result. **Visit LinkedIn Profile** and **Follow LinkedIn Company** look the profile or page up on every run, so each run uses one lookup.
+
 ## Development
 
 ```bash

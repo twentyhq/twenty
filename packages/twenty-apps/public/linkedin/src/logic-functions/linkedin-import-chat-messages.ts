@@ -60,11 +60,11 @@ const importChatMessagesPage = async ({
   const hasImportedMessages =
     (payload.hasImportedMessages ?? false) || ingestedMessageCount > 0;
 
-  console.log(
-    `[linkedin] history run ${runId} conversation ${chat.id} page ${pageIndex}: ${ingestedMessageCount} messages, ${importedAttachmentCount} attachments imported`,
-  );
-
   const nextCursor = page.nextCursor;
+
+  console.log(
+    `[linkedin] history run ${runId} conversation ${chat.id} page ${pageIndex}: ${page.items.length} messages fetched (${page.items[0]?.timestamp ?? '-'} to ${page.items[page.items.length - 1]?.timestamp ?? '-'}), ${ingestedMessageCount} imported, ${importedAttachmentCount} attachments imported, ${isNonEmptyString(nextCursor) ? 'next cursor given' : 'no next cursor'}`,
+  );
 
   if (
     page.items.length > 0 &&
@@ -109,6 +109,10 @@ export const linkedinImportChatMessagesHandler = async (
     !('chat' in payload) ||
     !isDefined(await getActiveLinkedinHistoryImportState(payload))
   ) {
+    console.log(
+      `[linkedin] history run ${payload.runId}: messages skipped, the run is no longer active`,
+    );
+
     return { status: 'CANCELLED' };
   }
 
