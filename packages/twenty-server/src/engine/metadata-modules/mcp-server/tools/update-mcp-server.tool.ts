@@ -8,7 +8,6 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-server/constants/mcp-server-write-access-policy.constant';
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
-import { assertCallerCanManageMcpServerOrThrow } from 'src/engine/metadata-modules/mcp-server/tools/utils/assert-caller-can-manage-mcp-server-or-throw.util';
 import { MCP_SERVER_NAME_DESCRIPTION } from 'src/engine/metadata-modules/mcp-server/tools/constants/mcp-server-name-description.constant';
 import { MCP_SERVER_SIGN_IN_SCOPE_DESCRIPTION } from 'src/engine/metadata-modules/mcp-server/tools/constants/mcp-server-sign-in-scope-description.constant';
 import { MCP_SERVER_URL_DESCRIPTION } from 'src/engine/metadata-modules/mcp-server/tools/constants/mcp-server-url-description.constant';
@@ -53,10 +52,10 @@ export class UpdateMcpServerTool extends BaseTool<
   }: ToolExecuteArgs<typeof updateMcpServerInputSchema>): Promise<ToolOutput> {
     const { workspaceId, userWorkspaceId } = context;
 
-    await assertCallerCanManageMcpServerOrThrow({
-      mcpServerService: this.mcpServerService,
+    await this.mcpServerService.assertCallerCanManageOrThrow({
       id,
-      context,
+      workspaceId: context.workspaceId,
+      callingApplication: context.application,
     });
 
     const mcpServer = await this.mcpServerService.update(
