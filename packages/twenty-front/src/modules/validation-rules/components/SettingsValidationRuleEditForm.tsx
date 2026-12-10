@@ -151,23 +151,17 @@ export const SettingsValidationRuleEditForm = ({
           }
         />
         <StyledDangerButtons>
-          {validationRule.isActive ? (
-            <Button
-              startIcon={<IconArchive />}
-              size="sm"
-              variant="outline"
-              disabled={isSaving}
-              onClick={handleDisable}
-            >{t`Disable`}</Button>
-          ) : (
-            <Button
-              startIcon={<IconArchiveOff />}
-              size="sm"
-              variant="outline"
-              disabled={isSaving}
-              onClick={handleEnable}
-            >{t`Enable`}</Button>
-          )}
+          <Button
+            startIcon={
+              validationRule.isActive ? <IconArchive /> : <IconArchiveOff />
+            }
+            size="sm"
+            variant="outline"
+            disabled={isSaving}
+            onClick={validationRule.isActive ? handleDisable : handleEnable}
+          >
+            {validationRule.isActive ? t`Disable` : t`Enable`}
+          </Button>
           <Button
             startIcon={<IconTrash />}
             size="sm"
