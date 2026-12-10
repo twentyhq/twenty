@@ -432,7 +432,7 @@ msgstr "{0} · {1}"
 #. placeholder {0}: formatNumber(counts.hardSuppressed)
 #: src/modules/activities/emails/utils/buildExcludedRecipientReasons.ts
 msgid "{0} bounced or complained"
-msgstr "{0} 件がバウンスまたは苦情を申し立てました。"
+msgstr "{0} 件がバウンスまたは苦情を申し立てました"
 
 #. js-lingui-id: C+O9y6
 #. placeholder {0}: objectMetadataItem.labelSingular
@@ -1065,12 +1065,12 @@ msgstr "{invitationCount} 件の招待を送信しました"
 #. js-lingui-id: j9A2IB
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminDeleteJobsConfirmationModal.tsx
 msgid "{jobCount, plural, one {Delete {jobCount} Job} other {Delete {jobCount} Jobs}}"
-msgstr "{jobCount, plural, other {ジョブを削除 ({jobCount} 件)}}"
+msgstr "{jobCount, plural, other {ジョブを削除 {jobCount} 件}}"
 
 #. js-lingui-id: 48w++B
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminRetryJobsConfirmationModal.tsx
 msgid "{jobCount, plural, one {Retry {jobCount} Job} other {Retry {jobCount} Jobs}}"
-msgstr "{jobCount, plural, other {ジョブを再試行 ({jobCount} 件)}}"
+msgstr "{jobCount, plural, other {ジョブを再試行 {jobCount} 件}}"
 
 #. js-lingui-id: X78+Nn
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminDeleteJobsConfirmationModal.tsx
@@ -1414,12 +1414,12 @@ msgstr "{selectedChips} 件を選択しました。削除するには Backspace 
 #. js-lingui-id: kvVMdH
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "{selectedCount, plural, one {Delete {selectedCount} Job} other {Delete {selectedCount} Jobs}}"
-msgstr "{selectedCount, plural, other {ジョブを削除 ({selectedCount} 件)}}"
+msgstr "{selectedCount, plural, other {ジョブを削除 {selectedCount} 件}}"
 
 #. js-lingui-id: 1y0QK1
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "{selectedCount, plural, one {Retry {selectedCount} Job} other {Retry {selectedCount} Jobs}}"
-msgstr "{selectedCount, plural, other {ジョブを再試行 ({selectedCount} 件)}}"
+msgstr "{selectedCount, plural, other {ジョブを再試行 {selectedCount} 件}}"
 
 #. js-lingui-id: 1MJWid
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
@@ -1635,7 +1635,7 @@ msgstr "/月"
 #. js-lingui-id: AqEd8w
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "/month billed annually"
-msgstr "/月（年間請求）"
+msgstr "/月 年間請求"
 
 #. js-lingui-id: oz9P7U
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -1715,12 +1715,12 @@ msgstr "${outputCost} 出力"
 #. js-lingui-id: aWz9JJ
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "${price} per user per month"
-msgstr "1ユーザーあたり月額${price}"
+msgstr "ユーザーあたり月額${price}"
 
 #. js-lingui-id: uycgB4
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "${price} per user per month, billed annually"
-msgstr "1ユーザーあたり月額${price}、年間請求"
+msgstr "ユーザーあたり月額${price}、年間請求"
 
 #. js-lingui-id: XaFwfg
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1728,7 +1728,7 @@ msgstr "1ユーザーあたり月額${price}、年間請求"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$1 per credit, from $20/month"
-msgstr "1クレジットあたり$1、月額$20から"
+msgstr "クレジットあたり$1、月額$20から"
 
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
@@ -1949,7 +1949,7 @@ msgstr "関連レコードを集計する数式は保存する必要がありま
 #. js-lingui-id: 8fNMpo
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
 msgid "A message can have up to {maxAttachmentCount} files"
-msgstr "1件のメッセージには最大{maxAttachmentCount}個のファイルを添付できます"
+msgstr "メッセージには最大{maxAttachmentCount}個のファイルを添付できます"
 
 #. js-lingui-id: 5R8uEq
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
@@ -2014,7 +2014,7 @@ msgstr "テキスト値の閉じ引用符がありません"
 #. js-lingui-id: /cSHSG
 #: src/modules/auth/sign-in-up/components/EmailVerificationSent.tsx
 msgid "A verification email has been sent to"
-msgstr "確認メールを送信しました。"
+msgstr "確認メールを送信しました"
 
 #. js-lingui-id: DSFl3F
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -2487,7 +2487,7 @@ msgstr "このキャンペーンの送信元となるメールアドレスを追
 #. js-lingui-id: W5wF8J
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
 msgid "Add an email to the point of contact first"
-msgstr "担当者にメールアドレスを先に追加してください。"
+msgstr "担当者にメールアドレスを先に追加"
 
 #. js-lingui-id: LVzaHu
 #: src/modules/activities/calendar/hooks/useComposeCalendarEventRelatedRecordAction.ts
@@ -2924,7 +2924,7 @@ msgstr "タブを追加"
 #. js-lingui-id: O6B1gJ
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Add table columns that show a field of a related record, such as a person's company industry. Enable after the instance upgrade completes."
-msgstr "関連するレコードのフィールド（例：個人の所属企業の業種など）を表示するためのテーブル列を追加できます。インスタンスのアップグレード完了後に有効になります。"
+msgstr "企業の業界など、関連レコードのフィールドを表示するテーブル列を追加します。インスタンスのアップグレードが完了したら有効にします。"
 
 #. js-lingui-id: 3RqxtX
 #: src/modules/onboarding/components/OnboardingInviteTeamSkipDialog.tsx
@@ -3292,7 +3292,7 @@ msgstr "一定時間経過後"
 #. js-lingui-id: 5uLUiv
 #: src/modules/settings/admin-panel/constants/CreditGrantExpiryOptions.ts
 msgid "After a year"
-msgstr "1年後"
+msgstr "一年後"
 
 #. js-lingui-id: P3gmPX
 #: src/pages/auth/Authorize.tsx
@@ -4916,7 +4916,7 @@ msgstr "人による入力を求める"
 #. js-lingui-id: mc9nK2
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Ask, search or make anything..."
-msgstr "質問、検索、作成など、何でも..."
+msgstr "質問、検索、作成など、何でも…"
 
 #. js-lingui-id: QVL/hg
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -5636,7 +5636,7 @@ msgstr "アカウントごとにワークスペースに{price}を請求"
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member"
-msgstr "ワークスペースのメンバー1人あたり{price}を請求"
+msgstr "ワークスペースのメンバーごとに {price} を請求"
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -5692,7 +5692,7 @@ msgstr "請求ポータルセッションエラー。再試行するか、Twenty
 #. js-lingui-id: H++SIW
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Billing stays {upcomingIntervalAdjective}. To switch to {selectedIntervalAdjective} billing, confirm this change first, then switch the billing interval as a second step."
-msgstr "請求は {upcomingIntervalAdjective} のままです。{selectedIntervalAdjective} 請求に切り替えるには、まずこの変更を確認してから、2 番目のステップとして請求間隔を切り替えてください。"
+msgstr "請求は {upcomingIntervalAdjective} のままです。{selectedIntervalAdjective} 請求に切り替えるには、まずこの変更を確認してから、二番目のステップとして請求間隔を切り替えてください。"
 
 #. js-lingui-id: 8kIU+G
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -7735,7 +7735,7 @@ msgstr "補償"
 #. js-lingui-id: 63EmVV
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 msgid "Compensation for the October outage"
-msgstr "10月の障害に対する補償"
+msgstr "十月の障害に対する補償"
 
 #. js-lingui-id: j1828V
 #: src/modules/settings/unsubscribers/utils/getMessageSuppressionReasonBadge.ts
@@ -8045,7 +8045,7 @@ msgstr "承認を確認"
 #. js-lingui-id: Gdj3Sa
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 msgid "Confirm changing to {selectedCreditAmountDisplay} credits for ${selectedPriceDisplay} per {intervalLabel}."
-msgstr "{intervalLabel} ごとに ${selectedPriceDisplay} で {selectedCreditAmountDisplay} クレジットに変更してよろしいですか？"
+msgstr "{intervalLabel} ごとに ${selectedPriceDisplay} で {selectedCreditAmountDisplay} クレジットに変更してよろしいですか。"
 
 #. js-lingui-id: q2rgqr
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -8708,7 +8708,7 @@ msgstr "提案できませんでした"
 #. js-lingui-id: T8ACay
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Could not claim this application"
-msgstr "このアプリケーションの所有権を取得できませんでした。"
+msgstr "このアプリケーションの所有権を取得できませんでした"
 
 #. js-lingui-id: LpyyAM
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
@@ -8831,7 +8831,7 @@ msgstr "このバージョンを下書きとして復元できませんでした
 #. js-lingui-id: 5PWKlr
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Could not run the lookup"
-msgstr "検索を実行できませんでした。"
+msgstr "検索を実行できませんでした"
 
 #. js-lingui-id: 82UkUj
 #: src/modules/object-core/workflows/hooks/useRenameCoreWorkflow.ts
@@ -8846,7 +8846,7 @@ msgstr "会話を開始できませんでした"
 #. js-lingui-id: p75IO8
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Could not start the GitHub claim"
-msgstr "GitHub での所有権確認を開始できませんでした。"
+msgstr "GitHub での所有権確認を開始できませんでした"
 
 #. js-lingui-id: Yu3v/5
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -8981,7 +8981,7 @@ msgstr "件数、合計、リスト"
 #. js-lingui-id: tKTq/b
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignForm.tsx
 msgid "Counting recipients..."
-msgstr "受信者数を計算中..."
+msgstr "受信者数を計算中…"
 
 #. js-lingui-id: NW9vMU
 #: src/modules/ui/input/components/internal/phone/components/PhoneCountryPickerDropdownButton.tsx
@@ -9494,7 +9494,7 @@ msgstr "プランの利用枠に加えて付与されるクレジットです。
 #. js-lingui-id: hujkPL
 #: src/modules/object-core/agents/components/CoreAgentOverviewTab.tsx
 msgid "Credits per day"
-msgstr "1日あたりのクレジット"
+msgstr "一日あたりのクレジット"
 
 #. js-lingui-id: 30XINA
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementModal.tsx
@@ -10533,7 +10533,7 @@ msgstr "削除"
 #. js-lingui-id: KocE4m
 #: src/modules/inbox/components/NavigationDrawerInboxChannelItem.tsx
 msgid "Delete {channelName}?"
-msgstr "{channelName}を削除する?"
+msgstr "{channelName}を削除しますか？"
 
 #. js-lingui-id: EsGY/k
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -10885,7 +10885,7 @@ msgstr "ワークフローを削除"
 #. js-lingui-id: JQPF/x
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
 msgid "Delete workflow?"
-msgstr "ワークフローの削除?"
+msgstr "ワークフローを削除しますか？"
 
 #. js-lingui-id: ABwG9x
 #: src/modules/object-core/workflows/utils/getDeleteCoreWorkflowsConfirmationContent.ts
@@ -11505,7 +11505,7 @@ msgstr "Gmail、Outlookメールから/への連絡先を作成しない"
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 msgid "Don't import emails from team@ support@ noreply@..."
-msgstr "team@、support@、noreply@...からメールをインポートしない"
+msgstr "team@、support@、noreply@...からメールをインポートしない…"
 
 #. js-lingui-id: BHftTo
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarChannelDetails.tsx
@@ -11632,7 +11632,7 @@ msgstr "メールを下書きする"
 #. js-lingui-id: /b72oP
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 msgid "Draft an email to this company about "
-msgstr "この企業についてのメールを下書きする: "
+msgstr "この企業についてのメールを下書き "
 
 #. js-lingui-id: DbAw4C
 #: src/modules/ai-chat/tool-calls/utils/getProposedToolCallLabel.ts
@@ -12685,7 +12685,7 @@ msgstr "JSON 値を入力"
 #. js-lingui-id: 8Yr1fg
 #: src/pages/settings/ai/components/SettingsAiAssistantNameInput.tsx
 msgid "Enter a name between 1 and {AI_CHAT_ASSISTANT_DISPLAY_NAME_MAX_LENGTH} characters on one line. Square brackets must be paired and cannot be nested."
-msgstr "1行に1文字以上{AI_CHAT_ASSISTANT_DISPLAY_NAME_MAX_LENGTH}文字以下の名前を入力してください。角括弧は対にする必要があり、入れ子にはできません。"
+msgstr "一行に一文字以上{AI_CHAT_ASSISTANT_DISPLAY_NAME_MAX_LENGTH}文字以下の名前を入力してください。角括弧は対にする必要があり、入れ子にはできません。"
 
 #. js-lingui-id: peBb6B
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
@@ -12903,7 +12903,7 @@ msgstr "各行に1つのオプションを入力してください。各行が�
 #. js-lingui-id: 6FyWNj
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Enter one option per line. Each line will become a new option. Options that come with the field are deactivated when their line is removed."
-msgstr "1行につき1つのオプションを入力してください。各行が新しいオプションになります。フィールドに含まれるオプションは、その行を削除すると無効になります。"
+msgstr "一行につき一つのオプションを入力してください。各行が新しいオプションになります。フィールドに含まれるオプションは、その行を削除すると無効になります。"
 
 #. js-lingui-id: waLOUb
 #: src/modules/object-record/record-field/ui/form-types/components/FormPhoneFieldInput.tsx
@@ -13388,7 +13388,7 @@ msgstr "すべてのオブジェクトは、すべてのオブジェクトのア
 #. js-lingui-id: JsIvOW
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceDataExportSection.tsx
 msgid "Every object of this workspace as CSV files in one zip, kept for 1 day. Works for suspended workspaces."
-msgstr "このワークスペース内のすべてのオブジェクトをCSVファイルとして1つのZIPファイルにまとめ、1日間保持します。一時停止中のワークスペースでも機能します。"
+msgstr "このワークスペース内のすべてのオブジェクトをCSVファイルとして一つのZIPファイルにまとめ、一日間保持します。一時停止中のワークスペースでも機能します。"
 
 #. js-lingui-id: h3QLIe
 #: src/modules/settings/privacy/components/SettingsPrivacyCompliance.tsx
@@ -15126,7 +15126,7 @@ msgstr "フォントサイズ"
 #. js-lingui-id: JM8DiQ
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "For example: Alex is a software engineer with three years of React experience."
-msgstr "例：Alex は React の経験が 3 年あるソフトウェアエンジニアです。"
+msgstr "例えば: Alex は三年間の React の経験を持つソフトウェアエンジニアです。"
 
 #. js-lingui-id: q3IKGG
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -15759,7 +15759,7 @@ msgstr "ゴールド"
 #. js-lingui-id: +g90tY
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 msgid "Goodwill gesture after the March incident"
-msgstr "3月のインシデント後のお詫び"
+msgstr "三月のインシデント後のお詫び"
 
 #. js-lingui-id: eoe8BR
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -15977,17 +15977,17 @@ msgstr "h3"
 #. js-lingui-id: Cr5XLk
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "h4"
-msgstr "見出し4"
+msgstr "見出し４"
 
 #. js-lingui-id: /eRRek
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "h5"
-msgstr "見出し5"
+msgstr "見出し５"
 
 #. js-lingui-id: CvW51C
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
 msgid "h6"
-msgstr "見出し6"
+msgstr "見出し６"
 
 #. js-lingui-id: Nf7oXL
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
@@ -17352,7 +17352,7 @@ msgstr "無効な日の値 \"{newDay}\"。1 より大きい整数である必要
 #. js-lingui-id: u3hwhx
 #: src/modules/settings/domains/utils/getDomainValidationSchema.ts
 msgid "Invalid domain. Domains have to be smaller than 256 characters in length, cannot be IP addresses, cannot contain spaces, cannot contain any special characters such as _~`!@#$%^*()=+{}[]|\\;:'\",<>/? and cannot begin or end with a '-' character."
-msgstr "無効なドメインです。ドメインは256文字未満である必要があり、IPアドレスであってはならず、スペースや _~`!@#$%^*()=+{}[]|\\;:'\",<>/? のような特殊文字を含むことはできず、'-' 文字で始まったり終わったりすることはできません。"
+msgstr "無効なドメインです。ドメインは 256 文字未満である必要があり、IPアドレスであってはならず、スペースや _~`!@#$%^*()=+{}[]|\\;:'\",<>/? のような特殊文字を含むことはできず、'-' 文字で始まったり終わったりすることはできません。"
 
 #. js-lingui-id: Vxmaf0
 #: src/modules/settings/domains/utils/getDomainValidationSchema.ts
@@ -18813,7 +18813,7 @@ msgstr "リスト"
 #. js-lingui-id: Wfj8PH
 #: src/modules/command-menu-item/engine-command/record/single-record/message-list/components/DuplicateMessageListSingleRecordCommand.tsx
 msgid "List duplicated with {memberCount, plural, one {# member} other {# members}}"
-msgstr "リストを複製しました（{memberCount, plural, other {# 人のメンバー}}）"
+msgstr "リストを複製しました {memberCount, plural, other {# 人のメンバー}}"
 
 #. js-lingui-id: BNkwyX
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
@@ -18929,7 +18929,7 @@ msgstr "動作設定を読み込み中…"
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
 msgid "Loading chats..."
-msgstr "チャットを読み込み中..."
+msgstr "チャットを読み込み中…"
 
 #. js-lingui-id: w81Nov
 #: src/modules/ai-chat/composer/components/AiChatEditorSection.tsx
@@ -20067,7 +20067,7 @@ msgstr "ミント"
 #. js-lingui-id: G6wJK8
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
 msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "分の値は60を超えることはできません。60分を超える間隔の場合は、\"Hours\"トリガータイプまたはカスタムのcron式を使用してください。"
+msgstr "分の値は 60 を超えることはできません。60 分を超える間隔の場合は、\"Hours\"トリガータイプまたはカスタムのcron式を使用してください"
 
 #. js-lingui-id: agRWc1
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -21526,7 +21526,7 @@ msgstr "データなし"
 #. js-lingui-id: 7tCnBa
 #: src/modules/object-record/record-index/components/RecordIndexEmptyState.tsx
 msgid "No Data Available for Remote Table"
-msgstr "リモートテーブルの利用可能なデータがありません。"
+msgstr "リモートテーブルの利用可能なデータがありません"
 
 #. js-lingui-id: VwYM0e
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -22974,7 +22974,7 @@ msgstr "実行ごとに一つ"
 #. js-lingui-id: 1WZTTl
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "One subscription provides one Organization key that powers one production instance and one potential staging or test instance. To run a staging or test environment, install Twenty on a second server, activate it with this same Organization key, then register that server as a development instance. Development instances unlock premium features without extra billing and do not count toward your production seats."
-msgstr "1 つのサブスクリプションから、1 つの本番インスタンスと、ステージングまたはテスト用インスタンスを 1 つ利用できる組織キーが提供されます。ステージングまたはテスト環境を実行するには、2 台目のサーバーに Twenty をインストールし、同じ組織キーで有効化してから、そのサーバーを開発インスタンスとして登録します。開発インスタンスでは追加の請求なしにプレミアム機能が有効になり、本番シート数にもカウントされません。"
+msgstr "一つのサブスクリプションから、一つの本番インスタンスと、ステージングまたはテスト用インスタンスを 一つ利用できる組織キーが提供されます。ステージングまたはテスト環境を実行するには、二台目のサーバーに Twenty をインストールし、同じ組織キーで有効化してから、そのサーバーを開発インスタンスとして登録します。開発インスタンスでは追加の請求なしにプレミアム機能が有効になり、本番シート数にもカウントされません。"
 
 #. js-lingui-id: YO4da4
 #: src/modules/settings/admin-panel/constants/BillingArrangementStatusTags.ts
@@ -23035,7 +23035,7 @@ msgstr "日付と参加者だけがチームと共有されます。"
 #. js-lingui-id: kiuQlM
 #: src/modules/side-panel/pages/workflow/step/settings/components/SidePanelWorkflowStepSettingsContent.tsx
 msgid "Only enable for steps that are safe to run twice: a failed attempt may already have written data or sent messages."
-msgstr "2 回実行しても安全なステップに対してのみ有効にしてください。失敗した試行ですでにデータが書き込まれている、またはメッセージが送信されている可能性があります。"
+msgstr "二回実行しても安全なステップに対してのみ有効にしてください。失敗した試行ですでにデータが書き込まれている、またはメッセージが送信されている可能性があります。"
 
 #. js-lingui-id: M/khxc
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -23494,7 +23494,7 @@ msgstr "オプション"
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique ids"
-msgstr "オプションには一意の ID が必要です"
+msgstr "オプションには一意の id が必要です"
 
 #. js-lingui-id: XJ1PR/
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
@@ -23801,7 +23801,7 @@ msgstr "所有権を正常に取得しました"
 #. js-lingui-id: tE6+xk
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Ownership is verified through npm trusted publishing: the package must be published from GitHub Actions with provenance. Sign in with a GitHub account that owns the publishing account or organization — when the package is published by an organization, grant this app access to it on GitHub's authorization screen."
-msgstr "所有権は npm Trusted Publishing を通じて検証されます。パッケージはプロベナンス（由来情報）付きで GitHub Actions から公開されている必要があります。公開アカウントまたは組織を所有している GitHub アカウントでサインインしてください。パッケージが組織によって公開されている場合は、GitHub の認可画面でこのアプリにその組織へのアクセス権を付与してください。"
+msgstr "所有権は、npm trusted publishing を通じて検証されます。パッケージは、GitHub Actions からprovenance と共に公開されなければなりません。 パッケージが組織によって公開されると、公開アカウントまたは組織の所有者である GitHub アカウントでサインインします このアプリへのアクセスをGitHubの許可画面から許可してください。"
 
 #. js-lingui-id: RWJnRQ
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx
@@ -24102,7 +24102,7 @@ msgstr "支払い方法が追加されました。"
 #. js-lingui-id: uIMn/N
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 msgid "Payment method added. Retrying your payment..."
-msgstr "支払い方法が追加されました。支払いを再試行しています..."
+msgstr "支払い方法が追加されました。支払いを再試行しています…"
 
 #. js-lingui-id: OvqmUS
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
@@ -24387,7 +24387,7 @@ msgstr "取得元"
 #. js-lingui-id: Oz3GT4
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Pick one option"
-msgstr "オプションを 1 つ選択"
+msgstr "オプションを一つ選択"
 
 #. js-lingui-id: JHXjkT
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -24584,7 +24584,7 @@ msgstr "このアプリケーションをアンインストールするには、
 #. js-lingui-id: GbtYRD
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 msgid "Please type \"yes\" to confirm you want to delete this webhook."
-msgstr "'' \"Yes\" は入力して、このWebhookを削除することを確認してください。\"\""
+msgstr "このWebhookを削除したい場合は「yes」と入力してください。"
 
 #. js-lingui-id: dzcUZq
 #: src/modules/settings/profile/components/DeleteAccount.tsx
@@ -24960,7 +24960,7 @@ msgstr "処理中…"
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Product news and tips, once a month"
-msgstr "月に1回の製品ニュースとヒント"
+msgstr "月に一回の製品ニュースとヒント"
 
 #. js-lingui-id: N0/YTc
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -25287,7 +25287,7 @@ msgstr "レートリミットに達しました"
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApplicationMonitoringWorkspacesTable.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoring.tsx
 msgid "Rate limits"
-msgstr "API レートリミット"
+msgstr "レートリミット"
 
 #. js-lingui-id: z1U/Fh
 #: src/modules/ui/field/input/components/RatingInput.tsx
@@ -26895,7 +26895,7 @@ msgstr "レコードの配列を返します"
 #. js-lingui-id: dMc2/b
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "同じワークスペースメンバー2人がダイレクトメッセージを開始した場合、同じ会話を再利用します。ワークスペースのアップグレードが完了すると有効になります。"
+msgstr "同じワークスペースメンバー二人がダイレクトメッセージを開始した場合、同じ会話を再利用します。ワークスペースのアップグレードが完了すると有効になります。"
 
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -27596,7 +27596,7 @@ msgstr "フィールドを検索..."
 #. js-lingui-id: grvmBE
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 msgid "Search a language..."
-msgstr "言語を検索..."
+msgstr "言語を検索…"
 
 #. js-lingui-id: owAIq9
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
@@ -27814,7 +27814,7 @@ msgstr "フィールドを検索"
 #. js-lingui-id: IQAn53
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
 msgid "Search fields..."
-msgstr "フィールドを検索..."
+msgstr "フィールドを検索…"
 
 #. js-lingui-id: 3Z98AW
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
@@ -29448,7 +29448,7 @@ msgstr "中央に値を表示"
 #. js-lingui-id: nMqpRn
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "Shown above the fields, for example what to fill in and why"
-msgstr "フィールドの上に表示されます。たとえば、入力する内容とその理由。"
+msgstr "フィールドの上に表示されます。たとえば、入力する内容とその理由など"
 
 #. js-lingui-id: P7rcbf
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
@@ -30779,7 +30779,7 @@ msgstr "{planLabel}に切り替える"
 #. js-lingui-id: tGtoys
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Switch to {planLabel}?"
-msgstr "{planLabel}に切り替える?"
+msgstr "{planLabel}に切り替えますか？"
 
 #. js-lingui-id: aOX6Nj
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -31064,7 +31064,7 @@ msgstr "弊社チームにご相談ください"
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationGeneralInfo.tsx
 msgid "Tarball"
-msgstr "tarボール"
+msgstr "Tarball"
 
 #. js-lingui-id: sceIIK
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationJunctionForm.tsx
@@ -31610,7 +31610,7 @@ msgstr "このWebhookに関連付けられたロール。"
 #. js-lingui-id: eHwsp0
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "The second value when the condition is true, otherwise the third."
-msgstr "条件が true の場合の2番目の値、それ以外の場合は3番目の値。"
+msgstr "条件が true の場合の二番目の値、それ以外の場合は三番目の値。"
 
 #. js-lingui-id: wxyrqd
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -31954,7 +31954,7 @@ msgstr "このエージェントは通常、メッセージなしで{details}に
 #. js-lingui-id: qC+xo7
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
 msgid "This agent normally starts on “{label}” for {details}, with that record. Describe one to see how it handles it."
-msgstr "このエージェントは通常、そのレコードを使用して{details}の「{label}」で開始します。処理方法を確認するには、1つ説明してください。"
+msgstr "このエージェントは通常、そのレコードを使用して{details}の「{label}」で開始します。処理方法を確認するには、一つ説明してください。"
 
 #. js-lingui-id: fDXcFD
 #: src/modules/object-core/agents/utils/getCoreAgentTestHint.ts
@@ -32010,7 +32010,7 @@ msgstr "このアプリケーションを読み込めませんでした。接続
 #. js-lingui-id: Dvzj0r
 #: src/modules/front-components/media-session/utils/getFrontComponentMediaCapabilityDenial.ts
 msgid "This application does not have {missingCapability} access"
-msgstr "このアプリケーションには {missingCapability} へのアクセス権がありません。"
+msgstr "このアプリケーションには {missingCapability} へのアクセス権がありません"
 
 #. js-lingui-id: dT2Ibb
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
@@ -32041,7 +32041,7 @@ msgstr "このアプリケーションはマーケットプレイスに掲載さ
 #. js-lingui-id: X7w5n6
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
 msgid "This application's registration is claimed by your workspace"
-msgstr "このアプリケーションの登録は、あなたのワークスペースが所有権を取得しています。"
+msgstr "このアプリケーションの登録は、あなたのワークスペースが所有権を取得しています"
 
 #. js-lingui-id: kciPHv
 #: src/modules/settings/billing/constants/UsageLimitPeriodSpanLabels.ts
@@ -32061,7 +32061,7 @@ msgstr "このブラウザで通知をオンにできませんでした"
 #. js-lingui-id: XkzBBX
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "This call is being recorded…"
-msgstr "この通話は録音中です…"
+msgstr "この通話は録音中です。"
 
 #. js-lingui-id: C7AzHv
 #. placeholder {0}: getBeautifiedRenewDate()
@@ -33133,7 +33133,7 @@ msgstr "UTCで、日付が今日を起点に数えた期間、つまり PAST、N
 #. js-lingui-id: 0onNel
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
 msgid "True when the value is a text with at least one character."
-msgstr "値が少なくとも1文字のテキストである場合はtrueです。"
+msgstr "値が少なくとも一文字のテキストである場合はtrueです。"
 
 #. js-lingui-id: kRwBsc
 #: src/modules/validation-rules/constants/ValidationRuleFunctionDescriptions.ts
@@ -33385,7 +33385,7 @@ msgstr "何か入力するか、/を押してコマンドを表示"
 #: src/modules/side-panel/components/SidePanelTopBar.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 msgid "Type anything..."
-msgstr "何でも入力..."
+msgstr "何かを入力してください..."
 
 #. js-lingui-id: CzFF8d
 #. placeholder {0}: record.type
@@ -34187,7 +34187,7 @@ msgstr "{planLabel} にアップグレード"
 #. js-lingui-id: pF9rZV
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Upgrade to {planLabel}?"
-msgstr "{planLabel} にアップグレード?"
+msgstr "{planLabel} にアップグレードしますか？"
 
 #. js-lingui-id: ggd+Ee
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
@@ -34531,7 +34531,7 @@ msgstr "インデックスは必要最小限に抑える"
 #. js-lingui-id: oTTQsc
 #: src/modules/settings/domains/utils/getSubdomainValidationSchema.ts
 msgid "Use letter, number and dash only. Start and finish with a letter or a number"
-msgstr "英字、数字、ハイフンのみ使用できます。英字または数字で始まり、英字または数字で終わる必要があります。"
+msgstr "英字、数字、ハイフンのみ使用できます。英字または数字で始まり、英字または数字で終わる必要があります"
 
 #. js-lingui-id: RI6tlE
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
@@ -35338,7 +35338,7 @@ msgstr "{labelPlural} を読み込めませんでした。後でもう一度お�
 #. js-lingui-id: icGmU/
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "We could not reach the package registry to verify the package provenance. Please try again in a few minutes."
-msgstr "パッケージレジストリに接続できず、パッケージのプロベナンス（由来情報）を検証できませんでした。数分後にもう一度お試しください。"
+msgstr "パッケージの証明書を確認するために、パッケージのレジストリに到達できませんでした。数分後にもう一度お試しください"
 
 #. js-lingui-id: LCtrdC
 #: src/modules/validation-rules/utils/getFieldRemovalValidationRulesWarning.ts
@@ -36506,7 +36506,7 @@ msgstr "2 つ以上のワークスペースに所属しているため、メー�
 #: src/modules/settings/admin-panel/hooks/useHandleImpersonate.ts
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
 msgid "You cannot impersonate your own account"
-msgstr "自分のアカウントになりすますことはできません。"
+msgstr "自分のアカウントになりすますことはできません"
 
 #. js-lingui-id: eqUj2Z
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay.tsx
