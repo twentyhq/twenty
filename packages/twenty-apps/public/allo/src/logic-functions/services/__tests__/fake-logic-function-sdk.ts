@@ -80,5 +80,10 @@ export const fakeLogicFunctionSdk = {
 
       return connection;
     },
+    listConnections: async () =>
+      [...connections.values()].filter(
+        (connection): connection is FakeConnection =>
+          !(connection instanceof Error),
+      ),
   },
 };

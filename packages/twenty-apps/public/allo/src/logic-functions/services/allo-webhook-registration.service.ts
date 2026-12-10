@@ -172,6 +172,24 @@ export class AlloWebhookRegistrationService {
     }
   }
 
+  async removeOnUninstallOrThrow(apiKey: string | null): Promise<number> {
+    await kv.delete(this.registrationKey);
+    await kv.delete(this.failureKey);
+
+    if (!isNonEmptyString(apiKey)) {
+      return 0;
+    }
+
+    const alloApiService = new AlloApiService(apiKey);
+    const webhookIds = (
+      await this.listConnectionWebhooksOrThrow(alloApiService)
+    ).map((webhook) => webhook.id);
+
+    await alloApiService.deleteWebhooksOrThrow(webhookIds);
+
+    return webhookIds.length;
+  }
+
   async findProblemOrThrow(): Promise<AlloConnectionProblem | null> {
     const registration = parseAlloWebhookRegistration(
       await kv.get(this.registrationKey),

@@ -18,13 +18,12 @@
 
 Twenty checks the key, names the connection after your Allo team and sets up Allo to send it every finished call. There is nothing to copy back. Allo only sends to HTTPS, so Twenty must be served over HTTPS. On a self-hosted server with several workspaces, give the app a public domain or set `PUBLIC_DOMAIN_URL`, otherwise Allo's calls reach no workspace.
 
-If Allo stops sending calls, the connection says so in Twenty. **Reconnect** there to fix it. Removing the connection deletes its webhook in Allo when Allo is reachable and still accepts the key.
+If Allo stops sending calls, the connection says so in Twenty. **Reconnect** there to fix it. Removing the connection or uninstalling the app deletes its webhook in Allo when Allo is reachable and still accepts the key. Otherwise the webhook is left behind, and Allo disables it after 5 days of failed deliveries.
 
 ## Not yet
 
 - Recordings, transcripts and AI summaries
 - Tags and summary edits made in Allo after the call
-- Deleting the Allo webhooks when the app is uninstalled
 
 ## Development
 
