@@ -221,7 +221,7 @@ describe('MCP role tools (integration)', () => {
       expect(result.isError).toBe(true);
       expect(JSON.parse(result.content[0].text)).toMatchObject({
         success: false,
-        message: `Tool "${toolName}" not found`,
+        message: `Tool "${toolName}" needs the "Roles" permission`,
       });
     });
   });

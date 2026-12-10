@@ -1,12 +1,8 @@
-import groupBy from 'lodash.groupby';
 import { EXECUTE_TOOL_TOOL_NAME, ToolCategory } from 'twenty-shared/ai';
 import { assertUnreachable } from 'twenty-shared/utils';
 
-import { PERMISSION_GRANT_GUIDANCE } from 'src/engine/core-modules/tool-provider/constants/permission-grant-guidance.constant';
 import { LEARN_TOOLS_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
-import { type PermissionDeniedTool } from 'src/engine/core-modules/tool-provider/types/permission-denied-tool.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
-import { describeMissingPermissionFlags } from 'src/engine/core-modules/tool-provider/utils/describe-missing-permission-flags.util';
 
 const getCategoryLabel = (category: ToolCategory): string => {
   switch (category) {
@@ -110,35 +106,10 @@ const buildDatabaseCrudCatalogSection = (
   return lines.join('\n');
 };
 
-const buildPermissionDeniedToolsSection = (
-  permissionDeniedTools: PermissionDeniedTool[],
+export const buildToolCatalogSection = (
+  toolCatalog: ToolIndexEntry[],
+  preloadedTools: string[],
 ): string => {
-  const toolsByMissingPermission = groupBy(
-    permissionDeniedTools,
-    ({ missingPermissionFlags }) =>
-      describeMissingPermissionFlags(missingPermissionFlags),
-  );
-
-  return `
-### Tools the Current Role Cannot Use
-These tools exist, but the current user's role lacks the permission they need, so they are not in the catalog above and cannot be learned or executed. ${PERMISSION_GRANT_GUIDANCE}. When a request needs one of them, tell the user which permission is missing and what you can still do, before planning or promising the work.
-${Object.entries(toolsByMissingPermission)
-  .map(
-    ([missingPermission, tools]) =>
-      `- Needs ${missingPermission}: ${tools.map(({ name }) => `\`${name}\``).join(', ')}`,
-  )
-  .join('\n')}`;
-};
-
-export const buildToolCatalogSection = ({
-  toolCatalog,
-  preloadedTools,
-  permissionDeniedTools = [],
-}: {
-  toolCatalog: ToolIndexEntry[];
-  preloadedTools: string[];
-  permissionDeniedTools?: PermissionDeniedTool[];
-}): string => {
   const preloadedSet = new Set(preloadedTools);
 
   const toolsByCategory = new Map<string, ToolIndexEntry[]>();
@@ -195,10 +166,6 @@ ${tools
   })
   .join('\n')}`);
     }
-  }
-
-  if (permissionDeniedTools.length > 0) {
-    sections.push(buildPermissionDeniedToolsSection(permissionDeniedTools));
   }
 
   sections.push(`

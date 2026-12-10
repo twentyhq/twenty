@@ -70,10 +70,6 @@ const CATALOG_REGISTRY_ACCESS: AgentRegistryAccess = {
 const buildToolset = async (registryAccess: AgentRegistryAccess) => {
   const toolRegistry = {
     getCatalog: jest.fn().mockResolvedValue(TOOL_CATALOG),
-    getCatalogWithPermissionDeniedTools: jest.fn().mockResolvedValue({
-      toolCatalog: TOOL_CATALOG,
-      permissionDeniedTools: [],
-    }),
     getToolsByName: jest.fn().mockResolvedValue({}),
     getToolInfo: jest.fn(async (toolNames: string[]) =>
       toolNames.map((name) => ({ name })),

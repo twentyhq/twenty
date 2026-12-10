@@ -238,10 +238,7 @@ export class AgentRunTurnService {
       buildContext: async ({ modelConfig, toolset }) => ({
         systemPrompt: `${baseSystemPrompt}\n\n${persona.instructions}${
           registryAccess.type === 'catalog'
-            ? buildToolCatalogSection({
-                toolCatalog: toolset.toolCatalog,
-                preloadedTools: [],
-              })
+            ? buildToolCatalogSection(toolset.toolCatalog, [])
             : ''
         }`,
         contextMessages: [

@@ -744,7 +744,7 @@ describe('MCP metadata tools (integration)', () => {
         await runFailingMetadataTool({ toolName, toolArguments: {}, token }),
       ).toMatchObject({
         success: false,
-        message: `Tool "${toolName}" not found`,
+        message: `Tool "${toolName}" needs the "Data Model" permission`,
       });
     });
   });

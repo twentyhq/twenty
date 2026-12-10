@@ -51,26 +51,22 @@ export class SystemPromptBuilderService {
         workspaceId,
       );
 
-    const toolContext = {
-      workspaceId,
-      authContext: getWorkspaceAuthContext(),
-      userId,
-      userWorkspaceId,
-      excludedToolNames: AI_CHAT_EXCLUDED_TOOL_NAMES,
-    };
-
-    const [
-      { toolCatalog, permissionDeniedTools },
-      skillCatalog,
-      isAiChatInboxEnabled,
-    ] = await Promise.all([
-      this.toolRegistry.getCatalogWithPermissionDeniedTools(toolContext),
-      this.skillService.findAllFlatSkills(workspaceId),
-      this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-        workspaceId,
-      ),
-    ]);
+    const [toolCatalog, skillCatalog, isAiChatInboxEnabled] = await Promise.all(
+      [
+        this.toolRegistry.getCatalog({
+          workspaceId,
+          authContext: getWorkspaceAuthContext(),
+          userId,
+          userWorkspaceId,
+          excludedToolNames: AI_CHAT_EXCLUDED_TOOL_NAMES,
+        }),
+        this.skillService.findAllFlatSkills(workspaceId),
+        this.featureFlagService.isFeatureEnabled(
+          FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+          workspaceId,
+        ),
+      ],
+    );
 
     const workspaceSchema =
       await this.workspaceSchemaCardService.findQueryableObjects({
@@ -85,7 +81,6 @@ export class SystemPromptBuilderService {
         : undefined,
       instructionSections: AI_CHAT_INSTRUCTION_SECTIONS,
       toolCatalog,
-      permissionDeniedTools,
       skillCatalog,
       preloadedTools: [
         ...GENERIC_RECORD_TOOL_NAMES,

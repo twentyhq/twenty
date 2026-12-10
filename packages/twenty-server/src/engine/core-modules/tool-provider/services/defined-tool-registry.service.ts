@@ -52,18 +52,13 @@ export class DefinedToolRegistryService implements OnModuleInit {
     return this.definedToolsByName.get(toolName);
   }
 
-  async getDescriptorsByAvailability({
-    context,
-    categories,
-    includeSchemas,
-  }: {
-    context: ToolContext;
-    categories?: ToolCategory[];
-    includeSchemas: boolean;
-  }): Promise<{
-    availableDescriptors: (ToolIndexEntry | ToolDescriptor)[];
-    permissionDeniedTools: PermissionDeniedTool[];
-  }> {
+  async getAvailableDescriptors(
+    context: ToolContext,
+    {
+      categories,
+      includeSchemas,
+    }: { categories?: ToolCategory[]; includeSchemas: boolean },
+  ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const requestedTools = [...this.definedToolsByName.values()].filter(
       ({ options }) =>
         !isDefined(categories) || categories.includes(options.category),
@@ -73,7 +68,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
       context,
     });
 
-    const availableDescriptors = requestedTools
+    return requestedTools
       .filter((_, index) => verdicts[index].status === 'satisfied')
       .map(
         ({
@@ -105,14 +100,6 @@ export class DefinedToolRegistryService implements OnModuleInit {
             : entry;
         },
       );
-
-    return {
-      availableDescriptors,
-      permissionDeniedTools: this.toPermissionDeniedTools({
-        definedTools: requestedTools,
-        verdicts,
-      }),
-    };
   }
 
   async findPermissionDeniedTools({
@@ -126,12 +113,19 @@ export class DefinedToolRegistryService implements OnModuleInit {
       .map((toolName) => this.definedToolsByName.get(toolName))
       .filter(isDefined);
 
-    return this.toPermissionDeniedTools({
+    const verdicts = await this.evaluateAccessPolicies({
       definedTools: requestedTools,
-      verdicts: await this.evaluateAccessPolicies({
-        definedTools: requestedTools,
-        context,
-      }),
+      context,
+    });
+
+    return requestedTools.flatMap(({ options: { name } }, index) => {
+      const verdict = verdicts[index];
+
+      if (verdict.status !== 'missingPermissionFlags') {
+        return [];
+      }
+
+      return [{ name, missingPermissionFlags: verdict.missingPermissionFlags }];
     });
   }
 
@@ -151,15 +145,8 @@ export class DefinedToolRegistryService implements OnModuleInit {
       context,
     });
 
-    if (verdict.status === 'closedToCaller') {
+    if (verdict.status !== 'satisfied') {
       return buildToolNotAvailableOutput({ toolName: options.name });
-    }
-
-    if (verdict.status === 'missingPermissionFlags') {
-      return buildToolNotAvailableOutput({
-        toolName: options.name,
-        missingPermissionFlags: verdict.missingPermissionFlags,
-      });
     }
 
     const parsedInput = await tool.inputSchema.safeParseAsync(args);
@@ -195,29 +182,6 @@ export class DefinedToolRegistryService implements OnModuleInit {
         }),
       ),
     );
-  }
-
-  private toPermissionDeniedTools({
-    definedTools,
-    verdicts,
-  }: {
-    definedTools: DefinedTool[];
-    verdicts: ToolAccessPolicyVerdict[];
-  }): PermissionDeniedTool[] {
-    return definedTools.flatMap(({ options: { name } }, index) => {
-      const verdict = verdicts[index];
-
-      if (verdict.status !== 'missingPermissionFlags') {
-        return [];
-      }
-
-      return [
-        {
-          name,
-          missingPermissionFlags: verdict.missingPermissionFlags,
-        },
-      ];
-    });
   }
 
   private register(options: DefineToolOptions, instance: unknown): void {

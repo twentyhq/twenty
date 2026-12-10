@@ -1,4 +1,3 @@
-import { type PermissionDeniedTool } from 'src/engine/core-modules/tool-provider/types/permission-denied-tool.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type UserContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-actor-context.service';
 import { type AgentChatThreadMember } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-member.type';
@@ -12,7 +11,6 @@ export type BuildSystemPromptArguments = {
   assistantDisplayName?: string;
   instructionSections: SystemPromptSection[];
   toolCatalog: ToolIndexEntry[];
-  permissionDeniedTools?: PermissionDeniedTool[];
   skillCatalog: FlatSkill[];
   referencedSkills?: ReferencedSkill[];
   preloadedTools: string[];

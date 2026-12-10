@@ -22,6 +22,7 @@ import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
 import { buildUnknownToolArgumentsOutput } from 'src/engine/core-modules/tool-provider/utils/build-unknown-tool-arguments-output.util';
+import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
 import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
@@ -58,26 +59,23 @@ export class ToolRegistryService {
       includeSchemas = false,
     }: ToolCatalogOptions & { includeSchemas?: boolean } = {},
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
-    const { descriptors } = await this.listDescriptorsByAvailability({
-      context,
-      categories,
-      includeSchemas,
-    });
+    const executionContext = await this.resolveExecutionContext(context);
 
-    return descriptors;
-  }
+    const [providerDescriptors, definedToolDescriptors] = await Promise.all([
+      this.listProviderDescriptors({
+        context: executionContext,
+        categories,
+        includeSchemas,
+      }),
+      this.definedToolRegistryService.getAvailableDescriptors(
+        executionContext,
+        { categories, includeSchemas },
+      ),
+    ]);
 
-  async getCatalogWithPermissionDeniedTools(context: ToolContext): Promise<{
-    toolCatalog: ToolIndexEntry[];
-    permissionDeniedTools: PermissionDeniedTool[];
-  }> {
-    const { descriptors, permissionDeniedTools } =
-      await this.listDescriptorsByAvailability({
-        context,
-        includeSchemas: false,
-      });
-
-    return { toolCatalog: descriptors, permissionDeniedTools };
+    return [...providerDescriptors, ...definedToolDescriptors].filter(
+      (entry) => !context.excludedToolNames?.has(entry.name),
+    );
   }
 
   async resolveSchemas({
@@ -355,6 +353,19 @@ export class ToolRegistryService {
         const entry = index.find((indexEntry) => indexEntry.name === toolName);
 
         if (!isDefined(entry)) {
+          const [permissionDeniedTool] = await this.findPermissionDeniedTools({
+            context,
+            toolNames: [toolName],
+          });
+
+          if (isDefined(permissionDeniedTool)) {
+            return buildToolNotAvailableOutput({
+              toolName,
+              missingPermissionFlags:
+                permissionDeniedTool.missingPermissionFlags,
+            });
+          }
+
           const similarToolNames = findSimilarToolNames(
             toolName,
             index.map((indexEntry) => indexEntry.name),
@@ -550,46 +561,6 @@ export class ToolRegistryService {
     );
 
     return toolSet;
-  }
-
-  private async listDescriptorsByAvailability({
-    context,
-    categories,
-    includeSchemas,
-  }: {
-    context: ToolContext;
-    categories?: ToolCategory[];
-    includeSchemas: boolean;
-  }): Promise<{
-    descriptors: (ToolIndexEntry | ToolDescriptor)[];
-    permissionDeniedTools: PermissionDeniedTool[];
-  }> {
-    const executionContext = await this.resolveExecutionContext(context);
-
-    const [
-      providerDescriptors,
-      { availableDescriptors, permissionDeniedTools },
-    ] = await Promise.all([
-      this.listProviderDescriptors({
-        context: executionContext,
-        categories,
-        includeSchemas,
-      }),
-      this.definedToolRegistryService.getDescriptorsByAvailability({
-        context: executionContext,
-        categories,
-        includeSchemas,
-      }),
-    ]);
-    const isOffered = ({ name }: { name: string }) =>
-      !context.excludedToolNames?.has(name);
-
-    return {
-      descriptors: [...providerDescriptors, ...availableDescriptors].filter(
-        isOffered,
-      ),
-      permissionDeniedTools: permissionDeniedTools.filter(isOffered),
-    };
   }
 
   private async listProviderDescriptors({

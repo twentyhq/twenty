@@ -289,7 +289,6 @@ export class ChatExecutionService {
             assistantDisplayName: executionProfile.assistantDisplayName,
             instructionSections: executionProfile.instructionSections,
             toolCatalog: toolset.toolCatalog,
-            permissionDeniedTools: toolset.permissionDeniedTools,
             ...skillContext,
             preloadedTools: toolset.directToolNames,
             uploadedFilesContext: executionProfile.hasFileTools

@@ -23,7 +23,6 @@ import {
   LOAD_SKILL_TOOL_NAME,
 } from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
-import { type PermissionDeniedTool } from 'src/engine/core-modules/tool-provider/types/permission-denied-tool.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { parseGenericRecordToolCall } from 'src/engine/core-modules/tool-provider/utils/parse-generic-record-tool-call.util';
 import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
@@ -80,7 +79,6 @@ export type AgentToolsetInput = {
 export type AgentToolset = {
   tools: ToolSet;
   toolCatalog: ToolIndexEntry[];
-  permissionDeniedTools: PermissionDeniedTool[];
   directToolNames: string[];
   offeredPausingToolNames: string[];
   // per-object record tools the generic record tools replace, empty where they are not offered
@@ -97,7 +95,6 @@ type RegistryToolset = {
   directTools: ToolSet;
   metaTools: ToolSet;
   toolCatalog: ToolIndexEntry[];
-  permissionDeniedTools?: PermissionDeniedTool[];
   replacedRecordToolNames: ReadonlySet<string>;
   reach?: RegistryReach;
 };
@@ -122,13 +119,8 @@ export class AgentToolsetService {
     extraTools = {},
   }: AgentToolsetInput): Promise<AgentToolset> {
     const registryToolset = await this.buildRegistryToolset(registryAccess);
-    const {
-      directTools,
-      metaTools,
-      toolCatalog,
-      permissionDeniedTools = [],
-      replacedRecordToolNames,
-    } = registryToolset;
+    const { directTools, metaTools, toolCatalog, replacedRecordToolNames } =
+      registryToolset;
 
     const offeredPausingTools: ToolSet = {
       ...pausingTools,
@@ -156,7 +148,6 @@ export class AgentToolsetService {
     return {
       tools: { ...sentTools, ...metaTools },
       toolCatalog,
-      permissionDeniedTools,
       directToolNames: Object.keys(sentTools),
       offeredPausingToolNames: Object.keys(offeredPausingTools),
       replacedRecordToolNames,
@@ -180,10 +171,7 @@ export class AgentToolsetService {
 
     switch (registryAccess.type) {
       case 'assistant': {
-        const { toolCatalog, permissionDeniedTools } =
-          await this.toolRegistry.getCatalogWithPermissionDeniedTools(
-            toolContext,
-          );
+        const toolCatalog = await this.toolRegistry.getCatalog(toolContext);
         const chatOutputOptions = {
           compactOutput: true,
           spillLargeOutput: true,
@@ -199,7 +187,6 @@ export class AgentToolsetService {
         return this.buildCatalogToolset({
           toolContext,
           toolCatalog,
-          permissionDeniedTools,
           directTools: {
             ...recordTools,
             ...(await this.toolRegistry.getToolsByName(
@@ -282,7 +269,6 @@ export class AgentToolsetService {
   private buildCatalogToolset({
     toolContext,
     toolCatalog,
-    permissionDeniedTools = [],
     isToolAllowed = () => true,
     directTools = {},
     replacedRecordToolNames = NO_TOOL_NAMES,
@@ -290,7 +276,6 @@ export class AgentToolsetService {
   }: {
     toolContext: ToolContext;
     toolCatalog: ToolIndexEntry[];
-    permissionDeniedTools?: PermissionDeniedTool[];
     // the registry already refuses tools in toolContext.excludedToolNames
     isToolAllowed?: (toolName: string) => boolean;
     directTools?: ToolSet;
@@ -323,7 +308,6 @@ export class AgentToolsetService {
         ...extraMetaTools,
       },
       toolCatalog,
-      permissionDeniedTools,
       replacedRecordToolNames,
       reach: {
         toolContext,
