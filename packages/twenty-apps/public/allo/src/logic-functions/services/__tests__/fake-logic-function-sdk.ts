@@ -9,6 +9,8 @@ type KeyValueOperation = 'get' | 'set' | 'delete';
 const values = new Map<string, unknown>();
 const connections = new Map<string, FakeConnectionState>();
 const keyValueFailures = new Map<string, Error>();
+const authFailureReports: { connectionId: string; reason?: string }[] = [];
+const authFailureReporting: { failure: Error | null } = { failure: null };
 
 const failIfBrokenOrThrow = ({
   operation,
@@ -26,10 +28,16 @@ const failIfBrokenOrThrow = ({
 
 export const fakeLogicFunctionSdk = {
   values,
+  authFailureReports,
   reset: () => {
     values.clear();
     connections.clear();
     keyValueFailures.clear();
+    authFailureReports.length = 0;
+    authFailureReporting.failure = null;
+  },
+  breakAuthFailureReporting: (error: Error) => {
+    authFailureReporting.failure = error;
   },
   setConnection: ({ id, accessToken }: { id: string; accessToken: string }) => {
     connections.set(id, { status: 'connected', accessToken });
@@ -81,6 +89,16 @@ export const fakeLogicFunctionSdk = {
         providerName: 'allo',
         accessToken: connection.accessToken,
       };
+    },
+    reportConnectionAuthFailure: async (report: {
+      connectionId: string;
+      reason?: string;
+    }) => {
+      if (isDefined(authFailureReporting.failure)) {
+        throw authFailureReporting.failure;
+      }
+
+      authFailureReports.push(report);
     },
   },
 };

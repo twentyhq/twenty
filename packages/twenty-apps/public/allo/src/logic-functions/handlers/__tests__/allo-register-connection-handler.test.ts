@@ -5,6 +5,7 @@ import {
   RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
 
+import { ALLO_KEY_REJECTED_REASON } from 'src/constants/allo-key-rejected-reason.constant';
 import { alloRegisterConnectionHandler } from 'src/logic-functions/handlers/allo-register-connection-handler';
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
@@ -48,6 +49,7 @@ const HOOK_PAYLOAD = {
   connectionProviderId: 'provider-1',
   connectionProviderName: 'allo',
 };
+const UNAUTHORIZED_STATUS = 401;
 const FORBIDDEN_STATUS = 403;
 const UNAVAILABLE_STATUS = 503;
 
@@ -313,6 +315,48 @@ describe('alloRegisterConnectionHandler', () => {
 
     expect(error).toBeInstanceOf(AlloApiError);
     expect(error).not.toBeInstanceOf(RetryableLogicFunctionError);
+  });
+
+  it.each([
+    { name: 'an unknown key', status: UNAUTHORIZED_STATUS },
+    { name: 'a refused key', status: FORBIDDEN_STATUS },
+  ])(
+    'should ask for a reconnect when Allo answers $name',
+    async ({ status }) => {
+      failCreatingWebhooks(status);
+
+      await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
+        AlloApiError,
+      );
+      expect(fakeLogicFunctionSdk.authFailureReports).toEqual([
+        { connectionId: CONNECTION_ID, reason: ALLO_KEY_REJECTED_REASON },
+      ]);
+    },
+  );
+
+  it.each([
+    { name: 'a bad request', status: 400 },
+    { name: 'an outage', status: UNAVAILABLE_STATUS },
+  ])(
+    'should not ask for a reconnect after $name from Allo',
+    async ({ status }) => {
+      failCreatingWebhooks(status);
+
+      await runRegisterHandlerError();
+
+      expect(fakeLogicFunctionSdk.authFailureReports).toEqual([]);
+    },
+  );
+
+  it('should retry when Twenty cannot record that Allo rejected the key', async () => {
+    failCreatingWebhooks(UNAUTHORIZED_STATUS);
+    fakeLogicFunctionSdk.breakAuthFailureReporting(
+      new Error(CONNECTION_READ_ERROR_MESSAGE),
+    );
+
+    await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
   });
 
   it('should retry a key-value store failure while storing the registration', async () => {

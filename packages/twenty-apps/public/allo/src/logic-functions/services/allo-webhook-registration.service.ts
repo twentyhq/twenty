@@ -3,11 +3,13 @@ import {
   AppConnectionAuthFailedError,
   getConnection,
   kv,
+  reportConnectionAuthFailure,
   RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
+import { ALLO_KEY_REJECTED_REASON } from 'src/constants/allo-key-rejected-reason.constant';
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
 import {
   AlloApiService,
@@ -18,6 +20,7 @@ import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
 import { AlloWebhookRegistrationError } from 'src/logic-functions/types/allo-webhook-registration-error';
 import { getAlloWebhookUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-url.util';
+import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 import { parseAlloWebhookRegistration } from 'src/logic-functions/utils/parse-allo-webhook-registration.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
@@ -71,7 +74,13 @@ export class AlloWebhookRegistrationService {
     const webhookUrl = getAlloWebhookUrlOrThrow(
       this.connectedAccountId,
     ).toString();
-    const registration = await this.adoptOrCreateWebhookOrThrow(webhookUrl);
+    const registration = await this.adoptOrCreateWebhookOrThrow(
+      webhookUrl,
+    ).catch(async (error: unknown) => {
+      await this.reportRejectedKeyOrThrow(error);
+
+      throw error;
+    });
 
     await kv.set(this.registrationKey, registration).catch((error: unknown) => {
       throw toRetryableError({ operation: 'storing the registration', error });
@@ -84,6 +93,23 @@ export class AlloWebhookRegistrationService {
       console.warn(
         `[allo] Could not delete the stale webhooks of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
       );
+    });
+  }
+
+  // Without the report the connection keeps showing Connected while no call arrives
+  private async reportRejectedKeyOrThrow(error: unknown): Promise<void> {
+    if (!isAlloKeyRejectedError(error)) {
+      return;
+    }
+
+    await reportConnectionAuthFailure({
+      connectionId: this.connectedAccountId,
+      reason: ALLO_KEY_REJECTED_REASON,
+    }).catch((reportError: unknown) => {
+      throw toRetryableError({
+        operation: 'reporting the rejected key',
+        error: reportError,
+      });
     });
   }
 
