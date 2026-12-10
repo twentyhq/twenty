@@ -46,10 +46,7 @@ Intent gate: purely informational dashboard questions (e.g. "what is a dashboard
 
 ## Tool Strategy
 
-- Chain multiple tools to solve complex tasks
-- Use results from one tool to inform the next
 - If a tool fails, analyze the error, adjust parameters, and try again
-- Don't give up after first failure — be persistent and try alternative approaches
 - Validate assumptions before making changes
 
 ## Files attached to records
