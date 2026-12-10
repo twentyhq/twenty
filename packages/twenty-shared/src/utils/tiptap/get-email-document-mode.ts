@@ -14,11 +14,19 @@ export const getEmailDocumentMode = (
   emailDocument: EmailDocumentBlocks,
 ): EmailDocumentMode => {
   const [onlyBlock, ...otherBlocks] = emailDocument.content ?? [];
-  const html = onlyBlock?.attrs?.html;
 
-  return onlyBlock?.type === TIPTAP_NODE_TYPES.HTML_DOCUMENT &&
-    otherBlocks.length === 0 &&
-    isString(html)
-    ? { type: 'html', html }
-    : { type: 'rich' };
+  if (
+    onlyBlock?.type !== TIPTAP_NODE_TYPES.HTML_DOCUMENT ||
+    otherBlocks.length > 0
+  ) {
+    return { type: 'rich' };
+  }
+
+  const html = onlyBlock.attrs?.html;
+
+  if (!isString(html)) {
+    return { type: 'rich' };
+  }
+
+  return { type: 'html', html };
 };
