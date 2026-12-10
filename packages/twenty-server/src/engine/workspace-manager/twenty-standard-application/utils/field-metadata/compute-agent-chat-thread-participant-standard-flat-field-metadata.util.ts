@@ -332,4 +332,34 @@ export const buildAgentChatThreadParticipantStandardFlatFieldMetadatas = (
       PLATFORM_WRITTEN_DISABLED_FIELD_PERMISSION_ACTIONS,
     isAuditLogged: false,
   },
+  unreadMessageCount: {
+    ...createStandardFieldFlatMetadata({
+      ...args,
+      context: {
+        fieldName: 'unreadMessageCount',
+        type: FieldMetadataType.NUMBER,
+        label: i18nLabel(
+          msg({
+            message: 'Unread message count',
+            context: 'fieldMetadata.label',
+          }),
+        ),
+        description: i18nLabel(
+          msg({
+            message:
+              'Messages delivered to the member since they last read the thread',
+            context: 'fieldMetadata.description',
+          }),
+        ),
+        icon: 'IconNumber',
+        isSystem: true,
+        isUIEditable: false,
+        isNullable: false,
+        defaultValue: 0,
+      },
+    }),
+    disabledFieldPermissionActions:
+      PLATFORM_WRITTEN_DISABLED_FIELD_PERMISSION_ACTIONS,
+    isAuditLogged: false,
+  },
 });
