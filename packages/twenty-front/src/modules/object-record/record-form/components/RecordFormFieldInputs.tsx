@@ -5,6 +5,7 @@ import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFie
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
 import { RecordFormFieldInput } from '@/object-record/record-form/components/RecordFormFieldInput';
 import { RecordFormFieldInputsEffect } from '@/object-record/record-form/components/RecordFormFieldInputsEffect';
+import { getRecordFormAddressFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormAddressFieldDefaultValue';
 import { getRecordFormBooleanFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormBooleanFieldDefaultValue';
 import { getRecordFormCurrencyFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormCurrencyFieldDefaultValue';
 import { getRecordFormFieldPlaceholders } from '@/object-record/record-form/utils/getRecordFormFieldPlaceholders';
@@ -82,6 +83,9 @@ export const RecordFormFieldInputs = ({
                           fieldMetadataItem,
                         ) ??
                         getRecordFormBooleanFieldDefaultValue(
+                          fieldMetadataItem,
+                        ) ??
+                        getRecordFormAddressFieldDefaultValue(
                           fieldMetadataItem,
                         ))
                   }

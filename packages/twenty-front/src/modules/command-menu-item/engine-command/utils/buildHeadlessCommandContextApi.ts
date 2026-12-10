@@ -11,7 +11,8 @@ import { computeContextStoreGraphqlFilterFromStore } from '@/context-store/utils
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
+import { getPanePagePlacementFromContextStoreInstanceId } from '@/pane-page/utils/getPanePagePlacementFromContextStoreInstanceId';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type EngineComponentKey,
@@ -86,9 +87,10 @@ export const buildHeadlessCommandContextApi = ({
 
   const recordIndexId =
     objectMetadataItem && currentViewId
-      ? getRecordIndexIdFromObjectNamePluralAndViewId(
-          objectMetadataItem.namePlural,
-          currentViewId,
+      ? store.get(
+          recordIndexIdFromContextStoreComponentSelector.selectorFamily({
+            instanceId: contextStoreInstanceId,
+          }),
         )
       : null;
 
@@ -98,6 +100,10 @@ export const buildHeadlessCommandContextApi = ({
       isRecordFilterAboutSoftDelete({ recordFilter, objectMetadataItems }),
     ),
     contextStoreInstanceId,
+    sourcePanePage: getPanePagePlacementFromContextStoreInstanceId({
+      store,
+      contextStoreInstanceId,
+    }),
     objectMetadataItem: objectMetadataItem ?? null,
     nativePageKey,
     currentViewId,

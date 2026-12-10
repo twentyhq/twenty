@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import {
-  inputSchemaToOutputSchema,
+  getDeclaredOutputSchema,
   SEED_WORKFLOW_ACTION_TRIGGER_SETTINGS,
 } from 'twenty-shared/logic-function';
 import {
@@ -180,14 +180,10 @@ export class WorkflowVersionStepOperationsWorkspaceService {
           flatLogicFunctionMaps,
         });
 
-        const declaredOutputSchema =
-          flatLogicFunction.workflowActionTriggerSettings?.outputSchema;
-
-        const initialOutputSchema: OutputSchema = isDefined(
-          declaredOutputSchema,
-        )
-          ? inputSchemaToOutputSchema(declaredOutputSchema)
-          : {};
+        const initialOutputSchema: OutputSchema =
+          getDeclaredOutputSchema(
+            flatLogicFunction.workflowActionTriggerSettings?.outputSchema,
+          ) ?? {};
 
         return {
           builtStep: {

@@ -7,6 +7,8 @@ export const getPageLayoutPageTitle = (page: PageLayoutSidePanelPage) => {
   switch (page) {
     case SidePanelPages.PageLayoutDashboardWidgetTypeSelect:
       return t`Add Widget`;
+    case SidePanelPages.DashboardDateFilterSettings:
+      return t`Dashboard filter`;
     case SidePanelPages.DashboardChartSettings:
       return t`Select Graph Type`;
     case SidePanelPages.DashboardIframeSettings:

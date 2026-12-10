@@ -465,14 +465,12 @@ export class FilesFieldSync {
         const fieldUniversalIdentifier =
           fieldNameToUniversalIdentifier.get(fieldName);
 
-        const fileIdsAddedElsewhere = new Set(allFileIds.toAdd);
-
         diff.toAdd.forEach((file) => {
-          if (fileIdsAddedElsewhere.has(file.fileId)) {
+          if (allFileIds.toAdd.has(file.fileId)) {
             const fileId = file.fileId;
 
             throw new TwentyOrmException(
-              `File ${fileId} is listed by more than one record or field`,
+              `File ${fileId} is listed more than once in the request`,
               TwentyOrmExceptionCode.INVALID_INPUT,
               {
                 userFriendlyMessage: msg`File ${fileId} is listed more than once. Please re-upload the file.`,

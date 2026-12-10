@@ -19,6 +19,8 @@ describe('App installation', () => {
         'telegram-health-check',
         'telegram-post-install',
         'telegram-identify-account',
+        'telegram-on-connect',
+        'telegram-on-disconnect',
         'telegram-start-user-link',
         'telegram-remove-user-link',
         'telegram-uninstall',

@@ -808,6 +808,13 @@ export type ApplicationExportFile = {
   path: Scalars['String']['output'];
 };
 
+export type ApplicationFile = {
+  __typename?: 'ApplicationFile';
+  fileFolder: FileFolder;
+  path: Scalars['String']['output'];
+  sha256?: Maybe<Scalars['String']['output']>;
+};
+
 export type ApplicationFileCompletionError = {
   __typename?: 'ApplicationFileCompletionError';
   fileId: Scalars['UUID']['output'];
@@ -1621,6 +1628,7 @@ export type ClaimableApplicationRegistration = {
 
 export type ClientAiEvaluationModelConfig = {
   __typename?: 'ClientAiEvaluationModelConfig';
+  dataResidency?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   inputCostPerMillionTokens?: Maybe<Scalars['Float']['output']>;
   isAvailable: Scalars['Boolean']['output'];
@@ -1633,6 +1641,7 @@ export type ClientAiEvaluationModelConfig = {
   outputCostPerMillionTokens?: Maybe<Scalars['Float']['output']>;
   providerLabel?: Maybe<Scalars['String']['output']>;
   supportedQuestionTypes: Array<Scalars['String']['output']>;
+  zeroDataRetention?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type ClientAiModelConfig = {
@@ -2804,6 +2813,7 @@ export enum FeatureFlagKey {
   IS_FORMULA_FIELD_ENABLED = 'IS_FORMULA_FIELD_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
+  IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED = 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED',
   IS_LOOKUP_COLUMNS_ENABLED = 'IS_LOOKUP_COLUMNS_ENABLED',
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
   IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
@@ -2812,6 +2822,7 @@ export enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
+  IS_SETTINGS_FORM_AI_ENABLED = 'IS_SETTINGS_FORM_AI_ENABLED',
   IS_SETTINGS_SEARCH_ENABLED = 'IS_SETTINGS_SEARCH_ENABLED',
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
 }
@@ -4181,6 +4192,7 @@ export type Mutation = {
   runAgent: RunAgentResult;
   runApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
   runMyApplicationHealthCheck?: Maybe<ApplicationHealthCheckResult>;
+  runSettingsFormAi: SettingsFormAiResult;
   saveImapSmtpCaldavAccount: ImapSmtpCaldavConnectionSuccess;
   sendAppChannelMessage: SendAppChannelMessageOutput;
   sendChatMessage: SendChatMessageResult;
@@ -5279,6 +5291,11 @@ export type MutationRunMyApplicationHealthCheckArgs = {
 };
 
 
+export type MutationRunSettingsFormAiArgs = {
+  input: RunSettingsFormAiInput;
+};
+
+
 export type MutationSaveImapSmtpCaldavAccountArgs = {
   connectionParameters: EmailAccountConnectionParameters;
   handle: Scalars['String']['input'];
@@ -6230,6 +6247,7 @@ export type PageLayout = {
   filters: Array<PageLayoutFilter>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
+  isFullWidth: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   objectMetadataId?: Maybe<Scalars['UUID']['output']>;
@@ -6422,6 +6440,7 @@ export type PieChartConfiguration = {
   configurationType: WidgetConfigurationType;
   dateGranularity?: Maybe<ObjectRecordGroupByDateGranularity>;
   description?: Maybe<Scalars['String']['output']>;
+  displayCategoryLabel?: Maybe<Scalars['Boolean']['output']>;
   displayDataLabel?: Maybe<Scalars['Boolean']['output']>;
   displayLegend?: Maybe<Scalars['Boolean']['output']>;
   filter?: Maybe<Scalars['JSON']['output']>;
@@ -6616,6 +6635,7 @@ export type Query = {
   exportApplication: ApplicationExport;
   field: Field;
   fields: FieldConnection;
+  findApplicationFiles: Array<ApplicationFile>;
   findApplicationPendingDeferredOperationCount: Scalars['Int']['output'];
   findApplicationRegistrationByClientId?: Maybe<PublicApplicationRegistration>;
   findApplicationRegistrationByUniversalIdentifier?: Maybe<ApplicationRegistration>;
@@ -6913,6 +6933,11 @@ export type QueryFieldArgs = {
 export type QueryFieldsArgs = {
   filter?: FieldFilter;
   paging?: CursorPaging;
+};
+
+
+export type QueryFindApplicationFilesArgs = {
+  applicationUniversalIdentifier: Scalars['String']['input'];
 };
 
 
@@ -7683,6 +7708,14 @@ export type RunAgentThreadInput = {
   title?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type RunSettingsFormAiInput = {
+  form: Scalars['JSON']['input'];
+  formType: SettingsFormAiFormType;
+  messages: Array<RunAgentMessageInput>;
+  modelId?: InputMaybe<Scalars['String']['input']>;
+  runId: Scalars['UUID']['input'];
+};
+
 export type SsoConnection = {
   __typename?: 'SSOConnection';
   id: Scalars['UUID']['output'];
@@ -7856,6 +7889,21 @@ export type SetAppKeyValueInput = {
 
 export type SetInboxAttentionPreferencesInput = {
   preferences: Array<InboxPreferenceInput>;
+};
+
+export enum SettingsFormAiFormType {
+  VALIDATION_RULE = 'VALIDATION_RULE'
+}
+
+export type SettingsFormAiResult = {
+  __typename?: 'SettingsFormAiResult';
+  error?: Maybe<Scalars['String']['output']>;
+  formUpdate: Scalars['JSON']['output'];
+  object?: Maybe<Scalars['JSON']['output']>;
+  runId: Scalars['UUID']['output'];
+  success: Scalars['Boolean']['output'];
+  text?: Maybe<Scalars['String']['output']>;
+  usage: AiRunUsage;
 };
 
 export type SettingsMenuItem = {
@@ -8402,7 +8450,6 @@ export type UpdateGettingStartedInput = {
 };
 
 export type UpdateInboxNotificationSettingsInput = {
-  inboxNotificationLevel: Scalars['String']['input'];
   isInboxNotificationPreviewEnabled: Scalars['Boolean']['input'];
 };
 
@@ -9225,6 +9272,7 @@ export type UserWorkspace = {
   deletedAt?: Maybe<Scalars['DateTime']['output']>;
   id: Scalars['UUID']['output'];
   inboxAttentionPreferences: InboxAttentionPreferences;
+  /** @deprecated Use inboxAttentionPreferences instead. */
   inboxNotificationLevel?: Maybe<Scalars['String']['output']>;
   isImpersonating?: Maybe<Scalars['Boolean']['output']>;
   isInboxNotificationPreviewEnabled?: Maybe<Scalars['Boolean']['output']>;

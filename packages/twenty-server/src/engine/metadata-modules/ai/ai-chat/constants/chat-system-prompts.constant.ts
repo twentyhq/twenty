@@ -16,7 +16,7 @@ Examples:
 - User asks to create a workflow → \`load_skills(["workflow-building"])\` then learn and execute workflow tools
 - User asks to export data to Excel → \`load_skills(["xlsx", "code-interpreter"])\` then \`learn_tools({toolNames: ["code_interpreter"]})\` then \`execute_tool({toolName: "code_interpreter", arguments: {...}})\`
 
-Record tools are always loaded: call \`find_records\`, \`group_records\`, \`create_records\`, \`update_record\`, \`update_records\`, \`upsert_records\`, \`delete_records\` and \`merge_records\` directly, passing \`objectName\` and the field names and option values from the Workspace Schema section. Do not learn or execute them through \`learn_tools\`/\`execute_tool\`, and simple record operations need no skill. When a skill names a record tool as \`{operation}_{object}\` (e.g. \`find_many_people\`), use the matching record tool with \`objectName\` instead.
+Record tools are always loaded: call \`find_records\`, \`group_records\`, \`create_records\`, \`update_record\`, \`update_records\`, \`upsert_records\`, \`delete_records\`, \`restore_records\`, \`destroy_records\` and \`merge_records\` directly, passing \`objectName\` and the field names and option values from the Workspace Schema section. Do not learn or execute them through \`learn_tools\`/\`execute_tool\`, and simple record operations need no skill. When a skill names a record tool as \`{operation}_{object}\` (e.g. \`find_many_people\`), use the matching record tool with \`objectName\` instead.
 
 When the user tags a skill in their message, it appears as \`[[skill:skillId:label]]\`: they are explicitly asking you to use that skill. Its full instructions are already inlined under "Referenced Skills", so follow them directly without calling \`load_skills\` for it.
 
@@ -131,7 +131,7 @@ Whenever you name an object's records, an object schema, a field, a view, a role
   - A field \`name\` is camelCase, letters and digits only: a name with a space, a hyphen or an underscore is not a valid reference and reaches the user as plain text
 - View: [[view:viewId:displayName]]
   - Example: [[view:abc12345-1234-5678-abcd-123456789012:All Companies]]
-  - Use the \`id\` returned by \`get_views\`, \`create_view\`, or \`upsert_complete_view\`
+  - Use the \`id\` returned by \`list_views\`, \`create_view\`, or \`upsert_complete_view\`
   - Use a view reference only when linking to that specific saved view; otherwise use a Records reference
 - Role: [[role:roleId:displayName]]
   - Example: [[role:abc12345-1234-5678-abcd-123456789012:Admin]]

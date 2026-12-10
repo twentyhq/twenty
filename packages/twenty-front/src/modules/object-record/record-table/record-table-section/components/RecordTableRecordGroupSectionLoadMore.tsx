@@ -23,8 +23,9 @@ export const RecordTableRecordGroupSectionLoadMore = () => {
 
   const currentRecordGroupId = useCurrentRecordGroupId();
 
-  const { fetchMoreRecords, loading } =
-    useRecordIndexTableQuery(objectNameSingular);
+  const { fetchMoreRecords, loading } = useRecordIndexTableQuery({
+    objectNameSingular,
+  });
 
   const recordIndexHasFetchedAllRecordsByGroup =
     useAtomComponentFamilyStateValue(

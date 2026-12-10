@@ -26,6 +26,7 @@ export const RouteContextStoreEffects = () => {
   const lastVisitedViewPerObjectMetadataItem = useAtomStateValue(
     lastVisitedViewPerObjectMetadataItemState,
   );
+  const routeMatch = matchRoutes(routeObjects, location)?.at(-1);
 
   const {
     nativePageKey,
@@ -38,7 +39,8 @@ export const RouteContextStoreEffects = () => {
     isSettingsPage,
   } = getRouteContextStoreValues({
     pathname: location.pathname,
-    routeParams: matchRoutes(routeObjects, location)?.at(-1)?.params,
+    routePath: routeMatch?.route.path,
+    routeParams: routeMatch?.params,
     viewIdFromQueryParams: searchParams.get('viewId'),
     objectMetadataItems,
     views,

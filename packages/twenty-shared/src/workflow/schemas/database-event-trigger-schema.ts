@@ -10,17 +10,17 @@ export const workflowDatabaseEventTriggerSchema = baseTriggerSchema
       eventName: z
         .string()
         .regex(
-          /^[a-z][a-zA-Z0-9_]*\.(created|updated|deleted|upserted)$/,
+          /^[a-z][a-zA-Z0-9_]*\.(created|updated|deleted|destroyed|restored|upserted)$/,
           'Event name must follow the pattern: objectName.action (e.g., "company.created", "person.updated", "company.upserted")',
         )
         .describe(
-          'Event name in format: objectName.action (e.g., "company.created", "person.updated", "task.deleted", "company.upserted"). Use lowercase object names.',
+          'Event name in format: objectName.action (e.g., "company.created", "person.updated", "task.deleted", "task.destroyed", "task.restored", "company.upserted"). deleted fires on soft delete, destroyed on permanent deletion, restored when a soft-deleted record is restored. Use lowercase object names.',
         ),
       input: z.looseObject({}).optional(),
       outputSchema: z
         .looseObject({})
         .describe(
-          'Schema defining the output data structure. For database events, the record that triggered the workflow is under properties.after (properties.before for deleted events) and is accessible via {{trigger.properties.after.fieldName}}.',
+          'Schema defining the output data structure. For database events, the record that triggered the workflow is under properties.after (properties.before for deleted and destroyed events) and is accessible via {{trigger.properties.after.fieldName}}.',
         ),
       objectType: z.string().optional(),
       fields: z.array(z.string()).optional().nullable(),
@@ -36,5 +36,5 @@ export const workflowDatabaseEventTriggerSchema = baseTriggerSchema
     }),
   })
   .describe(
-    'Database event trigger that fires when a record is created, updated, deleted, or upserted. The triggered record is accessible in workflow steps via {{trigger.properties.after.fieldName}}, or {{trigger.properties.before.fieldName}} for deleted events.',
+    'Database event trigger that fires when a record is created, updated, deleted, permanently deleted (destroyed), restored, or upserted. The triggered record is accessible in workflow steps via {{trigger.properties.after.fieldName}}, or {{trigger.properties.before.fieldName}} for deleted and destroyed events.',
   );

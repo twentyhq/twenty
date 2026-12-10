@@ -15,11 +15,11 @@ import { type WhatsappIngestResult } from 'src/logic-functions/types/whatsapp-in
 import { type WhatsappWebhookEventJobPayload } from 'src/logic-functions/types/whatsapp-webhook-event-job-payload.type';
 import { findWhatsappConnectionByUnipileAccountId } from 'src/logic-functions/utils/find-whatsapp-connection-by-unipile-account-id.util';
 import { getWhatsappChatCounterparts } from 'src/logic-functions/utils/get-whatsapp-chat-counterparts.util';
-import { getWhatsappHistoryImportState } from 'src/logic-functions/utils/get-whatsapp-history-import-state.util';
 import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
 import { ingestWhatsappMessages } from 'src/logic-functions/utils/ingest-whatsapp-messages.util';
 import { isTransientWhatsappError } from 'src/logic-functions/utils/is-transient-whatsapp-error.util';
 import { isWhatsappChatSelected } from 'src/logic-functions/utils/is-whatsapp-chat-selected.util';
+import { refreshWhatsappHistoryImportState } from 'src/logic-functions/utils/refresh-whatsapp-history-import-state.util';
 import { restartWhatsappHistoryImport } from 'src/logic-functions/utils/restart-whatsapp-history-import.util';
 import { withWhatsappGroupParticipants } from 'src/logic-functions/utils/with-whatsapp-group-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
@@ -108,19 +108,24 @@ const restartHistoryImportAfterInitialSync = async ({
   connectedAccountId: string;
   completedAt: string;
 }): Promise<WhatsappWebhookEventResult> => {
-  const historyImport = await getWhatsappHistoryImportState(connectedAccountId);
+  const historyImport =
+    await refreshWhatsappHistoryImportState(connectedAccountId);
 
+  // A run only counts once it has listed its conversations: one that was saved but never queued must start again
   if (
-    isDefined(historyImport) &&
-    Date.parse(historyImport.startedAt) > Date.parse(completedAt)
+    isDefined(historyImport?.listingStartedAt) &&
+    Date.parse(historyImport.listingStartedAt) > Date.parse(completedAt)
   ) {
     return {
       handled: false,
-      reason: 'History import started after the initial sync',
+      reason: 'History already listed after the initial sync',
     };
   }
 
-  // Whatever ran before only saw the part of the history Unipile had downloaded
+  console.log(
+    `[whatsapp] initial sync of connection ${connectedAccountId} completed at ${completedAt}: restarting the history import (run ${historyImport?.runId ?? '-'} is ${historyImport?.status ?? 'missing'}, listed at ${historyImport?.listingStartedAt ?? '-'})`,
+  );
+
   await restartWhatsappHistoryImport({
     connectedAccountId,
     settings: await getWhatsappSettings(connectedAccountId),
