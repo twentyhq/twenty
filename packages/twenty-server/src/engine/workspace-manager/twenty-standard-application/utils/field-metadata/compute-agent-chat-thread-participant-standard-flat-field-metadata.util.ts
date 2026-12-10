@@ -355,7 +355,6 @@ export const buildAgentChatThreadParticipantStandardFlatFieldMetadatas = (
         isSystem: true,
         isUIEditable: false,
         isNullable: true,
-        defaultValue: 0,
       },
     }),
     disabledFieldPermissionActions:

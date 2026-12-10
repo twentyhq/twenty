@@ -109,7 +109,7 @@ describe('2-72 workspace command - add chat unread message count (integration)',
     });
   });
 
-  it('adds a nullable column where existing participants start at 0', async () => {
+  it('adds a nullable column where existing participants start unknown', async () => {
     await command.runOnWorkspace(RUN_ON_WORKSPACE_ARGS);
 
     expect(await findUnreadMessageCountMetadata()).toEqual({
@@ -120,7 +120,7 @@ describe('2-72 workspace command - add chat unread message count (integration)',
       await global.testDataSource.query(
         `SELECT DISTINCT "unreadMessageCount" FROM ${SCHEMA}."inboxThreadParticipant"`,
       ),
-    ).toEqual([{ unreadMessageCount: 0 }]);
+    ).toEqual([{ unreadMessageCount: null }]);
   });
 
   it('does nothing when the field already exists', async () => {
