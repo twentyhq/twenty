@@ -100,6 +100,11 @@ const listChatsToImport = async ({
     limit: WHATSAPP_CHAT_OPTIONS_MAX_COUNT,
     deadlineAtMs,
   });
+  const recentChatIds = new Set(recentChats.map(({ id }) => id));
+
+  console.log(
+    `[whatsapp] ${selectedChats.filter(({ id }) => recentChatIds.has(id)).length} of ${selectedChats.length} selected conversations are among the ${recentChats.length} most recent ones`,
+  );
 
   return orderSelectedWhatsappChatsByRecency({ selectedChats, recentChats });
 };
@@ -134,6 +139,10 @@ const planHistoryImport = async ({
       'get account',
       () => getUnipileAccount(unipileAccountId),
       { deadlineAtMs },
+    );
+
+    console.log(
+      `[whatsapp] history run ${runId}: initial sync ${account.initial_sync?.status ?? 'unknown'} (started ${account.initial_sync?.started_at ?? '-'}, account created ${account.created_at})`,
     );
 
     if (isWhatsappInitialSyncInProgress(account)) {
@@ -171,6 +180,10 @@ const planHistoryImport = async ({
   }
 
   if (!isDefined(await getActiveWhatsappHistoryImportState(payload))) {
+    console.log(
+      `[whatsapp] history run ${runId}: no longer active once its ${chats.length} conversations were listed`,
+    );
+
     return { status: 'CANCELLED' };
   }
 
@@ -188,6 +201,8 @@ const planHistoryImport = async ({
     ...payload,
     planning: {
       chatIds: chats.map((chat) => chat.id),
+      // A sync that completes while the listing runs must still count as later than it
+      listingStartedAt: new Date(invokedAt).toISOString(),
       planJobId: getWhatsappPlanHistoryImportJobId(payload),
     },
   });
@@ -211,6 +226,10 @@ export const whatsappPlanHistoryImportHandler = async (
   const state = await getActiveWhatsappHistoryImportState(payload);
 
   if (!isDefined(state)) {
+    console.log(
+      `[whatsapp] history run ${payload.runId}: planning skipped, the run is no longer active`,
+    );
+
     return { status: 'CANCELLED' };
   }
 
@@ -220,6 +239,7 @@ export const whatsappPlanHistoryImportHandler = async (
     return failWhatsappHistoryImportJob({
       error,
       context,
+      logPrefix: `[whatsapp] history run ${payload.runId}: planning`,
       onFinalFailure: async (importError) => {
         if (!isDefined(await getActiveWhatsappHistoryImportState(payload))) {
           return;

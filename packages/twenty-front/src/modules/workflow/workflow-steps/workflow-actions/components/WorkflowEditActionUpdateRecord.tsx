@@ -66,7 +66,7 @@ export const WorkflowEditActionUpdateRecord = ({
     ...action.settings.input.objectRecord,
   });
 
-  const isFormDisabled = actionOptions.readonly === true;
+  const isFormDisabled = actionOptions.readonly ?? false;
 
   const handleFieldChange = (
     fieldName: keyof UpdateRecordFormData,
@@ -121,7 +121,7 @@ export const WorkflowEditActionUpdateRecord = ({
 
   const saveAction = useDebouncedCallback(
     async (formData: UpdateRecordFormData) => {
-      if (actionOptions.readonly === true) {
+      if (actionOptions.readonly) {
         return;
       }
 

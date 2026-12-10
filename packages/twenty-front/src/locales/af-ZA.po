@@ -210,6 +210,7 @@ msgstr "(gekies: {selectedIconKey})"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "[empty string]"
 msgstr "[leë string]"
@@ -687,6 +688,11 @@ msgstr "{applicationName} het nie meer toegang tot die rekening van {memberName}
 #: src/modules/settings/profile/connected-apps/components/SettingsConnectedAppRowDropdownMenu.tsx
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} kan nie meer toegang tot jou rekening verkry nie"
+
+#. js-lingui-id: kTY4Gc
+#: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
+msgid "{applicationName} trigger"
+msgstr ""
 
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
@@ -2080,6 +2086,7 @@ msgstr "Bo die verbintenis"
 
 #. js-lingui-id: lBdPxu
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
 msgstr "Aksentkleur"
@@ -3226,7 +3233,7 @@ msgstr "Administrateurs"
 #. js-lingui-id: sxkWRg
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -3484,6 +3491,11 @@ msgstr "KI is onderbreek"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "KI koppel jou kolomme aan velde, selfs hernoemde velde."
 
+#. js-lingui-id: OCOAU3
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "AI on settings forms"
+msgstr "KI op instellingsvorms"
+
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -3686,11 +3698,6 @@ msgstr "Alle toepassings"
 msgid "All channels"
 msgstr "Alle kanale"
 
-#. js-lingui-id: 7cbQyX
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "All chats you follow"
-msgstr "Alle gesprekke wat jy volg"
-
 #. js-lingui-id: tZLcDK
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
 msgid "All Companies"
@@ -3888,7 +3895,7 @@ msgid "All workspaces"
 msgstr "Alle werkruimtes"
 
 #. js-lingui-id: h7peZQ
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Allow"
 msgstr "Laat toe"
 
@@ -3978,10 +3985,10 @@ msgstr "Laat Ondersteuningspan Toegang"
 msgid "Allow the invitation of new users by sharing an invite link."
 msgstr "Laat die uitnodiging van nuwe gebruikers toe deur 'n uitnodigingskakel te deel."
 
-#. js-lingui-id: lIfNCI
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "Allow this browser to show new inbox messages as notifications"
-msgstr "Laat hierdie blaaier toe om nuwe inkassieboodskappe as kennisgewings te wys"
+#. js-lingui-id: /4L9Bi
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "Allow this browser to show push notifications"
+msgstr "Laat hierdie blaaier toe om stootkennisgewings te wys"
 
 #. js-lingui-id: WlVkUG
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -4203,6 +4210,7 @@ msgstr "en"
 #. js-lingui-id: qVyNMm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
 msgstr "En"
@@ -4881,6 +4889,16 @@ msgstr "Vra 'n werkspasie-administrateur om 'n afsender by te voeg."
 msgid "Ask AI"
 msgstr "Vra AI"
 
+#. js-lingui-id: hwRbaA
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form"
+msgstr "Vra KI om hierdie vorm in te vul"
+
+#. js-lingui-id: xoJvpa
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask AI to fill this form..."
+msgstr "Vra KI om hierdie vorm in te vul..."
+
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
 msgid "Ask an admin to raise the limit."
@@ -5281,6 +5299,11 @@ msgstr "Magtiging word verwerk..."
 msgid "Auto"
 msgstr "Outomaties"
 
+#. js-lingui-id: o3Pqrk
+#: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
+msgid "Auto relies on Jev model, not available in this workspace."
+msgstr "Outo maak staat op die Jev-model, wat nie in hierdie werksruimte beskikbaar is nie."
+
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
 msgid "Auto update"
@@ -5441,6 +5464,11 @@ msgstr "Terug na inhoud"
 msgid "Back to customization"
 msgstr "Terug na pasmaak"
 
+#. js-lingui-id: hIZQjn
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Back to dashboard filters"
+msgstr "Terug na paneelbordfilters"
+
 #. js-lingui-id: dGEega
 #: src/pages/inbox/InboxPage.tsx
 msgid "Back to inbox"
@@ -5494,6 +5522,16 @@ msgstr "Rugsteunkodes na knipbord gekopieer"
 #: src/modules/settings/privacy/components/SettingsPrivacySafeguards.tsx
 msgid "Backups"
 msgstr "Rugsteunkopieë"
+
+#. js-lingui-id: puOJ0l
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Badge"
+msgstr "Kenteken"
+
+#. js-lingui-id: JSffYc
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Badge for {label}"
+msgstr "Kenteken vir {label}"
 
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -5690,7 +5728,7 @@ msgid "Blocked"
 msgstr "Geblokkeer"
 
 #. js-lingui-id: z3pfdo
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Blocked in this browser. Allow notifications for this site in the browser settings"
 msgstr "In hierdie blaaier geblokkeer. Laat kennisgewings vir hierdie werf in die blaaierinstellings toe"
 
@@ -6595,6 +6633,11 @@ msgstr "Verander tema na stelsel"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "Verander waar KI-verskaffers versoeke verwerk en wat hulle behou"
 
+#. js-lingui-id: cNsIJf
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Changed"
+msgstr "Verander"
+
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
@@ -6733,6 +6776,11 @@ msgstr "Gesels"
 msgctxt "navigationMenuItem.name"
 msgid "Chats"
 msgstr "Gesels"
+
+#. js-lingui-id: 6PmRvN
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Chats assigned to you"
+msgstr "Kletse wat aan jou toegewys is"
 
 #. js-lingui-id: Yb1V6Z
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -7274,6 +7322,7 @@ msgstr "Knipbord vereis 'n veilige verbinding (HTTPS). Gebruik asseblief hierdie
 
 #. js-lingui-id: yz7wBu
 #: src/modules/ai-chat/components/AiChatCloseButton.tsx
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
 #: src/modules/front-components/media-session/components/FrontComponentMediaPermissionModal.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
@@ -7282,6 +7331,8 @@ msgstr "Knipbord vereis 'n veilige verbinding (HTTPS). Gebruik asseblief hierdie
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
@@ -7338,6 +7389,11 @@ msgstr "Sluit instellings"
 #: src/modules/side-panel/components/SidePanelCloseButton.tsx
 msgid "Close side panel"
 msgstr "Maak sypaneel toe"
+
+#. js-lingui-id: DywiB6
+#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+msgid "Close split view"
+msgstr "Sluit gesplete aansig"
 
 #. js-lingui-id: H4meUz
 #: src/modules/settings/components/SettingsCustomizeVideoModal.tsx
@@ -7448,6 +7504,7 @@ msgstr "vou in"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Collapse"
 msgstr "Vou in"
@@ -7504,7 +7561,6 @@ msgstr "Kleur"
 
 #. js-lingui-id: 1HfW/F
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "Colors"
@@ -7790,6 +7846,7 @@ msgstr "Bereken tydens lees, dus het dit geen gestoorde waarde om te indekseer n
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Condition"
 msgstr "Voorwaarde"
 
@@ -7905,6 +7962,7 @@ msgstr "Stel IMAP-instellings op om u e-posse te ontvang en te sinchroniseer."
 
 #. js-lingui-id: ROMyy/
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Configure search"
 msgstr "Konfigureer soektog"
 
@@ -8080,6 +8138,12 @@ msgstr "Koppel 'n rekening"
 msgid "Connect an email account"
 msgstr "Koppel 'n e-posrekening"
 
+#. js-lingui-id: jm9kp5
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
+msgid "Connect dashboard filter"
+msgstr "Koppel paneelbordfilter"
+
 #. js-lingui-id: B+ajzf
 #: src/modules/activities/emails/components/EmptyInboxPlaceholder.tsx
 msgid "Connect email, WhatsApp or LinkedIn to see your conversations here."
@@ -8252,6 +8316,7 @@ msgid "Contains"
 msgstr "Bevat"
 
 #. js-lingui-id: 4b3oEV
+#: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
@@ -8948,6 +9013,7 @@ msgstr "skep"
 
 #. js-lingui-id: hYgDIe
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -9867,6 +9933,7 @@ msgstr "Pas bladsy-uitlegte en UI-struktuur aan"
 
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Customize record page"
 msgstr "Pas die rekordbladsy aan"
 
@@ -9933,7 +10000,7 @@ msgstr "Daagliks, vir 30 dae bewaar"
 
 #. js-lingui-id: Zz6Cxn
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
@@ -9976,8 +10043,16 @@ msgstr "Paneelbord"
 msgid "Dashboard duplicated successfully"
 msgstr "Paneelbord suksesvol gedupliseer"
 
+#. js-lingui-id: yqvwJp
+#: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
+#: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
+msgid "Dashboard filter"
+msgstr ""
+
 #. js-lingui-id: OFfvOb
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
 msgid "Dashboard filters"
 msgstr "Paneelbordfilters"
 
@@ -10138,6 +10213,11 @@ msgstr "Datum en tyd"
 msgid "Date field"
 msgstr "Datum veld"
 
+#. js-lingui-id: SkfL05
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Date field: {fieldLabel}"
+msgstr "Datumveld: {fieldLabel}"
+
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
@@ -10232,6 +10312,7 @@ msgstr "Deaktiveer veld"
 
 #. js-lingui-id: T2YbXF
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Deactivate object"
 msgstr "Deaktiveer objek"
 
@@ -10311,7 +10392,6 @@ msgid "Default Models"
 msgstr "Verstekmodelle"
 
 #. js-lingui-id: 4HDpKr
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorPaletteOption.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 msgid "Default palette"
 msgstr "Verstekpalet"
@@ -10612,6 +10692,11 @@ msgstr "Verwyder kolom"
 #: src/modules/workflow/workflow-diagram/workflow-edges/components/WorkflowDiagramDefaultEdgeEditable.tsx
 msgid "Delete connection"
 msgstr "Verwyder verbinding"
+
+#. js-lingui-id: HLdoUD
+#: src/modules/side-panel/pages/page-layout/components/DashboardDateFilterSettingsFooter.tsx
+msgid "Delete dashboard filter"
+msgstr ""
 
 #. js-lingui-id: 4xlcyV
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -10968,6 +11053,7 @@ msgstr "Beskryf wat jy wil hê die KI moet doen..."
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
@@ -11155,18 +11241,9 @@ msgstr "Identiteit van direkteboodskappaar"
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatDirectMessagesSection.tsx
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Direct messages"
 msgstr "Direkte boodskappe"
-
-#. js-lingui-id: yBEIpe
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Direct messages and mentions"
-msgstr "Direkte boodskappe en vermeldings"
-
-#. js-lingui-id: +ILAOG
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Direct messages, mentions and chats assigned to you"
-msgstr "Direkte boodskappe, vermeldings en kletse wat aan jou toegewys is"
 
 #. js-lingui-id: 8n9Unw
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -11213,6 +11290,11 @@ msgstr "Gedeaktiveer"
 msgid "Discard"
 msgstr "Verwerp"
 
+#. js-lingui-id: DXsVbj
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+msgid "Disconnect {filterLabel}"
+msgstr "Ontkoppel {filterLabel}"
+
 #. js-lingui-id: 43Pqom
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsRowDropdownMenu.tsx
@@ -11255,6 +11337,7 @@ msgstr "Ontdekking op {defaultDomain}"
 
 #. js-lingui-id: 1QfxQT
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 msgid "Dismiss"
 msgstr "Maak toe"
 
@@ -12023,6 +12106,7 @@ msgid "Edit tools"
 msgstr "Wysig nutsgoed"
 
 #. js-lingui-id: /VLYQj
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Edit translations"
@@ -12386,6 +12470,7 @@ msgstr "Leeg"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Empty Array"
 msgstr "Leë Reeks"
@@ -12404,6 +12489,7 @@ msgstr "Leë Reeks"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Empty Object"
 msgstr "Leë Objek"
@@ -12419,11 +12505,6 @@ msgstr "Leë oortjie"
 #: src/modules/advanced-text-editor/extensions/toggle/createToggleNodeView.ts
 msgid "Empty toggle. Click to add a block."
 msgstr "Leë wisselknoppie. Klik om 'n blok by te voeg."
-
-#. js-lingui-id: PaQ3df
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Enable"
-msgstr "Aktiveer"
 
 #. js-lingui-id: q11Dk2
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -13314,11 +13395,6 @@ msgstr "elke minuut"
 msgid "Every Monday"
 msgstr "Elke Maandag"
 
-#. js-lingui-id: WZ4tRP
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Every new message in a chat you take part in or follow"
-msgstr "Elke nuwe boodskap in 'n klets waaraan jy deelneem of wat jy volg"
-
 #. js-lingui-id: QU6LCC
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Every object follows the all objects access."
@@ -13525,6 +13601,7 @@ msgstr "Verlaat invoerstroom"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowRunStepLogsToolCallRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowRunStepLogsDetail.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/McpToolTestResult.tsx
 msgid "Expand"
 msgstr "Vou uit"
@@ -13599,6 +13676,7 @@ msgstr "Verwagte liggaam"
 
 #. js-lingui-id: oe5UIm
 #: src/modules/workflow/workflow-steps/components/WorkflowExpectedOutputBodyInput.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput.tsx
 msgid "Expected Output Body"
 msgstr "Verwagte uitvoerligaam"
 
@@ -14582,6 +14660,7 @@ msgstr "Veldvlak-toestemmings"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -14591,7 +14670,6 @@ msgstr "Veldvlak-toestemmings"
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Fields"
 msgstr "Velde"
@@ -14820,6 +14898,11 @@ msgstr "Opsies vir filterreëlgroep"
 #: src/modules/settings/billing/components/SettingsBillingLimitsFilterDropdown.tsx
 msgid "Filter limits"
 msgstr "Filtreer limiete"
+
+#. js-lingui-id: j4aLwW
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
+msgid "Filter name"
+msgstr "Filternaam"
 
 #. js-lingui-id: iSXrBT
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -15552,11 +15635,6 @@ msgstr "Kry hulp"
 msgid "Get more credits"
 msgstr "Kry meer krediete"
 
-#. js-lingui-id: LBG67E
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
-msgid "Get notified of new inbox messages on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr "Kry kennisgewings van nuwe inkassieboodskappe op hierdie toestel wanneer jy nie na Twenty kyk nie. Jou keuses hieronder is op elke toestel van toepassing"
-
 #. js-lingui-id: AvbPI1
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
@@ -15573,6 +15651,11 @@ msgstr "Kry Organisasie"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Get Organization Key"
 msgstr "Kry Organisasiesleutel"
+
+#. js-lingui-id: KM2jCC
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
+msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
+msgstr "Kry stootkennisgewings op hierdie toestel wanneer jy nie na Twenty kyk nie. Jou keuses hieronder geld vir elke toestel"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -15789,6 +15872,7 @@ msgstr "Gras"
 #. js-lingui-id: qS5//Q
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Gray"
 msgstr "Grys"
@@ -16095,7 +16179,7 @@ msgid "Hebrew"
 msgstr "Hebreeus"
 
 #. js-lingui-id: c3XJ18
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 msgid "Help"
 msgstr "Hulp"
 
@@ -16864,6 +16948,7 @@ msgid "Included per seat"
 msgstr "Ingesluit per sitplek"
 
 #. js-lingui-id: 11h9eK
+#: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 msgid "Includes"
 msgstr "Sluit in"
@@ -17680,6 +17765,16 @@ msgstr "Japanees"
 msgid "JetBrains AI / Junie"
 msgstr "JetBrains AI / Junie"
 
+#. js-lingui-id: UgqRSs
+#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
+msgid "Jev API key not configured"
+msgstr "Jev API-sleutel nie gekonfigureer nie"
+
+#. js-lingui-id: zZ9chg
+#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
+msgid "Jev not allowed by privacy settings"
+msgstr "Jev word nie deur privaatheidinstellings toegelaat nie"
+
 #. js-lingui-id: FVzmEZ
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
 msgid "Job Actions"
@@ -17808,6 +17903,11 @@ msgstr "Hou aan om my e-pos-openings en klikke na te spoor"
 #: src/modules/getting-started/components/GettingStartedKeepPlanButton.tsx
 msgid "Keep Twenty"
 msgstr "Behou Twenty"
+
+#. js-lingui-id: PIXdFZ
+#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+msgid "Kept your edit to {label}"
+msgstr "Het jou wysiging aan {label} behou"
 
 #. js-lingui-id: 7sMeHQ
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/KeyValuePairInput.tsx
@@ -18248,6 +18348,7 @@ msgstr "uitleg"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/layout/constants/SettingsLayoutPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
@@ -18258,7 +18359,6 @@ msgstr "uitleg"
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableLayoutSelectionSection.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 msgid "Layout"
 msgstr "Uitleg"
 
@@ -18645,7 +18745,6 @@ msgstr "Skakelinhoud"
 #. js-lingui-id: pQjjYo
 #: src/modules/command-menu-item/display/hooks/useCommandMenuAppActions.ts
 #: src/modules/marketplace/hooks/useCopyMarketplaceAppLink.ts
-#: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
 #: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
@@ -19079,6 +19178,11 @@ msgstr "logiese funksie"
 msgid "Logic function"
 msgstr "Logiese funksie"
 
+#. js-lingui-id: dsUzXX
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Logic function egress proxy"
+msgstr "Logikafunksie-uitgaande instaanbediener"
+
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Logic function runs across every install in this period"
@@ -19282,6 +19386,7 @@ msgstr "Bestuur kenmerkvlaggies vir hierdie werkruimte"
 
 #. js-lingui-id: 4JpqYw
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Manage indexes"
 msgstr "Bestuur indekse"
 
@@ -19716,6 +19821,16 @@ msgstr "Lede & genooides"
 msgid "Members who let this app access the workspace on their behalf"
 msgstr "Lede wat hierdie toepassing toegang tot die werkruimte namens hulle gee"
 
+#. js-lingui-id: c4dyAu
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+msgid "Mention @{assistantName} to get a reply"
+msgstr "Noem @{assistantName} om 'n antwoord te kry"
+
+#. js-lingui-id: Rj34QX
+#: src/modules/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout.tsx
+msgid "Mention @{assistantName} to get a reply or update {assistantName} participation behavior in settings"
+msgstr "Noem @{assistantName} om 'n antwoord te kry of werk {assistantName} se deelnemingsgedrag in instellings by"
+
 #. js-lingui-id: pbIEgB
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
 msgid "Mentioned you"
@@ -19723,6 +19838,7 @@ msgstr "Het jou genoem"
 
 #. js-lingui-id: /bZzdR
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 msgid "Mentions"
 msgstr "Vermeldings"
 
@@ -19799,6 +19915,7 @@ msgstr "Saamvoeg..."
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Message"
 msgstr "Boodskap"
@@ -19814,6 +19931,11 @@ msgstr "Boodskap {recipientName}"
 #: src/modules/chat/components/ChatMessageFloatingActions.tsx
 msgid "Message actions"
 msgstr "Boodskapaksies"
+
+#. js-lingui-id: Vjat/X
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
+msgid "Message is required"
+msgstr "Boodskap word vereis"
 
 #. js-lingui-id: U15XwX
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -20198,6 +20320,7 @@ msgstr "Meer ({remainingCount})"
 
 #. js-lingui-id: JcD7qf
 #: src/modules/command-menu-item/components/RecordIndexCommandMenuDropdown.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "More actions"
 msgstr "Meer aksies"
 
@@ -20499,6 +20622,7 @@ msgstr "n.v.t."
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
@@ -20547,6 +20671,7 @@ msgstr "Naam in beide enkelvoudige (bv. 'Faktuur') en meervoudige (bv. 'Fakture'
 
 #. js-lingui-id: 8/brI5
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
+#: src/modules/validation-rules/utils/getValidationRuleFormErrors.ts
 msgid "Name is required"
 msgstr "Naam word vereis"
 
@@ -20781,6 +20906,12 @@ msgstr "Nuwe gesprek"
 msgid "New credit pack"
 msgstr "Nuwe kredietpakket"
 
+#. js-lingui-id: RHiIv2
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "New dashboard filter"
+msgstr "Nuwe kontroleskermfilter"
+
 #. js-lingui-id: ctNfZE
 #: src/modules/inbox/components/InboxNewDirectMessageButton.tsx
 msgid "New direct message"
@@ -20830,11 +20961,6 @@ msgstr "Nuwe groep"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "New Group"
 msgstr "Nuwe Groep"
-
-#. js-lingui-id: TC11mZ
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "New inbox messages notify you while your browser is running"
-msgstr "Nuwe inkassieboodskappe stel jou in kennis terwyl jou blaaier loop"
 
 #. js-lingui-id: Wi5Riu
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -21354,6 +21480,11 @@ msgstr "Geen voorwaarde"
 msgid "No config variables match your current filters. Try adjusting your filters or search criteria."
 msgstr "Geen konfig veranderlikes pas by jou huidige filters nie. Probeer jou filters of soekkriteria aanpas."
 
+#. js-lingui-id: VWIT0z
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
+msgid "No connected widgets"
+msgstr ""
+
 #. js-lingui-id: zsslJv
 #: src/modules/activities/emails/components/CampaignSentPreview.tsx
 msgid "No content"
@@ -21718,11 +21849,6 @@ msgstr "Geen model is vir hierdie modus beskikbaar nie."
 msgid "No notes"
 msgstr "Geen notas"
 
-#. js-lingui-id: 9F6fiv
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "No notification for new messages"
-msgstr "Geen kennisgewing vir nuwe boodskappe nie"
-
 #. js-lingui-id: arel2K
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 msgid "No objects found"
@@ -21910,10 +22036,10 @@ msgstr "Geen Resultate"
 #. js-lingui-id: AxPAXW
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/side-panel/components/SidePanelList.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
+#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "No results found"
 msgstr "Geen resultate gevind nie"
 
@@ -22225,6 +22351,7 @@ msgstr "Nodusinstellings"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -22441,7 +22568,7 @@ msgid "Nothing to suggest here."
 msgstr "Niks om hier voor te stel nie."
 
 #. js-lingui-id: iDNBZe
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
@@ -22468,6 +22595,11 @@ msgstr "Kennisgewings is opgestel"
 #: src/modules/settings/privacy/components/SettingsPrivacySafeguards.tsx
 msgid "Notified within 72 hours"
 msgstr "In kennis gestel binne 72 uur"
+
+#. js-lingui-id: ygLx+D
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Notify me about"
+msgstr "Stel my in kennis oor"
 
 #. js-lingui-id: YwzE9K
 #: src/utils/date-utils.ts
@@ -22706,11 +22838,6 @@ msgstr "Het plaasgevind op"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "of"
 msgstr "van"
-
-#. js-lingui-id: az8lvo
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Off"
-msgstr "Af"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -23071,6 +23198,7 @@ msgid "Open an email editor to edit the page style."
 msgstr "Open 'n e-posredigeerder om die bladsy se styl te wysig."
 
 #. js-lingui-id: JUmUGI
+#: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 msgid "Open app preferences"
 msgstr "Maak toepassingvoorkeure oop"
@@ -23178,6 +23306,12 @@ msgstr "Maak rekord oop"
 msgid "Open records alongside the current page"
 msgstr "Maak rekords langs die huidige bladsy oop"
 
+#. js-lingui-id: EBIp8F
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
+#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
+msgid "Open records beside their list"
+msgstr "Maak rekords langs hul lys oop"
+
 #. js-lingui-id: p9J4lB
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownOpenRecordInComponents.tsx
 msgid "Open records in"
@@ -23258,6 +23392,7 @@ msgstr "Slegs oopmaak en klikke"
 #. js-lingui-id: Fzfj4N
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
 msgstr "Operand"
@@ -23517,6 +23652,11 @@ msgstr "Oorspronklike boodskap nie beskikbaar nie"
 #: src/pages/settings/community/SettingsCommunity.tsx
 msgid "Other"
 msgstr "Ander"
+
+#. js-lingui-id: 2H5Whn
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Other chats you follow"
+msgstr "Ander kletse wat jy volg"
 
 #. js-lingui-id: Rq/8BA
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -24106,10 +24246,20 @@ msgstr "Permanent verwydering. Voer die aantal dae in."
 msgid "Permanently deleted"
 msgstr "Permanent uitgevee"
 
+#. js-lingui-id: kPkXFE
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleted {objectLabel}"
+msgstr "{objectLabel} permanent geskrap"
+
 #. js-lingui-id: Qun2bc
 #: src/modules/log-console/components/LogConsoleRecordChangeDetail.tsx
 msgid "Permanently deleted records keep no values."
 msgstr "Permanent uitgeveede rekords behou geen waardes nie."
+
+#. js-lingui-id: DSzW1B
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Permanently deleting {objectLabel}"
+msgstr "{objectLabel} word permanent geskrap"
 
 #. js-lingui-id: EPkrPQ
 #: src/modules/command-menu-item/engine-command/record/components/DestroyRecordsCommand.tsx
@@ -24453,7 +24603,7 @@ msgid "Please type \"{confirmationValue}\" to confirm you want to delete this ap
 msgstr "Tik asseblief \"{confirmationValue}\" om te bevestig dat jy hierdie app wil verwyder. Alle werkruimte-installasies wat daaraan gekoppel is, sal hul OAuth-geloofsbriewe verloor."
 
 #. js-lingui-id: L0SEpC
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Please type \"{confirmationValue}\" to confirm you want to uninstall this application."
 msgstr ""
 
@@ -24983,6 +25133,21 @@ msgstr "Aankoop"
 msgid "Purple"
 msgstr "Pers"
 
+#. js-lingui-id: uO9WLl
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Push"
+msgstr "Stoot"
+
+#. js-lingui-id: n6H6v/
+#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+msgid "Push for {label}"
+msgstr "Stoot vir {label}"
+
+#. js-lingui-id: hgEnUO
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "Push notifications show while your browser is running"
+msgstr "Stootkennisgewings word vertoon terwyl jou blaaier loop"
+
 #. js-lingui-id: GUpZQM
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 msgid "Python Code Execution"
@@ -25069,6 +25234,11 @@ msgstr "Vrae beantwoord deur {teammateDeciderName}:"
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Questions answered:"
 msgstr "Vrae beantwoord:"
+
+#. js-lingui-id: H87taI
+#: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+msgid "Questions on chats assigned to you"
+msgstr "Vrae oor kletse wat aan jou toegewys is"
 
 #. js-lingui-id: Wzbxi7
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25561,12 +25731,12 @@ msgid "Record is deleted"
 msgstr "Rekord is verwyder"
 
 #. js-lingui-id: B6/jGB
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is permanently deleted"
 msgstr "Rekord is permanent verwyder"
 
 #. js-lingui-id: 72O3vf
-#: src/modules/object-core/agents/constants/CoreAgentAdditionalRecordTriggerEvents.ts
+#: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Record is restored"
 msgstr "Rekord is herstel"
 
@@ -25585,7 +25755,7 @@ msgstr "Rekord etiket"
 
 #. js-lingui-id: XueM/X
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Record page"
 msgstr "Rekordbladsy"
 
@@ -25726,6 +25896,7 @@ msgstr "Herstelkode herroep."
 #. js-lingui-id: wRTiSD
 #: src/modules/advanced-text-editor/constants/RichTextColorDisplayNames.ts
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarColorLabels.ts
+#: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Red"
 msgstr "Rooi"
@@ -25849,7 +26020,7 @@ msgid "related record path"
 msgstr "verwante rekordpad"
 
 #. js-lingui-id: uGfOFe
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Related records"
 msgstr "Verwante rekords"
@@ -25884,7 +26055,7 @@ msgstr "Verhouding tipe"
 
 #. js-lingui-id: g87L9j
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Relations"
 msgstr "Verhoudings"
 
@@ -26452,6 +26623,7 @@ msgstr "Stuur uitnodiging weer"
 #. js-lingui-id: OfhWJH
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersResetButton.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -26518,6 +26690,11 @@ msgstr "Stel terug na {AGENT_CHAT_ASSISTANT_NAME}"
 msgid "Reset to default"
 msgstr "Herstel na Verstek"
 
+#. js-lingui-id: cdQnFM
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "Reset to defaults"
+msgstr "Herstel na verstekwaardes"
+
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Reset variable"
@@ -26532,6 +26709,11 @@ msgstr "Verander grootte van {label}-kolom"
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
 msgid "Resize input"
 msgstr "Verander invoergrootte"
+
+#. js-lingui-id: 16Ic6d
+#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
+msgid "Resize list"
+msgstr "Verander lysgrootte"
 
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
@@ -26638,10 +26820,20 @@ msgstr "Herstel die aktiwiteitstipe-instellings wat deur die toepassing gedefini
 msgid "Restored"
 msgstr "Herstel"
 
+#. js-lingui-id: 5D/gOm
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restored {objectLabel}"
+msgstr "Herstel {objectLabel}"
+
 #. js-lingui-id: fkvsIG
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
 msgid "Restored from trash"
 msgstr "Uit asblik herstel"
+
+#. js-lingui-id: DjXITL
+#: src/modules/ai/constants/CrudToolStatusLabels.ts
+msgid "Restoring {objectLabel}"
+msgstr "Besig om {objectLabel} te herstel"
 
 #. js-lingui-id: rNDhLF
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordGeneralAccessItem.tsx
@@ -26971,11 +27163,6 @@ msgstr "Reël verwyder."
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Rule disabled."
 msgstr "Reël gedeaktiveer."
-
-#. js-lingui-id: XdExw+
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Rule enabled."
-msgstr "Reël geaktiveer."
 
 #. js-lingui-id: N/BlR5
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -27559,16 +27746,10 @@ msgid "Search chat titles..."
 msgstr "Soek kletstitels..."
 
 #. js-lingui-id: yI4D/V
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
+#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "Search colors"
 msgstr "Soek kleure"
-
-#. js-lingui-id: AR3FV/
-#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
-msgid "Search colors..."
-msgstr "Soek kleure..."
 
 #. js-lingui-id: 3UPqHL
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableSearchInput.tsx
@@ -27649,6 +27830,12 @@ msgstr "Soek velde"
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
 msgid "Search fields..."
 msgstr "Soek velde..."
+
+#. js-lingui-id: 3Z98AW
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+msgid "Search filters"
+msgstr "Soek filters"
 
 #. js-lingui-id: rXrG+N
 #: src/modules/settings/accounts/components/message-folders/SettingsAccountsMessageFoldersCard.tsx
@@ -28594,6 +28781,7 @@ msgstr "Stuur later"
 
 #. js-lingui-id: pi1oME
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Send message"
 msgstr "Stuur boodskap"
 
@@ -28613,7 +28801,7 @@ msgid "Send request"
 msgstr "Stuur versoek"
 
 #. js-lingui-id: eus61c
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Send test"
 msgstr "Stuur toets"
@@ -28627,6 +28815,11 @@ msgstr "Stuur toets-e-pos"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "Stuur toets-e-pos"
+
+#. js-lingui-id: rzmUYS
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
+msgstr "Stuur die logikafunksies van programme wat uitgaande gashere verklaar deur die uitgaande instaanbediener, wat elke uitvoering slegs aan daardie gashere koppel."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -28837,6 +29030,11 @@ msgstr "Stel die vereiste bedienerveranderlikes: {missingVariableKeys}"
 msgid "Set up {applicationName} for your workspace"
 msgstr "Stel {applicationName} vir jou werkruimte op"
 
+#. js-lingui-id: 7LqHQ2
+#: src/modules/settings/app-preferences/components/SettingsAppPreferencesGeneralTab.tsx
+msgid "Set up {displayName} for your account"
+msgstr "Stel {displayName} vir jou rekening op"
+
 #. js-lingui-id: tG3Y2G
 #: src/modules/views/view-picker/components/ViewPickerContentCreateMode.tsx
 msgid "Set up a Date field on {objectLabel} to create a Calendar"
@@ -28903,6 +29101,7 @@ msgstr "Besig om jou <0>databasis</0> op te stel..."
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-record/record-merge/hooks/useMergeRecordsContainerTabs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -28915,7 +29114,6 @@ msgstr "Besig om jou <0>databasis</0> op te stel..."
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/applications/utils/__tests__/getSettingsMenuItemDisplayTitle.test.ts
 #: src/pages/settings/applications/utils/getSettingsMenuItemDisplayTitle.ts
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Settings"
 msgstr "Instellings"
@@ -29113,6 +29311,11 @@ msgstr "Wys {0}"
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "Wys {hiddenOptionalCount} opsionele argumente"
 
+#. js-lingui-id: 0gwNwd
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
+msgstr "Wys 'n drywende KI-invoer op instellingsvorms wat die velde invul sodat jy dit kan hersien en stoor."
+
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
 msgid "Show all"
@@ -29207,7 +29410,7 @@ msgid "Show logs"
 msgstr "Wys logboeke"
 
 #. js-lingui-id: /l2KYB
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
 msgid "Show message preview"
 msgstr "Wys boodskapvoorskou"
 
@@ -29221,6 +29424,7 @@ msgstr "Wys meer"
 
 #. js-lingui-id: wdogIE
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "Show on"
 msgstr "Wys op"
 
@@ -29235,10 +29439,10 @@ msgstr "Wys slegs rye met foute"
 msgid "Show the Privacy tab and enforce its AI data policy and data sharing settings. Turning this off lifts any stored policy. Enable after the instance upgrade completes."
 msgstr "Wys die Privaatheid-oortjie en dwing die KI-databeleid en data-deelinstellings daarvan af. As jy dit afskakel, word enige gestoorde beleid opgehef. Aktiveer nadat die instansie-opgradering voltooi is."
 
-#. js-lingui-id: soWlp2
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Show the sender, the chat and the message text in notifications. Leave it off on shared screens and devices"
-msgstr "Wys die afsender, die klets en die boodskapteks in kennisgewings. Laat dit af op gedeelde skerms en toestelle"
+#. js-lingui-id: OA41b5
+#: src/modules/settings/experience/components/InboxNotificationPreviewSwitch.tsx
+msgid "Show the sender, chat and message text in push notifications"
+msgstr "Wys die afsender, klets en boodskapteks in stootkennisgewings"
 
 #. js-lingui-id: P1iyUf
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
@@ -29502,6 +29706,11 @@ msgstr "Oorgeslaan"
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Sky"
 msgstr "Hemelblou"
+
+#. js-lingui-id: mYvccP
+#: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
+msgid "Slice names"
+msgstr "Snyname"
 
 #. js-lingui-id: Z6Nf0i
 #: src/modules/advanced-text-editor/constants/RichTextBlockSlashCommands.ts
@@ -29857,6 +30066,8 @@ msgstr "Splits veelvuldige waardes"
 #. js-lingui-id: /xCSTz
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
+#: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
 msgid "Split view"
 msgstr "Gesplete aansig"
 
@@ -30159,10 +30370,12 @@ msgstr "Stop met naboots"
 
 #. js-lingui-id: lQeGNv
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
 msgid "Stop response"
 msgstr "Stop reaksie"
 
 #. js-lingui-id: NnvXp5
+#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 msgid "Stopped"
 msgstr "Gestop"
@@ -31100,6 +31313,13 @@ msgstr "Die API-eindpunt vir jou OpenAI-versoenbare verskaffer"
 msgid "The app keeps running with its current access until an admin approves."
 msgstr "Die program bly loop met sy huidige toegang totdat 'n admin dit goedkeur."
 
+#. js-lingui-id: /Xs5/W
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
+msgid "The assistant could not answer."
+msgstr "Die assistent kon nie antwoord nie."
+
 #. js-lingui-id: UIpkEz
 #: src/modules/settings/data-model/fields/forms/formula/constants/FormulaAggregateFunctionDefinitions.ts
 msgid "The average of a number field over the related records, or over those matching the condition."
@@ -31848,10 +32068,10 @@ msgstr "Hierdie toepassing se registrasie word deur jou werkruimte geëis"
 msgid "This billing period"
 msgstr "Hierdie faktureringsperiode"
 
-#. js-lingui-id: YDcfdL
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCard.tsx
-msgid "This browser cannot show notifications"
-msgstr "Hierdie blaaier kan nie kennisgewings wys nie"
+#. js-lingui-id: W3qsam
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
+msgid "This browser cannot show push notifications"
+msgstr "Hierdie blaaier kan nie stootkennisgewings wys nie"
 
 #. js-lingui-id: 47wc2N
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -33203,11 +33423,6 @@ msgstr "Tipes inhoud wat hierdie model benewens teks kan verwerk"
 msgid "Types of records in your workspace"
 msgstr "Tipes rekords in jou werkruimte"
 
-#. js-lingui-id: G7gWQo
-#: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
-msgid "TypeSafe AI API key missing"
-msgstr "TypeSafe AI API-sleutel ontbreek"
-
 #. js-lingui-id: V9+2pH
 #: src/modules/localization/hooks/useLocaleOptions.ts
 msgid "Ukrainian"
@@ -33320,13 +33535,13 @@ msgstr "Onverwagte fout tydens ontleding van cron-uitdrukking"
 
 #. js-lingui-id: fo0VXg
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstall"
 msgstr ""
 
 #. js-lingui-id: Qtg9Qc
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstall Application?"
 msgstr ""
 
@@ -33341,7 +33556,7 @@ msgid "Uninstalled"
 msgstr "Gedeïnstalleer"
 
 #. js-lingui-id: v3XLn7
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstalling {displayedUninstallProgress}"
 msgstr "Deïnstalleer {displayedUninstallProgress}"
 
@@ -33895,6 +34110,11 @@ msgstr "Opgedateer"
 msgid "Updated (on specific fields)"
 msgstr "Bygewerk (op spesifieke velde)"
 
+#. js-lingui-id: /4YBZU
+#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+msgid "Updated {label}"
+msgstr "{label} opgedateer"
+
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34090,7 +34310,7 @@ msgstr "Oplaai het misluk"
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoSamlForm.tsx
-#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowSendEmailAttachments.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowFilesInput.tsx
 msgid "Upload file"
 msgstr "Laai lêer op"
 
@@ -34413,6 +34633,8 @@ msgstr "Word oral in die koppelvlak vir jou gebruik"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardDateFilterSettings.tsx
 msgid "Used by"
 msgstr "Gebruik deur"
 
@@ -34564,7 +34786,7 @@ msgid "validation rule"
 msgstr "valideringsreël"
 
 #. js-lingui-id: 8Dcl1Z
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Validation rules"
 msgstr "Valideringsreëls"
 
@@ -35397,6 +35619,7 @@ msgid "Welcome, {workspaceName}."
 msgstr "Welkom, {workspaceName}."
 
 #. js-lingui-id: mAi8YZ
+#: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 msgid "What {applicationName} adds to your workspace"
 msgstr "Wat {applicationName} by jou werkruimte voeg"
@@ -35541,6 +35764,7 @@ msgstr "Wanneer jou proeflopie eindig, sal {priceLabel} gehef word."
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
 msgstr "Waar"
@@ -36199,7 +36423,7 @@ msgid "Yellow"
 msgstr "Geel"
 
 #. js-lingui-id: 3d1wCB
-#: src/modules/settings/applications/components/SettingsApplicationUninstallButton.tsx
+#: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDangerZone.tsx

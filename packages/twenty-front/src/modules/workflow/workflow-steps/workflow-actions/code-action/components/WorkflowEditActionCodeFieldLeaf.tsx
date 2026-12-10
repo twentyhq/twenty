@@ -4,15 +4,17 @@ import { FormBooleanFieldInput } from '@/object-record/record-field/ui/form-type
 import { FormMultiRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormMultiRecordPicker';
 import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiSelectFieldInput';
 import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types/components/FormNumberFieldInput';
-import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { WorkflowCodeFieldsDynamicEnumOptionsEffect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect';
+import { WorkflowFilesInput } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowFilesInput';
+import { WorkflowEditActionCodeFieldEnumSelect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCodeFieldEnumSelect';
 import { workflowCodeFieldsDynamicEnumOptionsFamilyState } from '@/workflow/workflow-steps/workflow-actions/code-action/states/workflowCodeFieldsDynamicEnumOptionsFamilyState';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
+import { getWorkflowFilesInputValue } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowFilesInputValue';
 import { getWorkflowCodeFieldsLeafKind } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsLeafKind';
 import {
   isBoolean,
@@ -124,6 +126,18 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     }
   }
 
+  if (leafKind === 'files') {
+    return (
+      <WorkflowFilesInput
+        label={label}
+        files={getWorkflowFilesInputValue(inputValue)}
+        onChange={onChange}
+        readonly={readonly}
+        VariablePicker={VariablePicker}
+      />
+    );
+  }
+
   if (leafKind === 'enum-array') {
     return (
       <>
@@ -138,7 +152,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
           options={getWorkflowCodeFieldsEnumArraySelectOptions({
             itemsProperty: schemaProperty?.items,
             selectedValues: inputValue,
-            dynamicEnumOptions: workflowCodeFieldsDynamicEnumOptions,
+            dynamicEnumOptions: workflowCodeFieldsDynamicEnumOptions.options,
           })}
           onChange={onChange}
           readonly={readonly}
@@ -198,25 +212,14 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     return (
       <>
         {dynamicEnumOptionsEffect}
-        <FormSelectFieldInput
+        <WorkflowEditActionCodeFieldEnumSelect
           label={label}
-          defaultValue={
-            !isDefined(inputValue)
-              ? undefined
-              : isString(inputValue)
-                ? inputValue
-                : String(inputValue)
-          }
+          inputValue={inputValue}
+          schemaProperty={schemaProperty}
           readonly={readonly}
           onChange={onChange}
           VariablePicker={VariablePicker}
-          // Without an empty option the select would display the first loaded option while nothing is stored
-          isNullable={isNonEmptyString(optionsLogicFunctionUniversalIdentifier)}
-          options={getWorkflowCodeFieldsEnumArraySelectOptions({
-            itemsProperty: schemaProperty,
-            selectedValues: [inputValue],
-            dynamicEnumOptions: workflowCodeFieldsDynamicEnumOptions,
-          })}
+          dynamicEnumOptions={workflowCodeFieldsDynamicEnumOptions}
         />
       </>
     );

@@ -10,13 +10,13 @@ import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 
 const deletePageLayoutWidgetSchema = z.object({
-  widgetId: z.string().uuid().describe('The UUID of the widget to delete'),
+  id: z.string().uuid().describe('The UUID of the widget to delete'),
 });
 
 @DefineTool({
   name: 'delete_page_layout_widget',
   isDestructive: true,
-  description: `Delete a widget from a page layout (dashboard or record page). Use get_dashboard or list_record_page_layouts first to find the widgetId. Record-page changes affect the shared layout for that object, not only the currently open record.`,
+  description: `Delete a widget from a page layout (dashboard or record page). Use get_dashboard or list_record_page_layouts first to find the widget id. Record-page changes affect the shared layout for that object, not only the currently open record.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -40,12 +40,12 @@ export class DeletePageLayoutWidgetTool extends BaseTool<
   >): Promise<ToolOutput> {
     try {
       const widget = await this.pageLayoutWidgetService.findByIdOrThrow({
-        id: parameters.widgetId,
+        id: parameters.id,
         workspaceId: context.workspaceId,
       });
 
       await this.pageLayoutWidgetService.destroy({
-        id: parameters.widgetId,
+        id: parameters.id,
         workspaceId: context.workspaceId,
       });
 
@@ -53,7 +53,7 @@ export class DeletePageLayoutWidgetTool extends BaseTool<
         success: true,
         message: `Widget "${widget.title}" deleted`,
         result: {
-          deletedWidgetId: parameters.widgetId,
+          deletedWidgetId: parameters.id,
           deletedWidgetTitle: widget.title,
         },
       };

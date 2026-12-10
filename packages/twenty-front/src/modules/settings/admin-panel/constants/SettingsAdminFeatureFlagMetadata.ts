@@ -86,6 +86,10 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
   },
+  [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]: {
+    label: msg`Logic function egress proxy`,
+    description: msg`Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts.`,
+  },
   [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: {
     label: msg`Settings search`,
     description: msg`Find settings pages, tabs and sections from the command menu once you start typing.`,
@@ -97,6 +101,10 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   [FeatureFlagKey.IS_MCP_APPS_ENABLED]: {
     label: msg`MCP Apps`,
     description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
+  },
+  [FeatureFlagKey.IS_SETTINGS_FORM_AI_ENABLED]: {
+    label: msg`AI on settings forms`,
+    description: msg`Show a floating AI input on settings forms that fills the fields for you to review and save.`,
   },
   [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: {
     label: msg`Metadata sharing`,

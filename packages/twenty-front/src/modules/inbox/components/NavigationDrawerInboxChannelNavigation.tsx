@@ -5,6 +5,7 @@ import { Collapsible } from 'twenty-ui/primitives/layout';
 
 import { NavigationDrawerInboxCountBadge } from '@/inbox/components/NavigationDrawerInboxCountBadge';
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
+import { INBOX_ATTENTION_LEVEL_LABELS } from '@/inbox/constants/InboxAttentionLevelLabels';
 import { INBOX_CHANNEL_NAVIGATION_ITEMS } from '@/inbox/constants/InboxChannelNavigationItems';
 import { useOpenInboxChannel } from '@/inbox/hooks/useOpenInboxChannel';
 import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
@@ -13,6 +14,7 @@ import { type InboxChannelView } from '@/inbox/types/InboxChannelView';
 import { getInboxChannelNavigationItemOrThrow } from '@/inbox/utils/getInboxChannelNavigationItemOrThrow';
 import { getInboxChannelViewKey } from '@/inbox/utils/getInboxChannelViewKey';
 import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
+import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { NavigationMenuItemFolderChevron } from '@/navigation-menu-item/display/folder/components/NavigationMenuItemFolderChevron';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { NavigationDrawerItemGroup } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItemGroup';
@@ -62,6 +64,12 @@ export const NavigationDrawerInboxChannelNavigation = ({
   }
 
   const isChannelAccessible = channel.isAccessible ?? false;
+  const channelAttentionLevel =
+    isDefined(attention) && attention.count > 0
+      ? attention.level
+      : InboxAttentionLevel.NONE;
+  const hasChannelAttention =
+    channelAttentionLevel !== InboxAttentionLevel.NONE;
   const canShowChildren =
     isChannelAccessible && isNavigationDrawerContentExpanded;
   const areChildrenVisible =
@@ -100,6 +108,19 @@ export const NavigationDrawerInboxChannelNavigation = ({
         label={channel.name}
         secondaryLabel={isChannelAccessible ? undefined : t`Not open to you`}
         Icon={icon ?? <AiChatChannelIcon channel={channel} />}
+        iconAccessory={
+          hasChannelAttention ? (
+            <StyledNavigationDrawerAttentionDot
+              data-attention-level={channelAttentionLevel}
+              aria-hidden="true"
+            />
+          ) : undefined
+        }
+        accessibleSecondaryLabel={
+          hasChannelAttention
+            ? t(INBOX_ATTENTION_LEVEL_LABELS[channelAttentionLevel])
+            : undefined
+        }
         variant={isChannelAccessible ? 'default' : 'tertiary'}
         isUnread={isDefined(attention) && attention.count > 0}
         active={isActive && !areChildrenVisible}
