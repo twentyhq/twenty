@@ -6041,10 +6041,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "Työtilan jäseneen liittyvät tapahtumat"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "Laadi joka maanantai seurantasähköposti jokaisesta seuraavien 30 päivän aikana sulkeutuvasta kaupasta."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "Laadi joka maanantai klo 9 seurantaviesti jokaisesta seuraavien 30 päivän aikana päättyvästä kaupasta."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18960,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "Miksi käyttöoikeus myönnettiin"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "Widgetin määritys vaaditaan."
 

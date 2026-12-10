@@ -6041,10 +6041,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "与工作区成员关联的事件"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "每周一，为未来 30 天内即将成交的每个商机起草跟进电子邮件。"
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "每周一上午 9 点，为未来 30 天内完成的每笔交易起草一封跟进电子邮件。"
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18960,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "授予访问权限的原因"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "需要配置微件。"
 

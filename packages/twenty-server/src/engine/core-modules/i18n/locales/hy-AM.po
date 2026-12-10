@@ -6041,10 +6041,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "Աշխատանքային տարածքի անդամի հետ կապված իրադարձություններ"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "Ամեն երկուշաբթի կազմեք հաջորդող նամակ առաջիկա 30 օրվա ընթացքում փակվող յուրաքանչյուր գործարքի համար։"
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "Ամեն երկուշաբթի՝ ժամը 9-ին, կազմեք հետևողական նամակի սևագիր առաջիկա 30 օրվա ընթացքում փակվող յուրաքանչյուր գործարքի համար։"
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -18960,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "Ինչու է մուտքը տրամադրվել"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "Վիջեթի կազմաձևումը պարտադիր է։"
 

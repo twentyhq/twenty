@@ -1489,7 +1489,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "validate_validation_rule_expression",
   },
   {
-    "description": "Create a validation rule on an object. An invalid expression is rejected with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), they mean that rule: update it with update_validation_rule instead of creating another one.",
+    "description": "Create a validation rule on an object. It blocks saves right away; pass isActive: false to save it as an inactive draft and activate it later with update_validation_rule. Check the expression first with validate_validation_rule_expression. An active rule rejects an invalid expression with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), they mean that rule: update it with update_validation_rule instead of creating another one.",
     "inputSchema": {
       "properties": {
         "errorFieldMetadataId": {
@@ -1504,6 +1504,10 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
         "expression": {
           "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by get_field_metadata. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'); if(condition, valueIfTrue, valueIfFalse) is the second value when the condition is true, otherwise the third; coalesce(value, ...fallbacks) is the first value that is set; concat(value, ...values) joins values as text, skipping the ones that are not set; lower(text) and upper(text) change letter case; min(number, ...numbers) and max(number, ...numbers) ignore values that are not numbers; roundTo(number, decimals) rounds to a number of decimals. a || b joins two values as text, skipping the ones that are not set. To require a field, use not isEmpty(field).",
           "type": "string",
+        },
+        "isActive": {
+          "description": "Whether the rule blocks saves right away. Defaults to true. Set false to save a draft: an inactive rule blocks nothing and only its syntax is checked.",
+          "type": "boolean",
         },
         "message": {
           "description": "Message shown to the person saving the record when the expression is false.",
@@ -1576,6 +1580,23 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
       "type": "object",
     },
     "name": "update_validation_rule",
+  },
+  {
+    "description": "Permanently delete a validation rule. To stop a rule from blocking saves but keep it, set isActive to false with update_validation_rule instead.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Validation rule ID",
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "id",
+      ],
+      "type": "object",
+    },
+    "name": "delete_validation_rule",
   },
 ]
 `;
