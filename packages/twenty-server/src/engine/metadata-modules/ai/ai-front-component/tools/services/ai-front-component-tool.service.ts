@@ -9,7 +9,6 @@ import { AiFrontComponentService } from 'src/engine/metadata-modules/ai/ai-front
 import { PUBLISH_FRONT_COMPONENT_TOOL } from 'src/engine/metadata-modules/ai/ai-front-component/constants/publish-front-component-tool.constant';
 import { createGetFrontComponentUiDocsTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/get-front-component-ui-docs.tool';
 import { createInspectFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/inspect-front-component.tool';
-import { createListFrontComponentsTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/list-front-components.tool';
 import { createPreviewFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/preview-front-component.tool';
 import { createPublishFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/publish-front-component.tool';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
@@ -38,13 +37,6 @@ export class AiFrontComponentToolService {
 
     return {
       get_front_component_ui_docs: createGetFrontComponentUiDocsTool(),
-      list_front_components: createListFrontComponentsTool({
-        frontComponentService: this.frontComponentService,
-        workspaceId: context.workspaceId,
-        callingApplication: context.application,
-        workspaceCustomApplicationId:
-          context.authContext?.workspace.workspaceCustomApplicationId,
-      }),
       [PREVIEW_FRONT_COMPONENT_TOOL_NAME]: createPreviewFrontComponentTool({
         aiFrontComponentService: this.aiFrontComponentService,
         context,
