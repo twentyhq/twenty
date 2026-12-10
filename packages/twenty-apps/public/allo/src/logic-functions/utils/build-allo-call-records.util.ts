@@ -71,7 +71,10 @@ const normalizePhoneHandle = (phoneNumber: string | null): string | null => {
 };
 
 export const getAlloCallExternalParty = (
-  call: AlloCallCompletedEvent,
+  call: Pick<
+    AlloCallCompletedEvent,
+    'type' | 'fromNumber' | 'fromName' | 'toNumber' | 'toName'
+  >,
 ): { number: string | null; name: string | null } =>
   getCallDirection(call) === 'OUTBOUND'
     ? { number: call.toNumber, name: call.toName }
@@ -83,7 +86,10 @@ export const buildAlloCallParticipants = ({
   personId,
   workspaceMemberId,
 }: {
-  call: AlloCallCompletedEvent;
+  call: Pick<
+    AlloCallCompletedEvent,
+    'id' | 'type' | 'fromNumber' | 'fromName' | 'toNumber' | 'toName'
+  >;
   callId: string;
   personId: string | null;
   workspaceMemberId: string | null;

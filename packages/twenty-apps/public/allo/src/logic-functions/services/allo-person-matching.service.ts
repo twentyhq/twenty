@@ -25,7 +25,7 @@ const hasPhone = ({
   person,
   digits,
 }: {
-  person: PersonPhones;
+  person: Pick<PersonPhones, 'phones'>;
   digits: string;
 }): boolean =>
   [
