@@ -7,12 +7,14 @@ import { usePageLayoutHeaderInfo } from '@/side-panel/components/hooks/usePageLa
 import { renderHook } from '@testing-library/react';
 import { SidePanelPages } from 'twenty-shared/types';
 import {
+  IconCalendarEvent,
   IconLayoutDashboard,
   IconListDetails,
   IconPerspective,
 } from 'twenty-ui/icon';
 import {
   FieldDisplayMode,
+  PageLayoutFilterType,
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,
   WidgetType,
@@ -31,6 +33,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
         pageLayoutEditingWidgetId: widget.id,
         openTabId: null,
+        dashboardDateFilterEditingId: null,
         editedTitle: null,
       }),
     ).result.current;
@@ -66,6 +69,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
         pageLayoutEditingWidgetId: widget.id,
         openTabId: null,
+        dashboardDateFilterEditingId: null,
         editedTitle: null,
       }),
     );
@@ -90,6 +94,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
         pageLayoutEditingWidgetId: widget.id,
         openTabId: null,
+        dashboardDateFilterEditingId: null,
         editedTitle: 'Edited field widget',
       }),
     );
@@ -128,6 +133,7 @@ describe('usePageLayoutHeaderInfo', () => {
           draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
           pageLayoutEditingWidgetId: widget.id,
           openTabId: null,
+          dashboardDateFilterEditingId: null,
           editedTitle: null,
         }),
       );
@@ -144,6 +150,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [tab] },
         pageLayoutEditingWidgetId: null,
         openTabId: tab.id,
+        dashboardDateFilterEditingId: null,
         editedTitle: null,
       }),
     );
@@ -153,6 +160,37 @@ describe('usePageLayoutHeaderInfo', () => {
       headerType: 'Tab',
       title: tab.title,
       isIconEditable: true,
+    });
+  });
+
+  it('shows the edited dashboard filter name as an editable title', () => {
+    const { result } = renderHook(() =>
+      usePageLayoutHeaderInfo({
+        sidePanelPage: SidePanelPages.DashboardDateFilterSettings,
+        draftPageLayout: {
+          tabs: [],
+          filters: [
+            {
+              id: 'reporting-period',
+              type: PageLayoutFilterType.DATE,
+              label: 'Reporting period',
+              position: 0,
+              bindings: [],
+            },
+          ],
+        },
+        pageLayoutEditingWidgetId: null,
+        openTabId: null,
+        dashboardDateFilterEditingId: 'reporting-period',
+        editedTitle: null,
+      }),
+    );
+
+    expect(result.current).toMatchObject({
+      headerIcon: IconCalendarEvent,
+      headerType: 'Dashboard filter',
+      title: 'Reporting period',
+      isReadonly: false,
     });
   });
 });

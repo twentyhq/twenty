@@ -6041,10 +6041,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "Wydarzenia powiązane z członkiem obszaru roboczego"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "W każdy poniedziałek przygotuj wiadomość e-mail follow-up dla każdej transakcji zamykanej w ciągu najbliższych 30 dni."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "W każdy poniedziałek o 9 rano przygotuj wiadomość e-mail z przypomnieniem dotyczącą każdej transakcji finalizowanej w ciągu najbliższych 30 dni."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
