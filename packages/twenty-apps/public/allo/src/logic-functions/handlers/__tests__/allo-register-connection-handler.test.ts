@@ -4,6 +4,7 @@ import {
   AppConnectionAuthFailedError,
   RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_KEY_REJECTED_REASON } from 'src/constants/allo-key-rejected-reason.constant';
 import { ALLO_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -455,6 +456,117 @@ describe('alloRegisterConnectionHandler', () => {
     expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(
       CREATED_REGISTRATION,
     );
+  });
+
+  it.each([
+    { name: 'no creation time', createdAt: null },
+    { name: 'the same creation time', createdAt: '2026-01-01T00:00:00.000Z' },
+  ])(
+    'should leave the webhook of the later run when two staggered runs create webhooks with $name',
+    async ({ createdAt }) => {
+      const laterWebhookId = 'ep_a_later_run';
+      const laterRun: {
+        reachCreation: () => void;
+        release: () => void;
+        done?: Promise<void>;
+      } = { reachCreation: () => {}, release: () => {} };
+      const storeKeyValue = fakeLogicFunctionSdk.module.kv.set;
+
+      allo.fake.createNextWebhooksAs([
+        { id: 'ep_z_earlier_run', created_at: createdAt },
+        { id: laterWebhookId, created_at: createdAt },
+      ]);
+      // Both runs list no webhook, then the later one creates its webhook once the earlier one has settled
+      allo.fake.answer({
+        method: 'POST',
+        path: WEBHOOKS_PATH,
+        respond: () => {
+          if (!isDefined(laterRun.done)) {
+            laterRun.done = runRegisterHandlerOrThrow();
+
+            return new Promise<undefined>((resolve) => {
+              laterRun.reachCreation = () => resolve(undefined);
+            });
+          }
+
+          laterRun.reachCreation();
+
+          return new Promise<undefined>((resolve) => {
+            laterRun.release = () => resolve(undefined);
+          });
+        },
+      });
+      vi.spyOn(fakeLogicFunctionSdk.module.kv, 'set')
+        .mockImplementationOnce(storeKeyValue)
+        .mockImplementationOnce(async (...setArguments) => {
+          await storeKeyValue(...setArguments);
+          laterRun.release();
+          await laterRun.done;
+        });
+
+      await runRegisterHandlerOrThrow();
+
+      expect(listWebhookIds()).toEqual([laterWebhookId]);
+      expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(
+        expect.objectContaining({ webhookId: laterWebhookId }),
+      );
+    },
+  );
+
+  it('should move to an older webhook that shows up without a creation time, and delete its own', async () => {
+    const concurrentRegistration = {
+      webhookId: 'ep_a_concurrent',
+      signingSecret: 'whsec_concurrent',
+    };
+
+    allo.fake.createNextWebhooksAs([{ id: 'ep_z_own', created_at: null }]);
+    onCreatingWebhook(() =>
+      allo.fake.addWebhooks([
+        {
+          id: concurrentRegistration.webhookId,
+          url: WEBHOOK_URL,
+          enabled: true,
+          signing_secret: concurrentRegistration.signingSecret,
+          created_at: null,
+        },
+      ]),
+    );
+
+    await runRegisterHandlerOrThrow();
+
+    expect(listWebhookIds()).toEqual([concurrentRegistration.webhookId]);
+    expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(
+      concurrentRegistration,
+    );
+  });
+
+  it('should retry, deleting nothing, when an older webhook keeps showing up', async () => {
+    const listings = { count: 0 };
+
+    allo.fake.answer({
+      method: 'GET',
+      path: WEBHOOKS_PATH,
+      respond: () => {
+        listings.count += 1;
+        allo.fake.addWebhooks([
+          {
+            id: `ep_a_concurrent_${9 - listings.count}`,
+            url: WEBHOOK_URL,
+            enabled: true,
+            signing_secret: 'whsec_concurrent',
+            created_at: '2020-01-01T00:00:00.000Z',
+          },
+        ]);
+
+        return undefined;
+      },
+    });
+
+    await expect(runRegisterHandlerError()).resolves.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
+    expect(listWebhookIds()).toHaveLength(listings.count);
+    expect(fakeLogicFunctionSdk.serverClaims.has(CLAIM_KEY)).toBe(false);
   });
 
   it('should not adopt a webhook that no longer sends finished calls', async () => {

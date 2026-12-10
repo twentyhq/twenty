@@ -11,6 +11,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
 import { ALLO_KEY_REJECTED_REASON } from 'src/constants/allo-key-rejected-reason.constant';
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
+import { ALLO_WEBHOOK_SETTLE_ATTEMPTS } from 'src/constants/allo-webhook-settle-attempts.constant';
 import {
   AlloApiService,
   type AlloWebhook,
@@ -75,16 +76,12 @@ export class AlloWebhookRegistrationService {
     const webhookUrl = getAlloWebhookUrlOrThrow(
       this.connectedAccountId,
     ).toString();
-    const registration = await this.adoptOrCreateWebhookOrThrow(
+    const staleWebhookIds = await this.settleOnOneWebhookOrThrow(
       webhookUrl,
     ).catch(async (error: unknown) => {
       await this.reportRejectedKeyOrThrow(error);
 
       throw error;
-    });
-
-    await kv.set(this.registrationKey, registration).catch((error: unknown) => {
-      throw toRetryableError({ operation: 'storing the registration', error });
     });
 
     // Claimed last: a delivery routed here before the secret is stored would be refused for good
@@ -97,13 +94,13 @@ export class AlloWebhookRegistrationService {
       });
 
     // Calls already arrive, so a stale webhook left in Allo is not worth failing the job
-    await this.deleteConnectionWebhooksOrThrow({
-      keptWebhookId: registration.webhookId,
-    }).catch((error: unknown) => {
-      console.warn(
-        `[allo] Could not delete the stale webhooks of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
-      );
-    });
+    await this.deleteWebhooksOrThrow(staleWebhookIds).catch(
+      (error: unknown) => {
+        console.warn(
+          `[allo] Could not delete the stale webhooks of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
+        );
+      },
+    );
   }
 
   // Without the report the connection keeps showing Connected while no call arrives
@@ -123,37 +120,74 @@ export class AlloWebhookRegistrationService {
     });
   }
 
-  private async adoptOrCreateWebhookOrThrow(
+  private async settleOnOneWebhookOrThrow(
     webhookUrl: string,
-  ): Promise<AlloWebhookRegistration> {
-    const adoptedRegistration = await this.adoptOldestReusableWebhookOrThrow({
-      webhookUrl,
-    });
-
-    if (isDefined(adoptedRegistration)) {
-      return adoptedRegistration;
-    }
-
-    const createdRegistration =
-      await this.createRegistrationOrThrow(webhookUrl);
-
-    // Overlapping runs each create a webhook, and keeping the oldest makes them all keep the same one
-    return (
-      (await this.adoptOldestReusableWebhookOrThrow({
+  ): Promise<string[]> {
+    const registration =
+      (await this.findOldestReusableRegistrationOrThrow({
         webhookUrl,
-        createdRegistration,
-      })) ?? createdRegistration
-    );
+        connectionWebhooks: await this.listConnectionWebhooksOrThrow(),
+      })) ?? (await this.createRegistrationOrThrow(webhookUrl));
+
+    return this.storeOldestRegistrationOrThrow({
+      webhookUrl,
+      registration,
+      remainingAttempts: ALLO_WEBHOOK_SETTLE_ATTEMPTS,
+    });
   }
 
-  private async adoptOldestReusableWebhookOrThrow({
+  // Overlapping runs each create a webhook. A run stores its webhook first and calls the others stale only
+  // in a listing where its own is still the oldest, so no run deletes the webhook another one stored
+  private async storeOldestRegistrationOrThrow({
     webhookUrl,
-    createdRegistration,
+    registration,
+    remainingAttempts,
   }: {
     webhookUrl: string;
-    createdRegistration?: AlloWebhookRegistration;
+    registration: AlloWebhookRegistration;
+    remainingAttempts: number;
+  }): Promise<string[]> {
+    await kv.set(this.registrationKey, registration).catch((error: unknown) => {
+      throw toRetryableError({ operation: 'storing the registration', error });
+    });
+
+    const connectionWebhooks = await this.listConnectionWebhooksOrThrow();
+    const oldestRegistration = await this.findOldestReusableRegistrationOrThrow(
+      { webhookUrl, connectionWebhooks, knownRegistration: registration },
+    );
+
+    if (oldestRegistration?.webhookId === registration.webhookId) {
+      return connectionWebhooks
+        .map((webhook) => webhook.id)
+        .filter((webhookId) => webhookId !== registration.webhookId);
+    }
+
+    if (!isDefined(oldestRegistration) || remainingAttempts <= 1) {
+      throw toRetryableError({
+        operation: 'settling on one webhook',
+        error: new AlloWebhookRegistrationError({
+          message: `The webhooks of Allo connection ${this.connectedAccountId} kept changing`,
+        }),
+      });
+    }
+
+    return this.storeOldestRegistrationOrThrow({
+      webhookUrl,
+      registration: oldestRegistration,
+      remainingAttempts: remainingAttempts - 1,
+    });
+  }
+
+  private async findOldestReusableRegistrationOrThrow({
+    webhookUrl,
+    connectionWebhooks,
+    knownRegistration,
+  }: {
+    webhookUrl: string;
+    connectionWebhooks: AlloWebhook[];
+    knownRegistration?: AlloWebhookRegistration;
   }): Promise<AlloWebhookRegistration | null> {
-    const oldestWebhook = (await this.listConnectionWebhooksOrThrow())
+    const reusableWebhooksOldestFirst = connectionWebhooks
       .filter(
         (webhook) =>
           webhook.isEnabled &&
@@ -164,23 +198,21 @@ export class AlloWebhookRegistrationService {
         (first, second) =>
           getCreatedTime(first) - getCreatedTime(second) ||
           first.id.localeCompare(second.id),
-      )[0];
+      );
 
-    if (!isDefined(oldestWebhook)) {
-      return null;
+    for (const webhook of reusableWebhooksOldestFirst) {
+      if (webhook.id === knownRegistration?.webhookId) {
+        return knownRegistration;
+      }
+
+      const signingSecret = await this.findSigningSecretOrThrow(webhook.id);
+
+      if (isDefined(signingSecret)) {
+        return { webhookId: webhook.id, signingSecret };
+      }
     }
 
-    if (oldestWebhook.id === createdRegistration?.webhookId) {
-      return createdRegistration;
-    }
-
-    const signingSecret = await this.findSigningSecretOrThrow(oldestWebhook.id);
-
-    if (!isDefined(signingSecret)) {
-      return null;
-    }
-
-    return { webhookId: oldestWebhook.id, signingSecret };
+    return null;
   }
 
   private async createRegistrationOrThrow(
@@ -223,18 +255,10 @@ export class AlloWebhookRegistrationService {
     }
   }
 
-  private async deleteConnectionWebhooksOrThrow({
-    keptWebhookId,
-  }: {
-    keptWebhookId: string;
-  }): Promise<void> {
+  private async deleteWebhooksOrThrow(webhookIds: string[]): Promise<void> {
     await (
       await this.getAlloApiServiceOrThrow()
-    ).deleteWebhooksOrThrow(
-      (await this.listConnectionWebhooksOrThrow())
-        .map((webhook) => webhook.id)
-        .filter((webhookId) => webhookId !== keptWebhookId),
-    );
+    ).deleteWebhooksOrThrow(webhookIds);
   }
 
   // Allo's listing also finds webhooks created by a run that failed before storing them
