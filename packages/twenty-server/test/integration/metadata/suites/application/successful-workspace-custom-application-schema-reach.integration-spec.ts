@@ -1,5 +1,6 @@
 import gql from 'graphql-tag';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import { buildDefaultObjectManifest } from 'test/integration/metadata/suites/application/utils/build-default-object-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { findWorkspaceCustomApplicationUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-workspace-custom-application-universal-identifier.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
@@ -14,6 +15,8 @@ import { v4 as uuidv4 } from 'uuid';
 const TEST_APP_ID = uuidv4();
 const TEST_ROLE_ID = uuidv4();
 const TEST_FIELD_ID = uuidv4();
+
+const APP_FIELD_NAME = 'appContributedDealReference';
 
 const APPLICATION_CORE_GRAPHQL_SCHEMA = gql`
   query ApplicationCoreGraphqlSchema($applicationUniversalIdentifier: String!) {
@@ -43,7 +46,7 @@ const findAppFieldOnOpportunity = async () => {
   return appField;
 };
 
-const getWorkspaceCustomApplicationSchema = async () => {
+const getWorkspaceCustomApplicationSchema = async (): Promise<string> => {
   const response = await makeMetadataApiRequest({
     query: APPLICATION_CORE_GRAPHQL_SCHEMA,
     variables: {
@@ -54,18 +57,30 @@ const getWorkspaceCustomApplicationSchema = async () => {
     },
   });
 
-  return response.body;
+  expect(response.body.errors).toBeUndefined();
+
+  return response.body.data.applicationCoreGraphqlSchema;
+};
+
+const extractSchemaBlock = (schema: string, blockHeader: string): string => {
+  const blockStart = schema.indexOf(`${blockHeader} {`);
+
+  if (blockStart === -1) {
+    throw new Error(`"${blockHeader}" not found in the schema`);
+  }
+
+  return schema.slice(blockStart, schema.indexOf('\n}', blockStart));
 };
 
 // The workspace custom application owns every workflow Code step, and its
 // schema is what their SDK client is generated from.
-describe('Workspace custom application schema with a unique field owned by another application', () => {
+describe('Workspace custom application schema with another application installed', () => {
   beforeAll(async () => {
     await setupApplicationForSync({
       applicationUniversalIdentifier: TEST_APP_ID,
       name: 'Test Application',
-      description: 'App contributing a field to a standard object',
-      sourcePath: 'test-unique-field-of-another-application',
+      description: 'App contributing an object and a standard object field',
+      sourcePath: 'test-workspace-custom-application-schema',
     });
 
     await syncApplication({
@@ -73,11 +88,20 @@ describe('Workspace custom application schema with a unique field owned by anoth
         appId: TEST_APP_ID,
         roleId: TEST_ROLE_ID,
         overrides: {
+          objects: [
+            buildDefaultObjectManifest({
+              applicationUniversalIdentifier: TEST_APP_ID,
+              nameSingular: 'appContributedTicket',
+              namePlural: 'appContributedTickets',
+              labelSingular: 'App Contributed Ticket',
+              labelPlural: 'App Contributed Tickets',
+            }),
+          ],
           fields: [
             {
               universalIdentifier: TEST_FIELD_ID,
               type: FieldMetadataType.TEXT,
-              name: 'appContributedDealReference',
+              name: APP_FIELD_NAME,
               label: 'App Contributed Deal Reference',
               description: 'Text field contributed to the standard Opportunity',
               icon: 'IconId',
@@ -97,16 +121,18 @@ describe('Workspace custom application schema with a unique field owned by anoth
     });
   });
 
-  it('is generated before the workspace makes the field unique', async () => {
-    const body = await getWorkspaceCustomApplicationSchema();
+  it('exposes the objects and fields of the other application', async () => {
+    const schema = await getWorkspaceCustomApplicationSchema();
 
-    expect(body.errors).toBeUndefined();
-    expect(body.data.applicationCoreGraphqlSchema).toContain(
-      'type Opportunity',
+    expect(extractSchemaBlock(schema, 'type AppContributedTicket')).toContain(
+      'id: UUID!',
+    );
+    expect(extractSchemaBlock(schema, 'type Opportunity')).toContain(
+      `${APP_FIELD_NAME}: String`,
     );
   });
 
-  it('is still generated once the workspace makes the field unique', async () => {
+  it('lets a relation connect by the field once the workspace makes it unique', async () => {
     const appField = await findAppFieldOnOpportunity();
 
     const { data } = await updateOneFieldMetadata({
@@ -120,13 +146,10 @@ describe('Workspace custom application schema with a unique field owned by anoth
 
     expect(data.updateOneField.isUnique).toBe(true);
 
-    const body = await getWorkspaceCustomApplicationSchema();
+    const schema = await getWorkspaceCustomApplicationSchema();
 
-    expect(body.errors).toBeUndefined();
-
-    const schema: string = body.data.applicationCoreGraphqlSchema;
-
-    expect(schema).toContain('type Opportunity');
-    expect(schema).toContain('input OpportunityWhereUniqueInput');
+    expect(
+      extractSchemaBlock(schema, 'input OpportunityWhereUniqueInput'),
+    ).toContain(APP_FIELD_NAME);
   }, 60000);
 });
