@@ -1,14 +1,19 @@
 import { useStore } from 'jotai';
+import { useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStoreInstanceId';
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { getRecordIndexFocusId } from '@/object-record/record-index/utils/getRecordIndexFocusId';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 
 export const useResetFocusStackToRecordIndex = () => {
   const store = useStore();
   const contextStoreInstanceId = useContextStoreInstanceId();
+  const pane = useContext(PaneContext);
 
   const { resetFocusStackToFocusItem } = useResetFocusStackToFocusItem();
 
@@ -18,7 +23,9 @@ export const useResetFocusStackToRecordIndex = () => {
     const recordIndexFocusId = getRecordIndexFocusId({
       panePageId: store.get(
         contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
-          contextStoreInstanceId,
+          isDefined(pane)
+            ? contextStoreInstanceId
+            : MAIN_CONTEXT_STORE_INSTANCE_ID,
         ),
       ),
     });

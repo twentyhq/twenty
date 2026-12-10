@@ -16,6 +16,7 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
+import { useResetFocusStackToRecordIndex } from '@/object-record/record-index/hooks/useResetFocusStackToRecordIndex';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/getPanePageRecordIndexId';
@@ -154,6 +155,16 @@ const PaneList = ({ panePosition }: PaneListProps) => (
     <PaneListEscapeHotkey />
   </ContextStoreComponentInstanceContext.Provider>
 );
+
+let resetFocusStackFromTableOutsidePane: (() => void) | undefined;
+
+const TableOutsidePaneFocusResetEffect = () => {
+  const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex();
+
+  resetFocusStackFromTableOutsidePane = resetFocusStackToRecordIndex;
+
+  return null;
+};
 
 const renderPageChangeEffect = (lists?: ReactNode) => {
   const BaseWrapper = getJestMetadataAndApolloMocksWrapper({
@@ -600,6 +611,43 @@ describe('PageChangeEffect', () => {
     expect(
       jotaiStore.get(getIsRecordSelectedAtom(getPaneListId(panePageIds.first))),
     ).toBe(true);
+
+    act(resetPanePagePointers);
+  });
+
+  it('should keep the list hotkeys when a table outside a pane resets the focus', async () => {
+    const panePageIds = { first: 'people-page-id', second: null };
+
+    renderPageChangeEffect(
+      <>
+        <PaneList panePosition="first" />
+        <ContextStoreComponentInstanceContext.Provider
+          value={{ instanceId: 'side-panel-table' }}
+        >
+          <TableOutsidePaneFocusResetEffect />
+        </ContextStoreComponentInstanceContext.Provider>
+      </>,
+    );
+
+    act(() => {
+      setPanePagePointers({ store: jotaiStore, panePageIds });
+      selectRecordInList(getPaneListId(panePageIds.first));
+    });
+    act(() => navigateMainPage?.('/objects/people'));
+
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        `${PageFocusId.RecordIndex}-${panePageIds.first}`,
+      );
+    });
+
+    act(() => resetFocusStackFromTableOutsidePane?.());
+
+    await userEvent.keyboard('{Escape}');
+
+    expect(
+      jotaiStore.get(getIsRecordSelectedAtom(getPaneListId(panePageIds.first))),
+    ).toBe(false);
 
     act(resetPanePagePointers);
   });
