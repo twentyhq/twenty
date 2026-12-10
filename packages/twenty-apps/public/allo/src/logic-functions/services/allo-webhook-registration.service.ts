@@ -100,7 +100,7 @@ export class AlloWebhookRegistrationService {
 
     // Twenty runs the disconnect hook once, so nothing else would remove what this run registered
     if (!isDefined(await this.readApiKeyOrThrow())) {
-      await this.undoRegistrationOrThrow(registration.webhookId);
+      await this.undoRegistrationOrThrow();
 
       return;
     }
@@ -146,10 +146,6 @@ export class AlloWebhookRegistrationService {
         return;
       }
     } catch (error) {
-      if (!isDefined(registration)) {
-        return;
-      }
-
       if (error instanceof AppConnectionAuthFailedError) {
         console.warn(`[allo] ${leftWebhook}: the API key no longer works`);
 
@@ -162,13 +158,7 @@ export class AlloWebhookRegistrationService {
     }
 
     try {
-      await (
-        await this.getAlloApiServiceOrThrow()
-      ).deleteWebhooksOrThrow(
-        (await this.listConnectionWebhooksOrThrow()).map(
-          (webhook) => webhook.id,
-        ),
-      );
+      await this.deleteConnectionWebhooksOrThrow();
     } catch (error) {
       if (isAlloKeyRejectedError(error)) {
         console.warn(`[allo] ${leftWebhook}: Allo refused the API key`);
@@ -327,20 +317,24 @@ export class AlloWebhookRegistrationService {
     }
   }
 
-  private async undoRegistrationOrThrow(webhookId: string): Promise<void> {
+  private async undoRegistrationOrThrow(): Promise<void> {
     const warnUndoFailure = (error: unknown) => {
       console.warn(
-        `[allo] Could not fully remove webhook ${webhookId} of disconnected Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
+        `[allo] Could not fully remove the webhooks of disconnected Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
       );
     };
 
     await kv.delete(this.registrationKey).catch(warnUndoFailure);
     await kv.delete(this.failureKey).catch(warnUndoFailure);
+    await this.deleteConnectionWebhooksOrThrow().catch(warnUndoFailure);
+  }
+
+  private async deleteConnectionWebhooksOrThrow(): Promise<void> {
     await (
       await this.getAlloApiServiceOrThrow()
-    )
-      .deleteWebhooksOrThrow([webhookId])
-      .catch(warnUndoFailure);
+    ).deleteWebhooksOrThrow(
+      (await this.listConnectionWebhooksOrThrow()).map((webhook) => webhook.id),
+    );
   }
 
   private async deleteOtherWebhooksOrThrow(
@@ -412,7 +406,7 @@ export class AlloWebhookRegistrationService {
         throw error;
       }
 
-      if (await this.isConnectionGone()) {
+      if (await this.isConnectionGoneOrThrow()) {
         return null;
       }
 
@@ -421,17 +415,15 @@ export class AlloWebhookRegistrationService {
   }
 
   // getConnection has no typed error for a disconnected or deleted connection, but the listing leaves both out
-  private async isConnectionGone(): Promise<boolean> {
-    try {
-      const connections = await listConnections({
-        providerName: ALLO_CONNECTION_PROVIDER_NAME,
-      });
+  private async isConnectionGoneOrThrow(): Promise<boolean> {
+    const connections = await listConnections({
+      providerName: ALLO_CONNECTION_PROVIDER_NAME,
+    }).catch((error: unknown) => {
+      throw toRetryableError({ operation: 'listing the connections', error });
+    });
 
-      return !connections.some(
-        (connection) => connection.id === this.connectedAccountId,
-      );
-    } catch {
-      return false;
-    }
+    return !connections.some(
+      (connection) => connection.id === this.connectedAccountId,
+    );
   }
 }

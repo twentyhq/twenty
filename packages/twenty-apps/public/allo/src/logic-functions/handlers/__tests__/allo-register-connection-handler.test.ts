@@ -372,10 +372,20 @@ describe('alloRegisterConnectionHandler', () => {
       disconnect: () => fakeLogicFunctionSdk.removeConnection(CONNECTION_ID),
     },
   ])(
-    'should undo its registration and finish when the connection is gone meanwhile because $name',
+    'should remove every webhook of the connection and finish when the connection is gone meanwhile because $name',
     async ({ disconnect }) => {
       fakeLogicFunctionSdk.values.set(FAILURE_KEY, true);
-      onCreatingWebhook(disconnect);
+      onCreatingWebhook(() => {
+        allo.fake.addWebhooks([
+          {
+            id: 'ep_concurrent',
+            url: WEBHOOK_URL,
+            enabled: true,
+            signing_secret: 'whsec_concurrent',
+          },
+        ]);
+        disconnect();
+      });
 
       await expect(runRegisterHandlerOrThrow()).resolves.toBeUndefined();
       expect(fakeLogicFunctionSdk.values.size).toBe(0);

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { alloIdentifyAccountHandler } from 'src/logic-functions/handlers/allo-identify-account-handler';
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
+import { AlloConnectionRefusedError } from 'src/logic-functions/types/allo-connection-refused-error';
 
 const API_KEY = 'ak_live_test_key';
 const FUNCTIONS_URL_VARIABLE = 'TWENTY_FUNCTIONS_URL';
@@ -87,9 +88,10 @@ describe('alloIdentifyAccountHandler', () => {
     );
 
     expect(error).toEqual(
-      new Error(
-        'Allo rejected this API key. Check that you pasted the whole key and that it has not been revoked.',
-      ),
+      new AlloConnectionRefusedError({
+        message:
+          'Allo rejected this API key. Check that you pasted the whole key and that it has not been revoked.',
+      }),
     );
   });
 

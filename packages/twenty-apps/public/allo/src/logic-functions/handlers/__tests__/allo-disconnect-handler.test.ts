@@ -125,17 +125,33 @@ describe('alloDisconnectHandler', () => {
     expect(fakeLogicFunctionSdk.values.size).toBe(0);
   });
 
-  it('should report a connection it cannot read while a webhook is registered', async () => {
-    fakeLogicFunctionSdk.breakConnection({
-      id: CONNECTION_ID,
-      error: new Error('metadata API timed out'),
-    });
+  it.each([
+    {
+      name: 'while a webhook is registered',
+      forgetRegistration: () => {},
+      expectedMessage: STORED_WEBHOOK_ID,
+    },
+    {
+      name: 'while nothing is stored',
+      forgetRegistration: () =>
+        fakeLogicFunctionSdk.values.delete(REGISTRATION_KEY),
+      expectedMessage: 'not stored',
+    },
+  ])(
+    'should report a connection it cannot read $name',
+    async ({ forgetRegistration, expectedMessage }) => {
+      forgetRegistration();
+      fakeLogicFunctionSdk.breakConnection({
+        id: CONNECTION_ID,
+        error: new Error('metadata API timed out'),
+      });
 
-    await expect(runDisconnectHandlerOrThrow()).rejects.toThrow(
-      STORED_WEBHOOK_ID,
-    );
-    expect(fakeLogicFunctionSdk.values.size).toBe(0);
-  });
+      await expect(runDisconnectHandlerOrThrow()).rejects.toThrow(
+        expectedMessage,
+      );
+      expect(fakeLogicFunctionSdk.values.size).toBe(0);
+    },
+  );
 
   it.each([
     {

@@ -40,9 +40,9 @@ const jsonResponse = ({
 const errorResponse = ({ status, code }: { status: number; code: string }) =>
   jsonResponse({ body: { error: { code } }, status });
 
-const parseWebhookRequestOrThrow = (
+const parseWebhookRequestOrNull = (
   body: RequestInit['body'],
-): { url: string; topics: string[] } => {
+): { url: string; topics: string[] } | null => {
   const request: unknown = JSON.parse(String(body));
 
   if (
@@ -50,7 +50,7 @@ const parseWebhookRequestOrThrow = (
     !isString(request.url) ||
     !isArray(request.topics)
   ) {
-    throw new Error('The fake Allo expects a url and topics');
+    return null;
   }
 
   return { url: request.url, topics: request.topics.filter(isString) };
@@ -92,13 +92,19 @@ export const createFakeAllo = () => {
     return webhooks.get(decodeURIComponent(webhookId));
   };
 
-  const createWebhookOrThrow = (body: RequestInit['body']): Response => {
+  const createWebhook = (body: RequestInit['body']): Response => {
+    const webhookRequest = parseWebhookRequestOrNull(body);
+
+    if (!isDefined(webhookRequest)) {
+      return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
     created.count += 1;
 
     const webhookId = `ep_created_${created.count}`;
 
     storeWebhook({
-      ...parseWebhookRequestOrThrow(body),
+      ...webhookRequest,
       id: webhookId,
       enabled: true,
       signing_secret: `whsec_created_${created.count}`,
@@ -138,7 +144,7 @@ export const createFakeAllo = () => {
     }
 
     if (route === `POST ${WEBHOOKS_PATH}`) {
-      return createWebhookOrThrow(body);
+      return createWebhook(body);
     }
 
     const webhook = findWebhook(path);
