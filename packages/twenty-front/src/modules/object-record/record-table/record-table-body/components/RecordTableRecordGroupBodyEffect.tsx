@@ -29,8 +29,9 @@ export const RecordTableRecordGroupBodyEffect = () => {
 
   const recordGroupId = useCurrentRecordGroupId();
 
-  const { records, loading, hasNextPage } =
-    useRecordIndexTableQuery(objectNameSingular);
+  const { records, loading, hasNextPage } = useRecordIndexTableQuery({
+    objectNameSingular,
+  });
 
   const setRecordIndexHasFetchedAllRecordsByGroup =
     useSetAtomComponentFamilyState(

@@ -21,12 +21,13 @@ const buildIntegration = () =>
   });
 
 describe('buildValidationRuleSettingsFormAiIntegration', () => {
-  it('should expose the form fields and their unsaved values, icon left out', () => {
+  it('should expose the form fields and their unsaved values', () => {
     const { editableFields, values } = buildIntegration();
 
     expect(editableFields.map(({ name }) => name)).toEqual([
       'name',
       'description',
+      'icon',
       'expression',
       'message',
       'errorFieldMetadataId',
@@ -34,6 +35,7 @@ describe('buildValidationRuleSettingsFormAiIntegration', () => {
     expect(values).toEqual({
       name: 'Big customer deals',
       description: null,
+      icon: 'IconListCheck',
       expression: 'amount.amountMicros >',
       message: '',
       errorFieldMetadataId: null,
