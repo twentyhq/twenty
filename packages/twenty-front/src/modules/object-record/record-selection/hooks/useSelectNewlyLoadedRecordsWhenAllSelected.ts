@@ -1,11 +1,12 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { recordIndexSelectableRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexSelectableRecordIdsComponentSelector';
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
-import { recordIdsLoadedUnderSelectAllComponentState } from '@/object-record/record-selection/states/recordIdsLoadedUnderSelectAllComponentState';
-import { getNewlyLoadedSelectableRecordIds } from '@/object-record/record-selection/utils/getNewlyLoadedSelectableRecordIds';
+import { recordIdsSelectedBySelectAllComponentState } from '@/object-record/record-selection/states/recordIdsSelectedBySelectAllComponentState';
+import { getLoadedRecordIdsToSelectUnderSelectAll } from '@/object-record/record-selection/utils/getLoadedRecordIdsToSelectUnderSelectAll';
 import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
 import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
@@ -28,8 +29,8 @@ export const useSelectNewlyLoadedRecordsWhenAllSelected = (
     recordIndexId,
   );
 
-  const recordIdsLoadedUnderSelectAll = useAtomComponentStateCallbackState(
-    recordIdsLoadedUnderSelectAllComponentState,
+  const recordIdsSelectedBySelectAll = useAtomComponentStateCallbackState(
+    recordIdsSelectedBySelectAllComponentState,
     recordIndexId,
   );
 
@@ -41,36 +42,33 @@ export const useSelectNewlyLoadedRecordsWhenAllSelected = (
         return;
       }
 
-      const alreadyLoadedRecordIds = store.get(recordIdsLoadedUnderSelectAll);
+      const recordIdsSelectedBySelectAllBeforeLoad = store.get(
+        recordIdsSelectedBySelectAll,
+      );
 
-      const newlyLoadedSelectableRecordIds = getNewlyLoadedSelectableRecordIds({
-        alreadyLoadedRecordIds,
+      const recordIdsToSelect = getLoadedRecordIdsToSelectUnderSelectAll({
+        recordIdsSelectedBySelectAll: recordIdsSelectedBySelectAllBeforeLoad,
         loadedRecordIds,
         selectableRecordIds: store.get(selectableRecordIds),
       });
 
-      for (const recordId of newlyLoadedSelectableRecordIds) {
+      if (!isNonEmptyArray(recordIdsToSelect)) {
+        return;
+      }
+
+      for (const recordId of recordIdsToSelect) {
         store.set(isRecordSelectedFamilyState(recordId), true);
       }
 
-      const recordIdsLoadedUnderSelectAllAfterLoad = [
-        ...new Set([...alreadyLoadedRecordIds, ...loadedRecordIds]),
-      ];
-
-      if (
-        recordIdsLoadedUnderSelectAllAfterLoad.length !==
-        alreadyLoadedRecordIds.length
-      ) {
-        store.set(
-          recordIdsLoadedUnderSelectAll,
-          recordIdsLoadedUnderSelectAllAfterLoad,
-        );
-      }
+      store.set(recordIdsSelectedBySelectAll, [
+        ...recordIdsSelectedBySelectAllBeforeLoad,
+        ...recordIdsToSelect,
+      ]);
     },
     [
       hasUserSelectedAllRecords,
       isRecordSelectedFamilyState,
-      recordIdsLoadedUnderSelectAll,
+      recordIdsSelectedBySelectAll,
       selectableRecordIds,
       store,
     ],

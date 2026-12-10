@@ -1,18 +1,18 @@
-export const getNewlyLoadedSelectableRecordIds = ({
-  alreadyLoadedRecordIds,
+export const getLoadedRecordIdsToSelectUnderSelectAll = ({
+  recordIdsSelectedBySelectAll,
   loadedRecordIds,
   selectableRecordIds,
 }: {
-  alreadyLoadedRecordIds: string[];
+  recordIdsSelectedBySelectAll: string[];
   loadedRecordIds: string[];
   selectableRecordIds: string[];
 }) => {
-  const alreadyLoadedRecordIdSet = new Set(alreadyLoadedRecordIds);
+  const recordIdSelectedBySelectAllSet = new Set(recordIdsSelectedBySelectAll);
   const selectableRecordIdSet = new Set(selectableRecordIds);
 
   return loadedRecordIds.filter(
     (recordId) =>
-      !alreadyLoadedRecordIdSet.has(recordId) &&
+      !recordIdSelectedBySelectAllSet.has(recordId) &&
       selectableRecordIdSet.has(recordId),
   );
 };

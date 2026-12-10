@@ -1,10 +1,10 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
-import { recordIndexAllRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
+import { recordIndexSelectableRecordIdsComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexSelectableRecordIdsComponentSelector';
 import { useSelectAllRecords } from '@/object-record/record-selection/hooks/useSelectAllRecords';
 import { hasUserSelectedAllRecordsComponentState } from '@/object-record/record-selection/states/hasUserSelectedAllRecordsComponentState';
-import { recordIdsLoadedUnderSelectAllComponentState } from '@/object-record/record-selection/states/recordIdsLoadedUnderSelectAllComponentState';
+import { recordIdsSelectedBySelectAllComponentState } from '@/object-record/record-selection/states/recordIdsSelectedBySelectAllComponentState';
 import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 
@@ -16,13 +16,13 @@ export const useSelectAllRows = (recordTableId?: string) => {
     recordTableId,
   );
 
-  const recordIdsLoadedUnderSelectAll = useAtomComponentStateCallbackState(
-    recordIdsLoadedUnderSelectAllComponentState,
+  const recordIdsSelectedBySelectAll = useAtomComponentStateCallbackState(
+    recordIdsSelectedBySelectAllComponentState,
     recordTableId,
   );
 
-  const recordIndexAllRecordIds = useAtomComponentSelectorCallbackState(
-    recordIndexAllRecordIdsComponentSelector,
+  const selectableRecordIds = useAtomComponentSelectorCallbackState(
+    recordIndexSelectableRecordIdsComponentSelector,
     recordTableId,
   );
 
@@ -31,16 +31,13 @@ export const useSelectAllRows = (recordTableId?: string) => {
   const selectAllRows = useCallback(() => {
     if (selectAllRecords()) {
       store.set(hasUserSelectedAllRecords, true);
-      store.set(
-        recordIdsLoadedUnderSelectAll,
-        store.get(recordIndexAllRecordIds),
-      );
+      store.set(recordIdsSelectedBySelectAll, store.get(selectableRecordIds));
     }
   }, [
     selectAllRecords,
     hasUserSelectedAllRecords,
-    recordIdsLoadedUnderSelectAll,
-    recordIndexAllRecordIds,
+    recordIdsSelectedBySelectAll,
+    selectableRecordIds,
     store,
   ]);
 

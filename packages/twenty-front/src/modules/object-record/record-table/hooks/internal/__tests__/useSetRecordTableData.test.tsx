@@ -202,4 +202,35 @@ describe('useSetRecordTableData', () => {
 
     expect(getSelectedRecordIds()).toEqual([]);
   });
+
+  it('should select a row moved from a group hidden by tabs into the active tab', () => {
+    jotaiStore.set(
+      recordIndexShouldDisplayGroupsAsTabsComponentState.atomFamily({
+        instanceId,
+      }),
+      true,
+    );
+
+    const { result } = renderHook(
+      () => useSetRecordTableData({ recordTableId: instanceId }),
+      { wrapper: Wrapper },
+    );
+
+    act(() => {
+      result.current({
+        records: [{ id: 'record-2', __typename: 'Task' }],
+        currentRecordGroupId: 'group-2',
+      });
+    });
+
+    act(() => {
+      result.current({ records: [], currentRecordGroupId: 'group-2' });
+      result.current({
+        records: [{ id: 'record-2', __typename: 'Task' }],
+        currentRecordGroupId: 'group-1',
+      });
+    });
+
+    expect(getSelectedRecordIds()).toEqual(['record-2']);
+  });
 });
