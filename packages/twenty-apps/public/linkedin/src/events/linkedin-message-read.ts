@@ -37,11 +37,9 @@ export default defineEvent({
             .universalIdentifier,
       },
       readerPersonId: {
-        type: 'record',
-        label: 'Reader',
+        type: 'string',
+        label: 'Reader person ID',
         description: 'Left out when the reader matches no Person.',
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
       },
       readerProfileUrl: { type: 'string', label: 'Reader profile URL' },
       readerHandle: {

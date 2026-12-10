@@ -1,7 +1,4 @@
-import {
-  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
-  defineEvent,
-} from 'twenty-sdk/define';
+import { defineEvent } from 'twenty-sdk/define';
 
 import { LINKEDIN_NEW_CONNECTION_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
@@ -24,11 +21,9 @@ export default defineEvent({
           'Such as john-ternus. Left out when the profile URL has none.',
       },
       personId: {
-        type: 'record',
-        label: 'Person',
+        type: 'string',
+        label: 'Person ID',
         description: 'Left out when the new connection matches no Person.',
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
       },
       profileUrl: { type: 'string', label: 'Profile URL' },
       handle: {
