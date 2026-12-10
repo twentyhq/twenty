@@ -166,6 +166,25 @@ describe('doSourcesUseNamedExport', () => {
            export const Card = () => <Feedback.ApprovalCard title="Book" />;`,
         ],
       ],
+      [
+        'a card re-exported as the default of a local barrel',
+        [
+          `export { ApprovalCard as default } from 'twenty-ui/components/feedback';`,
+          `import BookingCard from './ui';
+           export const Card = () => <BookingCard title="Book" />;`,
+        ],
+      ],
+      [
+        'a card default-imported by a local barrel that renames it',
+        [
+          `import { BookingCard } from './cards';
+           export const Card = () => <BookingCard title="Book" />;`,
+          `import BaseCard from './ui';
+           export { BaseCard as BookingCard };`,
+          `import { ApprovalCard } from 'twenty-ui/components/feedback';
+           export { ApprovalCard as default };`,
+        ],
+      ],
     ])('accepts %s', (_case, sources) => {
       expect(usesApprovalCard(...sources)).toBe(true);
     });
@@ -226,6 +245,14 @@ describe('doSourcesUseNamedExport', () => {
           `export * from 'twenty-ui/components/feedback';`,
           `import { Callout } from './ui';
            export const Card = () => <Callout title="Book" />;`,
+        ],
+      ],
+      [
+        'a default import from a local barrel that re-exports the card under another name',
+        [
+          `export { ApprovalCard as BookingCard } from 'twenty-ui/components/feedback';`,
+          `import Card from './card';
+           export const Approval = () => <Card title="Book" />;`,
         ],
       ],
       [
