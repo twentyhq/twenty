@@ -22,7 +22,7 @@ import { MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-en
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
-import { PRIVATABLE_ENTITY_NOT_FOUND_CODE } from 'src/engine/permissions/metadata-permissions/constants/privatable-entity-not-found-code.constant';
+import { buildPrivatableEntityNotFoundFailure } from 'src/engine/permissions/metadata-permissions/utils/build-privatable-entity-not-found-failure.util';
 import { assignPrivatableEntityCreatorOnCreate } from 'src/engine/permissions/metadata-permissions/utils/assign-privatable-entity-creator-on-create.util';
 import { getPrivatableEntityPrivacyValidationErrors } from 'src/engine/permissions/metadata-permissions/utils/get-privatable-entity-privacy-validation-errors.util';
 import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
@@ -616,20 +616,11 @@ export abstract class WorkspaceEntityMigrationBuilderService<
       return undefined;
     }
 
-    return {
+    return buildPrivatableEntityNotFoundFailure({
       type,
       metadataName: this.metadataName,
-      errors: [
-        {
-          code: PRIVATABLE_ENTITY_NOT_FOUND_CODE,
-          message: `${this.metadataName} ${universalIdentifier} not found`,
-          userFriendlyMessage: msg`Not found`,
-        },
-      ],
-      flatEntityMinimalInformation: {
-        universalIdentifier,
-      } as Partial<MetadataFlatEntity<T>>,
-    };
+      universalIdentifier,
+    });
   }
 
   private validateNoNonUpdatablePropertyDivergence(

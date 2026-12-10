@@ -152,8 +152,6 @@ export class ViewFieldService {
     updateViewFieldInput: UpdateViewFieldInput;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldDTO> {
-    await this.findByIdOrThrow({ id: updateViewFieldInput.id, workspaceId });
-
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         {

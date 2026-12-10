@@ -326,7 +326,7 @@ describe('unlisted view mutation visibility (integration)', () => {
       ];
 
       expect(responses.map(getErrorCode)).toEqual([
-        ErrorCode.NOT_FOUND,
+        ErrorCode.METADATA_VALIDATION_FAILED,
         ErrorCode.METADATA_VALIDATION_FAILED,
       ]);
     });
@@ -340,7 +340,7 @@ describe('unlisted view mutation visibility (integration)', () => {
         token,
       });
 
-      expect(getErrorCode(response)).toBe(ErrorCode.NOT_FOUND);
+      expect(getErrorCode(response)).toBe(ErrorCode.METADATA_VALIDATION_FAILED);
     });
 
     it.each(VIEW_CHILD_MUTATIONS)(
@@ -352,7 +352,9 @@ describe('unlisted view mutation visibility (integration)', () => {
           hasChanges: false,
         });
 
-        expect(getErrorCode(response)).toBe(ErrorCode.NOT_FOUND);
+        expect(getErrorCode(response)).toBe(
+          ErrorCode.METADATA_VALIDATION_FAILED,
+        );
       },
     );
 
@@ -372,7 +374,7 @@ describe('unlisted view mutation visibility (integration)', () => {
 
         expect(responses.map(getErrorCode)).toEqual([
           ErrorCode.METADATA_VALIDATION_FAILED,
-          ErrorCode.NOT_FOUND,
+          ErrorCode.METADATA_VALIDATION_FAILED,
           ErrorCode.METADATA_VALIDATION_FAILED,
         ]);
       },

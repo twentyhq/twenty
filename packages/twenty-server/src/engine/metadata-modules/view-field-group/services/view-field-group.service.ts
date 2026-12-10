@@ -143,11 +143,6 @@ export class ViewFieldGroupService {
     updateViewFieldGroupInput: UpdateViewFieldGroupInput;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFieldGroupDTO> {
-    await this.findByIdOrThrow({
-      id: updateViewFieldGroupInput.id,
-      workspaceId,
-    });
-
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         {

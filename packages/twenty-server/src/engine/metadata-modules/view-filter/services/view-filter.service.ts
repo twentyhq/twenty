@@ -129,8 +129,6 @@ export class ViewFilterService {
     updateViewFilterInput: UpdateViewFilterInput;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewFilterDTO> {
-    await this.findByIdOrThrow({ id: updateViewFilterInput.id, workspaceId });
-
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         {
