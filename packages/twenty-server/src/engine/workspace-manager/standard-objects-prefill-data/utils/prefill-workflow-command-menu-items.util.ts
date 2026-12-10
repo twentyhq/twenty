@@ -74,6 +74,8 @@ export const prefillWorkflowCommandMenuItems = async ({
     availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
     conditionalAvailabilityExpression: null,
     conditionalPinnedExpression: null,
+    conditionalAvailability: null,
+    conditionalPinned: null,
     availabilityNativePageKey: null,
     availabilityObjectMetadataId: null,
     availabilityObjectMetadataUniversalIdentifier: null,

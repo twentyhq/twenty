@@ -37,6 +37,8 @@ const MERGE_COMMAND: FlatCommandMenuItem = {
   availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
   conditionalAvailabilityExpression: PREVIOUS_EXPRESSION,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   availabilityNativePageKey: null,
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,

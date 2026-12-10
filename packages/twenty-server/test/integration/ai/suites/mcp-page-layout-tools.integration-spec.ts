@@ -30,6 +30,7 @@ import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
 import { type GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
+import { type ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
 import { type UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -44,12 +45,9 @@ type UpdateWidgetViewSettings = Omit<
   'id'
 >;
 
-type ListedRecordPageLayout = {
-  id: string;
-  tabs: {
-    widgets: { id: string; layout: string | null; fieldName: string | null }[];
-  }[];
-};
+type ListRecordPageLayoutsResult = NonNullable<
+  Awaited<ReturnType<ListRecordPageLayoutsTool['execute']>>['result']
+>;
 
 const runPageLayoutTool = async <TResult>({
   toolName,
@@ -295,9 +293,7 @@ describe('MCP page layout tools (integration)', () => {
   });
 
   it('should list each widget with its layout and field', async () => {
-    const { layouts } = await runPageLayoutTool<{
-      layouts: ListedRecordPageLayout[];
-    }>({
+    const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
       toolName: 'list_record_page_layouts',
       toolArguments: { objectName: 'company' },
     });
@@ -322,6 +318,36 @@ describe('MCP page layout tools (integration)', () => {
     );
     expect(listedWidgets?.map(({ id }) => id)).not.toContain(inactiveWidgetId);
   });
+
+  it('renames a populated tab and changes only its icon through MCP', async () => {
+    const readTab = async () => {
+      const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
+        toolName: 'list_record_page_layouts',
+        toolArguments: { objectName: 'company' },
+      });
+      const tab = layouts
+        .find(({ id }) => id === pageLayoutId)
+        ?.tabs.find(({ id }) => id === pageLayoutTabId);
+      jestExpectToBeDefined(tab);
+      return tab;
+    };
+
+    const before = await readTab();
+    expect(before.widgets.map(({ id }) => id)).toContain(cardWidgetId);
+    const title = 'Company overview';
+    const icon = 'IconBuilding';
+    await runPageLayoutTool({
+      toolName: 'update_page_layout_tab',
+      toolArguments: { id: pageLayoutTabId, title },
+    });
+    await runPageLayoutTool({
+      toolName: 'update_page_layout_tab',
+      toolArguments: { id: pageLayoutTabId, icon },
+    });
+
+    expect(await readTab()).toEqual({ ...before, title, icon });
+  });
+
   it('reads the widget and returns a view ID the view tools can inspect', async () => {
     const { widget, view } = await runPageLayoutTool<GetPageLayoutWidgetResult>(
       {

@@ -3430,8 +3430,14 @@ export default {
             "availabilityType": [
                 181
             ],
+            "conditionalAvailability": [
+                371
+            ],
             "conditionalAvailabilityExpression": [
                 4
+            ],
+            "conditionalPinned": [
+                371
             ],
             "conditionalPinnedExpression": [
                 4

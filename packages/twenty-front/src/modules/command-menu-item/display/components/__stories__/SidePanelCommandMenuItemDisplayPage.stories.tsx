@@ -68,6 +68,8 @@ const createCommandMenuItem = (
   applicationId: null,
   coreWorkflowVersionId: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   navigationTargetObjectMetadataId: null,
   pageLayoutId: null,
   isActive: true,
