@@ -17,6 +17,10 @@ import { ContextStoreComponentInstanceContext } from '@/context-store/states/con
 import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/states/contextStoreEntryIdByInstanceIdFamilyState';
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
+import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
+import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/getPanePageRecordIndexId';
+import { RecordSelectionEscapeHotkeyEffect } from '@/object-record/record-selection/components/RecordSelectionEscapeHotkeyEffect';
+import { RecordSelectionComponentInstanceContext } from '@/object-record/record-selection/states/contexts/RecordSelectionComponentInstanceContext';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
 import { isTitleCellInEditModeComponentState } from '@/object-record/record-title-cell/states/isTitleCellInEditModeComponentState';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
@@ -25,6 +29,7 @@ import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFi
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -36,6 +41,7 @@ import { PageFocusId } from '@/types/PageFocusId';
 import { currentGlobalHotkeysConfigSelector } from '@/ui/utilities/focus/states/currentGlobalHotkeysConfigSelector';
 import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
@@ -88,7 +94,68 @@ const CommandMenuHotKeysEffect = () => {
   return null;
 };
 
-const renderPageChangeEffect = () => {
+const SELECTED_RECORD_ID = 'person-record-id';
+
+const getIsRecordSelectedAtom = (recordIndexId: string) =>
+  isRecordSelectedComponentFamilyState.atomFamily({
+    instanceId: recordIndexId,
+    familyKey: SELECTED_RECORD_ID,
+  });
+
+const selectRecordInList = (recordIndexId: string) => {
+  jotaiStore.set(
+    recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
+      instanceId: recordIndexId,
+      familyKey: NO_RECORD_GROUP_FAMILY_KEY,
+    }),
+    [SELECTED_RECORD_ID],
+  );
+  jotaiStore.set(getIsRecordSelectedAtom(recordIndexId), true);
+};
+
+const resetPanePagePointers = () => {
+  jotaiStore.set(focusedPanePositionState.atom, 'first');
+  ['first', 'second', MAIN_CONTEXT_STORE_INSTANCE_ID].forEach(
+    (contextStoreInstanceId) =>
+      jotaiStore.set(
+        contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
+          contextStoreInstanceId,
+        ),
+        null,
+      ),
+  );
+};
+
+const getPaneListId = (panePageId: string) =>
+  getPanePageRecordIndexId({ objectNamePlural: '', viewId: '', panePageId });
+
+const PaneListEscapeHotkey = () => {
+  const recordIndexId = useAtomComponentSelectorValue(
+    recordIndexIdFromContextStoreComponentSelector,
+  );
+
+  return (
+    <RecordSelectionComponentInstanceContext.Provider
+      value={{ instanceId: recordIndexId }}
+    >
+      <RecordSelectionEscapeHotkeyEffect />
+    </RecordSelectionComponentInstanceContext.Provider>
+  );
+};
+
+type PaneListProps = {
+  panePosition: PanePosition;
+};
+
+const PaneList = ({ panePosition }: PaneListProps) => (
+  <ContextStoreComponentInstanceContext.Provider
+    value={{ instanceId: panePosition }}
+  >
+    <PaneListEscapeHotkey />
+  </ContextStoreComponentInstanceContext.Provider>
+);
+
+const renderPageChangeEffect = (lists?: ReactNode) => {
   const BaseWrapper = getJestMetadataAndApolloMocksWrapper({
     apolloMocks: [],
   });
@@ -114,6 +181,7 @@ const renderPageChangeEffect = () => {
     <>
       <PageChangeEffect />
       <CommandMenuHotKeysEffect />
+      {lists}
     </>,
     { wrapper },
   );
@@ -449,9 +517,15 @@ describe('PageChangeEffect', () => {
       first: 'people-page-id',
       second: 'people-page-id-in-second-pane',
     };
+    const restoredSecondPanePageId = 'page-id-restored-by-a-history-jump';
     const splitViewPathname = '/objects/people/split/objects/people';
 
-    renderPageChangeEffect();
+    renderPageChangeEffect(
+      <>
+        <PaneList panePosition="first" />
+        <PaneList panePosition="second" />
+      </>,
+    );
 
     act(() => {
       jotaiStore.set(panePageHistoryState.atom, {
@@ -467,6 +541,9 @@ describe('PageChangeEffect', () => {
         currentEntryIndex: 0,
       });
       setPanePagePointers({ store: jotaiStore, panePageIds });
+      selectRecordInList(getPaneListId(panePageIds.first));
+      selectRecordInList(getPaneListId(panePageIds.second));
+      selectRecordInList(getPaneListId(restoredSecondPanePageId));
     });
     act(() => navigateMainPage?.(splitViewPathname));
 
@@ -486,34 +563,45 @@ describe('PageChangeEffect', () => {
       );
     });
 
+    await userEvent.keyboard('{Escape}');
+
+    expect(
+      jotaiStore.get(
+        getIsRecordSelectedAtom(getPaneListId(panePageIds.second)),
+      ),
+    ).toBe(false);
+    expect(
+      jotaiStore.get(getIsRecordSelectedAtom(getPaneListId(panePageIds.first))),
+    ).toBe(true);
+
     act(() =>
       setPanePagePointers({
         store: jotaiStore,
         panePageIds: {
           first: panePageIds.first,
-          second: 'page-id-restored-by-a-history-jump',
+          second: restoredSecondPanePageId,
         },
       }),
     );
 
     await waitFor(() => {
       expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
-        `${PageFocusId.RecordIndex}-page-id-restored-by-a-history-jump`,
+        `${PageFocusId.RecordIndex}-${restoredSecondPanePageId}`,
       );
     });
 
-    act(() => {
-      jotaiStore.set(focusedPanePositionState.atom, 'first');
-      ['first', 'second', MAIN_CONTEXT_STORE_INSTANCE_ID].forEach(
-        (contextStoreInstanceId) =>
-          jotaiStore.set(
-            contextStoreEntryIdByInstanceIdFamilyState.atomFamily(
-              contextStoreInstanceId,
-            ),
-            null,
-          ),
-      );
-    });
+    await userEvent.keyboard('{Escape}');
+
+    expect(
+      jotaiStore.get(
+        getIsRecordSelectedAtom(getPaneListId(restoredSecondPanePageId)),
+      ),
+    ).toBe(false);
+    expect(
+      jotaiStore.get(getIsRecordSelectedAtom(getPaneListId(panePageIds.first))),
+    ).toBe(true);
+
+    act(resetPanePagePointers);
   });
 
   it('should open the title of a new record shown in the second pane', async () => {
