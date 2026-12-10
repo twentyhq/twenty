@@ -11,7 +11,7 @@ import { computeSelectFilterValueAfterOptionsUpdate } from 'src/engine/metadata-
 import { type FlatPageLayoutFilter } from 'src/engine/metadata-modules/flat-page-layout-filter/types/flat-page-layout-filter.type';
 
 type RecomputePageLayoutFiltersOnFlatFieldMetadataOptionsUpdateArgs = {
-  fromFlatFieldMetadata: FlatFieldMetadata<EnumFieldMetadataType>;
+  fromFlatFieldMetadata: Pick<FlatFieldMetadata<EnumFieldMetadataType>, 'id'>;
 } & FromTo<FlatFieldMetadata<EnumFieldMetadataType>['options'], 'options'> &
   Pick<AllFlatEntityMaps, 'flatPageLayoutFilterMaps'>;
 

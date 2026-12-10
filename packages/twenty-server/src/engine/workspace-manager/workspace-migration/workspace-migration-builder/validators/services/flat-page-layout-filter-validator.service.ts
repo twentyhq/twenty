@@ -6,62 +6,14 @@ import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { PAGE_LAYOUT_TYPES_SUPPORTING_FILTERS } from 'src/engine/metadata-modules/flat-page-layout-filter/constants/page-layout-types-supporting-filters.constant';
-import { type MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-and-related-flat-entity-maps-for-validation.type';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { validatePageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util';
-import { validatePageLayoutFilterSourceField } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util';
+import { validatePageLayoutFilterSourceFieldAndDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field-and-default-value.util';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { PageLayoutExceptionCode } from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
-import { type UniversalFlatPageLayoutFilter } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-page-layout-filter.type';
-import {
-  type FailedFlatEntityValidation,
-  type FlatEntityValidationError,
-} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
+import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
-
-const validateSourceFieldAndDefaultValue = ({
-  flatPageLayoutFilter: {
-    type,
-    fieldMetadataUniversalIdentifier,
-    defaultValue,
-  },
-  flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
-  isInactiveSourceFieldAllowed,
-}: {
-  flatPageLayoutFilter: Pick<
-    UniversalFlatPageLayoutFilter,
-    'type' | 'fieldMetadataUniversalIdentifier' | 'defaultValue'
-  >;
-  flatEntityMaps: Pick<
-    MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'pageLayoutFilter'>,
-    'flatFieldMetadataMaps' | 'flatFieldMetadataOptionMaps'
-  >;
-  isInactiveSourceFieldAllowed: boolean;
-}): FlatEntityValidationError[] => {
-  const sourceFlatFieldMetadata = isDefined(fieldMetadataUniversalIdentifier)
-    ? findFlatEntityByUniversalIdentifier({
-        universalIdentifier: fieldMetadataUniversalIdentifier,
-        flatEntityMaps: flatFieldMetadataMaps,
-      })
-    : undefined;
-
-  return [
-    ...validatePageLayoutFilterSourceField({
-      type,
-      fieldMetadataUniversalIdentifier,
-      sourceFlatFieldMetadata,
-      isInactiveSourceFieldAllowed,
-    }),
-    ...validatePageLayoutFilterDefaultValue({
-      type,
-      defaultValue,
-      sourceFlatFieldMetadata,
-      flatFieldMetadataOptionMaps,
-    }),
-  ];
-};
 
 @Injectable()
 export class FlatPageLayoutFilterValidatorService {
@@ -120,7 +72,7 @@ export class FlatPageLayoutFilterValidatorService {
     }
 
     validationResult.errors.push(
-      ...validateSourceFieldAndDefaultValue({
+      ...validatePageLayoutFilterSourceFieldAndDefaultValue({
         flatPageLayoutFilter,
         flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
         isInactiveSourceFieldAllowed: false,
@@ -243,7 +195,7 @@ export class FlatPageLayoutFilterValidatorService {
       ...flatEntityUpdate,
     };
     validationResult.errors.push(
-      ...validateSourceFieldAndDefaultValue({
+      ...validatePageLayoutFilterSourceFieldAndDefaultValue({
         flatPageLayoutFilter: toFlatPageLayoutFilter,
         flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
         // A deactivated source field must not block edits that keep it.
