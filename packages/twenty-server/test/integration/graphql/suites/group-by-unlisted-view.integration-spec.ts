@@ -10,10 +10,13 @@ import { createOneViewOnObject } from 'test/integration/metadata/suites/view/uti
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
+import { toComparableError } from 'test/integration/utils/to-comparable-error.util';
 import {
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
 } from 'twenty-shared/types';
+
+import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 
 const KEPT_PERSON_ID = randomUUID();
 const EXCLUDED_PERSON_ID = randomUUID();
@@ -25,14 +28,14 @@ describe('group by with an unlisted view (integration)', () => {
   let unlistedViewId: string;
   let unlistedSearchViewId: string;
 
-  const findGroupedJobTitles = async ({
+  const groupJobTitles = ({
     viewId,
     token,
   }: {
     viewId: string;
     token: string;
-  }): Promise<string[]> => {
-    const response = await makeGraphqlApiRequest(
+  }) =>
+    makeGraphqlApiRequest(
       groupByOperationFactory({
         objectMetadataSingularName: 'person',
         objectMetadataPluralName: 'people',
@@ -42,6 +45,15 @@ describe('group by with an unlisted view (integration)', () => {
       }),
       token,
     );
+
+  const findGroupedJobTitles = async ({
+    viewId,
+    token,
+  }: {
+    viewId: string;
+    token: string;
+  }): Promise<string[]> => {
+    const response = await groupJobTitles({ viewId, token });
 
     expect(response.body.errors).toBeUndefined();
 
@@ -149,14 +161,19 @@ describe('group by with an unlisted view (integration)', () => {
       { caller: 'an admin', getToken: () => APPLE_JANE_ADMIN_ACCESS_TOKEN },
       { caller: 'an API key', getToken: () => API_KEY_ACCESS_TOKEN },
     ])(
-      'should be ignored for $caller, as for a missing view',
+      'should fail for $caller as for an unknown view',
       async ({ getToken }) => {
-        expect(
-          await findGroupedJobTitles({
-            viewId: getViewId(),
-            token: getToken(),
-          }),
-        ).toEqual([EXCLUDED_JOB_TITLE, KEPT_JOB_TITLE].sort());
+        const findGroupByError = async (viewId: string) =>
+          toComparableError({
+            response: (await groupJobTitles({ viewId, token: getToken() }))
+              .body,
+            requestedId: viewId,
+          });
+
+        const error = await findGroupByError(getViewId());
+
+        expect(error.code).toBe(ErrorCode.BAD_USER_INPUT);
+        expect(error).toEqual(await findGroupByError(randomUUID()));
       },
     );
   });

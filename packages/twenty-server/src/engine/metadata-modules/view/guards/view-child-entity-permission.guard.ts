@@ -34,12 +34,12 @@ export const ViewChildEntityPermissionGuard = (
       const authContext = buildWorkspaceAuthContextFromRequest(request);
 
       const viewId = entityId
-        ? await this.viewEntityLookupService.findViewIdByEntityIdAndKind(
+        ? await this.viewEntityLookupService.findViewIdByEntityIdAndKind({
             kind,
             entityId,
-            request.workspace.id,
+            workspaceId: request.workspace.id,
             authContext,
-          )
+          })
         : null;
 
       return this.viewAccessService.canUserModifyView({

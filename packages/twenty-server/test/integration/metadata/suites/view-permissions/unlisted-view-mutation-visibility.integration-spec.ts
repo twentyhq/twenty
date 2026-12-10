@@ -32,6 +32,7 @@ import { updateOneView } from 'test/integration/metadata/suites/view/utils/updat
 import { upsertViewWidget } from 'test/integration/metadata/suites/view/utils/upsert-view-widget.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
+import { toComparableError } from 'test/integration/utils/to-comparable-error.util';
 import {
   PageLayoutTabLayoutMode,
   ViewFilterGroupLogicalOperator,
@@ -225,14 +226,6 @@ const VIEW_CHILD_MUTATIONS: ViewChildMutations[] = [
 const getErrorCode = ({ errors }: { errors: BaseGraphQLError[] }) =>
   errors?.[0]?.extensions?.code;
 
-const toComparableError = (
-  response: { errors: BaseGraphQLError[] },
-  requestedId: string,
-) => ({
-  code: getErrorCode(response),
-  message: response.errors?.[0]?.message.replaceAll(requestedId, '<id>'),
-});
-
 describe('unlisted view mutation visibility (integration)', () => {
   let unlistedViewId: string;
   let childIdByChildName: Record<string, string>;
@@ -319,20 +312,20 @@ describe('unlisted view mutation visibility (integration)', () => {
 
   describe.each(getViewNonCreatorCallers())('for $caller', ({ token }) => {
     const updateAndDestroyView = async (viewId: string) => [
-      toComparableError(
-        await updateOneView({
+      toComparableError({
+        response: await updateOneView({
           viewId,
           input: { id: viewId, name: 'Renamed' },
           gqlFields: 'id',
           expectToFail: true,
           token,
         }),
-        viewId,
-      ),
-      toComparableError(
-        await destroyOneView({ viewId, expectToFail: true, token }),
-        viewId,
-      ),
+        requestedId: viewId,
+      }),
+      toComparableError({
+        response: await destroyOneView({ viewId, expectToFail: true, token }),
+        requestedId: viewId,
+      }),
     ];
 
     it('should answer an update or destroy of the view as for an unknown view', async () => {
@@ -347,16 +340,16 @@ describe('unlisted view mutation visibility (integration)', () => {
 
     it('should answer an update of the view that changes nothing as for an unknown view', async () => {
       const updateViewWithoutChanges = async (viewId: string) =>
-        toComparableError(
-          await updateOneView({
+        toComparableError({
+          response: await updateOneView({
             viewId,
             input: { id: viewId },
             gqlFields: 'id name',
             expectToFail: true,
             token,
           }),
-          viewId,
-        );
+          requestedId: viewId,
+        });
 
       const error = await updateViewWithoutChanges(unlistedViewId);
 
@@ -368,7 +361,10 @@ describe('unlisted view mutation visibility (integration)', () => {
       'should answer an update of a $childName of the view that changes nothing as for an unknown $childName',
       async ({ childName, update }) => {
         const updateChildWithoutChanges = async (id: string) =>
-          toComparableError(await update({ id, token, hasChanges: false }), id);
+          toComparableError({
+            response: await update({ id, token, hasChanges: false }),
+            requestedId: id,
+          });
 
         expect(
           await updateChildWithoutChanges(childIdByChildName[childName]),
@@ -386,15 +382,18 @@ describe('unlisted view mutation visibility (integration)', () => {
           viewId: string;
           childId: string;
         }) => [
-          toComparableError(
-            await create({ viewId, fieldMetadataIdByName, token }),
-            viewId,
-          ),
-          toComparableError(
-            await update({ id: childId, token, hasChanges: true }),
-            childId,
-          ),
-          toComparableError(await destroy({ id: childId, token }), childId),
+          toComparableError({
+            response: await create({ viewId, fieldMetadataIdByName, token }),
+            requestedId: viewId,
+          }),
+          toComparableError({
+            response: await update({ id: childId, token, hasChanges: true }),
+            requestedId: childId,
+          }),
+          toComparableError({
+            response: await destroy({ id: childId, token }),
+            requestedId: childId,
+          }),
         ];
 
         const errors = await mutateChild({

@@ -404,11 +404,15 @@ export class ViewService {
     return flatViews.map(fromFlatViewToViewDto);
   }
 
-  async findById(
-    id: string,
-    workspaceId: string,
-    authContext?: WorkspaceAuthContext,
-  ): Promise<ViewDTO | null> {
+  async findById({
+    id,
+    workspaceId,
+    authContext,
+  }: {
+    id: string;
+    workspaceId: string;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<ViewDTO | null> {
     const { flatViewMaps } =
       await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
@@ -581,7 +585,7 @@ export class ViewService {
     workspaceId: string;
   }): Promise<ViewDTO> {
     return this.getViewOrThrow({
-      view: await this.findById(id, workspaceId),
+      view: await this.findById({ id, workspaceId }),
       viewId: id,
     });
   }

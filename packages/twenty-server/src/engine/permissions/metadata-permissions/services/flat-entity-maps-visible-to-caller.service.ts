@@ -100,6 +100,12 @@ export class FlatEntityMapsVisibleToCallerService {
       cacheKeyNames,
     );
 
+    const requestedFlatEntityMaps =
+      await this.workspaceCacheService.getOrRecompute(
+        workspaceId,
+        flatMapsKeys,
+      );
+
     const metadataShareCacheDataMaps =
       await this.findMetadataShareCacheDataMapsOfCaller({
         workspaceId,
@@ -133,10 +139,10 @@ export class FlatEntityMapsVisibleToCallerService {
       ]),
     );
 
-    const flatEntityMapsVisibleToCaller: Pick<
-      WorkspaceCacheDataMap,
-      TFlatMapsKeys[number]
-    > = { ...flatEntityMaps };
+    const flatEntityMapsVisibleToCaller = Object.assign(
+      {},
+      requestedFlatEntityMaps,
+    );
 
     for (const metadataName of requestedMetadataNames) {
       const flatMapsKey = getMetadataFlatEntityMapsKey(metadataName);

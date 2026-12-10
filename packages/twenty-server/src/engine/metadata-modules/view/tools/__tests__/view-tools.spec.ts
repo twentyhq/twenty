@@ -32,6 +32,7 @@ import { UpsertCompleteViewTool } from 'src/engine/metadata-modules/view/tools/u
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { ViewEntityLookupService } from 'src/engine/metadata-modules/view/services/view-entity-lookup.service';
+import { FlatEntityMapsVisibleToCallerService } from 'src/engine/permissions/metadata-permissions/services/flat-entity-maps-visible-to-caller.service';
 
 describe('View tools', () => {
   let testingModule: TestingModule;
@@ -203,8 +204,15 @@ describe('View tools', () => {
             getOrRecomputeManyOrAllFlatEntityMaps: jest.fn().mockResolvedValue({
               flatObjectMetadataMaps: mockFlatObjectMetadataMaps,
               flatFieldMetadataMaps: mockFlatFieldMetadataMaps,
-              flatViewSortMaps: mockFlatViewSortMaps,
             }),
+          },
+        },
+        {
+          provide: FlatEntityMapsVisibleToCallerService,
+          useValue: {
+            getOrRecomputeFlatEntityMapsVisibleToCaller: jest
+              .fn()
+              .mockResolvedValue({ flatViewSortMaps: mockFlatViewSortMaps }),
           },
         },
       ],
@@ -1244,10 +1252,11 @@ describe('View tools', () => {
         });
 
         expect(viewService.findById).toHaveBeenCalledTimes(1);
-        expect(viewService.findById).toHaveBeenCalledWith(
-          mockViewId,
-          mockWorkspaceId,
-        );
+        expect(viewService.findById).toHaveBeenCalledWith({
+          id: mockViewId,
+          workspaceId: mockWorkspaceId,
+          authContext: expect.objectContaining({ type: 'user' }),
+        });
         expect(viewSortService.updateOne).toHaveBeenCalledTimes(1);
         expect(viewSortService.updateOne).toHaveBeenCalledWith({
           updateViewSortInput: {
@@ -1304,8 +1313,8 @@ describe('View tools', () => {
       it('should add no sort when one of the views is another users unlisted view without the Views permission', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
-        viewService.findById.mockImplementation(async (viewId) =>
-          viewId === mockViewId
+        viewService.findById.mockImplementation(async ({ id }) =>
+          id === mockViewId
             ? (mockView as any)
             : ({
                 ...mockView,

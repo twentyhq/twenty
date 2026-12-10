@@ -11,12 +11,17 @@ export class ViewEntityLookupService {
     private readonly flatEntityMapsVisibleToCallerService: FlatEntityMapsVisibleToCallerService,
   ) {}
 
-  async findViewIdByEntityIdAndKind(
-    kind: ViewChildEntityKind,
-    entityId: string,
-    workspaceId: string,
-    authContext?: WorkspaceAuthContext,
-  ): Promise<string | null> {
+  async findViewIdByEntityIdAndKind({
+    kind,
+    entityId,
+    workspaceId,
+    authContext,
+  }: {
+    kind: ViewChildEntityKind;
+    entityId: string;
+    workspaceId: string;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<string | null> {
     switch (kind) {
       case 'viewField': {
         const { flatViewFieldMaps } =

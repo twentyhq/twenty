@@ -42,6 +42,7 @@ import { resolveMorphRelationsFromFlatFieldMetadata } from 'src/engine/metadata-
 import { resolveRelationFromFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/resolve-relation-from-flat-field-metadata.util';
 import { fromFlatObjectMetadataToObjectMetadataDto } from 'src/engine/metadata-modules/flat-object-metadata/utils/from-flat-object-metadata-to-object-metadata-dto.util';
 import { fromFlatSearchFieldMetadataToSearchFieldMetadataDto } from 'src/engine/metadata-modules/flat-search-field-metadata/utils/from-flat-search-field-metadata-to-search-field-metadata-dto.util';
+import { findManyFlatViewChildrenByViewId } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-by-view-id.util';
 import { fromFlatViewFieldGroupToViewFieldGroupDto } from 'src/engine/metadata-modules/view-field-group/utils/from-flat-view-field-group-to-view-field-group-dto.util';
 import { fromFlatViewFieldToViewFieldDto } from 'src/engine/metadata-modules/view-field/utils/from-flat-view-field-to-view-field-dto.util';
 import { fromFlatViewFilterToViewFilterDto } from 'src/engine/metadata-modules/view-filter/utils/from-flat-view-filter-to-view-filter-dto.util';
@@ -851,19 +852,12 @@ export class DataloaderService {
           },
         );
 
-      return dataLoaderParams.map(({ viewId }) => {
-        const flatView = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: viewId,
-          flatEntityMaps: flatViewMaps,
-        });
-
-        if (!isDefined(flatView)) {
-          return [];
-        }
-
-        return findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: flatView.viewFieldIds,
-          flatEntityMaps: flatViewFieldMaps,
+      return dataLoaderParams.map(({ viewId }) =>
+        findManyFlatViewChildrenByViewId({
+          viewId,
+          flatViewMaps,
+          flatViewChildMaps: flatViewFieldMaps,
+          flatViewChildIdsKey: 'viewFieldIds',
         })
           .filter((flatViewField) =>
             resolveEffectiveFlatEntityProperty({
@@ -872,8 +866,8 @@ export class DataloaderService {
               property: 'isActive',
             }),
           )
-          .map(fromFlatViewFieldToViewFieldDto);
-      });
+          .map(fromFlatViewFieldToViewFieldDto),
+      );
     });
   }
 
@@ -892,21 +886,14 @@ export class DataloaderService {
           },
         );
 
-      return dataLoaderParams.map(({ viewId }) => {
-        const flatView = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: viewId,
-          flatEntityMaps: flatViewMaps,
-        });
-
-        if (!isDefined(flatView)) {
-          return [];
-        }
-
-        return findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: flatView.viewFilterIds,
-          flatEntityMaps: flatViewFilterMaps,
-        }).map(fromFlatViewFilterToViewFilterDto);
-      });
+      return dataLoaderParams.map(({ viewId }) =>
+        findManyFlatViewChildrenByViewId({
+          viewId,
+          flatViewMaps,
+          flatViewChildMaps: flatViewFilterMaps,
+          flatViewChildIdsKey: 'viewFilterIds',
+        }).map(fromFlatViewFilterToViewFilterDto),
+      );
     });
   }
 
@@ -925,21 +912,14 @@ export class DataloaderService {
           },
         );
 
-      return dataLoaderParams.map(({ viewId }) => {
-        const flatView = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: viewId,
-          flatEntityMaps: flatViewMaps,
-        });
-
-        if (!isDefined(flatView)) {
-          return [];
-        }
-
-        return findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: flatView.viewSortIds,
-          flatEntityMaps: flatViewSortMaps,
-        }).map(fromFlatViewSortToViewSortDto);
-      });
+      return dataLoaderParams.map(({ viewId }) =>
+        findManyFlatViewChildrenByViewId({
+          viewId,
+          flatViewMaps,
+          flatViewChildMaps: flatViewSortMaps,
+          flatViewChildIdsKey: 'viewSortIds',
+        }).map(fromFlatViewSortToViewSortDto),
+      );
     });
   }
 
@@ -958,21 +938,14 @@ export class DataloaderService {
           },
         );
 
-      return dataLoaderParams.map(({ viewId }) => {
-        const flatView = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: viewId,
-          flatEntityMaps: flatViewMaps,
-        });
-
-        if (!isDefined(flatView)) {
-          return [];
-        }
-
-        return findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: flatView.viewGroupIds,
-          flatEntityMaps: flatViewGroupMaps,
-        }).map(fromFlatViewGroupToViewGroupDto);
-      });
+      return dataLoaderParams.map(({ viewId }) =>
+        findManyFlatViewChildrenByViewId({
+          viewId,
+          flatViewMaps,
+          flatViewChildMaps: flatViewGroupMaps,
+          flatViewChildIdsKey: 'viewGroupIds',
+        }).map(fromFlatViewGroupToViewGroupDto),
+      );
     });
   }
 
@@ -991,21 +964,14 @@ export class DataloaderService {
           },
         );
 
-      return dataLoaderParams.map(({ viewId }) => {
-        const flatView = findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: viewId,
-          flatEntityMaps: flatViewMaps,
-        });
-
-        if (!isDefined(flatView)) {
-          return [];
-        }
-
-        return findManyFlatEntityByIdInFlatEntityMaps({
-          flatEntityIds: flatView.viewFilterGroupIds,
-          flatEntityMaps: flatViewFilterGroupMaps,
-        }).map(fromFlatViewFilterGroupToViewFilterGroupDto);
-      });
+      return dataLoaderParams.map(({ viewId }) =>
+        findManyFlatViewChildrenByViewId({
+          viewId,
+          flatViewMaps,
+          flatViewChildMaps: flatViewFilterGroupMaps,
+          flatViewChildIdsKey: 'viewFilterGroupIds',
+        }).map(fromFlatViewFilterGroupToViewFilterGroupDto),
+      );
     });
   }
 

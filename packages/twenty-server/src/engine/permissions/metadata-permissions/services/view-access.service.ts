@@ -41,11 +41,11 @@ export class ViewAccessService {
       return true;
     }
 
-    const view = await this.viewService.findById(
-      viewId,
-      authContext.workspace.id,
+    const view = await this.viewService.findById({
+      id: viewId,
+      workspaceId: authContext.workspace.id,
       authContext,
-    );
+    });
 
     if (!isDefined(view)) {
       return true;
@@ -96,11 +96,11 @@ export class ViewAccessService {
       this.throwModifyPermissionDenied();
     }
 
-    const view = await this.viewService.findById(
-      viewId,
-      authContext.workspace.id,
+    const view = await this.viewService.findById({
+      id: viewId,
+      workspaceId: authContext.workspace.id,
       authContext,
-    );
+    });
 
     if (!isDefined(view)) {
       throw new ViewException(
@@ -128,12 +128,12 @@ export class ViewAccessService {
     }
 
     const viewId =
-      await this.viewEntityLookupService.findViewIdByEntityIdAndKind(
+      await this.viewEntityLookupService.findViewIdByEntityIdAndKind({
         kind,
         entityId,
-        authContext.workspace.id,
+        workspaceId: authContext.workspace.id,
         authContext,
-      );
+      });
 
     if (!isDefined(viewId)) {
       return null;

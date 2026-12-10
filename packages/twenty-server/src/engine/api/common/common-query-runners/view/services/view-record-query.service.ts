@@ -185,7 +185,7 @@ export class ViewRecordQueryService {
     workspaceId: string;
     flatObjectMetadata: Pick<FlatObjectMetadata, 'id' | 'nameSingular'>;
   }): Promise<ViewDTO> {
-    const view = await this.viewService.findById(viewId, workspaceId);
+    const view = await this.viewService.findById({ id: viewId, workspaceId });
 
     if (!isDefined(view) || view.objectMetadataId !== flatObjectMetadata.id) {
       throw new CommonQueryRunnerException(

@@ -28,6 +28,7 @@ import { type ViewFilterGroupDTO } from 'src/engine/metadata-modules/view-filter
 import { fromFlatViewFilterGroupToViewFilterGroupDto } from 'src/engine/metadata-modules/view-filter-group/utils/from-flat-view-filter-group-to-view-filter-group-dto.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { findManyFlatViewChildrenByViewId } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-by-view-id.util';
 
 @Injectable()
 export class ViewFilterGroupService {
@@ -319,21 +320,25 @@ export class ViewFilterGroupService {
     workspaceId: string;
     viewId?: string;
   }): Promise<FlatViewFilterGroup[]> {
-    const { flatViewFilterGroupMaps } =
+    const { flatViewMaps, flatViewFilterGroupMaps } =
       await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps'],
+          flatMapsKeys: ['flatViewMaps', 'flatViewFilterGroupMaps'],
         },
       );
 
     return sortByPositionInViewFilterGroup(
-      Object.values(flatViewFilterGroupMaps.byUniversalIdentifier)
-        .filter(isDefined)
-        .filter(
-          (flatViewChild) =>
-            !isDefined(viewId) || flatViewChild.viewId === viewId,
-        ),
+      isDefined(viewId)
+        ? findManyFlatViewChildrenByViewId({
+            viewId,
+            flatViewMaps,
+            flatViewChildMaps: flatViewFilterGroupMaps,
+            flatViewChildIdsKey: 'viewFilterGroupIds',
+          })
+        : Object.values(flatViewFilterGroupMaps.byUniversalIdentifier).filter(
+            isDefined,
+          ),
     );
   }
 
