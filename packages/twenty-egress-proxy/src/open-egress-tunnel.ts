@@ -68,6 +68,9 @@ export const openEgressTunnel = async ({
   });
 
   if (checkedUpstream.status === 'client-gone') {
+    // A client that only ended its side keeps its socket open until the proxy closes it.
+    clientSocket.destroy();
+
     return;
   }
 

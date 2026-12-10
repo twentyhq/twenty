@@ -336,6 +336,22 @@ describe('Egress proxy refuses what a run is not allowed to reach (integration)'
     expect({ responseLines, logEvents }).toMatchSnapshot();
   });
 
+  it('closes a CONNECT whose client ends its side before the proxy checks its token', async () => {
+    const { proxyPort, upstreamPort, signToken, logEvents } =
+      await startEgressProxy();
+    const token = await signToken();
+    const leavingConnection = connect({ host: '127.0.0.1', port: proxyPort });
+
+    leavingConnection.on('error', () => undefined);
+    leavingConnection.resume();
+    leavingConnection.end(
+      buildConnectRequest({ host: ALLOWED_HOST, port: upstreamPort, token }),
+    );
+    await once(leavingConnection, 'close');
+
+    expect(logEvents).toEqual([]);
+  });
+
   it("frees a workspace's slot when a CONNECT client ends its side while the proxy resolves DNS", async () => {
     let lookupCount = 0;
     let finishLookups: () => void = () => undefined;
