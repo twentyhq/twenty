@@ -286,7 +286,6 @@ const buildPredicateRecordFilter = ({
   if (Array.isArray(predicateValue)) {
     const readableValues = predicateValue.filter(isValueReadableByFilter);
 
-    // Only an any-of match can ignore a value without widening the rule
     if (
       !RLS_ANY_OF_OPERANDS.includes(predicate.operand) &&
       readableValues.length !== predicateValue.length
@@ -310,7 +309,6 @@ const buildPredicateRecordFilter = ({
       return { or: valueRecordFilters };
     }
 
-    // Comparing a field to several values has no defined meaning
     return RLS_NONE_OF_OPERANDS.includes(predicate.operand)
       ? { and: valueRecordFilters }
       : UNSATISFIABLE_RECORD_FILTER;
