@@ -1,4 +1,4 @@
-import { isLoopbackHostname } from 'src/engine/core-modules/auth/utils/is-loopback-hostname.util';
+import { isLoopbackHostname } from '@/utils/url/isLoopbackHostname';
 
 describe('isLoopbackHostname', () => {
   it.each([

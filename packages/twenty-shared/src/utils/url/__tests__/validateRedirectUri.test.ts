@@ -1,4 +1,4 @@
-import { validateRedirectUri } from 'src/engine/core-modules/auth/utils/validate-redirect-uri.util';
+import { validateRedirectUri } from '@/utils/url/validateRedirectUri';
 
 describe('validateRedirectUri', () => {
   it('should accept a valid HTTPS URI', () => {
@@ -75,6 +75,16 @@ describe('validateRedirectUri', () => {
     if (!result.valid) {
       expect(result.reason).toContain('allowed custom scheme');
     }
+  });
+
+  it.each([
+    'javascript://localhost/%0aalert(1)//',
+    'javascript://127.0.0.1/x',
+    'data://localhost/x',
+  ])('should reject non-HTTP schemes on loopback hosts: %s', (uri) => {
+    const result = validateRedirectUri(uri);
+
+    expect(result.valid).toBe(false);
   });
 
   it('should accept HTTPS with query parameters', () => {
