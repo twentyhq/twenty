@@ -693,6 +693,42 @@ describe('linkedinHandleWebhookEventHandler', () => {
       expect(mocks.emitEvent).toHaveBeenCalledOnce();
     });
 
+    it('waits longer for each retry, to outlast a postponed import', async () => {
+      mocks.query.mockResolvedValue({
+        messageChannelMessageAssociations: { edges: [] },
+      });
+
+      await linkedinHandleWebhookEventHandler({
+        ...buildReadEvent(),
+        messageReadRetryCount: 3,
+      });
+
+      expect(mocks.enqueueJobs).toHaveBeenCalledWith(
+        expect.objectContaining({ delayMs: 2 * 60 * 60 * 1000 }),
+      );
+    });
+
+    it.each([
+      [
+        'retries',
+        'HTTP 503 Service Unavailable',
+        'RetryableLogicFunctionError',
+      ],
+      ['does not retry', 'HTTP 400 Bad Request', 'Error'],
+    ])(
+      '%s the job when the event fails to emit with %s',
+      async (_case, failure, errorName) => {
+        mockMessageAssociation('OUTGOING');
+        mocks.emitEvent.mockRejectedValueOnce(
+          new Error(`emitEvent() failed: ${failure}`),
+        );
+
+        await expect(
+          linkedinHandleWebhookEventHandler(buildReadEvent()),
+        ).rejects.toMatchObject({ name: errorName });
+      },
+    );
+
     it('gives up on a message that never gets imported into Twenty', async () => {
       mocks.query.mockResolvedValue({
         messageChannelMessageAssociations: { edges: [] },
@@ -701,7 +737,7 @@ describe('linkedinHandleWebhookEventHandler', () => {
       await expect(
         linkedinHandleWebhookEventHandler({
           ...buildReadEvent(),
-          messageReadRetryCount: 5,
+          messageReadRetryCount: 6,
         }),
       ).resolves.toEqual({
         handled: false,
