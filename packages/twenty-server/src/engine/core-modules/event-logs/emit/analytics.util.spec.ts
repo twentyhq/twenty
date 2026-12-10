@@ -1,4 +1,4 @@
-import { makePageview } from './analytics.utils';
+import { makePageview } from './analytics.util';
 
 describe('makePageview', () => {
   it('should create a pageview with default properties when none are provided', () => {
