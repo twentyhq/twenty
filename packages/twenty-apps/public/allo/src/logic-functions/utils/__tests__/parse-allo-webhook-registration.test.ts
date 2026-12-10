@@ -23,13 +23,22 @@ describe('parseAlloWebhookRegistration', () => {
   });
 
   it.each([
-    ['nothing stored', null],
-    ['a string', 'ep_1'],
-    ['an array', [{ webhookId: 'ep_1', signingSecret: 'whsec_1' }]],
-    ['a missing secret', { webhookId: 'ep_1' }],
-    ['an empty secret', { webhookId: 'ep_1', signingSecret: '' }],
-    ['a numeric webhook id', { webhookId: 1, signingSecret: 'whsec_1' }],
-  ])('should treat %s as no registration', (_label, storedValue) => {
+    { name: 'nothing stored', storedValue: null },
+    { name: 'a string', storedValue: 'ep_1' },
+    {
+      name: 'an array',
+      storedValue: [{ webhookId: 'ep_1', signingSecret: 'whsec_1' }],
+    },
+    { name: 'a missing secret', storedValue: { webhookId: 'ep_1' } },
+    {
+      name: 'an empty secret',
+      storedValue: { webhookId: 'ep_1', signingSecret: '' },
+    },
+    {
+      name: 'a numeric webhook id',
+      storedValue: { webhookId: 1, signingSecret: 'whsec_1' },
+    },
+  ])('should treat $name as no registration', ({ storedValue }) => {
     expect(parseAlloWebhookRegistration(storedValue)).toBeNull();
   });
 });

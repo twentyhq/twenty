@@ -1,29 +1,28 @@
 # Allo
 
-Logs every [Allo](https://www.withallo.com) phone call in Twenty as a **Call**, filed on the people you talked to.
+**Every Allo phone call, logged in Twenty.**
 
-Allo does not send calls to Twenty yet, because nothing registers the app's webhook in Allo.
+Calls do not arrive yet: the app does not register its webhook in Allo yet.
 
-## What lands in Twenty
+## What you get
 
-When an Allo call ends, Allo sends a `call.completed` webhook about 30 seconds after hang-up. The app then writes:
-
-- **A Call** with its direction, status, start and end time. The title is "Call with" the other person's name, or their number when Allo has no name.
-
-Calls you delete in Twenty stay deleted, even if Allo sends the call again.
-
-Calls are saved in the background, normally within seconds of Allo's delivery. A call that comes up while the workspace is suspended or out of credits is not saved.
+- **A Call for every finished Allo call**, with its direction, status, start and end time
+- **Titled after the person you talked to**, or their number when Allo has no name
+- **No duplicates**: a call Allo sends twice updates the same Call
+- **Deleted calls stay deleted** while they are in Twenty's trash
 
 ## Not yet
 
-- Recording, transcript and AI summary (planned on a Call recording linked to the call)
-- Tags and later summary edits (`tag.added`, `tag.removed`, `summary.updated` are ignored)
+- Registering the webhook in Allo
+- Linking calls to the people you talked to
+- Recordings, transcripts and AI summaries
+- Tags and summary edits made in Allo after the call
 
 ## Development
 
 ```bash
 yarn install
-yarn test
+yarn test:unit
 yarn typecheck
 yarn lint
 ```

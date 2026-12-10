@@ -50,13 +50,13 @@ describe('buildAlloCallSyncFields', () => {
   });
 
   it.each([
-    ['VOICEMAIL', 'VOICEMAIL'],
-    ['TRANSFERRED_EXTERNAL', 'ANSWERED'],
-    ['RECEIVED', 'NO_ANSWER'],
-    ['CLOSED', 'NO_ANSWER'],
-    ['BLOCKED', 'FAILED'],
-    ['FAILED_EXTERNAL', 'FAILED'],
-  ])('should map the %s result to %s', (result, status) => {
+    { result: 'VOICEMAIL', status: 'VOICEMAIL' },
+    { result: 'TRANSFERRED_EXTERNAL', status: 'ANSWERED' },
+    { result: 'RECEIVED', status: 'NO_ANSWER' },
+    { result: 'CLOSED', status: 'NO_ANSWER' },
+    { result: 'BLOCKED', status: 'FAILED' },
+    { result: 'FAILED_EXTERNAL', status: 'FAILED' },
+  ])('should map the $result result to $status', ({ result, status }) => {
     expect(build({ result }).status).toBe(status);
   });
 
