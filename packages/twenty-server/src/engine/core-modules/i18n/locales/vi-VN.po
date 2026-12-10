@@ -18960,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "Lý do quyền truy cập được cấp"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "Yêu cầu cấu hình tiện ích."
 

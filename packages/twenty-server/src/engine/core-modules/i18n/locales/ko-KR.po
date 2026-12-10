@@ -18960,7 +18960,7 @@ msgid "Why the access was granted"
 msgstr "액세스가 부여된 이유"
 
 #. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
 msgid "Widget configuration is required."
 msgstr "위젯 구성이 필요합니다."
 
