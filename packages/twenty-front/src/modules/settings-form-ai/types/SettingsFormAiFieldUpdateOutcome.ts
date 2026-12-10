@@ -1,5 +1,5 @@
 export type SettingsFormAiFieldUpdateOutcome = {
   fieldName: string;
   label: string;
-  status: 'APPLIED' | 'REJECTED_EDITED_BY_USER';
+  status: 'APPLIED' | 'REJECTED_EDITED_BY_USER' | 'REJECTED_UNKNOWN_ICON';
 };
