@@ -1,7 +1,15 @@
 import { once } from 'node:events';
 import { connect } from 'node:net';
 
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import { captureClientHello } from './utils/capture-client-hello';
 import {
@@ -42,8 +50,8 @@ describe('Egress proxy drains and exits on an uncaught error (integration)', () 
   let echoUpstream: HostileUpstream;
   let clientHello: Buffer;
 
-  const startCrashableProxy = () =>
-    startEgressProxyProcess({
+  const startCrashableProxy = async () => {
+    const proxy = await startEgressProxyProcess({
       mainPath,
       internalTargets: [
         `${UPSTREAM_HOST}:${upstream.port}`,
@@ -51,6 +59,11 @@ describe('Egress proxy drains and exits on an uncaught error (integration)', () 
       ],
       nodeArguments: ['--import', RAISE_ON_STDIN_MODULE],
     });
+
+    onTestFinished(() => proxy.stop());
+
+    return proxy;
+  };
 
   const buildProxyAuthorization = async (proxy: EgressProxyProcess) =>
     `Proxy-Authorization: Basic ${Buffer.from(
