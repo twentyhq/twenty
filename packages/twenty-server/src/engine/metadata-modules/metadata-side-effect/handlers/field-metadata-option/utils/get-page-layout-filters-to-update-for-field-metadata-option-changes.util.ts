@@ -66,8 +66,14 @@ export const getPageLayoutFiltersToUpdateForFieldMetadataOptionChanges = ({
   )
     .filter(isOptionOfField)
     .map(toEnumOption);
-  const findFromOption = (universalIdentifier: string) =>
-    fromOptions.find((option) => option.id === universalIdentifier);
+  const findFromOption = (universalIdentifier: string) => {
+    const existingOption =
+      flatFieldMetadataOptionMaps.byUniversalIdentifier[universalIdentifier];
+
+    return isOptionOfField(existingOption)
+      ? toEnumOption(existingOption)
+      : undefined;
+  };
 
   const updatedOptions = Object.values(
     optionOperations?.flatEntityToUpdate ?? {},
