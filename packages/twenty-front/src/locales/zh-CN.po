@@ -5266,6 +5266,7 @@ msgstr "作者"
 
 #. js-lingui-id: SIFUTh
 #: src/pages/auth/Authorize.tsx
+#: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "授权失败。请重试。"
 

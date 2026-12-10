@@ -5266,6 +5266,7 @@ msgstr "作成者"
 
 #. js-lingui-id: SIFUTh
 #: src/pages/auth/Authorize.tsx
+#: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "認可に失敗しました。もう一度お試しください。"
 

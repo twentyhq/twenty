@@ -5266,6 +5266,7 @@ msgstr "Author"
 
 #. js-lingui-id: SIFUTh
 #: src/pages/auth/Authorize.tsx
+#: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Yetkilendirme başarısız oldu. Lütfen tekrar deneyin."
 

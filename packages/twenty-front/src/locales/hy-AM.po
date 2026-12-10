@@ -5266,6 +5266,7 @@ msgstr "Հեղինակ"
 
 #. js-lingui-id: SIFUTh
 #: src/pages/auth/Authorize.tsx
+#: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Ավտորիզացումը ձախողվեց։ Խնդրում ենք կրկին փորձել։"
 

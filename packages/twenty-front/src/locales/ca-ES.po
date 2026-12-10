@@ -5266,6 +5266,7 @@ msgstr "Autor"
 
 #. js-lingui-id: SIFUTh
 #: src/pages/auth/Authorize.tsx
+#: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "L'autorització ha fallat. Torna-ho a intentar."
 
