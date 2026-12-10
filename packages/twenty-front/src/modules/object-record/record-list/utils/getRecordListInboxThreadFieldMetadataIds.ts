@@ -20,7 +20,9 @@ export const getRecordListInboxThreadFieldMetadataIds = (
   return objectMetadataItem.fields
     .filter(
       (fieldMetadataItem) =>
-        RECORD_LIST_INBOX_THREAD_AVATAR_FIELD_NAMES.has(fieldMetadataItem.name) ||
+        RECORD_LIST_INBOX_THREAD_AVATAR_FIELD_NAMES.has(
+          fieldMetadataItem.name,
+        ) ||
         RECORD_LIST_INBOX_THREAD_CHANNEL_STATUS_FIELD_NAMES.has(
           fieldMetadataItem.name,
         ),
