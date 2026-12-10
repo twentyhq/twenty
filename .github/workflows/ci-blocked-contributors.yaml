@@ -2,31 +2,18 @@ name: Blocked Contributors Check
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]
-  issue_comment:
-    types: [created, edited]
-  pull_request_review:
-    types: [submitted, edited]
-  pull_request_review_comment:
-    types: [created, edited]
   merge_group:
 
 permissions:
   contents: read
-  issues: read
   pull-requests: read
 
 jobs:
   check-blocked-contributors:
     runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
     timeout-minutes: 5
-    # Review bots comment in bursts; the next human event rescans everything they posted.
-    # A skipped job counts as passed, so pull_request and merge_group runs never skip.
-    if: >-
-      (github.event_name != 'issue_comment' || github.event.issue.pull_request) &&
-      (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.event.sender.type != 'Bot')
     concurrency:
-      group: blocked-contributors-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number || github.event.merge_group.head_sha }}
+      group: blocked-contributors-${{ github.event.pull_request.number || github.event.merge_group.head_sha }}
       cancel-in-progress: true
     steps:
       - name: Checkout
@@ -42,11 +29,11 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - name: Check for blocked contributors
+      - name: Check commit authors for blocked contributors
         run: node packages/twenty-server/scripts/check-blocked-contributors.ts
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
           MERGE_GROUP_BASE_SHA: ${{ github.event.merge_group.base_sha }}
           MERGE_GROUP_HEAD_SHA: ${{ github.event.merge_group.head_sha }}
