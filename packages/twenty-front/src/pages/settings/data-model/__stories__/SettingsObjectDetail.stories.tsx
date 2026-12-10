@@ -52,23 +52,15 @@ export const ObjectTabs: Story = {
   },
 };
 
-export const SettingsTabLinks: Story = {
+export const SettingsTabAdvancedSections: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await userEvent.click(await canvas.findByTestId('tab-settings'));
-
-    expect(
-      await canvas.findByRole('link', { name: 'Configure search' }),
-    ).toHaveAttribute('href', '/settings/objects/companies/object-search');
-    expect(
-      canvas.getByRole('link', { name: 'Manage indexes' }),
-    ).toHaveAttribute('href', '/settings/objects/companies/object-indexes');
-    expect(
-      canvas.getByRole('link', { name: 'Edit translations' }),
-    ).toHaveAttribute(
-      'href',
-      '/settings/objects/companies/object-translations',
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /Show advanced settings/ }),
     );
+
+    expect(await canvas.findByText('Configure search')).toBeVisible();
   },
 };

@@ -3,7 +3,9 @@ import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMeta
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SETTINGS_OBJECT_MODEL_IS_LABEL_SYNCED_WITH_NAME_LABEL_DEFAULT_VALUE } from '@/settings/constants/SettingsObjectModel';
+import { SettingsAdvancedSections } from '@/settings/components/SettingsAdvancedSections';
 import { SettingsDataModelObjectAboutForm } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm';
+import { SettingsDataModelObjectApiNamesForm } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm';
 import { getConflictingObjectMetadataItem } from '@/settings/data-model/utils/getConflictingObjectMetadataItem';
 import {
   type SettingsDataModelObjectAboutFormValues,
@@ -50,7 +52,7 @@ export const SettingsNewObject = () => {
 
   const hasNameConflict = isDefined(conflictingObjectMetadataItem);
 
-  const { isValid, isSubmitting } = formConfig.formState;
+  const { isValid, isSubmitting, errors } = formConfig.formState;
   const canSave = isValid && !isSubmitting && !hasNameConflict && !isDDLLocked;
 
   const handleSave = async (
@@ -112,6 +114,22 @@ export const SettingsNewObject = () => {
               }
             />
           </Section.Root>
+          <SettingsAdvancedSections
+            sectionLabels={[t`API names`]}
+            hasError={
+              isDefined(errors.nameSingular) || isDefined(errors.namePlural)
+            }
+          >
+            <Section.Root>
+              <Section.Header
+                title={t`API names`}
+                description={t`How this object is named in the API`}
+              />
+              <SettingsDataModelObjectApiNamesForm
+                onNewDirtyField={() => formConfig.trigger()}
+              />
+            </Section.Root>
+          </SettingsAdvancedSections>
         </SettingsPageContainer>
       </SettingsPageLayout>
     </FormProvider>

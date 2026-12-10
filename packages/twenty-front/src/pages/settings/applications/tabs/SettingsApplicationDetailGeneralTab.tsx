@@ -13,6 +13,7 @@ import { SettingsApplicationOverviewCard } from '@/settings/applications/compone
 import { SettingsApplicationMoreActionsDropdown } from '@/settings/applications/components/SettingsApplicationMoreActionsDropdown';
 import { SettingsApplicationIframeMediaPermissionsSection } from '@/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection';
 import { SettingsApplicationPendingPermissionsSection } from '@/settings/applications/components/SettingsApplicationPendingPermissionsSection';
+import { SettingsAdvancedSections } from '@/settings/components/SettingsAdvancedSections';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -124,6 +125,14 @@ export const SettingsApplicationDetailGeneralTab = ({
   const isUpgradable = isUpgradableApplicationSourceType(
     application.applicationRegistration?.sourceType,
   );
+
+  const hasHttpTriggeredFunctions =
+    applicationHasHttpTriggeredFunctions(application);
+
+  const advancedSectionLabels = [
+    isUpgradable ? t`Auto update` : undefined,
+    hasHttpTriggeredFunctions ? t`App URL` : undefined,
+  ].filter(isNonEmptyString);
 
   const displayedUpgradeProgress = formatQueueJobProgressLabel(
     upgradeProgress ?? 0,
@@ -254,12 +263,6 @@ export const SettingsApplicationDetailGeneralTab = ({
           location={{ kind: 'installed', applicationId: application.id }}
         />
       )}
-      {isUpgradable && (
-        <SettingsApplicationAutoUpdateSection
-          applicationId={application.id}
-          autoUpgrade={application.autoUpgrade}
-        />
-      )}
       {canManageApplications && (
         <SettingsApplicationIframeMediaPermissionsSection
           key={application.id}
@@ -269,19 +272,29 @@ export const SettingsApplicationDetailGeneralTab = ({
           grantedPermissions={application.grantedIframeMediaPermissions}
         />
       )}
-      {applicationHasHttpTriggeredFunctions(application) && (
-        <SettingsApplicationFunctionDomainSection
-          applicationId={application.id}
-          applicationFunctionsBaseUrl={application.functionsBaseUrl}
-          primaryPublicDomainId={application.primaryPublicDomainId}
-        />
-      )}
       {canManageApplications && isOAuthOnlyApplication(application) && (
         <SettingsApplicationConnectedMembersSection
           applicationId={application.id}
         />
       )}
       <SettingsApplicationConnectionsSection applicationId={application.id} />
+      {isNonEmptyArray(advancedSectionLabels) && (
+        <SettingsAdvancedSections sectionLabels={advancedSectionLabels}>
+          {isUpgradable && (
+            <SettingsApplicationAutoUpdateSection
+              applicationId={application.id}
+              autoUpgrade={application.autoUpgrade}
+            />
+          )}
+          {hasHttpTriggeredFunctions && (
+            <SettingsApplicationFunctionDomainSection
+              applicationId={application.id}
+              applicationFunctionsBaseUrl={application.functionsBaseUrl}
+              primaryPublicDomainId={application.primaryPublicDomainId}
+            />
+          )}
+        </SettingsAdvancedSections>
+      )}
     </>
   );
 };

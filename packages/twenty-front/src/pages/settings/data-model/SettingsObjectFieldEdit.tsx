@@ -12,9 +12,11 @@ import { isLabelIdentifierField } from '@/object-metadata/utils/isLabelIdentifie
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
 import { resolveJunctionConfig } from '@/object-record/record-field/ui/utils/junction/resolveJunctionConfig';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
+import { SettingsAdvancedSections } from '@/settings/components/SettingsAdvancedSections';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
+import { SettingsDataModelFieldApiNameForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm';
 import { SettingsDataModelFieldDescriptionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
@@ -232,6 +234,11 @@ export const SettingsObjectFieldEdit = () => {
   }
 
   const isCustomField = getIsMetadataItemCustom(fieldMetadataItem);
+
+  const isApiNameEditable =
+    isCustomField &&
+    fieldMetadataItem.type !== FieldMetadataType.RELATION &&
+    fieldMetadataItem.type !== FieldMetadataType.MORPH_RELATION;
 
   // Mirrors the server guard: system-managed fields only accept activation changes
   const isFieldPropertiesReadonly =
@@ -495,17 +502,38 @@ export const SettingsObjectFieldEdit = () => {
               />
             </Section.Root>
 
-            <Section.Root>
-              <Section.Header
-                title={t`Translations`}
-                description={t`What each language displays for this field's labels`}
-              />
-              <SettingsTranslationsCard
-                objectNamePlural={objectNamePlural}
-                fieldName={fieldMetadataItem.name}
-                disabled={isDirty}
-              />
-            </Section.Root>
+            <SettingsAdvancedSections
+              sectionLabels={
+                isApiNameEditable
+                  ? [t`API name`, t`Translations`]
+                  : [t`Translations`]
+              }
+              hasError={isDefined(formConfig.formState.errors.name)}
+            >
+              {isApiNameEditable && (
+                <Section.Root>
+                  <Section.Header
+                    title={t`API name`}
+                    description={t`How this field is named in the API`}
+                  />
+                  <SettingsDataModelFieldApiNameForm
+                    fieldMetadataItem={fieldMetadataItem}
+                    readonly={isFieldPropertiesReadonly}
+                  />
+                </Section.Root>
+              )}
+              <Section.Root>
+                <Section.Header
+                  title={t`Translations`}
+                  description={t`What each language displays for this field's labels`}
+                />
+                <SettingsTranslationsCard
+                  objectNamePlural={objectNamePlural}
+                  fieldName={fieldMetadataItem.name}
+                  disabled={isDirty}
+                />
+              </Section.Root>
+            </SettingsAdvancedSections>
 
             {!isLabelIdentifier && !readonly && fieldCanBeDeactivated && (
               <Section.Root>

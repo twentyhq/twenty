@@ -7,10 +7,12 @@ import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectCol
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
 import { SettingsObjectRelatedRecordPathsSection } from '@/related-record-paths/components/SettingsObjectRelatedRecordPathsSection';
 import { useHasRelatedRecordPathsEntitlement } from '@/related-record-paths/hooks/useHasRelatedRecordPathsEntitlement';
+import { SettingsAdvancedSections } from '@/settings/components/SettingsAdvancedSections';
 import { SettingsCard } from '@/settings/components/SettingsCard';
 import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { SettingsUpdateDataModelObjectAboutForm } from '@/settings/data-model/object-details/components/SettingsUpdateDataModelObjectAboutForm';
+import { SettingsUpdateDataModelObjectApiNamesForm } from '@/settings/data-model/object-details/components/SettingsUpdateDataModelObjectApiNamesForm';
 import { SettingsObjectValidationRulesSection } from '@/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection';
 import { SETTINGS_OBJECT_DETAIL_PAGE_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs';
 import { SETTINGS_OBJECT_DETAIL_SECTION_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailSectionIds';
@@ -33,7 +35,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isEmptyObject } from 'twenty-shared/utils';
+import { getSettingsPath, isDefined, isEmptyObject } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
 import { IconArchive, IconBolt, IconSearch, IconTrash } from 'twenty-ui/icon';
@@ -51,12 +53,6 @@ const StyledContentContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[8]};
-`;
-
-const StyledLinkCardsContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[2]};
 `;
 
 const StyledDangerButtonsContainer = styled.div`
@@ -191,20 +187,20 @@ export const ObjectSettings = ({
                   ].label,
                 )}
                 description={t`Records reached through these relations follow access to ${objectLabel}.`}
-                actions={
-                  <OrganizationAdornment
-                    tooltipContent={
-                      hasRelatedRecordPathsEntitlement
-                        ? undefined
-                        : t`Upgrade to Organization to change related records`
-                    }
-                  />
-                }
+                actions={<OrganizationAdornment />}
               />
-              <SettingsObjectRelatedRecordPathsSection
-                objectMetadataItem={objectMetadataItem}
-                isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
-              />
+              {hasRelatedRecordPathsEntitlement ? (
+                <SettingsObjectRelatedRecordPathsSection
+                  objectMetadataItem={objectMetadataItem}
+                  isReadOnly={isDDLLocked}
+                />
+              ) : (
+                <SettingsEnterpriseFeatureGateCard
+                  title={t`Organization feature`}
+                  description={t`Upgrade to Organization to set related records.`}
+                  buttonTitle={t`Activate`}
+                />
+              )}
             </Section.Root>
           </SettingsSectionAnchor>
         )}
@@ -240,18 +236,37 @@ export const ObjectSettings = ({
       <SettingsSectionAnchor
         sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.ADVANCED}
       >
-        <Section.Root>
-          <Section.Header
-            title={t(
-              SETTINGS_TAB.sections[SETTINGS_OBJECT_DETAIL_SECTION_IDS.ADVANCED]
-                .label,
-            )}
-            description={t`Settings most workspaces never need to change`}
-          />
-          <StyledLinkCardsContainer>
+        <SettingsAdvancedSections
+          sectionLabels={[t`API names`, t`Translations`, t`Search`, t`Indexes`]}
+          hasError={
+            isDefined(aboutFormConfig.formState.errors.nameSingular) ||
+            isDefined(aboutFormConfig.formState.errors.namePlural)
+          }
+        >
+          <Section.Root>
+            <Section.Header
+              title={t`API names`}
+              description={t`How this object is named in the API`}
+            />
+            <SettingsUpdateDataModelObjectApiNamesForm
+              objectMetadataItem={objectMetadataItem}
+              formConfig={aboutFormConfig}
+            />
+          </Section.Root>
+          <Section.Root>
+            <Section.Header
+              title={t`Translations`}
+              description={t`What each language displays for this object`}
+            />
             <SettingsTranslationsCard
               objectNamePlural={objectMetadataItem.namePlural}
               disabled={hasUnsavedAboutEdits}
+            />
+          </Section.Root>
+          <Section.Root>
+            <Section.Header
+              title={t`Search`}
+              description={t`Configure how this object appears in search results`}
             />
             <SettingsCard
               to={getSettingsPath(SettingsPath.ObjectSearch, {
@@ -260,6 +275,12 @@ export const ObjectSettings = ({
               Icon={<IconSearch size={theme.icon.size.md} />}
               title={t`Configure search`}
             />
+          </Section.Root>
+          <Section.Root>
+            <Section.Header
+              title={t`Indexes`}
+              description={t`Speed up reads on the fields you filter or sort by most`}
+            />
             <SettingsCard
               to={getSettingsPath(SettingsPath.ObjectIndexes, {
                 objectNamePlural: objectMetadataItem.namePlural,
@@ -267,8 +288,8 @@ export const ObjectSettings = ({
               Icon={<IconBolt size={theme.icon.size.md} />}
               title={t`Manage indexes`}
             />
-          </StyledLinkCardsContainer>
-        </Section.Root>
+          </Section.Root>
+        </SettingsAdvancedSections>
       </SettingsSectionAnchor>
       {isDangerZoneSectionShown && (
         <SettingsSectionAnchor
