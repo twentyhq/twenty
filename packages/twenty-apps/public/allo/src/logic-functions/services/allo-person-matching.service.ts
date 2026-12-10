@@ -21,12 +21,6 @@ type PersonPhones = {
   } | null;
 };
 
-// Twenty stores the calling code apart from the number, and its length is unknown here
-const getStoredNumberCandidates = (digits: string): string[] =>
-  Array.from({ length: CALLING_CODE_MAX_DIGITS + 1 }, (_, callingCodeLength) =>
-    digits.slice(callingCodeLength),
-  );
-
 const hasPhone = ({
   person,
   digits,
@@ -73,7 +67,11 @@ export class AlloPersonMatchingService {
     after: string | undefined;
     pageNumber: number;
   }): Promise<string[]> {
-    const storedNumberCandidates = getStoredNumberCandidates(digits);
+    // Twenty stores the calling code apart from the number, and its length is unknown here
+    const storedNumberCandidates = Array.from(
+      { length: CALLING_CODE_MAX_DIGITS + 1 },
+      (_, callingCodeLength) => digits.slice(callingCodeLength),
+    );
     const { people } = await this.coreApiClient.query({
       people: {
         __args: {
