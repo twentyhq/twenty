@@ -504,10 +504,12 @@ describe('ingestLinkedinMessages', () => {
       properties: {
         connectedAccountId: 'connection-id',
         accountProfileUrl: 'https://www.linkedin.com/in/me',
+        accountProfileHandle: 'me',
         messageId: 'id-message-received',
         messageThreadId: 'thread-id',
         senderPersonId: 'person-id',
         senderProfileUrl: 'https://www.linkedin.com/in/priya-nair',
+        senderHandle: 'priya-nair',
         receivedAt: '2026-10-29T07:44:08.382Z',
       },
     });
