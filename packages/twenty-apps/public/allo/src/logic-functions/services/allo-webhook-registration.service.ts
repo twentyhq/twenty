@@ -67,13 +67,6 @@ const getCreatedTime = ({
 }: Pick<AlloWebhook, 'createdAt'>): number =>
   isDefined(createdAt) ? Date.parse(createdAt) : Number.POSITIVE_INFINITY;
 
-const compareWebhookAge = (
-  first: Pick<AlloWebhook, 'id' | 'createdAt'>,
-  second: Pick<AlloWebhook, 'id' | 'createdAt'>,
-): number =>
-  getCreatedTime(first) - getCreatedTime(second) ||
-  first.id.localeCompare(second.id);
-
 export class AlloWebhookRegistrationService {
   private readonly registrationKey: string;
   private readonly failureKey: string;
@@ -113,13 +106,13 @@ export class AlloWebhookRegistrationService {
     });
 
     // A failed job makes onJobFailure flag a connection whose ingest already works
-    await this.deleteOtherWebhooksOrThrow(registration.webhookId).catch(
-      (error: unknown) => {
-        console.warn(
-          `[allo] Could not delete the stale webhooks of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
-        );
-      },
-    );
+    await this.deleteConnectionWebhooksOrThrow({
+      keptWebhookId: registration.webhookId,
+    }).catch((error: unknown) => {
+      console.warn(
+        `[allo] Could not delete the stale webhooks of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
+      );
+    });
   }
 
   async recordFailureOrThrow(): Promise<void> {
@@ -258,7 +251,11 @@ export class AlloWebhookRegistrationService {
           webhook.url === webhookUrl &&
           webhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC),
       )
-      .sort(compareWebhookAge)[0];
+      .sort(
+        (first, second) =>
+          getCreatedTime(first) - getCreatedTime(second) ||
+          first.id.localeCompare(second.id),
+      )[0];
 
     if (!isDefined(oldestWebhook)) {
       return null;
@@ -329,17 +326,9 @@ export class AlloWebhookRegistrationService {
     await this.deleteConnectionWebhooksOrThrow().catch(warnUndoFailure);
   }
 
-  private async deleteConnectionWebhooksOrThrow(): Promise<void> {
-    await (
-      await this.getAlloApiServiceOrThrow()
-    ).deleteWebhooksOrThrow(
-      (await this.listConnectionWebhooksOrThrow()).map((webhook) => webhook.id),
-    );
-  }
-
-  private async deleteOtherWebhooksOrThrow(
-    keptWebhookId: string,
-  ): Promise<void> {
+  private async deleteConnectionWebhooksOrThrow({
+    keptWebhookId,
+  }: { keptWebhookId?: string } = {}): Promise<void> {
     await (
       await this.getAlloApiServiceOrThrow()
     ).deleteWebhooksOrThrow(

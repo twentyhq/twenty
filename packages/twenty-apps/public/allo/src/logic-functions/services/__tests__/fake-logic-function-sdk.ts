@@ -7,22 +7,22 @@ type FakeConnectionState =
   | { status: 'disconnected' }
   | { status: 'unreadable'; error: Error };
 
-type KvOperation = 'get' | 'set' | 'delete';
+type KeyValueOperation = 'get' | 'set' | 'delete';
 
 const values = new Map<string, unknown>();
 const connections = new Map<string, FakeConnectionState>();
 const listingFailures: Error[] = [];
-const kvFailures = new Map<string, Error>();
+const keyValueFailures = new Map<string, Error>();
 const connectionReads: string[] = [];
 
 const failIfBrokenOrThrow = ({
   operation,
   key,
 }: {
-  operation: KvOperation;
+  operation: KeyValueOperation;
   key: string;
 }) => {
-  const failure = kvFailures.get(`${operation} ${key}`);
+  const failure = keyValueFailures.get(`${operation} ${key}`);
 
   if (isDefined(failure)) {
     throw failure;
@@ -37,7 +37,7 @@ export const fakeLogicFunctionSdk = {
     connectionReads.length = 0;
     connections.clear();
     listingFailures.length = 0;
-    kvFailures.clear();
+    keyValueFailures.clear();
   },
   setConnection: ({ id, accessToken }: { id: string; accessToken: string }) => {
     connections.set(id, { status: 'connected', accessToken });
@@ -60,11 +60,11 @@ export const fakeLogicFunctionSdk = {
     key,
     error,
   }: {
-    operation: KvOperation;
+    operation: KeyValueOperation;
     key: string;
     error: Error;
   }) => {
-    kvFailures.set(`${operation} ${key}`, error);
+    keyValueFailures.set(`${operation} ${key}`, error);
   },
   module: {
     kv: {
