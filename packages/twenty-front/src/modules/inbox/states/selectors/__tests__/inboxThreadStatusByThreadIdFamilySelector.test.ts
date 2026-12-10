@@ -7,7 +7,13 @@ import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 const LAST_ACTIVITY_AT = '2026-10-01T10:00:00.000Z';
 const CHANNEL_ARCHIVED_AT = '2026-10-02T10:00:00.000Z';
 
-const buildThread = (id: string, channelId: string | null) => ({
+const buildThread = ({
+  id,
+  channelId,
+}: {
+  id: string;
+  channelId: string | null;
+}) => ({
   __typename: 'AgentChatThread' as const,
   id,
   title: id,
@@ -25,8 +31,8 @@ describe('inboxThreadStatusByThreadIdFamilySelector', () => {
     const store = createStore();
 
     setInboxThreadList(store, [
-      buildThread('channel-thread', 'channel'),
-      buildThread('personal-thread', null),
+      buildThread({ id: 'channel-thread', channelId: 'channel' }),
+      buildThread({ id: 'personal-thread', channelId: null }),
     ]);
     store.set(aiChatThreadParticipantsState.atom, {
       isLoaded: true,
