@@ -1,5 +1,4 @@
 import { usePageLayoutContentContext } from '@/page-layout/contexts/PageLayoutContentContext';
-import { isWidgetHighlightedByDashboardDateFilterComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/isWidgetHighlightedByDashboardDateFilterComponentFamilySelector';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { PageLayoutWidgetForbiddenDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetForbiddenDisplay';
@@ -13,7 +12,6 @@ import { isViewportFillingWidget } from '@/page-layout/widgets/utils/isViewportF
 import { WidgetCard } from '@/page-layout/widgets/widget-card/components/WidgetCard';
 import { WidgetCardContent } from '@/page-layout/widgets/widget-card/components/WidgetCardContent';
 import { PageLayoutWidgetCardHeader } from '@/page-layout/widgets/widget-card/components/PageLayoutWidgetCardHeader';
-import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import { styled } from '@linaria/react';
 import { Trans } from '@lingui/react/macro';
 import { type MouseEvent } from 'react';
@@ -38,6 +36,7 @@ type WidgetCardShellProps = {
   variant: WidgetCardVariant;
   isEditable: boolean;
   isEditing: boolean;
+  isHighlighted?: boolean;
   isDragging: boolean;
   isResizing: boolean;
   showHeader: boolean;
@@ -55,6 +54,7 @@ export const WidgetCardShell = ({
   variant,
   isEditable,
   isEditing,
+  isHighlighted,
   isDragging,
   isResizing,
   showHeader,
@@ -69,12 +69,6 @@ export const WidgetCardShell = ({
   const theme = useTheme();
   const { layoutMode, presentation } = usePageLayoutContentContext();
   const { currentPageLayout } = useCurrentPageLayoutOrThrow();
-
-  const isHighlightedByDashboardDateFilter =
-    useAtomComponentFamilySelectorValue(
-      isWidgetHighlightedByDashboardDateFilterComponentFamilySelector,
-      widget.id,
-    );
 
   const isVerticalList = layoutMode === PageLayoutTabLayoutMode.VERTICAL_LIST;
   const isFixedHeightIframe =
@@ -102,7 +96,7 @@ export const WidgetCardShell = ({
         isEditable={isEditable}
         onClick={onClick}
         isEditing={isEditing}
-        isHighlighted={isEditable && isHighlightedByDashboardDateFilter}
+        isHighlighted={isHighlighted}
         isDragging={isDragging}
         isResizing={isResizing}
         onMouseEnter={onMouseEnter}
