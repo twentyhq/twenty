@@ -17,7 +17,7 @@
   font-weight: var(--t-font-weight-regular);
   gap: var(--t-spacing-2);
   inline-size: 100%;
-  min-block-size: 32px;
+  min-block-size: var(--t-spacing-8);
   padding-block: 0;
   padding-inline: var(--t-spacing-1);
   position: relative;
