@@ -38,26 +38,22 @@ export const buildReasoningProviderOptions = (
     effort !== 'none';
 
   switch (model.sdkPackage) {
-    case AI_SDK_ANTHROPIC:
+    case AI_SDK_ANTHROPIC: {
       if (!thinksAdaptively && !isDefined(effort)) {
         return {};
       }
 
+      const thinking = includesReasoningSummary
+        ? { type: 'adaptive', display: 'summarized' }
+        : { type: 'adaptive' };
+
       return {
         anthropic: {
-          ...(thinksAdaptively
-            ? {
-                thinking: {
-                  type: 'adaptive',
-                  ...(includesReasoningSummary
-                    ? { display: 'summarized' }
-                    : {}),
-                },
-              }
-            : {}),
+          ...(thinksAdaptively ? { thinking } : {}),
           ...(isDefined(effort) ? { effort } : {}),
         },
       };
+    }
     case AI_SDK_BEDROCK:
       if (!thinksAdaptively) {
         return {};
