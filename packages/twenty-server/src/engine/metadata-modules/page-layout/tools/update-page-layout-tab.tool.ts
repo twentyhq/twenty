@@ -1,7 +1,14 @@
+import { t } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
-import { isDefined } from 'twenty-shared/utils';
+import { getPageLayoutTabPlacement, isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
+import {
+  PageLayoutTabException,
+  PageLayoutTabExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -48,20 +55,16 @@ export class UpdatePageLayoutTabTool extends BaseTool<
 > {
   readonly inputSchema = updatePageLayoutTabSchema;
 
-  constructor(private readonly pageLayoutTabService: PageLayoutTabService) {
+  constructor(
+    private readonly pageLayoutTabService: PageLayoutTabService,
+    private readonly pageLayoutService: PageLayoutService,
+    private readonly cacheLockService: CacheLockService,
+  ) {
     super();
   }
 
-  async execute({
-    input: { id, move, ...updateData },
-    context: { workspaceId },
-  }: ToolExecuteArgs<typeof updatePageLayoutTabSchema>) {
-    const tab = await this.pageLayoutTabService.update({
-      id,
-      updateData,
-      move,
-      workspaceId,
-    });
+  async execute(args: ToolExecuteArgs<typeof updatePageLayoutTabSchema>) {
+    const tab = await this.updateTab(args);
 
     return {
       success: true,
@@ -73,5 +76,51 @@ export class UpdatePageLayoutTabTool extends BaseTool<
         position: tab.position,
       },
     };
+  }
+
+  private async updateTab({
+    input: { id, move, ...updateData },
+    context: { workspaceId },
+  }: ToolExecuteArgs<typeof updatePageLayoutTabSchema>) {
+    if (!isDefined(move)) {
+      return this.pageLayoutTabService.update({ id, workspaceId, updateData });
+    }
+
+    const tab = await this.pageLayoutTabService.findByIdOrThrow({
+      workspaceId,
+      id,
+    });
+    return this.cacheLockService.withLock(async () => {
+      const pageLayout = await this.pageLayoutService.findByIdOrThrow({
+        id: tab.pageLayoutId,
+        workspaceId,
+      });
+      const placement = getPageLayoutTabPlacement({
+        pageLayout,
+        tabId: tab.id,
+      });
+      const neighbor = placement?.[move];
+
+      if (
+        !isDefined(placement) ||
+        !isDefined(neighbor) ||
+        placement.tab.position === neighbor.position
+      ) {
+        throw new PageLayoutTabException(
+          t`This tab cannot move in that direction from its current position.`,
+          PageLayoutTabExceptionCode.INVALID_PAGE_LAYOUT_TAB_DATA,
+        );
+      }
+
+      return this.pageLayoutTabService.update({
+        workspaceId,
+        id,
+        updateData: { ...updateData, position: neighbor.position },
+        adjacentTabPosition: {
+          id: neighbor.id,
+          position: placement.tab.position,
+        },
+      });
+    }, `page-layout-tab-positions:${workspaceId}:${tab.pageLayoutId}`);
   }
 }

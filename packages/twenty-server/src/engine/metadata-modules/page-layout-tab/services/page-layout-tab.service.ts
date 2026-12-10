@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
-import { t } from '@lingui/core/macro';
-import { getPageLayoutTabPlacement, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
-import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
-import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
@@ -40,8 +37,6 @@ export class PageLayoutTabService {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly dashboardSyncService: DashboardSyncService,
-    private readonly cacheLockService: CacheLockService,
-    private readonly pageLayoutService: PageLayoutService,
   ) {}
 
   async findByPageLayoutId({
@@ -204,66 +199,24 @@ export class PageLayoutTabService {
     id,
     workspaceId,
     updateData,
-    move,
+    adjacentTabPosition,
   }: {
     id: string;
     workspaceId: string;
     updateData: UpdatePageLayoutTabInput;
-    move?: 'left' | 'right';
+    adjacentTabPosition?: { id: string; position: number };
   }): Promise<Omit<PageLayoutTabDTO, 'widgets'>> {
-    if (!isDefined(move)) {
-      return this.saveTabUpdates({
-        workspaceId,
-        updates: [{ id, update: updateData }],
+    const updates: UpdatePageLayoutTabInputWithId[] = [
+      { id, update: updateData },
+    ];
+
+    if (isDefined(adjacentTabPosition)) {
+      updates.push({
+        id: adjacentTabPosition.id,
+        update: { position: adjacentTabPosition.position },
       });
     }
 
-    const tab = await this.findByIdOrThrow({ workspaceId, id });
-    return this.cacheLockService.withLock(async () => {
-      const pageLayout = await this.pageLayoutService.findByIdOrThrow({
-        id: tab.pageLayoutId,
-        workspaceId,
-      });
-      const placement = getPageLayoutTabPlacement({
-        pageLayout,
-        tabId: tab.id,
-      });
-      const neighbor = placement?.[move];
-
-      if (
-        !isDefined(placement) ||
-        !isDefined(neighbor) ||
-        placement.tab.position === neighbor.position
-      ) {
-        throw new PageLayoutTabException(
-          t`This tab cannot move in that direction from its current position.`,
-          PageLayoutTabExceptionCode.INVALID_PAGE_LAYOUT_TAB_DATA,
-        );
-      }
-
-      return this.saveTabUpdates({
-        workspaceId,
-        updates: [
-          {
-            id: tab.id,
-            update: { ...updateData, position: neighbor.position },
-          },
-          { id: neighbor.id, update: { position: placement.tab.position } },
-        ],
-      });
-    }, `page-layout-tab-positions:${workspaceId}:${tab.pageLayoutId}`);
-  }
-
-  private async saveTabUpdates({
-    workspaceId,
-    updates,
-  }: {
-    workspaceId: string;
-    updates: [
-      UpdatePageLayoutTabInputWithId,
-      ...UpdatePageLayoutTabInputWithId[],
-    ];
-  }): Promise<Omit<PageLayoutTabDTO, 'widgets'>> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
@@ -321,7 +274,7 @@ export class PageLayoutTabService {
       );
 
     const updatedTab = findFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityId: updates[0].id,
+      flatEntityId: id,
       flatEntityMaps: recomputedFlatPageLayoutTabMaps,
     });
 
