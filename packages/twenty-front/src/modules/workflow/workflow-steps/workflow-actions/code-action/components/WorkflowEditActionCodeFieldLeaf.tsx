@@ -133,7 +133,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
     return (
       <WorkflowEditActionCodeFieldConnectionSelect
         label={label}
-        inputValue={inputValue}
+        inputValue={isString(inputValue) ? inputValue : undefined}
         applicationId={applicationId}
         readonly={readonly}
         onChange={onChange}
