@@ -9,7 +9,7 @@ import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
-import { WORKSPACE_MEMBER_SETTINGS_UPDATE_ALLOWED_FIELD_NAMES } from 'src/engine/core-modules/user/constants/workspace-member-settings-update-allowed-field-names.constant';
+import { WORKSPACE_MEMBER_SETTINGS_UPDATE_ALLOWED_FIELD_NAMES } from 'src/engine/core-modules/user/utils/assert-workspace-member-update-non-custom-fields.util';
 
 const WORKSPACE_MEMBER_STANDARD_FIELD_NAMES = new Set<string>([
   ...Object.keys(RESERVED_SYSTEM_FIELD_TYPE_BY_NAME),
