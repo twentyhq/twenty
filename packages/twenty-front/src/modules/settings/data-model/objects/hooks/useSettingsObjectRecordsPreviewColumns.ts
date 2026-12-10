@@ -10,7 +10,10 @@ import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromV
 const PREVIEW_COLUMN_COUNT = 3;
 
 export const useSettingsObjectRecordsPreviewColumns = (
-  objectMetadataItem: EnrichedObjectMetadataItem,
+  objectMetadataItem: Pick<
+    EnrichedObjectMetadataItem,
+    'id' | 'nameSingular' | 'fields'
+  >,
 ) => {
   const { labelIdentifierFieldMetadataItem } =
     useLabelIdentifierFieldMetadataItem({
