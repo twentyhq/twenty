@@ -1,8 +1,8 @@
-import { OAUTH_REDIRECT_URI_ALLOWED_CUSTOM_SCHEMES } from 'twenty-shared/constants';
-
-import { isLoopbackHostname } from 'src/engine/core-modules/auth/utils/is-loopback-hostname.util';
+import { isLoopbackHostname } from '@/utils/url/isLoopbackHostname';
 
 // RFC 6749 redirect URI validation: must be absolute, HTTPS (except localhost), no fragments
+const ALLOWED_CUSTOM_SCHEMES = ['cursor:', 'vscode:', 'code:'];
+
 export const validateRedirectUri = (
   uri: string,
 ): { valid: true; parsed: URL } | { valid: false; reason: string } => {
@@ -16,8 +16,9 @@ export const validateRedirectUri = (
 
   const isLoopbackHttp =
     parsed.protocol === 'http:' && isLoopbackHostname(parsed.hostname);
-  const isAllowedCustomScheme =
-    OAUTH_REDIRECT_URI_ALLOWED_CUSTOM_SCHEMES.includes(parsed.protocol);
+  const isAllowedCustomScheme = ALLOWED_CUSTOM_SCHEMES.includes(
+    parsed.protocol,
+  );
 
   if (
     parsed.protocol !== 'https:' &&

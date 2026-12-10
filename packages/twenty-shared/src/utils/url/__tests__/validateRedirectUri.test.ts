@@ -1,4 +1,4 @@
-import { validateRedirectUri } from 'src/engine/core-modules/auth/utils/validate-redirect-uri.util';
+import { validateRedirectUri } from '@/utils/url/validateRedirectUri';
 
 describe('validateRedirectUri', () => {
   it('should accept a valid HTTPS URI', () => {

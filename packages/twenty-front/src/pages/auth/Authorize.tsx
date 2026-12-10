@@ -11,14 +11,17 @@ import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActio
 import { AuthorizeClientIdentityNotice } from '@/applications/components/AuthorizeClientIdentityNotice';
 import { OAUTH_SCOPE_LABELS } from '@/applications/constants/OAuthScopeLabels';
 import { getKnownOAuthClientLogoUrl } from '@/applications/utils/getKnownOAuthClientLogoUrl';
-import { isAllowedOAuthRedirectUrl } from '@/applications/utils/isAllowedOAuthRedirectUrl';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useRedirect } from '@/domain-manager/hooks/useRedirect';
 import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { getUrlSafely, isDefined } from 'twenty-shared/utils';
+import {
+  getUrlSafely,
+  isDefined,
+  validateRedirectUri,
+} from 'twenty-shared/utils';
 import {
   type IconComponent,
   IconDatabase,
@@ -234,7 +237,7 @@ export const Authorize = () => {
             responseData.authorizeApp.redirectUrl,
           );
 
-          if (!isAllowedOAuthRedirectUrl(redirectUrlWithTheme)) {
+          if (!validateRedirectUri(redirectUrlWithTheme).valid) {
             setIsAuthorizing(false);
             setAuthorizeError(t`Authorization failed. Please try again.`);
 
