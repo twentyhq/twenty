@@ -12,6 +12,7 @@ describe('parseInternalTargets', () => {
     },
     { input: 'minio_storage:9000', expected: ['minio_storage:9000'] },
     { input: '[fd00::1]:3000', expected: ['fd00::1:3000'] },
+    { input: '[FD00:0:0:0:0:0:0:1]:3000', expected: ['fd00::1:3000'] },
   ])('parses $input', ({ input, expected }) => {
     expect(parseInternalTargets(input)).toEqual(expected);
   });

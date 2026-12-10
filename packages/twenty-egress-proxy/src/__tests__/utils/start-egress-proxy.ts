@@ -12,6 +12,7 @@ import { onTestFinished } from 'vitest';
 import { createEgressProxyServer } from '../../create-egress-proxy-server';
 import { type EgressProxyOptions } from '../../open-egress-tunnel';
 import { type EgressProxyLogEvent } from '../../types/egress-proxy-log-event.type';
+import { formatInternalTarget } from '../../utils/format-internal-target';
 import { listenOnRandomPort } from './listen-on-random-port';
 
 export const ALLOWED_HOST = 'api.example.test';
@@ -134,7 +135,9 @@ export const startEgressProxy = async ({
     idleTimeoutMs,
     lookupAddresses,
     isAllowedAddress,
-    internalTargets: internalHosts.map((host) => `${host}:${upstreamPort}`),
+    internalTargets: internalHosts.map((hostname) =>
+      formatInternalTarget({ hostname, port: upstreamPort }),
+    ),
     maxConnections,
     maxTunnelsPerWorkspace,
     log: (logEvent) => logEvents.push(logEvent),

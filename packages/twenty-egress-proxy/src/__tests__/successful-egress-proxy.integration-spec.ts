@@ -140,6 +140,26 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
     expect(statusCode).toBe(204);
   });
 
+  it('forwards plain HTTP to an internal target listed with its IPv6 address written out in full', async () => {
+    const { sendPlainHttpRequest, signToken, upstreamPort } =
+      await startEgressProxy({
+        internalHosts: ['fd00:0:0:0:0:0:0:1'],
+        isAllowedAddress: () => false,
+        lookupAddresses: async () => ['127.0.0.1'],
+        upstreamResponse: Buffer.from(
+          'HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n',
+        ),
+      });
+
+    const { statusCode } = await sendPlainHttpRequest({
+      host: '[fd00:0:0:0:0:0:0:1]',
+      port: upstreamPort,
+      token: await signToken({ allowedOutboundHosts: ['fd00::1'] }),
+    });
+
+    expect(statusCode).toBe(204);
+  });
+
   it('accepts a token carrying the longest host list an app can declare', async () => {
     const { sendConnect, signToken } = await startEgressProxy();
     const longHosts = Array.from(
