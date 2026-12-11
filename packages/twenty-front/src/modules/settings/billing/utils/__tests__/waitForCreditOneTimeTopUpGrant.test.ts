@@ -2,7 +2,13 @@ import { waitForCreditOneTimeTopUpGrant } from '@/settings/billing/utils/waitFor
 
 type FetchStep = number | undefined | Error;
 
-const runWait = async (steps: FetchStep[], maxAttempts = 3) => {
+const runWait = async ({
+  steps,
+  maxAttempts = 3,
+}: {
+  steps: FetchStep[];
+  maxAttempts?: number;
+}) => {
   let fetchCount = 0;
   let waitCount = 0;
 
@@ -30,7 +36,9 @@ const runWait = async (steps: FetchStep[], maxAttempts = 3) => {
 
 describe('waitForCreditOneTimeTopUpGrant', () => {
   it('should stop as soon as the granted total rises', async () => {
-    const { isGranted, fetchCount, waitCount } = await runWait([100, 110]);
+    const { isGranted, fetchCount, waitCount } = await runWait({
+      steps: [100, 110],
+    });
 
     expect(isGranted).toBe(true);
     expect(fetchCount).toBe(2);
@@ -38,18 +46,19 @@ describe('waitForCreditOneTimeTopUpGrant', () => {
   });
 
   it('should keep polling through failed or empty fetches', async () => {
-    const { isGranted, fetchCount } = await runWait([
-      new Error('network'),
-      undefined,
-      110,
-    ]);
+    const { isGranted, fetchCount } = await runWait({
+      steps: [new Error('network'), undefined, 110],
+    });
 
     expect(isGranted).toBe(true);
     expect(fetchCount).toBe(3);
   });
 
   it('should give up after the last attempt when the total never rises', async () => {
-    const { isGranted, fetchCount, waitCount } = await runWait([100], 4);
+    const { isGranted, fetchCount, waitCount } = await runWait({
+      steps: [100],
+      maxAttempts: 4,
+    });
 
     expect(isGranted).toBe(false);
     expect(fetchCount).toBe(4);

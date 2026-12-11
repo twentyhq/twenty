@@ -12,6 +12,7 @@ export const CURRENT_BILLING_SUBSCRIPTION_FRAGMENT = gql`
     cancelAt
     collectionMethod
     hasUserCredits
+    isCreditOneTimeTopUpAllowed
     phases {
       ...BillingSubscriptionSchedulePhaseFragment
     }

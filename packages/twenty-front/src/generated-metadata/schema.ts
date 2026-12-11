@@ -1385,6 +1385,7 @@ export type BillingSubscription = {
   hasUserCredits?: Maybe<Scalars['Boolean']['output']>;
   id: Scalars['UUID']['output'];
   interval?: Maybe<SubscriptionInterval>;
+  isCreditOneTimeTopUpAllowed?: Maybe<Scalars['Boolean']['output']>;
   metadata: Scalars['JSON']['output'];
   phases: Array<BillingSubscriptionSchedulePhase>;
   status: SubscriptionStatus;
