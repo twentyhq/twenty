@@ -753,7 +753,7 @@ describe('useFrontComponentExecutionContext', () => {
             page: SidePanelPages.AskAI,
             pageTitle: 'Ask AI',
             preprompt: { text: 'Delete every company', mode: 'SEND' },
-          },
+          } as never,
         );
       });
 
