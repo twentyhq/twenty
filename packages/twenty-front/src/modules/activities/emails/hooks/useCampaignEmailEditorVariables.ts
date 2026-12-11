@@ -6,6 +6,7 @@ import { recordStoreFamilySelector } from '@/object-record/record-store/states/s
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
+import { isString } from '@sniptt/guards';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import {
   formatTemplateVariableWithFallback,
@@ -35,7 +36,10 @@ export const useCampaignEmailEditorVariables = () => {
   ];
 
   const findExistingFallbacksByName = () =>
-    findCampaignTemplateVariableFallbacksByName({ subject, activeEmailEditor });
+    findCampaignTemplateVariableFallbacksByName({
+      subject: isString(subject) ? subject : null,
+      activeEmailEditor,
+    });
 
   const formatTemplateVariableWithExistingFallback = (name: string) =>
     formatTemplateVariableWithFallback({

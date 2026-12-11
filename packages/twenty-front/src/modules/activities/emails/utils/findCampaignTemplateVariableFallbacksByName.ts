@@ -1,10 +1,9 @@
-import { isString } from '@sniptt/guards';
 import { type JSONContent } from '@tiptap/react';
 
 import { findTemplateVariableFallbacksByName } from '@/advanced-text-editor/utils/findTemplateVariableFallbacksByName';
 
 type FindCampaignTemplateVariableFallbacksByNameArgs = {
-  subject: unknown;
+  subject: string | null;
   activeEmailEditor:
     | { mode: 'rich'; editor: { getJSON: () => JSONContent } }
     | { mode: 'html'; html: string }
@@ -17,7 +16,7 @@ export const findCampaignTemplateVariableFallbacksByName = ({
 }: FindCampaignTemplateVariableFallbacksByNameArgs): Map<string, string> =>
   findTemplateVariableFallbacksByName({
     rawContent: [
-      isString(subject) ? subject : '',
+      subject ?? '',
       activeEmailEditor?.mode === 'html' ? activeEmailEditor.html : '',
     ].join('\n'),
     editorContent:
