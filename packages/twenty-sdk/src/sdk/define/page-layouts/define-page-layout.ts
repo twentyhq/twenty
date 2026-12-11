@@ -22,10 +22,10 @@ export const definePageLayout: DefineEntity<PageLayoutConfig> = (config) => {
   }
 
   if (
-    isDefined(config.isFullWidth) &&
+    isDefined(config.width) &&
     config.type !== PageLayoutType.STANDALONE_PAGE
   ) {
-    errors.push('PageLayout isFullWidth is only supported on STANDALONE_PAGE');
+    errors.push('PageLayout width is only supported on STANDALONE_PAGE');
   }
 
   for (const tab of config.tabs ?? []) {

@@ -90,25 +90,25 @@ describe('definePageLayout', () => {
     );
   });
 
-  it('accepts isFullWidth on a standalone page', () => {
+  it('accepts width on a standalone page', () => {
     const result = definePageLayout({
       ...makePageLayoutConfig(),
       type: 'STANDALONE_PAGE',
-      isFullWidth: false,
+      width: 'NARROW',
     });
 
     expect(result.success).toBe(true);
   });
 
-  it('rejects isFullWidth on other page layout types', () => {
+  it('rejects width on other page layout types', () => {
     const result = definePageLayout({
       ...makePageLayoutConfig(),
-      isFullWidth: false,
+      width: 'NARROW',
     });
 
     expect(result.success).toBe(false);
     expect(result.errors).toContain(
-      'PageLayout isFullWidth is only supported on STANDALONE_PAGE',
+      'PageLayout width is only supported on STANDALONE_PAGE',
     );
   });
 });

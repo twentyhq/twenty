@@ -6232,7 +6232,6 @@ export type PageLayout = {
   filters: Array<PageLayoutFilter>;
   id: Scalars['UUID']['output'];
   isFirstTabPinned: Scalars['Boolean']['output'];
-  isFullWidth: Scalars['Boolean']['output'];
   isSystemSideEffect: Scalars['Boolean']['output'];
   name: Scalars['String']['output'];
   objectMetadataId?: Maybe<Scalars['UUID']['output']>;
@@ -6240,6 +6239,7 @@ export type PageLayout = {
   type: PageLayoutType;
   universalIdentifier: Scalars['UUID']['output'];
   updatedAt: Scalars['DateTime']['output'];
+  width: PageLayoutWidth;
 };
 
 export type PageLayoutFilter = {
@@ -6369,6 +6369,12 @@ export type PageLayoutWidgetVerticalListPosition = {
   index: Scalars['Int']['output'];
   layoutMode: PageLayoutTabLayoutMode;
 };
+
+export enum PageLayoutWidth {
+  FULL = 'FULL',
+  NARROW = 'NARROW',
+  WIDE = 'WIDE'
+}
 
 export type PathCommandMenuItemPayload = {
   __typename?: 'PathCommandMenuItemPayload';
