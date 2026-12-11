@@ -22,7 +22,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
   FILE_STORAGE_S3_CONNECTION_TIMEOUT_MS,
@@ -41,6 +41,7 @@ import {
   FileStorageExceptionCode,
 } from 'src/engine/core-modules/file-storage/interfaces/file-storage-exception';
 import { type ByteRange } from 'src/engine/core-modules/file-storage/types/byte-range.type';
+import { addS3ContentMd5Middleware } from 'src/engine/core-modules/file-storage/utils/add-s3-content-md5-middleware.util';
 import { buildAwsRequestHandlerOptions } from 'src/utils/aws-request-handler.util';
 import { propagateDestroyToSource } from 'src/utils/propagate-destroy-to-source.util';
 
@@ -83,6 +84,7 @@ export class S3Driver implements StorageDriver {
     });
 
     this.s3Client = new S3({ ...s3Options, region, endpoint, requestHandler });
+    addS3ContentMd5Middleware(this.s3Client);
 
     this.metadataClient = new S3({
       ...s3Options,
@@ -733,7 +735,17 @@ export class S3Driver implements StorageDriver {
 
     const deleteObjectCommand = new DeleteObjectsCommand(deleteParams);
 
-    await this.s3Client.send(deleteObjectCommand);
+    const { Errors: deleteErrors } =
+      await this.s3Client.send(deleteObjectCommand);
+
+    // DeleteObjects reports per-key failures in a 200 response.
+    if (isNonEmptyArray(deleteErrors)) {
+      const [firstError] = deleteErrors;
+
+      throw new Error(
+        `Failed to delete ${deleteErrors.length} object(s) in ${folderPath}: ${firstError.Code} ${firstError.Message} (${firstError.Key})`,
+      );
+    }
 
     if (listedObjects.IsTruncated) {
       await this.emptyS3Directory(folderPath);

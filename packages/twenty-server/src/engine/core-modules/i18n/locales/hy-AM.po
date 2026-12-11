@@ -37,6 +37,11 @@ msgstr "\"{0}\"-ը համակցված դաշտ չէ — հեռացրեք ենթ�
 msgid "\"{0}\" is not a valid sub-field of \"{1}\"."
 msgstr "\"{0}\"-ը \"{1}\"-ի վավեր ենթադաշտ չէ։"
 
+#. js-lingui-id: e5zKcy
+#: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
+msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
+msgstr "\"{blockedFieldName}\"-ը չի կարող թարմացվել աշխատանքային տարածքի անդամի համար։"
+
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts
 msgid "\"{fieldName}\" received an invalid value."
@@ -292,8 +297,7 @@ msgid "A database event trigger in this application is invalid."
 msgstr "Այս հավելվածում տվյալների բազայի իրադարձության գործարկիչն անվավեր է."
 
 #. js-lingui-id: ePuBKW
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A date filter cannot have a source field"
 msgstr "Ամսաթվի զտիչը չի կարող ունենալ սկզբնաղբյուրի դաշտ"
 
@@ -332,6 +336,11 @@ msgstr "Զտիչի կապումը չի կարող տեղափոխվել այլ զ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Զտիչը չի կարող տեղափոխվել էջի այլ դասավորություն"
+
+#. js-lingui-id: EEGOlW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's type cannot be changed"
+msgstr "Ֆիլտրի տեսակը չի կարող փոխվել"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -660,6 +669,16 @@ msgstr "Այդ պիտակով դեր արդեն գոյություն ունի։"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
 msgstr "Գաղտնի փոփոխականը չի կարող ունենալ կանխադրված արժեք։"
+
+#. js-lingui-id: WxWrf2
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter requires an active source field"
+msgstr "Ընտրության ֆիլտրը պահանջում է ակտիվ աղբյուրի դաշտ"
+
+#. js-lingui-id: fIzvau
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter source field must be a select or multi-select field"
+msgstr "Ընտրության ֆիլտրի աղբյուրի դաշտը պետք է լինի ընտրության կամ բազմակի ընտրության դաշտ"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1071,6 +1090,11 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Add Block"
 msgstr "Ավելացնել բլոկ"
 
+#. js-lingui-id: h82HzE
+#: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
+msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
+msgstr "CARD ռեժիմում ավելացրեք կապի դաշտը, ապա օգտագործեք update_page_layout_widget՝ այն TABLE-ի փոխարկելու համար։"
+
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -1378,11 +1402,6 @@ msgstr "Աշխատանքային տարածքի անդամին վերագրվա�
 msgctxt "fieldMetadata.description"
 msgid "AI chat threads owned by the workspace member"
 msgstr "Աշխատանքային տարածքի անդամին պատկանող AI զրույցի թեմաներ"
-
-#. js-lingui-id: 1ahMBt
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "AI component builder is disabled."
-msgstr "AI բաղադրիչների ստեղծիչն անջատված է։"
 
 #. js-lingui-id: eObJ3x
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -3561,6 +3580,23 @@ msgstr "Ընտրեք գծապատկեր կամ գրառումների աղյու
 msgid "Choose a date or date-time field."
 msgstr "Ընտրեք ամսաթվի կամ ամսաթվի և ժամի դաշտ։"
 
+#. js-lingui-id: nVYJ32
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose a select or multi-select field"
+msgstr "Ընտրեք ընտրության կամ բազմակի ընտրության դաշտ"
+
+#. js-lingui-id: 3aqje3
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a select or multi-select field."
+msgstr "Ընտրեք ընտրության կամ բազմակի ընտրության դաշտ։"
+
+#. js-lingui-id: ExPuWC
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
+msgid "Choose a shared Fields widget view on the record page object."
+msgstr "Ընտրեք համօգտագործվող Դաշտեր վիջեթի տեսք գրառման էջի օբյեկտում։"
+
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
@@ -3609,8 +3645,7 @@ msgid "Choose the app event that starts the workflow"
 msgstr "Ընտրեք հավելվածի այն իրադարձությունը, որը սկսում է աշխատանքային հոսքը"
 
 #. js-lingui-id: 3amuX+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the date field on each widget binding"
 msgstr "Ընտրեք ամսաթվի դաշտը յուրաքանչյուր վիջեթի կապման համար"
 
@@ -3638,6 +3673,11 @@ msgstr "Ընտրեք ֆիլտրման համար աշխատատարածքի ան
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the relation used by this timeline activity type"
 msgstr "Ընտրեք այս ժամանակագծի գործողության տեսակի կողմից օգտագործվող կապը"
+
+#. js-lingui-id: JMiOwv
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the select field the filter's options come from"
+msgstr "Ընտրեք այն ընտրության դաշտը, որտեղից գալիս են ֆիլտրի տարբերակները"
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -3756,6 +3796,11 @@ msgstr "Հրամանների մենյուի տարրը չի գտնվել"
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Command menu item not found."
 msgstr "Հրամանների մենյուի տարրը չի գտնվել։"
+
+#. js-lingui-id: gWH1l9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Command menu item rule cannot be read"
+msgstr "Հրամանների մենյուի տարրի կանոնը չի կարող կարդացվել"
 
 #. js-lingui-id: xO/lDZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -3906,12 +3951,12 @@ msgid "Conference Solution"
 msgstr "Վիդեոկոնֆերանսի լուծում"
 
 #. js-lingui-id: yU57/s
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget"
 msgstr "Դաշտերի վիջեթի համար պահանջվում է կոնֆիգուրացիա"
 
 #. js-lingui-id: tj1Qu0
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget \"{widgetTitle}\""
 msgstr "«{widgetTitle}» դաշտերի վիջեթի համար պահանջվում է կոնֆիգուրացիա"
 
@@ -6575,6 +6620,11 @@ msgstr "Դաշտ, որը օգտագործվում է ամբողջական տեք
 msgid "Field value is required"
 msgstr "Դաշտի արժեքը պարտադիր է"
 
+#. js-lingui-id: yy0EP5
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
+msgid "Field widgets require a record page for the selected object."
+msgstr "Դաշտի վիջեթները ընտրված օբյեկտի համար պահանջում են գրառման էջ։"
+
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
 msgid "FieldMetadataId is required to create a view field."
@@ -6634,6 +6684,12 @@ msgstr "Դաշտերի վիջեթը չունի կապակցված տեսք"
 #: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 msgid "Fields widget not found"
 msgstr "Դաշտերի վիջեթը չի գտնվել"
+
+#. js-lingui-id: Qwtik8
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+msgid "Fields widgets require a record page for the selected object."
+msgstr "Դաշտերի վիջեթները ընտրված օբյեկտի համար պահանջում են գրառման էջ։"
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
@@ -6744,6 +6800,12 @@ msgctxt "fieldMetadata.description"
 msgid "Files attached to the message"
 msgstr "Հաղորդագրությանը կցված ֆայլեր"
 
+#. js-lingui-id: QpuAxj
+#: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
+#: src/engine/core-modules/file/files-field/services/files-field.service.ts
+msgid "Files cannot be uploaded to this field."
+msgstr "Ֆայլերը չեն կարող վերբեռնվել այս դաշտում։"
+
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
 msgid "Files field is not supported for unique fields"
@@ -6767,6 +6829,7 @@ msgid "Filter on \"{0}\" uses option(s) {invalidValuesText} that do not exist. A
 msgstr "\"{0}\" դաշտի վրա կիրառված ֆիլտրն օգտագործում է {invalidValuesText} տարբերակ(ներ), որոնք գոյություն չունեն։ Թույլատրելի արժեքներ՝ {allowedValuesText}։"
 
 #. js-lingui-id: MkIaen
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr "Այս դաշտի տիպի համար ֆիլտրի օպերանդը չի աջակցվում"
@@ -6881,11 +6944,6 @@ msgstr "Նախկին անդամ"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
 msgstr "{fieldName} բանաձևի դաշտը չի կարող հաշվարկվել ընթերցման ժամանակ, քանի դեռ ինդեքսավորված է՝ {indexNamesText}"
-
-#. js-lingui-id: Ngac6o
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "Այս աշխատանքային տարածքում բանաձևի դաշտերն ակտիվացված չեն"
 
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7693,18 +7751,23 @@ msgstr "Դասակարգման հարցումն անվավեր է։"
 msgid "Invalid command menu item input."
 msgstr "Հրամանների մենյուի տարրի մուտքագրումը սխալ է։"
 
+#. js-lingui-id: +HUkpT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Invalid command menu item rule: {untranslatedErrorMessage}"
+msgstr "Հրամանների մենյուի տարրի անվավեր կանոն՝ {untranslatedErrorMessage}"
+
 #. js-lingui-id: 5OY08H
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Invalid component draft input."
 msgstr "Բաղադրիչի սևագրի մուտքային տվյալները անվավեր են։"
 
 #. js-lingui-id: wJMQQx
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget"
 msgstr "Սխալ կոնֆիգուրացիայի տիպ դաշտերի վիջեթի համար"
 
 #. js-lingui-id: luyinP
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget \"{widgetTitle}\". Expected FIELDS, got {actualString}"
 msgstr "«{widgetTitle}» դաշտերի վիջեթի համար կոնֆիգուրացիայի տիպը սխալ է։ Սպասվում էր FIELDS, ստացվել է {actualString}"
 
@@ -8116,12 +8179,12 @@ msgid "Invalid navigation menu item input."
 msgstr "Նավիգացիոն մենյուի տարրի մուտքագրումը սխալ է։"
 
 #. js-lingui-id: pQNAUc
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget"
 msgstr "Անվավեր newFieldDefaultVisibility դաշտերի վիջեթի համար"
 
 #. js-lingui-id: 1FhQYt
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget \"{widgetTitle}\". Expected a boolean"
 msgstr "Անվավեր newFieldDefaultVisibility դաշտերի \"{widgetTitle}\" վիջեթի համար։ Սպասվում է բուլյան արժեք"
 
@@ -8514,16 +8577,6 @@ msgstr "Ստուգման կոդը անվավեր է։"
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication-exception.filter.ts
 msgid "Invalid verification code. Please try again."
 msgstr "Անվավեր հաստատման կոդ։ Խնդրում ենք փորձել կրկին։"
-
-#. js-lingui-id: UV7Pll
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget"
-msgstr "Անվավեր viewUniversalIdentifier դաշտերի վիջեթի համար"
-
-#. js-lingui-id: Bj1WZ+
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expected a valid UUID"
-msgstr "Անվավեր viewUniversalIdentifier դաշտերի վիջեթի համար \"{widgetTitle}\"։ Սպասվում է վավեր UUID"
 
 #. js-lingui-id: PwvY87
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
@@ -11116,6 +11169,11 @@ msgstr "\"{operand}\" օպերանդը չի աջակցվում կապի դաշտ
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "Օպերանդը \"{operand}\" չի աջակցվում \"{filterType}\" դաշտի տիպի համար։ Աջակցվող օպերանդներն են՝ {0}։"
 
+#. js-lingui-id: Sq5/Pl
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
+msgstr "\"{operand}\" օպերանդը չի աջակցվում էջի դասավորության ընտրության ֆիլտրերի համար։ Աջակցվող օպերանդներն են՝ IS, IS_NOT։"
+
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" requires a value, an empty predicate would remove the row restriction entirely"
@@ -11464,6 +11522,11 @@ msgstr "Էջի դասավորության զտիչը չի գտնվել։"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "Էջի դասավորության զտիչի էջի դասավորությունը ստեղծումից հետո չի կարող փոխվել"
+
+#. js-lingui-id: /fVFyn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter type cannot be changed after creation"
+msgstr "Էջի դասավորության ֆիլտրի տեսակը ստեղծումից հետո չի կարող փոխվել"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -12856,12 +12919,12 @@ msgid "Relations"
 msgstr "Կապեր"
 
 #. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Relative dates are not supported on dashboard filters"
 msgstr "Հարաբերական ամսաթվերը չեն աջակցվում վահանակի զտիչներում"
 
 #. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Relative dates are not supported on page layout filters."
 msgstr "Հարաբերական ամսաթվերը չեն աջակցվում էջի դասավորության զտիչներում։"
 
@@ -18478,6 +18541,7 @@ msgid "View not found after upsert"
 msgstr "Upsert-ից հետո տեսքը չի գտնվել"
 
 #. js-lingui-id: RAcTQ1
+#: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "View not found for widget"
 msgstr "Վիջեթի համար տեսքը չի գտնվել"
@@ -18958,11 +19022,6 @@ msgstr "Ով է ստանում մուտքը"
 msgctxt "fieldMetadata.description"
 msgid "Why the access was granted"
 msgstr "Ինչու է մուտքը տրամադրվել"
-
-#. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
-msgid "Widget configuration is required."
-msgstr "Վիջեթի կազմաձևումը պարտադիր է։"
 
 #. js-lingui-id: OHlJ1X
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts

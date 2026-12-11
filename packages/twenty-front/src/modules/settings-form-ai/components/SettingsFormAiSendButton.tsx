@@ -1,6 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { IconButton } from 'twenty-ui/components/input';
-import { IconArrowUp, IconPlayerStop } from 'twenty-ui/icon';
+import { IconArrowUp } from 'twenty-ui/icon';
+
+import { SettingsFormAiStopButton } from '@/settings-form-ai/components/SettingsFormAiStopButton';
 
 type SettingsFormAiSendButtonProps = {
   isRunning: boolean;
@@ -16,19 +18,7 @@ export const SettingsFormAiSendButton = ({
   const { t } = useLingui();
 
   if (isRunning) {
-    return (
-      <IconButton
-        variant="solid"
-        color="accent"
-        shape="round"
-        size="sm"
-        aria-label={t`Stop response`}
-        aria-busy
-        onClick={onStop}
-      >
-        <IconPlayerStop />
-      </IconButton>
-    );
+    return <SettingsFormAiStopButton onStop={onStop} />;
   }
 
   return (

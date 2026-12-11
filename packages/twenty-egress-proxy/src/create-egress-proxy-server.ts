@@ -1,5 +1,6 @@
 import { createServer, type Server } from 'node:http';
 
+import { forwardEgressRequest } from './forward-egress-request';
 import {
   type EgressProxyOptions,
   openEgressTunnel,
@@ -29,14 +30,37 @@ export const createEgressProxyServer = ({
   const server = createServer(
     { maxHeaderSize: MAX_HEADER_SIZE_BYTES },
     (request, response) => {
-      if (request.url !== '/health') {
+      if (request.url === '/health') {
+        // Lets the load balancer send new connections to other replicas while this one is full or draining.
+        response
+          .writeHead(server.listening && !isPastSoftCap() ? 200 : 503)
+          .end();
+
+        return;
+      }
+
+      if (request.url?.startsWith('/') !== false) {
         response.writeHead(403).end();
 
         return;
       }
 
-      // Lets the load balancer send new connections to other replicas while this one is full.
-      response.writeHead(isPastSoftCap() ? 503 : 200).end();
+      forwardEgressRequest({
+        options,
+        workspaceTunnelLimiter,
+        isPastSoftCap,
+        request,
+        response,
+      }).catch(() => {
+        response.destroy();
+        options.log({
+          event: 'refused',
+          reason: 'internal-error',
+          target: null,
+          workspaceId: null,
+          logicFunctionId: null,
+        });
+      });
     },
   )
     .on('connection', (socket) => {

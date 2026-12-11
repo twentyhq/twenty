@@ -347,8 +347,10 @@ describe('Manifest sync - front component widgetAvailability', () => {
         'get_dashboard',
         'get_page_layout_widget',
         'list_dashboards',
+        'list_front_components',
         'list_record_page_layouts',
         'place_front_component',
+        'update_page_layout_tab',
         'update_page_layout_widget',
         'update_page_layout_widget_view',
       ]);
@@ -462,7 +464,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
         }),
       ).toMatchObject({
         success: false,
-        error: 'Widget configuration is required',
+        error: expect.stringContaining('at configuration'),
       });
       const { data } = await findPageLayoutWidgets({
         input: { pageLayoutTabId },

@@ -1,7 +1,6 @@
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable } from '@nestjs/common';
 
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
@@ -13,7 +12,6 @@ import { AGENT_CHAT_THREAD_ACTIVITY_COLUMNS } from 'src/engine/metadata-modules/
 import { AGENT_CHAT_THREAD_SNOOZE_END_JOB_RETRY_OPTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-job-retry-options.constant';
 import { AGENT_CHAT_THREAD_SNOOZE_END_RECHECK_MINIMUM_DELAY_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-snooze-end-recheck-minimum-delay-ms.constant';
 import { AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-has-unresolved-mention-predicate.constant';
-import { type AgentChatOpenThreadsSummaryDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-open-threads-summary.dto';
 import { type AgentChatThreadParticipantDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-thread-participant.dto';
 import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
 import { END_AGENT_CHAT_THREAD_SNOOZE_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-agent-chat-thread-snooze-job-name.constant';
@@ -42,11 +40,6 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
-import {
-  PermissionsException,
-  PermissionsExceptionCode,
-} from 'src/engine/permissions/permissions.exception';
-import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 type BuildParticipantWriteQuery = (args: {
   participantTable: string;
@@ -58,8 +51,6 @@ type BuildParticipantWriteQuery = (args: {
 const NEXT_PARTICIPANT_UPDATED_AT = `GREATEST(clock_timestamp(), participant."updatedAt" + interval '1 millisecond')`;
 
 const ALL_MENTIONS_RESOLVED_AT = `GREATEST(participant."mentionsResolvedAt", participant."lastMentionedAt")`;
-
-const IS_IN_INBOX = `(participant."isSubscribed" AND (participant."archivedAt" IS NULL OR thread."lastActivityAt" > participant."archivedAt"))`;
 
 const PARTICIPANT_LOCK_QUERY =
   'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))';
@@ -181,19 +172,6 @@ const buildOwnerShareExpression = ({
   )`;
 };
 
-const EMPTY_OPEN_THREADS_SUMMARY: AgentChatOpenThreadsSummaryDTO = {
-  openThreadCount: 0,
-  unreadOpenThreadCount: 0,
-  needsInputThreadCount: 0,
-  mentionThreadCount: 0,
-  assignedToMeThreadCount: 0,
-  assignedThreadCount: 0,
-  unassignedThreadCount: 0,
-  hasUnreadOpenThread: false,
-  hasUnreadMentionThread: false,
-  hasUnreadAssignedThread: false,
-};
-
 const PARTICIPANT_COLUMNS = AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES.map(
   (columnName) => `"${columnName}"`,
 ).join(', ');
@@ -210,7 +188,6 @@ export class AgentChatThreadParticipantService {
     private readonly participantEventService: AgentChatThreadParticipantEventService,
     @InjectMessageQueue(MessageQueue.delayedJobsQueue)
     private readonly delayedJobsQueueService: MessageQueueService,
-    private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly threadAccessService: AgentChatThreadAccessService,
     private readonly storageService: AgentHistoryWorkspaceStorageService,
   ) {}
@@ -577,93 +554,6 @@ export class AgentChatThreadParticipantService {
     );
 
     return memberCount;
-  }
-
-  // Over the chats the member can open and follows, the way the inbox lists
-  // them
-  async findOpenThreadsSummary({
-    workspaceId,
-    workspaceMemberId,
-  }: Omit<
-    AgentChatThreadAccessArgs,
-    'threadId'
-  >): Promise<AgentChatOpenThreadsSummaryDTO> {
-    await this.sharingService.assertHasMentionResolutionOrThrow(workspaceId);
-
-    const authContext = await this.sharingService.getAuthContextOrThrow({
-      workspaceId,
-      workspaceMemberId,
-    });
-
-    const { table } = this.storageService.getContext(workspaceId);
-
-    const [summary] = await this.workspaceOrmManager
-      .executeInWorkspaceContext(async () => {
-        const repository =
-          this.workspaceOrmManager.getRepository('inboxThread');
-        const readableThreads = await repository
-          .createQueryBuilder('thread')
-          .select([])
-          .addSelect('"thread"."id"', 'id')
-          .addSelect('"thread"."lastActivityAt"', 'lastActivityAt')
-          .addSelect('"thread"."assigneeId"', 'assigneeId')
-          .addSelect(
-            '"thread"."pendingQuestionMessageId"',
-            'pendingQuestionMessageId',
-          )
-          .addSelect('"thread"."conversationType"', 'conversationType')
-          .applyRowLevelPermissions();
-
-        return repository.executeRaw<
-          Pick<
-            AgentChatOpenThreadsSummaryDTO,
-            keyof AgentChatOpenThreadsSummaryDTO
-          >
-        >(
-          `WITH open_thread AS (
-             SELECT thread."assigneeId", thread."pendingQuestionMessageId", thread."conversationType", ${AGENT_CHAT_HAS_UNRESOLVED_MENTION_PREDICATE} AS "hasUnresolvedMention",
-               thread."lastActivityAt" IS NOT NULL
-                 AND (participant."lastReadAt" IS NULL OR thread."lastActivityAt" > participant."lastReadAt") AS "isUnread"
-             FROM (${readableThreads.getQuery()}) thread
-             JOIN ${table('agentChatThreadParticipant')} participant
-               ON participant."threadId" = thread.id AND participant."workspaceMemberId" = :summaryWorkspaceMemberId
-             WHERE ${IS_IN_INBOX}
-           ),
-           triage_thread AS (
-             SELECT * FROM open_thread
-             WHERE "conversationType" <> '${AgentChatThreadConversationType.DIRECT_MESSAGE}'
-           )
-           SELECT
-             COUNT(*)::int AS "openThreadCount",
-             (SELECT COUNT(*) FROM open_thread WHERE "isUnread")::int AS "unreadOpenThreadCount",
-             COUNT("pendingQuestionMessageId")::int AS "needsInputThreadCount",
-             COUNT(*) FILTER (WHERE "hasUnresolvedMention")::int AS "mentionThreadCount",
-             COUNT(*) FILTER (WHERE "assigneeId" = :summaryWorkspaceMemberId)::int AS "assignedToMeThreadCount",
-             COUNT("assigneeId")::int AS "assignedThreadCount",
-             COUNT(*) FILTER (WHERE "assigneeId" IS NULL)::int AS "unassignedThreadCount",
-             COALESCE(BOOL_OR("isUnread"), false) AS "hasUnreadOpenThread",
-             COALESCE(BOOL_OR("isUnread" AND "hasUnresolvedMention"), false) AS "hasUnreadMentionThread",
-             COALESCE(BOOL_OR("isUnread" AND "assigneeId" = :summaryWorkspaceMemberId), false) AS "hasUnreadAssignedThread"
-           FROM triage_thread`,
-          {
-            ...readableThreads.getParameters(),
-            summaryWorkspaceMemberId: workspaceMemberId,
-          },
-        );
-      }, authContext)
-      .catch((error: unknown) => {
-        // A role that cannot read chats has none open
-        if (
-          error instanceof PermissionsException &&
-          error.code === PermissionsExceptionCode.PERMISSION_DENIED
-        ) {
-          return [EMPTY_OPEN_THREADS_SUMMARY];
-        }
-
-        throw error;
-      });
-
-    return summary;
   }
 
   private async scheduleSnoozeEnd({

@@ -1,4 +1,3 @@
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import {
@@ -12,7 +11,6 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -23,7 +21,6 @@ import { RecordTableDecorator } from '~/testing/decorators/RecordTableDecorator'
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedViews } from '~/testing/mock-data/generated/metadata/views/mock-views-data';
-import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const onCreateManyViewFields = fn();
 
@@ -179,27 +176,19 @@ export const AllFieldsVisible: Story = {
     );
     const popup = await body.findByRole('dialog', { name: 'Add column' });
     expect(
-      within(popup).getByText('All fields are already visible'),
+      within(popup).queryByRole('group', { name: 'Fields' }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(popup).getByRole('group', { name: 'Belongs to' }),
     ).toBeVisible();
     expect(
-      within(popup).queryByPlaceholderText('Search fields'),
-    ).not.toBeInTheDocument();
+      within(popup).getByRole('group', { name: 'Has many' }),
+    ).toBeVisible();
     await userEvent.keyboard('{Escape}');
   },
 };
 
 export const GroupsFieldsByRelationKind: Story = {
-  beforeEach: () => {
-    const previousWorkspace = jotaiStore.get(currentWorkspaceState.atom);
-    jotaiStore.set(currentWorkspaceState.atom, {
-      ...mockCurrentWorkspace,
-      featureFlags: [
-        { key: FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED, value: true },
-      ],
-    });
-
-    return () => jotaiStore.set(currentWorkspaceState.atom, previousWorkspace);
-  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
