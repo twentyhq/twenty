@@ -8,7 +8,6 @@ import { findObjectColumnNamesJoinedByRelatedRecordPath } from 'src/engine/permi
 import { findObjectColumnNamesReadByRowLevelPermissionPredicates } from 'src/engine/permissions/internal/access-group/utils/find-object-column-names-read-by-row-level-permission-predicates.util';
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
 import { isRowLevelPermissionPredicateDependingOnlyOnColumnsWrittenByRecordUpdates } from 'src/engine/permissions/internal/access-group/utils/is-row-level-permission-predicate-depending-only-on-columns-written-by-record-updates.util';
-import { findAccessGroupValueLookups } from 'src/engine/permissions/internal/access-group/value-lookup/utils/find-access-group-value-lookups.util';
 
 export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
   updatedColumnNames,
@@ -62,18 +61,6 @@ export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
       flatObjectMetadata,
       flatFieldMetadataMaps,
     });
-  const accessGroupValueLookups = findAccessGroupValueLookups({
-    flatObjectMetadata,
-    metadataMaps,
-  });
-  const accessGroupValueLookupKeys = accessGroupValueLookups.flatMap(
-    ({ keys }) => keys,
-  );
-  const objectColumnNamesReadByAccessGroupValueLookups =
-    accessGroupValueLookupKeys.map(
-      ({ columnName, relationHop }) =>
-        relationHop?.sourceColumnName ?? columnName,
-    );
   const resolvedRelatedRecordPathsFeedingAccessGroups =
     findRelatedRecordPathsFeedingAccessGroups({
       ...metadataMaps,
@@ -90,7 +77,6 @@ export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
   const objectColumnNamesAffectingAccessGroups = new Set([
     'deletedAt',
     ...objectColumnNamesReadByRowLevelPermissionPredicates,
-    ...objectColumnNamesReadByAccessGroupValueLookups,
     ...objectColumnNamesJoinedByRelatedRecordPaths,
   ]);
   const columnNamesWrittenByRecordUpdate = [...updatedColumnNames, 'updatedAt'];
