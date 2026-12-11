@@ -540,8 +540,8 @@ export class TimelineCalendarEventService {
           description: readRestrictedText('description', event.description),
           isCanceled: event.isCanceled ?? false,
           isFullDay: event.isFullDay ?? false,
-          startsAt: new Date(event.startsAt ?? Date.now()),
-          endsAt: new Date(event.endsAt ?? Date.now()),
+          startsAt: this.toEventDate({ event, fieldName: 'startsAt' }),
+          endsAt: this.toEventDate({ event, fieldName: 'endsAt' }),
           location: event.location ?? '',
           conferenceSolution: event.conferenceSolution ?? '',
           conferenceLink: event.conferenceLink,
@@ -553,5 +553,21 @@ export class TimelineCalendarEventService {
               : CalendarChannelVisibility.SHARE_EVERYTHING,
         };
       });
+  }
+
+  private toEventDate({
+    event,
+    fieldName,
+  }: {
+    event: Pick<CalendarEventWorkspaceEntity, 'id' | 'startsAt' | 'endsAt'>;
+    fieldName: 'startsAt' | 'endsAt';
+  }): Date {
+    const value = event[fieldName];
+
+    if (!isDefined(value)) {
+      throw new Error(`Calendar event ${event.id} has no ${fieldName}`);
+    }
+
+    return new Date(value);
   }
 }
