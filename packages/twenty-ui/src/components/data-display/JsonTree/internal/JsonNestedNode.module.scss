@@ -17,6 +17,21 @@
   color: var(--t-font-color-danger);
 }
 
+.elementsCountButton {
+  @include focus-ring;
+
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+
+  &:disabled {
+    cursor: inherit;
+  }
+}
+
 // Base UI sets --collapsible-panel-height to a pixel value during
 // open/close transitions and back to auto once fully open, so nested
 // nodes can still resize their ancestors.
