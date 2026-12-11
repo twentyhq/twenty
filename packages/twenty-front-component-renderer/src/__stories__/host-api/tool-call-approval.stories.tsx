@@ -73,17 +73,11 @@ const toolCallApprovalAmongRequestsStory = runFrontComponentStory({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const requests = await canvas.findByRole(
-      'group',
-      { name: 'Requests' },
-      { timeout: MOUNT_TIMEOUT },
-    );
+    await expect(
+      await canvas.findByText('2/3', undefined, { timeout: MOUNT_TIMEOUT }),
+    ).toBeVisible();
 
-    await expect(requests).toHaveTextContent('2/3');
-
-    await userEvent.click(
-      within(requests).getByRole('button', { name: 'Next request' }),
-    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Next request' }));
 
     await waitFor(
       () => {

@@ -272,7 +272,6 @@ export const createSummarizeRecordEffect = () => () => null;
         positionText: '2/3',
         previousLabel: 'Previous request',
         nextLabel: 'Next request',
-        'aria-label': 'Requests',
       },
     ]);
     expect(providedPagers[0]).not.toHaveProperty('fieldOfALaterHost');

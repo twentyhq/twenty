@@ -1,10 +1,8 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import { clsx } from 'clsx';
 import { useContext } from 'react';
 
 import { CountPager } from '@ui/components/navigation/CountPager/CountPager';
 import { Card } from '@ui/primitives/surfaces/Card/Card';
-import { Tooltip } from '@ui/primitives/surfaces/Tooltip/Tooltip';
 import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
@@ -45,23 +43,6 @@ export const ApprovalCard = ({
     );
   };
 
-  const renderPager = () => {
-    if (!isDefined(pager)) {
-      return null;
-    }
-
-    const { tooltip, ...countPagerProps } = pager;
-    const countPager = <CountPager {...countPagerProps} />;
-
-    return isNonEmptyString(tooltip) ? (
-      <Tooltip content={tooltip} side="top">
-        {countPager}
-      </Tooltip>
-    ) : (
-      countPager
-    );
-  };
-
   return (
     <Card.Root {...props} className={clsx(styles.root, className)} fullWidth>
       <div className={styles.layout}>
@@ -87,7 +68,7 @@ export const ApprovalCard = ({
             {isRenderableSlot(hint) && (
               <div className={styles.hint}>{hint}</div>
             )}
-            {renderPager()}
+            {isDefined(pager) && <CountPager {...pager} />}
             {actions}
           </div>
         )}

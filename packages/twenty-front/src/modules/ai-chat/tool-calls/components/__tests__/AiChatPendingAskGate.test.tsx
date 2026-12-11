@@ -109,9 +109,10 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
             <textarea aria-label="Email body" />
           </div>
           {isDefined(appCardPager) && (
-            <div role="status" aria-label="App card pager">
-              {appCardPager.positionText}
-            </div>
+            <div
+              role="status"
+              aria-label={`App card pager ${appCardPager.positionText}`}
+            />
           )}
         </ApprovalCard>
       );
@@ -305,9 +306,7 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
-      '1/2',
-    );
+    expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
@@ -318,9 +317,7 @@ describe('AiChatPendingAskGate', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
 
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
-      '2/2',
-    );
+    expect(screen.getByText('2/2')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
     expect(
       screen.queryByRole('group', { name: 'Tool call approval' }),
@@ -337,69 +334,20 @@ describe('AiChatPendingAskGate', () => {
     renderGate();
 
     expect(
-      screen.getAllByRole('status', { name: 'App card pager', hidden: true }),
+      screen.getAllByRole('status', { name: /App card pager/, hidden: true }),
     ).toHaveLength(1);
     expect(
-      screen.getByRole('status', { name: 'App card pager' }),
-    ).toHaveTextContent('1/2');
+      screen.getByRole('status', { name: 'App card pager 1/2' }),
+    ).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
 
     expect(
-      screen.getAllByRole('status', { name: 'App card pager', hidden: true }),
+      screen.getAllByRole('status', { name: /App card pager/, hidden: true }),
     ).toHaveLength(1);
     expect(
-      screen.getByRole('status', { name: 'App card pager' }),
-    ).toHaveTextContent('2/2');
-  });
-
-  it('says nothing runs until every request of a batch is answered', async () => {
-    mockPendingToolCalls([
-      EMAIL_APPROVAL,
-      { toolCallId: 'call-3', kind: 'question', question: QUESTION },
-    ]);
-
-    renderGate();
-
-    await userEvent.hover(screen.getByRole('group', { name: 'Requests' }));
-
-    expect(
-      await screen.findByText('Nothing runs until every request is answered'),
+      screen.getByRole('status', { name: 'App card pager 2/2' }),
     ).toBeInTheDocument();
-  });
-
-  it('says approved requests wait on the last one left', async () => {
-    useAiChatToolCallRequests.mockReturnValue([
-      toAnsweredRequest('call-0'),
-      toAnsweredRequest('call-1'),
-      toPendingRequest(EMAIL_APPROVAL),
-    ]);
-    setDisplayedMessages([
-      {
-        id: 'assistant-1',
-        role: 'assistant',
-        parts: [
-          buildQueuedApprovalPart('call-0'),
-          buildQueuedApprovalPart('call-1'),
-        ],
-      },
-    ]);
-
-    renderGate();
-
-    await userEvent.hover(screen.getByRole('group', { name: 'Requests' }));
-
-    expect(
-      await screen.findByText(
-        'Approved requests run once this one is answered',
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
-      '3/3',
-    );
-    expect(
-      screen.getByRole('group', { name: 'Tool call approval' }),
-    ).toBeVisible();
   });
 
   it('moves on to the next request once the shown one is answered', async () => {
@@ -431,9 +379,7 @@ describe('AiChatPendingAskGate', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
-      '3/3',
-    );
+    expect(screen.getByText('3/3')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Form' })).toBeVisible();
   });
 
@@ -445,9 +391,7 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
-      '2/2',
-    );
+    expect(screen.getByText('2/2')).toBeInTheDocument();
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
@@ -456,9 +400,7 @@ describe('AiChatPendingAskGate', () => {
       screen.getByRole('button', { name: 'Previous request' }),
     );
 
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
-      '1/2',
-    );
+    expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(
       screen.getByRole('group', { name: 'Answered request' }),
     ).toBeVisible();
@@ -481,7 +423,7 @@ describe('AiChatPendingAskGate', () => {
     ).toBeVisible();
   });
 
-  it('shows the last record approval on its own card once the other requests are answered', async () => {
+  it('shows the last record approval on its own card once the other requests are answered', () => {
     useAiChatToolCallRequests.mockReturnValue([
       toAnsweredRequest('call-1'),
       toPendingRequest(RECORD_APPROVAL),
@@ -499,13 +441,6 @@ describe('AiChatPendingAskGate', () => {
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
-    await userEvent.hover(screen.getByRole('group', { name: 'Requests' }));
-
-    expect(
-      await screen.findByText(
-        'Approved requests run once this one is answered',
-      ),
-    ).toBeInTheDocument();
   });
 
   it('keeps an edited email draft once the question beside it is answered', async () => {
@@ -561,9 +496,7 @@ describe('AiChatPendingAskGate', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
-      '1/2',
-    );
+    expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
   });
 
@@ -592,9 +525,7 @@ describe('AiChatPendingAskGate', () => {
     ]);
     rerenderGate();
 
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
-      '1/2',
-    );
+    expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
   });
 

@@ -203,7 +203,6 @@ describe('AiChatToolCallApprovalCard', () => {
         positionText: '1/2',
         previousLabel: 'Previous request',
         nextLabel: 'Next request',
-        'aria-label': 'Requests',
       },
     });
 

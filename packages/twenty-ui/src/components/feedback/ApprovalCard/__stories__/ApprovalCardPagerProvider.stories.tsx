@@ -4,9 +4,7 @@ import { expect, userEvent, within } from 'storybook/test';
 
 import { ApprovalCard } from '@ui/components/feedback/ApprovalCard/ApprovalCard';
 import { ApprovalCardPagerProvider } from '@ui/components/feedback/ApprovalCard/ApprovalCardPagerProvider';
-import { type ApprovalCardPager } from '@ui/components/feedback/ApprovalCard/types/ApprovalCardPager';
 import { Button } from '@ui/primitives/input/Button/Button';
-import { findTooltip } from '@ui/primitives/surfaces/Tooltip/__stories__/findTooltip';
 import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
@@ -28,14 +26,11 @@ const REQUESTS = [
   },
 ];
 
-type RequestsExampleProps = Pick<ApprovalCardPager, 'tooltip'> & {
+type RequestsExampleProps = {
   hasActions?: boolean;
 };
 
-const RequestsExample = ({
-  tooltip,
-  hasActions = true,
-}: RequestsExampleProps) => {
+const RequestsExample = ({ hasActions = true }: RequestsExampleProps) => {
   const [index, setIndex] = useState(0);
   const request = REQUESTS[index];
 
@@ -52,8 +47,6 @@ const RequestsExample = ({
         positionText: `${index + 1}/${REQUESTS.length}`,
         previousLabel: 'Previous request',
         nextLabel: 'Next request',
-        'aria-label': 'Requests',
-        tooltip,
       }}
     >
       <ApprovalCard
@@ -100,36 +93,17 @@ export const Navigation: Story = {
   tags: ['!autodocs'],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const pager = within(canvas.getByRole('group', { name: 'Requests' }));
 
-    await expect(pager.getByText('1/3')).toBeVisible();
+    await expect(canvas.getByText('1/3')).toBeVisible();
     await expect(
-      pager.getByRole('button', { name: 'Previous request' }),
+      canvas.getByRole('button', { name: 'Previous request' }),
     ).toBeDisabled();
 
-    await userEvent.click(pager.getByRole('button', { name: 'Next request' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Next request' }));
 
-    await expect(pager.getByText('2/3')).toBeVisible();
+    await expect(canvas.getByText('2/3')).toBeVisible();
     await expect(canvas.getByText('Send email')).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Send' })).toBeVisible();
-  },
-};
-
-export const WithTooltip: Story = {
-  tags: ['!autodocs'],
-  render: () => (
-    <RequestsExample tooltip="Nothing runs until every request is answered" />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.hover(canvas.getByRole('group', { name: 'Requests' }));
-
-    const tooltip = await findTooltip(canvasElement);
-
-    await expect(tooltip).toHaveTextContent(
-      'Nothing runs until every request is answered',
-    );
   },
 };
 
@@ -139,7 +113,7 @@ export const CardWithoutActions: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByRole('group', { name: 'Requests' })).toBeVisible();
+    await expect(canvas.getByText('1/3')).toBeVisible();
   },
 };
 
@@ -171,7 +145,6 @@ export const NestedCards: Story = {
         positionText: '1/2',
         previousLabel: 'Previous request',
         nextLabel: 'Next request',
-        'aria-label': 'Requests',
       }}
     >
       <ApprovalCard title="Send email">
@@ -183,7 +156,7 @@ export const NestedCards: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.getAllByRole('group', { name: 'Requests' }),
+      canvas.getAllByRole('button', { name: 'Next request' }),
     ).toHaveLength(1);
   },
 };

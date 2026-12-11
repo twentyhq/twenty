@@ -14,7 +14,6 @@ const FRONT_COMPONENT_DEFINITION_NAME = '__frontComponentDefinition';
 const TOOL_CALL_REQUEST_PAGER_LABELS = {
   previousLabel: 'Previous request',
   nextLabel: 'Next request',
-  'aria-label': 'Requests',
 };
 
 const TOOL_CALL_REQUEST_PAGER_PROVIDER_SOURCE = `

@@ -260,25 +260,13 @@ export const AnsweredRequestInStack: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const requests = await canvas.findByRole('group', { name: 'Requests' });
-
-    await expect(requests).toHaveTextContent('2/2');
-
-    await userEvent.hover(requests);
-
-    await expect(
-      await within(canvasElement.ownerDocument.body).findByText(
-        'Approved requests run once this one is answered',
-      ),
-    ).toBeVisible();
+    await expect(await canvas.findByText('2/2')).toBeVisible();
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Previous request' }),
     );
 
-    await expect(
-      await canvas.findByRole('group', { name: 'Requests' }),
-    ).toHaveTextContent('1/2');
+    await expect(await canvas.findByText('1/2')).toBeVisible();
     await expect(
       canvas.getByText('Approved, runs once every request is answered'),
     ).toBeVisible();

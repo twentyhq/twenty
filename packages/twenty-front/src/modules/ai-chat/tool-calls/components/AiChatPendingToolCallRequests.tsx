@@ -16,11 +16,9 @@ import { AiChatToolCallRequestPagerContext } from '@/ai-chat/tool-calls/contexts
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
 import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
-import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
 import { getCurrentAiChatToolCallRequestIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatToolCallRequestIndex';
 import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
 import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 const StyledRequests = styled.div`
@@ -56,10 +54,6 @@ export const AiChatPendingToolCallRequests = () => {
     aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
     { threadId },
   );
-  const hasQueuedToolCall = useAtomFamilySelectorValue(
-    aiChatThreadHasQueuedToolCallFamilySelector,
-    { threadId },
-  );
 
   if (
     isReviewingAiChatRecordApprovals({
@@ -90,23 +84,15 @@ export const AiChatPendingToolCallRequests = () => {
     });
 
   const hasSeveralRequests = requestCount > 1;
-  const isLastRequestOfQueuedBatch =
-    hasQueuedToolCall &&
-    pendingToolCalls.length === 1 &&
-    toolCallRequests[currentIndex].status === 'pending';
 
   const pager: ApprovalCardPager | null = hasSeveralRequests
     ? {
-        'aria-label': t`Requests`,
         index: currentIndex,
         count: requestCount,
         onIndexChange: selectRequest,
         positionText: `${requestNumber}/${requestCount}`,
         previousLabel: t`Previous request`,
         nextLabel: t`Next request`,
-        tooltip: isLastRequestOfQueuedBatch
-          ? t`Approved requests run once this one is answered`
-          : t`Nothing runs until every request is answered`,
       }
     : null;
 

@@ -6,6 +6,4 @@ export type ApprovalCardPager = {
   previousLabel: string;
   nextLabel: string;
   disabled?: boolean;
-  'aria-label'?: string;
-  tooltip?: string;
 };
