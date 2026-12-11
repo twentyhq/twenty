@@ -12,7 +12,7 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { REFILL_PRE_CREATED_WORKSPACES_JOB_NAME } from 'src/engine/workspace-manager/pre-created-workspace/jobs/refill-pre-created-workspaces.job-constants';
+import { REFILL_PRE_CREATED_WORKSPACES_JOB_NAME } from 'src/engine/workspace-manager/pre-created-workspace/jobs/refill-pre-created-workspaces-job-name.constant';
 import { type CreatedWorkspace } from 'src/engine/workspace-manager/types/created-workspace.type';
 
 @Injectable()

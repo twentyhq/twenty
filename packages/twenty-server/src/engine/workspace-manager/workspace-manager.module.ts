@@ -13,7 +13,7 @@ import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/rol
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceDataSourceModule } from 'src/engine/workspace-datasource/workspace-datasource.module';
-import { PreCreatedWorkspaceModule } from 'src/engine/workspace-manager/pre-created-workspace/pre-created-workspace.module';
+import { PreCreatedWorkspaceService } from 'src/engine/workspace-manager/pre-created-workspace/services/pre-created-workspace.service';
 import { TwentyStandardApplicationModule } from 'src/engine/workspace-manager/twenty-standard-application/twenty-standard-application.module';
 
 import { WorkspaceManagerService } from './workspace-manager.service';
@@ -30,12 +30,12 @@ import { WorkspaceManagerService } from './workspace-manager.service';
     ApplicationModule,
     TypeOrmModule.forFeature([RoleEntity]),
     CoreEntityCacheModule,
-    PreCreatedWorkspaceModule,
     WorkspaceCacheModule,
   ],
   exports: [WorkspaceManagerService],
   providers: [
     WorkspaceManagerService,
+    PreCreatedWorkspaceService,
     provideWorkspaceScopedRepository(RoleEntity),
   ],
 })
