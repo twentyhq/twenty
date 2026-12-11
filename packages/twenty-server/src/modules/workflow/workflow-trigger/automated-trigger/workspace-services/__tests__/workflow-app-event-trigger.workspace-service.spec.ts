@@ -193,25 +193,6 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
     expect(enqueueTriggerOrFailRun).toHaveBeenCalledTimes(1);
   });
 
-  it('should not start a workspace workflow once its account is archived', async () => {
-    getOrRecompute.mockResolvedValue(
-      buildCacheMaps({
-        triggerApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
-        connectedAccountId: CONNECTED_ACCOUNT_ID,
-      }),
-    );
-    await service.triggerWorkflows({
-      workspaceId: WORKSPACE_ID,
-      applicationId: APPLICATION_ID,
-      eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
-      occurrence: OCCURRENCE,
-      connectedAccountId: CONNECTED_ACCOUNT_ID,
-      isConnectedAccountArchived: true,
-    });
-
-    expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
-  });
-
   it('should start a workflow of the emitting application for any of its connections', async () => {
     await triggerWorkflows(CONNECTED_ACCOUNT_ID);
 

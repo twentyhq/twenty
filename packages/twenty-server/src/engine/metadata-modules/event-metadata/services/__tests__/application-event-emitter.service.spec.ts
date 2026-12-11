@@ -25,9 +25,7 @@ describe('ApplicationEventEmitterService', () => {
     triggerLogicFunctions = jest.fn().mockResolvedValue(undefined);
     triggerAgents = jest.fn().mockResolvedValue(undefined);
     triggerWorkflows = jest.fn().mockResolvedValue(undefined);
-    findConnectedAccount = jest
-      .fn()
-      .mockResolvedValue({ id: CONNECTED_ACCOUNT_ID, archivedAt: null });
+    findConnectedAccount = jest.fn().mockResolvedValue(true);
 
     const module = await Test.createTestingModule({
       providers: [
@@ -85,7 +83,7 @@ describe('ApplicationEventEmitterService', () => {
         },
         {
           provide: getRepositoryToken(ConnectedAccountEntity),
-          useValue: { findOne: findConnectedAccount },
+          useValue: { exists: findConnectedAccount },
         },
       ],
     }).compile();
@@ -139,39 +137,23 @@ describe('ApplicationEventEmitterService', () => {
     await emitConnectionEvent();
 
     expect(findConnectedAccount).toHaveBeenCalledTimes(1);
-    expect(findConnectedAccount).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: {
-          id: CONNECTED_ACCOUNT_ID,
-          workspaceId: 'workspace-id',
-          applicationId: APPLICATION_ID,
-        },
-      }),
-    );
+    expect(findConnectedAccount).toHaveBeenCalledWith({
+      where: {
+        id: CONNECTED_ACCOUNT_ID,
+        workspaceId: 'workspace-id',
+        applicationId: APPLICATION_ID,
+      },
+    });
     expect(triggerWorkflows).toHaveBeenCalledTimes(1);
     expect(triggerWorkflows).toHaveBeenCalledWith(
       expect.objectContaining({
         connectedAccountId: CONNECTED_ACCOUNT_ID,
-        isConnectedAccountArchived: false,
       }),
     );
   });
 
-  it('should tell workflows when the connection is archived', async () => {
-    findConnectedAccount.mockResolvedValue({
-      id: CONNECTED_ACCOUNT_ID,
-      archivedAt: new Date(),
-    });
-
-    await emitConnectionEvent();
-
-    expect(triggerWorkflows).toHaveBeenCalledWith(
-      expect.objectContaining({ isConnectedAccountArchived: true }),
-    );
-  });
-
   it('should refuse a connection that is not one of the application', async () => {
-    findConnectedAccount.mockResolvedValue(null);
+    findConnectedAccount.mockResolvedValue(false);
 
     await expect(emitConnectionEvent()).rejects.toThrow(
       'must be a connection of this application',

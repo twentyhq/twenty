@@ -47,9 +47,6 @@ import { assertPickRecordLoadBalanceConfigIsValid } from 'src/modules/workflow/w
 import { assertVersionCanBeActivated } from 'src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util';
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 import { getWorkflowCommandMenuItemLabel } from 'src/modules/workflow/workflow-trigger/utils/get-workflow-command-menu-item-label.util';
-import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/common/services/workflow-connected-account-access.service';
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 
 type ResolvedCoreVersion = {
   coreWorkflowVersion: WorkflowVersionEntity;
@@ -78,7 +75,6 @@ export class CoreWorkflowLifecycleWorkspaceService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
-    private readonly workflowConnectedAccountAccessService: WorkflowConnectedAccountAccessService,
   ) {}
 
   async validateCoreWorkflowVersion({
@@ -148,20 +144,6 @@ export class CoreWorkflowLifecycleWorkspaceService {
         coreWorkflow.lastPublishedCoreWorkflowVersionId ===
         coreWorkflowVersion.id,
     });
-
-    await this.workflowConnectedAccountAccessService.assertVersionConnectedAccountsAreUsableOrThrow(
-      {
-        workspaceId,
-        workflow: coreWorkflow,
-        trigger,
-        steps: steps ?? [],
-        userWorkspaceId:
-          getUserWorkspaceIdFromAuthContext(
-            workspaceAuthContextStorage.getStore(),
-          ) ?? null,
-        isTriggerConnectedAccountRequired: true,
-      },
-    );
 
     const { objectIdByNameSingular, flatFieldMetadataMaps } =
       await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);

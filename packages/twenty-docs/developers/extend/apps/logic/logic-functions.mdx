@@ -1029,7 +1029,7 @@ The row closes the side panel and opens `target`, a path inside Twenty starting 
 
 ##### Taking a connection as input
 
-A string input with `format: 'connection'` renders a picker of your app's connections, with an **Add account** row that opens your app's preferences. The step receives the picked connection's id. This needs twenty-sdk and a server on 2.72.0 or later. In a workflow from the workspace, whoever edits or activates the workflow must be able to use every picked connection: their own personal connection, or one shared with the workspace. Before each run of the step, Twenty checks every value, including one from a variable: a manual run accepts the runner's connections and workspace ones, an automatic run accepts workspace connections and those picked in the workflow. Archived connections are always refused.
+A string input with `format: 'connection'` renders a picker of your app's connections, with an **Add account** row that opens your app's preferences. The step receives the picked connection's id. This needs twenty-sdk and a server on 2.72.0 or later.
 
 ```ts
 properties: {

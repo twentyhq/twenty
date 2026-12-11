@@ -78,8 +78,8 @@ export class ApplicationEventEmitterService {
       );
     }
 
-    const occurrenceConnectedAccount =
-      await this.findOccurrenceConnectedAccountOrThrow({
+    const connectedAccountId =
+      await this.findOccurrenceConnectedAccountIdOrThrow({
         workspaceId,
         applicationId,
         eventName: flatEventMetadata.name,
@@ -118,10 +118,7 @@ export class ApplicationEventEmitterService {
         this.agentAppEventTriggerService.triggerAgents(listenerTarget),
         this.workflowAppEventTriggerWorkspaceService.triggerWorkflows({
           ...listenerTarget,
-          connectedAccountId: occurrenceConnectedAccount?.id,
-          isConnectedAccountArchived: isDefined(
-            occurrenceConnectedAccount?.archivedAt,
-          ),
+          connectedAccountId,
         }),
       ])
     ).filter((result) => result.status === 'rejected');
@@ -139,7 +136,7 @@ export class ApplicationEventEmitterService {
     return { id: occurrence.id, occurredAt: occurrence.occurredAt };
   }
 
-  private async findOccurrenceConnectedAccountOrThrow({
+  private async findOccurrenceConnectedAccountIdOrThrow({
     workspaceId,
     applicationId,
     eventName,
@@ -151,7 +148,7 @@ export class ApplicationEventEmitterService {
     eventName: string;
     schema: Pick<InputJsonSchema, 'properties'>;
     properties: Record<string, unknown>;
-  }): Promise<Pick<ConnectedAccountEntity, 'id' | 'archivedAt'> | undefined> {
+  }): Promise<string | undefined> {
     const connectionPropertyName = getEventSchemaConnectionPropertyName(schema);
 
     if (!isDefined(connectionPropertyName)) {
@@ -160,20 +157,19 @@ export class ApplicationEventEmitterService {
 
     const connectedAccountId = properties[connectionPropertyName];
 
-    const connectedAccount = isString(connectedAccountId)
-      ? await this.connectedAccountRepository.findOne({
-          where: { id: connectedAccountId, workspaceId, applicationId },
-          select: { id: true, archivedAt: true },
-        })
-      : null;
+    const isConnectionOfApplication =
+      isString(connectedAccountId) &&
+      (await this.connectedAccountRepository.exists({
+        where: { id: connectedAccountId, workspaceId, applicationId },
+      }));
 
-    if (!isDefined(connectedAccount)) {
+    if (!isConnectionOfApplication) {
       throw new EventMetadataException(
         `Event "${eventName}" property "${connectionPropertyName}" must be a connection of this application`,
         EventMetadataExceptionCode.INVALID_EVENT_PROPERTIES,
       );
     }
 
-    return connectedAccount;
+    return connectedAccountId;
   }
 }

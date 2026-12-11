@@ -27,9 +27,6 @@ import {
   WorkflowQueryValidationException,
   WorkflowQueryValidationExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-query-validation.exception';
-import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/common/services/workflow-connected-account-access.service';
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
 import { assertWorkflowVersionIsNotMalformedOrThrow } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/assert-workflow-version-is-not-malformed-or-throw.util';
@@ -59,7 +56,6 @@ export class CoreWorkflowVersionWriteService {
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly workflowSchemaWorkspaceService: WorkflowSchemaWorkspaceService,
-    private readonly workflowConnectedAccountAccessService: WorkflowConnectedAccountAccessService,
   ) {}
 
   private async runCoreWorkflowMigration({
@@ -189,7 +185,7 @@ export class CoreWorkflowVersionWriteService {
         }
 
         // The migration also validates the draft against its parent workflow.
-        const { flatWorkflowMaps, flatWorkflowVersionMaps } =
+        const { flatWorkflowVersionMaps } =
           await this.workspaceCacheService.getOrRecompute(
             workspaceId,
             ['flatWorkflowMaps', 'flatWorkflowVersionMaps'],
@@ -200,27 +196,6 @@ export class CoreWorkflowVersionWriteService {
           flatEntityId: coreWorkflowVersionId,
           flatEntityMaps: flatWorkflowVersionMaps,
         });
-
-        if (isDefined(flatWorkflowVersion.coreWorkflowId)) {
-          const flatWorkflow = findFlatEntityByIdInFlatEntityMapsOrThrow({
-            flatEntityId: flatWorkflowVersion.coreWorkflowId,
-            flatEntityMaps: flatWorkflowMaps,
-          });
-
-          await this.workflowConnectedAccountAccessService.assertVersionConnectedAccountsAreUsableOrThrow(
-            {
-              workspaceId,
-              workflow: flatWorkflow,
-              trigger,
-              steps: steps ?? [],
-              userWorkspaceId:
-                getUserWorkspaceIdFromAuthContext(
-                  workspaceAuthContextStorage.getStore(),
-                ) ?? null,
-              isTriggerConnectedAccountRequired: false,
-            },
-          );
-        }
 
         await this.runCoreWorkflowMigration({
           workspaceId,

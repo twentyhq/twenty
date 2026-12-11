@@ -34,14 +34,12 @@ export class WorkflowAppEventTriggerWorkspaceService {
     eventUniversalIdentifier,
     occurrence,
     connectedAccountId,
-    isConnectedAccountArchived = false,
   }: {
     workspaceId: string;
     applicationId: string;
     eventUniversalIdentifier: string;
     occurrence: EventOccurrence;
     connectedAccountId?: string;
-    isConnectedAccountArchived?: boolean;
   }): Promise<void> {
     const { workflowAutomatedTriggerMaps, flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -63,8 +61,7 @@ export class WorkflowAppEventTriggerWorkspaceService {
         // Workflows of other applications only hear the connection they picked; the emitting app sees all of its own
         (isDefined(connectedAccountId) &&
           trigger.applicationId !== applicationId &&
-          (trigger.settings.connectedAccountId !== connectedAccountId ||
-            isConnectedAccountArchived)) ||
+          trigger.settings.connectedAccountId !== connectedAccountId) ||
         !this.occurrenceMatchesFilter({
           occurrence,
           filter: trigger.settings.filter,
