@@ -31,7 +31,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
 const PAGE_LAYOUT_ID = 'tab-settings-story';
@@ -107,7 +107,7 @@ const meta: Meta<typeof SidePanelPageLayoutTabSettingsContent> = {
       {
         ...pageLayoutDraft,
         isFirstTabPinned: true,
-        isFullWidth: true,
+        width: PageLayoutWidth.WIDE,
         applicationId: '',
         universalIdentifier: PAGE_LAYOUT_ID,
         isSystemSideEffect: false,

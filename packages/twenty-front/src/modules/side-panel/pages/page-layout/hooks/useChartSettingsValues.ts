@@ -22,11 +22,11 @@ import { useLingui } from '@lingui/react/macro';
 export const useChartSettingsValues = ({
   objectMetadataId,
   configuration,
-  connectedDateFilterCount = 0,
+  connectedDashboardFilterCount = 0,
 }: {
   objectMetadataId: string;
   configuration?: ChartConfiguration;
-  connectedDateFilterCount?: number;
+  connectedDashboardFilterCount?: number;
 }) => {
   const { t } = useLingui();
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
@@ -249,7 +249,7 @@ export const useChartSettingsValues = ({
       case CHART_CONFIGURATION_SETTING_IDS.FILTER: {
         const filterRulesCount =
           getChartFilterRulesCount(configuration.filter) +
-          connectedDateFilterCount;
+          connectedDashboardFilterCount;
         return filterRulesCount > 0
           ? plural(filterRulesCount, {
               one: `${filterRulesCount} rule`,

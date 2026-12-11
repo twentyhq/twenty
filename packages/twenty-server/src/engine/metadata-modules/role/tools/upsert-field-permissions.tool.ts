@@ -7,6 +7,9 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { FieldPermissionService } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.service';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const restrictionSchema = (description: string) =>
   z.literal(false).nullable().optional().describe(description);
@@ -16,8 +19,13 @@ const upsertFieldPermissionsInputSchema = z.object({
   fieldPermissions: z
     .array(
       z.object({
-        objectMetadataId: z.uuid().describe('Id of the object of the field'),
-        fieldMetadataId: z.uuid().describe('Id of the field to restrict'),
+        ...objectReferenceSchema({
+          description: 'Object of the field',
+          example: 'person',
+        }),
+        ...fieldReferenceSchema({
+          description: 'Field to restrict (e.g. "salary")',
+        }),
         rowLevelPermissionPredicateGroupId: z
           .uuid()
           .nullable()
@@ -56,7 +64,10 @@ export class UpsertFieldPermissionsTool extends BaseTool<
 > {
   readonly inputSchema = upsertFieldPermissionsInputSchema;
 
-  constructor(private readonly fieldPermissionService: FieldPermissionService) {
+  constructor(
+    private readonly fieldPermissionService: FieldPermissionService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
+  ) {
     super();
   }
 
@@ -66,10 +77,40 @@ export class UpsertFieldPermissionsTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof upsertFieldPermissionsInputSchema
   >): Promise<ToolOutput> {
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
+
     const fieldPermissions =
       await this.fieldPermissionService.upsertFieldPermissions({
         workspaceId,
-        input,
+        input: {
+          roleId: input.roleId,
+          fieldPermissions: input.fieldPermissions.map(
+            ({
+              objectName,
+              objectMetadataId,
+              fieldName,
+              fieldMetadataId,
+              ...restrictions
+            }) => {
+              const resolvedObjectMetadataId =
+                metadataReferences.objectIdOrThrow({
+                  id: objectMetadataId,
+                  name: objectName,
+                });
+
+              return {
+                ...restrictions,
+                objectMetadataId: resolvedObjectMetadataId,
+                fieldMetadataId: metadataReferences.fieldIdOrThrow({
+                  objectMetadataId: resolvedObjectMetadataId,
+                  id: fieldMetadataId,
+                  name: fieldName,
+                }),
+              };
+            },
+          ),
+        },
       });
 
     return {

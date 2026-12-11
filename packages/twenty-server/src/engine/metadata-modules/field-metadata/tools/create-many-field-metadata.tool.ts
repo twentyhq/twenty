@@ -11,6 +11,8 @@ import { FIELD_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/
 import { FieldMetadataService } from 'src/engine/metadata-modules/field-metadata/services/field-metadata.service';
 import { createFieldMetadataInputSchema } from 'src/engine/metadata-modules/field-metadata/tools/schemas/create-field-metadata-input.schema';
 import { normalizeRelationCreationPayloadIcon } from 'src/engine/metadata-modules/field-metadata/tools/utils/normalize-relation-creation-payload-icon.util';
+import { resolveCreateFieldObjectReferences } from 'src/engine/metadata-modules/field-metadata/tools/utils/resolve-create-field-object-references.util';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const createManyFieldMetadataInputSchema = z.object({
   fields: z
@@ -33,7 +35,10 @@ export class CreateManyFieldMetadataTool extends BaseTool<
 > {
   readonly inputSchema = createManyFieldMetadataInputSchema;
 
-  constructor(private readonly fieldMetadataService: FieldMetadataService) {
+  constructor(
+    private readonly fieldMetadataService: FieldMetadataService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
+  ) {
     super();
   }
 
@@ -43,9 +48,18 @@ export class CreateManyFieldMetadataTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof createManyFieldMetadataInputSchema
   >): Promise<ToolOutput> {
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
+
     await this.fieldMetadataService.createManyFields({
-      createFieldInputs: input.fields.map(
-        ({ icon, relationCreationPayload, ...createFieldInput }) => ({
+      createFieldInputs: input.fields
+        .map((field) =>
+          resolveCreateFieldObjectReferences({
+            createFieldInput: field,
+            metadataReferences,
+          }),
+        )
+        .map(({ icon, relationCreationPayload, ...createFieldInput }) => ({
           ...createFieldInput,
           icon:
             normalizeIconName(icon) ??
@@ -53,8 +67,7 @@ export class CreateManyFieldMetadataTool extends BaseTool<
           relationCreationPayload: normalizeRelationCreationPayloadIcon(
             relationCreationPayload,
           ),
-        }),
-      ) as Parameters<
+        })) as Parameters<
         typeof this.fieldMetadataService.createManyFields
       >[0]['createFieldInputs'],
       workspaceId,

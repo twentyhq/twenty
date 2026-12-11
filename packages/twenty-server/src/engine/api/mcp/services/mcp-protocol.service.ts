@@ -249,16 +249,21 @@ export class McpProtocolService {
         ...createListSkillsTool({
           skillService: this.skillService,
           context: toolContext,
-          canReadInactiveSkills: async () =>
-            this.accessPolicyService.isToolAccessPolicySatisfied({
-              accessPolicy: SKILL_READ_ACCESS_POLICY,
-              authContext: toolContext.authContext,
-              featureFlagsMap: (
-                await this.workspaceCacheService.getOrRecompute(workspace.id, [
-                  'featureFlagsMap',
-                ])
-              ).featureFlagsMap,
-            }),
+          canReadInactiveSkills: async () => {
+            const { status } =
+              await this.accessPolicyService.evaluateToolAccessPolicy({
+                accessPolicy: SKILL_READ_ACCESS_POLICY,
+                authContext: toolContext.authContext,
+                featureFlagsMap: (
+                  await this.workspaceCacheService.getOrRecompute(
+                    workspace.id,
+                    ['featureFlagsMap'],
+                  )
+                ).featureFlagsMap,
+              });
+
+            return status === 'satisfied';
+          },
         }),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
@@ -557,6 +562,7 @@ export class McpProtocolService {
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
+      workspaceId: context.workspace.id,
       ...call,
       notifyToolCallStarted: isDefined(progressToken)
         ? () =>

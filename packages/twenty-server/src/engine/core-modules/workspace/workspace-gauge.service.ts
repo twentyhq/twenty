@@ -47,7 +47,7 @@ export class WorkspaceGaugeService implements OnModuleInit {
     status: WorkspaceActivationStatus,
   ): Promise<number> {
     try {
-      return this.workspaceRepository.count({
+      return await this.workspaceRepository.count({
         where: {
           activationStatus: status,
           deletedAt: IsNull(),
@@ -65,7 +65,7 @@ export class WorkspaceGaugeService implements OnModuleInit {
 
   private async getDeletedWorkspacesCount(): Promise<number> {
     try {
-      return this.workspaceRepository.count({
+      return await this.workspaceRepository.count({
         where: { deletedAt: Not(IsNull()) },
         withDeleted: true,
       });

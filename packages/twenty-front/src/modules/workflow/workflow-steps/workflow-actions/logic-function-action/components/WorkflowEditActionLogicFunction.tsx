@@ -257,6 +257,7 @@ export const WorkflowEditActionLogicFunction = ({
           <WorkflowEditActionCodeFields
             functionInput={testInput}
             inputSchema={inputSchema}
+            applicationId={logicFunction?.applicationId ?? undefined}
             onInputChange={handleTestInputChange}
             readonly={actionOptions.readonly}
           />
@@ -282,6 +283,7 @@ export const WorkflowEditActionLogicFunction = ({
             <WorkflowEditActionCodeFields
               functionInput={functionInput}
               inputSchema={inputSchema}
+              applicationId={logicFunction?.applicationId ?? undefined}
               readonly={actionOptions.readonly}
               onInputChange={handleInputChange}
               VariablePicker={WorkflowVariablePicker}

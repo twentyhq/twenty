@@ -1458,7 +1458,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       ]);
     });
 
-    it('takes the answer to a question from a run no member started, whose prompt has no sender', async () => {
+    it('takes the answer to a question from a run no member started, whose prompt comes from the workflow creator', async () => {
       mockAgent();
       const finalStep = emptyStep();
       const agent = agentStep([finalStep.id]);
@@ -1485,7 +1485,10 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       );
 
       expect(prompts).toEqual([
-        { senderWorkspaceMemberId: null, senderApplicationId: null },
+        {
+          senderWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+          senderApplicationId: null,
+        },
       ]);
 
       const response = await answer({ threadId });

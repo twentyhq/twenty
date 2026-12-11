@@ -1,5 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { kv, RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
@@ -7,10 +7,9 @@ import {
   AlloCallSyncService,
   type AlloCallSyncResult,
 } from 'src/logic-functions/services/allo-call-sync.service';
+import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
 import { type AlloWebhookDelivery } from 'src/logic-functions/types/allo-webhook-delivery.type';
-import { getAlloWebhookRegistrationKey } from 'src/logic-functions/utils/get-allo-webhook-registration-key.util';
 import { parseAlloWebhookEvent } from 'src/logic-functions/utils/parse-allo-webhook-event.util';
-import { parseAlloWebhookRegistration } from 'src/logic-functions/utils/parse-allo-webhook-registration.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 import { verifyStandardWebhookSignature } from 'src/logic-functions/utils/verify-standard-webhook-signature.util';
 
@@ -19,7 +18,6 @@ type AlloWebhookResult =
   | { success: true; skipped: true; topic: string }
   | { success: false; error: string };
 
-// Allo already got a 2xx from the resolver, so this log is the only trace of a refused delivery
 const refuseDelivery = ({
   delivery,
   error,
@@ -42,9 +40,9 @@ const handleAlloDeliveryOrThrow = async (
   const connectedAccountId =
     delivery.queryStringParameters?.[ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER];
   const registration = isNonEmptyString(connectedAccountId)
-    ? parseAlloWebhookRegistration(
-        await kv.get(getAlloWebhookRegistrationKey(connectedAccountId)),
-      )
+    ? await new AlloWebhookRegistrationService(
+        connectedAccountId,
+      ).findRegistrationOrThrow()
     : null;
 
   if (!isNonEmptyString(connectedAccountId) || !isDefined(registration)) {
