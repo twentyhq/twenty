@@ -74,7 +74,7 @@ export class TimelineMessagingService {
           'messageThread',
         );
 
-      if (await messageThreadRepository.isReadDisabled()) {
+      if (!(await this.canReadSomeRecords('messageThread'))) {
         return { messageThreads: [], totalNumberOfThreads: 0 };
       }
 
@@ -151,7 +151,7 @@ export class TimelineMessagingService {
           'messageThread',
         );
 
-      if (await messageThreadRepository.isReadDisabled()) {
+      if (!(await this.canReadSomeRecords('messageThread'))) {
         return [];
       }
 
@@ -281,16 +281,7 @@ export class TimelineMessagingService {
             'messageThread',
           );
 
-        const { permissionsPrincipals, objectIdByNameSingular } =
-          getWorkspaceContext();
-
-        if (
-          !(await this.recordPermissionsReadService.canAccessSomeRecords({
-            operationType: 'read',
-            principals: permissionsPrincipals,
-            objectMetadataId: objectIdByNameSingular.messageThread,
-          }))
-        ) {
+        if (!(await this.canReadSomeRecords('messageThread'))) {
           return [];
         }
 
@@ -338,6 +329,19 @@ export class TimelineMessagingService {
     return [...channelByKey.values()];
   }
 
+  private async canReadSomeRecords(
+    objectNameSingular: string,
+  ): Promise<boolean> {
+    const { permissionsPrincipals, objectIdByNameSingular } =
+      getWorkspaceContext();
+
+    return this.recordPermissionsReadService.canAccessSomeRecords({
+      operationType: 'read',
+      principals: permissionsPrincipals,
+      objectMetadataId: objectIdByNameSingular[objectNameSingular],
+    });
+  }
+
   private applyMessageChannelFilter({
     queryBuilder,
     messageChannelIds,
@@ -346,8 +350,9 @@ export class TimelineMessagingService {
     messageChannelIds: string[];
   }): void {
     queryBuilder
+      .innerJoin('messageThread.messages', 'channelMessages')
       .innerJoin(
-        'messages.messageChannelMessageAssociations',
+        'channelMessages.messageChannelMessageAssociations',
         'messageChannelMessageAssociations',
       )
       .andWhere(
@@ -453,20 +458,20 @@ export class TimelineMessagingService {
           'messageParticipant',
         );
 
-      if (await messageParticipantRepository.isReadDisabled()) {
+      if (!(await this.canReadSomeRecords('messageParticipant'))) {
         return {};
       }
 
-      const threadParticipants = await messageParticipantRepository
+      const [canReadPeople, canReadWorkspaceMembers] = await Promise.all([
+        this.canReadSomeRecords('person'),
+        this.canReadSomeRecords('workspaceMember'),
+      ]);
+
+      const threadParticipantsQueryBuilder = messageParticipantRepository
         .createQueryBuilder()
         .select('messageParticipant')
         .addSelect('message.messageThreadId')
         .addSelect('message.receivedAt')
-        .leftJoinAndSelect('messageParticipant.person', 'person')
-        .leftJoinAndSelect(
-          'messageParticipant.workspaceMember',
-          'workspaceMember',
-        )
         .innerJoin('messageParticipant.message', 'message')
         .where('message.messageThreadId = ANY(:messageThreadIds)', {
           messageThreadIds,
@@ -475,8 +480,24 @@ export class TimelineMessagingService {
           role: MessageParticipantRole.FROM,
         })
         .orderBy('message.messageThreadId')
-        .distinctOn(['message.messageThreadId', 'messageParticipant.handle'])
-        .getMany<MessageParticipantWorkspaceEntity>();
+        .distinctOn(['message.messageThreadId', 'messageParticipant.handle']);
+
+      if (canReadPeople) {
+        threadParticipantsQueryBuilder.leftJoinAndSelect(
+          'messageParticipant.person',
+          'person',
+        );
+      }
+
+      if (canReadWorkspaceMembers) {
+        threadParticipantsQueryBuilder.leftJoinAndSelect(
+          'messageParticipant.workspaceMember',
+          'workspaceMember',
+        );
+      }
+
+      const threadParticipants =
+        await threadParticipantsQueryBuilder.getMany<MessageParticipantWorkspaceEntity>();
 
       const orderedThreadParticipants = threadParticipants.sort(
         (a, b) =>
@@ -718,7 +739,9 @@ export class TimelineMessagingService {
             'messageChannelMessageAssociation',
           );
 
-        if (await messageChannelMessageAssociationRepository.isReadDisabled()) {
+        if (
+          !(await this.canReadSomeRecords('messageChannelMessageAssociation'))
+        ) {
           return [];
         }
 
