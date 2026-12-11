@@ -50,7 +50,6 @@ export class ParticipantTargetReconciliationService {
         'calendarEventParticipant',
         'callParticipant',
       ] as const) {
-        // TODO(@ehconitin): remove once the 2.72 call objects sync has left the cross-upgrade window
         if (!isStandardObjectInWorkspaceContext(objectMetadataName)) {
           continue;
         }

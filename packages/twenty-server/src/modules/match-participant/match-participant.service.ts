@@ -342,7 +342,6 @@ export class MatchParticipantService<
 
     await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       async (transactionScope) => {
-        // TODO(@ehconitin): remove once the 2.72 call objects sync has left the cross-upgrade window
         if (!isStandardObjectInWorkspaceContext(objectMetadataName)) {
           return;
         }
