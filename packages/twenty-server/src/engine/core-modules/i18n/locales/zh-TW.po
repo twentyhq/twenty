@@ -3639,6 +3639,11 @@ msgstr "選擇此版面配置上的有效小工具。"
 msgid "Choose an existing timeline activity type to override"
 msgstr "選擇要覆寫的現有時間軸活動類型"
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "請選擇 {minimum} 至 {maximum} 點數。"
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
@@ -4670,6 +4675,11 @@ msgstr "信用授予在生效後必須有到期時間。"
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "找不到信用授予。"
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "只能在使用已儲存付款方式扣款的有效 USD 訂閱方案中購買點數。"
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -11169,6 +11179,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "開啟記錄的方式"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "「{type}」頁面版面配置篩選器不支援運算元「{operand}」。支援的運算元：{supportedOperandList}。"
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11179,11 +11194,6 @@ msgstr "運算子 \"{operand}\" 不支援用於關聯欄位，請使用 IS 或 I
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "欄位類型「{filterType}」不支援運算元「{operand}」。支援的運算元：{0}。"
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "單選頁面版面配置篩選器不支援運算元「{operand}」。支援的運算元：IS、IS_NOT。"
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -12928,16 +12938,6 @@ msgstr "關係"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "關係"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "儀表板篩選器不支援相對日期"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "頁面版面配置篩選器不支援相對日期。"
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts

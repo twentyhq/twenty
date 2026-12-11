@@ -3639,6 +3639,11 @@ msgstr "Valitse aktiivinen pienoissovellus tästä asettelusta."
 msgid "Choose an existing timeline activity type to override"
 msgstr "Valitse korvattava olemassa oleva aikajanatoimintotyyppi."
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Valitse {minimum}–{maximum} hyvitystä."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
@@ -4670,6 +4675,11 @@ msgstr "Hyvityksen myönnön voimassaolon on päätyttävä sen voimaantulon jä
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Hyvityksen myöntöä ei löytynyt."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Hyvityksiä voi ostaa vain aktiivisella USD-tilauksella, joka veloitetaan tallennetulta maksutavalta."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -11169,6 +11179,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Avaa tietueet kohteessa"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "Operaandia \"{operand}\" ei tueta sivun asettelun suodattimissa {type}. Tuetut operaandit: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11179,11 +11194,6 @@ msgstr "Operandia \"{operand}\" ei tueta suhdekentässä, käytä IS tai IS_NOT"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "Operaandia \"{operand}\" ei tueta kenttätyypissä \"{filterType}\". Tuetut operaandit: {0}."
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "Operaandia \"{operand}\" ei tueta valintasivun asettelusuodattimissa. Tuetut operaandit: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -12928,16 +12938,6 @@ msgstr "Suhteet"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Suhteet"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Suhteellisia päivämääriä ei tueta koontinäytön suodattimissa"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Suhteellisia päivämääriä ei tueta sivun asettelun suodattimissa."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts

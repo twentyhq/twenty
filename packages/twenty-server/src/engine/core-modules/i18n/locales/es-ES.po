@@ -3639,6 +3639,11 @@ msgstr "Elija un widget activo en este diseño."
 msgid "Choose an existing timeline activity type to override"
 msgstr "Elija un tipo de actividad de cronología existente para sobrescribir."
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Elige entre {minimum} y {maximum} créditos."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
@@ -4670,6 +4675,11 @@ msgstr "La concesión de crédito debe caducar después de que entre en vigor."
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Concesión de crédito no encontrada."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Los créditos solo se pueden comprar con una suscripción activa en USD cargada a un método de pago guardado."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -11169,6 +11179,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Abrir registros en"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "El operando \"{operand}\" no es compatible con los filtros de diseño de página {type}. Operandos compatibles: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11179,11 +11194,6 @@ msgstr "El operando \"{operand}\" no se admite en un campo de relación; use IS 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "El operando \"{operand}\" no es compatible con el tipo de campo \"{filterType}\". Operandos compatibles: {0}."
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "El operando \"{operand}\" no es compatible con los filtros Select del diseño de página. Operandos compatibles: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -12928,16 +12938,6 @@ msgstr "Relaciones"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Relaciones"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Las fechas relativas no son compatibles con los filtros del panel"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Las fechas relativas no son compatibles con los filtros de diseño de página."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts

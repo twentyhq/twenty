@@ -3639,6 +3639,11 @@ msgstr "Επιλέξτε ένα ενεργό γραφικό στοιχείο σ�
 msgid "Choose an existing timeline activity type to override"
 msgstr "Επιλέξτε έναν υπάρχοντα τύπο δραστηριότητας χρονολογίου για παράκαμψη."
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Επιλέξτε μεταξύ {minimum} και {maximum} πιστώσεων."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
@@ -4670,6 +4675,11 @@ msgstr "Η παροχή πίστωσης πρέπει να λήγει μετά �
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Η παροχή πίστωσης δεν βρέθηκε."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Οι πιστώσεις μπορούν να αγοραστούν μόνο με ενεργή συνδρομή σε USD που χρεώνεται σε αποθηκευμένο τρόπο πληρωμής."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -11169,6 +11179,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Άνοιγμα εγγραφών σε"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "Ο τελεστής \"{operand}\" δεν υποστηρίζεται στα φίλτρα διάταξης σελίδας {type}. Υποστηριζόμενοι τελεστές: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11179,11 +11194,6 @@ msgstr "Ο τελεστής \"{operand}\" δεν υποστηρίζεται σε
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "Ο τελεστής \"{operand}\" δεν υποστηρίζεται στον τύπο πεδίου \"{filterType}\". Υποστηριζόμενοι τελεστές: {0}."
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "Ο τελεστής \"{operand}\" δεν υποστηρίζεται στα φίλτρα διάταξης σελίδας επιλογής. Υποστηριζόμενοι τελεστές: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -12928,16 +12938,6 @@ msgstr "Σχέσεις"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Σχέσεις"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Οι σχετικές ημερομηνίες δεν υποστηρίζονται στα φίλτρα πίνακα ελέγχου"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Οι σχετικές ημερομηνίες δεν υποστηρίζονται στα φίλτρα διάταξης σελίδας."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts

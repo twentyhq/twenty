@@ -1005,6 +1005,17 @@ export interface BillingApplicationConnectedAccountOwner {
     __typename: 'BillingApplicationConnectedAccountOwner'
 }
 
+export interface BillingCreditOneTimeTopUp {
+    /** Stripe page where the customer completes a payment that needs their action */
+    hostedInvoiceUrl?: Scalars['String']
+    status: BillingCreditOneTimeTopUpStatus
+    __typename: 'BillingCreditOneTimeTopUp'
+}
+
+
+/** Where a one-time credit top-up stands */
+export type BillingCreditOneTimeTopUpStatus = 'PAID' | 'PROCESSING' | 'REQUIRES_ACTION'
+
 export interface BillingCustomer {
     hasPaymentMethod?: Scalars['Boolean']
     id: Scalars['UUID']
@@ -2791,6 +2802,7 @@ export interface Mutation {
     moveAgentChatThreadToChannel: Scalars['Boolean']
     openDirectMessage: Scalars['UUID']
     prepareGettingStartedWorkflow: GettingStartedWorkflow
+    purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp
     refreshEnterpriseValidityToken: Scalars['Boolean']
     releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO
     removeAgentChatMessageReaction: AgentMessageReactionSummary[]
@@ -3181,7 +3193,6 @@ export interface PageLayout {
     filters: PageLayoutFilter[]
     id: Scalars['UUID']
     isFirstTabPinned: Scalars['Boolean']
-    isFullWidth: Scalars['Boolean']
     isSystemSideEffect: Scalars['Boolean']
     name: Scalars['String']
     objectMetadataId?: Scalars['UUID']
@@ -3189,6 +3200,7 @@ export interface PageLayout {
     type: PageLayoutType
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
+    width: PageLayoutWidth
     __typename: 'PageLayout'
 }
 
@@ -3297,6 +3309,8 @@ export interface PageLayoutWidgetVerticalListPosition {
     layoutMode: PageLayoutTabLayoutMode
     __typename: 'PageLayoutWidgetVerticalListPosition'
 }
+
+export type PageLayoutWidth = 'FULL' | 'NARROW' | 'WIDE'
 
 export interface PathCommandMenuItemPayload {
     path: Scalars['String']
@@ -5943,6 +5957,14 @@ export interface BillingApplicationConnectedAccountOwnerGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface BillingCreditOneTimeTopUpGenqlSelection{
+    /** Stripe page where the customer completes a payment that needs their action */
+    hostedInvoiceUrl?: boolean | number
+    status?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface BillingCustomerGenqlSelection{
     hasPaymentMethod?: boolean | number
     id?: boolean | number
@@ -8002,6 +8024,7 @@ export interface MutationGenqlSelection{
     moveAgentChatThreadToChannel?: { __args: {channelId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
     openDirectMessage?: { __args: {workspaceMemberId: Scalars['UUID']} }
     prepareGettingStartedWorkflow?: (GettingStartedWorkflowGenqlSelection & { __args: {stepActionKey: GettingStartedStepActionKey} })
+    purchaseCreditOneTimeTopUp?: (BillingCreditOneTimeTopUpGenqlSelection & { __args: {creditAmount: Scalars['Int'], idempotencyKey: Scalars['UUID']} })
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
@@ -8411,7 +8434,6 @@ export interface PageLayoutGenqlSelection{
     filters?: PageLayoutFilterGenqlSelection
     id?: boolean | number
     isFirstTabPinned?: boolean | number
-    isFullWidth?: boolean | number
     isSystemSideEffect?: boolean | number
     name?: boolean | number
     objectMetadataId?: boolean | number
@@ -8419,6 +8441,7 @@ export interface PageLayoutGenqlSelection{
     type?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
+    width?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -11234,6 +11257,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const BillingCreditOneTimeTopUp_possibleTypes: string[] = ['BillingCreditOneTimeTopUp']
+    export const isBillingCreditOneTimeTopUp = (obj?: { __typename?: any } | null): obj is BillingCreditOneTimeTopUp => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isBillingCreditOneTimeTopUp"')
+      return BillingCreditOneTimeTopUp_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const BillingCustomer_possibleTypes: string[] = ['BillingCustomer']
     export const isBillingCustomer = (obj?: { __typename?: any } | null): obj is BillingCustomer => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isBillingCustomer"')
@@ -13959,6 +13990,12 @@ export const enumBarChartLayout = {
    VERTICAL: 'VERTICAL' as const
 }
 
+export const enumBillingCreditOneTimeTopUpStatus = {
+   PAID: 'PAID' as const,
+   PROCESSING: 'PROCESSING' as const,
+   REQUIRES_ACTION: 'REQUIRES_ACTION' as const
+}
+
 export const enumBillingEntitlementKey = {
    AUDIT_LOGS: 'AUDIT_LOGS' as const,
    CUSTOM_DOMAIN: 'CUSTOM_DOMAIN' as const,
@@ -14512,6 +14549,12 @@ export const enumPageLayoutType = {
 export const enumPageLayoutWidgetVerticalListHeightBehavior = {
    FIT_CONTENT: 'FIT_CONTENT' as const,
    TAB_VIEWPORT: 'TAB_VIEWPORT' as const
+}
+
+export const enumPageLayoutWidth = {
+   FULL: 'FULL' as const,
+   NARROW: 'NARROW' as const,
+   WIDE: 'WIDE' as const
 }
 
 export const enumPermissionFlagType = {
