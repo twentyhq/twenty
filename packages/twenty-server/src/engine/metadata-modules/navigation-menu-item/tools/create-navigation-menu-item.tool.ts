@@ -16,10 +16,10 @@ import { type CreateNavigationMenuItemInput } from 'src/engine/metadata-modules/
 import { NavigationMenuItemService } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.service';
 import { navigationMenuItemScopeSchema } from 'src/engine/metadata-modules/navigation-menu-item/tools/schemas/navigation-menu-item-scope.schema';
 import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
-import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import {
+  type MetadataReferenceResolver,
+  MetadataReferenceResolverService,
+} from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const commonOptionalFields = {
   icon: z
@@ -145,11 +145,11 @@ type CreateNavigationMenuItemParams = z.infer<
 const toServiceInput = ({
   params,
   userWorkspaceId,
-  flatObjectMetadataMaps,
+  metadataReferences,
 }: {
   params: CreateNavigationMenuItemParams;
   userWorkspaceId: string | undefined;
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+  metadataReferences: MetadataReferenceResolver;
 }): CreateNavigationMenuItemInput => {
   const resolvedUserWorkspaceId =
     params.scope === 'user' ? userWorkspaceId : undefined;
@@ -178,10 +178,9 @@ const toServiceInput = ({
       return {
         ...base,
         name: params.name,
-        targetObjectMetadataId: resolveObjectMetadataReferenceOrThrow({
-          objectMetadataId: params.targetObjectMetadataId,
-          objectName: params.targetObjectName,
-          flatObjectMetadataMaps,
+        targetObjectMetadataId: metadataReferences.objectId({
+          id: params.targetObjectMetadataId,
+          name: params.targetObjectName,
           argumentName: 'targetObjectName',
         }),
       };
@@ -192,10 +191,9 @@ const toServiceInput = ({
         ...base,
         name: params.name,
         targetRecordId: params.targetRecordId,
-        targetObjectMetadataId: resolveObjectMetadataReferenceOrThrow({
-          objectMetadataId: params.targetObjectMetadataId,
-          objectName: params.targetObjectName,
-          flatObjectMetadataMaps,
+        targetObjectMetadataId: metadataReferences.objectId({
+          id: params.targetObjectMetadataId,
+          name: params.targetObjectName,
           argumentName: 'targetObjectName',
         }),
       };
@@ -240,7 +238,7 @@ export class CreateNavigationMenuItemTool extends BaseTool<
 
   constructor(
     private readonly navigationMenuItemService: NavigationMenuItemService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -300,16 +298,14 @@ export class CreateNavigationMenuItemTool extends BaseTool<
         };
       }
 
-      const { flatObjectMetadataMaps } =
-        await this.workspaceCacheService.getOrRecompute(workspaceId, [
-          'flatObjectMetadataMaps',
-        ]);
+      const metadataReferences =
+        await this.metadataReferenceResolverService.load(workspaceId);
 
       const created = await this.navigationMenuItemService.create({
         input: toServiceInput({
           params: input,
           userWorkspaceId,
-          flatObjectMetadataMaps,
+          metadataReferences,
         }),
         workspaceId,
         authUserWorkspaceId: userWorkspaceId,

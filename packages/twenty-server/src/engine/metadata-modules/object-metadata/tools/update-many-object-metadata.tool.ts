@@ -11,7 +11,7 @@ import { OBJECT_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules
 import { ObjectMetadataService } from 'src/engine/metadata-modules/object-metadata/object-metadata.service';
 import { updateObjectMetadataInputSchema } from 'src/engine/metadata-modules/object-metadata/tools/schemas/update-object-metadata-input.schema';
 import { resolveUpdateObjectIdentifierFieldReferences } from 'src/engine/metadata-modules/object-metadata/tools/utils/resolve-update-object-identifier-field-references.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const updateManyObjectMetadataInputSchema = z.object({
   objects: z
@@ -37,7 +37,7 @@ export class UpdateManyObjectMetadataTool extends BaseTool<
 
   constructor(
     private readonly objectMetadataService: ObjectMetadataService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -48,18 +48,14 @@ export class UpdateManyObjectMetadataTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof updateManyObjectMetadataInputSchema
   >): Promise<ToolOutput> {
-    const { flatObjectMetadataMaps, flatFieldMetadataMapsOrm } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMapsOrm',
-      ]);
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
     await this.objectMetadataService.updateManyObjects({
       updateObjectInputs: input.objects.map((object) => {
         const { id, icon, ...update } =
           resolveUpdateObjectIdentifierFieldReferences({
             updateObjectInput: object,
-            flatObjectMetadataMaps,
-            flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+            metadataReferences,
           });
         const normalizedIcon = normalizeIconName(icon);
 

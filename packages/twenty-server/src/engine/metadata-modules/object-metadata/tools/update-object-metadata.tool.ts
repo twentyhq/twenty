@@ -10,7 +10,7 @@ import { OBJECT_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules
 import { ObjectMetadataService } from 'src/engine/metadata-modules/object-metadata/object-metadata.service';
 import { updateObjectMetadataInputSchema } from 'src/engine/metadata-modules/object-metadata/tools/schemas/update-object-metadata-input.schema';
 import { resolveUpdateObjectIdentifierFieldReferences } from 'src/engine/metadata-modules/object-metadata/tools/utils/resolve-update-object-identifier-field-references.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 @DefineTool({
   name: 'update_object_metadata',
@@ -28,7 +28,7 @@ export class UpdateObjectMetadataTool extends BaseTool<
 
   constructor(
     private readonly objectMetadataService: ObjectMetadataService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -39,16 +39,12 @@ export class UpdateObjectMetadataTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof updateObjectMetadataInputSchema
   >): Promise<ToolOutput> {
-    const { flatObjectMetadataMaps, flatFieldMetadataMapsOrm } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMapsOrm',
-      ]);
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
     const { id, icon, ...update } =
       resolveUpdateObjectIdentifierFieldReferences({
         updateObjectInput: input,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+        metadataReferences,
       });
     const normalizedIcon = normalizeIconName(icon);
 

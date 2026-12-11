@@ -1,10 +1,8 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import { ToolCategory } from 'twenty-shared/ai';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -12,15 +10,16 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
+import {
+  type RowLevelPermissionRulePredicateGroupInput,
+  type RowLevelPermissionRulePredicateInput,
+} from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/inputs/upsert-row-level-permission-rules.input';
 import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import {
   fieldReferenceSchema,
   objectReferenceSchema,
 } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
-import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-field-metadata-reference-or-throw.util';
-import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const predicateValueSchema = z
   .union([
@@ -106,6 +105,22 @@ const rowLevelPermissionPredicateSchema = z.object({
 type RowLevelPermissionPredicateInput = z.infer<
   typeof rowLevelPermissionPredicateSchema
 >;
+
+type PredicateTree = {
+  predicates?: RowLevelPermissionPredicateInput[] | null;
+  predicateGroups?: PredicateGroupTree[] | null;
+};
+
+type PredicateGroupTree = PredicateTree &
+  Omit<
+    RowLevelPermissionRulePredicateGroupInput,
+    'predicates' | 'predicateGroups'
+  >;
+
+type ResolvedPredicateTree = {
+  predicates?: RowLevelPermissionRulePredicateInput[];
+  predicateGroups?: RowLevelPermissionRulePredicateGroupInput[];
+};
 
 const rowLevelPermissionPredicateGroupFields = {
   id: z
@@ -209,7 +224,7 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
 
   constructor(
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -220,63 +235,16 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof upsertRowLevelPermissionRulesInputSchema
   >): Promise<ToolOutput> {
-    const { flatObjectMetadataMaps, flatFieldMetadataMapsOrm } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMapsOrm',
-      ]);
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
 
-    const objectMetadataId = resolveObjectMetadataReferenceOrThrow({
-      objectMetadataId: input.objectMetadataId,
-      objectName: input.objectName,
-      flatObjectMetadataMaps,
+    const objectMetadataId = metadataReferences.objectId({
+      id: input.objectMetadataId,
+      name: input.objectName,
     });
-    const workspaceMemberObjectMetadataId =
-      resolveObjectMetadataReferenceOrThrow({
-        objectName: 'workspaceMember',
-        flatObjectMetadataMaps,
-      });
-
-    const resolveFieldReference = ({
-      fieldMetadataId,
-      fieldName,
-      fieldObjectMetadataId,
-      argumentName,
-    }: {
-      fieldMetadataId?: string | null;
-      fieldName?: string | null;
-      fieldObjectMetadataId: string;
-      argumentName: string;
-    }) =>
-      resolveFieldMetadataReferenceOrThrow({
-        fieldMetadataId,
-        fieldName,
-        objectMetadataId: fieldObjectMetadataId,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
-        argumentName,
-      });
-
-    const resolveOptionalFieldReference = (
-      args: Parameters<typeof resolveFieldReference>[0],
-    ) =>
-      isNonEmptyString(args.fieldName) && !isDefined(args.fieldMetadataId)
-        ? resolveFieldReference(args)
-        : args.fieldMetadataId;
-
-    const getRelationTargetObjectMetadataId = ({
-      relationFieldMetadataId,
-      fallbackObjectMetadataId,
-    }: {
-      relationFieldMetadataId: string | null | undefined;
-      fallbackObjectMetadataId: string;
-    }) =>
-      (isDefined(relationFieldMetadataId)
-        ? findFlatEntityByIdInFlatEntityMaps({
-            flatEntityId: relationFieldMetadataId,
-            flatEntityMaps: flatFieldMetadataMapsOrm,
-          })?.relationTargetObjectMetadataId
-        : undefined) ?? fallbackObjectMetadataId;
+    const workspaceMemberObjectMetadataId = metadataReferences.objectId({
+      name: 'workspaceMember',
+    });
 
     const resolvePredicate = ({
       fieldName,
@@ -290,64 +258,66 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
       workspaceMemberRelationFilterFieldName,
       workspaceMemberRelationFilterFieldMetadataId,
       ...predicate
-    }: RowLevelPermissionPredicateInput) => {
-      const resolvedRelationFieldMetadataId = resolveOptionalFieldReference({
-        fieldMetadataId: relationFieldMetadataId,
-        fieldName: relationFieldName,
-        fieldObjectMetadataId: objectMetadataId,
-        argumentName: 'relationFieldName',
-      });
-
+    }: RowLevelPermissionPredicateInput): RowLevelPermissionRulePredicateInput => {
+      const resolvedRelationFieldMetadataId =
+        metadataReferences.optionalFieldId({
+          objectMetadataId,
+          id: relationFieldMetadataId,
+          name: relationFieldName,
+          argumentName: 'relationFieldName',
+        });
       const resolvedWorkspaceMemberRelationFieldMetadataId =
-        resolveOptionalFieldReference({
-          fieldMetadataId: workspaceMemberRelationFieldMetadataId,
-          fieldName: workspaceMemberRelationFieldName,
-          fieldObjectMetadataId: workspaceMemberObjectMetadataId,
+        metadataReferences.optionalFieldId({
+          objectMetadataId: workspaceMemberObjectMetadataId,
+          id: workspaceMemberRelationFieldMetadataId,
+          name: workspaceMemberRelationFieldName,
           argumentName: 'workspaceMemberRelationFieldName',
         });
-
       const workspaceMemberRelatedObjectMetadataId =
-        getRelationTargetObjectMetadataId({
-          relationFieldMetadataId:
-            resolvedWorkspaceMemberRelationFieldMetadataId,
-          fallbackObjectMetadataId: workspaceMemberObjectMetadataId,
-        });
+        metadataReferences.relationTargetObjectId(
+          resolvedWorkspaceMemberRelationFieldMetadataId,
+        ) ?? workspaceMemberObjectMetadataId;
 
       return {
         ...predicate,
-        fieldMetadataId: resolveFieldReference({
-          fieldMetadataId,
-          fieldName,
-          fieldObjectMetadataId: getRelationTargetObjectMetadataId({
-            relationFieldMetadataId: resolvedRelationFieldMetadataId,
-            fallbackObjectMetadataId: objectMetadataId,
-          }),
-          argumentName: 'fieldName',
+        fieldMetadataId: metadataReferences.fieldId({
+          objectMetadataId:
+            metadataReferences.relationTargetObjectId(
+              resolvedRelationFieldMetadataId,
+            ) ?? objectMetadataId,
+          id: fieldMetadataId,
+          name: fieldName,
         }),
         relationFieldMetadataId: resolvedRelationFieldMetadataId,
-        workspaceMemberFieldMetadataId: resolveOptionalFieldReference({
-          fieldMetadataId: workspaceMemberFieldMetadataId,
-          fieldName: workspaceMemberFieldName,
-          fieldObjectMetadataId: workspaceMemberRelatedObjectMetadataId,
+        workspaceMemberFieldMetadataId: metadataReferences.optionalFieldId({
+          objectMetadataId: workspaceMemberRelatedObjectMetadataId,
+          id: workspaceMemberFieldMetadataId,
+          name: workspaceMemberFieldName,
           argumentName: 'workspaceMemberFieldName',
         }),
         workspaceMemberRelationFieldMetadataId:
           resolvedWorkspaceMemberRelationFieldMetadataId,
         workspaceMemberRelationFilterFieldMetadataId:
-          resolveOptionalFieldReference({
-            fieldMetadataId: workspaceMemberRelationFilterFieldMetadataId,
-            fieldName: workspaceMemberRelationFilterFieldName,
-            fieldObjectMetadataId: workspaceMemberRelatedObjectMetadataId,
+          metadataReferences.optionalFieldId({
+            objectMetadataId: workspaceMemberRelatedObjectMetadataId,
+            id: workspaceMemberRelationFilterFieldMetadataId,
+            name: workspaceMemberRelationFilterFieldName,
             argumentName: 'workspaceMemberRelationFilterFieldName',
           }),
       };
     };
 
-    const resolveGroup = <
-      TGroup extends { predicates?: RowLevelPermissionPredicateInput[] },
-    >(
-      group: TGroup,
-    ) => ({ ...group, predicates: group.predicates?.map(resolvePredicate) });
+    // Rules and groups share this shape, at any depth
+    const resolvePredicateTree = <TTree extends PredicateTree>({
+      predicates,
+      predicateGroups,
+      ...tree
+    }: TTree): Omit<TTree, 'predicates' | 'predicateGroups'> &
+      ResolvedPredicateTree => ({
+      ...tree,
+      predicates: predicates?.map(resolvePredicate),
+      predicateGroups: predicateGroups?.map(resolvePredicateTree),
+    });
 
     const { rules, predicates, predicateGroups } =
       await this.rowLevelPermissionPredicateService.upsertRowLevelPermissionRules(
@@ -356,20 +326,7 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
           input: {
             roleId: input.roleId,
             objectMetadataId,
-            rules: input.rules.map((rule) => ({
-              ...rule,
-              predicates: rule.predicates?.map(resolvePredicate),
-              predicateGroups: rule.predicateGroups?.map((predicateGroup) => ({
-                ...resolveGroup(predicateGroup),
-                predicateGroups: predicateGroup.predicateGroups?.map(
-                  (nestedPredicateGroup) => ({
-                    ...resolveGroup(nestedPredicateGroup),
-                    predicateGroups:
-                      nestedPredicateGroup.predicateGroups?.map(resolveGroup),
-                  }),
-                ),
-              })),
-            })),
+            rules: input.rules.map(resolvePredicateTree),
           },
         },
       );

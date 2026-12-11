@@ -15,7 +15,7 @@ import { RELATED_RECORD_PATH_ACCESS_POLICY } from 'src/engine/metadata-modules/r
 import { RelatedRecordPathService } from 'src/engine/metadata-modules/related-record-path/related-record-path.service';
 import { RELATED_RECORD_PATH_TOOL_DESCRIPTION } from 'src/engine/metadata-modules/related-record-path/tools/related-record-path-tool-description.constant';
 import { resolveRelatedRecordPathHopsOrThrow } from 'src/engine/metadata-modules/related-record-path/tools/utils/resolve-related-record-path-hops-or-throw.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const isInherentSchema = z
   .boolean()
@@ -86,7 +86,7 @@ export class UpsertRelatedRecordPathTool extends BaseTool<
 
   constructor(
     private readonly relatedRecordPathService: RelatedRecordPathService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -99,18 +99,14 @@ export class UpsertRelatedRecordPathTool extends BaseTool<
   >): Promise<ToolOutput> {
     switch (input.operation) {
       case 'create': {
-        const { flatObjectMetadataMaps, flatFieldMetadataMapsOrm } =
-          await this.workspaceCacheService.getOrRecompute(workspaceId, [
-            'flatObjectMetadataMaps',
-            'flatFieldMetadataMapsOrm',
-          ]);
+        const metadataReferences =
+          await this.metadataReferenceResolverService.load(workspaceId);
 
         const relatedRecordPath = await this.relatedRecordPathService.create({
           input: {
             ...resolveRelatedRecordPathHopsOrThrow({
               input,
-              flatObjectMetadataMaps,
-              flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+              metadataReferences,
             }),
             isInherent: input.isInherent,
           },
