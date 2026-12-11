@@ -2,17 +2,13 @@ import { type Context, createContext } from 'react';
 
 import { type ApprovalCardPager } from '../types/ApprovalCardPager';
 
-const APPROVAL_CARD_PAGER_CONTEXT_KEY = '__twentyUiApprovalCardPagerContext__';
+declare global {
+  // Shared by key with the front component mount wrapper, which cannot import twenty-ui.
+  var __twentyUiApprovalCardPagerContext__:
+    | Context<ApprovalCardPager | null>
+    | undefined;
+}
 
-type ApprovalCardPagerContextRegistry = {
-  [APPROVAL_CARD_PAGER_CONTEXT_KEY]?: Context<ApprovalCardPager | null>;
-};
-
-// The mount wrapper of a front component provides the pager without importing
-// twenty-ui, so both sides reach the same context through this global key.
-const approvalCardPagerContextRegistry =
-  globalThis as ApprovalCardPagerContextRegistry;
-
-export const ApprovalCardPagerContext = (approvalCardPagerContextRegistry[
-  APPROVAL_CARD_PAGER_CONTEXT_KEY
-] ??= createContext<ApprovalCardPager | null>(null));
+export const ApprovalCardPagerContext =
+  (globalThis.__twentyUiApprovalCardPagerContext__ ??=
+    createContext<ApprovalCardPager | null>(null));

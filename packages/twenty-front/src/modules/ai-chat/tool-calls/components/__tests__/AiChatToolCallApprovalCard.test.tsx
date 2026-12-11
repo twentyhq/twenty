@@ -209,6 +209,7 @@ describe('AiChatToolCallApprovalCard', () => {
 
     await user.click(screen.getByRole('button', { name: 'Next request' }));
 
+    expect(onIndexChange).toHaveBeenCalledTimes(1);
     expect(onIndexChange).toHaveBeenCalledWith(1);
   });
 

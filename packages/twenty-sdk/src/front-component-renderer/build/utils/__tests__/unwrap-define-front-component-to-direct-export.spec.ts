@@ -55,18 +55,24 @@ export default defineSettingsFrontComponent({
 const PAGER_CONTEXT_PROVIDER = 'approval-card-pager-context-provider';
 
 type RenderedElement = {
-  component: (props: object) => unknown;
+  component: (props: object) => RenderedElement;
   props: object;
+};
+
+type ProvidedPager = {
+  onIndexChange: (index: number) => void;
 };
 
 const loadRenderer = ({
   render,
   useEffect = () => {},
   onCreateRoot = () => {},
+  onProvidePager = () => {},
 }: {
   render: (element: RenderedElement) => void;
   useEffect?: (effect: () => void) => void;
   onCreateRoot?: (options: { onUncaughtError: (error: Error) => void }) => void;
+  onProvidePager?: (pager: ProvidedPager | null) => void;
 }) => {
   const source = unwrapDefineFrontComponentToDirectExport(`
     import { defineFrontComponent } from 'twenty-sdk/define';
@@ -103,7 +109,13 @@ const loadRenderer = ({
     }
     if (specifier === 'react/jsx-runtime') {
       return {
-        jsx: (component: unknown, props: unknown) => ({ component, props }),
+        jsx: (component: unknown, props: { value?: ProvidedPager | null }) => {
+          if (component === PAGER_CONTEXT_PROVIDER) {
+            onProvidePager(props.value ?? null);
+          }
+
+          return { component, props };
+        },
       };
     }
     throw new Error(`Unexpected import: ${specifier}`);
@@ -125,6 +137,7 @@ const loadRenderer = ({
 describe('unwrapDefineFrontComponentToDirectExport', () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -219,34 +232,27 @@ export const createSummarizeRecordEffect = () => () => null;
 
   it('provides the tool call request pager to the approval card of the component', async () => {
     vi.useFakeTimers();
-    const globalScope = globalThis as Record<string, unknown>;
     const changeToolCallRequestIndex = vi.fn();
     const toolCallRequestPager = { index: 1, count: 3 };
 
-    globalScope[FRONT_COMPONENT_CONTEXT_KEY] = {
+    vi.stubGlobal(FRONT_COMPONENT_CONTEXT_KEY, {
       toolCallRequestPager: {
         ...toolCallRequestPager,
         fieldOfALaterHost: 'ignored',
       },
-    };
+    });
+    vi.stubGlobal('__twentyUiApprovalCardPagerContext__', undefined);
     frontComponentHostCommunicationApi.changeToolCallRequestIndex =
       changeToolCallRequestIndex;
 
-    const providedPagers: {
-      onIndexChange: (index: number) => void;
-    }[] = [];
+    const providedPagers: (ProvidedPager | null)[] = [];
     const renderer = loadRenderer({
       render: (element) => {
-        const pagerProvider = element.component(
-          element.props,
-        ) as RenderedElement;
-        const pagerContextProvider = pagerProvider.component(
-          pagerProvider.props,
-        ) as { component: string; props: { value: (typeof providedPagers)[0] } };
+        const pagerProvider = element.component(element.props);
 
-        expect(pagerContextProvider.component).toBe(PAGER_CONTEXT_PROVIDER);
-        providedPagers.push(pagerContextProvider.props.value);
+        pagerProvider.component(pagerProvider.props);
       },
+      onProvidePager: (pager) => providedPagers.push(pager),
     });
 
     void renderer.default({}).catch(() => {});
@@ -263,12 +269,10 @@ export const createSummarizeRecordEffect = () => () => null;
     ]);
     expect(providedPagers[0]).not.toHaveProperty('fieldOfALaterHost');
 
-    providedPagers[0].onIndexChange(2);
+    providedPagers[0]?.onIndexChange(2);
 
     expect(changeToolCallRequestIndex.mock.calls).toEqual([[2]]);
 
-    delete globalScope[FRONT_COMPONENT_CONTEXT_KEY];
-    delete globalScope.__twentyUiApprovalCardPagerContext__;
     frontComponentHostCommunicationApi.changeToolCallRequestIndex = undefined;
     await vi.runOnlyPendingTimersAsync();
   });
