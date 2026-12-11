@@ -1248,11 +1248,6 @@ msgstr "{permissionLabel} (refuzată)"
 msgid "{positionLabel} record holds priority"
 msgstr "Înregistrarea {positionLabel} are prioritate"
 
-#. js-lingui-id: i2Rv/S
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
-msgid "{positionLabel}: {name}"
-msgstr "{positionLabel}: {name}"
-
 #. js-lingui-id: tSROzD
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
@@ -1725,12 +1720,12 @@ msgstr "${price} per utilizator pe lună, facturat anual"
 #. js-lingui-id: yBl5DC
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "${priceDisplay} per user/month"
-msgstr ""
+msgstr "${priceDisplay} per utilizator/lună"
 
 #. js-lingui-id: WpXPE5
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "${priceDisplay} per user/year"
-msgstr ""
+msgstr "${priceDisplay} per utilizator/an"
 
 #. js-lingui-id: XaFwfg
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -2802,11 +2797,6 @@ msgstr "Adaugă câmp de ieșire"
 msgid "Add participants"
 msgstr "Adaugă participanți"
 
-#. js-lingui-id: ZqKhbh
-#: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathAddDropdown.tsx
-msgid "Add path"
-msgstr "Adăugați cale"
-
 #. js-lingui-id: lRpmgk
 #: src/modules/information-banner/components/billing/InformationBannerFailPaymentInfo.tsx
 msgid "Add payment method"
@@ -2848,6 +2838,7 @@ msgstr "Adaugă reacție"
 
 #. js-lingui-id: AmiJYR
 #: src/modules/page-layout/widgets/field/components/FieldWidgetRelationEditAction.tsx
+#: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathAddDropdown.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 msgid "Add relation"
 msgstr ""
@@ -3231,7 +3222,6 @@ msgstr "Administratori"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "Advanced"
@@ -3248,7 +3238,7 @@ msgid "Advanced filter"
 msgstr "Filtru avansat"
 
 #. js-lingui-id: miuPUc
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsFilterDropdown.tsx
 msgid "Advanced objects"
 msgstr "Obiecte avansate"
 
@@ -4210,7 +4200,7 @@ msgstr "Anual"
 #. js-lingui-id: X4cCTQ
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Another member's account"
-msgstr ""
+msgstr "Contul unui alt membru"
 
 #. js-lingui-id: GqCA/t
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
@@ -4317,7 +4307,7 @@ msgstr "Chei API"
 #. js-lingui-id: 8GKTlg
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "API name"
-msgstr ""
+msgstr "Numele API"
 
 #. js-lingui-id: kAtj+q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
@@ -4340,7 +4330,7 @@ msgstr "Numele API (singular)"
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 msgid "API names"
-msgstr ""
+msgstr "Nume API"
 
 #. js-lingui-id: DEd/H4
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
@@ -4593,6 +4583,11 @@ msgstr "Aprobă"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 msgid "Approve all {pendingCardCount}"
 msgstr "Aprobă toate {pendingCardCount}"
+
+#. js-lingui-id: XVu8HG
+#: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
+msgid "Approve all {selectedRecordCount}"
+msgstr ""
 
 #. js-lingui-id: B4OjOW
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
@@ -6629,6 +6624,12 @@ msgstr "Schimbă tema la cea a sistemului"
 #: src/modules/settings/privacy/components/SettingsPrivacyAiDataPolicyCard.tsx
 msgid "Change where AI providers process requests and what they keep"
 msgstr "Modificați locul în care furnizorii de IA procesează solicitările și ce păstrează"
+
+#. js-lingui-id: oOiOaL
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
+msgid "Changed from default"
+msgstr ""
 
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
@@ -9117,6 +9118,11 @@ msgstr "Creează un spațiu de lucru"
 msgid "Create Agent"
 msgstr "Creează agent"
 
+#. js-lingui-id: hV3rYA
+#: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
+msgid "Create all {selectedRecordCount}"
+msgstr ""
+
 #. js-lingui-id: bFIJZx
 #: src/pages/object-core/AgentCoreIndexPage.tsx
 msgid "Create an Agent to automate your work."
@@ -10065,6 +10071,11 @@ msgstr "Filtre pentru tabloul de bord"
 msgid "Dashboard widget"
 msgstr "Widget pentru tabloul de bord"
 
+#. js-lingui-id: lMHBCR
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
+msgid "Dashboard widget · Sample data"
+msgstr ""
+
 #. js-lingui-id: HKH+W+
 #: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -10656,6 +10667,11 @@ msgstr "Șterge agenții"
 #: src/modules/object-core/commands/hooks/useCoreAgentsSelectionCommands.ts
 msgid "Delete Agents"
 msgstr "Șterge agenții"
+
+#. js-lingui-id: 0vGFp/
+#: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
+msgid "Delete all {selectedRecordCount}"
+msgstr ""
 
 #. js-lingui-id: k2+blJ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -13413,6 +13429,11 @@ msgstr "Fiecare obiect din acest spațiu de lucru ca fișiere CSV într-o arhiv�
 msgid "Every provider that handles your data"
 msgstr "Fiecare furnizor care vă gestionează datele"
 
+#. js-lingui-id: 10YMFG
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
+msgid "Every regular object follows the all objects access. Advanced objects have their own access, shown with the filter."
+msgstr ""
+
 #. js-lingui-id: SpXUci
 #: src/modules/applications/utils/getStandardApplicationReadme.ts
 msgid ""
@@ -15145,6 +15166,12 @@ msgstr "Urmăriți-ne pe X"
 msgid "Follow what happens in your workspace: record changes, app logs, webhook calls, security events and usage."
 msgstr "Urmărește ce se întâmplă în spațiul tău de lucru: modificări ale înregistrărilor, jurnale ale aplicației, apeluri webhook, evenimente de securitate și utilizare."
 
+#. js-lingui-id: cG+zzj
+#. placeholder {0}: objectMetadataItem.labelPlural
+#: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
+msgid "Follows {0}"
+msgstr ""
+
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
 msgid "Font size"
@@ -15327,7 +15354,7 @@ msgstr "Credite gratuite obținute"
 #. js-lingui-id: /4niAt
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
-msgstr ""
+msgstr "Gratuit pe durata perioadei de probă, apoi {pricePerUser}. Îți vom trimite un e-mail cu 7 zile înainte de încheierea acesteia și poți anula oricând din Setări."
 
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
@@ -15337,7 +15364,7 @@ msgstr "Locuri gratuite"
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "Free until {trialEndDate}, then {pricePerUser}. We'll email you 7 days before, and you can cancel anytime in Settings."
-msgstr ""
+msgstr "Gratuit până la {trialEndDate}, apoi {pricePerUser}. Vă vom trimite un e-mail cu 7 zile înainte și puteți anula oricând din Setări."
 
 #. js-lingui-id: nLC6tu
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -16263,7 +16290,7 @@ msgstr "Ascunde {0}"
 #. js-lingui-id: aMD1bM
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
 msgid "Hide advanced settings"
-msgstr ""
+msgstr "Ascunde setările avansate"
 
 #. js-lingui-id: ER1obD
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -16417,13 +16444,13 @@ msgstr "Modul în care înregistrările sunt afișate și parcurse."
 #. js-lingui-id: K4PSJA
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "How this field is named in the API"
-msgstr ""
+msgstr "Cum este denumit acest câmp în API"
 
 #. js-lingui-id: 0vnEF5
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 msgid "How this object is named in the API"
-msgstr ""
+msgstr "Cum este denumit acest obiect în API"
 
 #. js-lingui-id: tdbxbk
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -17087,6 +17114,11 @@ msgstr "Informații despre utilizatorul curent (generate automat și incluse în
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
 msgid "Infos"
 msgstr "Informații"
+
+#. js-lingui-id: hBf4u4
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
+msgid "Inherited permissions"
+msgstr ""
 
 #. js-lingui-id: XP/nZ1
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -21260,11 +21292,6 @@ msgstr "Pasul următor"
 msgid "Next week"
 msgstr "Săptămâna viitoare"
 
-#. js-lingui-id: 97rmcs
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
-msgid "Next: {nextTitles}"
-msgstr "Următoarele: {nextTitles}"
-
 #. js-lingui-id: ulck7h
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
 msgid "Ninth"
@@ -21886,6 +21913,7 @@ msgstr "Nicio notă"
 
 #. js-lingui-id: arel2K
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "No objects found"
 msgstr "Nu s-a găsit niciun obiect"
 
@@ -22767,7 +22795,6 @@ msgstr "obiect"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemTypeTooltip.tsx
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemAddOptions.tsx
-#: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -25145,6 +25172,11 @@ msgstr "Subiectele publice apar pe pagina de preferințe a destinatarului."
 msgid "Publish"
 msgstr "Publicare"
 
+#. js-lingui-id: 8iG+CN
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
+msgid "Publish component"
+msgstr ""
+
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
 msgid "Publish your app to the marketplace so others can install it"
@@ -25798,6 +25830,11 @@ msgstr "Pagină de înregistrare"
 msgid "Record page widget"
 msgstr "Widget pentru pagina de înregistrare"
 
+#. js-lingui-id: nNvlBX
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
+msgid "Record page widget · Sample data"
+msgstr ""
+
 #. js-lingui-id: pVTJSR
 #: src/modules/command-menu-item/edit/components/CommandMenuItemEditRecordSelectionDropdown.tsx
 msgid "Record selection"
@@ -25895,11 +25932,6 @@ msgstr "Înregistrări"
 #: src/modules/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType.ts
 msgid "Records by date"
 msgstr "Înregistrări după dată"
-
-#. js-lingui-id: CjlKOu
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Records reached through these relations follow access to {objectLabel}."
-msgstr "Înregistrările accesate prin aceste relații moștenesc accesul la {objectLabel}."
 
 #. js-lingui-id: J+Qyf2
 #: src/modules/command-menu-item/edit/components/CommandMenuItemEditRecordSelectionDropdown.tsx
@@ -26054,7 +26086,6 @@ msgid "related record path"
 msgstr "calea înregistrării asociate"
 
 #. js-lingui-id: uGfOFe
-#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Related records"
 msgstr "Înregistrări asociate"
@@ -26585,11 +26616,6 @@ msgstr "Rapoarte"
 msgid "Request"
 msgstr "Solicitare"
 
-#. js-lingui-id: tZ7Xci
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
-msgid "Request {requestNumber} of {requestCount}"
-msgstr "Solicitarea {requestNumber} din {requestCount}"
-
 #. js-lingui-id: /laZGZ
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
 msgid "Request Failed"
@@ -26711,6 +26737,8 @@ msgstr "Resetează la {AGENT_CHAT_ASSISTANT_NAME}"
 #: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverridePanel.tsx
 #: src/modules/settings/translations/components/MetadataTranslationsTableRow.tsx
 #: src/modules/settings/translations/components/MetadataTranslationsTableRow.tsx
 #: src/modules/side-panel/pages/page-layout/components/RegularTabSettingsContent.tsx
@@ -27099,6 +27127,11 @@ msgstr "Roluri"
 msgid "Roles in this channel"
 msgstr "Roluri în acest canal"
 
+#. js-lingui-id: lwoET+
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Roles that can't see {objectLabel} can't see these related records either. <0>Set in Roles</0>"
+msgstr ""
+
 #. js-lingui-id: Q6o/eX
 #: src/modules/settings/admin-panel/constants/CreditGrantTypeLabels.ts
 msgid "Rollover"
@@ -27373,6 +27406,7 @@ msgstr "SAML/OIDC"
 
 #. js-lingui-id: b/zjTD
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Sample data"
 msgstr "Date de exemplu"
 
@@ -27720,6 +27754,11 @@ msgstr "Caută un {roleTargetDisplayName} atribuit..."
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Search an index..."
 msgstr "Caută un index..."
+
+#. js-lingui-id: BoNHR0
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
+msgid "Search an object..."
+msgstr ""
 
 #. js-lingui-id: S+MGem
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownAnyFieldSearchInput.tsx
@@ -28498,7 +28537,7 @@ msgstr "Selectați toate rândurile"
 #. js-lingui-id: UsODUn
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Select an account"
-msgstr ""
+msgstr "Selectează un cont"
 
 #. js-lingui-id: a6+167
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
@@ -29338,7 +29377,7 @@ msgstr "Afișați o intrare AI flotantă în formularele de setări, care comple
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
 msgid "Show advanced settings"
-msgstr ""
+msgstr "Afișează setările avansate"
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -29697,6 +29736,8 @@ msgstr "Abilități"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReview.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
@@ -30008,11 +30049,6 @@ msgstr "Cod sursă"
 msgid "Source Email Address"
 msgstr "Adresă de e-mail sursă"
 
-#. js-lingui-id: Jvqt/3
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
-msgid "Source records"
-msgstr "Înregistrări sursă"
-
 #. js-lingui-id: xqlr9R
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
 msgid "Spaces and comma"
@@ -30037,7 +30073,7 @@ msgstr "Viteză"
 #. js-lingui-id: YNzvNO
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Speed up reads on the fields you filter or sort by most"
-msgstr ""
+msgstr "Accelerează citirile pentru câmpurile după care filtrezi sau sortezi cel mai des"
 
 #. js-lingui-id: pyfee5
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
@@ -30797,11 +30833,6 @@ msgstr "Suportă raționare"
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 msgid "Surprised"
 msgstr "Surprins"
-
-#. js-lingui-id: LbFYgh
-#: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
-msgid "Survives"
-msgstr "Este păstrat"
 
 #. js-lingui-id: UaISq3
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -34018,6 +34049,7 @@ msgid "update"
 msgstr "actualizează"
 
 #. js-lingui-id: EkH9pt
+#: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/information-banner/components/billing/InformationBannerBillingSubscriptionPaused.tsx
 #: src/modules/settings/applications/components/SettingsApplicationsTableApplicationRow.tsx
@@ -34047,6 +34079,11 @@ msgstr "Actualizează {recordCount} {objectLabel}"
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Update {selectedCount}"
 msgstr "Actualizează {selectedCount}"
+
+#. js-lingui-id: eTHieg
+#: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
+msgid "Update all {selectedRecordCount}"
+msgstr ""
 
 #. js-lingui-id: HELygz
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -35678,7 +35715,7 @@ msgstr "Ce afișează fiecare limbă pentru etichetele acestui câmp"
 #. js-lingui-id: y8JK2Q
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "What each language displays for this object"
-msgstr ""
+msgstr "Ce afișează fiecare limbă pentru acest obiect"
 
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx

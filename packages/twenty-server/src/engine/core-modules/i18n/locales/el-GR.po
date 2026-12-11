@@ -3172,11 +3172,6 @@ msgstr "Ακυρωμένο"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Δεν είναι δυνατή η ενεργοποίηση μη πρόχειρης ή μη τελευταίας δημοσιευμένης έκδοσης"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Δεν είναι δυνατή η προσθήκη δικαιωμάτων πεδίου σε αντικείμενα συστήματος."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "Επιλέξτε ένα άτομο ή έναν ρόλο για κοιν�
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Επιλέξτε τον λογαριασμό του οποίου τα συμβάντα εκκινούν τη ροή εργασίας"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -19852,11 +19847,6 @@ msgstr "Δεν μπορείτε να επιλέξετε αυτή την εγγρ
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "Δεν μπορείτε να στείλετε από αυτήν τη διεύθυνση."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Δεν μπορείτε να ορίσετε άδειες πεδίων σε αντικείμενα συστήματος καθώς διαχειρίζονται από την πλατφόρμα."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts

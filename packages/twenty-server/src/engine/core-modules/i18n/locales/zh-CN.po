@@ -3172,11 +3172,6 @@ msgstr "已取消"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "无法激活非草稿或非最新发布版本"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "无法在系统对象上添加字段权限。"
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "请选择一位人员或一个角色进行共享。"
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "选择其事件启动工作流程的账户"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -19852,11 +19847,6 @@ msgstr "您无法在此表单中选择此记录。"
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "您无法从此地址发送。"
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "您无法在系统对象上设置字段权限，因为它们由平台管理。"
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts

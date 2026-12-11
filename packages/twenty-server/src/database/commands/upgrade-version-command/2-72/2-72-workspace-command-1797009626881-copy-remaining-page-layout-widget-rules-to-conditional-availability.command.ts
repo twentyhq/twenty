@@ -4,7 +4,7 @@ import { CopyPageLayoutWidgetRulesToConditionalAvailabilityCommand } from 'src/d
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 
 // The API kept accepting rules as text only after the 2.63 copy ran
-@RegisteredWorkspaceCommand('2.72.0', 1797005244215)
+@RegisteredWorkspaceCommand('2.72.0', 1797009626881)
 @Command({
   name: 'upgrade:2-72:copy-remaining-page-layout-widget-rules-to-conditional-availability',
   description:

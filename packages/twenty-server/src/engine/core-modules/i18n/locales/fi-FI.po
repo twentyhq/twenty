@@ -3172,11 +3172,6 @@ msgstr "Peruttu"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Ei voi aktivoida ei-luonnosversiota tai ei-viimeisintä julkaistua versiota"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Kenttäoikeuksia ei voi lisätä järjestelmäkohteisiin."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "Valitse yksi henkilö tai yksi rooli, jonka kanssa jaetaan."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Valitse tili, jonka tapahtumat käynnistävät työnkulun"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -19852,11 +19847,6 @@ msgstr "Et voi valita tätä tietuetta tässä lomakkeessa."
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "Et voi lähettää tästä osoitteesta."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Et voi asettaa kenttien oikeuksia järjestelmän objekteihin, koska niitä hallitaan alustalla."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts

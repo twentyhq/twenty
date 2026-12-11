@@ -3172,11 +3172,6 @@ msgstr "Annulé"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Impossible d'activer une version non-brouillon ou non-dernière publiée"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Impossible d'ajouter des autorisations de champ sur les objets système."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "Choisissez une personne ou un rôle avec qui partager."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Choisissez le compte dont les événements démarrent le workflow"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -19852,11 +19847,6 @@ msgstr "Vous ne pouvez pas sélectionner cet enregistrement dans ce formulaire."
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "Vous ne pouvez pas envoyer depuis cette adresse."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Vous ne pouvez pas définir de permissions de champ sur des objets système car ils sont gérés par la plateforme."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts

@@ -3172,11 +3172,6 @@ msgstr "Cancel·lat"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "No es pot activar una versió que no sigui esborrany o l'última publicada"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "No es poden afegir permisos de camp als objectes del sistema."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "Tria una persona o un rol amb qui compartir."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Trieu el compte els esdeveniments del qual inicien el flux de treball"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -19852,11 +19847,6 @@ msgstr "No pots seleccionar aquest registre en aquest formulari."
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "No pots enviar des d'aquesta adreça."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "No pots establir permisos de camp en objectes de sistema, ja que són gestionats per la plataforma."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts

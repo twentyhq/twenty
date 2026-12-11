@@ -3172,11 +3172,6 @@ msgstr "Отказано"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Не може се активирати верзија која није у нацрту или није последња објављена верзија"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Није могуће додати дозволе поља на системске објекте."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "Изаберите једну особу или једну улогу с
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Изаберите налог чији догађаји покрећу ток посла"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -19852,11 +19847,6 @@ msgstr "Не можете изабрати овај запис у овом об�
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "Не можете слати са ове адресе."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Не можете поставити дозволе поља на системске објекте јер их управља платформа."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
