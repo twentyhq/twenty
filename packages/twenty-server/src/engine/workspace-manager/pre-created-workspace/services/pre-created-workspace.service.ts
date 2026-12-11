@@ -12,7 +12,6 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
-import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { REFILL_PRE_CREATED_WORKSPACES_JOB_NAME } from 'src/engine/workspace-manager/pre-created-workspace/jobs/refill-pre-created-workspaces.job-constants';
 import { type CreatedWorkspace } from 'src/engine/workspace-manager/types/created-workspace.type';
@@ -27,7 +26,6 @@ export class PreCreatedWorkspaceService {
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly upgradeMigrationService: UpgradeMigrationService,
-    private readonly upgradeSequenceReaderService: UpgradeSequenceReaderService,
     @InjectMessageQueue(MessageQueue.workspaceQueue)
     private readonly workspaceQueueService: MessageQueueService,
   ) {}
@@ -52,10 +50,7 @@ export class PreCreatedWorkspaceService {
       lock: { mode: 'pessimistic_write', onLocked: 'skip_locked' },
     });
 
-    if (
-      !isDefined(candidate) ||
-      !(await this.isAtNewWorkspaceUpgradeCursor(candidate.id))
-    ) {
+    if (!isDefined(candidate)) {
       return undefined;
     }
 
@@ -94,29 +89,6 @@ export class PreCreatedWorkspaceService {
       );
       this.exceptionHandlerService.captureExceptions([error]);
     }
-  }
-
-  private async isAtNewWorkspaceUpgradeCursor(
-    workspaceId: string,
-  ): Promise<boolean> {
-    const lastAttemptedInstanceCommand =
-      await this.upgradeMigrationService.getLastAttemptedInstanceCommandOrThrow();
-
-    const newWorkspaceCursor =
-      this.upgradeSequenceReaderService.getInitialCursorForNewWorkspace(
-        lastAttemptedInstanceCommand,
-      );
-
-    const workspaceCursor = (
-      await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName([
-        workspaceId,
-      ])
-    ).get(workspaceId);
-
-    return (
-      workspaceCursor?.name === newWorkspaceCursor.name &&
-      workspaceCursor.status === newWorkspaceCursor.status
-    );
   }
 
   async findFailedUpgradePreCreatedWorkspaceIds(): Promise<string[]> {
