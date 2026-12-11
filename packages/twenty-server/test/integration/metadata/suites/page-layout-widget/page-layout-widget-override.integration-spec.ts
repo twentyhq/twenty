@@ -211,55 +211,6 @@ describe('Page layout widget override behavior', () => {
     expect(data.updatePageLayoutWidget.title).toBe(seededWidgetOriginalTitle);
   });
 
-  it('should override conditionalDisplay independently from title', async () => {
-    const overriddenTitle = `Multi Override ${Date.now()}`;
-    const overriddenConditionalDisplay = {
-      and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-    };
-
-    const { data: titleData } = await updateOnePageLayoutWidget({
-      expectToFail: false,
-      input: {
-        id: seededWidgetId,
-        title: overriddenTitle,
-      },
-      gqlFields: WIDGET_OVERRIDE_GQL_FIELDS,
-    });
-
-    expect(titleData.updatePageLayoutWidget.title).toBe(overriddenTitle);
-
-    const { data: conditionalData } = await updateOnePageLayoutWidget({
-      expectToFail: false,
-      input: {
-        id: seededWidgetId,
-        conditionalDisplay: overriddenConditionalDisplay,
-      },
-      gqlFields: WIDGET_OVERRIDE_GQL_FIELDS,
-    });
-
-    expect(conditionalData.updatePageLayoutWidget.title).toBe(overriddenTitle);
-    expect(conditionalData.updatePageLayoutWidget.conditionalDisplay).toEqual(
-      overriddenConditionalDisplay,
-    );
-    expect(
-      conditionalData.updatePageLayoutWidget.conditionalAvailability,
-    ).toEqual(buildDeviceConditionalEvaluationNode('MOBILE'));
-
-    const { data: clearedData } = await updateOnePageLayoutWidget({
-      expectToFail: false,
-      input: {
-        id: seededWidgetId,
-        title: seededWidgetOriginalTitle,
-        conditionalDisplay: null,
-      },
-      gqlFields: WIDGET_OVERRIDE_GQL_FIELDS,
-    });
-
-    expect(
-      clearedData.updatePageLayoutWidget.conditionalAvailability,
-    ).toBeNull();
-  });
-
   it('should override the visibility tree independently from title', async () => {
     const overriddenTitle = `Tree Override ${Date.now()}`;
     const overriddenConditionalAvailability =

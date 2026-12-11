@@ -188,15 +188,17 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     ).toEqual([]);
   });
 
-  it('should send the visibility rules the draft holds', () => {
-    const conditionalDisplay = { '===': [{ var: 'device' }, 'MOBILE'] };
+  it('should send only the visibility tree the draft holds', () => {
     const conditionalAvailability: ConditionalEvaluationNode = {
       type: 'VARIABLE',
       path: 'featureFlags.A',
     };
     const draft = makeDraft([
       makeTab('tab-1', [
-        makeWidget({ id: 'w1', conditionalDisplay }),
+        makeWidget({
+          id: 'w1',
+          conditionalDisplay: { '===': [{ var: 'device' }, 'MOBILE'] },
+        }),
         makeWidget({ id: 'w2', conditionalAvailability }),
       ]),
     ]);
@@ -205,14 +207,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       pageLayoutDraft: draft,
     }).tabs[0].widgets;
 
-    expect(firstWidget).toMatchObject({
-      conditionalDisplay,
-      conditionalAvailability: null,
-    });
-    expect(secondWidget).toMatchObject({
-      conditionalDisplay: null,
-      conditionalAvailability,
-    });
+    expect(firstWidget).not.toHaveProperty('conditionalDisplay');
+    expect(firstWidget).toMatchObject({ conditionalAvailability: null });
+    expect(secondWidget).toMatchObject({ conditionalAvailability });
   });
 
   it('should send the tab visibility rule, and null for a tab without one', () => {

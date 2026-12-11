@@ -13,11 +13,12 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
+// Nothing is emptied: a workspace whose flag is turned off again reads its legacy values as before
 @RegisteredWorkspaceCommand('2.63.0', 1795522445881)
 @Command({
   name: 'upgrade:2-63:copy-page-layout-widget-rules-to-conditional-availability',
   description:
-    'Copy the visibility rule of page layout widgets, from its text and json-logic forms, into its tree form',
+    'Copy the visibility rule of page layout widgets, from its text and json-logic forms, into its tree form, then make the workspace read the tree only',
 })
 export class CopyPageLayoutWidgetRulesToConditionalAvailabilityCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(

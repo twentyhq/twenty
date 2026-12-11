@@ -16098,12 +16098,6 @@ export default {
             "conditionalAvailability": [
                 371
             ],
-            "conditionalAvailabilityExpression": [
-                4
-            ],
-            "conditionalDisplay": [
-                371
-            ],
             "configuration": [
                 371
             ],
@@ -16131,12 +16125,6 @@ export default {
         },
         "UpdatePageLayoutWidgetWithIdInput": {
             "conditionalAvailability": [
-                371
-            ],
-            "conditionalAvailabilityExpression": [
-                4
-            ],
-            "conditionalDisplay": [
                 371
             ],
             "configuration": [

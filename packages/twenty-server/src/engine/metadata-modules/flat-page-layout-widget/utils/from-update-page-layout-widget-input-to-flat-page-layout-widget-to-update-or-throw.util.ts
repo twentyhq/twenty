@@ -18,7 +18,6 @@ import {
   PageLayoutWidgetExceptionCode,
 } from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { validateWidgetConfigurationInput } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-widget-configuration-input.util';
-import { withConditionalAvailabilityFromLegacyRuleOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/with-conditional-availability-from-legacy-rule-or-throw.util';
 import { dispatchIsActiveUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-is-active-update-to-authored-override.util';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
 import { sanitizeOverridableEntityInput } from 'src/engine/metadata-modules/overrides/utils/sanitize-overridable-entity-input.util';
@@ -74,9 +73,7 @@ export const fromUpdatePageLayoutWidgetInputToFlatPageLayoutWidgetToUpdateOrThro
     }
 
     const editableProperties = extractAndSanitizeObjectStringFields(
-      withConditionalAvailabilityFromLegacyRuleOrThrow(
-        rawUpdatePageLayoutWidgetInput.update,
-      ),
+      rawUpdatePageLayoutWidgetInput.update,
       FLAT_PAGE_LAYOUT_WIDGET_EDITABLE_PROPERTIES,
     );
 

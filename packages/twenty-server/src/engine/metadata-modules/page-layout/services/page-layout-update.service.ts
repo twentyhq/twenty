@@ -29,7 +29,6 @@ import { UpdatePageLayoutWidgetWithIdInput } from 'src/engine/metadata-modules/p
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { validateChartConfigurationFieldReferencesOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-chart-configuration-field-references.util';
 import { validateFieldConfigurationOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util';
-import { withConditionalAvailabilityFromLegacyRuleOrThrow } from 'src/engine/metadata-modules/page-layout-widget/utils/with-conditional-availability-from-legacy-rule-or-throw.util';
 import { UpdatePageLayoutWithTabsInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/update-page-layout-with-tabs.input';
 import { PageLayoutDTO } from 'src/engine/metadata-modules/page-layout/dtos/page-layout.dto';
 import {
@@ -550,9 +549,7 @@ export class PageLayoutUpdateService {
       const { widgetsToCreate, widgetsToUpdate, widgetsToDelete } =
         this.computeWidgetOperationsForTab({
           tabId: tabInput.id,
-          widgets: tabInput.widgets.map(
-            withConditionalAvailabilityFromLegacyRuleOrThrow,
-          ),
+          widgets: tabInput.widgets,
           widgetIdsAcrossAllTabs,
           flatPageLayoutWidgetMaps,
           flatPageLayoutTabMaps,
@@ -680,9 +677,8 @@ export class PageLayoutUpdateService {
           applicationId: workspaceCustomApplicationId,
           applicationUniversalIdentifier:
             workspaceCustomApplicationUniversalIdentifier,
-          conditionalDisplay: widgetInput.conditionalDisplay ?? null,
-          conditionalAvailabilityExpression:
-            widgetInput.conditionalAvailabilityExpression ?? null,
+          conditionalDisplay: null,
+          conditionalAvailabilityExpression: null,
           conditionalAvailability: widgetInput.conditionalAvailability ?? null,
           overrides: null,
           universalOverrides: null,
@@ -824,16 +820,6 @@ export class PageLayoutUpdateService {
       configuration,
       pageLayoutTabId: widgetInput.pageLayoutTabId,
     };
-
-    if (widgetInput.conditionalDisplay !== undefined) {
-      editableProperties.conditionalDisplay =
-        widgetInput.conditionalDisplay ?? null;
-    }
-
-    if (widgetInput.conditionalAvailabilityExpression !== undefined) {
-      editableProperties.conditionalAvailabilityExpression =
-        widgetInput.conditionalAvailabilityExpression ?? null;
-    }
 
     if (widgetInput.conditionalAvailability !== undefined) {
       editableProperties.conditionalAvailability =
