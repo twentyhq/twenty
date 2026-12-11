@@ -553,8 +553,8 @@ export class TimelineCalendarEventService {
           }),
           isCanceled: event.isCanceled ?? false,
           isFullDay: event.isFullDay ?? false,
-          startsAt: this.toEventDate({ event, fieldName: 'startsAt' }),
-          endsAt: this.toEventDate({ event, fieldName: 'endsAt' }),
+          startsAt: this.toEventDateOrThrow({ event, fieldName: 'startsAt' }),
+          endsAt: this.toEventDateOrThrow({ event, fieldName: 'endsAt' }),
           location: event.location ?? '',
           conferenceSolution: event.conferenceSolution ?? '',
           conferenceLink: event.conferenceLink,
@@ -568,7 +568,7 @@ export class TimelineCalendarEventService {
       });
   }
 
-  private toEventDate({
+  private toEventDateOrThrow({
     event,
     fieldName,
   }: {
@@ -578,10 +578,10 @@ export class TimelineCalendarEventService {
     const value = event[fieldName];
 
     if (!isDefined(value)) {
-      throw new TimelineCalendarEventException(
-        `Calendar event ${event.id} has no ${fieldName}`,
-        TimelineCalendarEventExceptionCode.CALENDAR_EVENT_DATE_MISSING,
-      );
+      throw new TimelineCalendarEventException({
+        message: `Calendar event ${event.id} has no ${fieldName}`,
+        code: TimelineCalendarEventExceptionCode.CALENDAR_EVENT_DATE_MISSING,
+      });
     }
 
     return new Date(value);

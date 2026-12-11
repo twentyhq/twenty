@@ -6,7 +6,13 @@ export enum TimelineCalendarEventExceptionCode {
 }
 
 export class TimelineCalendarEventException extends CustomException<TimelineCalendarEventExceptionCode> {
-  constructor(message: string, code: TimelineCalendarEventExceptionCode) {
+  constructor({
+    message,
+    code,
+  }: {
+    message: string;
+    code: TimelineCalendarEventExceptionCode;
+  }) {
     super(message, code, { userFriendlyMessage: STANDARD_ERROR_MESSAGE });
   }
 }
