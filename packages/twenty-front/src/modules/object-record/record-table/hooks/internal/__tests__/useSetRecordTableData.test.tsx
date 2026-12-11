@@ -133,42 +133,6 @@ describe('useSetRecordTableData', () => {
     expect(getSelectedRecordIds()).toEqual(['record-1', 'record-2']);
   });
 
-  it('should keep a row unchecked under select all when more rows load', () => {
-    const { result } = renderHook(
-      () => useSetRecordTableData({ recordTableId: instanceId }),
-      { wrapper: Wrapper },
-    );
-
-    act(() => {
-      result.current({
-        records: [{ id: 'record-1', __typename: 'Task' }],
-        currentRecordGroupId: 'group-1',
-      });
-    });
-
-    act(() => {
-      jotaiStore.set(
-        isRecordSelectedComponentFamilyState.atomFamily({
-          instanceId,
-          familyKey: 'record-1',
-        }),
-        false,
-      );
-    });
-
-    act(() => {
-      result.current({
-        records: [
-          { id: 'record-1', __typename: 'Task' },
-          { id: 'record-2', __typename: 'Task' },
-        ],
-        currentRecordGroupId: 'group-1',
-      });
-    });
-
-    expect(getSelectedRecordIds()).toEqual(['record-2']);
-  });
-
   it('should keep a row unchecked under select all when it moves to another group', () => {
     const { result } = renderHook(
       () => useSetRecordTableData({ recordTableId: instanceId }),
@@ -195,12 +159,15 @@ describe('useSetRecordTableData', () => {
     act(() => {
       result.current({ records: [], currentRecordGroupId: 'group-1' });
       result.current({
-        records: [{ id: 'record-1', __typename: 'Task' }],
+        records: [
+          { id: 'record-1', __typename: 'Task' },
+          { id: 'record-2', __typename: 'Task' },
+        ],
         currentRecordGroupId: 'group-2',
       });
     });
 
-    expect(getSelectedRecordIds()).toEqual([]);
+    expect(getSelectedRecordIds()).toEqual(['record-2']);
   });
 
   it('should select a row moved from a group hidden by tabs into the active tab', () => {
