@@ -27,13 +27,16 @@ const ARCHIVED_WITHOUT_ACTIVITY_SINCE = [
 
 const LOGICAL_OPERATOR_KEYS = ['and', 'or', 'not'];
 
-const collectFilteredFieldPaths = (
-  filter: unknown,
+const collectFilteredFieldPaths = ({
+  filter,
   parentPath = '',
-): string[] => {
+}: {
+  filter: unknown;
+  parentPath?: string;
+}): string[] => {
   if (Array.isArray(filter)) {
     return filter.flatMap((nestedFilter) =>
-      collectFilteredFieldPaths(nestedFilter, parentPath),
+      collectFilteredFieldPaths({ filter: nestedFilter, parentPath }),
     );
   }
 
@@ -43,11 +46,14 @@ const collectFilteredFieldPaths = (
 
   return Object.entries(filter).flatMap(([key, value]) => {
     if (LOGICAL_OPERATOR_KEYS.includes(key)) {
-      return collectFilteredFieldPaths(value, parentPath);
+      return collectFilteredFieldPaths({ filter: value, parentPath });
     }
 
     if (key === 'participants') {
-      return collectFilteredFieldPaths(value, 'participants.');
+      return collectFilteredFieldPaths({
+        filter: value,
+        parentPath: 'participants.',
+      });
     }
 
     return [`${parentPath}${key}`];
@@ -58,12 +64,12 @@ describe('turnViewPresetFilterIntoRecordGqlOperationFilter', () => {
   it('filters on the member participant row and on the fields watched for live refresh, nothing else', () => {
     const filteredFieldPaths = Object.values(ViewPresetFilter).flatMap(
       (presetFilter) =>
-        collectFilteredFieldPaths(
-          turnViewPresetFilterIntoRecordGqlOperationFilter({
+        collectFilteredFieldPaths({
+          filter: turnViewPresetFilterIntoRecordGqlOperationFilter({
             presetFilter,
             currentWorkspaceMemberId: WORKSPACE_MEMBER_ID,
           }),
-        ),
+        }),
     );
 
     expect(new Set(filteredFieldPaths)).toEqual(
