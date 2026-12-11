@@ -6,6 +6,7 @@
 
 - **WhatsApp conversations in your CRM**: reply without leaving Twenty
 - **Contacts can be created automatically**
+- **Shared files on the contact**: files exchanged in a conversation land in the person's Files tab
 - **Personal chats stay personal**: imported conversations are private by default
 
 ## Billing

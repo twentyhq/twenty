@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   createWhatsappPerson: vi.fn(),
   importWhatsappMessageAttachments: vi.fn(),
   setMissingWhatsappPersonAvatars: vi.fn(),
+  attachWhatsappFilesToPersons: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -39,6 +40,13 @@ vi.mock(
   'src/logic-functions/utils/set-missing-whatsapp-person-avatars.util',
   () => ({
     setMissingWhatsappPersonAvatars: mocks.setMissingWhatsappPersonAvatars,
+  }),
+);
+
+vi.mock(
+  'src/logic-functions/utils/attach-whatsapp-files-to-persons.util',
+  () => ({
+    attachWhatsappFilesToPersons: mocks.attachWhatsappFilesToPersons,
   }),
 );
 
@@ -427,7 +435,9 @@ describe('ingestWhatsappMessages', () => {
     });
   });
 
-  it('re-ingests a message with its uploaded attachments', async () => {
+  it('re-ingests a message with its uploaded attachments and adds its files to the contact', async () => {
+    setPeopleInTwenty({ [PRIYA_HANDLE]: 'priya-person-id' });
+
     const message = {
       ...buildMessage({ isSender: true }),
       attachments: [
@@ -435,6 +445,9 @@ describe('ingestWhatsappMessages', () => {
       ],
     };
     const attachments = [{ fileId: 'file-1', label: 'whatsapp-image.png' }];
+    const files = [
+      { filename: 'whatsapp-image.png', content: Buffer.from('image') },
+    ];
 
     mocks.importWhatsappMessageAttachments.mockImplementation(
       async ({
@@ -443,11 +456,13 @@ describe('ingestWhatsappMessages', () => {
         onMessageAttachments: (messageAttachments: {
           messageExternalId: string;
           attachments: { fileId: string; label: string }[];
+          files: { filename: string; content: Buffer }[];
         }) => Promise<void>;
       }) => {
         await onMessageAttachments({
           messageExternalId: message.id,
           attachments,
+          files,
         });
 
         return 1;
@@ -478,6 +493,11 @@ describe('ingestWhatsappMessages', () => {
           attachments,
         },
       ],
+    });
+    expect(mocks.attachWhatsappFilesToPersons).toHaveBeenCalledExactlyOnceWith({
+      personIds: ['priya-person-id'],
+      files,
+      deadlineAtMs: DEADLINE_AT_MS,
     });
   });
 

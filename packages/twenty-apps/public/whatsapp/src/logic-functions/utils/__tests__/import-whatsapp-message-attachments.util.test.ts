@@ -108,6 +108,12 @@ describe('importWhatsappMessageAttachments', () => {
           { fileId: 'file-id-3', label: 'whatsapp-audio.mpeg' },
           { fileId: 'file-id-4', label: 'Proposal.pdf' },
         ],
+        files: [
+          { filename: 'whatsapp-image.jpg', content: expect.any(Buffer) },
+          { filename: 'whatsapp-video.mp4', content: expect.any(Buffer) },
+          { filename: 'whatsapp-audio.mpeg', content: expect.any(Buffer) },
+          { filename: 'Proposal.pdf', content: expect.any(Buffer) },
+        ],
       },
     ]);
     expect(mocks.downloadUnipileMessageAttachment).toHaveBeenCalledWith({

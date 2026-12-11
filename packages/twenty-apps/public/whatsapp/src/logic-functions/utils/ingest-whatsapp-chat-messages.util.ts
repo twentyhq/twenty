@@ -8,7 +8,9 @@ import { isDefined } from 'twenty-sdk/utils';
 import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/ingest-messages-max-batch-size.constant';
 import { type WhatsappCounterpart } from 'src/logic-functions/types/whatsapp-counterpart.type';
 import { type WhatsappIngestResult } from 'src/logic-functions/types/whatsapp-ingest-result.type';
+import { attachWhatsappFilesToPersons } from 'src/logic-functions/utils/attach-whatsapp-files-to-persons.util';
 import { buildWhatsappChatSubject } from 'src/logic-functions/utils/build-whatsapp-chat-subject.util';
+import { getWhatsappFilePersonIds } from 'src/logic-functions/utils/get-whatsapp-file-person-ids.util';
 import { importWhatsappMessageAttachments } from 'src/logic-functions/utils/import-whatsapp-message-attachments.util';
 import { limitWhatsappMessageParticipants } from 'src/logic-functions/utils/limit-whatsapp-message-participants.util';
 import { mapWhatsappMessages } from 'src/logic-functions/utils/map-whatsapp-messages.util';
@@ -83,7 +85,7 @@ export const ingestWhatsappChatMessages = async ({
       .map(({ message }) => message)
       .filter((message) => messageExternalIdsToAttach.has(message.id)),
     deadlineAtMs: attachmentDeadlineAtMs,
-    onMessageAttachments: async ({ messageExternalId, attachments }) => {
+    onMessageAttachments: async ({ messageExternalId, attachments, files }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,
       );
@@ -95,6 +97,15 @@ export const ingestWhatsappChatMessages = async ({
       await ingestMessages({
         messageChannelId: channel.id,
         messages: [{ ...ingestMessage, attachments }],
+      });
+
+      await attachWhatsappFilesToPersons({
+        personIds: getWhatsappFilePersonIds({
+          participants: ingestMessage.participants,
+          channelHandle: channel.handle,
+        }),
+        files,
+        deadlineAtMs: attachmentDeadlineAtMs,
       });
     },
   });

@@ -7,6 +7,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { WHATSAPP_ATTACHMENT_MAX_SIZE_BYTES } from 'src/constants/whatsapp-attachment-max-size-bytes.constant';
 import { WHATSAPP_IMPORTED_ATTACHMENT_TYPES } from 'src/constants/whatsapp-imported-attachment-types.constant';
+import { type WhatsappAttachmentFile } from 'src/logic-functions/types/whatsapp-attachment-file.type';
 import { type WhatsappMessageAttachments } from 'src/logic-functions/types/whatsapp-message-attachments.type';
 import { buildWhatsappAttachmentFilename } from 'src/logic-functions/utils/build-whatsapp-attachment-filename.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
@@ -142,17 +143,21 @@ export const importWhatsappMessageAttachments = async ({
     }
 
     const attachments: IngestMessageAttachment[] = [];
+    const files: WhatsappAttachmentFile[] = [];
     let hasUploadFailedAtDeadline = false;
 
     for (const { attachment, content } of downloadedAttachments) {
+      const filename = buildWhatsappAttachmentFilename(attachment);
+
       try {
         attachments.push(
           await uploadMessageAttachment({
-            filename: buildWhatsappAttachmentFilename(attachment),
+            filename,
             content: new Uint8Array(content),
             signal: AbortSignal.timeout(Math.max(deadlineAtMs - Date.now(), 1)),
           }),
         );
+        files.push({ filename, content });
       } catch (error) {
         hasUploadFailedAtDeadline ||= Date.now() >= deadlineAtMs;
 
@@ -178,6 +183,7 @@ export const importWhatsappMessageAttachments = async ({
       await onMessageAttachments({
         messageExternalId: message.id,
         attachments,
+        files,
       });
       importedCount += attachments.length;
     } catch (error) {

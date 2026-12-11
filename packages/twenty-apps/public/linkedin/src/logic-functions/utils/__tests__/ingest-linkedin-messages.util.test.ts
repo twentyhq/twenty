@@ -17,6 +17,7 @@ const mocks = vi.hoisted(() => ({
   resolveCounterpart: vi.fn(),
   hasPersonNamedLikeLinkedinUser: vi.fn(),
   setMissingLinkedinPersonAvatars: vi.fn(),
+  attachLinkedinFilesToPersons: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -53,6 +54,13 @@ vi.mock(
   'src/logic-functions/utils/set-missing-linkedin-person-avatars.util',
   () => ({
     setMissingLinkedinPersonAvatars: mocks.setMissingLinkedinPersonAvatars,
+  }),
+);
+
+vi.mock(
+  'src/logic-functions/utils/attach-linkedin-files-to-persons.util',
+  () => ({
+    attachLinkedinFilesToPersons: mocks.attachLinkedinFilesToPersons,
   }),
 );
 
@@ -420,7 +428,9 @@ describe('ingestLinkedinMessages', () => {
     expect(mocks.importLinkedinMessageAttachments).not.toHaveBeenCalled();
   });
 
-  it('re-ingests a message with its uploaded attachments', async () => {
+  it('re-ingests a message with its uploaded attachments and adds its files to the contact', async () => {
+    mocks.matchLinkedinParticipantPersonId.mockResolvedValue('priya-person-id');
+
     const message = {
       ...buildMessage(true),
       attachments: [
@@ -428,6 +438,9 @@ describe('ingestLinkedinMessages', () => {
       ],
     };
     const attachments = [{ fileId: 'file-1', label: 'linkedin-image.png' }];
+    const files = [
+      { filename: 'linkedin-image.png', content: Buffer.from('image') },
+    ];
 
     mocks.importLinkedinMessageAttachments.mockImplementation(
       async ({
@@ -436,11 +449,13 @@ describe('ingestLinkedinMessages', () => {
         onMessageAttachments: (messageAttachments: {
           messageExternalId: string;
           attachments: { fileId: string; label: string }[];
+          files: { filename: string; content: Buffer }[];
         }) => Promise<void>;
       }) => {
         await onMessageAttachments({
           messageExternalId: message.id,
           attachments,
+          files,
         });
 
         return 1;
@@ -471,6 +486,11 @@ describe('ingestLinkedinMessages', () => {
           attachments,
         },
       ],
+    });
+    expect(mocks.attachLinkedinFilesToPersons).toHaveBeenCalledExactlyOnceWith({
+      personIds: ['priya-person-id'],
+      files,
+      deadlineAtMs: DEADLINE_AT_MS,
     });
   });
 
