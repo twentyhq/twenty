@@ -35,14 +35,28 @@ const getLockedReason = ({
   fieldPermission,
   mode,
 }: {
-  field: Pick<FieldMetadataItem, 'isUIEditable' | 'isNullable' | 'type'>;
+  field: Pick<
+    FieldMetadataItem,
+    | 'isUIEditable'
+    | 'isNullable'
+    | 'type'
+    | 'name'
+    | 'isSystem'
+    | 'universalIdentifier'
+  >;
   fieldPermission: FieldPermission | undefined;
   mode: SettingsRoleFieldsSelectMode;
 }): MessageDescriptor | undefined => {
   const hasReadRestriction = fieldPermission?.canReadFieldValue === false;
 
-  if (!(field.isUIEditable ?? true)) {
-    return getReadOnlyFieldLockedReason({ field, fieldPermission, mode });
+  const readOnlyFieldLockedReason = getReadOnlyFieldLockedReason({
+    field,
+    fieldPermission,
+    mode,
+  });
+
+  if (isDefined(readOnlyFieldLockedReason)) {
+    return readOnlyFieldLockedReason;
   }
 
   // The server rejects these on a record-level permission: an unreadable column reads as null

@@ -11,6 +11,7 @@ import { UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand } from 'src/da
 import { UpdateSkillsToObjectAndFieldToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797005781665-update-skills-to-object-and-field-tool-names.command';
 import { UpdateSkillsToNameReferencesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796993010517-update-skills-to-name-references.command';
 import { RepointDomainsCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796914068000-repoint-domains-command-menu-item.command';
+import { SortInboxThreadViewsByLastActivityCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797007564608-sort-inbox-thread-views-by-last-activity.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -35,6 +36,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     UpdateSkillsToObjectAndFieldToolNamesCommand,
     CopyCommandMenuItemRulesToTreesCommand,
     RepointDomainsCommandMenuItemCommand,
+    SortInboxThreadViewsByLastActivityCommand,
   ],
 })
 export class V2_72_UpgradeVersionCommandModule {}
