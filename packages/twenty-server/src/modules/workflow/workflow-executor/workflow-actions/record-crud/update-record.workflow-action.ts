@@ -15,6 +15,9 @@ import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { filterValidFieldsInRecord } from 'src/modules/workflow/workflow-executor/utils/filter-valid-fields-in-record.util';
 import { formatWorkflowRecordRelationFields } from 'src/modules/workflow/workflow-executor/utils/format-workflow-record-relation-fields.util';
+import { buildWorkflowActorMetadata } from 'src/modules/workflow/workflow-executor/utils/build-workflow-actor-metadata.util';
+import { JunctionRelationWriteService } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/services/junction-relation-write.service';
+import { extractJunctionRelationWrites } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/extract-junction-relation-writes.util';
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { convertStepObjectRecordTipTapToMarkdown } from 'src/modules/workflow/workflow-executor/utils/convert-step-object-record-tiptap-to-markdown.util';
 import { resolveRichTextMarkdownVariables } from 'src/modules/workflow/workflow-executor/utils/resolve-rich-text-markdown-variables.util';
@@ -27,6 +30,7 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
     private readonly updateRecordService: UpdateRecordService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
+    private readonly junctionRelationWriteService: JunctionRelationWriteService,
   ) {}
 
   async execute({
@@ -85,11 +89,22 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
       );
     }
 
+    const { recordWithoutJunctionRelations, junctionRelationWrites } =
+      extractJunctionRelationWrites({
+        record: workflowActionInput.objectRecord,
+        objectMetadataInfo,
+      });
+
+    const junctionRelationWritesToApply = junctionRelationWrites.filter(
+      ({ fieldName }) =>
+        workflowActionInput.fieldsToUpdate?.includes(fieldName) ?? true,
+    );
+
     const {
       formattedRecord: formattedObjectRecord,
       joinColumnNamesByMorphFieldName,
     } = formatWorkflowRecordRelationFields(
-      workflowActionInput.objectRecord,
+      recordWithoutJunctionRelations,
       objectMetadataInfo,
     );
 
@@ -107,7 +122,10 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
       (fieldName) => fieldName in filteredObjectRecord,
     );
 
-    if (filteredFieldsToUpdate?.length === 0) {
+    if (
+      filteredFieldsToUpdate?.length === 0 &&
+      junctionRelationWritesToApply.length === 0
+    ) {
       throw new WorkflowStepExecutorException(
         'Failed to update: No fields to update',
         WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
@@ -127,6 +145,18 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
 
     if (!toolOutput.success) {
       return { error: toolOutput.error || toolOutput.message };
+    }
+
+    const junctionOutput =
+      await this.junctionRelationWriteService.replaceJunctionRecords({
+        junctionRelationWrites: junctionRelationWritesToApply,
+        sourceRecordId: workflowActionInput.objectRecordId,
+        authContext: executionContext.authContext,
+        createdBy: buildWorkflowActorMetadata(executionContext),
+      });
+
+    if (!junctionOutput.success) {
+      return { error: junctionOutput.error || junctionOutput.message };
     }
 
     return {

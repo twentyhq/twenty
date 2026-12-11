@@ -1,0 +1,157 @@
+import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
+
+import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
+import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
+import { type ObjectMetadataInfo } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
+import {
+  WorkflowStepExecutorException,
+  WorkflowStepExecutorExceptionCode,
+} from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
+import { filterValidFieldsInRecord } from 'src/modules/workflow/workflow-executor/utils/filter-valid-fields-in-record.util';
+import { formatWorkflowRecordRelationFields } from 'src/modules/workflow/workflow-executor/utils/format-workflow-record-relation-fields.util';
+import { type JunctionRelationWrite } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/types/junction-relation-write.type';
+
+type JunctionTarget = {
+  junctionObjectMetadataInfo: ObjectMetadataInfo;
+  sourceJoinColumnName: string;
+};
+
+const findJunctionTarget = ({
+  fieldMetadata,
+  objectMetadataInfo,
+}: {
+  fieldMetadata: FlatFieldMetadata;
+  objectMetadataInfo: ObjectMetadataInfo;
+}): JunctionTarget | undefined => {
+  if (
+    !isFlatFieldMetadataOfType(fieldMetadata, FieldMetadataType.RELATION) ||
+    fieldMetadata.settings.relationType !== RelationType.ONE_TO_MANY ||
+    !isDefined(fieldMetadata.settings.junctionTargetFieldId)
+  ) {
+    return undefined;
+  }
+
+  const junctionFlatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+    flatEntityId: fieldMetadata.relationTargetObjectMetadataId,
+    flatEntityMaps: objectMetadataInfo.flatObjectMetadataMaps,
+  });
+
+  const junctionSourceFlatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
+    flatEntityId: fieldMetadata.relationTargetFieldMetadataId,
+    flatEntityMaps: objectMetadataInfo.flatFieldMetadataMaps,
+  });
+
+  if (
+    !isDefined(junctionFlatObjectMetadata) ||
+    !isDefined(junctionSourceFlatFieldMetadata)
+  ) {
+    return undefined;
+  }
+
+  return {
+    junctionObjectMetadataInfo: {
+      ...objectMetadataInfo,
+      flatObjectMetadata: junctionFlatObjectMetadata,
+    },
+    sourceJoinColumnName: computeMorphOrRelationFieldJoinColumnName({
+      name: junctionSourceFlatFieldMetadata.name,
+    }),
+  };
+};
+
+const formatJunctionRecordOrThrow = ({
+  fieldName,
+  junctionRecordInput,
+  junctionObjectMetadataInfo,
+}: {
+  fieldName: string;
+  junctionRecordInput: unknown;
+  junctionObjectMetadataInfo: ObjectMetadataInfo;
+}): Record<string, unknown> => {
+  const junctionRecord = isPlainObject(junctionRecordInput)
+    ? filterValidFieldsInRecord(
+        formatWorkflowRecordRelationFields(
+          junctionRecordInput,
+          junctionObjectMetadataInfo,
+        ).formattedRecord,
+        junctionObjectMetadataInfo.flatObjectMetadata,
+        junctionObjectMetadataInfo.flatFieldMetadataMaps,
+      )
+    : {};
+
+  if (!Object.values(junctionRecord).some(isDefined)) {
+    throw new WorkflowStepExecutorException(
+      `Each "${fieldName}" entry must link a record`,
+      WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
+    );
+  }
+
+  return junctionRecord;
+};
+
+// A junction field's value lists the junction records that link the source record, without their source side
+export const extractJunctionRelationWrites = ({
+  record,
+  objectMetadataInfo,
+}: {
+  record: Record<string, unknown>;
+  objectMetadataInfo: ObjectMetadataInfo;
+}): {
+  recordWithoutJunctionRelations: Record<string, unknown>;
+  junctionRelationWrites: JunctionRelationWrite[];
+} => {
+  const junctionTargetByFieldName = new Map<string, JunctionTarget>();
+
+  for (const fieldMetadata of getFlatFieldsFromFlatObjectMetadata(
+    objectMetadataInfo.flatObjectMetadata,
+    objectMetadataInfo.flatFieldMetadataMaps,
+  )) {
+    const junctionTarget = findJunctionTarget({
+      fieldMetadata,
+      objectMetadataInfo,
+    });
+
+    if (isDefined(junctionTarget)) {
+      junctionTargetByFieldName.set(fieldMetadata.name, junctionTarget);
+    }
+  }
+
+  const recordWithoutJunctionRelations: Record<string, unknown> = {};
+  const junctionRelationWrites: JunctionRelationWrite[] = [];
+
+  for (const [fieldName, value] of Object.entries(record)) {
+    const junction = junctionTargetByFieldName.get(fieldName);
+
+    if (!isDefined(junction)) {
+      recordWithoutJunctionRelations[fieldName] = value;
+      continue;
+    }
+
+    if (!Array.isArray(value)) {
+      throw new WorkflowStepExecutorException(
+        `Field "${fieldName}" expects a list of records`,
+        WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
+      );
+    }
+
+    junctionRelationWrites.push({
+      fieldName,
+      junctionObjectNameSingular:
+        junction.junctionObjectMetadataInfo.flatObjectMetadata.nameSingular,
+      sourceJoinColumnName: junction.sourceJoinColumnName,
+      junctionRecords: value.map((junctionRecordInput) =>
+        formatJunctionRecordOrThrow({
+          fieldName,
+          junctionRecordInput,
+          junctionObjectMetadataInfo: junction.junctionObjectMetadataInfo,
+        }),
+      ),
+    });
+  }
+
+  return { recordWithoutJunctionRelations, junctionRelationWrites };
+};

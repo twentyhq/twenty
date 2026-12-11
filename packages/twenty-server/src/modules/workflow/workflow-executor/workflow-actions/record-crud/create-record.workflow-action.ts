@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { resolveInput } from 'twenty-shared/utils';
+import { isDefined, resolveInput } from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
@@ -12,6 +12,8 @@ import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executo
 import { buildWorkflowActorMetadata } from 'src/modules/workflow/workflow-executor/utils/build-workflow-actor-metadata.util';
 import { filterValidFieldsInRecord } from 'src/modules/workflow/workflow-executor/utils/filter-valid-fields-in-record.util';
 import { formatWorkflowRecordRelationFields } from 'src/modules/workflow/workflow-executor/utils/format-workflow-record-relation-fields.util';
+import { JunctionRelationWriteService } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/services/junction-relation-write.service';
+import { extractJunctionRelationWrites } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/extract-junction-relation-writes.util';
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { convertStepObjectRecordTipTapToMarkdown } from 'src/modules/workflow/workflow-executor/utils/convert-step-object-record-tiptap-to-markdown.util';
 import { resolveRichTextMarkdownVariables } from 'src/modules/workflow/workflow-executor/utils/resolve-rich-text-markdown-variables.util';
@@ -23,6 +25,7 @@ export class CreateRecordWorkflowAction implements WorkflowAction {
     private readonly createRecordService: CreateRecordService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
+    private readonly junctionRelationWriteService: JunctionRelationWriteService,
   ) {}
 
   async execute({
@@ -63,9 +66,15 @@ export class CreateRecordWorkflowAction implements WorkflowAction {
       context,
     ) as WorkflowCreateRecordActionInput;
 
+    const { recordWithoutJunctionRelations, junctionRelationWrites } =
+      extractJunctionRelationWrites({
+        record: workflowActionInput.objectRecord,
+        objectMetadataInfo,
+      });
+
     const { formattedRecord: formattedObjectRecord } =
       formatWorkflowRecordRelationFields(
-        workflowActionInput.objectRecord,
+        recordWithoutJunctionRelations,
         objectMetadataInfo,
       );
 
@@ -87,8 +96,20 @@ export class CreateRecordWorkflowAction implements WorkflowAction {
       createdBy,
     });
 
-    if (!toolOutput.success) {
+    if (!toolOutput.success || !isDefined(toolOutput.result)) {
       return { error: toolOutput.error || toolOutput.message };
+    }
+
+    const junctionOutput =
+      await this.junctionRelationWriteService.replaceJunctionRecords({
+        junctionRelationWrites,
+        sourceRecordId: toolOutput.result.id,
+        authContext: executionContext.authContext,
+        createdBy,
+      });
+
+    if (!junctionOutput.success) {
+      return { error: junctionOutput.error || junctionOutput.message };
     }
 
     return {
