@@ -55,6 +55,7 @@ export const results = {
   signUp: { loginToken: { token, expiresAt: 'expiresAt' } },
   signUpInWorkspace: {
     loginToken: { token, expiresAt: 'expiresAt' },
+    isEmailVerified: false,
     workspace: {
       id: 'workspace-id',
       workspaceUrls: {

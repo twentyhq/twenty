@@ -656,31 +656,43 @@ export class AuthResolver {
       existingUser,
     );
 
+    const shouldJoinWorkspaceOnceEmailIsVerified =
+      await this.authService.shouldJoinWorkspaceOnceEmailIsVerified({
+        userData,
+        invitation,
+        workspaceInviteHash: signUpInput.workspaceInviteHash,
+        workspace: currentWorkspace,
+      });
+
     await this.authService.checkAccessForSignIn({
       userData,
       invitation,
       workspaceInviteHash: signUpInput.workspaceInviteHash,
       workspace: currentWorkspace,
+      shouldJoinWorkspaceOnceEmailIsVerified,
     });
 
     const { user, workspace } = await this.authService.signInUp({
       userData,
       workspace: currentWorkspace,
       invitation,
+      shouldJoinWorkspaceOnceEmailIsVerified,
       authParams: {
         provider: AuthProviderEnum.Password,
         password: signUpInput.password,
       },
     });
 
-    await this.emailVerificationService.sendVerificationEmail({
-      userId: user.id,
-      email: user.email,
-      workspace,
-      locale: signUpInput.locale ?? SOURCE_LOCALE,
-      verifyEmailRedirectPath: signUpInput.verifyEmailRedirectPath,
-      verificationTrigger: EmailVerificationTrigger.SIGN_UP,
-    });
+    if (!user.isEmailVerified) {
+      await this.emailVerificationService.sendVerificationEmail({
+        userId: user.id,
+        email: user.email,
+        workspace,
+        locale: signUpInput.locale ?? SOURCE_LOCALE,
+        verifyEmailRedirectPath: signUpInput.verifyEmailRedirectPath,
+        verificationTrigger: EmailVerificationTrigger.SIGN_UP,
+      });
+    }
 
     const loginToken = await this.loginTokenService.generateLoginToken(
       user.email,
@@ -690,6 +702,7 @@ export class AuthResolver {
 
     return {
       loginToken,
+      isEmailVerified: user.isEmailVerified,
       workspace: {
         id: workspace.id,
         workspaceUrls: this.workspaceDomainsService.getWorkspaceUrls(workspace),
@@ -755,6 +768,7 @@ export class AuthResolver {
 
     return {
       loginToken,
+      isEmailVerified: user.isEmailVerified,
       workspace: {
         id: workspace.id,
         workspaceUrls: this.workspaceDomainsService.getWorkspaceUrls(workspace),

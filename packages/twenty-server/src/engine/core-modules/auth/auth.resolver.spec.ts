@@ -55,8 +55,10 @@ describe('AuthResolver', () => {
   let appTokenRepository: { remove: jest.Mock };
   let authService: {
     checkAccessForSignIn: jest.Mock;
+    findInvitationForSignInUp: jest.Mock;
     findWorkspaceForSignInUp: jest.Mock;
     formatUserDataPayload: jest.Mock;
+    shouldJoinWorkspaceOnceEmailIsVerified: jest.Mock;
     signInUp: jest.Mock;
   };
   let emailVerificationService: { sendVerificationEmail: jest.Mock };
@@ -101,9 +103,11 @@ describe('AuthResolver', () => {
           provide: AuthService,
           useValue: {
             checkAccessForSignIn: jest.fn(),
+            findInvitationForSignInUp: jest.fn(),
             findWorkspaceForSignInUp: jest.fn(),
             formatUserDataPayload: jest.fn(),
             joinWorkspaceIfInvited: jest.fn(),
+            shouldJoinWorkspaceOnceEmailIsVerified: jest.fn(),
             signInUp: jest.fn(),
           },
         },
@@ -348,6 +352,59 @@ describe('AuthResolver', () => {
         workspace.id,
         AuthProviderEnum.Password,
       );
+    });
+
+    it('skips the verification email when the invitation already verified the email', async () => {
+      authService.findWorkspaceForSignInUp.mockResolvedValue(workspace);
+      userService.findUserByEmail.mockResolvedValue(null);
+      authService.formatUserDataPayload.mockReturnValue({
+        userData: { type: 'newUser' },
+      });
+      authService.signInUp.mockResolvedValue({
+        user: { ...user, isEmailVerified: true },
+        workspace,
+      });
+      loginTokenService.generateLoginToken.mockResolvedValue(loginToken);
+
+      const result = await resolver.signUpInWorkspace({
+        email: user.email,
+        password: 'password',
+        workspacePersonalInviteToken: 'invite-token',
+      });
+
+      expect(
+        emailVerificationService.sendVerificationEmail,
+      ).not.toHaveBeenCalled();
+      expect(result.isEmailVerified).toBe(true);
+    });
+
+    it('defers the workspace join when the invitation is only matched by address', async () => {
+      authService.findWorkspaceForSignInUp.mockResolvedValue(workspace);
+      userService.findUserByEmail.mockResolvedValue(null);
+      authService.formatUserDataPayload.mockReturnValue({
+        userData: { type: 'newUser' },
+      });
+      authService.shouldJoinWorkspaceOnceEmailIsVerified.mockResolvedValue(
+        true,
+      );
+      authService.signInUp.mockResolvedValue({
+        user: { ...user, isEmailVerified: false },
+        workspace,
+      });
+      loginTokenService.generateLoginToken.mockResolvedValue(loginToken);
+
+      const result = await resolver.signUpInWorkspace({
+        email: user.email,
+        password: 'password',
+      });
+
+      expect(authService.signInUp).toHaveBeenCalledWith(
+        expect.objectContaining({
+          shouldJoinWorkspaceOnceEmailIsVerified: true,
+        }),
+      );
+      expect(emailVerificationService.sendVerificationEmail).toHaveBeenCalled();
+      expect(result.isEmailVerified).toBe(false);
     });
 
     it('rejects a missing provider before creating a new workspace', async () => {

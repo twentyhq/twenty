@@ -5473,6 +5473,7 @@ enum ShareableMetadataName {
 }
 
 type SignUp {
+  isEmailVerified: Boolean!
   loginToken: AuthToken!
   workspace: WorkspaceUrlsAndId!
 }

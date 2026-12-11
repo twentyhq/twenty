@@ -156,6 +156,8 @@ export class SignInUpService {
       const updatedUser = await this.signInUpOnExistingWorkspace({
         workspace: params.workspace,
         userData: params.userData,
+        shouldJoinWorkspaceOnceEmailIsVerified:
+          params.shouldJoinWorkspaceOnceEmailIsVerified,
       });
 
       return { user: updatedUser, workspace: params.workspace };
@@ -243,9 +245,7 @@ export class SignInUpService {
       email,
     );
 
-    await this.userService.markEmailAsVerified(updatedUser.id);
-
-    return updatedUser;
+    return await this.userService.markEmailAsVerified(updatedUser.id);
   }
 
   private async throwIfWorkspaceIsNotReadyForSignInUp(
@@ -290,6 +290,7 @@ export class SignInUpService {
     params: {
       workspace: WorkspaceEntity;
       roleId?: string | null;
+      shouldJoinWorkspaceOnceEmailIsVerified?: boolean;
     } & ExistingUserOrPartialUserWithPicture,
   ) {
     await this.throwIfWorkspaceIsNotReadyForSignInUp(params.workspace, params);
@@ -320,6 +321,10 @@ export class SignInUpService {
         workspace: params.workspace,
         shouldShowConnectAccountStep: true,
       });
+
+      if (params.shouldJoinWorkspaceOnceEmailIsVerified === true) {
+        return user;
+      }
 
       await this.addUserToWorkspaceWithinSeatLimit({
         user,

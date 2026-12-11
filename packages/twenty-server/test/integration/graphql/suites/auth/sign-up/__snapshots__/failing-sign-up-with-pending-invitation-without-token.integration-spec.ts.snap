@@ -12,7 +12,7 @@ exports[`Joining a workspace with the address of a pending invitation and no inv
 }
 `;
 
-exports[`Joining a workspace with the address of a pending invitation and no invitation token should fail when signing up in the workspace 1`] = `
+exports[`Joining a workspace with the address of a pending invitation and no invitation token should fail when signing up in the workspace on an instance that does not verify emails 1`] = `
 {
   "extensions": {
     "code": "FORBIDDEN",

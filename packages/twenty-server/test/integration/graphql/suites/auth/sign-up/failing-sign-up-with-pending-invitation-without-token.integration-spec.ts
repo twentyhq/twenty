@@ -55,17 +55,23 @@ describe('Joining a workspace with the address of a pending invitation and no in
     await deleteWorkspaceInvitationsByEmail({ email: invitedEmail });
   });
 
-  it('when signing up in the workspace', async () => {
-    const { errors } = await signUpInWorkspace({
-      input: {
-        email: invitedEmail,
-        password: PASSWORD,
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-      },
-      expectToFail: true,
-    });
+  it('when signing up in the workspace on an instance that does not verify emails', async () => {
+    await setEmailVerificationRequired(false);
 
-    expectOneNotInternalServerErrorSnapshot({ errors });
+    try {
+      const { errors } = await signUpInWorkspace({
+        input: {
+          email: invitedEmail,
+          password: PASSWORD,
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+        },
+        expectToFail: true,
+      });
+
+      expectOneNotInternalServerErrorSnapshot({ errors });
+    } finally {
+      await setEmailVerificationRequired(true);
+    }
   });
 
   it('when signing up in the workspace with an account that has not verified its email', async () => {

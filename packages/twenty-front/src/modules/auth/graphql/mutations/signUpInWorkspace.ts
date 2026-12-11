@@ -24,6 +24,7 @@ export const SIGN_UP_IN_WORKSPACE = gql`
       loginToken {
         ...AuthTokenFragment
       }
+      isEmailVerified
       workspace {
         id
         workspaceUrls {
