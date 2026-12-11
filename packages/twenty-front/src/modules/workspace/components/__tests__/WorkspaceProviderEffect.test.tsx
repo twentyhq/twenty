@@ -110,6 +110,7 @@ describe('WorkspaceProviderEffect', () => {
           '_self',
         ),
       );
+      expect(windowOpenSpy).toHaveBeenCalledTimes(1);
     });
 
     const setLastWorkspace = (hasMultipleWorkspaces: boolean) =>
@@ -141,6 +142,7 @@ describe('WorkspaceProviderEffect', () => {
           '_self',
         ),
       );
+      expect(windowOpenSpy).toHaveBeenCalledTimes(1);
     });
 
     it('still redirects a logged user with several workspaces outside the sign-in page', async () => {
@@ -156,6 +158,7 @@ describe('WorkspaceProviderEffect', () => {
           '_self',
         ),
       );
+      expect(windowOpenSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

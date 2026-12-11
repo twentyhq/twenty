@@ -85,7 +85,7 @@ export const WorkspaceProviderEffect = () => {
       isLogged &&
       isDefined(lastAuthenticatedWorkspaceDomain) &&
       'hasMultipleWorkspaces' in lastAuthenticatedWorkspaceDomain &&
-      lastAuthenticatedWorkspaceDomain.hasMultipleWorkspaces === true &&
+      lastAuthenticatedWorkspaceDomain.hasMultipleWorkspaces &&
       isMatchingPathname(window.location.pathname, AppPath.SignInUp);
 
     if (
