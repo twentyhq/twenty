@@ -34,12 +34,12 @@ const FILES = [
   },
 ];
 
-const PROPOSAL_ATTACHMENT_ID = buildPersonFileAttachmentId({
+const PROPOSAL_ATTACHMENT_ID = await buildPersonFileAttachmentId({
   sourceKey: 'acc_1:message-1:file-1',
   personId: 'priya-id',
 });
 
-const IMAGE_ATTACHMENT_ID = buildPersonFileAttachmentId({
+const IMAGE_ATTACHMENT_ID = await buildPersonFileAttachmentId({
   sourceKey: 'acc_1:message-1:file-2',
   personId: 'priya-id',
 });
@@ -101,14 +101,14 @@ describe('attachLinkedinFilesToPersons', () => {
     });
   });
 
-  it('builds valid, distinct ids per file and per person', () => {
-    const otherPersonId = buildPersonFileAttachmentId({
+  it('builds valid, distinct ids per file and per person', async () => {
+    const otherPersonId = await buildPersonFileAttachmentId({
       sourceKey: 'acc_1:message-1:file-1',
       personId: 'sam-id',
     });
 
     expect(PROPOSAL_ATTACHMENT_ID).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
     );
     expect(
       new Set([PROPOSAL_ATTACHMENT_ID, IMAGE_ATTACHMENT_ID, otherPersonId])

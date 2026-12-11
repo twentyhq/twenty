@@ -14,7 +14,15 @@ const createCoreApiClient = (deadlineAtMs: number) =>
       fetch(input, { ...init, signal: getRemainingTimeSignal(deadlineAtMs) }),
   });
 
-const warnFileNotAdded = (subject: string, personId: string, error: unknown) =>
+const warnFileNotAdded = ({
+  subject,
+  personId,
+  error,
+}: {
+  subject: string;
+  personId: string;
+  error: unknown;
+}) =>
   console.warn(
     `[whatsapp] ${subject} not added to person ${personId}: ${error instanceof Error ? error.message : String(error)}`,
   );
@@ -59,10 +67,15 @@ export const attachWhatsappFilesToPersons = async ({
       return;
     }
 
-    const filesWithIds = files.map((file) => ({
-      ...file,
-      id: buildPersonFileAttachmentId({ sourceKey: file.sourceKey, personId }),
-    }));
+    const filesWithIds = await Promise.all(
+      files.map(async (file) => ({
+        ...file,
+        id: await buildPersonFileAttachmentId({
+          sourceKey: file.sourceKey,
+          personId,
+        }),
+      })),
+    );
 
     try {
       const existingIds = await findExistingAttachmentIds({
@@ -95,7 +108,7 @@ export const attachWhatsappFilesToPersons = async ({
             targetPersonId: personId,
           });
         } catch (error) {
-          warnFileNotAdded(`file ${filename}`, personId, error);
+          warnFileNotAdded({ subject: `file ${filename}`, personId, error });
         }
       }
 
@@ -110,7 +123,7 @@ export const attachWhatsappFilesToPersons = async ({
         },
       });
     } catch (error) {
-      warnFileNotAdded('files', personId, error);
+      warnFileNotAdded({ subject: 'files', personId, error });
     }
   }
 };
