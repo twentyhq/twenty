@@ -6,7 +6,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 const StyledChip = styled.div<{
   variant: SortOrFilterChipVariant;
-  isClickable: boolean;
   hasRemoveButton: boolean;
 }>`
   align-items: center;
@@ -42,7 +41,7 @@ const StyledChip = styled.div<{
   }};
   column-gap: ${themeCssVariables.spacing[1]};
   corner-shape: round;
-  cursor: ${({ isClickable }) => (isClickable ? 'pointer' : 'default')};
+  cursor: ${({ onClick }) => (isDefined(onClick) ? 'pointer' : 'inherit')};
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
@@ -120,7 +119,6 @@ type SortOrFilterChipProps = {
   Icon?: IconComponent;
   onRemove?: () => void;
   onClick?: () => void;
-  isClickable?: boolean;
   testId?: string;
   type: SortOrFilterChipType;
 };
@@ -134,7 +132,6 @@ export const SortOrFilterChip = ({
   onRemove,
   testId,
   onClick,
-  isClickable = true,
   type,
 }: SortOrFilterChipProps) => {
   const theme = useTheme();
@@ -148,7 +145,6 @@ export const SortOrFilterChip = ({
     <StyledChip
       onClick={onClick}
       variant={variant}
-      isClickable={isClickable}
       hasRemoveButton={isDefined(onRemove)}
     >
       {Icon && (

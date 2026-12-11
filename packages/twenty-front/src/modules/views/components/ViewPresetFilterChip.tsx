@@ -21,7 +21,6 @@ export const ViewPresetFilterChip = ({
       labelKey={t(labelKey)}
       labelValue={isDefined(labelValue) ? `: ${t(labelValue)}` : ''}
       Icon={IconFilter}
-      isClickable={false}
       type="filter"
     />
   );
