@@ -16,6 +16,7 @@ import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { type WorkspaceUrls } from '~/generated-metadata/graphql';
 import { getWorkspaceUrl } from '~/utils/getWorkspaceUrl';
+import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 const getCurrentSearchParams = (): Record<string, string> =>
   Object.fromEntries(new URLSearchParams(window.location.search));
@@ -81,7 +82,8 @@ export const WorkspaceProviderEffect = () => {
 
   useEffect(() => {
     const isSignInUpPageWithSession =
-      isLogged && window.location.pathname === AppPath.SignInUp;
+      isLogged &&
+      isMatchingPathname(window.location.pathname, AppPath.SignInUp);
 
     if (
       isMultiWorkspaceEnabled &&
