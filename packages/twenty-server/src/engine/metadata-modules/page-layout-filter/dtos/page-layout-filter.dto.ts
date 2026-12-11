@@ -23,6 +23,9 @@ export class PageLayoutFilterDTO {
   @Field(() => String, { nullable: true })
   icon: string | null;
 
+  @Field(() => UUIDScalarType, { nullable: true })
+  fieldMetadataId: string | null;
+
   @Field(() => PageLayoutFilterDefaultValueDTO, { nullable: true })
   defaultValue: PageLayoutFilterDefaultValueDTO | null;
 

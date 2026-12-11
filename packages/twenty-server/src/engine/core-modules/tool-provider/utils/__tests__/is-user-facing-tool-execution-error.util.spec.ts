@@ -204,6 +204,14 @@ describe('isUserFacingToolExecutionError', () => {
       true,
     ],
     [
+      'a workspace member the model referenced that does not exist',
+      new PermissionsException(
+        'Workspace member not found',
+        PermissionsExceptionCode.WORKSPACE_MEMBER_NOT_FOUND,
+      ),
+      true,
+    ],
+    [
       'a workspace missing its default role',
       new PermissionsException(
         PermissionsExceptionMessage.DEFAULT_ROLE_NOT_FOUND,

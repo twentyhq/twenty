@@ -24,10 +24,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Internal import setting column`,
     description: msg`Read the internal import setting from its new workspace column. Turned on by the 2.59 upgrade.`,
   },
-  [FeatureFlagKey.IS_AI_CHAT_COMPONENT_BUILDER_ENABLED]: {
-    label: msg`AI chat component builder`,
-    description: msg`Create and preview frontend components in AI chat before adding them to the Workspace app.`,
-  },
   [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]: {
     label: msg`AI chat inbox`,
     description: msg`Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages.`,
@@ -66,29 +62,25 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Group tabs`,
     description: msg`Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes.`,
   },
-  [FeatureFlagKey.IS_FORMULA_FIELD_ENABLED]: {
-    label: msg`Formula fields`,
-    description: msg`Let fields compute their value from an expression over the record and its related records.`,
-  },
   [FeatureFlagKey.IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED]: {
     label: msg`Front components in iframes`,
     description: msg`Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet.`,
-  },
-  [FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED]: {
-    label: msg`Lookup columns`,
-    description: msg`Add table columns that show a field of a related record, such as a person's company industry. Enable after the instance upgrade completes.`,
   },
   [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]: {
     label: msg`Widget visibility rule tree`,
     description: msg`Read the visibility rule of page layout widgets from its tree form only. Enabled after the workspace upgrade copies the stored rules.`,
   },
+  [FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED]: {
+    label: msg`Command menu rule trees`,
+    description: msg`Read the availability and pinning rules of command menu items from their tree form only. Enabled after the workspace upgrade copies the stored rules.`,
+  },
   [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: {
     label: msg`Dashboard filters`,
     description: msg`Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it.`,
   },
-  [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: {
-    label: msg`Settings search`,
-    description: msg`Find settings pages, tabs and sections from the command menu once you start typing.`,
+  [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]: {
+    label: msg`Logic function egress proxy`,
+    description: msg`Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts.`,
   },
   [FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED]: {
     label: msg`App permission approval`,

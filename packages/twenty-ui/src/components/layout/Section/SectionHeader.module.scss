@@ -3,6 +3,10 @@
   flex-direction: column;
   margin-block-end: var(--t-spacing-4);
   min-inline-size: 0;
+
+  &:last-child {
+    margin-block-end: 0;
+  }
 }
 
 .titleRow {

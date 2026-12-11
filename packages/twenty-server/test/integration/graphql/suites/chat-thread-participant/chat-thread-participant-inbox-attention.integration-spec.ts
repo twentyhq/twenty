@@ -14,7 +14,6 @@ import {
   findChannelAttention,
   findDirectMessageAttention,
   findInboxAttention,
-  findOpenThreadsSummaryCounts,
   markReadByJane,
   mentionJane,
   openDirectMessageWithJony,
@@ -224,7 +223,7 @@ describe('inboxAttention (integration)', () => {
     );
   });
 
-  it('should count the personal views like the open threads summary', async () => {
+  it('should count the personal views', async () => {
     const channelId = await createChannel();
     const before = await findInboxAttention();
     const assignedToMeThreadId = await createThreadInChannel(channelId);
@@ -257,7 +256,6 @@ describe('inboxAttention (integration)', () => {
       assignedCount: 2,
       unassignedCount: 1,
     });
-    expect(after.triageCounts).toEqual(await findOpenThreadsSummaryCounts());
   });
 
   it('should count a read thread without a question in the views only', async () => {

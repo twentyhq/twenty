@@ -6,11 +6,13 @@ const closeDateBinding = {
   pageLayoutFilterId: 'period',
   fieldMetadataId: 'close-date',
   fieldType: FieldMetadataType.DATE,
+  optionValues: null,
 };
 const createdAtBinding = {
   pageLayoutFilterId: 'period',
   fieldMetadataId: 'created-at',
   fieldType: FieldMetadataType.DATE_TIME,
+  optionValues: null,
 };
 
 const buildFilters = ({
@@ -134,6 +136,7 @@ describe('buildPageFilterRecordFilters', () => {
           fieldMetadataId: 'company',
           relationTargetFieldMetadataId: 'company-created-at',
           fieldType: FieldMetadataType.DATE_TIME,
+          optionValues: null,
         },
         operand: ViewFilterOperand.IS_BEFORE,
         value: '2026-12-31',
@@ -160,4 +163,151 @@ describe('buildPageFilterRecordFilters', () => {
       ).toEqual([]);
     },
   );
+
+  it.each([
+    [FieldMetadataType.SELECT, ViewFilterOperand.IS, ViewFilterOperand.IS],
+    [
+      FieldMetadataType.SELECT,
+      ViewFilterOperand.IS_NOT,
+      ViewFilterOperand.IS_NOT,
+    ],
+    [
+      FieldMetadataType.MULTI_SELECT,
+      ViewFilterOperand.IS,
+      ViewFilterOperand.CONTAINS,
+    ],
+    [
+      FieldMetadataType.MULTI_SELECT,
+      ViewFilterOperand.IS_NOT,
+      ViewFilterOperand.DOES_NOT_CONTAIN,
+    ],
+  ])(
+    'filters a %s field for a select page filter set to %s with %s',
+    (fieldType, operand, expectedOperand) => {
+      expect(
+        buildFilters({
+          binding: {
+            pageLayoutFilterId: 'period',
+            fieldMetadataId: 'stage',
+            fieldType,
+            optionValues: ['PROPOSAL', 'NEGOTIATION'],
+          },
+          operand,
+          value: '["PROPOSAL","NEGOTIATION"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: expectedOperand,
+          value: '["PROPOSAL","NEGOTIATION"]',
+        },
+      ]);
+    },
+  );
+
+  it('applies nothing for a select page filter with no option chosen', () => {
+    expect(
+      buildFilters({
+        binding: {
+          pageLayoutFilterId: 'period',
+          fieldMetadataId: 'stage',
+          fieldType: FieldMetadataType.MULTI_SELECT,
+          optionValues: ['PROPOSAL'],
+        },
+        operand: ViewFilterOperand.IS,
+        value: '[]',
+      }),
+    ).toEqual([]);
+  });
+
+  describe('with the option values of the bound field', () => {
+    const stageBinding = {
+      pageLayoutFilterId: 'period',
+      fieldMetadataId: 'stage',
+      fieldType: FieldMetadataType.SELECT,
+      optionValues: ['PROPOSAL', 'CUSTOMER'],
+    };
+
+    it('drops options the field does not have', () => {
+      expect(
+        buildFilters({
+          binding: stageBinding,
+          operand: ViewFilterOperand.IS,
+          value: '["EMAIL","PROPOSAL"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS,
+          value: '["PROPOSAL"]',
+        },
+      ]);
+    });
+
+    it('matches nothing when none of the chosen options exist', () => {
+      expect(
+        buildFilters({
+          binding: stageBinding,
+          operand: ViewFilterOperand.IS,
+          value: '["EMAIL"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS_EMPTY,
+          value: '',
+        },
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS_NOT_EMPTY,
+          value: '',
+        },
+      ]);
+    });
+
+    it('keeps the "No value" option', () => {
+      expect(
+        buildFilters({
+          binding: stageBinding,
+          operand: ViewFilterOperand.IS,
+          value: '["","EMAIL"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS,
+          value: '[""]',
+        },
+      ]);
+    });
+
+    it('only leaves out empty values when none of the excluded options exist', () => {
+      expect(
+        buildFilters({
+          binding: stageBinding,
+          operand: ViewFilterOperand.IS_NOT,
+          value: '["EMAIL"]',
+        }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'stage',
+          operand: ViewFilterOperand.IS_NOT_EMPTY,
+          value: '',
+        },
+      ]);
+    });
+
+    it('excludes nothing on a multi-select field when none of the excluded options exist', () => {
+      expect(
+        buildFilters({
+          binding: {
+            ...stageBinding,
+            fieldType: FieldMetadataType.MULTI_SELECT,
+          },
+          operand: ViewFilterOperand.IS_NOT,
+          value: '["EMAIL"]',
+        }),
+      ).toEqual([]);
+    });
+  });
 });

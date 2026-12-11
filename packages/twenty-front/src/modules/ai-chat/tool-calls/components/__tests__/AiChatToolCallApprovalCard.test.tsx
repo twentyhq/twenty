@@ -111,11 +111,6 @@ const mockUsePreview = jest.fn();
 jest.mock('@/ai-chat/tool-calls/hooks/useAiChatFrontComponentPreview', () => ({
   useAiChatFrontComponentPreview: (draftId: string) => mockUsePreview(draftId),
 }));
-const mockIsFeatureEnabled = jest.fn();
-jest.mock('@/workspace/hooks/useIsFeatureEnabled', () => ({
-  useIsFeatureEnabled: () => mockIsFeatureEnabled(),
-}));
-
 const PROPOSAL: ProposedToolCall = {
   toolName: 'http_request',
   toolLabel: 'HTTP request',
@@ -160,7 +155,6 @@ describe('AiChatToolCallApprovalCard', () => {
     mockUsePreview
       .mockReset()
       .mockReturnValue({ preview: { isCurrent: true }, isRendered: true });
-    mockIsFeatureEnabled.mockReset().mockReturnValue(true);
     mockFrontComponentIdByToolName.mockReset().mockReturnValue(new Map());
   });
 
@@ -480,8 +474,7 @@ describe('AiChatToolCallApprovalCard', () => {
     },
   );
 
-  it('shows a server-authorized preview despite a stale disabled client flag', () => {
-    mockIsFeatureEnabled.mockReturnValue(false);
+  it('allows publishing a rendered current preview', () => {
     renderCard({
       proposal: {
         ...PROPOSAL,

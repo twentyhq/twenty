@@ -19,7 +19,7 @@ import { PageLayoutEntity } from 'src/engine/metadata-modules/page-layout/entiti
 import { OverridableEntity } from 'src/engine/workspace-manager/types/overridable-entity.type';
 import { type JsonbProperty } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/jsonb-property.type';
 
-const PAGE_LAYOUT_FILTER_TYPES = ['DATE'] as const;
+const PAGE_LAYOUT_FILTER_TYPES = ['DATE', 'SELECT'] as const;
 
 export type PageLayoutFilterType = (typeof PAGE_LAYOUT_FILTER_TYPES)[number];
 
@@ -69,7 +69,7 @@ export class PageLayoutFilterEntity
   })
   type: PageLayoutFilterType;
 
-  // Reserved for the field that supplies options to Select filters.
+  // Select filters only: the field whose options the filter offers.
   @Column({ nullable: true, type: 'uuid' })
   fieldMetadataId: string | null;
 

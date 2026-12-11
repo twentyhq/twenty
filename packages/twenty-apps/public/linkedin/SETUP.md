@@ -68,10 +68,12 @@ The steps read `{{trigger.properties.<name>}}`:
 |---|---|
 | `connectedAccountId` | Twenty connection ID of the account that received the message |
 | `accountProfileUrl` | LinkedIn profile URL of the account that received the message |
+| `accountProfileHandle` | LinkedIn handle of that account, such as `john-ternus` |
 | `messageId` | The Message record |
 | `messageThreadId` | The conversation the message belongs to |
 | `senderPersonId` | The Person linked to the sender, left out when nobody matches |
 | `senderProfileUrl` | LinkedIn profile URL of the sender |
+| `senderHandle` | LinkedIn handle of the sender, such as `john-ternus` |
 | `receivedAt` | When LinkedIn received the message |
 
 The workflow runs for the messages of every account connected in the workspace. To keep one account, add a condition on **Account profile URL** under the trigger's **Conditions**; messages that do not match start no run. Conditions need Twenty 2.72.0 or later.

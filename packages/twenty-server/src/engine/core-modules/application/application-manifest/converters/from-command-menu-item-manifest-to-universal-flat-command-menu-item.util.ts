@@ -4,6 +4,7 @@ import {
 } from 'twenty-shared/application';
 
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
+import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { type UniversalFlatCommandMenuItem } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-command-menu-item.type';
 
@@ -31,6 +32,12 @@ export const fromCommandMenuItemManifestToUniversalFlatCommandMenuItem = ({
       commandMenuItemManifest.conditionalAvailabilityExpression ?? null,
     conditionalPinnedExpression:
       commandMenuItemManifest.conditionalPinnedExpression ?? null,
+    ...fromCommandMenuItemExpressionsToConditionalRules({
+      conditionalAvailabilityExpression:
+        commandMenuItemManifest.conditionalAvailabilityExpression,
+      conditionalPinnedExpression:
+        commandMenuItemManifest.conditionalPinnedExpression,
+    }),
     frontComponentUniversalIdentifier:
       commandMenuItemManifest.frontComponentUniversalIdentifier,
     availabilityObjectMetadataUniversalIdentifier:

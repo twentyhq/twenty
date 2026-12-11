@@ -115,8 +115,8 @@
 .calendar :global(.react-datepicker__day--range-start),
 .calendar :global(.react-datepicker__day--range-end) {
   background-color: var(--t-accent-accent9);
-  color: var(--t-background-primary);
+  color: var(--t-font-color-on-accent);
   &:hover {
-    color: var(--t-background-primary);
+    color: var(--t-font-color-on-accent);
   }
 }

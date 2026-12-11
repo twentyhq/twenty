@@ -1,0 +1,55 @@
+/* @license Enterprise */
+
+import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { findFlatMetadataSharesForUserWorkspace } from 'src/engine/permissions/metadata-share/utils/find-flat-metadata-shares-for-user-workspace.util';
+import { type WorkspaceCacheOrDerivedCacheDataMap } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
+
+export type MetadataShareCacheDataMaps = Pick<
+  WorkspaceCacheOrDerivedCacheDataMap,
+  'featureFlagsMap'
+> &
+  Partial<
+    Pick<
+      WorkspaceCacheOrDerivedCacheDataMap,
+      'flatMetadataShareMaps' | 'userWorkspaceRoleMap'
+    >
+  >;
+
+export const isMetadataUniversalIdentifierSharedWithCaller = ({
+  metadataName,
+  metadataUniversalIdentifier,
+  authContext,
+  metadataShareCacheDataMaps: {
+    featureFlagsMap,
+    flatMetadataShareMaps,
+    userWorkspaceRoleMap = {},
+  },
+}: {
+  metadataName: string;
+  metadataUniversalIdentifier: string;
+  authContext: WorkspaceAuthContext;
+  metadataShareCacheDataMaps: MetadataShareCacheDataMaps;
+}): boolean => {
+  if (
+    !isUserAuthContext(authContext) ||
+    featureFlagsMap[FeatureFlagKey.IS_METADATA_SHARING_ENABLED] !== true ||
+    !isDefined(flatMetadataShareMaps)
+  ) {
+    return false;
+  }
+
+  return findFlatMetadataSharesForUserWorkspace({
+    userWorkspaceId: authContext.userWorkspaceId,
+    flatMetadataShareMaps,
+    userWorkspaceRoleMap,
+  }).some(
+    (flatMetadataShare) =>
+      flatMetadataShare.metadataName === metadataName &&
+      flatMetadataShare.metadataUniversalIdentifier ===
+        metadataUniversalIdentifier,
+  );
+};
