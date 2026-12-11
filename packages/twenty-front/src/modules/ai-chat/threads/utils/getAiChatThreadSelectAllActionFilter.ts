@@ -24,7 +24,7 @@ export const getAiChatThreadSelectAllActionFilter = ({
   }
 
   if (!isDefined(currentWorkspaceMemberId)) {
-    return NOT_DIRECT_MESSAGE_FILTER;
+    return { ...NOT_DIRECT_MESSAGE_FILTER, assigneeId: { is: 'NULL' } };
   }
 
   return {
