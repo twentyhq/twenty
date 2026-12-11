@@ -872,12 +872,6 @@ export class WorkspaceService {
     const executedByVersion =
       this.twentyConfigService.get('APP_VERSION') ?? 'unknown';
 
-    const hasUpgradeCursor = (
-      await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName([
-        workspaceId,
-      ])
-    ).has(workspaceId);
-
     const queryRunner = this.coreDataSource.createQueryRunner();
 
     await queryRunner.connect();
@@ -888,15 +882,13 @@ export class WorkspaceService {
         activationStatus,
       });
 
-      if (!hasUpgradeCursor) {
-        await this.upgradeMigrationService.markAsWorkspaceInitial({
-          name: initialCursor.name,
-          workspaceId,
-          executedByVersion,
-          status: initialCursor.status,
-          queryRunner,
-        });
-      }
+      await this.upgradeMigrationService.markAsWorkspaceInitial({
+        name: initialCursor.name,
+        workspaceId,
+        executedByVersion,
+        status: initialCursor.status,
+        queryRunner,
+      });
 
       await queryRunner.commitTransaction();
     } catch (error) {
