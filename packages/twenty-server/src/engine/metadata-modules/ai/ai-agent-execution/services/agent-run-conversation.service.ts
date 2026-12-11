@@ -6,7 +6,6 @@ import {
   type ExtendedFileUIPart,
   type ExtendedUIMessagePart,
 } from 'twenty-shared/ai';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ActorMetadata } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
@@ -21,6 +20,8 @@ import { type RunAgentMessageWithProviderMetadata } from 'src/engine/metadata-mo
 import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { AgentChatWaitingRunService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-waiting-run.service';
 import { AgentTurnStreamService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
+import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
+import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-status.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -28,7 +29,7 @@ import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-histor
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
+import { PrivateRecordSystemWriteService } from 'src/engine/permissions/private-record/services/private-record-system-write.service';
 import { isCreatedPrivateByDefault } from 'src/engine/permissions/private-record/utils/is-created-private-by-default.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -43,6 +44,7 @@ export class AgentRunConversationService {
     private readonly waitingRunService: AgentChatWaitingRunService,
     private readonly agentRunJobScopeService: AgentRunJobScopeService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly privateRecordSystemWriteService: PrivateRecordSystemWriteService,
   ) {}
 
   async runClaimed<TResult>({
@@ -135,21 +137,47 @@ export class AgentRunConversationService {
         return false;
       }
     } else {
-      const { featureFlagsMap } =
+      const { featureFlagsMap, flatObjectMetadataMaps } =
         await this.workspaceCacheService.getOrRecompute(workspaceId, [
           'featureFlagsMap',
+          'flatObjectMetadataMaps',
         ]);
-      const isPrivate = isCreatedPrivateByDefault({
-        flatObjectMetadata: STANDARD_OBJECTS.agentChatThread,
-        featureFlagsMap,
-      });
+      const threadObjectMetadata =
+        findAgentChatFlatObjectMetadata(
+          flatObjectMetadataMaps,
+          'agentChatThread',
+        ) ?? throwAgentChatThreadNotFound();
 
-      await this.threadRepository.query(workspaceId, ({ manager, table }) =>
-        manager.query(
-          `INSERT INTO ${table('agentChatThread')} (id, title, "${IS_PRIVATE_COLUMN_NAME}") VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING`,
-          [threadId, title, isPrivate],
-        ),
-      );
+      await this.conversationWriterService.runInTransaction({
+        workspaceId,
+        threadId,
+        work: async (scope) => {
+          await scope.upsert({
+            name: 'agentChatThread',
+            values: { id: threadId, title },
+            conflictPaths: ['id'],
+          });
+
+          if (
+            isCreatedPrivateByDefault({
+              flatObjectMetadata: threadObjectMetadata,
+              featureFlagsMap,
+            })
+          ) {
+            await this.privateRecordSystemWriteService.setRecordsPrivacy({
+              workspaceId,
+              objectMetadataId: threadObjectMetadata.id,
+              recordIds: [threadId],
+              isPrivate: true,
+              transactionScope: {
+                workspaceId,
+                executeRawQuery: scope.executeRawQuery,
+                afterCommit: scope.afterCommit,
+              },
+            });
+          }
+        },
+      });
     }
 
     return this.streamRecoveryService.tryClaimStream({

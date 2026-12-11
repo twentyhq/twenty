@@ -19,6 +19,7 @@ import {
   mockAgentRunTurns,
 } from 'test/utils/mock-agent-run-turns.util';
 import { type AgentTrigger } from 'twenty-shared/application';
+import { RecordShareAccessLevel } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationLookupService } from 'src/engine/core-modules/application/application-lookup/application-lookup.service';
@@ -380,6 +381,11 @@ describe('agent runs that wait (integration)', () => {
       );
 
       context.registerThread(threadId);
+      await context.share({
+        threadId,
+        recipientWorkspaceMemberId: context.workspaceMemberId,
+        accessLevel: RecordShareAccessLevel.READ_WRITE,
+      });
 
       const thread = await getStoredThread(threadId);
 
@@ -555,6 +561,11 @@ describe('agent runs that wait (integration)', () => {
         );
 
         context.registerThread(threadId);
+        await context.share({
+          threadId,
+          recipientWorkspaceMemberId: context.workspaceMemberId,
+          accessLevel: RecordShareAccessLevel.READ_WRITE,
+        });
 
         const thread = await getStoredThread(threadId);
 
@@ -694,6 +705,11 @@ describe('agent runs that wait (integration)', () => {
         );
 
         context.registerThread(threadId);
+        await context.share({
+          threadId,
+          recipientWorkspaceMemberId: context.workspaceMemberId,
+          accessLevel: RecordShareAccessLevel.READ_WRITE,
+        });
 
         const thread = await getStoredThread(threadId);
 
@@ -890,6 +906,11 @@ describe('agent runs that wait (integration)', () => {
       );
 
       context.registerThread(threadId);
+      await context.share({
+        threadId,
+        recipientWorkspaceMemberId: context.workspaceMemberId,
+        accessLevel: RecordShareAccessLevel.READ_WRITE,
+      });
 
       const wakeUp = await pendingWakeUpService.find({ workspaceId, wakeUpId });
 
@@ -1391,7 +1412,10 @@ describe('agent runs that wait (integration)', () => {
       ]);
       expect(runTurn).toHaveBeenCalledTimes(1);
     } finally {
-      await destroyAgentChatThread({ threadId });
+      await global.testDataSource.query(
+        `DELETE FROM "${schema}"."inboxThread" WHERE id = $1`,
+        [threadId],
+      );
     }
   });
 

@@ -52,6 +52,7 @@ import { AiBillingModule } from 'src/engine/metadata-modules/ai/ai-billing/ai-bi
 import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai-history.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
+import { PrivateRecordModule } from 'src/engine/permissions/private-record/private-record.module';
 import { SkillModule } from 'src/engine/metadata-modules/skill/skill.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 
@@ -74,6 +75,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     PendingWakeUpModule,
     UserWorkspaceModule,
     PermissionsModule,
+    PrivateRecordModule,
     SkillModule,
     ToolProviderModule,
     WorkspaceCacheModule,
