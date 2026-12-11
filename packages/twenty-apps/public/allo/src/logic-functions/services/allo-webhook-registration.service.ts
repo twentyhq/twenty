@@ -88,6 +88,13 @@ export class AlloWebhookRegistrationService {
         throw toRetryableError({ operation: 'claiming the connection', error });
       });
 
+    // A disconnect during this run found nothing to remove, so what it would have removed is removed here
+    await this.readApiKeyOrThrow().catch(async (error: unknown) => {
+      await this.disconnectOrThrow();
+
+      throw error;
+    });
+
     // Calls already arrive, so a stale webhook left in Allo is not worth failing the job
     await this.deleteWebhooksOrThrow(staleWebhookIds).catch(
       (error: unknown) => {
@@ -99,20 +106,32 @@ export class AlloWebhookRegistrationService {
   }
 
   async disconnectOrThrow(): Promise<void> {
-    const registration = await this.findRegistrationOrThrow();
+    // Twenty runs this hook once, so each way of refusing deliveries is tried even when the other fails
+    const removals = await Promise.allSettled([
+      this.removeRegisteredWebhookOrThrow(),
+      kv.delete(getAlloConnectionClaimKey(this.connectedAccountId), {
+        scope: 'SERVER',
+      }),
+    ]);
 
-    await kv.delete(this.registrationKey);
-    await kv.delete(getAlloConnectionClaimKey(this.connectedAccountId), {
-      scope: 'SERVER',
-    });
+    for (const removal of removals) {
+      if (removal.status === 'rejected') {
+        throw removal.reason;
+      }
+    }
+  }
+
+  private async removeRegisteredWebhookOrThrow(): Promise<void> {
+    const registration = await this.findRegistrationOrThrow();
 
     if (!isDefined(registration)) {
       return;
     }
 
+    await kv.delete(this.registrationKey);
     await this.deleteWebhooksOrThrow([registration.webhookId]).catch(
       (error: unknown) => {
-        // Twenty runs this hook once, so this line is the only record of the webhook left in Allo
+        // Nothing retries the hook, so this line is the only record of the webhook left in Allo
         console.error(
           `[allo] Left webhook ${registration.webhookId} of Allo connection ${this.connectedAccountId} in Allo: ${toErrorMessage(error)}`,
         );

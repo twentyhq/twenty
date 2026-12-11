@@ -27,6 +27,7 @@ const STORED_WEBHOOK_ID = 'ep_stored';
 const OTHER_WEBHOOK_ID = 'ep_other';
 const STORED_WEBHOOK_PATH = `/v2/api/webhooks/${STORED_WEBHOOK_ID}`;
 const UNAVAILABLE_STATUS = 503;
+const KV_ERROR_MESSAGE = 'key-value store unavailable';
 
 const allo = { fake: createFakeAllo() };
 
@@ -118,6 +119,35 @@ describe('alloDisconnectHandler', () => {
 
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(fakeLogicFunctionSdk.serverClaims.has(CLAIM_KEY)).toBe(false);
+  });
+
+  it('should still drop the claim when the stored webhook cannot be read', async () => {
+    fakeLogicFunctionSdk.breakKv({
+      operation: 'get',
+      key: REGISTRATION_KEY,
+      error: new Error(KV_ERROR_MESSAGE),
+    });
+
+    await expect(runDisconnectHandlerOrThrow()).rejects.toThrow(
+      KV_ERROR_MESSAGE,
+    );
+
+    expect(fakeLogicFunctionSdk.serverClaims.has(CLAIM_KEY)).toBe(false);
+  });
+
+  it('should still forget the signing secret and delete the webhook when the claim cannot be dropped', async () => {
+    fakeLogicFunctionSdk.breakKv({
+      operation: 'delete',
+      key: CLAIM_KEY,
+      error: new Error(KV_ERROR_MESSAGE),
+    });
+
+    await expect(runDisconnectHandlerOrThrow()).rejects.toThrow(
+      KV_ERROR_MESSAGE,
+    );
+
+    expect(fakeLogicFunctionSdk.values.has(REGISTRATION_KEY)).toBe(false);
+    expect(listWebhookIds()).toEqual([OTHER_WEBHOOK_ID]);
   });
 
   it('should fail and name the webhook left in Allo when Allo cannot delete it', async () => {
