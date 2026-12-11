@@ -3172,11 +3172,6 @@ msgstr "Abgebrochen"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Nicht-Entwurfs- oder Nicht-zuletzt-veröffentlichte Version kann nicht aktiviert werden"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Für Systemobjekte können keine Feldberechtigungen hinzugefügt werden."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -19852,11 +19847,6 @@ msgstr "Sie können diesen Datensatz in diesem Formular nicht auswählen."
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "Sie können nicht von dieser Adresse senden."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Sie können keine Feldberechtigungen für Systemobjekte setzen, da diese von der Plattform verwaltet werden."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
