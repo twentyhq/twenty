@@ -8,4 +8,7 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, string>> = {
   add_page_layout_tab: 'create_page_layout_tab',
   add_page_layout_widget: 'create_page_layout_widget',
   find_campaign_suppressions: 'list_campaign_suppressions',
+  list_logic_function_tools: 'list_workflow_logic_functions',
+  inspect_front_component: 'get_front_component_draft',
+  find_connected_accounts: 'list_connected_accounts',
 };
