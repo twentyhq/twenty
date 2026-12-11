@@ -1,4 +1,4 @@
-import { DashboardDateFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersBar';
+import { DashboardFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardFiltersBar';
 import { useIsDashboardFilteringEnabled } from '@/page-layout/dashboard-filters/hooks/useIsDashboardFilteringEnabled';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
 import { Tabs } from 'twenty-ui/primitives/navigation';
@@ -301,7 +301,7 @@ export const PageLayoutTabsRenderer = () => {
               {isDashboardFilteringEnabled &&
                 isDefined(activeTabId) &&
                 activeTabExistsInRenderableTabs && (
-                  <DashboardDateFiltersBar activeTabId={activeTabId} />
+                  <DashboardFiltersBar activeTabId={activeTabId} />
                 )}
 
               <StyledScrollWrapperContainer>

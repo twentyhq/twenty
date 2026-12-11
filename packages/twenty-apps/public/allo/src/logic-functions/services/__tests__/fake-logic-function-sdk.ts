@@ -1,8 +1,12 @@
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
+
 type FakeConnectionState =
   | { status: 'connected'; accessToken: string }
   | { status: 'unreadable'; error: Error };
+
+const CLAIMING_WORKSPACE_ID = '3f1c9a52-7b64-4e0d-9c1a-2d5e8f7a6b40';
 
 type KeyValueOperation = 'get' | 'set' | 'delete';
 
@@ -61,8 +65,12 @@ export const fakeLogicFunctionSdk = {
   },
   module: {
     kv: {
-      get: async (key: string) => {
+      get: async (key: string, options?: { scope?: string }) => {
         failIfBrokenOrThrow({ operation: 'get', key });
+
+        if (options?.scope === 'SERVER') {
+          return serverClaims.has(key) ? CLAIMING_WORKSPACE_ID : null;
+        }
 
         return values.get(key) ?? null;
       },
@@ -102,10 +110,14 @@ export const fakeLogicFunctionSdk = {
 
       return {
         id,
-        providerName: 'allo',
+        providerName: ALLO_CONNECTION_PROVIDER_NAME,
         accessToken: connection.accessToken,
       };
     },
+    listConnections: async ({ providerName }: { providerName?: string }) =>
+      providerName === ALLO_CONNECTION_PROVIDER_NAME
+        ? [...connections.keys()].map((id) => ({ id, providerName }))
+        : [],
     reportConnectionAuthFailure: async (report: {
       connectionId: string;
       reason?: string;

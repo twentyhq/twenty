@@ -287,6 +287,7 @@ export { PageLayoutWidgetVerticalListHeightBehavior } from './page-layout/PageLa
 export { PageLayoutWidth } from './page-layout/PageLayoutWidth';
 export type { RatioAggregateConfig } from './page-layout/RatioAggregateConfig';
 export { WidgetType } from './page-layout/WidgetType';
+export type { PageLayoutFilterType } from './PageLayoutFilterType';
 export type { PartialFieldMetadataItem } from './PartialFieldMetadataItem';
 export type { PartialFieldMetadataItemOption } from './PartialFieldMetadataOption';
 export type { QueryCursorDirection } from './QueryCursorDirection';

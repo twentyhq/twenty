@@ -1005,6 +1005,17 @@ export interface BillingApplicationConnectedAccountOwner {
     __typename: 'BillingApplicationConnectedAccountOwner'
 }
 
+export interface BillingCreditOneTimeTopUp {
+    /** Stripe page where the customer completes a payment that needs their action */
+    hostedInvoiceUrl?: Scalars['String']
+    status: BillingCreditOneTimeTopUpStatus
+    __typename: 'BillingCreditOneTimeTopUp'
+}
+
+
+/** Where a one-time credit top-up stands */
+export type BillingCreditOneTimeTopUpStatus = 'PAID' | 'PROCESSING' | 'REQUIRES_ACTION'
+
 export interface BillingCustomer {
     hasPaymentMethod?: Scalars['Boolean']
     id: Scalars['UUID']
@@ -2791,6 +2802,7 @@ export interface Mutation {
     moveAgentChatThreadToChannel: Scalars['Boolean']
     openDirectMessage: Scalars['UUID']
     prepareGettingStartedWorkflow: GettingStartedWorkflow
+    purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp
     refreshEnterpriseValidityToken: Scalars['Boolean']
     releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO
     removeAgentChatMessageReaction: AgentMessageReactionSummary[]
@@ -4776,7 +4788,7 @@ export interface Workspace {
     __typename: 'Workspace'
 }
 
-export type WorkspaceActivationStatus = 'ACTIVE' | 'CREATED' | 'INACTIVE' | 'ONGOING_CREATION' | 'PENDING_CREATION' | 'SUSPENDED'
+export type WorkspaceActivationStatus = 'ACTIVE' | 'CREATED' | 'INACTIVE' | 'ONGOING_CREATION' | 'PENDING_CREATION' | 'PRE_CREATED' | 'SUSPENDED'
 
 export interface WorkspaceAiStats {
     conversationsCount: Scalars['Int']
@@ -5941,6 +5953,14 @@ export interface BillingApplicationConnectedAccountOwnerGenqlSelection{
     billingSubscriptionItemId?: boolean | number
     connectedAccountCount?: boolean | number
     userWorkspaceId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface BillingCreditOneTimeTopUpGenqlSelection{
+    /** Stripe page where the customer completes a payment that needs their action */
+    hostedInvoiceUrl?: boolean | number
+    status?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8004,6 +8024,7 @@ export interface MutationGenqlSelection{
     moveAgentChatThreadToChannel?: { __args: {channelId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
     openDirectMessage?: { __args: {workspaceMemberId: Scalars['UUID']} }
     prepareGettingStartedWorkflow?: (GettingStartedWorkflowGenqlSelection & { __args: {stepActionKey: GettingStartedStepActionKey} })
+    purchaseCreditOneTimeTopUp?: (BillingCreditOneTimeTopUpGenqlSelection & { __args: {creditAmount: Scalars['Int'], idempotencyKey: Scalars['UUID']} })
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
@@ -11236,6 +11257,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const BillingCreditOneTimeTopUp_possibleTypes: string[] = ['BillingCreditOneTimeTopUp']
+    export const isBillingCreditOneTimeTopUp = (obj?: { __typename?: any } | null): obj is BillingCreditOneTimeTopUp => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isBillingCreditOneTimeTopUp"')
+      return BillingCreditOneTimeTopUp_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const BillingCustomer_possibleTypes: string[] = ['BillingCustomer']
     export const isBillingCustomer = (obj?: { __typename?: any } | null): obj is BillingCustomer => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isBillingCustomer"')
@@ -13961,6 +13990,12 @@ export const enumBarChartLayout = {
    VERTICAL: 'VERTICAL' as const
 }
 
+export const enumBillingCreditOneTimeTopUpStatus = {
+   PAID: 'PAID' as const,
+   PROCESSING: 'PROCESSING' as const,
+   REQUIRES_ACTION: 'REQUIRES_ACTION' as const
+}
+
 export const enumBillingEntitlementKey = {
    AUDIT_LOGS: 'AUDIT_LOGS' as const,
    CUSTOM_DOMAIN: 'CUSTOM_DOMAIN' as const,
@@ -14876,6 +14911,7 @@ export const enumWorkspaceActivationStatus = {
    INACTIVE: 'INACTIVE' as const,
    ONGOING_CREATION: 'ONGOING_CREATION' as const,
    PENDING_CREATION: 'PENDING_CREATION' as const,
+   PRE_CREATED: 'PRE_CREATED' as const,
    SUSPENDED: 'SUSPENDED' as const
 }
 

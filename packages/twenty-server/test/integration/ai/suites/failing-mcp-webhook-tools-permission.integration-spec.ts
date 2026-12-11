@@ -89,7 +89,9 @@ describe('MCP webhook tools for a member without API_KEYS_AND_WEBHOOKS (integrat
       expect(result.isError).toBe(true);
       expect(JSON.parse(result.content[0].text)).toMatchObject({
         success: false,
-        message: `Tool "${toolName}" not found`,
+        message: expect.stringContaining(
+          `Tool "${toolName}" needs the "MCP & APIs"`,
+        ),
       });
     },
   );
