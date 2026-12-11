@@ -1,4 +1,4 @@
-import { useSelectAllRows } from '@/object-record/record-table/hooks/internal/useSelectAllRows';
+import { useSelectAllRows } from '@/object-record/record-selection/hooks/useSelectAllRows';
 import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 import { PageFocusId } from '@/types/PageFocusId';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
