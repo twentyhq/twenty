@@ -16,6 +16,8 @@ const DESIGNED_BLOCK_NODE_TYPES = [
   TIPTAP_NODE_TYPES.BUTTON,
   TIPTAP_NODE_TYPES.DIVIDER,
   TIPTAP_NODE_TYPES.HTML,
+  // TODO(@FelixMalfait): after 2027-06-11, reject an htmlDocument next to other blocks (kept for bodies stored
+  // before HTML mode): accept it alone only, and migrate stored mixed bodies keeping their variables raw.
   TIPTAP_NODE_TYPES.HTML_DOCUMENT,
 ] as const;
 
