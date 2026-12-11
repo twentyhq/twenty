@@ -3652,7 +3652,7 @@ msgstr "Επιλέξτε ένα άτομο ή έναν ρόλο για κοιν�
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Επιλέξτε τον λογαριασμό του οποίου τα συμβάντα εκκινούν τη ροή εργασίας"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts

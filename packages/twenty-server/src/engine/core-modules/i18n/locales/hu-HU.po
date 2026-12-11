@@ -3652,7 +3652,7 @@ msgstr "Válasszon ki egy személyt vagy egy szerepkört a megosztáshoz."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Válassza ki azt a fiókot, amelynek eseményei elindítják a munkafolyamatot"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
