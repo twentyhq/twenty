@@ -70,8 +70,7 @@ const getAlreadyLinkedWhatsappAccountOrThrow = async ({
     );
   }
 
-  // Rescanning a number connected in this workspace reconnects it; without a Service key accounts
-  // have no Scope, so only this workspace's claim proves ownership
+  // Without a Service key accounts have no Scope, so only this workspace's claim proves ownership
   if (claimingWorkspaceId === workspaceId) {
     const account = await getWhatsappAccountInWorkspaceScope({
       accountId: errorDetail,

@@ -368,8 +368,7 @@ export class ConnectionProviderConnectedAccountService {
     });
   }
 
-  // The external account id comes from the provider's callback, which a member can forge, so one member's
-  // account must never end up behind another member's connection
+  // A member can forge the callback that names the external account
   async assertAccountNotConnectedByAnotherMemberOrThrow({
     provider,
     workspaceId,
