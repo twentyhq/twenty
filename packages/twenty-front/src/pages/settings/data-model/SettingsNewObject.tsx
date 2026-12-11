@@ -43,6 +43,7 @@ export const SettingsNewObject = () => {
 
   const nameSingular = formConfig.watch('nameSingular');
   const namePlural = formConfig.watch('namePlural');
+  const isLabelSyncedWithName = formConfig.watch('isLabelSyncedWithName');
 
   const conflictingObjectMetadataItem = getConflictingObjectMetadataItem({
     objectMetadataItems,
@@ -117,7 +118,8 @@ export const SettingsNewObject = () => {
           <SettingsAdvancedSections
             sectionLabels={[t`API names`]}
             hasError={
-              isDefined(errors.nameSingular) || isDefined(errors.namePlural)
+              !isLabelSyncedWithName &&
+              (isDefined(errors.nameSingular) || isDefined(errors.namePlural))
             }
           >
             <Section.Root>

@@ -6,12 +6,14 @@ import { IconChevronDown } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { SettingsAdvancedSectionsViewportHoldReleaseEffect } from '@/settings/components/SettingsAdvancedSectionsViewportHoldReleaseEffect';
 import { useHintWidthAnimation } from '@/settings/hooks/useHintWidthAnimation';
 import { holdElementInViewport } from '@/settings/utils/holdElementInViewport';
 
 type SettingsAdvancedSectionsProps = {
   sectionLabels: string[];
   hasError?: boolean;
+  openRequestKey?: string;
   children: ReactNode;
 };
 
@@ -151,11 +153,14 @@ const StyledContent = styled.div`
 export const SettingsAdvancedSections = ({
   sectionLabels,
   hasError = false,
+  openRequestKey,
   children,
 }: SettingsAdvancedSectionsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const [isToggledOpen, setIsToggledOpen] = useState(false);
+  const [dismissedOpenRequestKey, setDismissedOpenRequestKey] =
+    useState<string>();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const { hintTrackRef, hintRef, isHintSettled, animateHintWidth } =
@@ -164,12 +169,22 @@ export const SettingsAdvancedSections = ({
       easing: MOTION_EASING,
     });
 
-  const isOpen = isToggledOpen || hasError;
+  if (hasError && !isToggledOpen) {
+    setIsToggledOpen(true);
+  }
+
+  const isOpenRequested =
+    isDefined(openRequestKey) && openRequestKey !== dismissedOpenRequestKey;
+  const isOpen = isToggledOpen || hasError || isOpenRequested;
 
   const hiddenLabelCount = sectionLabels.length - VISIBLE_HINT_LABEL_COUNT;
   const hint = sectionLabels.slice(0, VISIBLE_HINT_LABEL_COUNT).join(', ');
 
   const handleOpenChange = (nextIsOpen: boolean) => {
+    if (!nextIsOpen && hasError) {
+      return;
+    }
+
     animateHintWidth(nextIsOpen);
 
     if (isDefined(triggerRef.current)) {
@@ -184,10 +199,17 @@ export const SettingsAdvancedSections = ({
       });
     }
     setIsToggledOpen(nextIsOpen);
+
+    if (!nextIsOpen) {
+      setDismissedOpenRequestKey(openRequestKey);
+    }
   };
 
   return (
     <Collapsible.Root open={isOpen} onOpenChange={handleOpenChange}>
+      <SettingsAdvancedSectionsViewportHoldReleaseEffect
+        triggerRef={triggerRef}
+      />
       <Collapsible.Trigger render={<StyledTrigger ref={triggerRef} />}>
         <StyledLabel>
           {isOpen ? t`Hide advanced settings` : t`Show advanced settings`}

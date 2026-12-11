@@ -29,12 +29,14 @@ import {
 import { SettingsTranslationsCard } from '@/settings/translations/components/SettingsTranslationsCard';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
+import { parseTabRouteHash } from '@/ui/layout/tab-list/utils/parseTabRouteHash';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useHasValidationRulesEntitlement } from '@/validation-rules/hooks/useHasValidationRulesEntitlement';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined, isEmptyObject } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -75,6 +77,7 @@ export const ObjectSettings = ({
 }: ObjectSettingsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
+  const { hash, key: locationKey } = useLocation();
   const navigate = useNavigateSettings();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
   const { updateOneObjectMetadataItem } = useUpdateOneObjectMetadataItem();
@@ -250,6 +253,12 @@ export const ObjectSettings = ({
         sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.ADVANCED}
       >
         <SettingsAdvancedSections
+          openRequestKey={
+            parseTabRouteHash(hash).sectionId ===
+            SETTINGS_OBJECT_DETAIL_SECTION_IDS.ADVANCED
+              ? locationKey
+              : undefined
+          }
           sectionLabels={[
             apiNamesSectionTitle,
             translationsSectionTitle,
@@ -257,8 +266,9 @@ export const ObjectSettings = ({
             indexesSectionTitle,
           ]}
           hasError={
-            isDefined(aboutFormConfig.formState.errors.nameSingular) ||
-            isDefined(aboutFormConfig.formState.errors.namePlural)
+            !aboutFormConfig.watch('isLabelSyncedWithName') &&
+            (isDefined(aboutFormConfig.formState.errors.nameSingular) ||
+              isDefined(aboutFormConfig.formState.errors.namePlural))
           }
         >
           <Section.Root>
