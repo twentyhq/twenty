@@ -24,6 +24,7 @@ import {
 import { type WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
+import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { buildCoreWorkflowNotFoundException } from 'src/engine/core-modules/workflow/utils/build-core-workflow-not-found-exception.util';
 import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
 import { CommandMenuItemService } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.service';
@@ -44,6 +45,7 @@ import {
   type WorkflowTrigger,
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { assertPickRecordLoadBalanceConfigIsValid } from 'src/modules/workflow/workflow-trigger/utils/assert-pick-record-load-balance-config-is-valid.util';
+import { isAppEventTriggerMissingConnectedAccount } from 'src/modules/workflow/workflow-trigger/utils/is-app-event-trigger-missing-connected-account.util';
 import { assertVersionCanBeActivated } from 'src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util';
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 import { getWorkflowCommandMenuItemLabel } from 'src/modules/workflow/workflow-trigger/utils/get-workflow-command-menu-item-label.util';
@@ -143,6 +145,12 @@ export class CoreWorkflowLifecycleWorkspaceService {
       isLastPublishedVersion:
         coreWorkflow.lastPublishedCoreWorkflowVersionId ===
         coreWorkflowVersion.id,
+    });
+
+    await this.assertAppEventTriggerHasConnectedAccountOrThrow({
+      workspaceId,
+      workflowApplicationId: coreWorkflow.applicationId,
+      trigger,
     });
 
     const { objectIdByNameSingular, flatFieldMetadataMaps } =
@@ -687,5 +695,49 @@ export class CoreWorkflowLifecycleWorkspaceService {
     }
 
     return { availabilityType, availabilityObjectMetadataId };
+  }
+
+  private async assertAppEventTriggerHasConnectedAccountOrThrow({
+    workspaceId,
+    workflowApplicationId,
+    trigger,
+  }: {
+    workspaceId: string;
+    workflowApplicationId: string;
+    trigger: WorkflowTrigger | null;
+  }): Promise<void> {
+    if (
+      trigger?.type !== WorkflowTriggerType.APP_EVENT ||
+      isDefined(trigger.settings.connectedAccountId)
+    ) {
+      return;
+    }
+
+    const { flatEventMetadataMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatEventMetadataMaps'] },
+      );
+    const event = findFlatEntityByUniversalIdentifier({
+      flatEntityMaps: flatEventMetadataMaps,
+      universalIdentifier: trigger.settings.eventUniversalIdentifier,
+    });
+
+    if (
+      !isAppEventTriggerMissingConnectedAccount({
+        trigger,
+        workflowApplicationId,
+        event,
+      })
+    ) {
+      return;
+    }
+
+    throw new WorkflowTriggerException(
+      'App event trigger has no connected account',
+      WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,
+      {
+        userFriendlyMessage: msg`Choose the account whose events start the workflow`,
+      },
+    );
   }
 }
