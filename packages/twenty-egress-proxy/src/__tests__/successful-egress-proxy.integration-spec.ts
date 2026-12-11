@@ -15,6 +15,10 @@ import {
   startEgressProxy,
 } from './utils/start-egress-proxy';
 
+const TLS_CLOSE_NOTIFY_ALERT = Buffer.from([
+  0x15, 0x03, 0x03, 0x00, 0x02, 0x01, 0x00,
+]);
+
 describe('Egress proxy lets runs reach their declared hosts (integration)', () => {
   it('tunnels a declared host to its checked address and logs the run', async () => {
     const {
@@ -227,11 +231,13 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
 
     await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
 
-    expect(logEvents.at(-1)).toEqual(
-      expect.objectContaining({
-        event: 'closed',
-        closeReason: 'token-expired',
-      }),
+    await vi.waitFor(() =>
+      expect(logEvents.at(-1)).toEqual(
+        expect.objectContaining({
+          event: 'closed',
+          closeReason: 'token-expired',
+        }),
+      ),
     );
   });
 
@@ -245,8 +251,10 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
 
     await sendClientHelloUntilClosed({ socket, servername: ALLOWED_HOST });
 
-    expect(logEvents.at(-1)).toEqual(
-      expect.objectContaining({ event: 'closed', closeReason: 'idle' }),
+    await vi.waitFor(() =>
+      expect(logEvents.at(-1)).toEqual(
+        expect.objectContaining({ event: 'closed', closeReason: 'idle' }),
+      ),
     );
   });
 
@@ -325,6 +333,37 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
         expect.objectContaining({ event: 'closed', closeReason: 'ended' }),
       ),
     );
+  });
+
+  it("closes a tunnel and frees its workspace's slot when a TLS client leaves after its upstream closed", async () => {
+    const { proxyPort, upstreamPort, signToken, sendConnect, logEvents } =
+      await startEgressProxy({
+        upstreamResponse: Buffer.from('response'),
+        maxTunnelsPerWorkspace: 1,
+      });
+    const token = await signToken();
+    const tlsClient = connect({
+      host: '127.0.0.1',
+      port: proxyPort,
+      allowHalfOpen: true,
+    });
+
+    tlsClient.write(
+      buildConnectRequest({ host: ALLOWED_HOST, port: upstreamPort, token }),
+    );
+    await once(tlsClient, 'data');
+    tlsClient.write(await captureClientHello(ALLOWED_HOST));
+    tlsClient.resume();
+    await once(tlsClient, 'end');
+    // A TLS client answers the server's close with close_notify, then its FIN.
+    tlsClient.end(TLS_CLOSE_NOTIFY_ALERT);
+
+    await vi.waitFor(() =>
+      expect(logEvents.at(-1)).toEqual(
+        expect.objectContaining({ event: 'closed', closeReason: 'ended' }),
+      ),
+    );
+    expect((await sendConnect({ token })).statusCode).toBe(200);
   });
 
   it('stops accepting connections on drain but lets open tunnels finish', async () => {

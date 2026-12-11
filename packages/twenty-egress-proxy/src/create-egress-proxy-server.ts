@@ -31,8 +31,10 @@ export const createEgressProxyServer = ({
     { maxHeaderSize: MAX_HEADER_SIZE_BYTES },
     (request, response) => {
       if (request.url === '/health') {
-        // Lets the load balancer send new connections to other replicas while this one is full.
-        response.writeHead(isPastSoftCap() ? 503 : 200).end();
+        // Lets the load balancer send new connections to other replicas while this one is full or draining.
+        response
+          .writeHead(server.listening && !isPastSoftCap() ? 200 : 503)
+          .end();
 
         return;
       }
