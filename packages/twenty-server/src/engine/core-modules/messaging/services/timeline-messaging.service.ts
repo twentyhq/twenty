@@ -2,11 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { type MessagingProviderConversationStyle } from 'twenty-shared/application';
-import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
-import {
-  MessageChannelVisibility,
-  MessageParticipantRole,
-} from 'twenty-shared/types';
+import { MessageParticipantRole } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
 import { escapeForIlike, isDefined } from 'twenty-shared/utils';
 import { In, IsNull, type Repository } from 'typeorm';
@@ -19,6 +15,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { type TimelineThreadChannelFilterInput } from 'src/engine/core-modules/messaging/dtos/timeline-thread-channel-filter.input';
 import { type TimelineThreadChannelDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread-channel.dto';
 import { type TimelineThreadDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread.dto';
+import { getTimelineThreadVisibility } from 'src/engine/core-modules/messaging/utils/get-timeline-thread-visibility.util';
 import { type TargetFilter } from 'src/engine/core-modules/target/utils/get-target-field-name-for-object-record.util';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
@@ -99,7 +96,7 @@ export class TimelineMessagingService {
         this.applyRecordFilter(queryBuilder, { targetFilter, personIds });
 
         if (isDefined(messageChannelIds)) {
-          this.applyMessageChannelFilter(queryBuilder, messageChannelIds);
+          this.applyMessageChannelFilter({ queryBuilder, messageChannelIds });
         }
       }
 
@@ -165,7 +162,7 @@ export class TimelineMessagingService {
         .innerJoin('messageThread.messages', 'messages');
 
       if (isDefined(messageChannelIds)) {
-        this.applyMessageChannelFilter(queryBuilder, messageChannelIds);
+        this.applyMessageChannelFilter({ queryBuilder, messageChannelIds });
       }
 
       searchWords.forEach((searchWord, index) => {
@@ -341,10 +338,13 @@ export class TimelineMessagingService {
     return [...channelByKey.values()];
   }
 
-  private applyMessageChannelFilter(
-    queryBuilder: WorkspaceSelectQueryBuilder,
-    messageChannelIds: string[],
-  ): void {
+  private applyMessageChannelFilter({
+    queryBuilder,
+    messageChannelIds,
+  }: {
+    queryBuilder: WorkspaceSelectQueryBuilder;
+    messageChannelIds: string[];
+  }): void {
     queryBuilder
       .innerJoin(
         'messages.messageChannelMessageAssociations',
@@ -430,13 +430,10 @@ export class TimelineMessagingService {
           lastMessageReceivedAt: lastMessage.receivedAt ?? new Date(),
           numberOfMessagesInThread: messageThread.messages.length,
           lastMessageIsDraft: lastMessage.isDraft ?? false,
-          visibility:
-            subject === FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED
-              ? MessageChannelVisibility.METADATA
-              : lastMessageBody ===
-                  FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED
-                ? MessageChannelVisibility.SUBJECT
-                : MessageChannelVisibility.SHARE_EVERYTHING,
+          visibility: getTimelineThreadVisibility({
+            subject,
+            lastMessageBody,
+          }),
         };
       });
   }
