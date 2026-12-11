@@ -1,4 +1,4 @@
-import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
+import { resolveToolCallAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 import { Injectable } from '@nestjs/common';
 
 import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
@@ -533,15 +533,18 @@ export class McpProtocolService {
     serverContext: ServerContext;
     context: McpCoreQueryContext;
   }): Promise<CallToolResult> {
-    const { name: requestedToolName, arguments: toolArguments } =
+    const { name: requestedToolName, arguments: requestedToolArguments } =
       request.params;
     const progressToken = request.params._meta?.progressToken;
 
     const { toolSet, toolContext } = await this.resolveMcpToolSet(context);
 
-    const toolName = isDefined(toolSet[requestedToolName])
-      ? requestedToolName
-      : resolveToolNameAlias(requestedToolName);
+    const { toolName, toolArguments } = isDefined(toolSet[requestedToolName])
+      ? { toolName: requestedToolName, toolArguments: requestedToolArguments }
+      : resolveToolCallAlias({
+          toolName: requestedToolName,
+          toolArguments: requestedToolArguments ?? {},
+        });
 
     const call =
       context.toolMode === 'meta' || isDefined(toolSet[toolName])

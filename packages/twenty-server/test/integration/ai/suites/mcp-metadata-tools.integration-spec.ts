@@ -48,6 +48,9 @@ const VISIT_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Visits`;
 const PETS_ON_COMPANY_FIELD_NAME = 'mcpMetadataToolsPets';
 const PARCEL_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Parcel`;
 const PARCEL_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Parcels`;
+const CRATE_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Crate`;
+const CRATE_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Crates`;
+const SKIPPED_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Skipped`;
 
 type FieldSummary = {
   id: string;
@@ -729,6 +732,122 @@ describe('MCP metadata tools (integration)', () => {
     ).toMatchObject({
       settings: { decimals: 1 },
       formula: { expression: 'weight * 2' },
+    });
+  });
+
+  it('should stop a batch at the failed item and return what it applied', async () => {
+    const crateObject = {
+      nameSingular: CRATE_NAME_SINGULAR,
+      namePlural: CRATE_NAME_PLURAL,
+      labelSingular: 'MCP metadata tools crate',
+      labelPlural: 'MCP metadata tools crates',
+    };
+
+    const createObjectsOutput = await runFailingMetadataTool({
+      toolName: 'create_objects',
+      toolArguments: {
+        objects: [
+          crateObject,
+          crateObject,
+          {
+            nameSingular: SKIPPED_NAME_SINGULAR,
+            namePlural: `${SKIPPED_NAME_SINGULAR}s`,
+            labelSingular: 'MCP metadata tools skipped',
+            labelPlural: 'MCP metadata tools skipped items',
+          },
+        ],
+      },
+    });
+
+    expect(createObjectsOutput).toMatchObject({
+      success: false,
+      message: `Created 1 of 3 object(s); "${CRATE_NAME_SINGULAR}" failed.`,
+      error: expect.any(String),
+      result: {
+        objects: [
+          expect.objectContaining({ nameSingular: CRATE_NAME_SINGULAR }),
+        ],
+      },
+    });
+    expect(await listObjects({ objectName: SKIPPED_NAME_SINGULAR })).toEqual(
+      [],
+    );
+
+    const [width, height] = await Promise.all(
+      ['width', 'height'].map((name) =>
+        createField({
+          objectName: CRATE_NAME_SINGULAR,
+          type: 'NUMBER',
+          name,
+          label: name,
+        }),
+      ),
+    );
+    const unknownFieldId = '20202020-0000-4000-8000-000000000000';
+
+    expect(
+      await runFailingMetadataTool({
+        toolName: 'update_fields',
+        toolArguments: {
+          fields: [
+            { id: width.id, label: 'Width (cm)' },
+            { id: unknownFieldId, label: 'Unknown' },
+            { id: height.id, label: 'Height (cm)' },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      success: false,
+      message: `Updated 1 of 3 field(s); field ${unknownFieldId} failed.`,
+      error: expect.any(String),
+      result: { fields: [{ id: width.id, label: 'Width (cm)' }] },
+    });
+    expect(
+      await findFieldOrThrow({
+        objectName: CRATE_NAME_SINGULAR,
+        fieldName: 'height',
+      }),
+    ).toMatchObject({ label: 'height' });
+  });
+
+  it('should accept the old single-item tool names with their old arguments', async () => {
+    const result = await callMcpTool({
+      toolName: 'create_field_metadata',
+      toolArguments: {
+        objectName: 'company',
+        type: 'TEXT',
+        name: 'mcpMetadataToolsLegacyName',
+        label: 'MCP metadata tools legacy name',
+      },
+      token: API_KEY_ACCESS_TOKEN,
+    });
+
+    expect(result.isError).toBe(false);
+
+    const field = await findFieldOrThrow({
+      objectName: 'company',
+      fieldName: 'mcpMetadataToolsLegacyName',
+    });
+
+    await runMetadataTool({
+      toolName: 'update_field_metadata',
+      toolArguments: { id: field.id, label: 'MCP metadata tools old name' },
+    });
+
+    expect(
+      await findFieldOrThrow({
+        objectName: 'company',
+        fieldName: 'mcpMetadataToolsLegacyName',
+      }),
+    ).toMatchObject({ label: 'MCP metadata tools old name' });
+
+    await runMetadataTool({
+      toolName: 'update_fields',
+      toolArguments: { fields: [{ id: field.id, isActive: false }] },
+    });
+    await runMetadataTool({
+      toolName: 'delete_field',
+      toolArguments: { id: field.id },
     });
   });
 

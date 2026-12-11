@@ -1,5 +1,9 @@
+import { type ToolNameAlias } from 'src/engine/core-modules/tool-provider/types/tool-name-alias.type';
+import { relationFieldsToCreateFieldsArguments } from 'src/engine/core-modules/tool-provider/utils/relation-fields-to-create-fields-arguments.util';
+import { wrapToolArgumentsInArray } from 'src/engine/core-modules/tool-provider/utils/wrap-tool-arguments-in-array.util';
+
 // Old names of renamed tools; drop each entry one release after its rename
-export const TOOL_NAME_ALIASES: Readonly<Record<string, string>> = {
+export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   get_views: 'list_views',
   get_view_fields: 'list_view_fields',
   get_view_filters: 'list_view_filters',
@@ -10,16 +14,31 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, string>> = {
   find_campaign_suppressions: 'list_campaign_suppressions',
   list_object_metadata_names: 'get_workspace_schema',
   get_object_metadata: 'list_objects',
-  create_object_metadata: 'create_objects',
+  create_object_metadata: {
+    toolName: 'create_objects',
+    toToolArguments: wrapToolArgumentsInArray('objects'),
+  },
   create_many_object_metadata: 'create_objects',
-  update_object_metadata: 'update_objects',
+  update_object_metadata: {
+    toolName: 'update_objects',
+    toToolArguments: wrapToolArgumentsInArray('objects'),
+  },
   update_many_object_metadata: 'update_objects',
   delete_object_metadata: 'delete_object',
   get_field_metadata: 'list_fields',
-  create_field_metadata: 'create_fields',
+  create_field_metadata: {
+    toolName: 'create_fields',
+    toToolArguments: wrapToolArgumentsInArray('fields'),
+  },
   create_many_field_metadata: 'create_fields',
-  create_many_relation_fields: 'create_fields',
-  update_field_metadata: 'update_fields',
+  create_many_relation_fields: {
+    toolName: 'create_fields',
+    toToolArguments: relationFieldsToCreateFieldsArguments,
+  },
+  update_field_metadata: {
+    toolName: 'update_fields',
+    toToolArguments: wrapToolArgumentsInArray('fields'),
+  },
   update_many_field_metadata: 'update_fields',
   delete_field_metadata: 'delete_field',
 };

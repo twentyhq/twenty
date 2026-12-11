@@ -1,6 +1,7 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
+import { ToolPartialResultError } from 'src/engine/core-modules/tool-provider/exceptions/tool-partial-result.error';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -53,9 +54,7 @@ export class CreateObjectsTool extends BaseTool<
             createObjectInput: {
               ...createObjectInput,
               icon: normalizeIconName(icon),
-            } as Parameters<
-              typeof this.objectMetadataService.createOneObject
-            >[0]['createObjectInput'],
+            },
             workspaceId,
           });
 
@@ -65,12 +64,13 @@ export class CreateObjectsTool extends BaseTool<
           labelSingular: flatObjectMetadata.labelSingular,
         });
       } catch (error) {
-        return {
-          success: false,
-          message: `Created ${createdObjects.length} of ${input.objects.length} object(s); "${createObjectInput.nameSingular}" failed.`,
-          error: error instanceof Error ? error.message : String(error),
-          result: { objects: createdObjects },
-        };
+        throw new ToolPartialResultError(
+          {
+            message: `Created ${createdObjects.length} of ${input.objects.length} object(s); "${createObjectInput.nameSingular}" failed.`,
+            result: { objects: createdObjects },
+          },
+          error,
+        );
       }
     }
 
