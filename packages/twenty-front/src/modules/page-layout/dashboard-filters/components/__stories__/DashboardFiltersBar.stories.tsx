@@ -16,6 +16,7 @@ import { PageLayoutSidePanelTargetProvider } from '@/side-panel/pages/page-layou
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { SidePanelPages } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
@@ -26,7 +27,10 @@ import {
   PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { MOCKED_DATE } from '~/testing/constants/MockedDate';
+import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedWorkspaceMemberRecords } from '~/testing/mock-data/generated/data/workspaceMembers/mock-workspaceMembers-data';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -91,6 +95,33 @@ const stageFilter: NonNullable<PageLayout['filters']>[number] = {
       id: `stage-${PIPELINE_CHART_ID}`,
       pageLayoutWidgetId: PIPELINE_CHART_ID,
       fieldMetadataId: stageFieldMetadataItem.id,
+    },
+  ],
+};
+
+const ownerFilter: NonNullable<PageLayout['filters']>[number] = {
+  __typename: 'PageLayoutFilter',
+  id: 'owner',
+  type: PageLayoutFilterType.RELATION,
+  label: 'Owner',
+  icon: null,
+  position: 2,
+  targetObjectMetadataId:
+    getMockObjectMetadataItemOrThrow('workspaceMember').id,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.IS,
+    value: JSON.stringify({
+      isCurrentWorkspaceMemberSelected: true,
+      selectedRecordIds: [],
+    }),
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `owner-${PIPELINE_CHART_ID}`,
+      pageLayoutWidgetId: PIPELINE_CHART_ID,
+      fieldMetadataId: 'owner-field',
     },
   ],
 };
@@ -285,6 +316,123 @@ export const ViewerSelectOptionsKeepTheFieldOrder: Story = {
     );
 
     await canvas.findByText(': No value, Meeting, Proposal');
+  },
+};
+
+export const ViewerPicksAWorkspaceMemberThenResets: Story = {
+  decorators: [ToastDecorator],
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.query('CombinedFindManyRecords', () =>
+          HttpResponse.json({
+            data: {
+              workspaceMembers: {
+                edges: mockedWorkspaceMemberRecords
+                  .filter(({ name }) => name.firstName === 'Tim')
+                  .map((node) => ({ node, cursor: '' })),
+                pageInfo: {
+                  hasNextPage: false,
+                  hasPreviousPage: false,
+                  startCursor: null,
+                  endCursor: null,
+                },
+                totalCount: 1,
+              },
+            },
+          }),
+        ),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [ownerFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(': Me');
+    await userEvent.click(await canvas.findByText('Owner'));
+    await userEvent.click(await body.findByRole('option', { name: 'Me' }));
+
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Tim Apple' }),
+    );
+
+    await canvas.findByText(': Tim Apple');
+    await userEvent.click(await body.findByRole('button', { name: 'Close' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Me');
+  },
+};
+
+export const RelationFilterOnDeletedRecordsSaysSo: Story = {
+  decorators: [ToastDecorator],
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      {
+        ...pageLayout,
+        filters: [
+          {
+            ...ownerFilter,
+            defaultValue: {
+              __typename: 'PageLayoutFilterDefaultValue',
+              operand: ViewFilterOperand.IS,
+              value: JSON.stringify({
+                isCurrentWorkspaceMemberSelected: false,
+                selectedRecordIds: ['20202020-0000-4000-8000-00000000dead'],
+              }),
+            },
+          },
+        ],
+      },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(': Deleted record');
+  },
+};
+
+export const ViewerPicksIsEmptyOnARelationFilter: Story = {
+  decorators: [ToastDecorator],
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [ownerFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await canvas.findByText('Owner'));
+    await userEvent.click(await body.findByText('Is'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Is empty' }),
+    );
+
+    await canvas.findByText(': Empty');
+    expect(body.queryByRole('textbox', { name: /Search/ })).toBeNull();
+    expect(body.queryByRole('option', { name: 'Me' })).toBeNull();
+    await userEvent.click(await body.findByRole('button', { name: 'Close' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Me');
   },
 };
 

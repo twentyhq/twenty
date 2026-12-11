@@ -1,4 +1,4 @@
-import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
 import { useApplyAdvancedFilterRelationTargetField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterRelationTargetField';
@@ -6,9 +6,9 @@ import { useApplyAdvancedFilterSourceField } from '@/object-record/advanced-filt
 import { usePushFocusForLeafFieldValuePicker } from '@/object-record/advanced-filter/hooks/usePushFocusForLeafFieldValuePicker';
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconUserCircle } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useLingui } from '@lingui/react/macro';
 
@@ -29,10 +29,9 @@ export const AdvancedFilterRelationTargetFieldSelectMenu = ({
     useApplyAdvancedFilterSourceField();
   const { pushFocusForLeafFieldValuePicker } =
     usePushFocusForLeafFieldValuePicker();
-  const { objectMetadataItem: workspaceMemberObjectMetadataItem } =
-    useObjectMetadataItem({
-      objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
-    });
+  const objectMetadataItemsByIdMap = useAtomStateValue(
+    objectMetadataItemsByIdMapSelector,
+  );
   const targetObjectMetadataId = isManyToOneRelationField(
     sourceFieldMetadataItem,
   )
@@ -45,9 +44,9 @@ export const AdvancedFilterRelationTargetFieldSelectMenu = ({
     return null;
   }
 
-  const isWorkspaceMemberTarget =
-    sourceFieldMetadataItem.relation.targetObjectMetadata.nameSingular ===
-    StandardObjectNameSingular.WorkspaceMember;
+  const targetObjectMetadataItem = objectMetadataItemsByIdMap.get(
+    sourceFieldMetadataItem.relation.targetObjectMetadata.id,
+  );
 
   const handleSelectTargetField = (
     relationTargetFieldMetadataItem: FieldMetadataItem,
@@ -75,13 +74,17 @@ export const AdvancedFilterRelationTargetFieldSelectMenu = ({
         {sourceFieldMetadataItem.label}
       </Dropdown.Back>
       <Dropdown.Section>
-        {isWorkspaceMemberTarget && (
+        {isDefined(targetObjectMetadataItem) && (
           <>
             <Dropdown.ActionItem
               onClick={handleSelectRelationRecord}
-              startIcon={<IconUserCircle />}
+              startIcon={
+                <SelectOptionIcon
+                  Icon={getIcon(targetObjectMetadataItem.icon)}
+                />
+              }
             >
-              {workspaceMemberObjectMetadataItem.labelSingular}
+              {targetObjectMetadataItem.labelSingular}
             </Dropdown.ActionItem>
             <Dropdown.Separator />
           </>

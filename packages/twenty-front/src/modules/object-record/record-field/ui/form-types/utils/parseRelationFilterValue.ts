@@ -1,50 +1,48 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import {
   arrayOfUuidOrVariableSchema,
-  isDefined,
   jsonRelationFilterValueSchema,
 } from 'twenty-shared/utils';
 
-export type ParsedWorkspaceMemberFilterValue = {
+export type RelationFilterRecordSelection = {
   isCurrentWorkspaceMemberSelected: boolean;
   selectedRecordIds: string[];
 };
 
-export const parseWorkspaceMemberFilterValue = (
+export type ParsedRelationFilterValue = RelationFilterRecordSelection & {
+  isCurrentRecordSelected: boolean;
+};
+
+export const parseRelationFilterValue = (
   rawValue: string | null | undefined,
-): ParsedWorkspaceMemberFilterValue => {
-  if (!isDefined(rawValue) || rawValue === '') {
+): ParsedRelationFilterValue => {
+  if (!isNonEmptyString(rawValue)) {
     return {
       isCurrentWorkspaceMemberSelected: false,
+      isCurrentRecordSelected: false,
       selectedRecordIds: [],
     };
   }
 
-  const fallbackRecordIds = (() => {
-    try {
-      return arrayOfUuidOrVariableSchema.parse(rawValue);
-    } catch {
-      return [] as string[];
-    }
-  })();
-
   const parsed = jsonRelationFilterValueSchema
     .catch({
       isCurrentWorkspaceMemberSelected: false,
-      selectedRecordIds: fallbackRecordIds,
+      selectedRecordIds: arrayOfUuidOrVariableSchema.parse(rawValue),
     })
     .parse(rawValue);
 
   return {
     isCurrentWorkspaceMemberSelected:
       parsed.isCurrentWorkspaceMemberSelected ?? false,
+    isCurrentRecordSelected: parsed.isCurrentRecordSelected ?? false,
     selectedRecordIds: parsed.selectedRecordIds,
   };
 };
 
-export const buildWorkspaceMemberFilterJsonValue = ({
+export const buildRelationFilterJsonValue = ({
   isCurrentWorkspaceMemberSelected,
   selectedRecordIds,
-}: ParsedWorkspaceMemberFilterValue): string => {
+}: RelationFilterRecordSelection): string => {
   if (!isCurrentWorkspaceMemberSelected && selectedRecordIds.length === 0) {
     return '';
   }

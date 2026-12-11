@@ -15,10 +15,10 @@ import { FormWorkspaceMemberFilterValueInputDropdownContent } from '@/object-rec
 import { FormWorkspaceMemberFilterValueInputTrigger } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputTrigger';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import {
-  buildWorkspaceMemberFilterJsonValue,
-  type ParsedWorkspaceMemberFilterValue,
-  parseWorkspaceMemberFilterValue,
-} from '@/object-record/record-field/ui/form-types/utils/parseWorkspaceMemberFilterValue';
+  buildRelationFilterJsonValue,
+  type RelationFilterRecordSelection,
+  parseRelationFilterValue,
+} from '@/object-record/record-field/ui/form-types/utils/parseRelationFilterValue';
 import { useRecordsForSelect } from '@/object-record/select/hooks/useRecordsForSelect';
 import { type SelectableItem } from '@/object-record/select/types/SelectableItem';
 import { Field } from 'twenty-ui/primitives/input';
@@ -76,7 +76,7 @@ export const FormWorkspaceMemberFilterValueInput = ({
             isCurrentWorkspaceMemberSelected: false,
             selectedRecordIds: [] as string[],
           }
-        : parseWorkspaceMemberFilterValue(defaultValue),
+        : parseRelationFilterValue(defaultValue),
     [defaultValue, isVariableValue],
   );
 
@@ -92,8 +92,8 @@ export const FormWorkspaceMemberFilterValueInput = ({
     });
 
   const emitChange = useCallback(
-    (next: ParsedWorkspaceMemberFilterValue) => {
-      const jsonValue = buildWorkspaceMemberFilterJsonValue(next);
+    (next: RelationFilterRecordSelection) => {
+      const jsonValue = buildRelationFilterJsonValue(next);
 
       if (jsonValue === '' && onClear) {
         onClear();
