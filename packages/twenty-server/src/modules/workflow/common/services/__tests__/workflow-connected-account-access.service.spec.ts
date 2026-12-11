@@ -74,7 +74,9 @@ describe('WorkflowConnectedAccountAccessService', () => {
       { hasRunAsWorkspaceMemberFlag: false },
     );
 
-    expect(await areUsable(service, [ACCOUNT_ID])).toBe(true);
+    expect(
+      await areUsable({ service, connectedAccountIds: [ACCOUNT_ID] }),
+    ).toBe(true);
     expect(applicationHasPermissionFlag).not.toHaveBeenCalled();
   });
 
@@ -87,12 +89,12 @@ describe('WorkflowConnectedAccountAccessService', () => {
     };
 
     expect(
-      await areUsable(
-        await buildService([personalAccount], {
+      await areUsable({
+        service: await buildService([personalAccount], {
           hasRunAsWorkspaceMemberFlag: false,
         }),
-        [ACCOUNT_ID],
-      ),
+        connectedAccountIds: [ACCOUNT_ID],
+      }),
     ).toBe(false);
     expect(applicationHasPermissionFlag).toHaveBeenCalledTimes(1);
     expect(applicationHasPermissionFlag).toHaveBeenCalledWith({
