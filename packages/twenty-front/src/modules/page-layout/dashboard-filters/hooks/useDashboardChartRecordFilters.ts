@@ -8,7 +8,10 @@ export const useDashboardChartRecordFilters = ({
   fieldMetadataItems,
 }: {
   widgetId: string;
-  fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'type' | 'isActive'>[];
+  fieldMetadataItems: Pick<
+    FieldMetadataItem,
+    'id' | 'type' | 'isActive' | 'options'
+  >[];
 }) => {
   const chartFilterValues = useDashboardChartFilterValues(widgetId);
   const { userTimezone } = useUserTimezone();

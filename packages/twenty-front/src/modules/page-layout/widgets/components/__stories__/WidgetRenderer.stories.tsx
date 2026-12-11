@@ -15,7 +15,7 @@ import { recordStoreFamilyState } from '@/object-record/record-store/states/reco
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { PageLayoutContentProvider } from '@/page-layout/contexts/PageLayoutContentContext';
 import { PageLayoutWidgetViewportContext } from '@/page-layout/contexts/PageLayoutWidgetViewportContext';
-import { dashboardDateFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardDateFilterEditingIdComponentState';
+import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -59,6 +59,7 @@ import {
   PageLayoutWidgetVerticalListHeightBehavior,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { ChipGeneratorsDecorator } from '~/testing/decorators/ChipGeneratorsDecorator';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
@@ -157,7 +158,7 @@ const createPageLayoutWithWidget = (
   type: pageLayoutType,
   isSystemSideEffect: false,
   isFirstTabPinned: true,
-  isFullWidth: true,
+  width: PageLayoutWidth.WIDE,
   objectMetadataId: companyObjectMetadataItem.id,
   universalIdentifier: '20202020-0000-0000-0000-000000000001',
   tabs: [
@@ -627,7 +628,7 @@ export const StandaloneChart: Story = {
 export const HighlightedByDashboardDateFilter: Story = {
   beforeEach: () => {
     jotaiStore.set(
-      dashboardDateFilterEditingIdComponentState.atomFamily({
+      dashboardFilterEditingIdComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
       }),
       'reporting-period',
@@ -635,10 +636,10 @@ export const HighlightedByDashboardDateFilter: Story = {
     jotaiStore.set(isSidePanelOpenedState.atom, true);
     jotaiStore.set(sidePanelNavigationStackState.atom, [
       {
-        page: SidePanelPages.DashboardDateFilterSettings,
+        page: SidePanelPages.DashboardFilterSettings,
         pageTitle: 'Reporting period',
         pageIcon: IconCalendarEvent,
-        pageId: 'dashboard-date-filter-settings',
+        pageId: 'dashboard-filter-settings',
         pageLayoutSidePanelTarget: {
           pageLayoutId: PAGE_LAYOUT_TEST_INSTANCE_ID,
           targetRecordIdentifier: {
@@ -2184,7 +2185,7 @@ export const Catalog: CatalogStory<Story, typeof WidgetRenderer> = {
       type: pageLayoutType,
       isSystemSideEffect: false,
       isFirstTabPinned: true,
-      isFullWidth: true,
+      width: PageLayoutWidth.WIDE,
       objectMetadataId: companyObjectMetadataItem.id,
       universalIdentifier: '20202020-0000-0000-0000-000000000001',
       tabs:

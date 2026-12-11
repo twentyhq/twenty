@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { PANE_PAGE_SCOPED_ID_SEPARATOR } from '@/pane-page/constants/PanePageScopedIdSeparator';
 
 export const getPanePageScopedId = ({
@@ -5,5 +7,8 @@ export const getPanePageScopedId = ({
   panePageId,
 }: {
   id: string;
-  panePageId: string;
-}) => `${id}${PANE_PAGE_SCOPED_ID_SEPARATOR}${panePageId}`;
+  panePageId: string | null;
+}) =>
+  isDefined(panePageId)
+    ? `${id}${PANE_PAGE_SCOPED_ID_SEPARATOR}${panePageId}`
+    : id;
