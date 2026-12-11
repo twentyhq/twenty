@@ -406,6 +406,7 @@ export class WorkspaceInvitationService {
             name: `${senderName.firstName} ${senderName.lastName} (via Twenty)`,
             address: this.twentyConfigService.get('EMAIL_FROM_ADDRESS'),
           },
+          replyTo: sender.userEmail,
           to: invitation.value.email,
           subject,
           text,

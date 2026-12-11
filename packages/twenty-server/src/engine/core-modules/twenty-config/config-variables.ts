@@ -507,6 +507,15 @@ export class ConfigVariables {
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.EMAIL_SETTINGS,
+    description:
+      'Reply-To address for system emails, such as a support inbox. Emails sent on behalf of a user reply to that user instead',
+    type: ConfigVariableType.STRING,
+  })
+  @IsOptional()
+  EMAIL_REPLY_TO_ADDRESS: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.EMAIL_SETTINGS,
     description: 'Email driver to use for sending emails',
     type: ConfigVariableType.ENUM,
     options: Object.values(EmailDriver),

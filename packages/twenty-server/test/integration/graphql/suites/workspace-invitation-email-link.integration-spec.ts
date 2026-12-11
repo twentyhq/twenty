@@ -40,6 +40,7 @@ describe('sendInvitations email link (integration)', () => {
       );
       expect(sentEmail?.text).not.toContain(inviteHash);
       expect(sentEmail?.html).not.toContain(inviteHash);
+      expect(sentEmail?.replyTo).toBe('jane.austen@apple.dev');
     } finally {
       sendEmailSpy.mockRestore();
       await deleteWorkspaceInvitationsByEmail({ email });

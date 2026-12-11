@@ -143,6 +143,7 @@ export class ApprovedAccessDomainService {
         name: `${senderName.firstName} ${senderName.lastName} (via Twenty)`,
         address: this.twentyConfigService.get('EMAIL_FROM_ADDRESS'),
       },
+      replyTo: sender.userEmail,
       to,
       subject: i18n._(msg`Approve your access domain`),
       text,
