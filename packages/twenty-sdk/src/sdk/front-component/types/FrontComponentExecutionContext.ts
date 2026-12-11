@@ -28,6 +28,5 @@ export type FrontComponentExecutionContext = {
   location?: FrontComponentLocation;
   /** Set when the component renders an AI chat tool call */
   toolCall?: FrontComponentToolCall;
-  /** Set when the tool call is one of several requests the user pages through */
   toolCallRequestPager?: FrontComponentToolCallRequestPager;
 };

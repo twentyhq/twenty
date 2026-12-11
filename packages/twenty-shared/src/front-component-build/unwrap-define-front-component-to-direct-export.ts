@@ -11,14 +11,12 @@ const IDENTIFIER_COMPONENT_VALUE_PATTERN =
 
 const FRONT_COMPONENT_DEFINITION_NAME = '__frontComponentDefinition';
 
-// The sandbox cannot translate, so the pager of an app card is named in English.
 const TOOL_CALL_REQUEST_PAGER_LABELS = {
   previousLabel: 'Previous request',
   nextLabel: 'Next request',
   'aria-label': 'Requests',
 };
 
-// The app picks the twenty-sdk and twenty-ui versions, so the wrapper reaches them through their global keys.
 const TOOL_CALL_REQUEST_PAGER_PROVIDER_SOURCE = `
 function __subscribeToFrontComponentExecutionContext(listener) {
   const listeners = (globalThis.__twentySdkContextListeners__ ??= new Set());
