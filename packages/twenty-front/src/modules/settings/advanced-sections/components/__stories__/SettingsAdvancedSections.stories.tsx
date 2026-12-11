@@ -3,7 +3,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { Text } from 'twenty-ui/primitives/typography';
 
-import { SettingsAdvancedSections } from '@/settings/components/SettingsAdvancedSections';
+import { SettingsAdvancedSections } from '@/settings/advanced-sections/components/SettingsAdvancedSections';
 
 const meta: Meta<typeof SettingsAdvancedSections> = {
   title: 'Modules/Settings/SettingsAdvancedSections',

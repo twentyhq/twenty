@@ -1,5 +1,6 @@
 import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 import { FormProviderDecorator } from '~/testing/decorators/FormProviderDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -40,7 +41,19 @@ const meta: Meta<typeof SettingsDataModelObjectAboutForm> = {
 export default meta;
 type Story = StoryObj<typeof SettingsDataModelObjectAboutForm>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByPlaceholderText('Listing')).toBeVisible();
+    expect(canvas.getByPlaceholderText('Listings')).toBeVisible();
+    expect(
+      canvas.queryByRole('switch', {
+        name: 'Synchronize Objects Labels and API Names',
+      }),
+    ).not.toBeInTheDocument();
+  },
+};
 
 export const WithDefaultValues: Story = {
   args: {

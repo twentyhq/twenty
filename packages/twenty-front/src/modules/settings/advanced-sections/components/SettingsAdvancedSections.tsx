@@ -6,9 +6,9 @@ import { IconChevronDown } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { SettingsAdvancedSectionsViewportHoldReleaseEffect } from '@/settings/components/SettingsAdvancedSectionsViewportHoldReleaseEffect';
-import { useHintWidthAnimation } from '@/settings/hooks/useHintWidthAnimation';
-import { holdElementInViewport } from '@/settings/utils/holdElementInViewport';
+import { SettingsAdvancedSectionsViewportHoldReleaseEffect } from '@/settings/advanced-sections/components/SettingsAdvancedSectionsViewportHoldReleaseEffect';
+import { useHintWidthAnimation } from '@/settings/advanced-sections/hooks/useHintWidthAnimation';
+import { holdElementInViewport } from '@/settings/advanced-sections/utils/holdElementInViewport';
 
 type SettingsAdvancedSectionsProps = {
   sectionLabels: string[];
@@ -161,6 +161,7 @@ export const SettingsAdvancedSections = ({
   const [isToggledOpen, setIsToggledOpen] = useState(false);
   const [dismissedOpenRequestKey, setDismissedOpenRequestKey] =
     useState<string>();
+  const [releaseViewportHold, setReleaseViewportHold] = useState<() => void>();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const { hintTrackRef, hintRef, isHintSettled, animateHintWidth } =
@@ -188,7 +189,7 @@ export const SettingsAdvancedSections = ({
     animateHintWidth(nextIsOpen);
 
     if (isDefined(triggerRef.current)) {
-      holdElementInViewport({
+      const releaseHold = holdElementInViewport({
         element: triggerRef.current,
         durationInMs:
           (theme.animation.duration.normal + theme.animation.duration.fast) *
@@ -197,6 +198,8 @@ export const SettingsAdvancedSections = ({
           ? 0
           : (panelRef.current?.offsetHeight ?? 0),
       });
+
+      setReleaseViewportHold(() => releaseHold);
     }
     setIsToggledOpen(nextIsOpen);
 
@@ -208,7 +211,7 @@ export const SettingsAdvancedSections = ({
   return (
     <Collapsible.Root open={isOpen} onOpenChange={handleOpenChange}>
       <SettingsAdvancedSectionsViewportHoldReleaseEffect
-        triggerRef={triggerRef}
+        releaseViewportHold={releaseViewportHold}
       />
       <Collapsible.Trigger render={<StyledTrigger ref={triggerRef} />}>
         <StyledLabel>

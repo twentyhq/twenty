@@ -10,7 +10,6 @@ type ScrollReserve = {
 };
 
 const scrollReserveByContainer = new WeakMap<HTMLElement, ScrollReserve>();
-const scrollContainerByHeldElement = new WeakMap<HTMLElement, HTMLElement>();
 
 const getScrollContainer = (element: HTMLElement) => {
   let current = element.parentElement;
@@ -107,8 +106,6 @@ export const holdElementInViewport = ({
     return;
   }
 
-  scrollContainerByHeldElement.set(element, scrollContainer);
-
   const reserve = getScrollReserve(scrollContainer);
   const initialTop = element.getBoundingClientRect().top;
   const holdId = reserve.latestHoldId + 1;
@@ -151,22 +148,16 @@ export const holdElementInViewport = ({
   };
 
   requestAnimationFrame(keepInPlace);
-};
 
-export const releaseViewportHold = (element: HTMLElement) => {
-  const scrollContainer = scrollContainerByHeldElement.get(element);
-  const reserve = isDefined(scrollContainer)
-    ? scrollReserveByContainer.get(scrollContainer)
-    : undefined;
+  return () => {
+    if (holdId !== reserve.latestHoldId) {
+      return;
+    }
 
-  if (!isDefined(scrollContainer) || !isDefined(reserve)) {
-    return;
-  }
-
-  reserve.latestHoldId += 1;
-  scrollContainer.removeEventListener('scroll', handleScroll);
-  scrollContainer.style.paddingBottom = reserve.initialInlinePaddingBottom;
-  scrollContainer.style.overflowAnchor = reserve.initialOverflowAnchor;
-  scrollReserveByContainer.delete(scrollContainer);
-  scrollContainerByHeldElement.delete(element);
+    reserve.latestHoldId += 1;
+    scrollContainer.removeEventListener('scroll', handleScroll);
+    scrollContainer.style.paddingBottom = reserve.initialInlinePaddingBottom;
+    scrollContainer.style.overflowAnchor = reserve.initialOverflowAnchor;
+    scrollReserveByContainer.delete(scrollContainer);
+  };
 };

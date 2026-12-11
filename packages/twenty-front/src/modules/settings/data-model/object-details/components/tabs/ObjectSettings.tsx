@@ -7,7 +7,7 @@ import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectCol
 import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObjectMetadataReadOnly';
 import { SettingsObjectRelatedRecordPathsSection } from '@/related-record-paths/components/SettingsObjectRelatedRecordPathsSection';
 import { useHasRelatedRecordPathsEntitlement } from '@/related-record-paths/hooks/useHasRelatedRecordPathsEntitlement';
-import { SettingsAdvancedSections } from '@/settings/components/SettingsAdvancedSections';
+import { SettingsAdvancedSections } from '@/settings/advanced-sections/components/SettingsAdvancedSections';
 import { SettingsCard } from '@/settings/components/SettingsCard';
 import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';

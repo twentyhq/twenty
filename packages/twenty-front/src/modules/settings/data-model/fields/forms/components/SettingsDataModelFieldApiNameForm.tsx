@@ -33,8 +33,7 @@ export const SettingsDataModelFieldApiNameForm = ({
   const { control, setValue, watch } =
     useFormContext<SettingsDataModelFieldIconLabelFormValues>();
 
-  const isLabelSyncedWithName =
-    watch('isLabelSyncedWithName') ?? fieldMetadataItem.isLabelSyncedWithName;
+  const isLabelSyncedWithName = watch('isLabelSyncedWithName');
 
   return (
     <>
