@@ -1,16 +1,12 @@
-import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   type FrontComponentManifest,
-  type Manifest,
+  type LogicFunctionManifest,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
-import { SCRIPT_EXTENSION } from '@/app/bundles/constants/script-extension';
-import {
-  doSourcesUseNamedExport,
-  parseSource,
-} from '@/app/bundles/do-sources-use-named-export';
+import { bundleFrontComponentSource } from '@/app/bundles/bundle-front-component-source';
+import { isPackageExportUsedInBundle } from '@/app/bundles/is-package-export-used-in-bundle';
 
 type FrontComponentToolCallApprovalUsage = Required<
   Pick<FrontComponentManifest, 'usesToolCallApproval' | 'usesApprovalCard'>
@@ -20,12 +16,16 @@ export const getFrontComponentToolCallApprovalUsage = async ({
   appPath,
   outputDir,
   manifest,
-  frontComponentSourcePaths,
 }: {
   appPath: string;
   outputDir: string;
-  manifest: Pick<Manifest, 'logicFunctions' | 'frontComponents'>;
-  frontComponentSourcePaths: Map<string, string[]>;
+  manifest: {
+    logicFunctions: Pick<LogicFunctionManifest, 'toolTriggerSettings'>[];
+    frontComponents: Pick<
+      FrontComponentManifest,
+      'universalIdentifier' | 'sourceComponentPath'
+    >[];
+  };
 }): Promise<Map<string, FrontComponentToolCallApprovalUsage>> => {
   const toolFrontComponentUniversalIdentifiers = new Set(
     manifest.logicFunctions
@@ -41,37 +41,23 @@ export const getFrontComponentToolCallApprovalUsage = async ({
     universalIdentifier,
     sourceComponentPath,
   } of manifest.frontComponents) {
-    const sourcePaths = frontComponentSourcePaths.get(sourceComponentPath);
-
-    if (
-      !toolFrontComponentUniversalIdentifiers.has(universalIdentifier) ||
-      !isDefined(sourcePaths)
-    ) {
+    if (!toolFrontComponentUniversalIdentifiers.has(universalIdentifier)) {
       continue;
     }
 
-    const sourceFiles = await Promise.all(
-      sourcePaths
-        .filter((filePath) => SCRIPT_EXTENSION.test(filePath))
-        .map(async (filePath) =>
-          parseSource({
-            filePath,
-            fileContent: await readFile(
-              join(appPath, outputDir, filePath),
-              'utf8',
-            ),
-          }),
-        ),
-    );
+    const bundledSource = await bundleFrontComponentSource({
+      sourceDirectory: join(appPath, outputDir),
+      sourceComponentPath,
+    });
 
     usage.set(sourceComponentPath, {
-      usesToolCallApproval: doSourcesUseNamedExport({
-        sourceFiles,
+      usesToolCallApproval: isPackageExportUsedInBundle({
+        bundledSource,
         exportName: 'useToolCallApproval',
         moduleSpecifiers: ['twenty-sdk/front-component'],
       }),
-      usesApprovalCard: doSourcesUseNamedExport({
-        sourceFiles,
+      usesApprovalCard: isPackageExportUsedInBundle({
+        bundledSource,
         exportName: 'ApprovalCard',
         moduleSpecifiers: [
           'twenty-ui',

@@ -131,7 +131,6 @@ export const compileApplication = async ({
       appPath,
       outputDir,
       manifest,
-      frontComponentSourcePaths,
     });
   const manifestWithChecksums = manifestUpdateChecksums({
     manifest,
