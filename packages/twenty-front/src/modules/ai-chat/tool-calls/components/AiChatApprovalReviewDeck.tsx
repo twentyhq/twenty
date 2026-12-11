@@ -101,7 +101,7 @@ export const AiChatApprovalReviewDeck = ({
       <AiChatApprovalStack cardCount={cards.length}>
         <ApprovalCard
           role="group"
-          aria-label={activeCard.title}
+          aria-label={activeCard.ariaLabel ?? activeCard.title}
           contentVariant="plain"
           icon={
             activeCard.isDestructive ? (

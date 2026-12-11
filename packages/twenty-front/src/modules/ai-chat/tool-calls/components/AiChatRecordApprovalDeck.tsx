@@ -147,6 +147,7 @@ export const AiChatRecordApprovalDeck = ({
       return {
         id: groupId,
         title: t`Update`,
+        ariaLabel: title,
         titleAccessory: (
           <AiChatToolCallApprovalRecord
             objectNameSingular={objectNameSingular}
