@@ -3642,7 +3642,7 @@ msgstr "Ընտրեք վերասահմանման համար գոյություն 
 #. js-lingui-id: vgHdih
 #: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
 msgid "Choose between {minimum} and {maximum} credits."
-msgstr ""
+msgstr "Ընտրեք {minimum}-ից մինչև {maximum} կրեդիտ։"
 
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
@@ -4679,7 +4679,7 @@ msgstr "Կրեդիտի տրամադրումը չի գտնվել։"
 #. js-lingui-id: HU4iSw
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
-msgstr ""
+msgstr "Կրեդիտները կարելի է գնել միայն պահպանված վճարման եղանակից գանձվող ԱՄՆ դոլարով ակտիվ բաժանորդագրության շրջանակում։"
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -11182,7 +11182,7 @@ msgstr "Բացել գրառումները՝"
 #. js-lingui-id: GYSKkw
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
-msgstr ""
+msgstr "Օպերանդը \"{operand}\" չի աջակցվում {type} էջի դասավորության զտիչներում։ Աջակցվող օպերանդներն են՝ {supportedOperandList}։"
 
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts

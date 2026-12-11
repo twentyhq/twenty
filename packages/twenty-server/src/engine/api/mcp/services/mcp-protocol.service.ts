@@ -562,6 +562,7 @@ export class McpProtocolService {
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
+      workspaceId: context.workspace.id,
       ...call,
       notifyToolCallStarted: isDefined(progressToken)
         ? () =>

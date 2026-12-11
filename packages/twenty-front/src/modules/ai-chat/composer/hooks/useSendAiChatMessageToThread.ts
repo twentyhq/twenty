@@ -26,6 +26,7 @@ import { useRefreshAiChatThreadPermissions } from '@/ai-chat/threads/hooks/useRe
 import { cancelPendingAiChatToolCallApprovals } from '@/ai-chat/tool-calls/utils/cancelPendingAiChatToolCallApprovals';
 import { getPendingAiChatToolCallApprovals } from '@/ai-chat/tool-calls/utils/getPendingAiChatToolCallApprovals';
 import { isAiChatCreditsExhaustedError } from '@/ai-chat/usage/utils/isAiChatCreditsExhaustedError';
+import { markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted } from '@/ai-chat/usage/utils/markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted';
 import { endAiChatReplyStatus } from '@/ai-chat/utils/endAiChatReplyStatus';
 import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForRequest';
 import { getAiChatReplyStatusUnlessStreaming } from '@/ai-chat/utils/getAiChatReplyStatusUnlessStreaming';
@@ -35,10 +36,7 @@ import { buildAiChatApplicationRequestContext } from '@/ai-chat/utils/buildAiCha
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { aiModelsState } from '@/client-config/states/aiModelsState';
-import {
-  markWorkspaceCreditsAvailable,
-  markWorkspaceCreditsExhausted,
-} from '@/workspace/utils/updateWorkspaceResourceCreditCap';
+import { markWorkspaceCreditsExhausted } from '@/workspace/utils/updateWorkspaceResourceCreditCap';
 import { SendChatMessageDocument } from '~/generated-metadata/graphql';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 import { logError } from '~/utils/logError';
@@ -192,12 +190,10 @@ export const useSendAiChatMessageToThread = () => {
         }
 
         if (isAssistantReplying) {
-          if (!isAiChatCreditsExhaustedError(store.get(errorAtom))) {
-            store.set(
-              currentWorkspaceState.atom,
-              markWorkspaceCreditsAvailable,
-            );
-          }
+          markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted({
+            store,
+            threadId,
+          });
         } else {
           store.set(
             replyStatusAtom,

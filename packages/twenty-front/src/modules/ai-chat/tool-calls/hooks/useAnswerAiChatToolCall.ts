@@ -15,6 +15,7 @@ import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForR
 import { getAiChatReplyStatusUnlessStreaming } from '@/ai-chat/utils/getAiChatReplyStatusUnlessStreaming';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { isAiChatCreditsExhaustedError } from '@/ai-chat/usage/utils/isAiChatCreditsExhaustedError';
+import { markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted } from '@/ai-chat/usage/utils/markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted';
 import { toAiChatError } from '@/ai-chat/utils/toAiChatError';
 import { updateToolPartOutput } from '@/ai-chat/tool-calls/utils/updateToolPartOutput';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -74,6 +75,7 @@ export const useAnswerAiChatToolCall = () => {
         );
       }
 
+      store.set(errorAtom, null);
       store.set(
         replyStatusAtom,
         getAiChatReplyStatusUnlessStreaming('awaiting-first-chunk'),
@@ -103,6 +105,11 @@ export const useAnswerAiChatToolCall = () => {
             replyStatusAtom,
             endAiChatReplyStatus('awaiting-first-chunk'),
           );
+        } else {
+          markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted({
+            store,
+            threadId,
+          });
         }
 
         refetchAiChatThreadMessages(threadId);

@@ -1,17 +1,17 @@
 import { createStore } from 'jotai';
 
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
-import { isStandalonePageFullWidthComponentSelector } from '@/page-layout/states/selectors/isStandalonePageFullWidthComponentSelector';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { standalonePageWidthComponentSelector } from '@/page-layout/states/selectors/standalonePageWidthComponentSelector';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 
 const INSTANCE_ID = 'page-layout-instance';
 
-const getIsFullWidth = ({
+const getWidth = ({
   type,
-  isFullWidth,
+  width,
 }: {
   type: PageLayoutType;
-  isFullWidth: boolean;
+  width: PageLayoutWidth;
 }) => {
   const store = createStore();
 
@@ -25,7 +25,7 @@ const getIsFullWidth = ({
       type,
       isSystemSideEffect: false,
       isFirstTabPinned: false,
-      isFullWidth,
+      width,
       objectMetadataId: null,
       universalIdentifier: '20202020-0000-0000-0000-000000000001',
       createdAt: '2026-12-01T00:00:00.000Z',
@@ -37,37 +37,40 @@ const getIsFullWidth = ({
   );
 
   return store.get(
-    isStandalonePageFullWidthComponentSelector.selectorFamily({
+    standalonePageWidthComponentSelector.selectorFamily({
       instanceId: INSTANCE_ID,
     }),
   );
 };
 
-describe('isStandalonePageFullWidthComponentSelector', () => {
-  it('should return the stored value on a standalone page', () => {
+describe('standalonePageWidthComponentSelector', () => {
+  it.each([PageLayoutWidth.NARROW, PageLayoutWidth.WIDE, PageLayoutWidth.FULL])(
+    'should return %s when a standalone page stores it',
+    (width) => {
+      expect(getWidth({ type: PageLayoutType.STANDALONE_PAGE, width })).toBe(
+        width,
+      );
+    },
+  );
+
+  it('should stay full on other page layout types', () => {
     expect(
-      getIsFullWidth({
-        type: PageLayoutType.STANDALONE_PAGE,
-        isFullWidth: false,
+      getWidth({
+        type: PageLayoutType.RECORD_PAGE,
+        width: PageLayoutWidth.NARROW,
       }),
-    ).toBe(false);
+    ).toBe(PageLayoutWidth.FULL);
   });
 
-  it('should stay full width on other page layout types', () => {
-    expect(
-      getIsFullWidth({ type: PageLayoutType.RECORD_PAGE, isFullWidth: false }),
-    ).toBe(true);
-  });
-
-  it('should be full width before the page layout is loaded', () => {
+  it('should be full before the page layout is loaded', () => {
     const store = createStore();
 
     expect(
       store.get(
-        isStandalonePageFullWidthComponentSelector.selectorFamily({
+        standalonePageWidthComponentSelector.selectorFamily({
           instanceId: INSTANCE_ID,
         }),
       ),
-    ).toBe(true);
+    ).toBe(PageLayoutWidth.FULL);
   });
 });
