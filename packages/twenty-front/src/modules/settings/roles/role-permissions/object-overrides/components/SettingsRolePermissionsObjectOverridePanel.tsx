@@ -43,6 +43,10 @@ const StyledAllRecordsHeader = styled.div`
   padding-top: ${themeCssVariables.spacing[2]};
 `;
 
+const StyledNewRuleFooter = styled.div`
+  padding-bottom: ${themeCssVariables.spacing[2]};
+`;
+
 type SettingsRolePermissionsObjectOverridePanelProps = {
   roleId: string;
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -202,13 +206,15 @@ export const SettingsRolePermissionsObjectOverridePanel = ({
                   </>
                 )}
                 {isEditable && (
-                  <TableFooter>
-                    <SettingsRolePermissionsObjectOverrideNewRuleButton
-                      roleId={roleId}
-                      objectMetadataItem={objectMetadataItem}
-                      hasFullObjectAccess={hasFullObjectAccess}
-                    />
-                  </TableFooter>
+                  <StyledNewRuleFooter>
+                    <TableFooter>
+                      <SettingsRolePermissionsObjectOverrideNewRuleButton
+                        roleId={roleId}
+                        objectMetadataItem={objectMetadataItem}
+                        hasFullObjectAccess={hasFullObjectAccess}
+                      />
+                    </TableFooter>
+                  </StyledNewRuleFooter>
                 )}
               </div>
             )}

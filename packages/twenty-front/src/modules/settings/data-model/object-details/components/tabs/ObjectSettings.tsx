@@ -203,20 +203,18 @@ export const ObjectSettings = ({
                     </SettingsTextLink>
                   </Trans>
                 }
-                actions={
-                  <OrganizationAdornment
-                    tooltipContent={
-                      hasRelatedRecordPathsEntitlement
-                        ? undefined
-                        : t`Upgrade to Organization to change related records`
-                    }
-                  />
-                }
+                actions={<OrganizationAdornment />}
               />
-              <SettingsObjectRelatedRecordPathsSection
-                objectMetadataItem={objectMetadataItem}
-                isReadOnly={isDDLLocked || !hasRelatedRecordPathsEntitlement}
-              />
+              {hasRelatedRecordPathsEntitlement ? (
+                <SettingsObjectRelatedRecordPathsSection
+                  objectMetadataItem={objectMetadataItem}
+                  isReadOnly={isDDLLocked}
+                />
+              ) : (
+                <SettingsEnterpriseFeatureGateCard
+                  description={t`Upgrade to Organization to set related records.`}
+                />
+              )}
             </Section.Root>
           </SettingsSectionAnchor>
         )}
@@ -241,9 +239,7 @@ export const ObjectSettings = ({
               />
             ) : (
               <SettingsEnterpriseFeatureGateCard
-                title={t`Organization feature`}
                 description={t`Upgrade to Organization to set validation rules.`}
-                buttonTitle={t`Activate`}
               />
             )}
           </Section.Root>

@@ -15,8 +15,6 @@ import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedSta
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { useResetFocusStackToRecordIndex } from '@/object-record/record-index/hooks/useResetFocusStackToRecordIndex';
-import { useOpenNewRecordTitleCell } from '@/object-record/record-title-cell/hooks/useOpenNewRecordTitleCell';
-import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { PageFocusId } from '@/types/PageFocusId';
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
@@ -25,7 +23,6 @@ import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayout
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { focusedPanePageIdSelector } from '@/pane-page/states/selectors/focusedPanePageIdSelector';
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
-import { getPaneRecordShowRecordIds } from '@/pane-page/utils/getPaneRecordShowRecordIds';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 import { matchPath, useLocation, useNavigate } from 'react-router-dom';
@@ -94,8 +91,6 @@ export const PageChangeEffect = () => {
   const { resetFocusStackToFocusItem } = useResetFocusStackToFocusItem();
 
   const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex();
-
-  const { openNewRecordTitleCell } = useOpenNewRecordTitleCell();
 
   const { refreshShownInboxThreadList } = useRefreshShownInboxThreadList();
 
@@ -433,27 +428,6 @@ export const PageChangeEffect = () => {
     refreshShownInboxThreadList,
     store,
   ]);
-
-  useEffect(() => {
-    if (location.pathname === previousLocation) {
-      return;
-    }
-
-    const newRecordTitleCellToOpen = store.get(
-      newRecordTitleCellToOpenState.atom,
-    );
-    const shownRecordIds = getPaneRecordShowRecordIds(location.pathname);
-
-    if (!isDefined(newRecordTitleCellToOpen) || shownRecordIds.length === 0) {
-      return;
-    }
-
-    if (shownRecordIds.includes(newRecordTitleCellToOpen.recordId)) {
-      openNewRecordTitleCell(newRecordTitleCellToOpen);
-    }
-
-    store.set(newRecordTitleCellToOpenState.atom, null);
-  }, [location, previousLocation, openNewRecordTitleCell, store]);
 
   return <></>;
 };

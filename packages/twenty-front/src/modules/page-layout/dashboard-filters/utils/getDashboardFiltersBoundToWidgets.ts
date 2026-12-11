@@ -1,0 +1,22 @@
+import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
+import { type PageLayoutFilter } from '~/generated-metadata/graphql';
+
+export const getDashboardFiltersBoundToWidgets = <
+  TFilter extends Pick<PageLayoutFilter, 'position' | 'bindings'>,
+>({
+  filters,
+  widgets,
+}: {
+  filters: TFilter[];
+  widgets: Pick<PageLayoutWidget, 'id'>[];
+}) => {
+  const widgetIds = new Set(widgets.map(({ id }) => id));
+
+  return filters
+    .filter(({ bindings }) =>
+      bindings.some(({ pageLayoutWidgetId }) =>
+        widgetIds.has(pageLayoutWidgetId),
+      ),
+    )
+    .toSorted((first, second) => first.position - second.position);
+};
