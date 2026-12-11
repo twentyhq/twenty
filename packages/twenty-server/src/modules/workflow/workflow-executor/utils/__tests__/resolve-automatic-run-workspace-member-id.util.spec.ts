@@ -4,7 +4,10 @@ import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types
 const FLAT_WORKSPACE_MEMBER_MAPS = {
   byId: {
     'actor-member-id': { userId: 'actor-user-id', deletedAt: null },
-    'removed-member-id': { userId: 'removed-user-id', deletedAt: '2026-01-01T00:00:00.000Z' },
+    'removed-member-id': {
+      userId: 'removed-user-id',
+      deletedAt: '2026-01-01T00:00:00.000Z',
+    },
     'creator-member-id': { userId: 'creator-user-id', deletedAt: null },
   },
   idByUserWorkspaceId: { 'creator-user-workspace-id': 'creator-member-id' },
