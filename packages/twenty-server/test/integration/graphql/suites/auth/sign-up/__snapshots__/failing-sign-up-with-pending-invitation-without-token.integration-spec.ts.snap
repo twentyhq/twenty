@@ -12,6 +12,18 @@ exports[`Joining a workspace with the address of a pending invitation and no inv
 }
 `;
 
+exports[`Joining a workspace with the address of a pending invitation and no invitation token should fail when signing up in another workspace than the one of the invitation 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN_EXCEPTION",
+    "userFriendlyMessage": "User does not have access to this workspace",
+  },
+  "message": "User does not have access to this workspace",
+  "name": "ForbiddenError",
+}
+`;
+
 exports[`Joining a workspace with the address of a pending invitation and no invitation token should fail when signing up in the workspace on an instance that does not verify emails 1`] = `
 {
   "extensions": {

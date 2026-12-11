@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { buildAppleWorkspaceOrigin } from 'test/integration/graphql/utils/build-apple-workspace-origin.util';
 import { countAppleWorkspaceMemberships } from 'test/integration/graphql/utils/count-apple-workspace-memberships.util';
+import { countEmailVerificationTokens } from 'test/integration/graphql/utils/count-email-verification-tokens.util';
 import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
 import { getAuthTokensFromLoginToken } from 'test/integration/graphql/utils/get-auth-tokens-from-login-token.util';
 import { seedEmailVerificationToken } from 'test/integration/graphql/utils/seed-email-verification-token.util';
@@ -78,6 +79,19 @@ describe('Signing up in a workspace with the address of a pending invitation sho
     expect(
       await findWorkspaceInvitationsByEmail({ email: invitedEmail }),
     ).toHaveLength(1);
+    expect(await countEmailVerificationTokens(invitedEmail)).toBe(1);
+
+    const { errors: unverifiedLoginErrors } = await getAuthTokensFromLoginToken(
+      {
+        loginToken: data.signUpInWorkspace.loginToken.token,
+        origin: buildAppleWorkspaceOrigin(),
+        expectToFail: true,
+      },
+    );
+
+    expect(unverifiedLoginErrors[0].extensions.subCode).toBe(
+      'EMAIL_NOT_VERIFIED',
+    );
 
     const verifyResponse = await makeMetadataApiRequest(
       verifyEmailAndGetLoginTokenOperationFactory({

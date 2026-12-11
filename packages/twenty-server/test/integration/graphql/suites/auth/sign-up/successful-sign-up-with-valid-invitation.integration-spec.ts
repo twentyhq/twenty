@@ -1,3 +1,4 @@
+import { countEmailVerificationTokens } from 'test/integration/graphql/utils/count-email-verification-tokens.util';
 import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
 import { getAuthTokensFromLoginToken } from 'test/integration/graphql/utils/get-auth-tokens-from-login-token.util';
 import {
@@ -8,7 +9,6 @@ import { setEmailVerificationRequired } from 'test/integration/graphql/utils/set
 import { signUpInWorkspaceOperationFactory } from 'test/integration/graphql/utils/sign-up-in-workspace-operation-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 
-import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const ONE_HOUR_IN_MS = 60 * 60 * 1000;
@@ -56,14 +56,7 @@ describe('signUpInWorkspace with a valid personal invitation (integration)', () 
     expect(signUpPayload.loginToken.token).toBeDefined();
     expect(signUpPayload.isEmailVerified).toBe(true);
 
-    const emailVerificationTokens = await testDataSource.query(
-      `SELECT "appToken".id FROM core."appToken" "appToken"
-       JOIN core."user" "user" ON "user".id = "appToken"."userId"
-       WHERE "user".email = $1 AND "appToken".type = $2`,
-      [email, AppTokenType.EmailVerificationToken],
-    );
-
-    expect(emailVerificationTokens).toHaveLength(0);
+    expect(await countEmailVerificationTokens(email)).toBe(0);
 
     const {
       data: { getAuthTokensFromLoginToken: authTokensData },
