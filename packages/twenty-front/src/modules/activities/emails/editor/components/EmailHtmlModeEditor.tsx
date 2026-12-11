@@ -251,7 +251,13 @@ export const EmailHtmlModeEditor = ({
     </StyledVariablePickerSlot>
   ) : null;
 
-  const renderOptionsMenu = (menuView: EmailBodyView, isMenuWide: boolean) => (
+  const renderOptionsMenu = ({
+    menuView,
+    isMenuWide,
+  }: {
+    menuView: EmailBodyView;
+    isMenuWide: boolean;
+  }) => (
     <EmailBodyOptionsMenu
       sections={[
         !readonly && (
@@ -279,7 +285,7 @@ export const EmailHtmlModeEditor = ({
     hasClosePageButton: !isMobile,
     actions: (
       <>
-        {renderOptionsMenu(view, true)}
+        {renderOptionsMenu({ menuView: view, isMenuWide: true })}
         {view !== 'preview' && variablePicker}
       </>
     ),
@@ -364,7 +370,11 @@ export const EmailHtmlModeEditor = ({
         <StyledPane ref={handlePaneRef} hasFieldChrome={hasFieldChrome}>
           {isToolbarShown && (
             <StyledToolbar>
-              {!isFullScreen && renderOptionsMenu(inlineView, isWideLayout)}
+              {!isFullScreen &&
+                renderOptionsMenu({
+                  menuView: inlineView,
+                  isMenuWide: isWideLayout,
+                })}
               {isFullScreenEnabled && !isFullScreen && (
                 <LightIconButton
                   size="sm"

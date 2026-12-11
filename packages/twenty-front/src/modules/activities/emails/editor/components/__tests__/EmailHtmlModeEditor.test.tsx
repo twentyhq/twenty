@@ -48,10 +48,6 @@ const openOptionsMenu = () =>
     .click(screen.getByRole('button', { name: 'Email body options' }));
 
 describe('EmailHtmlModeEditor', () => {
-  beforeAll(() => {
-    window.PointerEvent ??= MouseEvent as typeof PointerEvent;
-  });
-
   it('offers only code and preview in a narrow editor, with no device choice', async () => {
     renderEditor({ initialView: 'preview' });
     await openOptionsMenu();

@@ -121,10 +121,6 @@ class WideResizeObserver implements ResizeObserver {
 }
 
 describe('EmailBodyEditor', () => {
-  beforeAll(() => {
-    window.PointerEvent ??= MouseEvent as typeof PointerEvent;
-  });
-
   beforeEach(() => {
     compileEmailDocumentHtmlOrThrow.mockReset();
   });
