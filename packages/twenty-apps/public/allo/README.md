@@ -7,6 +7,7 @@
 - **Every finished call logged** as a Call, with its direction, status and timing
 - **Both sides matched**: the other person by phone number, your teammate by email
 - **New contacts added**: a caller with no number in Twenty is matched by name to a person without a phone, or added as a new person when you called them
+- **Filed on the record**: each call shows on the person's record, their company and the opportunities they're the point of contact for
 - **No duplicates**: a call sent twice updates the same Call, and deleted calls stay deleted
 
 ## Connect Allo
@@ -18,7 +19,6 @@ Self-hosted? Serve Twenty over HTTPS, then claim the Allo app and install it on 
 
 ## Not yet
 
-- Filing calls on the people you talked to, so they show on their records
 - Recordings, transcripts and AI summaries
 - Tags and summary edits made in Allo after the call
 

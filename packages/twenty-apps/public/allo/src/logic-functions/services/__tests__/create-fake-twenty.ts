@@ -8,10 +8,13 @@ import {
 
 type FakeRecord = JsonRecord & { id: string };
 
+const QUERY_MAX_RECORDS = 200;
+
 const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCall: 'calls',
   updateCall: 'calls',
   createCallParticipants: 'callParticipants',
+  createCallTargets: 'callTargets',
   createPerson: 'people',
   updatePeople: 'people',
 };
@@ -160,7 +163,10 @@ export const createFakeTwenty = () => {
     const start = isString(parameters.after) ? Number(parameters.after) : 0;
     const end =
       start +
-      (isNumber(parameters.first) ? parameters.first : matchingRecords.length);
+      Math.min(
+        isNumber(parameters.first) ? parameters.first : QUERY_MAX_RECORDS,
+        QUERY_MAX_RECORDS,
+      );
 
     return {
       edges: matchingRecords
@@ -231,6 +237,12 @@ export const createFakeTwenty = () => {
       ? parameters.data
       : [parameters.data];
     const records = candidates.filter(isFakeRecord);
+
+    if (records.length > QUERY_MAX_RECORDS) {
+      throw new Error(
+        `Maximum number of records to upsert is ${QUERY_MAX_RECORDS}.`,
+      );
+    }
 
     if (records.length !== candidates.length) {
       throw new Error(`Cannot ${mutationName} a record without an id`);
