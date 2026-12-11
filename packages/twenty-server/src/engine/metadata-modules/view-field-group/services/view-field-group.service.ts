@@ -303,17 +303,27 @@ export class ViewFieldGroupService {
     workspaceId: string;
     viewId: string;
   }): Promise<ViewFieldGroupDTO[]> {
+    const { flatViewMaps } =
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatViewMaps'],
+          flatEntityIds: [viewId],
+        },
+      );
     const { flatViewFieldGroupMaps } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
           flatMapsKeys: ['flatViewFieldGroupMaps'],
+          flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+            .filter(isDefined)
+            .flatMap(({ viewFieldGroupIds }) => viewFieldGroupIds),
         },
       );
 
     return Object.values(flatViewFieldGroupMaps.byUniversalIdentifier)
       .filter(isDefined)
-      .filter((group) => group.viewId === viewId)
       .map(fromFlatViewFieldGroupToViewFieldGroupDto)
       .sort((a, b) => a.position - b.position);
   }

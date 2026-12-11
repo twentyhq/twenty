@@ -29,7 +29,6 @@ import {
 import { fromFlatViewGroupToViewGroupDto } from 'src/engine/metadata-modules/view-group/utils/from-flat-view-group-to-view-group-dto.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
-import { findManyFlatViewChildrenByViewId } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-by-view-id.util';
 
 @Injectable()
 export class ViewGroupService {
@@ -375,25 +374,43 @@ export class ViewGroupService {
     workspaceId: string;
     viewId?: string;
   }): Promise<FlatViewGroup[]> {
-    const { flatViewMaps, flatViewGroupMaps } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+    if (!isDefined(viewId)) {
+      const { flatViewGroupMaps } =
+        await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewGroupMaps'],
+          },
+        );
+
+      return sortViewGroupsByPosition(
+        Object.values(flatViewGroupMaps.byUniversalIdentifier).filter(
+          isDefined,
+        ),
+      );
+    }
+
+    const { flatViewMaps } =
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewMaps', 'flatViewGroupMaps'],
+          flatMapsKeys: ['flatViewMaps'],
+          flatEntityIds: [viewId],
+        },
+      );
+    const { flatViewGroupMaps } =
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatViewGroupMaps'],
+          flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+            .filter(isDefined)
+            .flatMap(({ viewGroupIds }) => viewGroupIds),
         },
       );
 
     return sortViewGroupsByPosition(
-      isDefined(viewId)
-        ? findManyFlatViewChildrenByViewId({
-            viewId,
-            flatViewMaps,
-            flatViewChildMaps: flatViewGroupMaps,
-            flatViewChildIdsKey: 'viewGroupIds',
-          })
-        : Object.values(flatViewGroupMaps.byUniversalIdentifier).filter(
-            isDefined,
-          ),
+      Object.values(flatViewGroupMaps.byUniversalIdentifier).filter(isDefined),
     );
   }
 

@@ -38,8 +38,18 @@ type PrivatableFlatEntityMaps = {
   byUniversalIdentifier: Partial<Record<string, PrivatableFlatEntity>>;
 };
 
-type HiddenUniversalIdentifiers = {
-  universalIdentifiers: Set<string>;
+type PrivateFlatEntitiesIndex = {
+  version: number;
+  privateUniversalIdentifiers: Set<string>;
+  privateFlatEntitiesByCreatorUserWorkspaceId: Map<
+    string,
+    PrivatableFlatEntity[]
+  >;
+};
+
+type PrivateUniversalIdentifiersOfCaller = {
+  privateUniversalIdentifiers: Set<string>;
+  privateUniversalIdentifiersVisibleToCaller: Set<string>;
   cacheKey: string;
 };
 
@@ -60,10 +70,10 @@ type FlatEntityMapsOfCaller = {
 
 @Injectable()
 export class FlatEntityMapsVisibleToCallerService {
-  private readonly privateFlatEntitiesBySourceFlatEntityMaps = new WeakMap<
-    object,
-    PrivatableFlatEntity[]
-  >();
+  private readonly privateFlatEntitiesIndexByPrivatableFlatEntityMaps =
+    new WeakMap<object, PrivateFlatEntitiesIndex>();
+
+  private privateFlatEntitiesIndexVersion = 0;
 
   private readonly flatEntityMapsVisibleToCallerBySourceFlatEntityMaps =
     new WeakMap<object, Map<string, FlatEntityMaps<SyncableFlatEntity>>>();
@@ -99,17 +109,15 @@ export class FlatEntityMapsVisibleToCallerService {
       return requestedFlatEntityMaps;
     }
 
-    const hiddenUniversalIdentifiersByPrivatableMetadataName = new Map<
+    const privateUniversalIdentifiersOfCallerByPrivatableMetadataName = new Map<
       PrivatableMetadataName,
-      HiddenUniversalIdentifiers
+      PrivateUniversalIdentifiersOfCaller
     >(
       [...flatEntityMapsOfCaller.privatableFlatEntityMapsByMetadataName].map(
         ([privatableMetadataName, privatableFlatEntityMaps]) => [
           privatableMetadataName,
-          this.findHiddenUniversalIdentifiers({
-            privateFlatEntities: this.findPrivateFlatEntities(
-              privatableFlatEntityMaps,
-            ),
+          this.findPrivateUniversalIdentifiersOfCaller({
+            privatableFlatEntityMaps,
             universalIdentifiersSharedWithCaller:
               flatEntityMapsOfCaller.universalIdentifiersSharedWithCallerByMetadataName.get(
                 privatableMetadataName,
@@ -134,7 +142,7 @@ export class FlatEntityMapsVisibleToCallerService {
           this.getOrComputeFlatEntityMapsVisibleToCaller({
             metadataName,
             sourceFlatEntityMaps,
-            hiddenUniversalIdentifiersByPrivatableMetadataName,
+            privateUniversalIdentifiersOfCallerByPrivatableMetadataName,
           }),
       });
     }
@@ -180,7 +188,7 @@ export class FlatEntityMapsVisibleToCallerService {
         createEmptyFlatEntityMaps();
 
       for (const flatEntity of findManyFlatEntityByIdInFlatEntityMaps({
-        flatEntityIds,
+        flatEntityIds: [...new Set(flatEntityIds)],
         flatEntityMaps: sourceFlatEntityMaps,
       })) {
         if (
@@ -338,16 +346,16 @@ export class FlatEntityMapsVisibleToCallerService {
     ];
   }
 
-  private findPrivateFlatEntities(
+  private getOrComputePrivateFlatEntitiesIndex(
     privatableFlatEntityMaps: PrivatableFlatEntityMaps,
-  ): PrivatableFlatEntity[] {
-    const memoizedPrivateFlatEntities =
-      this.privateFlatEntitiesBySourceFlatEntityMaps.get(
+  ): PrivateFlatEntitiesIndex {
+    const memoizedPrivateFlatEntitiesIndex =
+      this.privateFlatEntitiesIndexByPrivatableFlatEntityMaps.get(
         privatableFlatEntityMaps,
       );
 
-    if (isDefined(memoizedPrivateFlatEntities)) {
-      return memoizedPrivateFlatEntities;
+    if (isDefined(memoizedPrivateFlatEntitiesIndex)) {
+      return memoizedPrivateFlatEntitiesIndex;
     }
 
     const privateFlatEntities = Object.values(
@@ -358,12 +366,46 @@ export class FlatEntityMapsVisibleToCallerService {
         (privatableFlatEntity) => privatableFlatEntity.isPrivate !== false,
       );
 
-    this.privateFlatEntitiesBySourceFlatEntityMaps.set(
+    const privateFlatEntitiesByCreatorUserWorkspaceId = new Map<
+      string,
+      PrivatableFlatEntity[]
+    >();
+
+    for (const privateFlatEntity of privateFlatEntities) {
+      if (!isDefined(privateFlatEntity.createdByUserWorkspaceId)) {
+        continue;
+      }
+
+      const privateFlatEntitiesOfCreator =
+        privateFlatEntitiesByCreatorUserWorkspaceId.get(
+          privateFlatEntity.createdByUserWorkspaceId,
+        ) ?? [];
+
+      privateFlatEntitiesOfCreator.push(privateFlatEntity);
+      privateFlatEntitiesByCreatorUserWorkspaceId.set(
+        privateFlatEntity.createdByUserWorkspaceId,
+        privateFlatEntitiesOfCreator,
+      );
+    }
+
+    this.privateFlatEntitiesIndexVersion += 1;
+
+    const privateFlatEntitiesIndex: PrivateFlatEntitiesIndex = {
+      version: this.privateFlatEntitiesIndexVersion,
+      privateUniversalIdentifiers: new Set(
+        privateFlatEntities.map(
+          ({ universalIdentifier }) => universalIdentifier,
+        ),
+      ),
+      privateFlatEntitiesByCreatorUserWorkspaceId,
+    };
+
+    this.privateFlatEntitiesIndexByPrivatableFlatEntityMaps.set(
       privatableFlatEntityMaps,
-      privateFlatEntities,
+      privateFlatEntitiesIndex,
     );
 
-    return privateFlatEntities;
+    return privateFlatEntitiesIndex;
   }
 
   private async findMetadataShareCacheDataMapsOfCaller({
@@ -394,69 +436,90 @@ export class FlatEntityMapsVisibleToCallerService {
     ]);
   }
 
-  private findHiddenUniversalIdentifiers({
-    privateFlatEntities,
+  private findPrivateUniversalIdentifiersOfCaller({
+    privatableFlatEntityMaps,
     universalIdentifiersSharedWithCaller,
     authContext,
   }: {
-    privateFlatEntities: PrivatableFlatEntity[];
+    privatableFlatEntityMaps: PrivatableFlatEntityMaps;
     universalIdentifiersSharedWithCaller: Set<string>;
     authContext: WorkspaceAuthContext | undefined;
-  }): HiddenUniversalIdentifiers {
-    const hiddenUniversalIdentifiers = privateFlatEntities
-      .filter(
-        (privateFlatEntity) =>
-          !isPrivatableEntityVisibleToCaller({
+  }): PrivateUniversalIdentifiersOfCaller {
+    const {
+      version,
+      privateUniversalIdentifiers,
+      privateFlatEntitiesByCreatorUserWorkspaceId,
+    } = this.getOrComputePrivateFlatEntitiesIndex(privatableFlatEntityMaps);
+
+    const privateFlatEntitiesCreatedByCaller =
+      isDefined(authContext) && isUserAuthContext(authContext)
+        ? (privateFlatEntitiesByCreatorUserWorkspaceId.get(
+            authContext.userWorkspaceId,
+          ) ?? [])
+        : [];
+
+    const privateUniversalIdentifiersVisibleToCaller = new Set([
+      ...privateFlatEntitiesCreatedByCaller
+        .filter((privateFlatEntity) =>
+          isPrivatableEntityVisibleToCaller({
             privatableEntity: privateFlatEntity,
             authContext,
-          }) &&
-          !universalIdentifiersSharedWithCaller.has(
-            privateFlatEntity.universalIdentifier,
-          ),
-      )
-      .map(({ universalIdentifier }) => universalIdentifier);
+          }),
+        )
+        .map(({ universalIdentifier }) => universalIdentifier),
+      ...[...universalIdentifiersSharedWithCaller].filter(
+        (universalIdentifier) =>
+          privateUniversalIdentifiers.has(universalIdentifier),
+      ),
+    ]);
 
     return {
-      universalIdentifiers: new Set(hiddenUniversalIdentifiers),
-      cacheKey: hiddenUniversalIdentifiers.join(','),
+      privateUniversalIdentifiers,
+      privateUniversalIdentifiersVisibleToCaller,
+      cacheKey: `${version}:${[...privateUniversalIdentifiersVisibleToCaller]
+        .sort()
+        .join(',')}`,
     };
   }
 
   private getOrComputeFlatEntityMapsVisibleToCaller({
     metadataName,
     sourceFlatEntityMaps,
-    hiddenUniversalIdentifiersByPrivatableMetadataName,
+    privateUniversalIdentifiersOfCallerByPrivatableMetadataName,
   }: {
     metadataName: AllMetadataName;
     sourceFlatEntityMaps: FlatEntityMaps<SyncableFlatEntity>;
-    hiddenUniversalIdentifiersByPrivatableMetadataName: Map<
+    privateUniversalIdentifiersOfCallerByPrivatableMetadataName: Map<
       PrivatableMetadataName,
-      HiddenUniversalIdentifiers
+      PrivateUniversalIdentifiersOfCaller
     >;
   }): FlatEntityMaps<SyncableFlatEntity> {
-    const referencedHiddenUniversalIdentifiers =
+    const referencedPrivateUniversalIdentifiersOfCaller =
       this.getReferencedPrivatableMetadataNames(metadataName).flatMap(
         (privatableMetadataName) => {
-          const hiddenUniversalIdentifiers =
-            hiddenUniversalIdentifiersByPrivatableMetadataName.get(
+          const privateUniversalIdentifiersOfCaller =
+            privateUniversalIdentifiersOfCallerByPrivatableMetadataName.get(
               privatableMetadataName,
             );
 
-          return isDefined(hiddenUniversalIdentifiers) &&
-            hiddenUniversalIdentifiers.universalIdentifiers.size > 0
-            ? [{ privatableMetadataName, hiddenUniversalIdentifiers }]
+          return isDefined(privateUniversalIdentifiersOfCaller) &&
+            privateUniversalIdentifiersOfCaller
+              .privateUniversalIdentifiersVisibleToCaller.size <
+              privateUniversalIdentifiersOfCaller.privateUniversalIdentifiers
+                .size
+            ? [{ privatableMetadataName, privateUniversalIdentifiersOfCaller }]
             : [];
         },
       );
 
-    if (referencedHiddenUniversalIdentifiers.length === 0) {
+    if (referencedPrivateUniversalIdentifiersOfCaller.length === 0) {
       return sourceFlatEntityMaps;
     }
 
-    const cacheKey = referencedHiddenUniversalIdentifiers
+    const cacheKey = referencedPrivateUniversalIdentifiersOfCaller
       .map(
-        ({ privatableMetadataName, hiddenUniversalIdentifiers }) =>
-          `${privatableMetadataName}:${hiddenUniversalIdentifiers.cacheKey}`,
+        ({ privatableMetadataName, privateUniversalIdentifiersOfCaller }) =>
+          `${privatableMetadataName}@${privateUniversalIdentifiersOfCaller.cacheKey}`,
       )
       .join('|');
 
@@ -494,12 +557,22 @@ export class FlatEntityMapsVisibleToCallerService {
         getPrivatableEntityReferences({
           metadataName,
           universalFlatEntity: flatEntity,
-        }).every(
-          (reference) =>
-            !hiddenUniversalIdentifiersByPrivatableMetadataName
-              .get(reference.metadataName)
-              ?.universalIdentifiers.has(reference.universalIdentifier),
-        )
+        }).every((reference) => {
+          const privateUniversalIdentifiersOfCaller =
+            privateUniversalIdentifiersOfCallerByPrivatableMetadataName.get(
+              reference.metadataName,
+            );
+
+          return (
+            !isDefined(privateUniversalIdentifiersOfCaller) ||
+            !privateUniversalIdentifiersOfCaller.privateUniversalIdentifiers.has(
+              reference.universalIdentifier,
+            ) ||
+            privateUniversalIdentifiersOfCaller.privateUniversalIdentifiersVisibleToCaller.has(
+              reference.universalIdentifier,
+            )
+          );
+        })
       ) {
         addFlatEntityToFlatEntityMapsThroughMutationOrThrow({
           flatEntity,

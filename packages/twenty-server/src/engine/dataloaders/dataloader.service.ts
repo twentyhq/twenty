@@ -735,11 +735,22 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFieldGroupsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFieldGroupMaps } =
-        await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      const { flatViewMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFieldGroupMaps'],
+            flatMapsKeys: ['flatViewMaps'],
+            flatEntityIds: dataLoaderParams.map(({ viewId }) => viewId),
+          },
+        );
+      const { flatViewFieldGroupMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewFieldGroupMaps'],
+            flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+              .filter(isDefined)
+              .flatMap(({ viewFieldGroupIds }) => viewFieldGroupIds),
           },
         );
 
@@ -776,11 +787,36 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFieldsByViewFieldGroupIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewFieldGroupMaps, flatViewFieldMaps } =
-        await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      const { flatViewFieldGroupMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewFieldGroupMaps', 'flatViewFieldMaps'],
+            flatMapsKeys: ['flatViewFieldGroupMaps'],
+            flatEntityIds: dataLoaderParams.map(
+              ({ viewFieldGroupId }) => viewFieldGroupId,
+            ),
+          },
+        );
+      const { flatViewMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewMaps'],
+            flatEntityIds: Object.values(
+              flatViewFieldGroupMaps.byUniversalIdentifier,
+            )
+              .filter(isDefined)
+              .map(({ viewId }) => viewId),
+          },
+        );
+      const { flatViewFieldMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewFieldMaps'],
+            flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+              .filter(isDefined)
+              .flatMap(({ viewFieldIds }) => viewFieldIds),
           },
         );
 
@@ -844,11 +880,22 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFieldsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFieldMaps } =
-        await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      const { flatViewMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFieldMaps'],
+            flatMapsKeys: ['flatViewMaps'],
+            flatEntityIds: dataLoaderParams.map(({ viewId }) => viewId),
+          },
+        );
+      const { flatViewFieldMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewFieldMaps'],
+            flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+              .filter(isDefined)
+              .flatMap(({ viewFieldIds }) => viewFieldIds),
           },
         );
 
@@ -878,11 +925,22 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFiltersByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFilterMaps } =
-        await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      const { flatViewMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFilterMaps'],
+            flatMapsKeys: ['flatViewMaps'],
+            flatEntityIds: dataLoaderParams.map(({ viewId }) => viewId),
+          },
+        );
+      const { flatViewFilterMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewFilterMaps'],
+            flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+              .filter(isDefined)
+              .flatMap(({ viewFilterIds }) => viewFilterIds),
           },
         );
 
@@ -904,11 +962,22 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewSortsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewSortMaps } =
-        await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      const { flatViewMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewSortMaps'],
+            flatMapsKeys: ['flatViewMaps'],
+            flatEntityIds: dataLoaderParams.map(({ viewId }) => viewId),
+          },
+        );
+      const { flatViewSortMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewSortMaps'],
+            flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+              .filter(isDefined)
+              .flatMap(({ viewSortIds }) => viewSortIds),
           },
         );
 
@@ -930,11 +999,22 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewGroupsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewGroupMaps } =
-        await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      const { flatViewMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewGroupMaps'],
+            flatMapsKeys: ['flatViewMaps'],
+            flatEntityIds: dataLoaderParams.map(({ viewId }) => viewId),
+          },
+        );
+      const { flatViewGroupMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewGroupMaps'],
+            flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+              .filter(isDefined)
+              .flatMap(({ viewGroupIds }) => viewGroupIds),
           },
         );
 
@@ -956,11 +1036,22 @@ export class DataloaderService {
     >(async (dataLoaderParams: ViewFilterGroupsByViewIdLoaderPayload[]) => {
       const workspaceId = dataLoaderParams[0].workspaceId;
 
-      const { flatViewMaps, flatViewFilterGroupMaps } =
-        await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+      const { flatViewMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
           {
             workspaceId,
-            flatMapsKeys: ['flatViewMaps', 'flatViewFilterGroupMaps'],
+            flatMapsKeys: ['flatViewMaps'],
+            flatEntityIds: dataLoaderParams.map(({ viewId }) => viewId),
+          },
+        );
+      const { flatViewFilterGroupMaps } =
+        await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewFilterGroupMaps'],
+            flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+              .filter(isDefined)
+              .flatMap(({ viewFilterGroupIds }) => viewFilterGroupIds),
           },
         );
 

@@ -27,7 +27,6 @@ import { ViewSortDTO } from 'src/engine/metadata-modules/view-sort/dtos/view-sor
 import { fromFlatViewSortToViewSortDto } from 'src/engine/metadata-modules/view-sort/utils/from-flat-view-sort-to-view-sort-dto.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
-import { findManyFlatViewChildrenByViewId } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-by-view-id.util';
 
 @Injectable()
 export class ViewSortService {
@@ -294,26 +293,45 @@ export class ViewSortService {
     workspaceId: string;
     viewId?: string;
   }): Promise<ViewSortDTO[]> {
-    const { flatViewMaps, flatViewSortMaps } =
-      await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+    if (!isDefined(viewId)) {
+      const { flatViewSortMaps } =
+        await this.flatEntityMapsVisibleToCallerService.getOrRecomputeFlatEntityMapsVisibleToCaller(
+          {
+            workspaceId,
+            flatMapsKeys: ['flatViewSortMaps'],
+          },
+        );
+
+      return sortViewSortsByCreation(
+        Object.values(flatViewSortMaps.byUniversalIdentifier)
+          .filter(isDefined)
+          .map(fromFlatViewSortToViewSortDto),
+      );
+    }
+
+    const { flatViewMaps } =
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewMaps', 'flatViewSortMaps'],
+          flatMapsKeys: ['flatViewMaps'],
+          flatEntityIds: [viewId],
+        },
+      );
+    const { flatViewSortMaps } =
+      await this.flatEntityMapsVisibleToCallerService.findFlatEntityMapsByIdsVisibleToCaller(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatViewSortMaps'],
+          flatEntityIds: Object.values(flatViewMaps.byUniversalIdentifier)
+            .filter(isDefined)
+            .flatMap(({ viewSortIds }) => viewSortIds),
         },
       );
 
     return sortViewSortsByCreation(
-      (isDefined(viewId)
-        ? findManyFlatViewChildrenByViewId({
-            viewId,
-            flatViewMaps,
-            flatViewChildMaps: flatViewSortMaps,
-            flatViewChildIdsKey: 'viewSortIds',
-          })
-        : Object.values(flatViewSortMaps.byUniversalIdentifier).filter(
-            isDefined,
-          )
-      ).map(fromFlatViewSortToViewSortDto),
+      Object.values(flatViewSortMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .map(fromFlatViewSortToViewSortDto),
     );
   }
 
