@@ -8,7 +8,7 @@ msgstr ""
 "Language: ko\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-03 14:17\n"
+"PO-Revision-Date: 2026-12-11 16:15\n"
 "Last-Translator: \n"
 "Language-Team: Korean\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -46,21 +46,47 @@ msgstr "{0} — Twenty 파트너"
 msgid "{0} case study"
 msgstr "{0} 케이스 스터디"
 
-#. js-lingui-id: tYTgTe
-#. placeholder {0}: app.name
-#: src/apps-marketplace/AppDetail.tsx
-msgid "{0} screenshot"
-msgstr "{0} 스크린샷"
+#. js-lingui-id: nfO2B4
+#. placeholder {0}: visibleApps.length
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "{0} of {total} apps"
+msgstr "{0}/{total}개 앱"
 
 #. js-lingui-id: jC5JCB
 #: src/sections/case-study-promo/CaseStudyPromo.tsx
 msgid "{count} Case Studies"
 msgstr "{count}개의 케이스 스터디"
 
+#. js-lingui-id: pi/BS3
+#: src/apps-marketplace/AppDetail.tsx
+msgid "{fieldCount, plural, one {# field} other {# fields}}"
+msgstr "{fieldCount, plural, other {#개 필드}}"
+
+#. js-lingui-id: G6Jt0o
+#: src/apps-marketplace/AppDetail.tsx
+msgid "{functionCount, plural, one {# function} other {# functions}}"
+msgstr "{functionCount, plural, other {#개 함수}}"
+
 #. js-lingui-id: NSO/FI
 #: src/partners-marketplace/PartnerRatesPanel.tsx
 msgid "{hourly}/hr"
 msgstr "{hourly}/시간"
+
+#. js-lingui-id: j/7jra
+#: src/apps-marketplace/AppDetail.tsx
+msgid "{installCount, plural, one {Installed by {installs} workspace} other {Installed by {installs} workspaces}}"
+msgstr "{installCount, plural, other {{installs}개의 워크스페이스에서 설치함}}"
+
+#. js-lingui-id: 6cIOfZ
+#: src/ui/FilterDropdown.tsx
+msgid "{label} filter"
+msgstr "{label} 필터"
+
+#. js-lingui-id: ji1lLg
+#. placeholder {0}: selected.size
+#: src/ui/FilterDropdown.tsx
+msgid "{label} filter, {0} selected"
+msgstr "{label} 필터, {0}개 선택됨"
 
 #. js-lingui-id: rAP+km
 #: src/partners-marketplace/FilterDropdown.tsx
@@ -72,6 +98,11 @@ msgstr "{labelText} 필터"
 #: src/partners-marketplace/FilterDropdown.tsx
 msgid "{labelText} filter, {0} selected"
 msgstr "{labelText} 필터, {0}개 선택됨"
+
+#. js-lingui-id: x6M5kb
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "{total, plural, one {# app} other {# apps}}"
+msgstr "{total, plural, other {#개 앱}}"
 
 #. js-lingui-id: WWLSqV
 #: src/partners-marketplace/FilterBar.tsx
@@ -136,6 +167,12 @@ msgstr "← Twenty 파트너 목록으로"
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "+ Client briefs"
 msgstr "+ 고객 브리프"
+
+#. js-lingui-id: RuXuwk
+#. placeholder {0}: lines.length - SHOWN_NAMES
+#: src/apps-marketplace/AppDetail.tsx
+msgid "+{0} more"
+msgstr "+{0}개 더 보기"
 
 #. js-lingui-id: foGG8A
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -954,6 +991,11 @@ msgstr "AC&T는 벤더 리스크와 강제 마이그레이션이 없고 CRM 비�
 msgid "AC&T replaced a shuttered vendor CRM with self-hosted Twenty and cut CRM costs by more than 90%."
 msgstr "AC&T는 종료된 벤더 CRM을 셀프 호스팅 Twenty로 대체하여 CRM 비용을 90% 이상 절감했습니다."
 
+#. js-lingui-id: LuXP9q
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Access"
+msgstr "액세스"
+
 #. js-lingui-id: Ex+PbS
 #: src/sections/pricing-plans/plans-data.ts
 msgid "Access follows your directory"
@@ -1006,6 +1048,7 @@ msgid "Active automations"
 msgstr "활성 자동화"
 
 #. js-lingui-id: Yyn/dP
+#: src/ui/FilterBar.tsx
 #: src/partners-marketplace/ActiveFilterPills.tsx
 msgid "Active filters"
 msgstr "활성 필터"
@@ -1040,6 +1083,12 @@ msgstr "워크플로 단계 사이에 조건부 필터를 추가하여, 정의�
 #: src/sections/product-stepper/data/product-stepper-data.ts
 msgid "Add objects and fields"
 msgstr "객체와 필드 추가"
+
+#. js-lingui-id: T4x4ej
+#: src/apps-marketplace/AppDetail.tsx
+#: src/app/[locale]/(site)/apps/page.tsx
+msgid "Add objects, logic and interface to Twenty, then publish it for every workspace."
+msgstr "Twenty에 객체, 로직 및 인터페이스를 추가한 후 모든 워크스페이스에 게시하세요."
 
 #. js-lingui-id: jRsHwI
 #: src/platform/releases/ReleaseNotes.tsx
@@ -1333,10 +1382,10 @@ msgstr "Albania 🇦🇱"
 msgid "Algeria 🇩🇿"
 msgstr "Algeria 🇩🇿"
 
-#. js-lingui-id: N40H+G
-#: src/apps-marketplace/AppsMarketplaceClient.tsx
-msgid "All"
-msgstr "전체"
+#. js-lingui-id: 01+9hA
+#: src/apps-marketplace/AppDetail.tsx
+msgid "All apps"
+msgstr "모든 앱"
 
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
@@ -1523,10 +1572,19 @@ msgstr ""
 msgid "Apps"
 msgstr "앱"
 
-#. js-lingui-id: lAg+Wy
-#: src/apps-marketplace/AppsMarketplaceHeader.tsx
-msgid "Apps for *Twenty*"
-msgstr "*Twenty*용 앱들"
+#. js-lingui-id: A5K5jX
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Apps can't be loaded right now"
+msgstr "현재 앱을 불러올 수 없습니다"
+
+#. js-lingui-id: /Zzc5x
+#: src/apps-marketplace/AppsHero.tsx
+msgid ""
+"Apps for\n"
+"*Twenty*"
+msgstr ""
+"앱\n"
+"*Twenty*용"
 
 #. js-lingui-id: 1AsfMD
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
@@ -1649,6 +1707,11 @@ msgstr "반복 업무 자동화"
 #: src/sections/product-stepper/data/product-stepper-data.ts
 msgid "Automation"
 msgstr "자동화"
+
+#. js-lingui-id: AoMIl7
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Automation and AI"
+msgstr "자동화 및 AI"
 
 #. js-lingui-id: SJ7WSP
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -1921,11 +1984,21 @@ msgstr "고객 유치하기"
 msgid "Bring your own AI models"
 msgstr "자체 AI 모델 사용"
 
+#. js-lingui-id: HuzHnc
+#: src/apps-marketplace/AppsHero.tsx
+msgid "Browse apps"
+msgstr "앱 찾아보기"
+
 #. js-lingui-id: hKAV/O
 #: src/sections/pricing-engagement-band/PricingEngagementBand.tsx
 #: src/sections/partner-hero/BrowseDirectoryButton.tsx
 msgid "Browse partners"
 msgstr "파트너 찾아보기"
+
+#. js-lingui-id: fTat3A
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Browse the *apps*"
+msgstr "*앱* 찾아보기"
 
 #. js-lingui-id: jkVxe+
 #: src/sections/partner-lead/PartnerDirectory.tsx
@@ -1959,6 +2032,7 @@ msgstr "단계별로 그룹화된 파이프라인 보드를 만들어 주세요"
 
 #. js-lingui-id: 3+uH0v
 #: src/platform/releases/ReleaseNotes.tsx
+#: src/apps-marketplace/AppsHero.tsx
 msgid "Build an app"
 msgstr "앱 빌드"
 
@@ -1992,6 +2066,12 @@ msgstr "선호하는 툴로 빌드하세요"
 msgid "Build your Enterprise CRM *at AI Speed*"
 msgstr "엔터프라이즈 CRM을 *AI 속도로* 구축하세요"
 
+#. js-lingui-id: UKcSQQ
+#: src/apps-marketplace/AppDetail.tsx
+#: src/app/[locale]/(site)/apps/page.tsx
+msgid "Build your own *app*"
+msgstr "나만의 *앱* 만들기"
+
 #. js-lingui-id: SoAKmY
 #: src/sections/three-cards/product-three-cards-data.ts
 msgid "Built for speed"
@@ -2021,6 +2101,12 @@ msgstr "벤더 종속에 데인 AC&T, 마침내 진짜로 소유한 CRM을 구�
 #: src/partner-application/data/partner-country-options.ts
 msgid "Burundi 🇧🇮"
 msgstr "Burundi 🇧🇮"
+
+#. js-lingui-id: aavdrC
+#. placeholder {0}: app.author
+#: src/apps-marketplace/AppDetail.tsx
+msgid "By {0}"
+msgstr "제작: {0}"
 
 #. js-lingui-id: L40Ae7
 #: src/partner-application/partner-application-copy.ts
@@ -2124,8 +2210,13 @@ msgstr "케이스 스터디"
 msgid "Catalan"
 msgstr "카탈루냐어"
 
+#. js-lingui-id: z6eNxx
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Catalog"
+msgstr "카탈로그"
+
 #. js-lingui-id: K7tIrx
-#: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Category"
 msgstr "카테고리"
 
@@ -2148,6 +2239,11 @@ msgstr "Chad 🇹🇩"
 #: src/sections/footer/LocaleSwitcher.tsx
 msgid "Change language"
 msgstr "언어 변경"
+
+#. js-lingui-id: z4QPtj
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Check back soon."
+msgstr "곧 다시 확인해 주세요."
 
 #. js-lingui-id: 2D9CbR
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -2229,6 +2325,12 @@ msgstr "클래식은 절대 죽지 않습니다. 한 번 더 연장될 뿐이죠
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Classify records in workflows"
 msgstr "워크플로에서 레코드 분류"
+
+#. js-lingui-id: yYxB17
+#: src/ui/FilterEmptyState.tsx
+#: src/ui/FilterBar.tsx
+msgid "Clear all"
+msgstr "모두 지우기"
 
 #. js-lingui-id: u8JHrO
 #: src/partners-marketplace/FilterBar.tsx
@@ -2486,6 +2588,11 @@ msgstr "API로 연결"
 #: src/sections/compare/compare-data.ts
 msgid "Connecting the rest of your stack"
 msgstr "나머지 스택을 연결하기"
+
+#. js-lingui-id: UCITjL
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Connects to {provider}"
+msgstr "{provider}에 연결"
 
 #. js-lingui-id: 7eLE71
 #: src/affiliate-application/data/affiliate-partner-type-options.ts
@@ -3081,6 +3188,11 @@ msgstr "대시보드"
 msgid "Dashboards in Labs (Beta)"
 msgstr "Labs의 대시보드(베타)"
 
+#. js-lingui-id: HKH+W+
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Data"
+msgstr "데이터"
+
 #. js-lingui-id: V0kvgB
 #: src/sections/product-feature/data/feature-tiles.ts
 msgid "Data import"
@@ -3642,6 +3754,12 @@ msgstr "이메일 회신"
 msgid "Email sharing"
 msgstr "이메일 공유"
 
+#. js-lingui-id: jvneza
+#: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Email support"
+msgstr "이메일 지원"
+
 #. js-lingui-id: 7o9obN
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Email thread widgets and an inline reply composer make it easier to work directly from messaging records."
@@ -3845,6 +3963,11 @@ msgstr "유럽"
 msgid "Even the training material is a feature worth celebrating."
 msgstr "교육 자료조차 축하할 만한 훌륭한 기능입니다."
 
+#. js-lingui-id: Qd7zsX
+#: src/apps-marketplace/AppsHero.tsx
+msgid "Every app is reviewed by our team for security and quality. Install one in a click, it's live in your workspace."
+msgstr "모든 앱은 보안과 품질을 위해 저희 팀의 검토를 거칩니다. 클릭 한 번으로 설치하면 워크스페이스에서 바로 사용할 수 있습니다."
+
 #. js-lingui-id: sQP1sF
 #: src/platform/routing/static-website-routes.ts
 msgid "Every new release of Twenty, the #1 Open Source CRM, with changelogs, demos, and the highlights teams care about most."
@@ -3942,11 +4065,6 @@ msgstr "앱으로 Twenty를 확장하세요 — 통화 녹음, 데이터 보강,
 #: src/sections/menu/data/menu.ts
 msgid "Extend your CRM"
 msgstr "CRM 확장하기"
-
-#. js-lingui-id: NJnspH
-#: src/apps-marketplace/AppsMarketplaceHeader.tsx
-msgid "Extend your CRM with apps from Twenty and its community. Every app here is reviewed by our team for security and quality — install one in a click and it's live in your workspace."
-msgstr "Twenty와 커뮤니티의 앱으로 CRM을 확장하세요. 여기 있는 모든 앱은 보안과 품질을 위해 저희 팀이 검토합니다 — 클릭 한 번으로 설치하면 워크스페이스에서 바로 사용할 수 있습니다."
 
 #. js-lingui-id: weFouS
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -4103,10 +4221,10 @@ msgstr "레코드의 파일"
 msgid "Filter"
 msgstr "필터"
 
-#. js-lingui-id: tr2ZvJ
-#: src/apps-marketplace/AppsMarketplaceClient.tsx
-msgid "Filter apps by category"
-msgstr "카테고리별로 앱 필터링"
+#. js-lingui-id: lLRg5D
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Filter apps"
+msgstr "앱 필터링"
 
 #. js-lingui-id: 1t0xRH
 #: src/platform/releases/ReleaseNotes.tsx
@@ -5173,26 +5291,25 @@ msgstr "구성을 잃지 않고 기존 분기에 작업을 삽입하고 연결�
 msgid "Inspect AI calls, code output, HTTP requests, and emails for every step of a workflow run."
 msgstr "워크플로 실행의 각 단계에 대한 AI 호출, 코드 출력, HTTP 요청 및 이메일을 검사하세요."
 
-#. js-lingui-id: TKQ7K+
+#. js-lingui-id: gR90Vf
 #: src/apps-marketplace/AppDetail.tsx
-#: src/apps-marketplace/AppCard.tsx
-msgid "Install"
-msgstr "설치"
+msgid "Install app"
+msgstr "앱 설치"
 
 #. js-lingui-id: f0Q+8L
 #: src/sections/menu/data/menu.ts
 msgid "Install call recording, enrichment, Slack, Linear and more — every app reviewed by Twenty."
 msgstr "통화 녹음, 데이터 보강, Slack, Linear 등 다양한 앱을 설치하세요 — 모든 앱은 Twenty의 검토를 거쳤습니다."
 
-#. js-lingui-id: R6HbUq
-#: src/apps-marketplace/AppDetail.tsx
-msgid "Install on Twenty"
-msgstr "Twenty에 설치"
-
 #. js-lingui-id: K8iwJx
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Install shared tarball app"
 msgstr "공유 타르볼 앱 설치"
+
+#. js-lingui-id: EmdNYS
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Installed by"
+msgstr "설치한 사용자"
 
 #. js-lingui-id: AHWM9N
 #: src/sections/compare/compare-data.ts
@@ -5214,6 +5331,11 @@ msgstr "대화형 통화 녹음"
 #: src/platform/routing/static-website-routes.ts
 msgid "Interactive halftone generator exported from Twenty."
 msgstr "Twenty에서 내보낸 인터랙티브 하프톤 생성기입니다."
+
+#. js-lingui-id: GfnKOF
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Interface"
+msgstr "인터페이스"
 
 #. js-lingui-id: MAqMna
 #: src/platform/releases/ReleaseNotes.tsx
@@ -5527,17 +5649,6 @@ msgstr "리드 통합업체"
 msgid "Learn how to use Twenty"
 msgstr "Twenty 사용 방법 학습하기"
 
-#. js-lingui-id: zwWKhA
-#: src/apps-marketplace/AppCard.tsx
-msgid "Learn more"
-msgstr "자세히 알아보기"
-
-#. js-lingui-id: Pd/m1Q
-#. placeholder {0}: app.name
-#: src/apps-marketplace/AppCard.tsx
-msgid "Learn more about {0}"
-msgstr "{0}에 대해 자세히 알아보기"
-
 #. js-lingui-id: uiVldn
 #: src/sections/partner-lead/PartnerBecomeStrip.tsx
 msgid "Learn more about the integrator program"
@@ -5845,11 +5956,6 @@ msgstr "지도 보기"
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
 msgid "Mar"
 msgstr "3월"
-
-#. js-lingui-id: Zt5PUS
-#: src/apps-marketplace/AppsMarketplaceHeader.tsx
-msgid "Marketplace"
-msgstr "마켓플레이스"
 
 #. js-lingui-id: 2jVbnO
 #: src/partner-application/data/partner-country-options.ts
@@ -6309,10 +6415,15 @@ msgstr "Nine Dots Ventures"
 msgid "No"
 msgstr "아니요"
 
-#. js-lingui-id: UVo4Xv
-#: src/apps-marketplace/AppsMarketplaceClient.tsx
-msgid "No apps are available right now. Check back soon."
-msgstr "현재 사용 가능한 앱이 없습니다. 곧 다시 확인해 주세요."
+#. js-lingui-id: AwcqTC
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "No apps are available right now"
+msgstr "현재 사용 가능한 앱이 없습니다"
+
+#. js-lingui-id: ZXROTh
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "No apps match your filters"
+msgstr "필터에 맞는 앱이 없습니다"
 
 #. js-lingui-id: 6tRXQ4
 #: src/partner-application/partner-application-copy.ts
@@ -6581,6 +6692,11 @@ msgstr "비활성화된 객체를 삭제하고 다시 만들지 않고 설정에
 msgid "Open a meeting from its recording"
 msgstr "녹음에서 회의 열기"
 
+#. js-lingui-id: ki3OX6
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Open an app to see what it adds, then install it in a click."
+msgstr "앱을 열어 추가되는 기능을 확인한 후 클릭 한 번으로 설치하세요."
+
 #. js-lingui-id: VWC0s5
 #. placeholder {0}: caseStudy.title
 #: src/partners-marketplace/PartnerSelectedWork.tsx
@@ -6709,11 +6825,6 @@ msgstr "소유권"
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "Owning your stack remains mysteriously out of stock."
 msgstr "스택을 직접 소유하는 일은 이상하게도 늘 품절 상태입니다."
-
-#. js-lingui-id: mGYa19
-#: src/apps-marketplace/AppDetail.tsx
-msgid "Package"
-msgstr "패키지"
 
 #. js-lingui-id: h/oMMb
 #: src/platform/routing/static-website-routes.ts
@@ -7279,6 +7390,12 @@ msgstr "케이스 스터디 읽기"
 msgid "Read the case"
 msgstr "사례 읽기"
 
+#. js-lingui-id: NtcqDr
+#: src/apps-marketplace/AppDetail.tsx
+#: src/app/[locale]/(site)/apps/page.tsx
+msgid "Read the docs"
+msgstr "문서 읽기"
+
 #. js-lingui-id: EqCbT9
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Read/Edit/Delete permissions"
@@ -7439,7 +7556,9 @@ msgid "Reliable AI data imports"
 msgstr "안정적인 AI 데이터 가져오기"
 
 #. js-lingui-id: BkBq/5
+#. placeholder {0}: option.label
 #. placeholder {0}: pill.text
+#: src/ui/FilterBar.tsx
 #: src/partners-marketplace/ActiveFilterPills.tsx
 msgid "Remove {0} filter"
 msgstr "{0} 필터 제거"
@@ -7463,6 +7582,12 @@ msgstr "첨부 파일 이름 변경, 다운로드, 삭제"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Reorder kanban columns"
 msgstr "칸반 열 순서 변경"
+
+#. js-lingui-id: Q3LOVJ
+#: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Report an issue"
+msgstr "문제 신고"
 
 #. js-lingui-id: t9yxlZ
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -7506,6 +7631,7 @@ msgstr "내비게이션 바와 사이드 패널 크기 조절"
 
 #. js-lingui-id: s+MGs7
 #: src/sections/menu/data/menu.ts
+#: src/apps-marketplace/AppDetail.tsx
 msgid "Resources"
 msgstr "리소스"
 
@@ -8791,6 +8917,12 @@ msgstr "필요한 내용을 알려 주시면, 공인 Twenty 파트너와 매칭�
 msgid "Terminal mode"
 msgstr "터미널 모드"
 
+#. js-lingui-id: 4Y5H+g
+#: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Terms"
+msgstr "이용 약관"
+
 #. js-lingui-id: mvP/25
 #: src/sections/footer/footer.data.ts
 msgid "Terms and Conditions"
@@ -9313,6 +9445,16 @@ msgstr "다음 팀들의 신뢰를 받고 있습니다"
 #: src/sections/trusted-by/TrustedBy.tsx
 msgid "Trusted by leading organizations"
 msgstr "선도적인 조직들이 신뢰합니다"
+
+#. js-lingui-id: wA/Vki
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Try again in a few minutes."
+msgstr "몇 분 후에 다시 시도해 주세요."
+
+#. js-lingui-id: z2jAqN
+#: src/ui/FilterEmptyState.tsx
+msgid "Try removing a filter."
+msgstr "필터를 제거해 보세요."
 
 #. js-lingui-id: qhmtws
 #: src/partners-marketplace/EmptyState.tsx
@@ -9947,6 +10089,7 @@ msgstr "웹훅 멀티 오브젝트 필터링"
 
 #. js-lingui-id: On0aF2
 #: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppDetail.tsx
 msgid "Website"
 msgstr "웹사이트"
 
@@ -10543,6 +10686,11 @@ msgstr "고객을 *위해?* Twenty를 구현하시나요"
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "You implement Twenty for clients you bring yourself."
 msgstr "직접 유치한 고객을 위해 Twenty를 구현합니다."
+
+#. js-lingui-id: gx8V5j
+#: src/apps-marketplace/AppDetail.tsx
+msgid "You might also like"
+msgstr "함께 보면 좋은 앱"
 
 #. js-lingui-id: AUzqeZ
 #: src/platform/releases/ReleaseNotes.tsx

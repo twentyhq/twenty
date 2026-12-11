@@ -12,6 +12,7 @@ import { setupMicrosoftMock } from 'test/integration/microsoft/mocks/setup-micro
 import { generateTransientTokenResponse } from 'test/integration/utils/generate-transient-token.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
+import { disconnectConnectedAccount } from 'test/integration/utils/query-messaging.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
@@ -64,22 +65,23 @@ describe.each([
       });
     };
 
-    const generateMemberTransientToken = async () => {
-      const { data } = await generateTransientTokenResponse({
-        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-      });
+    const generateMemberTransientToken = async (
+      token = APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    ) => {
+      const { data } = await generateTransientTokenResponse({ token });
 
       return data.generateTransientToken.transientToken.token;
     };
 
-    const findConnectedAccount = () =>
-      getCoreRepository<ConnectedAccountEntity>(
-        ConnectedAccountEntity,
-      ).findOneBy({
+    const findConnectedAccounts = () =>
+      getCoreRepository<ConnectedAccountEntity>(ConnectedAccountEntity).findBy({
         handle,
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         provider,
       });
+
+    const findConnectedAccount = async () =>
+      (await findConnectedAccounts())[0] ?? null;
 
     const startAuthorization = async (transientToken: string) => {
       const response = await client
@@ -138,16 +140,16 @@ describe.each([
     });
 
     afterEach(async () => {
-      const connectedAccount = await findConnectedAccount();
+      const connectedAccounts = await findConnectedAccounts();
 
-      if (!isDefined(connectedAccount)) {
+      if (connectedAccounts.length === 0) {
         return;
       }
 
       await getAppProviderByClassName<ConnectedAccountMetadataService>(
         'ConnectedAccountMetadataService',
-      ).delete({
-        id: connectedAccount.id,
+      ).deleteMany({
+        ids: connectedAccounts.map(({ id }) => id),
         workspaceId: SEED_APPLE_WORKSPACE_ID,
       });
       await waitForAllJobsToFinish();
@@ -225,6 +227,55 @@ describe.each([
         'You do not have permission to connect accounts',
       );
       expect(await findConnectedAccount()).toBeNull();
+    });
+
+    describe('when another member already connected the mailbox', () => {
+      const connect = async (token?: string) => {
+        const authorizationUrl = await startAuthorization(
+          await generateMemberTransientToken(token),
+        );
+        const state = authorizationUrl.searchParams.get('state');
+
+        assertIsDefinedOrThrow(state);
+
+        return completeAuthorization(state);
+      };
+
+      let adminConnectedAccountId: string;
+
+      beforeEach(async () => {
+        await setAccountPermission(true);
+        await connect(APPLE_JANE_ADMIN_ACCESS_TOKEN);
+
+        const adminConnectedAccount = await findConnectedAccount();
+
+        assertIsDefinedOrThrow(adminConnectedAccount);
+        adminConnectedAccountId = adminConnectedAccount.id;
+      });
+
+      it('rejects the connection and names the member who owns it', async () => {
+        const redirect = await connect();
+
+        expect(redirect.searchParams.get('errorMessage')).toBe(
+          `${handle} is already connected by Jane Austen. Ask them to reconnect it from Settings > Accounts.`,
+        );
+        expect((await findConnectedAccounts()).map(({ id }) => id)).toEqual([
+          adminConnectedAccountId,
+        ]);
+      });
+
+      it('connects once the other member has disconnected it', async () => {
+        await disconnectConnectedAccount(adminConnectedAccountId);
+
+        const redirect = await connect();
+
+        expect(redirect.searchParams.has('errorMessage')).toBe(false);
+        expect(
+          (await findConnectedAccounts()).find(
+            (connectedAccount) => !isDefined(connectedAccount.archivedAt),
+          ),
+        ).toMatchObject({ userWorkspaceId });
+      });
     });
   },
 );

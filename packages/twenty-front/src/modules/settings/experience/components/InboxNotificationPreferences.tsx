@@ -8,6 +8,7 @@ import {
 import { Switch } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { InboxBadgeLevelPreview } from '@/settings/experience/components/InboxBadgeLevelPreview';
 import { INBOX_BADGE_LEVEL_LABELS } from '@/settings/experience/constants/InboxBadgeLevelLabels';
 import { INBOX_PREFERENCE_KEY_ICONS } from '@/settings/experience/constants/InboxPreferenceKeyIcons';
 import { INBOX_PREFERENCE_KEY_LABELS } from '@/settings/experience/constants/InboxPreferenceKeyLabels';
@@ -53,13 +54,14 @@ export const InboxNotificationPreferences = () => {
   const badgeOptions = BADGE_LEVELS.map((level) => ({
     value: level,
     label: i18n._(INBOX_BADGE_LEVEL_LABELS[level]),
+    LeftComponent: <InboxBadgeLevelPreview level={level} />,
   }));
 
   return (
     <Table>
       <TableRow gridAutoColumns={GRID_AUTO_COLUMNS}>
         <TableHeader>{t`Notify me about`}</TableHeader>
-        <TableHeader>{t`Badge`}</TableHeader>
+        <TableHeader>{t`In app`}</TableHeader>
         <TableHeader align="center">{t`Push`}</TableHeader>
       </TableRow>
       <TableBody>
@@ -82,7 +84,7 @@ export const InboxNotificationPreferences = () => {
               <TableCell>
                 <Select<InboxAttentionLevel>
                   dropdownId={`inbox-preference-badge-${key}`}
-                  ariaLabel={t`Badge for ${label}`}
+                  ariaLabel={t`In app for ${label}`}
                   dropdownWidthAuto
                   fullWidth
                   needIconCheck

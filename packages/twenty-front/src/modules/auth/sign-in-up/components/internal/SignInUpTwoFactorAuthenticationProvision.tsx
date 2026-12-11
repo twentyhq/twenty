@@ -1,5 +1,6 @@
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { TwoFactorAuthenticationSetupEffect } from '@/auth/components/TwoFactorAuthenticationProvisionEffect';
-import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -21,7 +22,6 @@ import { IconCopy } from 'twenty-ui/icon';
 import { Loader } from 'twenty-ui/primitives/feedback';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { resolveCjsModuleDefaultExport } from '~/utils/resolveCjsModuleDefaultExport';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
 
@@ -38,7 +38,9 @@ const StyledForm = styled.div`
 export const SignInUpTwoFactorAuthenticationProvision = () => {
   const { t } = useLingui();
   const { copyToClipboard } = useCopyToClipboard();
-  const qrCode = useAtomStateValue(qrCodeState);
+  const twoFactorAuthenticationProvisioningUri = useAtomComponentStateValue(
+    twoFactorAuthenticationProvisioningUriComponentState,
+  );
   const setSignInUpStep = useSetAtomState(signInUpStepState);
 
   const handleClick = () => {
@@ -46,11 +48,13 @@ export const SignInUpTwoFactorAuthenticationProvision = () => {
   };
 
   const handleCopySetupKey = async () => {
-    if (!isNonEmptyString(qrCode)) {
+    if (!isNonEmptyString(twoFactorAuthenticationProvisioningUri)) {
       return;
     }
 
-    const secret = extractSecretFromOtpUri(qrCode);
+    const secret = extractSecretFromOtpUri(
+      twoFactorAuthenticationProvisioningUri,
+    );
     if (isDefined(secret)) {
       await copyToClipboard(secret, t`Setup key copied to clipboard`);
     }
@@ -58,7 +62,9 @@ export const SignInUpTwoFactorAuthenticationProvision = () => {
 
   return (
     <>
-      <TwoFactorAuthenticationSetupEffect />
+      {!isDefined(twoFactorAuthenticationProvisioningUri) && (
+        <TwoFactorAuthenticationSetupEffect />
+      )}
       <StyledForm>
         <StyledTwoFactorInstructions>
           <Trans>
@@ -67,8 +73,12 @@ export const SignInUpTwoFactorAuthenticationProvision = () => {
           </Trans>
         </StyledTwoFactorInstructions>
         <StyledTwoFactorMainContent>
-          {!qrCode ? <Loader /> : <QRCode value={qrCode} />}
-          {qrCode && (
+          {!twoFactorAuthenticationProvisioningUri ? (
+            <Loader />
+          ) : (
+            <QRCode value={twoFactorAuthenticationProvisioningUri} />
+          )}
+          {twoFactorAuthenticationProvisioningUri && (
             <div style={{ marginTop: themeCssVariables.spacing[2] }}>
               <Button
                 variant="link"

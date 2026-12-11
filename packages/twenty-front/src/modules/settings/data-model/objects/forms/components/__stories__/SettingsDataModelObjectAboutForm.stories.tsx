@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import { FormProviderDecorator } from '~/testing/decorators/FormProviderDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -45,18 +45,13 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const syncSwitch = await canvas.findByRole('switch', {
-      name: 'Synchronize Objects Labels and API Names',
-    });
-
-    expect(canvas.queryByText('API Name (Singular)')).not.toBeInTheDocument();
-
-    await userEvent.click(syncSwitch);
-
-    await waitFor(() => {
-      expect(canvas.getByText('API Name (Singular)')).toBeVisible();
-      expect(canvas.getByText('API Name (Plural)')).toBeVisible();
-    });
+    expect(await canvas.findByPlaceholderText('Listing')).toBeVisible();
+    expect(canvas.getByPlaceholderText('Listings')).toBeVisible();
+    expect(
+      canvas.queryByRole('switch', {
+        name: 'Synchronize Objects Labels and API Names',
+      }),
+    ).not.toBeInTheDocument();
   },
 };
 

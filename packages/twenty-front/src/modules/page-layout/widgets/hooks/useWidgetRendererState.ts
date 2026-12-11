@@ -1,5 +1,5 @@
 import { usePageLayoutContentContext } from '@/page-layout/contexts/PageLayoutContentContext';
-import { isWidgetHighlightedByDashboardDateFilterComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/isWidgetHighlightedByDashboardDateFilterComponentFamilySelector';
+import { isWidgetHighlightedByDashboardFilterComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/isWidgetHighlightedByDashboardFilterComponentFamilySelector';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { useDeletePageLayoutWidget } from '@/page-layout/hooks/useDeletePageLayoutWidget';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
@@ -46,17 +46,16 @@ export const useWidgetRendererState = ({
     pageLayoutEditingWidgetIdComponentState,
   );
 
-  const isHighlightedByDashboardDateFilter =
-    useAtomComponentFamilySelectorValue(
-      isWidgetHighlightedByDashboardDateFilterComponentFamilySelector,
-      widget.id,
-    );
+  const isHighlightedByDashboardFilter = useAtomComponentFamilySelectorValue(
+    isWidgetHighlightedByDashboardFilterComponentFamilySelector,
+    widget.id,
+  );
 
   const isEditing = pageLayoutEditingWidgetId === widget.id;
   const isDragging = pageLayoutDraggingWidgetId === widget.id;
   const isResizing = pageLayoutResizingWidgetId === widget.id;
   const isHighlighted =
-    isPageLayoutInEditMode && isHighlightedByDashboardDateFilter;
+    isPageLayoutInEditMode && isHighlightedByDashboardFilter;
 
   const { hasAccess, restriction } = useWidgetPermissions(widget);
 
