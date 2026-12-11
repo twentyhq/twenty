@@ -25,6 +25,7 @@ const filter: UniversalFlatPageLayoutFilter = {
   universalIdentifier: 'filter',
   pageLayoutUniversalIdentifier: 'layout',
   fieldMetadataUniversalIdentifier: null,
+  targetObjectMetadataUniversalIdentifier: null,
   type: 'DATE',
   label: 'Reporting period',
   position: 0,
@@ -92,13 +93,14 @@ const validate = ({
   relationTargetFieldMetadataUniversalIdentifier = null,
   subFieldName = null,
   shouldIgnoreUnavailableTargets = false,
+  pageLayoutFilter = filter,
 }: Partial<
   Parameters<typeof validatePageLayoutFilterBindingTarget>[0]['binding']
 > &
   Pick<
     Parameters<typeof validatePageLayoutFilterBindingTarget>[0],
     'shouldIgnoreUnavailableTargets'
-  > = {}) =>
+  > & { pageLayoutFilter?: UniversalFlatPageLayoutFilter } = {}) =>
   validatePageLayoutFilterBindingTarget({
     binding: {
       pageLayoutFilterUniversalIdentifier: 'filter',
@@ -109,7 +111,9 @@ const validate = ({
     },
     flatEntityMaps: {
       flatFieldMetadataMaps,
-      flatPageLayoutFilterMaps: { byUniversalIdentifier: { filter } },
+      flatPageLayoutFilterMaps: {
+        byUniversalIdentifier: { filter: pageLayoutFilter },
+      },
       flatPageLayoutWidgetMaps: { byUniversalIdentifier: { widget } },
       flatPageLayoutTabMaps: {
         byUniversalIdentifier: {
@@ -173,5 +177,40 @@ describe('validatePageLayoutFilterBindingTarget', () => {
         subFieldName: 'currencyCode',
       })?.message,
     ).toBe('Choose a date or date-time field.');
+  });
+
+  describe('relation filters', () => {
+    const buildRelationFilter = (
+      targetObjectMetadataUniversalIdentifier: string,
+    ): UniversalFlatPageLayoutFilter => ({
+      ...filter,
+      type: 'RELATION',
+      targetObjectMetadataUniversalIdentifier,
+    });
+
+    it('supports a many-to-one relation to the filter object', () => {
+      expect(
+        validate({
+          fieldMetadataUniversalIdentifier: 'opportunity',
+          pageLayoutFilter: buildRelationFilter('opportunity'),
+        }),
+      ).toBeUndefined();
+    });
+
+    it('rejects a relation to another object', () => {
+      expect(
+        validate({
+          fieldMetadataUniversalIdentifier: 'opportunity',
+          pageLayoutFilter: buildRelationFilter('company'),
+        })?.message,
+      ).toBe("Choose a relation field pointing to the filter's object.");
+    });
+
+    it('rejects a field that is not a relation', () => {
+      expect(
+        validate({ pageLayoutFilter: buildRelationFilter('opportunity') })
+          ?.message,
+      ).toBe('Choose a many-to-one relation field.');
+    });
   });
 });
