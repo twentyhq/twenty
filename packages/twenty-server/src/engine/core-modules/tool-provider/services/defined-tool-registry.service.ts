@@ -4,13 +4,13 @@ import { DiscoveryService } from '@nestjs/core';
 import { isSnakeCaseToolName, type ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interfaces/feature-flag-map.interface';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { DEFINE_TOOL_METADATA_KEY } from 'src/engine/core-modules/tool-provider/constants/define-tool-metadata-key.constant';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type DefineToolOptions } from 'src/engine/core-modules/tool-provider/types/define-tool-options.type';
 import { type DefinedTool } from 'src/engine/core-modules/tool-provider/types/defined-tool.type';
+import { type PermissionDeniedTool } from 'src/engine/core-modules/tool-provider/types/permission-denied-tool.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
@@ -19,6 +19,7 @@ import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provid
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
+import { type ToolAccessPolicyVerdict } from 'src/engine/guards/types/tool-access-policy-verdict.type';
 
 @Injectable()
 export class DefinedToolRegistryService implements OnModuleInit {
@@ -62,24 +63,13 @@ export class DefinedToolRegistryService implements OnModuleInit {
       ({ options }) =>
         !isDefined(categories) || categories.includes(options.category),
     );
-
-    const featureFlagsMap =
-      await this.featureFlagService.getWorkspaceFeatureFlagsMap(
-        context.workspaceId,
-      );
-
-    const isAvailableByTool = await Promise.all(
-      requestedTools.map((definedTool) =>
-        this.isToolAvailableToCaller({
-          definedTool,
-          context,
-          featureFlagsMap,
-        }),
-      ),
-    );
+    const verdicts = await this.evaluateAccessPolicies({
+      definedTools: requestedTools,
+      context,
+    });
 
     return requestedTools
-      .filter((_, index) => isAvailableByTool[index])
+      .filter((_, index) => verdicts[index].status === 'satisfied')
       .map(
         ({
           options: {
@@ -114,6 +104,33 @@ export class DefinedToolRegistryService implements OnModuleInit {
       );
   }
 
+  async findPermissionDeniedTools({
+    context,
+    toolNames,
+  }: {
+    context: ToolContext;
+    toolNames: string[];
+  }): Promise<PermissionDeniedTool[]> {
+    const requestedTools = toolNames
+      .map((toolName) => this.definedToolsByName.get(toolName))
+      .filter(isDefined);
+
+    const verdicts = await this.evaluateAccessPolicies({
+      definedTools: requestedTools,
+      context,
+    });
+
+    return requestedTools.flatMap(({ options: { name } }, index) => {
+      const verdict = verdicts[index];
+
+      if (verdict.status !== 'missingPermissionFlags') {
+        return [];
+      }
+
+      return [{ name, missingPermissionFlags: verdict.missingPermissionFlags }];
+    });
+  }
+
   async execute({
     definedTool,
     args,
@@ -125,19 +142,13 @@ export class DefinedToolRegistryService implements OnModuleInit {
   }): Promise<ToolOutput> {
     const { options, tool } = definedTool;
 
-    const featureFlagsMap =
-      await this.featureFlagService.getWorkspaceFeatureFlagsMap(
-        context.workspaceId,
-      );
+    const [verdict] = await this.evaluateAccessPolicies({
+      definedTools: [definedTool],
+      context,
+    });
 
-    if (
-      !(await this.isToolAvailableToCaller({
-        definedTool,
-        context,
-        featureFlagsMap,
-      }))
-    ) {
-      return buildToolNotAvailableOutput(options.name);
+    if (verdict.status !== 'satisfied') {
+      return buildToolNotAvailableOutput({ toolName: options.name });
     }
 
     const parsedInput = await tool.inputSchema.safeParseAsync(args);
@@ -152,28 +163,37 @@ export class DefinedToolRegistryService implements OnModuleInit {
     return tool.execute({ input: parsedInput.data, context });
   }
 
-  private async isToolAvailableToCaller({
-    definedTool: {
-      options: { accessPolicy },
-      tool,
-    },
+  private async evaluateAccessPolicies({
+    definedTools,
     context,
-    featureFlagsMap,
   }: {
-    definedTool: DefinedTool;
+    definedTools: DefinedTool[];
     context: ToolContext;
-    featureFlagsMap: FeatureFlagMap;
-  }): Promise<boolean> {
-    const isAccessPolicySatisfied =
-      await this.accessPolicyService.isToolAccessPolicySatisfied({
-        accessPolicy,
-        authContext: context.authContext,
-        featureFlagsMap,
-      });
+  }): Promise<ToolAccessPolicyVerdict[]> {
+    const featureFlagsMap =
+      await this.featureFlagService.getWorkspaceFeatureFlagsMap(
+        context.workspaceId,
+      );
 
-    return (
-      isAccessPolicySatisfied &&
-      ((await tool.isAvailableToCaller?.(context)) ?? true)
+    return Promise.all(
+      definedTools.map(async ({ options: { accessPolicy }, tool }) => {
+        const verdict = await this.accessPolicyService.evaluateToolAccessPolicy(
+          {
+            accessPolicy,
+            authContext: context.authContext,
+            featureFlagsMap,
+          },
+        );
+
+        if (
+          verdict.status === 'closedToCaller' ||
+          (await tool.isAvailableToCaller?.(context)) === false
+        ) {
+          return { status: 'closedToCaller' };
+        }
+
+        return verdict;
+      }),
     );
   }
 
