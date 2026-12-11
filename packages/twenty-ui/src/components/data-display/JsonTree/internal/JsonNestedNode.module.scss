@@ -1,3 +1,5 @@
+@use './JsonTreeButton';
+
 .container {
   display: grid;
   list-style-type: none;
@@ -18,18 +20,7 @@
 }
 
 .elementsCountButton {
-  @include focus-ring;
-
-  background: none;
-  border: 0;
-  cursor: pointer;
-  font: inherit;
-  margin: 0;
-  padding: 0;
-
-  &:disabled {
-    cursor: inherit;
-  }
+  @include JsonTreeButton.json-tree-button;
 }
 
 // Base UI sets --collapsible-panel-height to a pixel value during
