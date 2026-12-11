@@ -171,7 +171,7 @@ const upsertCompleteViewInputSchema = z.object({
 
 IDENTITY: Omit "id" to CREATE a new view (requires objectName). Provide "id" to UPDATE an existing view.
 
-FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need get_field_metadata first. UUID wins when both are given.
+FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need list_fields first. UUID wins when both are given.
 
 DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each describe the FULL desired set.
 - A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).

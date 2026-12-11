@@ -1,5 +1,6 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
+import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
@@ -12,19 +13,27 @@ import { updateObjectMetadataInputSchema } from 'src/engine/metadata-modules/obj
 import { resolveUpdateObjectIdentifierFieldReferences } from 'src/engine/metadata-modules/object-metadata/tools/utils/resolve-update-object-identifier-field-references.util';
 import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
+const updateObjectsInputSchema = z.object({
+  objects: z
+    .array(updateObjectMetadataInputSchema)
+    .min(1)
+    .max(20)
+    .describe('Objects to update (max 20).'),
+});
+
 @DefineTool({
-  name: 'update_object_metadata',
+  name: 'update_objects',
   isDestructive: true,
   category: ToolCategory.METADATA,
   accessPolicy: OBJECT_METADATA_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    'Update an object. Provide its id and the properties to change. Set the record title field with labelIdentifierFieldName.',
+    'Update objects: give each its id and the properties to change. Set the record title field with labelIdentifierFieldName. The whole batch applies in one migration, so a rename (nameSingular or namePlural) or a label identifier change cannot share a batch with another object: send each of those alone.',
 })
-export class UpdateObjectMetadataTool extends BaseTool<
-  typeof updateObjectMetadataInputSchema
+export class UpdateObjectsTool extends BaseTool<
+  typeof updateObjectsInputSchema
 > {
-  readonly inputSchema = updateObjectMetadataInputSchema;
+  readonly inputSchema = updateObjectsInputSchema;
 
   constructor(
     private readonly objectMetadataService: ObjectMetadataService,
@@ -36,38 +45,39 @@ export class UpdateObjectMetadataTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<
-    typeof updateObjectMetadataInputSchema
-  >): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof updateObjectsInputSchema>): Promise<ToolOutput> {
     const metadataReferences =
       await this.metadataReferenceResolverService.load(workspaceId);
-    const { id, icon, ...update } =
-      resolveUpdateObjectIdentifierFieldReferences({
-        updateObjectInput: input,
-        metadataReferences,
-      });
-    const normalizedIcon = normalizeIconName(icon);
+    const flatObjectMetadatas =
+      await this.objectMetadataService.updateManyObjects({
+        updateObjectInputs: input.objects.map((object) => {
+          const { id, icon, ...update } =
+            resolveUpdateObjectIdentifierFieldReferences({
+              updateObjectInput: object,
+              metadataReferences,
+            });
+          const normalizedIcon = normalizeIconName(icon);
 
-    const flatObjectMetadata = await this.objectMetadataService.updateOneObject(
-      {
-        updateObjectInput: {
-          id,
-          update: {
-            ...update,
-            ...(isDefined(normalizedIcon) ? { icon: normalizedIcon } : {}),
-          },
-        },
+          return {
+            id,
+            update: {
+              ...update,
+              ...(isDefined(normalizedIcon) ? { icon: normalizedIcon } : {}),
+            },
+          };
+        }),
         workspaceId,
-      },
-    );
+      });
 
     return {
       success: true,
-      message: `Updated the object "${flatObjectMetadata.nameSingular}".`,
+      message: `Updated ${flatObjectMetadatas.length} object(s).`,
       result: {
-        id: flatObjectMetadata.id,
-        nameSingular: flatObjectMetadata.nameSingular,
-        labelSingular: flatObjectMetadata.labelSingular,
+        objects: flatObjectMetadatas.map((flatObjectMetadata) => ({
+          id: flatObjectMetadata.id,
+          nameSingular: flatObjectMetadata.nameSingular,
+          labelSingular: flatObjectMetadata.labelSingular,
+        })),
       },
     };
   }

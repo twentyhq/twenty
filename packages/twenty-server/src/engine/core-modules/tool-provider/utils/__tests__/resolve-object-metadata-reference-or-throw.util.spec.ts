@@ -52,14 +52,14 @@ describe('resolveObjectMetadataReferenceOrThrow', () => {
     ).toThrow("Provide targetObjectName, or the object's id.");
   });
 
-  it('points to list_object_metadata_names when the name is unknown', () => {
+  it('points to get_workspace_schema when the name is unknown', () => {
     expect(() =>
       resolveObjectMetadataReferenceOrThrow({
         objectName: 'invoice',
         flatObjectMetadataMaps,
       }),
     ).toThrow(
-      'Object "invoice" not found. list_object_metadata_names lists the objects of this workspace.',
+      'Object "invoice" not found. get_workspace_schema lists the objects of this workspace.',
     );
   });
 });

@@ -73,9 +73,9 @@ describe('resolveFieldMetadataReferenceOrThrow', () => {
     );
   });
 
-  it('names the object and points to get_field_metadata when the field is unknown', () => {
+  it('names the object and points to list_fields when the field is unknown', () => {
     expect(() => resolve({ fieldName: 'stage' })).toThrow(
-      'Field "stage" not found on opportunity. get_field_metadata lists its fields.',
+      'Field "stage" not found on opportunity. list_fields lists its fields.',
     );
   });
 });

@@ -29,6 +29,7 @@ import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-pro
 import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
 import { ToolOutputSpillService } from 'src/engine/core-modules/tool/services/tool-output-spill.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { resolveToolCallAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-call-alias.util';
 import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 
 @Injectable()
@@ -335,11 +336,14 @@ export class ToolRegistryService {
 
   async resolveAndExecute(
     requestedToolName: string,
-    args: Record<string, unknown> | undefined,
+    requestedArgs: Record<string, unknown> | undefined,
     context: ToolContext,
     options?: ToolOutputTransformOptions,
   ): Promise<ToolOutput> {
-    const toolName = resolveToolNameAlias(requestedToolName);
+    const { toolName, toolArguments } = resolveToolCallAlias({
+      toolName: requestedToolName,
+      toolArguments: requestedArgs ?? {},
+    });
 
     return this.executeOrBuildFailure({
       toolName,
@@ -390,14 +394,19 @@ export class ToolRegistryService {
         const unknownArgumentsOutput = buildUnknownToolArgumentsOutput({
           toolName,
           inputSchema: inputSchemas.get(toolName),
-          args,
+          args: toolArguments,
         });
 
         if (isDefined(unknownArgumentsOutput)) {
           return unknownArgumentsOutput;
         }
 
-        return this.executeCatalogEntry({ entry, args, context, options });
+        return this.executeCatalogEntry({
+          entry,
+          args: toolArguments,
+          context,
+          options,
+        });
       },
     });
   }
@@ -449,7 +458,7 @@ export class ToolRegistryService {
                 lookup.similarObjectNames.length > 0
                   ? ` Did you mean: ${lookup.similarObjectNames.join(', ')}?`
                   : ''
-              } Call list_object_metadata_names for the objects of this workspace.`,
+              } Call get_workspace_schema for the objects of this workspace.`,
             };
           default:
             return assertUnreachable(lookup);
