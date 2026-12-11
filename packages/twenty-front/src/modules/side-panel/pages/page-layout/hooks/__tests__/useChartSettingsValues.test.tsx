@@ -86,10 +86,10 @@ const buildBarChartConfiguration = (
 
 const renderUseChartSettingsValues = ({
   configuration,
-  connectedDateFilterCount,
+  connectedDashboardFilterCount,
 }: {
   configuration?: ChartConfiguration;
-  connectedDateFilterCount?: number;
+  connectedDashboardFilterCount?: number;
 }) => {
   setTestObjectMetadataItemsInMetadataStore(jotaiStore, [
     mockObjectMetadataItem,
@@ -100,7 +100,7 @@ const renderUseChartSettingsValues = ({
       useChartSettingsValues({
         objectMetadataId: mockObjectMetadataItem.id,
         configuration,
-        connectedDateFilterCount,
+        connectedDashboardFilterCount,
       }),
     {
       wrapper: ({ children }) => (
@@ -375,7 +375,7 @@ describe('useChartSettingsValues', () => {
     it('counts the dashboard date filters connected to the chart as rules', () => {
       const { result } = renderUseChartSettingsValues({
         configuration: buildBarChartConfiguration({}),
-        connectedDateFilterCount: 2,
+        connectedDashboardFilterCount: 2,
       });
 
       expect(
@@ -408,7 +408,7 @@ describe('useChartSettingsValues', () => {
 
       const { result } = renderUseChartSettingsValues({
         configuration: config,
-        connectedDateFilterCount: 1,
+        connectedDashboardFilterCount: 1,
       });
 
       expect(

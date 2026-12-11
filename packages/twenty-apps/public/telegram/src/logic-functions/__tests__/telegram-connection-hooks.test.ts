@@ -94,9 +94,7 @@ describe('connecting Telegram through Log in with Telegram', () => {
       'https://twenty.example/webhooks/server/registration',
     );
     kvFake = createKvFake();
-    coreFake = createCoreClientFake({
-      workspaceMemberIds: ['member-jane', 'member-john'],
-    });
+    coreFake = createCoreClientFake();
     holder.kv = kvFake.kv;
     holder.client = coreFake.client;
     holder.connections = [JANE_CONNECTION];

@@ -689,6 +689,11 @@ msgstr "{applicationName} artık {memberName} hesabına erişemez"
 msgid "{applicationName} can no longer access your account"
 msgstr "{applicationName} artık hesabınıza erişemez"
 
+#. js-lingui-id: kTY4Gc
+#: src/modules/workflow/workflow-diagram/workflow-nodes/hooks/useWorkflowNodeLabel.ts
+msgid "{applicationName} trigger"
+msgstr "{applicationName} tetikleyicisi"
+
 #. js-lingui-id: TVseJQ
 #: src/modules/settings/app-preferences/utils/getAccountGroupApplicationSettingsTabs.ts
 msgid "{applicationName}: {settingsMenuItemTitle}"
@@ -1426,11 +1431,6 @@ msgstr "{selectedCount, plural, one {{selectedCount} İşi Yeniden Dene} other {
 msgid "{selectedCount} records selected · {skippedCount} records skipped"
 msgstr "{selectedCount} kayıt seçildi · {skippedCount} kayıt atlandı"
 
-#. js-lingui-id: saqVE2
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "{selectedCount} selected"
-msgstr "{selectedCount} seçildi"
-
 #. js-lingui-id: px4Svg
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 msgid "{selectedOptionCount} options"
@@ -2081,6 +2081,7 @@ msgstr "Taahhüdün üzerindeki"
 
 #. js-lingui-id: lBdPxu
 #: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
+#: src/modules/settings/workspace/components/WorkspaceAccentColorSelect.tsx
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 msgid "Accent color"
 msgstr "Vurgu rengi"
@@ -2238,20 +2239,15 @@ msgstr "Komut menüsündeki eylemler"
 
 #. js-lingui-id: FQBaXG
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionLifecycleButton.tsx
-#: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
-#: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
+#: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
-#: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
 #: src/pages/settings/ai/components/SettingsSkillDangerZone.tsx
 #: src/pages/settings/ai/components/SettingsSkillInactiveMenuDropDown.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
@@ -2921,11 +2917,6 @@ msgstr "Özet sütunu ekle"
 msgid "Add tab"
 msgstr "Sekme ekle"
 
-#. js-lingui-id: O6B1gJ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Add table columns that show a field of a related record, such as a person's company industry. Enable after the instance upgrade completes."
-msgstr "İlgili bir kaydın alanını gösteren tablo sütunları ekleyin; örneğin bir kişinin şirketinin sektörü. Örnek yükseltmesi tamamlandıktan sonra etkinleştirin."
-
 #. js-lingui-id: 3RqxtX
 #: src/modules/onboarding/components/OnboardingInviteTeamSkipDialog.tsx
 msgid "Add teammates"
@@ -3227,7 +3218,7 @@ msgstr "Yöneticiler"
 #. js-lingui-id: sxkWRg
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAddObjectDropdown.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -3429,11 +3420,6 @@ msgstr "Ekibiniz için çalışan yapay zeka asistanları"
 msgid "AI chat"
 msgstr "Yapay zeka sohbeti"
 
-#. js-lingui-id: IuEC4q
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI chat component builder"
-msgstr "Yapay zeka sohbet bileşeni oluşturucu"
-
 #. js-lingui-id: UrjxKN
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "AI chat inbox"
@@ -3519,16 +3505,6 @@ msgstr "Yapay zeka eğitimi"
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 msgid "AI Usage"
 msgstr "Yapay Zeka Kullanımı"
-
-#. js-lingui-id: jSHIk0
-#: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
-msgid "AI usage analytics across workspaces is available with an Organization key."
-msgstr "Çalışma alanları genelinde yapay zeka kullanım analizleri, Kuruluş anahtarıyla kullanılabilir."
-
-#. js-lingui-id: 55MeVT
-#: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
-msgid "AI usage analytics is available with an Organization key."
-msgstr "Yapay zeka kullanım analizleri, Kuruluş anahtarıyla kullanılabilir."
 
 #. js-lingui-id: U2F/HK
 #: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
@@ -4204,7 +4180,7 @@ msgstr "ve"
 #. js-lingui-id: qVyNMm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
 msgstr "Ve"
@@ -4857,6 +4833,16 @@ msgstr "Artan"
 msgid "Asia Pacific"
 msgstr "Asya Pasifik"
 
+#. js-lingui-id: OsP6bd
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask {displayName} to fill this form..."
+msgstr "{displayName}'den bu formu doldurmasını isteyin..."
+
+#. js-lingui-id: S1hHTz
+#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
+msgid "Ask a follow-up..."
+msgstr "Bir takip sorusu sorun..."
+
 #. js-lingui-id: 2pXVeV
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "Ask a workspace admin for the User Apps permission to connect a calendar account."
@@ -4887,11 +4873,6 @@ msgstr "AI Sor"
 #: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
 msgid "Ask AI to fill this form"
 msgstr "Yapay zekadan bu formu doldurmasını isteyin"
-
-#. js-lingui-id: xoJvpa
-#: src/modules/settings-form-ai/components/SettingsFormAiComposer.tsx
-msgid "Ask AI to fill this form..."
-msgstr "Yapay zekadan bu formu doldurmasını isteyin..."
 
 #. js-lingui-id: IRCQfx
 #: src/modules/ai-chat/usage/components/AiChatQuotaLimitExhaustedMessage.tsx
@@ -5260,6 +5241,7 @@ msgstr "Author"
 
 #. js-lingui-id: SIFUTh
 #: src/pages/auth/Authorize.tsx
+#: src/pages/auth/Authorize.tsx
 msgid "Authorization failed. Please try again."
 msgstr "Yetkilendirme başarısız oldu. Lütfen tekrar deneyin."
 
@@ -5459,7 +5441,7 @@ msgid "Back to customization"
 msgstr "Özelleştirmeye dön"
 
 #. js-lingui-id: hIZQjn
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
 msgid "Back to dashboard filters"
 msgstr "Pano filtrelerine dön"
 
@@ -5516,16 +5498,6 @@ msgstr "Yedek kodlar panoya kopyalandı"
 #: src/modules/settings/privacy/components/SettingsPrivacySafeguards.tsx
 msgid "Backups"
 msgstr "Yedeklemeler"
-
-#. js-lingui-id: puOJ0l
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
-msgid "Badge"
-msgstr "Rozet"
-
-#. js-lingui-id: JSffYc
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
-msgid "Badge for {label}"
-msgstr "{label} için rozet"
 
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
@@ -6627,11 +6599,6 @@ msgstr "Temayı sistem olarak değiştir"
 msgid "Change where AI providers process requests and what they keep"
 msgstr "Yapay zeka sağlayıcılarının istekleri nerede işlediğini ve neleri sakladığını değiştirin"
 
-#. js-lingui-id: cNsIJf
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
-msgid "Changed"
-msgstr "Değiştirildi"
-
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
 msgid "Changelog"
@@ -6981,6 +6948,11 @@ msgstr "Kısa ve Tam seçenekleri arasında seçim yapın"
 msgid "Choose folders to sync"
 msgstr "Senkronize edilecek klasörleri seçin"
 
+#. js-lingui-id: T61B0S
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Choose how each chat shows in the app and when to get a push notification. Applies to every device"
+msgstr "Her sohbetin uygulamada nasıl gösterileceğini ve ne zaman anlık bildirim alınacağını seçin. Tüm cihazlar için geçerlidir"
+
 #. js-lingui-id: jDhTLC
 #: src/modules/side-panel/components/SidePanelPageLayoutInfo.tsx
 #: src/modules/ui/input/components/IconPicker.tsx
@@ -7059,7 +7031,7 @@ msgid "Choose when you are available and which calendar sends invitations."
 msgstr "Ne zaman uygun olduğunuzu ve hangi takvimin davet göndereceğini seçin."
 
 #. js-lingui-id: kTDEu6
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Choose where records open by default. Some objects may use a workspace setting"
 msgstr "Kayıtların varsayılan olarak nerede açılacağını seçin. Bazı nesneler bir çalışma alanı ayarını kullanabilir"
 
@@ -7193,7 +7165,6 @@ msgid "Clear search, go back, or close"
 msgstr "Aramayı temizle, geri dön veya kapat"
 
 #. js-lingui-id: FBIuPX
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxSelectionPane.tsx
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
 msgid "Clear selection"
@@ -7321,12 +7292,14 @@ msgstr "Pano güvenli bir bağlantı (HTTPS) gerektirir. Kopyalamayı etkinleşt
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
@@ -7555,7 +7528,6 @@ msgstr "Renk"
 
 #. js-lingui-id: 1HfW/F
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "Colors"
@@ -7642,6 +7614,11 @@ msgstr "Komut menüsü öğesi"
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 msgid "Command menu items"
 msgstr "Komut menüsü öğeleri"
+
+#. js-lingui-id: kkJnod
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Command menu rule trees"
+msgstr "Komut menüsü kural ağaçları"
 
 #. js-lingui-id: 6anYzO
 #: src/pages/settings/developers/tabs/SettingsDevelopersCliTab.tsx
@@ -7931,7 +7908,7 @@ msgid "Configure CalDAV settings to sync your calendar events."
 msgstr "CalDAV ayarlarını takvim etkinliklerinizi senkronize etmek için yapılandırın."
 
 #. js-lingui-id: ahqAfe
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Configure date, time, number, timezone, and calendar start day"
 msgstr "Tarih, saat, numara, saat dilimi ve takvim başlangıç gününü yapılandır"
 
@@ -7957,6 +7934,7 @@ msgstr "E-postalarınızı almak ve senkronize etmek için IMAP ayarlarını yap
 
 #. js-lingui-id: ROMyy/
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Configure search"
 msgstr "Aramayı yapılandır"
 
@@ -8133,8 +8111,8 @@ msgid "Connect an email account"
 msgstr "Bir e-posta hesabı bağlayın"
 
 #. js-lingui-id: jm9kp5
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger.tsx
 msgid "Connect dashboard filter"
 msgstr "Pano filtresini bağla"
 
@@ -8885,6 +8863,11 @@ msgstr "Kullanılabilirlik kontrol edilemedi. Lütfen tekrar deneyin."
 msgid "Couldn't copy to clipboard"
 msgstr "Panoya kopyalanamadı"
 
+#. js-lingui-id: m7zScf
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
+msgid "Couldn't find that icon, kept the current one"
+msgstr "Bu simge bulunamadı, mevcut simge korundu"
+
 #. js-lingui-id: TU+LOV
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
 msgid "Couldn't load installed workspaces"
@@ -9007,7 +8990,7 @@ msgstr "oluştur"
 
 #. js-lingui-id: hYgDIe
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -9121,11 +9104,6 @@ msgstr "Uygulama oluştur"
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Create and configure AI agents"
 msgstr "AI ajanları oluştur ve yapılandır"
-
-#. js-lingui-id: PRUHBf
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Create and preview frontend components in AI chat before adding them to the Workspace app."
-msgstr "Workspace uygulamasına eklemeden önce yapay zeka sohbetinde ön yüz bileşenleri oluşturun ve önizleyin."
 
 #. js-lingui-id: vgdzLf
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
@@ -9927,6 +9905,7 @@ msgstr "Sayfa düzenlerini ve kullanıcı arayüzü yapısını özelleştir"
 
 #. js-lingui-id: LMX+xC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Customize record page"
 msgstr "Kayıt sayfasını özelleştir"
 
@@ -9993,7 +9972,7 @@ msgstr "Günlük, 30 gün saklanır"
 
 #. js-lingui-id: Zz6Cxn
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerDangerZone.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
@@ -10036,10 +10015,16 @@ msgstr "Gösterge Paneli"
 msgid "Dashboard duplicated successfully"
 msgstr "Gösterge paneli başarıyla çoğaltıldı"
 
+#. js-lingui-id: yqvwJp
+#: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
+#: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
+msgid "Dashboard filter"
+msgstr "Gösterge paneli filtresi"
+
 #. js-lingui-id: OFfvOb
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersBar.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
 msgid "Dashboard filters"
 msgstr "Gösterge paneli filtreleri"
 
@@ -10200,11 +10185,6 @@ msgstr "Tarih ve saat"
 msgid "Date field"
 msgstr "Tarih alanı"
 
-#. js-lingui-id: SkfL05
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
-msgid "Date field: {fieldLabel}"
-msgstr "Tarih alanı: {fieldLabel}"
-
 #. js-lingui-id: Lhd0oQ
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
@@ -10299,6 +10279,7 @@ msgstr "Alanı devre dışı bırak"
 
 #. js-lingui-id: T2YbXF
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Deactivate object"
 msgstr "Nesneyi devre dışı bırak"
 
@@ -10378,7 +10359,6 @@ msgid "Default Models"
 msgstr "Varsayılan Modeller"
 
 #. js-lingui-id: 4HDpKr
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorPaletteOption.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 msgid "Default palette"
 msgstr "Varsayılan palet"
@@ -10679,6 +10659,11 @@ msgstr "Sütunu sil"
 #: src/modules/workflow/workflow-diagram/workflow-edges/components/WorkflowDiagramDefaultEdgeEditable.tsx
 msgid "Delete connection"
 msgstr "Bağlantıyı sil"
+
+#. js-lingui-id: HLdoUD
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterSettingsFooter.tsx
+msgid "Delete dashboard filter"
+msgstr "Gösterge paneli filtresini sil"
 
 #. js-lingui-id: 4xlcyV
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -11273,7 +11258,7 @@ msgid "Discard"
 msgstr "At"
 
 #. js-lingui-id: DXsVbj
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
 msgid "Disconnect {filterLabel}"
 msgstr "{filterLabel} bağlantısını kes"
 
@@ -11319,7 +11304,6 @@ msgstr "Keşif {defaultDomain} üzerinde"
 
 #. js-lingui-id: 1QfxQT
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
-#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
 msgid "Dismiss"
 msgstr "Kapat"
 
@@ -11515,7 +11499,6 @@ msgstr "Özel olarak işaretlenmiş etkinlikleri içe aktarma"
 
 #. js-lingui-id: DPfwMq
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
@@ -12088,6 +12071,7 @@ msgid "Edit tools"
 msgstr "Araçları düzenle"
 
 #. js-lingui-id: /VLYQj
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 #: src/modules/settings/translations/components/SettingsTranslationsCard.tsx
 msgid "Edit translations"
@@ -12486,11 +12470,6 @@ msgstr "Boş sekme"
 #: src/modules/advanced-text-editor/extensions/toggle/createToggleNodeView.ts
 msgid "Empty toggle. Click to add a block."
 msgstr "Boş açılır bölüm. Blok eklemek için tıklayın."
-
-#. js-lingui-id: PaQ3df
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Enable"
-msgstr "Etkinleştir"
 
 #. js-lingui-id: q11Dk2
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -13299,6 +13278,11 @@ msgstr "Etkinlikler"
 msgid "Every"
 msgstr "Her"
 
+#. js-lingui-id: h78ScM
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+msgid "Every {objectLabel} needs a name"
+msgstr "Her {objectLabel} için bir ad gerekir"
+
 #. js-lingui-id: lbS/kF
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
 msgid "every {stepNum} days"
@@ -13673,7 +13657,6 @@ msgstr "Beklenen Yanıt Gövdesi"
 
 #. js-lingui-id: bKBhgb
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
-#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Experience"
 msgstr "Deneyim"
 
@@ -13965,7 +13948,7 @@ msgid "Failed to create the limit."
 msgstr "Sınır oluşturulamadı."
 
 #. js-lingui-id: jrwIEQ
-#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "Failed to create the rule."
 msgstr "Kural oluşturulamadı."
 
@@ -14617,6 +14600,16 @@ msgstr "{objectLabel} üzerindeki alan izinleri"
 msgid "Field removed from search"
 msgstr "Alan aramadan kaldırıldı"
 
+#. js-lingui-id: 591faL
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+msgid "Field shown as the name of each record"
+msgstr "Her kaydın adı olarak gösterilen alan"
+
+#. js-lingui-id: FCXBZT
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+msgid "Field shown as the picture of each record"
+msgstr "Her kaydın resmi olarak gösterilen alan"
+
 #. js-lingui-id: lcNTiF
 #: src/modules/side-panel/hooks/useOpenWidgetSettingsInSidePanel.ts
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -14633,6 +14626,11 @@ msgstr "Alan bileşeni"
 msgid "Field-level permissions"
 msgstr "Alan seviyesi izinleri"
 
+#. js-lingui-id: 566M+6
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+msgid "Field: {fieldLabel}"
+msgstr "Alan: {fieldLabel}"
+
 #. js-lingui-id: vF68cg
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
@@ -14646,6 +14644,7 @@ msgstr "Alan seviyesi izinleri"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFieldSelectFieldMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -14655,7 +14654,6 @@ msgstr "Alan seviyesi izinleri"
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Fields"
 msgstr "Alanlar"
@@ -14886,7 +14884,7 @@ msgid "Filter limits"
 msgstr "Sınırları filtrele"
 
 #. js-lingui-id: j4aLwW
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm.tsx
 msgid "Filter name"
 msgstr "Filtre adı"
 
@@ -14927,11 +14925,6 @@ msgstr "filtreleme"
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Filters"
 msgstr "Filtreler"
-
-#. js-lingui-id: u3U/7W
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Find settings pages, tabs and sections from the command menu once you start typing."
-msgstr "Yazmaya başladığınızda komut menüsünden ayar sayfalarını, sekmeleri ve bölümleri bulun."
 
 #. js-lingui-id: YTaTdm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -15177,6 +15170,11 @@ msgstr "{teammateDeciderName} tarafından doldurulan form"
 msgid "Form skipped"
 msgstr "Form atlandı"
 
+#. js-lingui-id: oRux1U
+#: src/modules/settings-form-ai/components/SettingsFormAiReply.tsx
+msgid "Form updated"
+msgstr "Form güncellendi"
+
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
@@ -15225,11 +15223,6 @@ msgstr "Formül"
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 msgid "Formula currency"
 msgstr "Formül para birimi"
-
-#. js-lingui-id: k7mCp1
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Formula fields"
-msgstr "Formül Alanları"
 
 #. js-lingui-id: WXHRe0
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
@@ -15519,6 +15512,7 @@ msgstr "Gemini CLI"
 #: src/modules/page-layout/widgets/fields/utils/buildDefaultFieldsWidgetGroups.ts
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminPage.ts
+#: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -15638,10 +15632,10 @@ msgstr "Kuruluş Edinin"
 msgid "Get Organization Key"
 msgstr "Kuruluş Anahtarı Edinin"
 
-#. js-lingui-id: KM2jCC
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
-msgid "Get push notifications on this device when you are not looking at Twenty. Your choices below apply to every device"
-msgstr "Twenty'e bakmadığınızda bu cihazda anlık bildirimler alın. Aşağıdaki seçimleriniz tüm cihazlar için geçerlidir"
+#. js-lingui-id: tSEBGq
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Get push notifications on this device when you are not looking at Twenty"
+msgstr "Twenty'ye bakmadığınızda bu cihazda anlık bildirimler alın"
 
 #. js-lingui-id: NXEW3h
 #: src/pages/onboarding/InviteTeam.tsx
@@ -16164,11 +16158,6 @@ msgstr "Sağlık Durumu"
 msgid "Hebrew"
 msgstr "İbranice"
 
-#. js-lingui-id: c3XJ18
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
-msgid "Help"
-msgstr "Yardım"
-
 #. js-lingui-id: CRzGla
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Help center"
@@ -16525,6 +16514,7 @@ msgstr "iCal Kimlik"
 
 #. js-lingui-id: wwu18a
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Icon"
@@ -16858,6 +16848,16 @@ msgstr "{dateDiff} sonra"
 msgid "In {listName}"
 msgstr "{listName} sonra"
 
+#. js-lingui-id: RXEbZy
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "In app"
+msgstr "Uygulama içi"
+
+#. js-lingui-id: xBhko+
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "In app for {label}"
+msgstr "{label} için uygulama içi"
+
 #. js-lingui-id: gnVxUW
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
 msgid "In background"
@@ -16915,6 +16915,7 @@ msgstr "Etkin olmayan beceri seçenekleri"
 
 #. js-lingui-id: Gp4Yi6
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
 msgstr "Gelen Kutusu"
 
@@ -17891,7 +17892,7 @@ msgid "Keep Twenty"
 msgstr "Twenty'yi Koru"
 
 #. js-lingui-id: PIXdFZ
-#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Kept your edit to {label}"
 msgstr "{label} için yaptığınız düzenleme korundu"
 
@@ -17998,7 +17999,7 @@ msgstr "Diğer dillerdeki etiketler ve metinler"
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/translations/components/MetadataTranslationsTable.tsx
 #: src/pages/settings/profile/appearance/components/LocalePicker.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Language"
 msgstr "Dil"
 
@@ -18334,6 +18335,7 @@ msgstr "düzen"
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownLayoutContent.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/layout/constants/SettingsLayoutPage.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
@@ -18344,7 +18346,6 @@ msgstr "düzen"
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableLayoutSelectionSection.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/WidgetViewLayoutSettingsRows.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 msgid "Layout"
 msgstr "Düzen"
 
@@ -18508,11 +18509,6 @@ msgstr "Gösterge panellerinin görüntüleyicilerin değiştirebileceği filtre
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 msgid "Let each member decide for themselves"
 msgstr "Her üyenin kendi kararını vermesine izin verin"
-
-#. js-lingui-id: 4xSVLl
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let fields compute their value from an expression over the record and its related records."
-msgstr "Alanların, kayıttan ve ilgili kayıtlarından oluşan bir ifade üzerinden değerlerini hesaplamasına izin verin."
 
 #. js-lingui-id: 3qTz94
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
@@ -19164,6 +19160,11 @@ msgstr "mantıksal işlev"
 msgid "Logic function"
 msgstr "Mantık işlevi"
 
+#. js-lingui-id: dsUzXX
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Logic function egress proxy"
+msgstr "Mantık işlevi çıkış proxy'si"
+
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Logic function runs across every install in this period"
@@ -19232,11 +19233,6 @@ msgstr "Boylam"
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Look up"
 msgstr "Ara"
-
-#. js-lingui-id: PJeBuo
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Lookup columns"
-msgstr "Arama sütunları"
 
 #. js-lingui-id: tL2lBI
 #: src/modules/workflow/workflow-diagram/utils/generateNodesAndEdgesForIteratorNode.ts
@@ -19367,6 +19363,7 @@ msgstr "Bu iş alanı için özellik bayraklarını yönetin"
 
 #. js-lingui-id: 4JpqYw
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Manage indexes"
 msgstr "Dizinleri yönet"
 
@@ -19511,11 +19508,6 @@ msgstr "Bu mod için manuel olarak seçildi."
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Margin"
 msgstr "Kenar boşluğu"
-
-#. js-lingui-id: SYhBoR
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Mark all done"
-msgstr "Tümünü tamamlandı olarak işaretle"
 
 #. js-lingui-id: yYix7P
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsGeneral.ts
@@ -20054,6 +20046,12 @@ msgstr "Minimum aralık"
 #: src/modules/ai/utils/getAiModelEffortLabel.ts
 msgid "Minimal"
 msgstr "Minimum"
+
+#. js-lingui-id: 3TSz9S
+#: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
+msgid "Minimize"
+msgstr "Küçült"
 
 #. js-lingui-id: clKD2b
 #: src/modules/advanced-text-editor/extensions/slash-command/DefaultSlashCommands.ts
@@ -20887,8 +20885,8 @@ msgid "New credit pack"
 msgstr "Yeni kredi paketi"
 
 #. js-lingui-id: RHiIv2
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
 msgid "New dashboard filter"
 msgstr "Yeni pano filtresi"
 
@@ -21018,7 +21016,8 @@ msgid "New rollover limit"
 msgstr "Yeni devir limiti"
 
 #. js-lingui-id: yBF5J5
-#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 msgid "New rule"
 msgstr "Yeni kural"
 
@@ -21459,6 +21458,11 @@ msgstr "Koşul yok"
 #: src/modules/settings/admin-panel/config-variables/components/SettingsAdminConfigVariables.tsx
 msgid "No config variables match your current filters. Try adjusting your filters or search criteria."
 msgstr "Güncel filtrelerinizle eşleşen yapılandırma değişkeni yok. Filtrelerinizi veya arama ölçütlerinizi ayarlamaya çalışın."
+
+#. js-lingui-id: VWIT0z
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
+msgid "No connected widgets"
+msgstr "Bağlı bileşen yok"
 
 #. js-lingui-id: zsslJv
 #: src/modules/activities/emails/components/CampaignSentPreview.tsx
@@ -22011,10 +22015,10 @@ msgstr "Sonuç Yok"
 #. js-lingui-id: AxPAXW
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/side-panel/components/SidePanelList.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableDataSourceDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableGroupByDropdownContent.tsx
+#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "No results found"
 msgstr "Sonuç bulunamadı"
 
@@ -22194,6 +22198,8 @@ msgstr "Arama ölçütlerinize uyan kullanıcı bulunamadı."
 
 #. js-lingui-id: wJwIUq
 #: src/modules/object-record/record-field/ui/form-types/components/FormSelectFieldInput.tsx
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 msgid "No value"
 msgstr "Değer yok"
 
@@ -22544,10 +22550,10 @@ msgstr "Burada önerilecek bir şey yok."
 
 #. js-lingui-id: iDNBZe
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsSection.tsx
 #: src/modules/settings/experience/components/SystemNotificationSettingsIllustration.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/components/AppToaster.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
 msgid "Notifications"
 msgstr "Bildirimler"
 
@@ -22572,7 +22578,7 @@ msgid "Notified within 72 hours"
 msgstr "72 saat içinde bildirilir"
 
 #. js-lingui-id: ygLx+D
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Notify me about"
 msgstr "Şunun hakkında bildirim al"
 
@@ -23368,6 +23374,7 @@ msgstr "Yalnızca açmalar ve tıklamalar"
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
 msgstr "İşlenen"
@@ -23560,12 +23567,7 @@ msgid "Organization"
 msgstr "Kuruluş"
 
 #. js-lingui-id: 0Ogq/s
-#: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
-#: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-#: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
+#: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
 msgid "Organization feature"
 msgstr "Kuruluş özelliği"
 
@@ -24333,11 +24335,6 @@ msgstr "Bir {0} kaydı seç"
 #: src/modules/side-panel/pages/email-block-settings/components/EmailColorInput.tsx
 msgid "Pick a color"
 msgstr "Bir renk seç"
-
-#. js-lingui-id: B8mlc2
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Pick a date"
-msgstr "Bir tarih seçin"
 
 #. js-lingui-id: T1yaeQ
 #: src/modules/activities/emails/utils/buildCampaignDeliveryHint.ts
@@ -25109,14 +25106,19 @@ msgid "Purple"
 msgstr "Mor"
 
 #. js-lingui-id: uO9WLl
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push"
 msgstr "Anlık bildirim"
 
 #. js-lingui-id: n6H6v/
-#: src/modules/settings/experience/components/InboxNotificationPreferenceTable.tsx
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "Push for {label}"
 msgstr "{label} için anlık bildirim"
+
+#. js-lingui-id: SZJG6+
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Push notifications"
+msgstr "Anlık bildirimler"
 
 #. js-lingui-id: hgEnUO
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -25398,7 +25400,13 @@ msgstr "Sistem istemlerini okuyun"
 msgid "Read the address, owner and account status of members' private channels"
 msgstr "Üyelerin özel kanallarının adresini, sahibini ve hesap durumunu okuma"
 
+#. js-lingui-id: xcYQap
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Read the availability and pinning rules of command menu items from their tree form only. Enabled after the workspace upgrade copies the stored rules."
+msgstr "Komut menüsü öğelerinin kullanılabilirlik ve sabitleme kurallarını yalnızca ağaç biçimlerinden okuyun. Çalışma alanı yükseltmesi depolanan kuralları kopyaladıktan sonra etkinleştirilir."
+
 #. js-lingui-id: 4X88Wc
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Read the guide"
 msgstr "Kılavuzu okuyun"
@@ -25658,12 +25666,6 @@ msgstr "Kayıt değişikliği günlükleri"
 msgid "Record changes"
 msgstr "Kayıt değişiklikleri"
 
-#. js-lingui-id: tpEWQj
-#: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/settings/event-logs/components/SettingsLogs.tsx
-msgid "Record changes and app logs are available on your current plan. Other log types require an Organization subscription."
-msgstr "Kayıt değişiklikleri ve uygulama günlükleri mevcut planınızda kullanılabilir. Diğer günlük türleri için bir Organizasyon aboneliği gerekir."
-
 #. js-lingui-id: 2CUci6
 #: src/modules/object-record/hooks/useBatchCreateManyRecords.ts
 msgid "Record creation stopped. {formattedCreatedRecordsCount} records created."
@@ -25730,7 +25732,7 @@ msgstr "Kayıt etiketi"
 
 #. js-lingui-id: XueM/X
 #: src/modules/inbox/constants/InboxLayoutOptions.ts
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Record page"
 msgstr "Kayıt sayfası"
 
@@ -25995,7 +25997,7 @@ msgid "related record path"
 msgstr "ilgili kayıt yolu"
 
 #. js-lingui-id: uGfOFe
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
 msgid "Related records"
 msgstr "İlgili kayıtlar"
@@ -26030,7 +26032,7 @@ msgstr "İlişki türü"
 
 #. js-lingui-id: g87L9j
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Relations"
 msgstr "İlişkiler"
 
@@ -26495,7 +26497,6 @@ msgstr "Replit kurulum bağlantıları, HTTPS MCP URL'si gerektirir."
 
 #. js-lingui-id: ImOQa9
 #: src/modules/ai-chat/messages/components/AiChatMessageActions.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/page-layout/widgets/email-thread/components/EmailThreadComposer.tsx
 #: src/modules/side-panel/hooks/useOpenComposeEmailInSidePanel.ts
@@ -26598,7 +26599,7 @@ msgstr "Daveti yeniden gönder"
 #. js-lingui-id: OfhWJH
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFiltersResetButton.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -26665,11 +26666,6 @@ msgstr "{AGENT_CHAT_ASSISTANT_NAME} olarak sıfırla"
 msgid "Reset to default"
 msgstr "Varsayılana Sıfırla"
 
-#. js-lingui-id: cdQnFM
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Reset to defaults"
-msgstr "Varsayılanlara sıfırla"
-
 #. js-lingui-id: 6rzsES
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 msgid "Reset variable"
@@ -26734,11 +26730,6 @@ msgstr "Kaynak Türü"
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 msgid "Resources"
 msgstr "Kaynaklar"
-
-#. js-lingui-id: qrqIfV
-#: src/modules/ai-chat/threads/components/AiChatThreadRequestActions.tsx
-msgid "Respond to request"
-msgstr "İsteği yanıtla"
 
 #. js-lingui-id: ZlCDf+
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -27129,6 +27120,11 @@ msgstr "Yakut"
 msgid "Rule activated."
 msgstr "Kural etkinleştirildi."
 
+#. js-lingui-id: jXsttb
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
+msgid "Rule created."
+msgstr "Kural oluşturuldu."
+
 #. js-lingui-id: Tz7o+/
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Rule deleted."
@@ -27138,11 +27134,6 @@ msgstr "Kural silindi."
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 msgid "Rule disabled."
 msgstr "Kural devre dışı bırakıldı."
-
-#. js-lingui-id: XdExw+
-#: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-msgid "Rule enabled."
-msgstr "Kural etkinleştirildi."
 
 #. js-lingui-id: N/BlR5
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterOptionsDropdown.tsx
@@ -27354,6 +27345,7 @@ msgstr "Cumartesi"
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
 #: src/modules/side-panel/pages/record-creation-form-settings/components/SidePanelRecordCreationFormSettingsPage.tsx
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
+#: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
@@ -27441,7 +27433,7 @@ msgstr "Bir uygulama iskeleti oluşturun, bu çalışma alanına kaydedin ve kod
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 #: src/modules/settings/workspace/components/WorkspaceInterfaceSection.tsx
 #: src/modules/settings/workspace/components/WorkspaceUiScaleSelect.tsx
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Scale"
 msgstr "Ölçek"
 
@@ -27726,16 +27718,10 @@ msgid "Search chat titles..."
 msgstr "Sohbet başlıklarında ara..."
 
 #. js-lingui-id: yI4D/V
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartColorSelectionDropdownContent.tsx
+#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 #: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
 msgid "Search colors"
 msgstr "Renkleri ara"
-
-#. js-lingui-id: AR3FV/
-#: src/modules/ui/input/components/ThemeColorPickerMenu.tsx
-msgid "Search colors..."
-msgstr "Renkleri ara..."
 
 #. js-lingui-id: 3UPqHL
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableSearchInput.tsx
@@ -27818,8 +27804,8 @@ msgid "Search fields..."
 msgstr "Alan ara..."
 
 #. js-lingui-id: 3Z98AW
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
 msgid "Search filters"
 msgstr "Filtreleri ara"
 
@@ -28649,7 +28635,7 @@ msgid "Select workspace members"
 msgstr "Çalışma alanı üyelerini seçin"
 
 #. js-lingui-id: 7c7atJ
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Select your language and adjust the size of the interface"
 msgstr "Dilinizi seçin ve arayüzün boyutunu ayarlayın"
 
@@ -28659,11 +28645,6 @@ msgstr "Dilinizi seçin ve arayüzün boyutunu ayarlayın"
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Selected"
 msgstr "Seçildi"
-
-#. js-lingui-id: CRzfBf
-#: src/modules/inbox/components/InboxBulkActions.tsx
-msgid "Selected chats"
-msgstr "Seçili sohbetler"
 
 #. js-lingui-id: AM0pWl
 #: src/modules/settings/components/__stories__/SettingsRadioCards.stories.tsx
@@ -28801,6 +28782,11 @@ msgstr "Test e-postası gönder"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "Test E-postası Gönder"
+
+#. js-lingui-id: rzmUYS
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
+msgstr "Giden ana bilgisayarları bildiren uygulamaların mantık işlevlerini, her çalıştırmayı yalnızca bu ana bilgisayarlara bağlayan çıkış proxy'si üzerinden gönderin."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -29075,6 +29061,7 @@ msgstr "<0>Veritabanınız</0> ayarlanıyor..."
 #: src/modules/ai-chat/message-content/components/InternalMarkdownLink.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalMergeReviewContent.tsx
 #: src/modules/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner.tsx
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/command-menu-item/utils/getCommandMenuItemSubtitle.ts
 #: src/modules/navigation/components/MainNavigationDrawerMoreTabsButton.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -29082,6 +29069,7 @@ msgstr "<0>Veritabanınız</0> ayarlanıyor..."
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/object-record/record-merge/hooks/useMergeRecordsContainerTabs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -29094,7 +29082,6 @@ msgstr "<0>Veritabanınız</0> ayarlanıyor..."
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/applications/utils/__tests__/getSettingsMenuItemDisplayTitle.test.ts
 #: src/pages/settings/applications/utils/getSettingsMenuItemDisplayTitle.ts
-#: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 #: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Settings"
 msgstr "Ayarlar"
@@ -29114,11 +29101,6 @@ msgstr "Çoğu çalışma alanının asla değiştirmesi gerekmeyen ayarlar"
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 msgid "Settings permission"
 msgstr "Ayarlar izni"
-
-#. js-lingui-id: DmycZp
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Settings search"
-msgstr "Ayar araması"
 
 #. js-lingui-id: Ue7X/E
 #: src/modules/settings/app-preferences/components/SettingsConnectedAccountSyncStatus.tsx
@@ -29159,8 +29141,6 @@ msgid "Shape, color, face"
 msgstr "Şekil, renk, yüz"
 
 #. js-lingui-id: Z8lGw6
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
-#: src/modules/ai-chat/threads/components/AiChatThreadShareButton.tsx
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 #: src/modules/side-panel/hooks/useOpenShareRecordInSidePanel.ts
 msgid "Share"
@@ -29598,7 +29578,7 @@ msgid "Size"
 msgstr "Boyut"
 
 #. js-lingui-id: UHXOrH
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Size of the interface, or the workspace default"
 msgstr "Arayüz boyutu veya çalışma alanı varsayılanı"
 
@@ -29759,18 +29739,11 @@ msgid "snippet"
 msgstr "parçacık"
 
 #. js-lingui-id: 7+i6oV
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
 #: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
-#: src/modules/inbox/components/InboxBulkActions.tsx
 #: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
 msgid "Snooze"
 msgstr "Ertele"
-
-#. js-lingui-id: aqkwib
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Snooze chat"
-msgstr "Sohbeti ertele"
 
 #. js-lingui-id: xKw3A1
 #: src/modules/ai-chat/threads/components/AiChatThreadActivityTime.tsx
@@ -29839,11 +29812,6 @@ msgstr "Bazı kayıtlar"
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Some selected calendars are no longer available."
 msgstr "Seçilen bazı takvimler artık kullanılamıyor."
-
-#. js-lingui-id: 2c+W2z
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "Someone replies"
-msgstr "Biri yanıt verdiğinde"
 
 #. js-lingui-id: nwtY4N
 #: src/modules/object-core/components/CoreObjectIndexPageLayout.tsx
@@ -30331,6 +30299,7 @@ msgstr "Anahtarı paylaşan bu iş akışının adımları aynı sohbete yazar"
 
 #. js-lingui-id: ygCKqB
 #: src/modules/media-access/components/MediaAccessSessionRow.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiStopButton.tsx
 msgid "Stop"
 msgstr "Dur"
 
@@ -30351,12 +30320,12 @@ msgstr "Kişileştirmeyi durdur"
 
 #. js-lingui-id: lQeGNv
 #: src/modules/ai-chat/composer/components/AiChatSendMessageButton.tsx
-#: src/modules/settings-form-ai/components/SettingsFormAiSendButton.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiStopButton.tsx
 msgid "Stop response"
 msgstr "Yanıtı durdur"
 
 #. js-lingui-id: NnvXp5
-#: src/modules/settings-form-ai/components/SettingsFormAiReplyCard.tsx
+#: src/modules/settings-form-ai/components/SettingsFormAiReply.tsx
 #: src/modules/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps.ts
 msgid "Stopped"
 msgstr "Durduruldu"
@@ -31825,6 +31794,7 @@ msgstr "Kalınlık"
 #: src/modules/ai-chat/messages/components/AiChatThinkingPlaceholder.tsx
 #: src/modules/ai-chat/thinking-steps/utils/getReasoningStepLabel.ts
 #: src/modules/ai-chat/thinking-steps/utils/getThinkingStepsWorkingLabel.ts
+#: src/modules/settings-form-ai/components/SettingsFormAiHeader.tsx
 msgid "Thinking"
 msgstr "Düşünülüyor"
 
@@ -32131,11 +32101,6 @@ msgstr "Bu cihaz"
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts
 msgid "This evening"
 msgstr "Bu akşam"
-
-#. js-lingui-id: i6mVT3
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "This feature is part of the Organization plan"
-msgstr "Bu özellik Organization planının bir parçasıdır."
 
 #. js-lingui-id: own57K
 #: src/modules/activities/files/components/DocumentViewer.tsx
@@ -34091,11 +34056,6 @@ msgstr "Güncellenmiş"
 msgid "Updated (on specific fields)"
 msgstr "Güncellendi (belirli alanlarda)"
 
-#. js-lingui-id: /4YBZU
-#: src/modules/settings-form-ai/components/SettingsFormAiFieldUpdate.tsx
-msgid "Updated {label}"
-msgstr "{label} güncellendi"
-
 #. js-lingui-id: ccNyRS
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -34128,12 +34088,9 @@ msgstr "Güncelleniyor..."
 #: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
 #: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
 #: src/modules/information-banner/components/billing/InformationBannerNoMoreCredits.tsx
-#: src/modules/log-console/components/LogConsole.tsx
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
-#: src/modules/settings/event-logs/components/SettingsLogs.tsx
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade"
 msgstr "Yükselt"
 
@@ -34190,17 +34147,6 @@ msgstr "{planLabel} sürümüne yükselt"
 msgid "Upgrade to {planLabel}?"
 msgstr "{planLabel} sürümüne yükselt?"
 
-#. js-lingui-id: ggd+Ee
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Upgrade to access"
-msgstr "Erişim için yükseltin"
-
-#. js-lingui-id: bihQKI
-#: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/settings/event-logs/components/SettingsLogs.tsx
-msgid "Upgrade to access audit logs"
-msgstr "Denetim günlüklerine erişmek için yükseltin"
-
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to annual"
@@ -34216,10 +34162,10 @@ msgstr "Yıllık faturalandırmaya yükseltilsin mi?"
 msgid "Upgrade to Organization"
 msgstr "Organization planına yükselt"
 
-#. js-lingui-id: T10DNC
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to change related records"
-msgstr "İlişkili kayıtları değiştirmek için Kuruluş planına yükseltin"
+#. js-lingui-id: fmKKr1
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Upgrade to Organization to add record-level permissions"
+msgstr "Kayıt düzeyinde izinler eklemek için Organization'a yükseltin"
 
 #. js-lingui-id: SN4fM+
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -34231,10 +34177,36 @@ msgstr "SSO'yu yapılandırmak için Kuruluş planına yükseltin."
 msgid "Upgrade to Organization to create custom roles"
 msgstr "Özel roller oluşturmak için Organization'a yükseltin"
 
+#. js-lingui-id: 1BvxoG
+#: src/modules/log-console/components/LogConsole.tsx
+#: src/modules/settings/event-logs/components/SettingsLogs.tsx
+msgid "Upgrade to Organization to see these logs."
+msgstr "Bu günlükleri görmek için Organization'a yükseltin."
+
+#. js-lingui-id: +C+fSY
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
+msgid "Upgrade to Organization to set record-level conditions."
+msgstr "Kayıt düzeyinde koşullar ayarlamak için Organization'a yükseltin."
+
+#. js-lingui-id: fbsbMC
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to Organization to set related records."
+msgstr "İlişkili kayıtları ayarlamak için Organization'a yükseltin."
+
 #. js-lingui-id: Pe/uhP
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to Organization to set validation rules."
 msgstr "Doğrulama kuralları ayarlamak için Organization planına yükseltin."
+
+#. js-lingui-id: KzLXgo
+#: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
+msgid "Upgrade to Organization to track AI usage across workspaces."
+msgstr "Çalışma alanları genelinde AI kullanımını takip etmek için Organization'a yükseltin."
+
+#. js-lingui-id: UvB3Td
+#: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
+msgid "Upgrade to Organization to track AI usage."
+msgstr "AI kullanımını takip etmek için Organization'a yükseltin."
 
 #. js-lingui-id: yV3xLN
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -34608,12 +34580,14 @@ msgid "Used a tool"
 msgstr "Bir araç kullandı"
 
 #. js-lingui-id: bWCdIw
-#: src/pages/settings/profile/appearance/components/SettingsExperience.tsx
+#: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Used across the interface for you"
 msgstr "Sizin için arayüz genelinde kullanılır"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 msgid "Used by"
 msgstr "Kullanan"
 
@@ -34765,7 +34739,7 @@ msgid "validation rule"
 msgstr "doğrulama kuralı"
 
 #. js-lingui-id: 8Dcl1Z
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Validation rules"
 msgstr "Doğrulama kuralları"
 
@@ -35669,11 +35643,6 @@ msgstr "WhatsApp"
 msgid "When"
 msgstr "Ne zaman"
 
-#. js-lingui-id: 8ssTdk
-#: src/modules/ai-chat/threads/components/AiChatSnoozeMenu.tsx
-msgid "When {assistantName} finishes"
-msgstr "{assistantName} tamamladığında"
-
 #. js-lingui-id: m7GziZ
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "When a deal's stage changes to Closed Won, create a task assigned to the deal owner, due 7 days after the close date, with title \"Post-sale check-in\" and the company name in the description."
@@ -35743,7 +35712,7 @@ msgstr "Deneme süreniz sona erdiğinde, {priceLabel} ücretlendirilirsiniz."
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardDateFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
 msgstr "Koşul"

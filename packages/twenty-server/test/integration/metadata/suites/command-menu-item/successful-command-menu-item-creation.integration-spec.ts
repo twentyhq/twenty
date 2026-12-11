@@ -98,6 +98,35 @@ describe('CommandMenuItem creation should succeed', () => {
     });
   });
 
+  it('stores a tree for a readable rule and none for an unreadable one', async () => {
+    const { data } = await createCommandMenuItem({
+      expectToFail: false,
+      input: {
+        workflowVersionId: faker.string.uuid(),
+        engineComponentKey: EngineComponentKey.TRIGGER_WORKFLOW_VERSION,
+        label: 'Command Menu Item With Rules',
+        conditionalAvailabilityExpression: 'numberOfSelectedRecords - 1 == 0',
+        conditionalPinnedExpression: 'isInSidePanel',
+      },
+      gqlFields: `
+        id
+        conditionalAvailabilityExpression
+        conditionalAvailability
+        conditionalPinnedExpression
+        conditionalPinned
+      `,
+    });
+
+    createdCommandMenuItemId = data?.createCommandMenuItem?.id;
+
+    expect(data.createCommandMenuItem).toMatchObject({
+      conditionalAvailabilityExpression: 'numberOfSelectedRecords - 1 == 0',
+      conditionalAvailability: null,
+      conditionalPinnedExpression: 'isInSidePanel',
+      conditionalPinned: { type: 'VARIABLE', path: 'isInSidePanel' },
+    });
+  });
+
   it('should create command menu item with all optional fields', async () => {
     const workflowVersionId = faker.string.uuid();
 

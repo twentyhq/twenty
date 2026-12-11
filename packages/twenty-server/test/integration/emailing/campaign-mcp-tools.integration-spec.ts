@@ -190,7 +190,7 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
 
     expect(output).toMatchObject({
       success: false,
-      message: 'Tool "send_campaign" not found',
+      message: 'Tool "send_campaign" needs the "Workspace" permission',
     });
     expect(await readCampaignStatus()).toBe('DRAFT');
   });

@@ -22,6 +22,7 @@ export enum SidePanelPages {
   AskAI = 'ask-ai',
   PageLayoutDashboardWidgetTypeSelect = 'page-layout-dashboard-widget-type-select',
   PageLayoutTabSettings = 'page-layout-tab-settings',
+  DashboardFilterSettings = 'dashboard-filter-settings',
   PageLayoutWidgetSettings = 'page-layout-widget-settings',
   DashboardChartSettings = 'dashboard-chart-settings',
   DashboardIframeSettings = 'dashboard-iframe-settings',

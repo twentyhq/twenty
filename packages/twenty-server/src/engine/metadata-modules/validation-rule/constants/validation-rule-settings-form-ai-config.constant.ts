@@ -17,5 +17,7 @@ The object's own fields are in the form context. Read a related object's fields 
 Condition syntax:
 ${VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION}
 
-Check a condition with validate_validation_rule_expression before you put it in the form.`,
+Check a condition with validate_validation_rule_expression before you put it in the form.
+
+A new rule starts with a default name, "New rule" translated into the workspace language. Treat that name as a placeholder and replace it with a short name for the condition.`,
 };

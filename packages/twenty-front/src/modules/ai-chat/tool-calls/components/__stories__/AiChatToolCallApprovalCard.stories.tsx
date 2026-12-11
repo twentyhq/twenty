@@ -125,12 +125,7 @@ export const UnavailablePreview: Story = {
   },
 };
 
-export const StaleDisabledFeatureFlag: Story = {
-  beforeEach: () => seedFrontComponentPreviewWorkspace(false),
-  play: ComponentPreview.play,
-};
-
-export const DisabledOnServer: Story = {
+export const ForbiddenPreview: Story = {
   beforeEach: () => {
     getWorker().use(
       http.get(

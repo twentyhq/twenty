@@ -788,7 +788,7 @@ export const LockedTab: Story = {
     const canvas = within(canvasElement);
 
     await userEvent.click(await canvas.findByRole('tab', { name: 'Security' }));
-    await canvas.findByText('Upgrade to access audit logs');
+    await canvas.findByText('Upgrade to Organization to see these logs.');
   },
 };
 

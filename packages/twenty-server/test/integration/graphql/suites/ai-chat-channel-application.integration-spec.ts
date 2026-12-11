@@ -48,7 +48,7 @@ const CREATE_THREAD = parse(
 );
 
 const CHANNEL_CONVERSATIONS = parse(
-  `query Conversations($channelId: UUID!, $assignment: AgentChatChannelAssignmentFilter, $filter: AgentChatChannelThreadFilter) { agentChatChannelThreadIds(channelId: $channelId, assignment: $assignment, filter: $filter) { threadIds } agentChatChannelSummaries { channelId openCount mentionedCount assignedToMeCount assignedCount hasUnreadOpen } agentChatChannels { id isAccessible } }`,
+  `query Conversations($channelId: UUID!, $assignment: AgentChatChannelAssignmentFilter, $filter: AgentChatChannelThreadFilter) { agentChatChannelThreadIds(channelId: $channelId, assignment: $assignment, filter: $filter) { threadIds } agentChatChannelSummaries { channelId openCount mentionedCount assignedToMeCount assignedCount } agentChatChannels { id isAccessible } }`,
 );
 
 const VISIBLE_CHANNELS = parse(
@@ -305,7 +305,6 @@ describe('Inbox channels for applications', () => {
       mentionedCount: 0,
       assignedToMeCount: 0,
       assignedCount: 1,
-      hasUnreadOpen: false,
     });
     expect(response.body.data.agentChatChannels).toContainEqual({
       id: channelId,
