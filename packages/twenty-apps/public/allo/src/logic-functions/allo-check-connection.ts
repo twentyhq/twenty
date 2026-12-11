@@ -13,11 +13,16 @@ const RESULT_BY_ALLO_WEBHOOK_STATE: Record<
   CheckConnectionResult
 > = {
   DELIVERING: { status: 'OK' },
-  NOT_REGISTERED: {
+  SETUP_INCOMPLETE: {
     status: 'WARNING',
-    title: 'Allo is not sending calls to Twenty yet',
+    title: 'Calls from Allo do not reach Twenty yet',
     description:
       'Setup usually finishes within a minute. If this message stays, reconnect with the same API key.',
+  },
+  KEY_REJECTED: {
+    status: 'ERROR',
+    title: 'Allo rejected the API key',
+    description: 'Reconnect Allo with a new API key to keep receiving calls.',
   },
   NOT_DELIVERING: {
     status: 'ERROR',

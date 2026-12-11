@@ -7,7 +7,6 @@ import {
   type FakeAlloWebhook,
 } from 'src/logic-functions/services/__tests__/create-fake-allo';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
-import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
@@ -26,6 +25,7 @@ const SERVER_ROUTES_URL =
   'https://api.twenty.com/webhooks/server/registration-1';
 const WEBHOOK_URL = `${SERVER_ROUTES_URL}/${ALLO_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER}?connectionId=${CONNECTION_ID}`;
 const REGISTRATION_KEY = `allo-webhook:${CONNECTION_ID}`;
+const CLAIM_KEY = `allo-connection:${CONNECTION_ID}`;
 const STORED_WEBHOOK: FakeAlloWebhook = {
   id: 'ep_stored',
   url: WEBHOOK_URL,
@@ -66,6 +66,7 @@ describe('alloCheckConnectionHandler', () => {
       webhookId: STORED_WEBHOOK.id,
       signingSecret: 'whsec_stored',
     });
+    fakeLogicFunctionSdk.serverClaims.add(CLAIM_KEY);
     useAlloWebhooks([STORED_WEBHOOK]);
     vi.stubEnv(SERVER_ROUTES_URL_VARIABLE, SERVER_ROUTES_URL);
   });
@@ -80,15 +81,24 @@ describe('alloCheckConnectionHandler', () => {
     await expect(checkConnectionOrThrow()).resolves.toEqual({ status: 'OK' });
   });
 
-  it('should warn without calling Allo when no webhook is stored yet', async () => {
+  it.each([
+    {
+      missing: 'no webhook is stored yet',
+      forget: () => fakeLogicFunctionSdk.values.delete(REGISTRATION_KEY),
+    },
+    {
+      missing: 'the connection is not claimed yet',
+      forget: () => fakeLogicFunctionSdk.serverClaims.delete(CLAIM_KEY),
+    },
+  ])('should warn without calling Allo when $missing', async ({ forget }) => {
     const fetchSpy = vi.fn(allo.fake.fetch);
 
     vi.stubGlobal('fetch', fetchSpy);
-    fakeLogicFunctionSdk.values.delete(REGISTRATION_KEY);
+    forget();
 
     await expect(checkConnectionOrThrow()).resolves.toMatchObject({
       status: 'WARNING',
-      title: 'Allo is not sending calls to Twenty yet',
+      title: 'Calls from Allo do not reach Twenty yet',
     });
     expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -132,14 +142,28 @@ describe('alloCheckConnectionHandler', () => {
     });
   });
 
-  it('should flag the connection for reconnection when Allo refuses the API key', async () => {
+  it('should flag the connection and ask for a new key when Allo refuses the API key', async () => {
     failListingWebhooks(UNAUTHORIZED_STATUS);
 
-    await expect(checkConnectionOrThrow()).rejects.toBeInstanceOf(AlloApiError);
+    await expect(checkConnectionOrThrow()).resolves.toMatchObject({
+      status: 'ERROR',
+      title: 'Allo rejected the API key',
+    });
 
     expect(fakeLogicFunctionSdk.authFailureReports).toEqual([
       expect.objectContaining({ connectionId: CONNECTION_ID }),
     ]);
+  });
+
+  it('should fail when the rejected key cannot be reported', async () => {
+    failListingWebhooks(UNAUTHORIZED_STATUS);
+    fakeLogicFunctionSdk.breakAuthFailureReporting(
+      new Error('reportConnectionAuthFailure() failed: HTTP 503'),
+    );
+
+    await expect(checkConnectionOrThrow()).rejects.toThrow(
+      'reporting the rejected key',
+    );
   });
 
   it('should fail without flagging the connection when Allo is unavailable', async () => {

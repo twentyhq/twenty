@@ -4,6 +4,8 @@ type FakeConnectionState =
   | { status: 'connected'; accessToken: string }
   | { status: 'unreadable'; error: Error };
 
+const CLAIMING_WORKSPACE_ID = '3f1c9a52-7b64-4e0d-9c1a-2d5e8f7a6b40';
+
 type KeyValueOperation = 'get' | 'set' | 'delete';
 
 const values = new Map<string, unknown>();
@@ -61,8 +63,12 @@ export const fakeLogicFunctionSdk = {
   },
   module: {
     kv: {
-      get: async (key: string) => {
+      get: async (key: string, options?: { scope?: string }) => {
         failIfBrokenOrThrow({ operation: 'get', key });
+
+        if (options?.scope === 'SERVER') {
+          return serverClaims.has(key) ? CLAIMING_WORKSPACE_ID : null;
+        }
 
         return values.get(key) ?? null;
       },

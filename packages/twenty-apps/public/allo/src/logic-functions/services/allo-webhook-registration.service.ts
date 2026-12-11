@@ -123,20 +123,33 @@ export class AlloWebhookRegistrationService {
   }
 
   async findWebhookStateOrThrow(): Promise<AlloWebhookState> {
-    const registration = await this.findRegistrationOrThrow();
+    const [registration, claim] = await Promise.all([
+      this.findRegistrationOrThrow(),
+      kv.get(getAlloConnectionClaimKey(this.connectedAccountId), {
+        scope: 'SERVER',
+      }),
+    ]);
 
-    if (!isDefined(registration)) {
-      return 'NOT_REGISTERED';
+    if (!isDefined(registration) || !isDefined(claim)) {
+      return 'SETUP_INCOMPLETE';
     }
 
     const webhookUrl = this.getWebhookUrlOrThrow();
     const connectionWebhooks = await this.listConnectionWebhooksOrThrow().catch(
       async (error: unknown) => {
+        if (!isAlloKeyRejectedError(error)) {
+          throw error;
+        }
+
         await this.reportRejectedKeyOrThrow(error);
 
-        throw error;
+        return null;
       },
     );
+
+    if (!isDefined(connectionWebhooks)) {
+      return 'KEY_REJECTED';
+    }
 
     return connectionWebhooks.some(
       (webhook) =>
