@@ -23,6 +23,7 @@ import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentTyp
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { focusedPanePageIdSelector } from '@/pane-page/states/selectors/focusedPanePageIdSelector';
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { getPaneRecordShowRecordIds } from '@/pane-page/utils/getPaneRecordShowRecordIds';
 import { useStore } from 'jotai';
@@ -48,6 +49,9 @@ export const PageChangeEffect = () => {
   const workspaceRouteObjects = useWorkspaceRouteObjects();
 
   const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
+  const focusedPanePageId = useAtomStateValue(focusedPanePageIdSelector);
+  const [previousFocusedPanePageId, setPreviousFocusedPanePageId] =
+    useState(focusedPanePageId);
   const focusedPanePathname = getPaneLocation({
     location,
     panePosition: focusedPanePosition,
@@ -199,11 +203,15 @@ export const PageChangeEffect = () => {
   ]);
 
   useEffect(() => {
-    if (focusedPanePathname === previousFocusedPanePathname) {
+    if (
+      focusedPanePathname === previousFocusedPanePathname &&
+      focusedPanePageId === previousFocusedPanePageId
+    ) {
       return;
     }
 
     setPreviousFocusedPanePathname(focusedPanePathname);
+    setPreviousFocusedPanePageId(focusedPanePageId);
 
     const hasOnlyFocusedPaneChanged = location.pathname === previousLocation;
 
@@ -418,6 +426,8 @@ export const PageChangeEffect = () => {
     previousLocation,
     focusedPanePathname,
     previousFocusedPanePathname,
+    focusedPanePageId,
+    previousFocusedPanePageId,
     resetFocusStackToRecordIndex,
     resetFocusStackToFocusItem,
     refreshShownInboxThreadList,
