@@ -19,8 +19,6 @@ import { useDeleteFieldsWidgetEditorGroup } from '@/page-layout/widgets/fields/h
 import { useFieldsConfigurationEditorDragAndDrop } from '@/page-layout/widgets/fields/hooks/useFieldsConfigurationEditorDragAndDrop';
 import { useFieldsWidgetEditorMode } from '@/page-layout/widgets/fields/hooks/useFieldsWidgetEditorMode';
 import { useMoveUngroupedFieldInDraft } from '@/page-layout/widgets/fields/hooks/useMoveUngroupedFieldInDraft';
-import { useToggleFieldVisibilityInDraft } from '@/page-layout/widgets/fields/hooks/useToggleFieldVisibilityInDraft';
-import { useToggleUngroupedFieldVisibilityInDraft } from '@/page-layout/widgets/fields/hooks/useToggleUngroupedFieldVisibilityInDraft';
 import { useUpdateFieldsWidgetEditorGroup } from '@/page-layout/widgets/fields/hooks/useUpdateFieldsWidgetEditorGroup';
 import { type FieldsConfigurationDndData } from '@/page-layout/widgets/fields/types/FieldsConfigurationDndData';
 import { type FieldsConfigurationGroupDragData } from '@/page-layout/widgets/fields/types/FieldsConfigurationGroupDragData';
@@ -99,21 +97,10 @@ export const FieldsConfigurationEditor = ({
       widgetId,
     });
 
-  const { toggleFieldVisibility } = useToggleFieldVisibilityInDraft({
-    pageLayoutId,
-    widgetId,
-  });
-
   const { moveField: moveUngroupedField } = useMoveUngroupedFieldInDraft({
     pageLayoutId,
     widgetId,
   });
-
-  const { toggleFieldVisibility: toggleUngroupedFieldVisibility } =
-    useToggleUngroupedFieldVisibilityInDraft({
-      pageLayoutId,
-      widgetId,
-    });
 
   const { updateGroup } = useUpdateFieldsWidgetEditorGroup({
     pageLayoutId,
@@ -192,7 +179,6 @@ export const FieldsConfigurationEditor = ({
       <FieldsConfigurationUngroupedEditor
         ungroupedFields={ungroupedFields}
         onMoveField={moveUngroupedField}
-        onToggleFieldVisibility={toggleUngroupedFieldVisibility}
         onOpenFieldVisibility={handleOpenFieldVisibility}
         onAddGroup={() => handleAddGroup({})}
       />
@@ -247,9 +233,6 @@ export const FieldsConfigurationEditor = ({
                     isDragging={draggingGroupId === group.id}
                     onAddGroup={() =>
                       handleAddGroup({ afterGroupId: group.id })
-                    }
-                    onToggleFieldVisibility={(fieldMetadataId) =>
-                      toggleFieldVisibility(group.id, fieldMetadataId)
                     }
                     onOpenFieldVisibility={handleOpenFieldVisibility}
                     onRenameGroup={handleRenameGroup}
