@@ -13,9 +13,7 @@ export const buildWorkflowActorMetadata = (
     application: Pick<WorkflowExecutionContext['application'], 'id'>;
   },
 ): ActorMetadata => {
-  if (
-    !isDefined(getManualRunWorkspaceMemberId(executionContext.initiator))
-  ) {
+  if (!isDefined(getManualRunWorkspaceMemberId(executionContext.initiator))) {
     return buildCreatedByFromWorkflow({
       workflow: {
         id: executionContext.workflowId,
