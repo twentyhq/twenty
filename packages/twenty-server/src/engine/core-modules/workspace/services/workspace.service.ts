@@ -872,7 +872,6 @@ export class WorkspaceService {
     const executedByVersion =
       this.twentyConfigService.get('APP_VERSION') ?? 'unknown';
 
-    // A claimed pre-created workspace keeps the cursor upgrades advanced since its build
     const hasUpgradeCursor = (
       await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName([
         workspaceId,

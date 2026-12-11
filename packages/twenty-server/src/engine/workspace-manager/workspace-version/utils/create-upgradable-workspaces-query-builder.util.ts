@@ -24,7 +24,6 @@ export const createUpgradableWorkspacesQueryBuilder = (
             UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES,
           ),
         })
-        // A claimed pre-created workspace is built and has a cursor before activation
         .orWhere(
           new Brackets((claimedQueryBuilder) => {
             claimedQueryBuilder
