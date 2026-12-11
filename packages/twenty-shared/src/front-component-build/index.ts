@@ -7,6 +7,7 @@
  *                              |___/
  */
 
+export { APPROVAL_CARD_PAGER_PROVIDER_IMPORT_SPECIFIER } from './approval-card-pager-provider-import-specifier';
 export { collectFrontComponentTypeReferences } from './collect-front-component-type-references';
 export { createSharedDependenciesShimPlugin } from './create-shared-dependencies-shim-plugin';
 export {

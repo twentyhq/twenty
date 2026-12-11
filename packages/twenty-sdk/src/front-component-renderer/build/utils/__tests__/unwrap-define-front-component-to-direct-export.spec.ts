@@ -53,7 +53,7 @@ export default defineSettingsFrontComponent({
 });
 `;
 
-const PAGER_CONTEXT_PROVIDER = 'approval-card-pager-context-provider';
+const APPROVAL_CARD_PAGER_PROVIDER = 'approval-card-pager-provider';
 
 type RenderedElement = {
   component: (props: object) => RenderedElement;
@@ -69,16 +69,23 @@ const loadRenderer = ({
   useEffect = () => {},
   onCreateRoot = () => {},
   onProvidePager = () => {},
+  shouldProvideApprovalCardPager = false,
+  approvalCardPagerModule = {},
 }: {
   render: (element: RenderedElement) => void;
   useEffect?: (effect: () => void) => void;
   onCreateRoot?: (options: { onUncaughtError: (error: Error) => void }) => void;
   onProvidePager?: (pager: ProvidedPager | null) => void;
+  shouldProvideApprovalCardPager?: boolean;
+  approvalCardPagerModule?: object;
 }) => {
-  const source = unwrapDefineFrontComponentToDirectExport(`
+  const source = unwrapDefineFrontComponentToDirectExport(
+    `
     import { defineFrontComponent } from 'twenty-sdk/define';
     export default defineFrontComponent({ component: () => null });
-  `);
+  `,
+    { shouldProvideApprovalCardPager },
+  );
   const { code } = transformSync(source, { format: 'cjs' });
   const bundleModule: {
     exports: {
@@ -98,7 +105,6 @@ const loadRenderer = ({
 
           return getSnapshot();
         },
-        createContext: () => ({ Provider: PAGER_CONTEXT_PROVIDER }),
       };
     }
     if (specifier === 'react-dom/client') {
@@ -114,14 +120,17 @@ const loadRenderer = ({
     }
     if (specifier === 'react/jsx-runtime') {
       return {
-        jsx: (component: unknown, props: { value?: ProvidedPager | null }) => {
-          if (component === PAGER_CONTEXT_PROVIDER) {
-            onProvidePager(props.value ?? null);
+        jsx: (component: unknown, props: { pager?: ProvidedPager | null }) => {
+          if (component === APPROVAL_CARD_PAGER_PROVIDER) {
+            onProvidePager(props.pager ?? null);
           }
 
           return { component, props };
         },
       };
+    }
+    if (specifier === 'twenty-ui/components/feedback') {
+      return approvalCardPagerModule;
     }
     throw new Error(`Unexpected import: ${specifier}`);
   };
@@ -224,15 +233,23 @@ export const createSummarizeRecordEffect = () => () => null;
     await Promise.resolve();
     expect(onReady).not.toHaveBeenCalled();
     expect(renderedElements).toEqual([
-      {
-        component: expect.any(Function),
-        props: { children: { component: expect.any(Function), props } },
-      },
+      { component: expect.any(Function), props },
     ]);
     effects.forEach((effect) => effect());
     await result;
     expect(onReady).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('imports the approval card pager provider only when asked to', () => {
+    expect(
+      unwrapDefineFrontComponentToDirectExport(IDENTIFIER_COMPONENT_SOURCE),
+    ).not.toContain('twenty-ui/components/feedback');
+    expect(
+      unwrapDefineFrontComponentToDirectExport(IDENTIFIER_COMPONENT_SOURCE, {
+        shouldProvideApprovalCardPager: true,
+      }),
+    ).toContain("from 'twenty-ui/components/feedback'");
   });
 
   it('provides the tool call request pager to the approval card of the component', async () => {
@@ -248,7 +265,6 @@ export const createSummarizeRecordEffect = () => () => null;
         fieldOfALaterHost: 'ignored',
       },
     });
-    vi.stubGlobal('__twentyUiApprovalCardPagerContext__', undefined);
     frontComponentHostCommunicationApi.changeToolCallRequestIndex =
       changeToolCallRequestIndex;
 
@@ -260,6 +276,10 @@ export const createSummarizeRecordEffect = () => () => null;
         pagerProvider.component(pagerProvider.props);
       },
       onProvidePager: (pager) => providedPagers.push(pager),
+      shouldProvideApprovalCardPager: true,
+      approvalCardPagerModule: {
+        ApprovalCardPagerProvider: APPROVAL_CARD_PAGER_PROVIDER,
+      },
     });
 
     void renderer.default({}).catch(() => {});
@@ -281,6 +301,35 @@ export const createSummarizeRecordEffect = () => () => null;
     expect(changeToolCallRequestIndex.mock.calls).toEqual([[2]]);
 
     frontComponentHostCommunicationApi.changeToolCallRequestIndex = undefined;
+    await vi.runOnlyPendingTimersAsync();
+  });
+
+  it('renders the component alone when the app twenty-ui has no approval card pager provider', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(FRONT_COMPONENT_LISTENERS_KEY, new Set());
+    vi.stubGlobal(FRONT_COMPONENT_CONTEXT_KEY, {
+      toolCallRequestPager: { index: 0, count: 2 },
+    });
+
+    const renderedChildren: unknown[] = [];
+    const onProvidePager = vi.fn();
+    const renderer = loadRenderer({
+      render: (element) => {
+        const pagerProvider = element.component(element.props);
+
+        renderedChildren.push(pagerProvider.component(pagerProvider.props));
+      },
+      onProvidePager,
+      shouldProvideApprovalCardPager: true,
+    });
+
+    void renderer.default({}).catch(() => {});
+
+    expect(onProvidePager).not.toHaveBeenCalled();
+    expect(renderedChildren).toEqual([
+      { component: expect.any(Function), props: {} },
+    ]);
+
     await vi.runOnlyPendingTimersAsync();
   });
 

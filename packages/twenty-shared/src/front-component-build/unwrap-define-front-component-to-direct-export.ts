@@ -1,3 +1,4 @@
+import { APPROVAL_CARD_PAGER_PROVIDER_IMPORT_SPECIFIER } from '@/front-component-build/approval-card-pager-provider-import-specifier';
 import { isDefined } from '@/utils/validation/isDefined';
 
 const DEFINE_FRONT_COMPONENT_IMPORT_PATTERN =
@@ -15,6 +16,10 @@ const TOOL_CALL_REQUEST_PAGER_LABELS = {
   previousLabel: 'Previous request',
   nextLabel: 'Next request',
 };
+
+const TOOL_CALL_REQUEST_PAGER_IMPORTS =
+  `import { useMemo as __useMemo, useSyncExternalStore as __useSyncExternalStore } from 'react';\n` +
+  `import * as __approvalCardPagerModule from '${APPROVAL_CARD_PAGER_PROVIDER_IMPORT_SPECIFIER}';\n`;
 
 const TOOL_CALL_REQUEST_PAGER_PROVIDER_SOURCE = `
 function __subscribeToFrontComponentExecutionContext(listener) {
@@ -47,10 +52,13 @@ function __ToolCallRequestPagerProvider({ children }) {
       ...${JSON.stringify(TOOL_CALL_REQUEST_PAGER_LABELS)},
     };
   }, [toolCallRequestPager]);
-  const ApprovalCardPagerContext = (globalThis.__twentyUiApprovalCardPagerContext__ ??=
-    __createContext(null));
-  return __frontComponentJsx(ApprovalCardPagerContext.Provider, {
-    value: approvalCardPager,
+  const ApprovalCardPagerProvider =
+    __approvalCardPagerModule.ApprovalCardPagerProvider;
+  if (ApprovalCardPagerProvider === undefined) {
+    return children;
+  }
+  return __frontComponentJsx(ApprovalCardPagerProvider, {
+    pager: approvalCardPager,
     children,
   });
 }
@@ -58,6 +66,9 @@ function __ToolCallRequestPagerProvider({ children }) {
 
 export const unwrapDefineFrontComponentToDirectExport = (
   sourceCode: string,
+  {
+    shouldProvideApprovalCardPager = false,
+  }: { shouldProvideApprovalCardPager?: boolean } = {},
 ): string => {
   if (!DEFINE_FRONT_COMPONENT_EXPORT_OPENING_PATTERN.test(sourceCode)) {
     return sourceCode;
@@ -86,12 +97,20 @@ export const unwrapDefineFrontComponentToDirectExport = (
     );
   }
 
+  const componentElement = `__frontComponentJsx(${FRONT_COMPONENT_DEFINITION_NAME}.component, __props)`;
+  const rootElement = shouldProvideApprovalCardPager
+    ? `__frontComponentJsx(__ToolCallRequestPagerProvider, { children: ${componentElement} })`
+    : componentElement;
+
   return (
     `import { createRoot as __createRoot } from 'react-dom/client';\n` +
-    `import { createContext as __createContext, useEffect as __useEffect, useMemo as __useMemo, useSyncExternalStore as __useSyncExternalStore } from 'react';\n` +
+    `import { useEffect as __useEffect } from 'react';\n` +
     `import { jsx as __frontComponentJsx } from 'react/jsx-runtime';\n` +
+    (shouldProvideApprovalCardPager ? TOOL_CALL_REQUEST_PAGER_IMPORTS : '') +
     transformedSource +
-    TOOL_CALL_REQUEST_PAGER_PROVIDER_SOURCE +
+    (shouldProvideApprovalCardPager
+      ? TOOL_CALL_REQUEST_PAGER_PROVIDER_SOURCE
+      : '') +
     `\nexport default function __renderFrontComponent(__container, __props = {}) {
       return new Promise((resolve, reject) => {
         let hasSettled = false;
@@ -107,9 +126,7 @@ export const unwrapDefineFrontComponentToDirectExport = (
           __useEffect(() => {
             settle(resolve);
           }, []);
-          return __frontComponentJsx(__ToolCallRequestPagerProvider, {
-            children: __frontComponentJsx(${FRONT_COMPONENT_DEFINITION_NAME}.component, __props),
-          });
+          return ${rootElement};
         }
         try {
           __createRoot(__container, { onUncaughtError(error) {
