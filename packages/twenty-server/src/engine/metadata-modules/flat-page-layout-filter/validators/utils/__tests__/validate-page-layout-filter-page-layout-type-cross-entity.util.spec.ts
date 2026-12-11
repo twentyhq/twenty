@@ -37,6 +37,7 @@ const PAGE_LAYOUT_FILTER: UniversalFlatPageLayoutFilter = {
   applicationUniversalIdentifier: 'application-universal-identifier',
   pageLayoutUniversalIdentifier: PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
   fieldMetadataUniversalIdentifier: null,
+  targetObjectMetadataUniversalIdentifier: null,
   type: 'DATE',
   label: 'Company name',
   icon: null,

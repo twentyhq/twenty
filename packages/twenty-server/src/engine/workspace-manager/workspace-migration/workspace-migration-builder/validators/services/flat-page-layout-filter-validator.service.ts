@@ -7,7 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { PAGE_LAYOUT_TYPES_SUPPORTING_FILTERS } from 'src/engine/metadata-modules/flat-page-layout-filter/constants/page-layout-types-supporting-filters.constant';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { validatePageLayoutFilterSourceFieldAndDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field-and-default-value.util';
+import { validatePageLayoutFilterSourcesAndDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-sources-and-default-value.util';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { PageLayoutExceptionCode } from 'src/engine/metadata-modules/page-layout/exceptions/page-layout.exception';
 import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
@@ -23,6 +23,7 @@ export class FlatPageLayoutFilterValidatorService {
       flatPageLayoutMaps,
       flatFieldMetadataMaps,
       flatFieldMetadataOptionMaps,
+      flatObjectMetadataMaps,
     },
   }: Pick<
     UniversalFlatEntityValidationArgs<
@@ -72,11 +73,16 @@ export class FlatPageLayoutFilterValidatorService {
     }
 
     validationResult.errors.push(
-      ...validatePageLayoutFilterSourceFieldAndDefaultValue({
+      ...validatePageLayoutFilterSourcesAndDefaultValue({
         flatPageLayoutFilter,
-        flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
+        flatEntityMaps: {
+          flatFieldMetadataMaps,
+          flatFieldMetadataOptionMaps,
+          flatObjectMetadataMaps,
+        },
         isInactiveSourceFieldAllowed: false,
-        shouldCheckDefaultValueOptions: true,
+        isInactiveTargetObjectAllowed: false,
+        shouldCheckDefaultValueAgainstSources: true,
       }),
     );
 
@@ -126,6 +132,7 @@ export class FlatPageLayoutFilterValidatorService {
       flatPageLayoutFilterMaps: optimisticFlatPageLayoutFilterMaps,
       flatFieldMetadataMaps,
       flatFieldMetadataOptionMaps,
+      flatObjectMetadataMaps,
     },
   }: Pick<
     FlatEntityUpdateValidationArgs<typeof ALL_METADATA_NAME.pageLayoutFilter>,
@@ -168,7 +175,7 @@ export class FlatPageLayoutFilterValidatorService {
       });
     }
 
-    // Bindings are validated against the filter type, so a type change would orphan them.
+    // Bindings are validated against the filter type and target object, so changing either would orphan them.
     if (
       isDefined(flatEntityUpdate.type) &&
       flatEntityUpdate.type !== fromFlatPageLayoutFilter.type
@@ -177,6 +184,18 @@ export class FlatPageLayoutFilterValidatorService {
         code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
         message: t`Page layout filter type cannot be changed after creation`,
         userFriendlyMessage: msg`A filter's type cannot be changed`,
+      });
+    }
+
+    if (
+      isDefined(flatEntityUpdate.targetObjectMetadataUniversalIdentifier) &&
+      flatEntityUpdate.targetObjectMetadataUniversalIdentifier !==
+        fromFlatPageLayoutFilter.targetObjectMetadataUniversalIdentifier
+    ) {
+      validationResult.errors.push({
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        message: t`Page layout filter target object cannot be changed after creation`,
+        userFriendlyMessage: msg`A filter's object cannot be changed`,
       });
     }
 
@@ -196,14 +215,19 @@ export class FlatPageLayoutFilterValidatorService {
       ...flatEntityUpdate,
     };
     validationResult.errors.push(
-      ...validatePageLayoutFilterSourceFieldAndDefaultValue({
+      ...validatePageLayoutFilterSourcesAndDefaultValue({
         flatPageLayoutFilter: toFlatPageLayoutFilter,
-        flatEntityMaps: { flatFieldMetadataMaps, flatFieldMetadataOptionMaps },
+        flatEntityMaps: {
+          flatFieldMetadataMaps,
+          flatFieldMetadataOptionMaps,
+          flatObjectMetadataMaps,
+        },
         isInactiveSourceFieldAllowed:
           toFlatPageLayoutFilter.fieldMetadataUniversalIdentifier ===
           fromFlatPageLayoutFilter.fieldMetadataUniversalIdentifier,
+        isInactiveTargetObjectAllowed: true,
         // A default saved earlier must not block unrelated edits once options change.
-        shouldCheckDefaultValueOptions:
+        shouldCheckDefaultValueAgainstSources:
           'defaultValue' in flatEntityUpdate ||
           'fieldMetadataUniversalIdentifier' in flatEntityUpdate,
       }),

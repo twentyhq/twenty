@@ -1,4 +1,6 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { ViewFilterOperand } from 'twenty-shared/types';
+import { v4 } from 'uuid';
 
 import { validatePageLayoutFilterValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
@@ -131,5 +133,77 @@ describe('validatePageLayoutFilterValue', () => {
         code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
       }),
     ]);
+  });
+
+  describe('relation values', () => {
+    const ME_VALUE = JSON.stringify({
+      isCurrentWorkspaceMemberSelected: true,
+      selectedRecordIds: [],
+    });
+    const workspaceMemberObject = {
+      universalIdentifier: STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+    };
+    const companyObject = {
+      universalIdentifier: STANDARD_OBJECTS.company.universalIdentifier,
+    };
+
+    it.each([
+      { title: 'Me', value: ME_VALUE },
+      {
+        title: 'chosen records',
+        value: JSON.stringify({ selectedRecordIds: [v4()] }),
+      },
+    ])('accepts $title on workspace members', ({ value }) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'RELATION',
+          filterValue: { operand: ViewFilterOperand.IS_NOT, value },
+          targetFlatObjectMetadata: workspaceMemberObject,
+        }),
+      ).toEqual([]);
+    });
+
+    it.each([
+      {
+        title: 'an operand other than is or is not',
+        filterValue: { operand: ViewFilterOperand.CONTAINS, value: ME_VALUE },
+      },
+      {
+        title: 'a value that is not a record selection',
+        filterValue: { operand: ViewFilterOperand.IS, value: '["PROPOSAL"]' },
+      },
+      {
+        title: 'the current record',
+        filterValue: {
+          operand: ViewFilterOperand.IS,
+          value: JSON.stringify({
+            isCurrentRecordSelected: true,
+            selectedRecordIds: [],
+          }),
+        },
+      },
+      {
+        title: 'Me on another object',
+        filterValue: { operand: ViewFilterOperand.IS, value: ME_VALUE },
+        targetFlatObjectMetadata: companyObject,
+      },
+    ])('rejects $title', (args) => {
+      expect(
+        validatePageLayoutFilterValue({ type: 'RELATION', ...args }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
+
+    it('only shape-checks Me without the target object', () => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'RELATION',
+          filterValue: { operand: ViewFilterOperand.IS, value: ME_VALUE },
+        }),
+      ).toEqual([]);
+    });
   });
 });

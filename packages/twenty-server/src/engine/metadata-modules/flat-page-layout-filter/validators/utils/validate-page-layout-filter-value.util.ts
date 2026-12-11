@@ -1,4 +1,5 @@
 import { msg, t } from '@lingui/core/macro';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   FieldMetadataType,
   ViewFilterOperand,
@@ -8,12 +9,14 @@ import {
   getPageLayoutFilterOperands,
   instantFilterValueSchema,
   isDefined,
+  jsonRelationFilterValueSchema,
 } from 'twenty-shared/utils';
 
 import { type FlatFieldMetadataOptionMapsForOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
 import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { type PageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/page-layout-filter/types/page-layout-filter-default-value.type';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
+import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-metadata.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { getIncompatibleViewFilterOperandError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util';
 import { getInvalidViewFilterValueAndSelectOptionErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-and-select-option-errors.util';
@@ -22,6 +25,9 @@ import { getInvalidViewFilterValueError } from 'src/engine/workspace-manager/wor
 type FilterValueErrorsArgs = {
   filterValue: PageLayoutFilterDefaultValue;
   sourceFlatFieldMetadata: UniversalFlatFieldMetadata | undefined;
+  targetFlatObjectMetadata:
+    | Pick<UniversalFlatObjectMetadata, 'universalIdentifier'>
+    | undefined;
   flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMapsForOptions;
 };
 
@@ -65,24 +71,78 @@ const getSelectValueErrors = ({
   });
 };
 
+const getRelationValueErrors = ({
+  filterValue: { operand, value },
+  targetFlatObjectMetadata,
+}: Pick<
+  FilterValueErrorsArgs,
+  'filterValue' | 'targetFlatObjectMetadata'
+>): FilterValueError[] => {
+  const invalidValueError = getInvalidViewFilterValueError({
+    operand,
+    value,
+    fieldType: FieldMetadataType.RELATION,
+    subFieldName: undefined,
+    relationTargetFieldType: undefined,
+  });
+
+  if (isDefined(invalidValueError)) {
+    return [invalidValueError];
+  }
+
+  const relationValue = jsonRelationFilterValueSchema.safeParse(value).data;
+
+  // A dashboard has no current record to resolve.
+  if (relationValue?.isCurrentRecordSelected) {
+    return [
+      {
+        message: t`The current record cannot be selected on page layout filters.`,
+        userFriendlyMessage: msg`Choose records or Me`,
+      },
+    ];
+  }
+
+  if (
+    relationValue?.isCurrentWorkspaceMemberSelected &&
+    isDefined(targetFlatObjectMetadata) &&
+    targetFlatObjectMetadata.universalIdentifier !==
+      STANDARD_OBJECTS.workspaceMember.universalIdentifier
+  ) {
+    return [
+      {
+        message: t`Me can only be selected on relation filters targeting workspace members.`,
+        userFriendlyMessage: msg`Me is only available for workspace members`,
+      },
+    ];
+  }
+
+  return [];
+};
+
 const GET_VALUE_ERRORS_BY_FILTER_TYPE: Record<
   PageLayoutFilterType,
   (args: FilterValueErrorsArgs) => FilterValueError[]
 > = {
   DATE: getDateValueErrors,
   SELECT: getSelectValueErrors,
+  RELATION: getRelationValueErrors,
 };
 
-// Without a source field, select options are not checked: viewer values and unchanged defaults may hold stale ones.
+// Without its sources, a value is only shape-checked: viewer values and unchanged defaults may hold stale options or "Me".
 export const validatePageLayoutFilterValue = ({
   type,
   filterValue,
   sourceFlatFieldMetadata,
+  targetFlatObjectMetadata,
   flatFieldMetadataOptionMaps = { byUniversalIdentifier: {} },
 }: {
   type: PageLayoutFilterType;
   filterValue: PageLayoutFilterDefaultValue | null | undefined;
   sourceFlatFieldMetadata?: UniversalFlatFieldMetadata;
+  targetFlatObjectMetadata?: Pick<
+    UniversalFlatObjectMetadata,
+    'universalIdentifier'
+  >;
   flatFieldMetadataOptionMaps?: FlatFieldMetadataOptionMapsForOptions;
 }): FlatEntityValidationError[] => {
   if (!isDefined(filterValue)) {
@@ -107,6 +167,7 @@ export const validatePageLayoutFilterValue = ({
   return GET_VALUE_ERRORS_BY_FILTER_TYPE[type]({
     filterValue,
     sourceFlatFieldMetadata,
+    targetFlatObjectMetadata,
     flatFieldMetadataOptionMaps,
   }).map((error) => ({
     ...error,

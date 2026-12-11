@@ -4400,6 +4400,7 @@ type PageLayoutFilter {
   id: UUID!
   label: String!
   position: Float!
+  targetObjectMetadataId: UUID
   type: PageLayoutFilterType!
 }
 
@@ -4421,6 +4422,7 @@ input PageLayoutFilterDefaultValueInput {
 
 enum PageLayoutFilterType {
   DATE
+  RELATION
   SELECT
 }
 
@@ -6039,6 +6041,7 @@ input UpdatePageLayoutFilterInput {
   id: UUID!
   label: String!
   position: Float!
+  targetObjectMetadataId: UUID
   type: PageLayoutFilterType!
 }
 

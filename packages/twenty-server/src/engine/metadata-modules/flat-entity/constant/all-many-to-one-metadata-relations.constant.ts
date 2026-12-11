@@ -56,11 +56,9 @@ type ManyToOneRelationValue<
 
 type ManyToOneMetadataRelationsProperties = {
   [TSourceMetadataName in AllMetadataName]: {
-    [
-      TRelationProperty in ExtractEntityManyToOneEntityRelationProperties<
-        MetadataEntity<TSourceMetadataName>
-      >
-    ]: ManyToOneRelationValue<TSourceMetadataName, TRelationProperty>;
+    [TRelationProperty in ExtractEntityManyToOneEntityRelationProperties<
+      MetadataEntity<TSourceMetadataName>
+    >]: ManyToOneRelationValue<TSourceMetadataName, TRelationProperty>;
   };
 };
 
@@ -501,6 +499,13 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       inverseOneToManyProperty: null,
       isNullable: true,
       universalForeignKey: 'fieldMetadataUniversalIdentifier',
+    },
+    targetObjectMetadata: {
+      metadataName: 'objectMetadata',
+      foreignKey: 'targetObjectMetadataId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'targetObjectMetadataUniversalIdentifier',
     },
     application: null,
   },

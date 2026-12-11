@@ -88,13 +88,23 @@ export class PageLayoutFilterService {
       });
 
     return filters.map(
-      ({ id, type, label, position, icon, fieldMetadataId, defaultValue }) => ({
+      ({
         id,
         type,
         label,
         position,
         icon,
         fieldMetadataId,
+        targetObjectMetadataId,
+        defaultValue,
+      }) => ({
+        id,
+        type,
+        label,
+        position,
+        icon,
+        fieldMetadataId,
+        targetObjectMetadataId,
         defaultValue,
         bindings: (bindingsByFilterId[id] ?? []).map(
           ({ id, pageLayoutWidgetId, fieldMetadataId }) => ({
@@ -133,11 +143,19 @@ export class PageLayoutFilterService {
       });
     }
 
-    const { flatPageLayoutFilterMaps, flatFieldMetadataMaps } =
+    const {
+      flatPageLayoutFilterMaps,
+      flatFieldMetadataMaps,
+      flatObjectMetadataMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatPageLayoutFilterMaps', 'flatFieldMetadataMaps'],
+          flatMapsKeys: [
+            'flatPageLayoutFilterMaps',
+            'flatFieldMetadataMaps',
+            'flatObjectMetadataMaps',
+          ],
         },
       );
 
@@ -190,6 +208,24 @@ export class PageLayoutFilterService {
         });
       }
 
+      const targetObjectMetadataId =
+        filter.targetObjectMetadataId === undefined
+          ? (effectiveFilter?.targetObjectMetadataId ?? null)
+          : (filter.targetObjectMetadataId?.toLowerCase() ?? null);
+      const targetObject = isDefined(targetObjectMetadataId)
+        ? findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: targetObjectMetadataId,
+            flatEntityMaps: flatObjectMetadataMaps,
+          })
+        : undefined;
+
+      if (isDefined(targetObjectMetadataId) && !isDefined(targetObject)) {
+        throw new PageLayoutFilterException({
+          message: `Object ${targetObjectMetadataId} not found`,
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        });
+      }
+
       const defaultValue =
         filter.defaultValue === undefined
           ? (effectiveFilter?.defaultValue ?? null)
@@ -207,6 +243,9 @@ export class PageLayoutFilterService {
         fieldMetadataId,
         fieldMetadataUniversalIdentifier:
           sourceField?.universalIdentifier ?? null,
+        targetObjectMetadataId,
+        targetObjectMetadataUniversalIdentifier:
+          targetObject?.universalIdentifier ?? null,
         defaultValue: isDefined(defaultValue) ? { ...defaultValue } : null,
       };
     });
@@ -226,6 +265,7 @@ export class PageLayoutFilterService {
           'position',
           'icon',
           'fieldMetadataId',
+          'targetObjectMetadataId',
           'defaultValue',
         ],
         isEntityIncluded: (filter) => filter.isActive,

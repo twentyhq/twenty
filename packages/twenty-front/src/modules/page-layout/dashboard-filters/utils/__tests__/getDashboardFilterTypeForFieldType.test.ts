@@ -8,6 +8,7 @@ describe('getDashboardFilterTypeForFieldType', () => {
     [FieldMetadataType.DATE_TIME, PageLayoutFilterType.DATE],
     [FieldMetadataType.SELECT, PageLayoutFilterType.SELECT],
     [FieldMetadataType.MULTI_SELECT, PageLayoutFilterType.SELECT],
+    [FieldMetadataType.RELATION, undefined],
     [FieldMetadataType.TEXT, undefined],
   ])('maps a %s field to %s', (fieldType, filterType) => {
     expect(getDashboardFilterTypeForFieldType(fieldType)).toBe(filterType);

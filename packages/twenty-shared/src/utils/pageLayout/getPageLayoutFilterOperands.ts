@@ -2,13 +2,14 @@ import { type PageLayoutFilterType } from '@/types/PageLayoutFilterType';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { FILTER_OPERANDS_MAP } from '@/utils/filter/utils/filterOperandsMap';
 
-// Dashboards offer no relative dates, and a select's "No value" option covers empty.
+// Dashboards offer no relative dates, a select's "No value" option covers empty.
 const EXCLUDED_OPERANDS_BY_PAGE_LAYOUT_FILTER_TYPE: Record<
   PageLayoutFilterType,
   readonly ViewFilterOperand[]
 > = {
   DATE: [ViewFilterOperand.IS_RELATIVE],
   SELECT: [ViewFilterOperand.IS_EMPTY, ViewFilterOperand.IS_NOT_EMPTY],
+  RELATION: [ViewFilterOperand.IS_EMPTY, ViewFilterOperand.IS_NOT_EMPTY],
 };
 
 export const getPageLayoutFilterOperands = (
