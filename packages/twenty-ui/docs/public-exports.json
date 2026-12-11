@@ -1,6 +1,12 @@
 {
   ".": {
-    "reExports": ["components", "icon", "primitives", "theme", "utilities"],
+    "reExports": [
+      "components",
+      "icon",
+      "primitives",
+      "theme",
+      "utilities"
+    ],
     "values": {},
     "types": {}
   },
@@ -453,6 +459,7 @@
       "IconDecimal": "icon/components/TablerIcons",
       "IconDeviceDesktop": "icon/components/TablerIcons",
       "IconDeviceFloppy": "icon/components/TablerIcons",
+      "IconDeviceMobile": "icon/components/TablerIcons",
       "IconDoorEnter": "icon/components/TablerIcons",
       "IconDotsVertical": "icon/components/TablerIcons",
       "IconDownload": "icon/components/TablerIcons",

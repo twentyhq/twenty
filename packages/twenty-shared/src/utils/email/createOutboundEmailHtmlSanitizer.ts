@@ -77,6 +77,23 @@ const findDoctypeEnd = ({
   return undefined;
 };
 
+const startsWithTagToken = ({
+  html,
+  start,
+  token,
+}: {
+  html: string;
+  start: number;
+  token: string;
+}): boolean => {
+  const tokenEnd = start + token.length;
+
+  return (
+    html.slice(start, tokenEnd).toLowerCase() === token &&
+    (html[tokenEnd] === '>' || isWhitespace(html[tokenEnd]))
+  );
+};
+
 const isHtmlDoctype = (doctype: string): boolean => {
   let cursor = '<!doctype'.length;
 
@@ -88,11 +105,7 @@ const isHtmlDoctype = (doctype: string): boolean => {
     cursor += 1;
   }
 
-  return (
-    doctype.slice(cursor, cursor + 'html'.length).toLowerCase() === 'html' &&
-    (doctype[cursor + 'html'.length] === '>' ||
-      isWhitespace(doctype[cursor + 'html'.length]))
-  );
+  return startsWithTagToken({ html: doctype, start: cursor, token: 'html' });
 };
 
 const inspectHtmlDocumentPreamble = (html: string): HtmlDocumentPreamble => {
@@ -116,13 +129,7 @@ const inspectHtmlDocumentPreamble = (html: string): HtmlDocumentPreamble => {
     cursor = commentEnd + 3;
   }
 
-  const normalizedStart = html.slice(cursor, cursor + 10).toLowerCase();
-
-  const startsWithDoctype =
-    normalizedStart.startsWith('<!doctype') &&
-    (html[cursor + 9] === '>' || isWhitespace(html[cursor + 9]));
-
-  if (startsWithDoctype) {
+  if (startsWithTagToken({ html, start: cursor, token: '<!doctype' })) {
     const doctypeEnd = findDoctypeEnd({ html, start: cursor });
     const doctype = isDefined(doctypeEnd)
       ? html.slice(cursor, doctypeEnd + 1)
@@ -135,9 +142,11 @@ const inspectHtmlDocumentPreamble = (html: string): HtmlDocumentPreamble => {
   }
 
   return {
-    isWholeDocument:
-      normalizedStart.startsWith('<html') &&
-      (html[cursor + 5] === '>' || isWhitespace(html[cursor + 5])),
+    isWholeDocument: startsWithTagToken({
+      html,
+      start: cursor,
+      token: '<html',
+    }),
   };
 };
 
