@@ -141,4 +141,22 @@ describe('Logic functions on the Lambda driver are refused by the egress proxy',
     },
     TEST_TIMEOUT_MS,
   );
+
+  it(
+    'reports the refusal of an uncaught fetch in the run error',
+    async () => {
+      await lambdaEgressProxy.setDeclaredHosts(['twenty.com']);
+
+      const { result } = await lambdaEgressProxy.runOutboundRequests([
+        { url: 'https://example.com/', client: 'uncaught-fetch' },
+      ]);
+
+      expect(result.status).toBe(LogicFunctionExecutionStatus.ERROR);
+      expect({
+        errorType: result.error?.errorType,
+        errorMessage: result.error?.errorMessage,
+      }).toMatchSnapshot();
+    },
+    TEST_TIMEOUT_MS,
+  );
 });

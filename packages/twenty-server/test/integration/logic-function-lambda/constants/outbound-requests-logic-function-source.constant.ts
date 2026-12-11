@@ -3,7 +3,12 @@ import https from 'https';
 
 type OutboundRequest = {
   url: string;
-  client: 'fetch' | 'default-agent' | 'self-made-agent' | 'kept-alive-agent';
+  client:
+    | 'fetch'
+    | 'uncaught-fetch'
+    | 'default-agent'
+    | 'self-made-agent'
+    | 'kept-alive-agent';
 };
 
 let keptAliveAgent: https.Agent | undefined;
@@ -27,10 +32,10 @@ const getThroughAgent = (url: string, agent?: http.Agent): Promise<string> =>
   });
 
 const send = ({ url, client }: OutboundRequest): Promise<string> => {
-  if (client === 'fetch') {
+  if (client === 'fetch' || client === 'uncaught-fetch') {
     return fetch(url, { redirect: 'manual' }).then(
       (response) => \`status \${response.status}\`,
-      describeError,
+      client === 'fetch' ? describeError : undefined,
     );
   }
 
