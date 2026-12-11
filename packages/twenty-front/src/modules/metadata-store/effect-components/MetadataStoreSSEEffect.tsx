@@ -34,19 +34,12 @@ export const MetadataStoreSSEEffect = () => {
     useUpdateMetadataStoreDraft();
   const { invalidateMetadataStore } = useInvalidateMetadataStore();
 
-  // A later event of the same burst can still complete the draft. If none did,
-  // the stream missed a change and only a reload can bring it back.
-  const reloadMetadataIfDraftStillInconsistent = useDebouncedCallback(() => {
+  const reloadMetadataStoreIfStillInconsistent = useDebouncedCallback(() => {
     if (isMetadataStoreDraftConsistent(store)) {
       return;
     }
 
-    invalidateMetadataStore([
-      'objectMetadataItems',
-      'fieldMetadataItems',
-      'indexMetadataItems',
-      'views',
-    ]);
+    invalidateMetadataStore();
   }, SSE_RESYNC_DEBOUNCE_TIME_IN_MS);
 
   useListenToMetadataOperationBrowserEvent({
@@ -114,7 +107,7 @@ export const MetadataStoreSSEEffect = () => {
       }
 
       if (!isDraftConsistent) {
-        reloadMetadataIfDraftStillInconsistent();
+        reloadMetadataStoreIfStillInconsistent();
       }
     },
   });

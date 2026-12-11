@@ -3,7 +3,8 @@ import { type Client } from 'graphql-sse';
 import { createStore, Provider } from 'jotai';
 import { createElement, type ReactNode } from 'react';
 
-import { metadataLoadedVersionState } from '@/metadata-store/states/metadataLoadedVersionState';
+import { SSE_CLIENT_CONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseClientConnectedEventName';
+import { SSE_CLIENT_RECONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseClientReconnectedEventName';
 import { useTriggerEventStreamCreation } from '@/sse-db-event/hooks/useTriggerEventStreamCreation';
 import { useTriggerEventStreamDestroy } from '@/sse-db-event/hooks/useTriggerEventStreamDestroy';
 import { activeQueryListenersState } from '@/sse-db-event/states/activeQueryListenersState';
@@ -58,6 +59,23 @@ const buildSseClientCompletingAfterDispose = () => {
 
   return { sseClient, completeSubscriptionCallbacks, sendEmptyEventCallbacks };
 };
+
+const browserEventListenerCleanups: (() => void)[] = [];
+
+const listenToBrowserEvent = (eventName: string) => {
+  const listener = jest.fn();
+
+  window.addEventListener(eventName, listener);
+  browserEventListenerCleanups.push(() =>
+    window.removeEventListener(eventName, listener),
+  );
+
+  return listener;
+};
+
+afterEach(() => {
+  browserEventListenerCleanups.splice(0).forEach((cleanup) => cleanup());
+});
 
 const setup = () => {
   const store = createStore();
@@ -132,25 +150,38 @@ describe('useTriggerEventStreamCreation', () => {
     expect(store.get(activeQueryListenersState.atom)).toEqual([]);
   });
 
-  it('should resync metadata once the first stream starts receiving events', () => {
-    const { store, sendEmptyEventCallbacks, result } = setup();
+  it('should announce a connection once the first stream starts receiving events', () => {
+    const { sendEmptyEventCallbacks, result } = setup();
+    const connectedListener = listenToBrowserEvent(
+      SSE_CLIENT_CONNECTED_EVENT_NAME,
+    );
+    const reconnectedListener = listenToBrowserEvent(
+      SSE_CLIENT_RECONNECTED_EVENT_NAME,
+    );
 
     act(() => {
       result.current.triggerEventStreamCreation();
     });
 
-    expect(store.get(metadataLoadedVersionState.atom)).toBe(0);
+    expect(connectedListener).not.toHaveBeenCalled();
 
     act(() => {
       sendEmptyEventCallbacks[0]();
       sendEmptyEventCallbacks[0]();
     });
 
-    expect(store.get(metadataLoadedVersionState.atom)).toBe(1);
+    expect(connectedListener).toHaveBeenCalledTimes(1);
+    expect(reconnectedListener).not.toHaveBeenCalled();
   });
 
-  it('should leave the metadata resync of a recreated stream to the reconnect event', () => {
+  it('should announce a reconnection when a recreated stream starts receiving events', () => {
     const { store, sendEmptyEventCallbacks, result } = setup();
+    const connectedListener = listenToBrowserEvent(
+      SSE_CLIENT_CONNECTED_EVENT_NAME,
+    );
+    const reconnectedListener = listenToBrowserEvent(
+      SSE_CLIENT_RECONNECTED_EVENT_NAME,
+    );
 
     store.set(lastSseEventReceivedTimestampState.atom, Date.now());
 
@@ -162,7 +193,8 @@ describe('useTriggerEventStreamCreation', () => {
       sendEmptyEventCallbacks[0]();
     });
 
-    expect(store.get(metadataLoadedVersionState.atom)).toBe(0);
+    expect(reconnectedListener).toHaveBeenCalledTimes(1);
+    expect(connectedListener).not.toHaveBeenCalled();
   });
 
   it('should request a destroy when the current stream completes', () => {

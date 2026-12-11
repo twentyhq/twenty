@@ -1,6 +1,7 @@
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowserEvent';
 import { useResyncMetadataStore } from '@/metadata-store/hooks/useResyncMetadataStore';
+import { SSE_CLIENT_CONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseClientConnectedEventName';
 import { SSE_CLIENT_RECONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseClientReconnectedEventName';
 import { SSE_RESYNC_DEBOUNCE_TIME_IN_MS } from '@/sse-db-event/constants/SseResyncDebounceTimeInMs';
 import { useHandleSseClientConnectionRetry } from '@/sse-db-event/hooks/useHandleSseClientConnectionRetry';
@@ -28,6 +29,11 @@ export const SSEClientEffect = () => {
     SSE_RESYNC_DEBOUNCE_TIME_IN_MS,
     { leading: false },
   );
+
+  useListenToBrowserEvent({
+    eventName: SSE_CLIENT_CONNECTED_EVENT_NAME,
+    onBrowserEvent: debouncedResyncMetadataStore,
+  });
 
   useListenToBrowserEvent({
     eventName: SSE_CLIENT_RECONNECTED_EVENT_NAME,
