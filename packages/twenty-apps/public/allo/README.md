@@ -6,6 +6,7 @@
 
 - **Every finished call logged** as a Call, with its direction, status and timing
 - **Both sides matched**: the other person by phone number, your teammate by email
+- **New contacts added**: a caller with no number in Twenty is matched by name to a person without a phone, or added as a new person when you called them
 - **No duplicates**: a call sent twice updates the same Call, and deleted calls stay deleted
 
 ## Connect Allo

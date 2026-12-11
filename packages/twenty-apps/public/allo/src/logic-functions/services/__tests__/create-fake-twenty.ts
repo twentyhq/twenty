@@ -12,6 +12,8 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCall: 'calls',
   updateCall: 'calls',
   createCallParticipants: 'callParticipants',
+  createPerson: 'people',
+  updatePeople: 'people',
 };
 
 const isFakeRecord = (value: unknown): value is FakeRecord =>
@@ -59,6 +61,11 @@ const matchesCondition = ({
   isJsonRecord(condition) &&
   Object.entries(condition).every(([key, operand]) => {
     switch (key) {
+      case 'and':
+        return (
+          isArray(operand) &&
+          operand.every((part) => matchesCondition({ value, condition: part }))
+        );
       case 'or':
         return (
           isArray(operand) &&
@@ -183,24 +190,41 @@ export const createFakeTwenty = () => {
   }: {
     mutationName: string;
     parameters: JsonRecord;
-  }) => {
+  }): FakeRecord | FakeRecord[] => {
     const collection = getCollection(
       COLLECTION_BY_MUTATION[mutationName] ?? mutationName,
     );
 
-    if (mutationName.startsWith('update') && isString(parameters.id)) {
+    if (mutationName.startsWith('update')) {
+      const { data } = parameters;
+
+      if (!isJsonRecord(data)) {
+        throw new Error(`Cannot ${mutationName} without data`);
+      }
+
+      const updateRecord = (record: FakeRecord): FakeRecord => {
+        const updatedRecord = { ...record, ...data };
+
+        collection.set(record.id, updatedRecord);
+
+        return updatedRecord;
+      };
+
+      if (!isString(parameters.id)) {
+        return [...collection.values()]
+          .filter((record) =>
+            matchesFilter({ record, filter: parameters.filter }),
+          )
+          .map(updateRecord);
+      }
+
       const existingRecord = collection.get(parameters.id);
 
-      if (!isDefined(existingRecord) || !isJsonRecord(parameters.data)) {
+      if (!isDefined(existingRecord)) {
         throw new Error(`Cannot ${mutationName} record ${parameters.id}`);
       }
 
-      collection.set(parameters.id, {
-        ...existingRecord,
-        ...parameters.data,
-      });
-
-      return;
+      return updateRecord(existingRecord);
     }
 
     const candidates = isArray(parameters.data)
@@ -213,29 +237,38 @@ export const createFakeTwenty = () => {
     }
 
     if (records.some((record) => collection.has(record.id))) {
-      throw new Error('duplicate key value violates unique constraint');
+      throw new Error(
+        `duplicate key value violates unique constraint "${mutationName.replace(/^create/, '').toLowerCase()}_pkey"`,
+      );
     }
 
     records.forEach((record) => collection.set(record.id, record));
+
+    return isArray(parameters.data) ? records : records[0];
   };
 
   const mutation = async (request: JsonRecord) => {
     failIfBrokenOrThrow();
-    Object.entries(request).forEach(([mutationName, selection]) => {
-      const run = beforeMutation.get(mutationName);
 
-      beforeMutation.delete(mutationName);
-      run?.();
-      writeRecordsOrThrow({
-        mutationName,
-        parameters:
-          isJsonRecord(selection) && isJsonRecord(selection.__args)
-            ? selection.__args
-            : {},
-      });
-    });
+    return Object.fromEntries(
+      Object.entries(request).map(([mutationName, selection]) => {
+        const run = beforeMutation.get(mutationName);
 
-    return {};
+        beforeMutation.delete(mutationName);
+        run?.();
+
+        return [
+          mutationName,
+          writeRecordsOrThrow({
+            mutationName,
+            parameters:
+              isJsonRecord(selection) && isJsonRecord(selection.__args)
+                ? selection.__args
+                : {},
+          }),
+        ];
+      }),
+    );
   };
 
   return {
