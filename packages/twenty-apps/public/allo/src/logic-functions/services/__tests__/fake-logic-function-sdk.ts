@@ -81,10 +81,12 @@ export const fakeLogicFunctionSdk = {
 
         values.set(key, value);
       },
-      delete: async (key: string) => {
+      delete: async (key: string, options?: { scope?: string }) => {
         failIfBrokenOrThrow({ operation: 'delete', key });
 
-        return values.delete(key);
+        return options?.scope === 'SERVER'
+          ? serverClaims.delete(key)
+          : values.delete(key);
       },
     },
     getConnection: async (id: string) => {

@@ -21,7 +21,7 @@ Self-hosted? Serve Twenty over HTTPS, then claim the Allo app and install it on 
 - Recordings, transcripts and AI summaries
 - Tags and summary edits made in Allo after the call
 - Telling you in Twenty when Allo stops sending calls
-- Removing the Allo webhook when a connection is removed or the app is uninstalled
+- Removing the Allo webhooks when the app is uninstalled
 
 ## Development
 
