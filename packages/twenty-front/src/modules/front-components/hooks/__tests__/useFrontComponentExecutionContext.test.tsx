@@ -1576,17 +1576,16 @@ describe('useFrontComponentExecutionContext', () => {
 
   describe('toolCallRequestPager', () => {
     const buildToolCallRequestPager = () => ({
-      'aria-label': 'Requests',
       index: 0,
       count: 3,
       onIndexChange: jest.fn(),
       positionText: '1/3',
       previousLabel: 'Previous request',
       nextLabel: 'Next request',
-      tooltip: 'Nothing runs until every request is answered',
+      disabled: true,
     });
 
-    it('sends only the position of the pager to the component', () => {
+    it('sends the pager to the component without its handler', () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
         toolCallBinding: {
@@ -1598,6 +1597,9 @@ describe('useFrontComponentExecutionContext', () => {
       expect(result.current.executionContext.toolCallRequestPager).toEqual({
         index: 0,
         count: 3,
+        positionText: '1/3',
+        previousLabel: 'Previous request',
+        nextLabel: 'Next request',
       });
     });
 

@@ -8,6 +8,7 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './ApprovalCard.module.scss';
 import { ApprovalCardPagerContext } from './internal/ApprovalCardPagerContext';
+import { useFrontComponentToolCallRequestPager } from './internal/useFrontComponentToolCallRequestPager';
 import { type ApprovalCardProps } from './types/ApprovalCardProps';
 
 export const ApprovalCard = ({
@@ -20,7 +21,13 @@ export const ApprovalCard = ({
   children,
   ...props
 }: ApprovalCardProps) => {
-  const pager = useContext(ApprovalCardPagerContext);
+  const providedPager = useContext(ApprovalCardPagerContext);
+  const frontComponentToolCallRequestPager =
+    useFrontComponentToolCallRequestPager();
+  const pager =
+    providedPager === undefined
+      ? frontComponentToolCallRequestPager
+      : providedPager;
   const hasHeader = isRenderableSlot(title) || isRenderableSlot(icon);
   const hasContent = isRenderableSlot(children);
   const hasFooter =

@@ -104,7 +104,13 @@ export const ToolCallApprovalAmongRequests: Story = {
         status: 'approval-requested',
         input: { bookingId: 'booking-1', decision: 'APPROVE' },
       },
-      toolCallRequestPager: { index: 1, count: 3 },
+      toolCallRequestPager: {
+        index: 1,
+        count: 3,
+        positionText: '2/3',
+        previousLabel: 'Previous request',
+        nextLabel: 'Next request',
+      },
     },
   },
 };

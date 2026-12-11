@@ -501,6 +501,9 @@ export const useFrontComponentExecutionContext = ({
       ? {
           index: toolCallRequestPager.index,
           count: toolCallRequestPager.count,
+          positionText: toolCallRequestPager.positionText,
+          previousLabel: toolCallRequestPager.previousLabel,
+          nextLabel: toolCallRequestPager.nextLabel,
         }
       : undefined,
     colorScheme,

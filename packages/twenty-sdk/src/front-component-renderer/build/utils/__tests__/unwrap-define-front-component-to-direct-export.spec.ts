@@ -2,9 +2,6 @@ import { transformSync } from 'esbuild';
 import { vi } from 'vitest';
 
 import { unwrapDefineFrontComponentToDirectExport } from '@/front-component-renderer/build/utils/unwrap-define-front-component-to-direct-export';
-import { FRONT_COMPONENT_CONTEXT_KEY } from '@/sdk/front-component/constants/front-component-context-key';
-import { FRONT_COMPONENT_LISTENERS_KEY } from '@/sdk/front-component/constants/front-component-listeners-key';
-import { frontComponentHostCommunicationApi } from '@/sdk/front-component/globals/frontComponentHostCommunicationApi';
 
 const INLINE_EXPRESSION_COMPONENT_SOURCE = `import { defineFrontComponent } from 'twenty-sdk/define';
 
@@ -53,39 +50,24 @@ export default defineSettingsFrontComponent({
 });
 `;
 
-const APPROVAL_CARD_PAGER_PROVIDER = 'approval-card-pager-provider';
-
 type RenderedElement = {
-  component: (props: object) => RenderedElement;
+  component: (props: object) => unknown;
   props: object;
-};
-
-type ProvidedPager = {
-  onIndexChange: (index: number) => void;
 };
 
 const loadRenderer = ({
   render,
   useEffect = () => {},
   onCreateRoot = () => {},
-  onProvidePager = () => {},
-  shouldProvideApprovalCardPager = false,
-  approvalCardPagerModule = {},
 }: {
   render: (element: RenderedElement) => void;
   useEffect?: (effect: () => void) => void;
   onCreateRoot?: (options: { onUncaughtError: (error: Error) => void }) => void;
-  onProvidePager?: (pager: ProvidedPager | null) => void;
-  shouldProvideApprovalCardPager?: boolean;
-  approvalCardPagerModule?: object;
 }) => {
-  const source = unwrapDefineFrontComponentToDirectExport(
-    `
+  const source = unwrapDefineFrontComponentToDirectExport(`
     import { defineFrontComponent } from 'twenty-sdk/define';
     export default defineFrontComponent({ component: () => null });
-  `,
-    { shouldProvideApprovalCardPager },
-  );
+  `);
   const { code } = transformSync(source, { format: 'cjs' });
   const bundleModule: {
     exports: {
@@ -94,18 +76,7 @@ const loadRenderer = ({
   } = { exports: {} };
   const requireModule = (specifier: string) => {
     if (specifier === 'react') {
-      return {
-        useEffect,
-        useMemo: (factory: () => unknown) => factory(),
-        useSyncExternalStore: (
-          subscribe: (onStoreChange: () => void) => () => void,
-          getSnapshot: () => unknown,
-        ) => {
-          subscribe(() => {});
-
-          return getSnapshot();
-        },
-      };
+      return { useEffect };
     }
     if (specifier === 'react-dom/client') {
       return {
@@ -120,17 +91,8 @@ const loadRenderer = ({
     }
     if (specifier === 'react/jsx-runtime') {
       return {
-        jsx: (component: unknown, props: { pager?: ProvidedPager | null }) => {
-          if (component === APPROVAL_CARD_PAGER_PROVIDER) {
-            onProvidePager(props.pager ?? null);
-          }
-
-          return { component, props };
-        },
+        jsx: (component: unknown, props: unknown) => ({ component, props }),
       };
-    }
-    if (specifier === 'twenty-ui/components/feedback') {
-      return approvalCardPagerModule;
     }
     throw new Error(`Unexpected import: ${specifier}`);
   };
@@ -151,7 +113,6 @@ const loadRenderer = ({
 describe('unwrapDefineFrontComponentToDirectExport', () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    vi.unstubAllGlobals();
     vi.useRealTimers();
   });
 
@@ -239,98 +200,6 @@ export const createSummarizeRecordEffect = () => () => null;
     await result;
     expect(onReady).toHaveBeenCalledTimes(1);
     expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it('imports the approval card pager provider only when asked to', () => {
-    expect(
-      unwrapDefineFrontComponentToDirectExport(IDENTIFIER_COMPONENT_SOURCE),
-    ).not.toContain('twenty-ui/components/feedback');
-    expect(
-      unwrapDefineFrontComponentToDirectExport(IDENTIFIER_COMPONENT_SOURCE, {
-        shouldProvideApprovalCardPager: true,
-      }),
-    ).toContain("from 'twenty-ui/components/feedback'");
-  });
-
-  it('provides the tool call request pager to the approval card of the component', async () => {
-    vi.useFakeTimers();
-    const changeToolCallRequestIndex = vi.fn();
-    const toolCallRequestPager = { index: 1, count: 3 };
-    const executionContextListeners = new Set<() => void>();
-
-    vi.stubGlobal(FRONT_COMPONENT_LISTENERS_KEY, executionContextListeners);
-    vi.stubGlobal(FRONT_COMPONENT_CONTEXT_KEY, {
-      toolCallRequestPager: {
-        ...toolCallRequestPager,
-        fieldOfALaterHost: 'ignored',
-      },
-    });
-    frontComponentHostCommunicationApi.changeToolCallRequestIndex =
-      changeToolCallRequestIndex;
-
-    const providedPagers: (ProvidedPager | null)[] = [];
-    const renderer = loadRenderer({
-      render: (element) => {
-        const pagerProvider = element.component(element.props);
-
-        pagerProvider.component(pagerProvider.props);
-      },
-      onProvidePager: (pager) => providedPagers.push(pager),
-      shouldProvideApprovalCardPager: true,
-      approvalCardPagerModule: {
-        ApprovalCardPagerProvider: APPROVAL_CARD_PAGER_PROVIDER,
-      },
-    });
-
-    void renderer.default({}).catch(() => {});
-
-    expect(executionContextListeners.size).toBe(1);
-    expect(providedPagers).toEqual([
-      {
-        ...toolCallRequestPager,
-        onIndexChange: expect.any(Function),
-        positionText: '2/3',
-        previousLabel: 'Previous request',
-        nextLabel: 'Next request',
-      },
-    ]);
-    expect(providedPagers[0]).not.toHaveProperty('fieldOfALaterHost');
-
-    providedPagers[0]?.onIndexChange(2);
-
-    expect(changeToolCallRequestIndex.mock.calls).toEqual([[2]]);
-
-    frontComponentHostCommunicationApi.changeToolCallRequestIndex = undefined;
-    await vi.runOnlyPendingTimersAsync();
-  });
-
-  it('renders the component alone when the app twenty-ui has no approval card pager provider', async () => {
-    vi.useFakeTimers();
-    vi.stubGlobal(FRONT_COMPONENT_LISTENERS_KEY, new Set());
-    vi.stubGlobal(FRONT_COMPONENT_CONTEXT_KEY, {
-      toolCallRequestPager: { index: 0, count: 2 },
-    });
-
-    const renderedChildren: unknown[] = [];
-    const onProvidePager = vi.fn();
-    const renderer = loadRenderer({
-      render: (element) => {
-        const pagerProvider = element.component(element.props);
-
-        renderedChildren.push(pagerProvider.component(pagerProvider.props));
-      },
-      onProvidePager,
-      shouldProvideApprovalCardPager: true,
-    });
-
-    void renderer.default({}).catch(() => {});
-
-    expect(onProvidePager).not.toHaveBeenCalled();
-    expect(renderedChildren).toEqual([
-      { component: expect.any(Function), props: {} },
-    ]);
-
-    await vi.runOnlyPendingTimersAsync();
   });
 
   it('rejects the initial render when mounting fails', async () => {
