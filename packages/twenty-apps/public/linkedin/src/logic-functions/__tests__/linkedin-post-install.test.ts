@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
   listMessageChannels: vi.fn(),
   updateMessageChannel: vi.fn(),
-  enqueueLinkedinBackfillPersonFilesJob: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -25,14 +24,6 @@ vi.mock('twenty-sdk/logic-function', () => ({
   listMessageChannels: mocks.listMessageChannels,
   updateMessageChannel: mocks.updateMessageChannel,
 }));
-
-vi.mock(
-  'src/logic-functions/utils/enqueue-linkedin-backfill-person-files-job.util',
-  () => ({
-    enqueueLinkedinBackfillPersonFilesJob:
-      mocks.enqueueLinkedinBackfillPersonFilesJob,
-  }),
-);
 
 const { linkedinPostInstallHandler } =
   await import('src/logic-functions/linkedin-post-install');
@@ -70,7 +61,6 @@ describe('linkedinPostInstallHandler', () => {
     ).resolves.toEqual({
       boundChannelCount: 1,
       keptOnAllChatsConnectionCount: 0,
-      hasStartedPersonFilesBackfill: false,
     });
     expect(mocks.listMessageChannels).toHaveBeenCalledExactlyOnceWith();
     expect(mocks.updateMessageChannel).toHaveBeenCalledExactlyOnceWith({
@@ -90,7 +80,6 @@ describe('linkedinPostInstallHandler', () => {
     ).resolves.toEqual({
       boundChannelCount: 0,
       keptOnAllChatsConnectionCount: 2,
-      hasStartedPersonFilesBackfill: true,
     });
 
     expect(mocks.kvStore.get('linkedin-settings:never-saved')).toEqual({
@@ -107,38 +96,19 @@ describe('linkedinPostInstallHandler', () => {
 
   it.each([
     ['a fresh install', undefined],
-    ['an upgrade from a version that already had files on People', '1.7.0'],
-  ])('changes nothing on %s', async (_label, previousVersion) => {
-    await expect(
-      linkedinPostInstallHandler({ previousVersion, newVersion: '1.8.0' }),
-    ).resolves.toEqual({
-      boundChannelCount: 0,
-      keptOnAllChatsConnectionCount: 0,
-      hasStartedPersonFilesBackfill: false,
-    });
+    ['an upgrade from a version that already had the default', '1.2.0'],
+  ])(
+    'keeps import policies unchanged on %s',
+    async (_label, previousVersion) => {
+      await expect(
+        linkedinPostInstallHandler({ previousVersion, newVersion: '1.3.0' }),
+      ).resolves.toEqual({
+        boundChannelCount: 0,
+        keptOnAllChatsConnectionCount: 0,
+      });
 
-    expect(mocks.listConnections).not.toHaveBeenCalled();
-    expect(mocks.kvStore.has('linkedin-settings:never-saved')).toBe(false);
-    expect(mocks.enqueueLinkedinBackfillPersonFilesJob).not.toHaveBeenCalled();
-  });
-
-  it('starts the person files backfill on an upgrade from a version without it', async () => {
-    await expect(
-      linkedinPostInstallHandler({
-        previousVersion: '1.6.1',
-        newVersion: '1.7.0',
-      }),
-    ).resolves.toEqual({
-      boundChannelCount: 0,
-      keptOnAllChatsConnectionCount: 0,
-      hasStartedPersonFilesBackfill: true,
-    });
-
-    expect(
-      mocks.enqueueLinkedinBackfillPersonFilesJob,
-    ).toHaveBeenCalledExactlyOnceWith({
-      importedBefore: expect.any(String),
-      pageIndex: 0,
-    });
-  });
+      expect(mocks.listConnections).not.toHaveBeenCalled();
+      expect(mocks.kvStore.has('linkedin-settings:never-saved')).toBe(false);
+    },
+  );
 });
