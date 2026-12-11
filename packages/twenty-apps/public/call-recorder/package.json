@@ -38,7 +38,7 @@
     "react-dom": "^19.0.0",
     "twenty-client-sdk": "2.67.0",
     "twenty-sdk": "2.67.0",
-    "twenty-ui": "^2.67.0",
+    "twenty-ui": "2.67.0",
     "typescript": "^5.9.3",
     "use-debounce": "^10.0.0",
     "vite-tsconfig-paths": "^4.2.1",
