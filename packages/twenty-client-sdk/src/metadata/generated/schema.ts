@@ -3195,6 +3195,7 @@ export interface PageLayout {
 export interface PageLayoutFilter {
     bindings: PageLayoutFilterBinding[]
     defaultValue?: PageLayoutFilterDefaultValue
+    fieldMetadataId?: Scalars['UUID']
     icon?: Scalars['String']
     id: Scalars['UUID']
     label: Scalars['String']
@@ -3216,7 +3217,7 @@ export interface PageLayoutFilterDefaultValue {
     __typename: 'PageLayoutFilterDefaultValue'
 }
 
-export type PageLayoutFilterType = 'DATE'
+export type PageLayoutFilterType = 'DATE' | 'SELECT'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -8425,6 +8426,7 @@ export interface PageLayoutGenqlSelection{
 export interface PageLayoutFilterGenqlSelection{
     bindings?: PageLayoutFilterBindingGenqlSelection
     defaultValue?: PageLayoutFilterDefaultValueGenqlSelection
+    fieldMetadataId?: boolean | number
     icon?: boolean | number
     id?: boolean | number
     label?: boolean | number
@@ -9685,7 +9687,7 @@ id: Scalars['UUID'],update: UpdateObjectPayload}
 
 export interface UpdatePageLayoutFilterBindingInput {fieldMetadataId: Scalars['UUID'],pageLayoutWidgetId: Scalars['UUID']}
 
-export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
+export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),fieldMetadataId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
 
 export interface UpdatePageLayoutInput {name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
@@ -14489,7 +14491,8 @@ export const enumOpenRecordIn = {
 }
 
 export const enumPageLayoutFilterType = {
-   DATE: 'DATE' as const
+   DATE: 'DATE' as const,
+   SELECT: 'SELECT' as const
 }
 
 export const enumPageLayoutTabLayoutMode = {

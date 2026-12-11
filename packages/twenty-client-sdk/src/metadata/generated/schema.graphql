@@ -4395,6 +4395,7 @@ type PageLayout {
 type PageLayoutFilter {
   bindings: [PageLayoutFilterBinding!]!
   defaultValue: PageLayoutFilterDefaultValue
+  fieldMetadataId: UUID
   icon: String
   id: UUID!
   label: String!
@@ -4420,6 +4421,7 @@ input PageLayoutFilterDefaultValueInput {
 
 enum PageLayoutFilterType {
   DATE
+  SELECT
 }
 
 type PageLayoutTab {
@@ -6032,6 +6034,7 @@ input UpdatePageLayoutFilterBindingInput {
 input UpdatePageLayoutFilterInput {
   bindings: [UpdatePageLayoutFilterBindingInput!]
   defaultValue: PageLayoutFilterDefaultValueInput
+  fieldMetadataId: UUID
   icon: String
   id: UUID!
   label: String!
