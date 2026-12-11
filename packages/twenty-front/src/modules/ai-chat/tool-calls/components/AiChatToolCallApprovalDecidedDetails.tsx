@@ -49,6 +49,7 @@ const StyledSummary = styled.div`
   color: ${themeCssVariables.font.color.secondary};
   font-weight: ${themeCssVariables.font.weight.regular};
   line-height: ${themeCssVariables.text.lineHeight.md};
+  white-space: normal;
 `;
 
 type AiChatToolCallApprovalDecidedDetailsProps = {
