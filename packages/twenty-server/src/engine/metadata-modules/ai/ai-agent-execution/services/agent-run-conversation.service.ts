@@ -6,6 +6,7 @@ import {
   type ExtendedFileUIPart,
   type ExtendedUIMessagePart,
 } from 'twenty-shared/ai';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ActorMetadata } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In } from 'typeorm';
@@ -27,6 +28,9 @@ import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-histor
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
+import { isCreatedPrivateByDefault } from 'src/engine/permissions/private-record/utils/is-created-private-by-default.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
 export class AgentRunConversationService {
@@ -38,6 +42,7 @@ export class AgentRunConversationService {
     private readonly turnStreamService: AgentTurnStreamService,
     private readonly waitingRunService: AgentChatWaitingRunService,
     private readonly agentRunJobScopeService: AgentRunJobScopeService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   async runClaimed<TResult>({
@@ -130,16 +135,21 @@ export class AgentRunConversationService {
         return false;
       }
     } else {
-      await this.conversationWriterService.runInTransaction({
-        workspaceId,
-        threadId,
-        work: (scope) =>
-          scope.upsert({
-            name: 'agentChatThread',
-            values: { id: threadId, title },
-            conflictPaths: ['id'],
-          }),
+      const { featureFlagsMap } =
+        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'featureFlagsMap',
+        ]);
+      const isPrivate = isCreatedPrivateByDefault({
+        flatObjectMetadata: STANDARD_OBJECTS.agentChatThread,
+        featureFlagsMap,
       });
+
+      await this.threadRepository.query(workspaceId, ({ manager, table }) =>
+        manager.query(
+          `INSERT INTO ${table('agentChatThread')} (id, title, "${IS_PRIVATE_COLUMN_NAME}") VALUES ($1, $2, $3) ON CONFLICT (id) DO NOTHING`,
+          [threadId, title, isPrivate],
+        ),
+      );
     }
 
     return this.streamRecoveryService.tryClaimStream({

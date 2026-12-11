@@ -243,10 +243,7 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
 
     const title = isNonEmptyString(thread?.title) ? thread.title : agent.label;
 
-    if (
-      isContinuingConversation &&
-      isUserAuthContext(executionContext.authContext)
-    ) {
+    if (isUserAuthContext(executionContext.authContext)) {
       await this.claimThreadForMember({
         threadId,
         authContext: executionContext.authContext,
