@@ -46,8 +46,9 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
 
   return {
     objectUniversalIdentifier,
-    rowLevelRecordsPermissions: Object.values(MessageChannelVisibility).flatMap(
-      (visibility) => {
+    rowLevelRecordsPermissions: Object.values(MessageChannelVisibility)
+      .filter((visibility) => visibility !== MessageChannelVisibility.NONE)
+      .flatMap((visibility) => {
         const channelIds = channels
           .filter(
             (channel) =>
@@ -93,7 +94,6 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
             ],
           },
         ];
-      },
-    ),
+      }),
   };
 };

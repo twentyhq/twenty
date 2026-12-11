@@ -68,7 +68,6 @@ type FieldsConfigurationGroupEditorProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   isDragging: boolean;
   onAddGroup?: () => void;
-  onToggleFieldVisibility: (fieldMetadataId: string) => void;
   onOpenFieldVisibility: (fieldMetadataItem: FieldMetadataItem) => void;
   onRenameGroup: (params: { groupId: string; newName: string }) => void;
   onDeleteGroup: (params: { groupId: string }) => void;
@@ -86,7 +85,6 @@ export const FieldsConfigurationGroupEditor = ({
   group,
   isDragging,
   onAddGroup,
-  onToggleFieldVisibility,
   onOpenFieldVisibility,
   onRenameGroup,
   onDeleteGroup,
@@ -208,18 +206,11 @@ export const FieldsConfigurationGroupEditor = ({
                     orientation="horizontal"
                   >
                     <FieldsConfigurationFieldEditor
-                      field={{
-                        fieldMetadataId: field.fieldMetadataItem.id,
-                        position: field.position,
-                        isVisible: field.isVisible,
-                      }}
                       fieldMetadata={field.fieldMetadataItem}
+                      isVisible={field.isVisible}
                       hasConditionalAvailability={isDefined(
                         field.conditionalAvailability,
                       )}
-                      onToggleVisibility={() => {
-                        onToggleFieldVisibility(field.fieldMetadataItem.id);
-                      }}
                       onOpenVisibility={() => {
                         onOpenFieldVisibility(field.fieldMetadataItem);
                       }}

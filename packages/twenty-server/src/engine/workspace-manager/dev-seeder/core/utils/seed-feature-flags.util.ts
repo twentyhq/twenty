@@ -12,7 +12,6 @@ const DEFAULT_SEEDED_FEATURE_FLAGS: Partial<Record<FeatureFlagKey, boolean>> = {
   [FeatureFlagKey.IS_PRIVATE_RECORDS_ENABLED]: false,
   [FeatureFlagKey.IS_RECORD_GROUP_TABS_ENABLED]: true,
   [FeatureFlagKey.IS_INTERNAL_IMPORT_COLUMN_ENABLED]: true,
-  [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]: true,
   [FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED]: true,
   [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED]: true,
   [FeatureFlagKey.IS_MCP_APPS_ENABLED]: true,
