@@ -806,17 +806,54 @@ export default defineLogicFunction({
 });
 ```
 
-The component reads the call it is rendering with `useToolCall()`:
+The component reads the call it is rendering with `useToolCall()`, and answers an approval request with `useToolCallApproval()`:
 
 ```tsx src/front-components/invoice-preview.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const InvoicePreview = () => {
   const toolCall = useToolCall();
+  const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
   if (toolCall === null) {
     return null;
+  }
+
+  if (
+    toolCall.status === 'approval-requested' ||
+    toolCall.status === 'approval-responded'
+  ) {
+    return (
+      <ApprovalCard
+        title="Generate invoice"
+        actions={
+          <>
+            <Button
+              size="sm"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'reject'}
+              onClick={() => reject()}
+            >
+              Skip
+            </Button>
+            <Button
+              size="sm"
+              variant="solid"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'approve'}
+              onClick={() => approve()}
+            >
+              Generate
+            </Button>
+          </>
+        }
+      >
+        Generate an invoice for this deal
+      </ApprovalCard>
+    );
   }
 
   if (toolCall.status !== 'output-available') {
@@ -841,7 +878,7 @@ export default defineFrontComponent({
 
 The component mounts as soon as the agent has finished streaming its arguments, so it owns the whole call, not just the result. When the call needs no approval, `toolCall.status` walks through `input-available` and then `output-available`, `output-denied` or `output-error`; `input` is what the agent proposed, `output` what your handler returned. Render each state you care about, since the step row is no longer there to cover them.
 
-When the agent proposes a call that waits for a person's approval, the component draws the whole approval card, buttons included, while `toolCall.status` is `approval-requested`, then `approval-responded` while the answer is sent. Once the person decides, the chat shows the decision, the arguments and any feedback in its own card, and no longer renders your component for that call. Since the agent can ask for approval of any tool, a tool's front component must render an [`ApprovalCard`](/ui/components/feedback/approval-card) and call `useToolCallApproval()` to answer it. The build checks that the component's files really render the card and call the hook. A component that misses either gets a build warning, and the app can then be neither published nor installed from its package:
+When the agent proposes a call that waits for a person's approval, the component draws the whole approval card, buttons included, while `toolCall.status` is `approval-requested`, then `approval-responded` while the answer is sent. Once the person decides, the chat shows the decision, the arguments and any feedback in its own card, and no longer renders your component for that call. Since the agent can ask for approval of any tool, a tool's front component must render an [`ApprovalCard`](/ui/components/feedback/approval-card) and call `useToolCallApproval()` to answer it, as `InvoicePreview` does above. The build checks that the component's files use both. A component that misses either gets a build warning, and the app can then be neither published nor installed from its package. To run the tool with other arguments than the agent proposed, pass them to `approve`:
 
 ```tsx
 import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
