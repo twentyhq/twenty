@@ -26,6 +26,17 @@ const enqueueToast = jest.fn();
 jest.mock('twenty-ui/components/feedback', () => ({
   useToast: () => ({ enqueueToast }),
 }));
+const loadFrontComponentApplicationTokenPair = jest.fn(async () => ({
+  applicationAccessToken: { token: 'application-access-token' },
+}));
+jest.mock(
+  '@/front-components/hooks/useFrontComponentApplicationTokenPair',
+  () => ({
+    useFrontComponentApplicationTokenPair: () => ({
+      loadFrontComponentApplicationTokenPair,
+    }),
+  }),
+);
 jest.mock('@/ai-chat/utils/getAiChatModelIdForRequest', () => ({
   getAiChatModelIdForRequest: () => 'model-id',
 }));
@@ -107,6 +118,55 @@ describe('useAnswerAiChatToolCall', () => {
     );
     expect(readToolOutput()).toEqual(ANSWERED_OUTPUT);
     expect(jotaiStore.get(replyStatusAtom)).toBe('awaiting-first-chunk');
+  });
+
+  it('answers a turn an application started with that application token', async () => {
+    jotaiStore.set(messagesAtom, [
+      {
+        id: 'application-prompt',
+        role: 'user',
+        parts: [],
+        metadata: { turnId: 'turn-1', senderApplicationId: 'application-id' },
+      },
+      {
+        id: 'assistant-1',
+        role: 'assistant',
+        parts: [
+          {
+            type: 'tool-ask_questions',
+            toolCallId: 'call-1',
+            state: 'output-available',
+            input: { questions: [] },
+            output: PENDING_OUTPUT,
+          },
+        ],
+        metadata: { turnId: 'turn-1' },
+      },
+    ]);
+    mutate.mockResolvedValue({ data: { answerToolCall: { streamId: 's' } } });
+
+    expect(await answer()).toBe(true);
+    expect(loadFrontComponentApplicationTokenPair).toHaveBeenCalledWith(
+      'application-id',
+    );
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        context: {
+          headers: { Authorization: 'Bearer application-access-token' },
+        },
+      }),
+    );
+  });
+
+  it('answers a turn a person started with their own session', async () => {
+    mutate.mockResolvedValue({ data: { answerToolCall: { streamId: 's' } } });
+
+    await answer();
+
+    expect(loadFrontComponentApplicationTokenPair).not.toHaveBeenCalled();
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({ context: undefined }),
+    );
   });
 
   it('expects no stream when the answer resumes a workflow run', async () => {

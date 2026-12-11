@@ -1,10 +1,12 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
+import { useAiChatTurnSenderRequestContext } from '@/ai-chat/hooks/useAiChatTurnSenderRequestContext';
 import { refetchAiChatThreadMessages } from '@/ai-chat/utils/refetchAiChatThreadMessages';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatErrorCode } from '@/ai-chat/utils/aiChatErrorCode';
+import { findToolCallMessage } from '@/ai-chat/tool-calls/utils/findToolCallMessage';
 import { findToolPart } from '@/ai-chat/tool-calls/utils/findToolPart';
 import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
 import { aiChatThreadReplyStatusFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyStatusFamilyState';
@@ -28,6 +30,8 @@ export const useAnswerAiChatToolCall = () => {
   const store = useStore();
   const { enqueueToast } = useToast();
   const { threadId: aiChatThreadId } = useAiChatInstanceOrThrow();
+  const { getAiChatTurnSenderRequestContext } =
+    useAiChatTurnSenderRequestContext();
 
   const answerAiChatToolCall = useCallback(
     async ({
@@ -55,10 +59,10 @@ export const useAnswerAiChatToolCall = () => {
         threadId,
       });
 
-      const previousToolOutput = findToolPart({
-        messages: store.get(messagesAtom),
-        toolCallId,
-      })?.output;
+      const messages = store.get(messagesAtom);
+      const previousToolOutput = findToolPart({ messages, toolCallId })?.output;
+      const toolCallTurnId = findToolCallMessage({ messages, toolCallId })
+        ?.metadata?.turnId;
 
       if (isDefined(optimisticToolOutput)) {
         store.set(messagesAtom, (messages) =>
@@ -76,6 +80,10 @@ export const useAnswerAiChatToolCall = () => {
       );
 
       try {
+        const context = await getAiChatTurnSenderRequestContext({
+          messages,
+          turnId: toolCallTurnId,
+        });
         const { data } = await apolloCoreClient.mutate({
           mutation: AnswerToolCallDocument,
           variables: {
@@ -86,6 +94,7 @@ export const useAnswerAiChatToolCall = () => {
               modelId: getAiChatModelIdForRequest(store),
             },
           },
+          context,
         });
         const streamId = data?.answerToolCall.streamId;
 
@@ -129,7 +138,13 @@ export const useAnswerAiChatToolCall = () => {
         return false;
       }
     },
-    [apolloCoreClient, store, enqueueToast, aiChatThreadId],
+    [
+      apolloCoreClient,
+      store,
+      enqueueToast,
+      aiChatThreadId,
+      getAiChatTurnSenderRequestContext,
+    ],
   );
 
   return { answerAiChatToolCall };
