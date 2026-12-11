@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
+import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { getColumnNameToFieldMetadataIdMap } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-column-name-to-field-metadata-id.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
@@ -78,11 +79,17 @@ export class TimelineReadService {
         principals: permissionsPrincipals,
         objectMetadataId,
       });
+    const flatFields = getFlatFieldsFromFlatObjectMetadata(
+      flatObjectMetadata,
+      flatFieldMetadataMaps,
+    );
+    const relationFieldNames = new Set(
+      flatFields
+        .filter(isMorphOrRelationFlatFieldMetadata)
+        .map(({ name }) => name),
+    );
     const readableFieldNameById = new Map(
-      getFlatFieldsFromFlatObjectMetadata(
-        flatObjectMetadata,
-        flatFieldMetadataMaps,
-      )
+      flatFields
         .filter(
           ({ id, name }) =>
             fieldNames.includes(name) && !unreadableFieldMetadataIds.has(id),
@@ -98,8 +105,10 @@ export class TimelineReadService {
           flatFieldMetadataMaps,
         ),
       )
-        .filter(([, fieldMetadataId]) =>
-          readableFieldNameById.has(fieldMetadataId),
+        .filter(
+          ([columnName, fieldMetadataId]) =>
+            readableFieldNameById.has(fieldMetadataId) &&
+            !relationFieldNames.has(columnName),
         )
         .map(([columnName]) => columnName),
       readableFieldNames: new Set(readableFieldNameById.values()),
