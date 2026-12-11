@@ -1,0 +1,87 @@
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
+
+import { GOOGLE_CHAT_DIRECT_MESSAGE_SPACE_TYPE } from 'src/logic-functions/constants/google-chat-direct-message-space-type';
+import { GOOGLE_CHAT_HUMAN_USER_TYPE } from 'src/logic-functions/constants/google-chat-human-user-type';
+import { type GoogleChatEvent } from 'src/logic-functions/types/google-chat-event.type';
+import { type GoogleChatInboundEvent } from 'src/logic-functions/types/google-chat-inbound-event.type';
+import { type GoogleChatSender } from 'src/logic-functions/types/google-chat-sender.type';
+import { type GoogleChatSpace } from 'src/logic-functions/types/google-chat-space.type';
+
+const toOptionalString = (value: string | undefined) =>
+  isNonEmptyString(value) ? value : undefined;
+
+const parseSender = (
+  event: GoogleChatEvent | undefined,
+): GoogleChatSender | undefined => {
+  const user = event?.chat?.user;
+
+  if (
+    !isNonEmptyString(user?.name) ||
+    user.type !== GOOGLE_CHAT_HUMAN_USER_TYPE
+  ) {
+    return undefined;
+  }
+
+  return {
+    googleChatUserId: user.name,
+    displayName: user.displayName ?? '',
+    email: toOptionalString(user.email),
+    domainId: toOptionalString(user.domainId),
+  };
+};
+
+const isDirectMessageSpace = (space: GoogleChatSpace | undefined) =>
+  space?.spaceType === GOOGLE_CHAT_DIRECT_MESSAGE_SPACE_TYPE;
+
+export const parseGoogleChatEvent = (
+  event: GoogleChatEvent | undefined,
+): GoogleChatInboundEvent | undefined => {
+  const sender = parseSender(event);
+
+  if (!isDefined(sender)) {
+    return undefined;
+  }
+
+  const messagePayload = event?.chat?.messagePayload;
+  const message = messagePayload?.message;
+
+  if (isDefined(message)) {
+    const space = message.space ?? messagePayload?.space;
+
+    if (!isNonEmptyString(message.name) || !isNonEmptyString(space?.name)) {
+      return undefined;
+    }
+
+    const isDirectMessage = isDirectMessageSpace(space);
+
+    return {
+      kind: 'MESSAGE',
+      sender,
+      replyTarget: {
+        spaceName: space.name,
+        // A direct message has one thread per message, so replying in it would hide the answer
+        threadName: isDirectMessage
+          ? undefined
+          : toOptionalString(message.thread?.name),
+      },
+      messageName: message.name,
+      text: (message.argumentText ?? message.text ?? '').trim(),
+      isDirectMessage,
+      hasAttachment: isNonEmptyArray(message.attachment),
+    };
+  }
+
+  const addedToSpace = event?.chat?.addedToSpacePayload?.space;
+
+  if (isNonEmptyString(addedToSpace?.name)) {
+    return {
+      kind: 'ADDED_TO_SPACE',
+      sender,
+      replyTarget: { spaceName: addedToSpace.name, threadName: undefined },
+      isDirectMessage: isDirectMessageSpace(addedToSpace),
+    };
+  }
+
+  return undefined;
+};
