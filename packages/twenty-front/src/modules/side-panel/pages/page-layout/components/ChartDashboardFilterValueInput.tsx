@@ -1,7 +1,7 @@
 import { AdvancedFilterSidePanelValueFormInput } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelValueFormInput';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { ChartDashboardFilterVariablePicker } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterVariablePicker';
-import { ChartDashboardFilterVariablePickerContext } from '@/side-panel/pages/page-layout/contexts/ChartDashboardFilterVariablePickerContext';
+import { ChartDashboardFilterVariablePickerProvider } from '@/side-panel/pages/page-layout/contexts/ChartDashboardFilterVariablePickerContext';
 import { useContext } from 'react';
 
 type ChartDashboardFilterValueInputProps = {
@@ -22,13 +22,13 @@ export const ChartDashboardFilterValueInput = ({
         VariablePicker: ChartDashboardFilterVariablePicker,
       }}
     >
-      <ChartDashboardFilterVariablePickerContext.Provider
+      <ChartDashboardFilterVariablePickerProvider
         value={{ recordFilterId, fieldMetadataId }}
       >
         <AdvancedFilterSidePanelValueFormInput
           recordFilterId={recordFilterId}
         />
-      </ChartDashboardFilterVariablePickerContext.Provider>
+      </ChartDashboardFilterVariablePickerProvider>
     </AdvancedFilterContext.Provider>
   );
 };

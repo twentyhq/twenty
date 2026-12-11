@@ -1,6 +1,13 @@
-import { createContext } from 'react';
+import { createRequiredContext } from '~/utils/createRequiredContext';
 
-export const ChartDashboardFilterVariablePickerContext = createContext<{
+type ChartDashboardFilterVariablePickerContextType = {
   recordFilterId: string;
   fieldMetadataId: string;
-} | null>(null);
+};
+
+export const [
+  ChartDashboardFilterVariablePickerProvider,
+  useChartDashboardFilterVariablePickerOrThrow,
+] = createRequiredContext<ChartDashboardFilterVariablePickerContextType>(
+  'ChartDashboardFilterVariablePicker',
+);

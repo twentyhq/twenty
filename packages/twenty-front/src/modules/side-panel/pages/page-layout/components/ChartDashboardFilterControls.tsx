@@ -6,7 +6,6 @@ import { ChartDashboardFilterPickerRow } from '@/side-panel/pages/page-layout/co
 import { ChartDashboardFilterValueInput } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterValueInput';
 import { RecordFilterOperand } from 'twenty-shared/types';
 
-// Operands whose value input can hold the dashboard filter picker itself.
 const VALUE_INPUT_PICKER_OPERANDS = [
   RecordFilterOperand.IS,
   RecordFilterOperand.IS_NOT,
