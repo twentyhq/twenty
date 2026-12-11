@@ -1,0 +1,1 @@
+export const SPLIT_VIEW_RECORD_PANE_MIN_WIDTH = 320;

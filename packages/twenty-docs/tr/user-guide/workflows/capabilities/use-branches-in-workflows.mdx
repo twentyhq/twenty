@@ -3,31 +3,31 @@ title: İş Akışlarında Dalları Kullanın
 description: Dalların nasıl çalıştığını ve hangi yolun çalıştırılacağını nasıl kontrol edeceğinizi anlayın.
 ---
 
-## Dallar Nasıl Çalışır
+## Dallar Nasıl Çalışır {#how-branches-work}
 
 İş akışı düzenleyicisinde, tek bir düğümden çıkan birden çok yol (dallar) oluşturabilirsiniz. Bu, farklı sonuçlara sahip karmaşık otomasyonlar oluşturmanıza olanak tanır.
 
 **Önemli**: Bir iş akışı çalıştığında, **varsayılan olarak tüm dallar paralel olarak yürütülür**. Bir dalı diğerine tercih etmek için yerleşik bir "if/else" mantığı yoktur—her yol eşzamanlı olarak çalışır.
 
-## Hangi Dalın Çalıştırılacağını Kontrol Etme
+## Hangi Dalın Çalıştırılacağını Kontrol Etme {#controlling-which-branch-runs}
 
 Belirli koşullara göre yalnızca bir dalı çalıştırmak için, **her dalın başına bir Filter düğümü ekleyin**.
 
-### Örnek Kurulum
+### Örnek Kurulum {#example-setup}
 
 1. İş akışınızı, tek bir düğümden birden çok dal çıkaracak şekilde oluşturun
 2. Her dalda ilk adım olarak bir **Filter** düğümü ekleyin
 3. Her Filter üzerinde, o dalın ne zaman devam etmesi gerektiğini belirlemek için koşullar ayarlayın
 4. Yalnızca Filter koşulları sağlanan dal(lar) devam edecektir
 
-### Filter'lar Nasıl Çalışır
+### Filter'lar Nasıl Çalışır {#how-filters-work}
 
 * Filter koşulu **sağlanırsa**: Dal çalışmaya devam eder
 * Filter koşulu **sağlanmazsa**: Dal, Filter düğümünde durur
 
 Bu, verilerinize bağlı olarak yalnızca uygun dalın çalıştığı bir koşullu mantık oluşturur.
 
-## Örnek: Anlaşma Büyüklüğüne Göre Yönlendirme
+## Örnek: Anlaşma Büyüklüğüne Göre Yönlendirme {#example-route-by-deal-size}
 
 **Senaryo**: Bir anlaşma kapandığında, anlaşma büyüklüğüne göre farklı bildirimler gönderin.
 
@@ -37,7 +37,7 @@ Bu, verilerinize bağlı olarak yalnızca uygun dalın çalıştığı bir koşu
 
 Her iki dal da başlar, ancak yalnızca anlaşma tutarıyla eşleşen dal, Filter'ını geçerek devam eder.
 
-## Dallar Oluşturma
+## Dallar Oluşturma {#creating-branches}
 
 <Note>
 Mevcut bir adımdan yeni bir dal oluşturmak için, adım üzerindeki **+** düğmesine tıklayın ve eyleminizi ekleyin. **+**'ı birden çok kez tıklayarak birden fazla dal ekleyebilirsiniz.
@@ -49,7 +49,7 @@ Mevcut bir adımdan yeni bir dal oluşturmak için, adım üzerindeki **+** dü�
 4. Ek dallar oluşturmak için aynı adımda **+** düğmesine tekrar tıklayın
 5. Her dalın kendi eylem dizisi olabilir
 
-## Dalları Yeniden Birleştirme
+## Dalları Yeniden Birleştirme {#merging-branches-back-together}
 
 Paralel dallar işlerini tamamladıktan sonra, onları yeniden tek bir yolda birleştirebilirsiniz:
 
@@ -58,7 +58,7 @@ Paralel dallar işlerini tamamladıktan sonra, onları yeniden tek bir yolda bir
 3. Her dalın son adımından bu yeni adıma bir bağlantı sürükleyin
 4. Birleştirilen adım, çalıştırılmadan önce bağlı tüm dalların tamamlanmasını bekler
 
-### Örnek: Önce İşle Sonra Bildir
+### Örnek: Önce İşle Sonra Bildir {#example-process-then-notify}
 
 ```
 Trigger
@@ -74,7 +74,7 @@ Trigger
 
 Onay e-postası, hem müşteri güncellemesi hem de talep oluşturma tamamlandıktan sonra gönderilir.
 
-## En İyi Uygulamalar
+## En İyi Uygulamalar {#best-practices}
 
 * Koşullu yürütme istediğiniz durumlarda dalların başlangıcında her zaman **Filter düğümlerini** kullanın
 * Yinelenen eylemleri önlemek için dal koşullarını **birbirini dışlayıcı** tutun
@@ -82,7 +82,7 @@ Onay e-postası, hem müşteri güncellemesi hem de talep oluşturma tamamlandı
 * Her yolun ne yaptığının açık olması için dal adımlarını açıklayıcı şekilde **yeniden adlandırın**
 * Paralel işlemden sonra son bir eyleme ihtiyaç duyduğunuzda **dalları birleştirin**
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışları SSS](/tr/user-guide/workflows/how-tos/need-more-help/workflows-faq) — paralel yürütme hakkında yanıtlar
 * [İş Akışı Eylemleri](/tr/user-guide/workflows/capabilities/workflow-actions) — dallar için kullanılabilir eylemler

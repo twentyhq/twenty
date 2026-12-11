@@ -5,21 +5,21 @@ description: Conecte registros entre distintos objetos mediante campos de relaci
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Tipos de relaciones
+## Tipos de relaciones {#types-of-relations}
 
-### Uno a muchos
+### Uno a muchos {#one-to-many}
 
 Un registro en el Objeto A puede vincularse a muchos registros en el Objeto B.
 
 **Ejemplo:** Una Empresa puede tener muchas Personas (empleados).
 
-### Muchos a uno
+### Muchos a uno {#many-to-one}
 
 Muchos registros en el Objeto A pueden vincularse a un registro en el Objeto B.
 
 **Ejemplo:** Muchas Personas pueden pertenecer a una Empresa.
 
-### Relaciones que pueden apuntar a varios tipos de objeto
+### Relaciones que pueden apuntar a varios tipos de objeto {#relations-to-multiple-object-types}
 
 Algunos objetos pueden vincularse a varios tipos de objeto en un lado de la relación.
 
@@ -35,7 +35,7 @@ De manera similar, un Proyecto (en el lado de "uno") podría recibir vínculos d
 **Limitación de importación/exportación**: Las relaciones que apuntan a varios tipos de objeto aún no son compatibles con la importación/exportación de CSV. Esto está en nuestra hoja de ruta.
 </Warning>
 
-### Muchos a muchos
+### Muchos a muchos {#many-to-many}
 
 Muchos registros en el Objeto A pueden vincularse a muchos registros en el Objeto B.
 
@@ -49,7 +49,7 @@ El interruptor **Esta es una relación con un objeto de unión** aparece en un c
 
 Consulta [Cómo crear relaciones de muchos a muchos](/es/user-guide/data-model/how-tos/create-many-to-many-relations) para obtener una guía completa paso a paso.
 
-## Creación de un campo de relación
+## Creación de un campo de relación {#creating-a-relation-field}
 
 1. Vaya a **Configuración → Modelo de datos**
 2. Seleccione el objeto en el que desea agregar la relación
@@ -62,7 +62,7 @@ Consulta [Cómo crear relaciones de muchos a muchos](/es/user-guide/data-model/h
    * Tipo de relación (uno a muchos, muchos a uno)
 7. Haga clic en **Guardar**
 
-## Relaciones estándar
+## Relaciones estándar {#standard-relations}
 
 Twenty incluye relaciones predefinidas entre objetos estándar:
 
@@ -72,25 +72,25 @@ Twenty incluye relaciones predefinidas entre objetos estándar:
 | Oportunidades   | Empresas  | Muchos a uno     |
 | Oportunidades   | Personas  | Muchos a uno     |
 
-## Mejores prácticas
+## Mejores prácticas {#best-practices}
 
-### Planificación de relaciones
+### Planificación de relaciones {#planning-relations}
 
 * **Mapee su modelo de datos**: Planifique las relaciones antes de crearlas
 * **Considere la dirección**: Piense en a qué objeto "pertenece" la relación
 * **Evite las dependencias circulares**: Mantenga su modelo de datos limpio
 
-### Asignar nombres a las relaciones
+### Asignar nombres a las relaciones {#naming-relations}
 
 * **Use nombres claros**: Deje claro qué representa la relación
 * **Sea coherente**: Use patrones de nomenclatura similares en todas las relaciones
 * **Considere ambos lados**: Asigne nombres adecuados a ambos lados de la relación
 
-### Rendimiento
+### Rendimiento {#performance}
 
 * **No cree relaciones en exceso**: Demasiadas relaciones pueden ralentizar su espacio de trabajo
 
-## Limitaciones
+## Limitaciones {#limitations}
 
 * **Eliminar relaciones** elimina el vínculo pero no los registros relacionados
 * **Las relaciones circulares** deben evitarse para mantener la integridad de los datos

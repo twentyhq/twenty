@@ -1,6 +1,7 @@
 import { Field, Float, ObjectType } from '@nestjs/graphql';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { PageLayoutFilterBindingDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter-binding.dto';
 import { PageLayoutFilterDefaultValueDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter-default-value.dto';
 import { type PageLayoutFilterType as StoredPageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
 import { PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/enums/page-layout-filter-type.enum';
@@ -22,6 +23,12 @@ export class PageLayoutFilterDTO {
   @Field(() => String, { nullable: true })
   icon: string | null;
 
+  @Field(() => UUIDScalarType, { nullable: true })
+  fieldMetadataId: string | null;
+
   @Field(() => PageLayoutFilterDefaultValueDTO, { nullable: true })
   defaultValue: PageLayoutFilterDefaultValueDTO | null;
+
+  @Field(() => [PageLayoutFilterBindingDTO])
+  bindings: PageLayoutFilterBindingDTO[];
 }

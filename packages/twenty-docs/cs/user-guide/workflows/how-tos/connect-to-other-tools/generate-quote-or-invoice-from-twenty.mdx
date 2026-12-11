@@ -5,7 +5,7 @@ description: Automaticky vytvářejte faktury v externích nástrojích, když s
 
 Automaticky odesílejte data o obchodních případech do vašeho fakturačního systému (Stripe, QuickBooks, Xero atd.). když je příležitost vyhrána.
 
-## Struktura pracovního postupu
+## Struktura pracovního postupu {#workflow-structure}
 
 1. **Spouštěč**: Záznam je aktualizován (Příležitost)
 2. **Filtr**: Stav = Uzavřeno – vyhráno
@@ -13,13 +13,13 @@ Automaticky odesílejte data o obchodních případech do vašeho fakturačního
 4. **Kód** (volitelné): Formátovat payload
 5. **Požadavek HTTP**: Odeslat do fakturačního systému
 
-## Krok 1: Nastavení spouštěče
+## Krok 1: Nastavení spouštěče {#step-1-set-up-the-trigger}
 
 1. Vytvořte nový pracovní postup
 2. Vyberte spouštěč **Záznam je aktualizován**
 3. Vyberte jako objekt **Příležitost**
 
-## Krok 2: Filtrování na Uzavřeno – vyhráno
+## Krok 2: Filtrování na Uzavřeno – vyhráno {#step-2-filter-for-closed-won}
 
 Přidejte akci **Filtr**, aby se pokračovalo pouze tehdy, když je obchodní případ vyhraný:
 
@@ -33,7 +33,7 @@ Přidejte akci **Filtr**, aby se pokračovalo pouze tehdy, když je obchodní p�
 Spouštěč se vyvolá při jakékoli aktualizaci Příležitosti. Filtr zajistí, že pracovní postup bude pokračovat pouze tehdy, když se stav změní na Uzavřeno – vyhráno.
 </Tip>
 
-## Krok 3: Získat podrobnosti o společnosti
+## Krok 3: Získat podrobnosti o společnosti {#step-3-get-company-details}
 
 Záznam Příležitosti nemusí obsahovat všechna pole Společnosti, která potřebujete pro fakturu. Přidejte akci **Vyhledat záznam**:
 
@@ -44,7 +44,7 @@ Záznam Příležitosti nemusí obsahovat všechna pole Společnosti, která pot
 
 Tímto získáte úplný záznam Společnosti s fakturační adresou, daňovým ID atd.
 
-## Krok 4: Formátování payloadu (volitelné)
+## Krok 4: Formátování payloadu (volitelné) {#step-4-format-the-payload-optional}
 
 Pokud váš fakturační systém očekává specifický formát, přidejte akci **Kód**:
 
@@ -84,7 +84,7 @@ export const main = async (params: {
 };
 ```
 
-## Krok 5: Odeslání do fakturačního systému
+## Krok 5: Odeslání do fakturačního systému {#step-5-send-to-invoicing-system}
 
 Přidejte akci **Požadavek HTTP**:
 
@@ -95,7 +95,7 @@ Přidejte akci **Požadavek HTTP**:
 | **Záhlaví** | `Authorization: Bearer YOUR_API_KEY`         |
 | **Tělo**    | `{{code.invoice}}` nebo namapujte pole přímo |
 
-### Příklad: Faktura ve Stripe
+### Příklad: Faktura ve Stripe {#example-stripe-invoice}
 
 ```
 POST https://api.stripe.com/v1/invoices
@@ -109,7 +109,7 @@ Body:
   days_until_due: 30
 ```
 
-### Příklad: Faktura v QuickBooks
+### Příklad: Faktura v QuickBooks {#example-quickbooks-invoice}
 
 ```
 POST https://quickbooks.api.intuit.com/v3/company/{realmId}/invoice
@@ -120,7 +120,7 @@ Headers:
 Body: {{code.invoice}}
 ```
 
-## Shrnutí kompletního pracovního postupu
+## Shrnutí kompletního pracovního postupu {#complete-workflow-summary}
 
 | Krok | Akce                          | Účel                                                   |
 | ---- | ----------------------------- | ------------------------------------------------------ |
@@ -130,13 +130,13 @@ Body: {{code.invoice}}
 | 4    | Kód                           | Naformátujte data pro fakturační API                   |
 | 5    | HTTP požadavek                | Vytvořte fakturu v externím systému                    |
 
-## Tipy
+## Tipy {#tips}
 
 * **Ukládejte externí ID**: Uložte ID faktury vrácené API zpět do Příležitosti pomocí akce **Aktualizovat záznam**
 * **Zpracování chyb**: Přidejte větev pro odeslání upozornění, pokud požadavek HTTP selže
 * **Nejprve testujte**: Použijte sandbox/test režim vašeho fakturačního systému před ostrým spuštěním
 
-## Související
+## Související {#related}
 
 * [Vygenerovat PDF z Twenty](/cs/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) — připojte vygenerované soubory PDF k záznamům
 * [Spouštěče pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-triggers)

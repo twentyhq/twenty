@@ -3,11 +3,11 @@ import {
   getAgentChatDirectMessagePeerWorkspaceMemberIds,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 
 import { aiChatThreadInboxStatusFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadInboxStatusFamilySelector';
 import { inboxRecentThreadsSelector } from '@/inbox/states/selectors/inboxRecentThreadsSelector';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
+import { getInboxDirectMessageMember } from '@/inbox/utils/getInboxDirectMessageMember';
 import { sortAiChatThreadsByLastActivityDesc } from '@/ai-chat/threads/utils/sortAiChatThreadsByLastActivityDesc';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -49,12 +49,7 @@ export const inboxDirectMessageSidebarItemsSelector = createAtomSelector<
 
         return {
           threadId: thread.id,
-          peer: {
-            workspaceMemberId: peerWorkspaceMember.id,
-            name: getWorkspaceMemberNameOrEmail(peerWorkspaceMember),
-            avatarUrl: peerWorkspaceMember.avatarUrl,
-            email: peerWorkspaceMember.userEmail,
-          },
+          peer: getInboxDirectMessageMember(peerWorkspaceMember),
           isUnread,
         };
       },

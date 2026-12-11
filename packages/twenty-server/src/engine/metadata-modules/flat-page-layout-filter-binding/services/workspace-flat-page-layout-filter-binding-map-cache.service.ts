@@ -45,7 +45,10 @@ export class WorkspaceFlatPageLayoutFilterBindingMapCacheService extends Metadat
     const fieldMetadataIdToUniversalIdentifierMap =
       createIdToUniversalIdentifierMap(fieldMetadatas);
 
-    const flatPageLayoutFilterBindingMaps = createEmptyFlatEntityMaps();
+    const flatPageLayoutFilterBindingMaps: FlatPageLayoutFilterBindingMaps = {
+      ...createEmptyFlatEntityMaps(),
+      bindingUniversalIdentifiersByFilterId: {},
+    };
 
     for (const pageLayoutFilterBindingEntity of pageLayoutFilterBindings) {
       const flatPageLayoutFilterBinding =
@@ -57,6 +60,12 @@ export class WorkspaceFlatPageLayoutFilterBindingMapCacheService extends Metadat
           fieldMetadataIdToUniversalIdentifierMap,
         });
 
+      const { pageLayoutFilterId, universalIdentifier } =
+        flatPageLayoutFilterBinding;
+
+      (flatPageLayoutFilterBindingMaps.bindingUniversalIdentifiersByFilterId[
+        pageLayoutFilterId
+      ] ??= []).push(universalIdentifier);
       addFlatEntityToFlatEntityMapsThroughMutationOrThrow({
         flatEntity: flatPageLayoutFilterBinding,
         flatEntityMapsToMutate: flatPageLayoutFilterBindingMaps,

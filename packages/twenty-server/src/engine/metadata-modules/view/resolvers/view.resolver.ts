@@ -218,10 +218,12 @@ export class ViewResolver {
   async deleteView(
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<boolean> {
     const deletedView = await this.viewService.deleteOne({
       deleteViewInput: { id },
       workspaceId: workspace.id,
+      authContext,
     });
 
     return isDefined(deletedView);
@@ -235,10 +237,12 @@ export class ViewResolver {
   async destroyView(
     @Args('id', { type: () => String }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<boolean> {
     const deletedView = await this.viewService.destroyOne({
       destroyViewInput: { id },
       workspaceId: workspace.id,
+      authContext,
     });
 
     return isDefined(deletedView);

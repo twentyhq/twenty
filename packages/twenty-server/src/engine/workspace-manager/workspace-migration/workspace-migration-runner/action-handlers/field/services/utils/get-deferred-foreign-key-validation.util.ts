@@ -21,17 +21,12 @@ export const getDeferredForeignKeyValidation = ({
     return undefined;
   }
 
-  const flatFieldMetadata = [
-    flatAction.flatEntities[0],
-    flatAction.relatedFlatFieldMetadata,
-  ]
-    .filter(isDefined)
-    .find(
-      (createdFlatFieldMetadata) =>
-        isMorphOrRelationFlatFieldMetadata(createdFlatFieldMetadata) &&
-        createdFlatFieldMetadata.settings?.relationType ===
-          RelationType.MANY_TO_ONE,
-    );
+  const flatFieldMetadata = flatAction.flatEntities.find(
+    (createdFlatFieldMetadata) =>
+      isMorphOrRelationFlatFieldMetadata(createdFlatFieldMetadata) &&
+      createdFlatFieldMetadata.settings?.relationType ===
+        RelationType.MANY_TO_ONE,
+  );
 
   if (!isDefined(flatFieldMetadata)) {
     return undefined;

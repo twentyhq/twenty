@@ -5,7 +5,7 @@ description: Consenti alla tua app di agire per conto di un utente nei servizi d
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Le connessioni sono credenziali che un utente detiene per un servizio esterno (Linear, GitHub, Slack, ...). La tua app dichiara **come** vengono ottenute tali credenziali — un **provider di connessione** — e le utilizza in fase di esecuzione per effettuare chiamate autenticate all'API di terze parti.
 
@@ -542,6 +542,7 @@ Ogni connessione ha:
 | `name`              | Il nome visualizzato della connessione (derivato automaticamente al callback OAuth, rinominabile dall'utente)                                                                                                                                                                              |
 | `handle`            | L'etichetta dell'account upstream collegato, aggiornata a ogni riconnessione: l'`handle` restituito dalla funzione di identificazione quando presente, altrimenti l'email dall'OIDC `id_token` restituito allo scambio del token, con fallback all'email dell'utente Twenty che si collega |
 | `externalAccountId` | Id stabile dell'account upstream restituito dalla funzione di identificazione, oppure `null` quando il provider non ne dichiara alcuno o la connessione è precedente a essa. Non univoco: usalo per rimuovere autonomamente i duplicati delle connessioni                                  |
+| `logoUrl`           | URL assoluto del `logo` del provider di connessione, oppure `null` quando il provider non ne dichiara alcuno                                                                                                                                                                               |
 | `authFailedAt`      | Impostato quando l'aggiornamento più recente non è riuscito o quando l'app ha segnalato la credenziale come non valida tramite `reportConnectionAuthFailure`; l'utente deve riconnettersi                                                                                                  |
 | `authFailedReason`  | Spiegazione leggibile per l'utente di `authFailedAt`, quando il segnalante ne ha fornita una; visualizzata nella pagina dei dettagli della connessione nelle impostazioni                                                                                                                  |
 
@@ -550,6 +551,7 @@ Punti chiave:
 * Passa `{ providerName }` per filtrare per provider; omettilo per ottenere tutte le connessioni possedute da questa app su tutti i provider.
 * Il server rinnova in modo trasparente il token di accesso prima di restituire la risposta. Il tuo handler vede sempre un token utilizzabile (oppure `authFailedAt` impostato).
 * `getConnection(id)` è l'equivalente a singola riga.
+* `logoUrl` è disponibile con Twenty 2.72.0. A partire da quella versione dell'SDK, `listConnections` e `getConnection` lo richiedono sempre: dichiara `"engines": { "twenty": ">=2.72.0" }` nel `package.json` della tua app.
 
 </Accordion>
 

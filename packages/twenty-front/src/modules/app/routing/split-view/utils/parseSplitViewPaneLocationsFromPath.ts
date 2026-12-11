@@ -6,7 +6,7 @@ import { SPLIT_VIEW_SEARCH_PARAMETER_PREFIX } from '@/app/routing/split-view/con
 import { SPLIT_VIEW_SECOND_PANE_URL_FRAGMENT_SEARCH_PARAMETER } from '@/app/routing/split-view/constants/SplitViewSecondPaneUrlFragmentSearchParameter';
 import { SPLIT_VIEW_SECOND_PANE_SEARCH_PARAMETER_PREFIX } from '@/app/routing/split-view/constants/SplitViewSecondPaneSearchParameterPrefix';
 import { type SplitViewPaneLocations } from '@/app/routing/split-view/types/SplitViewPaneLocations';
-import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
+import { parseSplitViewPanePathnames } from '@/app/routing/split-view/utils/parseSplitViewPanePathnames';
 
 const toSearch = (searchParams: URLSearchParams) => {
   const serializedSearchParams = searchParams.toString();
@@ -21,9 +21,9 @@ export const parseSplitViewPaneLocationsFromPath = ({
   search,
   hash,
 }: Path): SplitViewPaneLocations | null => {
-  const pages = parseSplitViewPagesFromWorkspacePathname(pathname);
+  const panePathnames = parseSplitViewPanePathnames(pathname);
 
-  if (!isDefined(pages?.second)) {
+  if (!isDefined(panePathnames)) {
     return null;
   }
 
@@ -51,12 +51,12 @@ export const parseSplitViewPaneLocationsFromPath = ({
 
   return {
     firstPaneLocation: {
-      ...pages.first,
+      pathname: panePathnames.first,
       search: toSearch(firstPaneSearchParams),
       hash,
     },
     secondPaneLocation: {
-      ...pages.second,
+      pathname: panePathnames.second,
       search: toSearch(secondPaneSearchParams),
       hash: isNonEmptyString(secondPaneUrlFragment)
         ? `#${secondPaneUrlFragment}`

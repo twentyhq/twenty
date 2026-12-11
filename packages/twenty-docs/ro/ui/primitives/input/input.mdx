@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import InputReference from '/snippets/ui/generated/input/input.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Input` redă un câmp de introducere a textului și acceptă atribute native de introducere precum `type`, `name`, `required`, `disabled` și `autoComplete`.
 
 <StoryEmbed storyId="ui-input-input--display" title="Exemplu de câmp de introducere" height={140} />
 
-## Utilizare
+## Utilizare {#usage}
 
-### Stare necontrolată
+### Stare necontrolată {#uncontrolled-state}
 
 Utilizați `defaultValue` pentru a seta adresa de e-mail inițială. Câmpul de introducere gestionează modificările ulterioare.
 
@@ -37,13 +37,13 @@ export const EmailField = () => (
 );
 ```
 
-## Opțiuni vizuale
+## Opțiuni vizuale {#visual-choices}
 
 Comparați câmpurile de introducere mici și medii în stările lor implicite, focalizate, nevalide și dezactivate. Utilizați feedbackul de validare împreună cu stilizarea pentru starea nevalidă.
 
 <StoryEmbed storyId="ui-input-input--catalog" title="Opțiuni vizuale pentru câmpul de introducere" height={380} />
 
-## Aspect simplu
+## Aspect simplu {#plain-appearance}
 
 Utilizați `variant="plain"` în interiorul unui rând sau al unei suprafețe existente. Elimină umplerea, chenarul, colțurile rotunjite și spațierea interioară și folosește înălțimea naturală. Elementul părinte furnizează spațierea și dimensiunile rândului. Stilizarea textului, a substituentului și a stării dezactivate rămâne comună. Conturul albastru urmează comportamentul nativ `:focus-visible` al browserului. Pentru controalele de text, aceasta poate include focusul cu indicatorul și focalizarea automată, precum și focusul de tastatură. Starea nevalidă utilizează un contur de pericol fără a schimba aspectul.
 
@@ -60,7 +60,7 @@ export const InlineSubject = () => (
 
 `InputGroup` oferă automat câmpului său de introducere aspectul simplu și păstrează grupul ca singurul chenar pentru focus și validare. Înălțimile sale `sm` și `md` rămân 24px și 32px. Câmpurile de introducere simple independente nu utilizează înălțimea fixă asociată cu `size`.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Transmiteți `value` și actualizați-o cu `onValueChange` pentru a gestiona aceeași adresă de e-mail în starea React. Funcția de apel invers primește următoarea valoare șir și detaliile evenimentului.
 
@@ -87,7 +87,7 @@ export const EmailField = () => {
 };
 ```
 
-## Adăugați un element decorativ
+## Adăugați un element decorativ {#add-an-adornment}
 
 `InputGroup` gestionează bordura înconjurătoare și înălțimea layoutului. Dimensiunea inputului este determinată de `size` explicit al elementului copil, apoi de valoarea implicită a grupului, apoi de `md`. Inputul grupat se extinde în interiorul bordurii comune, așadar utilizați `size` al grupului pentru a modifica înălțimea generală a câmpului.
 
@@ -102,7 +102,7 @@ export const CompactSearch = () => (
 );
 ```
 
-## Personalizarea controlului nativ și a wrapperului
+## Personalizarea controlului nativ și a wrapperului {#native-control-and-wrapper-customization}
 
 Atributele native, gestionarele, `className`, `style` și `ref` vizează inputul. Referința primește un `HTMLInputElement`. Folosește `render` pentru a compune o altă componentă de intrare și pentru a redirecționa proprietățile și referința furnizate către intrarea sa nativă.
 
@@ -110,7 +110,7 @@ Atributele native, gestionarele, `className`, `style` și `ref` vizează inputul
 
 Aplică stilurile de aspect, atributele și referințele pe `InputGroup` atunci când personalizezi învelișul din jur. Grupul nu deține nicio valoare. Comportamentul nativ pentru `name`, `form`, `required`, `readOnly`, `disabled`, trimitere și resetare rămâne pe intrare, iar denumirea și validarea Field sunt furnizate prin `Field.Root`.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința include proprietăți specifice componentei și proprietăți moștenite de la Base UI. Sunt acceptate și atribute native de introducere. O intrare independentă folosește implicit `md`; într-un grup, un `size` de intrare omis moștenește dimensiunea grupului.
 

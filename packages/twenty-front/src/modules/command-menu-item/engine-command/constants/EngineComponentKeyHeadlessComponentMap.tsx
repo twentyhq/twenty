@@ -1,5 +1,6 @@
 import { HeadlessFrontComponentRendererEngineCommand } from '@/command-menu-item/engine-command/components/HeadlessFrontComponentRendererEngineCommand';
 import { HeadlessNavigateEngineCommand } from '@/command-menu-item/engine-command/components/HeadlessNavigateEngineCommand';
+import { AskAiCommand } from '@/command-menu-item/engine-command/global/components/AskAiCommand';
 import { NewAiChatCommand } from '@/command-menu-item/engine-command/global/components/NewAiChatCommand';
 import { HeadlessOpenSidePanelPageEngineCommand } from '@/command-menu-item/engine-command/components/HeadlessOpenSidePanelPageEngineCommand';
 import { NavigationEngineCommand } from '@/command-menu-item/engine-command/components/NavigationEngineCommand';
@@ -62,7 +63,7 @@ import { TidyUpWorkflowSingleRecordCommand } from '@/command-menu-item/engine-co
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
 import { msg } from '@lingui/core/macro';
 import { AppPath, SettingsPath, SidePanelPages } from 'twenty-shared/types';
-import { IconMessage, IconSearch, IconSparkles } from 'twenty-ui/icon';
+import { IconMessage, IconSearch } from 'twenty-ui/icon';
 import {
   AgentChatInboxAction,
   EngineComponentKey,
@@ -224,13 +225,7 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
       shouldResetSearchObjectFilter={true}
     />
   ),
-  [EngineComponentKey.ASK_AI]: (
-    <HeadlessOpenSidePanelPageEngineCommand
-      page={SidePanelPages.AskAI}
-      pageTitle={msg`Ask AI`}
-      pageIcon={IconSparkles}
-    />
-  ),
+  [EngineComponentKey.ASK_AI]: <AskAiCommand />,
   [EngineComponentKey.VIEW_PREVIOUS_AI_CHATS]: (
     <HeadlessOpenSidePanelPageEngineCommand
       page={SidePanelPages.SearchAiChats}

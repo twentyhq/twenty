@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CodeEditorReference from '/snippets/ui/generated/components/code-editor/code-editor.mdx';
 import CodeEditorHeaderReference from '/snippets/ui/generated/components/code-editor/code-editor-header.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `CodeEditor` отображает редактор [Monaco](https://microsoft.github.io/monaco-editor/), соответствующий теме Twenty в светлом и тёмном режимах. `CodeEditorHeader` добавляет над ним панель для заголовка, вкладок или действий. Оба компонента доступны из `twenty-ui/components/code-editor`, отдельной точки входа, поэтому остальная часть Twenty UI работает без Monaco.
 
 <StoryEmbed storyId="ui-components-codeeditor--display" title="Пример редактора кода" height={280} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { CodeEditor, CodeEditorHeader } from 'twenty-ui/components/code-editor';
@@ -37,7 +37,7 @@ export const WorkspaceEditor = () => (
 );
 ```
 
-## Настройка
+## Настройка {#setup}
 
 Установите необязательные peer-зависимости редактора:
 
@@ -49,7 +49,7 @@ yarn add @monaco-editor/react monaco-editor
 
 Редактор кода пока не работает внутри [фронтенд-компонентов](/ru/developers/extend/apps/layout/front-components).
 
-## Управляемое содержимое
+## Управляемое содержимое {#controlled-content}
 
 ```tsx
 import { useState } from 'react';
@@ -80,7 +80,7 @@ export const PayloadEditor = () => {
 
 Загрузчик Twenty отображается до загрузки Monaco. Передайте `loading`, чтобы настроить это содержимое, или установите `isLoading`, чтобы оно оставалось видимым, пока загружаются ваши данные. `isLoading` размонтирует существующий редактор и следует правилам Monaco React по удалению модели.
 
-## Модели и значения
+## Модели и значения {#models-and-values}
 
 Используйте `defaultValue`, `defaultLanguage` и `defaultPath` для инициализации неконтролируемой модели либо `value`, `language` и `path` для обновлений. Эти свойства сохраняют поведение Monaco React, включая правила выбора начальных значений и повторного использования URI существующей модели. Изменение `defaultValue` не перезаписывает уже существующую модель.
 
@@ -99,7 +99,7 @@ export const FileEditor = () => (
 );
 ```
 
-## Нативная интеграция
+## Нативная интеграция {#native-integration}
 
 `ref` указывает на внешний div группы Twenty, который по умолчанию использует `display: contents`. Это сохраняет секцию Monaco в разметке родительского элемента с размерами и flex. Внешний div не имеет измеримого блока разметки.
 
@@ -125,7 +125,7 @@ export const NamedEditor = () => {
 };
 ```
 
-## Добавить заголовок
+## Добавить заголовок {#add-a-header}
 
 ```tsx
 import { CodeEditor, CodeEditorHeader } from 'twenty-ui/components/code-editor';
@@ -155,7 +155,7 @@ export const ScriptEditor = ({ script, onRun }: ScriptEditorProps) => (
 
 Заголовок принимает содержимое узла в `title`, `startElement` и `endElement`. Используйте фрагменты для нескольких вкладок или действий. Нативные props, `className`, `style` и `ref` применяются к его корневому div. Используйте `render`, чтобы заменить этот корневой элемент, например `render={<header />}`. Prop `title` задаёт видимое содержимое; чтобы установить нативный атрибут title, передайте его элементу, указанному в `render`.
 
-## Размер и внешний вид
+## Размер и внешний вид {#size-and-appearance}
 
 По умолчанию редактор имеет высоту 450px и ширину 100%. `width` и `height` принимают пиксели или значение длины CSS.
 
@@ -173,15 +173,15 @@ Twenty задаёт значения по умолчанию для шрифта
 
 Явно заданный `theme` имеет приоритет над `options.theme`; в противном случае редактор следует светлой или тёмной теме Twenty. Определяйте пользовательские темы Monaco в `beforeMount`. Темы Monaco являются глобальными, поэтому изменение одной из них влияет на другие редакторы Monaco на той же странице. `transparentBackground` независимо управляет внешним видом обёртки Twenty.
 
-## Проверка
+## Проверка {#validation}
 
 Monaco сообщает о собственной диагностике, например об ошибках синтаксиса JSON, через `onValidate`. Чтобы добавить собственную диагностику, верните данные маркеров из `setMarkers`. Он выполняется при монтировании, выборе модели и каждом изменении содержимого модели, включая обновления контролируемого значения, и заменяет пользовательские маркеры для текущей модели.
 
-## Клавиатура
+## Клавиатура {#keyboard}
 
 Когда редактор находится в фокусе, он предотвращает распространение событий клавиатуры. Обработчики клавиш React в родительских компонентах и сочетания клавиш на уровне документа не получают нажатия клавиш, вводимые в редакторе.
 
-## Свойства
+## Свойства {#props}
 
 ### CodeEditor
 

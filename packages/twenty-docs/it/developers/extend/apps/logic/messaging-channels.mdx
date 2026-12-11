@@ -5,7 +5,7 @@ description: Porta le conversazioni da qualsiasi provider nei record Message e M
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Un **canale di messaggistica** consente alla tua app di inserire le conversazioni da un provider esterno — LinkedIn, WhatsApp, SMS, una casella di posta in-app — negli stessi record `Message` e `Message Thread` che Twenty usa per l'email. Le conversazioni importate vengono visualizzate nei record Person, Company e Opportunity delle persone che vi partecipano, nella cronologia e nella ricerca, senza un'interfaccia utente personalizzata.
 
@@ -15,11 +15,11 @@ Il modello dei messaggi di Twenty è deliberatamente neutrale rispetto al canale
 **Beta — e potrebbe non essere ancora attiva nella tua istanza.** I canali di messaggistica gestiti dall'app sono nuovi; l'API descritta qui potrebbe cambiare e potrebbe non essere disponibile nella versione di Twenty in esecuzione. Verifica che `createMessageChannel` esista nel tuo SDK prima di basarti su di esso.
 </Note>
 
-## Prerequisiti
+## Prerequisiti {#prerequisites}
 
 Un canale appartiene sempre a una delle [connessioni](/it/developers/extend/apps/logic/connections) della tua app — la credenziale tramite cui comunica. Prima di poter creare un canale, ti serve un provider di connessione.
 
-## Creazione di un canale
+## Creazione di un canale {#creating-a-channel}
 
 Crea il canale una volta per ogni account connesso, dall'hook `onConnect` del provider di connessione. In questo modo, la durata del canale corrisponde a quella della credenziale.
 
@@ -69,7 +69,7 @@ Scegli in base a quanto sono private le comunicazioni del provider, non in base 
 `visibility` è l'unica barriera tra le conversazioni private di un membro e il resto del workspace. Twenty ti obbliga deliberatamente a specificarlo invece di ereditare un valore predefinito che potrebbe condividere troppo.
 </Warning>
 
-## Acquisizione dei messaggi
+## Acquisizione dei messaggi {#ingesting-messages}
 
 Una volta che il canale esiste, `ingestMessages` vi scrive le conversazioni. Il threading, la deduplicazione, l'associazione al canale e la privacy per messaggio vengono gestiti lato server — lo stesso percorso usato dall'importazione email di Twenty.
 
@@ -103,7 +103,7 @@ export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) =>
 };
 ```
 
-### Cosa fa il server per te
+### Cosa fa il server per te {#what-the-server-does-for-you}
 
 **Deduplicazione.** `externalId` è la chiave. L'acquisizione dello stesso elemento due volte non crea né modifica nulla, a eccezione degli [allegati](#attaching-files) in un messaggio che non ne aveva, quindi è sicuro riprodurre un webhook riconsegnato e un backfill può sovrapporsi a un flusso in tempo reale. Il `messageId` restituito è stabile tra le riproduzioni. Le chiamate a un canale vengono serializzate, quindi una riconsegna che arriva mentre l'originale è ancora in fase di scrittura attende invece di entrare in competizione con esso.
 
@@ -115,7 +115,7 @@ export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) =>
 
 **Privacy.** Ogni messaggio eredita la `visibility` del proprio canale. Nulla di ciò che acquisisci è più visibile del canale in cui lo acquisisci.
 
-### Elaborazione in batch
+### Elaborazione in batch {#batching}
 
 Una chiamata corrisponde a una transazione entro un timeout della funzione logica, con un massimo di **100 messaggi**. Suddividi in pagine un recupero dati del provider anziché inviarlo interamente:
 
@@ -127,7 +127,7 @@ for (const page of chunk(allHistoricalMessages, 100)) {
 
 Un batch è tutto o niente e la ripetizione di un `externalId` all'interno di un singolo batch viene rifiutata — deduplica prima dell'invio. Il corpo di un messaggio è limitato a 256KB.
 
-### Allegare file
+### Allegare file {#attaching-files}
 
 Immagini, video, note vocali e altri file vengono inseriti negli `attachments` di un messaggio. Carica prima ogni file con `uploadMessageAttachment`, che richiede il flag di autorizzazione `UPLOAD_FILE` nel ruolo della tua app, quindi passa ciò che restituisce:
 
@@ -154,11 +154,11 @@ Gli allegati vengono archiviati solo quando il messaggio non ne contiene, quindi
 
 Gli allegati seguono la `visibility` del canale come il corpo del messaggio: a meno che la conversazione non sia completamente condivisa, gli altri membri ricevono un elenco vuoto.
 
-### Collegamento dei partecipanti alle Persone
+### Collegamento dei partecipanti alle Persone {#linking-participants-to-people}
 
 Un partecipante non collegato porta la conversazione alla pagina senza record, quindi ogni partecipante dovrebbe finire collegato a una Persona. Ci sono due modi per arrivarci: lasciare che Twenty faccia corrispondere gli handle a un campo persona, oppure risolvere autonomamente la persona.
 
-#### Corrispondenza su un campo persona
+#### Corrispondenza su un campo persona {#match-on-a-person-field}
 
 Quando gli handle del provider sono valori che le persone memorizzano già in un contatto — un numero di telefono, un URL del profilo, un nome utente — dichiara quel campo quando crei il canale:
 
@@ -184,7 +184,7 @@ Un `personId` che passi ha comunque la precedenza, anche quando qualcun altro ac
 
 Scegli handle che siano sia stabili sia memorizzati nei contatti. Per LinkedIn, ciò significa l'URL del profilo pubblico anziché l'URN del membro; conserva la tua mappatura se hai bisogno dell'URN per chiamare il provider.
 
-#### Risolvi autonomamente la persona
+#### Risolvi autonomamente la persona {#resolve-the-person-yourself}
 
 Senza un campo dichiarato, **la tua app deve indicare chi è un partecipante**. Passa `personId` insieme all'handle:
 
@@ -213,7 +213,7 @@ Non è ancora possibile *cancellare* un'identità: null viene trattato come "las
 
 I partecipanti che lasci scollegati vengono comunque memorizzati e visualizzati nel thread — semplicemente non associano la conversazione a un record.
 
-## Invio delle risposte
+## Invio delle risposte {#sending-replies}
 
 Un provider di messaggistica dichiara come un'app invia messaggi su un canale. Indica il provider di connessione tramite i cui account comunica e la funzione logica che recapita una risposta, quindi una connessione (ad esempio, un account Unipile) può supportare diversi tipi di messaggistica, ciascuno con il proprio gestore:
 
@@ -293,7 +293,7 @@ La funzione viene eseguita all'interno della richiesta `sendAppChannelMessage`. 
 
 Una volta che la funzione restituisce un valore, Twenty conserva la consegna per 24 ore per il membro, il canale, il thread e l'`idempotencyKey`. Se la registrazione della risposta non riesce, la mutazione non riesce e ritentandola con la stessa chiave viene registrata la risposta recapitata senza richiamare la funzione; un nuovo tentativo di una risposta già registrata la restituisce. Un nuovo tentativo mentre la prima chiamata sta ancora inviando attende che termini. Una nuova chiave corrisponde a una nuova risposta. La tua funzione può comunque essere chiamata due volte per una risposta se il client ritenta con una nuova chiave o dopo queste 24 ore, oppure se la funzione stessa non riesce dopo che il provider ha accettato il messaggio; inoltra quindi `idempotencyKey` al provider quando la sua API supporta invii idempotenti. Un canale con `isSyncEnabled: false` rifiuta le risposte senza chiamare la tua funzione. Un canale senza provider di messaggistica, oppure il cui provider non dispone di `sendMessageLogicFunctionUniversalIdentifier` o non esiste più, non può inviare messaggi; le relative conversazioni rimangono invariate. Richiede `"engines": { "twenty": ">=2.52.0" }`.
 
-## Contrassegnare le conversazioni come lette
+## Contrassegnare le conversazioni come lette {#marking-threads-as-read}
 
 Twenty non mantiene alcuno stato di lettura per i messaggi dell'app, ma può informare il provider quando un membro legge una conversazione in Twenty, affinché il provider la contrassegni come letta a monte. Dichiara un `markThreadAsReadLogicFunctionUniversalIdentifier` sul provider di messaggistica:
 
@@ -320,7 +320,7 @@ export const linkedinMarkThreadAsReadHandler = async ({
 
 Quando il proprietario dell'account del canale apre una delle sue conversazioni, Twenty chiama la mutation `markAppChannelThreadAsRead`, che esegue la tua funzione con `messagingProviderName`, `connectedAccountId`, `messageChannelId` e `threadExternalId` della conversazione. Il relativo valore restituito viene ignorato. I membri con cui l'account è condiviso non lo attivano mai e le chiamate per lo stesso membro e thread vengono ignorate per 30 secondi, quindi riaprire una conversazione non richiama il provider. La chiamata viene eseguita al meglio: il thread si apre indipendentemente da ciò che fa la funzione. Un provider senza `markThreadAsReadLogicFunctionUniversalIdentifier` non viene mai chiamato. Richiede `"engines": { "twenty": ">=2.59.0" }`.
 
-## Avvio delle conversazioni
+## Avvio delle conversazioni {#starting-conversations}
 
 Un provider di messaggistica può anche dichiarare un `startConversationLogicFunctionUniversalIdentifier`. I membri ottengono quindi una voce "Nuovo messaggio" per il canale in un record Persona e il primo messaggio che scrivono lì avvia una nuova conversazione con quella persona:
 
@@ -366,7 +366,7 @@ Restituisci l'`externalId` del messaggio inviato e il `threadExternalId` della n
 
 I tentativi, l'idempotenza e gli errori si comportano come per le [risposte](#sending-replies), in base alla persona anziché al thread. Un canale il cui provider non dispone di `startConversationLogicFunctionUniversalIdentifier`, oppure utilizza lo stile di conversazione `'email'`, rifiuta la mutazione e la voce "Nuovo messaggio" elenca solo i canali che possono avviare conversazioni. Richiede `"engines": { "twenty": ">=2.66.0" }`.
 
-## Elenco e aggiornamento dei canali
+## Elenco e aggiornamento dei canali {#listing-and-updating-channels}
 
 ```ts
 import {
@@ -393,13 +393,13 @@ La tua app vede solamente i canali creati sulle proprie connessioni. I canali ap
 
 Un canale è inoltre accessibile solo dalla persona tramite la cui connessione comunica, quando tale connessione è privata per quella persona. Un'esecuzione attivata da un altro membro dell'area di lavoro non può vederlo, modificarlo o acquisirvi dati; un'esecuzione senza nessuno alle spalle — un cron, un webhook, un hook di installazione — agisce come l'applicazione e raggiunge ogni canale posseduto dall'app.
 
-## Cartelle
+## Cartelle {#folders}
 
 Alcuni provider suddividono un account in sottoflussi: caselle di posta in un helpdesk condiviso, numeri in un account WhatsApp, canali in uno spazio di lavoro Slack. Dichiarali come **cartelle** nel canale, gli stessi record che Twenty utilizza per le cartelle delle caselle di posta e le etichette di Gmail, e contrassegna ogni messaggio con le cartelle a cui appartiene.
 
 Le cartelle sono facoltative. Un canale senza cartelle funziona esattamente come descritto sopra.
 
-### Dichiarazione delle cartelle alla connessione
+### Dichiarazione delle cartelle alla connessione {#declaring-folders-on-connect}
 
 `syncMessageFolders` accetta l'elenco **completo** delle cartelle del canale e fa corrispondere le cartelle archiviate, usando `externalId` come chiave:
 
@@ -494,7 +494,7 @@ Alcuni aspetti su cui si basa questo esempio:
 * **Sincronizzazione ripetibile.** Reinviare l'elenco completo è sicuro: le cartelle invariate vengono lasciate inalterate. Chiama di nuovo `syncMessageFolders` ogni volta che l'elenco del provider potrebbe essere cambiato, tramite un cron o il webhook "casella di posta creata" del provider.
 * **Backfill per cartella.** Ogni cartella sincronizzata riceve il proprio [processo in background](/it/developers/extend/apps/logic/background-jobs), che scorre la cronologia del provider e chiama `ingestMessages`.
 
-### Scegli quali cartelle importare
+### Scegli quali cartelle importare {#choosing-which-folders-to-import}
 
 Ogni cartella ha un flag `isSynced`. I membri attivano e disattivano le cartelle in **Cartelle** nella pagina della connessione (**Impostazioni → Applicazioni →** la tua app **→** la connessione), che appare quando il canale ha delle cartelle.
 
@@ -514,7 +514,7 @@ const syncedInboxIds = new Set(
 );
 ```
 
-### Assegnazione di tag ai messaggi
+### Assegnazione di tag ai messaggi {#tagging-messages}
 
 Passa le cartelle a cui appartiene un messaggio come `folderExternalIds` durante l'importazione:
 
@@ -538,7 +538,7 @@ await ingestMessages({
 
 Ogni ID deve appartenere a una cartella già dichiarata nel canale; un ID sconosciuto rifiuta l'intero batch. I collegamenti si sommano: reimportare un messaggio con un'altra cartella aggiunge tale cartella e conserva quelle precedenti, quindi una conversazione spostata tra caselle di posta finisce in entrambe.
 
-## Ritiro di un canale
+## Ritiro di un canale {#retiring-a-channel}
 
 Chiama `deleteMessageChannel(id)` dall'hook `onDisconnect` del provider di connessione affinché un canale non sopravviva mai alla credenziale tramite cui comunica.
 
@@ -561,7 +561,7 @@ export const linkedinDisconnectHandler = async (payload: {
 
 L'eliminazione di un canale elimina i messaggi importati tramite esso e qualsiasi conversazione rimasta senza messaggi. Per interrompere l'importazione mantenendo la cronologia, imposta invece `isSyncEnabled: false`.
 
-## Cosa non fa un canale
+## Cosa non fa un canale {#what-a-channel-does-not-do}
 
 * **Non viene sottoposto a polling.** La pipeline di importazione di Twenty esegue il polling dei provider di caselle di posta tramite un cron. I canali dell'app funzionano solo tramite push: nulla recupera dati per tuo conto, quindi la tua app è responsabile dell'inserimento dei messaggi, tramite una route webhook o una funzione logica cron.
 * **Non avvia conversazioni autonomamente.** Le risposte vengono inviate a un thread esistente tramite un [provider di messaggistica](#sending-replies); un primo messaggio a una nuova persona richiede un [`startConversationLogicFunctionUniversalIdentifier`](#starting-conversations) sul provider.

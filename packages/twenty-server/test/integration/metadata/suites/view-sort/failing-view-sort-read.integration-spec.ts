@@ -46,7 +46,7 @@ const arrangeViewSort = async ({
     viewSortId: childIdByChildName['view sort'],
     viewId,
     cleanup: async () => {
-      await destroyOneView({ viewId, expectToFail: false });
+      await destroyOneView({ viewId, expectToFail: false, token });
     },
   };
 

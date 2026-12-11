@@ -19,7 +19,7 @@ import {
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ActionToolLabel } from 'src/engine/core-modules/tool-provider/types/action-tool-label.type';
 import { translateToolLabel } from 'src/engine/core-modules/tool-provider/utils/translate-tool-label.util';
-import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
+import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
 
 import { type ToolApproval, ToolCategory } from 'twenty-shared/ai';
 import { toToolJsonSchema } from 'src/engine/core-modules/record-crud/utils/to-tool-json-schema.util';
@@ -38,7 +38,6 @@ import { ReadFileTool } from 'src/engine/core-modules/tool/tools/read-file-tool/
 import { ExtractJsonPathsTool } from 'src/engine/core-modules/tool/tools/output-navigation-tool/extract-json-paths-tool';
 import { SearchOutputTool } from 'src/engine/core-modules/tool/tools/output-navigation-tool/search-output-tool';
 import { SearchHelpCenterTool } from 'src/engine/core-modules/tool/tools/search-help-center-tool/search-help-center-tool';
-import { ShareRecordTool } from 'src/engine/core-modules/tool/tools/share-record-tool/share-record-tool';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -63,7 +62,6 @@ export class ActionToolProvider implements ToolProvider {
     private readonly extractJsonPathsTool: ExtractJsonPathsTool,
     private readonly searchOutputTool: SearchOutputTool,
     private readonly saveCampaignTool: SaveCampaignTool,
-    private readonly shareRecordTool: ShareRecordTool,
     private readonly readFileTool: ReadFileTool,
     private readonly codeInterpreterService: CodeInterpreterService,
     private readonly settingPermissionsService: SettingPermissionsService,
@@ -82,7 +80,6 @@ export class ActionToolProvider implements ToolProvider {
       ['extract_json_paths', this.extractJsonPathsTool],
       ['search_output', this.searchOutputTool],
       ['save_campaign', this.saveCampaignTool],
-      ['share_record', this.shareRecordTool],
       ['read_file', this.readFileTool],
     ]);
   }
@@ -111,6 +108,7 @@ export class ActionToolProvider implements ToolProvider {
           this.httpTool,
           includeSchemas,
           context.locale,
+          { isDestructive: true },
         ),
       );
     }
@@ -128,7 +126,7 @@ export class ActionToolProvider implements ToolProvider {
           this.sendEmailTool,
           includeSchemas,
           context.locale,
-          { approval: EMAIL_TOOL_APPROVALS.send_email },
+          { approval: EMAIL_TOOL_APPROVALS.send_email, isDestructive: true },
         ),
       );
       descriptors.push(
@@ -163,6 +161,7 @@ export class ActionToolProvider implements ToolProvider {
           this.createCalendarEventTool,
           includeSchemas,
           context.locale,
+          { isDestructive: true },
         ),
       );
     }
@@ -230,16 +229,6 @@ export class ActionToolProvider implements ToolProvider {
       this.buildDescriptor(
         'save_campaign',
         this.saveCampaignTool,
-        includeSchemas,
-        context.locale,
-        { isDestructive: true },
-      ),
-    );
-
-    descriptors.push(
-      this.buildDescriptor(
-        'share_record',
-        this.shareRecordTool,
         includeSchemas,
         context.locale,
         { isDestructive: true },

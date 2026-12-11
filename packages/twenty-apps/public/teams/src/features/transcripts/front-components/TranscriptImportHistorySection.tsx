@@ -2,6 +2,9 @@ import styled from '@emotion/styled';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import { enqueueSnackbar, useTranslate } from 'twenty-sdk/front-component';
 import { isDefined } from 'twenty-sdk/utils';
+import { Callout, Section } from 'twenty-ui/components';
+import { Button, Input } from 'twenty-ui/primitives/input';
+import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { TEAMS_TRANSCRIPT_HISTORY_COUNT_ROUTE_PATH } from 'src/features/transcripts/constants/teams-transcript-history-count-route-path';
@@ -22,50 +25,26 @@ import { getTeamsTranscriptHistoryView } from 'src/features/transcripts/front-co
 import { parseTeamsTranscriptHistoryDays } from 'src/features/transcripts/front-components/utils/parse-teams-transcript-history-days';
 import { postTeamsTranscriptHistoryRouteOrThrow } from 'src/features/transcripts/front-components/utils/post-teams-transcript-history-route-or-throw';
 import { type TeamsTranscriptHistoryRouteErrorCode } from 'src/features/transcripts/logic-functions/types/teams-transcript-history-route-error-code.type';
-import { StyledSettingsButton } from 'src/front-components/components/StyledSettingsButton';
-import { StyledSettingsHint } from 'src/front-components/components/StyledSettingsHint';
-import { StyledSettingsText } from 'src/front-components/components/StyledSettingsText';
 import { TimeoutEffect } from 'src/front-components/components/TimeoutEffect';
 
-const StyledSection = styled.section`
-  color: ${() => themeCssVariables.font.color.primary};
+const StyledContent = styled.div`
   display: flex;
   flex-direction: column;
-  font-family: ${() => themeCssVariables.font.family};
-  font-size: ${() => themeCssVariables.font.size.md};
   gap: ${() => themeCssVariables.spacing[3]};
-`;
-
-const StyledTitle = styled.h2`
-  font-size: ${() => themeCssVariables.font.size.lg};
-  font-weight: ${() => themeCssVariables.font.weight.medium};
-  margin: 0;
 `;
 
 const StyledControl = styled.form`
   align-items: center;
-  background: ${() => themeCssVariables.background.secondary};
-  border: 1px solid ${() => themeCssVariables.border.color.medium};
-  border-radius: ${() => themeCssVariables.border.radius.md};
   display: flex;
   gap: ${() => themeCssVariables.spacing[2]};
-  padding: ${() => themeCssVariables.spacing[4]};
 `;
 
-const StyledDaysInput = styled.input`
-  background: ${() => themeCssVariables.background.primary};
-  border: 1px solid ${() => themeCssVariables.border.color.medium};
-  border-radius: ${() => themeCssVariables.border.radius.sm};
-  color: inherit;
-  font: inherit;
-  padding: ${() => themeCssVariables.spacing[1]}
-    ${() => themeCssVariables.spacing[2]};
+const StyledDaysInput = styled(Input)`
   width: ${() => themeCssVariables.spacing[16]};
 `;
 
 export const TranscriptImportHistorySection = () => {
   const { t, locale } = useTranslate();
-  const titleId = useId();
   const daysInputId = useId();
   const [daysDraft, setDaysDraft] = useState(
     String(TEAMS_TRANSCRIPT_HISTORY_DEFAULT_DAYS),
@@ -195,7 +174,7 @@ export const TranscriptImportHistorySection = () => {
   };
 
   return (
-    <StyledSection aria-labelledby={titleId}>
+    <Section.Root aria-label={t('Import history')}>
       {isDefined(pollDelayMilliseconds) && (
         <TimeoutEffect
           key={pollCount}
@@ -203,99 +182,128 @@ export const TranscriptImportHistorySection = () => {
           onTimeout={handleHistoryRefresh}
         />
       )}
-      <StyledTitle id={titleId}>{t('Import history')}</StyledTitle>
-      <StyledSettingsText>
-        {t(
+      <Section.Header
+        title={t('Import history')}
+        description={t(
           'Import the transcripts of your past Teams meetings into Call Recordings. Recordings deleted in Twenty stay deleted.',
         )}
-      </StyledSettingsText>
-      {hasLoadError && (
-        <>
-          <p role="alert">
-            {getTeamsTranscriptHistoryRouteErrorMessage({
-              errorCode: loadErrorCode,
-              unknownErrorMessage: t('Could not load the import history.'),
-            })}
-          </p>
-          <StyledSettingsButton type="button" onClick={handleHistoryRefresh}>
-            {t('Retry')}
-          </StyledSettingsButton>
-        </>
-      )}
-      {view?.kind === 'stalled' && (
-        <p role="alert">
-          {t('The last run stopped before finishing. Count again to retry.')}
-        </p>
-      )}
-      {view?.kind === 'failed' && (
-        <p role="alert">
-          {getTeamsTranscriptHistoryFailureMessage(view.errorCode)}
-        </p>
-      )}
-      {view?.kind === 'counting' && (
-        <StyledSettingsText>
-          {isDefined(view.checkedThrough)
-            ? t('Counting transcripts... checked back to {date}', {
-                date: formatTeamsTranscriptHistoryDate({
-                  date: view.checkedThrough,
-                  locale,
-                }),
-              })
-            : t('Counting transcripts...')}
-        </StyledSettingsText>
-      )}
-      {(view?.kind === 'importing' || view?.kind === 'imported') && (
-        <TranscriptImportHistoryProgress view={view} />
-      )}
-      {view?.kind === 'counted' && (
-        <TranscriptImportHistoryCountSummary
-          view={view}
-          isSubmitting={isSubmitting}
-          onImport={() => handleImportClick(view.runId)}
-        />
-      )}
-      {!isImporting && (
-        <>
-          <StyledControl onSubmit={handleCountSubmit}>
-            <StyledDaysInput
-              id={daysInputId}
-              type="number"
-              min={1}
-              max={TEAMS_TRANSCRIPT_HISTORY_MAX_DAYS}
-              step={1}
-              aria-label={t('Days to count')}
-              value={daysDraft}
-              disabled={!isDefined(view) || isCounting || isSubmitting}
-              onChange={(event) => setDaysDraft(event.target.value)}
-            />
-            <label htmlFor={daysInputId}>{t('days')}</label>
-            <StyledSettingsButton
-              type="submit"
-              aria-busy={isCounting || isSubmitting}
-              disabled={
-                !isDefined(view) ||
-                !isDefined(days) ||
-                isCounting ||
-                isSubmitting
-              }
-            >
-              {t('Count transcripts')}
-            </StyledSettingsButton>
-          </StyledControl>
-          {!isDefined(days) && (
-            <p role="alert">
-              {t('Enter a whole number of days between 1 and {maxDays}.', {
-                maxDays: TEAMS_TRANSCRIPT_HISTORY_MAX_DAYS,
+      />
+      <StyledContent>
+        {hasLoadError && (
+          <>
+            <Callout
+              role="alert"
+              status="error"
+              title={getTeamsTranscriptHistoryRouteErrorMessage({
+                errorCode: loadErrorCode,
+                unknownErrorMessage: t('Could not load the import history.'),
               })}
-            </p>
-          )}
-          <StyledSettingsHint>
-            {t('Connecting imports the last {days} days.', {
-              days: TEAMS_TRANSCRIPT_HISTORY_INITIAL_IMPORT_DAYS,
-            })}
-          </StyledSettingsHint>
-        </>
-      )}
-    </StyledSection>
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleHistoryRefresh}
+            >
+              {t('Retry')}
+            </Button>
+          </>
+        )}
+        {view?.kind === 'stalled' && (
+          <Callout
+            role="alert"
+            status="error"
+            title={t(
+              'The last run stopped before finishing. Count again to retry.',
+            )}
+          />
+        )}
+        {view?.kind === 'failed' && (
+          <Callout
+            role="alert"
+            status="error"
+            title={getTeamsTranscriptHistoryFailureMessage(view.errorCode)}
+          />
+        )}
+        {view?.kind === 'counting' && (
+          <Text size="sm" color="secondary">
+            {isDefined(view.checkedThrough)
+              ? t('Counting transcripts... checked back to {date}', {
+                  date: formatTeamsTranscriptHistoryDate({
+                    date: view.checkedThrough,
+                    locale,
+                  }),
+                })
+              : t('Counting transcripts...')}
+          </Text>
+        )}
+        {(view?.kind === 'importing' || view?.kind === 'imported') && (
+          <TranscriptImportHistoryProgress view={view} />
+        )}
+        {view?.kind === 'counted' && (
+          <TranscriptImportHistoryCountSummary
+            view={view}
+            isSubmitting={isSubmitting}
+            onImport={() => handleImportClick(view.runId)}
+          />
+        )}
+        {!isImporting && (
+          <>
+            <StyledControl onSubmit={handleCountSubmit}>
+              <StyledDaysInput
+                id={daysInputId}
+                size="sm"
+                type="number"
+                min={1}
+                max={TEAMS_TRANSCRIPT_HISTORY_MAX_DAYS}
+                step={1}
+                aria-label={t('Days to count')}
+                value={daysDraft}
+                disabled={!isDefined(view) || isCounting || isSubmitting}
+                onChange={(event) => setDaysDraft(event.target.value)}
+              />
+              <Text
+                size="sm"
+                color="secondary"
+                render={<label htmlFor={daysInputId} />}
+              >
+                {t('days')}
+              </Text>
+              <Button
+                type="submit"
+                variant="outline"
+                size="sm"
+                aria-busy={isCounting || isSubmitting}
+                disabled={
+                  !isDefined(view) ||
+                  !isDefined(days) ||
+                  isCounting ||
+                  isSubmitting
+                }
+              >
+                {t('Count transcripts')}
+              </Button>
+            </StyledControl>
+            {!isDefined(days) && (
+              <Callout
+                role="alert"
+                status="error"
+                title={t(
+                  'Enter a whole number of days between 1 and {maxDays}.',
+                  {
+                    maxDays: TEAMS_TRANSCRIPT_HISTORY_MAX_DAYS,
+                  },
+                )}
+              />
+            )}
+            <Text size="sm" color="tertiary">
+              {t('Connecting imports the last {days} days.', {
+                days: TEAMS_TRANSCRIPT_HISTORY_INITIAL_IMPORT_DAYS,
+              })}
+            </Text>
+          </>
+        )}
+      </StyledContent>
+    </Section.Root>
   );
 };

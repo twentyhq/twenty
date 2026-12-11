@@ -30,21 +30,13 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateNavigationMenuItemAction>): Promise<FlatCreateNavigationMenuItemAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const {
-      targetObjectMetadataId,
-      parentId,
-      viewId,
-      pageLayoutId,
-      agentChatChannelId,
-      workflowId,
-      agentId,
-    } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: universalFlatEntity,
-    });
+    const createdIdByUniversalIdentifier = Object.fromEntries(
+      action.flatEntities.map(({ universalIdentifier }) => [
+        universalIdentifier,
+        action.createdEntityIdByUniversalIdentifier?.[universalIdentifier] ??
+          v4(),
+      ]),
+    );
 
     const emptyUniversalForeignKeyAggregators =
       getUniversalFlatEntityEmptyForeignKeyAggregators({
@@ -53,22 +45,44 @@ export class CreateNavigationMenuItemActionHandlerService extends WorkspaceMigra
 
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          targetObjectMetadataId,
-          parentId,
-          viewId,
-          pageLayoutId,
-          agentChatChannelId,
-          workflowId,
-          agentId,
-          applicationId: flatApplication.id,
-          id: action.id ?? v4(),
-          workspaceId,
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const {
+            targetObjectMetadataId,
+            parentId,
+            viewId,
+            pageLayoutId,
+            agentChatChannelId,
+            workflowId,
+            agentId,
+          } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+            preallocatedIdByUniversalIdentifierByMetadataName: {
+              navigationMenuItem: createdIdByUniversalIdentifier,
+            },
+          });
+
+          return {
+            ...universalFlatEntity,
+            targetObjectMetadataId,
+            parentId,
+            viewId,
+            pageLayoutId,
+            agentChatChannelId,
+            workflowId,
+            agentId,
+            applicationId: flatApplication.id,
+            id: createdIdByUniversalIdentifier[
+              universalFlatEntity.universalIdentifier
+            ],
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 

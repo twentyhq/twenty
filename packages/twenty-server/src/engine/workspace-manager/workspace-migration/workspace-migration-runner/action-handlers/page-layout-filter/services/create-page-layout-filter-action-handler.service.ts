@@ -29,27 +29,31 @@ export class CreatePageLayoutFilterActionHandlerService extends WorkspaceMigrati
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutFilterAction>): Promise<FlatCreatePageLayoutFilterAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const { pageLayoutId, fieldMetadataId } =
-      resolveUniversalRelationIdentifiersToIds({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: action.metadataName,
-        universalForeignKeyValues: universalFlatEntity,
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          pageLayoutId,
-          fieldMetadataId,
-          applicationId: flatApplication.id,
-          id: action.id ?? v4(),
-          workspaceId,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { pageLayoutId, fieldMetadataId } =
+            resolveUniversalRelationIdentifiersToIds({
+              flatEntityMaps: allFlatEntityMaps,
+              metadataName: action.metadataName,
+              universalForeignKeyValues: universalFlatEntity,
+            });
+
+          return {
+            ...universalFlatEntity,
+            pageLayoutId,
+            fieldMetadataId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+          };
         },
-      ],
+      }),
     };
   }
 

@@ -15,7 +15,13 @@ export const getProtectedChatReferenceSegments = (
       }
 
       return text[segment.index - 1] === PROTECTED_CHAT_REFERENCE_MARKER
-        ? segment
+        ? {
+            ...segment,
+            displayName: segment.displayName.replaceAll(
+              PROTECTED_CHAT_REFERENCE_MARKER,
+              '',
+            ),
+          }
         : segment.fullMatch;
     })
     .filter((segment) => segment !== '');

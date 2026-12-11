@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ButtonGroupReference from '/snippets/ui/generated/input/button-group.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 امنح المجموعة اسمًا متاحًا وضع الأزرار ذات الصلة داخلها. تضم المجموعة الحدود المتجاورة ويمكنها تطبيق الإعدادات الافتراضية للحجم والمتغير واللون. تحتفظ الأزرار بمحطات Tab الخاصة بها.
 
 <StoryEmbed storyId="ui-input-button-buttongroup--display" title="مجموعة الأزرار" height={100} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { IconCheckbox, IconNotes, IconTimelineEvent } from 'twenty-ui/icon';
@@ -29,13 +29,13 @@ export const ActivityActions = () => (
 );
 ```
 
-## ملكية الحالة
+## ملكية الحالة {#state-ownership}
 
 ينسّق `ButtonGroup` المظهر، وليس التحديد. لا يحتوي على وضع تحديد متحكَّم فيه أو غير متحكَّم فيه. يتلقى كل زر معالج الإجراء الخاص به وحالة التطبيق؛ راجع [مثال ملكية حالة الزر](/ar/ui/primitives/input/button#state-ownership) لسلوك التحميل.
 
 لخيار متنافيًا بشكل متبادل، استخدم [RadioGroup](/ar/ui/primitives/input/radio-group)، الذي يملك التحديد لعناصر التحكّم اللاسلكية الخاصة به.
 
-## أسبقية المظهر
+## أسبقية المظهر {#appearance-precedence}
 
 تُحل كل خاصية مظهر بشكل مستقل: خاصية الطفل الصريحة، ثم الإعداد الافتراضي للمجموعة، ثم الإعداد الافتراضي للمكوّن. ينطبق هذا على كل من Button وIconButton، بما في ذلك `IconButton size="xs"` الصريح. تصل الإعدادات الافتراضية إلى العناصر الفرعية عبر الأجزاء والأغلفة ومرتكزات تلميحات الأدوات.
 
@@ -64,11 +64,11 @@ export const ActivityActions = () => (
 
 <StoryEmbed storyId="ui-input-button-buttongroup--appearance-overrides" title="مظهر فردي في مجموعة أزرار" height={100} />
 
-## عناصر تحكّم منفصلة
+## عناصر تحكّم منفصلة {#detached-controls}
 
 عيّن `attached={false}` للحفاظ على الزوايا المستديرة لكل عنصر تحكّم وفجوة قدرها 2px. تظل الإعدادات الافتراضية للمجموعة سارية عبر الأغلفة وارتكازات تلميحات الأدوات؛ وتكون لخصائص العناصر الفرعية الصريحة الأولوية.
 
-## عناصر تحكّم مؤطّرة
+## عناصر تحكّم مؤطّرة {#framed-controls}
 
 عيّن `framed` لإضافة خلفية معتمة وحدود وظل خفيف وحشو بمقدار 2px وزوايا مستديرة متحدة المركز. يعمل الإطار مع عناصر التحكّم المتصلة أو المنفصلة ويحافظ على المظهر الصريح للعناصر الفرعية. استخدم `size="xs"` على [IconButton](/ar/ui/components/input/icon-button) للإجراءات المدمجة بحجم 20px.
 
@@ -91,11 +91,11 @@ export const CompactRecordActions = () => (
 );
 ```
 
-## تحديث المجموعات الموجودة
+## تحديث المجموعات الموجودة {#updating-existing-groups}
 
 استبدل `IconButtonGroup` ومصفوفة `iconButtons` الخاصة به بـ `ButtonGroup framed attached={false}` وعناصر فرعية صريحة. استبدل `InsideButton` بـ `LightIconButton size="xs"`. يمتلك كل زر اسمه المتاح ومعالج الإجراء وحالة التعطيل وتلميح الأداة الاختياري.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <ButtonGroupReference />
 

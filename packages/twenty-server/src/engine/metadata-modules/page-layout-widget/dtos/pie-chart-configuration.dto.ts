@@ -96,6 +96,11 @@ export class PieChartConfigurationDTO implements PieChartConfiguration {
   @Field(() => Boolean, { nullable: true, defaultValue: false })
   @IsBoolean()
   @IsOptional()
+  displayCategoryLabel?: boolean;
+
+  @Field(() => Boolean, { nullable: true, defaultValue: false })
+  @IsBoolean()
+  @IsOptional()
   hideEmptyCategory?: boolean;
 
   @Field(() => ChartNumberFormat, { nullable: true })

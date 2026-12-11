@@ -10,11 +10,12 @@ import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
 import { useSettingsActiveTabId } from '@/settings/components/layout/useSettingsActiveTabId';
 import { SettingsWorkspaceDomainCard } from '@/settings/domains/components/SettingsWorkspaceDomainCard';
 import { SettingsLogs } from '@/settings/event-logs/components/SettingsLogs';
+import { useSettingsRequiredAccess } from '@/settings/hooks/useSettingsRequiredAccess';
 import { DeleteWorkspace } from '@/settings/profile/components/DeleteWorkspace';
-import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { SettingsPrivacy } from '@/settings/privacy/components/SettingsPrivacy';
 import { useHasPrivacySettings } from '@/settings/privacy/hooks/useHasPrivacySettings';
 import { SettingsSecuritySettings } from '@/settings/security/components/SettingsSecuritySettings';
+import { getAccessibleSettingsPageDefinition } from '@/settings/utils/getAccessibleSettingsPageDefinition';
 import { NameField } from '@/settings/workspace/components/NameField';
 import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
@@ -23,13 +24,9 @@ import { WorkspaceAccentColorPreview } from '@/settings/workspace/components/Wor
 import { WorkspaceInterfaceSection } from '@/settings/workspace/components/WorkspaceInterfaceSection';
 import { WorkspaceLogoUploader } from '@/settings/workspace/components/WorkspaceLogoUploader';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Section } from 'twenty-ui/components/layout';
-import { IconHistory, IconKey, IconShield } from 'twenty-ui/icon';
-import {
-  FeatureFlagKey,
-  PermissionFlagType,
-} from '~/generated-metadata/graphql';
+import { IconHistory, IconShield } from 'twenty-ui/icon';
+import { isDefined } from 'twenty-shared/utils';
 
 const GENERAL_TAB =
   SETTINGS_GENERAL_PAGE.tabs[SETTINGS_GENERAL_TABS.TABS_IDS.GENERAL];
@@ -43,15 +40,9 @@ export const SettingsGeneral = () => {
     isMultiWorkspaceEnabledState,
   );
 
-  const hasSecurityPermission = useHasPermissionFlag(
-    PermissionFlagType.SECURITY,
-  );
-
+  const { hasRequiredAccess } = useSettingsRequiredAccess();
   const isLogConsoleAllowed = useIsLogConsoleAllowed();
   const hasPrivacySettings = useHasPrivacySettings();
-  const isWorkspaceAppearanceEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_WORKSPACE_APPEARANCE_ENABLED,
-  );
 
   const privacyTabs = hasPrivacySettings
     ? [
@@ -63,19 +54,24 @@ export const SettingsGeneral = () => {
       ]
     : [];
 
+  const accessibleTabs =
+    getAccessibleSettingsPageDefinition({
+      pageDefinition: SETTINGS_GENERAL_PAGE,
+      hasRequiredAccess,
+    }).tabs ?? {};
+
+  const isSecurityTabAccessible = isDefined(
+    accessibleTabs[SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY],
+  );
+
   const tabs = [
-    {
-      id: SETTINGS_GENERAL_TABS.TABS_IDS.GENERAL,
-      title: t(GENERAL_TAB.label),
-      Icon: GENERAL_TAB.Icon,
-    },
-    ...(hasSecurityPermission
+    ...Object.entries(accessibleTabs).map(([id, tab]) => ({
+      id,
+      title: t(tab.label),
+      Icon: tab.Icon,
+    })),
+    ...(isSecurityTabAccessible
       ? [
-          {
-            id: SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY,
-            title: t`Security`,
-            Icon: IconKey,
-          },
           ...privacyTabs,
           ...(isLogConsoleAllowed
             ? []
@@ -106,15 +102,13 @@ export const SettingsGeneral = () => {
 
     return (
       <>
-        {isWorkspaceAppearanceEnabled && (
-          <Section.Root>
-            <SettingsPreviewCard
-              hasPreviewGutter={false}
-              isPreviewTitleVisible={false}
-              preview={<WorkspaceAccentColorPreview />}
-            />
-          </Section.Root>
-        )}
+        <Section.Root>
+          <SettingsPreviewCard
+            hasPreviewGutter={false}
+            isPreviewTitleVisible={false}
+            preview={<WorkspaceAccentColorPreview />}
+          />
+        </Section.Root>
         <SettingsSectionAnchor sectionId={SETTINGS_GENERAL_SECTION_IDS.PICTURE}>
           <Section.Root>
             <Section.Header
@@ -137,7 +131,7 @@ export const SettingsGeneral = () => {
             <NameField />
           </Section.Root>
         </SettingsSectionAnchor>
-        {isWorkspaceAppearanceEnabled && <WorkspaceInterfaceSection />}
+        <WorkspaceInterfaceSection />
         {isMultiWorkspaceEnabled && (
           <Section.Root>
             <Section.Header
@@ -169,7 +163,7 @@ export const SettingsGeneral = () => {
     <SettingsPageLayout
       title={pageLabel}
       secondaryBar={
-        hasSecurityPermission ? (
+        tabs.length > 1 ? (
           <SettingsTabBar
             aria-label={t`General settings`}
             tabs={tabs}

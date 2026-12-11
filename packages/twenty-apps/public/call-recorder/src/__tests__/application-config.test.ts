@@ -8,6 +8,7 @@ import { CALL_RECORDER_STYLES } from 'src/logic-functions/constants/call-recorde
 import { CALL_RECORDER_TRANSCRIPT_PROVIDER_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-transcript-provider-env-var-name';
 import { MEMBER_RECORDING_PREFERENCES } from 'src/logic-functions/constants/member-recording-preferences';
 import { RECALL_ASYNC_TRANSCRIPT_PROVIDERS } from 'src/logic-functions/constants/recall-async-transcript-providers';
+import { RECALL_REGION_ENV_VAR_NAME } from 'src/logic-functions/constants/recall-region-env-var-name';
 
 describe('application config', () => {
   it('passes the SDK manifest validation', () => {
@@ -59,6 +60,18 @@ describe('application config', () => {
 
     expect(options.map((option) => option.value).sort()).toEqual(
       Object.keys(RECALL_ASYNC_TRANSCRIPT_PROVIDERS).sort(),
+    );
+  });
+
+  it('allows outbound calls to the Recall API of every selectable region', () => {
+    const regions = (
+      applicationConfig.config.serverVariables?.[RECALL_REGION_ENV_VAR_NAME]
+        ?.options ?? []
+    ).map((option) => option.value);
+
+    expect(regions.length).toBeGreaterThan(0);
+    expect(applicationConfig.config.allowedOutboundHosts).toEqual(
+      expect.arrayContaining(regions.map((region) => `${region}.recall.ai`)),
     );
   });
 });

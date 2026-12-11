@@ -69,7 +69,7 @@ export const SettingsAccountsNewEmailGroupChannel = () => {
         <Section.Root>
           <Section.Header
             title={t`Email Address`}
-            description={t`The address your workspace will send and receive email from (e.g. support@mycompany.com). Outbound sending requires the domain to be verified in Outbound Domains.`}
+            description={t`The address your workspace will send and receive email from. After saving, you get the DNS records that verify its domain.`}
           />
           <SettingsTextInput
             instanceId="email-group-source"

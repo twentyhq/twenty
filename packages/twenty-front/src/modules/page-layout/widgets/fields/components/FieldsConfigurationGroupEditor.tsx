@@ -1,9 +1,11 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { Fragment, useRef } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { type DropdownDismissEvent } from 'twenty-ui/components/navigation';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { FieldsConfigurationEmptyGroupDropZone } from '@/page-layout/widgets/fields/components/FieldsConfigurationEmptyGroupDropZone';
 import { FieldsConfigurationFieldEditor } from '@/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor';
 import { FieldsConfigurationGroupDropdown } from '@/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown';
@@ -67,6 +69,7 @@ type FieldsConfigurationGroupEditorProps = {
   isDragging: boolean;
   onAddGroup?: () => void;
   onToggleFieldVisibility: (fieldMetadataId: string) => void;
+  onOpenFieldVisibility: (fieldMetadataItem: FieldMetadataItem) => void;
   onRenameGroup: (params: { groupId: string; newName: string }) => void;
   onDeleteGroup: (params: { groupId: string }) => void;
   canCollapseGroupByDefault: boolean;
@@ -84,6 +87,7 @@ export const FieldsConfigurationGroupEditor = ({
   isDragging,
   onAddGroup,
   onToggleFieldVisibility,
+  onOpenFieldVisibility,
   onRenameGroup,
   onDeleteGroup,
   canCollapseGroupByDefault,
@@ -210,8 +214,14 @@ export const FieldsConfigurationGroupEditor = ({
                         isVisible: field.isVisible,
                       }}
                       fieldMetadata={field.fieldMetadataItem}
+                      hasConditionalAvailability={isDefined(
+                        field.conditionalAvailability,
+                      )}
                       onToggleVisibility={() => {
                         onToggleFieldVisibility(field.fieldMetadataItem.id);
+                      }}
+                      onOpenVisibility={() => {
+                        onOpenFieldVisibility(field.fieldMetadataItem);
                       }}
                     />
                   </DragDropItemSortableCell>

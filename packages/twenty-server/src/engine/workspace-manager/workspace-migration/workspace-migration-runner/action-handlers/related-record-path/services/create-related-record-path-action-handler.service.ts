@@ -28,39 +28,43 @@ export class CreateRelatedRecordPathActionHandlerService extends WorkspaceMigrat
     flatApplication,
     workspaceId,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreateRelatedRecordPathAction>): Promise<FlatCreateRelatedRecordPathAction> {
-    const [universalFlatEntity] = action.flatEntities;
-
-    const {
-      objectMetadataId,
-      firstFieldMetadataId,
-      secondFieldMetadataId,
-      thirdFieldMetadataId,
-    } = resolveUniversalRelationIdentifiersToIds({
-      flatEntityMaps: allFlatEntityMaps,
-      metadataName: action.metadataName,
-      universalForeignKeyValues: universalFlatEntity,
-    });
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'relatedRecordPath',
-      });
-
     return {
       ...action,
-      flatEntities: [
-        {
-          ...universalFlatEntity,
-          objectMetadataId,
-          firstFieldMetadataId,
-          secondFieldMetadataId,
-          thirdFieldMetadataId,
-          applicationId: flatApplication.id,
-          id: action.id ?? v4(),
-          workspaceId,
-          ...emptyUniversalForeignKeyAggregators,
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const {
+            objectMetadataId,
+            firstFieldMetadataId,
+            secondFieldMetadataId,
+            thirdFieldMetadataId,
+          } = resolveUniversalRelationIdentifiersToIds({
+            flatEntityMaps: allFlatEntityMaps,
+            metadataName: action.metadataName,
+            universalForeignKeyValues: universalFlatEntity,
+          });
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'relatedRecordPath',
+            });
+
+          return {
+            ...universalFlatEntity,
+            objectMetadataId,
+            firstFieldMetadataId,
+            secondFieldMetadataId,
+            thirdFieldMetadataId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            ...emptyUniversalForeignKeyAggregators,
+          };
         },
-      ],
+      }),
     };
   }
 
