@@ -1,4 +1,5 @@
 import { dispatchBrowserEvent } from '@/browser-event/utils/dispatchBrowserEvent';
+import { useResyncMetadataStore } from '@/metadata-store/hooks/useResyncMetadataStore';
 import { dispatchQueueJobEventsFromSseToBrowserEvents } from '@/sse-db-event/utils/dispatchQueueJobEventsFromSseToBrowserEvents';
 import { SSE_CLIENT_RECONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseClientReconnectedEventName';
 import { ON_EVENT_SUBSCRIPTION } from '@/sse-db-event/graphql/subscriptions/OnEventSubscription';
@@ -42,6 +43,8 @@ export const useTriggerEventStreamCreation = () => {
 
   const { triggerOptimisticEffectFromSseEvents } =
     useTriggerOptimisticEffectFromSseEvents();
+
+  const { resyncMetadataStore } = useResyncMetadataStore();
 
   const triggerEventStreamCreation = useCallback(() => {
     const sseClient = store.get(sseClientState.atom);
@@ -88,6 +91,9 @@ export const useTriggerEventStreamCreation = () => {
 
       if (isRecreatedEventStream) {
         dispatchBrowserEvent(SSE_CLIENT_RECONNECTED_EVENT_NAME);
+      } else {
+        // Metadata loads before the first stream opens, so changes made in between are never sent.
+        resyncMetadataStore();
       }
     };
 
@@ -191,6 +197,7 @@ export const useTriggerEventStreamCreation = () => {
     dispatchObjectRecordEventsFromSseToBrowserEvents,
     setIsCreatingSseEventStream,
     triggerOptimisticEffectFromSseEvents,
+    resyncMetadataStore,
     store,
   ]);
 

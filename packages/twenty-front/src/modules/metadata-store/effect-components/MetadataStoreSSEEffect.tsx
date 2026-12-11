@@ -9,9 +9,12 @@ import { type FlatPageLayoutWidget } from '@/metadata-store/types/FlatPageLayout
 import { type MetadataEntityTypeMap } from '@/metadata-store/types/MetadataEntityTypeMap';
 import { addTypenamesToFlatPageLayoutWidget } from '@/metadata-store/utils/addTypenamesToFlatPageLayoutWidget';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
+import { isMetadataStoreDraftConsistent } from '@/metadata-store/utils/isMetadataStoreDraftConsistent';
 import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
+import { SSE_RESYNC_DEBOUNCE_TIME_IN_MS } from '@/sse-db-event/constants/SseResyncDebounceTimeInMs';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
+import { useDebouncedCallback } from 'use-debounce';
 
 type AnyMetadataEntity = MetadataEntityTypeMap[MetadataEntityKey];
 
@@ -30,6 +33,21 @@ export const MetadataStoreSSEEffect = () => {
   const { addToDraft, removeFromDraft, applyChanges } =
     useUpdateMetadataStoreDraft();
   const { invalidateMetadataStore } = useInvalidateMetadataStore();
+
+  // A later event of the same burst can still complete the draft. If none did,
+  // the stream missed a change and only a reload can bring it back.
+  const reloadMetadataIfDraftStillInconsistent = useDebouncedCallback(() => {
+    if (isMetadataStoreDraftConsistent(store)) {
+      return;
+    }
+
+    invalidateMetadataStore([
+      'objectMetadataItems',
+      'fieldMetadataItems',
+      'indexMetadataItems',
+      'views',
+    ]);
+  }, SSE_RESYNC_DEBOUNCE_TIME_IN_MS);
 
   useListenToMetadataOperationBrowserEvent({
     onMetadataOperationBrowserEvent: (eventDetail) => {
@@ -89,10 +107,14 @@ export const MetadataStoreSSEEffect = () => {
         }
       }
 
-      applyChanges();
+      const { isDraftConsistent } = applyChanges();
 
       if (isUpdateOfUnknownRecord) {
         invalidateMetadataStore([entityKey]);
+      }
+
+      if (!isDraftConsistent) {
+        reloadMetadataIfDraftStillInconsistent();
       }
     },
   });

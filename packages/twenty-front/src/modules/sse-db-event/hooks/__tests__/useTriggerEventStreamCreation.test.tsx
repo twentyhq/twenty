@@ -3,9 +3,11 @@ import { type Client } from 'graphql-sse';
 import { createStore, Provider } from 'jotai';
 import { createElement, type ReactNode } from 'react';
 
+import { metadataLoadedVersionState } from '@/metadata-store/states/metadataLoadedVersionState';
 import { useTriggerEventStreamCreation } from '@/sse-db-event/hooks/useTriggerEventStreamCreation';
 import { useTriggerEventStreamDestroy } from '@/sse-db-event/hooks/useTriggerEventStreamDestroy';
 import { activeQueryListenersState } from '@/sse-db-event/states/activeQueryListenersState';
+import { lastSseEventReceivedTimestampState } from '@/sse-db-event/states/lastSseEventReceivedTimestampState';
 import { shouldDestroyEventStreamState } from '@/sse-db-event/states/shouldDestroyEventStreamState';
 import { sseClientState } from '@/sse-db-event/states/sseClientState';
 import { sseEventStreamIdState } from '@/sse-db-event/states/sseEventStreamIdState';
@@ -39,10 +41,12 @@ jest.mock(
 
 const buildSseClientCompletingAfterDispose = () => {
   const completeSubscriptionCallbacks: (() => void)[] = [];
+  const sendEmptyEventCallbacks: (() => void)[] = [];
 
   const sseClient: Client = {
     subscribe: (_request, sink) => {
       completeSubscriptionCallbacks.push(() => sink.complete());
+      sendEmptyEventCallbacks.push(() => sink.next({}));
 
       return () => {
         void Promise.resolve().then(() => sink.complete());
@@ -52,12 +56,12 @@ const buildSseClientCompletingAfterDispose = () => {
     dispose: jest.fn(),
   };
 
-  return { sseClient, completeSubscriptionCallbacks };
+  return { sseClient, completeSubscriptionCallbacks, sendEmptyEventCallbacks };
 };
 
 const setup = () => {
   const store = createStore();
-  const { sseClient, completeSubscriptionCallbacks } =
+  const { sseClient, completeSubscriptionCallbacks, sendEmptyEventCallbacks } =
     buildSseClientCompletingAfterDispose();
 
   store.set(sseClientState.atom, sseClient);
@@ -73,7 +77,12 @@ const setup = () => {
     { wrapper },
   );
 
-  return { store, completeSubscriptionCallbacks, result };
+  return {
+    store,
+    completeSubscriptionCallbacks,
+    sendEmptyEventCallbacks,
+    result,
+  };
 };
 
 describe('useTriggerEventStreamCreation', () => {
@@ -121,6 +130,39 @@ describe('useTriggerEventStreamCreation', () => {
     });
 
     expect(store.get(activeQueryListenersState.atom)).toEqual([]);
+  });
+
+  it('should resync metadata once the first stream starts receiving events', () => {
+    const { store, sendEmptyEventCallbacks, result } = setup();
+
+    act(() => {
+      result.current.triggerEventStreamCreation();
+    });
+
+    expect(store.get(metadataLoadedVersionState.atom)).toBe(0);
+
+    act(() => {
+      sendEmptyEventCallbacks[0]();
+      sendEmptyEventCallbacks[0]();
+    });
+
+    expect(store.get(metadataLoadedVersionState.atom)).toBe(1);
+  });
+
+  it('should leave the metadata resync of a recreated stream to the reconnect event', () => {
+    const { store, sendEmptyEventCallbacks, result } = setup();
+
+    store.set(lastSseEventReceivedTimestampState.atom, Date.now());
+
+    act(() => {
+      result.current.triggerEventStreamCreation();
+    });
+
+    act(() => {
+      sendEmptyEventCallbacks[0]();
+    });
+
+    expect(store.get(metadataLoadedVersionState.atom)).toBe(0);
   });
 
   it('should request a destroy when the current stream completes', () => {

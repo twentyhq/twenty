@@ -94,9 +94,10 @@ export const useUpdateMetadataStoreDraft = () => {
 
   const applyChanges = useCallback((): {
     hasPersistedAnyMetadataEntity: boolean;
+    isDraftConsistent: boolean;
   } => {
     if (!isMetadataStoreDraftConsistent(store)) {
-      return { hasPersistedAnyMetadataEntity: false };
+      return { hasPersistedAnyMetadataEntity: false, isDraftConsistent: false };
     }
 
     let hasPersistedAnyMetadataEntity = false;
@@ -112,7 +113,7 @@ export const useUpdateMetadataStoreDraft = () => {
       }
     }
 
-    return { hasPersistedAnyMetadataEntity };
+    return { hasPersistedAnyMetadataEntity, isDraftConsistent: true };
   }, [store]);
 
   const addToDraft = useCallback(
