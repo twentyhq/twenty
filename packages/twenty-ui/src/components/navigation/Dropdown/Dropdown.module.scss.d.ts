@@ -1,5 +1,6 @@
 declare const classNames: {
   readonly header: 'header';
+  readonly trigger: 'trigger';
   readonly content: 'content';
   readonly inactivePositioner: 'inactivePositioner';
   readonly page: 'page';

@@ -37,6 +37,11 @@ msgstr "\"{0}\" não é um campo composto — remova a seleção de subcampo."
 msgid "\"{0}\" is not a valid sub-field of \"{1}\"."
 msgstr "\"{0}\" não é um subcampo válido de \"{1}\"."
 
+#. js-lingui-id: e5zKcy
+#: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
+msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
+msgstr "\"{blockedFieldName}\" não pode ser atualizado em um membro do espaço de trabalho."
+
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts
 msgid "\"{fieldName}\" received an invalid value."
@@ -98,7 +103,7 @@ msgstr "{action} está desabilitada no objeto {0}"
 #. js-lingui-id: RFIIO5
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "{assignerName} assigned you"
-msgstr ""
+msgstr "{assignerName} atribuiu a você"
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
@@ -120,6 +125,11 @@ msgstr "Campos de tipo {fieldType} não podem ter um valor padrão."
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-chart-configuration-field-references.util.ts
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
+
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} já está conectado por {ownerName}. Peça que a pessoa o reconecte em Configurações > Contas."
 
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
@@ -292,8 +302,7 @@ msgid "A database event trigger in this application is invalid."
 msgstr "Um gatilho de evento do banco de dados neste aplicativo é inválido."
 
 #. js-lingui-id: ePuBKW
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A date filter cannot have a source field"
 msgstr "Um filtro de data não pode ter um campo de origem"
 
@@ -332,6 +341,11 @@ msgstr "Uma vinculação de filtro não pode ser movida para outro filtro ou wid
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Um filtro não pode ser movido para outro layout de página"
+
+#. js-lingui-id: EEGOlW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's type cannot be changed"
+msgstr "O tipo de um filtro não pode ser alterado"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -660,6 +674,16 @@ msgstr "Já existe um papel com este rótulo."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
 msgstr "Uma variável secreta não pode ter um valor padrão."
+
+#. js-lingui-id: WxWrf2
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter requires an active source field"
+msgstr "Um filtro de seleção requer um campo de origem ativo"
+
+#. js-lingui-id: fIzvau
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter source field must be a select or multi-select field"
+msgstr "Um campo de origem de filtro de seleção deve ser um campo de seleção ou de seleção múltipla"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1071,6 +1095,11 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Add Block"
 msgstr "Adicionar Bloco"
 
+#. js-lingui-id: h82HzE
+#: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
+msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
+msgstr "Adicione o campo de relação no modo CARD e use update_page_layout_widget para alterná-lo para TABLE."
+
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -1378,11 +1407,6 @@ msgstr "Tópicos de chat de IA atribuídos ao membro do espaço de trabalho"
 msgctxt "fieldMetadata.description"
 msgid "AI chat threads owned by the workspace member"
 msgstr "Conversas de IA pertencentes ao membro do espaço de trabalho"
-
-#. js-lingui-id: 1ahMBt
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "AI component builder is disabled."
-msgstr "O criador de componentes de IA está desativado."
 
 #. js-lingui-id: eObJ3x
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -2022,7 +2046,7 @@ msgstr "Atribuído a Mim"
 #. js-lingui-id: 7RNUhk
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Assigned to you"
-msgstr ""
+msgstr "Atribuído a você"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -3561,6 +3585,23 @@ msgstr "Escolha um gráfico ou uma tabela de registros."
 msgid "Choose a date or date-time field."
 msgstr "Escolha um campo de data ou data e hora."
 
+#. js-lingui-id: nVYJ32
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose a select or multi-select field"
+msgstr "Escolha um campo de seleção ou seleção múltipla"
+
+#. js-lingui-id: 3aqje3
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a select or multi-select field."
+msgstr "Escolha um campo de seleção ou seleção múltipla."
+
+#. js-lingui-id: ExPuWC
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
+msgid "Choose a shared Fields widget view on the record page object."
+msgstr "Escolha uma visualização compartilhada do widget Fields no objeto de página de registro."
+
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
@@ -3598,10 +3639,20 @@ msgstr "Escolha um widget ativo neste layout."
 msgid "Choose an existing timeline activity type to override"
 msgstr "Escolha um tipo de atividade da linha do tempo existente para substituir"
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Escolha entre {minimum} e {maximum} créditos."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Escolha uma pessoa ou uma função com quem compartilhar."
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr ""
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3609,8 +3660,7 @@ msgid "Choose the app event that starts the workflow"
 msgstr "Escolha o evento do app que inicia o fluxo de trabalho"
 
 #. js-lingui-id: 3amuX+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the date field on each widget binding"
 msgstr "Escolha o campo de data em cada vinculação de widget"
 
@@ -3638,6 +3688,11 @@ msgstr "Escolha a relação do membro do espaço de trabalho para filtrar"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the relation used by this timeline activity type"
 msgstr "Escolha a relação usada por este tipo de atividade da linha do tempo"
+
+#. js-lingui-id: JMiOwv
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the select field the filter's options come from"
+msgstr "Escolha o campo de seleção de onde vêm as opções do filtro"
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -3756,6 +3811,11 @@ msgstr "Item de menu de comando não encontrado"
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Command menu item not found."
 msgstr "Item de menu de comando não encontrado."
+
+#. js-lingui-id: gWH1l9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Command menu item rule cannot be read"
+msgstr "A regra do item de menu de comando não pode ser lida"
 
 #. js-lingui-id: xO/lDZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -3906,12 +3966,12 @@ msgid "Conference Solution"
 msgstr "Solução de Conferência"
 
 #. js-lingui-id: yU57/s
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget"
 msgstr "A configuração é obrigatória para o widget de campos"
 
 #. js-lingui-id: tj1Qu0
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget \"{widgetTitle}\""
 msgstr "A configuração é obrigatória para o widget de campos \"{widgetTitle}\""
 
@@ -4620,6 +4680,11 @@ msgstr "A concessão de crédito deve expirar depois que se tornar efetiva."
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Concessão de crédito não encontrada."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Os créditos só podem ser comprados em uma assinatura ativa em USD cobrada em um método de pagamento salvo."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -6041,10 +6106,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "Eventos Vinculados ao Membro do Espaço de Trabalho"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "Toda segunda-feira, redija um e-mail de acompanhamento para cada negócio que será fechado nos próximos 30 dias."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "Todas as segundas-feiras, às 9h, redija um e-mail de acompanhamento para cada negócio que será fechado nos próximos 30 dias."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -6575,6 +6640,11 @@ msgstr "Campo usado para busca de texto completo"
 msgid "Field value is required"
 msgstr "Valor do campo é obrigatório"
 
+#. js-lingui-id: yy0EP5
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
+msgid "Field widgets require a record page for the selected object."
+msgstr "Os widgets de campo exigem uma página de registro para o objeto selecionado."
+
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
 msgid "FieldMetadataId is required to create a view field."
@@ -6634,6 +6704,12 @@ msgstr "O widget de campos não possui visualização associada"
 #: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 msgid "Fields widget not found"
 msgstr "Widget de campos não encontrado"
+
+#. js-lingui-id: Qwtik8
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+msgid "Fields widgets require a record page for the selected object."
+msgstr "Os widgets de campos exigem uma página de registro para o objeto selecionado."
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
@@ -6744,6 +6820,12 @@ msgctxt "fieldMetadata.description"
 msgid "Files attached to the message"
 msgstr "Arquivos anexados à mensagem"
 
+#. js-lingui-id: QpuAxj
+#: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
+#: src/engine/core-modules/file/files-field/services/files-field.service.ts
+msgid "Files cannot be uploaded to this field."
+msgstr "Não é possível enviar arquivos para este campo."
+
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
 msgid "Files field is not supported for unique fields"
@@ -6767,6 +6849,7 @@ msgid "Filter on \"{0}\" uses option(s) {invalidValuesText} that do not exist. A
 msgstr "O filtro em \"{0}\" usa opção(ões) {invalidValuesText} que não existem. Valores permitidos: {allowedValuesText}."
 
 #. js-lingui-id: MkIaen
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr "O operando de filtro não é suportado para este tipo de campo"
@@ -6881,11 +6964,6 @@ msgstr "Ex-membro"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
 msgstr "O campo de fórmula {fieldName} não pode ser calculado na leitura enquanto estiver indexado por: {indexNamesText}"
-
-#. js-lingui-id: Ngac6o
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "Os campos de fórmula não estão ativados neste espaço de trabalho"
 
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7168,7 +7246,7 @@ msgstr "O campo de agrupamento é obrigatório para o widget de gráfico de pizz
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Group by field must belong to the view object"
-msgstr ""
+msgstr "O campo de agrupamento deve pertencer ao objeto da visualização"
 
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7693,18 +7771,23 @@ msgstr "Solicitação de classificação inválida."
 msgid "Invalid command menu item input."
 msgstr "Entrada de item de menu de comando inválida."
 
+#. js-lingui-id: +HUkpT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Invalid command menu item rule: {untranslatedErrorMessage}"
+msgstr "Regra de item de menu de comando inválida: {untranslatedErrorMessage}"
+
 #. js-lingui-id: 5OY08H
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Invalid component draft input."
 msgstr "Entrada de rascunho de componente inválida."
 
 #. js-lingui-id: wJMQQx
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget"
 msgstr "Tipo de configuração inválido para o widget de campos"
 
 #. js-lingui-id: luyinP
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget \"{widgetTitle}\". Expected FIELDS, got {actualString}"
 msgstr "Tipo de configuração inválido para o widget de campos \"{widgetTitle}\". Esperado FIELDS, recebido {actualString}"
 
@@ -8116,12 +8199,12 @@ msgid "Invalid navigation menu item input."
 msgstr "Entrada de item de menu de navegação inválida."
 
 #. js-lingui-id: pQNAUc
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget"
 msgstr "newFieldDefaultVisibility inválido para o widget de campos"
 
 #. js-lingui-id: 1FhQYt
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget \"{widgetTitle}\". Expected a boolean"
 msgstr "newFieldDefaultVisibility inválido para o widget de campos \"{widgetTitle}\". Esperado um booleano"
 
@@ -8514,16 +8597,6 @@ msgstr "Código de verificação inválido."
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication-exception.filter.ts
 msgid "Invalid verification code. Please try again."
 msgstr "Código de verificação inválido. Por favor, tente novamente."
-
-#. js-lingui-id: UV7Pll
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget"
-msgstr "viewUniversalIdentifier inválido para o widget de campos"
-
-#. js-lingui-id: Bj1WZ+
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expected a valid UUID"
-msgstr "viewUniversalIdentifier inválido para o widget de campos \"{widgetTitle}\". Esperado um UUID válido"
 
 #. js-lingui-id: PwvY87
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
@@ -9902,6 +9975,12 @@ msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "Mensagens"
 
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "Mensagens entregues ao membro desde a última vez que leu a conversa"
+
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
@@ -10248,7 +10327,7 @@ msgstr "Precisa de informações"
 #. js-lingui-id: 1OU+O9
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "Needs your input"
-msgstr ""
+msgstr "Precisa da sua opinião"
 
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
@@ -11105,6 +11184,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Abrir registros em"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "O operando \"{operand}\" não é suportado nos filtros de layout de página {type}. Operandos suportados: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11464,6 +11548,11 @@ msgstr "Filtro de layout de página não encontrado."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "O layout de página do filtro não pode ser alterado após a criação"
+
+#. js-lingui-id: /fVFyn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter type cannot be changed after creation"
+msgstr "O tipo de filtro de layout de página não pode ser alterado após a criação"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -12854,16 +12943,6 @@ msgstr "Relações"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Relações"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Datas relativas não são compatíveis com filtros do painel"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Datas relativas não são compatíveis com filtros de layout de página."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -16484,6 +16563,11 @@ msgstr "Este filtro de logs não é válido."
 msgid "This log table is not valid."
 msgstr "Esta tabela de logs não é válida."
 
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "Esta caixa de correio já está conectada por outro membro do espaço de trabalho."
+
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17642,6 +17726,12 @@ msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "desvinculou uma tarefa relacionada"
 
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "Contagem de mensagens não lidas"
+
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -18478,6 +18568,7 @@ msgid "View not found after upsert"
 msgstr "Visualização não encontrada após o upsert"
 
 #. js-lingui-id: RAcTQ1
+#: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "View not found for widget"
 msgstr "Visualização não encontrada para o widget"
@@ -18959,11 +19050,6 @@ msgctxt "fieldMetadata.description"
 msgid "Why the access was granted"
 msgstr "Por que o acesso foi concedido"
 
-#. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
-msgid "Widget configuration is required."
-msgstr "A configuração do widget é necessária."
-
 #. js-lingui-id: OHlJ1X
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid height"
@@ -18978,7 +19064,7 @@ msgstr "O widget se estende além da largura da grade"
 #. js-lingui-id: E8H/HK
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "Widget group by field must be a select field"
-msgstr ""
+msgstr "O campo de agrupamento de widget deve ser um campo de seleção"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19918,7 +20004,7 @@ msgstr "Você não tem permissão para modificar esta visualização."
 #. js-lingui-id: 8xBNwo
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
 msgid "You have been mentioned"
-msgstr ""
+msgstr "Você foi mencionado"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

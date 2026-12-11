@@ -8,6 +8,7 @@ import { ViewFieldService } from 'src/engine/metadata-modules/view-field/service
 import { updateViewFieldInputSchema } from 'src/engine/metadata-modules/view-field/tools/schemas/update-view-field-input.schema';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
+import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
 @DefineTool({
   name: 'update_view_field',
@@ -15,7 +16,7 @@ import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FIELD_ACCESS_POLICY,
   description:
-    "Update properties of a column in a view. You can change its visibility, width (size in pixels), display position, or aggregate operation. Use get_view_fields to find the view field ID. Constraints: position must not be -1, must not precede the label identifier field, and must not conflict with another field's position.",
+    "Update properties of a column in a view. You can change its visibility, width (size in pixels), display position, or aggregate operation. Use list_view_fields to find the view field ID. Constraints: position must not be -1, must not precede the label identifier field, and must not conflict with another field's position.",
 })
 export class UpdateViewFieldTool extends BaseTool<
   typeof updateViewFieldInputSchema
@@ -25,6 +26,7 @@ export class UpdateViewFieldTool extends BaseTool<
   constructor(
     private readonly viewFieldService: ViewFieldService,
     private readonly viewAccessService: ViewAccessService,
+    private readonly viewToolIdentifierService: ViewToolIdentifierService,
   ) {
     super();
   }
@@ -47,7 +49,16 @@ export class UpdateViewFieldTool extends BaseTool<
           size: input.size,
           position: input.position,
           aggregateOperation: input.aggregateOperation,
-          relationTargetFieldMetadataId: input.relationTargetFieldMetadataId,
+          relationTargetFieldMetadataId:
+            await this.viewToolIdentifierService.resolveUpdatedRelationTargetFieldMetadataIdOrThrow(
+              {
+                workspaceId,
+                viewFieldId: input.id,
+                relationTargetFieldName: input.relationTargetFieldName,
+                relationTargetFieldMetadataId:
+                  input.relationTargetFieldMetadataId,
+              },
+            ),
           relationScope: input.relationScope,
           label: input.label,
         },

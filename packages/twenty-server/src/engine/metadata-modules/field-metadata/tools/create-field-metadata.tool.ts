@@ -10,6 +10,8 @@ import { FIELD_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/
 import { FieldMetadataService } from 'src/engine/metadata-modules/field-metadata/services/field-metadata.service';
 import { createFieldMetadataInputSchema } from 'src/engine/metadata-modules/field-metadata/tools/schemas/create-field-metadata-input.schema';
 import { normalizeRelationCreationPayloadIcon } from 'src/engine/metadata-modules/field-metadata/tools/utils/normalize-relation-creation-payload-icon.util';
+import { resolveCreateFieldObjectReferences } from 'src/engine/metadata-modules/field-metadata/tools/utils/resolve-create-field-object-references.util';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 @DefineTool({
   name: 'create_field_metadata',
@@ -23,7 +25,10 @@ export class CreateFieldMetadataTool extends BaseTool<
 > {
   readonly inputSchema = createFieldMetadataInputSchema;
 
-  constructor(private readonly fieldMetadataService: FieldMetadataService) {
+  constructor(
+    private readonly fieldMetadataService: FieldMetadataService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
+  ) {
     super();
   }
 
@@ -33,7 +38,13 @@ export class CreateFieldMetadataTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof createFieldMetadataInputSchema
   >): Promise<ToolOutput> {
-    const { icon, relationCreationPayload, ...createFieldInput } = input;
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
+    const { icon, relationCreationPayload, ...createFieldInput } =
+      resolveCreateFieldObjectReferences({
+        createFieldInput: input,
+        metadataReferences,
+      });
 
     const flatFieldMetadata = await this.fieldMetadataService.createOneField({
       createFieldInput: {

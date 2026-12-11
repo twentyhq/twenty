@@ -1172,6 +1172,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: undefined,
     },
+    width: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
     deletedAt: {
       toCompare: true,
       toStringify: false,
@@ -1562,6 +1567,16 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
     conditionalPinnedExpression: {
       toCompare: true,
       toStringify: false,
+      universalProperty: undefined,
+    },
+    conditionalAvailability: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
+    conditionalPinned: {
+      toCompare: true,
+      toStringify: true,
       universalProperty: undefined,
     },
     availabilityObjectMetadataId: {

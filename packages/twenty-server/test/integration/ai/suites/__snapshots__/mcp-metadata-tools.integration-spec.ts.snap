@@ -87,7 +87,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "create_object_metadata",
   },
   {
-    "description": "Update an object. Provide object ID and properties to change.",
+    "description": "Update an object. Provide its id and the properties to change. Set the record title field with labelIdentifierFieldName.",
     "inputSchema": {
       "properties": {
         "description": {
@@ -104,8 +104,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "string",
         },
         "imageIdentifierFieldMetadataId": {
-          "description": "Image identifier field ID",
+          "description": "Id of the field, instead of imageIdentifierFieldName",
           "format": "uuid",
+          "type": "string",
+        },
+        "imageIdentifierFieldName": {
+          "description": "Field of this object shown as the record avatar",
           "type": "string",
         },
         "isActive": {
@@ -117,8 +121,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "boolean",
         },
         "labelIdentifierFieldMetadataId": {
-          "description": "Label identifier field ID",
+          "description": "Id of the field, instead of labelIdentifierFieldName",
           "format": "uuid",
+          "type": "string",
+        },
+        "labelIdentifierFieldName": {
+          "description": "Field of this object shown as the record title (e.g. "name")",
           "type": "string",
         },
         "labelPlural": {
@@ -232,7 +240,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "create_many_object_metadata",
   },
   {
-    "description": "Update multiple objects at once. Batch version of update_object_metadata. Applies the whole batch in one migration, so a rename (nameSingular or namePlural) or a labelIdentifierFieldMetadataId change cannot share a batch with another object: send each of those as its own call.",
+    "description": "Update multiple objects at once. Batch version of update_object_metadata. Applies the whole batch in one migration, so a rename (nameSingular or namePlural) or a label identifier change cannot share a batch with another object: send each of those as its own call.",
     "inputSchema": {
       "properties": {
         "objects": {
@@ -253,8 +261,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "string",
               },
               "imageIdentifierFieldMetadataId": {
-                "description": "Image identifier field ID",
+                "description": "Id of the field, instead of imageIdentifierFieldName",
                 "format": "uuid",
+                "type": "string",
+              },
+              "imageIdentifierFieldName": {
+                "description": "Field of this object shown as the record avatar",
                 "type": "string",
               },
               "isActive": {
@@ -266,8 +278,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "boolean",
               },
               "labelIdentifierFieldMetadataId": {
-                "description": "Label identifier field ID",
+                "description": "Id of the field, instead of labelIdentifierFieldName",
                 "format": "uuid",
+                "type": "string",
+              },
+              "labelIdentifierFieldName": {
+                "description": "Field of this object shown as the record title (e.g. "name")",
                 "type": "string",
               },
               "labelPlural": {
@@ -451,8 +467,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "string",
         },
         "objectMetadataId": {
-          "description": "Target object ID",
+          "description": "Id of the object, instead of objectName",
           "format": "uuid",
+          "type": "string",
+        },
+        "objectName": {
+          "description": "Object to add the field to, singular or plural (e.g. "company")",
           "type": "string",
         },
         "options": {
@@ -519,8 +539,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Target object ID",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
+              "type": "string",
+            },
+            "targetObjectName": {
+              "description": "Object the relation points to, singular or plural (e.g. "company")",
               "type": "string",
             },
             "type": {
@@ -534,7 +558,6 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           },
           "required": [
             "type",
-            "targetObjectMetadataId",
             "targetFieldLabel",
           ],
           "type": "object",
@@ -591,7 +614,6 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
         },
       },
       "required": [
-        "objectMetadataId",
         "type",
         "name",
         "label",
@@ -924,8 +946,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "string",
               },
               "objectMetadataId": {
-                "description": "Target object ID",
+                "description": "Id of the object, instead of objectName",
                 "format": "uuid",
+                "type": "string",
+              },
+              "objectName": {
+                "description": "Object to add the field to, singular or plural (e.g. "company")",
                 "type": "string",
               },
               "options": {
@@ -992,8 +1018,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                     "type": "string",
                   },
                   "targetObjectMetadataId": {
-                    "description": "Target object ID",
+                    "description": "Id of the object, instead of targetObjectName",
                     "format": "uuid",
+                    "type": "string",
+                  },
+                  "targetObjectName": {
+                    "description": "Object the relation points to, singular or plural (e.g. "company")",
                     "type": "string",
                   },
                   "type": {
@@ -1007,7 +1037,6 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 },
                 "required": [
                   "type",
-                  "targetObjectMetadataId",
                   "targetFieldLabel",
                 ],
                 "type": "object",
@@ -1064,7 +1093,6 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               },
             },
             "required": [
-              "objectMetadataId",
               "type",
               "name",
               "label",
@@ -1315,8 +1343,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "string",
               },
               "objectMetadataId": {
-                "description": "Source object ID",
+                "description": "Id of the object, instead of objectName",
                 "format": "uuid",
+                "type": "string",
+              },
+              "objectName": {
+                "description": "Object to add the relation field to, singular or plural (e.g. "person")",
                 "type": "string",
               },
               "targetFieldIcon": {
@@ -1328,8 +1360,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "string",
               },
               "targetObjectMetadataId": {
-                "description": "Target object ID",
+                "description": "Id of the object, instead of targetObjectName",
                 "format": "uuid",
+                "type": "string",
+              },
+              "targetObjectName": {
+                "description": "Object the relation points to, singular or plural (e.g. "company")",
                 "type": "string",
               },
               "type": {
@@ -1342,11 +1378,9 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               },
             },
             "required": [
-              "objectMetadataId",
               "name",
               "label",
               "type",
-              "targetObjectMetadataId",
               "targetFieldLabel",
               "targetFieldIcon",
             ],
@@ -1431,7 +1465,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
       ],
       "type": "object",
     },
-    "name": "get_validation_rules",
+    "name": "list_validation_rules",
   },
   {
     "description": "Check a validation rule expression against an object without saving anything. An invalid expression is rejected with the reason.",
@@ -1455,17 +1489,25 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "validate_validation_rule_expression",
   },
   {
-    "description": "Create a validation rule on an object. An invalid expression is rejected with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), they mean that rule: update it with update_validation_rule instead of creating another one.",
+    "description": "Create a validation rule on an object. It blocks saves right away; pass isActive: false to save it as an inactive draft and activate it later with update_validation_rule. Check the expression first with validate_validation_rule_expression. An active rule rejects an invalid expression with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>, other than /validation-rules/new), they mean that rule: update it with update_validation_rule instead of creating another one.",
     "inputSchema": {
       "properties": {
         "errorFieldMetadataId": {
-          "description": "ID of the field the message is shown on. Omit to show it on the whole record.",
+          "description": "Id of the field, instead of errorFieldName",
           "format": "uuid",
+          "type": "string",
+        },
+        "errorFieldName": {
+          "description": "Field the message is shown on (e.g. "closeDate"). Omit to show it on the whole record.",
           "type": "string",
         },
         "expression": {
           "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by get_field_metadata. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'); if(condition, valueIfTrue, valueIfFalse) is the second value when the condition is true, otherwise the third; coalesce(value, ...fallbacks) is the first value that is set; concat(value, ...values) joins values as text, skipping the ones that are not set; lower(text) and upper(text) change letter case; min(number, ...numbers) and max(number, ...numbers) ignore values that are not numbers; roundTo(number, decimals) rounds to a number of decimals. a || b joins two values as text, skipping the ones that are not set. To require a field, use not isEmpty(field).",
           "type": "string",
+        },
+        "isActive": {
+          "description": "Whether the rule blocks saves right away. Defaults to true. Set false to save a draft: an inactive rule blocks nothing and only its syntax is checked.",
+          "type": "boolean",
         },
         "message": {
           "description": "Message shown to the person saving the record when the expression is false.",
@@ -1491,7 +1533,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "name": "create_validation_rule",
   },
   {
-    "description": "Update a validation rule. Only the provided properties change. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>), requests about a rule are about that one. An active rule rejects an invalid expression with the reason; an inactive rule only checks its syntax until activated, so check it first with validate_validation_rule_expression. Keep the rule inactive unless the user asks to activate it.",
+    "description": "Update a validation rule. Only the provided properties change. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>, other than /validation-rules/new), requests about a rule are about that one. An active rule rejects an invalid expression with the reason; an inactive rule only checks its syntax until activated, so check it first with validate_validation_rule_expression. Keep the rule inactive unless the user asks to activate it.",
     "inputSchema": {
       "properties": {
         "errorFieldMetadataId": {
@@ -1504,7 +1546,11 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "type": "null",
             },
           ],
-          "description": "ID of the field the message is shown on, or null to show it on the whole record.",
+          "description": "Id of the field, instead of errorFieldName. Null shows the message on the whole record.",
+        },
+        "errorFieldName": {
+          "description": "Field the message is shown on (e.g. "closeDate")",
+          "type": "string",
         },
         "expression": {
           "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by get_field_metadata. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'); if(condition, valueIfTrue, valueIfFalse) is the second value when the condition is true, otherwise the third; coalesce(value, ...fallbacks) is the first value that is set; concat(value, ...values) joins values as text, skipping the ones that are not set; lower(text) and upper(text) change letter case; min(number, ...numbers) and max(number, ...numbers) ignore values that are not numbers; roundTo(number, decimals) rounds to a number of decimals. a || b joins two values as text, skipping the ones that are not set. To require a field, use not isEmpty(field).",
@@ -1534,6 +1580,23 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
       "type": "object",
     },
     "name": "update_validation_rule",
+  },
+  {
+    "description": "Permanently delete a validation rule. To stop a rule from blocking saves but keep it, set isActive to false with update_validation_rule instead.",
+    "inputSchema": {
+      "properties": {
+        "id": {
+          "description": "Validation rule ID",
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "id",
+      ],
+      "type": "object",
+    },
+    "name": "delete_validation_rule",
   },
 ]
 `;

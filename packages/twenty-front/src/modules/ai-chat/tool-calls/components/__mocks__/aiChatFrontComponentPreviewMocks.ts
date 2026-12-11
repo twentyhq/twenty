@@ -5,7 +5,6 @@ import { PageLayoutType } from 'twenty-shared/types';
 import { REST_API_BASE_URL } from '@/apollo/constants/RestApiBaseUrl';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const COMPONENT_SOURCE = `export default function render(container) {
@@ -98,19 +97,10 @@ export const getFrontComponentPreviewMock = (draftId = 'current') => ({
       : {},
 });
 
-export const seedFrontComponentPreviewWorkspace = (isEnabled = true) => {
+export const seedFrontComponentPreviewWorkspace = () => {
   frontComponentPreviewReports.length = 0;
   const previous = jotaiStore.get(currentWorkspaceState.atom);
-  jotaiStore.set(currentWorkspaceState.atom, {
-    ...mockCurrentWorkspace,
-    featureFlags: [
-      ...mockCurrentWorkspace.featureFlags,
-      {
-        key: FeatureFlagKey.IS_AI_CHAT_COMPONENT_BUILDER_ENABLED,
-        value: isEnabled,
-      },
-    ],
-  });
+  jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
   return () => jotaiStore.set(currentWorkspaceState.atom, previous);
 };
 

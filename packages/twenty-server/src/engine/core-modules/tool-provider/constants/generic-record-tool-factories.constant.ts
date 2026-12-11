@@ -3,10 +3,9 @@ import {
   type GenericRecordToolName,
 } from 'twenty-shared/ai';
 import { MUTATION_MAX_MERGE_RECORDS } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-import { FILTER_RANGE_HINT } from 'src/engine/core-modules/record-crud/constants/filter-range-hint.constant';
+import { RECORD_FILTER_DESCRIPTION } from 'src/engine/core-modules/record-crud/constants/record-filter-description.constant';
 import { FIND_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/find-records-tool-default-limit.constant';
 import { GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-default-limit.constant';
 import { GROUP_BY_RECORDS_TOOL_MAX_DIMENSIONS } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-max-dimensions.constant';
@@ -16,15 +15,6 @@ import { type GenericRecordToolFactory } from 'src/engine/core-modules/tool-prov
 
 const FIELD_NAMES_HINT =
   'Call get_field_metadata({ objectName }) for the field names and types of an object.';
-
-const FILTER_DESCRIPTION =
-  'Conditions keyed by field name, each holding exactly one operator: { <field>: { eq | neq | in | gt | gte | lt | lte | like | ilike | startsWith | endsWith | is: "NULL" | "NOT_NULL" } }. ' +
-  'Composite fields take their sub-field: { name: { firstName: { ilike: "%ada%" } } }, { emails: { primaryEmail: { eq: "a@b.com" } } }, { amount: { amountMicros: { gt: 1000000 } } }. ' +
-  'Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. ' +
-  'Multi-select and array fields use containsAny, containsIlike or isEmptyArray. ' +
-  'Combine with { and: [...] }, { or: [...] }, { not: {...} }. ' +
-  'Deleted records are excluded unless the filter includes deletedAt: { deletedAt: { is: "NOT_NULL" } } lists them. ' +
-  FILTER_RANGE_HINT;
 
 const objectName = z
   .string()
@@ -45,7 +35,7 @@ const records = z
     `Records keyed by field name. Maximum ${WRITE_RECORDS_TOOL_MAX_RECORDS} per call. Composite fields take an object of sub-fields, relations take <name>Id. ${FIELD_NAMES_HINT}`,
   );
 
-const findRecordsInputSchema = z.object({
+const findRecordsInputSchema = z.strictObject({
   objectName,
   select: z
     .array(z.string())
@@ -53,7 +43,7 @@ const findRecordsInputSchema = z.object({
     .describe(
       "Fields to include in the response. Use '*' to return all fields, or list specific field names. Relation fields resolve to related records as {id, label} summaries.",
     ),
-  filter: filter.optional().describe(FILTER_DESCRIPTION),
+  filter: filter.optional().describe(RECORD_FILTER_DESCRIPTION),
   orderBy: z
     .array(z.record(z.string(), z.unknown()))
     .optional()
@@ -75,7 +65,7 @@ const findRecordsInputSchema = z.object({
     .describe('Number of records to skip (default: 0).'),
 });
 
-const groupRecordsInputSchema = z.object({
+const groupRecordsInputSchema = z.strictObject({
   objectName,
   groupBy: z
     .array(z.record(z.string(), z.unknown()))
@@ -96,7 +86,7 @@ const groupRecordsInputSchema = z.object({
     .describe(
       'Field to aggregate, with its sub-field for composites (e.g. "amount.amountMicros").',
     ),
-  filter: filter.optional().describe(FILTER_DESCRIPTION),
+  filter: filter.optional().describe(RECORD_FILTER_DESCRIPTION),
   limit: z
     .number()
     .int()
@@ -124,7 +114,7 @@ const updateRecordInputSchema = z.object({
 const updateRecordsInputSchema = z.object({
   objectName,
   filter: filter.describe(
-    `Selects the records to update. A broad filter updates many records at once: verify its scope with find_records first. ${FILTER_DESCRIPTION}`,
+    `Selects the records to update. A broad filter updates many records at once: verify its scope with find_records first. ${RECORD_FILTER_DESCRIPTION}`,
   ),
   data: record.describe(
     'Field values applied identically to every matching record.',
@@ -134,7 +124,9 @@ const updateRecordsInputSchema = z.object({
 const buildFilteredRecordsInputSchema = (filterDescription: string) =>
   z.object({
     objectName,
-    filter: filter.describe(`${filterDescription} ${FILTER_DESCRIPTION}`),
+    filter: filter.describe(
+      `${filterDescription} ${RECORD_FILTER_DESCRIPTION}`,
+    ),
   });
 
 const deleteRecordsInputSchema = buildFilteredRecordsInputSchema(
@@ -172,23 +164,18 @@ const mergeRecordsInputSchema = z.object({
 });
 
 const defineGenericRecordTool = <
-  TSchema extends z.ZodType<{
-    objectName: string;
-    filter?: Record<string, unknown>;
-  }>,
+  TSchema extends z.ZodType<{ objectName: string }>,
 >({
   name,
   description,
   inputSchema,
-  argumentNamesReadBesideFilter = [],
-  toOperationArguments,
+  toOperationArguments = ({ objectName: _objectName, ...operationArguments }) =>
+    operationArguments,
 }: {
   name: GenericRecordToolName;
   description: string;
   inputSchema: TSchema;
-  // The operation reads these from the same object as the filter fields, so a field sharing a name cannot be filtered
-  argumentNamesReadBesideFilter?: string[];
-  toOperationArguments: (input: z.infer<TSchema>) => Record<string, unknown>;
+  toOperationArguments?: (input: z.infer<TSchema>) => Record<string, unknown>;
 }): GenericRecordToolFactory => ({
   name,
   description,
@@ -203,21 +190,6 @@ const defineGenericRecordTool = <
           toolName: name,
           error: parsed.error,
         }),
-      };
-    }
-
-    const unfilterableFieldName = argumentNamesReadBesideFilter.find(
-      (argumentName) => argumentName in (parsed.data.filter ?? {}),
-    );
-
-    if (isDefined(unfilterableFieldName)) {
-      return {
-        isValid: false,
-        output: {
-          success: false,
-          message: `Cannot filter ${name} on "${unfilterableFieldName}"`,
-          error: `A field named "${unfilterableFieldName}" cannot be used in the filter of ${name} because it is also an argument of the tool. Filter on another field.`,
-        },
       };
     }
 
@@ -237,43 +209,25 @@ export const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
     description:
       'Search the records of an object with filters, sorting and pagination. Returns the matching records, a "count" of total matches and a "hasNextPage" flag: when it is true, continue with a higher offset before concluding a record is absent or answering count questions.',
     inputSchema: findRecordsInputSchema,
-    argumentNamesReadBesideFilter: ['limit', 'offset', 'orderBy', 'select'],
-    toOperationArguments: ({
-      objectName: _objectName,
-      filter: recordFilter,
-      ...rest
-    }) => ({ ...recordFilter, ...rest }),
   }),
   defineGenericRecordTool({
     name: 'group_records',
     description:
       'Group the records of an object by one or two fields and compute an aggregate per group. Use for questions like "how many deals per stage?" or "total revenue by company".',
     inputSchema: groupRecordsInputSchema,
-    argumentNamesReadBesideFilter: [
-      'groupBy',
-      'aggregateOperation',
-      'aggregateFieldName',
-      'limit',
-      'orderBy',
-    ],
-    toOperationArguments: ({
-      objectName: _objectName,
-      filter: recordFilter,
-      ...rest
-    }) => ({ ...recordFilter, ...rest }),
   }),
   defineGenericRecordTool({
     name: 'create_records',
     description:
       'Create one or more records of an object. Returns the created records.',
     inputSchema: createRecordsInputSchema,
-    toOperationArguments: (input) => ({ records: input.records }),
   }),
   defineGenericRecordTool({
     name: 'update_record',
     description:
       'Update one record by id. Only the fields passed in data change.',
     inputSchema: updateRecordInputSchema,
+    // update_one takes the record's fields flat, as the approval form edits them
     toOperationArguments: ({ id, data }) => ({ ...data, id }),
   }),
   defineGenericRecordTool({
@@ -281,47 +235,34 @@ export const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [
     description:
       'Apply the SAME field values to every record matching a filter (e.g. a bulk status change). When each record needs its own values, use upsert_records.',
     inputSchema: updateRecordsInputSchema,
-    toOperationArguments: (input) => ({
-      filter: input.filter,
-      data: input.data,
-    }),
   }),
   defineGenericRecordTool({
     name: 'upsert_records',
     description:
       'Insert or update several records, each with its own values. Existing records are matched by id or unique fields and updated; the others are created.',
     inputSchema: createRecordsInputSchema,
-    toOperationArguments: (input) => ({ records: input.records }),
   }),
   defineGenericRecordTool({
     name: 'delete_records',
     description:
       'Soft-delete the records matching a filter. Deleted records are hidden from normal queries and can be brought back with restore_records.',
     inputSchema: deleteRecordsInputSchema,
-    toOperationArguments: (input) => ({ filter: input.filter }),
   }),
   defineGenericRecordTool({
     name: 'restore_records',
     description:
       'Restore soft-deleted records matching a filter, making them visible again. Find them first with find_records and a deletedAt filter.',
     inputSchema: restoreRecordsInputSchema,
-    toOperationArguments: (input) => ({ filter: input.filter }),
   }),
   defineGenericRecordTool({
     name: 'destroy_records',
     description:
       'Permanently delete the records matching a filter. This cannot be undone: prefer delete_records unless the user asked for permanent deletion. Matches active and soft-deleted records alike; to empty the trash only, add deletedAt: { is: "NOT_NULL" } to the filter.',
     inputSchema: destroyRecordsInputSchema,
-    toOperationArguments: (input) => ({ filter: input.filter }),
   }),
   defineGenericRecordTool({
     name: 'merge_records',
     description: `Merge 2 to ${MUTATION_MAX_MERGE_RECORDS} duplicate records into one, like the Merge action in the app. The record at conflictPriorityIndex is kept, its empty fields are filled from the others, and every linked record is moved to it. The other records are permanently deleted. Call it with dryRun: true first to preview the result.`,
     inputSchema: mergeRecordsInputSchema,
-    toOperationArguments: ({ ids, conflictPriorityIndex, dryRun }) => ({
-      ids,
-      conflictPriorityIndex,
-      dryRun,
-    }),
   }),
 ];

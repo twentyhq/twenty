@@ -1,51 +1,74 @@
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-import { type WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
-import { type WorkflowToolContext } from 'src/modules/workflow/workflow-tools/types/workflow-tool-dependencies.type';
-import { type WorkflowTool } from 'src/modules/workflow/workflow-tools/types/workflow-tool.type';
+import { ToolCategory } from 'twenty-shared/ai';
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 
 const listLogicFunctionToolsSchema = z.object({});
 
-export const createListLogicFunctionToolsTool = (
-  deps: {
-    flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService;
-  },
-  context: WorkflowToolContext,
-) =>
-  ({
-    name: 'list_logic_function_tools' as const,
-    isReadOnly: true,
-    description:
-      'List all logic functions exposed as workflow actions, which can be added as LOGIC_FUNCTION steps in workflows. Returns their IDs, names, and descriptions.',
-    inputSchema: listLogicFunctionToolsSchema,
-    execute: async () => {
-      const { flatLogicFunctionMaps } =
-        await deps.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId: context.workspaceId,
-            flatMapsKeys: ['flatLogicFunctionMaps'],
-          },
-        );
+@DefineTool({
+  name: 'list_logic_function_tools',
+  category: ToolCategory.WORKFLOW,
+  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  icon: 'IconSettingsAutomation',
+  isReadOnly: true,
+  description:
+    'List all logic functions exposed as workflow actions, which can be added as LOGIC_FUNCTION steps in workflows. Returns their IDs, names, and descriptions.',
+})
+export class ListLogicFunctionToolsTool extends WorkflowBaseTool<
+  typeof listLogicFunctionToolsSchema
+> {
+  readonly inputSchema = listLogicFunctionToolsSchema;
 
-      const workflowActionFunctions = Object.values(
-        flatLogicFunctionMaps.byUniversalIdentifier,
-      ).filter(
-        (fn): fn is FlatLogicFunction =>
-          isDefined(fn) &&
-          isDefined(fn.workflowActionTriggerSettings) &&
-          fn.deletedAt === null,
+  constructor(
+    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+  ) {
+    super();
+  }
+
+  async execute({
+    context: toolContext,
+  }: ToolExecuteArgs<
+    typeof listLogicFunctionToolsSchema
+  >): Promise<ToolOutput> {
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
+
+    const { flatLogicFunctionMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId: context.workspaceId,
+          flatMapsKeys: ['flatLogicFunctionMaps'],
+        },
       );
 
-      return {
-        success: true,
-        logicFunctions: workflowActionFunctions.map((fn) => ({
-          id: fn.id,
-          name: fn.name,
-          displayName: fn.workflowActionTriggerSettings?.label ?? fn.name,
-          description: fn.description,
+    const workflowActionFunctions = Object.values(
+      flatLogicFunctionMaps.byUniversalIdentifier,
+    ).filter(
+      (logicFunction): logicFunction is FlatLogicFunction =>
+        isDefined(logicFunction) &&
+        isDefined(logicFunction.workflowActionTriggerSettings) &&
+        logicFunction.deletedAt === null,
+    );
+
+    return {
+      success: true,
+      message: `Found ${workflowActionFunctions.length} logic functions`,
+      result: {
+        logicFunctions: workflowActionFunctions.map((logicFunction) => ({
+          id: logicFunction.id,
+          name: logicFunction.name,
+          displayName:
+            logicFunction.workflowActionTriggerSettings?.label ??
+            logicFunction.name,
+          description: logicFunction.description,
         })),
-      };
-    },
-  }) satisfies WorkflowTool;
+      },
+    };
+  }
+}

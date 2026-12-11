@@ -1,4 +1,6 @@
 import { useAuth } from '@/auth/hooks/useAuth';
+import { CREATE_NEW_WORKSPACE_ACTION } from '@/auth/sign-in-up/constants/CreateNewWorkspaceAction';
+import { SIGN_IN_UP_ACTION_SEARCH_PARAM } from '@/auth/sign-in-up/constants/SignInUpActionSearchParam';
 import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { countAvailableWorkspaces } from '@/auth/utils/availableWorkspacesUtils';
@@ -68,7 +70,9 @@ export const MultiWorkspaceDropdownDefaultComponents = () => {
   const createWorkspace = () => {
     redirectToDefaultDomain({
       pathname: AppPath.SignInUp,
-      searchParams: { action: 'create-new-workspace' },
+      searchParams: {
+        [SIGN_IN_UP_ACTION_SEARCH_PARAM]: CREATE_NEW_WORKSPACE_ACTION,
+      },
     });
   };
 

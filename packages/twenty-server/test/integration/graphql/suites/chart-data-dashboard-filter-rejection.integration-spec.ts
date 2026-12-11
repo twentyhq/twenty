@@ -57,7 +57,7 @@ describe('Dashboard date filter values rejected by chart data', () => {
         })),
       }),
       expectedCode: 'BAD_USER_INPUT',
-      expectedMessage: 'Invalid dashboard date filter value',
+      expectedMessage: 'Invalid dashboard filter value',
     },
   ])(
     'rejects $title',

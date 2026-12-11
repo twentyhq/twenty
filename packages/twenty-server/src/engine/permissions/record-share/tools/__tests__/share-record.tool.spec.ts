@@ -70,7 +70,7 @@ describe('ShareRecordTool', () => {
   ) =>
     tool.execute({
       input: tool.inputSchema.parse({
-        objectNameSingular: 'company',
+        objectName: 'company',
         recordId: RECORD_ID,
         ...input,
       }),
@@ -135,7 +135,7 @@ describe('ShareRecordTool', () => {
   ])('rejects invalid input %j', (input) => {
     expect(
       tool.inputSchema.safeParse({
-        objectNameSingular: 'company',
+        objectName: 'company',
         recordId: RECORD_ID,
         ...input,
       }).success,
@@ -153,7 +153,7 @@ describe('ShareRecordTool', () => {
 
   it('fails on an unknown object', async () => {
     const result = await execute({
-      objectNameSingular: 'unknown',
+      objectName: 'unknown',
       workspaceMemberId: WORKSPACE_MEMBER_ID,
     });
 

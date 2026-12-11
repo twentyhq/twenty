@@ -3,7 +3,7 @@ title: ColorSample
 description: Afișează o culoare de temă sau o culoare personalizată alături de o etichetă text.
 ---
 
-import { PageBanner } from "/snippets/page-banner.mdx"
+import { PageBanner } from '/snippets/page-banner.mdx';
 
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
@@ -29,7 +29,7 @@ export const PriorityColor = () => (
 );
 ```
 
-`colorName` selectează o intrare din paleta temei pentru umplere și contur. `variant` acceptă `default` sau `circle`. Omiterea sa utilizează forma implicită.
+`colorName` selectează o intrare din paleta temei pentru umplere și contur. Fiecare mostră de culoare este un cerc de dimensiunea unei pictograme, astfel încât să se alinieze cu pictogramele de pe același rând: `size` este `sm` (14px, implicit) sau `md` (16px).
 
 ## Culori personalizate {#custom-colors}
 
@@ -54,7 +54,7 @@ O `color` personalizată înlocuiește umplerea; `colorName` rămâne obligatori
 
 ## Migrare {#migration}
 
-`ColorSampleProps` și `ColorSampleVariant` rămân disponibile din familia de afișare a datelor. Varianta `pipeline` neutilizată este eliminată. Indicatorii specifici produsului aparțin aplicației, folosind stiluri native sau compunere. Eșantioanele de culoare implicite și circulare își păstrează aspectul existent.
+Proprietatea `variant` și tipul `ColorSampleVariant` au fost eliminate. Fiecare mostră de culoare este acum redată ca fosta formă `circle`. Eliminați `variant` din locurile de apel; pentru a păstra vechea pastilă de 12×16, transmiteți `style` sau `className`. Indicatorii specifici produsului aparțin aplicației, folosind stiluri native sau compoziție.
 
 ## Proprietăți {#props}
 

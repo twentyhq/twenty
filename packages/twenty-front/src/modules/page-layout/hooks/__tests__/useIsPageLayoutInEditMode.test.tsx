@@ -9,7 +9,7 @@ import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayo
 import { renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 
 const getWrapper =
   (
@@ -77,6 +77,7 @@ describe('useIsPageLayoutInEditMode', () => {
         type: PageLayoutType.RECORD_PAGE,
         isSystemSideEffect: true,
         isFirstTabPinned: true,
+        width: PageLayoutWidth.WIDE,
         objectMetadataId: 'company-id',
         universalIdentifier: '20202020-0000-0000-0000-000000000001',
         createdAt: new Date().toISOString(),

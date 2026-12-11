@@ -19,7 +19,7 @@ export const buildMcpServerInstructions = ({
     ``,
     `Key relations:`,
     `  person.companyId → company`,
-    `  note / task / activity are attachable to any object via targetRecordId`,
+    `  note / task are attachable to any object via targetRecordId`,
     ``,
     ...(isDirectMode
       ? [
@@ -57,7 +57,7 @@ export const buildMcpServerInstructions = ({
     `  WORKFLOW:         list_workflows | create_complete_workflow | create/update/delete_workflow_version_step | activate/deactivate_workflow_version | run_workflow_version | list_workflow_runs | get_workflow_run | get_workflow_current_version`,
     `  METADATA:         get/create/update/delete_object_metadata | get/create/update/delete_field_metadata`,
     `                     Both GET tools return system items as compact summaries by default — keep that default for listing/inspecting; only set includeFullSystemObjects / includeFullSystemFields=true when you specifically need a system item's full configuration`,
-    `  VIEW:             get_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
+    `  VIEW:             list_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
     `  WEBHOOK:          list_webhooks | create/update/delete_webhook`,
     `  NAVIGATION:       list_navigation_menu_items | create/update/delete_navigation_menu_item`,
     `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel`,
@@ -66,7 +66,7 @@ export const buildMcpServerInstructions = ({
           `  LOGIC_FUNCTION:   app_{function_name} — workspace-specific; listed with the other tools`,
         ]
       : [
-          `  LOGIC_FUNCTION:   app_{function_name} — workspace-specific; use list_logic_function_tools to discover`,
+          `  LOGIC_FUNCTION:   app_{function_name} — workspace-specific; discover them with get_tool_catalog({ categories: ['LOGIC_FUNCTION'] })`,
           `  Don't know which tool exists at all? get_tool_catalog with ONE category from the list above, then learn_tools, then execute_tool.`,
         ]),
     ``,
@@ -115,7 +115,7 @@ export const buildMcpServerInstructions = ({
     `  A default OBJECT navigation item is auto-created with create_object_metadata — do not add another.`,
     ...(actionToolNames.includes('create_file_upload')
       ? [
-          `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*) or in code_interpreter.files. update_many does not copy FILES values; update_one replaces the whole FILES list.`,
+          `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*). update_many does not copy FILES values; update_one replaces the whole FILES list.`,
         ]
       : []),
     ``,
