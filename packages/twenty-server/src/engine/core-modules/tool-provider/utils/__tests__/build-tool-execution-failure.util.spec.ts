@@ -1,3 +1,4 @@
+import { ToolPartialResultError } from 'src/engine/core-modules/tool-provider/exceptions/tool-partial-result.error';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 
@@ -56,5 +57,38 @@ describe('buildToolExecutionFailure', () => {
       },
       shouldCapture: true,
     });
+  });
+
+  it('should keep the partial result of a batch and format its failure', () => {
+    const failure = new WorkspaceMigrationBuilderException({
+      status: 'fail',
+      report: {
+        objectMetadata: [
+          {
+            errors: [{ code: 'INVALID_NAME', message: 'Name is taken' }],
+            flatEntityMinimalInformation: { nameSingular: 'deal' },
+          },
+        ],
+      },
+    } as never);
+
+    const { output, shouldCapture } = buildToolExecutionFailure({
+      error: new ToolPartialResultError(
+        {
+          message: 'Created 1 of 2 object(s); "deal" failed.',
+          result: { objects: [{ id: 'object-id' }] },
+        },
+        failure,
+      ),
+      toolName: 'create_objects',
+    });
+
+    expect(output).toEqual({
+      success: false,
+      message: 'Created 1 of 2 object(s); "deal" failed.',
+      error: expect.stringContaining('Name is taken'),
+      result: { objects: [{ id: 'object-id' }] },
+    });
+    expect(shouldCapture).toBe(false);
   });
 });
