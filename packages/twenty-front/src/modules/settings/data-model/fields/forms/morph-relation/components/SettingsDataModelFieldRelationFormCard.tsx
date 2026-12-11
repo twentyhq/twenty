@@ -31,7 +31,7 @@ type SettingsDataModelFieldRelationFormCardProps = {
   existingFieldMetadataId: string;
   objectNameSingular: string;
   disabled?: boolean;
-  sourceFieldNameInput?: ReactNode;
+  sourceFieldNameInput: ReactNode;
 };
 
 export const SettingsDataModelFieldRelationFormCard = ({
@@ -146,7 +146,7 @@ export const SettingsDataModelFieldRelationFormCard = ({
         destinationObjectLabelPlural={
           relationObjectMetadataItems.length === 1
             ? relationObjectMetadataItems[0].labelPlural
-            : t`destination objects`
+            : undefined
         }
       />
       <SettingsDataModelFieldRelationJunctionForm

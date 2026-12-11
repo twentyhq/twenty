@@ -11,11 +11,9 @@ const FIELD_TYPES_WITH_SETTINGS: FieldMetadataType[] = [
   FieldMetadataType.EMAILS,
   FieldMetadataType.FILES,
   FieldMetadataType.LINKS,
-  FieldMetadataType.MORPH_RELATION,
   FieldMetadataType.MULTI_SELECT,
   FieldMetadataType.NUMBER,
   FieldMetadataType.PHONES,
-  FieldMetadataType.RELATION,
   FieldMetadataType.SELECT,
   FieldMetadataType.TEXT,
 ];

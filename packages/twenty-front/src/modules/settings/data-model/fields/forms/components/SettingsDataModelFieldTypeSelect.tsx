@@ -1,7 +1,7 @@
 import { SETTINGS_FIELD_TYPE_CATEGORIES } from '@/settings/data-model/constants/SettingsFieldTypeCategories';
 import { SETTINGS_FIELD_TYPE_CONFIGS } from '@/settings/data-model/constants/SettingsFieldTypeConfigs';
 import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
-import { isSettingsFieldType } from '@/settings/data-model/utils/isSettingsFieldType';
+import { isFieldTypeSupportedInSettings } from '@/settings/data-model/utils/isFieldTypeSupportedInSettings';
 import { Select } from '@/ui/input/components/Select';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
@@ -15,7 +15,7 @@ const EXCLUDED_FIELD_TYPES: FieldMetadataType[] = [
 ];
 
 const SELECTABLE_FIELD_TYPES = Object.keys(SETTINGS_FIELD_TYPE_CONFIGS)
-  .filter(isSettingsFieldType)
+  .filter(isFieldTypeSupportedInSettings)
   .filter(
     (fieldType) =>
       !EXCLUDED_FIELD_TYPES.some(
@@ -58,7 +58,7 @@ export const SettingsDataModelFieldTypeSelect = ({
       ariaLabel={t`Type`}
       fullWidth
       dropdownWidthAuto
-      value={isSettingsFieldType(value) ? value : undefined}
+      value={isFieldTypeSupportedInSettings(value) ? value : undefined}
       options={options}
       onChange={onChange}
       withSearchInput

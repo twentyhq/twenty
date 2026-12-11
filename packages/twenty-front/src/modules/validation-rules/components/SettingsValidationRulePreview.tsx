@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { Fragment, type ReactNode, useState } from 'react';
+import { Fragment, useState } from 'react';
 import { EXPRESSION_NOW_VARIABLE_NAME } from 'twenty-shared/constants';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
@@ -23,7 +23,6 @@ import { RecordChip } from '@/object-record/components/RecordChip';
 import { generateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromObject';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { SettingsValidationRulePreviewPlaceholderBars } from '@/validation-rules/components/SettingsValidationRulePreviewPlaceholderBars';
-import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { SettingsDataModelPreviewMiniCard } from '@/settings/data-model/components/SettingsDataModelPreviewMiniCard';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
@@ -116,7 +115,6 @@ type SettingsValidationRulePreviewProps = {
   fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   expression: string;
-  content: ReactNode;
 };
 
 export const SettingsValidationRulePreview = ({
@@ -124,7 +122,6 @@ export const SettingsValidationRulePreview = ({
   fields,
   editorFields,
   expression,
-  content,
 }: SettingsValidationRulePreviewProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -171,22 +168,13 @@ export const SettingsValidationRulePreview = ({
 
   if (loading) {
     return (
-      <SettingsPreviewCard
-        hasPreviewGutter={false}
-        isCoverHeightFixed={false}
-        preview={
-          <SettingsDataModelPreviewMiniCard
-            header={
-              <SettingsValidationRulePreviewPlaceholderBars
-                widths={[16, 120]}
-              />
-            }
-          >
-            {placeholderFieldValues}
-          </SettingsDataModelPreviewMiniCard>
+      <SettingsDataModelPreviewMiniCard
+        header={
+          <SettingsValidationRulePreviewPlaceholderBars widths={[16, 120]} />
         }
-        content={content}
-      />
+      >
+        {placeholderFieldValues}
+      </SettingsDataModelPreviewMiniCard>
     );
   }
 
@@ -194,19 +182,12 @@ export const SettingsValidationRulePreview = ({
 
   if (!isDefined(record)) {
     return (
-      <SettingsPreviewCard
-        hasPreviewGutter={false}
-        isCoverHeightFixed={false}
-        preview={
-          <SettingsDataModelPreviewMiniCard
-            header={
-              <StyledMuted>
-                {t`Create a few ${objectMetadataItem.labelPlural} to preview this rule on real records.`}
-              </StyledMuted>
-            }
-          />
+      <SettingsDataModelPreviewMiniCard
+        header={
+          <StyledMuted>
+            {t`Create a few ${objectMetadataItem.labelPlural} to preview this rule on real records.`}
+          </StyledMuted>
         }
-        content={content}
       />
     );
   }
@@ -303,53 +284,46 @@ export const SettingsValidationRulePreview = ({
   const recordCount = records.length;
 
   return (
-    <SettingsPreviewCard
-      hasPreviewGutter={false}
-      isCoverHeightFixed={false}
-      preview={
-        <SettingsDataModelPreviewMiniCard
-          header={
-            <StyledRecordHeader>
-              <StyledRecord>
-                <RecordChip
-                  objectNameSingular={objectMetadataItem.nameSingular}
-                  record={record}
-                  forceDisableClick
-                />
-              </StyledRecord>
-              <StyledHeaderEnd>
-                {renderStatus()}
-                <StyledNavigation>
-                  {t`Record ${displayedRecordNumber} of ${recordCount}`}
-                  <StyledNavigationButtons>
-                    <LightIconButton
-                      aria-label={t`Previous record`}
-                      disabled={displayedRecordNumber === 1}
-                      onClick={() => setRecordIndex(displayedRecordNumber - 2)}
-                    >
-                      <IconChevronUp />
-                    </LightIconButton>
-                    <LightIconButton
-                      aria-label={t`Next record`}
-                      disabled={displayedRecordNumber === recordCount}
-                      onClick={() => setRecordIndex(displayedRecordNumber)}
-                    >
-                      <IconChevronDown />
-                    </LightIconButton>
-                  </StyledNavigationButtons>
-                </StyledNavigation>
-              </StyledHeaderEnd>
-            </StyledRecordHeader>
-          }
-        >
-          {referencedPaths.length > 0 ? (
-            <StyledFieldValues>{referencedFieldValueRows}</StyledFieldValues>
-          ) : (
-            placeholderFieldValues
-          )}
-        </SettingsDataModelPreviewMiniCard>
+    <SettingsDataModelPreviewMiniCard
+      header={
+        <StyledRecordHeader>
+          <StyledRecord>
+            <RecordChip
+              objectNameSingular={objectMetadataItem.nameSingular}
+              record={record}
+              forceDisableClick
+            />
+          </StyledRecord>
+          <StyledHeaderEnd>
+            {renderStatus()}
+            <StyledNavigation>
+              {t`Record ${displayedRecordNumber} of ${recordCount}`}
+              <StyledNavigationButtons>
+                <LightIconButton
+                  aria-label={t`Previous record`}
+                  disabled={displayedRecordNumber === 1}
+                  onClick={() => setRecordIndex(displayedRecordNumber - 2)}
+                >
+                  <IconChevronUp />
+                </LightIconButton>
+                <LightIconButton
+                  aria-label={t`Next record`}
+                  disabled={displayedRecordNumber === recordCount}
+                  onClick={() => setRecordIndex(displayedRecordNumber)}
+                >
+                  <IconChevronDown />
+                </LightIconButton>
+              </StyledNavigationButtons>
+            </StyledNavigation>
+          </StyledHeaderEnd>
+        </StyledRecordHeader>
       }
-      content={content}
-    />
+    >
+      {referencedPaths.length > 0 ? (
+        <StyledFieldValues>{referencedFieldValueRows}</StyledFieldValues>
+      ) : (
+        placeholderFieldValues
+      )}
+    </SettingsDataModelPreviewMiniCard>
   );
 };

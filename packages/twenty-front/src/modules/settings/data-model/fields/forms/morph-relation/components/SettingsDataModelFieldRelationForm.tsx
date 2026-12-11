@@ -63,7 +63,7 @@ type SettingsDataModelFieldRelationFormProps = {
   sourceObjectMetadataId: string;
   existingFieldMetadataId: string;
   disabled?: boolean;
-  sourceFieldNameInput?: ReactNode;
+  sourceFieldNameInput: ReactNode;
   sourceObjectLabelSingular?: string;
   sourceObjectLabelPlural?: string;
   destinationObjectLabelPlural?: string;
@@ -128,13 +128,9 @@ export const SettingsDataModelFieldRelationForm = ({
     }),
   );
 
-  const isSentenceLayout = isDefined(sourceFieldNameInput);
+  const relationTypeLabel = t`Each ${sourceObjectLabelSingular}`;
 
-  const relationTypeLabel = isSentenceLayout
-    ? t`Each ${sourceObjectLabelSingular}`
-    : t`Relation type`;
-
-  const destinationLabel = isSentenceLayout ? t`Of` : t`Object destination`;
+  const destinationLabel = t`Of`;
 
   const relationTypeSelect = (
     <Controller
@@ -214,37 +210,26 @@ export const SettingsDataModelFieldRelationForm = ({
     </StyledInputsContainer>
   );
 
-  if (isSentenceLayout) {
-    return (
-      <StyledContainer>
-        <StyledSelectsContainer isMobile={isMobile}>
-          {relationTypeSelect}
-          {destinationSelect}
-        </StyledSelectsContainer>
-        <StyledSettingsDataModelFieldFormColumns isMobile={isMobile}>
-          <StyledSettingsDataModelFieldFormColumn>
-            <StyledSettingsDataModelFieldFormLabel>{t`Name on ${sourceObjectLabelPlural}`}</StyledSettingsDataModelFieldFormLabel>
-            {sourceFieldNameInput}
-          </StyledSettingsDataModelFieldFormColumn>
-          <StyledSettingsDataModelFieldFormColumn>
-            <StyledSettingsDataModelFieldFormLabel>
-              {t`Name on ${destinationObjectLabelPlural}`}
-            </StyledSettingsDataModelFieldFormLabel>
-            {destinationFieldInputs}
-          </StyledSettingsDataModelFieldFormColumn>
-        </StyledSettingsDataModelFieldFormColumns>
-      </StyledContainer>
-    );
-  }
-
   return (
     <StyledContainer>
       <StyledSelectsContainer isMobile={isMobile}>
         {relationTypeSelect}
         {destinationSelect}
       </StyledSelectsContainer>
-      <StyledSettingsDataModelFieldFormLabel>{t`Field on destination`}</StyledSettingsDataModelFieldFormLabel>
-      {destinationFieldInputs}
+      <StyledSettingsDataModelFieldFormColumns isMobile={isMobile}>
+        <StyledSettingsDataModelFieldFormColumn>
+          <StyledSettingsDataModelFieldFormLabel>{t`Name on ${sourceObjectLabelPlural}`}</StyledSettingsDataModelFieldFormLabel>
+          {sourceFieldNameInput}
+        </StyledSettingsDataModelFieldFormColumn>
+        <StyledSettingsDataModelFieldFormColumn>
+          <StyledSettingsDataModelFieldFormLabel>
+            {isDefined(destinationObjectLabelPlural)
+              ? t`Name on ${destinationObjectLabelPlural}`
+              : t`Name on destination objects`}
+          </StyledSettingsDataModelFieldFormLabel>
+          {destinationFieldInputs}
+        </StyledSettingsDataModelFieldFormColumn>
+      </StyledSettingsDataModelFieldFormColumns>
     </StyledContainer>
   );
 };

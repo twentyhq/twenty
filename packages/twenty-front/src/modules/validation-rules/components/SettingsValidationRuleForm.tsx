@@ -1,3 +1,4 @@
+import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { SettingsPreviewSlotProvider } from '@/settings/components/SettingsPreviewSlotProvider';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -77,11 +78,17 @@ export const SettingsValidationRuleForm = ({
           title={t`Condition`}
           description={t`Must be true to save. A write that makes it false is rejected.`}
         />
-        <SettingsValidationRulePreview
-          objectMetadataItem={objectMetadataItem}
-          fields={fields}
-          editorFields={editorFields}
-          expression={values.expression}
+        <SettingsPreviewCard
+          hasPreviewGutter={false}
+          isCoverHeightFixed={false}
+          preview={
+            <SettingsValidationRulePreview
+              objectMetadataItem={objectMetadataItem}
+              fields={fields}
+              editorFields={editorFields}
+              expression={values.expression}
+            />
+          }
           content={
             <ValidationRuleExpressionEditor
               key={expressionEditorKey}

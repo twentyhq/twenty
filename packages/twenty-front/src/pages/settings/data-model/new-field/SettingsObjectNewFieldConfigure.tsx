@@ -30,7 +30,11 @@ import {
   type RelationCreationPayload,
   SettingsPath,
 } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import {
+  getSettingsPath,
+  isDefined,
+  isFormulaFieldMetadataType,
+} from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
 import { Button } from 'twenty-ui/primitives/input';
@@ -95,7 +99,8 @@ export const SettingsObjectNewFieldConfigure = () => {
   const isMorphRelationField = fieldType === FieldMetadataType.MORPH_RELATION;
 
   const handleFieldTypeChange = (nextFieldType: SettingsFieldType) => {
-    const { label, name } = formConfig.getValues();
+    const { label, name, formula, formulaEvaluation } = formConfig.getValues();
+    const isFormulaKept = isFormulaFieldMetadataType(nextFieldType);
 
     formConfig.reset({
       type: nextFieldType,
@@ -103,6 +108,8 @@ export const SettingsObjectNewFieldConfigure = () => {
         FIELD_TYPE_DEFAULT_ICONS[nextFieldType] ?? DEFAULT_ICON_FOR_NEW_FIELD,
       label,
       name,
+      formula: isFormulaKept ? formula : undefined,
+      formulaEvaluation: isFormulaKept ? formulaEvaluation : undefined,
     });
     setSearchParams({ fieldType: nextFieldType }, { replace: true });
   };

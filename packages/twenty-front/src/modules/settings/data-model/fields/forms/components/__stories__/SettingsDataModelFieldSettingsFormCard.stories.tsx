@@ -52,21 +52,6 @@ type Story = StoryObj<typeof SettingsDataModelFieldSettingsFormCard>;
 
 export const Default: Story = {};
 
-export const WithRelationForm: Story = {
-  args: {
-    existingFieldMetadataId: 'new-field',
-    fieldType: FieldMetadataType.RELATION,
-    objectNameSingular: 'company',
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await waitFor(() => {
-      expect(canvas.getByText('Housecall Pro')).toBeVisible();
-    });
-  },
-};
-
 export const WithSelectForm: Story = {
   args: {
     existingFieldMetadataId: 'new-field',

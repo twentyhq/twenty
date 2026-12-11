@@ -6,9 +6,12 @@ import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
 import { useSettingsObjectRecordsPreviewColumns } from '@/settings/data-model/objects/hooks/useSettingsObjectRecordsPreviewColumns';
+import { generateDepthRecordGqlFieldsFromFields } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromFields';
+import { generateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromObject';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
 import { UpsertRecordsInStoreEffect } from '@/object-record/record-store/components/UpsertRecordsInStoreEffect';
@@ -42,12 +45,26 @@ export const SettingsDataModelObjectRecordsPreview = ({
   const theme = useTheme();
   const { getIcon } = useIcons();
 
+  const { objectMetadataItems } = useObjectMetadataItems();
   const { labelIdentifierFieldMetadataItem, columns } =
     useSettingsObjectRecordsPreviewColumns(objectMetadataItem);
 
   const { records } = useFindManyRecords({
     objectNameSingular: objectMetadataItem.nameSingular,
     limit: PREVIEW_RECORD_COUNT,
+    recordGqlFields: {
+      ...generateDepthRecordGqlFieldsFromObject({
+        objectMetadataItems,
+        objectMetadataItem,
+        depth: 0,
+      }),
+      ...generateDepthRecordGqlFieldsFromFields({
+        objectMetadataItems,
+        sourceObjectMetadataItem: objectMetadataItem,
+        fields: columns,
+        depth: 1,
+      }),
+    },
   });
 
   if (records.length === 0 || !isDefined(labelIdentifierFieldMetadataItem)) {

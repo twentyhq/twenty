@@ -14,7 +14,6 @@ import { SettingsDataModelFieldPreviewWidget } from '@/settings/data-model/field
 import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
 import { SettingsDataModelFieldLinksVariantForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm';
 import { SettingsDataModelFieldOnClickActionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm';
-import { SettingsDataModelFieldRelationFormCard } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationFormCard';
 import { SETTINGS_PREVIEWABLE_FIELD_TYPES } from '@/settings/data-model/constants/SettingsPreviewableFieldTypes';
 import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
 import { useFormContext } from 'react-hook-form';
@@ -69,19 +68,6 @@ export const SettingsDataModelFieldSettingsFormCard = ({
         key={fieldType}
         existingFieldMetadataId={existingFieldMetadataId}
         fieldType={fieldType}
-        objectNameSingular={objectNameSingular}
-        disabled={disabled}
-      />
-    );
-  }
-
-  if (
-    fieldType === FieldMetadataType.RELATION ||
-    fieldType === FieldMetadataType.MORPH_RELATION
-  ) {
-    return (
-      <SettingsDataModelFieldRelationFormCard
-        existingFieldMetadataId={existingFieldMetadataId}
         objectNameSingular={objectNameSingular}
         disabled={disabled}
       />
