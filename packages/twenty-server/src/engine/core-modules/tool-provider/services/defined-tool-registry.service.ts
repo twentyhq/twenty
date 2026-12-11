@@ -141,7 +141,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
     args: Record<string, unknown>;
     context: ToolContext;
   }): Promise<ToolOutput> {
-    const { options, tool, inputSchema } = definedTool;
+    const { options, tool } = definedTool;
 
     const [verdict] = await this.evaluateAccessPolicies({
       definedTools: [definedTool],
@@ -152,7 +152,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
       return buildToolNotAvailableOutput({ toolName: options.name });
     }
 
-    const parsedInput = await inputSchema.safeParseAsync(args);
+    const parsedInput = await tool.inputSchema.safeParseAsync(args);
 
     if (!parsedInput.success) {
       return buildInvalidToolArgumentsOutput({
@@ -217,19 +217,19 @@ export class DefinedToolRegistryService implements OnModuleInit {
       throw new Error(`@DefineTool "${name}" is declared more than once`);
     }
 
-    const { inputSchema } = instance;
-
-    assertStrictToolInputSchemaOrThrow({ toolName: name, inputSchema });
+    assertStrictToolInputSchemaOrThrow({
+      toolName: name,
+      inputSchema: instance.inputSchema,
+    });
 
     const inputJsonSchema = buildToolInputJsonSchemaOrThrow({
       toolName: name,
-      inputSchema,
+      inputSchema: instance.inputSchema,
     });
 
     this.definedToolsByName.set(name, {
       options,
       tool: instance,
-      inputSchema,
       inputJsonSchema,
     });
   }
