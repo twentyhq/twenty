@@ -8,7 +8,6 @@ import { SettingsObjectRelatedRecordPathAddDropdown } from '@/related-record-pat
 import { SettingsObjectRelatedRecordPathTableRow } from '@/related-record-paths/components/SettingsObjectRelatedRecordPathTableRow';
 import { RELATED_RECORD_PATH_TABLE_GRID_TEMPLATE_COLUMNS } from '@/related-record-paths/constants/RelatedRecordPathTableGridTemplateColumns';
 import { useRelatedRecordPaths } from '@/related-record-paths/hooks/useRelatedRecordPaths';
-import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableBody } from '@/ui/layout/table/components/TableBody';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -38,65 +37,51 @@ const StyledButtonContainer = styled.div`
 type SettingsObjectRelatedRecordPathsSectionProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   isReadOnly: boolean;
-  hasOrganizationPlan: boolean;
 };
 
 export const SettingsObjectRelatedRecordPathsSection = ({
   objectMetadataItem,
   isReadOnly,
-  hasOrganizationPlan,
 }: SettingsObjectRelatedRecordPathsSectionProps) => {
   const { t } = useLingui();
   const { relatedRecordPaths, loading, error } = useRelatedRecordPaths({
     objectMetadataId: objectMetadataItem.id,
   });
 
-  const isTableShown = hasOrganizationPlan || relatedRecordPaths.length > 0;
-  const areRowsReadOnly = isReadOnly || !hasOrganizationPlan;
-
   return (
     <StyledContent>
-      {isTableShown && (
-        <StyledTableContainer>
-          <Table>
-            <TableRow
-              gridTemplateColumns={
-                RELATED_RECORD_PATH_TABLE_GRID_TEMPLATE_COLUMNS
-              }
-            >
-              <TableHeader>{t`Object`}</TableHeader>
-              <TableHeader>{t`Relation`}</TableHeader>
-              <TableHeader />
-            </TableRow>
-            <TableBody>
-              {isDefined(error) && (
-                <StyledEmpty>{t`Could not load related records`}</StyledEmpty>
+      <StyledTableContainer>
+        <Table>
+          <TableRow
+            gridTemplateColumns={
+              RELATED_RECORD_PATH_TABLE_GRID_TEMPLATE_COLUMNS
+            }
+          >
+            <TableHeader>{t`Object`}</TableHeader>
+            <TableHeader>{t`Relation`}</TableHeader>
+            <TableHeader />
+          </TableRow>
+          <TableBody>
+            {isDefined(error) && (
+              <StyledEmpty>{t`Could not load related records`}</StyledEmpty>
+            )}
+            {relatedRecordPaths.length === 0 &&
+              !loading &&
+              !isDefined(error) && (
+                <StyledEmpty>{t`No related records follow this object yet`}</StyledEmpty>
               )}
-              {relatedRecordPaths.length === 0 &&
-                !loading &&
-                !isDefined(error) && (
-                  <StyledEmpty>{t`No related records follow this object yet`}</StyledEmpty>
-                )}
-              {relatedRecordPaths.map((relatedRecordPath) => (
-                <SettingsObjectRelatedRecordPathTableRow
-                  key={relatedRecordPath.id}
-                  sourceObjectMetadataItem={objectMetadataItem}
-                  relatedRecordPath={relatedRecordPath}
-                  isReadOnly={areRowsReadOnly}
-                />
-              ))}
-            </TableBody>
-          </Table>
-        </StyledTableContainer>
-      )}
-      {!hasOrganizationPlan && (
-        <SettingsEnterpriseFeatureGateCard
-          title={t`Organization feature`}
-          description={t`Upgrade to Organization to set related records.`}
-          buttonTitle={t`Activate`}
-        />
-      )}
-      {!areRowsReadOnly && (
+            {relatedRecordPaths.map((relatedRecordPath) => (
+              <SettingsObjectRelatedRecordPathTableRow
+                key={relatedRecordPath.id}
+                sourceObjectMetadataItem={objectMetadataItem}
+                relatedRecordPath={relatedRecordPath}
+                isReadOnly={isReadOnly}
+              />
+            ))}
+          </TableBody>
+        </Table>
+      </StyledTableContainer>
+      {!isReadOnly && (
         <StyledButtonContainer>
           <SettingsObjectRelatedRecordPathAddDropdown
             sourceObjectMetadataItem={objectMetadataItem}

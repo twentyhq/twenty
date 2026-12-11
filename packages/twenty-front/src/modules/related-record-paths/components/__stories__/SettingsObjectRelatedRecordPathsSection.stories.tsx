@@ -2,9 +2,9 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { HttpResponse } from 'msw';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { isDefined } from 'twenty-shared/utils';
+import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsObjectRelatedRecordPathsSection } from '@/related-record-paths/components/SettingsObjectRelatedRecordPathsSection';
-import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
@@ -70,7 +70,7 @@ const meta: Meta<typeof SettingsObjectRelatedRecordPathsSection> = {
   title: 'Modules/RelatedRecordPaths/SettingsObjectRelatedRecordPathsSection',
   component: SettingsObjectRelatedRecordPathsSection,
   decorators: [
-    ComponentWithRouterDecorator,
+    ComponentDecorator,
     IconsProviderDecorator,
     ObjectMetadataItemsDecorator,
     ToastDecorator,
@@ -78,7 +78,6 @@ const meta: Meta<typeof SettingsObjectRelatedRecordPathsSection> = {
   args: {
     objectMetadataItem: company,
     isReadOnly: false,
-    hasOrganizationPlan: true,
   },
   parameters: {
     msw: {
@@ -134,21 +133,6 @@ export const ReadOnly: Story = {
     expect(
       canvas.queryByRole('button', { name: 'Delete related record path' }),
     ).not.toBeInTheDocument();
-  },
-};
-
-export const WithoutOrganizationPlan: Story = {
-  args: { hasOrganizationPlan: false },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    expect(await canvas.findByText('Note')).toBeVisible();
-    expect(
-      canvas.queryByRole('button', { name: 'Add path' }),
-    ).not.toBeInTheDocument();
-    expect(
-      canvas.getByText('Upgrade to Organization to set related records.'),
-    ).toBeVisible();
   },
 };
 
