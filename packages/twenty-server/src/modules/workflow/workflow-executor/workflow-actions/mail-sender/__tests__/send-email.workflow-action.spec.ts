@@ -79,6 +79,7 @@ describe('SendEmailWorkflowAction', () => {
               isActingOnBehalfOfUser: false,
               workflowId: 'workflow-id',
               workflowName: 'Churn win-back',
+              triggerConnectedAccountId: null,
             }),
           },
         },

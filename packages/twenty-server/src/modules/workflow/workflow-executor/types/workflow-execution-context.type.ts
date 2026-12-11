@@ -10,4 +10,5 @@ export type WorkflowExecutionContext = {
   application: FlatApplication;
   workflowId: string;
   workflowName: string | null;
+  triggerConnectedAccountId: string | null;
 };
