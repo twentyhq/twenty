@@ -1,5 +1,5 @@
-import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
-import { SettingsPreviewSlotProvider } from '@/settings/components/SettingsPreviewSlotProvider';
+import { SettingsFormCard } from '@/settings/components/SettingsFormCard';
+import { SettingsPreviewBanner } from '@/settings/components/SettingsPreviewBanner';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
@@ -65,7 +65,15 @@ export const SettingsValidationRuleForm = ({
   ];
 
   return (
-    <SettingsPreviewSlotProvider>
+    <>
+      <SettingsPreviewBanner isHeightFixed={false}>
+        <SettingsValidationRulePreview
+          objectMetadataItem={objectMetadataItem}
+          fields={fields}
+          editorFields={editorFields}
+          expression={values.expression}
+        />
+      </SettingsPreviewBanner>
       <Section.Root>
         <Section.Header
           title={t`Name and description`}
@@ -78,27 +86,15 @@ export const SettingsValidationRuleForm = ({
           title={t`Condition`}
           description={t`Must be true to save. A write that makes it false is rejected.`}
         />
-        <SettingsPreviewCard
-          hasPreviewGutter={false}
-          isCoverHeightFixed={false}
-          preview={
-            <SettingsValidationRulePreview
-              objectMetadataItem={objectMetadataItem}
-              fields={fields}
-              editorFields={editorFields}
-              expression={values.expression}
-            />
-          }
-          content={
-            <ValidationRuleExpressionEditor
-              key={expressionEditorKey}
-              value={values.expression}
-              fields={fields}
-              editorFields={editorFields}
-              onChange={(expression) => onChange({ ...values, expression })}
-            />
-          }
-        />
+        <SettingsFormCard>
+          <ValidationRuleExpressionEditor
+            key={expressionEditorKey}
+            value={values.expression}
+            fields={fields}
+            editorFields={editorFields}
+            onChange={(expression) => onChange({ ...values, expression })}
+          />
+        </SettingsFormCard>
       </Section.Root>
       <Section.Root>
         <Section.Header
@@ -130,6 +126,6 @@ export const SettingsValidationRuleForm = ({
           />
         </StyledRow>
       </Section.Root>
-    </SettingsPreviewSlotProvider>
+    </>
   );
 };

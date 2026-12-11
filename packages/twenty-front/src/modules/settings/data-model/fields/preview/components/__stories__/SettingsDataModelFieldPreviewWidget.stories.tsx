@@ -3,6 +3,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 
+import { SettingsPreviewBanner } from '@/settings/components/SettingsPreviewBanner';
 import { SettingsDataModelFieldPreviewWidget } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewWidget';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -25,6 +26,11 @@ const meta: Meta<typeof SettingsDataModelFieldPreviewWidget> = {
     'Modules/Settings/DataModel/Fields/Preview/SettingsDataModelFieldPreviewWidget',
   component: SettingsDataModelFieldPreviewWidget,
   decorators: [
+    (Story) => (
+      <SettingsPreviewBanner>
+        <Story />
+      </SettingsPreviewBanner>
+    ),
     MemoryRouterDecorator,
     ComponentDecorator,
     ObjectMetadataItemsDecorator,

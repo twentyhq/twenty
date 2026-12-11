@@ -3,7 +3,6 @@ import { type ReactNode } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { SETTINGS_COVER_HEIGHT } from '@/settings/constants/SettingsCoverHeight';
-import { SettingsPreviewCoverContext } from '@/settings/contexts/SettingsPreviewCoverContext';
 import WorkspaceCoverHalftone from '@/settings/workspace/assets/workspace-cover-halftone.svg';
 import { WORKSPACE_COVER_HALFTONE_TOP_OFFSET } from '@/settings/workspace/constants/WorkspaceCoverHalftoneTopOffset';
 
@@ -55,10 +54,6 @@ export const SettingsPreviewCover = ({
 }: SettingsPreviewCoverProps) => (
   <StyledFrame isHeightFixed={isHeightFixed}>
     <StyledHalftone style={{ maskImage: `url(${WorkspaceCoverHalftone})` }} />
-    <StyledContent>
-      <SettingsPreviewCoverContext.Provider value={true}>
-        {children}
-      </SettingsPreviewCoverContext.Provider>
-    </StyledContent>
+    <StyledContent>{children}</StyledContent>
   </StyledFrame>
 );

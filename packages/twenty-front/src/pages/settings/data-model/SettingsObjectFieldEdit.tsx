@@ -13,13 +13,14 @@ import { isObjectMetadataReadOnly } from '@/object-record/read-only/utils/isObje
 import { resolveJunctionConfig } from '@/object-record/record-field/ui/utils/junction/resolveJunctionConfig';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
-import { SettingsPreviewSlotProvider } from '@/settings/components/SettingsPreviewSlotProvider';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { SettingsDataModelFieldDescriptionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { SettingsDataModelFieldRelationFormCard } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationFormCard';
+import { SettingsDataModelFieldRelationPreviewBanner } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationPreviewBanner';
+import { SettingsDataModelFieldPreviewBanner } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
 import { SETTINGS_PREVIEWABLE_FIELD_TYPES } from '@/settings/data-model/constants/SettingsPreviewableFieldTypes';
@@ -453,8 +454,11 @@ export const SettingsObjectFieldEdit = () => {
           }
         >
           <SettingsPageContainer>
-            <SettingsPreviewSlotProvider>
-              {isRelationLayout ? (
+            {isRelationLayout ? (
+              <>
+                <SettingsDataModelFieldRelationPreviewBanner
+                  objectNameSingular={objectMetadataItem.nameSingular}
+                />
                 <Section.Root>
                   <Section.Header
                     title={t`Relation`}
@@ -474,124 +478,123 @@ export const SettingsObjectFieldEdit = () => {
                     }
                   />
                 </Section.Root>
-              ) : (
-                <>
-                  <Section.Root>
-                    <Section.Header
-                      title={t`Icon and Name`}
-                      description={t`The name and icon of this field`}
-                    />
-                    <SettingsDataModelFieldIconLabelForm
-                      fieldMetadataItem={fieldMetadataItem}
-                      maxLength={FIELD_NAME_MAXIMUM_LENGTH}
-                      isCreationMode={false}
-                      readonly={isFieldPropertiesReadonly}
-                    />
-                  </Section.Root>
-                  {!isReverseJunctionRelation &&
-                    SETTINGS_PREVIEWABLE_FIELD_TYPES.includes(
-                      fieldMetadataItem.type,
-                    ) &&
-                    (hasFieldTypeSettings(fieldMetadataItem.type) ? (
-                      <Section.Root>
-                        {fieldMetadataItem.isUnique ? (
-                          <Section.Header
-                            title={t`Values`}
-                            description={t`The values of this field must be unique`}
-                          />
-                        ) : (
-                          <Section.Header
-                            title={t`Values`}
-                            description={t`The values of this field`}
-                          />
-                        )}
-                        <SettingsDataModelFieldSettingsFormCard
-                          fieldType={fieldMetadataItem.type}
-                          existingFieldMetadataId={fieldMetadataItem.id}
-                          objectNameSingular={objectMetadataItem.nameSingular}
-                          disabled={isFieldPropertiesReadonly}
+              </>
+            ) : (
+              <>
+                {!isReverseJunctionRelation && (
+                  <SettingsDataModelFieldPreviewBanner
+                    fieldType={fieldMetadataItem.type}
+                    objectNameSingular={objectMetadataItem.nameSingular}
+                  />
+                )}
+                <Section.Root>
+                  <Section.Header
+                    title={t`Icon and Name`}
+                    description={t`The name and icon of this field`}
+                  />
+                  <SettingsDataModelFieldIconLabelForm
+                    fieldMetadataItem={fieldMetadataItem}
+                    maxLength={FIELD_NAME_MAXIMUM_LENGTH}
+                    isCreationMode={false}
+                    readonly={isFieldPropertiesReadonly}
+                  />
+                </Section.Root>
+                {!isReverseJunctionRelation &&
+                  SETTINGS_PREVIEWABLE_FIELD_TYPES.includes(
+                    fieldMetadataItem.type,
+                  ) &&
+                  hasFieldTypeSettings(fieldMetadataItem.type) && (
+                    <Section.Root>
+                      {fieldMetadataItem.isUnique ? (
+                        <Section.Header
+                          title={t`Values`}
+                          description={t`The values of this field must be unique`}
                         />
-                      </Section.Root>
-                    ) : (
+                      ) : (
+                        <Section.Header
+                          title={t`Values`}
+                          description={t`The values of this field`}
+                        />
+                      )}
                       <SettingsDataModelFieldSettingsFormCard
                         fieldType={fieldMetadataItem.type}
                         existingFieldMetadataId={fieldMetadataItem.id}
                         objectNameSingular={objectMetadataItem.nameSingular}
                         disabled={isFieldPropertiesReadonly}
                       />
-                    ))}
-                </>
-              )}
-              {isCustomField && !isFieldPropertiesReadonly && (
-                <SettingsDataModelFieldFormulaSection
-                  objectMetadataItem={objectMetadataItem}
-                  fieldType={fieldMetadataItem.type}
-                  existingFieldMetadataId={fieldMetadataItem.id}
-                />
-              )}
+                    </Section.Root>
+                  )}
+              </>
+            )}
+            {isCustomField && !isFieldPropertiesReadonly && (
+              <SettingsDataModelFieldFormulaSection
+                objectMetadataItem={objectMetadataItem}
+                fieldType={fieldMetadataItem.type}
+                existingFieldMetadataId={fieldMetadataItem.id}
+              />
+            )}
+            <Section.Root>
+              <Section.Header
+                title={t`Description`}
+                description={t`The description of this field`}
+              />
+              <SettingsDataModelFieldDescriptionForm
+                fieldMetadataItem={fieldMetadataItem}
+                disabled={isFieldPropertiesReadonly}
+              />
+            </Section.Root>
+
+            <Section.Root>
+              <Section.Header
+                title={t`Translations`}
+                description={t`What each language displays for this field's labels`}
+              />
+              <SettingsTranslationsCard
+                objectNamePlural={objectNamePlural}
+                fieldName={fieldMetadataItem.name}
+                disabled={isDirty}
+              />
+            </Section.Root>
+
+            {!isLabelIdentifier && !readonly && fieldCanBeDeactivated && (
               <Section.Root>
                 <Section.Header
-                  title={t`Description`}
-                  description={t`The description of this field`}
+                  title={t`Danger zone`}
+                  description={t`Deactivate this field`}
                 />
-                <SettingsDataModelFieldDescriptionForm
-                  fieldMetadataItem={fieldMetadataItem}
-                  disabled={isFieldPropertiesReadonly}
-                />
-              </Section.Root>
-
-              <Section.Root>
-                <Section.Header
-                  title={t`Translations`}
-                  description={t`What each language displays for this field's labels`}
-                />
-                <SettingsTranslationsCard
-                  objectNamePlural={objectNamePlural}
-                  fieldName={fieldMetadataItem.name}
-                  disabled={isDirty}
-                />
-              </Section.Root>
-
-              {!isLabelIdentifier && !readonly && fieldCanBeDeactivated && (
-                <Section.Root>
-                  <Section.Header
-                    title={t`Danger zone`}
-                    description={t`Deactivate this field`}
-                  />
-                  <StyledDangerButtons>
+                <StyledDangerButtons>
+                  <Button
+                    startIcon={
+                      fieldMetadataItem.isActive ? (
+                        <IconArchive />
+                      ) : (
+                        <IconArchiveOff />
+                      )
+                    }
+                    size="sm"
+                    disabled={isLoadingValidationRules}
+                    onClick={
+                      fieldMetadataItem.isActive
+                        ? handleDeactivate
+                        : handleActivate
+                    }
+                    variant="outline"
+                  >
+                    {fieldMetadataItem.isActive ? t`Deactivate` : t`Activate`}
+                  </Button>
+                  {isCustomField && (
                     <Button
-                      startIcon={
-                        fieldMetadataItem.isActive ? (
-                          <IconArchive />
-                        ) : (
-                          <IconArchiveOff />
-                        )
-                      }
+                      startIcon={<IconTrash />}
                       size="sm"
                       disabled={isLoadingValidationRules}
-                      onClick={
-                        fieldMetadataItem.isActive
-                          ? handleDeactivate
-                          : handleActivate
-                      }
+                      onClick={handleDelete}
                       variant="outline"
-                    >
-                      {fieldMetadataItem.isActive ? t`Deactivate` : t`Activate`}
-                    </Button>
-                    {isCustomField && (
-                      <Button
-                        startIcon={<IconTrash />}
-                        size="sm"
-                        disabled={isLoadingValidationRules}
-                        onClick={handleDelete}
-                        variant="outline"
-                        color="danger"
-                      >{t`Delete`}</Button>
-                    )}
-                  </StyledDangerButtons>
-                </Section.Root>
-              )}
-            </SettingsPreviewSlotProvider>
+                      color="danger"
+                    >{t`Delete`}</Button>
+                  )}
+                </StyledDangerButtons>
+              </Section.Root>
+            )}
           </SettingsPageContainer>
         </SettingsPageLayout>
       </FormProvider>

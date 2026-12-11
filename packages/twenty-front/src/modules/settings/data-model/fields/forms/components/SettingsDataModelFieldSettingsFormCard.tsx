@@ -1,4 +1,4 @@
-import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
+import { SettingsFormCard } from '@/settings/components/SettingsFormCard';
 import { SettingsDataModelFieldAddressSettingsFormCard } from '@/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressSettingsFormCard';
 import { SettingsDataModelFieldBooleanSettingsFormCard } from '@/settings/data-model/fields/forms/boolean/components/SettingsDataModelFieldBooleanSettingsFormCard';
 import { SettingsDataModelFieldIsUniqueForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm';
@@ -9,16 +9,13 @@ import { SettingsDataModelFieldDateSettingsFormCard } from '@/settings/data-mode
 import { SettingsDataModelFieldNumberSettingsFormCard } from '@/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberSettingsFormCard';
 import { SettingsDataModelFieldPhonesSettingsFormCard } from '@/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesSettingsFormCard';
 import { SettingsDataModelFieldSelectSettingsFormCard } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectSettingsFormCard';
-import { SettingsDataModelFieldPreviewWidget } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewWidget';
 
 import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparator';
 import { SettingsDataModelFieldLinksVariantForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm';
 import { SettingsDataModelFieldOnClickActionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldOnClickActionForm';
 import { SETTINGS_PREVIEWABLE_FIELD_TYPES } from '@/settings/data-model/constants/SettingsPreviewableFieldTypes';
 import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
-import { useFormContext } from 'react-hook-form';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
-import { type SettingsDataModelFieldEditFormValues } from '@/settings/data-model/types/SettingsDataModelFieldEditFormValues';
 
 type SettingsDataModelFieldSettingsFormCardProps = {
   existingFieldMetadataId: string;
@@ -33,8 +30,6 @@ export const SettingsDataModelFieldSettingsFormCard = ({
   objectNameSingular,
   disabled = false,
 }: SettingsDataModelFieldSettingsFormCardProps) => {
-  const { watch } = useFormContext<SettingsDataModelFieldEditFormValues>();
-
   if (!SETTINGS_PREVIEWABLE_FIELD_TYPES.includes(fieldType)) {
     return null;
   }
@@ -43,7 +38,6 @@ export const SettingsDataModelFieldSettingsFormCard = ({
     return (
       <SettingsDataModelFieldBooleanSettingsFormCard
         existingFieldMetadataId={existingFieldMetadataId}
-        objectNameSingular={objectNameSingular}
         disabled={disabled}
       />
     );
@@ -53,7 +47,6 @@ export const SettingsDataModelFieldSettingsFormCard = ({
     return (
       <SettingsDataModelFieldCurrencySettingsFormCard
         existingFieldMetadataId={existingFieldMetadataId}
-        objectNameSingular={objectNameSingular}
         disabled={disabled}
       />
     );
@@ -98,7 +91,6 @@ export const SettingsDataModelFieldSettingsFormCard = ({
     return (
       <SettingsDataModelFieldAddressSettingsFormCard
         existingFieldMetadataId={existingFieldMetadataId}
-        objectNameSingular={objectNameSingular}
         disabled={disabled}
       />
     );
@@ -123,75 +115,58 @@ export const SettingsDataModelFieldSettingsFormCard = ({
         key={fieldType}
         existingFieldMetadataId={existingFieldMetadataId}
         fieldType={fieldType}
-        objectNameSingular={objectNameSingular}
         disabled={disabled}
       />
     );
   }
 
+  if (!hasFieldTypeSettings(fieldType)) {
+    return null;
+  }
+
   return (
-    <SettingsPreviewCard
-      key={fieldType}
-      hasPreviewGutter={false}
-      preview={
-        <SettingsDataModelFieldPreviewWidget
-          fieldMetadataItem={{
-            type: fieldType,
-            label: watch('label'),
-            icon: watch('icon'),
-            defaultValue: watch('defaultValue'),
-            settings: watch('settings'),
-          }}
-          objectNameSingular={objectNameSingular}
-        />
-      }
-      content={
-        hasFieldTypeSettings(fieldType) ? (
-          <>
-            {[
-              FieldMetadataType.EMAILS,
-              FieldMetadataType.LINKS,
-              FieldMetadataType.ARRAY,
-              FieldMetadataType.FILES,
-            ].includes(fieldType) && (
-              <>
-                <SettingsDataModelFieldMaxValuesForm
-                  existingFieldMetadataId={existingFieldMetadataId}
-                  fieldType={fieldType}
-                  disabled={disabled}
-                />
-                <SettingsCardSeparator />
-              </>
-            )}
-            {fieldType === FieldMetadataType.LINKS && (
-              <>
-                <SettingsDataModelFieldLinksVariantForm
-                  existingFieldMetadataId={existingFieldMetadataId}
-                  disabled={disabled}
-                />
-                <SettingsCardSeparator />
-              </>
-            )}
-            {(fieldType === FieldMetadataType.EMAILS ||
-              fieldType === FieldMetadataType.LINKS) && (
-              <>
-                <SettingsDataModelFieldOnClickActionForm
-                  existingFieldMetadataId={existingFieldMetadataId}
-                  fieldType={fieldType}
-                  disabled={disabled}
-                />
-                <SettingsCardSeparator />
-              </>
-            )}
-            <SettingsDataModelFieldIsUniqueForm
-              fieldType={fieldType}
-              existingFieldMetadataId={existingFieldMetadataId}
-              objectNameSingular={objectNameSingular}
-              disabled={disabled}
-            />
-          </>
-        ) : undefined
-      }
-    />
+    <SettingsFormCard key={fieldType}>
+      {[
+        FieldMetadataType.EMAILS,
+        FieldMetadataType.LINKS,
+        FieldMetadataType.ARRAY,
+        FieldMetadataType.FILES,
+      ].includes(fieldType) && (
+        <>
+          <SettingsDataModelFieldMaxValuesForm
+            existingFieldMetadataId={existingFieldMetadataId}
+            fieldType={fieldType}
+            disabled={disabled}
+          />
+          <SettingsCardSeparator />
+        </>
+      )}
+      {fieldType === FieldMetadataType.LINKS && (
+        <>
+          <SettingsDataModelFieldLinksVariantForm
+            existingFieldMetadataId={existingFieldMetadataId}
+            disabled={disabled}
+          />
+          <SettingsCardSeparator />
+        </>
+      )}
+      {(fieldType === FieldMetadataType.EMAILS ||
+        fieldType === FieldMetadataType.LINKS) && (
+        <>
+          <SettingsDataModelFieldOnClickActionForm
+            existingFieldMetadataId={existingFieldMetadataId}
+            fieldType={fieldType}
+            disabled={disabled}
+          />
+          <SettingsCardSeparator />
+        </>
+      )}
+      <SettingsDataModelFieldIsUniqueForm
+        fieldType={fieldType}
+        existingFieldMetadataId={existingFieldMetadataId}
+        objectNameSingular={objectNameSingular}
+        disabled={disabled}
+      />
+    </SettingsFormCard>
   );
 };

@@ -3,7 +3,6 @@ import { isDDLLockedState } from '@/client-config/states/isDDLLockedState';
 import { useFieldMetadataItem } from '@/object-metadata/hooks/useFieldMetadataItem';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
-import { SettingsPreviewSlotProvider } from '@/settings/components/SettingsPreviewSlotProvider';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsWizardStepBar } from '@/settings/components/layout/SettingsWizardStepBar';
 import { SettingsObjectNewFieldHeaderIcon } from '@/settings/data-model/fields/components/SettingsObjectNewFieldHeaderIcon';
@@ -11,6 +10,8 @@ import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fiel
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { SettingsDataModelFieldTypeSelect } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect';
 import { SettingsDataModelFieldRelationFormCard } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationFormCard';
+import { SettingsDataModelFieldRelationPreviewBanner } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationPreviewBanner';
+import { SettingsDataModelFieldPreviewBanner } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
@@ -264,75 +265,74 @@ export const SettingsObjectNewFieldConfigure = () => {
         }
       >
         <SettingsPageContainer>
-          <SettingsPreviewSlotProvider>
-            {isMorphRelationField ? (
-              <>
-                <Section.Root>
-                  <Section.Header
-                    title={t`Type`}
-                    description={t`What this field holds`}
-                  />
-                  <SettingsDataModelFieldTypeSelect
-                    value={fieldType}
-                    onChange={handleFieldTypeChange}
-                    isLabelVisible={false}
-                  />
-                </Section.Root>
-                <Section.Root>
-                  <Section.Header
-                    title={t`Relation`}
-                    description={t`How ${activeObjectMetadataItem.labelPlural} connect to another object`}
-                  />
-                  <SettingsDataModelFieldRelationFormCard
-                    existingFieldMetadataId=""
-                    objectNameSingular={activeObjectMetadataItem.nameSingular}
-                    sourceFieldNameInput={
-                      <SettingsDataModelFieldIconLabelForm
-                        maxLength={FIELD_NAME_MAXIMUM_LENGTH}
-                        isCreationMode={true}
-                      />
-                    }
-                  />
-                </Section.Root>
-              </>
-            ) : (
-              <>
-                <Section.Root>
-                  <Section.Header
-                    title={t`Name and type`}
-                    description={t`What this field is called and what it holds`}
-                  />
-                  <SettingsDataModelNewFieldNameAndTypeForm
-                    fieldType={fieldType}
-                    onFieldTypeChange={handleFieldTypeChange}
-                  />
-                </Section.Root>
-                {hasFieldTypeSettings(fieldType) ? (
-                  <Section.Root>
-                    <Section.Header
-                      title={t`Customization`}
-                      description={t`Customize field settings`}
+          {isMorphRelationField ? (
+            <>
+              <SettingsDataModelFieldRelationPreviewBanner
+                objectNameSingular={activeObjectMetadataItem.nameSingular}
+              />
+              <Section.Root>
+                <Section.Header
+                  title={t`Type`}
+                  description={t`What this field holds`}
+                />
+                <SettingsDataModelFieldTypeSelect
+                  value={fieldType}
+                  onChange={handleFieldTypeChange}
+                  isLabelVisible={false}
+                />
+              </Section.Root>
+              <Section.Root>
+                <Section.Header
+                  title={t`Relation`}
+                  description={t`How ${activeObjectMetadataItem.labelPlural} connect to another object`}
+                />
+                <SettingsDataModelFieldRelationFormCard
+                  existingFieldMetadataId=""
+                  objectNameSingular={activeObjectMetadataItem.nameSingular}
+                  sourceFieldNameInput={
+                    <SettingsDataModelFieldIconLabelForm
+                      maxLength={FIELD_NAME_MAXIMUM_LENGTH}
+                      isCreationMode={true}
                     />
-                    <SettingsDataModelFieldSettingsFormCard
-                      fieldType={fieldType}
-                      existingFieldMetadataId=""
-                      objectNameSingular={activeObjectMetadataItem.nameSingular}
-                    />
-                  </Section.Root>
-                ) : (
+                  }
+                />
+              </Section.Root>
+            </>
+          ) : (
+            <>
+              <SettingsDataModelFieldPreviewBanner
+                fieldType={fieldType}
+                objectNameSingular={activeObjectMetadataItem.nameSingular}
+              />
+              <Section.Root>
+                <Section.Header
+                  title={t`Name and type`}
+                  description={t`What this field is called and what it holds`}
+                />
+                <SettingsDataModelNewFieldNameAndTypeForm
+                  fieldType={fieldType}
+                  onFieldTypeChange={handleFieldTypeChange}
+                />
+              </Section.Root>
+              {hasFieldTypeSettings(fieldType) && (
+                <Section.Root>
+                  <Section.Header
+                    title={t`Customization`}
+                    description={t`Customize field settings`}
+                  />
                   <SettingsDataModelFieldSettingsFormCard
                     fieldType={fieldType}
                     existingFieldMetadataId=""
                     objectNameSingular={activeObjectMetadataItem.nameSingular}
                   />
-                )}
-              </>
-            )}
-            <SettingsDataModelFieldFormulaSection
-              objectMetadataItem={activeObjectMetadataItem}
-              fieldType={fieldType}
-            />
-          </SettingsPreviewSlotProvider>
+                </Section.Root>
+              )}
+            </>
+          )}
+          <SettingsDataModelFieldFormulaSection
+            objectMetadataItem={activeObjectMetadataItem}
+            fieldType={fieldType}
+          />
         </SettingsPageContainer>
       </SettingsPageLayout>
     </FormProvider>
