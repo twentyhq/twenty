@@ -67,10 +67,13 @@ const RICH_BODY = JSON.stringify({
   content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }],
 });
 
-const renderEditor = (
-  onChange: (body: string) => void,
-  onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void,
-) =>
+const renderEditor = ({
+  onChange = jest.fn(),
+  onActiveEditorChange,
+}: {
+  onChange?: (body: string) => void;
+  onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
+} = {}) =>
   render(
     <I18nProvider i18n={i18n}>
       <Provider store={createStore()}>
@@ -146,7 +149,7 @@ describe('EmailBodyEditor', () => {
     const onChange = jest.fn();
     const resolveCompiledHtml = deferCompiledHtml();
 
-    renderEditor(onChange);
+    renderEditor({ onChange });
     await openOptionsMenu(user);
     await user.click(screen.getByRole('menuitem', { name: 'Switch to HTML' }));
     await user.click(screen.getByRole('button', { name: 'Switch to HTML' }));
@@ -164,7 +167,7 @@ describe('EmailBodyEditor', () => {
   it('offers no view choice for a rich email in a narrow editor', async () => {
     const user = userEvent.setup();
 
-    renderEditor(jest.fn());
+    renderEditor();
     await openOptionsMenu(user);
 
     expect(
@@ -179,7 +182,7 @@ describe('EmailBodyEditor', () => {
     globalThis.ResizeObserver = WideResizeObserver;
 
     try {
-      renderEditor(jest.fn());
+      renderEditor();
 
       expect(screen.queryByLabelText('Email preview')).not.toBeInTheDocument();
 
@@ -214,7 +217,7 @@ describe('EmailBodyEditor', () => {
     globalThis.ResizeObserver = WideResizeObserver;
 
     try {
-      renderEditor(jest.fn(), onActiveEditorChange);
+      renderEditor({ onActiveEditorChange });
 
       expect(
         screen.queryByRole('button', { name: 'Email body options' }),
@@ -243,7 +246,7 @@ describe('EmailBodyEditor', () => {
     const onChange = jest.fn();
     const resolveCompiledHtml = deferCompiledHtml();
 
-    renderEditor(onChange);
+    renderEditor({ onChange });
     await openOptionsMenu(user);
     await user.click(screen.getByRole('menuitem', { name: 'Switch to HTML' }));
     await user.click(screen.getByRole('button', { name: 'Switch to HTML' }));
