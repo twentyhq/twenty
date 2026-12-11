@@ -66,6 +66,15 @@ export const processGroupByConnectionWithRecords = ({
       objectMetadataItem,
       objectMetadataItems,
     });
+    const recordCanMatchFilter =
+      recordMatchesFilter ||
+      isRecordMatchingFilter({
+        record,
+        filter: queryFilter ?? {},
+        objectMetadataItem,
+        objectMetadataItems,
+        shouldMatchUnloadedRelations: true,
+      });
 
     const belongsToGroup = doesRecordBelongToGroup(
       record,
@@ -107,6 +116,7 @@ export const processGroupByConnectionWithRecords = ({
 
     if (operation === 'update') {
       const shouldBeInGroup = recordMatchesFilter && belongsToGroup;
+      const canBeInGroup = recordCanMatchFilter && belongsToGroup;
 
       if (shouldBeInGroup && !recordExistsInEdges) {
         const edge = createCacheEdgeWithRecordRef({
@@ -119,7 +129,7 @@ export const processGroupByConnectionWithRecords = ({
           nextEdges.push(edge);
           totalCountDelta++;
         }
-      } else if (!shouldBeInGroup && recordExistsInEdges) {
+      } else if (!canBeInGroup && recordExistsInEdges) {
         nextEdges.splice(recordIndexInEdges, 1);
         totalCountDelta--;
       }

@@ -9,6 +9,7 @@ import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefE
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 
 import { processGroupByConnectionWithRecords } from '@/apollo/optimistic-effect/group-by/utils/processGroupByConnectionWithRecords';
+import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
 describe('processGroupByConnectionWithRecords', () => {
   const mockObjectMetadataItem: EnrichedObjectMetadataItem = {
@@ -120,5 +121,40 @@ describe('processGroupByConnectionWithRecords', () => {
 
     expect(result.totalCountDelta).toBe(-1);
     expect(result.nextEdges.length).toBe(0);
+  });
+
+  it('should keep an updated record in its group when the filtered relation is not loaded', () => {
+    const objectMetadataItems = getTestEnrichedObjectMetadataItemsMock();
+    const personObjectMetadataItem = objectMetadataItems.find(
+      ({ nameSingular }) => nameSingular === 'person',
+    )!;
+
+    const mockEdge: RecordGqlRefEdge = {
+      __typename: 'PersonEdge',
+      node: mockReference,
+      cursor: 'cursor123',
+    };
+
+    const result = processGroupByConnectionWithRecords({
+      cachedEdges: [mockEdge],
+      cachedPageInfo: { hasNextPage: false, hasPreviousPage: false },
+      records: [{ __typename: 'Person', id: '123', jobTitle: 'CTO' }],
+      operation: 'update',
+      queryFilter: {
+        pointOfContactForOpportunities: {
+          id: { eq: '20202020-83f4-4c4f-95c1-b7be9f2d36d1' },
+        },
+      },
+      shouldMatchRootQueryFilter: true,
+      groupByDimensionValues: [],
+      groupByConfig: undefined,
+      objectMetadataItem: personObjectMetadataItem,
+      objectMetadataItems,
+      readField: mockReadField,
+      toReference: mockToReference,
+    });
+
+    expect(result.totalCountDelta).toBe(0);
+    expect(result.nextEdges).toEqual([mockEdge]);
   });
 });
