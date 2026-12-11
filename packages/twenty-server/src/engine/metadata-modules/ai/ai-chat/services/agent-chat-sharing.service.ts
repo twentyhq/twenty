@@ -289,10 +289,7 @@ export class AgentChatSharingService {
       { where: { threadId }, order: { createdAt: 'ASC' } },
     );
 
-    return (
-      !isDefined(firstMessage) ||
-      firstMessage.senderApplicationId === applicationId
-    );
+    return firstMessage?.senderApplicationId === applicationId;
   }
 
   async findReadableThreadIds({

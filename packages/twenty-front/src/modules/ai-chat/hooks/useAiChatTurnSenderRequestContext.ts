@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
-import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getAiChatTurnSenderApplicationId } from '@/ai-chat/utils/getAiChatTurnSenderApplicationId';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 
 export const useAiChatTurnSenderRequestContext = () => {
@@ -9,22 +9,8 @@ export const useAiChatTurnSenderRequestContext = () => {
     useFrontComponentApplicationTokenPair();
 
   const getAiChatTurnSenderRequestContext = useCallback(
-    async ({
-      messages,
-      untilMessageId,
-    }: {
-      messages: ExtendedUIMessage[];
-      untilMessageId?: string;
-    }) => {
-      const untilIndex = isDefined(untilMessageId)
-        ? messages.findIndex((message) => message.id === untilMessageId)
-        : messages.length - 1;
-
-      const senderApplicationId = messages
-        .slice(0, untilIndex + 1)
-        .findLast(
-          (message) => message.role === 'user' && message.status !== 'queued',
-        )?.metadata?.senderApplicationId;
+    async (args: Parameters<typeof getAiChatTurnSenderApplicationId>[0]) => {
+      const senderApplicationId = getAiChatTurnSenderApplicationId(args);
 
       if (!isDefined(senderApplicationId)) {
         return undefined;
