@@ -585,6 +585,26 @@ describe('AlloCallSyncService', () => {
       expect(twenty.fake.list('people')).toHaveLength(1);
     });
 
+    it('should not link the person the app created once their number changed', async () => {
+      resetFakeTwenty({
+        people: [
+          {
+            id: CREATED_PERSON_ID,
+            name: { firstName: 'Marie', lastName: 'Dupont' },
+            phones: {
+              primaryPhoneCallingCode: '+44',
+              primaryPhoneNumber: '7700900000',
+            },
+          },
+        ],
+      });
+
+      await syncCall({ ...CALL, toName: 'Paul Martin' });
+
+      expect(getExternalPersonId()).toBeNull();
+      expect(twenty.fake.list('people')).toHaveLength(1);
+    });
+
     it('should not bring back a person someone deleted', async () => {
       const deletedPerson = {
         id: CREATED_PERSON_ID,

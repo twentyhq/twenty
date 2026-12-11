@@ -119,7 +119,6 @@ export class AlloPersonMatchingService {
     });
   }
 
-  // Only a single namesake is safe to give the number to
   private async findNamesakeWithoutPhoneOrThrow({
     digits,
     personName: { firstName, lastName },
@@ -189,22 +188,9 @@ export class AlloPersonMatchingService {
     }
 
     // A concurrent delivery may have just given the namesake this number
-    const { people: namesakes } = await this.coreApiClient.query({
-      people: {
-        __args: { filter: { id: { eq: namesakePersonId } }, first: 1 },
-        edges: {
-          node: {
-            id: true,
-            phones: {
-              primaryPhoneNumber: true,
-              primaryPhoneCallingCode: true,
-              additionalPhones: { number: true, callingCode: true },
-            },
-          },
-        },
-      },
+    const namesake = await this.findPersonOrThrow({
+      id: { eq: namesakePersonId },
     });
-    const namesake: PersonPhones | undefined = namesakes?.edges[0]?.node;
 
     return isDefined(namesake) && hasPhone({ person: namesake, digits })
       ? namesakePersonId
@@ -223,16 +209,20 @@ export class AlloPersonMatchingService {
     try {
       return await this.insertPersonOrThrow({ id, digits, personName });
     } catch (error) {
-      if (await this.doesPersonMatchOrThrow({ id: { eq: id } })) {
-        return id;
+      const existingPerson = await this.findPersonOrThrow({ id: { eq: id } });
+
+      if (isDefined(existingPerson)) {
+        return hasPhone({ person: existingPerson, digits }) ? id : null;
       }
 
       // Like deleted calls, a person deleted after the app created it stays deleted
       if (
-        !(await this.doesPersonMatchOrThrow({
-          id: { eq: id },
-          deletedAt: { is: 'NOT_NULL' },
-        }))
+        !isDefined(
+          await this.findPersonOrThrow({
+            id: { eq: id },
+            deletedAt: { is: 'NOT_NULL' },
+          }),
+        )
       ) {
         console.warn(
           `[allo] Could not create a person for the caller: ${toErrorMessage(error)}`,
@@ -243,14 +233,23 @@ export class AlloPersonMatchingService {
     }
   }
 
-  private async doesPersonMatchOrThrow(filter: {
+  private async findPersonOrThrow(filter: {
     id: { eq: string };
     deletedAt?: { is: 'NOT_NULL' };
-  }): Promise<boolean> {
+  }): Promise<PersonPhones | undefined> {
     const { people } = await this.coreApiClient.query({
       people: {
         __args: { filter, first: 1 },
-        edges: { node: { id: true } },
+        edges: {
+          node: {
+            id: true,
+            phones: {
+              primaryPhoneNumber: true,
+              primaryPhoneCallingCode: true,
+              additionalPhones: { number: true, callingCode: true },
+            },
+          },
+        },
       },
     });
 
@@ -258,7 +257,7 @@ export class AlloPersonMatchingService {
       throw new Error('People query returned no connection');
     }
 
-    return isNonEmptyArray(people.edges);
+    return people.edges[0]?.node;
   }
 
   private async insertPersonOrThrow({
