@@ -18,12 +18,17 @@ const StyledEditor = styled.div`
   padding: ${themeCssVariables.spacing[1]} 0;
 `;
 
-const FOCUSABLE_ELEMENT_SELECTOR = doNotTranslate(
-  'input, textarea, [contenteditable], button, [tabindex="0"]',
+const TEXT_ENTRY_SELECTOR = doNotTranslate(
+  'input, textarea, [contenteditable]',
 );
 
+const FOCUSABLE_ELEMENT_SELECTOR = doNotTranslate('button, [tabindex="0"]');
+
 const focusFirstFocusableElement = (container: HTMLElement | null) =>
-  container?.querySelector<HTMLElement>(FOCUSABLE_ELEMENT_SELECTOR)?.focus();
+  (
+    container?.querySelector<HTMLElement>(TEXT_ENTRY_SELECTOR) ??
+    container?.querySelector<HTMLElement>(FOCUSABLE_ELEMENT_SELECTOR)
+  )?.focus();
 
 type AiChatApprovalRecordChangeFormEditorProps = {
   formInstanceId: string;

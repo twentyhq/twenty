@@ -62,7 +62,6 @@ const StyledWrappingValue = styled.span`
 type AiChatApprovalPreviousValuePopoverProps = {
   previousValue: ReactNode;
   isPreviousValueEmpty?: boolean;
-  isSuppressed?: boolean;
   fullValue?: ReactNode;
   isFillingContainer?: boolean;
   children: ReactNode;
@@ -71,7 +70,6 @@ type AiChatApprovalPreviousValuePopoverProps = {
 export const AiChatApprovalPreviousValuePopover = ({
   previousValue,
   isPreviousValueEmpty = false,
-  isSuppressed = false,
   fullValue,
   isFillingContainer = false,
   children,
@@ -103,7 +101,7 @@ export const AiChatApprovalPreviousValuePopover = ({
         {t`Previous value:`} {previousValue}
       </VisuallyHidden>
       <Popover.Root
-        open={isShown && !isSuppressed}
+        open={isShown}
         onOpenChange={(open, eventDetails) =>
           open && eventDetails.reason === 'trigger-hover' ? show() : hide()
         }

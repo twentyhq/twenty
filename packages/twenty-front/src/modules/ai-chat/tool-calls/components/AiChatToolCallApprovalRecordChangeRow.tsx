@@ -12,10 +12,8 @@ import { AiChatApprovalEmptyValue } from '@/ai-chat/tool-calls/components/AiChat
 import { AiChatApprovalInlinePreviousValue } from '@/ai-chat/tool-calls/components/AiChatApprovalInlinePreviousValue';
 import { AiChatApprovalPreviousValuePopover } from '@/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover';
 import { AiChatApprovalRecordChangeFormEditor } from '@/ai-chat/tool-calls/components/AiChatApprovalRecordChangeFormEditor';
-import { AiChatApprovalRecordChangeInlineValue } from '@/ai-chat/tool-calls/components/AiChatApprovalRecordChangeInlineValue';
 import { AiChatToolCallApprovalFieldDisplay } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFieldDisplay';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
-import { isAiChatApprovalInlineEditableField } from '@/ai-chat/tool-calls/utils/isAiChatApprovalInlineEditableField';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
@@ -88,7 +86,6 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
 }: AiChatToolCallApprovalRecordChangeRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const [isEditing, setIsEditing] = useState(false);
   const [isFormEditing, setIsFormEditing] = useState(false);
   const { getIcon } = useIcons();
 
@@ -178,29 +175,14 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
       return <StyledStaticValue>{proposedValue}</StyledStaticValue>;
     }
 
-    if (!isAiChatApprovalInlineEditableField(fieldDefinition)) {
-      return (
-        <AiChatApprovalEditableValueButton
-          ariaLabel={editLabel}
-          EditIcon={EditIcon}
-          onClick={() => setIsFormEditing(true)}
-        >
-          {proposedValue}
-        </AiChatApprovalEditableValueButton>
-      );
-    }
-
     return (
-      <AiChatApprovalRecordChangeInlineValue
-        recordId={toolCallId}
-        fieldDefinition={fieldDefinition}
+      <AiChatApprovalEditableValueButton
         ariaLabel={editLabel}
         EditIcon={EditIcon}
-        onChange={(newValue) => onChange(fieldName, newValue)}
-        onEditingChange={setIsEditing}
+        onClick={() => setIsFormEditing(true)}
       >
         {proposedValue}
-      </AiChatApprovalRecordChangeInlineValue>
+      </AiChatApprovalEditableValueButton>
     );
   };
 
@@ -231,7 +213,6 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
         <AiChatApprovalPreviousValuePopover
           previousValue={previousValueDisplay}
           isPreviousValueEmpty={isPreviousValueEmpty}
-          isSuppressed={isEditing}
         >
           {!isPreviousValueEmpty && (
             <AiChatApprovalInlinePreviousValue>
