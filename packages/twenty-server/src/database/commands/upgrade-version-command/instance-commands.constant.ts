@@ -394,7 +394,7 @@ import { AddSelectPageLayoutFilterTypeFastInstanceCommand } from 'src/database/c
 import { AddPreCreatedWorkspaceActivationStatusSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796986891836-add-pre-created-workspace-activation-status';
 import { AddPageLayoutWidthFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796996058978-add-page-layout-width';
 import { BackfillPageLayoutWidthSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796996059978-backfill-page-layout-width';
-import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796999220208-add-none-channel-visibility';
+import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1797008996038-add-none-channel-visibility';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
