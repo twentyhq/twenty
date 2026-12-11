@@ -67,6 +67,10 @@ type OpenPurposeBuiltSidePanelPageParams =
       shouldResetSearchState?: boolean;
       preprompt?: {
         text: string;
+        /**
+         * @deprecated Ignored: the prompt is always staged as a draft for the user to send.
+         */
+        mode?: 'PREFILL' | 'SEND';
         model?: 'FAST' | 'SMART';
       };
     }
