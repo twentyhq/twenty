@@ -563,7 +563,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                             "type": "null",
                                           },
                                         ],
-                                        "description": "Id of the relation field, instead of relationFieldName",
+                                        "description": "Id of the field, instead of relationFieldName",
                                       },
                                       "relationFieldName": {
                                         "description": "Relation field of the target object. When set, fieldName names a field of the records related through it, and the predicate matches when any of them matches.",
@@ -619,7 +619,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                             "type": "null",
                                           },
                                         ],
-                                        "description": "Id of the workspaceMember field, instead of workspaceMemberFieldName",
+                                        "description": "Id of the field, instead of workspaceMemberFieldName",
                                       },
                                       "workspaceMemberFieldName": {
                                         "description": "Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time, or of the records reached through workspaceMemberRelationFieldName. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
@@ -638,7 +638,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                             "type": "null",
                                           },
                                         ],
-                                        "description": "Id of the workspaceMember relation field, instead of workspaceMemberRelationFieldName",
+                                        "description": "Id of the field, instead of workspaceMemberRelationFieldName",
                                       },
                                       "workspaceMemberRelationFieldName": {
                                         "description": "One-to-many relation field of the workspaceMember object. When set, workspaceMemberFieldName names a field of the records related to the CURRENT user through it, and the predicate matches when the record field equals the value of any of them (e.g. "opportunities of the teams I belong to").",
@@ -657,7 +657,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                             "type": "null",
                                           },
                                         ],
-                                        "description": "Id of the filter field, instead of workspaceMemberRelationFilterFieldName",
+                                        "description": "Id of the field, instead of workspaceMemberRelationFilterFieldName",
                                       },
                                       "workspaceMemberRelationFilterFieldName": {
                                         "description": "Select, text or boolean field of the records reached through workspaceMemberRelationFieldName, used to keep only some of them. Set with workspaceMemberRelationFilterValues.",
@@ -760,7 +760,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                       "type": "null",
                                     },
                                   ],
-                                  "description": "Id of the relation field, instead of relationFieldName",
+                                  "description": "Id of the field, instead of relationFieldName",
                                 },
                                 "relationFieldName": {
                                   "description": "Relation field of the target object. When set, fieldName names a field of the records related through it, and the predicate matches when any of them matches.",
@@ -816,7 +816,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                       "type": "null",
                                     },
                                   ],
-                                  "description": "Id of the workspaceMember field, instead of workspaceMemberFieldName",
+                                  "description": "Id of the field, instead of workspaceMemberFieldName",
                                 },
                                 "workspaceMemberFieldName": {
                                   "description": "Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time, or of the records reached through workspaceMemberRelationFieldName. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
@@ -835,7 +835,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                       "type": "null",
                                     },
                                   ],
-                                  "description": "Id of the workspaceMember relation field, instead of workspaceMemberRelationFieldName",
+                                  "description": "Id of the field, instead of workspaceMemberRelationFieldName",
                                 },
                                 "workspaceMemberRelationFieldName": {
                                   "description": "One-to-many relation field of the workspaceMember object. When set, workspaceMemberFieldName names a field of the records related to the CURRENT user through it, and the predicate matches when the record field equals the value of any of them (e.g. "opportunities of the teams I belong to").",
@@ -854,7 +854,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                       "type": "null",
                                     },
                                   ],
-                                  "description": "Id of the filter field, instead of workspaceMemberRelationFilterFieldName",
+                                  "description": "Id of the field, instead of workspaceMemberRelationFilterFieldName",
                                 },
                                 "workspaceMemberRelationFilterFieldName": {
                                   "description": "Select, text or boolean field of the records reached through workspaceMemberRelationFieldName, used to keep only some of them. Set with workspaceMemberRelationFilterValues.",
@@ -957,7 +957,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                 "type": "null",
                               },
                             ],
-                            "description": "Id of the relation field, instead of relationFieldName",
+                            "description": "Id of the field, instead of relationFieldName",
                           },
                           "relationFieldName": {
                             "description": "Relation field of the target object. When set, fieldName names a field of the records related through it, and the predicate matches when any of them matches.",
@@ -1013,7 +1013,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                 "type": "null",
                               },
                             ],
-                            "description": "Id of the workspaceMember field, instead of workspaceMemberFieldName",
+                            "description": "Id of the field, instead of workspaceMemberFieldName",
                           },
                           "workspaceMemberFieldName": {
                             "description": "Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time, or of the records reached through workspaceMemberRelationFieldName. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
@@ -1032,7 +1032,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                 "type": "null",
                               },
                             ],
-                            "description": "Id of the workspaceMember relation field, instead of workspaceMemberRelationFieldName",
+                            "description": "Id of the field, instead of workspaceMemberRelationFieldName",
                           },
                           "workspaceMemberRelationFieldName": {
                             "description": "One-to-many relation field of the workspaceMember object. When set, workspaceMemberFieldName names a field of the records related to the CURRENT user through it, and the predicate matches when the record field equals the value of any of them (e.g. "opportunities of the teams I belong to").",
@@ -1051,7 +1051,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                                 "type": "null",
                               },
                             ],
-                            "description": "Id of the filter field, instead of workspaceMemberRelationFilterFieldName",
+                            "description": "Id of the field, instead of workspaceMemberRelationFilterFieldName",
                           },
                           "workspaceMemberRelationFilterFieldName": {
                             "description": "Select, text or boolean field of the records reached through workspaceMemberRelationFieldName, used to keep only some of them. Set with workspaceMemberRelationFilterValues.",
@@ -1155,7 +1155,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                           "type": "null",
                         },
                       ],
-                      "description": "Id of the relation field, instead of relationFieldName",
+                      "description": "Id of the field, instead of relationFieldName",
                     },
                     "relationFieldName": {
                       "description": "Relation field of the target object. When set, fieldName names a field of the records related through it, and the predicate matches when any of them matches.",
@@ -1211,7 +1211,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                           "type": "null",
                         },
                       ],
-                      "description": "Id of the workspaceMember field, instead of workspaceMemberFieldName",
+                      "description": "Id of the field, instead of workspaceMemberFieldName",
                     },
                     "workspaceMemberFieldName": {
                       "description": "Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time, or of the records reached through workspaceMemberRelationFieldName. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.",
@@ -1230,7 +1230,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                           "type": "null",
                         },
                       ],
-                      "description": "Id of the workspaceMember relation field, instead of workspaceMemberRelationFieldName",
+                      "description": "Id of the field, instead of workspaceMemberRelationFieldName",
                     },
                     "workspaceMemberRelationFieldName": {
                       "description": "One-to-many relation field of the workspaceMember object. When set, workspaceMemberFieldName names a field of the records related to the CURRENT user through it, and the predicate matches when the record field equals the value of any of them (e.g. "opportunities of the teams I belong to").",
@@ -1249,7 +1249,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
                           "type": "null",
                         },
                       ],
-                      "description": "Id of the filter field, instead of workspaceMemberRelationFilterFieldName",
+                      "description": "Id of the field, instead of workspaceMemberRelationFilterFieldName",
                     },
                     "workspaceMemberRelationFilterFieldName": {
                       "description": "Select, text or boolean field of the records reached through workspaceMemberRelationFieldName, used to keep only some of them. Set with workspaceMemberRelationFilterValues.",

@@ -7,6 +7,10 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { FieldPermissionService } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.service';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
+import {
+  fieldReferenceSchema,
+  objectReferenceSchema,
+} from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-field-metadata-reference-or-throw.util';
 import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -19,22 +23,13 @@ const upsertFieldPermissionsInputSchema = z.object({
   fieldPermissions: z
     .array(
       z.object({
-        objectName: z
-          .string()
-          .optional()
-          .describe('Object of the field, singular or plural (e.g. "person")'),
-        objectMetadataId: z
-          .uuid()
-          .optional()
-          .describe('Id of the object, instead of objectName'),
-        fieldName: z
-          .string()
-          .optional()
-          .describe('Field to restrict (e.g. "salary")'),
-        fieldMetadataId: z
-          .uuid()
-          .optional()
-          .describe('Id of the field, instead of fieldName'),
+        ...objectReferenceSchema({
+          description: 'Object of the field',
+          example: 'person',
+        }),
+        ...fieldReferenceSchema({
+          description: 'Field to restrict (e.g. "salary")',
+        }),
         rowLevelPermissionPredicateGroupId: z
           .uuid()
           .nullable()

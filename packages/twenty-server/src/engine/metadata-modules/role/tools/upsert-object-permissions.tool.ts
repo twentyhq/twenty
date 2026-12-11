@@ -8,6 +8,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { ObjectPermissionService } from 'src/engine/metadata-modules/object-permission/object-permission.service';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
 import { toObjectPermissionSummary } from 'src/engine/metadata-modules/role/tools/utils/to-role-summary.util';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -16,16 +17,10 @@ const upsertObjectPermissionsInputSchema = z.object({
   objectPermissions: z
     .array(
       z.object({
-        objectName: z
-          .string()
-          .optional()
-          .describe(
-            'Object the override applies to, singular or plural (e.g. "company")',
-          ),
-        objectMetadataId: z
-          .uuid()
-          .optional()
-          .describe('Id of the object, instead of objectName'),
+        ...objectReferenceSchema({
+          description: 'Object the override applies to',
+          example: 'company',
+        }),
         canReadObjectRecords: z
           .boolean()
           .optional()

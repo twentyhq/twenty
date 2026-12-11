@@ -481,7 +481,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "fieldMetadataId": {
-          "description": "ID of the field to show, instead of fieldName.",
+          "description": "Id of the field, instead of fieldName",
           "format": "uuid",
           "type": "string",
         },
@@ -690,7 +690,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "object",
         },
         "relationTargetFieldMetadataId": {
-          "description": "ID of the related field, instead of relationTargetFieldName.",
+          "description": "Id of the field, instead of relationTargetFieldName",
           "format": "uuid",
           "type": "string",
         },
@@ -957,7 +957,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
               "type": "null",
             },
           ],
-          "description": "ID of the related field, instead of relationTargetFieldName. Null shows the related records again.",
+          "description": "Id of the field, instead of relationTargetFieldName. Null shows the related records again.",
         },
         "relationTargetFieldName": {
           "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records.",
@@ -1019,7 +1019,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 "type": "string",
               },
               "fieldMetadataId": {
-                "description": "ID of the field to show, instead of fieldName.",
+                "description": "Id of the field, instead of fieldName",
                 "format": "uuid",
                 "type": "string",
               },
@@ -1228,7 +1228,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 "type": "object",
               },
               "relationTargetFieldMetadataId": {
-                "description": "ID of the related field, instead of relationTargetFieldName.",
+                "description": "Id of the field, instead of relationTargetFieldName",
                 "format": "uuid",
                 "type": "string",
               },
@@ -1509,7 +1509,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                     "type": "null",
                   },
                 ],
-                "description": "ID of the related field, instead of relationTargetFieldName. Null shows the related records again.",
+                "description": "Id of the field, instead of relationTargetFieldName. Null shows the related records again.",
               },
               "relationTargetFieldName": {
                 "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records.",
@@ -1542,7 +1542,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "inputSchema": {
       "properties": {
         "fieldMetadataId": {
-          "description": "ID of the field to filter on, instead of fieldName.",
+          "description": "Id of the field, instead of fieldName",
           "format": "uuid",
           "type": "string",
         },
@@ -1628,7 +1628,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "items": {
             "properties": {
               "fieldMetadataId": {
-                "description": "ID of the field to filter on, instead of fieldName.",
+                "description": "Id of the field, instead of fieldName",
                 "format": "uuid",
                 "type": "string",
               },
@@ -1817,7 +1817,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "fieldMetadataId": {
-          "description": "ID of the field to sort by, instead of fieldName.",
+          "description": "Id of the field, instead of fieldName",
           "format": "uuid",
           "type": "string",
         },
@@ -1856,7 +1856,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 "type": "string",
               },
               "fieldMetadataId": {
-                "description": "ID of the field to sort by, instead of fieldName.",
+                "description": "Id of the field, instead of fieldName",
                 "format": "uuid",
                 "type": "string",
               },

@@ -14,6 +14,10 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
 import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import {
+  fieldReferenceSchema,
+  objectReferenceSchema,
+} from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-field-metadata-reference-or-throw.util';
 import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -39,28 +43,16 @@ const rowLevelPermissionPredicateSchema = z.object({
     .describe(
       'Id of an existing predicate to update. Omit to create a new one.',
     ),
-  fieldName: z
-    .string()
-    .optional()
-    .describe(
+  ...fieldReferenceSchema({
+    description:
       'Field the predicate compares (e.g. "owner"): a field of the target object, or of the related records when relationFieldName is set',
-    ),
-  fieldMetadataId: z
-    .uuid()
-    .optional()
-    .describe('Id of the field, instead of fieldName'),
-  relationFieldName: z
-    .string()
-    .nullable()
-    .optional()
-    .describe(
+  }),
+  ...fieldReferenceSchema({
+    prefix: 'relation',
+    description:
       'Relation field of the target object. When set, fieldName names a field of the records related through it, and the predicate matches when any of them matches.',
-    ),
-  relationFieldMetadataId: z
-    .uuid()
-    .nullable()
-    .optional()
-    .describe('Id of the relation field, instead of relationFieldName'),
+    nullable: 'both',
+  }),
   operand: z
     .enum(RowLevelPermissionPredicateOperand)
     .describe('Comparison operator'),
@@ -72,20 +64,12 @@ const rowLevelPermissionPredicateSchema = z.object({
     .describe(
       'Sub-field for composite fields (e.g. "firstName" of a FULL_NAME field)',
     ),
-  workspaceMemberFieldName: z
-    .string()
-    .nullable()
-    .optional()
-    .describe(
+  ...fieldReferenceSchema({
+    prefix: 'workspaceMember',
+    description:
       'Dynamic comparison: a field of the workspaceMember object whose value for the CURRENT user is substituted at query time, or of the records reached through workspaceMemberRelationFieldName. Use "id" to express "matches the current user", or a many-to-one relation field to compare against a relation on the record pointing at the same object.',
-    ),
-  workspaceMemberFieldMetadataId: z
-    .uuid()
-    .nullable()
-    .optional()
-    .describe(
-      'Id of the workspaceMember field, instead of workspaceMemberFieldName',
-    ),
+    nullable: 'both',
+  }),
   workspaceMemberSubFieldName: z
     .string()
     .nullable()
@@ -93,34 +77,18 @@ const rowLevelPermissionPredicateSchema = z.object({
     .describe(
       'Sub-field of the workspace member field when it is a composite field',
     ),
-  workspaceMemberRelationFieldName: z
-    .string()
-    .nullable()
-    .optional()
-    .describe(
+  ...fieldReferenceSchema({
+    prefix: 'workspaceMemberRelation',
+    description:
       'One-to-many relation field of the workspaceMember object. When set, workspaceMemberFieldName names a field of the records related to the CURRENT user through it, and the predicate matches when the record field equals the value of any of them (e.g. "opportunities of the teams I belong to").',
-    ),
-  workspaceMemberRelationFieldMetadataId: z
-    .uuid()
-    .nullable()
-    .optional()
-    .describe(
-      'Id of the workspaceMember relation field, instead of workspaceMemberRelationFieldName',
-    ),
-  workspaceMemberRelationFilterFieldName: z
-    .string()
-    .nullable()
-    .optional()
-    .describe(
+    nullable: 'both',
+  }),
+  ...fieldReferenceSchema({
+    prefix: 'workspaceMemberRelationFilter',
+    description:
       'Select, text or boolean field of the records reached through workspaceMemberRelationFieldName, used to keep only some of them. Set with workspaceMemberRelationFilterValues.',
-    ),
-  workspaceMemberRelationFilterFieldMetadataId: z
-    .uuid()
-    .nullable()
-    .optional()
-    .describe(
-      'Id of the filter field, instead of workspaceMemberRelationFilterFieldName',
-    ),
+    nullable: 'both',
+  }),
   workspaceMemberRelationFilterValues: z
     .array(z.string())
     .nullable()
@@ -207,14 +175,10 @@ const rowLevelPermissionRuleSchema = z.object({
 
 const upsertRowLevelPermissionRulesInputSchema = z.object({
   roleId: z.uuid().describe('Id of the role the rules apply to'),
-  objectName: z
-    .string()
-    .optional()
-    .describe('Object the rules restrict, singular or plural (e.g. "company")'),
-  objectMetadataId: z
-    .uuid()
-    .optional()
-    .describe('Id of the object, instead of objectName'),
+  ...objectReferenceSchema({
+    description: 'Object the rules restrict',
+    example: 'company',
+  }),
   rules: z
     .array(rowLevelPermissionRuleSchema)
     .describe(

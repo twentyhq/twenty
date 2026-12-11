@@ -104,12 +104,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "string",
         },
         "imageIdentifierFieldMetadataId": {
-          "description": "Alternative to imageIdentifierFieldName: the field id.",
+          "description": "Id of the field, instead of imageIdentifierFieldName",
           "format": "uuid",
           "type": "string",
         },
         "imageIdentifierFieldName": {
-          "description": "Name of the field shown as the record avatar. Must be a field of this object.",
+          "description": "Field of this object shown as the record avatar",
           "type": "string",
         },
         "isActive": {
@@ -121,12 +121,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
           "type": "boolean",
         },
         "labelIdentifierFieldMetadataId": {
-          "description": "Alternative to labelIdentifierFieldName: the field id.",
+          "description": "Id of the field, instead of labelIdentifierFieldName",
           "format": "uuid",
           "type": "string",
         },
         "labelIdentifierFieldName": {
-          "description": "Name of the field shown as the record title, e.g. "name". Must be a field of this object.",
+          "description": "Field of this object shown as the record title (e.g. "name")",
           "type": "string",
         },
         "labelPlural": {
@@ -261,12 +261,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "string",
               },
               "imageIdentifierFieldMetadataId": {
-                "description": "Alternative to imageIdentifierFieldName: the field id.",
+                "description": "Id of the field, instead of imageIdentifierFieldName",
                 "format": "uuid",
                 "type": "string",
               },
               "imageIdentifierFieldName": {
-                "description": "Name of the field shown as the record avatar. Must be a field of this object.",
+                "description": "Field of this object shown as the record avatar",
                 "type": "string",
               },
               "isActive": {
@@ -278,12 +278,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "boolean",
               },
               "labelIdentifierFieldMetadataId": {
-                "description": "Alternative to labelIdentifierFieldName: the field id.",
+                "description": "Id of the field, instead of labelIdentifierFieldName",
                 "format": "uuid",
                 "type": "string",
               },
               "labelIdentifierFieldName": {
-                "description": "Name of the field shown as the record title, e.g. "name". Must be a field of this object.",
+                "description": "Field of this object shown as the record title (e.g. "name")",
                 "type": "string",
               },
               "labelPlural": {
@@ -539,7 +539,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Id of the target object, instead of targetObjectName",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
               "type": "string",
             },
@@ -1018,7 +1018,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                     "type": "string",
                   },
                   "targetObjectMetadataId": {
-                    "description": "Id of the target object, instead of targetObjectName",
+                    "description": "Id of the object, instead of targetObjectName",
                     "format": "uuid",
                     "type": "string",
                   },
@@ -1343,7 +1343,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "string",
               },
               "objectMetadataId": {
-                "description": "Id of the source object, instead of objectName",
+                "description": "Id of the object, instead of objectName",
                 "format": "uuid",
                 "type": "string",
               },
@@ -1360,7 +1360,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                 "type": "string",
               },
               "targetObjectMetadataId": {
-                "description": "Id of the target object, instead of targetObjectName",
+                "description": "Id of the object, instead of targetObjectName",
                 "format": "uuid",
                 "type": "string",
               },
@@ -1493,7 +1493,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
     "inputSchema": {
       "properties": {
         "errorFieldMetadataId": {
-          "description": "ID of the field the message is shown on, instead of errorFieldName.",
+          "description": "Id of the field, instead of errorFieldName",
           "format": "uuid",
           "type": "string",
         },
@@ -1546,10 +1546,10 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
               "type": "null",
             },
           ],
-          "description": "ID of the field the message is shown on, instead of errorFieldName; null shows it on the whole record.",
+          "description": "Id of the field, instead of errorFieldName. Null shows the message on the whole record.",
         },
         "errorFieldName": {
-          "description": "Field the message is shown on (e.g. "closeDate").",
+          "description": "Field the message is shown on (e.g. "closeDate")",
           "type": "string",
         },
         "expression": {

@@ -1,19 +1,14 @@
 import { ViewFilterOperand } from 'twenty-shared/types';
 import { z } from 'zod';
 
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
+
 export const createViewFilterInputSchema = z.object({
   viewId: z.string().uuid().describe('ID of the view to add the filter to'),
-  fieldName: z
-    .string()
-    .optional()
-    .describe(
+  ...fieldReferenceSchema({
+    description:
       'Field to filter on (e.g. "name"). get_field_metadata lists the fields of the view\'s object.',
-    ),
-  fieldMetadataId: z
-    .string()
-    .uuid()
-    .optional()
-    .describe('ID of the field to filter on, instead of fieldName.'),
+  }),
   operand: z
     .enum(ViewFilterOperand)
     .describe(

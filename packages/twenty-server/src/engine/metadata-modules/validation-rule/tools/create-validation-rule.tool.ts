@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { MetadataToolIdentifierService } from 'src/engine/metadata-modules/object-metadata/tools/services/metadata-tool-identifier.service';
 import { VALIDATION_RULE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/validation-rule/constants/validation-rule-write-access-policy.constant';
@@ -25,18 +26,11 @@ const createValidationRuleInputSchema = z.object({
     .string()
     .describe(VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION),
   message: z.string().describe(VALIDATION_RULE_MESSAGE_DESCRIPTION),
-  errorFieldName: z
-    .string()
-    .optional()
-    .describe(
+  ...fieldReferenceSchema({
+    prefix: 'error',
+    description:
       'Field the message is shown on (e.g. "closeDate"). Omit to show it on the whole record.',
-    ),
-  errorFieldMetadataId: z
-    .uuid()
-    .optional()
-    .describe(
-      'ID of the field the message is shown on, instead of errorFieldName.',
-    ),
+  }),
   isActive: z
     .boolean()
     .optional()

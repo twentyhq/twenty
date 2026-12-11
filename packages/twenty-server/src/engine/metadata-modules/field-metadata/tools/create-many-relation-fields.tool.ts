@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { normalizeIconName } from 'src/engine/core-modules/tool-provider/utils/normalize-icon-name.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { FIELD_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/field-metadata/constants/field-metadata-write-access-policy.constant';
@@ -18,17 +19,10 @@ const createManyRelationFieldsInputSchema = z.object({
   relations: z
     .array(
       z.object({
-        objectName: z
-          .string()
-          .optional()
-          .describe(
-            'Object to add the relation field to, singular or plural (e.g. "person")',
-          ),
-        objectMetadataId: z
-          .string()
-          .uuid()
-          .optional()
-          .describe('Id of the source object, instead of objectName'),
+        ...objectReferenceSchema({
+          description: 'Object to add the relation field to',
+          example: 'person',
+        }),
         name: z.string().describe('Field name (camelCase)'),
         label: z.string().describe('Display label'),
         description: z.string().optional().describe('Description'),
@@ -37,17 +31,11 @@ const createManyRelationFieldsInputSchema = z.object({
           .optional()
           .describe('Tabler icon name for the relation field (e.g. IconUsers)'),
         type: z.nativeEnum(RelationType).describe(RELATION_TYPE_DESCRIPTION),
-        targetObjectName: z
-          .string()
-          .optional()
-          .describe(
-            'Object the relation points to, singular or plural (e.g. "company")',
-          ),
-        targetObjectMetadataId: z
-          .string()
-          .uuid()
-          .optional()
-          .describe('Id of the target object, instead of targetObjectName'),
+        ...objectReferenceSchema({
+          prefix: 'target',
+          description: 'Object the relation points to',
+          example: 'company',
+        }),
         targetFieldLabel: z.string().describe('Inverse field label'),
         targetFieldIcon: z
           .string()

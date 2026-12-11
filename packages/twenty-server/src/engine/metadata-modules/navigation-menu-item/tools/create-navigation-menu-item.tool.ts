@@ -15,6 +15,7 @@ import { NAVIGATION_MENU_ITEM_WRITE_ACCESS_POLICY } from 'src/engine/metadata-mo
 import { type CreateNavigationMenuItemInput } from 'src/engine/metadata-modules/navigation-menu-item/dtos/create-navigation-menu-item.input';
 import { NavigationMenuItemService } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.service';
 import { navigationMenuItemScopeSchema } from 'src/engine/metadata-modules/navigation-menu-item/tools/schemas/navigation-menu-item-scope.schema';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -92,15 +93,11 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal(NavigationMenuItemType.OBJECT),
     scope: navigationMenuItemScopeSchema,
-    targetObjectName: z
-      .string()
-      .optional()
-      .describe('Object to pin, singular or plural (e.g. "company")'),
-    targetObjectMetadataId: z
-      .string()
-      .uuid()
-      .optional()
-      .describe('Id of the object to pin, instead of targetObjectName'),
+    ...objectReferenceSchema({
+      prefix: 'target',
+      description: 'Object to pin',
+      example: 'company',
+    }),
     name: derivedNameField,
     ...commonOptionalFields,
   }),
@@ -115,15 +112,11 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
     type: z.literal(NavigationMenuItemType.RECORD),
     scope: navigationMenuItemScopeSchema,
     targetRecordId: z.string().uuid().describe('Id of the record to pin'),
-    targetObjectName: z
-      .string()
-      .optional()
-      .describe('The record\'s object, singular or plural (e.g. "company")'),
-    targetObjectMetadataId: z
-      .string()
-      .uuid()
-      .optional()
-      .describe("Id of the record's object, instead of targetObjectName"),
+    ...objectReferenceSchema({
+      prefix: 'target',
+      description: "The record's object",
+      example: 'company',
+    }),
     name: derivedNameField,
     ...commonOptionalFields,
   }),

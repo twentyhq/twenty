@@ -290,7 +290,7 @@ Note: creating a new custom object via create_object_metadata already auto-creat
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Id of the object to pin, instead of targetObjectName",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
               "type": "string",
             },
@@ -391,7 +391,7 @@ Note: creating a new custom object via create_object_metadata already auto-creat
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Id of the record's object, instead of targetObjectName",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
               "type": "string",
             },

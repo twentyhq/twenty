@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { VALIDATION_RULE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/validation-rule/constants/validation-rule-write-access-policy.constant';
 import { type ValidationRuleDTO } from 'src/engine/metadata-modules/validation-rule/dtos/validation-rule.dto';
@@ -25,17 +26,12 @@ const updateValidationRuleInputSchema = z.object({
     .optional()
     .describe(VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION),
   message: z.string().optional().describe(VALIDATION_RULE_MESSAGE_DESCRIPTION),
-  errorFieldName: z
-    .string()
-    .optional()
-    .describe('Field the message is shown on (e.g. "closeDate").'),
-  errorFieldMetadataId: z
-    .uuid()
-    .nullable()
-    .optional()
-    .describe(
-      'ID of the field the message is shown on, instead of errorFieldName; null shows it on the whole record.',
-    ),
+  ...fieldReferenceSchema({
+    prefix: 'error',
+    description: 'Field the message is shown on (e.g. "closeDate")',
+    idDescriptionSuffix: 'Null shows the message on the whole record.',
+    nullable: 'id',
+  }),
   isActive: z
     .boolean()
     .optional()

@@ -1,6 +1,7 @@
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { z } from 'zod';
 
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { RELATION_TYPE_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/relation-type-description.constant';
 import {
   fieldMetadataDefaultValueInputSchema,
@@ -11,17 +12,11 @@ import {
 
 const relationCreationPayloadSchema = z.object({
   type: z.nativeEnum(RelationType).describe(RELATION_TYPE_DESCRIPTION),
-  targetObjectName: z
-    .string()
-    .optional()
-    .describe(
-      'Object the relation points to, singular or plural (e.g. "company")',
-    ),
-  targetObjectMetadataId: z
-    .string()
-    .uuid()
-    .optional()
-    .describe('Id of the target object, instead of targetObjectName'),
+  ...objectReferenceSchema({
+    prefix: 'target',
+    description: 'Object the relation points to',
+    example: 'company',
+  }),
   targetFieldLabel: z
     .string()
     .describe(
@@ -36,17 +31,10 @@ const relationCreationPayloadSchema = z.object({
 });
 
 export const createFieldMetadataInputSchema = z.object({
-  objectName: z
-    .string()
-    .optional()
-    .describe(
-      'Object to add the field to, singular or plural (e.g. "company")',
-    ),
-  objectMetadataId: z
-    .string()
-    .uuid()
-    .optional()
-    .describe('Id of the object, instead of objectName'),
+  ...objectReferenceSchema({
+    description: 'Object to add the field to',
+    example: 'company',
+  }),
   type: z.nativeEnum(FieldMetadataType).describe('Field type'),
   name: z.string().describe('Field name (camelCase)'),
   label: z.string().describe('Display label'),

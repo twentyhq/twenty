@@ -1,6 +1,7 @@
 import { AggregateOperations } from 'twenty-shared/types';
 import { z } from 'zod';
 
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { viewFieldRelationScopeSchema } from 'src/engine/metadata-modules/view-field/tools/schemas/view-field-relation-scope.schema';
 
 export const updateViewFieldInputSchema = z.object({
@@ -17,19 +18,13 @@ export const updateViewFieldInputSchema = z.object({
     .enum(AggregateOperations)
     .optional()
     .describe('Aggregate operation for this field.'),
-  relationTargetFieldName: z
-    .string()
-    .optional()
-    .describe(
+  ...fieldReferenceSchema({
+    prefix: 'relationTarget',
+    description:
       'On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records.',
-    ),
-  relationTargetFieldMetadataId: z
-    .uuid()
-    .nullable()
-    .optional()
-    .describe(
-      'ID of the related field, instead of relationTargetFieldName. Null shows the related records again.',
-    ),
+    idDescriptionSuffix: 'Null shows the related records again.',
+    nullable: 'id',
+  }),
   relationScope: viewFieldRelationScopeSchema
     .nullable()
     .optional()

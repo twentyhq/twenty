@@ -6,6 +6,10 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import {
+  fieldReferenceSchema,
+  objectReferenceSchema,
+} from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { RELATED_RECORD_PATH_ACCESS_POLICY } from 'src/engine/metadata-modules/related-record-path/constants/related-record-path-access-policy.constant';
 import { RelatedRecordPathService } from 'src/engine/metadata-modules/related-record-path/related-record-path.service';
@@ -28,44 +32,24 @@ const pathIdSchema = z
 const upsertRelatedRecordPathInputSchema = z.discriminatedUnion('operation', [
   z.object({
     operation: z.literal('create'),
-    objectName: z
-      .string()
-      .optional()
-      .describe(
-        'Object the path starts from, singular or plural (e.g. "opportunity")',
-      ),
-    objectMetadataId: z
-      .uuid()
-      .optional()
-      .describe('Id of the object, instead of objectName'),
-    firstFieldName: z
-      .string()
-      .optional()
-      .describe('Relation field of that object, the first hop'),
-    firstFieldMetadataId: z
-      .uuid()
-      .optional()
-      .describe('Id of the first hop field, instead of firstFieldName'),
-    secondFieldName: z
-      .string()
-      .nullable()
-      .optional()
-      .describe('Relation field of the object reached by the first hop'),
-    secondFieldMetadataId: z
-      .uuid()
-      .nullable()
-      .optional()
-      .describe('Id of the second hop field, instead of secondFieldName'),
-    thirdFieldName: z
-      .string()
-      .nullable()
-      .optional()
-      .describe('Relation field of the object reached by the second hop'),
-    thirdFieldMetadataId: z
-      .uuid()
-      .nullable()
-      .optional()
-      .describe('Id of the third hop field, instead of thirdFieldName'),
+    ...objectReferenceSchema({
+      description: 'Object the path starts from',
+      example: 'opportunity',
+    }),
+    ...fieldReferenceSchema({
+      prefix: 'first',
+      description: 'Relation field of that object, the first hop',
+    }),
+    ...fieldReferenceSchema({
+      prefix: 'second',
+      description: 'Relation field of the object reached by the first hop',
+      nullable: 'both',
+    }),
+    ...fieldReferenceSchema({
+      prefix: 'third',
+      description: 'Relation field of the object reached by the second hop',
+      nullable: 'both',
+    }),
     isInherent: isInherentSchema,
   }),
   z.object({
