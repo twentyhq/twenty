@@ -31,7 +31,9 @@ export const deleteFlatEntityFromFlatEntityAndRelatedEntityMapsThroughMutationOr
     flatEntity,
     flatEntityAndRelatedMapsToMutate,
   }: DeleteFlatEntityFromFlatEntityAndRelatedEntityMapsThroughMutationOrThrowArgs<T>) => {
-    deleteFlatEntityFromFlatEntityMapsThroughMutationOrThrow({
+    deleteFlatEntityFromFlatEntityMapsThroughMutationOrThrow<
+      MetadataFlatEntity<T>
+    >({
       entityToDeleteId: flatEntity.id,
       flatEntityMapsToMutate:
         flatEntityAndRelatedMapsToMutate[
