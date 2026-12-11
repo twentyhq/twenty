@@ -391,7 +391,8 @@ import { BackfillInboxPushPreferencesFromNotificationLevelSlowInstanceCommand } 
 import { AddPageLayoutIsFullWidthFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796827704000-add-page-layout-is-full-width';
 import { AddConditionalRulesToCommandMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796904882949-add-conditional-rules-to-command-menu-item';
 import { AddSelectPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796921582783-add-select-page-layout-filter-type';
-import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796965144231-add-none-channel-visibility';
+import { AddPreCreatedWorkspaceActivationStatusSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796986891836-add-pre-created-workspace-activation-status';
+import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796991850153-add-none-channel-visibility';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -785,5 +786,6 @@ export const INSTANCE_COMMANDS = [
   AddPageLayoutIsFullWidthFastInstanceCommand,
   AddConditionalRulesToCommandMenuItemFastInstanceCommand,
   AddSelectPageLayoutFilterTypeFastInstanceCommand,
+  AddPreCreatedWorkspaceActivationStatusSlowInstanceCommand,
   AddNoneChannelVisibilityFastInstanceCommand,
 ];

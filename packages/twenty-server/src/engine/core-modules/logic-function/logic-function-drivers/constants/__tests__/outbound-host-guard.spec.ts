@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
-import { OUTBOUND_HOST_MATCH_CASES } from 'twenty-shared/testing';
+import { OUTBOUND_HOST_MATCH_CASES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/__tests__/outbound-host-match-cases.constant';
 
 import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 
