@@ -735,6 +735,27 @@ describe('isRecordMatchingFilter', () => {
       ).toBe(false);
     });
 
+    it('does not match an unloaded relation that the join column rules out', () => {
+      const filter = {
+        pointOfContact: { id: { eq: personId } },
+      } as RecordGqlOperationFilter;
+
+      const canMatchWithPointOfContactId = (pointOfContactId: string | null) =>
+        isRecordMatchingFilter({
+          record: { id: opportunityWithPointOfContact.id, pointOfContactId },
+          filter,
+          objectMetadataItem: opportunityMockObjectMetadataItem,
+          objectMetadataItems,
+          shouldMatchUnloadedRelations: true,
+        });
+
+      expect(canMatchWithPointOfContactId(personId)).toBe(true);
+      expect(canMatchWithPointOfContactId(null)).toBe(false);
+      expect(
+        canMatchWithPointOfContactId('20202020-0000-4000-8000-000000000000'),
+      ).toBe(false);
+    });
+
     it('matches a to-many relation when any loaded related record satisfies the nested filter', () => {
       const personMockObjectMetadataItem = objectMetadataItems.find(
         (item) => item.nameSingular === 'person',
