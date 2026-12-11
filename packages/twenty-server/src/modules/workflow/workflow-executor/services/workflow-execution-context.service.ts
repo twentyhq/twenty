@@ -26,19 +26,9 @@ import {
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowRunInfo } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
+import { getRunTriggerConnectedAccountId } from 'src/modules/workflow/workflow-executor/utils/get-run-trigger-connected-account-id.util';
 import { resolveWorkflowRunApplicationOrThrow } from 'src/modules/workflow/workflow-executor/utils/resolve-workflow-run-application-or-throw.util';
-import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { WorkflowRunWorkspaceService as WorkflowRunService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
-
-const getTriggerConnectedAccountId = (
-  workflowRun: WorkflowRunWorkspaceEntity,
-): string | null => {
-  const trigger = workflowRun.state?.flow?.trigger;
-
-  return trigger?.type === WorkflowTriggerType.APP_EVENT
-    ? (trigger.settings.connectedAccountId ?? null)
-    : null;
-};
 
 @Injectable()
 // oxlint-disable-next-line twenty/inject-workspace-repository
@@ -185,7 +175,7 @@ export class WorkflowExecutionContextService {
       application,
       workflowId: workflow.id,
       workflowName: workflow.name,
-      triggerConnectedAccountId: getTriggerConnectedAccountId(workflowRun),
+      triggerConnectedAccountId: getRunTriggerConnectedAccountId(workflowRun),
     };
   }
 
