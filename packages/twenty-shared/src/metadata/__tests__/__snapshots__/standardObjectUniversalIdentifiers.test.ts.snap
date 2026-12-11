@@ -206,6 +206,11 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
             "universalIdentifier": "defbcad5-d91f-4e9a-90c6-9bac578ef374",
           },
         },
+        "viewSorts": {
+          "lastActivityAtDescending": {
+            "universalIdentifier": "34dfbe10-ae07-4125-a8b2-313d088a2db0",
+          },
+        },
       },
       "done": {
         "universalIdentifier": "81ee1b41-8035-46d1-85ae-18a75616954a",
@@ -229,6 +234,11 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
             "universalIdentifier": "bd6443df-ffd7-4f47-8c21-0ae9d2ebf914",
           },
         },
+        "viewSorts": {
+          "lastActivityAtDescending": {
+            "universalIdentifier": "92433286-0730-482a-9a65-488e25767773",
+          },
+        },
       },
       "mentions": {
         "universalIdentifier": "0a5d7727-2263-46b1-a795-9227559faf6f",
@@ -250,6 +260,11 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           },
           "title": {
             "universalIdentifier": "3bb06dae-01f9-419c-8713-b578fb6db17e",
+          },
+        },
+        "viewSorts": {
+          "lastActivityAtDescending": {
+            "universalIdentifier": "267ab0cb-7080-4f58-a71b-339d102ebae5",
           },
         },
       },
@@ -280,6 +295,11 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
             "universalIdentifier": "05baa741-58a6-4641-abe2-267a1268e53b",
           },
         },
+        "viewSorts": {
+          "lastActivityAtDescending": {
+            "universalIdentifier": "9be5f9a2-1c40-4789-9591-1d170627b745",
+          },
+        },
       },
       "open": {
         "universalIdentifier": "e9a3781b-db78-41bb-a0e4-f6324770432a",
@@ -303,6 +323,11 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
             "universalIdentifier": "ee0068ac-e2e1-41f3-ab91-7e170f8d57e9",
           },
         },
+        "viewSorts": {
+          "lastActivityAtDescending": {
+            "universalIdentifier": "0a9fe4a9-4660-4898-adde-918c998a5393",
+          },
+        },
       },
       "snoozed": {
         "universalIdentifier": "31e8f41f-53ed-4dfd-aaa7-6d0d5dd2d56d",
@@ -324,6 +349,11 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
           },
           "title": {
             "universalIdentifier": "c178dd98-fd51-488c-9c79-3d05dcba71e8",
+          },
+        },
+        "viewSorts": {
+          "lastActivityAtDescending": {
+            "universalIdentifier": "11688023-51ac-4ebf-bf17-c8f802f773c2",
           },
         },
       },
