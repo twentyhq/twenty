@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { useStore } from 'jotai';
 import { useId, useState } from 'react';
 import { type ProposedToolCall } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -20,7 +21,6 @@ import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFro
 import { useIsAnyRecordCreateFieldInputInError } from '@/ai-chat/tool-calls/hooks/useIsAnyRecordCreateFieldInputInError';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { aiChatToolCallEditedArgumentsFamilyState } from '@/ai-chat/tool-calls/states/aiChatToolCallEditedArgumentsFamilyState';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 type AiChatToolCallApprovalArgumentsCardProps = {
   toolCallId: string;
@@ -35,14 +35,16 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
   const { pendingResponse, isAnswering, approve, reject } = approval;
 
-  const aiChatToolCallEditedArguments = useAtomFamilyStateValue(
-    aiChatToolCallEditedArgumentsFamilyState,
-    { toolCallId },
-  );
+  const store = useStore();
   const [toolArguments, setToolArguments] = useState<Record<
     string,
     unknown
-  > | null>(aiChatToolCallEditedArguments ?? proposal.arguments);
+  > | null>(
+    () =>
+      store.get(
+        aiChatToolCallEditedArgumentsFamilyState.atomFamily({ toolCallId }),
+      ) ?? proposal.arguments,
+  );
 
   const { template } = proposal;
   const { objectNameSingular, recordId } =
