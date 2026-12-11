@@ -1,20 +1,10 @@
-import { FieldMetadataType } from 'twenty-shared/types';
-import { isFieldMetadataDateKind } from 'twenty-shared/utils';
+import { PAGE_LAYOUT_FILTER_FIELD_TYPES } from 'twenty-shared/constants';
+import { type FieldMetadataType } from 'twenty-shared/types';
 import { PageLayoutFilterType } from '~/generated-metadata/graphql';
 
 export const getDashboardFilterTypeForFieldType = (
   fieldType: FieldMetadataType,
-): PageLayoutFilterType | undefined => {
-  if (isFieldMetadataDateKind(fieldType)) {
-    return PageLayoutFilterType.DATE;
-  }
-
-  if (
-    fieldType === FieldMetadataType.SELECT ||
-    fieldType === FieldMetadataType.MULTI_SELECT
-  ) {
-    return PageLayoutFilterType.SELECT;
-  }
-
-  return undefined;
-};
+): PageLayoutFilterType | undefined =>
+  Object.values(PageLayoutFilterType).find((filterType) =>
+    PAGE_LAYOUT_FILTER_FIELD_TYPES[filterType].includes(fieldType),
+  );

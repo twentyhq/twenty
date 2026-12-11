@@ -1,6 +1,4 @@
-import { RecordFilterOperand } from 'twenty-shared/types';
+import { getPageLayoutFilterOperands } from 'twenty-shared/utils';
 
-export const DASHBOARD_SELECT_FILTER_OPERANDS = [
-  RecordFilterOperand.IS,
-  RecordFilterOperand.IS_NOT,
-];
+export const DASHBOARD_SELECT_FILTER_OPERANDS =
+  getPageLayoutFilterOperands('SELECT');
