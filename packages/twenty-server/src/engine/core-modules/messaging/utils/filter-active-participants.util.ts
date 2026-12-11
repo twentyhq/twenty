@@ -1,10 +1,10 @@
 import { MessageParticipantRole } from 'twenty-shared/types';
 
-import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
+import { type TimelineThreadParticipant } from 'src/engine/core-modules/messaging/types/timeline-thread-participant.type';
 
 export const filterActiveParticipants = (
-  participants: MessageParticipantWorkspaceEntity[],
-): MessageParticipantWorkspaceEntity[] => {
+  participants: TimelineThreadParticipant[],
+): TimelineThreadParticipant[] => {
   return participants.filter(
     (participant) => participant.role === MessageParticipantRole.FROM,
   );

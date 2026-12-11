@@ -5,6 +5,7 @@ import { SEARCH_RECORD_TIMELINE_THREAD_IDS_QUERY } from 'test/integration/graphq
 import { GET_TIMELINE_CALENDAR_EVENTS_WITH_VISIBILITY_QUERY } from 'test/integration/graphql/utils/get-timeline-calendar-events-with-visibility-query.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
+import { upsertFieldPermissions } from 'test/integration/metadata/suites/field-permission/utils/upsert-field-permissions.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
@@ -12,6 +13,7 @@ import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role
 import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
 import { updateMessageChannelVisibility } from 'test/integration/permissions/channel-visibility/utils/update-message-channel-visibility.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import {
   grantRoleWideAccessToChannelObjects,
@@ -473,19 +475,20 @@ describe('timeline channel visibility through record-level permissions (integrat
     ).toEqual({ totalNumberOfCalendarEvents: 0, timelineCalendarEvents: [] });
   });
 
-  it('keeps the timelines of a member whose role cannot read people', async () => {
-    await setJonyMessageChannelVisibility(
-      MessageChannelVisibility.SHARE_EVERYTHING,
-    );
-    await setJonyCalendarChannelVisibility(
-      CalendarChannelVisibility.SHARE_EVERYTHING,
-    );
-
+  const runAsPhilWithCustomRole = async <TResult>({
+    label,
+    restrictRole,
+    run,
+  }: {
+    label: string;
+    restrictRole: (roleId: string) => Promise<unknown>;
+    run: () => Promise<TResult>;
+  }): Promise<TResult> => {
     const guestRoleId = (await findOneRoleByLabel({ label: 'Guest' })).id;
     const { data } = await createOneRole({
       expectToFail: false,
       input: {
-        label: 'Timeline without person read',
+        label,
         canUpdateAllSettings: false,
         canAccessAllTools: false,
         canReadAllObjectRecords: true,
@@ -494,7 +497,7 @@ describe('timeline channel visibility through record-level permissions (integrat
         canDestroyAllObjectRecords: false,
       },
     });
-    const roleWithoutPersonReadId = data.createOneRole.id;
+    const customRoleId = data.createOneRole.id;
     const assignRoleToPhil = (roleId: string) =>
       updateWorkspaceMemberRole({
         expectToFail: false,
@@ -505,43 +508,113 @@ describe('timeline channel visibility through record-level permissions (integrat
       });
 
     try {
-      await upsertObjectPermissions({
-        expectToFail: false,
-        input: {
-          roleId: roleWithoutPersonReadId,
-          objectPermissions: [
-            {
-              objectMetadataId: await findObjectMetadataIdByName('person'),
-              canReadObjectRecords: false,
-              canUpdateObjectRecords: false,
-              canSoftDeleteObjectRecords: false,
-              canDestroyObjectRecords: false,
-            },
-          ],
-        },
-      });
-      await assignRoleToPhil(roleWithoutPersonReadId);
+      await restrictRole(customRoleId);
+      await assignRoleToPhil(customRoleId);
+      await waitForAllJobsToFinish();
 
-      const threadTimeline = await requestTimelineThreads(
-        APPLE_PHIL_GUEST_ACCESS_TOKEN,
-      );
-      const calendarTimeline = await requestTimelineCalendarEvents(
-        APPLE_PHIL_GUEST_ACCESS_TOKEN,
-      );
-
-      expect(threadTimeline.totalNumberOfThreads).toBe(2);
-      expect(calendarTimeline.timelineCalendarEvents).toEqual([
-        expect.objectContaining({ id: CALENDAR_EVENT_ID }),
-      ]);
+      return await run();
     } finally {
       try {
         await assignRoleToPhil(guestRoleId);
       } finally {
         await deleteOneRole({
           expectToFail: false,
-          input: { idToDelete: roleWithoutPersonReadId },
+          input: { idToDelete: customRoleId },
         });
       }
     }
+  };
+
+  it('keeps the timelines of a member whose role cannot read people', async () => {
+    const { threadTimeline, calendarTimeline } = await runAsPhilWithCustomRole({
+      label: 'Timeline without person read',
+      restrictRole: async (roleId) =>
+        upsertObjectPermissions({
+          expectToFail: false,
+          input: {
+            roleId,
+            objectPermissions: [
+              {
+                objectMetadataId: await findObjectMetadataIdByName('person'),
+                canReadObjectRecords: false,
+                canUpdateObjectRecords: false,
+                canSoftDeleteObjectRecords: false,
+                canDestroyObjectRecords: false,
+              },
+            ],
+          },
+        }),
+      run: async () => ({
+        threadTimeline: await requestTimelineThreads(
+          APPLE_PHIL_GUEST_ACCESS_TOKEN,
+        ),
+        calendarTimeline: await requestTimelineCalendarEvents(
+          APPLE_PHIL_GUEST_ACCESS_TOKEN,
+        ),
+      }),
+    });
+
+    expect(threadTimeline.totalNumberOfThreads).toBe(2);
+    expect(calendarTimeline.timelineCalendarEvents).toEqual([
+      expect.objectContaining({ id: CALENDAR_EVENT_ID }),
+    ]);
+  });
+
+  it('shows the restricted placeholder for a field the member role cannot read', async () => {
+    const { threadTimeline, calendarTimeline } = await runAsPhilWithCustomRole({
+      label: 'Timeline without message text read',
+      restrictRole: async (roleId) => {
+        const messageObjectMetadataId =
+          await findObjectMetadataIdByName('message');
+        const calendarEventObjectMetadataId =
+          await findObjectMetadataIdByName('calendarEvent');
+
+        return upsertFieldPermissions({
+          expectToFail: false,
+          input: {
+            roleId,
+            fieldPermissions: [
+              {
+                objectMetadataId: messageObjectMetadataId,
+                fieldMetadataId: await findFieldMetadataIdByName({
+                  objectMetadataId: messageObjectMetadataId,
+                  fieldName: 'text',
+                }),
+                canReadFieldValue: false,
+              },
+              {
+                objectMetadataId: calendarEventObjectMetadataId,
+                fieldMetadataId: await findFieldMetadataIdByName({
+                  objectMetadataId: calendarEventObjectMetadataId,
+                  fieldName: 'title',
+                }),
+                canReadFieldValue: false,
+              },
+            ],
+          },
+        });
+      },
+      run: async () => ({
+        threadTimeline: await requestTimelineThreads(
+          APPLE_PHIL_GUEST_ACCESS_TOKEN,
+        ),
+        calendarTimeline: await requestTimelineCalendarEvents(
+          APPLE_PHIL_GUEST_ACCESS_TOKEN,
+        ),
+      }),
+    });
+
+    expect(findThread(threadTimeline, JONY_THREAD_ID)).toMatchObject({
+      subject: JONY_SUBJECT,
+      lastMessageBody: RESTRICTED,
+      visibility: MessageChannelVisibility.SUBJECT,
+    });
+    expect(calendarTimeline.timelineCalendarEvents).toEqual([
+      {
+        id: CALENDAR_EVENT_ID,
+        title: RESTRICTED,
+        visibility: CalendarChannelVisibility.METADATA,
+      },
+    ]);
   });
 });
