@@ -28,10 +28,13 @@ const buildService = async (connectedAccounts: ConnectedAccountRow[]) => {
   return moduleRef.get(WorkflowConnectedAccountAccessService);
 };
 
-const areUsable = (
-  service: WorkflowConnectedAccountAccessService,
-  connectedAccountIds: string[],
-) =>
+const areUsable = ({
+  service,
+  connectedAccountIds,
+}: {
+  service: WorkflowConnectedAccountAccessService;
+  connectedAccountIds: string[];
+}) =>
   service.areConnectedAccountsUsable({
     workspaceId: 'workspace-id',
     connectedAccountIds,
@@ -62,7 +65,9 @@ describe('WorkflowConnectedAccountAccessService', () => {
   ])('accepts $title', async ({ connectedAccount }) => {
     const service = await buildService([connectedAccount]);
 
-    expect(await areUsable(service, [ACCOUNT_ID])).toBe(true);
+    expect(
+      await areUsable({ service, connectedAccountIds: [ACCOUNT_ID] }),
+    ).toBe(true);
   });
 
   it.each([
@@ -87,18 +92,24 @@ describe('WorkflowConnectedAccountAccessService', () => {
   ])('rejects $title', async ({ connectedAccount }) => {
     const service = await buildService([connectedAccount]);
 
-    expect(await areUsable(service, [ACCOUNT_ID])).toBe(false);
+    expect(
+      await areUsable({ service, connectedAccountIds: [ACCOUNT_ID] }),
+    ).toBe(false);
   });
 
   it('rejects a value that is not an id', async () => {
     const service = await buildService([]);
 
-    expect(await areUsable(service, ['not-an-id'])).toBe(false);
+    expect(
+      await areUsable({ service, connectedAccountIds: ['not-an-id'] }),
+    ).toBe(false);
   });
 
   it('rejects an unknown account', async () => {
     const service = await buildService([]);
 
-    expect(await areUsable(service, [MISSING_ACCOUNT_ID])).toBe(false);
+    expect(
+      await areUsable({ service, connectedAccountIds: [MISSING_ACCOUNT_ID] }),
+    ).toBe(false);
   });
 });
