@@ -25,7 +25,6 @@ import { RecordPermissionsReadService } from 'src/engine/permissions/record-perm
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
-import { type MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { type MessageThreadWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-thread.workspace-entity';
 import { type MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
 
@@ -285,12 +284,7 @@ export class TimelineMessagingService {
             'messageThread',
           );
 
-        if (
-          !(await this.canReadThreadsAndMessages()) ||
-          !(await this.timelineReadService.canReadSomeRecords(
-            'messageChannelMessageAssociation',
-          ))
-        ) {
+        if (!(await this.canReadThreadsAndMessages())) {
           return [];
         }
 
@@ -773,31 +767,27 @@ export class TimelineMessagingService {
   }): Promise<Record<string, TimelineThreadChannelDTO>> {
     const threadChannelRows =
       await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-        const messageChannelMessageAssociationRepository =
-          this.workspaceOrmManager.getRepository<MessageChannelMessageAssociationWorkspaceEntity>(
-            'messageChannelMessageAssociation',
-          );
-
-        if (
-          !(await this.timelineReadService.canReadSomeRecords(
-            'messageChannelMessageAssociation',
-          ))
-        ) {
+        if (!(await this.canReadThreadsAndMessages())) {
           return [];
         }
 
-        return messageChannelMessageAssociationRepository
-          .createQueryBuilder('messageChannelMessageAssociation')
-          .select('message.messageThreadId', 'messageThreadId')
+        return this.workspaceOrmManager
+          .getRepository<MessageThreadWorkspaceEntity>('messageThread')
+          .createQueryBuilder('messageThread')
+          .select('messageThread.id', 'messageThreadId')
           .addSelect(
-            'messageChannelMessageAssociation.messageChannelId',
+            'messageChannelMessageAssociations.messageChannelId',
             'messageChannelId',
           )
-          .innerJoin('messageChannelMessageAssociation.message', 'message')
-          .where('message.messageThreadId = ANY(:messageThreadIds)', {
+          .innerJoin('messageThread.messages', 'messages')
+          .innerJoin(
+            'messages.messageChannelMessageAssociations',
+            'messageChannelMessageAssociations',
+          )
+          .where('messageThread.id = ANY(:messageThreadIds)', {
             messageThreadIds,
           })
-          .orderBy('messageChannelMessageAssociation.messageChannelId')
+          .orderBy('messageChannelMessageAssociations.messageChannelId')
           .getRawMany<{ messageThreadId: string; messageChannelId: string }>();
       }, getWorkspaceAuthContext());
 
