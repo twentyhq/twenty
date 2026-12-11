@@ -224,6 +224,7 @@ export class TimelineMessagingService {
     }, buildSystemAuthContext(workspaceId));
   }
 
+  // TODO: read with the viewer's auth context so record-level permissions apply, then drop the hand-written channel visibility
   public async getSearchableMessageChannelIds({
     userWorkspaceId,
     workspaceId,
@@ -434,6 +435,7 @@ export class TimelineMessagingService {
     );
   }
 
+  // TODO: remove once timeline reads go through record-level permissions
   private applyVisibleMessageFilter(
     queryBuilder: WorkspaceSelectQueryBuilder,
     {
@@ -550,6 +552,7 @@ export class TimelineMessagingService {
       });
   }
 
+  // TODO: remove once timeline reads go through record-level permissions
   private async findHiddenMessageIds({
     messageThreadIds,
     workspaceId,
@@ -621,6 +624,7 @@ export class TimelineMessagingService {
         .orderBy('message.messageThreadId')
         .distinctOn(['message.messageThreadId', 'messageParticipant.handle']);
 
+      // TODO: remove once timeline reads go through record-level permissions
       if (isNonEmptyArray(hiddenMessageChannelIds)) {
         threadParticipantsQueryBuilder.andWhere(
           buildVisibleMessageCondition({
@@ -979,6 +983,7 @@ export class TimelineMessagingService {
 
         const channelVisibility = channelVisibilityMap.get(messageChannelId);
 
+        // TODO: remove once timeline reads go through record-level permissions
         if (channelVisibility === MessageChannelVisibility.NONE) {
           continue;
         }

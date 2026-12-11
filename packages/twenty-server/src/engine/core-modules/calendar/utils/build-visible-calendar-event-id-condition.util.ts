@@ -1,5 +1,6 @@
 import { type FindOperator, Raw } from 'typeorm';
 
+// TODO: remove once timeline reads go through record-level permissions, which already hide these records
 export const buildVisibleCalendarEventIdCondition = ({
   schemaName,
   hiddenCalendarChannelIds,
