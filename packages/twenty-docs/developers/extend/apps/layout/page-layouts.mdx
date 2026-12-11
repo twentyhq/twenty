@@ -136,7 +136,7 @@ const canUpdateCompanies: ConditionalEvaluationNode = {
 
 Visibility rules only hide tabs and widgets. Use [roles](/developers/extend/apps/config/roles) to control access to the records themselves.
 
-Tab visibility requires the workspace feature flag `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. If a widget declares both `conditionalAvailability` and legacy JSON Logic in `conditionalDisplay`, it uses the native rule with the flag enabled and the legacy rule with it disabled. When the native rule matches the one derived from `conditionalDisplay`, `twenty app pull` writes only `conditionalDisplay`. Editing that rule and applying the app regenerates the native rule.
+If a widget declares both `conditionalAvailability` and legacy JSON Logic in `conditionalDisplay`, it uses the native rule. When the native rule matches the one derived from `conditionalDisplay`, `twenty app pull` writes only `conditionalDisplay`. Editing that rule and applying the app regenerates the native rule.
 
 ### Field widgets
 
