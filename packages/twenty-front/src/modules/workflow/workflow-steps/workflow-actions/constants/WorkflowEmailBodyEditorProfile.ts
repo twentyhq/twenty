@@ -10,11 +10,13 @@ export const WORKFLOW_EMAIL_BODY_EDITOR_PROFILE = {
   variant: 'email',
   minHeight: 200,
   enableFullScreen: true,
+  emailSurface: 'designed',
   parseLegacyDocument: parseUnversionedEmailBodyDocument,
   buildExtensions: (context) => [
     ...buildFullRichTextExtensions(context),
     WorkflowVariableTag,
     HtmlNode.configure({ isInlineEditable: true, defaultHtml: '' }),
+    // TODO(@FelixMalfait): remove after 2027-06-11, with stored mixed htmlDocument bodies (see EMAIL_DOCUMENT_SURFACES).
     HtmlDocumentNode.configure({ isInlineEditable: true, defaultHtml: '' }),
   ],
 } satisfies AdvancedTextEditorProfile;

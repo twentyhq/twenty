@@ -90,6 +90,7 @@ export { turnPlainDateIntoUserTimeZoneInstantString } from './date/turnPlainDate
 export { turnPlainDateToShiftedDateInSystemTimeZone } from './date/turnPlainDateToShiftedDateInSystemTimeZone';
 export { deepMerge } from './deepMerge';
 export { canConnectedAccountPerformEmailOperation } from './email/canConnectedAccountPerformEmailOperation';
+export { createOutboundEmailHtmlSanitizer } from './email/createOutboundEmailHtmlSanitizer';
 export { formatEmailAddress } from './email/formatEmailAddress';
 export { getDomainFromEmail } from './email/getDomainFromEmail';
 export { getEmailProvidersForOperation } from './email/getEmailProvidersForOperation';

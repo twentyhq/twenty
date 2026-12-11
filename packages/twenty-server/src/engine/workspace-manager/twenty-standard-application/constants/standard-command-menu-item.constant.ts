@@ -1323,13 +1323,13 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
   emailBlockSettings: {
     universalIdentifier: '5c8a2f41-97be-4f3d-9a46-2f18d17f30a2',
     label: i18nLabel(
-      msg({ message: `Add Block`, context: 'commandMenuItem.label' }),
+      msg({ message: `Insert`, context: 'commandMenuItem.label' }),
     ),
     icon: 'IconPlus',
     isPinned: true,
     position: 70,
     shortLabel: i18nLabel(
-      msg({ message: `Add Block`, context: 'commandMenuItem.shortLabel' }),
+      msg({ message: `Insert`, context: 'commandMenuItem.shortLabel' }),
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
