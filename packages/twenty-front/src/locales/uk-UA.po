@@ -4587,7 +4587,7 @@ msgstr "Схвалити всі {pendingCardCount}"
 #. js-lingui-id: XVu8HG
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Approve all {selectedRecordCount}"
-msgstr ""
+msgstr "Схвалити всі {selectedRecordCount}"
 
 #. js-lingui-id: B4OjOW
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
@@ -6629,7 +6629,7 @@ msgstr "Змініть, де постачальники ШІ обробляют�
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "Changed from default"
-msgstr ""
+msgstr "Змінено зі значення за замовчуванням"
 
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
@@ -9121,7 +9121,7 @@ msgstr "Створити агента"
 #. js-lingui-id: hV3rYA
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Create all {selectedRecordCount}"
-msgstr ""
+msgstr "Створити всі {selectedRecordCount}"
 
 #. js-lingui-id: bFIJZx
 #: src/pages/object-core/AgentCoreIndexPage.tsx
@@ -10074,7 +10074,7 @@ msgstr "Віджет інформаційної панелі"
 #. js-lingui-id: lMHBCR
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Dashboard widget · Sample data"
-msgstr ""
+msgstr "Віджет інформаційної панелі · Зразкові дані"
 
 #. js-lingui-id: HKH+W+
 #: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
@@ -10671,7 +10671,7 @@ msgstr "Видалити агентів"
 #. js-lingui-id: 0vGFp/
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Delete all {selectedRecordCount}"
-msgstr ""
+msgstr "Видалити всі {selectedRecordCount}"
 
 #. js-lingui-id: k2+blJ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -13432,7 +13432,7 @@ msgstr "Кожен постачальник, який обробляє ваші 
 #. js-lingui-id: 10YMFG
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Every regular object follows the all objects access. Advanced objects have their own access, shown with the filter."
-msgstr ""
+msgstr "Кожен звичайний об’єкт має доступ до всіх об’єктів. Розширені об’єкти мають власний доступ, показаний за допомогою фільтра."
 
 #. js-lingui-id: SpXUci
 #: src/modules/applications/utils/getStandardApplicationReadme.ts
@@ -15170,7 +15170,7 @@ msgstr "Відстежуйте, що відбувається у вашому р
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
 msgid "Follows {0}"
-msgstr ""
+msgstr "Відповідає {0}"
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -17118,7 +17118,7 @@ msgstr "Інформація"
 #. js-lingui-id: hBf4u4
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Inherited permissions"
-msgstr ""
+msgstr "Успадковані права доступу"
 
 #. js-lingui-id: XP/nZ1
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -23749,12 +23749,12 @@ msgstr "Інші налаштування безпеки"
 #. js-lingui-id: 2swhLK
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarVisibilitySettingsCard.tsx
 msgid "Other workspace members won’t see events from this calendar."
-msgstr ""
+msgstr "Інші учасники робочого простору не бачитимуть події з цього календаря."
 
 #. js-lingui-id: RQmwxD
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
 msgid "Other workspace members won’t see messages from this mailbox."
-msgstr ""
+msgstr "Інші учасники робочого простору не бачитимуть повідомлення з цієї поштової скриньки."
 
 #. js-lingui-id: +vDFPm
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -25187,7 +25187,7 @@ msgstr "Опублікувати"
 #. js-lingui-id: 8iG+CN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish component"
-msgstr ""
+msgstr "Опублікувати компонент"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -25845,7 +25845,7 @@ msgstr "Віджет сторінки запису"
 #. js-lingui-id: nNvlBX
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Record page widget · Sample data"
-msgstr ""
+msgstr "Віджет сторінки запису · Зразкові дані"
 
 #. js-lingui-id: pVTJSR
 #: src/modules/command-menu-item/edit/components/CommandMenuItemEditRecordSelectionDropdown.tsx
@@ -27142,7 +27142,7 @@ msgstr "Ролі в цьому каналі"
 #. js-lingui-id: lwoET+
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Roles that can't see {objectLabel} can't see these related records either. <0>Set in Roles</0>"
-msgstr ""
+msgstr "Ролі, які не можуть бачити {objectLabel}, також не можуть бачити ці пов’язані записи. <0>Налаштувати в розділі «Ролі»</0>"
 
 #. js-lingui-id: Q6o/eX
 #: src/modules/settings/admin-panel/constants/CreditGrantTypeLabels.ts
@@ -27770,7 +27770,7 @@ msgstr "Пошук індексу..."
 #. js-lingui-id: BoNHR0
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Search an object..."
-msgstr ""
+msgstr "Пошук об’єкта..."
 
 #. js-lingui-id: S+MGem
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownAnyFieldSearchInput.tsx
@@ -34097,7 +34097,7 @@ msgstr "Оновити {selectedCount}"
 #. js-lingui-id: eTHieg
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Update all {selectedRecordCount}"
-msgstr ""
+msgstr "Оновити всі {selectedRecordCount}"
 
 #. js-lingui-id: HELygz
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
