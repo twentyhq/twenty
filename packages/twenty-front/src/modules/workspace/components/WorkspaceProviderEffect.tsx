@@ -6,11 +6,13 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useEffect, useCallback } from 'react';
 
 import { useInitializeQueryParamState } from '@/app/hooks/useInitializeQueryParamState';
+import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { isChooseWorkspaceActionRequested } from '@/auth/utils/isChooseWorkspaceActionRequested';
 import { useGetPublicWorkspaceDataByDomain } from '@/domain-manager/hooks/useGetPublicWorkspaceDataByDomain';
 import { useIsCurrentLocationOnBareFrontDomain } from '@/domain-manager/hooks/useIsCurrentLocationOnBareFrontDomain';
 import { useIsCurrentLocationOnDefaultDomain } from '@/domain-manager/hooks/useIsCurrentLocationOnDefaultDomain';
 import { useRedirectToDefaultDomain } from '@/domain-manager/hooks/useRedirectToDefaultDomain';
+import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { type WorkspaceUrls } from '~/generated-metadata/graphql';
 import { getWorkspaceUrl } from '~/utils/getWorkspaceUrl';
@@ -38,6 +40,8 @@ export const WorkspaceProviderEffect = () => {
   );
 
   const { initializeQueryParamState } = useInitializeQueryParamState();
+
+  const isLogged = useIsLogged();
 
   const isWorkspaceHostnameMatchCurrentLocationHostname = useCallback(
     (workspaceUrls: WorkspaceUrls) => {
@@ -76,9 +80,13 @@ export const WorkspaceProviderEffect = () => {
   ]);
 
   useEffect(() => {
+    const isSignInUpPageWithSession =
+      isLogged && window.location.pathname === AppPath.SignInUp;
+
     if (
       isMultiWorkspaceEnabled &&
       isDefaultDomain &&
+      !isSignInUpPageWithSession &&
       !isChooseWorkspaceActionRequested() &&
       isDefined(lastAuthenticatedWorkspaceDomain) &&
       'workspaceUrl' in lastAuthenticatedWorkspaceDomain &&
@@ -92,6 +100,7 @@ export const WorkspaceProviderEffect = () => {
       });
     }
   }, [
+    isLogged,
     isMultiWorkspaceEnabled,
     isDefaultDomain,
     lastAuthenticatedWorkspaceDomain,

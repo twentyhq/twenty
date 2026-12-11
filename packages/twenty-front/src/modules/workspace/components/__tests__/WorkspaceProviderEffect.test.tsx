@@ -1,8 +1,10 @@
 import { render, waitFor } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 
+import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { isMultiWorkspaceEnabledState } from '@/client-config/states/isMultiWorkspaceEnabledState';
 import { domainConfigurationState } from '@/domain-manager/states/domainConfigurationState';
+import { lastAuthenticatedWorkspaceDomainState } from '@/domain-manager/states/lastAuthenticatedWorkspaceDomainState';
 import {
   jotaiStore,
   resetJotaiStore,
@@ -11,6 +13,14 @@ import { WorkspaceProviderEffect } from '@/workspace/components/WorkspaceProvide
 
 jest.mock('@/domain-manager/hooks/useGetPublicWorkspaceDataByDomain', () => ({
   useGetPublicWorkspaceDataByDomain: () => ({ data: undefined }),
+}));
+
+let mockIsDefaultDomain = false;
+
+jest.mock('@/domain-manager/hooks/useIsCurrentLocationOnDefaultDomain', () => ({
+  useIsCurrentLocationOnDefaultDomain: () => ({
+    isDefaultDomain: mockIsDefaultDomain,
+  }),
 }));
 
 jest.mock('@/app/hooks/useInitializeQueryParamState', () => ({
@@ -31,6 +41,7 @@ describe('WorkspaceProviderEffect', () => {
 
   beforeEach(() => {
     resetJotaiStore();
+    mockIsDefaultDomain = false;
     windowOpenSpy = jest.spyOn(window, 'open').mockReturnValue(null);
     window.history.pushState({}, '', '/objects/companies?view=all');
     jotaiStore.set(domainConfigurationState.atom, {
@@ -71,5 +82,57 @@ describe('WorkspaceProviderEffect', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(windowOpenSpy).not.toHaveBeenCalled();
+  });
+
+  describe('on the default domain with a last authenticated workspace', () => {
+    beforeEach(() => {
+      mockIsDefaultDomain = true;
+      jotaiStore.set(isMultiWorkspaceEnabledState.atom, true);
+      jotaiStore.set(domainConfigurationState.atom, {
+        frontDomain: 'twenty.test',
+        defaultSubdomain: 'app',
+        publicFunctionDomain: undefined,
+        serverUrl: '',
+      });
+      jotaiStore.set(lastAuthenticatedWorkspaceDomainState.atom, {
+        workspaceUrl: 'http://acme.localhost',
+        workspaceId: 'acme-workspace-id',
+      });
+      window.history.pushState({}, '', '/welcome');
+    });
+
+    it('redirects a logged-out visitor of the sign-in page to the last workspace', async () => {
+      renderEffect();
+
+      await waitFor(() =>
+        expect(windowOpenSpy).toHaveBeenCalledWith(
+          expect.stringContaining('http://acme.localhost/welcome'),
+          '_self',
+        ),
+      );
+    });
+
+    it('lets a logged user on the sign-in page choose among their workspaces', async () => {
+      jotaiStore.set(isCookieAuthActiveState.atom, true);
+
+      renderEffect();
+
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(windowOpenSpy).not.toHaveBeenCalled();
+    });
+
+    it('still redirects a logged user outside the sign-in page', async () => {
+      jotaiStore.set(isCookieAuthActiveState.atom, true);
+      window.history.pushState({}, '', '/objects/companies');
+
+      renderEffect();
+
+      await waitFor(() =>
+        expect(windowOpenSpy).toHaveBeenCalledWith(
+          expect.stringContaining('http://acme.localhost/objects/companies'),
+          '_self',
+        ),
+      );
+    });
   });
 });
