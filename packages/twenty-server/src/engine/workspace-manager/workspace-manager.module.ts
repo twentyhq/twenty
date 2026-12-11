@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-cache.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -10,7 +11,9 @@ import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
 import { RoleModule } from 'src/engine/metadata-modules/role/role.module';
 import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/role-assignment.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceDataSourceModule } from 'src/engine/workspace-datasource/workspace-datasource.module';
+import { PreCreatedWorkspaceModule } from 'src/engine/workspace-manager/pre-created-workspace/pre-created-workspace.module';
 import { TwentyStandardApplicationModule } from 'src/engine/workspace-manager/twenty-standard-application/twenty-standard-application.module';
 
 import { WorkspaceManagerService } from './workspace-manager.service';
@@ -26,6 +29,9 @@ import { WorkspaceManagerService } from './workspace-manager.service';
     RoleAssignmentModule,
     ApplicationModule,
     TypeOrmModule.forFeature([RoleEntity]),
+    CoreEntityCacheModule,
+    PreCreatedWorkspaceModule,
+    WorkspaceCacheModule,
   ],
   exports: [WorkspaceManagerService],
   providers: [

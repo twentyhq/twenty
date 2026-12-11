@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
@@ -6,34 +6,33 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { type QueryRunner, Repository } from 'typeorm';
 import { v4 } from 'uuid';
 
-import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
+import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-
-type ClaimedPreCreatedWorkspace = Pick<
-  WorkspaceEntity,
-  'id' | 'workspaceCustomApplicationId'
->;
-
-type CreatedOrClaimedWorkspace = {
-  workspace: WorkspaceEntity;
-  customApplicationUniversalIdentifier: string;
-};
+import { REFILL_PRE_CREATED_WORKSPACES_JOB_NAME } from 'src/engine/workspace-manager/pre-created-workspace/jobs/refill-pre-created-workspaces.job-constants';
+import { type CreatedWorkspace } from 'src/engine/workspace-manager/types/created-workspace.type';
 
 @Injectable()
 export class PreCreatedWorkspaceService {
+  private readonly logger = new Logger(PreCreatedWorkspaceService.name);
+
   constructor(
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
-    private readonly applicationService: ApplicationService,
+    private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly upgradeMigrationService: UpgradeMigrationService,
     private readonly upgradeSequenceReaderService: UpgradeSequenceReaderService,
+    @InjectMessageQueue(MessageQueue.workspaceQueue)
+    private readonly workspaceQueueService: MessageQueueService,
   ) {}
 
-  async createOrClaimPreCreatedWorkspace({
+  async claim({
     subdomain,
     displayName,
     queryRunner,
@@ -41,56 +40,7 @@ export class PreCreatedWorkspaceService {
     subdomain: string;
     displayName: string;
     queryRunner: QueryRunner;
-  }): Promise<CreatedOrClaimedWorkspace> {
-    const claimedWorkspace = await this.claimPreCreatedWorkspace(queryRunner);
-
-    if (isDefined(claimedWorkspace)) {
-      await queryRunner.manager.update(WorkspaceEntity, claimedWorkspace.id, {
-        subdomain,
-        displayName,
-        inviteHash: v4(),
-      });
-
-      return {
-        workspace: await queryRunner.manager.findOneByOrFail(WorkspaceEntity, {
-          id: claimedWorkspace.id,
-        }),
-        customApplicationUniversalIdentifier:
-          claimedWorkspace.workspaceCustomApplicationId,
-      };
-    }
-
-    const workspaceId = v4();
-    const workspaceCustomApplicationId = v4();
-
-    const workspace = await queryRunner.manager.save(
-      WorkspaceEntity,
-      queryRunner.manager.create(WorkspaceEntity, {
-        id: workspaceId,
-        subdomain,
-        workspaceCustomApplicationId,
-        displayName,
-        inviteHash: v4(),
-        activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
-      }),
-    );
-
-    const customApplication =
-      await this.applicationService.createWorkspaceCustomApplication(
-        { workspaceId, applicationId: workspaceCustomApplicationId },
-        queryRunner,
-      );
-
-    return {
-      workspace,
-      customApplicationUniversalIdentifier:
-        customApplication.universalIdentifier,
-    };
-  }
-
-  private async claimPreCreatedWorkspace(
-    queryRunner: QueryRunner,
-  ): Promise<ClaimedPreCreatedWorkspace | undefined> {
+  }): Promise<CreatedWorkspace | undefined> {
     if (this.twentyConfigService.get('PRE_CREATED_WORKSPACE_COUNT') === 0) {
       return undefined;
     }
@@ -112,9 +62,38 @@ export class PreCreatedWorkspaceService {
     await queryRunner.manager.update(WorkspaceEntity, candidate.id, {
       activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
       createdAt: new Date(),
+      subdomain,
+      displayName,
+      inviteHash: v4(),
     });
 
-    return candidate;
+    return {
+      workspace: await queryRunner.manager.findOneByOrFail(WorkspaceEntity, {
+        id: candidate.id,
+      }),
+      customApplicationUniversalIdentifier:
+        candidate.workspaceCustomApplicationId,
+    };
+  }
+
+  async enqueueRefill(): Promise<void> {
+    if (this.twentyConfigService.get('PRE_CREATED_WORKSPACE_COUNT') === 0) {
+      return;
+    }
+
+    try {
+      await this.workspaceQueueService.add(
+        REFILL_PRE_CREATED_WORKSPACES_JOB_NAME,
+        {},
+        { id: REFILL_PRE_CREATED_WORKSPACES_JOB_NAME, isSystemJob: true },
+      );
+    } catch (error) {
+      this.logger.error(
+        'Non-critical: failed to enqueue pre-created workspaces refill',
+        error,
+      );
+      this.exceptionHandlerService.captureExceptions([error as Error]);
+    }
   }
 
   private async isAtNewWorkspaceUpgradeCursor(

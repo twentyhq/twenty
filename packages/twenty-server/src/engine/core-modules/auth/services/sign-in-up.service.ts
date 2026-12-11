@@ -7,7 +7,6 @@ import { isDefined, isWorkEmail } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import {
   IsNull,
-  Not,
   QueryFailedError,
   Repository,
   type DataSource,
@@ -15,7 +14,6 @@ import {
 } from 'typeorm';
 
 import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
-import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { USER_SIGNUP_EVENT_NAME } from 'src/engine/api/graphql/workspace-query-runner/constants/user-signup-event-name.constants';
 import { type QueryFailedErrorWithCode } from 'src/engine/api/graphql/workspace-query-runner/utils/workspace-query-runner-graphql-api-exception-handler.util';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
@@ -25,7 +23,6 @@ import {
   type AppTokenEntity,
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
-import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import {
   BillingException,
   BillingExceptionCode,
@@ -55,9 +52,6 @@ import { SubdomainManagerService } from 'src/engine/core-modules/domain/subdomai
 import { EnterprisePlanService } from 'src/engine/core-modules/enterprise/services/enterprise-plan.service';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { FileCorePictureService } from 'src/engine/core-modules/file/file-core-picture/services/file-core-picture.service';
-import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
-import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
-import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { OnboardingService } from 'src/engine/core-modules/onboarding/onboarding.service';
@@ -67,15 +61,13 @@ import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/use
 import { UserService } from 'src/engine/core-modules/user/services/user.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { WorkspaceInvitationService } from 'src/engine/core-modules/workspace-invitation/services/workspace-invitation.service';
-import { RefillPreCreatedWorkspacesJob } from 'src/engine/workspace-manager/pre-created-workspace/jobs/refill-pre-created-workspaces.job';
-import { PreCreatedWorkspaceService } from 'src/engine/workspace-manager/pre-created-workspace/services/pre-created-workspace.service';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { WorkspaceManagerService } from 'src/engine/workspace-manager/workspace-manager.service';
 import {
   WorkspaceException,
   WorkspaceExceptionCode,
 } from 'src/engine/core-modules/workspace/workspace.exception';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { getDomainFromEmailOrThrow } from 'src/utils/get-domain-from-email-or-throw';
 
@@ -97,18 +89,13 @@ export class SignInUpService {
     private readonly subdomainManagerService: SubdomainManagerService,
     private readonly userService: UserService,
     private readonly metricsService: MetricsService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly fileCorePictureService: FileCorePictureService,
-    private readonly fileStorageService: FileStorageService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly enterprisePlanService: EnterprisePlanService,
     private readonly eventLogEmitterService: EventLogEmitterService,
     private readonly billingService: BillingService,
     private readonly billingSeatService: BillingSeatService,
-    private readonly preCreatedWorkspaceService: PreCreatedWorkspaceService,
-    private readonly coreEntityCacheService: CoreEntityCacheService,
-    @InjectMessageQueue(MessageQueue.workspaceQueue)
-    private readonly workspaceQueueService: MessageQueueService,
+    private readonly workspaceManagerService: WorkspaceManagerService,
     @InjectDataSource()
     private readonly dataSource: DataSource,
   ) {}
@@ -479,7 +466,8 @@ export class SignInUpService {
   }
 
   private async isSignUpEnabled(): Promise<boolean> {
-    const workspaceCount = await this.countWorkspacesExcludingPreCreated();
+    const workspaceCount =
+      await this.workspaceManagerService.countWorkspacesExcludingPreCreated();
 
     return (
       this.twentyConfigService.get('IS_MULTIWORKSPACE_ENABLED') ||
@@ -508,7 +496,8 @@ export class SignInUpService {
       isWorkspaceCreationLimitedToServerAdmins: this.twentyConfigService.get(
         'IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS',
       ),
-      workspaceCount: await this.countWorkspacesExcludingPreCreated(),
+      workspaceCount:
+        await this.workspaceManagerService.countWorkspacesExcludingPreCreated(),
     });
 
     if (decision === 'allowed') {
@@ -544,12 +533,6 @@ export class SignInUpService {
     return hasProvisionedSignUpDestination(availableWorkspacesForSignUp);
   }
 
-  private async countWorkspacesExcludingPreCreated(): Promise<number> {
-    return this.workspaceRepository.count({
-      where: { activationStatus: Not(WorkspaceActivationStatus.PRE_CREATED) },
-    });
-  }
-
   private async hasServerAdmin(): Promise<boolean> {
     const adminCount = await this.userRepository.count({
       where: { canAccessFullAdminPanel: true },
@@ -563,7 +546,8 @@ export class SignInUpService {
   ): Promise<void> {
     await this.assertSignUpEnabled();
 
-    const workspaceCount = await this.countWorkspacesExcludingPreCreated();
+    const workspaceCount =
+      await this.workspaceManagerService.countWorkspacesExcludingPreCreated();
 
     if (workspaceCount === 0) {
       return;
@@ -751,9 +735,6 @@ export class SignInUpService {
 
     const isWorkEmailFound = isWorkEmail(email);
 
-    let workspaceId: string | undefined;
-    let workspaceCustomApplicationId: string | undefined;
-
     try {
       const { user, workspace, customApplicationUniversalIdentifier } =
         await this.dataSource.transaction(async (entityManager) => {
@@ -766,12 +747,11 @@ export class SignInUpService {
               );
 
           const { workspace, customApplicationUniversalIdentifier } =
-            await this.preCreatedWorkspaceService.createOrClaimPreCreatedWorkspace(
-              { subdomain, displayName, queryRunner },
-            );
-
-          workspaceId = workspace.id;
-          workspaceCustomApplicationId = workspace.workspaceCustomApplicationId;
+            await this.workspaceManagerService.createOrClaimWorkspace({
+              subdomain,
+              displayName,
+              queryRunner,
+            });
 
           const isExistingUser = userData.type === 'existingUser';
           const user = isExistingUser
@@ -824,8 +804,7 @@ export class SignInUpService {
           };
         });
 
-      await this.coreEntityCacheService.invalidate(
-        'workspaceEntity',
+      await this.workspaceManagerService.refreshCachesAndRefillPreCreatedWorkspaces(
         workspace.id,
       );
 
@@ -854,17 +833,8 @@ export class SignInUpService {
         });
       }
 
-      await this.enqueuePreCreatedWorkspacesRefill();
-
       return { user, workspace };
     } catch (error) {
-      if (isDefined(workspaceId)) {
-        await this.fileStorageService.invalidateStorageStock({
-          workspaceId,
-          applicationId: workspaceCustomApplicationId,
-        });
-      }
-
       const isSubdomainConflict =
         error instanceof QueryFailedError &&
         (error as QueryFailedErrorWithCode).code ===
@@ -878,32 +848,6 @@ export class SignInUpService {
       }
 
       throw error;
-    } finally {
-      if (isDefined(workspaceId)) {
-        await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-          'flatApplicationMaps',
-        ]);
-      }
-    }
-  }
-
-  private async enqueuePreCreatedWorkspacesRefill(): Promise<void> {
-    if (this.twentyConfigService.get('PRE_CREATED_WORKSPACE_COUNT') === 0) {
-      return;
-    }
-
-    try {
-      await this.workspaceQueueService.add(
-        RefillPreCreatedWorkspacesJob.name,
-        {},
-        { id: RefillPreCreatedWorkspacesJob.name, isSystemJob: true },
-      );
-    } catch (error) {
-      this.logger.error(
-        'Non-critical: failed to enqueue pre-created workspaces refill',
-        error,
-      );
-      this.exceptionHandlerService.captureExceptions([error as Error]);
     }
   }
 

@@ -41,7 +41,6 @@ import {
   QueryRunner,
   Repository,
 } from 'typeorm';
-import { v4 } from 'uuid';
 
 import { PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -814,31 +813,19 @@ export class WorkspaceService {
   }
 
   async buildPreCreatedWorkspace(): Promise<void> {
-    const workspaceId = v4();
-    const workspaceCustomApplicationId = v4();
-
-    await this.coreDataSource.transaction(async (entityManager) => {
-      await entityManager.save(
-        WorkspaceEntity,
-        this.workspaceRepository.create({
-          id: workspaceId,
+    const { workspace } = await this.coreDataSource.transaction(
+      async (entityManager) =>
+        this.workspaceManagerService.insertWorkspace({
           subdomain: await this.subdomainManagerService.generateSubdomain({}),
-          workspaceCustomApplicationId,
-          inviteHash: v4(),
           activationStatus: WorkspaceActivationStatus.ONGOING_CREATION,
+          queryRunner: entityManager.queryRunner as QueryRunner,
         }),
-      );
+    );
 
-      await this.applicationService.createWorkspaceCustomApplication(
-        { workspaceId, applicationId: workspaceCustomApplicationId },
-        entityManager.queryRunner,
-      );
-    });
-
-    await this.buildWorkspace(workspaceId);
+    await this.buildWorkspace(workspace.id);
 
     await this.setActivationStatusAndInitializeUpgradeState({
-      workspaceId,
+      workspaceId: workspace.id,
       activationStatus: WorkspaceActivationStatus.PRE_CREATED,
     });
   }
