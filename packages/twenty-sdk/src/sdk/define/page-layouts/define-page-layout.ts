@@ -3,7 +3,7 @@ import { createValidationResult } from '@/sdk/define/common/utils/create-validat
 import { type PageLayoutConfig } from '@/sdk/define/page-layouts/page-layout-config';
 import { validatePageLayoutConditionalAvailability } from '@/sdk/define/page-layouts/validate-page-layout-conditional-availability';
 import { validatePageLayoutWidget } from '@/sdk/define/page-layouts/validate-page-layout-widget';
-import { PageLayoutType } from 'twenty-shared/types';
+import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 export const definePageLayout: DefineEntity<PageLayoutConfig> = (config) => {
@@ -26,6 +26,14 @@ export const definePageLayout: DefineEntity<PageLayoutConfig> = (config) => {
     config.type !== PageLayoutType.STANDALONE_PAGE
   ) {
     errors.push('PageLayout width is only supported on STANDALONE_PAGE');
+  }
+
+  const pageLayoutWidths: string[] = Object.values(PageLayoutWidth);
+
+  if (isDefined(config.width) && !pageLayoutWidths.includes(config.width)) {
+    errors.push(
+      `PageLayout width must be one of ${pageLayoutWidths.join(', ')}`,
+    );
   }
 
   for (const tab of config.tabs ?? []) {

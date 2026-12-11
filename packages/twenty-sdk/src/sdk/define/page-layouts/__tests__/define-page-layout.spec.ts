@@ -100,6 +100,19 @@ describe('definePageLayout', () => {
     expect(result.success).toBe(true);
   });
 
+  it('rejects an unknown width', () => {
+    const result = definePageLayout({
+      ...makePageLayoutConfig(),
+      type: 'STANDALONE_PAGE',
+      width: 'FULLL' as 'FULL',
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain(
+      'PageLayout width must be one of NARROW, WIDE, FULL',
+    );
+  });
+
   it('rejects width on other page layout types', () => {
     const result = definePageLayout({
       ...makePageLayoutConfig(),
