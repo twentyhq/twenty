@@ -34,7 +34,6 @@ const CALL: AlloCallCompletedEvent = {
   userEmail: 'John@Acme.com',
 };
 
-// Without a name nobody is created, which leaves only the phone match to test
 const UNNAMED_CALL: AlloCallCompletedEvent = { ...CALL, toName: null };
 
 const INBOUND_CALL: AlloCallCompletedEvent = {

@@ -197,24 +197,34 @@ export const createFakeTwenty = () => {
 
     if (mutationName.startsWith('update')) {
       const { data } = parameters;
-      const existingRecords = isString(parameters.id)
-        ? [collection.get(parameters.id)]
-        : [...collection.values()].filter((record) =>
-            matchesFilter({ record, filter: parameters.filter }),
-          );
 
-      if (!isJsonRecord(data) || !existingRecords.every(isDefined)) {
+      if (!isJsonRecord(data)) {
+        throw new Error(`Cannot ${mutationName} without data`);
+      }
+
+      const updateRecord = (record: FakeRecord): FakeRecord => {
+        const updatedRecord = { ...record, ...data };
+
+        collection.set(record.id, updatedRecord);
+
+        return updatedRecord;
+      };
+
+      if (!isString(parameters.id)) {
+        return [...collection.values()]
+          .filter((record) =>
+            matchesFilter({ record, filter: parameters.filter }),
+          )
+          .map(updateRecord);
+      }
+
+      const existingRecord = collection.get(parameters.id);
+
+      if (!isDefined(existingRecord)) {
         throw new Error(`Cannot ${mutationName} record ${parameters.id}`);
       }
 
-      const updatedRecords = existingRecords.map((record) => ({
-        ...record,
-        ...data,
-      }));
-
-      updatedRecords.forEach((record) => collection.set(record.id, record));
-
-      return isString(parameters.id) ? updatedRecords[0] : updatedRecords;
+      return updateRecord(existingRecord);
     }
 
     const candidates = isArray(parameters.data)
