@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Обзор
+## Обзор {#overview}
 
 Этот же обработчик также может отвечать на HTTP-запросы. Мы добавим два маршрута:
 
@@ -19,7 +19,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
 (например, `http://localhost:2020/s/documents/generate`). В Twenty Cloud `RestApiClient`
 разрешает путь через домен функций рабочего пространства.
 
-## Маршрут POST — генерировать по запросу
+## Маршрут POST — генерировать по запросу {#post-route-—-generate-on-demand}
 
 Это повторно использует `generateDocumentHandler`, так что нет логики повторять — просто тонкий
 адаптер, который читает тело запроса.
@@ -63,7 +63,7 @@ export default defineLogicFunction({
 должен представить действительный токен — передний компонент в следующей главе передает токен доступа пользователя
 .
 
-## GET маршрут — отображается как веб-страница
+## GET маршрут — отображается как веб-страница {#get-route-—-render-as-a-web-page}
 
 Чтобы вернуть HTML вместо JSON, оберните тело в `Response` с заголовком
 `Content-Type`. Этот маршрут является публичным (`isAuthRequired: false`), так что сгенерированный
@@ -133,7 +133,7 @@ export default defineLogicFunction({
 — так же, как и PDF и превью для приложений.
 [См. помощник](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/utils/render-document.ts).
 
-## Попробовать
+## Попробовать {#try-it}
 
 Имея шаблон и Person в рабочем пространстве, вызовите маршрут (получите токен в
 **Настройки → Разработчики → API**):

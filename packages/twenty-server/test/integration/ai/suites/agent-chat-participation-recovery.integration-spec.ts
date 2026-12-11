@@ -35,7 +35,7 @@ describe('Chat message participation with real storage', () => {
   });
 
   it.each([true, false])(
-    'rolls back the Ada selection and turn when storing the message fails with inbox enabled %s',
+    'rolls back the Marcel selection and turn when storing the message fails with inbox enabled %s',
     async (isInboxEnabled) => {
       configureChatParticipationModels();
       await context.featureFlagService.upsertWorkspaceFeatureFlag({
@@ -84,7 +84,7 @@ describe('Chat message participation with real storage', () => {
     },
   );
 
-  it('keeps Ada participation unchanged when a legacy chat send fails preflight', async () => {
+  it('keeps Marcel participation unchanged when a legacy chat send fails preflight', async () => {
     const threadId = await context.createThread(false);
 
     await context.featureFlagService.upsertWorkspaceFeatureFlag({
@@ -115,7 +115,7 @@ describe('Chat message participation with real storage', () => {
     ).toBe(false);
   });
 
-  it('keeps the accepted message and Ada selection when initial recipient delivery fails', async () => {
+  it('keeps the accepted message and Marcel selection when initial recipient delivery fails', async () => {
     const threadId = await context.createThread();
     const messageId = randomUUID();
     const response = await runWithRejectedChatWrite({
@@ -211,7 +211,7 @@ describe('Chat message participation with real storage', () => {
     );
   });
 
-  it("restarts Ada's failed reply when a stored first message is sent again", async () => {
+  it("restarts Marcel's failed reply when a stored first message is sent again", async () => {
     configureChatParticipationModels();
     const threadId = context.registerThread();
     const messageId = randomUUID();

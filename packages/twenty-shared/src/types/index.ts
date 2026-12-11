@@ -37,8 +37,6 @@ export type {
   CommandMenuCurrentView,
   CommandMenuContextApi,
 } from './CommandMenuContextApi';
-export type { CommandMenuCoreObjectName } from './CommandMenuCoreObjectName';
-export { COMMAND_MENU_CORE_OBJECT_NAMES } from './CommandMenuCoreObjectName';
 export { CommandMenuItemAvailabilityType } from './CommandMenuItemAvailabilityType';
 export { CommandMenuItemViewType } from './CommandMenuItemViewType';
 export type { ActorMetadata } from './composite-types/actor.composite-type';
@@ -82,6 +80,7 @@ export type { ConnectedAccountEmailFields } from './ConnectedAccountEmailFields'
 export { ConnectedAccountProvider } from './ConnectedAccountProvider';
 export { ContextStorePageType } from './ContextStorePageType';
 export { CrudOperationType } from './CrudOperationType';
+export { DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS } from './DeprecatedCommandMenuCoreObjectNameAlias';
 export type { EmailAttachment } from './EmailAttachment';
 export type { EmailConnectionParameters } from './EmailConnectionParameters';
 export { EmailOperation } from './EmailOperation';
@@ -110,6 +109,7 @@ export type { ExtractPropertiesThatEndsWithId } from './ExtractPropertiesThatEnd
 export type { ExtractPropertiesThatEndsWithIds } from './ExtractPropertiesThatEndsWithIds';
 export type { ExtractSerializedRelationProperties } from './ExtractSerializedRelationProperties';
 export { FeatureFlagKey } from './FeatureFlagKey';
+export { FieldDisplayMode } from './FieldDisplayMode';
 export type {
   FieldMetadataDefaultValueFunctionNames,
   FieldMetadataDefaultValueUuidFunction,
@@ -286,6 +286,7 @@ export type { PageLayoutWidgetUniversalConfiguration } from './page-layout/PageL
 export { PageLayoutWidgetVerticalListHeightBehavior } from './page-layout/PageLayoutWidgetVerticalListHeightBehavior';
 export type { RatioAggregateConfig } from './page-layout/RatioAggregateConfig';
 export { WidgetType } from './page-layout/WidgetType';
+export type { PageLayoutFilterType } from './PageLayoutFilterType';
 export type { PartialFieldMetadataItem } from './PartialFieldMetadataItem';
 export type { PartialFieldMetadataItemOption } from './PartialFieldMetadataOption';
 export type { QueryCursorDirection } from './QueryCursorDirection';

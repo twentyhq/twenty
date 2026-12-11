@@ -6,7 +6,15 @@ import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-rec
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
-export const useRecordIndexTableQuery = (objectNameSingular: string) => {
+type UseRecordIndexTableQueryArgs = {
+  objectNameSingular: string;
+  additionalFieldMetadataIds?: string[];
+};
+
+export const useRecordIndexTableQuery = ({
+  objectNameSingular,
+  additionalFieldMetadataIds = [],
+}: UseRecordIndexTableQueryArgs) => {
   const params = useFindManyRecordIndexTableParams(objectNameSingular);
 
   const { objectMetadataItem } = useObjectMetadataItem({
@@ -26,6 +34,7 @@ export const useRecordIndexTableQuery = (objectNameSingular: string) => {
     additionalFieldMetadataIds: [
       recordIndexGroupFieldMetadataItem?.id,
       recordIndexListPinnedFieldMetadataId,
+      ...additionalFieldMetadataIds,
     ],
   });
 

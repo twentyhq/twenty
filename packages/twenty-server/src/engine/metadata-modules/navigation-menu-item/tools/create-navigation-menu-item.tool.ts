@@ -1,14 +1,12 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import {
   BUILT_IN_SECTION_KEYS,
-  FeatureFlagKey,
   NavigationMenuItemType,
   NATIVE_PAGE_KEYS,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -220,14 +218,13 @@ export class CreateNavigationMenuItemTool extends BaseTool<
 
   constructor(
     private readonly navigationMenuItemService: NavigationMenuItemService,
-    private readonly featureFlagService: FeatureFlagService,
   ) {
     super();
   }
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId },
+    context: { workspaceId, userWorkspaceId, authContext },
   }: ToolExecuteArgs<
     typeof createNavigationMenuItemInputSchema
   >): Promise<ToolOutput> {
@@ -236,21 +233,6 @@ export class CreateNavigationMenuItemTool extends BaseTool<
         input.type === NavigationMenuItemType.TAB ||
         input.type === NavigationMenuItemType.SECTION
       ) {
-        const isCustomizableSidebarEnabled =
-          await this.featureFlagService.isFeatureEnabled(
-            FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-            workspaceId,
-          );
-
-        if (!isCustomizableSidebarEnabled) {
-          return {
-            success: false,
-            message:
-              'Tabs and sections need the customizable sidebar to be enabled for this workspace.',
-            error: 'customizable_sidebar_disabled',
-          };
-        }
-
         if (input.scope !== 'workspace') {
           return {
             success: false,
@@ -299,6 +281,7 @@ export class CreateNavigationMenuItemTool extends BaseTool<
         input: toServiceInput(input, userWorkspaceId),
         workspaceId,
         authUserWorkspaceId: userWorkspaceId,
+        authContext,
       });
 
       return {

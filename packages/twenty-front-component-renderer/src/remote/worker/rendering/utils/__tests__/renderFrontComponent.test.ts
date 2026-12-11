@@ -3,9 +3,9 @@ import { type FrontComponentExecutionContext } from 'twenty-sdk/front-component'
 
 import { FRONT_COMPONENT_CONTEXT_KEY } from 'twenty-sdk/front-component-renderer';
 
-import { getFrontComponentExecutionContext } from '@/remote/worker/environment/utils/getFrontComponentExecutionContext';
-import { setFrontComponentExecutionContext } from '@/remote/worker/environment/utils/setFrontComponentExecutionContext';
-import { loadFrontComponentModule } from '@/remote/worker/module-loading/utils/loadFrontComponentModule';
+import { getFrontComponentExecutionContext } from '@/remote/environment/utils/getFrontComponentExecutionContext';
+import { setFrontComponentExecutionContext } from '@/remote/environment/utils/setFrontComponentExecutionContext';
+import { loadFrontComponentModule } from '@/remote/module-loading/utils/loadFrontComponentModule';
 import { attachRemoteRenderRootToWorkerDocument } from '@/remote/worker/rendering/utils/attachRemoteRenderRootToWorkerDocument';
 import { waitForScheduledReactCommit } from '@/remote/worker/rendering/utils/waitForScheduledReactCommit';
 import { renderFrontComponent } from '../renderFrontComponent';
@@ -20,7 +20,7 @@ jest.mock(
   }),
 );
 
-jest.mock('@/remote/worker/fetch-proxy/utils/installHostFetchProxy', () => ({
+jest.mock('@/remote/fetch-proxy/utils/installHostFetchProxy', () => ({
   installHostFetchProxy: jest.fn(),
 }));
 
@@ -31,12 +31,9 @@ jest.mock(
   }),
 );
 
-jest.mock(
-  '@/remote/worker/module-loading/utils/loadFrontComponentModule',
-  () => ({
-    loadFrontComponentModule: jest.fn(),
-  }),
-);
+jest.mock('@/remote/module-loading/utils/loadFrontComponentModule', () => ({
+  loadFrontComponentModule: jest.fn(),
+}));
 
 const createConnection = (): RemoteConnection => ({
   mutate: jest.fn(),

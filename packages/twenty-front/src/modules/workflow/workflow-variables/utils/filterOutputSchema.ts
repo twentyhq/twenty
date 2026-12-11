@@ -108,7 +108,7 @@ const filterBaseOutputSchema = ({
       continue;
     }
 
-    if (field.isLeaf === true) {
+    if (field.isLeaf) {
       if (isFieldTypeCompatibleWithRecordId(field.type)) {
         filteredSchema[key] = field;
         hasValidFields = true;
@@ -211,7 +211,7 @@ function filterNonRecordOutputSchemaFieldsByType({
 
       if (
         'isLeaf' in field &&
-        field.isLeaf === false &&
+        !field.isLeaf &&
         'value' in field &&
         isObject(field.value)
       ) {

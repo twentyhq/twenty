@@ -5,7 +5,7 @@ description: Twenty'ye katkıda bulunmak için kod kuralları ve en iyi uygulama
 
 ## React
 
-### Yalnızca fonksiyonel bileşenler
+### Yalnızca fonksiyonel bileşenler {#functional-components-only}
 
 Her zaman named export'larla TSX fonksiyonel bileşenlerini kullanın.
 
@@ -22,7 +22,7 @@ export function MyComponent() {
 };
 ```
 
-### Özellikler
+### Özellikler {#props}
 
 `{ComponentName}Props` adında bir type oluşturun. Destructuring kullanın. `React.FC` kullanmayın.
 
@@ -34,7 +34,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-### Tek değişken için prop spread kullanmayın
+### Tek değişken için prop spread kullanmayın {#no-single-variable-prop-spreading}
 
 ```tsx
 // ❌ Bad
@@ -44,9 +44,9 @@ const MyComponent = (props: MyComponentProps) => <Other {...props} />;
 const MyComponent = ({ prop1, prop2 }: MyComponentProps) => <Other {...{ prop1, prop2 }} />;
 ```
 
-## Durum Yönetimi
+## Durum Yönetimi {#state-management}
 
-### Global durum için Jotai atomları
+### Global durum için Jotai atomları {#jotai-atoms-for-global-state}
 
 ```tsx
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
@@ -62,7 +62,7 @@ export const myAtomState = createAtomState<string>({
 * Durum için `useRef` kullanmayın — `useState` veya atomları kullanın
 * Listeler için atom ailelerini ve seçicileri kullanın
 
-### Gereksiz yeniden render'ları önleyin
+### Gereksiz yeniden render'ları önleyin {#avoid-unnecessary-re-renders}
 
 * `useEffect` ve veri çekmeyi kardeş sidecar bileşenlere ayırın
 * `useEffect` yerine olay işleyicilerini (`handleClick`, `handleChange`) tercih edin
@@ -109,7 +109,7 @@ const value = process.env.MY_VALUE ?? 'default';
 onClick?.();
 ```
 
-## İsimlendirme
+## İsimlendirme {#naming}
 
 * **Değişkenler**: camelCase, açıklayıcı (`email` değil `value`, `fieldMetadata` değil `fm`)
 * **Sabitler**: SCREAMING_SNAKE_CASE
@@ -119,7 +119,7 @@ onClick?.();
 * **Bileşen prop'ları**: önek olarak bileşen adını kullanın (`ButtonProps`)
 * **Styled bileşenler**: `Styled` öneğini kullanın (`StyledTitle`)
 
-## Stil
+## Stil {#styling}
 
 [Linaria](https://github.com/callstack/linaria) ile stillendirilmiş bileşenleri kullanın. Tema değerlerini kullanın — kodda sabit tanımlanmış `px`, `rem` veya renklerden kaçının.
 
@@ -139,7 +139,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## İçe Aktarımlar
+## İçe Aktarımlar {#imports}
 
 Göreli yollar yerine alias kullanın:
 
@@ -152,7 +152,7 @@ import { Foo } from '~/testing/decorators/Foo';
 import { Bar } from '@/modules/bar/components/Bar';
 ```
 
-## Klasör Yapısı
+## Klasör Yapısı {#folder-structure}
 
 ```
 front

@@ -12,7 +12,7 @@ import { ObjectFilterDropdownComponentInstanceContext } from '@/object-record/ob
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { styled } from '@linaria/react';
-import { useContext } from 'react';
+import { type ReactElement, useContext } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div`
@@ -22,16 +22,18 @@ const StyledContainer = styled.div`
   justify-content: space-between;
 `;
 
-type AdvancedFilterSidePanelRecordFilterColumnProps = {
+export type AdvancedFilterSidePanelRecordFilterColumnProps = {
   recordFilterGroup: RecordFilterGroup;
   recordFilter: RecordFilter;
   recordFilterIndex: number;
+  children?: ReactElement;
 };
 
 export const AdvancedFilterSidePanelRecordFilterColumn = ({
   recordFilterGroup,
   recordFilter,
   recordFilterIndex,
+  children,
 }: AdvancedFilterSidePanelRecordFilterColumnProps) => {
   const { readonly } = useContext(AdvancedFilterContext);
 
@@ -64,12 +66,16 @@ export const AdvancedFilterSidePanelRecordFilterColumn = ({
             recordFilterId={recordFilter.id}
           />
         )}
-        <AdvancedFilterSidePanelRecordFilterOperandSelect
-          recordFilterId={recordFilter.id}
-        />
-        <AdvancedFilterSidePanelValueFormInput
-          recordFilterId={recordFilter.id}
-        />
+        {children ?? (
+          <>
+            <AdvancedFilterSidePanelRecordFilterOperandSelect
+              recordFilterId={recordFilter.id}
+            />
+            <AdvancedFilterSidePanelValueFormInput
+              recordFilterId={recordFilter.id}
+            />
+          </>
+        )}
       </AdvancedFilterSidePanelColumn>
     </ObjectFilterDropdownComponentInstanceContext.Provider>
   );

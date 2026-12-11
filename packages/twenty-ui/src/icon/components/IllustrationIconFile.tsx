@@ -14,7 +14,7 @@ export const IllustrationIconFile = (props: IllustrationIconFileProps) => {
         height={size}
         width={size}
         fill={theme.accent.accent3}
-        color={theme.accent.accent8}
+        color={theme.accent.accent11}
       />
     </IllustrationIconWrapper>
   );

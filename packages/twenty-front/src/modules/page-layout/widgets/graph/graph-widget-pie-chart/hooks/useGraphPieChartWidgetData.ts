@@ -1,3 +1,5 @@
+import { useDashboardChartConfiguration } from '@/page-layout/dashboard-filters/hooks/useDashboardChartConfiguration';
+import { useDashboardChartFilterInput } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterInput';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type PieChartDataItemWithColor } from '@/page-layout/widgets/graph/graph-widget-pie-chart/types/PieChartDataItem';
@@ -9,7 +11,6 @@ import { extractPieChartDataConfiguration } from '@/page-layout/widgets/graph/ut
 import { parseGraphColor } from '@/page-layout/widgets/graph/utils/parseGraphColor';
 import { useQuery } from '@apollo/client/react';
 import { isString } from '@sniptt/guards';
-import { useMemo } from 'react';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -19,6 +20,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 type UseGraphPieChartWidgetDataProps = {
+  widgetId: string;
   objectMetadataItemId: string;
   configuration: PieChartConfiguration;
 };
@@ -33,10 +35,12 @@ type UseGraphPieChartWidgetDataResult = {
   formattedToRawLookup: Map<string, RawDimensionValue>;
   colorMode: GraphColorMode;
   showDataLabels: boolean;
+  showCategoryLabels: boolean;
   showCenterMetric: boolean;
 };
 
 export const useGraphPieChartWidgetData = ({
+  widgetId,
   objectMetadataItemId,
   configuration,
 }: UseGraphPieChartWidgetDataProps): UseGraphPieChartWidgetDataResult => {
@@ -44,9 +48,16 @@ export const useGraphPieChartWidgetData = ({
     objectId: objectMetadataItemId,
   });
 
-  const dataConfiguration = useMemo(
-    () => extractPieChartDataConfiguration(configuration),
-    [configuration],
+  const dashboardChartFilterInput = useDashboardChartFilterInput(widgetId);
+
+  const dashboardChartConfiguration = useDashboardChartConfiguration({
+    widgetId,
+    fieldMetadataItems: objectMetadataItem.fields,
+    configuration,
+  });
+
+  const dataConfiguration = extractPieChartDataConfiguration(
+    dashboardChartConfiguration,
   );
 
   const {
@@ -57,6 +68,7 @@ export const useGraphPieChartWidgetData = ({
     variables: {
       input: {
         objectMetadataId: objectMetadataItemId,
+        ...dashboardChartFilterInput,
         configuration: dataConfiguration,
       },
     },
@@ -107,6 +119,7 @@ export const useGraphPieChartWidgetData = ({
     data: chartData ?? [],
     showLegend: configuration.displayLegend ?? true,
     showDataLabels: configuration.displayDataLabel ?? false,
+    showCategoryLabels: configuration.displayCategoryLabel ?? false,
     showCenterMetric: configuration.showCenterMetric ?? true,
     hasTooManyGroups: queryData?.pieChartData?.hasTooManyGroups ?? false,
     colorMode,

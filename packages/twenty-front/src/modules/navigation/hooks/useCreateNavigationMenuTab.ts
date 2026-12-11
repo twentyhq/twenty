@@ -2,12 +2,13 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { NavigationMenuItemType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { NAVIGATION_MENU_TAB_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/NavigationMenuTabIconDefault';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
+import { navigationMenuTabIdToPickIconState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToPickIconState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
-import { getNavigationMenuContainersInDisplayOrder } from '@/navigation-menu-item/common/utils/getNavigationMenuContainersInDisplayOrder';
 import { useNavigationMenuItemEditController } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemEditController';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { getAvailableLabel } from '~/utils/getAvailableLabel';
@@ -22,18 +23,21 @@ export const useCreateNavigationMenuTab = () => {
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
   );
+  const setNavigationMenuTabIdToPickIcon = useSetAtomState(
+    navigationMenuTabIdToPickIconState,
+  );
 
   const createNavigationMenuTab = () => {
     const tabId = createItem({
       type: NavigationMenuItemType.TAB,
       name: getAvailableLabel({
         label: t`New tab`,
-        takenLabels: getNavigationMenuContainersInDisplayOrder({
-          navigationMenuItems:
-            store.get(navigationMenuItemsDraftState.atom) ?? [],
-          type: NavigationMenuItemType.TAB,
-          containerId: null,
-        })
+        takenLabels: (store.get(navigationMenuItemsDraftState.atom) ?? [])
+          .filter(
+            (item) =>
+              item.type === NavigationMenuItemType.TAB &&
+              !isDefined(item.parentId),
+          )
           .map((tab) => tab.name)
           .filter(isNonEmptyString),
       }),
@@ -41,6 +45,7 @@ export const useCreateNavigationMenuTab = () => {
     });
     setCurrentNavigationMenuTabId(tabId);
     setNavigationMenuItemIdToRename(tabId);
+    setNavigationMenuTabIdToPickIcon(tabId);
   };
 
   return { createNavigationMenuTab };

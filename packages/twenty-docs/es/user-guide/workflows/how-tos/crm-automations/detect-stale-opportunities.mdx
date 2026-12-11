@@ -5,7 +5,7 @@ description: Notifica automáticamente a los gerentes cuando las oportunidades n
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Problema
+## Problema {#the-problem}
 
 Las oportunidades sin actualizaciones provocan:
 
@@ -13,24 +13,24 @@ Las oportunidades sin actualizaciones provocan:
 * Pronósticos poco fiables
 * Pérdida de ingresos
 
-## La solución
+## La solución {#the-solution}
 
 Crea un flujo de trabajo programado que encuentre oportunidades estancadas y envíe correos electrónicos a sus gerentes.
 
-## Configuración paso a paso
+## Configuración paso a paso {#step-by-step-setup}
 
-### Paso 1: Crear el flujo de trabajo
+### Paso 1: Crear el flujo de trabajo {#step-1-create-the-workflow}
 
 1. Ve a **Configuración → Flujos de trabajo**
 2. Haz clic en **+ Nuevo flujo de trabajo**
 3. Asígnale el nombre "Alerta de oportunidades estancadas"
 
-### Paso 2: Configurar el disparador
+### Paso 2: Configurar el disparador {#step-2-configure-the-trigger}
 
 1. Selecciona **On a Schedule**
 2. Configúralo para ejecutarse diariamente (p. ej., todos los días a las 8 a. m.)
 
-### Paso 3: Buscar oportunidades estancadas
+### Paso 3: Buscar oportunidades estancadas {#step-3-search-for-stale-opportunities}
 
 1. Añade la acción **Search Records**
 2. Configurar:
@@ -42,13 +42,13 @@ Crea un flujo de trabajo programado que encuentre oportunidades estancadas y env
 | **Filtro** | Stage no es "Closed Won" Y no es "Closed Lost" |
 | **Límite** | 100                                            |
 
-### Paso 4: Comprobar si se encontró algo
+### Paso 4: Comprobar si se encontró algo {#step-4-check-if-any-found}
 
 1. Añade la acción **Filter**
 2. Condición: `{{searchRecords.length}}` es mayor que 0
 3. Si no hay oportunidades estancadas, el flujo de trabajo se detiene aquí
 
-### Paso 5: Formatear la alerta (acción de código)
+### Paso 5: Formatear la alerta (acción de código) {#step-5-format-the-alert-code-action}
 
 Añade una acción **Code** para formatear el correo electrónico:
 
@@ -88,7 +88,7 @@ export const main = async (params) => {
 };
 ```
 
-### Paso 6: Enviar correo de alerta
+### Paso 6: Enviar correo de alerta {#step-6-send-alert-email}
 
 Añade la acción **Send Email**:
 
@@ -98,15 +98,15 @@ Añade la acción **Send Email**:
 | **Asunto** | `🚨 {{code.totalCount}} oportunidades estancadas requieren atención` |
 | **Cuerpo** | `{{code.summary}}`                                                   |
 
-### Paso 7: Probar y activar
+### Paso 7: Probar y activar {#step-7-test-and-activate}
 
 1. Haz clic en **Test** para ejecutar el flujo de trabajo
 2. Verifica que el correo electrónico contenga los datos correctos
 3. Actívalo cuando esté listo
 
-## Opciones de personalización
+## Opciones de personalización {#customization-options}
 
-### Cambiar el umbral de estancamiento
+### Cambiar el umbral de estancamiento {#change-staleness-threshold}
 
 Modifica el filtro de Search Records para cambiar de 7 días a tu periodo preferido:
 
@@ -114,11 +114,11 @@ Modifica el filtro de Search Records para cambiar de 7 días a tu periodo prefer
 * 14 días para acuerdos empresariales
 * 30 días para ciclos de ventas largos
 
-### Alertar a los representantes individuales
+### Alertar a los representantes individuales {#alert-individual-reps}
 
 En lugar de un solo correo para el gerente, usa **Iterator** para enviar correos personalizados a cada representante sobre sus propios acuerdos estancados.
 
-### Agregar escalamiento
+### Agregar escalamiento {#add-escalation}
 
 Crea varios flujos de trabajo con severidad creciente:
 
@@ -126,11 +126,11 @@ Crea varios flujos de trabajo con severidad creciente:
 2. Día 14: Correo al representante + gerente
 3. Día 21: Crear una tarea para que el gerente intervenga
 
-### Incluir en Slack
+### Incluir en Slack {#include-in-slack}
 
 Usa **HTTP Request** para publicar en un webhook de Slack en lugar del correo electrónico o además de este.
 
-## Relacionado
+## Relacionado {#related}
 
 * [Acciones de flujos de trabajo](/es/user-guide/workflows/capabilities/workflow-actions)
 * [Enviar correos electrónicos desde flujos de trabajo](/es/user-guide/workflows/capabilities/send-emails-from-workflows)

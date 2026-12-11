@@ -67,5 +67,6 @@ export type ActorMetadata = {
     applicationId?: string;
     agentId?: string;
     workflowId?: string;
+    apiKeyId?: string;
   };
 };

@@ -1,0 +1,113 @@
+@use '../../../../styles/abstracts/mixins' as *;
+
+.legend {
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--t-spacing-3);
+  justify-content: center;
+  overflow: hidden;
+  padding-top: var(--t-spacing-3);
+  width: 100%;
+
+  &[data-paginated] {
+    justify-content: flex-start;
+  }
+}
+
+.wrapper {
+  width: 100%;
+}
+
+.pagination {
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  gap: var(--t-spacing-0_5);
+}
+
+.pageIndicator {
+  color: var(--t-font-color-light);
+  font-size: var(--t-font-size-xs);
+}
+
+.clip {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.items {
+  display: flex;
+  flex: 1;
+  flex-wrap: nowrap;
+  gap: var(--t-spacing-3);
+  justify-content: center;
+  min-width: 0;
+
+  &[data-paginated] {
+    justify-content: flex-start;
+  }
+
+  &[data-leaving] {
+    inset: 0;
+    position: absolute;
+  }
+}
+
+.item {
+  @include focus-ring;
+
+  align-items: center;
+  appearance: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: default;
+  display: flex;
+  flex-shrink: 1;
+  font: inherit;
+  font-size: var(--t-font-size-xs);
+  font-weight: var(--t-font-weight-regular);
+  gap: var(--t-spacing-1);
+  min-width: 0;
+  padding: 0;
+  text-align: inherit;
+
+  &[data-interactive] {
+    cursor: pointer;
+  }
+
+  &[data-paginated] {
+    flex-shrink: 0;
+  }
+}
+
+.dot {
+  display: flex;
+
+  &[data-hidden] {
+    opacity: 0.2;
+  }
+}
+
+.label {
+  color: var(--t-font-color-secondary);
+  overflow: hidden;
+  width: auto;
+
+  &[data-paginated] {
+    width: 80px;
+  }
+
+  &[data-hidden] {
+    opacity: 0.2;
+    text-decoration: line-through;
+  }
+
+  &:hover {
+    opacity: 1;
+  }
+}

@@ -57,7 +57,7 @@ describe('MCP static tool input validation (integration)', () => {
   it('should refuse delete_role with a role id that is not a UUID', async () => {
     const output = await executeToolThroughMcp({
       toolName: 'delete_role',
-      toolArguments: { roleId: 'not-a-uuid' },
+      toolArguments: { id: 'not-a-uuid' },
     });
 
     expect(output).toMatchSnapshot();

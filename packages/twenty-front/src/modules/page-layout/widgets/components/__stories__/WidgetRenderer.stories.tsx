@@ -4,7 +4,9 @@ import { type MockedResponse } from '@apollo/client/testing';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, fn, waitFor, within } from 'storybook/test';
+import { IconCalendarEvent } from 'twenty-ui/icon';
 import { CatalogDecorator, type CatalogStory } from 'twenty-ui/testing';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
@@ -13,8 +15,14 @@ import { recordStoreFamilyState } from '@/object-record/record-store/states/reco
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { PageLayoutContentProvider } from '@/page-layout/contexts/PageLayoutContentContext';
 import { PageLayoutWidgetViewportContext } from '@/page-layout/contexts/PageLayoutWidgetViewportContext';
+import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
+import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
+import {
+  SidePanelPages,
+  StandardObjectNameSingular,
+} from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
@@ -45,6 +53,7 @@ import {
   FieldDisplayMode,
   FindOneFrontComponentDocument,
   GraphOrderBy,
+  PageLayoutFilterType,
   PageLayoutTabLayoutMode,
   PageLayoutType,
   PageLayoutWidgetVerticalListHeightBehavior,
@@ -148,6 +157,7 @@ const createPageLayoutWithWidget = (
   type: pageLayoutType,
   isSystemSideEffect: false,
   isFirstTabPinned: true,
+  isFullWidth: true,
   objectMetadataId: companyObjectMetadataItem.id,
   universalIdentifier: '20202020-0000-0000-0000-000000000001',
   tabs: [
@@ -310,6 +320,7 @@ const renderWidgetOnPage = ({
   isInEditMode = false,
   fillsViewport = false,
   layoutMode = PageLayoutTabLayoutMode.VERTICAL_LIST,
+  filters,
 }: {
   widget: PageLayoutWidget;
   pageLayoutType: PageLayoutType;
@@ -317,9 +328,13 @@ const renderWidgetOnPage = ({
   isInEditMode?: boolean;
   fillsViewport?: boolean;
   layoutMode?: PageLayoutTabLayoutMode;
+  filters?: PageLayout['filters'];
 }): Story['render'] => {
   return () => {
-    const pageLayoutData = createPageLayoutWithWidget(widget, pageLayoutType);
+    const pageLayoutData = {
+      ...createPageLayoutWithWidget(widget, pageLayoutType),
+      filters,
+    };
 
     setTestObjectMetadataItemsInMetadataStore(
       jotaiStore,
@@ -606,6 +621,73 @@ export const StandaloneChart: Story = {
 
     expect(getComputedStyle(card).borderWidth).toBe('0px');
     expect(getComputedStyle(card).borderRadius).toBe('0px');
+  },
+};
+
+export const HighlightedByDashboardDateFilter: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      dashboardFilterEditingIdComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+      }),
+      'reporting-period',
+    );
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+    jotaiStore.set(sidePanelNavigationStackState.atom, [
+      {
+        page: SidePanelPages.DashboardFilterSettings,
+        pageTitle: 'Reporting period',
+        pageIcon: IconCalendarEvent,
+        pageId: 'dashboard-filter-settings',
+        pageLayoutSidePanelTarget: {
+          pageLayoutId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+          targetRecordIdentifier: {
+            id: 'dashboard-record',
+            targetObjectNameSingular: 'dashboard',
+          },
+        },
+      },
+    ]);
+
+    return () => {
+      jotaiStore.set(isSidePanelOpenedState.atom, false);
+      jotaiStore.set(sidePanelNavigationStackState.atom, []);
+    };
+  },
+  render: renderWidgetOnPage({
+    widget: NUMBER_CHART_WIDGET,
+    pageLayoutType: PageLayoutType.DASHBOARD,
+    presentation: 'solo',
+    isInEditMode: true,
+    filters: [
+      {
+        id: 'reporting-period',
+        type: PageLayoutFilterType.DATE,
+        label: 'Reporting period',
+        position: 0,
+        bindings: [
+          {
+            id: 'reporting-period-binding',
+            pageLayoutWidgetId: WIDGET_ID_NUMBER_CHART,
+            fieldMetadataId: createdAtField.id,
+          },
+        ],
+      },
+    ],
+  }),
+  play: async ({ canvasElement }) => {
+    const card = await within(canvasElement).findByTestId(
+      WIDGET_ID_NUMBER_CHART,
+    );
+    const accentProbe = canvasElement.ownerDocument.createElement('span');
+    accentProbe.style.color = themeCssVariables.accent.accent9;
+    canvasElement.append(accentProbe);
+
+    await waitFor(() =>
+      expect(getComputedStyle(card).borderTopColor).toBe(
+        getComputedStyle(accentProbe).color,
+      ),
+    );
   },
 };
 
@@ -1534,6 +1616,36 @@ export const WithOneToManyRelationFieldWidget: Story = {
   },
 };
 
+const ONE_TO_MANY_RELATION_FIELD_WIDGET: PageLayoutWidget = {
+  isSystemSideEffect: false,
+  universalIdentifier: 'universal-identifier-mock',
+  __typename: 'PageLayoutWidget',
+  applicationId: '',
+  isActive: true,
+  id: WIDGET_ID_ONE_TO_MANY_RELATION,
+  pageLayoutTabId: TAB_ID_OVERVIEW,
+  type: WidgetType.FIELD,
+  title: 'People',
+  objectMetadataId: companyObjectMetadataItem.id,
+  position: {
+    layoutMode: PageLayoutTabLayoutMode.GRID,
+    __typename: 'PageLayoutWidgetGridPosition',
+    row: 0,
+    column: 0,
+    rowSpan: 1,
+    columnSpan: 2,
+  },
+  configuration: {
+    __typename: 'FieldConfiguration',
+    configurationType: WidgetConfigurationType.FIELD,
+    fieldMetadataId: companyPeopleField.id,
+    fieldDisplayMode: FieldDisplayMode.FIELD,
+  },
+  createdAt: '2024-01-01T00:00:00Z',
+  updatedAt: '2024-01-01T00:00:00Z',
+  deletedAt: null,
+};
+
 export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
   parameters: {
     docs: {
@@ -1543,37 +1655,8 @@ export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
       },
     },
   },
-  render: () => {
-    const widget: PageLayoutWidget = {
-      isSystemSideEffect: false,
-      universalIdentifier: 'universal-identifier-mock',
-      __typename: 'PageLayoutWidget',
-      applicationId: '',
-      isActive: true,
-      id: WIDGET_ID_ONE_TO_MANY_RELATION,
-      pageLayoutTabId: TAB_ID_OVERVIEW,
-      type: WidgetType.FIELD,
-      title: 'People',
-      objectMetadataId: companyObjectMetadataItem.id,
-      position: {
-        layoutMode: PageLayoutTabLayoutMode.GRID,
-        __typename: 'PageLayoutWidgetGridPosition',
-        row: 0,
-        column: 0,
-        rowSpan: 1,
-        columnSpan: 2,
-      },
-      configuration: {
-        __typename: 'FieldConfiguration',
-        configurationType: WidgetConfigurationType.FIELD,
-        fieldMetadataId: companyPeopleField.id,
-        fieldDisplayMode: FieldDisplayMode.FIELD,
-      },
-      createdAt: '2024-01-01T00:00:00Z',
-      updatedAt: '2024-01-01T00:00:00Z',
-      deletedAt: null,
-    };
-
+  args: { widget: ONE_TO_MANY_RELATION_FIELD_WIDGET },
+  render: ({ widget }) => {
     setTestObjectMetadataItemsInMetadataStore(
       jotaiStore,
       getTestEnrichedObjectMetadataItemsMock(),
@@ -1682,6 +1765,30 @@ export const OneToManyRelationFieldWidgetWithSeeAllButton: Story = {
     const href = seeAllLink.getAttribute('href');
     expect(href).toContain('/objects/people');
     expect(href).toContain('filter');
+  },
+};
+
+export const UnavailableRelationTableView: Story = {
+  args: {
+    widget: {
+      ...ONE_TO_MANY_RELATION_FIELD_WIDGET,
+      configuration: {
+        __typename: 'FieldConfiguration',
+        configurationType: WidgetConfigurationType.FIELD,
+        fieldMetadataId: companyPeopleField.id,
+        fieldDisplayMode: FieldDisplayMode.TABLE,
+        viewId: 'unavailable-view-id',
+      },
+    },
+  },
+  render: OneToManyRelationFieldWidgetWithSeeAllButton.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('View unavailable')).toBeVisible();
+    expect(
+      canvas.queryByRole('button', { name: 'Edit relation' }),
+    ).not.toBeInTheDocument();
   },
 };
 
@@ -2077,6 +2184,7 @@ export const Catalog: CatalogStory<Story, typeof WidgetRenderer> = {
       type: pageLayoutType,
       isSystemSideEffect: false,
       isFirstTabPinned: true,
+      isFullWidth: true,
       objectMetadataId: companyObjectMetadataItem.id,
       universalIdentifier: '20202020-0000-0000-0000-000000000001',
       tabs:

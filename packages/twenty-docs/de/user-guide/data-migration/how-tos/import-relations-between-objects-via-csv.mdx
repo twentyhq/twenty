@@ -3,13 +3,13 @@ title: Beziehungen zwischen Objekten per CSV importieren
 description: Vollständige Schritt-für-Schritt-Anleitung zum Verknüpfen von Datensätzen während des CSV-Imports.
 ---
 
-## Übersicht
+## Übersicht {#overview}
 
 Diese Anleitung führt Sie durch den Import von Beziehungen zwischen Objekten – zum Beispiel das Verknüpfen von Personen mit Unternehmen oder von Opportunities mit Personen.
 
 <Note>**Was kann importiert werden:** Nur Eins-zu-Viele-Beziehungen, die auf einen einzelnen Objekttyp verweisen. Beziehungen, die auf mehrere Objekttypen verweisen (z. B. Notizen, die sowohl mit Personen als auch mit Unternehmen verknüpft sind), werden beim Import noch nicht unterstützt.</Note>
 
-## Beziehungen verstehen
+## Beziehungen verstehen {#understanding-relations}
 
 ### Was ist eine "Eins-zu-Viele"-Beziehung?
 
@@ -21,7 +21,7 @@ In einer Eins-zu-Viele-Beziehung:
 
 Die "Eins"-Seite ist die **übergeordnete**. Die "Viele"-Seite ist die **untergeordnete**.
 
-### Häufige Beziehungen in Twenty
+### Häufige Beziehungen in Twenty {#common-relations-in-twenty}
 
 | Beziehung                   | "Eins"-Seite (übergeordnet) | "Viele"-Seite (untergeordnet) |
 | --------------------------- | --------------------------- | ----------------------------- |
@@ -39,7 +39,7 @@ Bestimmen Sie vor dem Import, welches Objekt übergeordnet und welches untergeor
 * Ein Unternehmen → Viele Personen ✓ (Unternehmen ist übergeordnet)
 * Eine Person → Viele Unternehmen ✗ (Das ist falsch – eine Person gehört zu einem Unternehmen)
 
-## Schritt 2: Importieren Sie zuerst die übergeordneten Datensätze
+## Schritt 2: Importieren Sie zuerst die übergeordneten Datensätze {#step-2-import-the-parent-records-first}
 
 Das übergeordnete Objekt ("Eins"-Seite) muss in Twenty existieren, bevor Sie darauf verweisen können.
 
@@ -69,7 +69,7 @@ Sie müssen auf den übergeordneten Datensatz mit einem eindeutigen Bezeichner v
 
 <Note>**Empfehlung:** Verwenden Sie `domain` für Unternehmen und `email` für Personen. Diese sind menschenlesbar und in Ihrer Tabelle leicht zu überprüfen.</Note>
 
-### Den Bezeichner finden
+### Den Bezeichner finden {#finding-the-identifier}
 
 Wenn Sie die `id` benötigen:
 
@@ -77,7 +77,7 @@ Wenn Sie die `id` benötigen:
 2. Der Export enthält die Spalte `id`
 3. Verwenden Sie diese IDs in Ihrer Datei mit untergeordneten Datensätzen
 
-## Schritt 4: Überprüfen Sie, ob das Beziehungsfeld existiert
+## Schritt 4: Überprüfen Sie, ob das Beziehungsfeld existiert {#step-4-verify-the-relation-field-exists}
 
 Stellen Sie vor dem Import sicher, dass das Beziehungsfeld zwischen Ihren Objekten existiert.
 
@@ -91,11 +91,11 @@ Stellen Sie vor dem Import sicher, dass das Beziehungsfeld zwischen Ihren Objekt
    * Wählen Sie den Typ **Relation**
    * Wählen Sie das übergeordnete Objekt
 
-## Schritt 5: Bereiten Sie Ihre CSV-Datei vor
+## Schritt 5: Bereiten Sie Ihre CSV-Datei vor {#step-5-prepare-your-csv-file}
 
 Fügen Sie Ihrer untergeordneten CSV eine Spalte hinzu, die mit dem eindeutigen Bezeichner auf das übergeordnete Objekt verweist.
 
-### Beispiel: Personen, die mit Unternehmen verknüpft werden
+### Beispiel: Personen, die mit Unternehmen verknüpft werden {#example-people-linking-to-companies}
 
 **Ihre Personen-CSV:**
 
@@ -108,7 +108,7 @@ Bob,Johnson,bob@techstart.io,Developer,https://techstart.io
 
 Die Spalte `companyDomain` verweist auf die Domain des Unternehmens.
 
-### Formatvorgaben
+### Formatvorgaben {#format-requirements}
 
 | Kennung | Format          | Beispiel                               |
 | ------- | --------------- | -------------------------------------- |
@@ -122,13 +122,13 @@ Die Spalte `companyDomain` verweist auf die Domain des Unternehmens.
 Verwenden Sie `https://domain.com` (nicht nur `domain.com`). Dies entspricht der Art, wie Twenty Unternehmensdomains speichert, und verhindert Zuordnungsfehler.
 </Warning>
 
-### Wichtige Regeln
+### Wichtige Regeln {#important-rules}
 
 1. **Exakte Übereinstimmung erforderlich** — der Wert muss exakt dem übergeordneten Datensatz entsprechen
 2. **Nur EINEN eindeutigen Bezeichner zuordnen** — geben Sie nicht sowohl `companyId` als auch `companyDomain` an
 3. **Groß-/Kleinschreibung beachten** — `Acme.com` ≠ `acme.com`
 
-## Schritt 6: Beziehung hochladen und zuordnen
+## Schritt 6: Beziehung hochladen und zuordnen {#step-6-upload-and-map-the-relation}
 
 1. Navigieren Sie zum untergeordneten Objekt (z. B. Personen)
 2. Klicken Sie auf **⋮** → **Datensätze importieren**
@@ -141,7 +141,7 @@ Verwenden Sie `https://domain.com` (nicht nur `domain.com`). Dies entspricht der
 
 Twenty verknüpft automatisch jeden untergeordneten Datensatz mit dem passenden übergeordneten Datensatz.
 
-## Schritt 7: Überprüfen Sie den Import
+## Schritt 7: Überprüfen Sie den Import {#step-7-verify-the-import}
 
 Nach dem Import:
 
@@ -149,7 +149,7 @@ Nach dem Import:
 2. Überprüfen Sie, ob das Beziehungsfeld das richtige übergeordnete Objekt anzeigt (z. B. Unternehmen)
 3. Öffnen Sie einen übergeordneten Datensatz und prüfen Sie den Bereich mit den zugehörigen Datensätzen
 
-## Häufige Fehler, die Sie vermeiden sollten
+## Häufige Fehler, die Sie vermeiden sollten {#common-mistakes-to-avoid}
 
 | Fehler                                     | Problem                                                   | Lösung                                                                           |
 | ------------------------------------------ | --------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -160,7 +160,7 @@ Nach dem Import:
 | **Nicht vorhandene Datensätze**            | Der übergeordnete Datensatz existiert in Twenty nicht     | Importieren Sie zunächst übergeordnete Datensätze oder prüfen Sie auf Tippfehler |
 | **Unterschiedliche Groß-/Kleinschreibung** | `Acme.com` in der Datei, aber `acme.com` in Twenty        | Achten Sie auf exakt übereinstimmende Groß-/Kleinschreibung                      |
 
-## Verknüpfen mit Teammitgliedern
+## Verknüpfen mit Teammitgliedern {#linking-to-workspace-members}
 
 Beim Verknüpfen mit Teammitgliedern (Ihrem Team):
 
@@ -216,7 +216,7 @@ Review proposal,jane@yourcompany.com
 Wenn Sie "not found"-Fehler erhalten, der Datensatz aber zu existieren scheint, prüfen Sie im Befehlsmenü → Gelöschte Datensätze anzeigen. Der übergeordnete Datensatz wurde möglicherweise soft gelöscht.
 </Warning>
 
-## Fehlerbehebung
+## Fehlerbehebung {#troubleshooting}
 
 Gibt es Probleme? Prüfen Sie:
 

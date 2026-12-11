@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Lo stesso gestore può anche rispondere alle richieste HTTP. Aggiungeremo due percorsi:
 
@@ -19,7 +19,7 @@ e self-hosted, tale percorso è gestito dal tuo server Twenty
 (ad es. `http://localhost:2020/s/documents/generate`). Su Twenty Cloud, `RestApiClient`
 risolve il percorso tramite il dominio delle funzioni dell'area di lavoro.
 
-## Percorso POST — generare su richiesta
+## Percorso POST — generare su richiesta {#post-route-—-generate-on-demand}
 
 Questo riutilizza `generateDocumentHandler`, quindi non c'è alcuna logica da ripetere — solo un sottile adattatore
 che legge il corpo della richiesta.
@@ -63,7 +63,7 @@ con un corretto codice `4xx`/`5xx`. `isAuthRequired: true` significa che il chia
 deve presentare un token valido — il componente anteriore nel capitolo successivo passa automaticamente il token di accesso dell'utente
 .
 
-## OTTIENI il percorso — renderizza come pagina web
+## OTTIENI il percorso — renderizza come pagina web {#get-route-—-render-as-a-web-page}
 
 Per restituire HTML invece di JSON, avvolgi il corpo in un `Response` con un'intestazione
 `Content-Type`. Questo percorso è pubblico (`isAuthRequired: false`) così un documento generato
@@ -138,7 +138,7 @@ tua applicazione: può eseguire script e seguire link, ma non può utilizzare co
 archiviazione. Una pagina statica come questa non è interessata. Consulta
 [dove vengono eseguite le pagine di route](/it/developers/extend/apps/logic/logic-functions#where-route-pages-run).
 
-## Provalo
+## Provalo {#try-it}
 
 Con un modello e una Persona nel tuo spazio di lavoro, chiama la route (recupera un token da
 **Impostazioni → Sviluppatori → API**):

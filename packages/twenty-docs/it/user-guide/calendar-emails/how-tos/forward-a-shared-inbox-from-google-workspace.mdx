@@ -5,7 +5,7 @@ description: Invia la posta da un Google Group a un canale email di Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Un canale email fornisce al tuo spazio di lavoro un indirizzo condiviso, ad esempio `sales@yourcompany.com`. La posta inviata a quell'indirizzo deve in qualche modo raggiungere Twenty.
 
@@ -16,14 +16,14 @@ In Google Workspace, quell'indirizzo è quasi sempre un **Google Group**. Lo con
   prima di configurarlo.
 </Note>
 
-## Prima di iniziare
+## Prima di iniziare {#before-you-start}
 
 Ti servono due cose:
 
 * **Accesso**: devi essere proprietario del gruppo oppure Super Admin o Groups Admin in Google Workspace.
 * **Un gruppo che accetta indirizzi esterni**: l'indirizzo di inoltro di Twenty è esterno, quindi il gruppo deve accettare membri esterni e posta proveniente dall'esterno della tua azienda. La Parte 2 riguarda entrambi.
 
-## Parte 1: creare il canale in Twenty
+## Parte 1: creare il canale in Twenty {#part-1-create-the-channel-in-twenty}
 
 1. Vai a **Impostazioni → Comunicazione**.
 2. Fai clic su **Aggiungi canale email**.
@@ -71,7 +71,7 @@ Senza questa impostazione, la posta proveniente dall'esterno della tua azienda n
   applicata. Crea un nuovo gruppo senza questa etichetta.
 </Warning>
 
-## Parte 3: aggiungere Twenty al gruppo
+## Parte 3: aggiungere Twenty al gruppo {#part-3-add-twenty-to-the-group}
 
 1. Fai clic su **Membri** nella barra laterale sinistra.
 2. Fai clic su **Aggiungi membri**.
@@ -87,7 +87,7 @@ Senza questa impostazione, la posta proveniente dall'esterno della tua azienda n
 
 La configurazione è completata. Twenty è ora un membro del gruppo come tutti gli altri.
 
-## Se non hai ancora un gruppo
+## Se non hai ancora un gruppo {#if-you-do-not-have-a-group-yet}
 
 1. In [Google Groups](https://groups.google.com), fai clic su **Crea gruppo**.
 2. Compila **Nome del gruppo** e il prefisso di **Email del gruppo**.
@@ -97,11 +97,11 @@ La configurazione è completata. Twenty è ora un membro del gruppo come tutti g
 3. Fai clic due volte su **Avanti**, poi su **Crea gruppo**.
 4. Ora segui la Parte 2 e la Parte 3.
 
-## Parte 4: testarlo
+## Parte 4: testarlo {#part-4-test-it}
 
 Invia un'email da un indirizzo esterno (va bene un Gmail personale) a `sales@yourcompany.com`. Dovrebbe comparire in Twenty entro uno o due minuti.
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 <Accordion title="Si è verificato un errore: 1 utente è esterno alla tua organizzazione">
   Il gruppo non accetta membri esterni. Torna alla Parte 2, passaggio 3. Se l'impostazione è bloccata,

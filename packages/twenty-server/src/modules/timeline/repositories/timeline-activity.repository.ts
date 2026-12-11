@@ -3,8 +3,9 @@ import { Injectable } from '@nestjs/common';
 import chunk from 'lodash.chunk';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { type ObjectRecord } from 'twenty-shared/types';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
-import { Any, In, MoreThan, type ObjectLiteral } from 'typeorm';
+import { Any, In, IsNull, MoreThan, type ObjectLiteral } from 'typeorm';
 
 import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
 import { objectRecordDiffMerge } from 'src/engine/core-modules/event-emitter/utils/object-record-diff-merge';
@@ -225,6 +226,7 @@ export class TimelineActivityRepository {
           const mergeKey = buildTimelineActivityMergeKey({
             recordId: timelineActivity[timelineActivityPropertyName],
             workspaceMemberId: timelineActivity.workspaceMemberId,
+            actor: timelineActivity.createdBy,
             timelineActivityTypeId: timelineActivity.timelineActivityTypeId,
             timelineActivityTypeSnapshot:
               timelineActivity.timelineActivityTypeSnapshot,
@@ -246,6 +248,7 @@ export class TimelineActivityRepository {
             buildTimelineActivityMergeKeyCandidates({
               recordId: payload.recordId,
               workspaceMemberId: payload.workspaceMemberId,
+              actor: payload.actor,
               timelineActivityTypeId: payload.timelineActivityTypeId,
               timelineActivityTypeSnapshot:
                 payload.timelineActivityTypeSnapshot,
@@ -388,9 +391,6 @@ export class TimelineActivityRepository {
       [timelineActivityPropertyName]: In(
         payloads.map((payload) => payload.recordId),
       ),
-      workspaceMemberId: In(
-        payloads.map((payload) => payload.workspaceMemberId || null),
-      ),
       createdAt: MoreThan(tenMinutesAgo),
     };
 
@@ -400,14 +400,35 @@ export class TimelineActivityRepository {
       whereConditions.linkedRecordId = In(linkedRecordIds);
     }
 
+    const workspaceMemberIds = [
+      ...new Set(
+        payloads
+          .map((payload) => payload.workspaceMemberId)
+          .filter(isNonEmptyString),
+      ),
+    ];
+
+    // SQL IN (NULL) never matches, so rows without a workspace member need their own IS NULL branch
+    const authorConditions = [
+      ...(workspaceMemberIds.length > 0
+        ? [{ workspaceMemberId: In(workspaceMemberIds) }]
+        : []),
+      ...(payloads.some(
+        (payload) => !isNonEmptyString(payload.workspaceMemberId),
+      )
+        ? [{ workspaceMemberId: IsNull() }]
+        : []),
+    ];
+
     // Every candidate is needed: a single row would let only one payload of a multi-record batch merge
     return await timelineActivityRepository.find({
-      where: {
+      where: authorConditions.map((authorCondition) => ({
         ...whereConditions,
+        ...authorCondition,
         timelineActivityTypeId: In(
           payloads.map((payload) => payload.timelineActivityTypeId),
         ),
-      },
+      })),
       order: { createdAt: 'DESC' },
     });
   }
@@ -435,6 +456,7 @@ export class TimelineActivityRepository {
         timelineActivityTypeSnapshot: payload.timelineActivityTypeSnapshot,
         properties: payload.properties,
         workspaceMemberId: payload.workspaceMemberId,
+        ...(isDefined(payload.actor) && { createdBy: payload.actor }),
         [timelineActivityPropertyName]: payload.recordId,
         linkedRecordCachedName: payload.linkedRecordCachedName ?? '',
         linkedRecordId: payload.linkedRecordId,

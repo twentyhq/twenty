@@ -7,7 +7,7 @@ import {
 export const isFieldMetadataItemAvailableAsCalendarField = (
   fieldMetadataItem: FieldMetadataItem,
 ) =>
-  fieldMetadataItem.isActive === true &&
+  (fieldMetadataItem.isActive ?? false) &&
   isFieldMetadataDateKind(fieldMetadataItem.type) &&
   isFieldMetadataSupportedInGroupBy({
     type: fieldMetadataItem.type,

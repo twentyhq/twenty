@@ -156,6 +156,7 @@ export const computeSystemRecordPageLayoutToCreate = ({
     filterUniversalIdentifiers: [],
     isSystemSideEffect: true,
     isFirstTabPinned: true,
+    isFullWidth: true,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,

@@ -115,6 +115,7 @@ const USER_FACING_PERMISSIONS_EXCEPTION_CODES = [
   PermissionsExceptionCode.FIELD_METADATA_NOT_FOUND,
   PermissionsExceptionCode.FIELD_PERMISSION_NOT_FOUND,
   PermissionsExceptionCode.PERMISSION_NOT_FOUND,
+  PermissionsExceptionCode.WORKSPACE_MEMBER_NOT_FOUND,
 ];
 
 // TODO: this allowlist duplicates the per-domain classification already done by the REST

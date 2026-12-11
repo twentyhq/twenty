@@ -83,11 +83,11 @@ export const AiChatToolCallApprovalDecidedDetails = ({
       return t`Rejected`;
     }
 
-    if (status === 'approved' || status === 'failed' || status === 'conflict') {
-      return t`Approved`;
+    if (status === 'skipped') {
+      return t`Cancelled`;
     }
 
-    return undefined;
+    return status === 'pending' ? undefined : t`Approved`;
   };
 
   const decisionLabel = getDecisionLabel();
@@ -147,6 +147,9 @@ export const AiChatToolCallApprovalDecidedDetails = ({
           toolCallId={toolCallId}
           objectNameSingular={objectNameSingular}
           values={proposal.arguments}
+          currentValues={
+            'currentValues' in proposal ? proposal.currentValues : undefined
+          }
           readonly
         />
       )}

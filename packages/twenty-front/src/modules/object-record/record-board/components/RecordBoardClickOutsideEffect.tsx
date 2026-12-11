@@ -7,6 +7,8 @@ import { useFocusedRecordBoardCard } from '@/object-record/record-board/hooks/us
 import { useResetRecordSelection } from '@/object-record/record-selection/hooks/useResetRecordSelection';
 import { RECORD_BOARD_CARD_CLICK_OUTSIDE_ID } from '@/object-record/record-board/record-board-card/constants/RecordBoardCardClickOutsideId';
 import { isDraggingRecordComponentState } from '@/object-record/record-drag/states/isDraggingRecordComponentState';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isOutsideFocusedPane } from '@/pane-page/utils/isOutsideFocusedPane';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
 
 import { DIALOG_BACKDROP_CLICK_OUTSIDE_ID } from '@/ui/layout/dialog/constants/DialogBackdropClickOutsideId';
@@ -27,6 +29,7 @@ export const RecordBoardClickOutsideEffect = () => {
   const { unfocusBoardCard } = useFocusedRecordBoardCard(recordBoardId);
 
   const { resetRecordSelection } = useResetRecordSelection(recordBoardId);
+  const pane = useContext(PaneContext);
 
   useListenClickOutside({
     excludedClickOutsideIds: [
@@ -41,11 +44,19 @@ export const RecordBoardClickOutsideEffect = () => {
     listenerId: RECORD_BOARD_CLICK_OUTSIDE_LISTENER_ID,
     refs: [],
     callback: () => {
-      if (!isDraggingRecord) {
-        resetRecordSelection();
-        deactivateBoardCard();
-        unfocusBoardCard();
+      if (isDraggingRecord) {
+        return;
       }
+
+      if (isOutsideFocusedPane(pane)) {
+        unfocusBoardCard();
+
+        return;
+      }
+
+      resetRecordSelection();
+      deactivateBoardCard();
+      unfocusBoardCard();
     },
   });
 

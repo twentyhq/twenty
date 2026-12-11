@@ -158,7 +158,7 @@ class TwentyMCP:
             result = self.call_tool('find_many_' + plural, {
                 'limit': 200,
                 'select': select_fields,
-                **self._nest_field_path(field, {'in': chunk}),
+                'filter': self._nest_field_path(field, {'in': chunk}),
             })
             for record in (result.get('records', []) if isinstance(result, dict) else []):
                 key = self._read_field_path(record, field)

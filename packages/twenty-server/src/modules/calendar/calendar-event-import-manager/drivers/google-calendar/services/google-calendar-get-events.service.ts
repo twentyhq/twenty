@@ -214,6 +214,8 @@ export class GoogleCalendarGetEventsService {
         message:
           error.response?.data?.error?.errors?.[0].message ||
           error.response?.data?.error_description ||
+          error.response?.data?.error?.message ||
+          error.message ||
           '',
       };
 

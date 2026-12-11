@@ -7,9 +7,15 @@ export const findFlatEntityByUniversalIdentifier = <
 >({
   flatEntityMaps,
   universalIdentifier,
+  excludedUniversalIdentifiers,
 }: {
   flatEntityMaps: UniversalFlatEntityMaps<T>;
   universalIdentifier: string;
+  excludedUniversalIdentifiers?: ReadonlySet<string>;
 }): T | undefined => {
+  if (excludedUniversalIdentifiers?.has(universalIdentifier)) {
+    return undefined;
+  }
+
   return flatEntityMaps.byUniversalIdentifier[universalIdentifier];
 };
