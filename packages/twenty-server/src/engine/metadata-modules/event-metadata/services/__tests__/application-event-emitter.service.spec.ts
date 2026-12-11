@@ -18,14 +18,14 @@ describe('ApplicationEventEmitterService', () => {
   let triggerLogicFunctions: jest.Mock;
   let triggerAgents: jest.Mock;
   let triggerWorkflows: jest.Mock;
-  let findConnectedAccount: jest.Mock;
+  let isConnectionOfApplication: jest.Mock;
   let service: ApplicationEventEmitterService;
 
   beforeEach(async () => {
     triggerLogicFunctions = jest.fn().mockResolvedValue(undefined);
     triggerAgents = jest.fn().mockResolvedValue(undefined);
     triggerWorkflows = jest.fn().mockResolvedValue(undefined);
-    findConnectedAccount = jest.fn().mockResolvedValue(true);
+    isConnectionOfApplication = jest.fn().mockResolvedValue(true);
 
     const module = await Test.createTestingModule({
       providers: [
@@ -83,7 +83,7 @@ describe('ApplicationEventEmitterService', () => {
         },
         {
           provide: getRepositoryToken(ConnectedAccountEntity),
-          useValue: { exists: findConnectedAccount },
+          useValue: { exists: isConnectionOfApplication },
         },
       ],
     }).compile();
@@ -136,8 +136,8 @@ describe('ApplicationEventEmitterService', () => {
   it('should hand workflows the connection the occurrence belongs to', async () => {
     await emitConnectionEvent();
 
-    expect(findConnectedAccount).toHaveBeenCalledTimes(1);
-    expect(findConnectedAccount).toHaveBeenCalledWith({
+    expect(isConnectionOfApplication).toHaveBeenCalledTimes(1);
+    expect(isConnectionOfApplication).toHaveBeenCalledWith({
       where: {
         id: CONNECTED_ACCOUNT_ID,
         workspaceId: 'workspace-id',
@@ -153,7 +153,7 @@ describe('ApplicationEventEmitterService', () => {
   });
 
   it('should refuse a connection that is not one of the application', async () => {
-    findConnectedAccount.mockResolvedValue(false);
+    isConnectionOfApplication.mockResolvedValue(false);
 
     await expect(emitConnectionEvent()).rejects.toThrow(
       'must be a connection of this application',

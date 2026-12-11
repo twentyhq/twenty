@@ -724,7 +724,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
 
     if (
       !isAppEventTriggerMissingConnectedAccount({
-        trigger,
+        connectedAccountId: trigger.settings.connectedAccountId,
         workflowApplicationId,
         event,
       })
