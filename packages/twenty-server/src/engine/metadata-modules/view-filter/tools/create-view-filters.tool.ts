@@ -85,13 +85,13 @@ export class CreateViewFiltersTool extends BaseTool<
           operand: filter.operand,
         });
       } catch (error) {
-        throw new ToolPartialResultError(
-          {
+        throw new ToolPartialResultError({
+          partialOutput: {
             message: `Created ${results.length} of ${input.viewFilters.length} view filter(s); view filter ${index + 1} failed.`,
             result: { viewFilters: results },
           },
-          error,
-        );
+          failure: error,
+        });
       }
     }
 

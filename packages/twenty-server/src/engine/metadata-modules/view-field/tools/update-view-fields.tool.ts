@@ -102,13 +102,13 @@ export class UpdateViewFieldsTool extends BaseTool<
           isVisible: updatedViewField.isVisible,
         });
       } catch (error) {
-        throw new ToolPartialResultError(
-          {
+        throw new ToolPartialResultError({
+          partialOutput: {
             message: `Updated ${updatedViewFields.length} of ${input.viewFields.length} view field(s); view field ${viewField.id} failed.`,
             result: { viewFields: updatedViewFields },
           },
-          error,
-        );
+          failure: error,
+        });
       }
     }
 

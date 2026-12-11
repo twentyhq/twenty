@@ -81,13 +81,13 @@ export class CreateViewSortsTool extends BaseTool<
           direction: sort.direction,
         });
       } catch (error) {
-        throw new ToolPartialResultError(
-          {
+        throw new ToolPartialResultError({
+          partialOutput: {
             message: `Created ${results.length} of ${input.viewSorts.length} view sort(s); view sort ${index + 1} failed.`,
             result: { viewSorts: results },
           },
-          error,
-        );
+          failure: error,
+        });
       }
     }
 
