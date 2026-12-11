@@ -1,27 +1,24 @@
 import { Command } from 'nest-commander';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
+import { buildCampaignEmailHeaderCommandMenuItemOperations } from 'src/database/commands/upgrade-version-command/2-72/utils/build-campaign-email-header-command-menu-item-operations.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-const EMAIL_PREVIEW_UNIVERSAL_IDENTIFIER =
-  STANDARD_COMMAND_MENU_ITEMS.emailPreview.universalIdentifier;
-
 @RegisteredWorkspaceCommand('2.72.0', 1797025140297)
 @Command({
-  name: 'upgrade:2-72:add-email-preview-command-menu-item',
+  name: 'upgrade:2-72:add-campaign-email-header-command-menu-items',
   description:
-    'Add the pinned Preview command menu item on message campaign record pages to existing workspaces',
+    'Add the pinned Preview and HTML campaign commands and pin Email Style in existing workspaces',
 })
-export class AddEmailPreviewCommandMenuItemCommand extends ProvisionedWorkspaceCommandRunner {
+export class AddCampaignEmailHeaderCommandMenuItemsCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly applicationService: ApplicationService,
@@ -57,45 +54,39 @@ export class AddEmailPreviewCommandMenuItemCommand extends ProvisionedWorkspaceC
       return;
     }
 
-    if (
-      isDefined(
-        flatCommandMenuItemMaps.byUniversalIdentifier[
-          EMAIL_PREVIEW_UNIVERSAL_IDENTIFIER
-        ],
-      )
-    ) {
-      this.logger.log(
-        `Preview command menu item already exists for workspace ${workspaceId}, skipping`,
-      );
-
-      return;
-    }
-
     const { twentyStandardFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
 
+    const now = new Date().toISOString();
+
     const { allFlatEntityMaps: standardAllFlatEntityMaps } =
       computeTwentyStandardApplicationAllFlatEntityMaps({
-        now: new Date().toISOString(),
+        now,
         workspaceId,
         twentyStandardApplicationId: twentyStandardFlatApplication.id,
       });
 
-    const itemToCreate =
-      standardAllFlatEntityMaps.flatCommandMenuItemMaps.byUniversalIdentifier[
-        EMAIL_PREVIEW_UNIVERSAL_IDENTIFIER
-      ];
+    const { commandMenuItemsToCreate, commandMenuItemsToUpdate } =
+      buildCampaignEmailHeaderCommandMenuItemOperations({
+        existingByUniversalIdentifier:
+          flatCommandMenuItemMaps.byUniversalIdentifier,
+        standardByUniversalIdentifier:
+          standardAllFlatEntityMaps.flatCommandMenuItemMaps
+            .byUniversalIdentifier,
+        now,
+      });
 
-    if (!isDefined(itemToCreate)) {
-      throw new Error(
-        'Preview command menu item is missing from the standard application definition',
-      );
+    if (
+      !isNonEmptyArray(commandMenuItemsToCreate) &&
+      !isNonEmptyArray(commandMenuItemsToUpdate)
+    ) {
+      return;
     }
 
     this.logger.log(
-      `${isDryRun ? '[DRY RUN] ' : ''}Adding the Preview command menu item for workspace ${workspaceId}`,
+      `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: adding ${commandMenuItemsToCreate.length} and updating ${commandMenuItemsToUpdate.length} campaign email command menu items`,
     );
 
     if (isDryRun) {
@@ -112,9 +103,9 @@ export class AddEmailPreviewCommandMenuItemCommand extends ProvisionedWorkspaceC
             twentyStandardFlatApplication.universalIdentifier,
           allFlatEntityOperationByMetadataName: {
             commandMenuItem: {
-              flatEntityToCreate: [itemToCreate],
+              flatEntityToCreate: commandMenuItemsToCreate,
               flatEntityToDelete: [],
-              flatEntityToUpdate: [],
+              flatEntityToUpdate: commandMenuItemsToUpdate,
             },
           },
         },
@@ -122,12 +113,8 @@ export class AddEmailPreviewCommandMenuItemCommand extends ProvisionedWorkspaceC
 
     if (result.status === 'fail') {
       throw new Error(
-        `Failed to add the Preview command menu item for workspace ${workspaceId}: ${JSON.stringify(result, null, 2)}`,
+        `Failed to sync the campaign email command menu items for workspace ${workspaceId}: ${JSON.stringify(result, null, 2)}`,
       );
     }
-
-    this.logger.log(
-      `Added the Preview command menu item for workspace ${workspaceId}`,
-    );
   }
 }

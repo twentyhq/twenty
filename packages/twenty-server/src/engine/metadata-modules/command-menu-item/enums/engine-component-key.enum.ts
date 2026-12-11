@@ -74,6 +74,7 @@ export enum EngineComponentKey {
   EMAIL_BLOCK_SETTINGS = 'EMAIL_BLOCK_SETTINGS',
   EMAIL_PAGE_STYLE = 'EMAIL_PAGE_STYLE',
   EMAIL_PREVIEW = 'EMAIL_PREVIEW',
+  EMAIL_HTML = 'EMAIL_HTML',
 
   // TODO: Remove deprecated keys once upgrade:1-21:refactor-navigation-commands has run on all workspaces
   // Deprecated: replaced by NAVIGATION engine key with payload

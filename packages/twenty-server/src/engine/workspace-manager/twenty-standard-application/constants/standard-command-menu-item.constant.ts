@@ -1346,10 +1346,10 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
       msg({ message: `Email Style`, context: 'commandMenuItem.label' }),
     ),
     icon: 'IconPaint',
-    isPinned: false,
+    isPinned: true,
     position: 70.5,
     shortLabel: i18nLabel(
-      msg({ message: `Email Style`, context: 'commandMenuItem.shortLabel' }),
+      msg({ message: `Style`, context: 'commandMenuItem.shortLabel' }),
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
@@ -1378,6 +1378,26 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
       STANDARD_OBJECTS.messageCampaign.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.EMAIL_PREVIEW,
+    hotKeys: null,
+  },
+  emailHtml: {
+    universalIdentifier: 'a5835f44-351c-4aec-b905-8169a164f6bc',
+    label: i18nLabel(
+      msg({ message: `HTML`, context: 'commandMenuItem.label' }),
+    ),
+    icon: 'IconCode',
+    isPinned: true,
+    position: 70.75,
+    shortLabel: i18nLabel(
+      msg({ message: `HTML`, context: 'commandMenuItem.shortLabel' }),
+    ),
+    availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+    conditionalAvailabilityExpression:
+      'pageType == "RECORD_PAGE" and numberOfSelectedRecords == 1 and everyEquals(selectedRecords, "status", "DRAFT") and noneDefined(selectedRecords, "deletedAt")',
+    availabilityObjectMetadataUniversalIdentifier:
+      STANDARD_OBJECTS.messageCampaign.universalIdentifier,
+    frontComponentUniversalIdentifier: null,
+    engineComponentKey: EngineComponentKey.EMAIL_HTML,
     hotKeys: null,
   },
   goToWorkflows: {
