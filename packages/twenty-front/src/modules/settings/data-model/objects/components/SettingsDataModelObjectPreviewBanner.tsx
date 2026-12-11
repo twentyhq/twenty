@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { SettingsPreviewBanner } from '@/settings/components/SettingsPreviewBanner';
@@ -21,7 +23,7 @@ export const SettingsDataModelObjectPreviewBanner = ({
 
   return (
     <SettingsPreviewBanner>
-      {labelIdentifierFieldMetadataItem ? (
+      {isDefined(labelIdentifierFieldMetadataItem) ? (
         <SettingsDataModelObjectRecordsPreview
           objectMetadataItem={objectMetadataItem}
           fallback={

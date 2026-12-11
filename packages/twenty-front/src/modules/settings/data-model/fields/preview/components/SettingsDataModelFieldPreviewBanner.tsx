@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useFormContext } from 'react-hook-form';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
@@ -54,9 +55,9 @@ const getPreviewFieldMetadataItem = ({
     case FieldMetadataType.NUMBER:
       return {
         type: fieldType,
-        label: label || numberFallbackLabel,
+        label: isNonEmptyString(label) ? label : numberFallbackLabel,
         icon,
-        settings: settings || null,
+        settings: settings ?? null,
       };
     case FieldMetadataType.PHONES:
       return { type: fieldType, label, icon, settings: settings ?? null };
