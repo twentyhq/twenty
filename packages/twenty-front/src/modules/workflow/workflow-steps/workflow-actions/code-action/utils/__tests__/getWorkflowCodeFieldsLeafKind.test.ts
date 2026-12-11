@@ -50,6 +50,12 @@ describe('getWorkflowCodeFieldsLeafKind', () => {
     expect(getWorkflowCodeFieldsLeafKind(undefined)).toBe('text');
   });
 
+  it('should map a connection string to the connection kind', () => {
+    expect(
+      getWorkflowCodeFieldsLeafKind({ type: 'string', format: 'connection' }),
+    ).toBe('connection');
+  });
+
   it('should map record/records types to record kinds', () => {
     expect(
       getWorkflowCodeFieldsLeafKind({
