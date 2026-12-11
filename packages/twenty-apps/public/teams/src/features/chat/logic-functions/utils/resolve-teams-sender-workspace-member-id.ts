@@ -76,6 +76,7 @@ export const resolveTeamsSenderWorkspaceMemberId = async ({
     await createTeamsUserLink({
       client,
       name: member.name,
+      email,
       teamsTenantId,
       teamsUserAadObjectId,
       workspaceMemberId,

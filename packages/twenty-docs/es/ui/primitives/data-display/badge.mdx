@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import BadgeReference from '/snippets/ui/generated/data-display/badge.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Badge` muestra información compacta en línea, incluidas etiquetas cortas y recuentos. Usa [Tag](/es/ui/primitives/data-display/tag) para categorías, [Chip](/es/ui/primitives/data-display/chip) para controles compactos o [Status](/es/ui/primitives/data-display/status) para un estado con nombre y un indicador.
 
 <StoryEmbed storyId="ui-data-display-badge--display" title="Ejemplo de Badge" height={90} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -25,7 +25,7 @@ export const PreviewLabel = () => <Badge>Preview</Badge>;
 
 Pasa texto, números o nodos como elementos secundarios. Badge muestra el contenido que proporcionas y no añade formato de recuento ni reglas de visibilidad. El elemento predeterminado es un `span` no interactivo.
 
-## Con un icono
+## Con un icono {#with-an-icon}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -41,7 +41,7 @@ export const AttachmentLabel = () => (
 
 Los iconos son nodos secundarios normales. Asigna `aria-hidden` a los iconos decorativos y conserva una etiqueta visible para explicar el contenido.
 
-## Apariencia
+## Apariencia {#appearance}
 
 <StoryEmbed storyId="ui-data-display-badge--catalog" title="Tamaños y formas de insignias" height={200} />
 
@@ -74,7 +74,7 @@ export const BadgeAppearances = () => (
 
 <StoryEmbed storyId="ui-data-display-badge--accent" title="Insignias de acento suaves en temas claros y oscuros" height={140} />
 
-## Recuentos y visibilidad
+## Recuentos y visibilidad {#counts-and-visibility}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -98,7 +98,7 @@ export const InboxButton = ({ count }: InboxButtonProps) => (
 
 Tu aplicación se encarga del formato de números, las abreviaturas, la limitación, la visibilidad de cero y las etiquetas traducidas. Incluye el significado completo en el nombre accesible del control circundante cuando su recuento compacto sea decorativo. Un Badge independiente puede usar atributos accesibles nativos, incluidos `aria-label` o `aria-labelledby`.
 
-## Composición nativa
+## Composición nativa {#native-composition}
 
 ```tsx
 import { useRef } from 'react';

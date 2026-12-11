@@ -7,6 +7,7 @@ import { RecordListRecordGroupSection } from '@/object-record/record-list/compon
 import { RecordListRecords } from '@/object-record/record-list/components/RecordListRecords';
 import { RecordListRecordsEffect } from '@/object-record/record-list/components/RecordListRecordsEffect';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { getRecordListInboxThreadAvatarFieldMetadataIds } from '@/object-record/record-list/utils/getRecordListInboxThreadAvatarFieldMetadataIds';
 import { isRecordListGroupSectionToggledComponentState } from '@/object-record/record-list/states/isRecordListGroupSectionToggledComponentState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
@@ -20,14 +21,19 @@ const StyledSection = styled.div`
 `;
 
 export const RecordListRecordGroup = () => {
-  const { objectNameSingular } = useRecordIndexContextOrThrow();
+  const { objectNameSingular, objectMetadataItem } =
+    useRecordIndexContextOrThrow();
 
   const currentRecordGroupId = useCurrentRecordGroupId();
 
   const shouldHideRecordGroup = useShouldHideRecordGroup(currentRecordGroupId);
 
   const { records, loading, error, hasNextPage, fetchMoreRecords } =
-    useRecordIndexTableQuery(objectNameSingular);
+    useRecordIndexTableQuery({
+      objectNameSingular,
+      additionalFieldMetadataIds:
+        getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
+    });
 
   const isRecordListGroupSectionToggled = useAtomComponentFamilyStateValue(
     isRecordListGroupSectionToggledComponentState,

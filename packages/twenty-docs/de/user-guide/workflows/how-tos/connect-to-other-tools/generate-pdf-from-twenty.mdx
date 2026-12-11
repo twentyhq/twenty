@@ -5,7 +5,7 @@ description: Erstellen Sie einen Workflow, um ein PDF (z. B. ein Angebot) zu gen
 
 Automatisch ein PDF generieren oder abrufen und an einen Datensatz in Twenty anhängen. Dies wird häufig verwendet, um Angebote, Rechnungen oder Berichte zu erstellen, die mit Companies, Opportunities oder anderen Objekten verknüpft sind.
 
-## Übersicht
+## Übersicht {#overview}
 
 Dieser Workflow verwendet einen **Manuellen Auslöser**, damit Benutzer bei Bedarf für jeden ausgewählten Datensatz ein PDF generieren können. Eine **Logikfunktion** übernimmt:
 
@@ -13,16 +13,16 @@ Dieser Workflow verwendet einen **Manuellen Auslöser**, damit Benutzer bei Beda
 2. Das Hochladen der Datei in Twenty
 3. Das Erstellen eines Anhangs, der mit dem Datensatz verknüpft ist
 
-## Voraussetzungen
+## Voraussetzungen {#prerequisites}
 
 Bevor Sie den Workflow einrichten:
 
 1. **API-Schlüssel erstellen**: Gehen Sie zu **Einstellungen → APIs** und erstellen Sie einen neuen API-Schlüssel. Sie benötigen dieses Token für die Logic Funktion.
 2. **Richten Sie einen PDF-Generierungsdienst ein** (optional): Wenn Sie PDFs dynamisch generieren möchten (z. B. Angebote), verwenden Sie einen Dienst wie Carbone, PDFMonkey oder DocuSeal, um das PDF zu erstellen und eine Download-URL zu erhalten.
 
-## Schritt-für-Schritt-Einrichtung
+## Schritt-für-Schritt-Einrichtung {#step-by-step-setup}
 
-### Schritt 1: Trigger konfigurieren
+### Schritt 1: Trigger konfigurieren {#step-1-configure-the-trigger}
 
 1. Gehen Sie zu **Workflows** und erstellen Sie einen neuen Workflow
 2. Wählen Sie **Manueller Auslöser**
@@ -32,13 +32,13 @@ Bevor Sie den Workflow einrichten:
 Mit einem manuellen Trigger Benutzer können diesen Workflow mit einem Button ausführen, der rechts oben erscheint, sobald ein Datensatz ausgewählt ist — dies führt den Workflow aus, um eine PDF zu generieren und anzuhängen.
 </Tip>
 
-### Schritt 2: Logikfunktion hinzufügen
+### Schritt 2: Logikfunktion hinzufügen {#step-2-add-a-logic-function}
 
 1. Füge eine **Code** Aktion (Logikfunktion) hinzu
 2. Erstellen Sie eine neue Funktion mit dem folgenden Code
 3. Konfigurieren Sie die Eingabeparameter
 
-#### Eingabeparameter
+#### Eingabeparameter {#input-parameters}
 
 | Parameter   | Wert                    |
 | ----------- | ----------------------- |
@@ -48,7 +48,7 @@ Mit einem manuellen Trigger Benutzer können diesen Workflow mit einem Button au
 Wenn Sie an ein anderes Objekt anhängen (Person, Opportunity usw.), benennen Sie den Parameter entsprechend um (z. B. `personId`, `opportunityId`) und aktualisieren Sie die Logikfunktion.
 </Note>
 
-#### Code der Logikfunktion
+#### Code der Logikfunktion {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -187,9 +187,9 @@ export const main = async (
 };
 ```
 
-### Schritt 3: An Ihren Anwendungsfall anpassen
+### Schritt 3: An Ihren Anwendungsfall anpassen {#step-3-customize-for-your-use-case}
 
-#### An ein anderes Objekt anhängen
+#### An ein anderes Objekt anhängen {#to-attach-to-a-different-object}
 
 Ersetzen Sie `targetCompanyId` durch das entsprechende Feld:
 
@@ -202,7 +202,7 @@ Ersetzen Sie `targetCompanyId` durch das entsprechende Feld:
 
 Aktualisieren Sie sowohl den Funktionsparameter als auch das Objekt `variables.data` in der Attachment-Mutation.
 
-#### So verwenden Sie eine dynamische PDF-URL
+#### So verwenden Sie eine dynamische PDF-URL {#to-use-a-dynamic-pdf-url}
 
 Wenn Sie einen PDF-Generierungsdienst verwenden, können Sie:
 
@@ -218,7 +218,7 @@ export const main = async (
 };
 ```
 
-### Schritt 4: Testen und aktivieren
+### Schritt 4: Testen und aktivieren {#step-4-test-and-activate}
 
 1. Speichern Sie den Workflow
 2. Navigieren Sie zu einem Company-Datensatz
@@ -226,11 +226,11 @@ export const main = async (
 4. Überprüfen Sie im Datensatz den Bereich **Attachments**, um zu verifizieren, dass das PDF angehängt wurde
 5. Aktivieren Sie den Workflow
 
-## Kombination mit PDF-Generierungsdiensten
+## Kombination mit PDF-Generierungsdiensten {#combining-with-pdf-generation-services}
 
 Zum Erstellen dynamischer Angebote oder Rechnungen:
 
-### Beispiel: Angebot generieren → PDF anhängen
+### Beispiel: Angebot generieren → PDF anhängen {#example-generate-quote-→-attach-pdf}
 
 | Schritt | Aktion                       | Zweck                                            |
 | ------- | ---------------------------- | ------------------------------------------------ |
@@ -239,7 +239,7 @@ Zum Erstellen dynamischer Angebote oder Rechnungen:
 | 3       | HTTP-Anfrage                 | PDF-Generierungs-API mit Datensatzdaten aufrufen |
 | 4       | Logikfunktion                | Das generierte PDF herunterladen und anhängen    |
 
-### Beliebte PDF-Generierungsdienste
+### Beliebte PDF-Generierungsdienste {#popular-pdf-generation-services}
 
 * **Carbone** – Vorlagenbasierte Dokumentenerstellung
 * **PDFMonkey** – Dynamische PDF-Erstellung aus Vorlagen
@@ -248,7 +248,7 @@ Zum Erstellen dynamischer Angebote oder Rechnungen:
 
 Jeder Dienst stellt eine API zur Verfügung, die eine PDF-URL zurückgibt, die Sie dann an die Logic Funktion übergeben können.
 
-## Fehlerbehebung
+## Fehlerbehebung {#troubleshooting}
 
 | Problem                                   | Lösung                                                                                 |
 | ----------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -256,7 +256,7 @@ Jeder Dienst stellt eine API zur Verfügung, die eine PDF-URL zurückgibt, die S
 | "Upload fehlgeschlagen"                   | Stellen Sie sicher, dass Ihr API-Schlüssel gültig ist und Schreibberechtigungen hat    |
 | "Anhangserstellung fehlgeschlagen"        | Stellen Sie sicher, dass der Feldname der Objekt-ID mit Ihrem Zielobjekt übereinstimmt |
 
-## Verwandt
+## Verwandt {#related}
 
 * [Workflow-Trigger](/de/user-guide/workflows/capabilities/workflow-triggers)
 * [Logikfunktionen](/de/user-guide/workflows/capabilities/workflow-actions#code)

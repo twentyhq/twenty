@@ -6,15 +6,10 @@ import { isFieldUuid } from '@/object-record/record-field/ui/types/guards/isFiel
 import { RecordTitleCellSingleTextDisplayMode } from '@/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay';
 import { RecordTitleFullNameFieldDisplay } from '@/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay';
 import { RecordTitleCellUuidFieldDisplay } from '@/object-record/record-title-cell/components/RecordTitleCellUuidFieldDisplay';
-import { type RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 import { useContext } from 'react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
-export const RecordTitleCellFieldDisplay = ({
-  containerType,
-}: {
-  containerType: RecordTitleCellContainerType;
-}) => {
+export const RecordTitleCellFieldDisplay = () => {
   const { fieldDefinition, isForbidden } = useContext(FieldContext);
 
   if (isForbidden) {
@@ -36,11 +31,11 @@ export const RecordTitleCellFieldDisplay = ({
   return (
     <>
       {isFieldText(fieldDefinition) ? (
-        <RecordTitleCellSingleTextDisplayMode containerType={containerType} />
+        <RecordTitleCellSingleTextDisplayMode />
       ) : isFieldFullName(fieldDefinition) ? (
-        <RecordTitleFullNameFieldDisplay containerType={containerType} />
+        <RecordTitleFullNameFieldDisplay />
       ) : isFieldUuid(fieldDefinition) ? (
-        <RecordTitleCellUuidFieldDisplay containerType={containerType} />
+        <RecordTitleCellUuidFieldDisplay />
       ) : null}
     </>
   );

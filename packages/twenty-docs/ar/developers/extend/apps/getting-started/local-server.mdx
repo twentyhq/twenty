@@ -5,7 +5,7 @@ description: شغّل بيئة تطوير Twenty الكاملة باستخدام
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## ابدأ Twenty محليًا
+## ابدأ Twenty محليًا {#start-twenty-locally}
 
 ثبّت Docker وابدأ تشغيله، ثم نفّذ:
 
@@ -37,7 +37,7 @@ twenty local stop
 إنشاء مثيل لاختيار منفذ آخر. استخدم سياق مقبس Docker محليًا؛
 لا تدعم هذه الأوامر محركات Docker البعيدة.
 
-## الترقية أو إعادة التعيين
+## الترقية أو إعادة التعيين {#upgrade-or-reset}
 
 ```bash
 twenty local upgrade 2.53.1
@@ -60,7 +60,7 @@ twenty local start
 
 يطلب إعادة التعيين التأكيد. يجب أن تمرر البرامج النصية `--yes`. لا تُزال الاتصالات البعيدة المحفوظة وبيانات الاعتماد.
 
-## اختبارات التكامل
+## اختبارات التكامل {#integration-tests}
 
 استخدم مثيل الاختبار المنفصل، بالمنفذ الافتراضي `2021`:
 
@@ -78,7 +78,7 @@ TWENTY_API_URL=http://localhost:2021 yarn test
 `twentyhq/twenty/.github/actions/spawn-twenty-app-dev-test@main` ويثبّت
 واجهة سطر الأوامر المستقلة بشكل منفصل.
 
-## إعدادات محلية أخرى
+## إعدادات محلية أخرى {#other-local-setups}
 
 بالنسبة إلى نسخة مصدر تم سحبها من Twenty، تعمل بيئة التطوير الحالية أيضًا:
 
@@ -92,7 +92,7 @@ twenty auth login --url http://localhost:3000 --name local --use
 اسم مضيف مساحة العمل. للنشر في بيئة الإنتاج، اتبع
 [دليل الاستضافة الذاتية](/ar/developers/self-host/self-host).
 
-## تبعيّات المشروع
+## تبعيّات المشروع {#project-dependencies}
 
 يُعلن `twenty app init` عن `twenty-sdk` و`twenty-client-sdk` و`twenty-ui` في
 `devDependencies`، لكنه لا يثبّتها. بعد تثبيت واجهة سطر الأوامر `twenty` على مستوى النظام، شغّل `yarn install` من دليل التطبيق المُنشأ قبل تشغيل

@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TextReference from '/snippets/ui/generated/typography/text.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يوفر `Text` تنسيق الطباعة ومعالجة التجاوز. يعرض عنصر `div` افتراضيًا. احذف `size` و`weight` و`color` لمواصلة وراثة تنسيق الطباعة من محيطه.
 
 <StoryEmbed storyId="ui-typography-text--display" title="مثال على النص" height={90} />
 
-## استخدام
+## استخدام {#usage}
 
 امنح النص عرضًا مقيّدًا، ثم اضبط `truncate` لعرض علامة حذف عند تجاوزه:
 
@@ -29,7 +29,7 @@ export const ContactName = () => (
 );
 ```
 
-## اختر تنسيق الطباعة
+## اختر تنسيق الطباعة {#choose-typography}
 
 يستخدم `size` مقياس السمة الحالي. يغيّر حجم الخط، دون قيمة افتراضية للارتفاع أو font-family أو line-height:
 
@@ -61,7 +61,7 @@ export const Caption = () => (
 
 استخدم `style` الأصلي لألوان وقت التشغيل وقيود تخطيط العنصر الأب. تستهدف أصناف المستدعي وتركيب العرض عنصر النص نفسه. لا يضيف Text أي قيم افتراضية للطباعة عند إهمال هذه الخصائص.
 
-## تحديد عدد الأسطر
+## تحديد عدد الأسطر {#limit-the-number-of-lines}
 
 <StoryEmbed storyId="ui-typography-text--catalog" title="خيارات تجاوز سعة النص" height={210} />
 
@@ -78,7 +78,7 @@ export const Summary = () => (
 );
 ```
 
-## اختر عنصرًا
+## اختر عنصرًا {#choose-an-element}
 
 استخدم `render` عندما يحتاج النص إلى عنصر دلالي آخر:
 
@@ -92,13 +92,13 @@ export const Description = () => (
 
 يؤثر الاقتطاع في العرض المرئي؛ ولا يختصر النص في DOM. وفّر طريقة لقراءة المحتوى الكامل عندما يكون الجزء المرئي غير كافٍ.
 
-## الخصائص
+## الخصائص {#props}
 
 تستهدف السمات الأصلية والعناصر التابعة والمراجع وأسماء الفئات والأنماط عنصر النص المعروض. يتم تصدير `TextProps` من `twenty-ui/primitives/typography`. يتم عرض محتوى النص دون تغيير، بما في ذلك الروابط التي يوفرها المستدعي.
 
 <TextReference />
 
-## الترحيل
+## الترحيل {#migration}
 
 يختار `color` الآن لون سمة دلاليًا. انقل قيم ألوان CSS الاعتباطية من سمة `color` الأصلية إلى `style={{ color: customColor }}`. تستمر الأنماط والأصناف الحالية وتركيب العرض في استهداف عنصر النص.
 

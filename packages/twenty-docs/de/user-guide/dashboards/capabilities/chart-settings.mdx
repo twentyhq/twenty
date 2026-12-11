@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { ChartIcon } from '/snippets/chart-icon.mdx';
 
-## Diagramm-Einstellungen aufrufen
+## Diagramm-Einstellungen aufrufen {#accessing-chart-settings}
 
 1. Klicken Sie auf die Schaltfläche **Bearbeiten** in der oberen rechten Ecke Ihres Dashboards
 
@@ -30,9 +30,9 @@ Einige Einstellungen erscheinen nur, wenn andere Einstellungen konfiguriert sind
 
 ---
 
-## Daten-Einstellungen
+## Daten-Einstellungen {#data-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Quelle </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Quelle </span> {#source}
 
 Wählen Sie, aus welchem Objekt Daten abgerufen werden sollen.
 
@@ -69,11 +69,11 @@ Erweiterte Filter werden unterstützt — fügen Sie mehrere Filterregeln hinzu 
 
 ---
 
-## Einstellungen der X-Achse
+## Einstellungen der X-Achse {#x-axis-settings}
 
 Diese Einstellungen steuern die horizontale Achse von Balken- und Liniendiagrammen — typischerweise, wie Ihre Daten in Kategorien gruppiert werden.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Angezeigte Daten </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Angezeigte Daten </span> {#data-on-display}
 
 Wählen Sie das Feld aus, nach dem Ihre Daten gruppiert werden sollen. Dies bestimmt die auf der X-Achse angezeigten Kategorien.
 
@@ -81,7 +81,7 @@ Wählen Sie das Feld aus, nach dem Ihre Daten gruppiert werden sollen. Dies best
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-x-data-on-display.png" alt="Angezeigte Daten" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Datumsgranularität </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Datumsgranularität </span> {#date-granularity}
 
 Beim Gruppieren nach einem Datumsfeld wählen Sie den Zeitraum für die Gruppierung.
 
@@ -98,7 +98,7 @@ Beim Gruppieren nach einem Datumsfeld wählen Sie den Zeitraum für die Gruppier
 
 Die "der Woche/des Jahres"-Optionen aggregieren über die gesamte Zeit. Verwenden Sie **Wochentag**, um zu sehen, welcher Wochentag typischerweise die meisten Deals bringt. Verwenden Sie **Monat**, um Trends Monat für Monat zu sehen.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Sortieren nach </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Sortieren nach </span> {#sort-by}
 
 Steuern Sie die Reihenfolge der Kategorien auf der X-Achse.
 
@@ -119,7 +119,7 @@ Die angezeigten Optionen hängen von Ihrem Feldtyp ab. Auswahlfelder haben alle 
 Mit der Sortieroption **Manuell** können Sie Kategorien ziehen, um eine benutzerdefinierte Reihenfolge zu erstellen — ideal, um bestimmte Segmente hervorzuheben oder mit Ihren Daten eine Geschichte zu erzählen.
 </Tip>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Nullwerte auslassen </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Nullwerte auslassen </span> {#omit-zero-values}
 
 Kategorien mit Nullwerten oder ohne Daten ausblenden.
 
@@ -130,11 +130,11 @@ Verwenden Sie dies, um Diagramme mit spärlichen Daten aufzuräumen.
 
 ---
 
-## Einstellungen der Y-Achse
+## Einstellungen der Y-Achse {#y-axis-settings}
 
 Diese Einstellungen steuern, was Sie messen und wie es angezeigt wird.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Angezeigte Daten </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Angezeigte Daten </span> {#data-on-display-2}
 
 Wählen Sie das Feld und die Operation zur Berechnung Ihrer Kennzahl.
 
@@ -152,7 +152,7 @@ Boolesche Felder fügen „Wahr/Falsch zählen“ hinzu. Aggregierte Diagramme m
 Die angezeigten Optionen hängen von Ihrem Feld- und Diagrammtyp ab. Wenn eine erwartete Operation nicht angezeigt wird, überprüfen Sie Ihren Feldtyp.
 </Note>
 
-### Verhältnis
+### Verhältnis {#ratio}
 
 Für Auswahl-, Mehrfachauswahl- oder Boolesche Felder können Sie den Prozentsatz eines bestimmten Werts berechnen.
 
@@ -162,7 +162,7 @@ Für Auswahl-, Mehrfachauswahl- oder Boolesche Felder können Sie den Prozentsat
 
 **Beispiel**: Zeigen Sie "Gewonnene" Deals als Prozentsatz aller Chancen. Wenn Sie 10 „Gewonnen“-Deals von insgesamt 50 haben, zeigt das Diagramm 20 %.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Gruppieren nach </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Gruppieren nach </span> {#group-by}
 
 Fügen Sie eine zweite Dimension hinzu, um mehrere Reihen zu erstellen (mehrere Balken oder Linien).
 
@@ -176,17 +176,17 @@ Fügen Sie eine zweite Dimension hinzu, um mehrere Reihen zu erstellen (mehrere 
 
 Wenn Gruppieren nach eingestellt ist, sehen Sie mehrere Farben in Ihrem Diagramm und eine Legende erscheint.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Datumsgranularität </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Datumsgranularität </span> {#date-granularity-2}
 
 Wenn Gruppieren nach ein Datumsfeld ist, wählen Sie den Zeitraum (gleiche Optionen wie bei der X-Achse).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Sortieren nach </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Sortieren nach </span> {#sort-by-2}
 
 Wenn Gruppieren nach eingestellt ist, steuern Sie die Reihenfolge der gruppierten Reihen (z. B. welcher Balken des Inhabers innerhalb jeder Kategorie zuerst erscheint).
 
 Gleiche Optionen wie bei der Sortierung der X-Achse — Position, Alphabetisch und Manuell — außer dass wertbasierte Sortierung für die sekundäre Gruppierung nicht verfügbar ist.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Kumulativ </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Kumulativ </span> {#cumulative}
 
 Laufende Summen statt einzelner Werte anzeigen.
 
@@ -202,7 +202,7 @@ Verwenden Sie „Kumulativ“, um den Fortschritt zu einem Ziel im Zeitverlauf z
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-y-cumulative.png" alt="Kumulativ" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Min-Bereich / <ChartIcon icon="math-max" />Max-Bereich </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Min-Bereich / <ChartIcon icon="math-max" />Max-Bereich </span> {#min-range-/-max-range}
 
 Legen Sie feste Mindest- und Höchstwerte für die Y-Achse fest.
 
@@ -217,9 +217,9 @@ Legen Sie feste Mindest- und Höchstwerte für die Y-Achse fest.
 
 ---
 
-## Stil-Einstellungen
+## Stil-Einstellungen {#style-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Farben </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Farben </span> {#colors}
 
 Legen Sie das Farbschema für Ihr Diagramm fest. Wählen Sie aus einer Vielzahl von Farbpaletten.
 
@@ -227,11 +227,11 @@ Legen Sie das Farbschema für Ihr Diagramm fest. Wählen Sie aus einer Vielzahl 
 Beim Gruppieren nach einem Auswahlfeld verwendet das Diagramm automatisch die in Ihren Feldeinstellungen für jede Option definierten Farben.
 </Note>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Achsenname </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Achsenname </span> {#axis-name}
 
 Wählen Sie, welche Achsenbeschriftungen angezeigt werden sollen: **Keine**, **X-Achse**, **Y-Achse** oder **Beide** (nur Balken- und Liniendiagramme).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Gestapelte Balken / Gestapelte Linien </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Gestapelte Balken / Gestapelte Linien </span> {#stacked-bars-/-stacked-lines}
 
 Wenn Gruppieren nach eingestellt ist, wählen Sie, wie mehrere Reihen angezeigt werden.
 
@@ -243,14 +243,14 @@ Wenn Gruppieren nach eingestellt ist, wählen Sie, wie mehrere Reihen angezeigt 
 * Gruppiert: Sehen Sie die exakten Zahlen jedes Inhabers nebeneinander
 * Gestapelt: Sehen Sie die Gesamtzahl der Deals pro Phase, mit dem gestapelten Beitrag jedes Inhabers
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Datenbeschriftungen </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Datenbeschriftungen </span> {#data-labels}
 
 Werte direkt auf Diagrammelementen (Balken, Punkte, Segmente) anzeigen.
 
 * **Ein**: Werte erscheinen im Diagramm
 * **Aus**: Keine Werte angezeigt (aufgeräumtere Darstellung)
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Legende </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Legende </span> {#legend}
 
 Legende anzeigen oder ausblenden (erscheint nur, wenn Gruppieren nach eingestellt ist).
 
@@ -263,15 +263,15 @@ Legende anzeigen oder ausblenden (erscheint nur, wenn Gruppieren nach eingestell
 
 ---
 
-## Diagrammspezifische Hinweise
+## Diagrammspezifische Hinweise {#chart-specific-notes}
 
-### Tortendiagramme
+### Tortendiagramme {#pie-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="chart-pie" size={16} /></span> **Jedes Segment steht für** – Legen Sie fest, wie Segmente gruppiert werden
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="eye-off" size={16} /></span> **Leere Kategorie ausblenden** – Nullwert-Segmente entfernen
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="number-123" size={16} /></span> **Wert in der Mitte anzeigen** – Den aggregierten Wert anzeigen (Summe, Durchschnitt, Anzahl usw.)
 
-### Aggregierte Diagramme
+### Aggregierte Diagramme {#aggregate-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-left" size={16} /></span> **Präfix** – Text vor der Zahl hinzufügen (z. B. `$`)
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-right" size={16} /></span> **Suffix** – Text nach der Zahl hinzufügen (z. B. `%`)

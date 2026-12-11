@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import InlineBannerReference from '/snippets/ui/generated/components/feedback/inline-banner.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `InlineBanner` объединяет [Баннер](/ru/ui/primitives/feedback/banner) со скруглённой встроенной компоновкой и декоративным значком информации. Он использует независимые контракты Banner для `status`, `variant`, `color`, `icon` и `action`. Его внешний вид по умолчанию — `soft`, а статус по умолчанию — `info`.
 
 <StoryEmbed storyId="ui-feedback-inlinebanner--display" title="Встроенный баннер с действием" height={130} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { InlineBanner } from 'twenty-ui/components/feedback';
@@ -66,11 +66,11 @@ export const ConnectionBanner = () => (
 
 Вызывающая сторона определяет, отображается ли баннер и следует ли объявлять об изменениях. При необходимости укажите `role="status"` и `aria-live="polite"` либо подходящую обёртку для динамической области. Status не назначает семантику динамической области. Задавайте имена элементам управления действиями и отмечайте декоративные пользовательские значки с помощью `aria-hidden`.
 
-## Миграция
+## Миграция {#migration}
 
 Замените `message` на `children`, `LeftIcon={Icon}` на `icon={<Icon />}`, а конфигурацию `button` — на узел `action`. Используйте `InlineBanner.Action`, чтобы стилизация действия соответствовала баннеру. Замените `variant="compact"` на `layout="compact"`; стандартный макет теперь используется по умолчанию. Используйте `status="error"` для обозначения ошибки или `color="red"` для переопределения палитры.
 
-## Свойства
+## Свойства {#props}
 
 <InlineBannerReference />
 

@@ -522,7 +522,7 @@ describe('workflow manifest manual trigger', () => {
     );
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]?.message).toBe(
-      'Unsupported trigger type. Application workflows support: MANUAL, CRON, DATABASE_EVENT, WEBHOOK',
+      'Unsupported trigger type. Application workflows support: MANUAL, CRON, DATABASE_EVENT, WEBHOOK, APP_EVENT',
     );
   });
 });
@@ -838,5 +838,43 @@ describe('workflow manifest isSystem', () => {
       workflowManifestSchema.safeParse({ ...workflow, isSystem: 'true' })
         .success,
     ).toBe(false);
+  });
+});
+
+describe('workflow manifest app event trigger', () => {
+  const withAppEvent = (settings: Record<string, unknown>) => ({
+    ...workflow,
+    version: {
+      ...workflow.version,
+      trigger: {
+        universalIdentifier: workflow.version.trigger.universalIdentifier,
+        type: 'APP_EVENT',
+        nextStepIds: workflow.version.trigger.nextStepIds,
+        settings,
+      },
+    },
+  });
+
+  it('accepts an event universal identifier', () => {
+    expect(
+      workflowManifestSchema.safeParse(
+        withAppEvent({
+          eventUniversalIdentifier: '6f8c0a3e-2b1d-4c5e-9f7a-8b6d5c4e3f21',
+        }),
+      ).success,
+    ).toBe(true);
+  });
+
+  it('rejects an event name instead of its universal identifier', () => {
+    const result = workflowManifestSchema.safeParse(
+      withAppEvent({ eventUniversalIdentifier: 'messageAdded' }),
+    );
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]?.path).toEqual([
+      'version',
+      'trigger',
+      'settings',
+      'eventUniversalIdentifier',
+    ]);
   });
 });

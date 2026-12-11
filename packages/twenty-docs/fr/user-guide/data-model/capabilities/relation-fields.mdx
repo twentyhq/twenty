@@ -3,21 +3,21 @@ title: Champs de relation
 description: Reliez des enregistrements entre différents objets à l'aide de champs de relation.
 ---
 
-## Types de relations
+## Types de relations {#types-of-relations}
 
-### Un-à-plusieurs
+### Un-à-plusieurs {#one-to-many}
 
 Un enregistrement de l'Objet A peut être lié à de nombreux enregistrements de l'Objet B.
 
 **Exemple :** Une Entreprise peut avoir de nombreuses Personnes (employés).
 
-### Plusieurs-à-un
+### Plusieurs-à-un {#many-to-one}
 
 De nombreux enregistrements de l'Objet A peuvent être liés à un enregistrement de l'Objet B.
 
 **Exemple :** De nombreuses Personnes peuvent appartenir à une Entreprise.
 
-### Relations vers plusieurs types d'objets
+### Relations vers plusieurs types d'objets {#relations-to-multiple-object-types}
 
 Certains objets peuvent se lier à plusieurs types d'objets sur un côté de la relation.
 
@@ -33,7 +33,7 @@ De même, un Projet (du côté "un") pourrait recevoir des liens de plusieurs Pe
 **Limitation d'import/export** : Les relations pointant vers plusieurs types d'objets ne sont pas encore prises en charge pour l'import/export CSV. C'est sur notre feuille de route.
 </Warning>
 
-### Plusieurs-à-plusieurs
+### Plusieurs-à-plusieurs {#many-to-many}
 
 De nombreux enregistrements de l'Objet A peuvent être liés à de nombreux enregistrements de l'Objet B.
 
@@ -47,7 +47,7 @@ Les relations plusieurs-à-plusieurs utilisent un modèle d'**objet de jonction*
 
 Voir [Comment créer des relations plusieurs-à-plusieurs](/fr/user-guide/data-model/how-tos/create-many-to-many-relations) pour un guide pas à pas complet.
 
-## Créer un champ de relation
+## Créer un champ de relation {#creating-a-relation-field}
 
 1. Allez dans **Paramètres → Modèle de données**
 2. Sélectionnez l'objet dans lequel vous souhaitez ajouter la relation
@@ -60,7 +60,7 @@ Voir [Comment créer des relations plusieurs-à-plusieurs](/fr/user-guide/data-m
    * Type de relation (un-à-plusieurs, plusieurs-à-un)
 7. Cliquez sur **Enregistrer**
 
-## Relations standard
+## Relations standard {#standard-relations}
 
 Twenty est livré avec des relations prédéfinies entre des objets standard :
 
@@ -70,21 +70,21 @@ Twenty est livré avec des relations prédéfinies entre des objets standard :
 | Opportunités | Entreprises          | Plusieurs-à-un   |
 | Opportunités | Personnes            | Plusieurs-à-un   |
 
-## Meilleures pratiques
+## Meilleures pratiques {#best-practices}
 
-### Planifier les relations
+### Planifier les relations {#planning-relations}
 
 * **Cartographiez votre modèle de données** : Planifiez les relations avant de les créer
 * **Tenez compte de la direction** : Réfléchissez à l'objet qui "possède" la relation
 * **Évitez les dépendances circulaires** : Gardez votre modèle de données propre
 
-### Nommer les relations
+### Nommer les relations {#naming-relations}
 
 * **Utilisez des noms clairs** : Indiquez clairement ce que représente la relation
 * **Soyez cohérent** : Utilisez des conventions de nommage similaires dans l'ensemble des relations
 * **Prenez en compte les deux côtés** : Nommez correctement les deux côtés de la relation
 
-### Performances
+### Performances {#performance}
 
 * **N'abusez pas des relations** : Trop de relations peuvent ralentir votre espace de travail
 

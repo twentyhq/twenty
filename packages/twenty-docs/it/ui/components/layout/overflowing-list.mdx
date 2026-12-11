@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import OverflowingListReference from '/snippets/ui/generated/components/layout/overflowing-list.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `OverflowingList` misura la larghezza disponibile, mantiene gli elementi che rientrano in una riga compatta e offre un pulsante `+N` che apre l'elenco completo in un popup. Il conteggio si aggiorna quando cambiano il contenitore, il contenuto degli elementi o l'elenco ordinato. Gli elenchi vuoti e gli elenchi che rientrano non hanno un pulsante di overflow né un popup esposto.
 
@@ -16,7 +16,7 @@ import OverflowingListReference from '/snippets/ui/generated/components/layout/o
 
 Fornisci l'elenco ordinato completo come elementi con chiave. La tua applicazione gestisce il contenuto, le azioni e i dati di ciascun elemento. La riga compatta rimane visibile quando si apre il popup. Il popup ripete l'elenco completo, inclusi gli elementi che rientrano nella riga.
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { OverflowingList, Section } from 'twenty-ui/components/layout';
@@ -50,7 +50,7 @@ export const CompanyTags = () => (
 );
 ```
 
-## Visibilità del conteggio
+## Visibilità del conteggio {#count-visibility}
 
 | `showOverflowCount` | Comportamento quando gli elementi eccedono lo spazio disponibile                                               |
 | ------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -64,7 +64,7 @@ Usa `false` quando l'interfaccia circostante offre un altro modo per accedere ag
 
 `maxInlineCount` limita il numero di elementi visibili nella riga. La larghezza disponibile può ridurre ulteriormente quel numero. Il popup contiene comunque l'elenco completo. Non recupera elementi mancanti né virtualizza il popup.
 
-## Stato del popup
+## Stato del popup {#popup-state}
 
 L'elenco gestisce lo stato del proprio popup quando `open` è omesso. Usa `defaultOpen` per il suo stato iniziale. Il valore predefinito è `false`; un popup inizialmente aperto richiede comunque elementi in eccesso.
 
@@ -104,7 +104,7 @@ export const ControlledTeamList = () => {
 
 <StoryEmbed storyId="ui-components-overflowinglist--controlled" title="Stato controllato con un trigger personalizzato" height={280} />
 
-## Destinazioni native e composizione
+## Destinazioni native e composizione {#native-targets-and-composition}
 
 Gli attributi `div` nativi, i gestori, gli stili, i nomi di classe e i ref su `OverflowingList` hanno come destinazione la radice della riga compatta. Usa `triggerProps` per il pulsante del conteggio e `popupProps` per il div del contenuto del popup. Entrambi mantengono le proprietà native, i gestori, il ref e la composizione `render` di elemento/funzione della rispettiva parte di Popover.
 
@@ -114,7 +114,7 @@ Per impostazione predefinita, `OverflowingList` interrompe la propagazione di `c
 
 Quando una sostituzione del clic del popup consente la propagazione, il portale Base UI installato può inviare quel clic due volte a un antenato React circostante con lo stesso evento nativo. Ciò si verifica anche con un semplice `Popover`. OverflowingList mantiene tale comportamento upstream; non garantisce un callback dell'antenato per ogni evento popup nativo quando la propagazione è abilitata.
 
-## Tastiera e focus
+## Tastiera e focus {#keyboard-and-focus}
 
 Invio, Spazio e l'attivazione tramite puntatore aprono un popup non modale. Esc e l'interazione esterna lo chiudono. La chiusura ordinaria ripristina il focus sul pulsante del conteggio. Il focus già presente su un elemento inline visibile o su un controllo esterno viene mantenuto. Il popup supporta contenuti, collegamenti e pulsanti con il loro comportamento nativo da tastiera; non li trasforma in elementi di menu né aggiunge la navigazione con le frecce del menu.
 
@@ -122,13 +122,13 @@ Usa `popupProps.initialFocus` e `popupProps.finalFocus` per personalizzare il fo
 
 Ogni elenco gestisce indipendentemente le proprie misurazioni responsive. Lo smontaggio di un elenco rilascia i relativi osservatori e lascia funzionanti gli altri elenchi.
 
-## Rendering del server e idratazione
+## Rendering del server e idratazione {#server-rendering-and-hydration}
 
 Il markup del server include i primi elementi `maxInlineCount`, oppure tutti gli elementi quando il limite è omesso. La misurazione della larghezza e il contenuto del popup diventano disponibili dopo il montaggio del client.
 
 L'idratazione riutilizza la riga provvisoria e applica la misurazione responsive dopo il montaggio del client. Gli elementi figlio della riga e del popup sono istanze di rendering separate. Mantieni lo stato condiviso tra queste posizioni nel chiamante.
 
-## Migrazione
+## Migrazione {#migration}
 
 Il popup continua a mostrare l'elenco completo e usa per impostazione predefinita "Mostra tutti gli elementi". `showOverflowCount={false}` mantiene la riga ritagliata e nasconde il conteggio. Non chiude un popup già aperto. Il trigger e il popup mantengono il blocco predefinito per click, mousedown, pointerdown, keydown e keyup. Sovrascrivi un singolo gestore tramite `triggerProps` o `popupProps` quando l'interfaccia circostante deve ricevere quell'evento.
 

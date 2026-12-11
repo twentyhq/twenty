@@ -3,9 +3,9 @@ title: Řešení problémů s workflow
 description: Běžné problémy s pracovními postupy a jak je vyřešit.
 ---
 
-## Běžné problémy a řešení
+## Běžné problémy a řešení {#common-issues-and-solutions}
 
-### Workflow se nespouští
+### Workflow se nespouští {#workflow-not-triggering}
 
 **Příznaky**: Váš pracovní postup se nespustí, když to očekáváte.
 
@@ -23,7 +23,7 @@ description: Běžné problémy s pracovními postupy a jak je vyřešit.
 * Zkontrolujte konfiguraci spouštěče
 * Kontaktujte svého administrátora ohledně oprávnění
 
-### Spouštění pracovního postupu příliš brzy (prázdná pole)
+### Spouštění pracovního postupu příliš brzy (prázdná pole) {#workflow-triggers-too-early-empty-fields}
 
 **Příznaky**: Při ručním vytváření záznamu v UI se váš pracovní postup spustí dříve, než máte čas vyplnit všechna pole. Pracovní postup běží převážně s prázdnými hodnotami polí.
 
@@ -44,7 +44,7 @@ description: Běžné problémy s pracovními postupy a jak je vyřešit.
 Pokud chcete, aby se pracovní postup spustil jen jednou na záznam, přidejte akci Filter, která zkontroluje pole jako `createdAt equals updatedAt` (první uložení), nebo použijte vlastní zaškrtávací pole ke sledování, zda už pracovní postup běžel.
 </Tip>
 
-### Selhávající akce
+### Selhávající akce {#actions-failing}
 
 **Příznaky**: Pracovní postup běží, ale některé akce selhávají.
 
@@ -62,7 +62,7 @@ Pokud chcete, aby se pracovní postup spustil jen jednou na záznam, přidejte a
 * Otestujte připojení k API samostatně
 * Projděte oprávnění rolí
 
-### Chyby požadavků HTTP
+### Chyby požadavků HTTP {#http-request-errors}
 
 **Příznaky**: Akce HTTP Request selhávají nebo vracejí neočekávané výsledky.
 
@@ -82,7 +82,7 @@ Pokud chcete, aby se pracovní postup spustil jen jednou na záznam, přidejte a
 * Nejprve otestujte volání API mimo Twenty
 * Přidejte zpracování chyb v akcích Code
 
-### Chyby akcí Code
+### Chyby akcí Code {#code-action-errors}
 
 **Příznaky**: Kód JavaScriptu se nedaří spustit.
 
@@ -100,7 +100,7 @@ Pokud chcete, aby se pracovní postup spustil jen jednou na záznam, přidejte a
 * Přidejte výpisy console.log pro ladění
 * Zjednodušte složité operace
 
-### E-mail se neodesílá
+### E-mail se neodesílá {#email-not-sending}
 
 **Příznaky**: Akce Send Email nedoručuje e-maily.
 
@@ -118,9 +118,9 @@ Pokud chcete, aby se pracovní postup spustil jen jednou na záznam, přidejte a
 * Zkontrolujte limity poskytovatele e-mailu
 * Zkontrolujte obsah e-mailu kvůli spouštěčům spamu
 
-## Ladění pracovních postupů
+## Ladění pracovních postupů {#debugging-workflows}
 
-### Používání běhů pracovního postupu
+### Používání běhů pracovního postupu {#using-workflow-runs}
 
 1. Přejděte do editoru pracovního postupu
 2. Otevřete panel **Runs**
@@ -128,14 +128,14 @@ Pokud chcete, aby se pracovní postup spustil jen jednou na záznam, přidejte a
 4. Klikněte pro zobrazení podrobných informací krok za krokem
 5. Projděte chybové zprávy a výstupní data
 
-### Testování jednotlivých kroků
+### Testování jednotlivých kroků {#testing-individual-steps}
 
 1. U akcí Code použijte tlačítko **Test**
 2. U požadavků HTTP otestujte endpoint samostatně
 3. Vytvářejte testovací záznamy pro spuštění pracovních postupů
 4. Pro řízené testování použijte manuální spouštěče
 
-### Běžné vzory ladění
+### Běžné vzory ladění {#common-debugging-patterns}
 
 **Přidejte logování**:
 Použijte akce Code k zaznamenávání mezilehlých hodnot pro ladění.
@@ -146,23 +146,23 @@ Testujte každý krok samostatně, abyste identifikovali selhání.
 **Zkontrolujte tok dat**:
 Ověřte, že každý krok dostává očekávaná vstupní data.
 
-## Osvědčené postupy k předcházení problémům
+## Osvědčené postupy k předcházení problémům {#best-practices-to-avoid-issues}
 
-### Před aktivací
+### Před aktivací {#before-activation}
 
 * Důkladně testujte v režimu konceptu
 * Ověřte všechna připojení k API
 * Pečlivě zkontrolujte podmínky spouštěče
 * Zdokumentujte očekávané chování
 
-### Během vývoje
+### Během vývoje {#during-development}
 
 * Používejte výstižné názvy kroků
 * Přidejte komentáře v akcích Code
 * Testujte s realistickými daty
 * Plánujte i okrajové případy
 
-### Po aktivaci
+### Po aktivaci {#after-activation}
 
 * Pečlivě sledujte počáteční běhy
 * Nastavte upozornění na selhání

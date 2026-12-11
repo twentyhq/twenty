@@ -176,7 +176,7 @@ describe('Tool listings narrow to the delegated application role', () => {
       expect(result.isError).toBe(true);
       expect(JSON.parse(result.content[0].text)).toMatchObject({
         success: false,
-        message: 'Tool "list_webhooks" not found',
+        message: 'Tool "list_webhooks" needs the "MCP & APIs" permission',
       });
     });
   });

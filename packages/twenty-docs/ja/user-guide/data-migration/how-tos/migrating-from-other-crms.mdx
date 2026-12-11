@@ -3,13 +3,13 @@ title: 他のCRMからの移行
 description: 任意の CRM から Twenty へデータを移行するためのステップバイステップガイド。
 ---
 
-## 概要
+## 概要 {#overview}
 
 このガイドでは、任意の CRM から Twenty へデータを移行する手順を説明します。 このプロセスには、データの監査、Twenty ワークスペースの準備、現在のシステムからのエクスポート、および Twenty へのインポートが含まれます。
 
 <Note>移行後、ビュー、ワークフロー、権限は手動で再作成する必要があります。 この構成作業のための時間を確保してください。</Note>
 
-## ステップ 1: 現在のデータを監査する
+## ステップ 1: 現在のデータを監査する {#step-1-audit-your-current-data}
 
 移行は新たなスタートの好機です。 不要なデータは持ち込まないでください。
 
@@ -27,7 +27,7 @@ description: 任意の CRM から Twenty へデータを移行するためのス
 * テストデータ
 * 未使用のカスタムフィールド
 
-## ステップ 2: データモデルをマッピングする
+## ステップ 2: データモデルをマッピングする {#step-2-map-your-data-model}
 
 現在の CRM と Twenty の間のマッピングドキュメントを作成します:
 
@@ -47,11 +47,11 @@ description: 任意の CRM から Twenty へデータを移行するためのス
 
 <Note>インポート中はこのマッピングドキュメントを手元に置いてください—列のマッピング時に参照します。</Note>
 
-## ステップ 3: Twenty ワークスペースを設定する
+## ステップ 3: Twenty ワークスペースを設定する {#step-3-set-up-your-twenty-workspace}
 
 データをインポートする前に、Twenty ワークスペースを準備します:
 
-### カスタムオブジェクトとフィールドを作成
+### カスタムオブジェクトとフィールドを作成 {#create-custom-objects-and-fields}
 
 1. **設定 → データモデル** に移動
 2. 必要なカスタムオブジェクトを作成する
@@ -64,7 +64,7 @@ description: 任意の CRM から Twenty へデータを移行するためのス
 CSV インポートはレコードを作成します。フィールドは作成しません。 インポート前に **設定 → データモデル** でカスタムフィールドをすべて作成してください。
 </Warning>
 
-### チームを招待
+### チームを招待 {#invite-your-team}
 
 <Warning>
 **重要: データをインポートする前にユーザーを招待してください。**
@@ -77,7 +77,7 @@ CSV インポートはレコードを作成します。フィールドは作成�
 3. **全員が招待を受諾するのを待つ**
 4. メンバー一覧にすべてのユーザーが表示されていることを確認する
 
-## ステップ 4: 現在の CRM からエクスポートする
+## ステップ 4: 現在の CRM からエクスポートする {#step-4-export-from-your-current-crm}
 
 現在の CRM からデータをエクスポートします:
 
@@ -94,17 +94,17 @@ CSV インポートはレコードを作成します。フィールドは作成�
 4. メモとアクティビティ
 5. カスタムオブジェクト
 
-## ステップ 5: データをクリーンアップして整形する
+## ステップ 5: データをクリーンアップして整形する {#step-5-clean-and-format-your-data}
 
 エクスポートした各 CSV を表計算アプリで開き、Twenty 用に準備します。
 
-### 重複を削除
+### 重複を削除 {#remove-duplicates}
 
 1. 一意のフィールドで並べ替える（連絡先はメール、会社はドメイン）
 2. 重複行を削除または統合する
 3. Twenty にすでに重複が存在しないことを確認する
 
-### フィールドの形式を正しく整える
+### フィールドの形式を正しく整える {#format-fields-correctly}
 
 | フィールドタイプ    | 必須の形式                           |
 | ----------- | ------------------------------- |
@@ -123,7 +123,7 @@ CSV インポートはレコードを作成します。フィールドは作成�
 
 すべてのフィールドタイプに関する完全な書式要件は、[CSV ファイルを準備する方法](/ja/user-guide/data-migration/how-tos/prepare-your-csv-files) を参照してください。
 
-### リレーション列を追加
+### リレーション列を追加 {#add-relation-columns}
 
 レコードをリンクするには（例：連絡先を会社にリンク）、親の一意の識別子を含む列を追加します。
 
@@ -137,7 +137,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 レコードをリンクする手順の詳細は、[リレーションをインポートする方法](/ja/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) を参照してください。
 
-### ユーザー参照を更新
+### ユーザー参照を更新 {#update-user-references}
 
 データにユーザーの割り当て（所有者、担当者）が含まれる場合：
 
@@ -146,7 +146,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 完全な書式ガイドは、[CSV ファイルを準備する方法](/ja/user-guide/data-migration/how-tos/prepare-your-csv-files) を参照してください。
 
-## ステップ 6: Twenty にインポートする
+## ステップ 6: Twenty にインポートする {#step-6-import-to-twenty}
 
 <Warning>
 **インポート順は重要です！**
@@ -161,7 +161,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 参照する前に、親レコードが存在している必要があります。
 </Warning>
 
-### 各オブジェクトをインポート
+### 各オブジェクトをインポート {#import-each-object}
 
 各 CSV ファイルについて、順番に実行します:
 
@@ -181,7 +181,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * [連絡先をインポートする方法](/ja/user-guide/data-migration/how-tos/import-contacts-via-csv)
 * [リレーションをインポートする方法](/ja/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)
 
-## ステップ 7: 大規模な移行（5 万件以上のレコード）
+## ステップ 7: 大規模な移行（5 万件以上のレコード） {#step-7-large-migrations-50000+-records}
 
 大規模な移行の場合:
 
@@ -197,38 +197,38 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * バッチ処理に対応（1 回の呼び出しで最大 60 レコード）
 * 詳細は [API でデータをインポートする方法](/ja/user-guide/data-migration/how-tos/import-data-via-api) を参照
 
-## ステップ 8: 移行後のセットアップ
+## ステップ 8: 移行後のセットアップ {#step-8-post-migration-setup}
 
 データのインポート後、ワークスペースの設定を完了します:
 
-### ビューを再作成
+### ビューを再作成 {#recreate-views}
 
 * フィルター、並べ替え、列の構成を含む保存済みビューを設定します
 * 必要なカンバンビューやカレンダービューを作成します
 
-### ワークフローを再作成
+### ワークフローを再作成 {#recreate-workflows}
 
 * **設定 → ワークフロー** で自動化を再構築します
 * 最も重要なワークフローから開始する
 * 運用に入れる前に各ワークフローをテストします
 
-### 役割と権限の設定
+### 役割と権限の設定 {#configure-roles-and-permissions}
 
 * **設定 → メンバー → 役割** で役割を設定します
 * ユーザーに適切な役割を割り当てます
 
-### メールとカレンダーの連携
+### メールとカレンダーの連携 {#connect-email-and-calendar}
 
 * 各ユーザーは **設定 → アカウント** で自分のアカウントを接続します
 * Twenty がメールを連絡先レコードと同期し始めます
 * [メールとカレンダー](/ja/user-guide/calendar-emails/overview) を参照
 
-### チームのトレーニング
+### チームのトレーニング {#train-your-team}
 
 * 新しいインターフェースを一緒に確認する
 * チーム固有のプロセスを文書化する
 
-## 一般的な問題と解決策
+## 一般的な問題と解決策 {#common-issues-and-solutions}
 
 | 問題                 | 原因               | 解決策                                          |
 | ------------------ | ---------------- | -------------------------------------------- |
@@ -240,9 +240,9 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 
 詳細なトラブルシューティング手順は、[インポートエラーを解決する方法](/ja/user-guide/data-migration/how-tos/fix-import-errors) を参照してください。
 
-## ポスト移行チェックリスト
+## ポスト移行チェックリスト {#post-migration-checklist}
 
-### データの整合性
+### データの整合性 {#data-integrity}
 
 <Check>すべてのレコードがインポートされた（ソースシステムの件数と比較）</Check>
 <Check>リレーションが正常に機能している（連絡先が会社にリンク）</Check>
@@ -250,14 +250,14 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 <Check>カスタムフィールドが入力されている</Check>
 <Check>想定外の重複がない</Check>
 
-### 構成
+### 構成 {#configuration}
 
 <Check>ビューを再作成済み</Check>
 <Check>ワークフローを再作成しテスト済み</Check>
 <Check>役割と権限を設定済み</Check>
 <Check>メール/カレンダー同期を接続済み</Check>
 
-### チームの準備状況
+### チームの準備状況 {#team-readiness}
 
 <Check>新しいシステムについてチームをトレーニング済み</Check>
 <Check>旧 CRM のアクセス計画を決定（参照用に保持する？ いつ無効化するか？)</Check>
@@ -282,7 +282,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
   </Accordion>
 </AccordionGroup>
 
-## ヘルプが必要ですか?
+## ヘルプが必要ですか? {#need-help}
 
 <Tip>
   移行についてサポートが必要ですか？ [認定済みの Twenty パートナーを探す](https://twenty.com/partners/list?categories=SOLUTIONING\&ref=docs-migrate-crm)ことで、データ、パイプライン、ユーザーの移行を最初から最後まで任せられます。

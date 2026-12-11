@@ -4,6 +4,7 @@ import { getDataSourceToken } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { WorkspaceApiKeyMapCacheService } from 'src/engine/core-modules/api-key/services/workspace-api-key-map-cache.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -28,14 +29,19 @@ class RolesPermissionsTestProvider extends WorkspaceCacheProvider<
 describe('WorkspaceCacheService', () => {
   let module: TestingModule;
   let service: WorkspaceCacheService;
+  let redisHashes: Map<string, string>;
+  let mget: jest.Mock<Promise<unknown[]>, [string[]]>;
   let evictLocalCacheAfterRedisHashes: (() => void) | null;
 
   beforeEach(async () => {
     evictLocalCacheAfterRedisHashes = null;
 
-    const mget = jest.fn((keys: string[]) => {
+    redisHashes = new Map();
+    mget = jest.fn((keys: string[]) => {
       const values = keys.map((key) =>
-        key.endsWith(':hash') ? REDIS_HASH : ROLES_PERMISSIONS,
+        key.endsWith(':hash')
+          ? (redisHashes.get(key) ?? REDIS_HASH)
+          : ROLES_PERMISSIONS,
       );
       const result = Promise.resolve(values);
       const evict = evictLocalCacheAfterRedisHashes;
@@ -59,6 +65,7 @@ describe('WorkspaceCacheService', () => {
           useValue: {
             getProviders: () => [
               { instance: new RolesPermissionsTestProvider() },
+              { instance: new WorkspaceApiKeyMapCacheService() },
             ],
           },
         },
@@ -98,6 +105,29 @@ describe('WorkspaceCacheService', () => {
     ]);
 
     expect(rolesPermissions).toBe(ROLES_PERMISSIONS);
+  });
+
+  it('updates overlapping cached reads only when a checked hash changes', async () => {
+    const readBoth = () =>
+      service.getOrRecomputeWithHashes(WORKSPACE_ID, [
+        'rolesPermissions',
+        'apiKeyMap',
+      ]);
+    const checkPermissions = () =>
+      service.getOrRecompute(WORKSPACE_ID, ['rolesPermissions'], {
+        checkFreshness: true,
+      });
+
+    expect((await readBoth()).hashes.rolesPermissions).toBe(REDIS_HASH);
+    await checkPermissions();
+    jest.advanceTimersByTime(101);
+    mget.mockClear();
+    await readBoth();
+    expect(mget).not.toHaveBeenCalled();
+
+    redisHashes.set(`rolesPermissions:${WORKSPACE_ID}:hash`, 'hash-2');
+    await checkPermissions();
+    expect((await readBoth()).hashes.rolesPermissions).toBe('hash-2');
   });
 });
 

@@ -54,9 +54,19 @@ Starts the workflow when a record is either created or updated in a selected obj
 - The workflow will trigger both on initial creation and any subsequent updates
 
 ## Record is Deleted
-Starts the workflow when a record is removed from an object.
+Starts the workflow when a record is deleted and moved to the trash.
 
 **Configuration**: Select the object type to monitor for deletions.
+
+## Record is Permanently Deleted
+Starts the workflow when a record is permanently deleted. Unlike a deleted record, it can no longer be restored.
+
+**Configuration**: Select the object type to monitor for permanent deletions.
+
+## Record is Restored
+Starts the workflow when a deleted record is restored from the trash.
+
+**Configuration**: Select the object type to monitor for restored records.
 
 ## Manual Trigger
 Starts the workflow when triggered by a user action. This trigger can be accessed through the `Cmd+K` menu or via a custom button that will be displayed in the top navbar after selecting record(s).

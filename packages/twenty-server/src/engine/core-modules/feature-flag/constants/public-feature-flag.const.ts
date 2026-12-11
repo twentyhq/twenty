@@ -23,24 +23,6 @@ export const PUBLIC_FEATURE_FLAGS: PublicFeatureFlag[] = [
     },
   },
   {
-    key: FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED,
-    metadata: {
-      label: 'Summary columns',
-      description:
-        'Add table columns that count, total or list related records, or show a field of a related record',
-      icon: 'IconStack2',
-    },
-  },
-  {
-    key: FeatureFlagKey.IS_FORMULA_FIELD_ENABLED,
-    metadata: {
-      label: 'Formula fields',
-      description:
-        'Let fields compute their value from an expression over the record and its related records',
-      icon: 'IconMathFunction',
-    },
-  },
-  {
     key: FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
     metadata: {
       label: 'MCP servers',

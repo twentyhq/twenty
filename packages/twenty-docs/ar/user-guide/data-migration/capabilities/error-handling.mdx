@@ -6,11 +6,11 @@ description: راجع وأصلِح أخطاء الاستيراد مباشرةً 
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## التحقّق قبل الاستيراد
+## التحقّق قبل الاستيراد {#pre-import-validation}
 
 بعد رفع ملفك وتعيين الحقول، تتحقّق Twenty من بياناتك **قبل** الاستيراد. يتيح لك ذلك اكتشاف الأخطاء وإصلاحها من دون التأثير في بياناتك الحالية.
 
-## كيف يعمل
+## كيف يعمل {#how-it-works}
 
 1. **ارفع** ملف CSV الخاص بك
 2. **طابِق** أعمدتك مع حقول Twenty
@@ -20,7 +20,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <VimeoEmbed videoId="1145273857" title="عرض توضيحي بالفيديو" />
 
-## عرض الأخطاء
+## عرض الأخطاء {#error-display}
 
 يتم تمييز الصفوف التي تحتوي على مشكلات باللون **الأصفر**. يمكنك:
 
@@ -29,9 +29,9 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 يوفّر هذا التحرير المضمَّن الوقت — لا حاجة للعودة إلى جدول البيانات، وإصلاح الأخطاء، وإعادة الرفع.
 
-## أنواع الأخطاء الشائعة
+## أنواع الأخطاء الشائعة {#common-error-types}
 
-### قيم مكرّرة
+### قيم مكرّرة {#duplicate-values}
 
 **السبب**: حقل فريد (البريد الإلكتروني، النطاق) موجود مسبقًا في Twenty أو يظهر مرتين في ملفك.
 
@@ -42,7 +42,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 راجع [قيود التفرّد](/ar/user-guide/data-migration/capabilities/uniqueness-constraints) لمزيد من التفاصيل حول كيفية فرض التفرّد.
 
-### تنسيق غير صالح
+### تنسيق غير صالح {#invalid-format}
 
 **السبب**: لا تتطابق البيانات مع التنسيق المتوقع (مثل: بريد إلكتروني غير صالح، تنسيق تاريخ غير صحيح).
 
@@ -50,13 +50,13 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 راجع [تعيين الحقول](/ar/user-guide/data-migration/capabilities/field-mapping) لمعرفة التنسيق المتوقع لكل نوع من الحقول.
 
-### حقول مطلوبة مفقودة
+### حقول مطلوبة مفقودة {#missing-required-fields}
 
 **السبب**: حقل مطلوب فارغ.
 
 **الإصلاح**: أدخِل قيمة في الحقل المطلوب أو أزل الصف.
 
-### العلاقة غير موجودة
+### العلاقة غير موجودة {#relation-not-found}
 
 **السبب**: السجل المشار إليه غير موجود (مثل: نطاق شركة لم يتم استيراده).
 
@@ -67,7 +67,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 راجع [استيراد العلاقات](/ar/user-guide/data-migration/capabilities/import-relations) لمعرفة ترتيب الاستيراد الصحيح وكيفية ربط السجلات.
 
-## نصائح لتقليل الأخطاء
+## نصائح لتقليل الأخطاء {#tips-for-fewer-errors}
 
 1. **تنزيل القالب** لرؤية التنسيق المتوقع قبل استيراد الملف الخاص بك
 2. **نظِّف بياناتك** في جدول البيانات أولًا

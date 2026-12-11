@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Acum, nucleul: o [funcţie logică](/ro/developers/extend/apps/logic/logic-functions)
 care încarcă un şablon şi o înregistrare, completează substituenţii şi salvează un nou document
@@ -17,7 +17,7 @@ Vom scrie logica de afaceri o dată ca **manipulator**, apoi o vom expune prin
 mai mulţi declanşatori. Acest capitol le leagă pe două - un instrument **IA** și un
 **acțiune flux de lucru**.
 
-## Ajutor de redare
+## Ajutor de redare {#the-rendering-helper}
 
 Păstrați logica pură în propriul fișier, astfel încât să fie ușor de testat unitar. Acest lucru nivelează o înregistrare
 în `{{dot.path}}` îi jefuiește și le înlocuiește.
@@ -41,7 +41,7 @@ Deoarece acest fișier nu are reacții adverse, îl puteți acoperi cu teste rap
 ('test yarn:unit'). Vezi [Testing](/ro/developers/extend/apps/operations/testing).
 </Tip>
 
-## Gestionarul
+## Gestionarul {#the-handler}
 
 Gestionarul folosește [`CoreApiClient`](/ro/developers/extend/apps/logic/logic-functions)
 pentru a citi și scrie date CRM. Încarcă șablonul, încarcă înregistrarea țintă, umple numărul
@@ -92,7 +92,7 @@ export const generateDocumentHandler = async (
 rezultatul - vezi
 [`load-record-values.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/utils/load-record-values.ts).
 
-## Expuneți-l ca instrument și acțiune de flux de lucru
+## Expuneți-l ca instrument și acțiune de flux de lucru {#expose-it-as-a-tool-and-a-workflow-action}
 
 Un singur `defineLogicFunction` poate purta mai multe declanşatoare. Aici, `toolTriggerSettings`
 îl face apelabil de către agenții AI, iar `workflowActionTriggerSettings` îl transformă într-un pas
@@ -128,7 +128,7 @@ export default defineLogicFunction({
 Schema de introducere este o schemă JSON simplă care descrie `templateId` și `recordId` —
 vezi [`generate-document-input.schema.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/schemas/generate-document-input.schema.ts).
 
-## Acordă acces
+## Acordă acces {#grant-it-access}
 
 Funcțiile logice funcționează ca rolul aplicației. Trebuie să citească șabloane și înregistrări
 și să creeze documente, așa că permiteți acest lucru în `src/roles/default-role.ts`:
@@ -147,7 +147,7 @@ export default defineApplicationRole({
 `UPLOAD_FILE` lasă funcţia să încarce PDF-ul generat în secţiunea următoare.
 Vezi [Roles](/ro/developers/extend/apps/config/roles) pentru permisiunile cu bobul superior.
 
-## Atașează un fișier PDF real
+## Atașează un fișier PDF real {#attach-a-real-pdf-file}
 
 Un câmp text redat este util, dar utilizatorii doresc un document adevărat. Hai să generăm un
 **PDF** şi să-l stocăm în înregistrare ca un fişier ce poate fi descărcat.

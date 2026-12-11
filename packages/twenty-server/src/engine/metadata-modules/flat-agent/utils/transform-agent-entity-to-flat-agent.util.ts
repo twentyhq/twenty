@@ -31,6 +31,7 @@ export const transformAgentEntityToFlatAgent = ({
     icon: agentEntity.icon,
     avatarColor: agentEntity.avatarColor,
     avatarShape: agentEntity.avatarShape,
+    avatarFace: agentEntity.avatarFace,
     description: agentEntity.description,
     prompt: agentEntity.prompt,
     modelId: agentEntity.modelId,

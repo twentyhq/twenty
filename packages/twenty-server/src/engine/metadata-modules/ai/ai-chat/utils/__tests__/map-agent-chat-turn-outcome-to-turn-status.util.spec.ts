@@ -42,6 +42,30 @@ describe('mapAgentChatTurnOutcomeToTurnStatus', () => {
     });
   });
 
+  it('fails an interrupted turn with the stream interrupted error', () => {
+    expect(
+      mapAgentChatTurnOutcomeToTurnStatus({
+        kind: 'failed',
+        failurePhase: 'interrupted',
+      }),
+    ).toEqual({
+      status: AgentTurnStatus.FAILED,
+      error: expect.objectContaining({ code: 'STREAM_INTERRUPTED' }),
+    });
+  });
+
+  it('fails a turn the provider refused with its own error code', () => {
+    expect(
+      mapAgentChatTurnOutcomeToTurnStatus({
+        kind: 'failed',
+        failurePhase: 'content_filtered',
+      }),
+    ).toEqual({
+      status: AgentTurnStatus.FAILED,
+      error: expect.objectContaining({ code: 'CONTENT_FILTERED' }),
+    });
+  });
+
   it('keeps the error code of a turn that failed while running', () => {
     expect(
       mapAgentChatTurnOutcomeToTurnStatus({

@@ -68,7 +68,11 @@ export const sanitizeRecordInput = ({
           return undefined;
         }
 
-        if (fieldMetadataItem?.isNullable === false && fieldValue == null) {
+        if (
+          isDefined(fieldMetadataItem?.isNullable) &&
+          !fieldMetadataItem.isNullable &&
+          fieldValue == null
+        ) {
           return undefined;
         }
 

@@ -6,7 +6,7 @@ description: "Da forma a los datos que tu aplicación agrega a un espacio de tra
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Qué cubre la capa de datos
+## Qué cubre la capa de datos {#what-the-data-layer-covers}
 
 La **capa de datos** de una aplicación de Twenty es el conjunto de datos que tu aplicación *agrega* a un espacio de trabajo — los nuevos tipos de registros que declara, las columnas que agrega a los objetos existentes y cómo esos registros se conectan entre sí.
 
@@ -27,7 +27,7 @@ La **capa de datos** de una aplicación de Twenty es el conjunto de datos que tu
 └──────────────────────────────────────────────────┘
 ```
 
-## En esta sección
+## En esta sección {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/es/developers/extend/apps/data/objects" img="/images/user-guide/halftone/card-page-objects.svg">
@@ -52,7 +52,7 @@ La **capa de datos** de una aplicación de Twenty es el conjunto de datos que tu
   </Card>
 </CardGroup>
 
-## Entidades de un vistazo
+## Entidades de un vistazo {#entities-at-a-glance}
 
 | Entidad                                | Propósito                                                                                                                                | Definido con                             |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
@@ -66,7 +66,7 @@ La **capa de datos** de una aplicación de Twenty es el conjunto de datos que tu
 
 La CLI detecta estos mediante análisis AST en tiempo de compilación, por lo que la organización de los archivos depende de ti; la convención es `src/objects/`, `src/validation-rules/`, `src/fields/`, `src/indexes/`, `src/timeline-activity-types/` y `src/related-record-paths/`. Los UUID `universalIdentifier` estables vinculan todo a través de los despliegues.
 
-## Índices (opcional)
+## Índices (opcional) {#indexes-optional}
 
 Las aplicaciones pueden incluir índices junto con sus objetos para mantener rápidas las consultas recurrentes. El caso más habitual es una columna de estado o de clave externa que lees con frecuencia.
 
@@ -90,7 +90,7 @@ export default defineIndex({
 });
 ```
 
-### Índices únicos
+### Índices únicos {#unique-indexes}
 
 `defineIndex` acepta `isUnique: true` tanto para unicidad de una sola columna como de varias columnas. Este es el elemento primitivo recomendado — `defineField({ isUnique: true })` está obsoleto y se eliminará en una versión futura.
 
@@ -103,14 +103,14 @@ defineIndex({
 });
 ```
 
-### Otras restricciones
+### Otras restricciones {#other-constraints}
 
 * Las cláusulas `WHERE` parciales permanecen bajo el control del administrador: las aplicaciones no pueden declararlas.
 * Cada objeto está limitado a 10 índices personalizados (los índices propios del framework no cuentan).
 
 Ordena el arreglo `fields` de la forma en que Postgres debería usarlo: la columna más a la izquierda primero, como en una guía telefónica. Los índices no son gratuitos: cada escritura en la tabla los actualiza. Añade uno solo cuando tengas una consulta que lo necesite.
 
-## Rutas de registros relacionados (opcional)
+## Rutas de registros relacionados (opcional) {#related-record-paths-optional}
 
 <Warning>
   Las rutas de registros relacionados están en vista previa: se sincronizan con tu aplicación, pero los permisos de registros aún no las usan. Una vez aplicadas, requieren el **plan Organization o superior**, como la [seguridad a nivel de fila](/es/developers/extend/apps/config/roles#row-level-security).

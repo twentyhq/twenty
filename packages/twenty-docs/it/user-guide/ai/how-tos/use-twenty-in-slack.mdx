@@ -1,0 +1,78 @@
+---
+title: Usa Twenty in Slack
+description: Connetti l'app Slack, collega gli account Slack ai membri dello spazio di lavoro e risolvi il messaggio "non collegato" del bot.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+Con l'app Slack, puoi menzionare `@Twenty` in un canale o inviarle un messaggio diretto per cercare, creare e aggiornare i record. Il bot risponde solo alle persone il cui account Slack è collegato a un membro del tuo spazio di lavoro Twenty e agisce con le autorizzazioni di quel membro.
+
+Tutto in questa pagina si configura **in Twenty**, in **Impostazioni → App → Slack**. Non c'è nulla da configurare all'interno di Slack.
+
+<Note>
+  L'uso di Twenty nel pannello laterale di Slack accanto alle conversazioni richiede un piano Slack a pagamento. Nei piani Slack gratuiti, menziona `@Twenty` in un canale oppure inviagli un messaggio diretto.
+</Note>
+
+## Collega Slack al tuo workspace {#connect-slack-to-your-workspace}
+
+1. In Twenty, vai a **Impostazioni → App**, apri **Slack** nella scheda **Marketplace** e fai clic su **Installa**.
+2. Apri l'app Slack dalla scheda **Installate**. Nella relativa scheda **Panoramica**, fai clic su **Aggiungi connessione** e approva l'installazione in Slack.
+3. In Slack, digita `/invite @Twenty` in un canale e menziona il bot con la tua domanda, oppure inviagli un messaggio diretto.
+
+In un'istanza self-hosted, un amministratore del server crea prima l'app Slack e ne imposta le credenziali. Consulta la [guida alla configurazione self-hosted](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/slack/SETUP.md).
+
+## Come vengono collegati gli account Slack {#how-slack-accounts-get-linked}
+
+### Automaticamente, tramite email {#automatically-by-email}
+
+Un account Slack viene collegato automaticamente quando la sua email coincide con l'email di un membro del tuo workspace Twenty. Questa verifica viene effettuata quando Slack viene collegato e di nuovo ogni volta che qualcuno invia un messaggio al bot, quindi la maggior parte delle persone non deve fare nulla, inclusi i membri invitati in Twenty in seguito.
+
+La corrispondenza automatica si applica solo ai membri a pieno titolo del workspace Slack che ha installato l'app, con un'email confermata. Non si applica a:
+
+* Ospiti Slack e utenti Slack Connect di un altro workspace Slack
+* Persone la cui email Slack è diversa dalla loro email Twenty
+* Un'email condivisa da due membri del workspace Twenty
+
+### Manualmente, da parte di un amministratore {#manually-by-an-admin}
+
+Per tutti gli altri, un membro con l'autorizzazione **Ruoli** collega l'account manualmente:
+
+1. In Twenty, vai a **Impostazioni → App**, apri **Slack** dalla scheda **Installate**, quindi apri la relativa scheda **Impostazioni**.
+2. In **Utenti Slack non collegati**, seleziona un membro del workspace nella riga dell'utente Slack e fai clic su **Collega**. Per collegare in una sola volta tutte le persone con email corrispondenti, fai clic su **Collega automaticamente tramite email**.
+3. Se la persona non è nell'elenco, fai clic su **Collega qualcuno non elencato sopra**. Da lì, gli ospiti e gli utenti Slack Connect possono essere collegati tramite il loro ID Slack.
+
+Ciò che accade successivamente dipende dal collegamento:
+
+* **Un membro Slack a pieno titolo la cui email corrisponde a quella del membro Twenty**: il collegamento è attivo immediatamente.
+* **Chiunque altro nel tuo workspace Slack**, inclusi gli ospiti: il bot invia alla persona un messaggio diretto in Slack con i pulsanti **Approva** e **Rifiuta**. Il collegamento viene visualizzato come **In attesa del consenso** finché non viene approvato.
+* **Un account esterno al tuo workspace Slack** (Slack Connect): il collegamento è attivo immediatamente e viene visualizzato come **Impostato dall'amministratore**.
+
+La sezione **Collegamenti utenti Slack** della stessa scheda elenca tutti i collegamenti con il relativo stato. Da lì puoi rimuovere un collegamento o inviare nuovamente una richiesta di approvazione in sospeso.
+
+## Correggere il messaggio "non collegato"
+
+Quando il bot risponde che può aiutare solo gli account Slack collegati a un membro del workspace, non è riuscito a far corrispondere l'account Slack a un membro del tuo workspace Twenty.
+
+Verifica questi elementi nell'ordine indicato:
+
+1. **Non hai un account Twenty in questo workspace.** Chiedi a un amministratore di invitarti con l'email che usi in Slack. Verrai quindi collegato automaticamente.
+2. **La tua email Slack e la tua email Twenty sono diverse.** Chiedi a un amministratore di collegarti manualmente in **Impostazioni → App → Slack → Impostazioni**, quindi approva la richiesta che il bot ti invia in Slack.
+3. **Sei un ospite o un utente Slack Connect.** Non vieni mai associato tramite email. Chiedi a un amministratore di collegarti manualmente nello stesso punto.
+4. **Un amministratore ti ha già collegato, ma non hai approvato.** Cerca un messaggio diretto del bot in Slack e fai clic su **Approva**. Se non riesci a trovarlo, chiedi all'amministratore di inviarlo nuovamente dalla scheda **Impostazioni**. Se hai rifiutato, l'amministratore deve rimuovere il collegamento e aggiungerlo di nuovo.
+
+Quindi invia nuovamente il tuo messaggio al bot.
+
+## Chi può fare cosa {#who-can-do-what}
+
+| Azione                                                                                                           | Chi                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Installare Slack, aprire **Impostazioni → App** e le schede dell'app                                             | Membri il cui ruolo dispone dell'autorizzazione **App del workspace**                            |
+| Collegare, scollegare, collegare automaticamente tramite email, inviare nuovamente una richiesta di approvazione | Membri il cui ruolo dispone dell'autorizzazione **Ruoli**                                        |
+| Approvare o rifiutare un collegamento manuale                                                                    | L'utente Slack che viene collegato, dal messaggio diretto del bot                                |
+| Porre domande al bot                                                                                             | Chiunque disponga di un account Slack collegato, con le autorizzazioni del proprio membro Twenty |
+
+Un membro senza l'autorizzazione **Ruoli** può esaminare i collegamenti esistenti, ma non può modificarli, incluso il proprio. Un membro con l'autorizzazione **Ruoli** può collegare qualsiasi account, incluso il proprio.
+
+I ruoli e le relative autorizzazioni vengono gestiti in **Impostazioni → Membri → Ruoli**. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions).
+
+<PageBanner illustration="card-page-messaging-channels" />

@@ -7,15 +7,17 @@ import { warnIfNoErrorButExpectedToFail } from 'test/integration/metadata/utils/
 export const destroyOneViewFilterGroup = async ({
   id,
   expectToFail,
+  token,
 }: {
   id: string;
   expectToFail: boolean;
+  token?: string;
 }): CommonResponseBody<{
   destroyViewFilterGroup: boolean;
 }> => {
   const graphqlOperation = destroyViewFilterGroupQueryFactory({ id });
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

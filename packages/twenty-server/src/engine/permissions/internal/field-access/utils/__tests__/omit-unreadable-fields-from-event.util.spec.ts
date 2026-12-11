@@ -12,6 +12,7 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { omitUnreadableFieldsFromEvent } from 'src/engine/permissions/internal/field-access/utils/omit-unreadable-fields-from-event.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
+import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 const OBJECT_METADATA_ID = 'company-object-id';
 const SALARY_FIELD_ID = 'salary-field-id';
@@ -123,13 +124,13 @@ const omit = ({
     }),
     recordsPermissions: buildRecordsPermissions(unreadableFields),
     unreadableFieldsOnMatchingRecords: [],
-    metadataMaps: {
+    metadataMaps: withRlsWorkspaceMemberPredicates({
       flatFieldMetadataMaps,
       flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
       flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
       featureFlagsMap: {},
       rolesPermissions: {},
-    },
+    }),
   });
 
 describe('omitUnreadableFieldsFromEvent', () => {

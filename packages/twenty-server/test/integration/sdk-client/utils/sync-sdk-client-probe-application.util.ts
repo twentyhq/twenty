@@ -3,6 +3,7 @@ import { findOneApplication } from 'test/integration/metadata/suites/application
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { downloadSdkClientCoreModule } from 'test/integration/sdk-client/utils/download-sdk-client-core-module.util';
+import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
 import { type Manifest } from 'twenty-shared/application';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -24,6 +25,7 @@ export const syncSdkClientProbeApplication = async ({
     sourcePath: 'sdk-client-probe',
   });
   jest.useRealTimers();
+  await waitForDeferredWorkspaceOperationsOrThrow();
 
   const { errors: applyErrors } = await syncApplication({
     manifest: buildBaseManifest({

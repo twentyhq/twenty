@@ -1,4 +1,5 @@
-import { EXECUTE_TOOL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
+
 import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
 
 describe('resolveToolName', () => {
@@ -9,6 +10,17 @@ describe('resolveToolName', () => {
     });
 
     expect(resolved).toBe('find_records');
+  });
+
+  it('returns the inner toolName of a call nested inside arguments', () => {
+    const resolved = resolveToolName({
+      toolName: EXECUTE_TOOL_TOOL_NAME,
+      input: {
+        arguments: { toolName: 'search_output', arguments: { pattern: 'a' } },
+      },
+    });
+
+    expect(resolved).toBe('search_output');
   });
 
   it('returns the part toolName as-is for non-execute_tool wrappers', () => {

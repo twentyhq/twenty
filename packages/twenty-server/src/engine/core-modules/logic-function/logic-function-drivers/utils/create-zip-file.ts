@@ -1,14 +1,14 @@
 import fs from 'fs';
 import { pipeline } from 'stream/promises';
 
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 
 export const createZipFile = async (
   sourceDir: string,
   outPath: string,
 ): Promise<void> => {
   const output = fs.createWriteStream(outPath);
-  const archive = archiver('zip', {
+  const archive = new ZipArchive({
     zlib: { level: 9 },
   });
 

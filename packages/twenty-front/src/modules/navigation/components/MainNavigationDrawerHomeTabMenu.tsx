@@ -10,8 +10,6 @@ import { MainNavigationDrawerTabMenu } from '@/navigation/components/MainNavigat
 import { NAVIGATION_DRAWER_HOME_TAB_MENU_DROPDOWN_ID } from '@/navigation/constants/NavigationDrawerHomeTabMenuDropdownId';
 import { useCanCustomizeSidebar } from '@/navigation/hooks/useCanCustomizeSidebar';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type MainNavigationDrawerHomeTabMenuProps = {
   tabButton: ReactElement;
@@ -27,16 +25,12 @@ export const MainNavigationDrawerHomeTabMenu = ({
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
   const { homeNavigationMenuTab } = useHomeNavigationMenuTab();
   const canCustomizeSidebar = useCanCustomizeSidebar();
 
   const isTabMenuAvailable =
-    isCustomizableSidebarEnabled &&
-    (isLayoutCustomizationModeEnabled ||
-      (canCustomizeSidebar && isDefined(homeNavigationMenuTab)));
+    isLayoutCustomizationModeEnabled ||
+    (canCustomizeSidebar && isDefined(homeNavigationMenuTab));
 
   if (!isTabMenuAvailable) {
     return tabButton;
