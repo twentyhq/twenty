@@ -1,12 +1,14 @@
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
 
+export type LastAuthenticatedWorkspaceDomain = {
+  workspaceUrl: string;
+  workspaceId: string;
+  hasMultipleWorkspaces?: boolean;
+  cookieAttributes?: Cookies.CookieAttributes;
+};
+
 export const lastAuthenticatedWorkspaceDomainState = createAtomState<
-  | {
-      workspaceUrl: string;
-      workspaceId: string;
-      hasMultipleWorkspaces?: boolean;
-      cookieAttributes?: Cookies.CookieAttributes;
-    }
+  | LastAuthenticatedWorkspaceDomain
   | null
   // this type is necessary to let the deletion of cookie. Without the domain the cookie is not deleted.
   | { cookieAttributes?: Cookies.CookieAttributes }

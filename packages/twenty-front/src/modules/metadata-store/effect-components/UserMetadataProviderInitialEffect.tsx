@@ -1,4 +1,6 @@
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
+import { countAvailableWorkspaces } from '@/auth/utils/availableWorkspacesUtils';
+import { useLastAuthenticatedWorkspaceDomain } from '@/domain-manager/hooks/useLastAuthenticatedWorkspaceDomain';
 import { buildInboxAttentionPreferences } from '@/settings/experience/utils/buildInboxAttentionPreferences';
 import { toOpenRecordInPreference } from '@/workspace-member/utils/toOpenRecordInPreference';
 import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState';
@@ -48,6 +50,7 @@ export const UserMetadataProviderInitialEffect = () => {
   );
   const setIsCurrentUserLoaded = useSetAtomState(isCurrentUserLoadedState);
 
+  const { refreshWorkspacePickerFlag } = useLastAuthenticatedWorkspaceDomain();
   const { initializeFormatPreferences } = useInitializeFormatPreferences();
 
   const updateLocaleCatalog = useCallback(
@@ -182,6 +185,13 @@ export const UserMetadataProviderInitialEffect = () => {
 
     if (isDefined(availableWorkspaces)) {
       setAvailableWorkspaces(availableWorkspaces);
+
+      if (isDefined(userQueryData.currentUser.currentWorkspace)) {
+        refreshWorkspacePickerFlag(
+          userQueryData.currentUser.currentWorkspace.id,
+          countAvailableWorkspaces(availableWorkspaces) > 1,
+        );
+      }
     }
 
     setIsCurrentUserLoaded(true);
@@ -198,6 +208,7 @@ export const UserMetadataProviderInitialEffect = () => {
     setCurrentWorkspace,
     setCurrentWorkspaceMember,
     initializeFormatPreferences,
+    refreshWorkspacePickerFlag,
     setCurrentWorkspaceDeletedMembers,
     updateLocaleCatalog,
     setIsCurrentUserLoaded,
