@@ -228,6 +228,33 @@ describe('relation attach and detach optimistic effects', () => {
     });
   });
 
+  it('does not add a target cached without the relation field to a list excluding another source', () => {
+    const cache = buildCache({
+      personRecord: { __typename: 'Person', id: PERSON_ID },
+      cachedPeopleIdsByOpportunityId: {},
+    });
+    const variables = {
+      filter: { not: buildPeopleQueryVariables(OTHER_OPPORTUNITY_ID).filter },
+    };
+
+    cache.writeQuery({
+      query: PEOPLE_QUERY,
+      variables,
+      data: {
+        people: { __typename: 'PersonConnection', edges: [], totalCount: 0 },
+      },
+    });
+
+    detachOpportunityFromPerson(cache);
+
+    expect(
+      cache.readQuery<{ people: { edges: unknown[] } }>({
+        query: PEOPLE_QUERY,
+        variables,
+      })?.people.edges,
+    ).toEqual([]);
+  });
+
   it('does nothing when the target is not cached', () => {
     const cache = buildCache({
       personRecord: { __typename: 'Person', id: OTHER_OPPORTUNITY_ID },

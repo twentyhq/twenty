@@ -22,6 +22,7 @@ type ProcessGroupByConnectionWithRecordsArgs = {
   operation: 'create' | 'update' | 'delete';
   queryFilter: any;
   shouldMatchRootQueryFilter: boolean;
+  shouldKeepRecordsWithUnloadedRelations?: boolean;
   groupByDimensionValues: readonly string[];
   groupByConfig?:
     | Array<Record<string, boolean | Record<string, string>>>
@@ -39,6 +40,7 @@ export const processGroupByConnectionWithRecords = ({
   operation,
   queryFilter,
   shouldMatchRootQueryFilter,
+  shouldKeepRecordsWithUnloadedRelations = true,
   groupByDimensionValues,
   groupByConfig,
   objectMetadataItem,
@@ -68,13 +70,14 @@ export const processGroupByConnectionWithRecords = ({
     });
     const recordCanMatchFilter =
       recordMatchesFilter ||
-      isRecordMatchingFilter({
-        record,
-        filter: queryFilter ?? {},
-        objectMetadataItem,
-        objectMetadataItems,
-        shouldMatchUnloadedRelations: true,
-      });
+      (shouldKeepRecordsWithUnloadedRelations &&
+        isRecordMatchingFilter({
+          record,
+          filter: queryFilter ?? {},
+          objectMetadataItem,
+          objectMetadataItems,
+          shouldMatchUnloadedRelations: true,
+        }));
 
     const belongsToGroup = doesRecordBelongToGroup(
       record,
