@@ -214,7 +214,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
           ? approve({ arguments: response.arguments })
           : reject()
       }
-      toolCallRequestPager={toolCallRequestPager ?? undefined}
+      toolCallRequestPager={toolCallRequestPager}
       unavailableFallback={card}
       errorFallback={card}
       isBoxed={false}

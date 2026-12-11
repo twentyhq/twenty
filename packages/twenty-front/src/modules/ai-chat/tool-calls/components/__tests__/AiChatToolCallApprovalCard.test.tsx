@@ -78,7 +78,7 @@ type FrontComponentRendererStubProps = {
   toolCallBinding: {
     toolCall: { input?: Record<string, unknown> };
     onApprovalAnswer: (response: ToolCallApprovalResponse) => void;
-    requestPager?: ApprovalCardPager;
+    requestPager?: ApprovalCardPager | null;
   };
 };
 

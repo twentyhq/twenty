@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 
 import { unwrapDefineFrontComponentToDirectExport } from '@/front-component-renderer/build/utils/unwrap-define-front-component-to-direct-export';
 import { FRONT_COMPONENT_CONTEXT_KEY } from '@/sdk/front-component/constants/front-component-context-key';
+import { FRONT_COMPONENT_LISTENERS_KEY } from '@/sdk/front-component/constants/front-component-listeners-key';
 import { frontComponentHostCommunicationApi } from '@/sdk/front-component/globals/frontComponentHostCommunicationApi';
 
 const INLINE_EXPRESSION_COMPONENT_SOURCE = `import { defineFrontComponent } from 'twenty-sdk/define';
@@ -90,9 +91,13 @@ const loadRenderer = ({
         useEffect,
         useMemo: (factory: () => unknown) => factory(),
         useSyncExternalStore: (
-          _subscribe: unknown,
+          subscribe: (onStoreChange: () => void) => () => void,
           getSnapshot: () => unknown,
-        ) => getSnapshot(),
+        ) => {
+          subscribe(() => {});
+
+          return getSnapshot();
+        },
         createContext: () => ({ Provider: PAGER_CONTEXT_PROVIDER }),
       };
     }
@@ -234,7 +239,9 @@ export const createSummarizeRecordEffect = () => () => null;
     vi.useFakeTimers();
     const changeToolCallRequestIndex = vi.fn();
     const toolCallRequestPager = { index: 1, count: 3 };
+    const executionContextListeners = new Set<() => void>();
 
+    vi.stubGlobal(FRONT_COMPONENT_LISTENERS_KEY, executionContextListeners);
     vi.stubGlobal(FRONT_COMPONENT_CONTEXT_KEY, {
       toolCallRequestPager: {
         ...toolCallRequestPager,
@@ -257,6 +264,7 @@ export const createSummarizeRecordEffect = () => () => null;
 
     void renderer.default({}).catch(() => {});
 
+    expect(executionContextListeners.size).toBe(1);
     expect(providedPagers).toEqual([
       {
         ...toolCallRequestPager,

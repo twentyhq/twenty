@@ -36,20 +36,20 @@ function __ToolCallRequestPagerProvider({ children }) {
     __subscribeToFrontComponentExecutionContext,
     __getToolCallRequestPager,
   );
-  const approvalCardPager = __useMemo(
-    () =>
-      toolCallRequestPager === null
-        ? null
-        : {
-            index: toolCallRequestPager.index,
-            count: toolCallRequestPager.count,
-            onIndexChange: __changeToolCallRequestIndex,
-            positionText:
-              toolCallRequestPager.index + 1 + '/' + toolCallRequestPager.count,
-            ...${JSON.stringify(TOOL_CALL_REQUEST_PAGER_LABELS)},
-          },
-    [toolCallRequestPager],
-  );
+  const approvalCardPager = __useMemo(() => {
+    if (toolCallRequestPager === null) {
+      return null;
+    }
+
+    return {
+      index: toolCallRequestPager.index,
+      count: toolCallRequestPager.count,
+      onIndexChange: __changeToolCallRequestIndex,
+      positionText:
+        toolCallRequestPager.index + 1 + '/' + toolCallRequestPager.count,
+      ...${JSON.stringify(TOOL_CALL_REQUEST_PAGER_LABELS)},
+    };
+  }, [toolCallRequestPager]);
   const ApprovalCardPagerContext = (globalThis.__twentyUiApprovalCardPagerContext__ ??=
     __createContext(null));
   return __frontComponentJsx(ApprovalCardPagerContext.Provider, {

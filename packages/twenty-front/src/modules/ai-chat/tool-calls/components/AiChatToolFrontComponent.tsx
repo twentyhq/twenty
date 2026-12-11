@@ -19,7 +19,7 @@ type AiChatToolFrontComponentProps = {
   frontComponentId: string;
   toolCall: FrontComponentToolCall;
   onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
-  toolCallRequestPager?: ApprovalCardPager;
+  toolCallRequestPager?: ApprovalCardPager | null;
   unavailableFallback: ReactNode;
   errorFallback?: ReactNode;
   isBoxed?: boolean;
