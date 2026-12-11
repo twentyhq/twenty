@@ -27,7 +27,9 @@ const buildCommandMenuItem = (
   position: 75,
   isPinned: true,
   availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+  conditionalAvailability: null,
   conditionalAvailabilityExpression: FORMER_MARK_AS_DONE_EXPRESSION,
+  conditionalPinned: null,
   conditionalPinnedExpression: null,
   frontComponentId: null,
   frontComponentUniversalIdentifier: null,
@@ -61,6 +63,7 @@ describe('buildInboxSelectAllCommandMenuItemExpressionUpdates', () => {
       }),
     ).toEqual([
       buildCommandMenuItem({
+        conditionalAvailability: expect.objectContaining({ type: 'GROUP' }),
         conditionalAvailabilityExpression:
           'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and ((isSelectAll and currentView.presetFilter != "INBOX_DONE" and currentView.presetFilter != "INBOX_CHANNEL_DONE") or (noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "INBOX")))',
         updatedAt: NOW,

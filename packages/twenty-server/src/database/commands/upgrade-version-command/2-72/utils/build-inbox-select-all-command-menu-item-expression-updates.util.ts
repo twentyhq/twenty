@@ -2,6 +2,7 @@ import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
+import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
 
 type InboxSelectionRule = {
   minimumNumberOfSelectedRecords: number;
@@ -105,13 +106,20 @@ export const buildInboxSelectAllCommandMenuItemExpressionUpdates = ({
       return [];
     }
 
+    const conditionalAvailabilityExpression = buildInboxAvailabilityExpression({
+      minimumNumberOfSelectedRecords,
+      selectionCondition: `not hasAnySoftDeleteFilterOnView and (${selectAllCondition} or (${selectedRecordChecks}))`,
+    });
+
     return [
       {
         ...commandMenuItem,
-        conditionalAvailabilityExpression: buildInboxAvailabilityExpression({
-          minimumNumberOfSelectedRecords,
-          selectionCondition: `not hasAnySoftDeleteFilterOnView and (${selectAllCondition} or (${selectedRecordChecks}))`,
+        ...fromCommandMenuItemExpressionsToConditionalRules({
+          conditionalAvailabilityExpression,
+          conditionalPinnedExpression:
+            commandMenuItem.conditionalPinnedExpression,
         }),
+        conditionalAvailabilityExpression,
         updatedAt: now,
       },
     ];
