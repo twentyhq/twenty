@@ -1,4 +1,4 @@
-import { isObject } from '@sniptt/guards';
+import { isObject, isString } from '@sniptt/guards';
 
 import {
   FieldMetadataType,
@@ -133,8 +133,32 @@ const getJoinColumnValue = ({
     : relationRecord;
 };
 
+const isUnloadedRelationRuledOutByJoinColumn = ({
+  joinColumnValue,
+  nestedFilter,
+}: {
+  joinColumnValue: unknown;
+  nestedFilter: RecordGqlOperationFilter;
+}): boolean => {
+  if (joinColumnValue === null) {
+    return true;
+  }
+
+  const nestedIdFilter = 'id' in nestedFilter ? nestedFilter.id : undefined;
+
+  return (
+    isString(joinColumnValue) &&
+    isDefined(nestedIdFilter) &&
+    !isMatchingUUIDFilter({
+      uuidFilter: nestedIdFilter as UUIDFilter,
+      value: joinColumnValue,
+    })
+  );
+};
+
 const isRecordMatchingNestedRelationFilter = ({
   relationRecord,
+  joinColumnValue,
   nestedFilter,
   relationFieldMetadataItem,
   objectMetadataItems,
@@ -143,6 +167,7 @@ const isRecordMatchingNestedRelationFilter = ({
   parentRecord,
 }: {
   relationRecord: unknown;
+  joinColumnValue: unknown;
   nestedFilter: RecordGqlOperationFilter;
   relationFieldMetadataItem: Pick<FieldMetadataItem, 'relation'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
@@ -156,6 +181,12 @@ const isRecordMatchingNestedRelationFilter = ({
   }
 
   if (!isObject(relationRecord)) {
+    if (
+      isUnloadedRelationRuledOutByJoinColumn({ joinColumnValue, nestedFilter })
+    ) {
+      return false;
+    }
+
     return shouldMatchUnloadedRelations !== isWithinNegatedFilter;
   }
 
@@ -516,6 +547,12 @@ export const isRecordMatchingFilter = ({
         ) {
           return isRecordMatchingNestedRelationFilter({
             relationRecord: record[filterKey],
+            joinColumnValue:
+              record[
+                computeRelationGqlFieldJoinColumnName({
+                  name: objectMetadataField.name,
+                })
+              ],
             nestedFilter: filterValue,
             relationFieldMetadataItem: objectMetadataField,
             objectMetadataItems,
