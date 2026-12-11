@@ -1,6 +1,7 @@
 import { ADVANCED_OBJECT_DEFAULT_PERMISSIONS } from '@/settings/roles/role-permissions/object-overrides/constants/AdvancedObjectDefaultPermissions';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getRoleWithObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithObjectOperations';
+import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/object-overrides/utils/hasObjectPermissionOverride';
 import { getRoleWithoutObjectOverride } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithoutObjectOverride';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { isDefined } from 'twenty-shared/utils';
@@ -111,10 +112,12 @@ const getRoleWithDefaultObjectPermissions = ({
   canUseRowLevelPermissions: boolean;
 }): RoleWithPartialMembers => {
   const objectMetadataId = objectMetadataItem.id;
-  const roleWithoutOverride = getRoleWithoutObjectOverride({
+  const roleWithoutOverride = hasObjectPermissionOverride({
     role,
     objectMetadataId,
-  });
+  })
+    ? getRoleWithoutObjectOverride({ role, objectMetadataId })
+    : role;
 
   const roleWithNoAccessObjectPermission = getRoleWithObjectOperations({
     role: roleWithoutOverride,
