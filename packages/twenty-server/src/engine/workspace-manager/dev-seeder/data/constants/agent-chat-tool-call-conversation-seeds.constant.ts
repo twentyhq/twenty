@@ -58,8 +58,8 @@ const META_RECAP_EMAIL = {
   recipients: { to: 'it@meta.example', cc: '', bcc: '' },
   subject: 'Recap of our kickoff',
   body: {
-    type: 'html',
-    html: '<p>Hi team,</p><p>Thanks for the kickoff. We agreed on the data import this week and the SSO setup the week after.</p><p>Best,<br>Tim</p>',
+    type: 'text',
+    text: 'Hi team,\n\nThanks for the kickoff. We agreed on the data import this week and the SSO setup the week after.\n\nBest,\nTim',
   },
 };
 
