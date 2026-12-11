@@ -16,7 +16,6 @@ type SlackConnectionStatusResult =
 
 export const slackConnectionStatusHandler =
   async (): Promise<SlackConnectionStatusResult> => {
-    const rosterMatchRunOutcomePromise = readSlackRosterMatchRunOutcome();
     const slackClientResult = await getSlackClient({
       timeout: SLACK_CONNECTION_STATUS_TIMEOUT_MS,
       retryConfig: { retries: 0 },
@@ -33,7 +32,7 @@ export const slackConnectionStatusHandler =
         slackClient: slackClientResult.client,
         connectionId: slackClientResult.connectionId,
       }),
-      rosterMatchRunOutcomePromise,
+      readSlackRosterMatchRunOutcome(),
     ]);
 
     return {

@@ -181,6 +181,7 @@ describe('slackListUnlinkedUsersHandler', () => {
       expect(result.error).toBe('ratelimited');
     }
   });
+
   it('should read the roster while the linked user ids are still loading', async () => {
     let resolveLinkedSlackUserIds: (ids: Set<string>) => void = () => {};
 

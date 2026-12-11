@@ -98,6 +98,22 @@ describe('collectSlackRosterMembers', () => {
     expect(members.map((member) => member.id)).toEqual(['U1', 'U3']);
   });
 
+  it('should apply a filter that is still loading to every page', async () => {
+    const { slackClient } = buildSlackClient([
+      { members: [{ id: 'U1' }, { id: 'U2' }], nextCursor: 'cursor-2' },
+      { members: [{ id: 'U3' }, { id: 'U4' }] },
+    ]);
+
+    const { members } = await collectSlackRosterMembers({
+      slackClient,
+      shouldCollectMember: Promise.resolve(
+        (member) => member.id !== 'U2' && member.id !== 'U3',
+      ),
+    });
+
+    expect(members.map((member) => member.id)).toEqual(['U1', 'U4']);
+  });
+
   it('should keep a member Slack repeats across pages only once', async () => {
     const { slackClient } = buildSlackClient([
       { members: [{ id: 'U1' }, { id: 'U2' }], nextCursor: 'cursor-2' },
