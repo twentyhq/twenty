@@ -8,8 +8,7 @@ import {
 import { compileOutboundEmailContent } from 'src/engine/core-modules/email/utils/compile-outbound-email-content.util';
 import { resolveEmailDocumentBindings } from 'src/engine/core-modules/email/utils/resolve-email-document-bindings.util';
 
-// Variables are swapped for opaque tokens while rendering: the renderer would
-// escape the quotes in a fallback, and campaign variables need them literal.
+// Variables become opaque tokens while rendering, so quoted fallbacks stay unescaped.
 export const compileEmailDocumentHtmlTemplate = async (
   document: EmailDocument,
 ): Promise<string> => {
@@ -26,7 +25,7 @@ export const compileEmailDocumentHtmlTemplate = async (
 
   const { html } = await compileOutboundEmailContent({
     document: documentWithTokens,
-    pretty: true,
+    shouldPrettify: true,
   });
 
   return html.replace(

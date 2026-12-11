@@ -1,14 +1,20 @@
 import {
   buildHtmlModeEmailDocument,
   type EmailDocument,
+  type EmailDocumentNode,
 } from 'twenty-shared/utils';
 
 import { compileEmailDocumentHtmlTemplate } from 'src/engine/core-modules/email/utils/compile-email-document-html-template.util';
 
-const paragraph = (...content: object[]) => ({ type: 'paragraph', content });
+const paragraph = (...content: EmailDocumentNode[]): EmailDocumentNode => ({
+  type: 'paragraph',
+  content,
+});
 
-const documentWith = (...content: object[]) =>
-  ({ type: 'doc', content }) as EmailDocument;
+const documentWith = (...content: EmailDocumentNode[]): EmailDocument => ({
+  type: 'doc',
+  content,
+});
 
 describe('compileEmailDocumentHtmlTemplate', () => {
   beforeAll(() => {

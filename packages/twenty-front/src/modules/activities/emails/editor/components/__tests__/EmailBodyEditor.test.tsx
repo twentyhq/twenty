@@ -46,9 +46,11 @@ jest.mock(
 const DESIGNED_PROFILE = {
   chrome: 'field',
   variant: 'email',
+  minHeight: 120,
+  enableFullScreen: false,
   emailSurface: 'designed',
   buildExtensions: () => [],
-} as unknown as AdvancedTextEditorProfile;
+} satisfies AdvancedTextEditorProfile;
 
 const RICH_BODY = JSON.stringify({
   type: 'doc',

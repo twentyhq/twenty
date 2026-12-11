@@ -11,19 +11,19 @@ import { sanitizeOutboundEmailHtml } from 'src/engine/core-modules/email/utils/s
 
 type CompileOutboundEmailContentArgs = {
   document: EmailDocument;
-  pretty?: boolean;
+  shouldPrettify?: boolean;
 };
 
 export const compileOutboundEmailContent = async ({
   document,
-  pretty = false,
+  shouldPrettify = false,
 }: CompileOutboundEmailContentArgs): Promise<CompiledOutboundEmailContent> => {
   const mode = getEmailDocumentMode(document);
   const html = await sanitizeOutboundEmailHtml(
     mode.type === 'html'
       ? mode.html
       : await renderEmail(reactMarkupFromJSON(document as JSONContent), {
-          pretty,
+          pretty: shouldPrettify,
         }),
   );
 
