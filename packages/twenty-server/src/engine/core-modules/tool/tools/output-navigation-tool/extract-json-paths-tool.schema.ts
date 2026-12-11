@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ExtractJsonPathsInputZodSchema = z.object({
+export const ExtractJsonPathsInputZodSchema = z.strictObject({
   fileId: z
     .string()
     .describe(

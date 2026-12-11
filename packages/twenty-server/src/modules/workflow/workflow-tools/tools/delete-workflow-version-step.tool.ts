@@ -7,7 +7,7 @@ import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { CoreWorkflowVersionMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-version-mutation.workspace-service';
 
-const deleteWorkflowVersionStepSchema = z.object({
+const deleteWorkflowVersionStepSchema = z.strictObject({
   coreWorkflowVersionId: z
     .string()
     .uuid()

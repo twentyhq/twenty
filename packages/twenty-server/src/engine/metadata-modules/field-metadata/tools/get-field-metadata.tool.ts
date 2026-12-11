@@ -34,7 +34,7 @@ const FIELD_STRIP_WHEN_FALSE = ['isLabelSyncedWithName'];
 // isUIEditable defaults to true, so only the non-default false value is informative
 const FIELD_STRIP_WHEN_TRUE = ['isUIEditable'];
 
-const getFieldMetadataInputSchema = z.object({
+const getFieldMetadataInputSchema = z.strictObject({
   id: z.uuid().optional().describe('Field ID. Returns one field if set.'),
   objectMetadataId: z.uuid().optional().describe('Filter by object ID.'),
   objectName: z

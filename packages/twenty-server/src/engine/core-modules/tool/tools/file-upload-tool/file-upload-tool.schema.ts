@@ -1,7 +1,7 @@
 import { isValidUuid } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-export const CreateFileUploadToolInputZodSchema = z.object({
+export const CreateFileUploadToolInputZodSchema = z.strictObject({
   filename: z
     .string()
     .describe(
@@ -14,7 +14,7 @@ export const CreateFileUploadToolInputZodSchema = z.object({
     .describe('Exact byte length of the file being uploaded.'),
 });
 
-export const CompleteFileUploadToolInputZodSchema = z.object({
+export const CompleteFileUploadToolInputZodSchema = z.strictObject({
   fileId: z
     .string()
     .refine((fileId) => isValidUuid(fileId), {

@@ -11,7 +11,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-settings-access-policy.constant';
 import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 
-const deleteInboxChannelInputSchema = z.object({
+const deleteInboxChannelInputSchema = z.strictObject({
   id: z.uuid().describe('Id of the inbox channel to delete'),
   destinationChannelId: z
     .uuid()

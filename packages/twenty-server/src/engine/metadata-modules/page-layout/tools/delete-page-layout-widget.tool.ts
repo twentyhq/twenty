@@ -9,7 +9,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 
-const deletePageLayoutWidgetSchema = z.object({
+const deletePageLayoutWidgetSchema = z.strictObject({
   id: z.string().uuid().describe('The UUID of the widget to delete'),
 });
 

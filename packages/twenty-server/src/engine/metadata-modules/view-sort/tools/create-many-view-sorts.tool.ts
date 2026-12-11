@@ -11,7 +11,7 @@ import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/s
 import { VIEW_SORT_ACCESS_POLICY } from 'src/engine/metadata-modules/view-sort/constants/view-sort-access-policy.constant';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const createManyViewSortsInputSchema = z.object({
+const createManyViewSortsInputSchema = z.strictObject({
   sorts: z
     .array(createViewSortInputSchema)
     .min(1)

@@ -8,7 +8,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { OBJECT_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/object-metadata/constants/object-metadata-write-access-policy.constant';
 import { ObjectMetadataService } from 'src/engine/metadata-modules/object-metadata/object-metadata.service';
 
-const deleteObjectMetadataInputSchema = z.object({
+const deleteObjectMetadataInputSchema = z.strictObject({
   id: z.string().uuid().describe('Object ID'),
 });
 

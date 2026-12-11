@@ -13,7 +13,7 @@ import { updateObjectMetadataInputSchema } from 'src/engine/metadata-modules/obj
 import { resolveUpdateObjectIdentifierFieldReferences } from 'src/engine/metadata-modules/object-metadata/tools/utils/resolve-update-object-identifier-field-references.util';
 import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
-const updateManyObjectMetadataInputSchema = z.object({
+const updateManyObjectMetadataInputSchema = z.strictObject({
   objects: z
     .array(updateObjectMetadataInputSchema)
     .min(1)

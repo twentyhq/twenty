@@ -14,7 +14,7 @@ import { VIEW_SETTINGS_TOOL_INPUT_SHAPE } from 'src/engine/metadata-modules/view
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const createViewInputSchema = z.object({
+const createViewInputSchema = z.strictObject({
   ...VIEW_SETTINGS_TOOL_INPUT_SHAPE,
   name: z.string().describe('View name'),
   objectName: z

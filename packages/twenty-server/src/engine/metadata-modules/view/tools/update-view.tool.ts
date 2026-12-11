@@ -11,7 +11,7 @@ import { VIEW_SETTINGS_TOOL_INPUT_SHAPE } from 'src/engine/metadata-modules/view
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 
-const updateViewInputSchema = z.object({
+const updateViewInputSchema = z.strictObject({
   id: z.uuid().describe('View ID to update'),
   ...VIEW_SETTINGS_TOOL_INPUT_SHAPE,
 });

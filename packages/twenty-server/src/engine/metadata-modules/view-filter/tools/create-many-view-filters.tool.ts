@@ -11,7 +11,7 @@ import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/s
 import { VIEW_FILTER_ACCESS_POLICY } from 'src/engine/metadata-modules/view-filter/constants/view-filter-access-policy.constant';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const createManyViewFiltersInputSchema = z.object({
+const createManyViewFiltersInputSchema = z.strictObject({
   filters: z
     .array(createViewFilterInputSchema)
     .min(1)

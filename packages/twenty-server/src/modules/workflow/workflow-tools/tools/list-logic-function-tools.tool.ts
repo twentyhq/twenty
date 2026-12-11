@@ -10,7 +10,7 @@ import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 
-const listLogicFunctionToolsSchema = z.object({});
+const listLogicFunctionToolsSchema = z.strictObject({});
 
 @DefineTool({
   name: 'list_logic_function_tools',

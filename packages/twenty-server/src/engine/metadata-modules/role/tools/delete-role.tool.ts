@@ -9,7 +9,7 @@ import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/const
 import { RoleService } from 'src/engine/metadata-modules/role/role.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 
-const deleteRoleInputSchema = z.object({
+const deleteRoleInputSchema = z.strictObject({
   id: z.uuid().describe('Id of the role to delete'),
 });
 

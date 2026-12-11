@@ -186,6 +186,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
         "objects": {
           "description": "Objects to create (max 20).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "description": {
                 "description": "Description",
@@ -252,6 +253,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
         "objects": {
           "description": "Objects to update (max 20).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "description": {
                 "description": "Description",
@@ -850,6 +852,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
         "fields": {
           "description": "Fields to create (max 20).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "defaultValue": {
                 "anyOf": [
@@ -1130,6 +1133,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
         "fields": {
           "description": "Fields to update (max 20).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "defaultValue": {
                 "anyOf": [

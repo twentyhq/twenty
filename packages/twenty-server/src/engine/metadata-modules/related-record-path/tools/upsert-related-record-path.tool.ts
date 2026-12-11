@@ -28,7 +28,7 @@ const pathIdSchema = z
   .describe('Id of the path, from list_related_record_paths');
 
 const upsertRelatedRecordPathInputSchema = z.discriminatedUnion('operation', [
-  z.object({
+  z.strictObject({
     operation: z.literal('create'),
     ...objectReferenceSchema({
       description: 'Object the path starts from',
@@ -50,7 +50,7 @@ const upsertRelatedRecordPathInputSchema = z.discriminatedUnion('operation', [
     }),
     isInherent: isInherentSchema,
   }),
-  z.object({
+  z.strictObject({
     operation: z.literal('update'),
     id: pathIdSchema,
     isActive: z
@@ -60,7 +60,7 @@ const upsertRelatedRecordPathInputSchema = z.discriminatedUnion('operation', [
       .describe('Turn the path off without deleting it, or back on'),
     isInherent: isInherentSchema,
   }),
-  z.object({
+  z.strictObject({
     operation: z.literal('delete'),
     id: pathIdSchema,
   }),

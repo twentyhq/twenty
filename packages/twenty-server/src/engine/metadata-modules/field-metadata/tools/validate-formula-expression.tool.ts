@@ -43,7 +43,7 @@ const FORMULA_EVALUATION_MESSAGES: Record<
     'The formula is valid. It is stored: computed in the background, it reads null until its backfill reaches each record.',
 };
 
-const validateFormulaExpressionInputSchema = z.object({
+const validateFormulaExpressionInputSchema = z.strictObject({
   objectName: z
     .string()
     .describe(

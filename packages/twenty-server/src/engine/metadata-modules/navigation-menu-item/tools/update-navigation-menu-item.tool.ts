@@ -9,7 +9,7 @@ import { NAVIGATION_MENU_ITEM_WRITE_ACCESS_POLICY } from 'src/engine/metadata-mo
 import { type UpdateNavigationMenuItemInput } from 'src/engine/metadata-modules/navigation-menu-item/dtos/update-navigation-menu-item.input';
 import { NavigationMenuItemService } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.service';
 
-const updateNavigationMenuItemInputSchema = z.object({
+const updateNavigationMenuItemInputSchema = z.strictObject({
   id: z.uuid().describe('Id of the navigation menu item to update'),
   name: z
     .string()

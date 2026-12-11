@@ -11,7 +11,7 @@ import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/work
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
 
-const getWorkflowCurrentVersionSchema = z.object({
+const getWorkflowCurrentVersionSchema = z.strictObject({
   coreWorkflowId: z
     .string()
     .uuid()

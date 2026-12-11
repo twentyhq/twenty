@@ -11,7 +11,7 @@ import { toObjectPermissionSummary } from 'src/engine/metadata-modules/role/tool
 import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
 import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
-const upsertObjectPermissionsInputSchema = z.object({
+const upsertObjectPermissionsInputSchema = z.strictObject({
   roleId: z.uuid().describe('Id of the role to set overrides on'),
   objectPermissions: z
     .array(

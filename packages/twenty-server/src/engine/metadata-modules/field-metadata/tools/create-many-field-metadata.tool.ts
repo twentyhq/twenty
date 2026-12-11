@@ -14,7 +14,7 @@ import { normalizeRelationCreationPayloadIcon } from 'src/engine/metadata-module
 import { resolveCreateFieldObjectReferences } from 'src/engine/metadata-modules/field-metadata/tools/utils/resolve-create-field-object-references.util';
 import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
-const createManyFieldMetadataInputSchema = z.object({
+const createManyFieldMetadataInputSchema = z.strictObject({
   fields: z
     .array(createFieldMetadataInputSchema)
     .min(1)

@@ -16,7 +16,7 @@ import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
 import { buildToolInputJsonSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/build-tool-input-json-schema-or-throw.util';
 import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
-import { toStrictToolInputSchema } from 'src/engine/core-modules/tool-provider/utils/to-strict-tool-input-schema.util';
+import { assertStrictToolInputSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/assert-strict-tool-input-schema-or-throw.util';
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
@@ -217,7 +217,9 @@ export class DefinedToolRegistryService implements OnModuleInit {
       throw new Error(`@DefineTool "${name}" is declared more than once`);
     }
 
-    const inputSchema = toStrictToolInputSchema(instance.inputSchema);
+    const { inputSchema } = instance;
+
+    assertStrictToolInputSchemaOrThrow({ toolName: name, inputSchema });
 
     const inputJsonSchema = buildToolInputJsonSchemaOrThrow({
       toolName: name,

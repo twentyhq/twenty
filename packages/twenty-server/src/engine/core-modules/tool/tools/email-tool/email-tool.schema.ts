@@ -19,7 +19,7 @@ const EmailRecipientsZodSchema = z.object({
     .default(''),
 });
 
-export const EmailToolInputZodSchema = z.object({
+export const EmailToolInputZodSchema = z.strictObject({
   recipients: EmailRecipientsZodSchema.describe(
     'Recipients object with to, cc, and bcc fields (comma-separated)',
   ),

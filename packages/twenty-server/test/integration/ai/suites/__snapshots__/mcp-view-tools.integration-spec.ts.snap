@@ -1076,6 +1076,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
         "viewFields": {
           "description": "Array of view fields to create (1-50 items).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "aggregateOperation": {
                 "description": "Aggregate operation for this field (e.g., "SUM", "AVG", "COUNT").",
@@ -1349,6 +1350,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
         "viewFields": {
           "description": "Array of view field updates to apply (1-50 items).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "aggregateOperation": {
                 "description": "Aggregate operation for this field.",
@@ -1706,6 +1708,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
         "filters": {
           "description": "Array of filters to create (1-20 items)",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "fieldMetadataId": {
                 "description": "Id of the field, instead of fieldName",
@@ -1929,6 +1932,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
         "sorts": {
           "description": "Array of sorts to create (1-10 items)",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "direction": {
                 "default": "ASC",

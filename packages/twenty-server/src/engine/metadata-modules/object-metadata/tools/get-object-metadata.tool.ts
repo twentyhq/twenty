@@ -31,7 +31,7 @@ const OBJECT_STRIP_WHEN_NULLISH = [
   'icon',
 ];
 
-const getObjectMetadataInputSchema = z.object({
+const getObjectMetadataInputSchema = z.strictObject({
   id: z.uuid().optional().describe('Object ID. Returns one object if set.'),
   objectName: z
     .string()

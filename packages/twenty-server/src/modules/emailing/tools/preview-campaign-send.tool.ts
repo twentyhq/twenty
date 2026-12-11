@@ -10,7 +10,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { MESSAGE_CAMPAIGN_SEND_ACCESS_POLICY } from 'src/modules/emailing/constants/message-campaign-send-access-policy.constant';
 import { MessageCampaignService } from 'src/modules/emailing/services/message-campaign.service';
 
-const previewCampaignSendInputSchema = z.object({
+const previewCampaignSendInputSchema = z.strictObject({
   campaignId: z.uuid().describe('The UUID of the messageCampaign record.'),
   scheduledAt: z
     .string()

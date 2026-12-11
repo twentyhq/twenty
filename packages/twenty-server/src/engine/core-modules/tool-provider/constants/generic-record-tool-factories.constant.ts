@@ -10,7 +10,7 @@ import { FIND_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-
 import { GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-default-limit.constant';
 import { GROUP_BY_RECORDS_TOOL_MAX_DIMENSIONS } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-max-dimensions.constant';
 import { WRITE_RECORDS_TOOL_MAX_RECORDS } from 'src/engine/core-modules/record-crud/constants/write-records-tool-max-records.constant';
-import { toStrictToolInputSchema } from 'src/engine/core-modules/tool-provider/utils/to-strict-tool-input-schema.util';
+import { assertStrictToolInputSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/assert-strict-tool-input-schema-or-throw.util';
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
 import { type GenericRecordToolFactory } from 'src/engine/core-modules/tool-provider/types/generic-record-tool-factory.type';
 
@@ -36,7 +36,7 @@ const records = z
     `Records keyed by field name. Maximum ${WRITE_RECORDS_TOOL_MAX_RECORDS} per call. Composite fields take an object of sub-fields, relations take <name>Id. ${FIELD_NAMES_HINT}`,
   );
 
-const findRecordsInputSchema = z.object({
+const findRecordsInputSchema = z.strictObject({
   objectName,
   select: z
     .array(z.string())
@@ -66,7 +66,7 @@ const findRecordsInputSchema = z.object({
     .describe('Number of records to skip (default: 0).'),
 });
 
-const groupRecordsInputSchema = z.object({
+const groupRecordsInputSchema = z.strictObject({
   objectName,
   groupBy: z
     .array(z.record(z.string(), z.unknown()))
@@ -102,9 +102,9 @@ const groupRecordsInputSchema = z.object({
     .describe('Order groups by aggregate value. DESC (default) gives top N.'),
 });
 
-const createRecordsInputSchema = z.object({ objectName, records });
+const createRecordsInputSchema = z.strictObject({ objectName, records });
 
-const updateRecordInputSchema = z.object({
+const updateRecordInputSchema = z.strictObject({
   objectName,
   id: z.uuid().describe('The UUID of the record to update.'),
   data: record.describe(
@@ -112,7 +112,7 @@ const updateRecordInputSchema = z.object({
   ),
 });
 
-const updateRecordsInputSchema = z.object({
+const updateRecordsInputSchema = z.strictObject({
   objectName,
   filter: filter.describe(
     `Selects the records to update. A broad filter updates many records at once: verify its scope with find_records first. ${RECORD_FILTER_DESCRIPTION}`,
@@ -123,7 +123,7 @@ const updateRecordsInputSchema = z.object({
 });
 
 const buildFilteredRecordsInputSchema = (filterDescription: string) =>
-  z.object({
+  z.strictObject({
     objectName,
     filter: filter.describe(
       `${filterDescription} ${RECORD_FILTER_DESCRIPTION}`,
@@ -142,7 +142,7 @@ const destroyRecordsInputSchema = buildFilteredRecordsInputSchema(
   'Selects the records to permanently delete; use { id: { in: [...] } } to target ids.',
 );
 
-const mergeRecordsInputSchema = z.object({
+const mergeRecordsInputSchema = z.strictObject({
   objectName,
   ids: z
     .array(z.uuid())
@@ -178,18 +178,14 @@ const defineGenericRecordTool = <
   inputSchema: TSchema;
   toOperationArguments?: (input: z.infer<TSchema>) => Record<string, unknown>;
 }): GenericRecordToolFactory => {
-  const strictInputSchema = (
-    inputSchema instanceof z.ZodObject
-      ? toStrictToolInputSchema(inputSchema)
-      : inputSchema
-  ) as TSchema;
+  assertStrictToolInputSchemaOrThrow({ toolName: name, inputSchema });
 
   return {
     name,
     description,
-    inputSchema: strictInputSchema,
+    inputSchema,
     parseCall: async (parameters) => {
-      const parsed = await strictInputSchema.safeParseAsync(parameters);
+      const parsed = await inputSchema.safeParseAsync(parameters);
 
       if (!parsed.success) {
         return {

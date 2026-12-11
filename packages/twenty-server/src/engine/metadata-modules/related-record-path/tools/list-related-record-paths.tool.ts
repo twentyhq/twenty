@@ -15,7 +15,7 @@ import { RELATED_RECORD_PATH_TOOL_DESCRIPTION } from 'src/engine/metadata-module
 import { toRelatedRecordPathSummary } from 'src/engine/metadata-modules/related-record-path/tools/utils/to-related-record-path-summary.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-const listRelatedRecordPathsInputSchema = z.object({
+const listRelatedRecordPathsInputSchema = z.strictObject({
   objectName: z
     .string()
     .optional()

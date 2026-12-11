@@ -14,7 +14,7 @@ import { FieldMetadataService } from 'src/engine/metadata-modules/field-metadata
 import { RELATION_TYPE_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/relation-type-description.constant';
 import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
-const createManyRelationFieldsInputSchema = z.object({
+const createManyRelationFieldsInputSchema = z.strictObject({
   relations: z
     .array(
       z.object({

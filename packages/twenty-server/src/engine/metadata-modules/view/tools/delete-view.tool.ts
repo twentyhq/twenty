@@ -9,7 +9,7 @@ import { VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY } from 'src/engine/metadata-modu
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 
-const deleteViewInputSchema = z.object({
+const deleteViewInputSchema = z.strictObject({
   id: z.string().uuid().describe('View ID to delete'),
 });
 

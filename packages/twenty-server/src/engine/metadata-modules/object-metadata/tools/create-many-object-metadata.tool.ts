@@ -10,7 +10,7 @@ import { OBJECT_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules
 import { ObjectMetadataService } from 'src/engine/metadata-modules/object-metadata/object-metadata.service';
 import { createObjectMetadataInputSchema } from 'src/engine/metadata-modules/object-metadata/tools/schemas/create-object-metadata-input.schema';
 
-const createManyObjectMetadataInputSchema = z.object({
+const createManyObjectMetadataInputSchema = z.strictObject({
   objects: z
     .array(createObjectMetadataInputSchema)
     .min(1)

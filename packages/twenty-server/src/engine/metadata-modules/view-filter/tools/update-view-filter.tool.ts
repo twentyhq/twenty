@@ -10,7 +10,7 @@ import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/servi
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { VIEW_FILTER_ACCESS_POLICY } from 'src/engine/metadata-modules/view-filter/constants/view-filter-access-policy.constant';
 
-const updateViewFilterInputSchema = z.object({
+const updateViewFilterInputSchema = z.strictObject({
   id: z.string().uuid().describe('ID of the view filter to update'),
   operand: z.enum(ViewFilterOperand).optional().describe('New filter operator'),
   value: z

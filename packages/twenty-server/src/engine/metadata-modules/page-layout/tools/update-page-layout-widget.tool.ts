@@ -24,7 +24,7 @@ import {
   resolveConfigurationFieldNamesToIds,
 } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
 
-const updatePageLayoutWidgetSchema = z.object({
+const updatePageLayoutWidgetSchema = z.strictObject({
   id: z.string().uuid().describe('The UUID of the widget to update'),
   title: z.string().optional().describe('New widget title'),
   type: widgetTypeSchema.optional().describe('New widget type'),

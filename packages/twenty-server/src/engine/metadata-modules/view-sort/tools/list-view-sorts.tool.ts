@@ -8,7 +8,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/view-sort.service';
 import { VIEW_SORT_ACCESS_POLICY } from 'src/engine/metadata-modules/view-sort/constants/view-sort-access-policy.constant';
 
-const listViewSortsInputSchema = z.object({
+const listViewSortsInputSchema = z.strictObject({
   viewId: z
     .string()
     .uuid()

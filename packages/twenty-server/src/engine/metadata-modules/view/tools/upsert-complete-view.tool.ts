@@ -82,7 +82,7 @@ const upsertCompleteViewSortSchema = z.object({
     .describe('Sort direction: ASC or DESC. Defaults to ASC.'),
 });
 
-const upsertCompleteViewInputSchema = z.object({
+const upsertCompleteViewInputSchema = z.strictObject({
   id: z
     .uuid()
     .optional()

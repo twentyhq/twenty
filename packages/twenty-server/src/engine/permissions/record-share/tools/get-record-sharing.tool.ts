@@ -14,7 +14,7 @@ import { runRecordSharingTool } from 'src/engine/permissions/record-share/tools/
 import { RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-const getRecordSharingInputSchema = z.object(recordSharingTargetFields);
+const getRecordSharingInputSchema = z.strictObject(recordSharingTargetFields);
 
 @DefineTool({
   name: RECORD_SHARING_TOOL_NAMES.getRecordSharing,
