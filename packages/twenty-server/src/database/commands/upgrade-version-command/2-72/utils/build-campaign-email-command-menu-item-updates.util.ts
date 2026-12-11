@@ -8,7 +8,6 @@ const EMAIL_BLOCK_SETTINGS_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER =
 const EMAIL_PAGE_STYLE_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER =
   'c1c2d63f-7ec3-46aa-8a79-414cefb42705';
 
-// Labels a workspace has renamed itself are kept.
 const getCommandMenuItemChanges = (
   commandMenuItem: FlatCommandMenuItem,
 ): Partial<FlatCommandMenuItem> => {

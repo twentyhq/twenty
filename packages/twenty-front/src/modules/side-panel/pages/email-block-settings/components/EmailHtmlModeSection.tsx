@@ -12,41 +12,29 @@ export const EmailHtmlModeSection = () => {
   const { t } = useLingui();
   const activeEmailEditor = useAtomStateValue(activeEmailEditorState);
 
-  if (activeEmailEditor?.mode === 'html') {
-    return isDefined(activeEmailEditor.discardHtml) ? (
-      <CommandMenuItemSectionGroup heading={t`HTML`}>
-        <ListItemButton
-          color="danger"
-          startIcon={
-            <ListItemIconContainer>
-              <IconTrash size={16} />
-            </ListItemIconContainer>
-          }
-          onClick={activeEmailEditor.discardHtml}
-        >
-          {t`Discard HTML and start over`}
-        </ListItemButton>
-      </CommandMenuItemSectionGroup>
-    ) : null;
-  }
+  const isHtmlMode = activeEmailEditor?.mode === 'html';
+  const onClick = isHtmlMode
+    ? activeEmailEditor.discardHtml
+    : activeEmailEditor?.switchToHtml;
 
-  const switchToHtml = activeEmailEditor?.switchToHtml;
-
-  if (!isDefined(switchToHtml)) {
+  if (!isDefined(onClick)) {
     return null;
   }
+
+  const Icon = isHtmlMode ? IconTrash : IconCode;
 
   return (
     <CommandMenuItemSectionGroup heading={t`HTML`}>
       <ListItemButton
+        color={isHtmlMode ? 'danger' : undefined}
         startIcon={
           <ListItemIconContainer>
-            <IconCode size={16} />
+            <Icon size={16} />
           </ListItemIconContainer>
         }
-        onClick={switchToHtml}
+        onClick={onClick}
       >
-        {t`Switch to HTML`}
+        {isHtmlMode ? t`Discard HTML and start over` : t`Switch to HTML`}
       </ListItemButton>
     </CommandMenuItemSectionGroup>
   );
