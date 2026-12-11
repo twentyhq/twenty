@@ -812,7 +812,20 @@ export class WorkspaceService {
     });
   }
 
-  async buildPreCreatedWorkspace(): Promise<void> {
+  async refillPreCreatedWorkspaces(): Promise<void> {
+    const targetCount = this.twentyConfigService.get(
+      'PRE_CREATED_WORKSPACE_COUNT',
+    );
+    const preCreatedWorkspaceCount = await this.workspaceRepository.count({
+      where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
+    });
+
+    for (let count = preCreatedWorkspaceCount; count < targetCount; count++) {
+      await this.buildPreCreatedWorkspace();
+    }
+  }
+
+  private async buildPreCreatedWorkspace(): Promise<void> {
     const { workspace } = await this.coreDataSource.transaction(
       async (entityManager) =>
         this.workspaceManagerService.insertWorkspace({
