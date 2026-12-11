@@ -14629,7 +14629,7 @@ msgstr "Kenttätason käyttöoikeudet"
 #. js-lingui-id: 566M+6
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
 msgid "Field: {fieldLabel}"
-msgstr ""
+msgstr "Kenttä: {fieldLabel}"
 
 #. js-lingui-id: vF68cg
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -34165,7 +34165,7 @@ msgstr "Päivitä Organizationiin"
 #. js-lingui-id: fmKKr1
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Upgrade to Organization to add record-level permissions"
-msgstr ""
+msgstr "Päivitä Organization-versioon lisätäksesi tietuetason käyttöoikeuksia"
 
 #. js-lingui-id: SN4fM+
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -34181,17 +34181,17 @@ msgstr "Päivitä Organization-versioon luodaksesi mukautettuja rooleja"
 #: src/modules/log-console/components/LogConsole.tsx
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to Organization to see these logs."
-msgstr ""
+msgstr "Päivitä Organization-versioon nähdäksesi nämä lokit."
 
 #. js-lingui-id: +C+fSY
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to Organization to set record-level conditions."
-msgstr ""
+msgstr "Päivitä Organisaatioon määrittääksesi tietuetason ehdot."
 
 #. js-lingui-id: fbsbMC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to Organization to set related records."
-msgstr ""
+msgstr "Päivitä Organisaatioon määrittääksesi liittyvät tietueet."
 
 #. js-lingui-id: Pe/uhP
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -34201,12 +34201,12 @@ msgstr "Päivitä Organization-pakettiin asettaaksesi validointisääntöjä."
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Upgrade to Organization to track AI usage across workspaces."
-msgstr ""
+msgstr "Päivitä Organisaatioon seurataksesi tekoälyn käyttöä työtilojen välillä."
 
 #. js-lingui-id: UvB3Td
 #: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
 msgid "Upgrade to Organization to track AI usage."
-msgstr ""
+msgstr "Päivitä Organisaatioon seurataksesi tekoälyn käyttöä."
 
 #. js-lingui-id: yV3xLN
 #: src/pages/onboarding/UpgradeFreeTrial.tsx

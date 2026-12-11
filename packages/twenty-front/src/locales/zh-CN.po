@@ -14629,7 +14629,7 @@ msgstr "字段级权限"
 #. js-lingui-id: 566M+6
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
 msgid "Field: {fieldLabel}"
-msgstr ""
+msgstr "字段：{fieldLabel}"
 
 #. js-lingui-id: vF68cg
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -34165,7 +34165,7 @@ msgstr "升级到组织计划"
 #. js-lingui-id: fmKKr1
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Upgrade to Organization to add record-level permissions"
-msgstr ""
+msgstr "升级到组织版以添加记录级权限"
 
 #. js-lingui-id: SN4fM+
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -34181,17 +34181,17 @@ msgstr "升级到组织版以创建自定义角色"
 #: src/modules/log-console/components/LogConsole.tsx
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to Organization to see these logs."
-msgstr ""
+msgstr "升级到组织版以查看这些日志。"
 
 #. js-lingui-id: +C+fSY
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to Organization to set record-level conditions."
-msgstr ""
+msgstr "升级到组织版以设置记录级条件。"
 
 #. js-lingui-id: fbsbMC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to Organization to set related records."
-msgstr ""
+msgstr "升级到组织版以设置相关记录。"
 
 #. js-lingui-id: Pe/uhP
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -34201,12 +34201,12 @@ msgstr "升级到组织版以设置验证规则。"
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Upgrade to Organization to track AI usage across workspaces."
-msgstr ""
+msgstr "升级到组织版以跟踪各工作区的 AI 使用情况。"
 
 #. js-lingui-id: UvB3Td
 #: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
 msgid "Upgrade to Organization to track AI usage."
-msgstr ""
+msgstr "升级到组织版以跟踪 AI 使用情况。"
 
 #. js-lingui-id: yV3xLN
 #: src/pages/onboarding/UpgradeFreeTrial.tsx

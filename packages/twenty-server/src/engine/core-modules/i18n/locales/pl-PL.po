@@ -3642,7 +3642,7 @@ msgstr "Wybierz istniejący typ aktywności na osi czasu do nadpisania."
 #. js-lingui-id: vgHdih
 #: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
 msgid "Choose between {minimum} and {maximum} credits."
-msgstr ""
+msgstr "Wybierz liczbę kredytów od {minimum} do {maximum}."
 
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
@@ -4679,7 +4679,7 @@ msgstr "Nie znaleziono przydziału kredytu."
 #. js-lingui-id: HU4iSw
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
-msgstr ""
+msgstr "Kredyty można kupić tylko w ramach aktywnej subskrypcji w USD obciążanej zapisaną metodą płatności."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -11182,7 +11182,7 @@ msgstr "Otwórz rekordy w"
 #. js-lingui-id: GYSKkw
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
-msgstr ""
+msgstr "Operand \"{operand}\" nie jest obsługiwany w filtrach układu strony {type}. Obsługiwane operandy: {supportedOperandList}."
 
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
