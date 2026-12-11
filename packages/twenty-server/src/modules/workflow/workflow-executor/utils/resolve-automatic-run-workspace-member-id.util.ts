@@ -1,41 +1,52 @@
 import { isString } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
-import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
-import { type WorkflowRunWorkspaceEntity } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
 import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
-// The member behind the trigger when it names one, else the workflow's creator
 export const resolveAutomaticRunWorkspaceMemberId = ({
-  workflowRun,
-  workflow,
+  triggerType,
+  triggerPayload,
+  createdByUserWorkspaceId,
   flatWorkspaceMemberMaps,
 }: {
-  workflowRun: Pick<WorkflowRunWorkspaceEntity, 'state'>;
-  workflow: Pick<FlatWorkflow, 'createdByUserWorkspaceId'>;
+  triggerType: WorkflowTriggerType | undefined;
+  triggerPayload: unknown;
+  createdByUserWorkspaceId: string | null;
   flatWorkspaceMemberMaps: Pick<
     FlatWorkspaceMemberMaps,
-    'byId' | 'idByUserWorkspaceId'
-  >;
+    'idByUserWorkspaceId' | 'userWorkspaceIdByUserId'
+  > & {
+    byId: Partial<
+      Record<string, Pick<FlatWorkspaceMember, 'userId' | 'deletedAt'>>
+    >;
+  };
 }): string | null => {
-  const triggerPayload = workflowRun.state?.stepInfos?.trigger?.result;
   const triggerWorkspaceMemberId =
-    workflowRun.state?.flow?.trigger?.type ===
-      WorkflowTriggerType.DATABASE_EVENT && isPlainObject(triggerPayload)
+    triggerType === WorkflowTriggerType.DATABASE_EVENT &&
+    isPlainObject(triggerPayload)
       ? triggerPayload.workspaceMemberId
       : undefined;
+  const triggerWorkspaceMember = isString(triggerWorkspaceMemberId)
+    ? flatWorkspaceMemberMaps.byId[triggerWorkspaceMemberId]
+    : undefined;
 
   if (
     isString(triggerWorkspaceMemberId) &&
-    isDefined(flatWorkspaceMemberMaps.byId[triggerWorkspaceMemberId])
+    isDefined(triggerWorkspaceMember) &&
+    !isDefined(triggerWorkspaceMember.deletedAt) &&
+    isDefined(
+      flatWorkspaceMemberMaps.userWorkspaceIdByUserId[
+        triggerWorkspaceMember.userId
+      ],
+    )
   ) {
     return triggerWorkspaceMemberId;
   }
 
-  return isDefined(workflow.createdByUserWorkspaceId)
-    ? (flatWorkspaceMemberMaps.idByUserWorkspaceId[
-        workflow.createdByUserWorkspaceId
-      ] ?? null)
+  return isDefined(createdByUserWorkspaceId)
+    ? (flatWorkspaceMemberMaps.idByUserWorkspaceId[createdByUserWorkspaceId] ??
+        null)
     : null;
 };

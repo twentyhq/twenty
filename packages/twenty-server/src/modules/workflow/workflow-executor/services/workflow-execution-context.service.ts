@@ -258,15 +258,14 @@ export class WorkflowExecutionContextService {
       : undefined;
   }
 
-  // Workspace workflows run with a member's permissions, never the broader workspace application role
   private async findAutomaticRunWorkspaceMemberId({
     workflowRun,
     workflow,
     workspace,
   }: {
-    workflowRun: WorkflowRunWorkspaceEntity;
-    workflow: FlatWorkflow;
-    workspace: FlatWorkspace;
+    workflowRun: Pick<WorkflowRunWorkspaceEntity, 'state'>;
+    workflow: Pick<FlatWorkflow, 'applicationId' | 'createdByUserWorkspaceId'>;
+    workspace: Pick<FlatWorkspace, 'id' | 'workspaceCustomApplicationId'>;
   }): Promise<string | null> {
     if (workflow.applicationId !== workspace.workspaceCustomApplicationId) {
       return null;
@@ -278,8 +277,9 @@ export class WorkflowExecutionContextService {
       ]);
 
     return resolveAutomaticRunWorkspaceMemberId({
-      workflowRun,
-      workflow,
+      triggerType: workflowRun.state?.flow?.trigger?.type,
+      triggerPayload: workflowRun.state?.stepInfos?.trigger?.result,
+      createdByUserWorkspaceId: workflow.createdByUserWorkspaceId,
       flatWorkspaceMemberMaps,
     });
   }
