@@ -23,6 +23,7 @@ import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/hu
 
 import { type ToolApproval, ToolCategory } from 'twenty-shared/ai';
 import { toToolJsonSchema } from 'src/engine/core-modules/record-crud/utils/to-tool-json-schema.util';
+import { toStrictToolInputSchema } from 'src/engine/core-modules/tool-provider/utils/to-strict-tool-input-schema.util';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { CodeInterpreterService } from 'src/engine/core-modules/code-interpreter/code-interpreter.service';
@@ -308,7 +309,9 @@ export class ActionToolProvider implements ToolProvider {
       category: ToolCategory.ACTION,
       icon: labels?.icon ?? 'IconPlayerPlay',
       ...(includeSchemas && {
-        inputSchema: toToolJsonSchema(tool.inputSchema as z.ZodType),
+        inputSchema: toToolJsonSchema(
+          toStrictToolInputSchema(tool.inputSchema as z.ZodObject),
+        ),
       }),
       executionRef: { kind: 'static', toolId },
       ...(isDefined(approval) && { approval }),
