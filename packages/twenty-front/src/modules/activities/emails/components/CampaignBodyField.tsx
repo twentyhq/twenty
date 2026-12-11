@@ -1,9 +1,7 @@
-import { type Editor } from '@tiptap/core';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useCampaignBodyState } from '@/activities/emails/hooks/useCampaignBodyState';
-import { CampaignVariablePicker } from '@/activities/emails/components/CampaignVariablePicker';
 import { CampaignEmailBodyContext } from '@/activities/emails/contexts/CampaignEmailBodyContext';
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { EmailEditorCanvas } from '@/activities/emails/editor/components/EmailEditorCanvas';
@@ -11,6 +9,7 @@ import { CAMPAIGN_BODY_EDITOR_PROFILE } from '@/activities/emails/editor/constan
 import { useUploadEmailImage } from '@/activities/emails/hooks/useUploadEmailImage';
 import { activeEmailCampaignIdState } from '@/activities/emails/states/activeEmailCampaignIdState';
 import { activeEmailEditorState } from '@/activities/emails/states/activeEmailEditorState';
+import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { type MessageCampaign } from '@/activities/emails/types/MessageCampaign';
 import { StyledWidgetScrollContainer } from '@/ui/layout/components/WidgetContentContainer';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -27,10 +26,10 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
   const setActiveEmailCampaignId = useSetAtomState(activeEmailCampaignIdState);
   const { uploadEmailImage } = useUploadEmailImage();
 
-  const handleEditorReady = useCallback(
-    (editor: Editor | null) => {
-      setActiveEmailEditor(editor);
-      setActiveEmailCampaignId(isDefined(editor) ? campaign.id : null);
+  const handleActiveEditorChange = useCallback(
+    (activeEditor: ActiveEmailEditor | null) => {
+      setActiveEmailEditor(activeEditor);
+      setActiveEmailCampaignId(isDefined(activeEditor) ? campaign.id : null);
     },
     [setActiveEmailEditor, setActiveEmailCampaignId, campaign.id],
   );
@@ -46,9 +45,8 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
           onChange={setBody}
           profile={CAMPAIGN_BODY_EDITOR_PROFILE}
           EditorComponent={EmailEditorCanvas}
-          onEditorReady={handleEditorReady}
+          onActiveEditorChange={handleActiveEditorChange}
           onImageUpload={uploadEmailImage}
-          HtmlModeVariablePicker={CampaignVariablePicker}
         />
       </CampaignEmailBodyContext.Provider>
     </StyledWidgetScrollContainer>

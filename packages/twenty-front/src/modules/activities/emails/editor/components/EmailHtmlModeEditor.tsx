@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type editor } from 'monaco-editor';
+import { type editor, type IRange } from 'monaco-editor';
 import { type ReactNode, useId, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { CodeEditor } from 'twenty-ui/components/code-editor';
@@ -11,6 +11,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 import { EmailHtmlPreview } from '@/activities/emails/editor/components/EmailHtmlPreview';
+import { type EmailHtmlInsertionTarget } from '@/activities/emails/types/EmailHtmlInsertionTarget';
 import { type EmailHtmlModeView } from '@/activities/emails/types/EmailHtmlModeView';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
@@ -40,29 +41,18 @@ const StyledToolbar = styled.div`
   padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
 `;
 
+// Reserves the variable picker's height so the toolbar keeps its size when switching views.
 const StyledToolbarActions = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
+  min-height: ${themeCssVariables.spacing[9]};
 `;
 
 const StyledVariablePickerSlot = styled.div`
   height: ${themeCssVariables.spacing[9]};
   position: relative;
   width: ${themeCssVariables.spacing[9]};
-`;
-
-const StyledFullScreenLayout = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[2]};
-`;
-
-const StyledFullScreenToolbar = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[1]};
-  justify-content: flex-end;
 `;
 
 const StyledSplit = styled.div`
@@ -99,6 +89,9 @@ type EmailHtmlModeEditorProps = {
   actions?: ReactNode;
   enableFullScreen?: boolean;
   fullScreenBreadcrumbs?: BreadcrumbProps['links'];
+  onInsertionTargetChange?: (
+    insertionTarget: EmailHtmlInsertionTarget | null,
+  ) => void;
 };
 
 export const EmailHtmlModeEditor = ({
@@ -113,49 +106,139 @@ export const EmailHtmlModeEditor = ({
   actions,
   enableFullScreen = false,
   fullScreenBreadcrumbs,
+  onInsertionTargetChange,
 }: EmailHtmlModeEditorProps) => {
   const { t } = useLingui();
   const instanceId = useId();
   const isMobile = useIsMobile();
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const { renderFullScreenModal } = useFullScreenModal({
-    links: fullScreenBreadcrumbs ?? [{ children: t`HTML email` }],
-    onClose: () => setIsFullScreen(false),
-    hasClosePageButton: !isMobile,
-  });
   const [view, setView] = useState<EmailHtmlModeView>(
     readonly ? 'preview' : initialView,
   );
   const [codeEditor, setCodeEditor] = useState<editor.IStandaloneCodeEditor>();
-
-  const handleVariableSelect = (variableName: string) => {
-    if (!isDefined(codeEditor)) {
-      return;
-    }
-
-    const selection = codeEditor.getSelection();
-
-    if (isDefined(selection)) {
-      codeEditor.executeEdits('variable-picker', [
-        { range: selection, text: variableName, forceMoveMarkers: true },
-      ]);
-    }
-
-    codeEditor.focus();
-  };
+  const [lastSelection, setLastSelection] = useState<IRange>();
+  const [pendingInsertion, setPendingInsertion] = useState<string>();
 
   const isCodeViewShown = view === 'code' && !readonly && !isFullScreen;
   const isFullScreenEnabled = enableFullScreen && !readonly;
+  // A code editor unmounted by a view switch keeps its instance but loses its model.
+  const isCodeEditorMounted = isDefined(codeEditor?.getModel());
+
+  const insertIntoCodeEditor = ({
+    mountedCodeEditor,
+    text,
+    range,
+  }: {
+    mountedCodeEditor: editor.IStandaloneCodeEditor;
+    text: string;
+    range: IRange;
+  }) => {
+    mountedCodeEditor.executeEdits('email-insertion', [
+      { range, text, forceMoveMarkers: true },
+    ]);
+    mountedCodeEditor.focus();
+  };
+
+  // From the preview, text lands where the cursor last was, else just before </body>.
+  const getRestoredInsertionRange = (
+    mountedCodeEditor: editor.IStandaloneCodeEditor,
+  ): IRange | undefined => {
+    if (isDefined(lastSelection)) {
+      return lastSelection;
+    }
+
+    const model = mountedCodeEditor.getModel();
+
+    if (!isDefined(model)) {
+      return undefined;
+    }
+
+    const bodyEndOffset = model.getValue().toLowerCase().lastIndexOf('</body>');
+    const position = model.getPositionAt(
+      bodyEndOffset === -1 ? model.getValueLength() : bodyEndOffset,
+    );
+
+    return {
+      startLineNumber: position.lineNumber,
+      startColumn: position.column,
+      endLineNumber: position.lineNumber,
+      endColumn: position.column,
+    };
+  };
+
+  const insertAtCursor = (text: string) => {
+    const selection = codeEditor?.getSelection();
+
+    if (isDefined(codeEditor) && isCodeEditorMounted && isDefined(selection)) {
+      insertIntoCodeEditor({
+        mountedCodeEditor: codeEditor,
+        text,
+        range: selection,
+      });
+
+      return;
+    }
+
+    setPendingInsertion(text);
+    setView('code');
+  };
+
+  const handleCodeEditorMount = (
+    mountedCodeEditor: editor.IStandaloneCodeEditor,
+  ) => {
+    setCodeEditor(mountedCodeEditor);
+    mountedCodeEditor.onDidChangeCursorSelection(({ selection }) =>
+      setLastSelection(selection),
+    );
+
+    if (isDefined(lastSelection)) {
+      mountedCodeEditor.setSelection(lastSelection);
+      mountedCodeEditor.revealRangeInCenter(lastSelection);
+    }
+
+    const insertionRange = isDefined(pendingInsertion)
+      ? getRestoredInsertionRange(mountedCodeEditor)
+      : undefined;
+
+    if (isDefined(pendingInsertion) && isDefined(insertionRange)) {
+      insertIntoCodeEditor({
+        mountedCodeEditor,
+        text: pendingInsertion,
+        range: insertionRange,
+      });
+      mountedCodeEditor.revealRangeInCenter(insertionRange);
+      setPendingInsertion(undefined);
+    }
+  };
+
+  // Re-registers on every render so the side panel always inserts with the current editor.
+  const handlePaneRef = (pane: HTMLDivElement | null) => {
+    onInsertionTargetChange?.(
+      isDefined(pane) && !readonly ? { html, insertAtCursor } : null,
+    );
+  };
 
   const variablePicker = isDefined(VariablePicker) ? (
     <StyledVariablePickerSlot>
       <VariablePicker
         instanceId={instanceId}
         multiline
-        onVariableSelect={handleVariableSelect}
+        onVariableSelect={insertAtCursor}
       />
     </StyledVariablePickerSlot>
   ) : null;
+
+  const { renderFullScreenModal } = useFullScreenModal({
+    links: fullScreenBreadcrumbs ?? [{ children: t`HTML email` }],
+    onClose: () => setIsFullScreen(false),
+    hasClosePageButton: !isMobile,
+    actions: (
+      <>
+        {actions}
+        {variablePicker}
+      </>
+    ),
+  });
 
   const renderCodeEditor = (codeEditorHeight: number | string) => (
     <CodeEditor
@@ -166,7 +249,7 @@ export const EmailHtmlModeEditor = ({
       resizable={hasFieldChrome && !isFullScreen}
       autoHeight={!hasFieldChrome && !isFullScreen}
       options={{ wordWrap: 'on', minimap: { enabled: false }, tabSize: 2 }}
-      onMount={setCodeEditor}
+      onMount={handleCodeEditorMount}
       onChange={(value) => onHtmlChange(value ?? '')}
     />
   );
@@ -174,18 +257,14 @@ export const EmailHtmlModeEditor = ({
   // Side by side needs room: the inline field shows one view at a time.
   const fullScreenOverlay = isFullScreenEnabled
     ? renderFullScreenModal(
-        <StyledFullScreenLayout data-globally-prevent-click-outside="true">
-          <StyledFullScreenToolbar>
-            {actions}
-            {variablePicker}
-          </StyledFullScreenToolbar>
+        <div data-globally-prevent-click-outside="true">
           <StyledSplit>
             <StyledSplitPane>{renderCodeEditor('100%')}</StyledSplitPane>
             <StyledSplitPane>
               <EmailHtmlPreview html={html} minHeight={minHeight} />
             </StyledSplitPane>
           </StyledSplit>
-        </StyledFullScreenLayout>,
+        </div>,
         isFullScreen,
       )
     : null;
@@ -194,7 +273,7 @@ export const EmailHtmlModeEditor = ({
     <>
       <FormFieldInputContainer>
         {isDefined(label) && <Field.Label>{label}</Field.Label>}
-        <StyledPane hasFieldChrome={hasFieldChrome}>
+        <StyledPane ref={handlePaneRef} hasFieldChrome={hasFieldChrome}>
           {!readonly && (
             <StyledToolbar>
               <SegmentedControl

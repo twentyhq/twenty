@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
-import { type ComponentProps, useId, useState } from 'react';
+import { type Editor } from '@tiptap/core';
+import { type ComponentProps, useCallback, useId, useState } from 'react';
 import {
   buildHtmlModeEmailDocument,
   EMAIL_DOCUMENT_SURFACES,
@@ -14,10 +15,11 @@ import { EmailBodyOptionsMenu } from '@/activities/emails/editor/components/Emai
 import { EmailHtmlModeEditor } from '@/activities/emails/editor/components/EmailHtmlModeEditor';
 import { useCompileEmailDocumentHtml } from '@/activities/emails/editor/hooks/useCompileEmailDocumentHtml';
 import { getEmailBodyMode } from '@/activities/emails/editor/utils/getEmailBodyMode';
+import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
+import { type EmailHtmlInsertionTarget } from '@/activities/emails/types/EmailHtmlInsertionTarget';
 import { type EmailHtmlModeView } from '@/activities/emails/types/EmailHtmlModeView';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
-import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { isDialogOpenedComponentState } from '@/ui/layout/dialog/states/isDialogOpenedComponentState';
@@ -38,9 +40,8 @@ type EmailBodyEditorProps = Pick<
   | 'minHeight'
   | 'enableFullScreen'
   | 'fullScreenBreadcrumbs'
-  | 'onEditorReady'
 > & {
-  HtmlModeVariablePicker?: VariablePickerComponent;
+  onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
 };
 
 export const EmailBodyEditor = ({
@@ -51,13 +52,12 @@ export const EmailBodyEditor = ({
   label,
   minHeight,
   VariablePicker,
-  HtmlModeVariablePicker = VariablePicker,
   enableFullScreen,
   fullScreenBreadcrumbs,
   placeholder,
   onImageUpload,
   EditorComponent,
-  onEditorReady,
+  onActiveEditorChange,
 }: EmailBodyEditorProps) => {
   const { t } = useLingui();
   const instanceId = useId();
@@ -82,6 +82,21 @@ export const EmailBodyEditor = ({
     EMAIL_DOCUMENT_SURFACES[profile.emailSurface].isHtmlModeAllowed;
   const hasFieldChrome = profile.chrome === 'field';
   const editorMinHeight = minHeight ?? profile.minHeight;
+
+  const handleRichEditorReady = useCallback(
+    (editor: Editor | null) =>
+      onActiveEditorChange?.(
+        isDefined(editor) ? { mode: 'rich', editor } : null,
+      ),
+    [onActiveEditorChange],
+  );
+
+  const handleHtmlInsertionTargetChange = (
+    insertionTarget: EmailHtmlInsertionTarget | null,
+  ) =>
+    onActiveEditorChange?.(
+      isDefined(insertionTarget) ? { mode: 'html', ...insertionTarget } : null,
+    );
 
   const updateBody = (nextBody: string) => {
     setBody(nextBody);
@@ -146,10 +161,11 @@ export const EmailBodyEditor = ({
           hasFieldChrome={hasFieldChrome}
           minHeight={editorMinHeight}
           initialView={htmlModeInitialView}
-          VariablePicker={HtmlModeVariablePicker}
+          VariablePicker={VariablePicker}
           actions={optionsMenu}
           enableFullScreen={enableFullScreen ?? profile.enableFullScreen}
           fullScreenBreadcrumbs={fullScreenBreadcrumbs}
+          onInsertionTargetChange={handleHtmlInsertionTargetChange}
         />
       ) : (
         <FormAdvancedTextFieldInput
@@ -157,7 +173,7 @@ export const EmailBodyEditor = ({
           placeholder={placeholder}
           onImageUpload={onImageUpload}
           EditorComponent={EditorComponent}
-          onEditorReady={onEditorReady}
+          onEditorReady={handleRichEditorReady}
           defaultValue={richEditorSession.initialBody}
           onChange={updateBody}
           profile={profile}

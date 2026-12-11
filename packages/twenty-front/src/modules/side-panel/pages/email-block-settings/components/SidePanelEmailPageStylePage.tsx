@@ -10,11 +10,17 @@ export const SidePanelEmailPageStylePage = () => {
   const { t } = useLingui();
   const activeEmailEditor = useAtomStateValue(activeEmailEditorState);
 
-  if (!isDefined(activeEmailEditor) || activeEmailEditor.isDestroyed) {
+  if (activeEmailEditor?.mode === 'html') {
+    return (
+      <StyledEmailSidePanelHint>{t`Page styles don't apply to an HTML email: its HTML sets its own styles.`}</StyledEmailSidePanelHint>
+    );
+  }
+
+  if (!isDefined(activeEmailEditor) || activeEmailEditor.editor.isDestroyed) {
     return (
       <StyledEmailSidePanelHint>{t`Open an email editor to edit the page style.`}</StyledEmailSidePanelHint>
     );
   }
 
-  return <EmailPageStyleSection editor={activeEmailEditor} />;
+  return <EmailPageStyleSection editor={activeEmailEditor.editor} />;
 };

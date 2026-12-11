@@ -253,11 +253,14 @@ export const SidePanelEmailBlockSettingsPage = () => {
   const { t } = useLingui();
   const activeEmailEditor = useAtomStateValue(activeEmailEditorState);
 
-  if (!isDefined(activeEmailEditor) || activeEmailEditor.isDestroyed) {
+  if (
+    activeEmailEditor?.mode !== 'rich' ||
+    activeEmailEditor.editor.isDestroyed
+  ) {
     return (
       <StyledEmailSidePanelHint>{t`Open an email editor to edit block settings.`}</StyledEmailSidePanelHint>
     );
   }
 
-  return <EmailBlockSettingsContent editor={activeEmailEditor} />;
+  return <EmailBlockSettingsContent editor={activeEmailEditor.editor} />;
 };

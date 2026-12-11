@@ -39,18 +39,24 @@ export const useCampaignEmailEditorVariables = () => {
     { label: t`Person ID`, name: 'personId' },
   ];
 
-  const findExistingFallbacksByName = () => {
+  const getBodyHtml = () => {
+    if (activeEmailEditor?.mode === 'html') {
+      return activeEmailEditor.html;
+    }
+
     const bodyMode = getEmailBodyMode(campaignEmailBody?.body);
 
-    return findTemplateVariableFallbacksByName({
-      rawContent: [
-        isString(subject) ? subject : '',
-        bodyMode.type === 'html' ? bodyMode.html : '',
-      ].join('\n'),
-      editorContent:
-        bodyMode.type === 'html' ? undefined : activeEmailEditor?.getJSON(),
-    });
+    return bodyMode.type === 'html' ? bodyMode.html : '';
   };
+
+  const findExistingFallbacksByName = () =>
+    findTemplateVariableFallbacksByName({
+      rawContent: [isString(subject) ? subject : '', getBodyHtml()].join('\n'),
+      editorContent:
+        activeEmailEditor?.mode === 'rich'
+          ? activeEmailEditor.editor.getJSON()
+          : undefined,
+    });
 
   const formatTemplateVariableWithExistingFallback = (name: string) =>
     formatTemplateVariableWithFallback({
