@@ -39,9 +39,7 @@ export const SettingsRoleRuleConditionsSection = ({
           actions={<OrganizationAdornment />}
         />
         <SettingsEnterpriseFeatureGateCard
-          title={t`Organization feature`}
           description={t`Upgrade to Organization to set record-level conditions.`}
-          buttonTitle={t`Activate`}
         />
       </Section.Root>
     );

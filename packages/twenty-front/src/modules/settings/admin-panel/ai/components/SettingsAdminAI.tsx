@@ -190,9 +190,7 @@ export const SettingsAdminAI = () => {
 
         {!hasCustomAiProviderAccess && (
           <SettingsEnterpriseFeatureGateCard
-            title={t`Organization feature`}
             description={customAiProviderGateDescription}
-            buttonTitle={t`Activate`}
           />
         )}
       </Section.Root>
@@ -292,9 +290,7 @@ export const SettingsAdminAI = () => {
           )
         ) : (
           <SettingsEnterpriseFeatureGateCard
-            title={t`Organization feature`}
             description={t`Upgrade to Organization to track AI usage across workspaces.`}
-            buttonTitle={t`Activate`}
           />
         )}
       </Section.Root>

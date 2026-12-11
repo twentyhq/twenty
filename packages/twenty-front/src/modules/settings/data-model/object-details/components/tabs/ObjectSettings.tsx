@@ -200,9 +200,7 @@ export const ObjectSettings = ({
                 />
               ) : (
                 <SettingsEnterpriseFeatureGateCard
-                  title={t`Organization feature`}
                   description={t`Upgrade to Organization to set related records.`}
-                  buttonTitle={t`Activate`}
                 />
               )}
             </Section.Root>
@@ -229,9 +227,7 @@ export const ObjectSettings = ({
               />
             ) : (
               <SettingsEnterpriseFeatureGateCard
-                title={t`Organization feature`}
                 description={t`Upgrade to Organization to set validation rules.`}
-                buttonTitle={t`Activate`}
               />
             )}
           </Section.Root>
