@@ -27,6 +27,9 @@ export const toTeamsMeetingOccurrence = (
   const calendarReference = {
     eventExternalId: event.id,
     ...(isNonEmptyString(event.iCalUId) ? { iCalUId: event.iCalUId } : {}),
+    ...(isNonEmptyString(event.seriesMasterId)
+      ? { seriesMasterEventExternalId: event.seriesMasterId }
+      : {}),
   };
 
   return { joinWebUrl, startDateTime, endDateTime, calendarReference };

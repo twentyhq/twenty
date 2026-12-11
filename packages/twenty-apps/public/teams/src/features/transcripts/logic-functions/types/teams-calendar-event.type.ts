@@ -3,6 +3,7 @@ import { type GraphDateTimeTimeZone } from 'src/features/transcripts/logic-funct
 export type TeamsCalendarEvent = {
   id?: string;
   iCalUId?: string | null;
+  seriesMasterId?: string | null;
   isOrganizer?: boolean;
   isCancelled?: boolean;
   onlineMeetingProvider?: string;
