@@ -3639,6 +3639,11 @@ msgstr "Ushbu maketda faol vidjetni tanlang."
 msgid "Choose an existing timeline activity type to override"
 msgstr "Qayta belgilash uchun mavjud vaqt jadvali faoliyati turini tanlang"
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr ""
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
@@ -4670,6 +4675,11 @@ msgstr "Kredit grantining tugash muddati uning kuchga kirish sanasidan keyin bo�
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Kredit granti topilmadi."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr ""
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -11169,6 +11179,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Yozuvlarni quyidagida ochish"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr ""
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11179,11 +11194,6 @@ msgstr "\"{operand}\" operandi munosabat maydonida qo‘llab-quvvatlanmaydi, IS 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "\"{operand}\" operandi \"{filterType}\" maydon turida qo‘llab-quvvatlanmaydi. Qo‘llab-quvvatlanadigan operandlar: {0}."
-
-#. js-lingui-id: Sq5/Pl
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr "\"{operand}\" operandi tanlash sahifa joylashuvi filtrlarida qo‘llab-quvvatlanmaydi. Qo‘llab-quvvatlanadigan operandlar: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -12928,16 +12938,6 @@ msgstr "Bog‘lanishlar"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Bog‘lanishlar"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Nisbiy sanalar boshqaruv paneli filtrlarida qo‘llab-quvvatlanmaydi"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Nisbiy sanalar sahifa joylashuvi filtrlarida qo‘llab-quvvatlanmaydi."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
