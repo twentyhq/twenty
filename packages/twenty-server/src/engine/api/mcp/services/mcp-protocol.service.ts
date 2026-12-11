@@ -1,4 +1,4 @@
-import { resolveToolCallAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
+import { resolveToolCallAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-call-alias.util';
 import { Injectable } from '@nestjs/common';
 
 import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
