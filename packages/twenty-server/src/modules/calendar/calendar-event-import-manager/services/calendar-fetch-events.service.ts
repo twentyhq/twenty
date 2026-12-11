@@ -77,7 +77,7 @@ export class CalendarFetchEventsService {
                 'calendarChannelEventAssociation',
               );
 
-            // A deleted recurring event takes along its stored instances, except those listed again in this sync.
+            // Microsoft reports changes to a series only on its master, so instances this sync no longer lists go with it.
             const associationsToDelete =
               await calendarChannelEventAssociationRepository.find({
                 where: [
