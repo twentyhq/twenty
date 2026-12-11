@@ -129,7 +129,7 @@ msgstr "{fullMessage}"
 #. js-lingui-id: O/Z2Ci
 #: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
 msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
-msgstr ""
+msgstr "{handle}은(는) 이미 {ownerName}에 의해 연결되어 있습니다. 설정 > 계정에서 다시 연결하도록 요청하세요."
 
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
@@ -9964,7 +9964,7 @@ msgstr "메시지"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages delivered to the member since they last read the thread"
-msgstr ""
+msgstr "구성원이 마지막으로 스레드를 읽은 이후 구성원에게 전달된 메시지"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -16561,7 +16561,7 @@ msgstr "이 로그 테이블은 유효하지 않습니다."
 #. js-lingui-id: HG8thj
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
-msgstr ""
+msgstr "이 메일함은 이미 다른 워크스페이스 구성원에 의해 연결되어 있습니다."
 
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
@@ -17725,7 +17725,7 @@ msgstr "관련 작업 연결을 해제했습니다"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unread message count"
-msgstr ""
+msgstr "읽지 않은 메시지 수"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

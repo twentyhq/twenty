@@ -129,7 +129,7 @@ msgstr "{fullMessage}"
 #. js-lingui-id: O/Z2Ci
 #: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
 msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
-msgstr ""
+msgstr "{handle} כבר מחובר על ידי {ownerName}. בקשו מהם לחבר אותו מחדש דרך הגדרות > חשבונות."
 
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
@@ -9964,7 +9964,7 @@ msgstr "הודעות"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages delivered to the member since they last read the thread"
-msgstr ""
+msgstr "הודעות שנמסרו לחבר מאז שקרא לאחרונה את השרשור"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -16561,7 +16561,7 @@ msgstr "טבלת יומן זו אינה חוקית."
 #. js-lingui-id: HG8thj
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
-msgstr ""
+msgstr "תיבת דואר זו כבר מחוברת על ידי חבר אחר בסביבת העבודה."
 
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
@@ -17725,7 +17725,7 @@ msgstr "ניתק קישור של משימה קשורה"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unread message count"
-msgstr ""
+msgstr "מספר ההודעות שלא נקראו"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

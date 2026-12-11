@@ -129,7 +129,7 @@ msgstr "{fullMessage}"
 #. js-lingui-id: O/Z2Ci
 #: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
 msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
-msgstr ""
+msgstr "{handle} est déjà connecté par {ownerName}. Demandez-lui de le reconnecter depuis Paramètres > Comptes."
 
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
@@ -9964,7 +9964,7 @@ msgstr "Messages"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages delivered to the member since they last read the thread"
-msgstr ""
+msgstr "Messages remis au membre depuis sa dernière lecture du fil de discussion"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -16561,7 +16561,7 @@ msgstr "Cette table de journal n'est pas valide."
 #. js-lingui-id: HG8thj
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
-msgstr ""
+msgstr "Cette boîte aux lettres est déjà connectée par un autre membre de l’espace de travail."
 
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
@@ -17725,7 +17725,7 @@ msgstr "a dissocié une tâche associée"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unread message count"
-msgstr ""
+msgstr "Nombre de messages non lus"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
