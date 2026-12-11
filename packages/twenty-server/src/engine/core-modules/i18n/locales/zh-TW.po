@@ -3642,7 +3642,7 @@ msgstr "選擇要覆寫的現有時間軸活動類型"
 #. js-lingui-id: vgHdih
 #: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
 msgid "Choose between {minimum} and {maximum} credits."
-msgstr ""
+msgstr "請選擇 {minimum} 至 {maximum} 點數。"
 
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
@@ -4679,7 +4679,7 @@ msgstr "找不到信用授予。"
 #. js-lingui-id: HU4iSw
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
-msgstr ""
+msgstr "只能在使用已儲存付款方式扣款的有效 USD 訂閱方案中購買點數。"
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -11182,7 +11182,7 @@ msgstr "開啟記錄的方式"
 #. js-lingui-id: GYSKkw
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
-msgstr ""
+msgstr "「{type}」頁面版面配置篩選器不支援運算元「{operand}」。支援的運算元：{supportedOperandList}。"
 
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts

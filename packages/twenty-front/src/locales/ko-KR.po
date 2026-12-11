@@ -14629,7 +14629,7 @@ msgstr "필드 수준 권한"
 #. js-lingui-id: 566M+6
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
 msgid "Field: {fieldLabel}"
-msgstr ""
+msgstr "필드: {fieldLabel}"
 
 #. js-lingui-id: vF68cg
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -34165,7 +34165,7 @@ msgstr "조직으로 업그레이드"
 #. js-lingui-id: fmKKr1
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Upgrade to Organization to add record-level permissions"
-msgstr ""
+msgstr "Organization으로 업그레이드하여 레코드 수준 권한을 추가하세요"
 
 #. js-lingui-id: SN4fM+
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -34181,17 +34181,17 @@ msgstr "사용자 지정 역할을 만들려면 Organization으로 업그레이�
 #: src/modules/log-console/components/LogConsole.tsx
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to Organization to see these logs."
-msgstr ""
+msgstr "이 로그를 보려면 Organization으로 업그레이드하세요."
 
 #. js-lingui-id: +C+fSY
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to Organization to set record-level conditions."
-msgstr ""
+msgstr "레코드 수준 조건을 설정하려면 Organization으로 업그레이드하세요."
 
 #. js-lingui-id: fbsbMC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to Organization to set related records."
-msgstr ""
+msgstr "관련 레코드를 설정하려면 Organization으로 업그레이드하세요."
 
 #. js-lingui-id: Pe/uhP
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -34201,12 +34201,12 @@ msgstr "유효성 검사 규칙을 설정하려면 Organization으로 업그레�
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Upgrade to Organization to track AI usage across workspaces."
-msgstr ""
+msgstr "워크스페이스 전반의 AI 사용량을 추적하려면 Organization으로 업그레이드하세요."
 
 #. js-lingui-id: UvB3Td
 #: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
 msgid "Upgrade to Organization to track AI usage."
-msgstr ""
+msgstr "AI 사용량을 추적하려면 Organization으로 업그레이드하세요."
 
 #. js-lingui-id: yV3xLN
 #: src/pages/onboarding/UpgradeFreeTrial.tsx

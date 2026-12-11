@@ -14629,7 +14629,7 @@ msgstr "Behörigheter på fältnivå"
 #. js-lingui-id: 566M+6
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
 msgid "Field: {fieldLabel}"
-msgstr ""
+msgstr "Fält: {fieldLabel}"
 
 #. js-lingui-id: vF68cg
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -34173,7 +34173,7 @@ msgstr "Uppgradera till organisation"
 #. js-lingui-id: fmKKr1
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Upgrade to Organization to add record-level permissions"
-msgstr ""
+msgstr "Uppgradera till Organization för att lägga till behörigheter på postnivå"
 
 #. js-lingui-id: SN4fM+
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -34189,17 +34189,17 @@ msgstr "Uppgradera till Organisation för att skapa anpassade roller"
 #: src/modules/log-console/components/LogConsole.tsx
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to Organization to see these logs."
-msgstr ""
+msgstr "Uppgradera till Organization för att se dessa loggar."
 
 #. js-lingui-id: +C+fSY
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to Organization to set record-level conditions."
-msgstr ""
+msgstr "Uppgradera till Organization för att ställa in villkor på postnivå."
 
 #. js-lingui-id: fbsbMC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to Organization to set related records."
-msgstr ""
+msgstr "Uppgradera till Organization för att ställa in relaterade poster."
 
 #. js-lingui-id: Pe/uhP
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -34209,12 +34209,12 @@ msgstr "Uppgradera till Organisation för att ange valideringsregler."
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Upgrade to Organization to track AI usage across workspaces."
-msgstr ""
+msgstr "Uppgradera till Organization för att spåra AI-användning i arbetsytor."
 
 #. js-lingui-id: UvB3Td
 #: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
 msgid "Upgrade to Organization to track AI usage."
-msgstr ""
+msgstr "Uppgradera till Organization för att spåra AI-användning."
 
 #. js-lingui-id: yV3xLN
 #: src/pages/onboarding/UpgradeFreeTrial.tsx

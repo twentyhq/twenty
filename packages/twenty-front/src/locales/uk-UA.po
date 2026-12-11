@@ -14629,7 +14629,7 @@ msgstr "Дозволи на рівні полів"
 #. js-lingui-id: 566M+6
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
 msgid "Field: {fieldLabel}"
-msgstr ""
+msgstr "Поле: {fieldLabel}"
 
 #. js-lingui-id: vF68cg
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -34167,7 +34167,7 @@ msgstr "Перейти на Organization"
 #. js-lingui-id: fmKKr1
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Upgrade to Organization to add record-level permissions"
-msgstr ""
+msgstr "Перейдіть на тариф Organization, щоб додати дозволи на рівні записів"
 
 #. js-lingui-id: SN4fM+
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
@@ -34183,17 +34183,17 @@ msgstr "Перейдіть на тариф «Організація», щоб с
 #: src/modules/log-console/components/LogConsole.tsx
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to Organization to see these logs."
-msgstr ""
+msgstr "Перейдіть на тариф Organization, щоб переглянути ці журнали."
 
 #. js-lingui-id: +C+fSY
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to Organization to set record-level conditions."
-msgstr ""
+msgstr "Перейдіть на тариф Organization, щоб установити умови на рівні записів."
 
 #. js-lingui-id: fbsbMC
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to Organization to set related records."
-msgstr ""
+msgstr "Перейдіть на тариф Organization, щоб налаштувати пов’язані записи."
 
 #. js-lingui-id: Pe/uhP
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -34203,12 +34203,12 @@ msgstr "Перейдіть на Organization, щоб налаштувати пр
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Upgrade to Organization to track AI usage across workspaces."
-msgstr ""
+msgstr "Перейдіть на тариф Organization, щоб відстежувати використання ШІ в усіх робочих просторах."
 
 #. js-lingui-id: UvB3Td
 #: src/pages/settings/ai/components/SettingsAiUsageTab.tsx
 msgid "Upgrade to Organization to track AI usage."
-msgstr ""
+msgstr "Перейдіть на тариф Organization, щоб відстежувати використання ШІ."
 
 #. js-lingui-id: yV3xLN
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
