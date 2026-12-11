@@ -327,17 +327,17 @@ export const FormAdvancedTextFieldInput = ({
                 <StyledEditorActionButtonContainer
                   hasVariablePicker={isDefined(VariablePicker) && !readonly}
                 >
-                    {actions}
-                    {isFullScreenEnabled && !readonly && !isFullScreen && (
-                      <LightIconButton
-                        size="sm"
-                        onClick={() => handleFullScreenChange(true)}
-                        emphasis="subtle"
-                        aria-label={t`Expand to full screen`}
-                      >
-                        <IconMaximize />
-                      </LightIconButton>
-                    )}
+                  {actions}
+                  {isFullScreenEnabled && !readonly && !isFullScreen && (
+                    <LightIconButton
+                      size="sm"
+                      onClick={() => handleFullScreenChange(true)}
+                      emphasis="subtle"
+                      aria-label={t`Expand to full screen`}
+                    >
+                      <IconMaximize />
+                    </LightIconButton>
+                  )}
                 </StyledEditorActionButtonContainer>
               )}
 
