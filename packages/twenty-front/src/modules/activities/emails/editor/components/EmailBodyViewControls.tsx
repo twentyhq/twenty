@@ -56,17 +56,11 @@ export const EmailBodyViewControls = ({
           value={view}
           onValueChange={onViewChange}
           options={[
-            editView === 'code'
-              ? {
-                  value: 'edit',
-                  startIcon: <IconCode />,
-                  'aria-label': t`Code`,
-                }
-              : {
-                  value: 'edit',
-                  startIcon: <IconPencil />,
-                  'aria-label': t`Edit`,
-                },
+            {
+              value: 'edit',
+              startIcon: editView === 'code' ? <IconCode /> : <IconPencil />,
+              'aria-label': editView === 'code' ? t`Code` : t`Edit`,
+            },
             ...(isWideLayout
               ? [
                   {
