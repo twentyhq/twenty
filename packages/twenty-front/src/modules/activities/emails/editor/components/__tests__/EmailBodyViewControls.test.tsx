@@ -10,7 +10,12 @@ const renderControls = ({
   editView = 'code',
   isWideLayout = false,
   readonly = false,
-}: Partial<ComponentProps<typeof EmailBodyViewControls>>) =>
+}: Partial<
+  Pick<
+    ComponentProps<typeof EmailBodyViewControls>,
+    'view' | 'editView' | 'isWideLayout' | 'readonly'
+  >
+>) =>
   render(
     <I18nProvider i18n={i18n}>
       <EmailBodyViewControls
