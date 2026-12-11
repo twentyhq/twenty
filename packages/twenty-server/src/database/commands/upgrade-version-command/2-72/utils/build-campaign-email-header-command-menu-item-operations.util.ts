@@ -31,7 +31,10 @@ export const buildCampaignEmailHeaderCommandMenuItemOperations = ({
     (universalIdentifier) =>
       !isDefined(existingByUniversalIdentifier[universalIdentifier]),
   )
-    .map((universalIdentifier) => standardByUniversalIdentifier[universalIdentifier])
+    .map(
+      (universalIdentifier) =>
+        standardByUniversalIdentifier[universalIdentifier],
+    )
     .filter(isDefined);
 
   const emailPageStyle =
@@ -39,20 +42,25 @@ export const buildCampaignEmailHeaderCommandMenuItemOperations = ({
   const standardEmailPageStyle =
     standardByUniversalIdentifier[EMAIL_PAGE_STYLE_UNIVERSAL_IDENTIFIER];
 
-  const commandMenuItemsToUpdate =
-    isDefined(emailPageStyle) &&
-    isDefined(standardEmailPageStyle) &&
-    (emailPageStyle.isPinned !== standardEmailPageStyle.isPinned ||
-      emailPageStyle.shortLabel !== standardEmailPageStyle.shortLabel)
-      ? [
-          {
-            ...emailPageStyle,
-            isPinned: standardEmailPageStyle.isPinned,
-            shortLabel: standardEmailPageStyle.shortLabel,
-            updatedAt: now,
-          },
-        ]
-      : [];
+  const isEmailPageStyleUpToDate =
+    !isDefined(emailPageStyle) ||
+    !isDefined(standardEmailPageStyle) ||
+    (emailPageStyle.isPinned === standardEmailPageStyle.isPinned &&
+      emailPageStyle.shortLabel === standardEmailPageStyle.shortLabel);
 
-  return { commandMenuItemsToCreate, commandMenuItemsToUpdate };
+  if (isEmailPageStyleUpToDate) {
+    return { commandMenuItemsToCreate, commandMenuItemsToUpdate: [] };
+  }
+
+  return {
+    commandMenuItemsToCreate,
+    commandMenuItemsToUpdate: [
+      {
+        ...emailPageStyle,
+        isPinned: standardEmailPageStyle.isPinned,
+        shortLabel: standardEmailPageStyle.shortLabel,
+        updatedAt: now,
+      },
+    ],
+  };
 };
