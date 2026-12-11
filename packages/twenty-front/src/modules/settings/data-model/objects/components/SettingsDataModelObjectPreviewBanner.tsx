@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { SettingsPreviewBanner } from '@/settings/components/SettingsPreviewBanner';
@@ -15,13 +13,11 @@ type SettingsDataModelObjectPreviewBannerProps = {
 export const SettingsDataModelObjectPreviewBanner = ({
   objectMetadataItem,
 }: SettingsDataModelObjectPreviewBannerProps) => {
-  const labelIdentifierFieldMetadataItem = useMemo(() => {
-    return getLabelIdentifierFieldMetadataItem({
-      fields: objectMetadataItem.fields,
-      labelIdentifierFieldMetadataId:
-        objectMetadataItem.labelIdentifierFieldMetadataId,
-    });
-  }, [objectMetadataItem]);
+  const labelIdentifierFieldMetadataItem = getLabelIdentifierFieldMetadataItem({
+    fields: objectMetadataItem.fields,
+    labelIdentifierFieldMetadataId:
+      objectMetadataItem.labelIdentifierFieldMetadataId,
+  });
 
   return (
     <SettingsPreviewBanner>
