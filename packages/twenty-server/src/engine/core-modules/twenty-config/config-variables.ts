@@ -943,6 +943,32 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
     description:
+      'Subnet ids to run logic function Lambdas in (subnet-0abc,subnet-0def), e.g. to reach LOGIC_FUNCTION_EGRESS_PROXY_URL or SERVER_INTERNAL_URL on a private address. Set with LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS. Functions move into or out of the VPC on their next run.',
+    type: ConfigVariableType.ARRAY,
+  })
+  @ValidateIf(
+    (env) => env.LOGIC_FUNCTION_TYPE === LogicFunctionDriverType.LAMBDA,
+  )
+  @IsSetAlongWith('LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS')
+  @IsOptional()
+  LOGIC_FUNCTION_LAMBDA_SUBNET_IDS: string[] = [];
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'Security group ids of the logic function Lambdas attached to LOGIC_FUNCTION_LAMBDA_SUBNET_IDS (sg-0abc). Set with LOGIC_FUNCTION_LAMBDA_SUBNET_IDS.',
+    type: ConfigVariableType.ARRAY,
+  })
+  @ValidateIf(
+    (env) => env.LOGIC_FUNCTION_TYPE === LogicFunctionDriverType.LAMBDA,
+  )
+  @IsSetAlongWith('LOGIC_FUNCTION_LAMBDA_SUBNET_IDS')
+  @IsOptional()
+  LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS: string[] = [];
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
       'URL of the egress proxy that Lambda logic functions go through when IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED is on for their workspace (e.g. http://egress-proxy:3128)',
     type: ConfigVariableType.STRING,
   })

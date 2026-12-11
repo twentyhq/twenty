@@ -18,6 +18,7 @@ import {
   BUILD_LOCK_MAX_RETRIES,
   BUILD_LOCK_RETRY_MS,
   BUILD_LOCK_TTL_MS,
+  EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
   EXECUTOR_LAMBDA_MEMORY_MB,
   EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
   LAMBDA_EPHEMERAL_STORAGE_MB,
@@ -107,16 +108,32 @@ export class LambdaExecutorManagerService {
           // were waiting for the lock, and our request-time snapshot cannot
           // see it. Without this, every queued waiter rebuilds again.
           const refreshedContext = await this.refreshContext(context);
+
+          // The cached function can predate a create or update still running
+          // on AWS, and Lambda rejects a new update until that one finishes.
+          await this.clearLambdaExecutorCache(
+            refreshedContext.flatLogicFunction,
+          );
+          await this.waitForExecutorChangeInProgress(
+            refreshedContext.flatLogicFunction,
+          );
+
           const executorState = await this.getExecutorState(refreshedContext);
 
           if (isExecutorUpToDate(executorState)) {
             return;
           }
 
-          await this.upsertExecutor({ ...refreshedContext, ...executorState });
-          await this.clearLambdaExecutorCache(
-            refreshedContext.flatLogicFunction,
-          );
+          try {
+            await this.upsertExecutor({
+              ...refreshedContext,
+              ...executorState,
+            });
+          } finally {
+            await this.clearLambdaExecutorCache(
+              refreshedContext.flatLogicFunction,
+            );
+          }
         },
         lockKey,
         {
@@ -169,6 +186,30 @@ export class LambdaExecutorManagerService {
     };
   }
 
+  private async waitForExecutorChangeInProgress(
+    flatLogicFunction: ExecutableFlatLogicFunction,
+  ): Promise<void> {
+    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
+    const configuration = (await this.getLambdaExecutor(flatLogicFunction))
+      ?.Configuration;
+
+    if (configuration?.State === 'Pending') {
+      await this.awsClient.waitFunctionActive(
+        functionName,
+        EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
+      );
+    } else if (configuration?.LastUpdateStatus === 'InProgress') {
+      await this.awsClient.waitFunctionUpdated(
+        functionName,
+        EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
+      );
+    } else {
+      return;
+    }
+
+    await this.clearLambdaExecutorCache(flatLogicFunction);
+  }
+
   private async getExecutorState({
     flatLogicFunction,
     flatApplication,
@@ -204,6 +245,7 @@ export class LambdaExecutorManagerService {
       await this.createExecutor(context);
       await this.awsClient.waitFunctionActive(
         getLambdaExecutorFunctionName(flatLogicFunction),
+        EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
       );
 
       return;
@@ -215,7 +257,10 @@ export class LambdaExecutorManagerService {
     let tags: Record<string, string> = {};
 
     if (!isConfigured) {
-      await this.executorConfiguration.update(context);
+      await this.executorConfiguration.update(
+        context,
+        lambdaExecutor.Configuration?.VpcConfig,
+      );
 
       tags = this.executorConfiguration.getTags(flatApplication);
     }
@@ -256,6 +301,7 @@ export class LambdaExecutorManagerService {
       Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
       MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
       EphemeralStorage: { Size: LAMBDA_EPHEMERAL_STORAGE_MB },
+      VpcConfig: this.executorConfiguration.buildVpcConfig(),
       Tags: {
         ...buildLambdaResourceTags({
           resourceTags: this.options.resourceTags,

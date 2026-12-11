@@ -2,6 +2,12 @@ import { Logger } from '@nestjs/common';
 
 import { validate } from 'src/engine/core-modules/twenty-config/config-variables';
 
+const LAMBDA_DRIVER_CONFIG: Record<string, string> = {
+  LOGIC_FUNCTION_TYPE: 'LAMBDA',
+  LOGIC_FUNCTION_LAMBDA_REGION: 'us-east-1',
+  LOGIC_FUNCTION_LAMBDA_ROLE: 'arn:aws:iam::123456789012:role/logic-functions',
+};
+
 describe('validate', () => {
   beforeEach(() => {
     jest.spyOn(Logger, 'error').mockImplementation();
@@ -56,6 +62,22 @@ describe('validate', () => {
       'LOGIC_FUNCTION_EGRESS_PROXY_URL',
       { LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://egress-proxy:3128' },
     ],
+    [
+      'LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS',
+      'LOGIC_FUNCTION_LAMBDA_SUBNET_IDS',
+      {
+        ...LAMBDA_DRIVER_CONFIG,
+        LOGIC_FUNCTION_LAMBDA_SUBNET_IDS: 'subnet-0a1',
+      },
+    ],
+    [
+      'LOGIC_FUNCTION_LAMBDA_SUBNET_IDS',
+      'LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS',
+      {
+        ...LAMBDA_DRIVER_CONFIG,
+        LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS: 'sg-0c3',
+      },
+    ],
   ])('should require %s once %s is set', (missingKey, setKey, config) => {
     expect(() => validate(config)).toThrow(
       'Config variables validation failed',
@@ -87,6 +109,17 @@ describe('validate', () => {
       LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: 'private-key',
     },
   ])('should accept both egress proxy variables or neither', (config) => {
+    expect(() => validate(config)).not.toThrow();
+  });
+
+  it.each([
+    LAMBDA_DRIVER_CONFIG,
+    {
+      ...LAMBDA_DRIVER_CONFIG,
+      LOGIC_FUNCTION_LAMBDA_SUBNET_IDS: 'subnet-0a1,subnet-0b2',
+      LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS: 'sg-0c3',
+    },
+  ])('should accept both Lambda VPC variables or neither', (config) => {
     expect(() => validate(config)).not.toThrow();
   });
 });

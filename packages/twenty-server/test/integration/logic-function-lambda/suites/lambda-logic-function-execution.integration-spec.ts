@@ -16,6 +16,8 @@ import { deleteLogicFunction } from 'test/integration/metadata/suites/logic-func
 import { executeLogicFunction } from 'test/integration/metadata/suites/logic-function/utils/execute-logic-function.util';
 import { updateLogicFunctionSource } from 'test/integration/metadata/suites/logic-function/utils/update-logic-function-source.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
+import { deleteConfigVariable } from 'test/integration/twenty-config/utils/delete-config-variable.util';
+import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -317,6 +319,63 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
           .Configuration?.Runtime,
       ).toBe(LOGIC_FUNCTION_RUNTIME);
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'moves a Lambda into the configured subnets and security groups on its next run, and out once they are removed',
+    async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const logicFunctionId = await createLogicFunction({
+        sourceHandlerCode: buildVersionedSource(1),
+      });
+      const getVpcConfig = async () =>
+        (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
+          .Configuration?.VpcConfig;
+      const deleteVpcConfigVariables = async () => {
+        await deleteConfigVariable({
+          input: { key: 'LOGIC_FUNCTION_LAMBDA_SUBNET_IDS' },
+        });
+        await deleteConfigVariable({
+          input: { key: 'LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS' },
+        });
+      };
+
+      await runLogicFunction(logicFunctionId);
+
+      try {
+        await updateConfigVariable({
+          input: {
+            key: 'LOGIC_FUNCTION_LAMBDA_SUBNET_IDS',
+            value: ['subnet-0a1', 'subnet-0b2'],
+          },
+        });
+        await updateConfigVariable({
+          input: {
+            key: 'LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS',
+            value: ['sg-0c3'],
+          },
+        });
+        await clearCachedLambdaFunctions();
+
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+          version: 1,
+        });
+        expect(await getVpcConfig()).toMatchObject({
+          SubnetIds: ['subnet-0a1', 'subnet-0b2'],
+          SecurityGroupIds: ['sg-0c3'],
+        });
+      } finally {
+        await deleteVpcConfigVariables();
+      }
+
+      await clearCachedLambdaFunctions();
+
+      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+        version: 1,
+      });
+      expect((await getVpcConfig())?.SubnetIds ?? []).toEqual([]);
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );

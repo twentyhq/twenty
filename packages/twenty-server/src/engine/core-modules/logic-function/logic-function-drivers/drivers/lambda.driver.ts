@@ -114,7 +114,11 @@ export class LambdaDriver implements LogicFunctionDriver {
     this.executorManager = new LambdaExecutorManagerService(
       options,
       this.awsClient,
-      new LambdaExecutorConfigurationService(this.awsClient, this.layerManager),
+      new LambdaExecutorConfigurationService(
+        this.awsClient,
+        this.layerManager,
+        options.vpcConfig,
+      ),
       new LambdaExecutorCodeService(
         this.awsClient,
         options.logicFunctionResourceService,

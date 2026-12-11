@@ -54,6 +54,12 @@ export type LambdaDriverOptions = LambdaConnectionOptions & {
     url: string;
     tokenPrivateKey: string;
   };
+  vpcConfig?: LambdaVpcConfig;
+};
+
+export type LambdaVpcConfig = {
+  subnetIds: string[];
+  securityGroupIds: string[];
 };
 
 export type LambdaConnectionOptions = LambdaClientConfig & {

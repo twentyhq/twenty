@@ -4,6 +4,8 @@ import { ASSET_PATH } from 'src/constants/assets-path';
 import { HTTP_TOOL_TIMEOUT_MS } from 'src/engine/core-modules/tool/tools/http-tool/constants/http-tool-timeout-ms.constant';
 
 export const UPDATE_FUNCTION_DURATION_TIMEOUT_IN_SECONDS = 60;
+// The first attach to a subnet and security group creates the network interfaces, which can take minutes.
+export const EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS = 5 * 60;
 export const CREDENTIALS_DURATION_IN_SECONDS = 60 * 60;
 
 export const LAMBDA_CLIENT_MAX_ATTEMPTS = 8;

@@ -1,9 +1,12 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import {
   registerDecorator,
   type ValidationArguments,
   type ValidationOptions,
 } from 'class-validator';
+
+const isSet = (value: unknown): boolean =>
+  isNonEmptyString(value) || isNonEmptyArray(value);
 
 export const IsSetAlongWith = (
   property: string,
@@ -18,10 +21,7 @@ export const IsSetAlongWith = (
       options: validationOptions,
       validator: {
         validate(value: unknown, args: ValidationArguments) {
-          return (
-            !isNonEmptyString(value) ||
-            isNonEmptyString(Reflect.get(args.object, property))
-          );
+          return !isSet(value) || isSet(Reflect.get(args.object, property));
         },
         defaultMessage(args: ValidationArguments) {
           return `"${args.property}" is set but "${property}" is not, set both or neither`;
