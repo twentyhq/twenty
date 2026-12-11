@@ -34,7 +34,7 @@ const FIELD_STRIP_WHEN_FALSE = ['isLabelSyncedWithName'];
 // isUIEditable defaults to true, so only the non-default false value is informative
 const FIELD_STRIP_WHEN_TRUE = ['isUIEditable'];
 
-const getFieldMetadataInputSchema = z.object({
+const listFieldsInputSchema = z.object({
   id: z.uuid().optional().describe('Field ID. Returns one field if set.'),
   objectMetadataId: z.uuid().optional().describe('Filter by object ID.'),
   objectName: z
@@ -59,18 +59,16 @@ const getFieldMetadataInputSchema = z.object({
 });
 
 @DefineTool({
-  name: 'get_field_metadata',
+  name: 'list_fields',
   isReadOnly: true,
   category: ToolCategory.METADATA,
   accessPolicy: FIELD_METADATA_READ_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    "Returns { fields: [...] } in the result. System fields are returned as compact {id, name, type} — enough to know which fields exist and their types. Keep includeFullSystemFields at its default (false); only set it true when you specifically need a system field's full configuration (settings, defaultValue, relation targets). Internal fields (searchVector, position, updatedBy) are excluded.",
+    "List the fields of the data model, returned as { fields: [...] }. Filter by objectName or objectMetadataId. System fields are returned as compact {id, name, type} — enough to know which fields exist and their types. Keep includeFullSystemFields at its default (false); only set it true when you specifically need a system field's full configuration (settings, defaultValue, relation targets). Internal fields (searchVector, position, updatedBy) are excluded.",
 })
-export class GetFieldMetadataTool extends BaseTool<
-  typeof getFieldMetadataInputSchema
-> {
-  readonly inputSchema = getFieldMetadataInputSchema;
+export class ListFieldsTool extends BaseTool<typeof listFieldsInputSchema> {
+  readonly inputSchema = listFieldsInputSchema;
 
   constructor(
     private readonly fieldMetadataService: FieldMetadataService,
@@ -83,7 +81,7 @@ export class GetFieldMetadataTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<typeof getFieldMetadataInputSchema>): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof listFieldsInputSchema>): Promise<ToolOutput> {
     const objectMetadataId =
       input.objectMetadataId ??
       (input.objectName

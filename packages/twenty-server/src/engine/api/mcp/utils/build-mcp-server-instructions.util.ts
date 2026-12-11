@@ -27,7 +27,7 @@ export const buildMcpServerInstructions = ({
           `  Every tool you can use is listed directly with its input schema. Call it by name.`,
           `  Tools for objects or app functions created during this session only appear after reconnecting (the tool list does not change mid-session).`,
           `  load_skills(skillNames)             — load step-by-step instructions for complex tasks`,
-          `  list_object_metadata_names()        — list this workspace's object names`,
+          `  get_workspace_schema()              — every object you can read, with its fields`,
           `  list_skills()                       — list the available skills and what each is for`,
         ]
       : [
@@ -35,7 +35,7 @@ export const buildMcpServerInstructions = ({
           `  execute_tool(toolName, arguments)   — execute any CRUD or action tool by name`,
           `  learn_tools(toolNames)              — fetch input schemas before calling tools; pass ALL needed tool names in one call, not one call per tool`,
           `  load_skills(skillNames)             — load step-by-step instructions for complex tasks`,
-          `  list_object_metadata_names()        — list this workspace's object names`,
+          `  get_workspace_schema()              — every object you can read, with its fields`,
           `  list_skills()                       — list the available skills and what each is for`,
           `  get_tool_catalog(categories)        — fallback discovery, only when you do not know which tool exists. Pass ONE category, never call it unfiltered`,
         ]),
@@ -55,8 +55,8 @@ export const buildMcpServerInstructions = ({
       : `Non-CRUD tools — use learn_tools for schemas:`,
     `  ACTION:           ${actionToolNames.join(' | ')}`,
     `  WORKFLOW:         list_workflows | create_complete_workflow | create/update/delete_workflow_version_step | activate/deactivate_workflow_version | run_workflow_version | list_workflow_runs | get_workflow_run | get_workflow_current_version`,
-    `  METADATA:         get/create/update/delete_object_metadata | get/create/update/delete_field_metadata`,
-    `                     Both GET tools return system items as compact summaries by default — keep that default for listing/inspecting; only set includeFullSystemObjects / includeFullSystemFields=true when you specifically need a system item's full configuration`,
+    `  METADATA:         list_objects | create_objects | update_objects | delete_object | list_fields | create_fields | update_fields | delete_field`,
+    `                     Both list tools return system items as compact summaries by default — keep that default for listing/inspecting; only set includeFullSystemObjects / includeFullSystemFields=true when you specifically need a system item's full configuration`,
     `  VIEW:             list_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
     `  WEBHOOK:          list_webhooks | create/update/delete_webhook`,
     `  NAVIGATION:       list_navigation_menu_items | create/update/delete_navigation_menu_item`,
@@ -112,7 +112,7 @@ export const buildMcpServerInstructions = ({
     ``,
     `Twenty primitives:`,
     `  Favorites are navigation menu items. To favorite something, call create_navigation_menu_item with scope: 'user'.`,
-    `  A default OBJECT navigation item is auto-created with create_object_metadata — do not add another.`,
+    `  A default OBJECT navigation item is auto-created with create_objects — do not add another.`,
     ...(actionToolNames.includes('create_file_upload')
       ? [
           `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*). update_many does not copy FILES values; update_one replaces the whole FILES list.`,

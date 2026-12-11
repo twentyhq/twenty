@@ -56,7 +56,7 @@ export class ViewToolIdentifierService {
 
     if (!isDefined(objectMetadataId)) {
       throw new ViewException(
-        `Object "${objectName}" not found. Use get_object_metadata to list available objects.`,
+        `Object "${objectName}" not found. Use list_objects to list available objects.`,
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
@@ -91,7 +91,7 @@ export class ViewToolIdentifierService {
 
     if (!isDefined(fieldMetadata)) {
       throw new ViewException(
-        `Field "${fieldName}" not found on this object. Use get_field_metadata to list available fields.`,
+        `Field "${fieldName}" not found on this object. Use list_fields to list available fields.`,
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }

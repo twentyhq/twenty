@@ -449,7 +449,7 @@ export class ToolRegistryService {
                 lookup.similarObjectNames.length > 0
                   ? ` Did you mean: ${lookup.similarObjectNames.join(', ')}?`
                   : ''
-              } Call list_object_metadata_names for the objects of this workspace.`,
+              } Call get_workspace_schema for the objects of this workspace.`,
             };
           default:
             return assertUnreachable(lookup);

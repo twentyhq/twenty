@@ -62,7 +62,7 @@ type DashboardRecordContext = Pick<ToolContext, 'workspaceId' | 'authContext'>;
   name: 'create_complete_dashboard',
   description: `Create a dashboard with layout, tab, and widgets.
 
-OBJECT & FIELD REFERENCES: You can reference the object and fields by NAME instead of UUID. Use objectName (e.g. "opportunity") on the widget and the *FieldName variants in configuration (aggregateFieldName, primaryAxisGroupByFieldName, secondaryAxisGroupByFieldName, groupByFieldName). They are resolved to UUIDs server-side, so you usually do NOT need get_object_metadata / get_field_metadata first. UUID variants (objectMetadataId, *FieldMetadataId) still work and take precedence when both are given.
+OBJECT & FIELD REFERENCES: You can reference the object and fields by NAME instead of UUID. Use objectName (e.g. "opportunity") on the widget and the *FieldName variants in configuration (aggregateFieldName, primaryAxisGroupByFieldName, secondaryAxisGroupByFieldName, groupByFieldName). They are resolved to UUIDs server-side, so you usually do NOT need list_objects / list_fields first. UUID variants (objectMetadataId, *FieldMetadataId) still work and take precedence when both are given.
 
 GRID SYSTEM:
 - 12 columns (0-11), rows start at 0

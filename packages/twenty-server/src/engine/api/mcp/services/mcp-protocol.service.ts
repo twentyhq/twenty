@@ -1,3 +1,4 @@
+import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 import { Injectable } from '@nestjs/common';
 
 import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
@@ -52,10 +53,6 @@ import {
   GET_WORKSPACE_SCHEMA_TOOL_NAME,
 } from 'src/engine/api/mcp/tools/get-workspace-schema.tool';
 import {
-  createListObjectMetadataNamesTool,
-  LIST_OBJECT_METADATA_NAMES_TOOL_NAME,
-} from 'src/engine/api/mcp/tools/list-object-metadata-names.tool';
-import {
   createListSkillsTool,
   LIST_SKILLS_TOOL_NAME,
 } from 'src/engine/api/mcp/tools/list-skills.tool';
@@ -91,7 +88,6 @@ import {
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
 import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-read-access-policy.constant';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
@@ -107,7 +103,6 @@ export class McpProtocolService {
     private readonly mcpToolExecutorService: McpToolExecutorService,
     private readonly skillService: SkillService,
     private readonly mcpInstructionBuilderService: McpInstructionBuilderService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
@@ -235,13 +230,6 @@ export class McpProtocolService {
               }),
             }),
           ),
-        ),
-        annotations: READ_ONLY_TOOL_ANNOTATIONS,
-      },
-      [LIST_OBJECT_METADATA_NAMES_TOOL_NAME]: {
-        ...createListObjectMetadataNamesTool(
-          this.flatEntityMapsCacheService,
-          workspace.id,
         ),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
@@ -545,10 +533,15 @@ export class McpProtocolService {
     serverContext: ServerContext;
     context: McpCoreQueryContext;
   }): Promise<CallToolResult> {
-    const { name: toolName, arguments: toolArguments } = request.params;
+    const { name: requestedToolName, arguments: toolArguments } =
+      request.params;
     const progressToken = request.params._meta?.progressToken;
 
     const { toolSet, toolContext } = await this.resolveMcpToolSet(context);
+
+    const toolName = isDefined(toolSet[requestedToolName])
+      ? requestedToolName
+      : resolveToolNameAlias(requestedToolName);
 
     const call =
       context.toolMode === 'meta' || isDefined(toolSet[toolName])
