@@ -11,9 +11,7 @@ import {
   fieldReferenceSchema,
   objectReferenceSchema,
 } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
-import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-field-metadata-reference-or-throw.util';
-import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const restrictionSchema = (description: string) =>
   z.literal(false).nullable().optional().describe(description);
@@ -70,7 +68,7 @@ export class UpsertFieldPermissionsTool extends BaseTool<
 
   constructor(
     private readonly fieldPermissionService: FieldPermissionService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -81,11 +79,8 @@ export class UpsertFieldPermissionsTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof upsertFieldPermissionsInputSchema
   >): Promise<ToolOutput> {
-    const { flatObjectMetadataMaps, flatFieldMetadataMapsOrm } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMapsOrm',
-      ]);
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
 
     const fieldPermissions =
       await this.fieldPermissionService.upsertFieldPermissions({
@@ -100,22 +95,18 @@ export class UpsertFieldPermissionsTool extends BaseTool<
               fieldMetadataId,
               ...restrictions
             }) => {
-              const resolvedObjectMetadataId =
-                resolveObjectMetadataReferenceOrThrow({
-                  objectMetadataId,
-                  objectName,
-                  flatObjectMetadataMaps,
-                });
+              const resolvedObjectMetadataId = metadataReferences.objectId({
+                id: objectMetadataId,
+                name: objectName,
+              });
 
               return {
                 ...restrictions,
                 objectMetadataId: resolvedObjectMetadataId,
-                fieldMetadataId: resolveFieldMetadataReferenceOrThrow({
-                  fieldMetadataId,
-                  fieldName,
+                fieldMetadataId: metadataReferences.fieldId({
                   objectMetadataId: resolvedObjectMetadataId,
-                  flatObjectMetadataMaps,
-                  flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+                  id: fieldMetadataId,
+                  name: fieldName,
                 }),
               };
             },

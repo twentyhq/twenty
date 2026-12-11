@@ -1,10 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 import { type z } from 'zod';
 
-import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
+import { type MetadataReferenceResolver } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 import { type createFieldMetadataInputSchema } from 'src/engine/metadata-modules/field-metadata/tools/schemas/create-field-metadata-input.schema';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
 type CreateFieldMetadataInput = z.infer<typeof createFieldMetadataInputSchema>;
 
@@ -15,19 +13,20 @@ export const resolveCreateFieldObjectReferences = ({
     relationCreationPayload,
     ...createFieldInput
   },
-  flatObjectMetadataMaps,
+  metadataReferences,
 }: {
   createFieldInput: CreateFieldMetadataInput;
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+  metadataReferences: MetadataReferenceResolver;
 }) => {
+  const resolvedObjectMetadataId = metadataReferences.objectId({
+    id: objectMetadataId,
+    name: objectName,
+  });
+
   if (!isDefined(relationCreationPayload)) {
     return {
       ...createFieldInput,
-      objectMetadataId: resolveObjectMetadataReferenceOrThrow({
-        objectMetadataId,
-        objectName,
-        flatObjectMetadataMaps,
-      }),
+      objectMetadataId: resolvedObjectMetadataId,
       relationCreationPayload,
     };
   }
@@ -37,17 +36,12 @@ export const resolveCreateFieldObjectReferences = ({
 
   return {
     ...createFieldInput,
-    objectMetadataId: resolveObjectMetadataReferenceOrThrow({
-      objectMetadataId,
-      objectName,
-      flatObjectMetadataMaps,
-    }),
+    objectMetadataId: resolvedObjectMetadataId,
     relationCreationPayload: {
       ...relation,
-      targetObjectMetadataId: resolveObjectMetadataReferenceOrThrow({
-        objectMetadataId: targetObjectMetadataId,
-        objectName: targetObjectName,
-        flatObjectMetadataMaps,
+      targetObjectMetadataId: metadataReferences.objectId({
+        id: targetObjectMetadataId,
+        name: targetObjectName,
         argumentName: 'targetObjectName',
       }),
     },

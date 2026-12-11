@@ -2,7 +2,6 @@
 
 import { ToolCategory } from 'twenty-shared/ai';
 import { VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -16,8 +15,7 @@ import { type ValidationRuleDTO } from 'src/engine/metadata-modules/validation-r
 import { VALIDATION_RULE_MESSAGE_DESCRIPTION } from 'src/engine/metadata-modules/validation-rule/tools/constants/validation-rule-message-description.constant';
 import { VALIDATION_RULE_OBJECT_NAME_DESCRIPTION } from 'src/engine/metadata-modules/validation-rule/tools/constants/validation-rule-object-name-description.constant';
 import { ValidationRuleService } from 'src/engine/metadata-modules/validation-rule/validation-rule.service';
-import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-field-metadata-reference-or-throw.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const createValidationRuleInputSchema = z.object({
   objectName: z.string().describe(VALIDATION_RULE_OBJECT_NAME_DESCRIPTION),
@@ -55,7 +53,7 @@ export class CreateValidationRuleTool extends BaseTool<
   constructor(
     private readonly validationRuleService: ValidationRuleService,
     private readonly metadataToolIdentifierService: MetadataToolIdentifierService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -71,17 +69,20 @@ export class CreateValidationRuleTool extends BaseTool<
         workspaceId,
         objectName,
       });
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
 
     const validationRule = await this.validationRuleService.create({
       input: {
         ...input,
         objectMetadataId,
-        errorFieldMetadataId: await this.resolveErrorFieldMetadataIdOrThrow({
-          workspaceId,
-          objectMetadataId,
-          errorFieldName,
-          errorFieldMetadataId,
-        }),
+        errorFieldMetadataId:
+          metadataReferences.optionalFieldId({
+            objectMetadataId,
+            id: errorFieldMetadataId,
+            name: errorFieldName,
+            argumentName: 'errorFieldName',
+          }) ?? undefined,
       },
       workspaceId,
     });
@@ -91,35 +92,5 @@ export class CreateValidationRuleTool extends BaseTool<
       message: `Created the validation rule "${validationRule.name}".`,
       result: validationRule,
     };
-  }
-
-  private async resolveErrorFieldMetadataIdOrThrow({
-    workspaceId,
-    objectMetadataId,
-    errorFieldName,
-    errorFieldMetadataId,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-    errorFieldName?: string;
-    errorFieldMetadataId?: string;
-  }): Promise<string | undefined> {
-    if (!isDefined(errorFieldName) || isDefined(errorFieldMetadataId)) {
-      return errorFieldMetadataId;
-    }
-
-    const { flatObjectMetadataMaps, flatFieldMetadataMapsOrm } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-        'flatFieldMetadataMapsOrm',
-      ]);
-
-    return resolveFieldMetadataReferenceOrThrow({
-      fieldName: errorFieldName,
-      objectMetadataId,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
-      argumentName: 'errorFieldName',
-    });
   }
 }

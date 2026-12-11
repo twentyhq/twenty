@@ -9,8 +9,7 @@ import { ObjectPermissionService } from 'src/engine/metadata-modules/object-perm
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
 import { toObjectPermissionSummary } from 'src/engine/metadata-modules/role/tools/utils/to-role-summary.util';
 import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
-import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const upsertObjectPermissionsInputSchema = z.object({
   roleId: z.uuid().describe('Id of the role to set overrides on'),
@@ -63,7 +62,7 @@ export class UpsertObjectPermissionsTool extends BaseTool<
 
   constructor(
     private readonly objectPermissionService: ObjectPermissionService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -74,10 +73,8 @@ export class UpsertObjectPermissionsTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof upsertObjectPermissionsInputSchema
   >): Promise<ToolOutput> {
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
 
     const objectPermissions =
       await this.objectPermissionService.upsertObjectPermissions({
@@ -87,10 +84,9 @@ export class UpsertObjectPermissionsTool extends BaseTool<
           objectPermissions: input.objectPermissions.map(
             ({ objectName, objectMetadataId, ...permissions }) => ({
               ...permissions,
-              objectMetadataId: resolveObjectMetadataReferenceOrThrow({
-                objectMetadataId,
-                objectName,
-                flatObjectMetadataMaps,
+              objectMetadataId: metadataReferences.objectId({
+                id: objectMetadataId,
+                name: objectName,
               }),
             }),
           ),

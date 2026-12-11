@@ -1,14 +1,6 @@
 /* @license Enterprise */
 
-import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
-
-import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-field-metadata-reference-or-throw.util';
-import { resolveObjectMetadataReferenceOrThrow } from 'src/engine/core-modules/tool-provider/utils/resolve-object-metadata-reference-or-throw.util';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { type MetadataReferenceResolver } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 type RelatedRecordPathHopsInput = {
   objectName?: string;
@@ -21,96 +13,49 @@ type RelatedRecordPathHopsInput = {
   thirdFieldMetadataId?: string | null;
 };
 
+// Each hop is looked up on the object the previous hop reaches
 export const resolveRelatedRecordPathHopsOrThrow = ({
   input,
-  flatObjectMetadataMaps,
-  flatFieldMetadataMaps,
+  metadataReferences,
 }: {
   input: RelatedRecordPathHopsInput;
-  flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
-  flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+  metadataReferences: MetadataReferenceResolver;
 }) => {
-  const objectMetadataId = resolveObjectMetadataReferenceOrThrow({
-    objectMetadataId: input.objectMetadataId,
-    objectName: input.objectName,
-    flatObjectMetadataMaps,
+  const objectMetadataId = metadataReferences.objectId({
+    id: input.objectMetadataId,
+    name: input.objectName,
   });
 
-  const resolveHop = ({
-    fieldMetadataId,
-    fieldName,
-    fromObjectMetadataId,
-    argumentName,
-  }: {
-    fieldMetadataId?: string | null;
-    fieldName?: string | null;
-    fromObjectMetadataId: string;
-    argumentName: string;
-  }) => {
-    const resolvedFieldMetadataId = resolveFieldMetadataReferenceOrThrow({
-      fieldMetadataId,
-      fieldName,
-      objectMetadataId: fromObjectMetadataId,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      argumentName,
-    });
-
-    const nextObjectMetadataId =
-      findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: resolvedFieldMetadataId,
-        flatEntityMaps: flatFieldMetadataMaps,
-      })?.relationTargetObjectMetadataId ?? fromObjectMetadataId;
-
-    return { resolvedFieldMetadataId, nextObjectMetadataId };
-  };
-
-  const isHopSet = ({
-    fieldMetadataId,
-    fieldName,
-  }: {
-    fieldMetadataId?: string | null;
-    fieldName?: string | null;
-  }) => isDefined(fieldMetadataId) || isNonEmptyString(fieldName);
-
-  const firstHop = resolveHop({
-    fieldMetadataId: input.firstFieldMetadataId,
-    fieldName: input.firstFieldName,
-    fromObjectMetadataId: objectMetadataId,
+  const firstFieldMetadataId = metadataReferences.fieldId({
+    objectMetadataId,
+    id: input.firstFieldMetadataId,
+    name: input.firstFieldName,
     argumentName: 'firstFieldName',
   });
+  const secondHopObjectMetadataId =
+    metadataReferences.relationTargetObjectId(firstFieldMetadataId) ??
+    objectMetadataId;
 
-  const secondHop = isHopSet({
-    fieldMetadataId: input.secondFieldMetadataId,
-    fieldName: input.secondFieldName,
-  })
-    ? resolveHop({
-        fieldMetadataId: input.secondFieldMetadataId,
-        fieldName: input.secondFieldName,
-        fromObjectMetadataId: firstHop.nextObjectMetadataId,
-        argumentName: 'secondFieldName',
-      })
-    : undefined;
+  const secondFieldMetadataId = metadataReferences.optionalFieldId({
+    objectMetadataId: secondHopObjectMetadataId,
+    id: input.secondFieldMetadataId,
+    name: input.secondFieldName,
+    argumentName: 'secondFieldName',
+  });
 
-  const thirdHop = isHopSet({
-    fieldMetadataId: input.thirdFieldMetadataId,
-    fieldName: input.thirdFieldName,
-  })
-    ? resolveHop({
-        fieldMetadataId: input.thirdFieldMetadataId,
-        fieldName: input.thirdFieldName,
-        fromObjectMetadataId:
-          secondHop?.nextObjectMetadataId ?? firstHop.nextObjectMetadataId,
-        argumentName: 'thirdFieldName',
-      })
-    : undefined;
+  const thirdFieldMetadataId = metadataReferences.optionalFieldId({
+    objectMetadataId:
+      metadataReferences.relationTargetObjectId(secondFieldMetadataId) ??
+      secondHopObjectMetadataId,
+    id: input.thirdFieldMetadataId,
+    name: input.thirdFieldName,
+    argumentName: 'thirdFieldName',
+  });
 
   return {
     objectMetadataId,
-    firstFieldMetadataId: firstHop.resolvedFieldMetadataId,
-    secondFieldMetadataId:
-      secondHop?.resolvedFieldMetadataId ?? input.secondFieldMetadataId,
-    thirdFieldMetadataId:
-      thirdHop?.resolvedFieldMetadataId ?? input.thirdFieldMetadataId,
+    firstFieldMetadataId,
+    secondFieldMetadataId,
+    thirdFieldMetadataId,
   };
 };
