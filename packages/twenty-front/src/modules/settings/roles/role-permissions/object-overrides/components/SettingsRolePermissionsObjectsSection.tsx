@@ -88,6 +88,27 @@ export const SettingsRolePermissionsObjectsSection = ({
     visibleOverriddenObjectMetadataItems.length === 0 &&
     visibleAdvancedObjectMetadataItems.length === 0;
 
+  const hasHiddenAdvancedObjectOverride =
+    !isAdvancedVisible &&
+    advancedObjectMetadataItems.some((objectMetadataItem) =>
+      hasObjectPermissionOverride({
+        role: settingsDraftRole,
+        objectMetadataId: objectMetadataItem.id,
+      }),
+    );
+
+  const getEmptyStateMessage = () => {
+    if (isNonEmptyString(searchTerm)) {
+      return t`No objects found`;
+    }
+
+    if (hasHiddenAdvancedObjectOverride) {
+      return t`Every regular object follows the all objects access. Advanced objects have their own access, shown with the filter.`;
+    }
+
+    return t`Every object follows the all objects access.`;
+  };
+
   const addableObjectMetadataItems = regularObjectMetadataItems.filter(
     (objectMetadataItem) =>
       !overriddenObjectMetadataItems.includes(objectMetadataItem),
@@ -150,9 +171,7 @@ export const SettingsRolePermissionsObjectsSection = ({
             ))}
             {hasNoVisibleObjects && (
               <TableCell color={themeCssVariables.font.color.tertiary}>
-                {isNonEmptyString(searchTerm)
-                  ? t`No objects found`
-                  : t`Every object follows the all objects access.`}
+                {getEmptyStateMessage()}
               </TableCell>
             )}
           </TableBody>
