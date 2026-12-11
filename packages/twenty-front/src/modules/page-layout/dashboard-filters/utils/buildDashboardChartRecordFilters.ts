@@ -8,7 +8,10 @@ export const buildDashboardChartRecordFilters = ({
   timeZone,
 }: {
   filterValues: DashboardChartFilterValue[];
-  fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'type' | 'isActive'>[];
+  fieldMetadataItems: Pick<
+    FieldMetadataItem,
+    'id' | 'type' | 'isActive' | 'options'
+  >[];
   timeZone: string;
 }) =>
   buildPageFilterRecordFilters({
@@ -19,7 +22,16 @@ export const buildDashboardChartRecordFilters = ({
         );
 
         return isDefined(field) && field.isActive
-          ? [{ pageLayoutFilterId, fieldMetadataId, fieldType: field.type }]
+          ? [
+              {
+                pageLayoutFilterId,
+                fieldMetadataId,
+                fieldType: field.type,
+                optionValues: isDefined(field.options)
+                  ? field.options.map((option) => option.value)
+                  : null,
+              },
+            ]
           : [];
       },
     ),

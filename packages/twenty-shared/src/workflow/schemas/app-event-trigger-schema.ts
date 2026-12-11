@@ -9,6 +9,12 @@ export const workflowAppEventTriggerSchema = baseTriggerSchema.extend({
     eventUniversalIdentifier: z
       .uuid()
       .describe('Universal identifier of the app event that starts the run.'),
+    connectedAccountId: z
+      .uuid()
+      .optional()
+      .describe(
+        'Connected account whose events start the run. Required when the event belongs to a connection.',
+      ),
     filter: z
       .object({
         stepFilterGroups: z.array(stepFilterGroupSchema),

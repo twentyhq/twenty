@@ -77,9 +77,11 @@ const listAgentIds = async (): Promise<string[]> => {
 const expectToolRefused = async ({
   toolName,
   token,
+  refusal,
 }: {
   toolName: string;
   token: string;
+  refusal: string;
 }) => {
   const result = await callMcpTool({
     toolName: 'execute_tool',
@@ -90,7 +92,7 @@ const expectToolRefused = async ({
   expect(result.isError).toBe(true);
   expect(JSON.parse(result.content[0].text)).toMatchObject({
     success: false,
-    message: `Tool "${toolName}" not found`,
+    message: expect.stringContaining(`Tool "${toolName}" ${refusal}`),
   });
 };
 
@@ -228,6 +230,7 @@ describe('MCP agent tools (integration)', () => {
       await expectToolRefused({
         toolName,
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        refusal: 'needs the "AI" permission',
       });
     });
   });
@@ -246,6 +249,7 @@ describe('MCP agent tools (integration)', () => {
       await expectToolRefused({
         toolName,
         token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
+        refusal: 'needs the "Ask AI"',
       });
     });
   });
@@ -265,8 +269,24 @@ describe('MCP agent tools (integration)', () => {
       expect(Object.keys(catalog)).not.toContain(ToolCategory.AGENT);
     });
 
+    it('should report the agent tools as not found, with no permission to ask for', async () => {
+      const result = await callMcpTool({
+        toolName: 'learn_tools',
+        toolArguments: { toolNames: AGENT_TOOL_NAMES },
+        token: API_KEY_ACCESS_TOKEN,
+      });
+      const payload = JSON.parse(result.content[0].text);
+
+      expect(payload.notFound).toEqual(AGENT_TOOL_NAMES);
+      expect(payload.permissionDenied).toBeUndefined();
+    });
+
     it.each(AGENT_TOOL_NAMES)('should refuse %s', async (toolName) => {
-      await expectToolRefused({ toolName, token: API_KEY_ACCESS_TOKEN });
+      await expectToolRefused({
+        toolName,
+        token: API_KEY_ACCESS_TOKEN,
+        refusal: 'not found',
+      });
     });
   });
 });

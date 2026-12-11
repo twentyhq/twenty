@@ -30,6 +30,7 @@ import {
   NavigationMenuItemType,
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  PageLayoutWidth,
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
   ViewCalendarLayout,
@@ -243,7 +244,7 @@ const PAGE_LAYOUT_MANIFEST: PageLayoutManifest = {
   objectUniversalIdentifier: OBJECT_UID,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: PAGE_LAYOUT_TAB_UID,
   isFirstTabPinned: false,
-  isFullWidth: false,
+  width: PageLayoutWidth.NARROW,
   tabs: [PAGE_LAYOUT_TAB_MANIFEST],
 };
 

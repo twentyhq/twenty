@@ -94,6 +94,7 @@ export type WorkflowAppEventTrigger = BaseTrigger & {
   type: WorkflowTriggerType.APP_EVENT;
   settings: BaseWorkflowTriggerSettings & {
     eventUniversalIdentifier: string;
+    connectedAccountId?: string;
     filter?: TriggerFilterSettings;
   };
 };
