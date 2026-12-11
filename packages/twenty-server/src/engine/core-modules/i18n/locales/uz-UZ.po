@@ -3652,7 +3652,7 @@ msgstr "Ulashish uchun bitta shaxs yoki bitta rolni tanlang."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Voqealari ish jarayonini boshlaydigan hisobni tanlang"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts

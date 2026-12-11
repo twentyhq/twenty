@@ -1725,12 +1725,12 @@ msgstr "${price} za użytkownika miesięcznie, rozliczane rocznie"
 #. js-lingui-id: yBl5DC
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "${priceDisplay} per user/month"
-msgstr ""
+msgstr "${priceDisplay} za użytkownika/miesiąc"
 
 #. js-lingui-id: WpXPE5
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "${priceDisplay} per user/year"
-msgstr ""
+msgstr "${priceDisplay} za użytkownika/rok"
 
 #. js-lingui-id: XaFwfg
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -4210,7 +4210,7 @@ msgstr "Rocznie"
 #. js-lingui-id: X4cCTQ
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Another member's account"
-msgstr ""
+msgstr "Konto innego członka"
 
 #. js-lingui-id: GqCA/t
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
@@ -4317,7 +4317,7 @@ msgstr "Klucze API"
 #. js-lingui-id: 8GKTlg
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "API name"
-msgstr ""
+msgstr "Nazwa API"
 
 #. js-lingui-id: kAtj+q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
@@ -4340,7 +4340,7 @@ msgstr "Nazwa API (pojedyncza)"
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 msgid "API names"
-msgstr ""
+msgstr "Nazwy API"
 
 #. js-lingui-id: DEd/H4
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
@@ -15327,7 +15327,7 @@ msgstr "Zdobyte darmowe kredyty"
 #. js-lingui-id: /4niAt
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
-msgstr ""
+msgstr "Bezpłatnie podczas okresu próbnego, potem {pricePerUser}. Wyślemy Ci e-mail 7 dni przed jego zakończeniem, a w każdej chwili możesz anulować w Ustawieniach."
 
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
@@ -15337,7 +15337,7 @@ msgstr "Bezpłatne stanowiska"
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "Free until {trialEndDate}, then {pricePerUser}. We'll email you 7 days before, and you can cancel anytime in Settings."
-msgstr ""
+msgstr "Bezpłatnie do {trialEndDate}, potem {pricePerUser}. Wyślemy e-mail 7 dni wcześniej, a anulować możesz w każdej chwili w Ustawieniach."
 
 #. js-lingui-id: nLC6tu
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -16263,7 +16263,7 @@ msgstr "Ukryj {0}"
 #. js-lingui-id: aMD1bM
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
 msgid "Hide advanced settings"
-msgstr ""
+msgstr "Ukryj ustawienia zaawansowane"
 
 #. js-lingui-id: ER1obD
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -16417,13 +16417,13 @@ msgstr "Sposób wyświetlania rekordów i nawigowania po nich."
 #. js-lingui-id: K4PSJA
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "How this field is named in the API"
-msgstr ""
+msgstr "Nazwa tego pola w API"
 
 #. js-lingui-id: 0vnEF5
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 msgid "How this object is named in the API"
-msgstr ""
+msgstr "Nazwa tego obiektu w API"
 
 #. js-lingui-id: tdbxbk
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -28498,7 +28498,7 @@ msgstr "Zaznacz wszystkie wiersze"
 #. js-lingui-id: UsODUn
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Select an account"
-msgstr ""
+msgstr "Wybierz konto"
 
 #. js-lingui-id: a6+167
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
@@ -29338,7 +29338,7 @@ msgstr "Wyświetl pływające pole wprowadzania AI w formularzach ustawień, kt�
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
 msgid "Show advanced settings"
-msgstr ""
+msgstr "Pokaż ustawienia zaawansowane"
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -30037,7 +30037,7 @@ msgstr "Szybkość"
 #. js-lingui-id: YNzvNO
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Speed up reads on the fields you filter or sort by most"
-msgstr ""
+msgstr "Przyspiesz odczyty pól, według których najczęściej filtrujesz lub sortujesz"
 
 #. js-lingui-id: pyfee5
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
@@ -35678,7 +35678,7 @@ msgstr "Co każdy język wyświetla dla etykiet tego pola"
 #. js-lingui-id: y8JK2Q
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "What each language displays for this object"
-msgstr ""
+msgstr "Co każdy język wyświetla dla tego obiektu"
 
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx

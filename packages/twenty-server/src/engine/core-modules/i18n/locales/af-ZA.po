@@ -3652,7 +3652,7 @@ msgstr "Kies een persoon of een rol om mee te deel."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Kies die rekening waarvan die gebeurtenisse die werkvloei begin"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
