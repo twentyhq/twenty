@@ -1567,6 +1567,13 @@ export class ApplicationRegistrationService {
         ownerWorkspaceId: params.currentOwnerWorkspaceId,
       });
 
+    if (await this.isWorkspaceCustomApplicationRegistration(registration.id)) {
+      throw new ApplicationRegistrationException(
+        'Cannot transfer the registration of a workspace custom application',
+        ApplicationRegistrationExceptionCode.INVALID_INPUT,
+      );
+    }
+
     const targetWorkspace = await this.workspaceRepository.findOne({
       where: { subdomain: params.targetWorkspaceSubdomain },
     });
@@ -1607,6 +1614,15 @@ export class ApplicationRegistrationService {
     });
 
     return transferredRegistration;
+  }
+
+  async isWorkspaceCustomApplicationRegistration(
+    applicationRegistrationId: string,
+  ): Promise<boolean> {
+    return this.workspaceRepository.exists({
+      where: { workspaceCustomApplication: { applicationRegistrationId } },
+      withDeleted: true,
+    });
   }
 
   private async generateClientSecret(): Promise<{
