@@ -13,7 +13,7 @@ export const emitWhatsappMessageReceivedEvent = ({
   connectedAccountId: string;
   accountPhoneNumber: string;
   isGroupChat: boolean;
-  ingestedMessage: WhatsappIngestedMessage;
+  ingestedMessage: Omit<WhatsappIngestedMessage, 'externalId'>;
 }): Promise<void> =>
   emitWhatsappEvent({
     eventUniversalIdentifier:

@@ -642,6 +642,39 @@ describe('whatsappHandleWebhookEventHandler', () => {
       },
     };
 
+    const DAPHNE_PEOPLE_QUERY_RESULT = {
+      people: {
+        edges: [
+          {
+            node: {
+              id: 'daphne-person-id',
+              phones: {
+                primaryPhoneNumber: '622222222',
+                primaryPhoneCallingCode: '+33',
+                additionalPhones: [],
+              },
+            },
+          },
+        ],
+      },
+    };
+
+    const buildAssociationEdges = ({
+      direction,
+      messageId,
+      messageThreadId,
+    }: {
+      direction: 'INCOMING' | 'OUTGOING' | null;
+      messageId: string;
+      messageThreadId: string;
+    }) => {
+      if (isNull(direction)) {
+        return [];
+      }
+
+      return [{ node: { direction, messageId, message: { messageThreadId } } }];
+    };
+
     const mockTwentyQueries = ({
       direction,
       messageId = INGESTED_MESSAGE.messageId,
@@ -651,40 +684,21 @@ describe('whatsappHandleWebhookEventHandler', () => {
       messageId?: string;
       messageThreadId?: string;
     }) =>
-      mocks.query.mockImplementation(async (query: Record<string, unknown>) =>
-        'messageChannelMessageAssociations' in query
-          ? {
-              messageChannelMessageAssociations: {
-                edges: isNull(direction)
-                  ? []
-                  : [
-                      {
-                        node: {
-                          direction,
-                          messageId,
-                          message: { messageThreadId },
-                        },
-                      },
-                    ],
-              },
-            }
-          : {
-              people: {
-                edges: [
-                  {
-                    node: {
-                      id: 'daphne-person-id',
-                      phones: {
-                        primaryPhoneNumber: '622222222',
-                        primaryPhoneCallingCode: '+33',
-                        additionalPhones: [],
-                      },
-                    },
-                  },
-                ],
-              },
-            },
-      );
+      mocks.query.mockImplementation(async (query: Record<string, unknown>) => {
+        if (!('messageChannelMessageAssociations' in query)) {
+          return DAPHNE_PEOPLE_QUERY_RESULT;
+        }
+
+        return {
+          messageChannelMessageAssociations: {
+            edges: buildAssociationEdges({
+              direction,
+              messageId,
+              messageThreadId,
+            }),
+          },
+        };
+      });
 
     beforeEach(() => {
       mocks.ingestMessages.mockResolvedValue([INGESTED_MESSAGE]);
@@ -823,15 +837,42 @@ describe('whatsappHandleWebhookEventHandler', () => {
       expect(mocks.emitEvent).not.toHaveBeenCalled();
     });
 
-    it('ignores a read receipt of a message that is not in Twenty', async () => {
+    it('retries a read receipt later when its message is not imported yet', async () => {
       mockTwentyQueries({ direction: null });
 
       await expect(
         whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
       ).resolves.toEqual({
         handled: false,
-        reason: 'Read message is not in Twenty',
+        reason: 'Read message is not in Twenty yet, retried in 60s',
       });
+      expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith({
+        logicFunctionUniversalIdentifier: expect.any(String),
+        jobs: [
+          {
+            jobId: 'whatsapp-webhook-event-evt_3-missing-message-1',
+            payload: { ...READ_RECEIPT_EVENT, missingMessageRetryCount: 1 },
+          },
+        ],
+        delayMs: 60_000,
+      });
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('gives up on a read receipt whose message is still not imported after the last retry', async () => {
+      mockTwentyQueries({ direction: null });
+
+      await expect(
+        whatsappHandleWebhookEventHandler({
+          ...READ_RECEIPT_EVENT,
+          missingMessageRetryCount: 3,
+        }),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Read message is not in Twenty',
+        isMessageMissing: true,
+      });
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
       expect(mocks.emitEvent).not.toHaveBeenCalled();
     });
 

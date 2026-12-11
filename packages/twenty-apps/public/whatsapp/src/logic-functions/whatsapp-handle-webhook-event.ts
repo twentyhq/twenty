@@ -10,6 +10,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { WHATSAPP_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/whatsapp-attachment-deadline-margin-milliseconds.constant';
 import { WHATSAPP_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS } from 'src/constants/whatsapp-handle-webhook-event-timeout-seconds.constant';
 import { WHATSAPP_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { WHATSAPP_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS } from 'src/constants/whatsapp-message-read-retry-delays-milliseconds.constant';
 import { WHATSAPP_WEBHOOK_RATE_LIMIT_RETRY_LIMIT } from 'src/constants/whatsapp-webhook-rate-limit-retry-limit.constant';
 import { type WhatsappIngestResult } from 'src/logic-functions/types/whatsapp-ingest-result.type';
 import { type WhatsappIngestedMessage } from 'src/logic-functions/types/whatsapp-ingested-message.type';
@@ -33,7 +34,11 @@ import { type UnipileWebhookEvent } from 'src/unipile/types/unipile-webhook-even
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
-type WhatsappWebhookEventResult = { handled: boolean; reason?: string };
+type WhatsappWebhookEventResult = {
+  handled: boolean;
+  reason?: string;
+  isMessageMissing?: true;
+};
 
 type WhatsappMessageIngestion = WhatsappWebhookEventResult & {
   accountPhoneNumber?: string;
@@ -185,7 +190,11 @@ const handleMessageRead = async ({
   });
 
   if (!isDefined(message)) {
-    return { handled: false, reason: 'Read message is not in Twenty' };
+    return {
+      handled: false,
+      reason: 'Read message is not in Twenty',
+      isMessageMissing: true,
+    };
   }
 
   if (!message.isOutgoing) {
@@ -297,11 +306,47 @@ const handleWebhookEvent = async (
   }
 };
 
+const retryReadReceiptLater = async (
+  event: WhatsappWebhookEventJobPayload,
+): Promise<WhatsappWebhookEventResult | undefined> => {
+  const missingMessageRetryCount = event.missingMessageRetryCount ?? 0;
+  const delayMs =
+    WHATSAPP_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS[missingMessageRetryCount];
+
+  if (!isDefined(delayMs)) {
+    return undefined;
+  }
+
+  await enqueueJobs({
+    logicFunctionUniversalIdentifier:
+      WHATSAPP_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
+    jobs: [
+      {
+        jobId: `whatsapp-webhook-event-${event.id}-missing-message-${missingMessageRetryCount + 1}`,
+        payload: {
+          ...event,
+          missingMessageRetryCount: missingMessageRetryCount + 1,
+        },
+      },
+    ],
+    delayMs,
+  });
+
+  return {
+    handled: false,
+    reason: `Read message is not in Twenty yet, retried in ${delayMs / 1000}s`,
+  };
+};
+
 export const whatsappHandleWebhookEventHandler = async (
   event: WhatsappWebhookEventJobPayload,
 ): Promise<WhatsappWebhookEventResult> => {
   try {
-    const result = await handleWebhookEvent(event);
+    const handledResult = await handleWebhookEvent(event);
+    const result =
+      handledResult.isMessageMissing === true
+        ? ((await retryReadReceiptLater(event)) ?? handledResult)
+        : handledResult;
 
     if (!result.handled) {
       console.log(
