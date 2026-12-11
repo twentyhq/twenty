@@ -91,6 +91,25 @@ describe('computeAutomatedTriggerFromWorkflowVersion', () => {
     });
   });
 
+  it('should keep the account an app event trigger listens to', () => {
+    const workflowVersion = buildWorkflowVersion({
+      type: WorkflowTriggerType.APP_EVENT,
+      name: 'Message received',
+      settings: {
+        eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+        connectedAccountId: '7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+        outputSchema: {},
+      },
+    });
+
+    expect(
+      computeAutomatedTriggerFromWorkflowVersion({ workflowVersion })?.settings,
+    ).toEqual({
+      eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+      connectedAccountId: '7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+    });
+  });
+
   it('should return null for manual triggers', () => {
     const workflowVersion = buildWorkflowVersion({
       type: WorkflowTriggerType.MANUAL,

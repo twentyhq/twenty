@@ -58,7 +58,6 @@ export class WorkflowAppEventTriggerWorkspaceService {
           flatApplicationMaps,
           trigger.applicationId,
         ) ||
-        // Workflows of other applications only hear the connection they picked; the emitting app sees all of its own
         (isDefined(connectedAccountId) &&
           trigger.applicationId !== applicationId &&
           trigger.settings.connectedAccountId !== connectedAccountId) ||
