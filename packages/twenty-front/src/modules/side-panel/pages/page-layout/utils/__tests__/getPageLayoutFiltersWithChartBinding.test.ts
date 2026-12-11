@@ -89,6 +89,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
       type: PageLayoutFilterType.DATE,
       label: 'Closing window',
       fieldMetadataId: null,
+      targetObjectMetadataId: null,
       position: 4,
       bindings: [
         { pageLayoutWidgetId: 'pipeline-chart', fieldMetadataId: 'close-date' },
@@ -115,6 +116,34 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
         {
           pageLayoutWidgetId: 'pipeline-chart',
           fieldMetadataId: 'stage-field',
+        },
+      ],
+    });
+  });
+
+  it('creates a relation filter on the target object of the connected field', () => {
+    const result = getPageLayoutFiltersWithChartBinding({
+      filters,
+      savedFilterIds: ['quarter', 'period'],
+      filterId: 'owner',
+      widgetId: 'pipeline-chart',
+      fieldMetadataId: 'owner-field',
+      newFilter: {
+        label: 'Owner',
+        type: PageLayoutFilterType.RELATION,
+        targetObjectMetadataId: 'workspace-member-object',
+      },
+    });
+
+    expect(result[2]).toMatchObject({
+      id: 'owner',
+      type: PageLayoutFilterType.RELATION,
+      fieldMetadataId: null,
+      targetObjectMetadataId: 'workspace-member-object',
+      bindings: [
+        {
+          pageLayoutWidgetId: 'pipeline-chart',
+          fieldMetadataId: 'owner-field',
         },
       ],
     });

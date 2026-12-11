@@ -10,7 +10,7 @@ import { type FormEvent, useRef } from 'react';
 import { Button, Input } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { v4 } from 'uuid';
-import { type PageLayoutFilterType } from '~/generated-metadata/graphql';
+import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
 
 const StyledForm = styled.form`
   display: flex;
@@ -22,7 +22,7 @@ const StyledForm = styled.form`
 type ChartDashboardFilterCreateFormProps = {
   dropdownId: string;
   fieldMetadataId: string;
-  filterType: PageLayoutFilterType;
+  filterKind: DashboardFilterKind;
   selectedFilterId?: string;
   recordFilterId?: string;
 };
@@ -30,7 +30,7 @@ type ChartDashboardFilterCreateFormProps = {
 export const ChartDashboardFilterCreateForm = ({
   dropdownId,
   fieldMetadataId,
-  filterType,
+  filterKind,
   selectedFilterId,
   recordFilterId,
 }: ChartDashboardFilterCreateFormProps) => {
@@ -58,7 +58,7 @@ export const ChartDashboardFilterCreateForm = ({
       dropdownId,
       filterId: v4(),
       label,
-      type: filterType,
+      filterKind,
       fieldMetadataId,
       selectedFilterId,
       recordFilterId,

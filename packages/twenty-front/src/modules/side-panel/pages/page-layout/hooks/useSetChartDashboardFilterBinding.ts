@@ -32,7 +32,10 @@ export const useSetChartDashboardFilterBinding = () => {
   }: {
     filterId: string;
     fieldMetadataId: string | null;
-    newFilter?: Pick<PageLayoutFilter, 'label' | 'type'>;
+    newFilter?: Pick<
+      PageLayoutFilter,
+      'label' | 'type' | 'targetObjectMetadataId'
+    >;
   }) => {
     const widgetId = store.get(pageLayoutEditingWidgetIdState);
 

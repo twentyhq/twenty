@@ -151,6 +151,7 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
         label: 'Reporting period',
         icon: null,
         fieldMetadataId: null,
+        targetObjectMetadataId: null,
         position: 4,
         defaultValue: { operand: ViewFilterOperand.IS, value: '2026-12-04' },
         bindings: [
@@ -186,6 +187,30 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       type: PageLayoutFilterType.SELECT,
       fieldMetadataId: 'stage',
       defaultValue: { operand: ViewFilterOperand.IS, value: '["PROPOSAL"]' },
+    });
+  });
+
+  it('should send the target object of a relation filter', () => {
+    const draft = {
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [
+        {
+          ...savedDateFilter,
+          type: PageLayoutFilterType.RELATION,
+          targetObjectMetadataId: 'workspace-member-object-id',
+        },
+      ],
+    };
+
+    expect(
+      convertPageLayoutDraftToUpdateInput({
+        pageLayoutDraft: draft,
+        isDashboardFiltersEnabled: true,
+      }).filters?.[0],
+    ).toMatchObject({
+      type: PageLayoutFilterType.RELATION,
+      fieldMetadataId: null,
+      targetObjectMetadataId: 'workspace-member-object-id',
     });
   });
 

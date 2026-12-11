@@ -1,7 +1,8 @@
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
-import { getDashboardFilterTypeForFieldType } from '@/page-layout/dashboard-filters/utils/getDashboardFilterTypeForFieldType';
+import { getDashboardFilterKindForField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
+import { isFieldCompatibleWithDashboardFilter } from '@/page-layout/dashboard-filters/utils/isFieldCompatibleWithDashboardFilter';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { ChartDashboardFilterCreateForm } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm';
 import { ChartDashboardFilterPickerTrigger } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger';
@@ -60,25 +61,30 @@ export const ChartDashboardFilterPicker = ({
     ({ id }) => id === fieldMetadataId,
   );
 
-  const filterType = isDefined(fieldMetadataItem)
-    ? getDashboardFilterTypeForFieldType(fieldMetadataItem.type)
+  const filterKind = isDefined(fieldMetadataItem)
+    ? getDashboardFilterKindForField(fieldMetadataItem)
     : undefined;
 
-  if (!isDefined(fieldMetadataItem) || !isDefined(filterType)) {
+  if (!isDefined(fieldMetadataItem) || !isDefined(filterKind)) {
     return null;
   }
 
   const fieldLabel = fieldMetadataItem.label;
-  const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filterType];
+  const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filterKind.type];
   const visibleFilters = filters.filter(
-    ({ id, type, label, bindings }) =>
-      type === filterType &&
-      (id === selectedFilterId ||
-        !bindings.some(
+    (filter) =>
+      isFieldCompatibleWithDashboardFilter({
+        field: fieldMetadataItem,
+        filter,
+      }) &&
+      (filter.id === selectedFilterId ||
+        !filter.bindings.some(
           ({ pageLayoutWidgetId }) =>
             pageLayoutWidgetId === pageLayoutEditingWidgetId,
         )) &&
-      label.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()),
+      filter.label
+        .toLocaleLowerCase()
+        .includes(search.trim().toLocaleLowerCase()),
   );
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -127,7 +133,7 @@ export const ChartDashboardFilterPicker = ({
                     dropdownId,
                     filterId: id,
                     label,
-                    type: filterType,
+                    filterKind,
                     fieldMetadataId,
                     selectedFilterId,
                     recordFilterId,
@@ -157,7 +163,7 @@ export const ChartDashboardFilterPicker = ({
           <ChartDashboardFilterCreateForm
             dropdownId={dropdownId}
             fieldMetadataId={fieldMetadataId}
-            filterType={filterType}
+            filterKind={filterKind}
             selectedFilterId={selectedFilterId}
             recordFilterId={recordFilterId}
           />

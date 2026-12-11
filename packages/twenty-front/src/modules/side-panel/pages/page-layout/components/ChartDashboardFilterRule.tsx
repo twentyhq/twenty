@@ -5,7 +5,7 @@ import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
 import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
-import { getDashboardFilterTypeForFieldType } from '@/page-layout/dashboard-filters/utils/getDashboardFilterTypeForFieldType';
+import { isFieldCompatibleWithDashboardFilter } from '@/page-layout/dashboard-filters/utils/isFieldCompatibleWithDashboardFilter';
 import { ChartDashboardFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterPicker';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
@@ -68,7 +68,7 @@ export const ChartDashboardFilterRule = ({
   }
 
   const compatibleFieldMetadataItems = filterableFieldMetadataItems.filter(
-    ({ type }) => getDashboardFilterTypeForFieldType(type) === filter.type,
+    (field) => isFieldCompatibleWithDashboardFilter({ field, filter }),
   );
   const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filter.type];
   const dropdownId = `chart-dashboard-filter-${widgetId}-${filterId}`;
