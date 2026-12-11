@@ -62,11 +62,11 @@ export const useAnswerAiChatToolCall = () => {
 
       const messages = store.get(messagesAtom);
       const previousToolOutput = findToolPart({ messages, toolCallId })?.output;
-      const toolCallTurnId = messages.find((message) =>
+      const toolCallMessageId = messages.find((message) =>
         message.parts.some(
           (part) => isToolUIPart(part) && part.toolCallId === toolCallId,
         ),
-      )?.metadata?.turnId;
+      )?.id;
 
       if (isDefined(optimisticToolOutput)) {
         store.set(messagesAtom, (messages) =>
@@ -87,7 +87,7 @@ export const useAnswerAiChatToolCall = () => {
       try {
         const context = await getAiChatTurnSenderRequestContext({
           messages,
-          turnId: toolCallTurnId,
+          untilMessageId: toolCallMessageId,
         });
         const { data } = await apolloCoreClient.mutate({
           mutation: AnswerToolCallDocument,

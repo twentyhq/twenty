@@ -166,6 +166,43 @@ describe('useAnswerAiChatToolCall', () => {
     );
   });
 
+  it('answers a follow-up question of an application turn with that application token', async () => {
+    jotaiStore.set(messagesAtom, [
+      {
+        id: 'application-prompt',
+        role: 'user',
+        parts: [],
+        metadata: { turnId: 'turn-1', senderApplicationId: 'application-id' },
+      },
+      {
+        id: 'assistant-1',
+        role: 'assistant',
+        parts: [],
+        metadata: { turnId: 'turn-1' },
+      },
+      {
+        id: 'assistant-2',
+        role: 'assistant',
+        parts: [
+          {
+            type: 'tool-ask_questions',
+            toolCallId: 'call-1',
+            state: 'output-available',
+            input: { questions: [] },
+            output: PENDING_OUTPUT,
+          },
+        ],
+        metadata: { turnId: 'turn-2' },
+      },
+    ]);
+    mutate.mockResolvedValue({ data: { answerToolCall: { streamId: 's' } } });
+
+    expect(await answer()).toBe(true);
+    expect(loadFrontComponentApplicationTokenPair).toHaveBeenCalledWith(
+      'application-id',
+    );
+  });
+
   it('answers a turn a person started with their own session', async () => {
     mutate.mockResolvedValue({ data: { answerToolCall: { streamId: 's' } } });
 

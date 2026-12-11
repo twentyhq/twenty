@@ -11,19 +11,20 @@ export const useAiChatTurnSenderRequestContext = () => {
   const getAiChatTurnSenderRequestContext = useCallback(
     async ({
       messages,
-      turnId,
+      untilMessageId,
     }: {
       messages: ExtendedUIMessage[];
-      turnId: string | null | undefined;
+      untilMessageId?: string;
     }) => {
-      if (!isDefined(turnId)) {
-        return undefined;
-      }
+      const untilIndex = isDefined(untilMessageId)
+        ? messages.findIndex((message) => message.id === untilMessageId)
+        : messages.length - 1;
 
-      const senderApplicationId = messages.find(
-        (message) =>
-          message.role === 'user' && message.metadata?.turnId === turnId,
-      )?.metadata?.senderApplicationId;
+      const senderApplicationId = messages
+        .slice(0, untilIndex + 1)
+        .findLast(
+          (message) => message.role === 'user' && message.status !== 'queued',
+        )?.metadata?.senderApplicationId;
 
       if (!isDefined(senderApplicationId)) {
         return undefined;

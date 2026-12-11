@@ -4,7 +4,6 @@ import { refetchAiChatThreadMessages } from '@/ai-chat/utils/refetchAiChatThread
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
@@ -41,14 +40,10 @@ export const useRetryAiChatMessage = () => {
     );
 
     try {
-      const messages = store.get(
-        aiChatThreadDisplayedMessagesFamilyState.atomFamily({ threadId }),
-      );
       const context = await getAiChatTurnSenderRequestContext({
-        messages,
-        turnId: messages.findLast((message) =>
-          isDefined(message.metadata?.turnId),
-        )?.metadata?.turnId,
+        messages: store.get(
+          aiChatThreadDisplayedMessagesFamilyState.atomFamily({ threadId }),
+        ),
       });
 
       await apolloClient.mutate({
