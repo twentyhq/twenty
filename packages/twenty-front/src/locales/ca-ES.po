@@ -6966,7 +6966,7 @@ msgstr "Tria les carpetes que vols sincronitzar"
 #. js-lingui-id: T61B0S
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Choose how each chat shows in the app and when to get a push notification. Applies to every device"
-msgstr ""
+msgstr "Trieu com es mostra cada xat a l'aplicació i quan rebre una notificació push. S'aplica a tots els dispositius"
 
 #. js-lingui-id: jDhTLC
 #: src/modules/side-panel/components/SidePanelPageLayoutInfo.tsx
@@ -14621,12 +14621,12 @@ msgstr "Camp eliminat de la cerca"
 #. js-lingui-id: 591faL
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
 msgid "Field shown as the name of each record"
-msgstr ""
+msgstr "Camp mostrat com a nom de cada registre"
 
 #. js-lingui-id: FCXBZT
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
 msgid "Field shown as the picture of each record"
-msgstr ""
+msgstr "Camp mostrat com a imatge de cada registre"
 
 #. js-lingui-id: lcNTiF
 #: src/modules/side-panel/hooks/useOpenWidgetSettingsInSidePanel.ts
@@ -16864,12 +16864,12 @@ msgstr "En {listName}"
 #. js-lingui-id: RXEbZy
 #: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "In app"
-msgstr ""
+msgstr "A l'aplicació"
 
 #. js-lingui-id: xBhko+
 #: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
 msgid "In app for {label}"
-msgstr ""
+msgstr "A l'aplicació per a {label}"
 
 #. js-lingui-id: gnVxUW
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
