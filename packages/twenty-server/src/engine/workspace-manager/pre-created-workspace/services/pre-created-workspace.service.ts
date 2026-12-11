@@ -1,16 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import { InjectDataSource } from '@nestjs/typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
-import { DataSource, type QueryRunner } from 'typeorm';
+import { type QueryRunner, Repository } from 'typeorm';
 import { v4 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
-import { type UpgradeMigrationStatus } from 'src/engine/core-modules/upgrade/upgrade-migration.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 type ClaimedPreCreatedWorkspace = Pick<
@@ -26,8 +25,8 @@ type CreatedOrClaimedWorkspace = {
 @Injectable()
 export class PreCreatedWorkspaceService {
   constructor(
-    @InjectDataSource()
-    private readonly coreDataSource: DataSource,
+    @InjectRepository(WorkspaceEntity)
+    private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly applicationService: ApplicationService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly upgradeMigrationService: UpgradeMigrationService,
@@ -96,66 +95,64 @@ export class PreCreatedWorkspaceService {
       return undefined;
     }
 
+    const candidate = await queryRunner.manager.findOne(WorkspaceEntity, {
+      select: { id: true, workspaceCustomApplicationId: true },
+      where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
+      order: { createdAt: 'ASC' },
+      lock: { mode: 'pessimistic_write', onLocked: 'skip_locked' },
+    });
+
+    if (
+      !isDefined(candidate) ||
+      !(await this.isAtNewWorkspaceUpgradeCursor(candidate.id))
+    ) {
+      return undefined;
+    }
+
+    await queryRunner.manager.update(WorkspaceEntity, candidate.id, {
+      activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
+      createdAt: new Date(),
+    });
+
+    return candidate;
+  }
+
+  private async isAtNewWorkspaceUpgradeCursor(
+    workspaceId: string,
+  ): Promise<boolean> {
     const lastAttemptedInstanceCommand =
       await this.upgradeMigrationService.getLastAttemptedInstanceCommandOrThrow();
 
-    const { name, status } =
+    const newWorkspaceCursor =
       this.upgradeSequenceReaderService.getInitialCursorForNewWorkspace(
         lastAttemptedInstanceCommand,
       );
 
-    const [claimedWorkspaces]: [ClaimedPreCreatedWorkspace[], number] =
-      await queryRunner.query(
-        `UPDATE "core"."workspace"
-         SET "activationStatus" = $1, "createdAt" = now()
-         WHERE "id" = (
-           SELECT "workspace"."id"
-           FROM "core"."workspace" "workspace"
-           CROSS JOIN LATERAL (
-             SELECT "name", "status"
-             FROM "core"."upgradeMigration"
-             WHERE "workspaceId" = "workspace"."id"
-             ORDER BY "createdAt" DESC
-             LIMIT 1
-           ) "upgradeCursor"
-           WHERE "workspace"."activationStatus" = $2
-             AND "upgradeCursor"."name" = $3
-             AND "upgradeCursor"."status" = $4
-           ORDER BY "workspace"."createdAt"
-           LIMIT 1
-           FOR UPDATE OF "workspace" SKIP LOCKED
-         )
-         RETURNING "id", "workspaceCustomApplicationId"`,
-        [
-          WorkspaceActivationStatus.PENDING_CREATION,
-          WorkspaceActivationStatus.PRE_CREATED,
-          name,
-          status,
-        ],
-      );
+    const workspaceCursor = (
+      await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName([
+        workspaceId,
+      ])
+    ).get(workspaceId);
 
-    return claimedWorkspaces[0];
+    return (
+      workspaceCursor?.name === newWorkspaceCursor.name &&
+      workspaceCursor.status === newWorkspaceCursor.status
+    );
   }
 
   async findFailedUpgradePreCreatedWorkspaceIds(): Promise<string[]> {
-    const failedWorkspaces: { id: string }[] = await this.coreDataSource.query(
-      `SELECT "workspace"."id"
-       FROM "core"."workspace" "workspace"
-       CROSS JOIN LATERAL (
-         SELECT "status"
-         FROM "core"."upgradeMigration"
-         WHERE "workspaceId" = "workspace"."id"
-         ORDER BY "createdAt" DESC
-         LIMIT 1
-       ) "upgradeCursor"
-       WHERE "workspace"."activationStatus" = $1
-         AND "upgradeCursor"."status" = $2`,
-      [
-        WorkspaceActivationStatus.PRE_CREATED,
-        'failed' satisfies UpgradeMigrationStatus,
-      ],
-    );
+    const preCreatedWorkspaces = await this.workspaceRepository.find({
+      select: { id: true },
+      where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
+    });
 
-    return failedWorkspaces.map(({ id }) => id);
+    const workspaceCursors =
+      await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName(
+        preCreatedWorkspaces.map(({ id }) => id),
+      );
+
+    return [...workspaceCursors.values()]
+      .filter(({ status }) => status === 'failed')
+      .map(({ workspaceId }) => workspaceId);
   }
 }
