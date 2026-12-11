@@ -13,7 +13,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/constants/microsoft-calendar-instances-max-window-ms.constant';
 import { MICROSOFT_CALENDAR_INSTANCES_PAGE_SIZE } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/constants/microsoft-calendar-instances-page-size.constant';
-import { MICROSOFT_CALENDAR_RECURRING_EVENT_INSTANCES_LOOKAHEAD_MS } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/constants/microsoft-calendar-recurring-event-instances-lookahead-ms.constant';
 import { MicrosoftCalendarEventListFetchErrorHandler } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/services/microsoft-calendar-event-list-fetch-error-handler.service';
 import { getMicrosoftCalendarEventStartTime } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/utils/get-microsoft-calendar-event-start-time.util';
 import { type GetCalendarEventsResponse } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-get-events.service';
@@ -138,43 +137,12 @@ export class MicrosoftCalendarGetEventsService {
     startTime: number;
     recurringEventHorizon: Date;
   }): Promise<CalendarRecurringEventInstances> {
-    const instanceExternalIdsWithinHorizon: string[] = [];
+    const instanceExternalIdsWithinHorizon = new Set<string>();
     let earliestInstanceStartTimeBeyondHorizon: number | null = null;
 
-    const endTime =
+    const searchEndTime =
       recurringEventHorizon.getTime() +
-      MICROSOFT_CALENDAR_RECURRING_EVENT_INSTANCES_LOOKAHEAD_MS;
-
-    const windowStartTime = Math.max(
-      startTime,
-      endTime - MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS,
-    );
-
-    const response: PageCollection | null = await microsoftClient
-      .api(`/me/events/${recurringEventExternalId}/instances`)
-      .query({
-        startDateTime: new Date(windowStartTime).toISOString(),
-        endDateTime: new Date(endTime).toISOString(),
-      })
-      .select(['id', 'start'])
-      .top(MICROSOFT_CALENDAR_INSTANCES_PAGE_SIZE)
-      .get()
-      .catch((error: GraphError) => {
-        if (error.statusCode === 404) {
-          return null;
-        }
-
-        return this.microsoftCalendarEventListFetchErrorHandler.handleError(
-          error,
-        );
-      });
-
-    if (!isDefined(response)) {
-      return {
-        instanceExternalIdsWithinHorizon,
-        earliestInstanceStartTimeBeyondHorizon,
-      };
-    }
+      MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS;
 
     const callback: PageIteratorCallback = (instance: Event) => {
       const instanceStartTime = getMicrosoftCalendarEventStartTime(instance);
@@ -184,25 +152,60 @@ export class MicrosoftCalendarGetEventsService {
       }
 
       if (instanceStartTime < recurringEventHorizon.getTime()) {
-        instanceExternalIdsWithinHorizon.push(instance.id);
-      } else {
-        earliestInstanceStartTimeBeyondHorizon = Math.min(
-          earliestInstanceStartTimeBeyondHorizon ?? instanceStartTime,
-          instanceStartTime,
-        );
+        instanceExternalIdsWithinHorizon.add(instance.id);
+
+        return true;
       }
 
-      return true;
+      earliestInstanceStartTimeBeyondHorizon = instanceStartTime;
+
+      return false;
     };
 
-    await new PageIterator(microsoftClient, response, callback)
-      .iterate()
-      .catch((error: unknown) => {
-        this.microsoftCalendarEventListFetchErrorHandler.handleError(error);
-      });
+    for (
+      let windowStartTime = startTime;
+      windowStartTime < searchEndTime &&
+      !isDefined(earliestInstanceStartTimeBeyondHorizon);
+      windowStartTime += MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS
+    ) {
+      const response: PageCollection | null = await microsoftClient
+        .api(`/me/events/${recurringEventExternalId}/instances`)
+        .query({
+          startDateTime: new Date(windowStartTime).toISOString(),
+          endDateTime: new Date(
+            Math.min(
+              windowStartTime + MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS,
+              searchEndTime,
+            ),
+          ).toISOString(),
+        })
+        .select(['id', 'start'])
+        .orderby('start/dateTime')
+        .top(MICROSOFT_CALENDAR_INSTANCES_PAGE_SIZE)
+        .get()
+        .catch((error: GraphError) => {
+          if (error.statusCode === 404) {
+            return null;
+          }
+
+          return this.microsoftCalendarEventListFetchErrorHandler.handleError(
+            error,
+          );
+        });
+
+      if (!isDefined(response)) {
+        break;
+      }
+
+      await new PageIterator(microsoftClient, response, callback)
+        .iterate()
+        .catch((error: unknown) => {
+          this.microsoftCalendarEventListFetchErrorHandler.handleError(error);
+        });
+    }
 
     return {
-      instanceExternalIdsWithinHorizon,
+      instanceExternalIdsWithinHorizon: [...instanceExternalIdsWithinHorizon],
       earliestInstanceStartTimeBeyondHorizon,
     };
   }

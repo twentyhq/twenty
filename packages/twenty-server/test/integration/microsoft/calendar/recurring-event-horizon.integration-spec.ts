@@ -56,16 +56,21 @@ const buildEventTimes = (daysFromNow: number) => {
   };
 };
 
-const buildSeriesMaster = (daysFromNow: number): Event => {
-  const id = `series-${randomUUID()}`;
+const buildSeriesMasterId = () => `series-${randomUUID()}`;
 
-  return microsoftCalendarEvent({
-    id,
+const buildSeriesMaster = ({
+  seriesMasterId,
+  daysFromNow,
+}: {
+  seriesMasterId: string;
+  daysFromNow: number;
+}): Event =>
+  microsoftCalendarEvent({
+    id: seriesMasterId,
     type: 'seriesMaster',
-    subject: `Series master ${id}`,
+    subject: `Series master ${seriesMasterId}`,
     ...buildEventTimes(daysFromNow),
   });
-};
 
 const buildOccurrence = ({
   seriesMasterId,
@@ -219,15 +224,19 @@ describe('Microsoft calendar recurring event horizon (integration)', () => {
   });
 
   it('imports the occurrences of a series up to 90 days ahead instead of its master', async () => {
-    const seriesMaster = buildSeriesMaster(-20);
+    const seriesMasterId = buildSeriesMasterId();
+    const seriesMaster = buildSeriesMaster({
+      seriesMasterId,
+      daysFromNow: -20,
+    });
     const occurrences = [-13, 10, 100].map((daysFromNow) =>
-      buildOccurrence({ seriesMasterId: seriesMaster.id ?? '', daysFromNow }),
+      buildOccurrence({ seriesMasterId, daysFromNow }),
     );
     const [pastOccurrence, upcomingOccurrence, occurrenceBeyondHorizon] =
       occurrences;
 
     microsoft.serveRecurringEventInstances({
-      seriesMasterId: seriesMaster.id ?? '',
+      seriesMasterId,
       instances: occurrences,
     });
 
@@ -241,28 +250,86 @@ describe('Microsoft calendar recurring event horizon (integration)', () => {
     expect(await findRecurringEventWakeUps()).toEqual([
       {
         id: expect.any(String),
-        ownerKey: seriesMaster.id,
+        ownerKey: seriesMasterId,
         resumeAt: getExpectedWakeUpTime(occurrenceBeyondHorizon),
       },
     ]);
   }, 120000);
 
+  it('keeps occurrences from more than five years back and finds the next one more than a year past the horizon', async () => {
+    const seriesMasterId = buildSeriesMasterId();
+    const seriesMaster = buildSeriesMaster({
+      seriesMasterId,
+      daysFromNow: -2200,
+    });
+    const occurrences = [-2200, 10, 600].map((daysFromNow) =>
+      buildOccurrence({ seriesMasterId, daysFromNow }),
+    );
+    const [oldOccurrence, upcomingOccurrence, distantOccurrence] = occurrences;
+
+    microsoft.serveRecurringEventInstances({
+      seriesMasterId,
+      instances: occurrences,
+    });
+
+    await runCalendarSync({ events: [seriesMaster] });
+
+    expect(
+      await findImportedCalendarEventTitles(getSortedEventTitles(occurrences)),
+    ).toEqual(getSortedEventTitles([oldOccurrence, upcomingOccurrence]));
+    expect(await findRecurringEventWakeUps()).toEqual([
+      {
+        id: expect.any(String),
+        ownerKey: seriesMasterId,
+        resumeAt: getExpectedWakeUpTime(distantOccurrence),
+      },
+    ]);
+  }, 120000);
+
+  it('arms a wake-up for a series that starts more than a year ahead', async () => {
+    const seriesMasterId = buildSeriesMasterId();
+    const seriesMaster = buildSeriesMaster({
+      seriesMasterId,
+      daysFromNow: 600,
+    });
+    const firstOccurrence = buildOccurrence({
+      seriesMasterId,
+      daysFromNow: 600,
+    });
+
+    microsoft.serveRecurringEventInstances({
+      seriesMasterId,
+      instances: [firstOccurrence],
+    });
+
+    await runCalendarSync({ events: [seriesMaster] });
+
+    expect(await findRecurringEventWakeUps()).toEqual([
+      {
+        id: expect.any(String),
+        ownerKey: seriesMasterId,
+        resumeAt: getExpectedWakeUpTime(firstOccurrence),
+      },
+    ]);
+  }, 120000);
+
   it('removes the occurrences a changed series no longer lists', async () => {
-    const seriesMaster = buildSeriesMaster(5);
+    const seriesMasterId = buildSeriesMasterId();
+    const seriesMaster = buildSeriesMaster({ seriesMasterId, daysFromNow: 5 });
     const occurrences = [5, 12, 19].map((daysFromNow) =>
-      buildOccurrence({ seriesMasterId: seriesMaster.id ?? '', daysFromNow }),
+      buildOccurrence({ seriesMasterId, daysFromNow }),
     );
     const [firstOccurrence, cancelledOccurrence, lastOccurrence] = occurrences;
 
     microsoft.serveRecurringEventInstances({
-      seriesMasterId: seriesMaster.id ?? '',
+      seriesMasterId,
       instances: occurrences,
     });
 
     await runCalendarSync({ events: [seriesMaster] });
 
     microsoft.serveRecurringEventInstances({
-      seriesMasterId: seriesMaster.id ?? '',
+      seriesMasterId,
       instances: [firstOccurrence, lastOccurrence],
     });
 
@@ -279,13 +346,14 @@ describe('Microsoft calendar recurring event horizon (integration)', () => {
   }, 120000);
 
   it('removes every occurrence of a deleted series', async () => {
-    const seriesMaster = buildSeriesMaster(5);
+    const seriesMasterId = buildSeriesMasterId();
+    const seriesMaster = buildSeriesMaster({ seriesMasterId, daysFromNow: 5 });
     const occurrences = [5, 12].map((daysFromNow) =>
-      buildOccurrence({ seriesMasterId: seriesMaster.id ?? '', daysFromNow }),
+      buildOccurrence({ seriesMasterId, daysFromNow }),
     );
 
     microsoft.serveRecurringEventInstances({
-      seriesMasterId: seriesMaster.id ?? '',
+      seriesMasterId,
       instances: occurrences,
     });
 
@@ -297,7 +365,7 @@ describe('Microsoft calendar recurring event horizon (integration)', () => {
 
     await runCalendarSync({
       events: [],
-      removedEventIds: [seriesMaster.id ?? ''],
+      removedEventIds: [seriesMasterId],
     });
 
     expect(
@@ -306,8 +374,8 @@ describe('Microsoft calendar recurring event horizon (integration)', () => {
   }, 120000);
 
   it('imports the occurrences that come within 90 days when the series wakes up', async () => {
-    const seriesMaster = buildSeriesMaster(10);
-    const seriesMasterId = seriesMaster.id ?? '';
+    const seriesMasterId = buildSeriesMasterId();
+    const seriesMaster = buildSeriesMaster({ seriesMasterId, daysFromNow: 10 });
     const upcomingOccurrence = buildOccurrence({
       seriesMasterId,
       daysFromNow: 10,
@@ -347,8 +415,8 @@ describe('Microsoft calendar recurring event horizon (integration)', () => {
   }, 120000);
 
   it('removes the wake-up once the series is deleted', async () => {
-    const seriesMaster = buildSeriesMaster(10);
-    const seriesMasterId = seriesMaster.id ?? '';
+    const seriesMasterId = buildSeriesMasterId();
+    const seriesMaster = buildSeriesMaster({ seriesMasterId, daysFromNow: 10 });
 
     microsoft.serveRecurringEventInstances({
       seriesMasterId,
