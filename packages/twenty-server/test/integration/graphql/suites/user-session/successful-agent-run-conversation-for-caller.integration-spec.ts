@@ -199,7 +199,11 @@ const attachThroughRegistry = async ({
     'ToolRegistryService',
   ).resolveAndExecute(
     ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
-    { records: [record] },
+    {
+      records: [
+        { objectName: record.objectNameSingular, recordId: record.recordId },
+      ],
+    },
     { workspaceId, threadId, authContext },
   );
 };

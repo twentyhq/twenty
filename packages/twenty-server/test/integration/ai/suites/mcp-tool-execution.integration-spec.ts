@@ -403,7 +403,7 @@ describe('MCP tool execution (integration)', () => {
         {
           groupBy: [{ targetCompanyId: true }],
           aggregateOperation: 'COUNT',
-          noteId: { in: createdNoteIds },
+          filter: { noteId: { in: createdNoteIds } },
         },
       );
 
@@ -467,7 +467,7 @@ describe('MCP tool execution (integration)', () => {
         {
           groupBy: [{ workPolicy: { unnest: true } }],
           aggregateOperation: 'COUNT',
-          name: { in: createdCompanyNames },
+          filter: { name: { in: createdCompanyNames } },
         },
       );
 
@@ -497,7 +497,7 @@ describe('MCP tool execution (integration)', () => {
         {
           groupBy: [{ workPolicy: true }],
           aggregateOperation: 'COUNT',
-          name: { in: createdCompanyNames },
+          filter: { name: { in: createdCompanyNames } },
         },
       );
 
@@ -650,13 +650,19 @@ describe('MCP tool execution (integration)', () => {
 
     it('should advertise a filter on the related company in the find_many_people schema', async () => {
       expect(await learnToolSchema(TOOL_NAMES.findPeople)).toMatchObject({
-        properties: { company: COMPANY_RELATION_FILTER },
+        $defs: {
+          RecordFilter: { properties: { company: COMPANY_RELATION_FILTER } },
+        },
       });
     });
 
     it('should advertise relation filters on system objects but not on bulk mutation tools', async () => {
       expect(await learnToolSchema('find_many_note_targets')).toMatchObject({
-        properties: { targetCompany: COMPANY_RELATION_FILTER },
+        $defs: {
+          RecordFilter: {
+            properties: { targetCompany: COMPANY_RELATION_FILTER },
+          },
+        },
       });
 
       const deleteManySchema = await learnToolSchema('delete_many_people');
@@ -669,10 +675,29 @@ describe('MCP tool execution (integration)', () => {
     it('should filter people by a field of their company with find_many_people', async () => {
       const result = await executeWorkspaceTool<FoundRecords>(
         TOOL_NAMES.findPeople,
-        { select: ['id'], company: { name: { ilike: `%${companyName}%` } } },
+        {
+          select: ['id'],
+          filter: { company: { name: { ilike: `%${companyName}%` } } },
+        },
       );
 
       expect(toIds(result)).toEqual([linkedPersonId]);
+    });
+
+    it('should refuse a field condition passed beside filter instead of inside it', async () => {
+      const result = await callMcpTool('execute_tool', {
+        toolName: TOOL_NAMES.findPeople,
+        arguments: {
+          select: ['id'],
+          company: { name: { ilike: `%${companyName}%` } },
+        },
+      });
+
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.content?.[0]?.text ?? '{}')).toMatchObject({
+        success: false,
+        error: expect.stringContaining('unknown argument(s) company'),
+      });
     });
 
     it('should filter people by a field of their company with find_records', async () => {
@@ -693,8 +718,10 @@ describe('MCP tool execution (integration)', () => {
         toIds(
           await executeWorkspaceTool<FoundRecords>(TOOL_NAMES.findCompanies, {
             select: ['id'],
-            name: { eq: companyName },
-            people: { name: { lastName: { eq: lastName } } },
+            filter: {
+              name: { eq: companyName },
+              people: { name: { lastName: { eq: lastName } } },
+            },
           }),
         );
 

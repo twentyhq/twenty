@@ -19,7 +19,7 @@ import {
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ActionToolLabel } from 'src/engine/core-modules/tool-provider/types/action-tool-label.type';
 import { translateToolLabel } from 'src/engine/core-modules/tool-provider/utils/translate-tool-label.util';
-import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
+import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
 
 import { type ToolApproval, ToolCategory } from 'twenty-shared/ai';
 import { toToolJsonSchema } from 'src/engine/core-modules/record-crud/utils/to-tool-json-schema.util';
@@ -108,6 +108,7 @@ export class ActionToolProvider implements ToolProvider {
           this.httpTool,
           includeSchemas,
           context.locale,
+          { isDestructive: true },
         ),
       );
     }
@@ -125,7 +126,7 @@ export class ActionToolProvider implements ToolProvider {
           this.sendEmailTool,
           includeSchemas,
           context.locale,
-          { approval: EMAIL_TOOL_APPROVALS.send_email },
+          { approval: EMAIL_TOOL_APPROVALS.send_email, isDestructive: true },
         ),
       );
       descriptors.push(
@@ -160,6 +161,7 @@ export class ActionToolProvider implements ToolProvider {
           this.createCalendarEventTool,
           includeSchemas,
           context.locale,
+          { isDestructive: true },
         ),
       );
     }

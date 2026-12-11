@@ -73,6 +73,7 @@ const pageLayoutWithTranscriptWidget: PageLayout = {
   name: 'Calendar Event Layout',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
+  isFullWidth: true,
   applicationId: '',
   isSystemSideEffect: false,
   objectMetadataId: null,
@@ -476,6 +477,26 @@ export const WithVideo: Story = {
         canvasElement.querySelector('[aria-current="true"]'),
       ).not.toBeInTheDocument(),
     );
+  },
+};
+
+export const WithVideoInWideWidget: Story = {
+  args: {
+    callRecording: recordedCallRecording,
+    loading: false,
+    error: undefined,
+    restriction: undefined,
+  },
+  parameters: {
+    callRecordingWidgetWidth: 1200,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const transcriptRegion = await canvas.findByRole('region', {
+      name: 'Transcript',
+    });
+
+    expect(transcriptRegion.getBoundingClientRect().height).toBeGreaterThan(0);
   },
 };
 

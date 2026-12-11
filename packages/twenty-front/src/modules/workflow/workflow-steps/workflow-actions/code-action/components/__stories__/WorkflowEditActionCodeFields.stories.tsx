@@ -327,3 +327,58 @@ export const DynamicEnumWithCallToAction: Story = {
     expect(await body.findByText('Add channel')).toBeVisible();
   },
 };
+
+export const FilesInput: Story = {
+  args: {
+    functionInput: {
+      attachments: [
+        {
+          id: '4b1e4f5a-2f3c-4d8e-9a6b-1c2d3e4f5a6b',
+          name: 'proposal.pdf',
+          size: 1024,
+          type: 'pdf',
+          createdAt: '2026-12-09T00:00:00.000Z',
+        },
+      ],
+    },
+    inputSchema: [
+      {
+        type: 'object',
+        properties: {
+          attachments: { type: 'files', label: 'Attachments' },
+        },
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Attachments')).toBeVisible();
+    expect(await canvas.findByText('proposal.pdf')).toBeVisible();
+  },
+};
+
+export const FilesInputWithStandaloneVariable: Story = {
+  args: {
+    functionInput: { attachments: '{{trigger.attachments}}' },
+    inputSchema: [
+      {
+        type: 'object',
+        properties: {
+          attachments: { type: 'files', label: 'Attachments' },
+        },
+      },
+    ],
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Remove variable' }),
+    );
+
+    await waitFor(() => {
+      expect(args.onInputChange).toHaveBeenLastCalledWith([], ['attachments']);
+    });
+  },
+};

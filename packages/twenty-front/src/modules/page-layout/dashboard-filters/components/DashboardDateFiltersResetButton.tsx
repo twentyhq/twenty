@@ -1,4 +1,5 @@
 import { useDashboardFilterOverridesState } from '@/page-layout/dashboard-filters/hooks/useDashboardFilterOverridesState';
+import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { LightButton } from 'twenty-ui/components/input';
@@ -11,6 +12,7 @@ export const DashboardDateFiltersResetButton = ({
   filterIds,
 }: DashboardDateFiltersResetButtonProps) => {
   const { t } = useLingui();
+  const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const [dashboardFilterOverrides, setDashboardFilterOverrides] =
     useDashboardFilterOverridesState();
 
@@ -18,7 +20,7 @@ export const DashboardDateFiltersResetButton = ({
     isDefined(dashboardFilterOverrides[filterId]),
   );
 
-  if (!hasOverrides) {
+  if (isPageLayoutInEditMode || !hasOverrides) {
     return null;
   }
 

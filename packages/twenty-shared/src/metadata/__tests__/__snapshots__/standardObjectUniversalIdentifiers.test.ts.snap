@@ -361,6 +361,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "thread": {
         "universalIdentifier": "7d0282a5-11ce-4da8-a165-30909ffdf383",
       },
+      "unreadMessageCount": {
+        "universalIdentifier": "37905988-844c-4e88-958f-2b54fb16b070",
+      },
       "updatedAt": {
         "universalIdentifier": "8e7c3d7e-dfee-565a-8f43-271ca4c24579",
       },

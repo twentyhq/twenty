@@ -78,8 +78,6 @@ type AgentChatChannelSummary {
   assignedToMeCount: Int!
   channelId: UUID!
   doneCount: Int!
-  hasUnreadAssignedToMe: Boolean!
-  hasUnreadOpen: Boolean!
   mentionedCount: Int!
   needsInputCount: Int!
   openCount: Int!
@@ -118,19 +116,6 @@ enum AgentChatInboxAction {
   SUBSCRIBE
   UNREAD
   UNSUBSCRIBE
-}
-
-type AgentChatOpenThreadsSummary {
-  assignedThreadCount: Int!
-  assignedToMeThreadCount: Int!
-  hasUnreadAssignedThread: Boolean!
-  hasUnreadMentionThread: Boolean!
-  hasUnreadOpenThread: Boolean!
-  mentionThreadCount: Int!
-  needsInputThreadCount: Int!
-  openThreadCount: Int!
-  unassignedThreadCount: Int!
-  unreadOpenThreadCount: Int!
 }
 
 type AgentChatThread {
@@ -753,6 +738,12 @@ type ApplicationExportFile {
   encoding: String
   folder: String!
   path: String!
+}
+
+type ApplicationFile {
+  fileFolder: FileFolder!
+  path: String!
+  sha256: String
 }
 
 type ApplicationFileCompletionError {
@@ -1506,6 +1497,7 @@ type ClaimableApplicationRegistration {
 }
 
 type ClientAiEvaluationModelConfig {
+  dataResidency: String
   description: String
   inputCostPerMillionTokens: Float
   isAvailable: Boolean!
@@ -1518,6 +1510,7 @@ type ClientAiEvaluationModelConfig {
   outputCostPerMillionTokens: Float
   providerLabel: String
   supportedQuestionTypes: [String!]!
+  zeroDataRetention: Boolean
 }
 
 type ClientAiModelConfig {
@@ -1610,8 +1603,10 @@ type CommandMenuItem {
   availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType!
-  conditionalAvailabilityExpression: String
-  conditionalPinnedExpression: String
+  conditionalAvailability: JSON
+  conditionalAvailabilityExpression: String @deprecated(reason: "Use conditionalAvailability instead")
+  conditionalPinned: JSON
+  conditionalPinnedExpression: String @deprecated(reason: "Use conditionalPinned instead")
   coreWorkflowVersionId: UUID
   createdAt: DateTime!
   engineComponentKey: EngineComponentKey!
@@ -2655,17 +2650,16 @@ enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
   IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED
   IS_AGENT_CHAT_RULE_ACCESS_ENABLED
-  IS_AI_CHAT_COMPONENT_BUILDER_ENABLED
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
   IS_APPLICATION_GRANT_APPROVAL_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
+  IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
-  IS_FORMULA_FIELD_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
-  IS_LOOKUP_COLUMNS_ENABLED
+  IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
   IS_METADATA_SHARING_ENABLED
@@ -2674,7 +2668,6 @@ enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_SETTINGS_FORM_AI_ENABLED
-  IS_SETTINGS_SEARCH_ENABLED
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
 }
 
@@ -4389,6 +4382,7 @@ type PageLayout {
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
+  isFullWidth: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4401,6 +4395,7 @@ type PageLayout {
 type PageLayoutFilter {
   bindings: [PageLayoutFilterBinding!]!
   defaultValue: PageLayoutFilterDefaultValue
+  fieldMetadataId: UUID
   icon: String
   id: UUID!
   label: String!
@@ -4426,6 +4421,7 @@ input PageLayoutFilterDefaultValueInput {
 
 enum PageLayoutFilterType {
   DATE
+  SELECT
 }
 
 type PageLayoutTab {
@@ -4700,7 +4696,6 @@ type Query {
   agentChatChannelSummaries: [AgentChatChannelSummary!]!
   agentChatChannelThreadIds(after: String, assignment: AgentChatChannelAssignmentFilter, channelId: UUID!, filter: AgentChatChannelThreadFilter, first: Int, status: AgentChatChannelThreadStatus): AgentChatChannelThreadIds!
   agentChatChannels: [AgentChatChannel!]!
-  agentChatOpenThreadsSummary: AgentChatOpenThreadsSummary!
   agentRunInsights(
     agentId: UUID!
 
@@ -4759,6 +4754,7 @@ type Query {
     """Limit or page results."""
     paging: CursorPaging! = {first: 10}
   ): FieldConnection!
+  findApplicationFiles(applicationUniversalIdentifier: String!): [ApplicationFile!]!
   findApplicationPendingDeferredOperationCount(universalIdentifier: String!): Int!
   findApplicationRegistrationByClientId(clientId: String!): PublicApplicationRegistration
   findApplicationRegistrationByUniversalIdentifier(universalIdentifier: String!): ApplicationRegistration
@@ -5903,7 +5899,6 @@ input UpdateGettingStartedInput {
 }
 
 input UpdateInboxNotificationSettingsInput {
-  inboxNotificationLevel: String!
   isInboxNotificationPreviewEnabled: Boolean!
 }
 
@@ -6039,6 +6034,7 @@ input UpdatePageLayoutFilterBindingInput {
 input UpdatePageLayoutFilterInput {
   bindings: [UpdatePageLayoutFilterBindingInput!]
   defaultValue: PageLayoutFilterDefaultValueInput
+  fieldMetadataId: UUID
   icon: String
   id: UUID!
   label: String!
@@ -6753,7 +6749,7 @@ type UserWorkspace {
   deletedAt: DateTime
   id: UUID!
   inboxAttentionPreferences: InboxAttentionPreferences!
-  inboxNotificationLevel: String
+  inboxNotificationLevel: String @deprecated(reason: "Use inboxAttentionPreferences instead.")
   isImpersonating: Boolean
   isInboxNotificationPreviewEnabled: Boolean
   locale: String!

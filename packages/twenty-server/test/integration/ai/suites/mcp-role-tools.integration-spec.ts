@@ -51,7 +51,7 @@ describe('MCP role tools (integration)', () => {
     for (const { id } of leakedRoles) {
       await executeToolThroughMcp({
         toolName: 'delete_role',
-        toolArguments: { roleId: id },
+        toolArguments: { id },
       });
     }
     await revokeRoleWideAccessToChannelObjects();
@@ -124,7 +124,7 @@ describe('MCP role tools (integration)', () => {
 
     const renamed = await executeToolThroughMcp<RoleSummary>({
       toolName: 'update_role',
-      toolArguments: { roleId, update: { label: RENAMED_ROLE_LABEL } },
+      toolArguments: { id: roleId, label: RENAMED_ROLE_LABEL },
     });
 
     expect(renamed).toMatchObject({
@@ -135,7 +135,7 @@ describe('MCP role tools (integration)', () => {
 
     const deleted = await executeToolThroughMcp({
       toolName: 'delete_role',
-      toolArguments: { roleId },
+      toolArguments: { id: roleId },
     });
 
     expect(deleted).toEqual({
@@ -194,6 +194,23 @@ describe('MCP role tools (integration)', () => {
       expect(Object.keys(catalog)).not.toContain(ToolCategory.ROLE);
     });
 
+    it('should tell the model which permission the role tools need', async () => {
+      const result = await callMcpTool({
+        toolName: 'learn_tools',
+        toolArguments: { toolNames: ROLE_TOOL_NAMES },
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        tools: [],
+        notFound: [],
+        permissionDenied: ROLE_TOOL_NAMES.map((name) => ({
+          name,
+          missingPermission: 'the "Roles" permission',
+        })),
+      });
+    });
+
     it.each(ROLE_TOOL_NAMES)('should refuse %s', async (toolName) => {
       const result = await callMcpTool({
         toolName: 'execute_tool',
@@ -204,7 +221,7 @@ describe('MCP role tools (integration)', () => {
       expect(result.isError).toBe(true);
       expect(JSON.parse(result.content[0].text)).toMatchObject({
         success: false,
-        message: `Tool "${toolName}" not found`,
+        message: `Tool "${toolName}" needs the "Roles" permission`,
       });
     });
   });

@@ -54,12 +54,12 @@ export class SetRecordPrivateTool extends BaseTool<
 
     return runRecordSharingTool({
       context,
-      objectNameSingular: input.objectNameSingular,
+      objectName: input.objectName,
       flatObjectMetadataMaps,
       failureMessage: 'Failed to change record privacy',
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,
-        message: `${input.objectNameSingular} record is now ${input.isPrivate ? 'private' : 'open'}`,
+        message: `${input.objectName} record is now ${input.isPrivate ? 'private' : 'open'}`,
         result: await this.recordSharingWriteService.setRecordPrivacy({
           objectMetadataId,
           recordId: input.recordId,

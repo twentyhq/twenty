@@ -151,15 +151,18 @@ export class NavigationMenuItemService {
     input,
     workspaceId,
     authUserWorkspaceId,
+    authContext,
   }: {
     input: CreateNavigationMenuItemInput;
     workspaceId: string;
     authUserWorkspaceId?: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<NavigationMenuItemDTO> {
     const createdItems = await this.createMany({
       inputs: [input],
       workspaceId,
       authUserWorkspaceId,
+      authContext,
     });
 
     const created = createdItems[0];
@@ -178,10 +181,12 @@ export class NavigationMenuItemService {
     inputs,
     workspaceId,
     authUserWorkspaceId,
+    authContext,
   }: {
     inputs: CreateNavigationMenuItemInput[];
     workspaceId: string;
     authUserWorkspaceId?: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<NavigationMenuItemDTO[]> {
     if (inputs.length === 0) {
       return [];
@@ -284,6 +289,7 @@ export class NavigationMenuItemService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },
