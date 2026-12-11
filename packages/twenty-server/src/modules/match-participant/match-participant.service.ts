@@ -503,7 +503,6 @@ export class MatchParticipantService<
     });
   }
 
-  // the same handle can sit on a channel that matches another field, which this change does not concern
   private async keepParticipantsOnChannels({
     participants,
     messageChannelIds,
