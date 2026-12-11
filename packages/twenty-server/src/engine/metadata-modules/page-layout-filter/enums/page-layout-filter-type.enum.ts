@@ -1,6 +1,5 @@
 import { registerEnumType } from '@nestjs/graphql';
-
-import { type PageLayoutFilterType as StoredPageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
+import { type PageLayoutFilterType as StoredPageLayoutFilterType } from 'twenty-shared/types';
 
 export const PageLayoutFilterType = {
   DATE: 'DATE',
