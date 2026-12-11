@@ -1,5 +1,5 @@
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
-import { type AdvancedObjectMetadataItem } from '@/settings/roles/role-permissions/object-overrides/types/AdvancedObjectMetadataItem';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getRoleWithDefaultAdvancedObjectPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithDefaultAdvancedObjectPermissions';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { isDefined } from 'twenty-shared/utils';
@@ -106,7 +106,7 @@ export const getAdvancedObjectIdsDifferingFromDefault = ({
   canUseRowLevelPermissions,
 }: {
   role: RoleWithPartialMembers;
-  advancedObjectMetadataItems: AdvancedObjectMetadataItem[];
+  advancedObjectMetadataItems: EnrichedObjectMetadataItem[];
   canUseRowLevelPermissions: boolean;
 }): string[] => {
   const defaultRole = getRoleWithDefaultAdvancedObjectPermissions({

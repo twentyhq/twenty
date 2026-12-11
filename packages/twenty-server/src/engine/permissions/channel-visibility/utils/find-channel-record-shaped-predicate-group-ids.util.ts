@@ -1,24 +1,24 @@
 import { RowLevelPermissionPredicateOperand } from 'twenty-shared/types';
 
-type PredicateGroup = {
-  id: string;
-  parentRowLevelPermissionPredicateGroupId: string | null;
-};
-
-type Predicate = {
-  fieldMetadataId: string;
-  relationFieldMetadataId: string | null;
-  operand: RowLevelPermissionPredicateOperand;
-  rowLevelPermissionPredicateGroupId: string | null;
-};
+import { type FlatRowLevelPermissionPredicateGroup } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate-group.type';
+import { type FlatRowLevelPermissionPredicate } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate.type';
 
 export const findChannelRecordShapedPredicateGroupIds = ({
   predicateGroups,
   predicates,
   channelRecordFieldMetadataIds,
 }: {
-  predicateGroups: PredicateGroup[];
-  predicates: Predicate[];
+  predicateGroups: Pick<
+    FlatRowLevelPermissionPredicateGroup,
+    'id' | 'parentRowLevelPermissionPredicateGroupId'
+  >[];
+  predicates: Pick<
+    FlatRowLevelPermissionPredicate,
+    | 'fieldMetadataId'
+    | 'relationFieldMetadataId'
+    | 'operand'
+    | 'rowLevelPermissionPredicateGroupId'
+  >[];
   channelRecordFieldMetadataIds: string[];
 }): string[] => {
   const parentPredicateGroupIds = new Set(

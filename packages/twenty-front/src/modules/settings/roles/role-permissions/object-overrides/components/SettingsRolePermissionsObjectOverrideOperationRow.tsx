@@ -1,4 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
 import { getObjectFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState';
 import { SettingsRoleObjectFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleObjectFieldsSelect';
 import { SettingsRolePermissionsObjectOverrideActionContainer } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideActionContainer';
@@ -80,10 +81,10 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   const { Icon, label } =
     SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation];
 
-  const isFieldsOperation =
+  const isReadOrUpdateOperation =
     operation === 'canReadObjectRecords' ||
     operation === 'canUpdateObjectRecords';
-  const fieldsSelectMode =
+  const fieldsSelectMode: SettingsRoleFieldsSelectMode =
     operation === 'canReadObjectRecords' ? 'read' : 'update';
   const { fieldMetadataItems, lockedReasonByFieldId } =
     getObjectFieldsSelectState({
@@ -91,9 +92,10 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
       fieldPermissions: [],
       mode: fieldsSelectMode,
     });
-  const hasFieldsSelect =
-    isFieldsOperation &&
-    fieldMetadataItems.some(({ id }) => !isDefined(lockedReasonByFieldId[id]));
+  const hasUnlockedField = fieldMetadataItems.some(
+    ({ id }) => !isDefined(lockedReasonByFieldId[id]),
+  );
+  const hasFieldsSelect = isReadOrUpdateOperation && hasUnlockedField;
 
   return (
     <TableRow gridTemplateColumns={OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS}>

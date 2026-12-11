@@ -1,5 +1,5 @@
 import { ADVANCED_OBJECT_DEFAULT_PERMISSIONS } from '@/settings/roles/role-permissions/object-overrides/constants/AdvancedObjectDefaultPermissions';
-import { type AdvancedObjectMetadataItem } from '@/settings/roles/role-permissions/object-overrides/types/AdvancedObjectMetadataItem';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getRoleWithObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithObjectOperations';
 import { getRoleWithoutObjectOverride } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithoutObjectOverride';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
@@ -17,7 +17,7 @@ const getChannelRecordFieldMetadataId = ({
   objectMetadataItem,
   objectFollowingAChannelRecord,
 }: {
-  objectMetadataItem: Pick<AdvancedObjectMetadataItem, 'fields'>;
+  objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
   objectFollowingAChannelRecord: ObjectFollowingAChannelRecord;
 }): string | undefined => {
   const channelRecordField = objectMetadataItem.fields.find(
@@ -107,7 +107,7 @@ const getRoleWithDefaultObjectPermissions = ({
   canUseRowLevelPermissions,
 }: {
   role: RoleWithPartialMembers;
-  objectMetadataItem: AdvancedObjectMetadataItem;
+  objectMetadataItem: EnrichedObjectMetadataItem;
   canUseRowLevelPermissions: boolean;
 }): RoleWithPartialMembers => {
   const objectMetadataId = objectMetadataItem.id;
@@ -171,7 +171,7 @@ export const getRoleWithDefaultAdvancedObjectPermissions = ({
   canUseRowLevelPermissions,
 }: {
   role: RoleWithPartialMembers;
-  advancedObjectMetadataItems: AdvancedObjectMetadataItem[];
+  advancedObjectMetadataItems: EnrichedObjectMetadataItem[];
   canUseRowLevelPermissions: boolean;
 }): RoleWithPartialMembers =>
   advancedObjectMetadataItems.reduce(
