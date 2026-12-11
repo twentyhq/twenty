@@ -10,7 +10,7 @@ import { destroyTelegramUserLink } from 'src/logic-functions/data/destroy-telegr
 import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
 import { type TelegramUserLinkActionResult } from 'src/logic-functions/types/telegram-user-link-action-result.type';
 import { currentUserHasRolesPermission } from 'src/logic-functions/utils/current-user-has-roles-permission';
-import { flagTelegramConnectionsForReconnect } from 'src/logic-functions/utils/flag-telegram-connections-for-reconnect';
+import { enqueueTelegramReconnectFlags } from 'src/logic-functions/utils/enqueue-telegram-reconnect-flags';
 import { releaseTelegramUserClaim } from 'src/logic-functions/utils/release-telegram-user-claim';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message';
 
@@ -61,9 +61,16 @@ export const telegramRemoveUserLinkHandler = async (
 
       if (isDefined(link.telegramUserId)) {
         await releaseTelegramUserClaim(link.telegramUserId);
-        await flagTelegramConnectionsForReconnect(link.telegramUserId);
       }
     }
+
+    await enqueueTelegramReconnectFlags(
+      links.flatMap(({ telegramUserId, workspaceMemberId }) =>
+        isDefined(telegramUserId)
+          ? [{ telegramUserId, workspaceMemberId }]
+          : [],
+      ),
+    );
   } catch (error) {
     return {
       success: false,

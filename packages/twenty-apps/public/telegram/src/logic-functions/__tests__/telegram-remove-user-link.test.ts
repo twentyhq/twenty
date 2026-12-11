@@ -2,25 +2,37 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
+import { TELEGRAM_FLAG_CONNECTIONS_FOR_RECONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/logic-functions/constants/telegram-connection-disconnected-reason';
+import { telegramFlagConnectionsForReconnectHandler } from 'src/logic-functions/telegram-flag-connections-for-reconnect';
 import { telegramRemoveUserLinkHandler } from 'src/logic-functions/telegram-remove-user-link';
 import { telegramUninstallHandler } from 'src/logic-functions/telegram-uninstall';
 
-const { kvHolder, clientHolder, hasRolesPermissionMock, authFailures } =
-  vi.hoisted(() => {
-    const kvHolder: { kv?: ReturnType<typeof createKvFake>['kv'] } = {};
-    const clientHolder: {
-      client?: ReturnType<typeof createCoreClientFake>['client'];
-    } = {};
-    const authFailures: { connectionId: string; reason?: string }[] = [];
+const {
+  kvHolder,
+  clientHolder,
+  hasRolesPermissionMock,
+  authFailures,
+  enqueuedJobs,
+} = vi.hoisted(() => {
+  const kvHolder: { kv?: ReturnType<typeof createKvFake>['kv'] } = {};
+  const clientHolder: {
+    client?: ReturnType<typeof createCoreClientFake>['client'];
+  } = {};
+  const authFailures: { connectionId: string; reason?: string }[] = [];
+  const enqueuedJobs: {
+    logicFunctionUniversalIdentifier: string;
+    payload?: Record<string, unknown>;
+  }[] = [];
 
-    return {
-      kvHolder,
-      clientHolder,
-      hasRolesPermissionMock: vi.fn(),
-      authFailures,
-    };
-  });
+  return {
+    kvHolder,
+    clientHolder,
+    hasRolesPermissionMock: vi.fn(),
+    authFailures,
+    enqueuedJobs,
+  };
+});
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -28,9 +40,39 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
     return kvHolder.kv;
   },
   listConnections: async () => [
-    { id: 'connection-1', externalAccountId: '42', authFailedAt: null },
-    { id: 'connection-2', externalAccountId: '43', authFailedAt: null },
+    {
+      id: 'connection-1',
+      externalAccountId: '42',
+      workspaceMemberId: 'member-1',
+      authFailedAt: null,
+    },
+    {
+      id: 'connection-3',
+      externalAccountId: '42',
+      workspaceMemberId: 'member-3',
+      authFailedAt: null,
+    },
+    {
+      id: 'connection-2',
+      externalAccountId: '43',
+      workspaceMemberId: 'member-2',
+      authFailedAt: null,
+    },
   ],
+  enqueueJobs: async ({
+    logicFunctionUniversalIdentifier,
+    jobs,
+  }: {
+    logicFunctionUniversalIdentifier: string;
+    jobs: { payload?: Record<string, unknown> }[];
+  }) => {
+    enqueuedJobs.push(
+      ...jobs.map(({ payload }) => ({
+        logicFunctionUniversalIdentifier,
+        payload,
+      })),
+    );
+  },
   reportConnectionAuthFailure: async (failure: {
     connectionId: string;
     reason?: string;
@@ -73,6 +115,7 @@ describe('disconnecting Telegram accounts from Twenty', () => {
     clientHolder.client = coreFake.client;
     hasRolesPermissionMock.mockResolvedValue(false);
     authFailures.length = 0;
+    enqueuedJobs.length = 0;
 
     await kvFake.kv.set('telegram-user:42', null, { scope: 'SERVER' });
     await kvFake.kv.set('telegram-user:43', null, { scope: 'SERVER' });
@@ -82,17 +125,18 @@ describe('disconnecting Telegram accounts from Twenty', () => {
     vi.resetAllMocks();
   });
 
-  it('disconnects the accounts of the calling member, frees them and asks for a reconnect', async () => {
+  it('disconnects the accounts of the calling member, frees them and queues a reconnect flag', async () => {
     await expect(remove({ workspaceMemberId: 'member-1' })).resolves.toEqual({
       success: true,
       message: 'Disconnected the Telegram account.',
     });
     expect(coreFake.state.links).toEqual([LINKS[1]]);
     expect([...kvFake.serverClaims.keys()]).toEqual(['telegram-user:43']);
-    expect(authFailures).toEqual([
+    expect(enqueuedJobs).toEqual([
       {
-        connectionId: 'connection-1',
-        reason: TELEGRAM_CONNECTION_DISCONNECTED_REASON,
+        logicFunctionUniversalIdentifier:
+          TELEGRAM_FLAG_CONNECTIONS_FOR_RECONNECT_UNIVERSAL_IDENTIFIER,
+        payload: { telegramUserId: '42', workspaceMemberId: 'member-1' },
       },
     ]);
   });
@@ -118,6 +162,25 @@ describe('disconnecting Telegram accounts from Twenty', () => {
     });
     expect(coreFake.state.links).toEqual([LINKS[0]]);
     expect([...kvFake.serverClaims.keys()]).toEqual(['telegram-user:42']);
+    expect(enqueuedJobs).toEqual([
+      expect.objectContaining({
+        payload: { telegramUserId: '43', workspaceMemberId: 'member-2' },
+      }),
+    ]);
+  });
+
+  it('flags only the connection of the disconnected member', async () => {
+    await telegramFlagConnectionsForReconnectHandler({
+      telegramUserId: '42',
+      workspaceMemberId: 'member-1',
+    });
+
+    expect(authFailures).toEqual([
+      {
+        connectionId: 'connection-1',
+        reason: TELEGRAM_CONNECTION_DISCONNECTED_REASON,
+      },
+    ]);
   });
 
   it('frees every connected account when the app is uninstalled', async () => {

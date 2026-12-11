@@ -43,7 +43,7 @@ export const telegramUpdateHandler = async (
 
   if (event.kind === 'BLOCKED' || event.kind === 'DISCONNECT') {
     await disconnectTelegramUser({ client, telegramUserId });
-    await flagTelegramConnectionsForReconnect(telegramUserId);
+    await flagTelegramConnectionsForReconnect({ telegramUserId });
 
     if (event.kind === 'DISCONNECT') {
       await sendTelegramMessage({

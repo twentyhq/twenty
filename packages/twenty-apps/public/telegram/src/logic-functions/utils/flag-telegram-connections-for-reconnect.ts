@@ -6,10 +6,12 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { TELEGRAM_USER_CONNECTION_PROVIDER_NAME } from 'src/constants/telegram-user-connection-provider-name';
 import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/logic-functions/constants/telegram-connection-disconnected-reason';
+import { type TelegramReconnectFlagPayload } from 'src/logic-functions/types/telegram-reconnect-flag-payload.type';
 
-export const flagTelegramConnectionsForReconnect = async (
-  telegramUserId: string,
-): Promise<void> => {
+export const flagTelegramConnectionsForReconnect = async ({
+  telegramUserId,
+  workspaceMemberId,
+}: TelegramReconnectFlagPayload): Promise<void> => {
   try {
     const connections = await listConnections({
       providerName: TELEGRAM_USER_CONNECTION_PROVIDER_NAME,
@@ -18,6 +20,8 @@ export const flagTelegramConnectionsForReconnect = async (
     for (const connection of connections) {
       if (
         connection.externalAccountId === telegramUserId &&
+        (!isDefined(workspaceMemberId) ||
+          connection.workspaceMemberId === workspaceMemberId) &&
         !isDefined(connection.authFailedAt)
       ) {
         await reportConnectionAuthFailure({
