@@ -6,7 +6,6 @@ import { StepLogicalOperator, ViewFilterOperand } from 'twenty-shared/types';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { AutomatedTriggerType } from 'src/engine/core-modules/workflow/enums/automated-trigger-type.enum';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/common/services/workflow-connected-account-access.service';
 import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 import { WorkflowAppEventTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-app-event-trigger.workspace-service';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
@@ -44,7 +43,6 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
   const claims = new Set<string>();
   let enqueueTriggerOrFailRun: jest.Mock;
   let getOrRecompute: jest.Mock;
-  const areConnectedAccountsUsable = jest.fn();
   let service: WorkflowAppEventTriggerWorkspaceService;
 
   const buildCacheMaps = ({
@@ -89,7 +87,6 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
 
   beforeEach(async () => {
     claims.clear();
-    areConnectedAccountsUsable.mockReset().mockResolvedValue(true);
     enqueueTriggerOrFailRun = jest.fn().mockResolvedValue(true);
 
     const cacheStorage = {
@@ -121,10 +118,6 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
         {
           provide: CacheStorageNamespace.EngineWorkspace,
           useValue: cacheStorage,
-        },
-        {
-          provide: WorkflowConnectedAccountAccessService,
-          useValue: { areConnectedAccountsUsable },
         },
       ],
     }).compile();
@@ -207,9 +200,14 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
         connectedAccountId: CONNECTED_ACCOUNT_ID,
       }),
     );
-    areConnectedAccountsUsable.mockResolvedValue(false);
-
-    await triggerWorkflows(CONNECTED_ACCOUNT_ID);
+    await service.triggerWorkflows({
+      workspaceId: WORKSPACE_ID,
+      applicationId: APPLICATION_ID,
+      eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
+      occurrence: OCCURRENCE,
+      connectedAccountId: CONNECTED_ACCOUNT_ID,
+      isConnectedAccountArchived: true,
+    });
 
     expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
   });

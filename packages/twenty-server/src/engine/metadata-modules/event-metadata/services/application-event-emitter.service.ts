@@ -78,8 +78,8 @@ export class ApplicationEventEmitterService {
       );
     }
 
-    const connectedAccountId =
-      await this.findOccurrenceConnectedAccountIdOrThrow({
+    const occurrenceConnectedAccount =
+      await this.findOccurrenceConnectedAccountOrThrow({
         workspaceId,
         applicationId,
         eventName: flatEventMetadata.name,
@@ -118,7 +118,10 @@ export class ApplicationEventEmitterService {
         this.agentAppEventTriggerService.triggerAgents(listenerTarget),
         this.workflowAppEventTriggerWorkspaceService.triggerWorkflows({
           ...listenerTarget,
-          connectedAccountId,
+          connectedAccountId: occurrenceConnectedAccount?.id,
+          isConnectedAccountArchived: isDefined(
+            occurrenceConnectedAccount?.archivedAt,
+          ),
         }),
       ])
     ).filter((result) => result.status === 'rejected');
@@ -136,7 +139,7 @@ export class ApplicationEventEmitterService {
     return { id: occurrence.id, occurredAt: occurrence.occurredAt };
   }
 
-  private async findOccurrenceConnectedAccountIdOrThrow({
+  private async findOccurrenceConnectedAccountOrThrow({
     workspaceId,
     applicationId,
     eventName,
@@ -148,7 +151,7 @@ export class ApplicationEventEmitterService {
     eventName: string;
     schema: Pick<InputJsonSchema, 'properties'>;
     properties: Record<string, unknown>;
-  }): Promise<string | undefined> {
+  }): Promise<Pick<ConnectedAccountEntity, 'id' | 'archivedAt'> | undefined> {
     const connectionPropertyName = getEventSchemaConnectionPropertyName(schema);
 
     if (!isDefined(connectionPropertyName)) {
@@ -157,19 +160,20 @@ export class ApplicationEventEmitterService {
 
     const connectedAccountId = properties[connectionPropertyName];
 
-    const isConnectionOfApplication =
-      isString(connectedAccountId) &&
-      (await this.connectedAccountRepository.exists({
-        where: { id: connectedAccountId, workspaceId, applicationId },
-      }));
+    const connectedAccount = isString(connectedAccountId)
+      ? await this.connectedAccountRepository.findOne({
+          where: { id: connectedAccountId, workspaceId, applicationId },
+          select: { id: true, archivedAt: true },
+        })
+      : null;
 
-    if (!isConnectionOfApplication) {
+    if (!isDefined(connectedAccount)) {
       throw new EventMetadataException(
         `Event "${eventName}" property "${connectionPropertyName}" must be a connection of this application`,
         EventMetadataExceptionCode.INVALID_EVENT_PROPERTIES,
       );
     }
 
-    return connectedAccountId;
+    return connectedAccount;
   }
 }

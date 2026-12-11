@@ -18,7 +18,6 @@ import { WorkflowRunnerModule } from 'src/modules/workflow/workflow-runner/workf
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 import { WorkflowAppEventTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-app-event-trigger.workspace-service';
 import { WorkflowDatabaseEventTriggerListener } from 'src/modules/workflow/workflow-trigger/automated-trigger/listeners/workflow-database-event-trigger.listener';
-import { WorkflowConnectedAccountAccessModule } from 'src/modules/workflow/common/services/workflow-connected-account-access.module';
 
 @Module({
   imports: [
@@ -31,7 +30,6 @@ import { WorkflowConnectedAccountAccessModule } from 'src/modules/workflow/commo
     PermissionsModule,
     RecordShareModule,
     WorkflowCommonModule,
-    WorkflowConnectedAccountAccessModule,
     WorkflowRunnerModule,
     WorkspaceCacheModule,
   ],
