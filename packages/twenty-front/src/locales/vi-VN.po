@@ -4587,7 +4587,7 @@ msgstr "Phê duyệt tất cả {pendingCardCount}"
 #. js-lingui-id: XVu8HG
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Approve all {selectedRecordCount}"
-msgstr ""
+msgstr "Phê duyệt tất cả {selectedRecordCount}"
 
 #. js-lingui-id: B4OjOW
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
@@ -6629,7 +6629,7 @@ msgstr "Thay đổi nơi các nhà cung cấp AI xử lý yêu cầu và dữ li
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "Changed from default"
-msgstr ""
+msgstr "Đã thay đổi so với mặc định"
 
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
@@ -9121,7 +9121,7 @@ msgstr "Tạo tác nhân"
 #. js-lingui-id: hV3rYA
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Create all {selectedRecordCount}"
-msgstr ""
+msgstr "Tạo tất cả {selectedRecordCount}"
 
 #. js-lingui-id: bFIJZx
 #: src/pages/object-core/AgentCoreIndexPage.tsx
@@ -10074,7 +10074,7 @@ msgstr "Tiện ích Bảng điều khiển"
 #. js-lingui-id: lMHBCR
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Dashboard widget · Sample data"
-msgstr ""
+msgstr "Tiện ích bảng điều khiển · Dữ liệu mẫu"
 
 #. js-lingui-id: HKH+W+
 #: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
@@ -10671,7 +10671,7 @@ msgstr "Xóa các tác nhân"
 #. js-lingui-id: 0vGFp/
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Delete all {selectedRecordCount}"
-msgstr ""
+msgstr "Xóa tất cả {selectedRecordCount}"
 
 #. js-lingui-id: k2+blJ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -13432,7 +13432,7 @@ msgstr "Mọi nhà cung cấp xử lý dữ liệu của bạn"
 #. js-lingui-id: 10YMFG
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Every regular object follows the all objects access. Advanced objects have their own access, shown with the filter."
-msgstr ""
+msgstr "Mọi đối tượng thông thường tuân theo quyền truy cập của tất cả đối tượng. Đối tượng nâng cao có quyền truy cập riêng, được hiển thị bằng bộ lọc."
 
 #. js-lingui-id: SpXUci
 #: src/modules/applications/utils/getStandardApplicationReadme.ts
@@ -15170,7 +15170,7 @@ msgstr "Theo dõi những gì xảy ra trong không gian làm việc của bạn
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
 msgid "Follows {0}"
-msgstr ""
+msgstr "Tuân theo {0}"
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -17118,7 +17118,7 @@ msgstr "Thông tin"
 #. js-lingui-id: hBf4u4
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Inherited permissions"
-msgstr ""
+msgstr "Quyền được kế thừa"
 
 #. js-lingui-id: XP/nZ1
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -23749,12 +23749,12 @@ msgstr "Các cài đặt bảo mật khác"
 #. js-lingui-id: 2swhLK
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarVisibilitySettingsCard.tsx
 msgid "Other workspace members won’t see events from this calendar."
-msgstr ""
+msgstr "Các thành viên khác trong không gian làm việc sẽ không thấy sự kiện từ lịch này."
 
 #. js-lingui-id: RQmwxD
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
 msgid "Other workspace members won’t see messages from this mailbox."
-msgstr ""
+msgstr "Các thành viên khác trong không gian làm việc sẽ không thấy thư từ hộp thư này."
 
 #. js-lingui-id: +vDFPm
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -25187,7 +25187,7 @@ msgstr "Xuất bản"
 #. js-lingui-id: 8iG+CN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish component"
-msgstr ""
+msgstr "Xuất bản thành phần"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -25845,7 +25845,7 @@ msgstr "Tiện ích trang hồ sơ"
 #. js-lingui-id: nNvlBX
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Record page widget · Sample data"
-msgstr ""
+msgstr "Tiện ích trang bản ghi · Dữ liệu mẫu"
 
 #. js-lingui-id: pVTJSR
 #: src/modules/command-menu-item/edit/components/CommandMenuItemEditRecordSelectionDropdown.tsx
@@ -27142,7 +27142,7 @@ msgstr "Vai trò trong kênh này"
 #. js-lingui-id: lwoET+
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Roles that can't see {objectLabel} can't see these related records either. <0>Set in Roles</0>"
-msgstr ""
+msgstr "Các vai trò không thể xem {objectLabel} cũng không thể xem các bản ghi liên quan này. <0>Thiết lập trong Vai trò</0>"
 
 #. js-lingui-id: Q6o/eX
 #: src/modules/settings/admin-panel/constants/CreditGrantTypeLabels.ts
@@ -27770,7 +27770,7 @@ msgstr "Tìm một chỉ mục..."
 #. js-lingui-id: BoNHR0
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Search an object..."
-msgstr ""
+msgstr "Tìm kiếm một đối tượng..."
 
 #. js-lingui-id: S+MGem
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownAnyFieldSearchInput.tsx
@@ -34095,7 +34095,7 @@ msgstr "Cập nhật {selectedCount}"
 #. js-lingui-id: eTHieg
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Update all {selectedRecordCount}"
-msgstr ""
+msgstr "Cập nhật tất cả {selectedRecordCount}"
 
 #. js-lingui-id: HELygz
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
