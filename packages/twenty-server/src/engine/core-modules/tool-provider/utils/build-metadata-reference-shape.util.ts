@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { z } from 'zod';
 
 import { type MetadataReferenceKey } from 'src/engine/core-modules/tool-provider/types/metadata-reference-key.type';
@@ -17,9 +18,9 @@ export const buildMetadataReferenceShape = <
   nullable,
 }: MetadataReferenceOptions<TPrefix, TNullable> & { kind: TKind }) => {
   const toKey = (suffix: string) =>
-    !prefix
-      ? `${suffix.charAt(0).toLowerCase()}${suffix.slice(1)}`
-      : `${prefix}${suffix}`;
+    isNonEmptyString(prefix)
+      ? `${prefix}${suffix}`
+      : `${suffix.charAt(0).toLowerCase()}${suffix.slice(1)}`;
   const nameKey = toKey(`${kind}Name`);
   const nameSchema = z.string();
   const idSchema = z.uuid();
