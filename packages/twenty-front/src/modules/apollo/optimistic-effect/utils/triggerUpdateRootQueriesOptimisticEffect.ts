@@ -17,11 +17,13 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
   objectMetadataItem,
   objectMetadataItems,
   updatedRecords,
+  shouldKeepRecordsWithUnloadedRelations = true,
 }: {
   cache: ApolloCache;
   objectMetadataItem: EnrichedObjectMetadataItem;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   updatedRecords: RecordGqlNode[];
+  shouldKeepRecordsWithUnloadedRelations?: boolean;
 }) => {
   cache.modify<StoreObject>({
     fields: {
@@ -85,10 +87,11 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
           });
           const updatedRecordCanMatch =
             updatedRecordMatches ||
-            isMatchingRootQueryFilter({
-              record: updatedRecord,
-              shouldMatchUnloadedRelations: true,
-            });
+            (shouldKeepRecordsWithUnloadedRelations &&
+              isMatchingRootQueryFilter({
+                record: updatedRecord,
+                shouldMatchUnloadedRelations: true,
+              }));
 
           if (updatedRecordMatches && !updatedRecordFoundInRootQueryEdges) {
             const updatedRecordNodeReference = toReference(updatedRecord);
@@ -140,5 +143,6 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
     operation: 'update',
     records: updatedRecords,
     shouldMatchRootQueryFilter: true,
+    shouldKeepRecordsWithUnloadedRelations,
   });
 };
