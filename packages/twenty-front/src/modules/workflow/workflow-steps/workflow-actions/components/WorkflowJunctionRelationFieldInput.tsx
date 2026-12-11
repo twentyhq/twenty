@@ -66,15 +66,45 @@ export const WorkflowJunctionRelationFieldInput = ({
     ? junctionRecords
     : [...junctionRecords, {}];
 
-  const replaceJunctionRecordAt = (
-    index: number,
-    replacingJunctionRecords: RecordActionFieldValues[],
-  ) =>
+  const replaceJunctionRecordAt = ({
+    index,
+    replacingJunctionRecords,
+  }: {
+    index: number;
+    replacingJunctionRecords: RecordActionFieldValues[];
+  }) =>
     onChange([
       ...junctionRecords.slice(0, index),
       ...replacingJunctionRecords,
       ...junctionRecords.slice(index + 1),
     ]);
+
+  const handleJunctionRecordChange = ({
+    index,
+    junctionRecord,
+    updatedValue,
+  }: {
+    index: number;
+    junctionRecord: RecordActionFieldValues;
+    updatedValue: JsonValue;
+  }) => {
+    if (!isDefined(updatedValue)) {
+      replaceJunctionRecordAt({ index, replacingJunctionRecords: [] });
+      return;
+    }
+
+    replaceJunctionRecordAt({
+      index,
+      replacingJunctionRecords: [
+        buildUpdatedRecordActionFormData({
+          formData: junctionRecord,
+          fieldName: targetFieldDefinition.metadata.fieldName,
+          fieldDefinition: targetFieldDefinition,
+          updatedValue,
+        }),
+      ],
+    });
+  };
 
   return (
     <FormFieldInputContainer>
@@ -88,21 +118,11 @@ export const WorkflowJunctionRelationFieldInput = ({
             fieldDefinition: targetFieldDefinition,
           })}
           onChange={(updatedValue) =>
-            replaceJunctionRecordAt(
-              index,
-              isDefined(updatedValue)
-                ? [
-                    buildUpdatedRecordActionFormData({
-                      formData: junctionRecord,
-                      fieldName: targetFieldDefinition.metadata.fieldName,
-                      fieldDefinition: targetFieldDefinition,
-                      updatedValue,
-                    }),
-                  ]
-                : [],
-            )
+            handleJunctionRecordChange({ index, junctionRecord, updatedValue })
           }
-          onClear={() => replaceJunctionRecordAt(index, [])}
+          onClear={() =>
+            replaceJunctionRecordAt({ index, replacingJunctionRecords: [] })
+          }
           VariablePicker={WorkflowVariablePicker}
           readonly={readonly}
         />

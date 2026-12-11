@@ -9,7 +9,10 @@ import { type InputSchemaPropertyType } from 'twenty-shared/workflow';
 
 import { useAvailableVariablesInWorkflowStep } from '@/workflow/workflow-variables/hooks/useAvailableVariablesInWorkflowStep';
 import { type StepOutputSchemaV2 } from '@/workflow/workflow-variables/types/StepOutputSchemaV2';
-import { type WorkflowVariableStepSelection } from '@/workflow/workflow-variables/types/WorkflowVariableSelection';
+import {
+  type WorkflowVariableSelection,
+  type WorkflowVariableStepSelection,
+} from '@/workflow/workflow-variables/types/WorkflowVariableSelection';
 import { useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -74,6 +77,12 @@ export const WorkflowVariablesDropdown = ({
     );
   };
 
+  const handleVariableSelect = ({
+    rawVariableName,
+    recordObjectMetadataId,
+  }: WorkflowVariableSelection) =>
+    onVariableSelect(rawVariableName, recordObjectMetadataId);
+
   const handleBack = () => {
     setSelectedStep(undefined);
   };
@@ -128,9 +137,7 @@ export const WorkflowVariablesDropdown = ({
           <WorkflowVariablesDropdownSteps
             steps={availableVariablesInWorkflowStep}
             onSelect={handleStepSelect}
-            onVariableSelect={({ rawVariableName, recordObjectMetadataId }) =>
-              onVariableSelect(rawVariableName, recordObjectMetadataId)
-            }
+            onVariableSelect={handleVariableSelect}
             shouldDisplayRecordObjects={shouldDisplayRecordObjects}
             objectNameSingularsToSelect={objectNameSingularsToSelect}
           />
@@ -138,7 +145,7 @@ export const WorkflowVariablesDropdown = ({
           <WorkflowVariablesDropdownStepItems
             step={selectedStep}
             initialPath={selectedPath}
-            onSelect={onVariableSelect}
+            onSelect={handleVariableSelect}
             onBack={handleBack}
             shouldDisplayRecordObjects={shouldDisplayRecordObjects}
             objectNameSingularsToSelect={objectNameSingularsToSelect}

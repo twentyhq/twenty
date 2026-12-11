@@ -6,6 +6,7 @@ import { WorkflowVariablesDropdownTestStepItem } from '@/workflow/workflow-varia
 import { useVariableDropdown } from '@/workflow/workflow-variables/hooks/useVariableDropdown';
 import { isRecordOutputSchemaV2 } from '@/workflow/workflow-variables/types/guards/isRecordOutputSchemaV2';
 import { type StepOutputSchemaV2 } from '@/workflow/workflow-variables/types/StepOutputSchemaV2';
+import { type WorkflowVariableSelection } from '@/workflow/workflow-variables/types/WorkflowVariableSelection';
 import { getCurrentSubStepFromPath } from '@/workflow/workflow-variables/utils/getCurrentSubStepFromPath';
 import { getStepHeaderLabel } from '@/workflow/workflow-variables/utils/getStepHeaderLabel';
 import { getStepItemIcon } from '@/workflow/workflow-variables/utils/getStepItemIcon';
@@ -27,7 +28,7 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 type WorkflowVariablesDropdownStepItemsProps = {
   step: StepOutputSchemaV2;
   initialPath?: string[];
-  onSelect: (value: string, recordObjectMetadataId?: string) => void;
+  onSelect: (selection: WorkflowVariableSelection) => void;
   onBack: () => void;
   shouldDisplayRecordObjects: boolean;
   objectNameSingularsToSelect?: string[];
@@ -56,8 +57,7 @@ export const WorkflowVariablesDropdownStepItems = ({
   } = useVariableDropdown({
     step,
     initialPath,
-    onSelect: ({ rawVariableName, recordObjectMetadataId }) =>
-      onSelect(rawVariableName, recordObjectMetadataId),
+    onSelect,
     onBack,
     shouldDisplayRecordObjects,
     objectNameSingularsToSelect,
@@ -82,13 +82,15 @@ export const WorkflowVariablesDropdownStepItems = ({
       return;
     }
 
-    onSelect(
-      getVariableTemplateFromPath({
+    onSelect({
+      rawVariableName: getVariableTemplateFromPath({
         stepId: step.id,
         path: [...currentPath, currentSubStep.object.fieldIdName ?? 'id'],
       }),
-      currentSubStep.object.objectMetadataId,
-    );
+      stepId: step.id,
+      isFullRecord: true,
+      recordObjectMetadataId: currentSubStep.object.objectMetadataId,
+    });
   };
 
   const specialItems = getWorkflowVariableSpecialItems({
@@ -99,12 +101,14 @@ export const WorkflowVariablesDropdownStepItems = ({
   const handleSelectSpecialItem = (
     specialItem: WorkflowVariableSpecialItem,
   ) => {
-    onSelect(
-      getVariableTemplateFromPath({
+    onSelect({
+      rawVariableName: getVariableTemplateFromPath({
         stepId: step.id,
         path: specialItem.path,
       }),
-    );
+      stepId: step.id,
+      isFullRecord: false,
+    });
   };
 
   const displayedSubStepObject = getDisplayedSubStepObject();
