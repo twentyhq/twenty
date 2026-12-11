@@ -5,7 +5,6 @@ import { MEMBER_ROLE_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
 import { Repository } from 'typeorm';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
@@ -36,14 +35,11 @@ export class WorkspaceManagerService {
     private readonly agentChatChannelMetadataService: AgentChatChannelMetadataService,
   ) {}
 
-  public async init({
-    workspace,
-    userId,
+  public async build({
+    workspaceId,
   }: {
-    workspace: WorkspaceEntity;
-    userId: string;
-  }): Promise<void> {
-    const workspaceId = workspace.id;
+    workspaceId: string;
+  }): Promise<{ memberRoleId: string }> {
     const schemaCreationStart = performance.now();
     const schemaName =
       await this.workspaceSchemaService.createWorkspaceDBSchema(workspaceId);
@@ -95,22 +91,39 @@ export class WorkspaceManagerService {
       },
     );
 
-    await this.setupDefaultRoles({
+    await this.workspaceActivationRoleService.findOrCreateAdminRoleOrThrow({
       workspaceId,
-      userId,
       workspaceCustomFlatApplication,
     });
+
+    const existingMemberRole = await this.roleRepository.findOne(workspaceId, {
+      where: { universalIdentifier: MEMBER_ROLE_UNIVERSAL_IDENTIFIER },
+    });
+
+    const memberRole =
+      existingMemberRole ??
+      (await this.workspaceActivationRoleService.createMemberRoleOrThrow({
+        workspaceId,
+        workspaceCustomFlatApplication,
+      }));
+
+    return { memberRoleId: memberRole.id };
   }
 
-  private async setupDefaultRoles({
-    userId,
+  public async assignAdminRole({
     workspaceId,
-    workspaceCustomFlatApplication,
+    userId,
   }: {
     workspaceId: string;
     userId: string;
-    workspaceCustomFlatApplication: FlatApplication;
   }): Promise<void> {
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        {
+          workspaceId,
+        },
+      );
+
     const adminRoleId =
       await this.workspaceActivationRoleService.findOrCreateAdminRoleOrThrow({
         workspaceId,
@@ -125,21 +138,6 @@ export class WorkspaceManagerService {
       workspaceId,
       userWorkspaceIds: [userWorkspace.id],
       roleId: adminRoleId,
-    });
-
-    const existingMemberRole = await this.roleRepository.findOne(workspaceId, {
-      where: { universalIdentifier: MEMBER_ROLE_UNIVERSAL_IDENTIFIER },
-    });
-
-    const memberRole =
-      existingMemberRole ??
-      (await this.workspaceActivationRoleService.createMemberRoleOrThrow({
-        workspaceId,
-        workspaceCustomFlatApplication,
-      }));
-
-    await this.workspaceRepository.update(workspaceId, {
-      defaultRoleId: memberRole.id,
     });
   }
 }
