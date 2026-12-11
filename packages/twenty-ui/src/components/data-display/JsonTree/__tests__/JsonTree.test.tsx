@@ -70,6 +70,7 @@ it('copies a whole object when clicking its elements count', async () => {
   );
 
   await user.click(screen.getByRole('button', { name: '{2}' }));
+  expect(onNodeValueClick).toHaveBeenCalledTimes(1);
   expect(onNodeValueClick).toHaveBeenCalledWith(
     JSON.stringify(result, null, 2),
   );
