@@ -3,7 +3,13 @@ import { buildHtmlModeEmailDocument } from 'twenty-shared/utils';
 
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 
-const compileEmailDocumentHtml = (body: unknown, token?: string) =>
+const compileEmailDocumentHtml = ({
+  body,
+  token,
+}: {
+  body: unknown;
+  token?: string;
+}) =>
   makeMetadataApiRequest(
     {
       query: gql`
@@ -20,9 +26,9 @@ const compileEmailDocumentHtml = (body: unknown, token?: string) =>
 
 describe('compileEmailDocumentHtml', () => {
   it('should compile an email document for a member session', async () => {
-    const response = await compileEmailDocumentHtml(
-      buildHtmlModeEmailDocument('<p>Designed</p>'),
-    );
+    const response = await compileEmailDocumentHtml({
+      body: buildHtmlModeEmailDocument('<p>Designed</p>'),
+    });
 
     expect(response.body.errors).toBeUndefined();
     expect(response.body.data.compileEmailDocumentHtml.html).toContain(
@@ -32,8 +38,7 @@ describe('compileEmailDocumentHtml', () => {
 
   it('should reject a body that is not an email document', async () => {
     const response = await compileEmailDocumentHtml({
-      type: 'doc',
-      content: [{ type: 'table' }],
+      body: { type: 'doc', content: [{ type: 'table' }] },
     });
 
     expect(response.body.data).toBeNull();
@@ -41,10 +46,10 @@ describe('compileEmailDocumentHtml', () => {
   });
 
   it('should refuse an API key', async () => {
-    const response = await compileEmailDocumentHtml(
-      buildHtmlModeEmailDocument('<p>Designed</p>'),
-      API_KEY_ACCESS_TOKEN,
-    );
+    const response = await compileEmailDocumentHtml({
+      body: buildHtmlModeEmailDocument('<p>Designed</p>'),
+      token: API_KEY_ACCESS_TOKEN,
+    });
 
     expect(response.body.data).toBeNull();
     expect(response.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
