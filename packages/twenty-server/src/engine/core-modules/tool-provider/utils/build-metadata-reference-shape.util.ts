@@ -1,30 +1,36 @@
 import { z } from 'zod';
 
+import { type MetadataReferenceKey } from 'src/engine/core-modules/tool-provider/types/metadata-reference-key.type';
 import { type MetadataReferenceNullability } from 'src/engine/core-modules/tool-provider/types/metadata-reference-nullability.type';
 import { type MetadataReferenceOptions } from 'src/engine/core-modules/tool-provider/types/metadata-reference-options.type';
+import { type MetadataReferenceShape } from 'src/engine/core-modules/tool-provider/types/metadata-reference-shape.type';
 
-export const buildMetadataReferenceShape = ({
+export const buildMetadataReferenceShape = <
+  const TKind extends 'Object' | 'Field',
+  const TPrefix extends string,
+  const TNullable extends MetadataReferenceNullability,
+>({
   kind,
-  prefix = '',
+  prefix,
   description,
   idDescriptionSuffix,
-  nullable = 'none',
-}: MetadataReferenceOptions<string, MetadataReferenceNullability> & {
-  kind: 'Object' | 'Field';
-}) => {
+  nullable,
+}: MetadataReferenceOptions<TPrefix, TNullable> & { kind: TKind }) => {
   const toKey = (suffix: string) =>
-    prefix === ''
+    !prefix
       ? `${suffix.charAt(0).toLowerCase()}${suffix.slice(1)}`
       : `${prefix}${suffix}`;
   const nameKey = toKey(`${kind}Name`);
   const nameSchema = z.string();
   const idSchema = z.uuid();
+  const nullability = nullable ?? 'none';
 
+  // keys are built at runtime, so TypeScript cannot infer them from the prefix
   return {
-    [nameKey]: (nullable === 'both' ? nameSchema.nullable() : nameSchema)
+    [nameKey]: (nullability === 'both' ? nameSchema.nullable() : nameSchema)
       .optional()
       .describe(description),
-    [toKey(`${kind}MetadataId`)]: (nullable === 'none'
+    [toKey(`${kind}MetadataId`)]: (nullability === 'none'
       ? idSchema
       : idSchema.nullable()
     )
@@ -34,5 +40,9 @@ export const buildMetadataReferenceShape = ({
           .concat(idDescriptionSuffix ?? [])
           .join('. '),
       ),
-  };
+  } as MetadataReferenceShape<
+    MetadataReferenceKey<TPrefix, `${TKind}Name`>,
+    MetadataReferenceKey<TPrefix, `${TKind}MetadataId`>,
+    TNullable
+  >;
 };
