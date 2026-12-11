@@ -24,7 +24,7 @@ describe('getPageLayoutIcon', () => {
     [SidePanelPages.RecordPageFieldSettings, IconListSearch],
     [SidePanelPages.DashboardRecordTableSettings, IconTable],
     [SidePanelPages.PageLayoutRecordPageWidgetTypeSelect, IconPlus],
-    [SidePanelPages.DashboardDateFilterSettings, IconCalendarEvent],
+    [SidePanelPages.DashboardFilterSettings, IconCalendarEvent],
   ] as const)('returns the expected icon for %s', (page, expectedIcon) => {
     expect(getPageLayoutIcon(page)).toBe(expectedIcon);
   });

@@ -1,6 +1,6 @@
 import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
-import { useSetDashboardDateFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardDateFilterValue';
+import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
 import { shouldDashboardDateFilterUseTime } from '@/page-layout/dashboard-filters/utils/shouldDashboardDateFilterUseTime';
 import { DatePicker } from '@/ui/input/components/internal/date/components/DatePicker';
 import { DateRangePicker } from '@/ui/input/components/internal/date/components/DateRangePicker';
@@ -31,13 +31,13 @@ export const DashboardDateFilterValuePicker = ({
   const fieldMetadataItemByIdMap = useAtomStateValue(
     fieldMetadataItemByIdMapSelector,
   );
-  const { setDashboardDateFilterValue } = useSetDashboardDateFilterValue();
+  const { setDashboardFilterValue } = useSetDashboardFilterValue();
 
   const { operand, value } = filterValue;
   const instanceId = `dashboard-date-filter-${dateFilter.id}-value`;
 
   const handleValueChange = (newValue: string) => {
-    setDashboardDateFilterValue({
+    setDashboardFilterValue({
       filterId: dateFilter.id,
       value: { operand, value: newValue },
     });

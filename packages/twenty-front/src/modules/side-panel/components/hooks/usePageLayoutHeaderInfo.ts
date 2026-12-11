@@ -45,7 +45,7 @@ type UsePageLayoutHeaderInfoParams = {
   };
   pageLayoutEditingWidgetId: string | null | undefined;
   openTabId: string | null | undefined;
-  dashboardDateFilterEditingId: string | null | undefined;
+  dashboardFilterEditingId: string | null | undefined;
   editedTitle: string | null | undefined;
 };
 
@@ -84,7 +84,7 @@ export const usePageLayoutHeaderInfo = ({
   draftPageLayout,
   pageLayoutEditingWidgetId,
   openTabId,
-  dashboardDateFilterEditingId,
+  dashboardFilterEditingId,
   editedTitle,
 }: UsePageLayoutHeaderInfoParams): PageLayoutHeaderInfo | null => {
   const { t } = useLingui();
@@ -133,9 +133,9 @@ export const usePageLayoutHeaderInfo = ({
       };
     }
 
-    case SidePanelPages.DashboardDateFilterSettings: {
+    case SidePanelPages.DashboardFilterSettings: {
       const dateFilter = draftPageLayout.filters?.find(
-        ({ id }) => id === dashboardDateFilterEditingId,
+        ({ id }) => id === dashboardFilterEditingId,
       );
 
       if (!isDefined(dateFilter)) {

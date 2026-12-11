@@ -1,0 +1,54 @@
+import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRemoveRecordFilter';
+import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
+import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
+import { isDefined } from 'twenty-shared/utils';
+
+export const useConnectChartDashboardFilter = () => {
+  const { closeDropdown } = useCloseDropdown();
+  const { removeRecordFilter } = useRemoveRecordFilter();
+  const { setChartDashboardFilterBinding } =
+    useSetChartDashboardFilterBinding();
+
+  const connectChartDashboardFilter = ({
+    dropdownId,
+    filterId,
+    label,
+    fieldMetadataId,
+    selectedFilterId,
+    recordFilterId,
+  }: {
+    dropdownId: string;
+    filterId: string;
+    label: string;
+    fieldMetadataId: string;
+    selectedFilterId?: string;
+    recordFilterId?: string;
+  }) => {
+    closeDropdown(dropdownId);
+
+    if (filterId === selectedFilterId) {
+      return;
+    }
+
+    if (isDefined(selectedFilterId)) {
+      setChartDashboardFilterBinding({
+        filterId: selectedFilterId,
+        fieldMetadataId: null,
+      });
+    }
+
+    const isConnected = setChartDashboardFilterBinding({
+      filterId,
+      fieldMetadataId,
+      label,
+    });
+
+    if (!isConnected || !isDefined(recordFilterId)) {
+      return;
+    }
+
+    removeRecordFilter({ recordFilterId });
+  };
+
+  return { connectChartDashboardFilter };
+};

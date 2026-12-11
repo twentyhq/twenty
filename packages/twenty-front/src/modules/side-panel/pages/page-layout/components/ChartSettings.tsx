@@ -1,4 +1,4 @@
-import { dashboardDraftDateFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftDateFiltersComponentSelector';
+import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -24,7 +24,7 @@ import { isFieldMetadataDateKind } from 'twenty-shared/utils';
 
 import { GraphType } from '@/side-panel/pages/page-layout/types/GraphType';
 import { assertChartWidgetOrThrow } from '@/side-panel/pages/page-layout/utils/assertChartWidgetOrThrow';
-import { getChartDashboardDateFilterRules } from '@/side-panel/pages/page-layout/utils/getChartDashboardDateFilterRules';
+import { getChartDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getChartDashboardFilterRules';
 import { getCurrentGraphTypeFromConfig } from '@/side-panel/pages/page-layout/utils/getCurrentGraphTypeFromConfig';
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
@@ -52,7 +52,7 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
   const draftDateFilters = useAtomComponentSelectorValue(
-    dashboardDraftDateFiltersComponentSelector,
+    dashboardDraftFiltersComponentSelector,
     pageLayoutId,
   );
 
@@ -102,7 +102,7 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
   );
 
   const connectedDateFilterCount = isDashboardFiltersEnabled
-    ? getChartDashboardDateFilterRules({
+    ? getChartDashboardFilterRules({
         dateFilters: draftDateFilters,
         widgetId: widget.id,
         fieldMetadataItems: objectMetadataItem?.fields ?? [],

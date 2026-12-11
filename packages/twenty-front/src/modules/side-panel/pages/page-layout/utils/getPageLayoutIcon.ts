@@ -18,7 +18,7 @@ export const getPageLayoutIcon = (page: PageLayoutSidePanelPage) => {
   switch (page) {
     case SidePanelPages.PageLayoutDashboardWidgetTypeSelect:
       return IconAppWindow;
-    case SidePanelPages.DashboardDateFilterSettings:
+    case SidePanelPages.DashboardFilterSettings:
       return IconCalendarEvent;
     case SidePanelPages.DashboardChartSettings:
       return IconChartPie;
