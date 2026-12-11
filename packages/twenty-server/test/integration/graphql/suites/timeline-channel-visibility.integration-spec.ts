@@ -1,9 +1,17 @@
-import gql from 'graphql-tag';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
+import { GET_TIMELINE_THREADS_WITH_VISIBILITY_QUERY } from 'test/integration/graphql/utils/get-timeline-threads-with-visibility-query.util';
+import { SEARCH_RECORD_TIMELINE_THREAD_IDS_QUERY } from 'test/integration/graphql/utils/search-record-timeline-thread-ids-query.util';
+import { GET_TIMELINE_CALENDAR_EVENTS_WITH_VISIBILITY_QUERY } from 'test/integration/graphql/utils/get-timeline-calendar-events-with-visibility-query.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
+import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
+import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
+import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
+import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
 import { updateMessageChannelVisibility } from 'test/integration/permissions/channel-visibility/utils/update-message-channel-visibility.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import {
   grantRoleWideAccessToChannelObjects,
@@ -21,75 +29,10 @@ import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/ge
 import { CALENDAR_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/calendar-channel-seed-ids.constant';
 import { MESSAGE_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/message-channel-seed-ids.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const RESTRICTED = FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED;
-
-const GET_TIMELINE_THREADS = gql`
-  query GetTimelineThreadsFromObjectRecord(
-    $objectNameSingular: String!
-    $recordId: UUID!
-    $page: Int!
-    $pageSize: Int!
-  ) {
-    getTimelineThreadsFromObjectRecord(
-      objectNameSingular: $objectNameSingular
-      recordId: $recordId
-      page: $page
-      pageSize: $pageSize
-    ) {
-      totalNumberOfThreads
-      timelineThreads {
-        id
-        subject
-        lastMessageBody
-        numberOfMessagesInThread
-        visibility
-      }
-    }
-  }
-`;
-
-const SEARCH_TIMELINE_THREADS = gql`
-  query SearchTimelineThreads(
-    $objectNameSingular: String!
-    $recordId: UUID!
-    $searchInput: String
-  ) {
-    searchTimelineThreads(
-      objectNameSingular: $objectNameSingular
-      recordId: $recordId
-      searchInput: $searchInput
-    ) {
-      recordTimelineThreads {
-        id
-      }
-    }
-  }
-`;
-
-const GET_TIMELINE_CALENDAR_EVENTS = gql`
-  query GetTimelineCalendarEventsFromObjectRecord(
-    $objectNameSingular: String!
-    $recordId: UUID!
-    $page: Int!
-    $pageSize: Int!
-  ) {
-    getTimelineCalendarEventsFromObjectRecord(
-      objectNameSingular: $objectNameSingular
-      recordId: $recordId
-      page: $page
-      pageSize: $pageSize
-    ) {
-      totalNumberOfCalendarEvents
-      timelineCalendarEvents {
-        id
-        title
-        visibility
-      }
-    }
-  }
-`;
 
 const COMPANY_ID = '20202020-7c51-4000-8000-000000000001';
 const JONY_THREAD_ID = '20202020-7c51-4000-8000-000000000002';
@@ -196,7 +139,7 @@ const setJonyCalendarChannelVisibility = async (
 const requestTimelineThreads = async (token: string) => {
   const response = await makeGraphqlApiRequest(
     {
-      query: GET_TIMELINE_THREADS,
+      query: GET_TIMELINE_THREADS_WITH_VISIBILITY_QUERY,
       variables: {
         objectNameSingular: 'company',
         recordId: COMPANY_ID,
@@ -215,7 +158,7 @@ const requestTimelineThreads = async (token: string) => {
 const searchRecordTimelineThreadIds = async (token: string) => {
   const response = await makeGraphqlApiRequest(
     {
-      query: SEARCH_TIMELINE_THREADS,
+      query: SEARCH_RECORD_TIMELINE_THREAD_IDS_QUERY,
       variables: {
         objectNameSingular: 'company',
         recordId: COMPANY_ID,
@@ -235,7 +178,7 @@ const searchRecordTimelineThreadIds = async (token: string) => {
 const requestTimelineCalendarEvents = async (token: string) => {
   const response = await makeGraphqlApiRequest(
     {
-      query: GET_TIMELINE_CALENDAR_EVENTS,
+      query: GET_TIMELINE_CALENDAR_EVENTS_WITH_VISIBILITY_QUERY,
       variables: {
         objectNameSingular: 'company',
         recordId: COMPANY_ID,
@@ -528,5 +471,77 @@ describe('timeline channel visibility through record-level permissions (integrat
     expect(
       await requestTimelineCalendarEvents(APPLE_PHIL_GUEST_ACCESS_TOKEN),
     ).toEqual({ totalNumberOfCalendarEvents: 0, timelineCalendarEvents: [] });
+  });
+
+  it('keeps the timelines of a member whose role cannot read people', async () => {
+    await setJonyMessageChannelVisibility(
+      MessageChannelVisibility.SHARE_EVERYTHING,
+    );
+    await setJonyCalendarChannelVisibility(
+      CalendarChannelVisibility.SHARE_EVERYTHING,
+    );
+
+    const guestRoleId = (await findOneRoleByLabel({ label: 'Guest' })).id;
+    const { data } = await createOneRole({
+      expectToFail: false,
+      input: {
+        label: 'Timeline without person read',
+        canUpdateAllSettings: false,
+        canAccessAllTools: false,
+        canReadAllObjectRecords: true,
+        canUpdateAllObjectRecords: false,
+        canSoftDeleteAllObjectRecords: false,
+        canDestroyAllObjectRecords: false,
+      },
+    });
+    const roleWithoutPersonReadId = data.createOneRole.id;
+    const assignRoleToPhil = (roleId: string) =>
+      updateWorkspaceMemberRole({
+        expectToFail: false,
+        input: {
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.PHIL,
+          roleId,
+        },
+      });
+
+    try {
+      await upsertObjectPermissions({
+        expectToFail: false,
+        input: {
+          roleId: roleWithoutPersonReadId,
+          objectPermissions: [
+            {
+              objectMetadataId: await findObjectMetadataIdByName('person'),
+              canReadObjectRecords: false,
+              canUpdateObjectRecords: false,
+              canSoftDeleteObjectRecords: false,
+              canDestroyObjectRecords: false,
+            },
+          ],
+        },
+      });
+      await assignRoleToPhil(roleWithoutPersonReadId);
+
+      const threadTimeline = await requestTimelineThreads(
+        APPLE_PHIL_GUEST_ACCESS_TOKEN,
+      );
+      const calendarTimeline = await requestTimelineCalendarEvents(
+        APPLE_PHIL_GUEST_ACCESS_TOKEN,
+      );
+
+      expect(threadTimeline.totalNumberOfThreads).toBe(2);
+      expect(calendarTimeline.timelineCalendarEvents).toEqual([
+        expect.objectContaining({ id: CALENDAR_EVENT_ID }),
+      ]);
+    } finally {
+      try {
+        await assignRoleToPhil(guestRoleId);
+      } finally {
+        await deleteOneRole({
+          expectToFail: false,
+          input: { idToDelete: roleWithoutPersonReadId },
+        });
+      }
+    }
   });
 });

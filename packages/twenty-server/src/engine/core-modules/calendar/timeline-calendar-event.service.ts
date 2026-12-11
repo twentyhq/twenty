@@ -18,6 +18,8 @@ import { RelatedPersonIdsService } from 'src/engine/core-modules/related-person-
 import { type TargetFilter } from 'src/engine/core-modules/target/utils/get-target-field-name-for-object-record.util';
 import { MessageCalendarTargetReadinessService } from 'src/engine/core-modules/target/services/message-calendar-target-readiness.service';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
+import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type CalendarEventWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event.workspace-entity';
 import { type CallRecordingStatus } from 'src/modules/call-recording/common/enums/call-recording-status.enum';
@@ -32,7 +34,21 @@ export class TimelineCalendarEventService {
     private readonly relatedPersonIdsService: RelatedPersonIdsService,
     private readonly fileUrlService: FileUrlService,
     private readonly messageCalendarTargetReadinessService: MessageCalendarTargetReadinessService,
+    private readonly recordPermissionsReadService: RecordPermissionsReadService,
   ) {}
+
+  private async canReadSomeRecords(
+    objectNameSingular: string,
+  ): Promise<boolean> {
+    const { permissionsPrincipals, objectIdByNameSingular } =
+      getWorkspaceContext();
+
+    return this.recordPermissionsReadService.canAccessSomeRecords({
+      operationType: 'read',
+      principals: permissionsPrincipals,
+      objectMetadataId: objectIdByNameSingular[objectNameSingular],
+    });
+  }
 
   async getCalendarEventsFromPersonIds({
     personIds,
@@ -55,7 +71,7 @@ export class TimelineCalendarEventService {
           'calendarEvent',
         );
 
-      if (await calendarEventRepository.isReadDisabled()) {
+      if (!(await this.canReadSomeRecords('calendarEvent'))) {
         return {
           totalNumberOfCalendarEvents: 0,
           timelineCalendarEvents: [],
@@ -267,7 +283,7 @@ export class TimelineCalendarEventService {
         'calendarEvent',
       );
 
-    if (await calendarEventRepository.isReadDisabled()) {
+    if (!(await this.canReadSomeRecords('calendarEvent'))) {
       return [];
     }
 
@@ -372,11 +388,13 @@ export class TimelineCalendarEventService {
       canReadCallRecordings,
     ] = await Promise.all(
       [
-        this.workspaceOrmManager.getRepository('calendarEventParticipant'),
-        this.workspaceOrmManager.getRepository('person'),
-        this.workspaceOrmManager.getRepository('workspaceMember'),
-        callRecordingRepository,
-      ].map(async (repository) => !(await repository.isReadDisabled())),
+        'calendarEventParticipant',
+        'person',
+        'workspaceMember',
+        'callRecording',
+      ].map((objectNameSingular) =>
+        this.canReadSomeRecords(objectNameSingular),
+      ),
     );
 
     const events = await this.workspaceOrmManager
