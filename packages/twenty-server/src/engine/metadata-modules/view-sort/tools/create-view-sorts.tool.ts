@@ -11,25 +11,25 @@ import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/s
 import { VIEW_SORT_ACCESS_POLICY } from 'src/engine/metadata-modules/view-sort/constants/view-sort-access-policy.constant';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const createManyViewSortsInputSchema = z.object({
-  sorts: z
+const createViewSortsInputSchema = z.object({
+  viewSorts: z
     .array(createViewSortInputSchema)
     .min(1)
     .max(10)
-    .describe('Array of sorts to create (1-10 items)'),
+    .describe('Sorts to add (1-10); they can target different views.'),
 });
 
 @DefineTool({
-  name: 'create_many_view_sorts',
+  name: 'create_view_sorts',
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_SORT_ACCESS_POLICY,
   description:
-    'Add multiple sorts to a view in one call. Reference each field by name.',
+    'Add sorts to views, each on a field by name. Sorts are created in turn; if one fails, the ones before it stay created and the error names the failing one.',
 })
-export class CreateManyViewSortsTool extends BaseTool<
-  typeof createManyViewSortsInputSchema
+export class CreateViewSortsTool extends BaseTool<
+  typeof createViewSortsInputSchema
 > {
-  readonly inputSchema = createManyViewSortsInputSchema;
+  readonly inputSchema = createViewSortsInputSchema;
 
   constructor(
     private readonly viewSortService: ViewSortService,
@@ -42,11 +42,9 @@ export class CreateManyViewSortsTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId, authContext },
-  }: ToolExecuteArgs<
-    typeof createManyViewSortsInputSchema
-  >): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof createViewSortsInputSchema>): Promise<ToolOutput> {
     const views = await Promise.all(
-      input.sorts.map(({ viewId }) =>
+      input.viewSorts.map(({ viewId }) =>
         this.viewAccessService.findModifiableViewOrThrow({
           viewId,
           authContext,
@@ -56,36 +54,45 @@ export class CreateManyViewSortsTool extends BaseTool<
 
     const results = [];
 
-    for (const [index, sortInput] of input.sorts.entries()) {
-      const fieldMetadataId =
-        await this.viewToolIdentifierService.getFieldMetadataIdOrThrow({
+    for (const [index, sortInput] of input.viewSorts.entries()) {
+      try {
+        const fieldMetadataId =
+          await this.viewToolIdentifierService.getFieldMetadataIdOrThrow({
+            workspaceId,
+            objectMetadataId: views[index].objectMetadataId,
+            reference: sortInput,
+          });
+
+        const sort = await this.viewSortService.createOne({
+          createViewSortInput: {
+            viewId: sortInput.viewId,
+            fieldMetadataId,
+            direction: sortInput.direction,
+          },
           workspaceId,
-          objectMetadataId: views[index].objectMetadataId,
-          reference: sortInput,
+          authContext,
         });
 
-      const sort = await this.viewSortService.createOne({
-        createViewSortInput: {
-          viewId: sortInput.viewId,
-          fieldMetadataId,
-          direction: sortInput.direction,
-        },
-        workspaceId,
-        authContext,
-      });
-
-      results.push({
-        id: sort.id,
-        viewId: sort.viewId,
-        fieldMetadataId: sort.fieldMetadataId,
-        direction: sort.direction,
-      });
+        results.push({
+          id: sort.id,
+          viewId: sort.viewId,
+          fieldMetadataId: sort.fieldMetadataId,
+          direction: sort.direction,
+        });
+      } catch (error) {
+        return {
+          success: false,
+          message: `Created ${results.length} of ${input.viewSorts.length} view sort(s); view sort ${index + 1} failed.`,
+          error: error instanceof Error ? error.message : String(error),
+          result: { viewSorts: results },
+        };
+      }
     }
 
     return {
       success: true,
       message: `Created ${results.length} view sort(s)`,
-      result: { created: results },
+      result: { viewSorts: results },
     };
   }
 }

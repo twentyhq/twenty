@@ -11,25 +11,25 @@ import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/s
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const createManyViewFieldsInputSchema = z.object({
+const createViewFieldsInputSchema = z.object({
   viewFields: z
     .array(createViewFieldInputSchema)
     .min(1)
     .max(50)
-    .describe('Array of view fields to create (1-50 items).'),
+    .describe('Columns to add (1-50); they can target different views.'),
 });
 
 @DefineTool({
-  name: 'create_many_view_fields',
+  name: 'create_view_fields',
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FIELD_ACCESS_POLICY,
   description:
-    'Add multiple columns to a view at once. More efficient than calling create_view_field multiple times. Each item follows the same schema as create_view_field. All view fields can target the same or different views.',
+    'Add columns to views, each by field name (e.g. "amount"). Use list_views to find the viewId. All are created in one migration: if one is invalid, none is created.',
 })
-export class CreateManyViewFieldsTool extends BaseTool<
-  typeof createManyViewFieldsInputSchema
+export class CreateViewFieldsTool extends BaseTool<
+  typeof createViewFieldsInputSchema
 > {
-  readonly inputSchema = createManyViewFieldsInputSchema;
+  readonly inputSchema = createViewFieldsInputSchema;
 
   constructor(
     private readonly viewFieldService: ViewFieldService,
@@ -42,9 +42,7 @@ export class CreateManyViewFieldsTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId, authContext },
-  }: ToolExecuteArgs<
-    typeof createManyViewFieldsInputSchema
-  >): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof createViewFieldsInputSchema>): Promise<ToolOutput> {
     const views = await Promise.all(
       input.viewFields.map(({ viewId }) =>
         this.viewAccessService.findModifiableViewOrThrow({
@@ -64,7 +62,7 @@ export class CreateManyViewFieldsTool extends BaseTool<
       ),
     );
 
-    await this.viewFieldService.createMany({
+    const viewFields = await this.viewFieldService.createMany({
       createViewFieldInputs: input.viewFields.map((viewField, index) => ({
         viewId: viewField.viewId,
         fieldMetadataId: fieldReferences[index].fieldMetadataId,
@@ -84,7 +82,16 @@ export class CreateManyViewFieldsTool extends BaseTool<
 
     return {
       success: true,
-      message: `Created ${input.viewFields.length} view field(s)`,
+      message: `Created ${viewFields.length} view field(s)`,
+      result: {
+        viewFields: viewFields.map((viewField) => ({
+          id: viewField.id,
+          viewId: viewField.viewId,
+          fieldMetadataId: viewField.fieldMetadataId,
+          position: viewField.position,
+          isVisible: viewField.isVisible,
+        })),
+      },
     };
   }
 }

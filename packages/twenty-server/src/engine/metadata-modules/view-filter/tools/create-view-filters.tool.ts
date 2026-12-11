@@ -11,25 +11,25 @@ import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/s
 import { VIEW_FILTER_ACCESS_POLICY } from 'src/engine/metadata-modules/view-filter/constants/view-filter-access-policy.constant';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const createManyViewFiltersInputSchema = z.object({
-  filters: z
+const createViewFiltersInputSchema = z.object({
+  viewFilters: z
     .array(createViewFilterInputSchema)
     .min(1)
     .max(20)
-    .describe('Array of filters to create (1-20 items)'),
+    .describe('Filters to add (1-20); they can target different views.'),
 });
 
 @DefineTool({
-  name: 'create_many_view_filters',
+  name: 'create_view_filters',
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FILTER_ACCESS_POLICY,
   description:
-    'Add multiple filters to a view in one call. Reference each field by name.',
+    'Add filters to views, each on a field by name. Filters are created in turn; if one fails, the ones before it stay created and the error names the failing one.',
 })
-export class CreateManyViewFiltersTool extends BaseTool<
-  typeof createManyViewFiltersInputSchema
+export class CreateViewFiltersTool extends BaseTool<
+  typeof createViewFiltersInputSchema
 > {
-  readonly inputSchema = createManyViewFiltersInputSchema;
+  readonly inputSchema = createViewFiltersInputSchema;
 
   constructor(
     private readonly viewFilterService: ViewFilterService,
@@ -43,10 +43,10 @@ export class CreateManyViewFiltersTool extends BaseTool<
     input,
     context: { workspaceId, authContext },
   }: ToolExecuteArgs<
-    typeof createManyViewFiltersInputSchema
+    typeof createViewFiltersInputSchema
   >): Promise<ToolOutput> {
     const views = await Promise.all(
-      input.filters.map(({ viewId }) =>
+      input.viewFilters.map(({ viewId }) =>
         this.viewAccessService.findModifiableViewOrThrow({
           viewId,
           authContext,
@@ -56,38 +56,47 @@ export class CreateManyViewFiltersTool extends BaseTool<
 
     const results = [];
 
-    for (const [index, filterInput] of input.filters.entries()) {
-      const fieldMetadataId =
-        await this.viewToolIdentifierService.getFieldMetadataIdOrThrow({
+    for (const [index, filterInput] of input.viewFilters.entries()) {
+      try {
+        const fieldMetadataId =
+          await this.viewToolIdentifierService.getFieldMetadataIdOrThrow({
+            workspaceId,
+            objectMetadataId: views[index].objectMetadataId,
+            reference: filterInput,
+          });
+
+        const filter = await this.viewFilterService.createOne({
+          createViewFilterInput: {
+            viewId: filterInput.viewId,
+            fieldMetadataId,
+            operand: filterInput.operand,
+            value: filterInput.value,
+            subFieldName: filterInput.subFieldName,
+          },
           workspaceId,
-          objectMetadataId: views[index].objectMetadataId,
-          reference: filterInput,
+          authContext,
         });
 
-      const filter = await this.viewFilterService.createOne({
-        createViewFilterInput: {
-          viewId: filterInput.viewId,
-          fieldMetadataId,
-          operand: filterInput.operand,
-          value: filterInput.value,
-          subFieldName: filterInput.subFieldName,
-        },
-        workspaceId,
-        authContext,
-      });
-
-      results.push({
-        id: filter.id,
-        viewId: filter.viewId,
-        fieldMetadataId: filter.fieldMetadataId,
-        operand: filter.operand,
-      });
+        results.push({
+          id: filter.id,
+          viewId: filter.viewId,
+          fieldMetadataId: filter.fieldMetadataId,
+          operand: filter.operand,
+        });
+      } catch (error) {
+        return {
+          success: false,
+          message: `Created ${results.length} of ${input.viewFilters.length} view filter(s); view filter ${index + 1} failed.`,
+          error: error instanceof Error ? error.message : String(error),
+          result: { viewFilters: results },
+        };
+      }
     }
 
     return {
       success: true,
       message: `Created ${results.length} view filter(s)`,
-      result: { created: results },
+      result: { viewFilters: results },
     };
   }
 }

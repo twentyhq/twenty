@@ -11,26 +11,28 @@ import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/s
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const updateManyViewFieldsInputSchema = z.object({
+const updateViewFieldsInputSchema = z.object({
   viewFields: z
     .array(updateViewFieldInputSchema)
     .min(1)
     .max(50)
-    .describe('Array of view field updates to apply (1-50 items).'),
+    .describe(
+      'Column updates (1-50), each with the view field id and the properties to change.',
+    ),
 });
 
 @DefineTool({
-  name: 'update_many_view_fields',
+  name: 'update_view_fields',
   isDestructive: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FIELD_ACCESS_POLICY,
   description:
-    'Update multiple columns in a view at once. More efficient than calling update_view_field multiple times. Each item must include the view field ID and properties to update. Same constraints as update_view_field apply to each item.',
+    "Update columns of views: visibility, width (size in pixels), position, aggregate operation or label. Use list_view_fields to find the view field ids. A position must not be -1, precede the label identifier field or conflict with another column's. Columns are updated in turn; if one fails, the ones before it stay updated and the error names the failing one.",
 })
-export class UpdateManyViewFieldsTool extends BaseTool<
-  typeof updateManyViewFieldsInputSchema
+export class UpdateViewFieldsTool extends BaseTool<
+  typeof updateViewFieldsInputSchema
 > {
-  readonly inputSchema = updateManyViewFieldsInputSchema;
+  readonly inputSchema = updateViewFieldsInputSchema;
 
   constructor(
     private readonly viewFieldService: ViewFieldService,
@@ -43,9 +45,7 @@ export class UpdateManyViewFieldsTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId, authContext },
-  }: ToolExecuteArgs<
-    typeof updateManyViewFieldsInputSchema
-  >): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof updateViewFieldsInputSchema>): Promise<ToolOutput> {
     await Promise.all(
       input.viewFields.map(({ id }) =>
         this.viewAccessService.findModifiableParentViewOrThrow({
@@ -56,9 +56,18 @@ export class UpdateManyViewFieldsTool extends BaseTool<
       ),
     );
 
-    await Promise.all(
-      input.viewFields.map(async (viewField) => {
-        await this.viewFieldService.updateOne({
+    const updatedViewFields: {
+      id: string;
+      viewId: string;
+      fieldMetadataId: string;
+      position: number;
+      isVisible: boolean;
+    }[] = [];
+
+    // in turn: concurrent position updates on one view collide
+    for (const viewField of input.viewFields) {
+      try {
+        const updatedViewField = await this.viewFieldService.updateOne({
           updateViewFieldInput: {
             id: viewField.id,
             update: {
@@ -83,12 +92,28 @@ export class UpdateManyViewFieldsTool extends BaseTool<
           workspaceId,
           authContext,
         });
-      }),
-    );
+
+        updatedViewFields.push({
+          id: updatedViewField.id,
+          viewId: updatedViewField.viewId,
+          fieldMetadataId: updatedViewField.fieldMetadataId,
+          position: updatedViewField.position,
+          isVisible: updatedViewField.isVisible,
+        });
+      } catch (error) {
+        return {
+          success: false,
+          message: `Updated ${updatedViewFields.length} of ${input.viewFields.length} view field(s); view field ${viewField.id} failed.`,
+          error: error instanceof Error ? error.message : String(error),
+          result: { viewFields: updatedViewFields },
+        };
+      }
+    }
 
     return {
       success: true,
-      message: `Updated ${input.viewFields.length} view field(s)`,
+      message: `Updated ${updatedViewFields.length} view field(s)`,
+      result: { viewFields: updatedViewFields },
     };
   }
 }

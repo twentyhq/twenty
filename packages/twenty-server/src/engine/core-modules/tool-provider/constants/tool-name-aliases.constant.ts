@@ -22,4 +22,12 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, string>> = {
   update_field_metadata: 'update_fields',
   update_many_field_metadata: 'update_fields',
   delete_field_metadata: 'delete_field',
+  create_view_field: 'create_view_fields',
+  create_many_view_fields: 'create_view_fields',
+  update_view_field: 'update_view_fields',
+  update_many_view_fields: 'update_view_fields',
+  create_view_filter: 'create_view_filters',
+  create_many_view_filters: 'create_view_filters',
+  create_view_sort: 'create_view_sorts',
+  create_many_view_sorts: 'create_view_sorts',
 };
