@@ -12,15 +12,9 @@ export class AddPageLayoutWidthFastInstanceCommand implements FastInstanceComman
     await queryRunner.query(
       `ALTER TABLE "core"."pageLayout" ADD "width" "core"."pageLayout_width_enum" NOT NULL DEFAULT 'WIDE'`,
     );
-    await queryRunner.query(
-      `UPDATE "core"."pageLayout" SET "width" = 'NARROW' WHERE "isFullWidth" = false`,
-    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      `UPDATE "core"."pageLayout" SET "isFullWidth" = ("width" <> 'NARROW')`,
-    );
     await queryRunner.query(
       `ALTER TABLE "core"."pageLayout" DROP COLUMN "width"`,
     );
