@@ -11,11 +11,18 @@ const INBOX_COMMAND_MENU_ITEM_NAMES = [
 
 type InboxScope = 'INBOX' | 'SNOOZED' | 'ARCHIVED';
 
+const SELECTION_CONTEXT = {
+  isSelectAll: false,
+  hasAnySoftDeleteFilterOnView: false,
+  currentView: null,
+};
+
 const getAvailableInboxCommands = (...scopes: InboxScope[]) =>
   INBOX_COMMAND_MENU_ITEM_NAMES.filter((name) =>
     evaluateConditionalEvaluationExpression(
       STANDARD_COMMAND_MENU_ITEMS[name].conditionalAvailabilityExpression,
       {
+        ...SELECTION_CONTEXT,
         numberOfSelectedRecords: scopes.length,
         permissionFlags: { AI: true },
         featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
@@ -24,6 +31,34 @@ const getAvailableInboxCommands = (...scopes: InboxScope[]) =>
           deletedAt: null,
           inboxStatus: { scope, isUnread: false, event: null },
         })),
+      },
+    ),
+  );
+
+const getAvailableInboxCommandsOnSelectAll = ({
+  presetFilter,
+  loadedScope,
+}: {
+  presetFilter: string;
+  loadedScope: InboxScope;
+}) =>
+  INBOX_COMMAND_MENU_ITEM_NAMES.filter((name) =>
+    evaluateConditionalEvaluationExpression(
+      STANDARD_COMMAND_MENU_ITEMS[name].conditionalAvailabilityExpression,
+      {
+        ...SELECTION_CONTEXT,
+        isSelectAll: true,
+        currentView: { id: 'view-id', universalIdentifier: null, presetFilter },
+        numberOfSelectedRecords: 40,
+        permissionFlags: { AI: true },
+        featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
+        selectedRecords: [
+          {
+            id: 'thread-0',
+            deletedAt: null,
+            inboxStatus: { scope: loadedScope, isUnread: false, event: null },
+          },
+        ],
       },
     ),
   );
@@ -40,6 +75,7 @@ const getAvailableSubscriptionCommands = (
     evaluateConditionalEvaluationExpression(
       STANDARD_COMMAND_MENU_ITEMS[name].conditionalAvailabilityExpression,
       {
+        ...SELECTION_CONTEXT,
         numberOfSelectedRecords: subscriptions.length,
         permissionFlags: { AI: true },
         featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
@@ -72,6 +108,7 @@ describe('AI chat inbox command menu items', () => {
       evaluateConditionalEvaluationExpression(
         STANDARD_COMMAND_MENU_ITEMS[name].conditionalAvailabilityExpression,
         {
+          ...SELECTION_CONTEXT,
           numberOfSelectedRecords: 1,
           permissionFlags: { AI: true },
           featureFlags: { IS_AI_CHAT_INBOX_ENABLED: false },
@@ -125,6 +162,21 @@ describe('AI chat inbox command menu items', () => {
     expect(getAvailableInboxCommands('INBOX', 'ARCHIVED')).toEqual([
       'snoozeAiChat',
     ]);
+  });
+
+  it('offers on select all what the view preset allows', () => {
+    expect(
+      getAvailableInboxCommandsOnSelectAll({
+        presetFilter: 'INBOX_OPEN',
+        loadedScope: 'INBOX',
+      }),
+    ).toEqual(['markAiChatAsDone', 'snoozeAiChat']);
+    expect(
+      getAvailableInboxCommandsOnSelectAll({
+        presetFilter: 'INBOX_CHANNEL_DONE',
+        loadedScope: 'ARCHIVED',
+      }),
+    ).toEqual(['reopenAiChat', 'snoozeAiChat']);
   });
 
   it('offers unsubscribe on followed chats', () => {
