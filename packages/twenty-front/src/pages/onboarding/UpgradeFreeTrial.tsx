@@ -45,7 +45,7 @@ import {
   type BillingPlanKey,
   SubscriptionInterval,
 } from '~/generated-metadata/graphql';
-import { formatDate } from '~/utils/date-utils';
+import { formatToHumanReadableDate } from '~/utils/date-utils';
 
 const StyledSubtitleEmphasis = styled.span`
   color: ${themeCssVariables.font.color.primary};
@@ -243,16 +243,15 @@ const UpgradeFreeTrialContent = ({
   const chargedTodayNote = isYearlyInterval
     ? t`You'll be charged $${priceDisplay} per user today, then every year.`
     : t`You'll be charged $${priceDisplay} per user today, then every month.`;
+  const pricePerUser = isYearlyInterval
+    ? t`$${priceDisplay} per user/year`
+    : t`$${priceDisplay} per user/month`;
   const trialEndDate = isDefined(trialDuration)
-    ? formatDate(addDays(new Date(), trialDuration), 'MMM d, yyyy')
+    ? formatToHumanReadableDate(addDays(new Date(), trialDuration))
     : undefined;
   const trialNote = isDefined(trialEndDate)
-    ? isYearlyInterval
-      ? t`Free until ${trialEndDate}, then $${priceDisplay} per user/year. We'll email you 7 days before, and you can cancel anytime in Settings.`
-      : t`Free until ${trialEndDate}, then $${priceDisplay} per user/month. We'll email you 7 days before, and you can cancel anytime in Settings.`
-    : isYearlyInterval
-      ? t`Free during your trial, then $${priceDisplay} per user/year. We'll email you 7 days before it ends, and you can cancel anytime in Settings.`
-      : t`Free during your trial, then $${priceDisplay} per user/month. We'll email you 7 days before it ends, and you can cancel anytime in Settings.`;
+    ? t`Free until ${trialEndDate}, then ${pricePerUser}. We'll email you 7 days before, and you can cancel anytime in Settings.`
+    : t`Free during your trial, then ${pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings.`;
   const hasTrialDurationTag = isDefined(trialDuration);
   const hasUpgradeCreditsTag = upgradeCreditsReward > 0;
 
