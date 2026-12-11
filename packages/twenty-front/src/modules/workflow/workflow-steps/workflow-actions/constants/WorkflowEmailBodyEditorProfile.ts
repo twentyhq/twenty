@@ -16,7 +16,8 @@ export const WORKFLOW_EMAIL_BODY_EDITOR_PROFILE = {
     ...buildFullRichTextExtensions(context),
     WorkflowVariableTag,
     HtmlNode.configure({ isInlineEditable: true, defaultHtml: '' }),
-    // Shows an htmlDocument stored next to other blocks; the insert menu never offers one
+    // TODO(@FelixMalfait): remove after 2027-06-11 with mixed htmlDocument bodies (see EMAIL_DOCUMENT_SURFACES).
+    // Only displays stored ones; the insert menu never offers it.
     HtmlDocumentNode.configure({ isInlineEditable: true, defaultHtml: '' }),
   ],
 } satisfies AdvancedTextEditorProfile;
