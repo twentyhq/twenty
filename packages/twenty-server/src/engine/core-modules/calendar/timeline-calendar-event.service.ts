@@ -16,6 +16,7 @@ import { TIMELINE_CALENDAR_EVENTS_DEFAULT_PAGE_SIZE } from 'src/engine/core-modu
 import { type TimelineCalendarEventSearchResultDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-event-search-result.dto';
 import { type TimelineCalendarEventDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-event.dto';
 import { type TimelineCalendarEventsWithTotalDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-events-with-total.dto';
+import { buildVisibleCalendarEventIdCondition } from 'src/engine/core-modules/calendar/utils/build-visible-calendar-event-id-condition.util';
 import { isCalendarChannelFullyVisible } from 'src/engine/core-modules/calendar/utils/is-calendar-channel-fully-visible.util';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { RelatedPersonIdsService } from 'src/engine/core-modules/related-person-ids/services/related-person-ids.service';
@@ -24,6 +25,7 @@ import { MessageCalendarTargetReadinessService } from 'src/engine/core-modules/t
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type CalendarEventWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event.workspace-entity';
 import { type CallRecordingStatus } from 'src/modules/call-recording/common/enums/call-recording-status.enum';
@@ -58,6 +60,11 @@ export class TimelineCalendarEventService {
     targetFilter?: TargetFilter;
   }): Promise<TimelineCalendarEventsWithTotalDTO> {
     const authContext = buildSystemAuthContext(workspaceId);
+    const { hiddenCalendarChannelIds } =
+      await this.getSearchableCalendarChannelIds({
+        userWorkspaceId,
+        workspaceId,
+      });
 
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       const offset = (page - 1) * pageSize;
@@ -69,17 +76,26 @@ export class TimelineCalendarEventService {
           'calendarEvent',
         );
 
-      const where = isDefined(targetFilter)
-        ? {
-            calendarEventTargets: {
-              [targetFilter.fieldName]: targetFilter.recordId,
-            },
-          }
-        : {
-            calendarEventParticipants: {
-              personId: Any(personIds),
-            },
-          };
+      const where = {
+        ...(isDefined(targetFilter)
+          ? {
+              calendarEventTargets: {
+                [targetFilter.fieldName]: targetFilter.recordId,
+              },
+            }
+          : {
+              calendarEventParticipants: {
+                personId: Any(personIds),
+              },
+            }),
+        // TODO(@charlesBochet): remove once timeline reads go through record-level permissions
+        ...(isNonEmptyArray(hiddenCalendarChannelIds) && {
+          id: buildVisibleCalendarEventIdCondition({
+            schemaName: getWorkspaceSchemaName(workspaceId),
+            hiddenCalendarChannelIds,
+          }),
+        }),
+      };
 
       const totalNumberOfCalendarEvents = await calendarEventRepository.count({
         where,
@@ -336,6 +352,7 @@ export class TimelineCalendarEventService {
     return calendarEvents.map(({ id }) => id);
   }
 
+  // TODO(@charlesBochet): read with the viewer's auth context so record-level permissions apply, then drop the hand-written channel visibility
   private async getSearchableCalendarChannelIds({
     userWorkspaceId,
     workspaceId,
@@ -345,6 +362,7 @@ export class TimelineCalendarEventService {
   }): Promise<{
     ownedCalendarChannelIds: string[];
     titleVisibleCalendarChannelIds: string[];
+    hiddenCalendarChannelIds: string[];
   }> {
     const [ownedConnectedAccounts, calendarChannels] = await Promise.all([
       this.connectedAccountRepository.find({
@@ -363,6 +381,7 @@ export class TimelineCalendarEventService {
 
     const ownedCalendarChannelIds: string[] = [];
     const titleVisibleCalendarChannelIds: string[] = [];
+    const hiddenCalendarChannelIds: string[] = [];
 
     for (const calendarChannel of calendarChannels) {
       const isOwnedByCurrentUser = ownedConnectedAccountIds.has(
@@ -381,9 +400,20 @@ export class TimelineCalendarEventService {
       ) {
         titleVisibleCalendarChannelIds.push(calendarChannel.id);
       }
+
+      if (
+        !isOwnedByCurrentUser &&
+        calendarChannel.visibility === CalendarChannelVisibility.NONE
+      ) {
+        hiddenCalendarChannelIds.push(calendarChannel.id);
+      }
     }
 
-    return { ownedCalendarChannelIds, titleVisibleCalendarChannelIds };
+    return {
+      ownedCalendarChannelIds,
+      titleVisibleCalendarChannelIds,
+      hiddenCalendarChannelIds,
+    };
   }
 
   private async formatTimelineCalendarEvents({

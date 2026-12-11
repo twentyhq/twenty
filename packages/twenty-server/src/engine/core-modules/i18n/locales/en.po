@@ -3167,11 +3167,6 @@ msgstr "Canceled"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Cannot activate non-draft or non-last-published version"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Cannot add field permissions on system objects."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -19847,11 +19842,6 @@ msgstr "You cannot select this record in this form."
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "You cannot send from this address."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "You cannot set field permissions on system objects as they are managed by the platform."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts

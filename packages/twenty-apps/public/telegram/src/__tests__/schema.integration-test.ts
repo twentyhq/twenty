@@ -22,6 +22,7 @@ describe('App installation', () => {
         'telegram-on-connect',
         'telegram-on-disconnect',
         'telegram-remove-user-link',
+        'telegram-flag-connections-for-reconnect',
         'telegram-uninstall',
       ]),
     );

@@ -3172,11 +3172,6 @@ msgstr "Avbrutt"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Kan ikke aktivere ikke-kladd eller ikke-sist-publisert versjon"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Kan ikke legge til felttillatelser på systemobjekter."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -19852,11 +19847,6 @@ msgstr "Du kan ikke velge denne posten i dette skjemaet."
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "Du kan ikke sende fra denne adressen."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Du kan ikke sette feltrettigheter på systemobjekter da de styres av plattformen."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
