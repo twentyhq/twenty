@@ -310,7 +310,9 @@ export class ActionToolProvider implements ToolProvider {
       icon: labels?.icon ?? 'IconPlayerPlay',
       ...(includeSchemas && {
         inputSchema: toToolJsonSchema(
-          toStrictToolInputSchema(tool.inputSchema as z.ZodObject),
+          tool.inputSchema instanceof z.ZodObject
+            ? toStrictToolInputSchema(tool.inputSchema)
+            : (tool.inputSchema as z.ZodType),
         ),
       }),
       executionRef: { kind: 'static', toolId },
