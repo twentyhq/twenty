@@ -87,6 +87,7 @@ describe('seeded workflow pending input', () => {
         {} as never,
         {} as never,
         {} as never,
+        {} as never,
       );
       const seeder = new DevSeederWorkflowPendingInputWorkspaceService(
         {
