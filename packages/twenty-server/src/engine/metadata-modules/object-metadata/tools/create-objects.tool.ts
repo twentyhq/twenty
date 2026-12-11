@@ -64,13 +64,13 @@ export class CreateObjectsTool extends BaseTool<
           labelSingular: flatObjectMetadata.labelSingular,
         });
       } catch (error) {
-        throw new ToolPartialResultError(
-          {
+        throw new ToolPartialResultError({
+          partialOutput: {
             message: `Created ${createdObjects.length} of ${input.objects.length} object(s); "${createObjectInput.nameSingular}" failed.`,
             result: { objects: createdObjects },
           },
-          error,
-        );
+          failure: error,
+        });
       }
     }
 

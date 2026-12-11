@@ -342,7 +342,7 @@ export class ToolRegistryService {
     context: ToolContext,
     options?: ToolOutputTransformOptions,
   ): Promise<ToolOutput> {
-    const { toolName, toolArguments: args } = resolveToolCallAlias({
+    const { toolName, toolArguments } = resolveToolCallAlias({
       toolName: requestedToolName,
       toolArguments: requestedArgs ?? {},
     });
@@ -396,14 +396,19 @@ export class ToolRegistryService {
         const unknownArgumentsOutput = buildUnknownToolArgumentsOutput({
           toolName,
           inputSchema: inputSchemas.get(toolName),
-          args,
+          args: toolArguments,
         });
 
         if (isDefined(unknownArgumentsOutput)) {
           return unknownArgumentsOutput;
         }
 
-        return this.executeCatalogEntry({ entry, args, context, options });
+        return this.executeCatalogEntry({
+          entry,
+          args: toolArguments,
+          context,
+          options,
+        });
       },
     });
   }

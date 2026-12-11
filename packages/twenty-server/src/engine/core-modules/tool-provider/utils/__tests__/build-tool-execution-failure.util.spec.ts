@@ -1,5 +1,6 @@
 import { ToolPartialResultError } from 'src/engine/core-modules/tool-provider/exceptions/tool-partial-result.error';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
+import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 
 describe('buildToolExecutionFailure', () => {
@@ -63,23 +64,26 @@ describe('buildToolExecutionFailure', () => {
     const failure = new WorkspaceMigrationBuilderException({
       status: 'fail',
       report: {
+        ...EMPTY_ORCHESTRATOR_FAILURE_REPORT(),
         objectMetadata: [
           {
-            errors: [{ code: 'INVALID_NAME', message: 'Name is taken' }],
+            type: 'create',
+            metadataName: 'objectMetadata',
+            errors: [{ code: 'INVALID_INPUT', message: 'Name is taken' }],
             flatEntityMinimalInformation: { nameSingular: 'deal' },
           },
         ],
       },
-    } as never);
+    });
 
     const { output, shouldCapture } = buildToolExecutionFailure({
-      error: new ToolPartialResultError(
-        {
+      error: new ToolPartialResultError({
+        partialOutput: {
           message: 'Created 1 of 2 object(s); "deal" failed.',
           result: { objects: [{ id: 'object-id' }] },
         },
         failure,
-      ),
+      }),
       toolName: 'create_objects',
     });
 

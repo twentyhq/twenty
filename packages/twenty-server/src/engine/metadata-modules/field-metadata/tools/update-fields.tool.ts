@@ -71,13 +71,13 @@ export class UpdateFieldsTool extends BaseTool<typeof updateFieldsInputSchema> {
           type: flatFieldMetadata.type,
         });
       } catch (error) {
-        throw new ToolPartialResultError(
-          {
+        throw new ToolPartialResultError({
+          partialOutput: {
             message: `Updated ${updatedFields.length} of ${input.fields.length} field(s); field ${id} failed.`,
             result: { fields: updatedFields },
           },
-          error,
-        );
+          failure: error,
+        });
       }
     }
 

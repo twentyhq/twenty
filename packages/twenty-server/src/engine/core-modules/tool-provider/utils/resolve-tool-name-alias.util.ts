@@ -16,7 +16,6 @@ export const resolveToolNameAlias = (toolName: string): string => {
   return isString(alias) ? alias : alias.toolName;
 };
 
-// Also reshapes the arguments of old tools whose replacement takes a different shape
 export const resolveToolCallAlias = ({
   toolName,
   toolArguments,
