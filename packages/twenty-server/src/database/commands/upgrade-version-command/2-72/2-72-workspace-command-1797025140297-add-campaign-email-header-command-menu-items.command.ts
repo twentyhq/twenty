@@ -10,6 +10,7 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
+import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 @RegisteredWorkspaceCommand('2.72.0', 1797025140297)
@@ -112,9 +113,7 @@ export class AddCampaignEmailHeaderCommandMenuItemsCommand extends ProvisionedWo
       );
 
     if (result.status === 'fail') {
-      throw new Error(
-        `Failed to sync the campaign email command menu items for workspace ${workspaceId}: ${JSON.stringify(result, null, 2)}`,
-      );
+      throw new WorkspaceMigrationBuilderException(result);
     }
   }
 }
