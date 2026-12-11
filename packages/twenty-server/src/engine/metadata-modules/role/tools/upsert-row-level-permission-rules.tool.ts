@@ -307,7 +307,6 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
       };
     };
 
-    // Rules and groups share this shape, at any depth
     const resolvePredicateTree = <TTree extends PredicateTree>({
       predicates,
       predicateGroups,
