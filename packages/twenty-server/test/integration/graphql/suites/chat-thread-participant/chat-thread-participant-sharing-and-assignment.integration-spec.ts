@@ -502,18 +502,28 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ).toMatchObject({ isSubscribed: true });
   });
 
-  it('refuses to unsubscribe the assignee', async () => {
-    const threadId = await createTestThread();
+  it('unsubscribes from every chat but the ones the member is assigned to', async () => {
+    const assignedThreadId = await createTestThread();
+    const sharedThreadId = await createTestThread();
 
-    await assign(threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
+    await assign(assignedThreadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
+    await setShareWithJony(sharedThreadId, true);
 
-    const response = await runInboxAction('UNSUBSCRIBE', threadId, {
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
+    const response = await runInboxAction(
+      'UNSUBSCRIBE',
+      [assignedThreadId, sharedThreadId],
+      { token: APPLE_JONY_MEMBER_ACCESS_TOKEN },
+    );
 
-    expect(response.body.errors[0].extensions.code).toBe('CONFLICT');
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.updateAgentChatThreadInboxState).toEqual([
+      expect.objectContaining({
+        threadId: sharedThreadId,
+        isSubscribed: false,
+      }),
+    ]);
     expect(
-      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      await findMyParticipant(assignedThreadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).toMatchObject({ isSubscribed: true });
   });
 
