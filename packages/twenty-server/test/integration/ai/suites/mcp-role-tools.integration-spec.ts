@@ -102,9 +102,7 @@ describe('MCP role tools (integration)', () => {
     jestExpectToBeDefined(roleId);
     expect((await listRolesThroughMcp()).map(({ id }) => id)).toContain(roleId);
 
-    const companyObjectMetadataId = await findObjectMetadataIdByName('company');
-    const companyReadOnlyPermission = {
-      objectMetadataId: companyObjectMetadataId,
+    const readOnlyFlags = {
       canReadObjectRecords: true,
       canUpdateObjectRecords: false,
       canSoftDeleteObjectRecords: false,
@@ -113,13 +111,52 @@ describe('MCP role tools (integration)', () => {
 
     const restricted = await executeToolThroughMcp({
       toolName: 'upsert_object_permissions',
-      toolArguments: { roleId, objectPermissions: [companyReadOnlyPermission] },
+      toolArguments: {
+        roleId,
+        objectPermissions: [{ objectName: 'company', ...readOnlyFlags }],
+      },
     });
 
     expect(restricted).toMatchObject({
       success: true,
       message: 'Object permissions updated',
-      result: { roleId, objectPermissions: [companyReadOnlyPermission] },
+      result: {
+        roleId,
+        objectPermissions: [
+          {
+            objectMetadataId: await findObjectMetadataIdByName('company'),
+            ...readOnlyFlags,
+          },
+        ],
+      },
+    });
+
+    const fieldRestricted = await executeToolThroughMcp({
+      toolName: 'upsert_field_permissions',
+      toolArguments: {
+        roleId,
+        fieldPermissions: [
+          {
+            objectName: 'company',
+            fieldName: 'employees',
+            canReadFieldValue: false,
+          },
+        ],
+      },
+    });
+
+    expect(fieldRestricted).toMatchObject({
+      success: true,
+      result: {
+        roleId,
+        fieldPermissions: [
+          {
+            objectMetadataId: await findObjectMetadataIdByName('company'),
+            fieldMetadataId: expect.any(String),
+            canReadFieldValue: false,
+          },
+        ],
+      },
     });
 
     const renamed = await executeToolThroughMcp<RoleSummary>({
@@ -159,7 +196,7 @@ describe('MCP role tools (integration)', () => {
       toolName: 'upsert_row_level_permission_rules',
       toolArguments: {
         roleId: nonEditableRole.id,
-        objectMetadataId: await findObjectMetadataIdByName('company'),
+        objectName: 'company',
         rules: [{ predicateGroups: [{ logicalOperator: 'AND' }] }],
       },
     });

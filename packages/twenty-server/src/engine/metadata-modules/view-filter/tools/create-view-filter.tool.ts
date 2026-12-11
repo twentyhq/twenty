@@ -8,13 +8,13 @@ import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/servi
 import { createViewFilterInputSchema } from 'src/engine/metadata-modules/view-filter/tools/schemas/create-view-filter-input.schema';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { VIEW_FILTER_ACCESS_POLICY } from 'src/engine/metadata-modules/view-filter/constants/view-filter-access-policy.constant';
+import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
 @DefineTool({
   name: 'create_view_filter',
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FILTER_ACCESS_POLICY,
-  description:
-    'Add a filter to a view. Use get_field_metadata to get fieldMetadataId values.',
+  description: 'Add a filter to a view. Reference the field by name.',
 })
 export class CreateViewFilterTool extends BaseTool<
   typeof createViewFilterInputSchema
@@ -24,6 +24,7 @@ export class CreateViewFilterTool extends BaseTool<
   constructor(
     private readonly viewFilterService: ViewFilterService,
     private readonly viewAccessService: ViewAccessService,
+    private readonly viewToolIdentifierService: ViewToolIdentifierService,
   ) {
     super();
   }
@@ -32,15 +33,21 @@ export class CreateViewFilterTool extends BaseTool<
     input,
     context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof createViewFilterInputSchema>): Promise<ToolOutput> {
-    await this.viewAccessService.findModifiableViewOrThrow({
+    const view = await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.viewId,
       authContext,
     });
+    const fieldMetadataId =
+      await this.viewToolIdentifierService.getFieldMetadataIdOrThrow({
+        workspaceId,
+        objectMetadataId: view.objectMetadataId,
+        reference: input,
+      });
 
     const filter = await this.viewFilterService.createOne({
       createViewFilterInput: {
         viewId: input.viewId,
-        fieldMetadataId: input.fieldMetadataId,
+        fieldMetadataId,
         operand: input.operand,
         value: input.value,
         subFieldName: input.subFieldName,

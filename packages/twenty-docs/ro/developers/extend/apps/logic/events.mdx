@@ -51,6 +51,7 @@ Proprietățile sunt plate: obiectele imbricate și matricele sunt respinse.
 | `{ type: 'string' }`                            | șir                                                                              |
 | `{ type: 'string', format: 'date-time' }`       | șir în format ISO 8601                                                           |
 | `{ type: 'string', format: 'uuid' }`            | Șir UUID                                                                         |
+| `{ type: 'string', format: 'connection' }`      | id-ul uneia dintre conexiunile aplicației tale                                   |
 | `{ type: 'number' }`                            | număr finit                                                                      |
 | `{ type: 'integer' }`                           | număr întreg                                                                     |
 | `{ type: 'boolean' }`                           | boolean                                                                          |
@@ -58,6 +59,8 @@ Proprietățile sunt plate: obiectele imbricate și matricele sunt respinse.
 | `{}` (fără `type`)                              | orice valoare JSON                                                               |
 
 Sunt verificate și `enum`, `minimum` și `maximum`. `label` și `description` documentează o proprietate.
+
+Un eveniment despre o conexiune, cum ar fi un mesaj primit de un cont, declară o proprietate obligatorie `connection`. Formatul `connection` necesită twenty-sdk 2.72.0 sau o versiune ulterioară, aplicat unui server cu versiunea 2.72.0 sau ulterioară (`"engines": { "twenty": ">=2.72.0" }`): serverele mai vechi îl refuză când aplicația se sincronizează. Un flux de lucru din spațiul de lucru trebuie apoi să aleagă o conexiune și rulează doar pentru aceasta. Fluxurile de lucru, funcțiile logice și agenții din propria aplicație primesc în continuare fiecare ocurență.
 
 ## Emiterea {#emitting}
 

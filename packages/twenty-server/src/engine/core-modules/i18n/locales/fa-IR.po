@@ -3652,7 +3652,7 @@ msgstr "یک شخص یا یک نقش را برای اشتراک گذاری ان�
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "حسابی را انتخاب کنید که رویدادهای آن گردش کار را آغاز می‌کنند"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
