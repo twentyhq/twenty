@@ -13,6 +13,10 @@ import { type TimelineCalendarEventCallRecordingDTO } from 'src/engine/core-modu
 import { type TimelineCalendarEventParticipantDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-event-participant.dto';
 import { type TimelineCalendarEventDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-event.dto';
 import { type TimelineCalendarEventsWithTotalDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-events-with-total.dto';
+import {
+  TimelineCalendarEventException,
+  TimelineCalendarEventExceptionCode,
+} from 'src/engine/core-modules/calendar/timeline-calendar-event.exception';
 import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { RelatedPersonIdsService } from 'src/engine/core-modules/related-person-ids/services/related-person-ids.service';
@@ -521,10 +525,13 @@ export class TimelineCalendarEventService {
     }
 
     const { readableFieldNames } = readableEventFields;
-    const readRestrictedText = (
-      fieldName: 'title' | 'description',
-      value: string | null,
-    ) =>
+    const readRestrictedText = ({
+      fieldName,
+      value,
+    }: {
+      fieldName: 'title' | 'description';
+      value: string | null;
+    }) =>
       readableFieldNames.has(fieldName)
         ? (value ?? '')
         : FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED;
@@ -532,12 +539,18 @@ export class TimelineCalendarEventService {
     return events
       .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
       .map((event) => {
-        const title = readRestrictedText('title', event.title);
+        const title = readRestrictedText({
+          fieldName: 'title',
+          value: event.title,
+        });
 
         return {
           id: event.id,
           title,
-          description: readRestrictedText('description', event.description),
+          description: readRestrictedText({
+            fieldName: 'description',
+            value: event.description,
+          }),
           isCanceled: event.isCanceled ?? false,
           isFullDay: event.isFullDay ?? false,
           startsAt: this.toEventDate({ event, fieldName: 'startsAt' }),
@@ -565,7 +578,10 @@ export class TimelineCalendarEventService {
     const value = event[fieldName];
 
     if (!isDefined(value)) {
-      throw new Error(`Calendar event ${event.id} has no ${fieldName}`);
+      throw new TimelineCalendarEventException(
+        `Calendar event ${event.id} has no ${fieldName}`,
+        TimelineCalendarEventExceptionCode.CALENDAR_EVENT_DATE_MISSING,
+      );
     }
 
     return new Date(value);
