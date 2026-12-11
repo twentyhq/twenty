@@ -4,7 +4,7 @@ import path from 'path';
 import { type SdkClientArchiveContent } from 'src/engine/core-modules/sdk-client/types/sdk-client-archive-content.type';
 
 const PACKAGE_MANIFEST_NAME = 'package.json';
-const BUILD_DIRNAME = 'dist';
+const BUILD_DIRECTORY_NAME = 'dist';
 const TYPESCRIPT_FILE_NAME_REGEX = /\.[cm]?ts$/;
 
 export const copySdkClientPackageContent = async ({
@@ -16,10 +16,13 @@ export const copySdkClientPackageContent = async ({
   destination: string;
   content: SdkClientArchiveContent;
 }): Promise<void> => {
-  const buildEntries = await fs.readdir(path.join(packageRoot, BUILD_DIRNAME), {
-    recursive: true,
-    withFileTypes: true,
-  });
+  const buildEntries = await fs.readdir(
+    path.join(packageRoot, BUILD_DIRECTORY_NAME),
+    {
+      recursive: true,
+      withFileTypes: true,
+    },
+  );
 
   const relativePaths = [
     PACKAGE_MANIFEST_NAME,

@@ -155,8 +155,7 @@ export class SdkClientArchiveService {
 
     this.typeReferencesCache.delete(cacheKey);
 
-    const archiveBuffer =
-      await this.downloadTypesArchiveBufferOrGenerate(params);
+    const archiveBuffer = await this.downloadTypesArchiveBufferOrThrow(params);
     const { default: unzipper } = await import('unzipper');
     const directory = await unzipper.Open.buffer(archiveBuffer);
     const archiveFiles = directory.files.map((file) => ({
@@ -165,10 +164,7 @@ export class SdkClientArchiveService {
     }));
     const files = await Promise.all(
       archiveFiles
-        .filter(
-          ({ path }) =>
-            /\.[cm]?ts$/.test(path) || path.endsWith('package.json'),
-        )
+        .filter(({ file }) => file.type === 'File')
         .map(
           async ({ file, path }) =>
             [
@@ -265,7 +261,7 @@ export class SdkClientArchiveService {
     );
   }
 
-  private async downloadTypesArchiveBufferOrGenerate(params: {
+  private async downloadTypesArchiveBufferOrThrow(params: {
     workspaceId: string;
     applicationId: string;
     applicationUniversalIdentifier: string;
@@ -277,18 +273,25 @@ export class SdkClientArchiveService {
         resourcePath: SDK_CLIENT_TYPES_ARCHIVE_NAME,
       });
 
-    return (
-      (await readStoredTypesArchiveBuffer()) ??
-      this.cacheLockService.withLock(
-        async () =>
-          (await readStoredTypesArchiveBuffer()) ??
-          this.sdkClientGenerationService.generateSdkClientTypesForApplication(
-            params,
-          ),
-        `sdk-client-types-generation:${params.workspaceId}:${params.applicationId}`,
-        SDK_CLIENT_GENERATION_LOCK_OPTIONS,
-      )
-    );
+    const storedTypesArchiveBuffer = await readStoredTypesArchiveBuffer();
+
+    if (isDefined(storedTypesArchiveBuffer)) {
+      return storedTypesArchiveBuffer;
+    }
+
+    // The types are stored with the client: a missing client is generated first.
+    await this.downloadArchiveBufferOrGenerate(params);
+
+    const generatedTypesArchiveBuffer = await readStoredTypesArchiveBuffer();
+
+    if (!isDefined(generatedTypesArchiveBuffer)) {
+      throw new SdkClientException(
+        `SDK client types not found for application "${params.applicationUniversalIdentifier}" in workspace "${params.workspaceId}"`,
+        SdkClientExceptionCode.ARCHIVE_NOT_FOUND,
+      );
+    }
+
+    return generatedTypesArchiveBuffer;
   }
 
   private async readStoredArchiveBuffer({
