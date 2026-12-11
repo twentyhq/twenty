@@ -17,6 +17,7 @@ import {
 import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
+import { type AlloWebhookState } from 'src/logic-functions/types/allo-webhook-state.type';
 import { AlloWebhookRegistrationError } from 'src/logic-functions/types/allo-webhook-registration-error';
 import { getAlloConnectionClaimKey } from 'src/logic-functions/utils/get-allo-connection-claim-key.util';
 import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-route-url.util';
@@ -119,6 +120,31 @@ export class AlloWebhookRegistrationService {
         throw removal.reason;
       }
     }
+  }
+
+  async findWebhookStateOrThrow(): Promise<AlloWebhookState> {
+    const registration = await this.findRegistrationOrThrow();
+
+    if (!isDefined(registration)) {
+      return 'NOT_REGISTERED';
+    }
+
+    const webhookUrl = this.getWebhookUrlOrThrow();
+    const connectionWebhooks = await this.listConnectionWebhooksOrThrow().catch(
+      async (error: unknown) => {
+        await this.reportRejectedKeyOrThrow(error);
+
+        throw error;
+      },
+    );
+
+    return connectionWebhooks.some(
+      (webhook) =>
+        webhook.id === registration.webhookId &&
+        this.isReusableWebhook({ webhook, webhookUrl }),
+    )
+      ? 'DELIVERING'
+      : 'NOT_DELIVERING';
   }
 
   private async removeRegisteredWebhookOrThrow(): Promise<void> {
@@ -236,12 +262,7 @@ export class AlloWebhookRegistrationService {
     knownRegistration?: AlloWebhookRegistration;
   }): Promise<AlloWebhookRegistration | null> {
     const reusableWebhooksOldestFirst = connectionWebhooks
-      .filter(
-        (webhook) =>
-          webhook.isEnabled &&
-          webhook.url === webhookUrl &&
-          webhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC),
-      )
+      .filter((webhook) => this.isReusableWebhook({ webhook, webhookUrl }))
       .sort(
         (first, second) =>
           getCreatedTime(first) - getCreatedTime(second) ||
@@ -261,6 +282,20 @@ export class AlloWebhookRegistrationService {
     }
 
     return null;
+  }
+
+  private isReusableWebhook({
+    webhook,
+    webhookUrl,
+  }: {
+    webhook: Pick<AlloWebhook, 'isEnabled' | 'url' | 'topics'>;
+    webhookUrl: string;
+  }): boolean {
+    return (
+      webhook.isEnabled &&
+      webhook.url === webhookUrl &&
+      webhook.topics.includes(ALLO_CALL_COMPLETED_TOPIC)
+    );
   }
 
   private async createRegistrationOrThrow(
