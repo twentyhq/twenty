@@ -7,7 +7,6 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { UserService } from 'src/engine/core-modules/user/services/user.service';
-import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -36,39 +35,32 @@ export class RemoveWorkspaceMemberTool extends BaseTool<
 > {
   readonly inputSchema = removeWorkspaceMemberInputSchema;
 
-  constructor(
-    private readonly userService: UserService,
-    private readonly userWorkspaceService: UserWorkspaceService,
-  ) {
+  constructor(private readonly userService: UserService) {
     super();
   }
 
   async execute({
     input: { workspaceMemberId },
-    context: { workspaceId, userId, userWorkspaceId },
+    context: { workspaceId, userId, userWorkspaceId, authContext },
   }: ToolExecuteArgs<
     typeof removeWorkspaceMemberInputSchema
   >): Promise<ToolOutput> {
-    const workspaceMember =
-      await this.userWorkspaceService.getWorkspaceMemberOrThrow({
-        workspaceMemberId,
-        workspaceId,
-      });
-
-    if (workspaceMember.userId === userId) {
-      throw new PermissionsException(
-        'You cannot remove yourself: leave a workspace from your own settings.',
-        PermissionsExceptionCode.PERMISSION_DENIED,
-        {
-          userFriendlyMessage: msg`You can leave a workspace from your own settings, not through a tool.`,
-        },
-      );
-    }
-
-    await this.userService.deleteUserWorkspaceAndPotentiallyDeleteUser({
-      userId: workspaceMember.userId,
+    const { workspaceMember } = await this.userService.removeWorkspaceMember({
       workspaceId,
+      workspaceMemberId,
+      actingUserId: userId,
       actingUserWorkspaceId: userWorkspaceId,
+      authContext,
+      selfRemoval: {
+        isAllowed: false,
+        refusal: new PermissionsException(
+          'You cannot remove yourself: leave a workspace from your own settings.',
+          PermissionsExceptionCode.PERMISSION_DENIED,
+          {
+            userFriendlyMessage: msg`You can leave a workspace from your own settings, not through a tool.`,
+          },
+        ),
+      },
     });
 
     const memberName =

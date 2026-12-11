@@ -9,7 +9,7 @@ const INVITED_EMAIL = 'mcp-workspace-member-tools@example.com';
 
 type InvitationSummary = { id: string; email: string; roleId: string | null };
 
-const callWorkspaceMemberTool = async ({
+const callWorkspaceMemberTool = async <TResult extends object = object>({
   toolName,
   toolArguments,
   token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
@@ -17,7 +17,7 @@ const callWorkspaceMemberTool = async ({
   toolName: string;
   toolArguments: Record<string, unknown>;
   token?: string;
-}): Promise<{ isError: boolean; output: ToolOutput }> => {
+}): Promise<{ isError: boolean; output: ToolOutput<TResult> }> => {
   const result = await callMcpTool({
     toolName: 'execute_tool',
     toolArguments: { toolName, arguments: toolArguments },
@@ -31,14 +31,16 @@ const callWorkspaceMemberTool = async ({
 };
 
 const listInvitations = async (): Promise<InvitationSummary[]> => {
-  const { isError, output } = await callWorkspaceMemberTool({
+  const { isError, output } = await callWorkspaceMemberTool<{
+    invitations: InvitationSummary[];
+  }>({
     toolName: 'list_workspace_invitations',
     toolArguments: {},
   });
 
   expect(isError).toBe(false);
 
-  return (output.result as { invitations: InvitationSummary[] }).invitations;
+  return output.result?.invitations ?? [];
 };
 
 describe('MCP workspace member tools (integration)', () => {
@@ -79,7 +81,7 @@ describe('MCP workspace member tools (integration)', () => {
   it('should invite, list and revoke an invitation', async () => {
     const invite = await callWorkspaceMemberTool({
       toolName: 'invite_workspace_members',
-      toolArguments: { emails: [INVITED_EMAIL, INVITED_EMAIL] },
+      toolArguments: { emails: [INVITED_EMAIL, INVITED_EMAIL.toUpperCase()] },
     });
 
     expect(invite.isError).toBe(false);

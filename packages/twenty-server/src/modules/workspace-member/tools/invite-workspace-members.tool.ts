@@ -2,7 +2,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 import { z } from 'zod';
@@ -19,7 +18,6 @@ import {
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { toWorkspaceInvitationToolResult } from 'src/modules/workspace-member/tools/utils/to-workspace-invitation-tool-result.util';
 
@@ -54,7 +52,6 @@ export class InviteWorkspaceMembersTool extends BaseTool<
 
   constructor(
     private readonly workspaceInvitationService: WorkspaceInvitationService,
-    private readonly settingPermissionsService: SettingPermissionsService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {
@@ -77,25 +74,15 @@ export class InviteWorkspaceMembersTool extends BaseTool<
       );
     }
 
-    if (
-      isDefined(roleId) &&
-      !(await this.settingPermissionsService.hasPermissionFlag({
+    if (isDefined(roleId)) {
+      await this.workspaceInvitationService.assertCanChooseInvitationRoleOrThrow(
         authContext,
-        permissionFlag: PermissionFlagType.ROLES,
-      }))
-    ) {
-      throw new PermissionsException(
-        PermissionsExceptionMessage.PERMISSION_DENIED,
-        PermissionsExceptionCode.PERMISSION_DENIED,
-        {
-          userFriendlyMessage: msg`Choosing the role of an invitation needs the Roles permission.`,
-        },
       );
     }
 
     const { success, errors, result } =
       await this.workspaceInvitationService.sendInvitations({
-        emails: [...new Set(emails)],
+        emails,
         workspace: await this.workspaceRepository.findOneByOrFail({
           id: authContext.workspace.id,
         }),
