@@ -13,7 +13,6 @@ import {
   type DataSource,
   type QueryRunner,
 } from 'typeorm';
-import { v4 } from 'uuid';
 
 import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -26,7 +25,6 @@ import {
   type AppTokenEntity,
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
-import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import {
   BillingException,
@@ -69,8 +67,8 @@ import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/use
 import { UserService } from 'src/engine/core-modules/user/services/user.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { WorkspaceInvitationService } from 'src/engine/core-modules/workspace-invitation/services/workspace-invitation.service';
-import { RefillWorkspacePoolJob } from 'src/engine/core-modules/workspace-pool/jobs/refill-workspace-pool.job';
-import { WorkspacePoolService } from 'src/engine/core-modules/workspace-pool/services/workspace-pool.service';
+import { RefillPreCreatedWorkspacesJob } from 'src/engine/workspace-manager/pre-created-workspace/jobs/refill-pre-created-workspaces.job';
+import { PreCreatedWorkspaceService } from 'src/engine/workspace-manager/pre-created-workspace/services/pre-created-workspace.service';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
@@ -100,7 +98,6 @@ export class SignInUpService {
     private readonly userService: UserService,
     private readonly metricsService: MetricsService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly applicationService: ApplicationService,
     private readonly fileCorePictureService: FileCorePictureService,
     private readonly fileStorageService: FileStorageService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
@@ -108,7 +105,7 @@ export class SignInUpService {
     private readonly eventLogEmitterService: EventLogEmitterService,
     private readonly billingService: BillingService,
     private readonly billingSeatService: BillingSeatService,
-    private readonly workspacePoolService: WorkspacePoolService,
+    private readonly preCreatedWorkspaceService: PreCreatedWorkspaceService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     @InjectMessageQueue(MessageQueue.workspaceQueue)
     private readonly workspaceQueueService: MessageQueueService,
@@ -482,7 +479,7 @@ export class SignInUpService {
   }
 
   private async isSignUpEnabled(): Promise<boolean> {
-    const workspaceCount = await this.countWorkspacesOutsidePool();
+    const workspaceCount = await this.countWorkspacesExcludingPreCreated();
 
     return (
       this.twentyConfigService.get('IS_MULTIWORKSPACE_ENABLED') ||
@@ -511,7 +508,7 @@ export class SignInUpService {
       isWorkspaceCreationLimitedToServerAdmins: this.twentyConfigService.get(
         'IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS',
       ),
-      workspaceCount: await this.countWorkspacesOutsidePool(),
+      workspaceCount: await this.countWorkspacesExcludingPreCreated(),
     });
 
     if (decision === 'allowed') {
@@ -547,9 +544,9 @@ export class SignInUpService {
     return hasProvisionedSignUpDestination(availableWorkspacesForSignUp);
   }
 
-  private async countWorkspacesOutsidePool(): Promise<number> {
+  private async countWorkspacesExcludingPreCreated(): Promise<number> {
     return this.workspaceRepository.count({
-      where: { activationStatus: Not(WorkspaceActivationStatus.POOLED) },
+      where: { activationStatus: Not(WorkspaceActivationStatus.PRE_CREATED) },
     });
   }
 
@@ -566,7 +563,7 @@ export class SignInUpService {
   ): Promise<void> {
     await this.assertSignUpEnabled();
 
-    const workspaceCount = await this.countWorkspacesOutsidePool();
+    const workspaceCount = await this.countWorkspacesExcludingPreCreated();
 
     if (workspaceCount === 0) {
       return;
@@ -754,23 +751,13 @@ export class SignInUpService {
 
     const isWorkEmailFound = isWorkEmail(email);
 
-    let workspaceId = v4();
-    let workspaceCustomApplicationId = v4();
+    let workspaceId: string | undefined;
+    let workspaceCustomApplicationId: string | undefined;
 
     try {
       const { user, workspace, customApplicationUniversalIdentifier } =
         await this.dataSource.transaction(async (entityManager) => {
           const queryRunner = entityManager.queryRunner as QueryRunner;
-
-          // Claimed inside the transaction so a failed sign-up returns it to the pool
-          const pooledWorkspace =
-            await this.workspacePoolService.claimPooledWorkspace(queryRunner);
-
-          if (isDefined(pooledWorkspace)) {
-            workspaceId = pooledWorkspace.id;
-            workspaceCustomApplicationId =
-              pooledWorkspace.workspaceCustomApplicationId;
-          }
 
           const subdomain = isDefined(requestedSubdomain)
             ? requestedSubdomain
@@ -778,38 +765,13 @@ export class SignInUpService {
                 isWorkEmailFound ? { userEmail: email } : {},
               );
 
-          const workspace = isDefined(pooledWorkspace)
-            ? await this.updateClaimedPooledWorkspace({
-                workspaceId,
-                subdomain,
-                displayName,
-                queryRunner,
-              })
-            : await queryRunner.manager.save(
-                WorkspaceEntity,
-                this.workspaceRepository.create({
-                  id: workspaceId,
-                  subdomain,
-                  workspaceCustomApplicationId,
-                  displayName,
-                  inviteHash: v4(),
-                  activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
-                }),
-              );
+          const { workspace, customApplicationUniversalIdentifier } =
+            await this.preCreatedWorkspaceService.createOrClaimPreCreatedWorkspace(
+              { subdomain, displayName, queryRunner },
+            );
 
-          const customApplicationUniversalIdentifier = isDefined(
-            pooledWorkspace,
-          )
-            ? workspaceCustomApplicationId
-            : (
-                await this.applicationService.createWorkspaceCustomApplication(
-                  {
-                    workspaceId,
-                    applicationId: workspaceCustomApplicationId,
-                  },
-                  queryRunner,
-                )
-              ).universalIdentifier;
+          workspaceId = workspace.id;
+          workspaceCustomApplicationId = workspace.workspaceCustomApplicationId;
 
           const isExistingUser = userData.type === 'existingUser';
           const user = isExistingUser
@@ -864,13 +826,13 @@ export class SignInUpService {
 
       await this.coreEntityCacheService.invalidate(
         'workspaceEntity',
-        workspaceId,
+        workspace.id,
       );
 
       if (isWorkEmailFound) {
         const inferredLogoFileId = await this.uploadInferredWorkspaceLogo({
           email,
-          workspaceId,
+          workspaceId: workspace.id,
           applicationUniversalIdentifier: customApplicationUniversalIdentifier,
         });
 
@@ -880,7 +842,7 @@ export class SignInUpService {
       }
 
       void this.eventLogEmitterService
-        .createContext({ workspaceId })
+        .createContext({ workspaceId: workspace.id })
         .insertWorkspaceEvent(WORKSPACE_CREATED_EVENT, {});
 
       if (this.billingService.isBillingEnabled()) {
@@ -892,14 +854,16 @@ export class SignInUpService {
         });
       }
 
-      await this.enqueueWorkspacePoolRefill();
+      await this.enqueuePreCreatedWorkspacesRefill();
 
       return { user, workspace };
     } catch (error) {
-      await this.fileStorageService.invalidateStorageStock({
-        workspaceId,
-        applicationId: workspaceCustomApplicationId,
-      });
+      if (isDefined(workspaceId)) {
+        await this.fileStorageService.invalidateStorageStock({
+          workspaceId,
+          applicationId: workspaceCustomApplicationId,
+        });
+      }
 
       const isSubdomainConflict =
         error instanceof QueryFailedError &&
@@ -915,52 +879,32 @@ export class SignInUpService {
 
       throw error;
     } finally {
-      await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-        'flatApplicationMaps',
-      ]);
+      if (isDefined(workspaceId)) {
+        await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+          'flatApplicationMaps',
+        ]);
+      }
     }
   }
 
-  private async enqueueWorkspacePoolRefill(): Promise<void> {
-    if (this.twentyConfigService.get('WORKSPACE_POOL_SIZE') === 0) {
+  private async enqueuePreCreatedWorkspacesRefill(): Promise<void> {
+    if (this.twentyConfigService.get('PRE_CREATED_WORKSPACE_COUNT') === 0) {
       return;
     }
 
     try {
       await this.workspaceQueueService.add(
-        RefillWorkspacePoolJob.name,
+        RefillPreCreatedWorkspacesJob.name,
         {},
-        { id: RefillWorkspacePoolJob.name, isSystemJob: true },
+        { id: RefillPreCreatedWorkspacesJob.name, isSystemJob: true },
       );
     } catch (error) {
       this.logger.error(
-        'Non-critical: failed to enqueue workspace pool refill',
+        'Non-critical: failed to enqueue pre-created workspaces refill',
         error,
       );
       this.exceptionHandlerService.captureExceptions([error as Error]);
     }
-  }
-
-  private async updateClaimedPooledWorkspace({
-    workspaceId,
-    subdomain,
-    displayName,
-    queryRunner,
-  }: {
-    workspaceId: string;
-    subdomain: string;
-    displayName: string;
-    queryRunner: QueryRunner;
-  }): Promise<WorkspaceEntity> {
-    await queryRunner.manager.update(WorkspaceEntity, workspaceId, {
-      subdomain,
-      displayName,
-      inviteHash: v4(),
-    });
-
-    return queryRunner.manager.findOneByOrFail(WorkspaceEntity, {
-      id: workspaceId,
-    });
   }
 
   async signUpWithoutWorkspace(

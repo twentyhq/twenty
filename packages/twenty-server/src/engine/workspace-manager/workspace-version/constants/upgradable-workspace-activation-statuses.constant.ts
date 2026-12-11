@@ -6,5 +6,5 @@ import {
 export const UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES: WorkspaceActivationStatus[] =
   [
     ...PROVISIONED_WORKSPACE_ACTIVATION_STATUSES,
-    WorkspaceActivationStatus.POOLED,
+    WorkspaceActivationStatus.PRE_CREATED,
   ];

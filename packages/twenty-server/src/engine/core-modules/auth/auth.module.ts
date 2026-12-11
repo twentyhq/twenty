@@ -57,7 +57,7 @@ import { TwoFactorAuthenticationModule } from 'src/engine/core-modules/two-facto
 import { UserSessionModule } from 'src/engine/core-modules/user-session/user-session.module';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
-import { WorkspacePoolModule } from 'src/engine/core-modules/workspace-pool/workspace-pool.module';
+import { PreCreatedWorkspaceModule } from 'src/engine/workspace-manager/pre-created-workspace/pre-created-workspace.module';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { UserModule } from 'src/engine/core-modules/user/user.module';
 import { WorkspaceInvitationModule } from 'src/engine/core-modules/workspace-invitation/workspace-invitation.module';
@@ -130,7 +130,7 @@ import { AuthService } from './services/auth.service';
     ConnectedAccountTokenEncryptionModule,
     EmailAliasManagerModule,
     UserSessionModule,
-    WorkspacePoolModule,
+    PreCreatedWorkspaceModule,
     CoreEntityCacheModule,
   ],
   controllers: [

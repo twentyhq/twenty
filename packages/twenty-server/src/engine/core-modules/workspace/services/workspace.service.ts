@@ -813,7 +813,7 @@ export class WorkspaceService {
     });
   }
 
-  async buildPooledWorkspace(): Promise<void> {
+  async buildPreCreatedWorkspace(): Promise<void> {
     const workspaceId = v4();
     const workspaceCustomApplicationId = v4();
 
@@ -839,7 +839,7 @@ export class WorkspaceService {
 
     await this.setActivationStatusAndInitializeUpgradeState({
       workspaceId,
-      activationStatus: WorkspaceActivationStatus.POOLED,
+      activationStatus: WorkspaceActivationStatus.PRE_CREATED,
     });
   }
 

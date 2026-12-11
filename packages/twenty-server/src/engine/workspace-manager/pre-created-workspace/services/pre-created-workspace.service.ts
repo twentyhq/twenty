@@ -1,34 +1,98 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
+import { isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { DataSource, type QueryRunner } from 'typeorm';
+import { v4 } from 'uuid';
 
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
 import { type UpgradeMigrationStatus } from 'src/engine/core-modules/upgrade/upgrade-migration.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
-type ClaimedPooledWorkspace = Pick<
+type ClaimedPreCreatedWorkspace = Pick<
   WorkspaceEntity,
   'id' | 'workspaceCustomApplicationId'
 >;
 
+type CreatedOrClaimedWorkspace = {
+  workspace: WorkspaceEntity;
+  customApplicationUniversalIdentifier: string;
+};
+
 @Injectable()
-export class WorkspacePoolService {
+export class PreCreatedWorkspaceService {
   constructor(
     @InjectDataSource()
     private readonly coreDataSource: DataSource,
+    private readonly applicationService: ApplicationService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly upgradeMigrationService: UpgradeMigrationService,
     private readonly upgradeSequenceReaderService: UpgradeSequenceReaderService,
   ) {}
 
-  async claimPooledWorkspace(
+  async createOrClaimPreCreatedWorkspace({
+    subdomain,
+    displayName,
+    queryRunner,
+  }: {
+    subdomain: string;
+    displayName: string;
+    queryRunner: QueryRunner;
+  }): Promise<CreatedOrClaimedWorkspace> {
+    const claimedWorkspace = await this.claimPreCreatedWorkspace(queryRunner);
+
+    if (isDefined(claimedWorkspace)) {
+      await queryRunner.manager.update(WorkspaceEntity, claimedWorkspace.id, {
+        subdomain,
+        displayName,
+        inviteHash: v4(),
+      });
+
+      return {
+        workspace: await queryRunner.manager.findOneByOrFail(WorkspaceEntity, {
+          id: claimedWorkspace.id,
+        }),
+        customApplicationUniversalIdentifier:
+          claimedWorkspace.workspaceCustomApplicationId,
+      };
+    }
+
+    const workspaceId = v4();
+    const workspaceCustomApplicationId = v4();
+
+    const workspace = await queryRunner.manager.save(
+      WorkspaceEntity,
+      queryRunner.manager.create(WorkspaceEntity, {
+        id: workspaceId,
+        subdomain,
+        workspaceCustomApplicationId,
+        displayName,
+        inviteHash: v4(),
+        activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
+      }),
+    );
+
+    const customApplication =
+      await this.applicationService.createWorkspaceCustomApplication(
+        { workspaceId, applicationId: workspaceCustomApplicationId },
+        queryRunner,
+      );
+
+    return {
+      workspace,
+      customApplicationUniversalIdentifier:
+        customApplication.universalIdentifier,
+    };
+  }
+
+  private async claimPreCreatedWorkspace(
     queryRunner: QueryRunner,
-  ): Promise<ClaimedPooledWorkspace | undefined> {
-    if (this.twentyConfigService.get('WORKSPACE_POOL_SIZE') === 0) {
+  ): Promise<ClaimedPreCreatedWorkspace | undefined> {
+    if (this.twentyConfigService.get('PRE_CREATED_WORKSPACE_COUNT') === 0) {
       return undefined;
     }
 
@@ -40,7 +104,7 @@ export class WorkspacePoolService {
         lastAttemptedInstanceCommand,
       );
 
-    const [claimedWorkspaces]: [ClaimedPooledWorkspace[], number] =
+    const [claimedWorkspaces]: [ClaimedPreCreatedWorkspace[], number] =
       await queryRunner.query(
         `UPDATE "core"."workspace"
          SET "activationStatus" = $1, "createdAt" = now()
@@ -64,7 +128,7 @@ export class WorkspacePoolService {
          RETURNING "id", "workspaceCustomApplicationId"`,
         [
           WorkspaceActivationStatus.PENDING_CREATION,
-          WorkspaceActivationStatus.POOLED,
+          WorkspaceActivationStatus.PRE_CREATED,
           name,
           status,
         ],
@@ -73,7 +137,7 @@ export class WorkspacePoolService {
     return claimedWorkspaces[0];
   }
 
-  async findFailedUpgradePooledWorkspaceIds(): Promise<string[]> {
+  async findFailedUpgradePreCreatedWorkspaceIds(): Promise<string[]> {
     const failedWorkspaces: { id: string }[] = await this.coreDataSource.query(
       `SELECT "workspace"."id"
        FROM "core"."workspace" "workspace"
@@ -87,7 +151,7 @@ export class WorkspacePoolService {
        WHERE "workspace"."activationStatus" = $1
          AND "upgradeCursor"."status" = $2`,
       [
-        WorkspaceActivationStatus.POOLED,
+        WorkspaceActivationStatus.PRE_CREATED,
         'failed' satisfies UpgradeMigrationStatus,
       ],
     );

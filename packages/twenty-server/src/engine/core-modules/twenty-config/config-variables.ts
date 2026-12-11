@@ -2418,12 +2418,12 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.ADVANCED_SETTINGS,
     description:
-      'Number of workspaces built ahead of time and handed to new sign-ups, so they skip the workspace creation wait. 0 disables the pool.',
+      'Number of workspaces built ahead of time and handed to new sign-ups, so they skip the workspace creation wait. 0 disables pre-creation.',
     type: ConfigVariableType.NUMBER,
   })
   @CastToPositiveNumber()
   @IsOptional()
-  WORKSPACE_POOL_SIZE = 0;
+  PRE_CREATED_WORKSPACE_COUNT = 0;
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.ADVANCED_SETTINGS,

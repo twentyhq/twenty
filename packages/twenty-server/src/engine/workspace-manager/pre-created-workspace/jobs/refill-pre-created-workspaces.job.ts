@@ -8,14 +8,14 @@ import { Process } from 'src/engine/core-modules/message-queue/decorators/proces
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
-import { WorkspacePoolService } from 'src/engine/core-modules/workspace-pool/services/workspace-pool.service';
+import { PreCreatedWorkspaceService } from 'src/engine/workspace-manager/pre-created-workspace/services/pre-created-workspace.service';
 import { WorkspaceService } from 'src/engine/core-modules/workspace/services/workspace.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 @Processor(MessageQueue.workspaceQueue)
-export class RefillWorkspacePoolJob {
+export class RefillPreCreatedWorkspacesJob {
   constructor(
-    private readonly workspacePoolService: WorkspacePoolService,
+    private readonly preCreatedWorkspaceService: PreCreatedWorkspaceService,
     private readonly workspaceService: WorkspaceService,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -23,25 +23,31 @@ export class RefillWorkspacePoolJob {
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
 
-  @Process(RefillWorkspacePoolJob.name)
+  @Process(RefillPreCreatedWorkspacesJob.name)
   async handle(): Promise<void> {
     await this.postgresAdvisoryLockService.tryWithLock(
-      RefillWorkspacePoolJob.name,
+      RefillPreCreatedWorkspacesJob.name,
       async () => {
         const failedUpgradeWorkspaceIds =
-          await this.workspacePoolService.findFailedUpgradePooledWorkspaceIds();
+          await this.preCreatedWorkspaceService.findFailedUpgradePreCreatedWorkspaceIds();
 
         for (const workspaceId of failedUpgradeWorkspaceIds) {
           await this.workspaceService.deleteWorkspace(workspaceId);
         }
 
-        const poolSize = this.twentyConfigService.get('WORKSPACE_POOL_SIZE');
-        const pooledWorkspaceCount = await this.workspaceRepository.count({
-          where: { activationStatus: WorkspaceActivationStatus.POOLED },
+        const targetCount = this.twentyConfigService.get(
+          'PRE_CREATED_WORKSPACE_COUNT',
+        );
+        const preCreatedWorkspaceCount = await this.workspaceRepository.count({
+          where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
         });
 
-        for (let count = pooledWorkspaceCount; count < poolSize; count++) {
-          await this.workspaceService.buildPooledWorkspace();
+        for (
+          let count = preCreatedWorkspaceCount;
+          count < targetCount;
+          count++
+        ) {
+          await this.workspaceService.buildPreCreatedWorkspace();
         }
       },
     );

@@ -83,7 +83,7 @@ export class WorkspaceDomainsService {
     }
 
     const workspaces = await this.workspaceRepository.find({
-      where: { activationStatus: Not(WorkspaceActivationStatus.POOLED) },
+      where: { activationStatus: Not(WorkspaceActivationStatus.PRE_CREATED) },
       order: {
         createdAt: 'DESC',
       },
