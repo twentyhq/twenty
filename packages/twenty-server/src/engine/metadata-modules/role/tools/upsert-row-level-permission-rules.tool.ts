@@ -15,10 +15,8 @@ import {
   type RowLevelPermissionRulePredicateInput,
 } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/inputs/upsert-row-level-permission-rules.input';
 import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
-import {
-  fieldReferenceSchema,
-  objectReferenceSchema,
-} from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
 import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const predicateValueSchema = z

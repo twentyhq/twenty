@@ -1,7 +1,7 @@
 import { ViewSortDirection } from 'twenty-shared/types';
 import { z } from 'zod';
 
-import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
 
 export const createViewSortInputSchema = z.object({
   viewId: z.string().uuid().describe('ID of the view to add the sort to'),

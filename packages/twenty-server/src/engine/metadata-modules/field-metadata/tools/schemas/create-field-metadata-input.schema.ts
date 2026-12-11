@@ -1,7 +1,7 @@
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { z } from 'zod';
 
-import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
 import { RELATION_TYPE_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/relation-type-description.constant';
 import {
   fieldMetadataDefaultValueInputSchema,

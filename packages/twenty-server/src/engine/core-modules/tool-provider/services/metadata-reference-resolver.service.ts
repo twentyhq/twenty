@@ -16,10 +16,6 @@ type MetadataReference = {
 
 type FieldReference = MetadataReference & { objectMetadataId: string };
 
-export type MetadataReferenceResolver = Awaited<
-  ReturnType<MetadataReferenceResolverService['load']>
->;
-
 @Injectable()
 export class MetadataReferenceResolverService {
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}

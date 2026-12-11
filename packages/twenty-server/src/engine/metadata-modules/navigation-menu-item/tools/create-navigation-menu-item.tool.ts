@@ -15,11 +15,9 @@ import { NAVIGATION_MENU_ITEM_WRITE_ACCESS_POLICY } from 'src/engine/metadata-mo
 import { type CreateNavigationMenuItemInput } from 'src/engine/metadata-modules/navigation-menu-item/dtos/create-navigation-menu-item.input';
 import { NavigationMenuItemService } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.service';
 import { navigationMenuItemScopeSchema } from 'src/engine/metadata-modules/navigation-menu-item/tools/schemas/navigation-menu-item-scope.schema';
-import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/metadata-reference-schema.util';
-import {
-  type MetadataReferenceResolver,
-  MetadataReferenceResolverService,
-} from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
+import { type MetadataReferenceResolver } from 'src/engine/core-modules/tool-provider/types/metadata-reference-resolver.type';
 
 const commonOptionalFields = {
   icon: z

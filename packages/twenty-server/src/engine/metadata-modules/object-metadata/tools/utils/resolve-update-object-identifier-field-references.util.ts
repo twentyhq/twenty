@@ -1,7 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 import { type z } from 'zod';
 
-import { type MetadataReferenceResolver } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
+import { type MetadataReferenceResolver } from 'src/engine/core-modules/tool-provider/types/metadata-reference-resolver.type';
 import { type updateObjectMetadataInputSchema } from 'src/engine/metadata-modules/object-metadata/tools/schemas/update-object-metadata-input.schema';
 
 type UpdateObjectMetadataToolInput = z.infer<

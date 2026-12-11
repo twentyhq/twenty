@@ -1,6 +1,6 @@
 /* @license Enterprise */
 
-import { type MetadataReferenceResolver } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
+import { type MetadataReferenceResolver } from 'src/engine/core-modules/tool-provider/types/metadata-reference-resolver.type';
 
 type RelatedRecordPathHopsInput = {
   objectName?: string;
