@@ -1,53 +1,35 @@
-import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString, isString } from '@sniptt/guards';
+import { isPlainObject } from 'twenty-shared/utils';
 
-type EmailsValue = {
-  primaryEmail?: string | null;
-  additionalEmails?: string[] | string | null;
+const transformAdditionalEmails = (additionalEmails: unknown) => {
+  if (!additionalEmails) {
+    return additionalEmails;
+  }
+
+  try {
+    const emails: unknown = isString(additionalEmails)
+      ? JSON.parse(additionalEmails)
+      : additionalEmails;
+
+    return isNonEmptyArray(emails)
+      ? JSON.stringify(
+          emails.filter(isString).map((email) => email.toLowerCase()),
+        )
+      : null;
+  } catch {
+    return additionalEmails;
+  }
 };
 
-type TransformedEmailsValue = {
-  primaryEmail: string | null;
-  additionalEmails: string[] | string | null | undefined;
-};
-
-export function transformEmailsValue(
-  value: EmailsValue,
-): TransformedEmailsValue;
-export function transformEmailsValue(value: null): null;
-export function transformEmailsValue(value: undefined): undefined;
-export function transformEmailsValue(
-  value: EmailsValue | null | undefined,
-): TransformedEmailsValue | null | undefined;
-export function transformEmailsValue(
-  value: EmailsValue | null | undefined,
-): TransformedEmailsValue | null | undefined {
-  if (value === null || value === undefined) {
+export const transformEmailsValue = (value: unknown) => {
+  if (!isPlainObject(value)) {
     return value;
   }
 
-  let additionalEmails = value?.additionalEmails;
-  const primaryEmail = isNonEmptyString(value?.primaryEmail)
-    ? value.primaryEmail.toLowerCase()
-    : null;
-
-  if (additionalEmails) {
-    try {
-      const emailArray = (
-        isNonEmptyString(additionalEmails)
-          ? JSON.parse(additionalEmails)
-          : additionalEmails
-      ) as string[];
-
-      additionalEmails = isNonEmptyArray(emailArray)
-        ? JSON.stringify(emailArray.map((email) => email.toLowerCase()))
-        : null;
-    } catch {
-      /* empty */
-    }
-  }
-
   return {
-    primaryEmail,
-    additionalEmails,
+    primaryEmail: isNonEmptyString(value.primaryEmail)
+      ? value.primaryEmail.toLowerCase()
+      : null,
+    additionalEmails: transformAdditionalEmails(value.additionalEmails),
   };
-}
+};
