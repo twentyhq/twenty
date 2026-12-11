@@ -12,8 +12,9 @@ import { UpdateSkillsToNameReferencesCommand } from 'src/database/commands/upgra
 import { RepointDomainsCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796914068000-repoint-domains-command-menu-item.command';
 import { SortInboxThreadViewsByLastActivityCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797007564608-sort-inbox-thread-views-by-last-activity.command';
 import { UpdateWorkflowBuildingSkillBuildWithStatedDefaultsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797017975953-update-workflow-building-skill-build-with-stated-defaults.command';
-import { RenameAddBlockCommandMenuItemToInsertCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797022996477-rename-add-block-command-menu-item-to-insert.command';
-import { AddCampaignEmailHeaderCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797025140297-add-campaign-email-header-command-menu-items.command';
+import { CopyRemainingPageLayoutWidgetRulesToConditionalAvailabilityCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797027348504-copy-remaining-page-layout-widget-rules-to-conditional-availability.command';
+import { RenameAddBlockCommandMenuItemToInsertCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797028618575-rename-add-block-command-menu-item-to-insert.command';
+import { AddCampaignEmailHeaderCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797028618576-add-campaign-email-header-command-menu-items.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -39,6 +40,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     RepointDomainsCommandMenuItemCommand,
     SortInboxThreadViewsByLastActivityCommand,
     UpdateWorkflowBuildingSkillBuildWithStatedDefaultsCommand,
+    CopyRemainingPageLayoutWidgetRulesToConditionalAvailabilityCommand,
     RenameAddBlockCommandMenuItemToInsertCommand,
     AddCampaignEmailHeaderCommandMenuItemsCommand,
   ],
