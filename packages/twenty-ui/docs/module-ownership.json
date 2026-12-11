@@ -86,6 +86,7 @@
     "SearchInput",
     "Section",
     "SegmentedControl",
+    "SelectInput",
     "SettingsRow",
     "StackIcon",
     "TabButton",

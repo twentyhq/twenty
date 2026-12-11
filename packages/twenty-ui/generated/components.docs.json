@@ -16788,6 +16788,125 @@
     ]
   },
   {
+    "name": "SelectInput",
+    "entryPoint": "twenty-ui/components/input",
+    "slug": "components/input/select-input",
+    "props": [
+      {
+        "name": "className",
+        "type": "string | ((state: SelectTriggerState) => string | undefined)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Class applied to the trigger."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "required": false,
+        "defaultValue": null,
+        "description": "Initial value when the select owns its state."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Help text shown under the select. Hidden while an error is shown."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": null,
+        "description": "Disables the select and dims the label."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Error message shown under the select. When set, the field is marked invalid."
+      },
+      {
+        "name": "label",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Label shown above the select and linked to it."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Field name submitted with a form."
+      },
+      {
+        "name": "nativeButton",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "true",
+        "description": "Whether the component renders a native `<button>` element when replacing it\nvia the `render` prop.\nSet to `false` if the rendered element is not a button (for example, `<div>`)."
+      },
+      {
+        "name": "onValueChange",
+        "type": "((value: TValue) => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called with the value of the chosen option."
+      },
+      {
+        "name": "options",
+        "type": "readonly SelectInputOption<TValue>[]",
+        "required": true,
+        "defaultValue": null,
+        "description": "Choices shown in the popup. Each has a value, a label and an optional disabled flag."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Hint shown when nothing is selected."
+      },
+      {
+        "name": "ref",
+        "type": "Ref<HTMLButtonElement>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Ref to the trigger button."
+      },
+      {
+        "name": "render",
+        "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, SelectTriggerState>",
+        "required": false,
+        "defaultValue": null,
+        "description": "Allows you to replace the component's HTML element\nwith a different tag, or compose it with another component.\n\nAccepts a `ReactElement` or a function that returns the element to render."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "required": false,
+        "defaultValue": null,
+        "description": "Visual size of the select."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties | ((state: SelectTriggerState) => CSSProperties | undefined)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Style applied to the element, or a function that\nreturns a style object based on the component's state."
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "required": false,
+        "defaultValue": null,
+        "description": "Selected value. Pass null when nothing is selected."
+      }
+    ]
+  },
+  {
     "name": "AnimatedIconCrossfade",
     "entryPoint": "twenty-ui/components/layout",
     "slug": "components/layout/animated-icon-crossfade",
