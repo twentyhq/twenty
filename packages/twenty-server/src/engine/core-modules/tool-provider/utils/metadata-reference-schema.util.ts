@@ -28,15 +28,13 @@ type ReferenceOptions<TPrefix extends string, TNullable extends Nullability> = {
   nullable?: TNullable;
 };
 
-const buildReferenceShape = (
-  kind: 'Object' | 'Field',
-  {
-    prefix = '',
-    description,
-    idDescriptionSuffix,
-    nullable = 'none',
-  }: ReferenceOptions<string, Nullability>,
-) => {
+const buildReferenceShape = ({
+  kind,
+  prefix = '',
+  description,
+  idDescriptionSuffix,
+  nullable = 'none',
+}: ReferenceOptions<string, Nullability> & { kind: 'Object' | 'Field' }) => {
   const toKey = (suffix: string) =>
     prefix === ''
       ? `${suffix.charAt(0).toLowerCase()}${suffix.slice(1)}`
@@ -62,8 +60,7 @@ const buildReferenceShape = (
   };
 };
 
-// An object taken by name, its id accepted instead: no prefix gives
-// objectName / objectMetadataId, "target" gives targetObjectName / targetObjectMetadataId
+// prefix "target" gives targetObjectName / targetObjectMetadataId
 export const objectReferenceSchema = <
   const TPrefix extends string = '',
   const TNullable extends Nullability = 'none',
@@ -72,8 +69,9 @@ export const objectReferenceSchema = <
   description,
   ...options
 }: ReferenceOptions<TPrefix, TNullable> & { example: string }) =>
-  buildReferenceShape('Object', {
+  buildReferenceShape({
     ...options,
+    kind: 'Object',
     description: `${description}, singular or plural (e.g. "${example}")`,
   }) as ReferenceShape<
     Key<TPrefix, 'ObjectName'>,
@@ -81,15 +79,13 @@ export const objectReferenceSchema = <
     TNullable
   >;
 
-// A field taken by name, its id accepted instead: no prefix gives
-// fieldName / fieldMetadataId, "error" gives errorFieldName / errorFieldMetadataId
 export const fieldReferenceSchema = <
   const TPrefix extends string = '',
   const TNullable extends Nullability = 'none',
 >(
   options: ReferenceOptions<TPrefix, TNullable>,
 ) =>
-  buildReferenceShape('Field', options) as ReferenceShape<
+  buildReferenceShape({ ...options, kind: 'Field' }) as ReferenceShape<
     Key<TPrefix, 'FieldName'>,
     Key<TPrefix, 'FieldMetadataId'>,
     TNullable
