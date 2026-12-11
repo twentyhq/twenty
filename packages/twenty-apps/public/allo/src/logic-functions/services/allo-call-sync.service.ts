@@ -58,10 +58,14 @@ export class AlloCallSyncService {
       return { outcome, createdParticipantCount: 0 };
     }
 
-    const [personIds, workspaceMemberId] = await Promise.all([
-      this.personMatchingService.findPersonIdsByPhoneOrThrow(
-        getAlloCallExternalParty(call).number,
-      ),
+    const externalParty = getAlloCallExternalParty(call);
+    const [personId, workspaceMemberId] = await Promise.all([
+      this.personMatchingService.findOrCreatePersonIdOrThrow({
+        phoneNumber: externalParty.number,
+        name: externalParty.name,
+        // Like WhatsApp's default, only people the rep reached out to become contacts
+        canCreatePerson: call.type === 'OUTBOUND',
+      }),
       this.personMatchingService.findWorkspaceMemberIdByEmailOrThrow(
         call.userEmail,
       ),
@@ -73,7 +77,7 @@ export class AlloCallSyncService {
         buildAlloCallParticipants({
           call,
           callId,
-          personId: personIds[0] ?? null,
+          personId,
           workspaceMemberId,
         }),
       ),

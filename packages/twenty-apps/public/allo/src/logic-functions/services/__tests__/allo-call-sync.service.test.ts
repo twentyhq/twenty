@@ -1,8 +1,10 @@
+import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
+import { type JsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 
 const mocks = vi.hoisted(() => ({
   query: vi.fn(),
@@ -32,7 +34,20 @@ const CALL: AlloCallCompletedEvent = {
   userEmail: 'John@Acme.com',
 };
 
+// Without a name nobody is created, which leaves only the phone match to test
+const UNNAMED_CALL: AlloCallCompletedEvent = { ...CALL, toName: null };
+
+const INBOUND_CALL: AlloCallCompletedEvent = {
+  ...CALL,
+  type: 'INBOUND',
+  fromNumber: '+33 6 12 34 56 78',
+  fromName: 'Marie Dupont',
+  toNumber: '+33112345678',
+  toName: 'Acme',
+};
+
 const CALL_ID = computeAlloRecordId('call:cll_1');
+const CREATED_PERSON_ID = computeAlloRecordId('person:33612345678');
 const FROM_PARTICIPANT_ID = computeAlloRecordId('call-participant:cll_1:FROM');
 const TO_PARTICIPANT_ID = computeAlloRecordId('call-participant:cll_1:TO');
 
@@ -75,7 +90,7 @@ const twenty = { fake: createFakeTwenty() };
 
 const resetFakeTwenty = ({
   people = [MARIE],
-}: { people?: ReturnType<typeof buildPerson>[] } = {}) => {
+}: { people?: Array<JsonRecord & { id: string }> } = {}) => {
   twenty.fake = createFakeTwenty();
   twenty.fake.seed({ collection: 'people', records: people });
   twenty.fake.seed({
@@ -271,7 +286,7 @@ describe('AlloCallSyncService', () => {
   ])('should match a person by $name', async ({ person, isMatched }) => {
     resetFakeTwenty({ people: [person] });
 
-    await syncCall();
+    await syncCall(UNNAMED_CALL);
 
     expect(
       twenty.fake.list('callParticipants').map(({ personId }) => personId),
@@ -295,7 +310,7 @@ describe('AlloCallSyncService', () => {
       people: [...buildOtherCountryPeople(400), MARIE],
     });
 
-    await syncCall();
+    await syncCall(UNNAMED_CALL);
 
     expect(
       twenty.fake.list('callParticipants').map(({ personId }) => personId),
@@ -362,5 +377,226 @@ describe('AlloCallSyncService', () => {
     expect(twenty.fake.list('callParticipants')).toContainEqual(
       expect.objectContaining({ role: 'FROM', workspaceMemberId: null }),
     );
+  });
+
+  describe('when no person has the number', () => {
+    const NAMESAKE = {
+      id: 'person-namesake',
+      name: { firstName: 'Marie', lastName: 'Dupont' },
+      phones: { primaryPhoneNumber: '' },
+    };
+
+    const getExternalPersonId = () =>
+      twenty.fake
+        .list('callParticipants')
+        .find(({ workspaceMemberId }) => !isDefined(workspaceMemberId))
+        ?.personId;
+
+    it('should create a person named after the callee of an outbound call', async () => {
+      resetFakeTwenty({ people: [] });
+
+      await syncCall();
+
+      expect(twenty.fake.list('people')).toEqual([
+        {
+          id: CREATED_PERSON_ID,
+          name: { firstName: 'Marie', lastName: 'Dupont' },
+          phones: { primaryPhoneNumber: '+33612345678' },
+        },
+      ]);
+      expect(getExternalPersonId()).toBe(CREATED_PERSON_ID);
+    });
+
+    it('should not create a person for an inbound call', async () => {
+      resetFakeTwenty({ people: [] });
+
+      await syncCall(INBOUND_CALL);
+
+      expect(twenty.fake.list('people')).toEqual([]);
+      expect(getExternalPersonId()).toBeNull();
+    });
+
+    it('should not create a person from a name without letters', async () => {
+      resetFakeTwenty({ people: [] });
+
+      await syncCall({ ...CALL, toName: '+33 6 12 34 56 78' });
+
+      expect(twenty.fake.list('people')).toEqual([]);
+    });
+
+    it.each([
+      { name: 'an outbound call', call: CALL },
+      { name: 'an inbound call', call: INBOUND_CALL },
+    ])(
+      'should give the number to the only namesake without a phone on $name',
+      async ({ call }) => {
+        resetFakeTwenty({
+          people: [
+            {
+              ...NAMESAKE,
+              name: { firstName: 'marie', lastName: 'DUPONT' },
+            },
+          ],
+        });
+
+        await syncCall(call);
+
+        expect(twenty.fake.list('people')).toEqual([
+          {
+            ...NAMESAKE,
+            name: { firstName: 'marie', lastName: 'DUPONT' },
+            phones: { primaryPhoneNumber: '+33612345678' },
+          },
+        ]);
+        expect(getExternalPersonId()).toBe('person-namesake');
+      },
+    );
+
+    it('should not match by name when two people share it', async () => {
+      resetFakeTwenty({
+        people: [NAMESAKE, { ...NAMESAKE, id: 'person-namesake-2' }],
+      });
+
+      await syncCall();
+
+      expect(getExternalPersonId()).toBe(CREATED_PERSON_ID);
+      expect(
+        twenty.fake
+          .list('people')
+          .map(({ phones }) => phones)
+          .slice(0, 2),
+      ).toEqual([NAMESAKE.phones, NAMESAKE.phones]);
+    });
+
+    it('should not match a namesake who already has another number', async () => {
+      resetFakeTwenty({
+        people: [
+          {
+            ...NAMESAKE,
+            phones: {
+              primaryPhoneCallingCode: '+44',
+              primaryPhoneNumber: '7700900000',
+            },
+          },
+        ],
+      });
+
+      await syncCall(INBOUND_CALL);
+
+      expect(getExternalPersonId()).toBeNull();
+    });
+
+    it('should not match a single first name to a namesake', async () => {
+      resetFakeTwenty({
+        people: [{ ...NAMESAKE, name: { firstName: 'Marie', lastName: '' } }],
+      });
+
+      await syncCall({ ...INBOUND_CALL, fromName: 'Marie' });
+
+      expect(getExternalPersonId()).toBeNull();
+    });
+
+    it.each(['M_rie Dupont', 'Marie Dup%'])(
+      'should not treat %s as a pattern',
+      async (fromName) => {
+        resetFakeTwenty({ people: [NAMESAKE] });
+
+        await syncCall({ ...INBOUND_CALL, fromName });
+
+        expect(getExternalPersonId()).toBeNull();
+      },
+    );
+
+    it('should pick the namesake without a phone over one with another number', async () => {
+      resetFakeTwenty({
+        people: [
+          {
+            ...NAMESAKE,
+            id: 'person-namesake-with-phone',
+            phones: {
+              primaryPhoneCallingCode: '+44',
+              primaryPhoneNumber: '7700900000',
+            },
+          },
+          NAMESAKE,
+        ],
+      });
+
+      await syncCall(INBOUND_CALL);
+
+      expect(getExternalPersonId()).toBe('person-namesake');
+    });
+
+    it('should link the person another delivery created at the same moment', async () => {
+      resetFakeTwenty({ people: [] });
+      twenty.fake.runBeforeNextMutation({
+        mutationName: 'createPerson',
+        run: () =>
+          twenty.fake.seed({
+            collection: 'people',
+            records: [{ ...MARIE, id: CREATED_PERSON_ID }],
+          }),
+      });
+
+      await syncCall();
+
+      expect(getExternalPersonId()).toBe(CREATED_PERSON_ID);
+      expect(twenty.fake.list('people')).toHaveLength(1);
+    });
+
+    it('should create the person again under a new id after it was deleted', async () => {
+      resetFakeTwenty({
+        people: [
+          {
+            id: CREATED_PERSON_ID,
+            deletedAt: '2026-12-10T09:00:00.000Z',
+          },
+        ],
+      });
+
+      await syncCall();
+
+      const externalPersonId = getExternalPersonId();
+
+      expect(externalPersonId).not.toBe(CREATED_PERSON_ID);
+      expect(twenty.fake.list('people')).toContainEqual({
+        id: externalPersonId,
+        name: { firstName: 'Marie', lastName: 'Dupont' },
+        phones: { primaryPhoneNumber: '+33612345678' },
+      });
+    });
+
+    it('should still save the call when Twenty refuses the new person', async () => {
+      resetFakeTwenty({ people: [] });
+      twenty.fake.runBeforeNextMutation({
+        mutationName: 'createPerson',
+        run: () => {
+          throw new Error('Provided phone number is invalid');
+        },
+      });
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      await expect(syncCall()).resolves.toEqual({
+        outcome: 'CREATED',
+        createdParticipantCount: 2,
+      });
+      expect(getExternalPersonId()).toBeNull();
+    });
+
+    it('should still save the call when Twenty refuses the number on the namesake', async () => {
+      resetFakeTwenty({ people: [NAMESAKE] });
+      twenty.fake.runBeforeNextMutation({
+        mutationName: 'updatePeople',
+        run: () => {
+          throw new Error('Provided phone number is invalid');
+        },
+      });
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+      await syncCall(INBOUND_CALL);
+
+      expect(getExternalPersonId()).toBeNull();
+      expect(twenty.fake.list('people')).toEqual([NAMESAKE]);
+    });
   });
 });

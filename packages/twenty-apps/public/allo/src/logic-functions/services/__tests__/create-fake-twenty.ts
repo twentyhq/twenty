@@ -1,3 +1,5 @@
+import { randomUUID } from 'crypto';
+
 import { isArray, isNonEmptyString, isNumber, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -12,6 +14,8 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCall: 'calls',
   updateCall: 'calls',
   createCallParticipants: 'callParticipants',
+  createPerson: 'people',
+  updatePeople: 'people',
 };
 
 const isFakeRecord = (value: unknown): value is FakeRecord =>
@@ -59,6 +63,11 @@ const matchesCondition = ({
   isJsonRecord(condition) &&
   Object.entries(condition).every(([key, operand]) => {
     switch (key) {
+      case 'and':
+        return (
+          isArray(operand) &&
+          operand.every((part) => matchesCondition({ value, condition: part }))
+        );
       case 'or':
         return (
           isArray(operand) &&
@@ -183,59 +192,79 @@ export const createFakeTwenty = () => {
   }: {
     mutationName: string;
     parameters: JsonRecord;
-  }) => {
+  }): FakeRecord | FakeRecord[] => {
     const collection = getCollection(
       COLLECTION_BY_MUTATION[mutationName] ?? mutationName,
     );
 
-    if (mutationName.startsWith('update') && isString(parameters.id)) {
-      const existingRecord = collection.get(parameters.id);
+    if (mutationName.startsWith('update')) {
+      const { data } = parameters;
+      const existingRecords = isString(parameters.id)
+        ? [collection.get(parameters.id)]
+        : [...collection.values()].filter((record) =>
+            matchesFilter({ record, filter: parameters.filter }),
+          );
 
-      if (!isDefined(existingRecord) || !isJsonRecord(parameters.data)) {
+      if (!isJsonRecord(data) || !existingRecords.every(isDefined)) {
         throw new Error(`Cannot ${mutationName} record ${parameters.id}`);
       }
 
-      collection.set(parameters.id, {
-        ...existingRecord,
-        ...parameters.data,
-      });
+      const updatedRecords = existingRecords.map((record) => ({
+        ...record,
+        ...data,
+      }));
 
-      return;
+      updatedRecords.forEach((record) => collection.set(record.id, record));
+
+      return isString(parameters.id) ? updatedRecords[0] : updatedRecords;
     }
 
     const candidates = isArray(parameters.data)
       ? parameters.data
       : [parameters.data];
-    const records = candidates.filter(isFakeRecord);
+    const records = candidates
+      .filter(isJsonRecord)
+      .map((record) =>
+        isFakeRecord(record) ? record : { ...record, id: randomUUID() },
+      );
 
     if (records.length !== candidates.length) {
-      throw new Error(`Cannot ${mutationName} a record without an id`);
+      throw new Error(`Cannot ${mutationName} ${JSON.stringify(candidates)}`);
     }
 
     if (records.some((record) => collection.has(record.id))) {
-      throw new Error('duplicate key value violates unique constraint');
+      throw new Error(
+        `duplicate key value violates unique constraint "${mutationName.replace(/^create/, '').toLowerCase()}_pkey"`,
+      );
     }
 
     records.forEach((record) => collection.set(record.id, record));
+
+    return isArray(parameters.data) ? records : records[0];
   };
 
   const mutation = async (request: JsonRecord) => {
     failIfBrokenOrThrow();
-    Object.entries(request).forEach(([mutationName, selection]) => {
-      const run = beforeMutation.get(mutationName);
 
-      beforeMutation.delete(mutationName);
-      run?.();
-      writeRecordsOrThrow({
-        mutationName,
-        parameters:
-          isJsonRecord(selection) && isJsonRecord(selection.__args)
-            ? selection.__args
-            : {},
-      });
-    });
+    return Object.fromEntries(
+      Object.entries(request).map(([mutationName, selection]) => {
+        const run = beforeMutation.get(mutationName);
 
-    return {};
+        beforeMutation.delete(mutationName);
+        run?.();
+
+        return [
+          mutationName,
+          writeRecordsOrThrow({
+            mutationName,
+            parameters:
+              isJsonRecord(selection) && isJsonRecord(selection.__args)
+                ? selection.__args
+                : {},
+          }),
+        ];
+      }),
+    );
   };
 
   return {

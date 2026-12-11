@@ -1,13 +1,24 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
+import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 const CALLING_CODE_MAX_DIGITS = 3;
 const PEOPLE_PER_PAGE = 200;
 // The route answers inside Allo's 20 s, and each page is an unindexed scan
 const PEOPLE_PAGES_MAX = 2;
+
+const PERSON_WITHOUT_PHONE_FILTER = {
+  or: [
+    { phones: { primaryPhoneNumber: { is: 'NULL' as const } } },
+    { phones: { primaryPhoneNumber: { eq: '' } } },
+  ],
+};
+
+type PersonName = { firstName: string; lastName: string };
 
 type PersonPhones = {
   id: string;
@@ -39,23 +50,205 @@ const hasPhone = ({
       getPhoneDigits(callingCode) + getPhoneDigits(number) === digits,
   );
 
+const escapeLikePattern = (value: string): string =>
+  value.replace(/[\\%_]/g, '\\$&');
+
+// Allo shows the number of callers without a name, which is not a name to save
+const splitCallerName = (name: string | null): PersonName | undefined => {
+  if (!isNonEmptyString(name) || !/\p{L}/u.test(name)) {
+    return undefined;
+  }
+
+  const [firstName = '', ...lastNameParts] = name.trim().split(/\s+/);
+
+  return { firstName, lastName: lastNameParts.join(' ') };
+};
+
+const isPersonIdTakenError = (error: unknown): boolean =>
+  toErrorMessage(error).includes('person_pkey');
+
 export class AlloPersonMatchingService {
   private readonly coreApiClient = new CoreApiClient();
 
-  async findPersonIdsByPhoneOrThrow(
-    phoneNumber: string | null,
-  ): Promise<string[]> {
+  async findOrCreatePersonIdOrThrow({
+    phoneNumber,
+    name,
+    canCreatePerson,
+  }: {
+    phoneNumber: string | null;
+    name: string | null;
+    canCreatePerson: boolean;
+  }): Promise<string | null> {
     const digits = getPhoneDigits(phoneNumber);
 
     if (!isNonEmptyString(digits)) {
-      return [];
+      return null;
     }
 
+    const [personId] = await this.findPersonIdsByPhoneOrThrow(digits);
+    const personName = splitCallerName(name);
+
+    if (isDefined(personId) || !isDefined(personName)) {
+      return personId ?? null;
+    }
+
+    const namesakePersonId = await this.findNamesakeWithoutPhoneOrThrow({
+      digits,
+      personName,
+    });
+
+    if (isDefined(namesakePersonId) || !canCreatePerson) {
+      return namesakePersonId;
+    }
+
+    return this.createPersonOrWarn({ digits, personName });
+  }
+
+  private findPersonIdsByPhoneOrThrow(digits: string): Promise<string[]> {
     return this.findPersonIdsOnPageOrThrow({
       digits,
       after: undefined,
       pageNumber: 1,
     });
+  }
+
+  // Only a single namesake is safe to give the number to
+  private async findNamesakeWithoutPhoneOrThrow({
+    digits,
+    personName: { firstName, lastName },
+  }: {
+    digits: string;
+    personName: PersonName;
+  }): Promise<string | null> {
+    if (!isNonEmptyString(lastName)) {
+      return null;
+    }
+
+    const { people } = await this.coreApiClient.query({
+      people: {
+        __args: {
+          filter: {
+            and: [
+              {
+                name: {
+                  firstName: { ilike: escapeLikePattern(firstName) },
+                  lastName: { ilike: escapeLikePattern(lastName) },
+                },
+              },
+              PERSON_WITHOUT_PHONE_FILTER,
+            ],
+          },
+          first: 2,
+        },
+        edges: { node: { id: true } },
+      },
+    });
+
+    if (!isDefined(people)) {
+      throw new Error('People query returned no connection');
+    }
+
+    if (people.edges.length !== 1) {
+      return null;
+    }
+
+    const namesakePersonId: string = people.edges[0].node.id;
+
+    try {
+      const { updatePeople } = await this.coreApiClient.mutation({
+        updatePeople: {
+          __args: {
+            filter: {
+              and: [
+                { id: { eq: namesakePersonId } },
+                PERSON_WITHOUT_PHONE_FILTER,
+              ],
+            },
+            data: { phones: { primaryPhoneNumber: `+${digits}` } },
+          },
+          id: true,
+        },
+      });
+
+      if (isNonEmptyArray(updatePeople)) {
+        return namesakePersonId;
+      }
+    } catch (error) {
+      console.warn(
+        `[allo] Could not add the caller's number to person ${namesakePersonId}: ${toErrorMessage(error)}`,
+      );
+
+      return null;
+    }
+
+    const [personId] = await this.findPersonIdsByPhoneOrThrow(digits);
+
+    return personId ?? null;
+  }
+
+  private async createPersonOrWarn({
+    digits,
+    personName,
+  }: {
+    digits: string;
+    personName: PersonName;
+  }): Promise<string | null> {
+    const id = computeAlloRecordId(`person:${digits}`);
+
+    try {
+      return await this.insertPersonOrThrow({ id, digits, personName });
+    } catch (error) {
+      try {
+        const [existingPersonId] =
+          await this.findPersonIdsByPhoneOrThrow(digits);
+
+        if (isDefined(existingPersonId)) {
+          return existingPersonId;
+        }
+
+        if (!isPersonIdTakenError(error)) {
+          throw error;
+        }
+
+        // The person made for this number was deleted, and its id stays taken
+        return await this.insertPersonOrThrow({ digits, personName });
+      } catch (retryError) {
+        console.warn(
+          `[allo] Could not create a person for the caller: ${toErrorMessage(retryError)}`,
+        );
+
+        return null;
+      }
+    }
+  }
+
+  private async insertPersonOrThrow({
+    id,
+    digits,
+    personName,
+  }: {
+    id?: string;
+    digits: string;
+    personName: PersonName;
+  }): Promise<string> {
+    const { createPerson } = await this.coreApiClient.mutation({
+      createPerson: {
+        __args: {
+          data: {
+            ...(isDefined(id) ? { id } : {}),
+            name: personName,
+            phones: { primaryPhoneNumber: `+${digits}` },
+          },
+        },
+        id: true,
+      },
+    });
+
+    if (!isDefined(createPerson)) {
+      throw new Error('Create person returned no record');
+    }
+
+    return createPerson.id;
   }
 
   private async findPersonIdsOnPageOrThrow({
@@ -141,7 +334,7 @@ export class AlloPersonMatchingService {
       workspaceMembers: {
         __args: {
           filter: {
-            userEmail: { ilike: email.trim().replace(/[\\%_]/g, '\\$&') },
+            userEmail: { ilike: escapeLikePattern(email.trim()) },
           },
           first: 1,
         },
