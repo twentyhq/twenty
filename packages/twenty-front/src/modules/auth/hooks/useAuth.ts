@@ -295,7 +295,6 @@ export const useAuth = () => {
   const handleSetLoginToken = useCallback(
     (token: AuthToken['token']) => {
       setLoginToken(token);
-      // A provisioning secret belongs to the login that requested it.
       setQrCode(null);
     },
     [setLoginToken, setQrCode],

@@ -40,7 +40,6 @@ export const TwoFactorAuthenticationSetupEffect = () => {
 
     let hasLeftSetup = false;
 
-    // A late response must not land after leaving setup or on another login.
     const isResponseStale = () =>
       hasLeftSetup || store.get(loginTokenState.atom) !== loginToken;
 
