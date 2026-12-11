@@ -61,12 +61,7 @@ export const telegramRemoveUserLinkHandler = async (
 
       if (isDefined(link.telegramUserId)) {
         await releaseTelegramUserClaim(link.telegramUserId);
-        // The app cannot remove a connection, so it is marked as needing a reconnect instead.
-        await flagTelegramConnectionsForReconnect(link.telegramUserId).catch(
-          (error: unknown) => {
-            console.warn('[telegram] could not flag the connection', error);
-          },
-        );
+        await flagTelegramConnectionsForReconnect(link.telegramUserId);
       }
     }
   } catch (error) {
@@ -84,7 +79,7 @@ export default defineLogicFunction({
   universalIdentifier: TELEGRAM_REMOVE_USER_LINK_UNIVERSAL_IDENTIFIER,
   name: 'telegram-remove-user-link',
   description:
-    'Disconnects a Telegram account from a workspace member releases it so it can be connected again, and marks its connection as needing a reconnect. Without an id it disconnects the accounts of the calling member. Disconnecting the account of another member is restricted to members with the roles permission.',
+    'Disconnects a Telegram account from a workspace member, releases it so it can be connected again, and marks its connection as needing a reconnect. Without an id it disconnects the accounts of the calling member. Disconnecting the account of another member is restricted to members with the roles permission.',
   timeoutSeconds: 30,
   httpRouteTriggerSettings: {
     path: TELEGRAM_USER_LINKS_REMOVE_ROUTE_PATH,

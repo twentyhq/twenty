@@ -10,19 +10,23 @@ import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/logic-functions/con
 export const flagTelegramConnectionsForReconnect = async (
   telegramUserId: string,
 ): Promise<void> => {
-  const connections = await listConnections({
-    providerName: TELEGRAM_USER_CONNECTION_PROVIDER_NAME,
-  });
+  try {
+    const connections = await listConnections({
+      providerName: TELEGRAM_USER_CONNECTION_PROVIDER_NAME,
+    });
 
-  for (const connection of connections) {
-    if (
-      connection.externalAccountId === telegramUserId &&
-      !isDefined(connection.authFailedAt)
-    ) {
-      await reportConnectionAuthFailure({
-        connectionId: connection.id,
-        reason: TELEGRAM_CONNECTION_DISCONNECTED_REASON,
-      });
+    for (const connection of connections) {
+      if (
+        connection.externalAccountId === telegramUserId &&
+        !isDefined(connection.authFailedAt)
+      ) {
+        await reportConnectionAuthFailure({
+          connectionId: connection.id,
+          reason: TELEGRAM_CONNECTION_DISCONNECTED_REASON,
+        });
+      }
     }
+  } catch (error) {
+    console.warn('[telegram] could not flag the connection', error);
   }
 };

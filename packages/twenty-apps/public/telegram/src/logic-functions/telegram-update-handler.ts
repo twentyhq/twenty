@@ -43,12 +43,7 @@ export const telegramUpdateHandler = async (
 
   if (event.kind === 'BLOCKED' || event.kind === 'DISCONNECT') {
     await disconnectTelegramUser({ client, telegramUserId });
-    // The app cannot remove a connection, so the member is asked to reconnect instead.
-    await flagTelegramConnectionsForReconnect(telegramUserId).catch(
-      (error: unknown) => {
-        console.warn('[telegram] could not flag the connection', error);
-      },
-    );
+    await flagTelegramConnectionsForReconnect(telegramUserId);
 
     if (event.kind === 'DISCONNECT') {
       await sendTelegramMessage({
