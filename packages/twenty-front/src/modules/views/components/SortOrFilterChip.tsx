@@ -4,7 +4,11 @@ import { type IconComponent, IconX } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { isDefined } from 'twenty-shared/utils';
 
-const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
+const StyledChip = styled.div<{
+  variant: SortOrFilterChipVariant;
+  isClickable: boolean;
+  hasRemoveButton: boolean;
+}>`
   align-items: center;
   background-color: ${({ variant }) => {
     switch (variant) {
@@ -38,7 +42,7 @@ const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
   }};
   column-gap: ${themeCssVariables.spacing[1]};
   corner-shape: round;
-  cursor: pointer;
+  cursor: ${({ isClickable }) => (isClickable ? 'pointer' : 'default')};
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
@@ -47,6 +51,10 @@ const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
   height: 24px;
   padding: ${themeCssVariables.spacing[0.5]};
   padding-left: ${themeCssVariables.spacing[1]};
+  padding-right: ${({ hasRemoveButton }) =>
+    hasRemoveButton
+      ? themeCssVariables.spacing[0.5]
+      : themeCssVariables.spacing[1]};
   user-select: none;
   white-space: nowrap;
 `;
@@ -112,6 +120,7 @@ type SortOrFilterChipProps = {
   Icon?: IconComponent;
   onRemove?: () => void;
   onClick?: () => void;
+  isClickable?: boolean;
   testId?: string;
   type: SortOrFilterChipType;
 };
@@ -125,6 +134,7 @@ export const SortOrFilterChip = ({
   onRemove,
   testId,
   onClick,
+  isClickable = true,
   type,
 }: SortOrFilterChipProps) => {
   const theme = useTheme();
@@ -135,7 +145,12 @@ export const SortOrFilterChip = ({
   };
 
   return (
-    <StyledChip onClick={onClick} variant={variant}>
+    <StyledChip
+      onClick={onClick}
+      variant={variant}
+      isClickable={isClickable}
+      hasRemoveButton={isDefined(onRemove)}
+    >
       {Icon && (
         <StyledIcon>
           <Icon size={theme.icon.size.sm} />
