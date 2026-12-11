@@ -1,6 +1,9 @@
+import { INBOX_VIEW_PRESET_PARTICIPANT_FIELD_NAMES } from '@/ai/constants/inbox-view-preset-participant-field-names.const';
+import { INBOX_VIEW_PRESET_THREAD_FIELD_NAMES } from '@/ai/constants/inbox-view-preset-thread-field-names.const';
 import { AgentChatThreadConversationType } from '@/ai/types/AgentChatThreadConversationType';
 import { turnViewPresetFilterIntoRecordGqlOperationFilter } from '@/ai/utils/turn-view-preset-filter-into-record-gql-operation-filter.util';
 import { ViewPresetFilter } from '@/types/ViewPresetFilter';
+import { isPlainObject } from '@/utils/typeguard/isPlainObject';
 
 const WORKSPACE_MEMBER_ID = '20202020-463f-435b-828c-107e007a2711';
 
@@ -22,7 +25,58 @@ const ARCHIVED_WITHOUT_ACTIVITY_SINCE = [
   { channelArchivedAt: { gteField: 'lastActivityAt' } },
 ];
 
+const LOGICAL_OPERATOR_KEYS = ['and', 'or', 'not'];
+
+const collectFilteredFieldPaths = (
+  filter: unknown,
+  parentPath = '',
+): string[] => {
+  if (Array.isArray(filter)) {
+    return filter.flatMap((nestedFilter) =>
+      collectFilteredFieldPaths(nestedFilter, parentPath),
+    );
+  }
+
+  if (!isPlainObject(filter)) {
+    return [];
+  }
+
+  return Object.entries(filter).flatMap(([key, value]) => {
+    if (LOGICAL_OPERATOR_KEYS.includes(key)) {
+      return collectFilteredFieldPaths(value, parentPath);
+    }
+
+    if (key === 'participants') {
+      return collectFilteredFieldPaths(value, 'participants.');
+    }
+
+    return [`${parentPath}${key}`];
+  });
+};
+
 describe('turnViewPresetFilterIntoRecordGqlOperationFilter', () => {
+  it('filters on the member participant row and on the fields watched for live refresh, nothing else', () => {
+    const filteredFieldPaths = Object.values(ViewPresetFilter).flatMap(
+      (presetFilter) =>
+        collectFilteredFieldPaths(
+          turnViewPresetFilterIntoRecordGqlOperationFilter({
+            presetFilter,
+            currentWorkspaceMemberId: WORKSPACE_MEMBER_ID,
+          }),
+        ),
+    );
+
+    expect(new Set(filteredFieldPaths)).toEqual(
+      new Set([
+        ...INBOX_VIEW_PRESET_THREAD_FIELD_NAMES,
+        ...INBOX_VIEW_PRESET_PARTICIPANT_FIELD_NAMES.map(
+          (fieldName) => `participants.${fieldName}`,
+        ),
+        'participants.workspaceMemberId',
+      ]),
+    );
+  });
+
   it.each([null, undefined])(
     'adds no condition for a view whose preset is %s',
     (presetFilter) => {
