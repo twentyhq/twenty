@@ -25,6 +25,7 @@ import {
   isDefined,
 } from 'twenty-shared/utils';
 import { RelationType } from '~/generated-metadata/graphql';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 const FIELD_WIDGET_RELATION_TABLE_MAX_VISIBLE_RECORDS = 20;
 
@@ -52,6 +53,10 @@ export const FieldWidgetRelationTable = ({
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
 
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
+
+  const instanceIdSuffix = usePanePageScopedId(
+    `${recordId}${isInSidePanel ? '-side-panel' : ''}`,
+  );
 
   const { objectMetadataItems } = useObjectMetadataItems();
 
@@ -239,7 +244,7 @@ export const FieldWidgetRelationTable = ({
           widgetId={widget.id}
           isUIEditable={!isPageLayoutInEditMode && isUIEditable}
           isEmptyStateHidden
-          instanceIdSuffix={`${recordId}${isInSidePanel ? '-side-panel' : ''}`}
+          instanceIdSuffix={instanceIdSuffix}
           nestedRelationCreateThrough={nestedRelationCreateThrough}
           junctionCreateThrough={junctionCreateThrough}
         />

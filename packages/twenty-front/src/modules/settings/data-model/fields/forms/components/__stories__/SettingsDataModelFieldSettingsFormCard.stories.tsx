@@ -134,15 +134,22 @@ export const WithSelectForm: Story = {
     await userEvent.click(colorTrigger);
     const colorPicker = await body.findByRole('dialog', { name: 'Color' });
 
+    await userEvent.type(
+      within(colorPicker).getByRole('searchbox', { name: 'Search colors' }),
+      'red',
+    );
     await userEvent.click(
-      within(colorPicker).getByRole('button', { name: 'Red' }),
+      within(colorPicker).getByRole('option', { name: 'Red' }),
     );
     await waitFor(() => expect(colorPicker).not.toBeInTheDocument());
     await waitFor(() => expect(colorTrigger).toHaveFocus());
     await userEvent.click(colorTrigger);
+    const reopenedColorPicker = await body.findByRole('dialog', {
+      name: 'Color',
+    });
     expect(
-      await body.findByRole('button', { name: 'Red', pressed: true }),
-    ).toBeVisible();
+      within(reopenedColorPicker).getByRole('option', { name: 'Red' }),
+    ).toHaveAttribute('aria-selected', 'true');
     await userEvent.keyboard('{Escape}');
 
     await userEvent.click(optionsMenuTrigger);

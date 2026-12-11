@@ -149,7 +149,7 @@ describe('useRecordIndexTableQuery', () => {
   it('should fetch', async () => {
     const { result } = renderHook(
       () => {
-        const { records } = useRecordIndexTableQuery(objectNameSingular);
+        const { records } = useRecordIndexTableQuery({ objectNameSingular });
 
         return {
           records,

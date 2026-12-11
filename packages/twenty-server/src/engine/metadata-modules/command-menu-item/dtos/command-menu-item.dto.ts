@@ -16,6 +16,8 @@ import {
   IsString,
   IsUUID,
 } from 'class-validator';
+import GraphQLJSON from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 
 import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/types/authored-overrides.type';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -101,13 +103,25 @@ export class CommandMenuItemDTO {
 
   @IsString()
   @IsOptional()
-  @Field({ nullable: true })
+  @Field({
+    nullable: true,
+    deprecationReason: 'Use conditionalAvailability instead',
+  })
   conditionalAvailabilityExpression?: string;
 
   @IsString()
   @IsOptional()
-  @Field({ nullable: true })
+  @Field({
+    nullable: true,
+    deprecationReason: 'Use conditionalPinned instead',
+  })
   conditionalPinnedExpression?: string;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalAvailability?: ConditionalEvaluationNode | null;
+
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalPinned?: ConditionalEvaluationNode | null;
 
   @IsUUID()
   @IsOptional()
