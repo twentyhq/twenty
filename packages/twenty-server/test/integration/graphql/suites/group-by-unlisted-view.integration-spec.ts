@@ -15,6 +15,8 @@ import {
   ViewFilterOperand,
 } from 'twenty-shared/types';
 
+import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+
 const KEPT_PERSON_ID = randomUUID();
 const EXCLUDED_PERSON_ID = randomUUID();
 const PERSON_IDS = [KEPT_PERSON_ID, EXCLUDED_PERSON_ID];
@@ -25,14 +27,14 @@ describe('group by with an unlisted view (integration)', () => {
   let unlistedViewId: string;
   let unlistedSearchViewId: string;
 
-  const findGroupedJobTitles = async ({
+  const groupPeopleByJobTitle = ({
     viewId,
     token,
   }: {
     viewId: string;
     token: string;
-  }): Promise<string[]> => {
-    const response = await makeGraphqlApiRequest(
+  }) =>
+    makeGraphqlApiRequest(
       groupByOperationFactory({
         objectMetadataSingularName: 'person',
         objectMetadataPluralName: 'people',
@@ -42,16 +44,6 @@ describe('group by with an unlisted view (integration)', () => {
       }),
       token,
     );
-
-    expect(response.body.errors).toBeUndefined();
-
-    return response.body.data.peopleGroupBy
-      .map(
-        ({ groupByDimensionValues }: { groupByDimensionValues: string[] }) =>
-          groupByDimensionValues[0],
-      )
-      .sort();
-  };
 
   beforeAll(async () => {
     const createdPeople = await makeGraphqlApiRequest(
@@ -137,26 +129,39 @@ describe('group by with an unlisted view (integration)', () => {
     { viewPart: 'search text', getViewId: () => unlistedSearchViewId },
   ])('view $viewPart', ({ getViewId }) => {
     it('should apply to the view creator', async () => {
-      expect(
-        await findGroupedJobTitles({
-          viewId: getViewId(),
-          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        }),
-      ).toEqual([KEPT_JOB_TITLE]);
+      const response = await groupPeopleByJobTitle({
+        viewId: getViewId(),
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.peopleGroupBy).toMatchObject([
+        { groupByDimensionValues: [KEPT_JOB_TITLE] },
+      ]);
     });
 
     it.each([
       { caller: 'an admin', getToken: () => APPLE_JANE_ADMIN_ACCESS_TOKEN },
       { caller: 'an API key', getToken: () => API_KEY_ACCESS_TOKEN },
     ])(
-      'should be ignored for $caller, as for a missing view',
+      'should return the same error for $caller as for a missing view',
       async ({ getToken }) => {
-        expect(
-          await findGroupedJobTitles({
-            viewId: getViewId(),
+        for (const viewId of [getViewId(), randomUUID()]) {
+          const response = await groupPeopleByJobTitle({
+            viewId,
             token: getToken(),
-          }),
-        ).toEqual([EXCLUDED_JOB_TITLE, KEPT_JOB_TITLE].sort());
+          });
+
+          expect(response.body.errors).toMatchObject([
+            {
+              message: `View ${viewId} not found for person`,
+              extensions: {
+                code: ErrorCode.BAD_USER_INPUT,
+                userFriendlyMessage: 'This view was not found.',
+              },
+            },
+          ]);
+        }
       },
     );
   });

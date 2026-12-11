@@ -127,17 +127,11 @@ export class ViewRecordQueryService {
         }) as PartialFieldMetadataItemOption[],
       }));
 
-    const visibleView = isPrivatableEntityVisibleToCaller({
-      privatableEntity: view,
-    })
-      ? view
-      : null;
-
     const filtersFromView = this.filterArgProcessor.process({
       filter: computeViewRecordGqlOperationFilter({
         viewFilters,
         viewFilterGroups,
-        presetFilter: visibleView?.presetFilter,
+        presetFilter: view.presetFilter,
         flatFieldMetadataMaps,
         flatObjectMetadataMaps,
         filterValueDependencies: { currentWorkspaceMemberId, timeZone },
@@ -150,7 +144,7 @@ export class ViewRecordQueryService {
     const { recordGqlOperationFilter: anyFieldFilter } =
       turnAnyFieldFilterIntoRecordGqlFilter({
         fields,
-        filterValue: visibleView?.anyFieldFilterValue ?? '',
+        filterValue: view.anyFieldFilterValue ?? '',
       });
 
     return combineFilters([filtersFromView, anyFieldFilter]);
@@ -194,7 +188,11 @@ export class ViewRecordQueryService {
   }): Promise<ViewDTO> {
     const view = await this.viewService.findById(viewId, workspaceId);
 
-    if (!isDefined(view) || view.objectMetadataId !== flatObjectMetadata.id) {
+    if (
+      !isDefined(view) ||
+      view.objectMetadataId !== flatObjectMetadata.id ||
+      !isPrivatableEntityVisibleToCaller({ privatableEntity: view })
+    ) {
       throw new CommonQueryRunnerException(
         `View ${viewId} not found for ${flatObjectMetadata.nameSingular}`,
         CommonQueryRunnerExceptionCode.INVALID_QUERY_INPUT,
