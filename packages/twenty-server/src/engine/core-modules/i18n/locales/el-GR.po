@@ -129,7 +129,7 @@ msgstr "{fullMessage}"
 #. js-lingui-id: O/Z2Ci
 #: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
 msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
-msgstr ""
+msgstr "Το {handle} είναι ήδη συνδεδεμένο από τον/την {ownerName}. Ζητήστε του/της να το επανασυνδέσει από τις Ρυθμίσεις > Λογαριασμοί."
 
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
@@ -9964,7 +9964,7 @@ msgstr "Μηνύματα"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages delivered to the member since they last read the thread"
-msgstr ""
+msgstr "Μηνύματα που παραδόθηκαν στο μέλος από την τελευταία φορά που διάβασε το νήμα"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -16561,7 +16561,7 @@ msgstr "Αυτός ο πίνακας καταγραφών δεν είναι έγ
 #. js-lingui-id: HG8thj
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
-msgstr ""
+msgstr "Αυτό το γραμματοκιβώτιο είναι ήδη συνδεδεμένο από άλλο μέλος του χώρου εργασίας."
 
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
@@ -17725,7 +17725,7 @@ msgstr "αποσύνδεσε μια σχετική εργασία"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unread message count"
-msgstr ""
+msgstr "Αριθμός μη αναγνωσμένων μηνυμάτων"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts

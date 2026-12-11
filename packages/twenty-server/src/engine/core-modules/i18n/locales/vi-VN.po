@@ -129,7 +129,7 @@ msgstr "{fullMessage}"
 #. js-lingui-id: O/Z2Ci
 #: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
 msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
-msgstr ""
+msgstr "{handle} đã được kết nối bởi {ownerName}. Hãy yêu cầu họ kết nối lại từ Cài đặt > Tài khoản."
 
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
@@ -9964,7 +9964,7 @@ msgstr "Tin nhắn"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages delivered to the member since they last read the thread"
-msgstr ""
+msgstr "Các tin nhắn được gửi đến thành viên kể từ lần cuối họ đọc chuỗi thảo luận"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -16561,7 +16561,7 @@ msgstr "Bảng nhật ký này không hợp lệ."
 #. js-lingui-id: HG8thj
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
-msgstr ""
+msgstr "Hộp thư này đã được kết nối bởi một thành viên khác của không gian làm việc."
 
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
@@ -17725,7 +17725,7 @@ msgstr "đã hủy liên kết một tác vụ liên quan"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unread message count"
-msgstr ""
+msgstr "Số lượng tin nhắn chưa đọc"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
