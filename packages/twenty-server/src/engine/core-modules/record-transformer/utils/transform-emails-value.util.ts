@@ -1,16 +1,31 @@
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
-import { isDefined } from 'class-validator';
 
-export const transformEmailsValue = (
-  // oxlint-disable-next-line typescript/no-explicit-any
-  value: any,
-  // oxlint-disable-next-line typescript/no-explicit-any
-): any => {
-  if (!isDefined(value)) {
+type EmailsValue = {
+  primaryEmail?: string | null;
+  additionalEmails?: string[] | string | null;
+};
+
+type TransformedEmailsValue = {
+  primaryEmail: string | null;
+  additionalEmails: string[] | string | null | undefined;
+};
+
+export function transformEmailsValue(
+  value: EmailsValue,
+): TransformedEmailsValue;
+export function transformEmailsValue(value: null): null;
+export function transformEmailsValue(value: undefined): undefined;
+export function transformEmailsValue(
+  value: EmailsValue | null | undefined,
+): TransformedEmailsValue | null | undefined;
+export function transformEmailsValue(
+  value: EmailsValue | null | undefined,
+): TransformedEmailsValue | null | undefined {
+  if (value === null || value === undefined) {
     return value;
   }
 
-  let additionalEmails: string | null = value?.additionalEmails;
+  let additionalEmails = value?.additionalEmails;
   const primaryEmail = isNonEmptyString(value?.primaryEmail)
     ? value.primaryEmail.toLowerCase()
     : null;
@@ -35,4 +50,4 @@ export const transformEmailsValue = (
     primaryEmail,
     additionalEmails,
   };
-};
+}
