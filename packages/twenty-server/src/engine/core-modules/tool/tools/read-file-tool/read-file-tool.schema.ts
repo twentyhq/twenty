@@ -10,7 +10,7 @@ export const ReadFileInputZodSchema = z.object({
   fieldName: z
     .string()
     .describe(
-      'Name of the FILES field that holds the file, such as "file" on an attachment.',
+      'Name of the field that holds the file, such as "file" on an attachment or "bodyV2" on a note.',
     ),
   fileId: z.string().describe('The fileId of the file to read.'),
 });

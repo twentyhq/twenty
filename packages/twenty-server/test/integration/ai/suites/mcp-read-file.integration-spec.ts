@@ -5,6 +5,9 @@ import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-th
 import { uploadFileWithDirectUpload } from 'test/integration/graphql/utils/upload-file-with-direct-upload.util';
 import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 type McpCallResult = {
   content: Array<
@@ -42,6 +45,7 @@ const readFileThroughMcp = async (
 
 describe('read_file through MCP (integration)', () => {
   const createdAttachmentIds: string[] = [];
+  const createdNoteIds: string[] = [];
 
   const attachFile = async (filename: string) => {
     const uploadedFile = await uploadFileWithDirectUpload({
@@ -83,6 +87,7 @@ describe('read_file through MCP (integration)', () => {
 
   afterAll(async () => {
     await deleteRecordsByIds('attachment', createdAttachmentIds);
+    await deleteRecordsByIds('note', createdNoteIds);
   });
 
   it('should return an image of a record as MCP image content', async () => {
@@ -93,6 +98,62 @@ describe('read_file through MCP (integration)', () => {
       recordId: attachmentId,
       fieldName: 'file',
       fileId,
+    });
+
+    expect(result.isError).toBe(false);
+    expect(result.content).toContainEqual({
+      type: 'image',
+      data: ONE_PIXEL_PNG.toString('base64'),
+      mimeType: 'image/png',
+    });
+  });
+
+  it('should return an image from the files of a rich text field', async () => {
+    const [noteBodyField] = await globalThis.testDataSource.query(
+      `SELECT id FROM core."fieldMetadata"
+         WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
+      [
+        SEED_APPLE_WORKSPACE_ID,
+        STANDARD_OBJECTS.note.fields.bodyV2.universalIdentifier,
+      ],
+    );
+
+    const uploadedFile = await uploadFileWithDirectUpload({
+      filename: 'diagram.png',
+      content: ONE_PIXEL_PNG,
+      fileFolder: 'FilesField',
+      fieldMetadataId: noteBodyField.id,
+    });
+
+    const created = await executeToolThroughMcp<{ id: string }>({
+      toolName: 'create_one_note',
+      toolArguments: {
+        title: 'Note with an image',
+        bodyV2: {
+          markdown: 'See the diagram',
+          files: [{ fileId: uploadedFile.id, label: 'diagram.png' }],
+        },
+      },
+    });
+
+    jestExpectToBeDefined(created.result);
+
+    createdNoteIds.push(created.result.id);
+
+    const saved = await executeToolThroughMcp<{
+      records: { bodyV2: { files: { fileId: string }[] } }[];
+    }>({
+      toolName: 'find_one_note',
+      toolArguments: { id: created.result.id, select: ['bodyV2'] },
+    });
+
+    jestExpectToBeDefined(saved.result);
+
+    const result = await readFileThroughMcp({
+      objectName: 'note',
+      recordId: created.result.id,
+      fieldName: 'bodyV2',
+      fileId: saved.result.records[0].bodyV2.files[0].fileId,
     });
 
     expect(result.isError).toBe(false);

@@ -62,7 +62,7 @@ Intent gate: purely informational dashboard questions (e.g. "what is a dashboard
 ## Files attached to records
 
 - Records can carry files, in files fields and in email attachments, and those files often hold the answer. When a question could depend on what a file says, read the file before answering. Never say the information is missing without checking the files first.
-- Use \`read_file\` for PDFs and images, passing the record id, the FILES field that holds the file and its fileId. For anything else, such as CSV, Excel, Word or PowerPoint, pass the signed url returned with the record in the \`files\` input of \`code_interpreter\`.
+- Use \`read_file\` for PDFs and images, passing the record id, the field that holds the file (a files field or a rich text field) and its fileId. For anything else, such as CSV, Excel, Word or PowerPoint, pass the signed url returned with the record in the \`files\` input of \`code_interpreter\`.
 - Do not download files with \`http_request\`, the response is unreadable binary.
 
 ## Twenty primitives the AI commonly mixes up
