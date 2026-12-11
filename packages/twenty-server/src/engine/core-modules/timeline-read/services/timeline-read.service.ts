@@ -20,13 +20,14 @@ export type TimelineReadableFields = {
   readableFieldNames: Set<string>;
 };
 
-export type TimelinePerson = Partial<
-  Pick<PersonWorkspaceEntity, 'id' | 'name' | 'avatarUrl' | 'avatarFile'>
->;
+export type TimelinePerson = Pick<PersonWorkspaceEntity, 'id'> &
+  Partial<Pick<PersonWorkspaceEntity, 'name' | 'avatarUrl' | 'avatarFile'>>;
 
-export type TimelineWorkspaceMember = Partial<
-  Pick<WorkspaceMemberWorkspaceEntity, 'id' | 'name' | 'avatarUrl'>
->;
+export type TimelineWorkspaceMember = Pick<
+  WorkspaceMemberWorkspaceEntity,
+  'id'
+> &
+  Partial<Pick<WorkspaceMemberWorkspaceEntity, 'name' | 'avatarUrl'>>;
 
 @Injectable()
 export class TimelineReadService {
@@ -139,17 +140,17 @@ export class TimelineReadService {
     ]);
 
     return {
-      personById: new Map(people.map((person) => [person.id ?? '', person])),
+      personById: new Map(people.map((person) => [person.id, person])),
       workspaceMemberById: new Map(
         workspaceMembers.map((workspaceMember) => [
-          workspaceMember.id ?? '',
+          workspaceMember.id,
           workspaceMember,
         ]),
       ),
     };
   }
 
-  private async findReadableRecordsByIds<TRecord extends { id?: string }>({
+  private async findReadableRecordsByIds<TRecord extends { id: string }>({
     objectNameSingular,
     ids,
     fieldNames,
@@ -172,7 +173,7 @@ export class TimelineReadService {
     }
 
     return this.workspaceOrmManager
-      .getRepository<TRecord & { id: string }>(objectNameSingular)
+      .getRepository<TRecord>(objectNameSingular)
       .find({ where: { id: In(uniqueIds) }, select });
   }
 }
