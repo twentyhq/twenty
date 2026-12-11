@@ -26,20 +26,16 @@ import { MessagingSendManagerModule } from 'src/modules/messaging/message-outbou
 import { CampaignTrackingController } from 'src/modules/emailing/controllers/campaign-tracking.controller';
 import { UnsubscribeController } from 'src/modules/emailing/controllers/unsubscribe.controller';
 import { RecordCampaignEngagementJob } from 'src/modules/emailing/jobs/record-campaign-engagement.job';
-import { RecoverWorkspaceStaleCampaignsJob } from 'src/modules/emailing/jobs/recover-workspace-stale-campaigns.job';
+import { RecoverCampaignJob } from 'src/modules/emailing/jobs/recover-campaign.job';
+import { CampaignFailedJobListener } from 'src/modules/emailing/listeners/campaign-failed-job.listener';
 import { CampaignEngagementCaptureService } from 'src/modules/emailing/services/campaign-engagement-capture.service';
 import { CampaignEngagementEventService } from 'src/modules/emailing/services/campaign-engagement-event.service';
 import { CampaignEngagementRecordingService } from 'src/modules/emailing/services/campaign-engagement-recording.service';
 import { CampaignTrackingContentService } from 'src/modules/emailing/services/campaign-tracking-content.service';
-import { EmailingOngoingStaleCronCommand } from 'src/modules/emailing/crons/commands/emailing-ongoing-stale.cron.command';
-import { EmailingOngoingStaleCronJob } from 'src/modules/emailing/crons/jobs/emailing-ongoing-stale.cron.job';
-import { ReconcileCampaignStatsCronCommand } from 'src/modules/emailing/crons/commands/reconcile-campaign-stats.cron.command';
-import { ReconcileCampaignStatsCronJob } from 'src/modules/emailing/crons/jobs/reconcile-campaign-stats.cron.job';
 import { EmailingSendResolver } from 'src/modules/emailing/resolvers/emailing-send.resolver';
 import { MessageListResolver } from 'src/modules/emailing/resolvers/message-list.resolver';
 import { MessageSuppressionResolver } from 'src/modules/emailing/resolvers/message-suppression.resolver';
 import { UnsubscribeTopicResolver } from 'src/modules/emailing/resolvers/unsubscribe-topic.resolver';
-import { CampaignSendingWorkspaceService } from 'src/modules/emailing/services/campaign-sending-workspace.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
@@ -124,12 +120,8 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     CampaignEngagementRecordingService,
     CampaignEngagementEventService,
     RecordCampaignEngagementJob,
-    CampaignSendingWorkspaceService,
-    EmailingOngoingStaleCronCommand,
-    EmailingOngoingStaleCronJob,
-    RecoverWorkspaceStaleCampaignsJob,
-    ReconcileCampaignStatsCronCommand,
-    ReconcileCampaignStatsCronJob,
+    RecoverCampaignJob,
+    CampaignFailedJobListener,
   ],
   exports: [
     AddPeopleToMessageListService,
@@ -141,8 +133,6 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     MessageCampaignMaterializationService,
     MessageCampaignStatisticsService,
     SaveCampaignTool,
-    EmailingOngoingStaleCronCommand,
-    ReconcileCampaignStatsCronCommand,
   ],
 })
 export class EmailingModule {}

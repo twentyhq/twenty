@@ -2,10 +2,7 @@ export const MATERIALIZE_CAMPAIGN_JOB = 'MaterializeCampaignJob';
 export const MATERIALIZE_CAMPAIGN_CHUNK_JOB = 'MaterializeCampaignChunkJob';
 export const SEND_CAMPAIGN_EMAIL_JOB = 'SendCampaignEmailJob';
 export const REFRESH_CAMPAIGN_STATS_JOB = 'RefreshCampaignStatsJob';
-export const RECONCILE_WORKSPACE_CAMPAIGN_STATS_JOB =
-  'ReconcileWorkspaceCampaignStatsJob';
-export const RECOVER_WORKSPACE_STALE_CAMPAIGNS_JOB =
-  'RecoverWorkspaceStaleCampaignsJob';
+export const RECOVER_CAMPAIGN_JOB = 'RecoverCampaignJob';
 
 export const CAMPAIGN_STATS_REFRESH_DEBOUNCE_MS = 10_000;
 

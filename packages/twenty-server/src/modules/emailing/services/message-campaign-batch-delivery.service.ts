@@ -30,6 +30,7 @@ import { CampaignSenderService } from 'src/modules/emailing/services/campaign-se
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { EmailBillingService } from 'src/modules/emailing/services/email-billing.service';
 import { MessageCampaignLifecycleService } from 'src/modules/emailing/services/message-campaign-lifecycle.service';
+import { MessageCampaignRecoveryService } from 'src/modules/emailing/services/message-campaign-recovery.service';
 import { MessageCampaignStatisticsService } from 'src/modules/emailing/services/message-campaign-statistics.service';
 import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
 import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
@@ -80,6 +81,7 @@ export class MessageCampaignBatchDeliveryService {
     private readonly messageCampaignLifecycleService: MessageCampaignLifecycleService,
     private readonly messageCampaignStatisticsService: MessageCampaignStatisticsService,
     private readonly campaignSendSlotService: CampaignSendSlotService,
+    private readonly messageCampaignRecoveryService: MessageCampaignRecoveryService,
   ) {}
 
   async processSendBatchJob(
@@ -98,43 +100,76 @@ export class MessageCampaignBatchDeliveryService {
         claimToken,
       });
 
-      if (claimedDeliveryIds.length === 0) {
-        return;
-      }
-
       const claimedDeliveryIdSet = new Set(claimedDeliveryIds);
       const claimedRecipients = data.recipients.filter((recipient) =>
         claimedDeliveryIdSet.has(recipient.messageId),
       );
 
-      try {
-        await this.processClaimedBatch({
-          data,
-          campaign,
-          claimToken,
-          claimedRecipients,
-        });
-      } finally {
-        await this.requeueClaimsNeverHandedToProvider({
-          claimToken,
-        });
+      await this.recoverRecipientsClaimedByAnotherRun({
+        data,
+        unclaimedDeliveryIds: data.recipients
+          .filter((recipient) => !claimedDeliveryIdSet.has(recipient.messageId))
+          .map((recipient) => recipient.messageId),
+      });
+
+      if (claimedRecipients.length > 0) {
+        try {
+          await this.processClaimedBatch({
+            data,
+            campaign,
+            claimToken,
+            claimedRecipients,
+          });
+        } finally {
+          await this.requeueClaimsNeverHandedToProvider({
+            claimToken,
+          });
+        }
       }
 
-      await this.messageCampaignStatisticsService
-        .scheduleRefresh({ workspaceId, campaignId })
-        .catch((error) => {
-          this.logger.error(
-            `Campaign ${campaignId} could not schedule a statistics refresh: ${
-              error instanceof Error ? error.message : String(error)
-            }`,
-          );
-        });
+      await this.messageCampaignStatisticsService.scheduleRefresh({
+        workspaceId,
+        campaignId,
+      });
 
       await this.messageCampaignLifecycleService.finalizeCampaignIfComplete({
         workspaceId,
         campaignId,
       });
     }, buildSystemAuthContext(workspaceId));
+  }
+
+  // The queue reruns a job once after its worker dies, and the rerun finds the
+  // dead run's rows still claimed, so nothing else would ever settle them.
+  private async recoverRecipientsClaimedByAnotherRun({
+    data,
+    unclaimedDeliveryIds,
+  }: {
+    data: SendCampaignEmailBatchJobData;
+    unclaimedDeliveryIds: string[];
+  }): Promise<void> {
+    if (unclaimedDeliveryIds.length === 0) {
+      return;
+    }
+
+    const isClaimedByAnotherRun = await this.workspaceOrmManager
+      .getRepositoryWithoutPermissionChecks(CampaignDeliveryWorkspaceEntity, {
+        shouldSkipEventEmission: true,
+      })
+      .existsBy({
+        id: In(unclaimedDeliveryIds),
+        state: CAMPAIGN_DELIVERY_STATE.SENDING,
+      });
+
+    if (!isClaimedByAnotherRun) {
+      return;
+    }
+
+    await this.messageCampaignRecoveryService.scheduleRecovery({
+      workspaceId: data.workspaceId,
+      campaignId: data.campaignId,
+      deliveryIds: unclaimedDeliveryIds,
+    });
   }
 
   private async processClaimedBatch({

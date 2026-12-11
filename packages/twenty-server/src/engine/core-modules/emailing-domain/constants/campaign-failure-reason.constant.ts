@@ -10,7 +10,7 @@ export const CAMPAIGN_FAILURE_REASON = {
   // The provider accepted the batch but settling it threw, so the rows are
   // sent without a provider id rather than re-sendable.
   SETTLEMENT_LOST: 'SETTLEMENT_LOST',
-  // Queued with no send job left to pick it up, found by the stale cron.
+  // Queued when its send job failed for good, so nothing will pick it up.
   ORPHANED: 'ORPHANED',
   RATE_LIMITED: 'RATE_LIMITED',
   UNKNOWN: 'UNKNOWN',

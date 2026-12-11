@@ -4,9 +4,6 @@ import { Injectable } from '@nestjs/common';
 
 import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 
-import { MoreThanOrEqual } from 'typeorm';
-import { MessageCampaignStatus } from 'twenty-shared/types';
-
 import {
   CAMPAIGN_STATS_REFRESH_DEBOUNCE_MS,
   REFRESH_CAMPAIGN_STATS_JOB,
@@ -24,8 +21,6 @@ import { getCampaignDeliveryTableName } from 'src/modules/emailing/utils/get-cam
 import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
 import { CampaignEngagementEventService } from 'src/modules/emailing/services/campaign-engagement-event.service';
 import { type CampaignEngagementCounts } from 'src/modules/emailing/types/campaign-engagement-counts.type';
-
-const RECONCILIATION_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class MessageCampaignStatisticsService {
@@ -123,38 +118,6 @@ export class MessageCampaignStatisticsService {
       engagementCounts,
       deliveredCount: counts.deliveredCount,
     });
-  }
-
-  async reconcileWorkspaceCampaignCounts({
-    workspaceId,
-  }: {
-    workspaceId: string;
-  }): Promise<void> {
-    const campaignIds =
-      await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-        const campaignRepository =
-          this.workspaceOrmManager.getRepositoryWithoutPermissionChecks(
-            MessageCampaignWorkspaceEntity,
-          );
-
-        const campaigns = await campaignRepository.find({
-          where: [
-            { status: MessageCampaignStatus.SENDING },
-            {
-              sentAt: MoreThanOrEqual(
-                new Date(Date.now() - RECONCILIATION_WINDOW_MS),
-              ),
-            },
-          ],
-          select: { id: true },
-        });
-
-        return campaigns.map((campaign) => campaign.id);
-      }, buildSystemAuthContext(workspaceId));
-
-    for (const campaignId of campaignIds) {
-      await this.scheduleRefresh({ workspaceId, campaignId });
-    }
   }
 
   async persistCampaignCounts({

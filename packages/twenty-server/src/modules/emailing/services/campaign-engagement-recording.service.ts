@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { Repository } from 'typeorm';
@@ -17,8 +17,6 @@ import { classifyCampaignOpen } from 'src/modules/emailing/utils/classify-campai
 
 @Injectable()
 export class CampaignEngagementRecordingService {
-  private readonly logger = new Logger(CampaignEngagementRecordingService.name);
-
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     @InjectRepository(WorkspaceEntity)
@@ -75,7 +73,7 @@ export class CampaignEngagementRecordingService {
           return;
         }
 
-        await this.scheduleStatisticsRefresh({
+        await this.messageCampaignStatisticsService.scheduleRefresh({
           workspaceId: observation.workspaceId,
           campaignId: delivery.campaignId,
         });
@@ -106,7 +104,7 @@ export class CampaignEngagementRecordingService {
           return;
         }
 
-        await this.scheduleStatisticsRefresh({
+        await this.messageCampaignStatisticsService.scheduleRefresh({
           workspaceId: observation.workspaceId,
           campaignId: delivery.campaignId,
         });
@@ -114,23 +112,5 @@ export class CampaignEngagementRecordingService {
         return;
       }
     }
-  }
-
-  private async scheduleStatisticsRefresh({
-    workspaceId,
-    campaignId,
-  }: {
-    workspaceId: string;
-    campaignId: string;
-  }): Promise<void> {
-    await this.messageCampaignStatisticsService
-      .scheduleRefresh({ workspaceId, campaignId })
-      .catch((error) => {
-        this.logger.error(
-          `Campaign ${campaignId} could not schedule a statistics refresh: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
-        );
-      });
   }
 }
