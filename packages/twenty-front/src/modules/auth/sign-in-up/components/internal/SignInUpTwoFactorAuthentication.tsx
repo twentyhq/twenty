@@ -1,36 +1,31 @@
 import { SignInUpTwoFactorAuthenticationProvision } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationProvision';
 import { SignInUpTwoFactorAuthenticationRecovery } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery';
 import { SignInUpTOTPVerification } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationVerification';
+import { TwoFactorAuthenticationProvisioningComponentInstanceContext } from '@/auth/states/contexts/TwoFactorAuthenticationProvisioningComponentInstanceContext';
+import { loginTokenState } from '@/auth/states/loginTokenState';
 import {
   SignInUpStep,
   signInUpStepState,
 } from '@/auth/states/signInUpStepState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 
 export const SignInUpTwoFactorAuthentication = () => {
   const signInUpStep = useAtomStateValue(signInUpStepState);
-  const [provisioningUri, setProvisioningUri] = useState<string | null>(null);
-
-  if (signInUpStep === SignInUpStep.TwoFactorAuthenticationProvision) {
-    return (
-      <SignInUpTwoFactorAuthenticationProvision
-        provisioningUri={provisioningUri}
-        onProvisioningUriLoaded={setProvisioningUri}
-      />
-    );
-  }
-
-  if (signInUpStep === SignInUpStep.TwoFactorAuthenticationRecovery) {
-    return (
-      <SignInUpTwoFactorAuthenticationRecovery
-        onProvisioningUriLoaded={setProvisioningUri}
-      />
-    );
-  }
+  const loginToken = useAtomStateValue(loginTokenState);
 
   return (
-    <SignInUpTOTPVerification isProvisioning={isDefined(provisioningUri)} />
+    <TwoFactorAuthenticationProvisioningComponentInstanceContext.Provider
+      value={{ instanceId: loginToken ?? '' }}
+    >
+      {signInUpStep === SignInUpStep.TwoFactorAuthenticationProvision && (
+        <SignInUpTwoFactorAuthenticationProvision />
+      )}
+      {signInUpStep === SignInUpStep.TwoFactorAuthenticationVerification && (
+        <SignInUpTOTPVerification />
+      )}
+      {signInUpStep === SignInUpStep.TwoFactorAuthenticationRecovery && (
+        <SignInUpTwoFactorAuthenticationRecovery />
+      )}
+    </TwoFactorAuthenticationProvisioningComponentInstanceContext.Provider>
   );
 };

@@ -1,6 +1,7 @@
 import { useAuth } from '@/auth/hooks/useAuth';
 import { StyledTwoFactorInstructions } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationStyles';
 import { loginTokenState } from '@/auth/states/loginTokenState';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -10,6 +11,7 @@ import { useGetCaptchaToken } from '@/captcha/hooks/useGetCaptchaToken';
 import { ONBOARDING_CONTENT_BLOCK_WIDTH } from '@/onboarding/constants/OnboardingContentBlockWidth';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { styled } from '@linaria/react';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -40,13 +42,7 @@ const StyledActionBackLinkContainer = styled.div`
   margin: ${themeCssVariables.spacing[3]} 0 0;
 `;
 
-type SignInUpTwoFactorAuthenticationRecoveryProps = {
-  onProvisioningUriLoaded: (provisioningUri: string) => void;
-};
-
-export const SignInUpTwoFactorAuthenticationRecovery = ({
-  onProvisioningUriLoaded,
-}: SignInUpTwoFactorAuthenticationRecoveryProps) => {
+export const SignInUpTwoFactorAuthenticationRecovery = () => {
   const [recoveryCode, setRecoveryCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -56,6 +52,9 @@ export const SignInUpTwoFactorAuthenticationRecovery = ({
   const { getCaptchaToken } = useGetCaptchaToken();
   const loginToken = useAtomStateValue(loginTokenState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
+  const setTwoFactorAuthenticationProvisioningUri = useSetAtomComponentState(
+    twoFactorAuthenticationProvisioningUriComponentState,
+  );
   const { t } = useLingui();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -76,7 +75,7 @@ export const SignInUpTwoFactorAuthenticationRecovery = ({
         );
 
       if (isDefined(provisioningUri)) {
-        onProvisioningUriLoaded(provisioningUri);
+        setTwoFactorAuthenticationProvisioningUri(provisioningUri);
         setSignInUpStep(SignInUpStep.TwoFactorAuthenticationProvision);
         return;
       }

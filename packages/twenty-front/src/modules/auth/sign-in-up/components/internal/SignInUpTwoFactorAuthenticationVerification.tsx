@@ -1,4 +1,6 @@
 import { useAuth } from '@/auth/hooks/useAuth';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import {
   StyledTwoFactorInstructions,
   StyledTwoFactorMainContent,
@@ -23,6 +25,7 @@ import { OTPInput, type SlotProps } from 'input-otp';
 import { useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { AppPath } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { MainButton } from 'twenty-ui/components/input';
 import { Button } from 'twenty-ui/primitives/input';
@@ -166,13 +169,7 @@ const StyledActionBackLinkContainer = styled.div`
   max-width: 100%;
 `;
 
-type SignInUpTOTPVerificationProps = {
-  isProvisioning: boolean;
-};
-
-export const SignInUpTOTPVerification = ({
-  isProvisioning,
-}: SignInUpTOTPVerificationProps) => {
+export const SignInUpTOTPVerification = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const { getAuthTokensFromOTP } = useAuth();
@@ -182,6 +179,9 @@ export const SignInUpTOTPVerification = ({
   const { getCaptchaToken } = useGetCaptchaToken();
   const loginToken = useAtomStateValue(loginTokenState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
+  const twoFactorAuthenticationProvisioningUri = useAtomComponentStateValue(
+    twoFactorAuthenticationProvisioningUriComponentState,
+  );
   const { t } = useLingui();
 
   const { form } = useTwoFactorAuthenticationForm();
@@ -212,7 +212,7 @@ export const SignInUpTOTPVerification = ({
 
   const handleBack = () => {
     setSignInUpStep(
-      isProvisioning
+      isDefined(twoFactorAuthenticationProvisioningUri)
         ? SignInUpStep.TwoFactorAuthenticationProvision
         : SignInUpStep.Init,
     );

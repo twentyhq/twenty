@@ -30,7 +30,6 @@ import { useMemo } from 'react';
 import { SignInUpGlobalScopeFormEffect } from '@/auth/sign-in-up/components/internal/SignInUpGlobalScopeFormEffect';
 import { SignInUpSsoExchangeTokenEffect } from '@/auth/sign-in-up/components/internal/SignInUpSsoExchangeTokenEffect';
 import { SignInUpTwoFactorAuthentication } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthentication';
-import { loginTokenState } from '@/auth/states/loginTokenState';
 import { useWorkspaceFromInviteHash } from '@/auth/sign-in-up/hooks/useWorkspaceFromInviteHash';
 import { clientConfigApiStatusState } from '@/client-config/states/clientConfigApiStatusState';
 import { useLingui } from '@lingui/react/macro';
@@ -68,7 +67,6 @@ export const SignInUp = () => {
   const { isDefaultDomain } = useIsCurrentLocationOnDefaultDomain();
   const { isOnAWorkspace } = useIsCurrentLocationOnAWorkspace();
   const workspacePublicData = useAtomStateValue(workspacePublicDataState);
-  const loginToken = useAtomStateValue(loginTokenState);
   const { loading: getPublicWorkspaceDataLoading } =
     useGetPublicWorkspaceDataByDomain();
   const isMultiWorkspaceEnabled = useAtomStateValue(
@@ -184,7 +182,7 @@ export const SignInUp = () => {
       signInUpStep === SignInUpStep.TwoFactorAuthenticationVerification ||
       signInUpStep === SignInUpStep.TwoFactorAuthenticationRecovery
     ) {
-      return <SignInUpTwoFactorAuthentication key={loginToken} />;
+      return <SignInUpTwoFactorAuthentication />;
     }
 
     if (isDefined(workspacePublicData) && isOnAWorkspace) {
@@ -209,7 +207,6 @@ export const SignInUp = () => {
     isMultiWorkspaceEnabled,
     isOnAWorkspace,
     getPublicWorkspaceDataLoading,
-    loginToken,
     signInUpStep,
     workspacePublicData,
   ]);

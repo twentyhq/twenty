@@ -6,7 +6,8 @@ import { Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { ThemeProvider } from 'twenty-ui/theme';
 
-import { SignInUpTOTPVerification } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationVerification';
+import { SignInUpTwoFactorAuthentication } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthentication';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
 import { loginTokenState } from '@/auth/states/loginTokenState';
 import {
   SignInUpStep,
@@ -37,14 +38,12 @@ jest.mock('twenty-ui/components/feedback', () => ({
 
 dynamicActivate(SOURCE_LOCALE);
 
-const renderVerificationStep = ({
-  isProvisioning = false,
-}: { isProvisioning?: boolean } = {}) =>
+const renderVerificationStep = () =>
   render(
     <JotaiProvider store={jotaiStore}>
       <ThemeProvider colorScheme="light">
         <I18nProvider i18n={i18n}>
-          <SignInUpTOTPVerification isProvisioning={isProvisioning} />
+          <SignInUpTwoFactorAuthentication />
         </I18nProvider>
       </ThemeProvider>
     </JotaiProvider>,
@@ -66,7 +65,14 @@ describe('SignInUpTOTPVerification', () => {
   });
 
   it('goes back to the authenticator setup when it was just provisioned', async () => {
-    renderVerificationStep({ isProvisioning: true });
+    jotaiStore.set(
+      twoFactorAuthenticationProvisioningUriComponentState.atomFamily({
+        instanceId: 'login-token',
+      }),
+      'otpauth://totp/Twenty:test@example.com?secret=SECRETKEY&issuer=Twenty',
+    );
+
+    renderVerificationStep();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Back' }));
 
     expect(jotaiStore.get(signInUpStepState.atom)).toBe(
