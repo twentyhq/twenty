@@ -81,6 +81,7 @@ export const SidePanelPageInfo = ({ pageChip }: SidePanelPageInfoProps) => {
     ? [
         SidePanelPages.EmailBlockSettings,
         SidePanelPages.EmailPageStyle,
+        SidePanelPages.EmailPreview,
         SidePanelPages.EmailBlockStyle,
         SidePanelPages.AddToMessageList,
         SidePanelPages.ShareRecord,

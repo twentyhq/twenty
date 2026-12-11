@@ -87,6 +87,7 @@ type EmailBodyEditorProps = Pick<
   | 'enableFullScreen'
   | 'fullScreenBreadcrumbs'
 > & {
+  // A host that receives the active editor, like the campaign page, offers view and mode as its own commands.
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
 };
 
@@ -130,23 +131,47 @@ export const EmailBodyEditor = ({
   const hasFieldChrome = profile.chrome === 'field';
   const editorMinHeight = minHeight ?? profile.minHeight;
   const isWideLayout = layoutWidth >= EMAIL_BODY_WIDE_LAYOUT_MIN_WIDTH;
+  const areControlsHosted = isDefined(onActiveEditorChange);
+  const isModeSwitchOffered = isHtmlModeAllowed && !readonly;
   // The rich canvas is already what you see; a preview only adds room to compare or a phone width.
-  const isRichViewControlShown = isWideLayout && !readonly;
+  const isRichViewControlShown =
+    isWideLayout && !readonly && !areControlsHosted;
   const shownRichView = isRichViewControlShown ? richView : 'edit';
 
   const handleRichEditorReady = useCallback(
     (editor: Editor | null) =>
       onActiveEditorChange?.(
-        isDefined(editor) ? { mode: 'rich', editor } : null,
+        isDefined(editor)
+          ? {
+              mode: 'rich',
+              editor,
+              switchToHtml: isModeSwitchOffered
+                ? () => openDialog(switchToHtmlDialogId)
+                : undefined,
+            }
+          : null,
       ),
-    [onActiveEditorChange],
+    [
+      onActiveEditorChange,
+      isModeSwitchOffered,
+      openDialog,
+      switchToHtmlDialogId,
+    ],
   );
 
   const handleHtmlInsertionTargetChange = (
     insertionTarget: EmailHtmlInsertionTarget | null,
   ) =>
     onActiveEditorChange?.(
-      isDefined(insertionTarget) ? { mode: 'html', ...insertionTarget } : null,
+      isDefined(insertionTarget)
+        ? {
+            mode: 'html',
+            ...insertionTarget,
+            discardHtml: isModeSwitchOffered
+              ? () => openDialog(discardHtmlDialogId)
+              : undefined,
+          }
+        : null,
     );
 
   const updateBody = (nextBody: string) => {
@@ -192,7 +217,7 @@ export const EmailBodyEditor = ({
   };
 
   const modeMenuSection =
-    isHtmlModeAllowed && !readonly ? (
+    isModeSwitchOffered && !areControlsHosted ? (
       <EmailBodyModeMenuSection
         mode={mode.type}
         onSwitchToHtml={() => openDialog(switchToHtmlDialogId)}
@@ -274,12 +299,13 @@ export const EmailBodyEditor = ({
             label={label}
             hasFieldChrome={hasFieldChrome}
             minHeight={editorMinHeight}
-            initialView={htmlModeInitialView}
+            initialView={areControlsHosted ? 'edit' : htmlModeInitialView}
             isWideLayout={isWideLayout}
             device={device}
             onDeviceChange={setDevice}
             VariablePicker={VariablePicker}
             modeMenuSection={modeMenuSection}
+            hasHostedControls={areControlsHosted}
             enableFullScreen={enableFullScreen ?? profile.enableFullScreen}
             fullScreenBreadcrumbs={fullScreenBreadcrumbs}
             onInsertionTargetChange={handleHtmlInsertionTargetChange}
@@ -288,7 +314,7 @@ export const EmailBodyEditor = ({
           richModeContent
         )}
       </StyledLayout>
-      {isDefined(modeMenuSection) && (
+      {isModeSwitchOffered && (
         <>
           <ConfirmationDialog
             dialogId={switchToHtmlDialogId}

@@ -13,6 +13,7 @@ import { SidePanelRoutedPage } from '@/side-panel/routing/components/SidePanelRo
 import { SidePanelEmailBlockSettingsPage } from '@/side-panel/pages/email-block-settings/components/SidePanelEmailBlockSettingsPage';
 import { SidePanelEmailDesignPage } from '@/side-panel/pages/email-block-settings/components/SidePanelEmailDesignPage';
 import { SidePanelEmailPageStylePage } from '@/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage';
+import { SidePanelEmailPreviewPage } from '@/side-panel/pages/email-block-settings/components/SidePanelEmailPreviewPage';
 import { SidePanelAddToMessageListPage } from '@/side-panel/pages/add-to-message-list/components/SidePanelAddToMessageListPage';
 import { SidePanelAskAiPage } from '@/side-panel/pages/ask-ai/components/SidePanelAskAiPage';
 import { SidePanelComposeEmailPage } from '@/side-panel/pages/compose-email/components/SidePanelComposeEmailPage';
@@ -136,6 +137,7 @@ export const SIDE_PANEL_PAGES_CONFIG = new Map<
   [SidePanelPages.EmailBlockSettings, <SidePanelEmailDesignPage />],
   [SidePanelPages.EmailBlockStyle, <SidePanelEmailBlockSettingsPage />],
   [SidePanelPages.EmailPageStyle, <SidePanelEmailPageStylePage />],
+  [SidePanelPages.EmailPreview, <SidePanelEmailPreviewPage />],
   [SidePanelPages.RoutedPage, <SidePanelRoutedPage />],
   [SidePanelPages.WorkflowCoreFilters, <SidePanelCoreWorkflowFiltersPage />],
   [SidePanelPages.AgentCoreFilters, <SidePanelCoreAgentFiltersPage />],

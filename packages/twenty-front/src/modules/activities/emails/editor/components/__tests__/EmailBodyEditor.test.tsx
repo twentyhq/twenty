@@ -3,10 +3,12 @@ import { I18nProvider } from '@lingui/react';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider } from 'jotai';
-import { type ReactNode } from 'react';
+import { type Editor } from '@tiptap/core';
+import { type ReactNode, useEffect } from 'react';
 import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
+import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
 
 const compileEmailDocumentHtmlOrThrow = jest.fn();
@@ -32,12 +34,22 @@ jest.mock('@/activities/emails/editor/components/EmailDocumentPreview', () => ({
 jest.mock(
   '@/advanced-text-editor/components/FormAdvancedTextFieldInput',
   () => ({
-    FormAdvancedTextFieldInput: ({ actions }: { actions?: ReactNode }) => (
-      <div>
-        <div aria-label="Rich editor" />
-        {actions}
-      </div>
-    ),
+    FormAdvancedTextFieldInput: ({
+      actions,
+      onEditorReady,
+    }: {
+      actions?: ReactNode;
+      onEditorReady?: (editor: Editor) => void;
+    }) => {
+      useEffect(() => onEditorReady?.({} as Editor), [onEditorReady]);
+
+      return (
+        <div>
+          <div aria-label="Rich editor" />
+          {actions}
+        </div>
+      );
+    },
   }),
 );
 
@@ -55,7 +67,10 @@ const RICH_BODY = JSON.stringify({
   content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }],
 });
 
-const renderEditor = (onChange: (body: string) => void) =>
+const renderEditor = (
+  onChange: (body: string) => void,
+  onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void,
+) =>
   render(
     <I18nProvider i18n={i18n}>
       <Provider store={createStore()}>
@@ -64,6 +79,7 @@ const renderEditor = (onChange: (body: string) => void) =>
             defaultValue={RICH_BODY}
             onChange={onChange}
             profile={DESIGNED_PROFILE}
+            onActiveEditorChange={onActiveEditorChange}
           />
         </ToastProvider>
       </Provider>
@@ -184,6 +200,39 @@ describe('EmailBodyEditor', () => {
       expect(screen.getByLabelText('Email preview')).toHaveTextContent(
         'mobile',
       );
+    } finally {
+      globalThis.ResizeObserver = originalResizeObserver;
+    }
+  });
+
+  it('leaves view and mode to a host that receives the active editor', async () => {
+    const user = userEvent.setup();
+    const onActiveEditorChange = jest.fn();
+    const resolveCompiledHtml = deferCompiledHtml();
+    const originalResizeObserver = globalThis.ResizeObserver;
+
+    globalThis.ResizeObserver = WideResizeObserver;
+
+    try {
+      renderEditor(jest.fn(), onActiveEditorChange);
+
+      expect(
+        screen.queryByRole('button', { name: 'Email body options' }),
+      ).not.toBeInTheDocument();
+
+      const activeEditor: ActiveEmailEditor =
+        onActiveEditorChange.mock.lastCall[0];
+
+      expect(activeEditor.mode).toBe('rich');
+      act(() => {
+        if (activeEditor.mode === 'rich') {
+          activeEditor.switchToHtml?.();
+        }
+      });
+      await user.click(screen.getByRole('button', { name: 'Switch to HTML' }));
+      await resolveCompiledHtml('<p>Hi</p>');
+
+      expect(screen.getByLabelText('HTML code')).toHaveTextContent('<p>Hi</p>');
     } finally {
       globalThis.ResizeObserver = originalResizeObserver;
     }

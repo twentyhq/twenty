@@ -100,6 +100,7 @@ type EmailHtmlModeEditorProps = {
   onDeviceChange: (device: EmailPreviewDevice) => void;
   VariablePicker?: VariablePickerComponent;
   modeMenuSection?: ReactNode;
+  hasHostedControls?: boolean;
   enableFullScreen?: boolean;
   fullScreenBreadcrumbs?: BreadcrumbProps['links'];
   onInsertionTargetChange?: (
@@ -120,6 +121,7 @@ export const EmailHtmlModeEditor = ({
   onDeviceChange,
   VariablePicker,
   modeMenuSection,
+  hasHostedControls = false,
   enableFullScreen = false,
   fullScreenBreadcrumbs,
   onInsertionTargetChange,
@@ -361,7 +363,7 @@ export const EmailHtmlModeEditor = ({
     ? renderFullScreenModal(fullScreenPanes, isFullScreen)
     : null;
 
-  const isToolbarShown = !readonly || isWideLayout;
+  const isToolbarShown = !hasHostedControls && (!readonly || isWideLayout);
 
   return (
     <>
