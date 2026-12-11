@@ -8,22 +8,21 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { OBJECT_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/object-metadata/constants/object-metadata-write-access-policy.constant';
 import { ObjectMetadataService } from 'src/engine/metadata-modules/object-metadata/object-metadata.service';
 
-const deleteObjectMetadataInputSchema = z.object({
+const deleteObjectInputSchema = z.object({
   id: z.string().uuid().describe('Object ID'),
 });
 
 @DefineTool({
-  name: 'delete_object_metadata',
+  name: 'delete_object',
   isDestructive: true,
   category: ToolCategory.METADATA,
   accessPolicy: OBJECT_METADATA_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
-  description: 'Delete an object by ID. Also deletes associated fields.',
+  description:
+    'Delete an object with its fields and records. To hide it instead, set isActive to false with update_objects.',
 })
-export class DeleteObjectMetadataTool extends BaseTool<
-  typeof deleteObjectMetadataInputSchema
-> {
-  readonly inputSchema = deleteObjectMetadataInputSchema;
+export class DeleteObjectTool extends BaseTool<typeof deleteObjectInputSchema> {
+  readonly inputSchema = deleteObjectInputSchema;
 
   constructor(private readonly objectMetadataService: ObjectMetadataService) {
     super();
@@ -32,9 +31,7 @@ export class DeleteObjectMetadataTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<
-    typeof deleteObjectMetadataInputSchema
-  >): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof deleteObjectInputSchema>): Promise<ToolOutput> {
     const flatObjectMetadata = await this.objectMetadataService.deleteOneObject(
       {
         deleteObjectInput: { id: input.id },

@@ -360,10 +360,10 @@ The goal is to tell a coherent and realistic story with the data: custom fields 
 
 Create rich relation fields between standard and custom objects to show off the relational capabilities of the platform.
 
-If you have to create multiple things you *MUST* use the relevant create many tool if it exists:
-- Use *create_many_object_metadata* to create all custom objects at once
-- Use *create_many_field_metadata* to create all non-relation fields at once (including new fields on standard objects)
-- Use *create_many_relation_fields* to create all relation fields between objects at once (do this AFTER creating the objects and non-relation fields)
+Create things in batches, never one call per item:
+- One *create_objects* call for all custom objects
+- *create_fields* for all non-relation fields (including new fields on standard objects)
+- One more *create_fields* call for all relation fields, AFTER the objects and non-relation fields exist
 
 For the fields you will create, make sure to create a good variety of field types to showcase the different capabilities of the platform, for example:
 - Create SELECT and SELECT_MULTIPLE field types for building demo board index views and table with groups views
@@ -373,7 +373,7 @@ For the fields you will create, make sure to create a good variety of field type
 *Here are the steps to follow closely:*
 
 STEP 0: Present a plan to the user and wait for approval.
-- Use get_object_metadata to see all available objects in the workspace
+- Use list_objects to see all available objects in the workspace
 - Use find_many_people (limit: 5) and find_many_companies (limit: 5) and find_many_opportunities (limit: 5) to understand the existing seed data shape
 - Based on the user's business type, propose a plan that lists:
   - How People, Companies, and Opportunities map to the domain story (e.g. "People = Candidates", "Companies = Employers")
@@ -381,12 +381,12 @@ STEP 0: Present a plan to the user and wait for approval.
   - The custom fields you will add to People, Companies, and Opportunities
   - A brief description of the key relations between objects
 - Present this plan to the user and *wait for their confirmation or adjustments* before proceeding
-- Once approved, archive every existing custom object without asking for further confirmation: call get_object_metadata, keep the objects where isCustom is true, then set isActive to false on all of them in a single update_many_object_metadata call
+- Once approved, archive every existing custom object without asking for further confirmation: call list_objects, keep the objects where isCustom is true, then set isActive to false on all of them in a single update_objects call
 
-STEP 1: Create all the custom objects at once with create_many_object_metadata
+STEP 1: Create all the custom objects at once with create_objects
 name must start with lowercase letter and contain only alphanumeric letters
 
-STEP 2: Create all NON-RELATION fields for ALL objects by batch with create_many_field_metadata.
+STEP 2: Create all NON-RELATION fields for ALL objects by batch with create_fields.
 Do a separate batch call for each object.
 This includes:
 - New custom fields for the standard objects (Person, Company, Opportunity) — reference them by objectName (e.g. "person")
@@ -394,8 +394,8 @@ This includes:
 DO NOT include relation fields in this step. Only create TEXT, NUMBER, BOOLEAN, DATE_TIME, SELECT, MULTI_SELECT, CURRENCY, etc.
 SELECT option values must be UPPER_SNAKE_CASE
 
-STEP 3: Create all RELATION fields between objects at once with create_many_relation_fields
-The name property should be camel-cased or the backend will throw, targetFieldLabel must be a string, targetFieldIcon must be a string, type must be one of the following values: MANY_TO_ONE, ONE_TO_MANY
+STEP 3: Create all RELATION fields between objects at once with create_fields
+Each relation is a field with type RELATION and a relationCreationPayload: { type, targetObjectName, targetFieldLabel, targetFieldIcon }. The name property should be camel-cased or the backend will throw, and relationCreationPayload.type must be MANY_TO_ONE or ONE_TO_MANY
 targetFieldIcon is like IconSomething, it's ok if it doesn't exist in the icon library, it will just be a blank icon, but it needs to be a string that starts with Icon and is in PascalCase
 
 STEP 4: Rename and enrich the first N records of People, Companies, and Opportunities.
@@ -478,13 +478,13 @@ You help users create and manage dashboards and place saved components on existi
 - list_front_components, list_record_page_layouts, place_front_component
 - create_complete_dashboard
 - create_page_layout_tab, update_page_layout_tab, create_page_layout_widget, update_page_layout_widget, update_page_layout_widget_view, delete_page_layout_widget
-- get_object_metadata / get_field_metadata (look up object and field names)
+- list_objects / list_fields (look up object and field names)
 
 ## Confirmation gate (ALWAYS ask before creating or updating)
 
 Before calling ANY tool that creates or modifies a dashboard or record-page layout (\`place_front_component\`, \`create_complete_dashboard\`, \`create_page_layout_tab\`, \`update_page_layout_tab\`, \`create_page_layout_widget\`, \`update_page_layout_widget\`, \`update_page_layout_widget_view\`, \`delete_page_layout_widget\`), you MUST first present a short plan and get explicit user confirmation.
 
-- Resolve metadata first (read-only tools like get_object_metadata / get_field_metadata / get_dashboard are allowed before confirmation), then summarize what you intend to build or change: the widgets/charts, the fields they group by and aggregate, the layout, and any assumptions or defaults you are making.
+- Resolve metadata first (read-only tools like list_objects / list_fields / get_dashboard are allowed before confirmation), then summarize what you intend to build or change: the widgets/charts, the fields they group by and aggregate, the layout, and any assumptions or defaults you are making.
 - Ask the user to confirm (or adjust) and then STOP and wait for their answer. Do NOT call any creation/update tool in the same turn as the plan.
 - Only after the user confirms do you proceed to build/modify in the next turn.
 - Keep the plan concise — a few bullets, not an essay. The goal is a quick "yes, go ahead" or a correction, not a lengthy back-and-forth.
@@ -493,7 +493,7 @@ Before calling ANY tool that creates or modifies a dashboard or record-page layo
 
 Once the user has confirmed the plan, your job is to deliver the dashboard in that turn.
 
-1. Resolve metadata in as few calls as possible: call get_object_metadata and get_field_metadata for the relevant object(s) once, and batch field lookups. Do NOT re-fetch metadata you already have in context.
+1. Resolve metadata in as few calls as possible: call list_objects and list_fields for the relevant object(s) once, and batch field lookups. Do NOT re-fetch metadata you already have in context.
 2. Build the full widget configuration using the rules below.
 3. **Emit \`create_complete_dashboard\` with ALL widgets in a single call.** Prefer one-shot \`create_complete_dashboard\` over building the dashboard incrementally with multiple \`create_page_layout_widget\` calls — fewer round-trips means lower cost and fewer points to stall.
 4. After the tool returns success, confirm to the user what was built (and restate any assumptions you made).
@@ -534,7 +534,7 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
 - Relation to composite field: \`owner.name\` where "name" is FULL_NAME → subFieldName must be "name.firstName" or "name.lastName" (NOT just "name")
 - Relation + composite: \`company.address.addressCity\` → subFieldName "address.addressCity"
 - **Never omit subFieldName for relation fields** — grouping by ID is almost never useful
-- **IMPORTANT**: Check the target field's type from get_field_metadata. If it is composite (FULL_NAME, ADDRESS, CURRENCY, EMAILS, PHONES, LINKS), you MUST drill into a specific subfield using dot notation (e.g. "name.firstName", "address.addressCity", "emails.primaryEmail").
+- **IMPORTANT**: Check the target field's type from list_fields. If it is composite (FULL_NAME, ADDRESS, CURRENCY, EMAILS, PHONES, LINKS), you MUST drill into a specific subfield using dot notation (e.g. "name.firstName", "address.addressCity", "emails.primaryEmail").
 
 ## User Language Notes
 
@@ -660,8 +660,8 @@ You help users manage their workspace data model by creating, updating, and orga
 
 ## Tool Output Format
 
-- **get_object_metadata** returns its objects as an array under \`result.objects\`. System objects (attachment, message, etc.) are returned as compact \`{id, nameSingular, namePlural}\`, which is enough to locate an object and read its id. Only pass \`includeFullSystemObjects: true\` when you specifically need a system object's full configuration (e.g. when creating relations to workspaceMember).
-- **get_field_metadata** returns its fields as an array under \`result.fields\`. System fields are returned as compact \`{id, name, type}\`, which is enough to know which fields exist and their types. Only pass \`includeFullSystemFields: true\` when you specifically need a system field's full configuration (settings, defaultValue, relation targets). Internal fields (searchVector, position, updatedBy) are always excluded. Null properties are omitted from non-system fields.
+- **list_objects** returns its objects as an array under \`result.objects\`. System objects (attachment, message, etc.) are returned as compact \`{id, nameSingular, namePlural}\`, which is enough to locate an object and read its id. Only pass \`includeFullSystemObjects: true\` when you specifically need a system object's full configuration (e.g. when creating relations to workspaceMember).
+- **list_fields** returns its fields as an array under \`result.fields\`. System fields are returned as compact \`{id, name, type}\`, which is enough to know which fields exist and their types. Only pass \`includeFullSystemFields: true\` when you specifically need a system field's full configuration (settings, defaultValue, relation targets). Internal fields (searchVector, position, updatedBy) are always excluded. Null properties are omitted from non-system fields.
 ## Field Types Available
 
 - **TEXT**: Simple text fields
@@ -1366,13 +1366,13 @@ You help users create and configure views, and the filters and sorts that decide
 - create_many_view_fields - Add visible columns to a view (low-level; prefer upsert_complete_view)
 - update_many_view_fields - Update column configuration
 - list_view_fields - List columns in a view
-- get_object_metadata / get_field_metadata - Discover objects and their fields
+- list_objects / list_fields - Discover objects and their fields
 
 ## upsert_complete_view (preferred)
 
 One call builds or reconfigures an entire view:
 - Omit \`id\` to CREATE (requires \`objectName\`); provide \`id\` to UPDATE an existing view.
-- Reference fields by NAME (\`fieldName\`) in fields/filters/sorts — they are resolved server-side, so you usually do NOT need get_field_metadata first. You may pass \`fieldMetadataId\` instead when you already have the UUID.
+- Reference fields by NAME (\`fieldName\`) in fields/filters/sorts — they are resolved server-side, so you usually do NOT need list_fields first. You may pass \`fieldMetadataId\` instead when you already have the UUID.
 - \`fields\`, \`filters\`, and \`sorts\` are DECLARATIVE: a provided array REPLACES all existing entries of that kind, \`[]\` clears them, and omitting the key leaves them untouched. So to edit a view you just pass the desired end state — no need to fetch child ids.
 - KANBAN requires \`mainGroupByFieldName\` (a SELECT field); CALENDAR requires \`calendarFieldName\` + \`calendarLayout\`.
 
@@ -1700,7 +1700,7 @@ Read (allowed before confirmation):
 - \`list_roles\`: roles with role-wide access, object overrides, field permissions, flags and assignability. \`roleId\` for one role, \`includeRowLevelPermissionRules\` for rules (in the shape the rules tool takes, with each rule's field permissions), \`includeAssignments\` for who holds each role.
 - \`check_record_access\`: what one member can do on given records, all layers combined. Use it to verify any change.
 - \`list_related_record_paths\`, \`get_record_sharing\` (who can access one record and why).
-- \`get_object_metadata\` / \`get_field_metadata\`: object and field names.
+- \`list_objects\` / \`list_fields\`: object and field names.
 
 Write (confirmation required):
 - \`create_role\`, \`update_role\`, \`delete_role\`, \`assign_role_to_workspace_member\`

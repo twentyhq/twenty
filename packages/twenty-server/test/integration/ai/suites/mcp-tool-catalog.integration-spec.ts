@@ -151,7 +151,6 @@ const META_MODE_TOOL_NAMES = [
   'get_tool_catalog',
   'get_workspace_schema',
   'learn_tools',
-  'list_object_metadata_names',
   'list_skills',
   'load_skills',
   'search_help_center',
@@ -362,9 +361,8 @@ describe('MCP tool catalog (integration)', () => {
           'delete_records',
           'merge_records',
           'search_records',
-          'get_field_metadata',
+          'list_fields',
           'get_workspace_schema',
-          'list_object_metadata_names',
           'list_workflows',
           'create_complete_workflow',
           'create_complete_dashboard',
@@ -399,9 +397,9 @@ describe('MCP tool catalog (integration)', () => {
         upsert_records: true,
         delete_records: true,
         merge_records: true,
-        create_object_metadata: false,
-        update_object_metadata: true,
-        delete_object_metadata: true,
+        create_objects: false,
+        update_objects: true,
+        delete_object: true,
         create_complete_workflow: false,
         delete_workflow: true,
         create_draft_from_workflow_version: true,
@@ -424,7 +422,7 @@ describe('MCP tool catalog (integration)', () => {
         find_records: false,
         create_records: false,
         delete_records: false,
-        create_object_metadata: false,
+        create_objects: false,
       });
     });
 
@@ -438,14 +436,14 @@ describe('MCP tool catalog (integration)', () => {
       expect(readOnlyHintByToolName).toMatchObject({
         find_records: true,
         create_records: false,
-        get_object_metadata: true,
-        get_field_metadata: true,
+        list_objects: true,
+        list_fields: true,
         list_views: true,
         list_workflows: true,
         search_help_center: true,
         search_records: true,
-        create_object_metadata: false,
-        update_object_metadata: false,
+        create_objects: false,
+        update_objects: false,
         run_workflow_version: false,
       });
     });
@@ -461,7 +459,7 @@ describe('MCP tool catalog (integration)', () => {
         Object.fromEntries(tools.map((tool) => [tool.name, tool.title])),
       ).toMatchObject({
         find_records: 'Find Records',
-        get_object_metadata: 'Get Object Metadata',
+        list_objects: 'List Objects',
         search_help_center: 'Search Help Center',
       });
     });
