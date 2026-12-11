@@ -157,7 +157,11 @@ export const importLinkedinMessageAttachments = async ({
             signal: AbortSignal.timeout(Math.max(deadlineAtMs - Date.now(), 1)),
           }),
         );
-        files.push({ filename, content });
+        files.push({
+          sourceKey: `${unipileAccountId}:${message.id}:${attachment.id}`,
+          filename,
+          content,
+        });
       } catch (error) {
         hasUploadFailedAtDeadline ||= Date.now() >= deadlineAtMs;
 

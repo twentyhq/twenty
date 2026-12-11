@@ -4,6 +4,7 @@ import { type IngestMessageParticipant } from 'twenty-sdk/logic-function';
 import { WHATSAPP_BACKFILL_PERSON_FILES_PAGE_SIZE } from 'src/constants/whatsapp-backfill-person-files-page-size.constant';
 
 export type WhatsappMessageAttachmentRecord = {
+  id: string;
   cursor: string;
   label: string;
   url: string | undefined;
@@ -14,6 +15,7 @@ export type WhatsappMessageAttachmentRecord = {
 type Edges<TNode> = { edges?: { node: TNode }[] } | null;
 
 type AttachmentNode = {
+  id: string;
   file?: { label: string; url?: string | null }[] | null;
   targetMessage?: {
     messageParticipants?: Edges<{
@@ -55,6 +57,7 @@ export const findWhatsappMessageAttachmentsPage = async ({
       edges: {
         cursor: true,
         node: {
+          id: true,
           file: { label: true, url: true },
           targetMessage: {
             messageParticipants: {
@@ -75,6 +78,7 @@ export const findWhatsappMessageAttachmentsPage = async ({
         const [file] = node.file ?? [];
 
         return {
+          id: node.id,
           cursor,
           label: file?.label ?? '',
           url: file?.url ?? undefined,

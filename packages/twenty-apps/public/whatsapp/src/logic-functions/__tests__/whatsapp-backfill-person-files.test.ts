@@ -54,6 +54,7 @@ const IMPORTED_BEFORE = '2026-12-11T16:00:00.000Z';
 const buildAttachment = (
   overrides: Partial<WhatsappMessageAttachmentRecord> = {},
 ): WhatsappMessageAttachmentRecord => ({
+  id: 'source-attachment-1',
   cursor: 'cursor-1',
   label: 'Proposal.pdf',
   url: 'https://twenty.example/files/proposal.pdf',
@@ -110,7 +111,13 @@ describe('whatsappBackfillPersonFilesHandler', () => {
     );
     expect(mocks.attachWhatsappFilesToPersons).toHaveBeenCalledWith({
       personIds: ['priya-id'],
-      files: [{ filename: 'Proposal.pdf', content: Buffer.from('pdf') }],
+      files: [
+        {
+          sourceKey: 'source-attachment-1',
+          filename: 'Proposal.pdf',
+          content: Buffer.from('pdf'),
+        },
+      ],
       deadlineAtMs: expect.any(Number),
     });
   });

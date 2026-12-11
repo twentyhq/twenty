@@ -109,10 +109,26 @@ describe('importLinkedinMessageAttachments', () => {
           { fileId: 'file-id-4', label: 'Proposal.pdf' },
         ],
         files: [
-          { filename: 'linkedin-image.jpg', content: expect.any(Buffer) },
-          { filename: 'linkedin-video.mp4', content: expect.any(Buffer) },
-          { filename: 'linkedin-audio.mpeg', content: expect.any(Buffer) },
-          { filename: 'Proposal.pdf', content: expect.any(Buffer) },
+          {
+            sourceKey: expect.stringMatching(/^acc_1:message-1:/),
+            filename: 'linkedin-image.jpg',
+            content: expect.any(Buffer),
+          },
+          {
+            sourceKey: expect.stringMatching(/^acc_1:message-1:/),
+            filename: 'linkedin-video.mp4',
+            content: expect.any(Buffer),
+          },
+          {
+            sourceKey: expect.stringMatching(/^acc_1:message-1:/),
+            filename: 'linkedin-audio.mpeg',
+            content: expect.any(Buffer),
+          },
+          {
+            sourceKey: expect.stringMatching(/^acc_1:message-1:/),
+            filename: 'Proposal.pdf',
+            content: expect.any(Buffer),
+          },
         ],
       },
     ]);

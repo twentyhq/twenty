@@ -88,7 +88,9 @@ export const whatsappBackfillPersonFilesHandler = async (
 
         await attachWhatsappFilesToPersons({
           personIds,
-          files: [{ filename: attachment.label, content }],
+          files: [
+            { sourceKey: attachment.id, filename: attachment.label, content },
+          ],
           deadlineAtMs: fileDeadlineAtMs,
         });
         copiedFileCount += 1;
@@ -115,7 +117,5 @@ export default defineLogicFunction({
   description:
     'Adds the files of WhatsApp messages imported before files reached People to the Files of the contact they were shared with.',
   timeoutSeconds: WHATSAPP_BACKFILL_PERSON_FILES_TIMEOUT_SECONDS,
-  // A retried page would copy its files onto the person a second time
-  retryLimit: 0,
   handler: whatsappBackfillPersonFilesHandler,
 });
