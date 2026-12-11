@@ -1,6 +1,7 @@
 import { type Duplex } from 'node:stream';
 
 import { type EgressProxyTokenClaims } from 'twenty-shared/logic-function';
+import { isDefined } from 'twenty-shared/utils';
 
 import { connectCheckedUpstream } from './connect-checked-upstream';
 import {
@@ -90,6 +91,8 @@ export const openEgressTunnel = async ({
     releaseWorkspaceTunnel,
   } = checkedUpstream;
 
+  let tunnelClosed: Promise<void> | undefined;
+
   try {
     clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
 
@@ -123,23 +126,28 @@ export const openEgressTunnel = async ({
 
     options.log({ event: 'opened', ...tunnel });
 
-    const closeReason = await relayTunnel({
+    tunnelClosed = relayTunnel({
       clientSocket,
       upstreamSocket,
       clientHello: clientHello.data,
       idleTimeoutMs: options.idleTimeoutMs,
       tokenExpiresAtMs: claims.exp * 1_000,
-    });
-
-    options.log({
-      event: 'closed',
-      ...tunnel,
-      closeReason,
-      bytesSent: upstreamSocket.bytesWritten,
-      bytesReceived: upstreamSocket.bytesRead,
-      durationMs: Date.now() - startedAt,
+    }).then((closeReason) => {
+      options.log({
+        event: 'closed',
+        ...tunnel,
+        closeReason,
+        bytesSent: upstreamSocket.bytesWritten,
+        bytesReceived: upstreamSocket.bytesRead,
+        durationMs: Date.now() - startedAt,
+      });
     });
   } finally {
-    upstreamSocket.destroy();
+    if (!isDefined(tunnelClosed)) {
+      upstreamSocket.destroy();
+    }
   }
+
+  // Returned, not awaited: a suspended call would keep its arguments, the CONNECT's head buffer included, for the tunnel's lifetime.
+  return tunnelClosed.finally(() => upstreamSocket.destroy());
 };

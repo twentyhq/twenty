@@ -85,11 +85,14 @@ export const createEgressProxyServer = ({
         return;
       }
 
+      // Read here so the closure below doesn't keep the whole request alive while the tunnel is open.
+      const target = request.url;
+
       // An unhandled rejection would stop the process and every other tunnel with it.
       openEgressTunnel({
         options,
         workspaceTunnelLimiter,
-        target: request.url,
+        target,
         proxyAuthorization: request.headers['proxy-authorization'],
         clientSocket,
         head,
@@ -98,7 +101,7 @@ export const createEgressProxyServer = ({
         options.log({
           event: 'refused',
           reason: 'internal-error',
-          target: request.url ?? null,
+          target: target ?? null,
           workspaceId: null,
           logicFunctionId: null,
         });
