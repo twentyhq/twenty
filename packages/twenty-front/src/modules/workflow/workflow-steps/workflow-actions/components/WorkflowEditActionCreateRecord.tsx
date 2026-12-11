@@ -3,18 +3,19 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { useObjectMetadataSelectHelpers } from '@/object-metadata/hooks/useObjectMetadataSelectHelpers';
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
 import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
-import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
+import { isFieldRelationJunction } from '@/object-record/record-field/ui/types/guards/isFieldRelationJunction';
 import { Select } from '@/ui/input/components/Select';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useViewOrDefaultView } from '@/views/hooks/useViewOrDefaultView';
 import { type WorkflowCreateRecordAction } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
+import { WorkflowJunctionRelationFieldInput } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowJunctionRelationFieldInput';
 import {
   buildUpdatedRecordActionFormData,
   type RecordActionFormData,
-  type RelationManyToOneField,
 } from '@/workflow/workflow-steps/workflow-actions/utils/buildUpdatedRecordActionFormData';
+import { getRecordActionFormFieldValue } from '@/workflow/workflow-steps/workflow-actions/utils/getRecordActionFormFieldValue';
 import { shouldDisplayFormField } from '@/workflow/workflow-steps/workflow-actions/utils/shouldDisplayFormField';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { useEffect, useState } from 'react';
@@ -225,15 +226,22 @@ export const WorkflowEditActionCreateRecord = ({
         <Separator />
 
         {inlineFieldDefinitions?.map((fieldDefinition) => {
-          const currentValue = isFieldRelationManyToOne(fieldDefinition)
-            ? (
-                formData[
-                  fieldDefinition.metadata.fieldName
-                ] as RelationManyToOneField
-              )?.id
-            : (formData[fieldDefinition.metadata.fieldName] as JsonValue);
+          const currentValue = getRecordActionFormFieldValue({
+            formData,
+            fieldDefinition,
+          });
 
-          return (
+          return isFieldRelationJunction(fieldDefinition) ? (
+            <WorkflowJunctionRelationFieldInput
+              key={fieldDefinition.metadata.fieldName}
+              defaultValue={currentValue}
+              field={fieldDefinition}
+              onChange={(value) => {
+                handleFieldChange(fieldDefinition.metadata.fieldName, value);
+              }}
+              readonly={isFormDisabled}
+            />
+          ) : (
             <FormFieldInput
               key={fieldDefinition.metadata.fieldName}
               defaultValue={currentValue}

@@ -46,6 +46,36 @@ describe('shouldDisplayFormField', () => {
     expect(result).toBe(true);
   });
 
+  it('returns true for CREATE_RECORD and UPDATE_RECORD with a junction relation', () => {
+    const field = {
+      ...baseField,
+      type: FieldMetadataType.RELATION,
+      settings: {
+        relationType: 'ONE_TO_MANY',
+        junctionTargetFieldId: 'junction-target-field-id',
+      },
+    } as FieldMetadataItem;
+
+    expect(
+      shouldDisplayFormField({
+        fieldMetadataItem: field,
+        actionType: 'CREATE_RECORD',
+      }),
+    ).toBe(true);
+    expect(
+      shouldDisplayFormField({
+        fieldMetadataItem: field,
+        actionType: 'UPDATE_RECORD',
+      }),
+    ).toBe(true);
+    expect(
+      shouldDisplayFormField({
+        fieldMetadataItem: field,
+        actionType: 'UPSERT_RECORD',
+      }),
+    ).toBe(false);
+  });
+
   it('returns true for UPDATE_RECORD with displayable type', () => {
     const result = shouldDisplayFormField({
       fieldMetadataItem: baseField,

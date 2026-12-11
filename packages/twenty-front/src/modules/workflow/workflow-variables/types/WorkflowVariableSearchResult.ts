@@ -9,4 +9,5 @@ export type WorkflowVariableSearchResult = {
   iconColor?: ThemeColor;
   isLeaf: boolean;
   isFullRecord?: boolean;
+  recordObjectMetadataId?: string;
 };

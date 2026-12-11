@@ -27,7 +27,7 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 type WorkflowVariablesDropdownStepItemsProps = {
   step: StepOutputSchemaV2;
   initialPath?: string[];
-  onSelect: (value: string) => void;
+  onSelect: (value: string, recordObjectMetadataId?: string) => void;
   onBack: () => void;
   shouldDisplayRecordObjects: boolean;
   objectNameSingularsToSelect?: string[];
@@ -56,7 +56,8 @@ export const WorkflowVariablesDropdownStepItems = ({
   } = useVariableDropdown({
     step,
     initialPath,
-    onSelect: ({ rawVariableName }) => onSelect(rawVariableName),
+    onSelect: ({ rawVariableName, recordObjectMetadataId }) =>
+      onSelect(rawVariableName, recordObjectMetadataId),
     onBack,
     shouldDisplayRecordObjects,
     objectNameSingularsToSelect,
@@ -86,6 +87,7 @@ export const WorkflowVariablesDropdownStepItems = ({
         stepId: step.id,
         path: [...currentPath, currentSubStep.object.fieldIdName ?? 'id'],
       }),
+      currentSubStep.object.objectMetadataId,
     );
   };
 

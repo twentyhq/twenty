@@ -88,7 +88,10 @@ export type FormSingleRecordPickerProps = {
   objectNameSingulars: string[];
   selectedObjectNameSingular?: string;
   onMorphItemSelected?: (
-    selectedMorphItem: RecordPickerPickableMorphItem,
+    selectedMorphItem: Pick<
+      RecordPickerPickableMorphItem,
+      'objectMetadataId' | 'recordId'
+    >,
   ) => void;
   disabled?: boolean;
   testId?: string;
@@ -198,7 +201,18 @@ export const FormSingleRecordPicker = ({
     closeDropdown(dropdownId);
   };
 
-  const handleVariableTagInsert = (variable: string) => {
+  const handleVariableTagInsert = (
+    variable: string,
+    recordObjectMetadataId?: string,
+  ) => {
+    if (isDefined(onMorphItemSelected) && isDefined(recordObjectMetadataId)) {
+      onMorphItemSelected({
+        objectMetadataId: recordObjectMetadataId,
+        recordId: variable,
+      });
+      return;
+    }
+
     onChange?.(variable);
   };
 

@@ -11,4 +11,5 @@ export const getWorkflowVariableSelectionFromSearchResult = (
   }),
   stepId: result.stepId,
   isFullRecord: result.isFullRecord ?? false,
+  recordObjectMetadataId: result.recordObjectMetadataId,
 });

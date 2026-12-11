@@ -4,7 +4,10 @@ export type VariablePickerComponent = FC<{
   instanceId: string;
   disabled?: boolean;
   multiline?: boolean;
-  onVariableSelect: (variableName: string) => void;
+  onVariableSelect: (
+    variableName: string,
+    recordObjectMetadataId?: string,
+  ) => void;
   shouldDisplayRecordObjects?: boolean;
   shouldDisplayRecordFields?: boolean;
   objectNameSingularsToSelect?: string[];

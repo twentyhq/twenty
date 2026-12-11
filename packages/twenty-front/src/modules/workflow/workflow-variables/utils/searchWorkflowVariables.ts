@@ -80,6 +80,7 @@ export const searchWorkflowVariables = ({
             iconColor,
             isLeaf: true,
             isFullRecord: true,
+            recordObjectMetadataId: object.objectMetadataId,
           });
         }
       }

@@ -7,4 +7,5 @@ export type WorkflowVariableSelection = {
   rawVariableName: string;
   stepId: string;
   isFullRecord: boolean;
+  recordObjectMetadataId?: string;
 };
