@@ -14,6 +14,7 @@ import {
   PageLayoutType,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import {
   PageDecorator,
@@ -44,7 +45,7 @@ const personPageLayout = {
   name: 'Person',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
-  isFullWidth: true,
+  width: PageLayoutWidth.WIDE,
   objectMetadataId: personObjectMetadataItem.id,
   isSystemSideEffect: false,
   applicationId: '',
