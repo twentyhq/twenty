@@ -19,6 +19,7 @@ import {
   radius,
   semanticColor,
   spacing,
+  FOCUS_RING_INSET,
 } from '@/tokens';
 
 import { type MenuNavChild } from '../types/menu-nav-child';
@@ -52,8 +53,7 @@ const DropdownLink = styled(NavigationMenu.Link)`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: -1px;
+    ${FOCUS_RING_INSET}
   }
 `;
 

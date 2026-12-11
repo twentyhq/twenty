@@ -6,13 +6,13 @@ import { TalkToUsButton } from '@/contact-cal';
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import { LocalizedLink } from '@/platform/i18n/LocalizedLink';
 import {
-  color,
   FONT_WEIGHT,
   fontSize,
   mediaUp,
   semanticColor,
   spacing,
   DURATION,
+  FOCUS_RING,
 } from '@/tokens';
 import { Button, ExternalLink, MarkedDivider } from '@/ui';
 
@@ -84,8 +84,7 @@ const linkStyles = `
   transition: gap ${DURATION.md} ease-out;
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 
   ${mediaUp('md')} {

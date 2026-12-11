@@ -1,7 +1,7 @@
 'use client';
 
 import { Drawer } from '@base-ui/react/drawer';
-import { IconChevronDown } from '@tabler/icons-react';
+import { IconChevronDown } from '@/icons';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
@@ -13,7 +13,6 @@ import { useLocale } from '@/platform/i18n';
 import { LocalizedLink } from '@/platform/i18n/LocalizedLink';
 import {
   buildSchemeDeclarations,
-  color,
   EASING,
   FONT_WEIGHT,
   fontFamily,
@@ -22,6 +21,7 @@ import {
   semanticColor,
   spacing,
   Z_INDEX,
+  FOCUS_RING,
 } from '@/tokens';
 import { Button, ExternalArrow, ExternalLink, VerticalDivider } from '@/ui';
 
@@ -95,8 +95,7 @@ const drawerItemStyles = `
   width: 100%;
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 
@@ -141,8 +140,7 @@ const drawerChildStyles = `
   text-transform: uppercase;
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 
@@ -192,8 +190,7 @@ const SocialAnchor = styled(ExternalLink)`
   white-space: nowrap;
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 

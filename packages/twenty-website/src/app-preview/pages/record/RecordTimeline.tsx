@@ -6,7 +6,7 @@ import {
   IconCirclePlus,
   IconEditCircle,
   IconNotes,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { EASING } from '@/tokens';
 

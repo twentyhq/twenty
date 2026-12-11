@@ -3,7 +3,7 @@ import { styled } from '@linaria/react';
 
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import { mediaUp } from '@/tokens';
-import { Body, Heading, HeadingPair } from '@/ui';
+import { Body, Heading, HeadingPair, Measure } from '@/ui';
 
 const HeadingMeasure = styled.div`
   max-width: 360px;
@@ -14,12 +14,8 @@ const HeadingMeasure = styled.div`
   }
 `;
 
-const BodyMeasure = styled.div`
+const BodyMeasure = styled(Measure)`
   white-space: pre-line;
-
-  ${mediaUp('md')} {
-    max-width: 500px;
-  }
 `;
 
 // The pricing headline and subhead — the single home of the heading and
@@ -35,7 +31,7 @@ export function PricingIntro() {
           {i18n._(msg`Simple\n*Pricing*`)}
         </Heading>
       </HeadingMeasure>
-      <BodyMeasure>
+      <BodyMeasure maxPx={500}>
         <Body muted size="sm">
           {i18n._(msg`Start your free trial today\nwithout credit card.`)}
         </Body>

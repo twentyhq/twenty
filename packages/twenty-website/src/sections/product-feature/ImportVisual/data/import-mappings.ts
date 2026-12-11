@@ -4,7 +4,7 @@ import {
   IconBuildingSkyscraper,
   IconMail,
   IconUser,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { type ColumnMapping } from '../types/column-mapping';
 

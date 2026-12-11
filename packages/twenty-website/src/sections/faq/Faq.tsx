@@ -3,13 +3,11 @@ import { msg } from '@lingui/core/macro';
 import { TalkToUsButton } from '@/contact-cal';
 
 import { FaqBackdrop } from './FaqBackdrop';
-import { styled } from '@linaria/react';
 
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import { SITE_URLS } from '@/platform/site-urls';
 import { buildFaqPageJsonLd } from '@/platform/seo/build-faq-page-json-ld';
 import { JsonLd } from '@/platform/seo/JsonLd';
-import { mediaUp, spacing } from '@/tokens';
 import {
   Button,
   Eyebrow,
@@ -17,24 +15,12 @@ import {
   SectionIntro,
   SectionShell,
   SectionStack,
+  Measure,
+  ButtonRow,
 } from '@/ui';
 
 import { FAQ_QUESTIONS } from './faq.data';
 import { FaqItems } from './FaqItems';
-
-const HeadingMeasure = styled.div`
-  ${mediaUp('md')} {
-    max-width: 700px;
-  }
-`;
-
-const CtaRow = styled.div`
-  column-gap: ${spacing(2)};
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  row-gap: ${spacing(2)};
-`;
 
 export function Faq() {
   const i18n = getServerI18n();
@@ -45,18 +31,18 @@ export function Faq() {
       <SectionStack>
         <SectionIntro>
           <Eyebrow>{i18n._(msg`Any Questions?`)}</Eyebrow>
-          <HeadingMeasure>
+          <Measure maxPx={700}>
             <Heading as="h2" size="lg" weight="light">
               {i18n._(msg`Stop fighting custom. *Start building, with Twenty*`)}
             </Heading>
-          </HeadingMeasure>
-          <CtaRow>
+          </Measure>
+          <ButtonRow align="start" gap="sm">
             <Button
               href={SITE_URLS.appWelcome}
               label={i18n._(msg`Get started`)}
             />
             <TalkToUsButton label={msg`Talk to us`} variant="outlined" />
-          </CtaRow>
+          </ButtonRow>
         </SectionIntro>
         <FaqItems questions={FAQ_QUESTIONS} />
       </SectionStack>

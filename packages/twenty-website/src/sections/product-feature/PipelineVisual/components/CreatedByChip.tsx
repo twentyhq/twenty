@@ -1,4 +1,4 @@
-import { IconRobot } from '@tabler/icons-react';
+import { IconRobot } from '@/icons';
 import { type ReactNode } from 'react';
 
 import { Chip } from '@/app-preview/primitives/Chip';

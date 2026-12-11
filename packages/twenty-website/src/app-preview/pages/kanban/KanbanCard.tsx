@@ -8,10 +8,10 @@ import {
   IconStar,
   IconUser,
   IconUserCircle,
-} from '@tabler/icons-react';
+  RatingStar,
+} from '@/icons';
 import { type ComponentType, type ReactNode } from 'react';
 
-import { RatingStar } from '@/icons';
 import { EASING } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 import { previewFontSize } from '@/app-preview/preview-font-size';

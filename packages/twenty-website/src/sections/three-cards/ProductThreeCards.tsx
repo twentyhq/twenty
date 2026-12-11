@@ -1,25 +1,18 @@
 import { msg } from '@lingui/core/macro';
-import { styled } from '@linaria/react';
 
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
-import { mediaUp } from '@/tokens';
 import {
   Eyebrow,
   Heading,
   SectionIntro,
   SectionShell,
   SectionStack,
+  Measure,
 } from '@/ui';
 
 import { CardsGrid } from './CardsGrid';
 import { IllustrationCard } from './IllustrationCard';
 import { PRODUCT_ILLUSTRATION_CARDS } from './product-three-cards-data';
-
-const HeadingMeasure = styled.div`
-  ${mediaUp('md')} {
-    max-width: 600px;
-  }
-`;
 
 // The product page's three-cards variant: same section grammar and card
 // vocabulary as the home ThreeCards, its own copy and models, no body
@@ -32,11 +25,11 @@ export function ProductThreeCards() {
       <SectionStack>
         <SectionIntro>
           <Eyebrow>{i18n._(msg`Stop settling for trade-offs.`)}</Eyebrow>
-          <HeadingMeasure>
+          <Measure maxPx={600}>
             <Heading as="h2" size="lg" weight="light">
               {i18n._(msg`A modern CRM with *an intuitive interface*`)}
             </Heading>
-          </HeadingMeasure>
+          </Measure>
         </SectionIntro>
         <CardsGrid>
           {PRODUCT_ILLUSTRATION_CARDS.map((card) => (

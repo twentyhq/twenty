@@ -2,10 +2,15 @@
 
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { type CSSProperties } from 'react';
 
 import { mediaUp, spacing } from '@/tokens';
-import { Body, Heading, StepperProgressRail, StepperSwipeDeck } from '@/ui';
+import {
+  Body,
+  Heading,
+  StepperProgressRail,
+  StepperSwipeDeck,
+  cssVariableStyle,
+} from '@/ui';
 
 import { type StepperStep } from '../data/stepper.data';
 
@@ -174,12 +179,10 @@ export function HomeStepperSteps({
               return (
                 <StepBlock
                   key={step.heading.id}
-                  style={
-                    {
-                      '--step-opacity': opacity,
-                      '--step-transform': transform,
-                    } as CSSProperties
-                  }
+                  style={cssVariableStyle({
+                    '--step-opacity': opacity,
+                    '--step-transform': transform,
+                  })}
                 >
                   {renderStepContent(step)}
                 </StepBlock>

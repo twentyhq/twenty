@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { IconPlus } from '@tabler/icons-react';
+import { IconPlus } from '@/icons';
 
 import { EASING } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';

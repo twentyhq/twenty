@@ -1,17 +1,16 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { IconChevronDown, IconList } from '@tabler/icons-react';
+import { IconChevronDown, IconList, MarkerCursor } from '@/icons';
 import { useRef, useState, type RefObject } from 'react';
 
 import { useScaleToFit } from '@/platform/motion';
 import { HalftoneCardBackdrop } from '@/platform/visuals/rigs/HalftoneCardBackdrop';
-import { EASING, FONT_WEIGHT, fontFamily } from '@/tokens';
+import { EASING, FONT_WEIGHT, fontFamily, DURATION } from '@/tokens';
 import { LIVE_DATA_SCENE } from '@/tokens/feature-scenes/live-data-scene';
 
 import { LiveDataFilterRow } from './LiveDataFilterRow';
 import { LiveDataTable } from './LiveDataTable';
-import { MarkerCursor } from '@/icons';
 import { TomCursor } from './TomCursor';
 import {
   useLiveDataDemoTimeline,
@@ -143,7 +142,7 @@ const ViewSwitcher = styled.div`
   gap: 4px;
   height: 24px;
   padding: 0 4px;
-  transition: background-color 120ms ease;
+  transition: background-color ${DURATION.xxs} ${EASING.gentle};
 
   &:hover {
     background: ${SCENE.colors.softWash};
@@ -246,8 +245,8 @@ const MarkerCursorSlot = styled.div<{ $pressed?: boolean; $visible?: boolean }>`
   top: 0;
   transform: translate(-50%, -50%) scale(1);
   transition:
-    opacity 180ms ease,
-    transform 140ms ease;
+    opacity ${DURATION.xs} ${EASING.gentle},
+    transform ${DURATION.xxs} ${EASING.standard};
 
   @keyframes cursor-pop {
     0% {
@@ -351,7 +350,7 @@ const BobMarker = styled.div<{ $hidden?: boolean }>`
   pointer-events: ${({ $hidden }) => ($hidden ? 'none' : 'auto')};
   position: absolute;
   top: ${BOB_MARKER_TOP}px;
-  transition: opacity 180ms ease;
+  transition: opacity ${DURATION.xs} ${EASING.gentle};
   height: 112px;
   width: 96px;
   z-index: 8;

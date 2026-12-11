@@ -1,0 +1,10 @@
+import { type ServedGeo } from '@/partners-marketplace/served-geos';
+
+export const REGION_CENTER: Record<ServedGeo, readonly [number, number]> = {
+  EUROPE: [10, 50],
+  US: [-98, 39],
+  LATAM: [-60, -15],
+  MENA: [40, 27],
+  APAC: [110, 15],
+  AFRICA: [20, 0],
+};

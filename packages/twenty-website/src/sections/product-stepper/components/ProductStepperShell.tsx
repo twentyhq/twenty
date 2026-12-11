@@ -5,6 +5,7 @@ import { useRef, type ReactNode } from 'react';
 
 import { useScaleToFit } from '@/platform/motion';
 import { PRODUCT_STEPPER_SCENE } from '@/tokens/feature-scenes/product-stepper-scene';
+import { DURATION } from '@/tokens';
 
 const shell = PRODUCT_STEPPER_SCENE.shell;
 
@@ -15,7 +16,7 @@ const Wrapper = styled.div`
   height: 100%;
   opacity: 0.7;
   overflow: hidden;
-  transition: opacity 0.3s;
+  transition: opacity ${DURATION.md};
   width: 100%;
 
   &[data-active] {

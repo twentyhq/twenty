@@ -2,7 +2,7 @@
 
 import { styled } from '@linaria/react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { IconChevronDown } from '@tabler/icons-react';
+import { IconChevronDown } from '@/icons';
 import { useEffect, useState } from 'react';
 
 import { EASING } from '@/tokens';

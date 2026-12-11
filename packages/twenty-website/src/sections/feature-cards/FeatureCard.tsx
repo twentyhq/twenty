@@ -2,11 +2,10 @@
 
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconUsersGroup } from '@tabler/icons-react';
+import { IconUsersGroup, FastPathIcon, LiveDataIcon } from '@/icons';
 import NextImage from 'next/image';
 import { useRef, useState, type ReactNode } from 'react';
 
-import { FastPathIcon, LiveDataIcon } from '@/icons';
 import {
   color,
   FONT_WEIGHT,

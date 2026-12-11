@@ -9,7 +9,7 @@ import {
   IconRepeat,
   IconSearch,
   IconSitemap,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { EASING, REDUCED_MOTION } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';

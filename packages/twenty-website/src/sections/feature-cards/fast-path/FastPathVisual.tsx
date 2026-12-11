@@ -15,7 +15,7 @@ import {
   IconPlus,
   IconSparkles,
   IconTrash,
-} from '@tabler/icons-react';
+} from '@/icons';
 import {
   useRef,
   useState,
@@ -26,7 +26,7 @@ import {
 import { useTimeoutRegistry } from '@/app-preview/stage/use-timeout-registry';
 import { useScaleToFit } from '@/platform/motion';
 import { HalftoneCardBackdrop } from '@/platform/visuals/rigs/HalftoneCardBackdrop';
-import { EASING, FONT_WEIGHT } from '@/tokens';
+import { EASING, FONT_WEIGHT, DURATION } from '@/tokens';
 import { FAST_PATH_SCENE } from '@/tokens/feature-scenes/fast-path-scene';
 
 import { DENSE_CONFETTI_PARTICLES } from './fast-path-confetti-data';
@@ -214,7 +214,7 @@ const ActionButton = styled.div<{ $iconOnly?: boolean }>`
   width: ${({ $iconOnly }) => ($iconOnly ? '24px' : 'auto')};
   min-width: ${({ $iconOnly }) => ($iconOnly ? '24px' : 'auto')};
   padding: ${({ $iconOnly }) => ($iconOnly ? '0' : '0 8px')};
-  transition: background 0.1s ease;
+  transition: background ${DURATION.xxs} ${EASING.gentle};
   user-select: none;
   white-space: nowrap;
 
@@ -313,7 +313,7 @@ const MenuItem = styled.div<{ $active?: boolean }>`
   min-height: 33px;
   padding: 0 4px;
   position: relative;
-  transition: background 0.1s ease;
+  transition: background ${DURATION.xxs} ${EASING.gentle};
   user-select: none;
 
   &:hover {
@@ -328,7 +328,7 @@ const PreviewCursor = styled.div`
   pointer-events: none;
   position: absolute;
   top: 19px;
-  transition: opacity 0.1s ease;
+  transition: opacity ${DURATION.xxs} ${EASING.gentle};
   width: 32px;
   z-index: 2;
 `;

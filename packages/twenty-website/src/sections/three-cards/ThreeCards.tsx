@@ -1,6 +1,5 @@
 import { msg } from '@lingui/core/macro';
 import { css } from '@linaria/core';
-import { styled } from '@linaria/react';
 
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import { mediaUp, BREAKPOINT_PX } from '@/tokens';
@@ -12,6 +11,7 @@ import {
   SectionIntro,
   SectionShell,
   SectionStack,
+  Measure,
 } from '@/ui';
 
 import { CardsGrid } from './CardsGrid';
@@ -27,12 +27,6 @@ const headingMeasureClassName = css`
 
   [data-accent] {
     letter-spacing: -0.02em;
-  }
-`;
-
-const BodyMeasure = styled.div`
-  ${mediaUp('md')} {
-    max-width: 571px;
   }
 `;
 
@@ -52,13 +46,13 @@ export function ThreeCards() {
                 )}
               </Heading>
             </div>
-            <BodyMeasure>
+            <Measure maxPx={571}>
               <Body muted size="sm">
                 {i18n._(
                   msg`Compose your CRM and internal apps with a single extensibility toolkit.`,
                 )}
               </Body>
-            </BodyMeasure>
+            </Measure>
           </HeadingPair>
         </SectionIntro>
         <CardsGrid>

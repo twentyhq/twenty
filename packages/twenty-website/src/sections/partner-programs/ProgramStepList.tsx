@@ -2,13 +2,7 @@
 
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
-import {
-  type CSSProperties,
-  type ReactNode,
-  useCallback,
-  useRef,
-  useState,
-} from 'react';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
 
 import {
   clampProgress,
@@ -31,7 +25,7 @@ import {
   spacing,
   typeRampDeclarations,
 } from '@/tokens';
-import { Body, Heading } from '@/ui';
+import { Body, Heading, cssVariableStyle } from '@/ui';
 
 // Viewport fractions the block's top travels between while the steps reveal:
 // the walk starts as the block enters the screen and ends before it leaves.
@@ -277,9 +271,9 @@ export function ProgramStepList({
   const stepProgress = isScrollDriven
     ? scrollProgress * stageCount
     : stageCount;
-  const revealOffsetStyle = {
+  const revealOffsetStyle = cssVariableStyle({
     '--reveal-offset': `${isScrollDriven ? revealOffsetPx : 0}px`,
-  } as CSSProperties;
+  });
 
   return (
     <Track id={anchorId} ref={scrollContainerRef}>
@@ -307,11 +301,9 @@ export function ProgramStepList({
                     {stepIndex < steps.length - 1 && (
                       <StepRail>
                         <StepRailFill
-                          style={
-                            {
-                              '--rail-fill': `${railFill * 100}%`,
-                            } as CSSProperties
-                          }
+                          style={cssVariableStyle({
+                            '--rail-fill': `${railFill * 100}%`,
+                          })}
                         />
                       </StepRail>
                     )}

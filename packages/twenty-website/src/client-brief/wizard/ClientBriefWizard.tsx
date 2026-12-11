@@ -12,7 +12,7 @@ import {
   semanticColor,
   spacing,
 } from '@/tokens';
-import { Body, Button, Heading, StepIndicator } from '@/ui';
+import { Body, Button, Heading, StepIndicator, MonoLabel } from '@/ui';
 
 import { buildClientBriefRequestBody } from '../build-client-brief-request-body';
 import { CLIENT_BRIEF_COPY } from '../client-brief-copy';
@@ -63,13 +63,6 @@ const HeaderStrip = styled.div`
   display: flex;
   gap: ${spacing(3)};
   justify-content: space-between;
-`;
-
-const HeaderLabel = styled.span`
-  color: ${semanticColor.inkMuted};
-  font-family: ${fontFamily('mono')};
-  font-size: ${fontSize(3)};
-  text-transform: uppercase;
 `;
 
 const FieldsStack = styled.div`
@@ -236,7 +229,7 @@ export function ClientBriefWizard({
           </IntroGroup>
         ) : null}
         <HeaderStrip>
-          <HeaderLabel>{stepLabel}</HeaderLabel>
+          <MonoLabel>{stepLabel}</MonoLabel>
           <StepIndicator activeStepIndex={stepIndex} stepCount={STEPS.length} />
         </HeaderStrip>
       </TitleBlock>
