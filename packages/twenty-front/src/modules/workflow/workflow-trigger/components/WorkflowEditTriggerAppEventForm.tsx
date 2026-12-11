@@ -58,7 +58,7 @@ export const WorkflowEditTriggerAppEventForm = ({
       selectedAppEvent?.applicationId,
     );
 
-  // A workflow can be bound to a personal account of its creator, which other members do not list
+  // A workflow can hold another member's personal account, which this member does not list
   const isConnectedAccountListed = connectedAccountOptions.some(
     (option) => option.value === connectedAccountId,
   );

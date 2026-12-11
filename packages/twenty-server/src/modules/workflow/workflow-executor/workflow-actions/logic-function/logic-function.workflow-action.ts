@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
 import { isString } from '@sniptt/guards';
-import { isDefined, resolveInput } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isVariableReference,
+  resolveInput,
+} from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
@@ -10,6 +14,8 @@ import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-func
 import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/common/services/workflow-connected-account-access.service';
 import { collectConnectionInputValues } from 'src/modules/workflow/common/utils/collect-connection-input-values.util';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
+import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
+import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { getUserFromAuthContext } from 'src/modules/workflow/workflow-executor/utils/get-user-from-auth-context.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -31,6 +37,7 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly logicFunctionFilesInputService: LogicFunctionFilesInputService,
     private readonly workflowConnectedAccountAccessService: WorkflowConnectedAccountAccessService,
+    private readonly workflowRunService: WorkflowRunWorkspaceService,
   ) {}
 
   async execute({
@@ -58,11 +65,11 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
 
     const { workspaceId } = runInfo;
 
-    const { flatLogicFunctionMaps, flatWorkflowMaps } =
+    const { flatLogicFunctionMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatLogicFunctionMaps', 'flatWorkflowMaps'],
+          flatMapsKeys: ['flatLogicFunctionMaps'],
         },
       );
 
@@ -85,7 +92,7 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       );
     }
 
-    const { authContext, application, workflowId } =
+    const { authContext, application } =
       await this.workflowExecutionContextService.getExecutionContext(runInfo);
 
     this.workflowExecutionContextService.assertRunApplicationCanTriggerStepTargetOrThrow(
@@ -97,20 +104,23 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
     );
 
     if (logicFunction.applicationId !== application.id) {
+      const connectionProperties =
+        logicFunction.workflowActionTriggerSettings.inputSchema?.[0]
+          ?.properties;
+
       await this.assertConnectionInputsAreUsableOrThrow({
-        workspaceId,
+        runInfo,
         connectionInputValues: collectConnectionInputValues({
           input: workflowActionInput.logicFunctionInput,
-          properties:
-            logicFunction.workflowActionTriggerSettings.inputSchema?.[0]
-              ?.properties,
+          properties: connectionProperties,
+        }),
+        writtenConnectionInputValues: collectConnectionInputValues({
+          input: step.settings.input.logicFunctionInput ?? {},
+          properties: connectionProperties,
         }),
         applicationId: logicFunction.applicationId,
-        workflowCreatedByUserWorkspaceId:
-          findFlatEntityByIdInFlatEntityMaps({
-            flatEntityId: workflowId,
-            flatEntityMaps: flatWorkflowMaps,
-          })?.createdByUserWorkspaceId ?? null,
+        userWorkspaceId:
+          getUserFromAuthContext(authContext).userWorkspaceId ?? null,
         logicFunctionName: logicFunction.name,
       });
     }
@@ -136,43 +146,79 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
     return { result: result.data || {} };
   }
 
-  // Inputs can come from variables, so the activation check alone is not enough
+  // Inputs can come from variables, so the activation check alone is not enough.
+  // A manual run acts as its runner; an automatic run only uses accounts written into the workflow.
   private async assertConnectionInputsAreUsableOrThrow({
-    workspaceId,
+    runInfo,
     connectionInputValues,
+    writtenConnectionInputValues,
     applicationId,
-    workflowCreatedByUserWorkspaceId,
+    userWorkspaceId,
     logicFunctionName,
   }: {
-    workspaceId: string;
+    runInfo: WorkflowActionInput['runInfo'];
     connectionInputValues: unknown[];
+    writtenConnectionInputValues: unknown[];
     applicationId: string;
-    workflowCreatedByUserWorkspaceId: string | null;
+    userWorkspaceId: string | null;
     logicFunctionName: string;
   }): Promise<void> {
     const nonEmptyValues = connectionInputValues.filter(
       (value) => isDefined(value) && value !== '',
     );
+
+    if (nonEmptyValues.length === 0) {
+      return;
+    }
     const connectedAccountIds = nonEmptyValues.filter(
       (value): value is string => isString(value),
     );
+
+    const consentedConnectedAccountIds = isDefined(userWorkspaceId)
+      ? []
+      : await this.getConsentedConnectedAccountIds({
+          runInfo,
+          writtenConnectionInputValues,
+        });
 
     const areUsable =
       connectedAccountIds.length === nonEmptyValues.length &&
       (await this.workflowConnectedAccountAccessService.areConnectedAccountsUsable(
         {
-          workspaceId,
+          workspaceId: runInfo.workspaceId,
           connectedAccountIds,
           applicationId,
-          workflowCreatedByUserWorkspaceId,
+          userWorkspaceId,
+          consentedConnectedAccountIds,
         },
       ));
 
     if (!areUsable) {
       throw new WorkflowStepExecutorException(
-        `Logic function "${logicFunctionName}" received an account the workflow creator cannot use`,
+        `Logic function "${logicFunctionName}" received an account this run cannot use`,
         WorkflowStepExecutorExceptionCode.FORBIDDEN,
       );
     }
+  }
+
+  private async getConsentedConnectedAccountIds({
+    runInfo,
+    writtenConnectionInputValues,
+  }: {
+    runInfo: WorkflowActionInput['runInfo'];
+    writtenConnectionInputValues: unknown[];
+  }): Promise<string[]> {
+    const workflowRun =
+      await this.workflowRunService.getWorkflowRunOrFail(runInfo);
+    const trigger = workflowRun.state?.flow?.trigger;
+    const triggerConnectedAccountId =
+      trigger?.type === WorkflowTriggerType.APP_EVENT
+        ? trigger.settings.connectedAccountId
+        : undefined;
+
+    return [triggerConnectedAccountId, ...writtenConnectionInputValues].filter(
+      (value): value is string =>
+        isString(value) && !isVariableReference(value),
+    );
   }
 }

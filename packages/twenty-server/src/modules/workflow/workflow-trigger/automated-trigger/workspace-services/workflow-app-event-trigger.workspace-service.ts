@@ -11,6 +11,7 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { isCachedAppEventTrigger } from 'src/engine/core-modules/workflow/utils/cached-workflow-automated-trigger.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/common/services/workflow-connected-account-access.service';
 import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
 import { isTriggerPayloadMatchingFilter } from 'src/modules/workflow/workflow-trigger/utils/is-trigger-payload-matching-filter.util';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
@@ -24,6 +25,7 @@ export class WorkflowAppEventTriggerWorkspaceService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workflowTriggerDispatchWorkspaceService: WorkflowTriggerDispatchWorkspaceService,
+    private readonly workflowConnectedAccountAccessService: WorkflowConnectedAccountAccessService,
     @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
     private readonly cacheStorage: CacheStorageService,
   ) {}
@@ -47,6 +49,8 @@ export class WorkflowAppEventTriggerWorkspaceService {
         'flatApplicationMaps',
       ]);
 
+    let isConnectedAccountUsable: Promise<boolean> | undefined;
+
     for (const trigger of Object.values(
       workflowAutomatedTriggerMaps.byWorkflowId,
     )) {
@@ -69,6 +73,27 @@ export class WorkflowAppEventTriggerWorkspaceService {
         })
       ) {
         continue;
+      }
+
+      // The account may have been archived since activation
+      if (
+        isDefined(connectedAccountId) &&
+        trigger.applicationId !== applicationId
+      ) {
+        isConnectedAccountUsable ??=
+          this.workflowConnectedAccountAccessService.areConnectedAccountsUsable(
+            {
+              workspaceId,
+              connectedAccountIds: [connectedAccountId],
+              applicationId,
+              userWorkspaceId: null,
+              consentedConnectedAccountIds: [connectedAccountId],
+            },
+          );
+
+        if (!(await isConnectedAccountUsable)) {
+          continue;
+        }
       }
 
       const runId = `appEvent.${occurrence.id}.${trigger.workflowId}`;

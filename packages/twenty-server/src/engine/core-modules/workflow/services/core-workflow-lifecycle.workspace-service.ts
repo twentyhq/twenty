@@ -6,16 +6,12 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
-import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 import { msg } from '@lingui/core/macro';
-import { getEventSchemaConnectionPropertyName } from 'twenty-shared/application';
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
-import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined, isVariableReference } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { DataSource } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
@@ -52,8 +48,7 @@ import { assertVersionCanBeActivated } from 'src/modules/workflow/workflow-trigg
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 import { getWorkflowCommandMenuItemLabel } from 'src/modules/workflow/workflow-trigger/utils/get-workflow-command-menu-item-label.util';
 import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/common/services/workflow-connected-account-access.service';
-import { isWorkflowLogicFunctionAction } from 'src/modules/workflow/workflow-executor/workflow-actions/logic-function/guards/is-workflow-logic-function-action.guard';
-import { collectConnectionInputValues } from 'src/modules/workflow/common/utils/collect-connection-input-values.util';
+import { getActingUserWorkspaceId } from 'src/modules/workflow/common/utils/get-acting-user-workspace-id.util';
 
 type ResolvedCoreVersion = {
   coreWorkflowVersion: WorkflowVersionEntity;
@@ -153,17 +148,16 @@ export class CoreWorkflowLifecycleWorkspaceService {
         coreWorkflowVersion.id,
     });
 
-    await this.assertAppEventTriggerConnectedAccountIsUsableOrThrow({
-      workspaceId,
-      coreWorkflow,
-      trigger,
-    });
-
-    await this.assertLogicFunctionStepConnectedAccountsAreUsableOrThrow({
-      workspaceId,
-      coreWorkflow,
-      steps: steps ?? [],
-    });
+    await this.workflowConnectedAccountAccessService.assertVersionConnectedAccountsAreUsableOrThrow(
+      {
+        workspaceId,
+        workflow: coreWorkflow,
+        trigger,
+        steps: steps ?? [],
+        userWorkspaceId: getActingUserWorkspaceId(),
+        isTriggerConnectedAccountRequired: true,
+      },
+    );
 
     const { objectIdByNameSingular, flatFieldMetadataMaps } =
       await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
@@ -349,133 +343,6 @@ export class CoreWorkflowLifecycleWorkspaceService {
     });
 
     return true;
-  }
-
-  private async assertAppEventTriggerConnectedAccountIsUsableOrThrow({
-    workspaceId,
-    coreWorkflow,
-    trigger,
-  }: {
-    workspaceId: string;
-    coreWorkflow: Pick<
-      WorkflowEntity,
-      'id' | 'applicationId' | 'createdByUserWorkspaceId'
-    >;
-    trigger: WorkflowTrigger | null;
-  }): Promise<void> {
-    if (trigger?.type !== WorkflowTriggerType.APP_EVENT) {
-      return;
-    }
-
-    const { flatEventMetadataMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId, flatMapsKeys: ['flatEventMetadataMaps'] },
-      );
-
-    const flatEventMetadata = findFlatEntityByUniversalIdentifier({
-      flatEntityMaps: flatEventMetadataMaps,
-      universalIdentifier: trigger.settings.eventUniversalIdentifier,
-    });
-
-    if (
-      !isDefined(flatEventMetadata) ||
-      flatEventMetadata.applicationId === coreWorkflow.applicationId ||
-      !isDefined(getEventSchemaConnectionPropertyName(flatEventMetadata.schema))
-    ) {
-      return;
-    }
-
-    const { connectedAccountId } = trigger.settings;
-
-    if (
-      !isDefined(connectedAccountId) ||
-      !(await this.workflowConnectedAccountAccessService.areConnectedAccountsUsable(
-        {
-          workspaceId,
-          connectedAccountIds: [connectedAccountId],
-          applicationId: flatEventMetadata.applicationId,
-          workflowCreatedByUserWorkspaceId:
-            coreWorkflow.createdByUserWorkspaceId,
-        },
-      ))
-    ) {
-      throw new WorkflowTriggerException(
-        `App event trigger of workflow '${coreWorkflow.id}' has no account usable by its creator`,
-        WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,
-        {
-          userFriendlyMessage: msg`Choose an account of yours, or one shared with the workspace, for this trigger`,
-        },
-      );
-    }
-  }
-
-  // Variables resolve at run time, where LogicFunctionWorkflowAction checks them
-  private async assertLogicFunctionStepConnectedAccountsAreUsableOrThrow({
-    workspaceId,
-    coreWorkflow,
-    steps,
-  }: {
-    workspaceId: string;
-    coreWorkflow: Pick<
-      WorkflowEntity,
-      'id' | 'applicationId' | 'createdByUserWorkspaceId'
-    >;
-    steps: WorkflowAction[];
-  }): Promise<void> {
-    const logicFunctionSteps = steps.filter(isWorkflowLogicFunctionAction);
-
-    if (logicFunctionSteps.length === 0) {
-      return;
-    }
-
-    const { flatLogicFunctionMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId, flatMapsKeys: ['flatLogicFunctionMaps'] },
-      );
-
-    for (const step of logicFunctionSteps) {
-      const logicFunction = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: step.settings.input.logicFunctionId,
-        flatEntityMaps: flatLogicFunctionMaps,
-      });
-
-      if (
-        !isDefined(logicFunction) ||
-        logicFunction.applicationId === coreWorkflow.applicationId
-      ) {
-        continue;
-      }
-
-      const connectedAccountIds = collectConnectionInputValues({
-        input: step.settings.input.logicFunctionInput ?? {},
-        properties:
-          logicFunction.workflowActionTriggerSettings?.inputSchema?.[0]
-            ?.properties,
-      }).filter(
-        (value): value is string =>
-          isNonEmptyString(value) && !isVariableReference(value),
-      );
-
-      if (
-        !(await this.workflowConnectedAccountAccessService.areConnectedAccountsUsable(
-          {
-            workspaceId,
-            connectedAccountIds,
-            applicationId: logicFunction.applicationId,
-            workflowCreatedByUserWorkspaceId:
-              coreWorkflow.createdByUserWorkspaceId,
-          },
-        ))
-      ) {
-        throw new WorkflowTriggerException(
-          `Step '${step.id}' of workflow '${coreWorkflow.id}' uses an account its creator cannot use`,
-          WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,
-          {
-            userFriendlyMessage: msg`Step "${step.name}" uses an account that is neither yours nor shared with the workspace`,
-          },
-        );
-      }
-    }
   }
 
   private async resolveCoreVersionWithWorkflowOrThrow({

@@ -3,30 +3,34 @@ import { isDefined } from 'twenty-shared/utils';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
 
-// Bound to the workflow creator, not the editor: a creator keeps others out by making the workflow private
+// An account written into a workflow is consented to: edits are checked against the editor
 export const isConnectedAccountUsableByWorkflow = ({
   connectedAccount,
   applicationId,
-  workflowCreatedByUserWorkspaceId,
+  userWorkspaceId,
+  consentedConnectedAccountIds = [],
 }: {
   connectedAccount: Pick<
     ConnectedAccountEntity,
-    'applicationId' | 'scope' | 'userWorkspaceId'
+    'id' | 'applicationId' | 'scope' | 'userWorkspaceId' | 'archivedAt'
   > | null;
   applicationId: string;
-  workflowCreatedByUserWorkspaceId: string | null;
+  userWorkspaceId: string | null;
+  consentedConnectedAccountIds?: string[];
 }): boolean => {
   if (
     !isDefined(connectedAccount) ||
-    connectedAccount.applicationId !== applicationId
+    connectedAccount.applicationId !== applicationId ||
+    isDefined(connectedAccount.archivedAt)
   ) {
     return false;
   }
 
-  return isDefined(workflowCreatedByUserWorkspaceId)
-    ? isConnectedAccountUsableByCaller({
-        connectedAccount,
-        userWorkspaceId: workflowCreatedByUserWorkspaceId,
-      })
+  if (consentedConnectedAccountIds.includes(connectedAccount.id)) {
+    return true;
+  }
+
+  return isDefined(userWorkspaceId)
+    ? isConnectedAccountUsableByCaller({ connectedAccount, userWorkspaceId })
     : connectedAccount.scope === 'WORKSPACE';
 };
