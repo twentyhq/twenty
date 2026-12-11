@@ -128,6 +128,8 @@ export const FrontComponentRenderer = ({
             ...frontComponentHostCommunicationApi,
             answerToolCallApproval:
               FRONT_COMPONENT_HOST_COMMUNICATION_API_NOOP.answerToolCallApproval,
+            changeToolCallRequestIndex:
+              FRONT_COMPONENT_HOST_COMMUNICATION_API_NOOP.changeToolCallRequestIndex,
           }
         : frontComponentHostCommunicationApi,
     [error, frontComponentHostCommunicationApi],

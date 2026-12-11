@@ -14,7 +14,7 @@ import { FrontComponentSourcesPreloadEffect } from '@/front-components/component
 import { frontComponentApplicationTokenPairLoadErrorComponentState } from '@/front-components/states/frontComponentApplicationTokenPairLoadErrorComponentState';
 import { frontComponentInitialApplicationAccessTokenComponentState } from '@/front-components/states/frontComponentInitialApplicationAccessTokenComponentState';
 import { frontComponentSourcesPreloadComponentState } from '@/front-components/states/frontComponentSourcesPreloadComponentState';
-import { type FrontComponentToolCallContext } from '@/front-components/types/FrontComponentToolCallContext';
+import { type FrontComponentToolCallBinding } from '@/front-components/types/FrontComponentToolCallBinding';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { FindOneFrontComponentDocument } from '~/generated-metadata/graphql';
@@ -27,7 +27,7 @@ type FrontComponentRendererProps = {
   selectedRecordsFilter?: RecordGqlOperationFilter | null;
   objectNameSingular?: string;
   timelineActivityId?: string;
-  toolCallContext?: FrontComponentToolCallContext;
+  toolCallBinding?: FrontComponentToolCallBinding;
   loadingFallback?: ReactNode;
   unavailableFallback?: ReactNode;
   errorFallback?: ReactNode;
@@ -42,7 +42,7 @@ export const FrontComponentRenderer = ({
   selectedRecordsFilter,
   objectNameSingular,
   timelineActivityId,
-  toolCallContext,
+  toolCallBinding,
   loadingFallback,
   unavailableFallback,
   errorFallback,
@@ -138,7 +138,7 @@ export const FrontComponentRenderer = ({
           selectedRecordsFilter={selectedRecordsFilter}
           objectNameSingular={objectNameSingular}
           timelineActivityId={timelineActivityId}
-          toolCallContext={toolCallContext}
+          toolCallBinding={toolCallBinding}
           loadingFallback={loadingFallback}
           errorFallback={errorFallback}
           shouldPreventPageZoom={shouldPreventPageZoom}

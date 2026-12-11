@@ -88,6 +88,7 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck', () => ({
 }));
 jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
   const { useContext } = jest.requireActual('react');
+  const { isDefined } = jest.requireActual('twenty-shared/utils');
   const { ApprovalCard } = jest.requireActual('twenty-ui/components/feedback');
   const { AiChatToolCallRequestPagerContext } = jest.requireActual(
     '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestPagerContext',
@@ -107,7 +108,7 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
             {proposal.summary}
             <textarea aria-label="Email body" />
           </div>
-          {appCardPager !== null && (
+          {isDefined(appCardPager) && (
             <div role="status" aria-label="App card pager">
               {appCardPager.positionText}
             </div>

@@ -37,7 +37,7 @@ import { commandMenuItemProgressFamilyState } from '@/command-menu-item/states/c
 import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
-import { type FrontComponentToolCallContext } from '@/front-components/types/FrontComponentToolCallContext';
+import { type FrontComponentToolCallBinding } from '@/front-components/types/FrontComponentToolCallBinding';
 import { isNonEmptyBlob } from '@/front-components/utils/isNonEmptyBlob';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
@@ -136,7 +136,7 @@ export const useFrontComponentExecutionContext = ({
   selectedRecordsFilter,
   objectNameSingular,
   timelineActivityId,
-  toolCallContext,
+  toolCallBinding,
   colorScheme,
 }: {
   frontComponentId: string;
@@ -146,7 +146,7 @@ export const useFrontComponentExecutionContext = ({
   selectedRecordsFilter?: RecordGqlOperationFilter | null;
   objectNameSingular?: string;
   timelineActivityId?: string;
-  toolCallContext?: FrontComponentToolCallContext;
+  toolCallBinding?: FrontComponentToolCallBinding;
   colorScheme: 'light' | 'dark';
 }): {
   executionContext: FrontComponentExecutionContext;
@@ -157,7 +157,7 @@ export const useFrontComponentExecutionContext = ({
     toolCall,
     onApprovalAnswer: onToolCallApprovalAnswer,
     requestPager: toolCallRequestPager,
-  } = toolCallContext ?? {};
+  } = toolCallBinding ?? {};
   const currentUser = useAtomStateValue(currentUserState);
   const navigateApp = useNavigateApp();
   const location = useLocation();

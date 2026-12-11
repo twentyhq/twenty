@@ -13,6 +13,7 @@ const FRONT_COMPONENT_DEFINITION_NAME = '__frontComponentDefinition';
 
 // The wrapper imports neither twenty-sdk nor twenty-ui, whose versions the app
 // picks, so it reaches their state through the global keys they register.
+// The host sends no labels, so the pager in an app card is named in English.
 const TOOL_CALL_REQUEST_PAGER_PROVIDER_SOURCE = `
 function __subscribeToFrontComponentExecutionContext(listener) {
   const listeners = (globalThis.__twentySdkContextListeners__ ??= new Set());
@@ -38,6 +39,11 @@ function __ToolCallRequestPagerProvider({ children }) {
             index: toolCallRequestPager.index,
             count: toolCallRequestPager.count,
             onIndexChange: __changeToolCallRequestIndex,
+            positionText:
+              toolCallRequestPager.index + 1 + '/' + toolCallRequestPager.count,
+            previousLabel: 'Previous request',
+            nextLabel: 'Next request',
+            'aria-label': 'Requests',
           },
     [toolCallRequestPager],
   );

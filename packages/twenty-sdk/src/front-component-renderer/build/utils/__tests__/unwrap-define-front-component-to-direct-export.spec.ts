@@ -255,6 +255,10 @@ export const createSummarizeRecordEffect = () => () => null;
       {
         ...toolCallRequestPager,
         onIndexChange: expect.any(Function),
+        positionText: '2/3',
+        previousLabel: 'Previous request',
+        nextLabel: 'Next request',
+        'aria-label': 'Requests',
       },
     ]);
     expect(providedPagers[0]).not.toHaveProperty('fieldOfALaterHost');

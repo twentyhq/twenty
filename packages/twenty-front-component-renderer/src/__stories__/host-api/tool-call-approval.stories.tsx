@@ -88,6 +88,7 @@ const toolCallApprovalAmongRequestsStory = runFrontComponentStory({
     await waitFor(
       () => {
         expect(hostApiMocks.changeToolCallRequestIndex).toHaveBeenCalledWith(2);
+        expect(hostApiMocks.changeToolCallRequestIndex).toHaveBeenCalledTimes(1);
       },
       { timeout: HOST_API_TIMEOUT },
     );

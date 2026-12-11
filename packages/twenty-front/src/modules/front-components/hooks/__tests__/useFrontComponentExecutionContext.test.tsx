@@ -1507,7 +1507,7 @@ describe('useFrontComponentExecutionContext', () => {
       const onToolCallApprovalAnswer = jest.fn();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCallContext: {
+        toolCallBinding: {
           toolCall: PENDING_TOOL_CALL,
           onApprovalAnswer: onToolCallApprovalAnswer,
         },
@@ -1533,7 +1533,7 @@ describe('useFrontComponentExecutionContext', () => {
       const onToolCallApprovalAnswer = jest.fn();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCallContext: {
+        toolCallBinding: {
           toolCall: { ...PENDING_TOOL_CALL, status: 'approval-responded' },
           onApprovalAnswer: onToolCallApprovalAnswer,
         },
@@ -1552,7 +1552,7 @@ describe('useFrontComponentExecutionContext', () => {
       const onToolCallApprovalAnswer = jest.fn();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCallContext: {
+        toolCallBinding: {
           toolCall: PENDING_TOOL_CALL,
           onApprovalAnswer: onToolCallApprovalAnswer,
         },
@@ -1589,7 +1589,7 @@ describe('useFrontComponentExecutionContext', () => {
     it('sends only the position of the pager to the component', () => {
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCallContext: {
+        toolCallBinding: {
           toolCall: PENDING_TOOL_CALL,
           requestPager: buildToolCallRequestPager(),
         },
@@ -1605,7 +1605,7 @@ describe('useFrontComponentExecutionContext', () => {
       const toolCallRequestPager = buildToolCallRequestPager();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCallContext: {
+        toolCallBinding: {
           toolCall: PENDING_TOOL_CALL,
           requestPager: toolCallRequestPager,
         },
@@ -1624,7 +1624,7 @@ describe('useFrontComponentExecutionContext', () => {
       const toolCallRequestPager = buildToolCallRequestPager();
       const { result } = renderUseFrontComponentExecutionContext({
         frontComponentId: FRONT_COMPONENT_ID,
-        toolCallContext: {
+        toolCallBinding: {
           toolCall: PENDING_TOOL_CALL,
           requestPager: toolCallRequestPager,
         },

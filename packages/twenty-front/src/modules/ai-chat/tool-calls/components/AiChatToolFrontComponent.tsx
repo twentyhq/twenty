@@ -39,7 +39,7 @@ export const AiChatToolFrontComponent = ({
       <LazyFrontComponentRenderer
         hostInstanceId={`ai-chat-tool-call-${toolCall.toolCallId}`}
         frontComponentId={frontComponentId}
-        toolCallContext={{
+        toolCallBinding={{
           toolCall,
           onApprovalAnswer: onToolCallApprovalAnswer,
           requestPager: toolCallRequestPager,

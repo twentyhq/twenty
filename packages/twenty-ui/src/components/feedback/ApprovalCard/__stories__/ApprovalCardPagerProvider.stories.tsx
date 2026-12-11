@@ -159,3 +159,31 @@ export const WithoutPager: Story = {
     await expect(canvas.queryByRole('group')).not.toBeInTheDocument();
   },
 };
+
+export const NestedCards: Story = {
+  tags: ['!autodocs'],
+  render: () => (
+    <ApprovalCardPagerProvider
+      pager={{
+        index: 0,
+        count: 2,
+        onIndexChange: () => {},
+        positionText: '1/2',
+        previousLabel: 'Previous request',
+        nextLabel: 'Next request',
+        'aria-label': 'Requests',
+      }}
+    >
+      <ApprovalCard title="Send email">
+        <ApprovalCard title="Sent">Welcome aboard: next steps</ApprovalCard>
+      </ApprovalCard>
+    </ApprovalCardPagerProvider>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      canvas.getAllByRole('group', { name: 'Requests' }),
+    ).toHaveLength(1);
+  },
+};

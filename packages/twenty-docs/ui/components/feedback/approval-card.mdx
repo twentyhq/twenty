@@ -115,7 +115,7 @@ In a front component, answer the approval with `useToolCallApproval()` from `twe
 
 When a card is one of several requests, the host that lists them wraps the card in `ApprovalCardPagerProvider`. The outermost `ApprovalCard` inside then shows a [CountPager](/ui/components/navigation/count-pager) in its footer, before the actions, so the card itself needs no extra prop. A card nested in the content of another card shows none. The footer appears for the pager alone when the card has no `hint` or `actions`.
 
-In a front component the AI chat is that host: the `ApprovalCard` of a tool's approval card shows the pager with no code in the component. The chat sends the component only the position and the number of requests, so the pager there uses the default English labels and has no tooltip.
+In a front component the AI chat is that host: the `ApprovalCard` of a tool's approval card shows the pager with no code in the component. The chat sends the component only the position and the number of requests, so the pager there has English labels and no tooltip.
 
 <StoryEmbed
   storyId="ui-feedback-approvalcardpagerprovider--display"
@@ -159,7 +159,7 @@ export const PendingRequest = ({
 );
 ```
 
-`children` is the card of the request shown, whichever component draws it. Only `index`, `count` and `onIndexChange` are required. The position text, the button labels and the group name default to English text (`1/3`, `Previous request`, `Next request`, `Requests`), so a host that translates passes its own. `tooltip` is optional text shown when hovering the pager. With `pager={null}` the card renders as it does without a provider. A nested provider replaces the pager for its subtree.
+`children` is the card of the request shown, whichever component draws it. The host owns the position text, the button labels, the group name and their translations. `tooltip` is optional text shown when hovering the pager. With `pager={null}` the card renders as it does without a provider. A nested provider replaces the pager for its subtree.
 
 ## Docking
 

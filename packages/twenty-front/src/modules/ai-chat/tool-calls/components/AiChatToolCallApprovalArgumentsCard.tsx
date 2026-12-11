@@ -1,5 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
-import { useId, useState } from 'react';
+import { useContext, useId, useState } from 'react';
 import { type ProposedToolCall } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { IconTool } from 'twenty-ui/icon';
@@ -13,7 +13,8 @@ import { AiChatToolCallApprovalCardLayout } from '@/ai-chat/tool-calls/component
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { AiChatToolCallApprovalRecordChanges } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges';
 import { AiChatToolCallApprovalRecordCreateFields } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordCreateFields';
-import { AiChatToolCallApprovalFrontComponent } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponent';
+import { AiChatToolFrontComponent } from '@/ai-chat/tool-calls/components/AiChatToolFrontComponent';
+import { AiChatToolCallRequestPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestPagerContext';
 import { useAnswerToolCallApproval } from '@/ai-chat/tool-calls/hooks/useAnswerToolCallApproval';
 import { getProposedToolCallRecordTarget } from '@/ai-chat/tool-calls/utils/getProposedToolCallRecordTarget';
 import { useFrontComponentIdByToolName } from '@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName';
@@ -31,6 +32,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
 }: AiChatToolCallApprovalArgumentsCardProps) => {
   const { t, i18n } = useLingui();
   const approval = useAnswerToolCallApproval({ toolCallId, proposal });
+  const toolCallRequestPager = useContext(AiChatToolCallRequestPagerContext);
   const { pendingResponse, isAnswering, approve, reject } = approval;
 
   const [toolArguments, setToolArguments] = useState<Record<
@@ -199,7 +201,7 @@ export const AiChatToolCallApprovalArgumentsCard = ({
   }
 
   return (
-    <AiChatToolCallApprovalFrontComponent
+    <AiChatToolFrontComponent
       frontComponentId={toolFrontComponentId}
       toolCall={{
         toolCallId,
@@ -212,7 +214,10 @@ export const AiChatToolCallApprovalArgumentsCard = ({
           ? approve({ arguments: response.arguments })
           : reject()
       }
-      fallback={card}
+      toolCallRequestPager={toolCallRequestPager ?? undefined}
+      unavailableFallback={card}
+      errorFallback={card}
+      isBoxed={false}
     />
   );
 };

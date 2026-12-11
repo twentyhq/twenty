@@ -15,8 +15,10 @@ import {
   type ProposedToolCall,
   type ToolCallApprovalResponse,
 } from 'twenty-shared/ai';
+import { type ApprovalCardPager } from 'twenty-ui/components/feedback';
 
 import { AiChatToolCallApprovalCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard';
+import { AiChatToolCallRequestPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestPagerContext';
 
 type RecordFieldsStubProps = {
   values: Record<string, unknown>;
@@ -73,26 +75,35 @@ jest.mock('@/ai-chat/tool-calls/hooks/useFrontComponentIdByToolName', () => ({
 }));
 
 type FrontComponentRendererStubProps = {
-  toolCallContext: {
+  toolCallBinding: {
     toolCall: { input?: Record<string, unknown> };
     onApprovalAnswer: (response: ToolCallApprovalResponse) => void;
+    requestPager?: ApprovalCardPager;
   };
 };
 
 jest.mock('@/front-components/components/LazyFrontComponentRenderer', () => ({
   LazyFrontComponentRenderer: ({
-    toolCallContext,
+    toolCallBinding,
   }: FrontComponentRendererStubProps) => (
-    <button
-      onClick={() =>
-        toolCallContext.onApprovalAnswer({
-          decision: 'approve',
-          arguments: { ...toolCallContext.toolCall.input, decision: 'DECLINE' },
-        })
-      }
-    >
-      Decline booking
-    </button>
+    <>
+      <button
+        onClick={() =>
+          toolCallBinding.onApprovalAnswer({
+            decision: 'approve',
+            arguments: {
+              ...toolCallBinding.toolCall.input,
+              decision: 'DECLINE',
+            },
+          })
+        }
+      >
+        Decline booking
+      </button>
+      <button onClick={() => toolCallBinding.requestPager?.onIndexChange(1)}>
+        Next request
+      </button>
+    </>
   ),
 }));
 
@@ -113,19 +124,31 @@ const PROPOSAL: ProposedToolCall = {
   template: 'generic',
 };
 
+const FRONT_COMPONENT_PROPOSAL: ProposedToolCall = {
+  toolName: 'app_tool_decide_cal_booking',
+  toolLabel: 'tool-decide-cal-booking',
+  summary: 'Approve the meeting with Gregory',
+  arguments: { bookingId: 'booking-1', decision: 'APPROVE' },
+  template: 'generic',
+};
+
 const renderCard = ({
   proposal = PROPOSAL,
+  pager = null,
 }: {
   proposal?: ProposedToolCall;
+  pager?: ApprovalCardPager | null;
 } = {}) =>
   render(
     <I18nProvider i18n={i18n}>
       <Provider store={createStore()}>
-        <AiChatToolCallApprovalCard
-          toolCallId="call-1"
-          proposal={proposal}
-          isActive
-        />
+        <AiChatToolCallRequestPagerContext.Provider value={pager}>
+          <AiChatToolCallApprovalCard
+            toolCallId="call-1"
+            proposal={proposal}
+            isActive
+          />
+        </AiChatToolCallRequestPagerContext.Provider>
       </Provider>
     </I18nProvider>,
   );
@@ -148,15 +171,7 @@ describe('AiChatToolCallApprovalCard', () => {
       new Map([['app_tool_decide_cal_booking', 'front-component-1']]),
     );
 
-    renderCard({
-      proposal: {
-        toolName: 'app_tool_decide_cal_booking',
-        toolLabel: 'tool-decide-cal-booking',
-        summary: 'Approve the meeting with Gregory',
-        arguments: { bookingId: 'booking-1', decision: 'APPROVE' },
-        template: 'generic',
-      },
-    });
+    renderCard({ proposal: FRONT_COMPONENT_PROPOSAL });
 
     expect(
       screen.queryByRole('textbox', { name: 'Arguments' }),
@@ -176,6 +191,31 @@ describe('AiChatToolCallApprovalCard', () => {
         },
       }),
     );
+  });
+
+  it('lets the front component show another request', async () => {
+    const user = userEvent.setup();
+    const onIndexChange = jest.fn();
+    mockFrontComponentIdByToolName.mockReturnValue(
+      new Map([['app_tool_decide_cal_booking', 'front-component-1']]),
+    );
+
+    renderCard({
+      proposal: FRONT_COMPONENT_PROPOSAL,
+      pager: {
+        index: 0,
+        count: 2,
+        onIndexChange,
+        positionText: '1/2',
+        previousLabel: 'Previous request',
+        nextLabel: 'Next request',
+        'aria-label': 'Requests',
+      },
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Next request' }));
+
+    expect(onIndexChange).toHaveBeenCalledWith(1);
   });
 
   it('shows what the call does and which tool it runs', () => {

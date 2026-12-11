@@ -12,7 +12,7 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { useThemeColorScheme } from 'twenty-ui/theme';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 import { type FrontComponentSourcesPreload } from '@/front-components/types/FrontComponentSourcesPreload';
-import { type FrontComponentToolCallContext } from '@/front-components/types/FrontComponentToolCallContext';
+import { type FrontComponentToolCallBinding } from '@/front-components/types/FrontComponentToolCallBinding';
 import { type ResolvedFrontComponent } from '@/front-components/types/ResolvedFrontComponent';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
@@ -30,7 +30,7 @@ type FrontComponentRendererContentProps = {
   selectedRecordsFilter?: RecordGqlOperationFilter | null;
   objectNameSingular?: string;
   timelineActivityId?: string;
-  toolCallContext?: FrontComponentToolCallContext;
+  toolCallBinding?: FrontComponentToolCallBinding;
   loadingFallback?: ReactNode;
   errorFallback?: ReactNode;
   shouldPreventPageZoom?: boolean;
@@ -45,7 +45,7 @@ export const FrontComponentRendererContent = ({
   selectedRecordsFilter,
   objectNameSingular,
   timelineActivityId,
-  toolCallContext,
+  toolCallBinding,
   loadingFallback,
   errorFallback,
   shouldPreventPageZoom,
@@ -84,7 +84,7 @@ export const FrontComponentRendererContent = ({
     selectedRecordsFilter,
     objectNameSingular,
     timelineActivityId,
-    toolCallContext,
+    toolCallBinding,
     colorScheme,
   });
 
