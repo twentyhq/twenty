@@ -592,6 +592,48 @@ describe('MCP view tools (integration)', () => {
     });
   });
 
+  it('should accept the old single-item and many-item view tool names with their old arguments', async () => {
+    const createdView = await runViewTool<ViewSummary>({
+      toolName: 'create_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} opportunities through old tool names`,
+        objectName: 'opportunity',
+        fieldNames: ['name'],
+      },
+    });
+    const viewId = createdView?.id;
+
+    jestExpectToBeDefined(viewId);
+
+    expect(
+      await runViewTool({
+        toolName: 'create_view_field',
+        toolArguments: { viewId, fieldName: 'amount', position: 1 },
+      }),
+    ).toMatchObject({ viewFields: [{ viewId }] });
+    expect(
+      await runViewTool({
+        toolName: 'create_many_view_filters',
+        toolArguments: {
+          filters: [
+            { viewId, fieldName: 'name', operand: 'CONTAINS', value: 'acme' },
+          ],
+        },
+      }),
+    ).toMatchObject({ viewFilters: [{ viewId, operand: 'CONTAINS' }] });
+    expect(
+      await runViewTool({
+        toolName: 'create_view_sort',
+        toolArguments: { viewId, fieldName: 'closeDate', direction: 'DESC' },
+      }),
+    ).toMatchObject({ viewSorts: [{ viewId, direction: 'DESC' }] });
+
+    await runViewTool({
+      toolName: 'delete_view',
+      toolArguments: { id: viewId },
+    });
+  });
+
   it.each([
     { toolName: 'update_view', toolArguments: { name: 'Renamed' } },
     { toolName: 'upsert_complete_view', toolArguments: { name: 'Renamed' } },

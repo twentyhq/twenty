@@ -82,6 +82,20 @@ describe('resolveToolCallAlias', () => {
     });
   });
 
+  it('renames the array argument of an old many-item tool', () => {
+    expect(
+      resolveToolCallAlias({
+        toolName: 'create_many_view_sorts',
+        toolArguments: { sorts: [{ viewId: 'view-id', fieldName: 'name' }] },
+      }),
+    ).toEqual({
+      toolName: 'create_view_sorts',
+      toolArguments: {
+        viewSorts: [{ viewId: 'view-id', fieldName: 'name' }],
+      },
+    });
+  });
+
   it('leaves current tools unchanged', () => {
     const toolArguments = { objects: [] };
 

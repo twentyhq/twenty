@@ -1,6 +1,7 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
+import { ToolPartialResultError } from 'src/engine/core-modules/tool-provider/exceptions/tool-partial-result.error';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -101,12 +102,13 @@ export class UpdateViewFieldsTool extends BaseTool<
           isVisible: updatedViewField.isVisible,
         });
       } catch (error) {
-        return {
-          success: false,
-          message: `Updated ${updatedViewFields.length} of ${input.viewFields.length} view field(s); view field ${viewField.id} failed.`,
-          error: error instanceof Error ? error.message : String(error),
-          result: { viewFields: updatedViewFields },
-        };
+        throw new ToolPartialResultError(
+          {
+            message: `Updated ${updatedViewFields.length} of ${input.viewFields.length} view field(s); view field ${viewField.id} failed.`,
+            result: { viewFields: updatedViewFields },
+          },
+          error,
+        );
       }
     }
 

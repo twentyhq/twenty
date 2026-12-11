@@ -1,6 +1,7 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { z } from 'zod';
 
+import { ToolPartialResultError } from 'src/engine/core-modules/tool-provider/exceptions/tool-partial-result.error';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -80,12 +81,13 @@ export class CreateViewSortsTool extends BaseTool<
           direction: sort.direction,
         });
       } catch (error) {
-        return {
-          success: false,
-          message: `Created ${results.length} of ${input.viewSorts.length} view sort(s); view sort ${index + 1} failed.`,
-          error: error instanceof Error ? error.message : String(error),
-          result: { viewSorts: results },
-        };
+        throw new ToolPartialResultError(
+          {
+            message: `Created ${results.length} of ${input.viewSorts.length} view sort(s); view sort ${index + 1} failed.`,
+            result: { viewSorts: results },
+          },
+          error,
+        );
       }
     }
 
