@@ -20,7 +20,6 @@ import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-m
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ensureWorkflowStepsTipTapSchemaVersion } from 'src/engine/core-modules/workflow/utils/ensure-workflow-steps-tiptap-schema-version.util';
 import { getCoreWorkflowVersionEditLockKey } from 'src/engine/core-modules/workflow/utils/get-core-workflow-version-edit-lock-key.util';
@@ -29,7 +28,8 @@ import {
   WorkflowQueryValidationExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-query-validation.exception';
 import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/common/services/workflow-connected-account-access.service';
-import { getActingUserWorkspaceId } from 'src/modules/workflow/common/utils/get-acting-user-workspace-id.util';
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
 import { assertWorkflowVersionIsNotMalformedOrThrow } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/assert-workflow-version-is-not-malformed-or-throw.util';
@@ -201,21 +201,22 @@ export class CoreWorkflowVersionWriteService {
           flatEntityMaps: flatWorkflowVersionMaps,
         });
 
-        const flatWorkflow = isDefined(flatWorkflowVersion.coreWorkflowId)
-          ? findFlatEntityByIdInFlatEntityMaps({
-              flatEntityId: flatWorkflowVersion.coreWorkflowId,
-              flatEntityMaps: flatWorkflowMaps,
-            })
-          : undefined;
+        if (isDefined(flatWorkflowVersion.coreWorkflowId)) {
+          const flatWorkflow = findFlatEntityByIdInFlatEntityMapsOrThrow({
+            flatEntityId: flatWorkflowVersion.coreWorkflowId,
+            flatEntityMaps: flatWorkflowMaps,
+          });
 
-        if (isDefined(flatWorkflow)) {
           await this.workflowConnectedAccountAccessService.assertVersionConnectedAccountsAreUsableOrThrow(
             {
               workspaceId,
               workflow: flatWorkflow,
               trigger,
               steps: steps ?? [],
-              userWorkspaceId: getActingUserWorkspaceId(),
+              userWorkspaceId:
+                getUserWorkspaceIdFromAuthContext(
+                  workspaceAuthContextStorage.getStore(),
+                ) ?? null,
               isTriggerConnectedAccountRequired: false,
             },
           );

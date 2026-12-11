@@ -32,19 +32,18 @@ export const useApplicationConnectedAccountSelectOptions = (
     LeftComponent: <AppMenuItemIcon applicationId={applicationId} />,
   }));
 
-  const addAccountCallToAction: SelectCallToActionButton | undefined =
-    hasConnectedAccountsPermission && isDefined(applicationId)
-      ? {
-          onClick: () => {
-            closeSidePanelMenu();
-            navigateSettings(SettingsPath.AppPreferencesApp, {
-              applicationId,
-            });
-          },
-          Icon: IconPlus,
-          text: t`Add account`,
-        }
-      : undefined;
+  if (!hasConnectedAccountsPermission || !isDefined(applicationId)) {
+    return { options, addAccountCallToAction: undefined };
+  }
+
+  const addAccountCallToAction: SelectCallToActionButton = {
+    onClick: () => {
+      closeSidePanelMenu();
+      navigateSettings(SettingsPath.AppPreferencesApp, { applicationId });
+    },
+    Icon: IconPlus,
+    text: t`Add account`,
+  };
 
   return { options, addAccountCallToAction };
 };

@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
+import { isDefined } from 'twenty-shared/utils';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -146,10 +147,9 @@ const assertVersion = ({
     workspaceId: WORKSPACE_ID,
     workflow: { id: 'workflow-id', applicationId: WORKFLOW_APPLICATION_ID },
     trigger: buildTrigger(connectedAccountId),
-    steps:
-      stepAccountId === undefined
-        ? []
-        : [buildLogicFunctionStep(stepAccountId)],
+    steps: isDefined(stepAccountId)
+      ? [buildLogicFunctionStep(stepAccountId)]
+      : [],
     userWorkspaceId: ACTING_USER_WORKSPACE_ID,
     isTriggerConnectedAccountRequired,
   });

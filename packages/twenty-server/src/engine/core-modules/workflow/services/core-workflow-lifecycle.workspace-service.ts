@@ -48,7 +48,8 @@ import { assertVersionCanBeActivated } from 'src/modules/workflow/workflow-trigg
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 import { getWorkflowCommandMenuItemLabel } from 'src/modules/workflow/workflow-trigger/utils/get-workflow-command-menu-item-label.util';
 import { WorkflowConnectedAccountAccessService } from 'src/modules/workflow/common/services/workflow-connected-account-access.service';
-import { getActingUserWorkspaceId } from 'src/modules/workflow/common/utils/get-acting-user-workspace-id.util';
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 
 type ResolvedCoreVersion = {
   coreWorkflowVersion: WorkflowVersionEntity;
@@ -154,7 +155,10 @@ export class CoreWorkflowLifecycleWorkspaceService {
         workflow: coreWorkflow,
         trigger,
         steps: steps ?? [],
-        userWorkspaceId: getActingUserWorkspaceId(),
+        userWorkspaceId:
+          getUserWorkspaceIdFromAuthContext(
+            workspaceAuthContextStorage.getStore(),
+          ) ?? null,
         isTriggerConnectedAccountRequired: true,
       },
     );

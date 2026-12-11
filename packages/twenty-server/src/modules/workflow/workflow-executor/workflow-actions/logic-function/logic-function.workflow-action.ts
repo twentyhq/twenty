@@ -146,8 +146,7 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
     return { result: result.data || {} };
   }
 
-  // Inputs can come from variables, so the activation check alone is not enough.
-  // A manual run acts as its runner; an automatic run only uses accounts written into the workflow.
+  // Variables escape the edit check: a manual run acts as its runner, an automatic one only gets accounts written in the workflow
   private async assertConnectionInputsAreUsableOrThrow({
     runInfo,
     connectionInputValues,
