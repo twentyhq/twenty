@@ -3,11 +3,12 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { getColumnNameToFieldMetadataIdMap } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-column-name-to-field-metadata-id.util';
+import { ROW_LEVEL_PERMISSION_PREDICATE_OPERANDS_DEPENDING_ONLY_ON_COLUMN_VALUES } from 'src/engine/permissions/internal/access-group/constants/row-level-permission-predicate-operands-depending-only-on-column-values.constant';
 import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
-import { findObjectColumnNamesJoinedByRelatedRecordPath } from 'src/engine/permissions/internal/access-group/utils/find-object-column-names-joined-by-related-record-path.util';
-import { findObjectColumnNamesReadByRowLevelPermissionPredicates } from 'src/engine/permissions/internal/access-group/utils/find-object-column-names-read-by-row-level-permission-predicates.util';
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
-import { isRowLevelPermissionPredicateDependingOnlyOnColumnsWrittenByRecordUpdates } from 'src/engine/permissions/internal/access-group/utils/is-row-level-permission-predicate-depending-only-on-columns-written-by-record-updates.util';
+import { isRecordUpdateWritingFieldMetadata } from 'src/engine/permissions/internal/access-group/utils/is-record-update-writing-field-metadata.util';
 
 export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
   updatedColumnNames,
@@ -29,59 +30,87 @@ export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
     return true;
   }
 
-  const rowLevelPermissionRulesOfObject = Object.values(
-    rolesPermissions,
-  ).flatMap(
-    ({ objects }) =>
-      objects[objectMetadataId]?.rowLevelRecordsPermissions ?? [],
-  );
-  const rowLevelPermissionPredicates = rowLevelPermissionRulesOfObject.flatMap(
-    ({ predicates }) => predicates,
-  );
-  const areAllRowLevelPermissionPredicatesDependingOnlyOnColumnsWrittenByRecordUpdates =
-    rowLevelPermissionPredicates.every((rowLevelPermissionPredicate) =>
-      isRowLevelPermissionPredicateDependingOnlyOnColumnsWrittenByRecordUpdates(
-        {
-          rowLevelPermissionPredicate,
-          objectMetadataId,
-          flatFieldMetadataMaps,
-        },
-      ),
-    );
+  const predicates = Object.values(rolesPermissions)
+    .flatMap(
+      ({ objects }) =>
+        objects[objectMetadataId]?.rowLevelRecordsPermissions ?? [],
+    )
+    .flatMap((rowLevelPermissionRule) => rowLevelPermissionRule.predicates);
 
-  if (
-    !areAllRowLevelPermissionPredicatesDependingOnlyOnColumnsWrittenByRecordUpdates
-  ) {
+  // Clock-based or generated-column operands can change access without any column being written.
+  const arePredicatesReadingStoredValuesOfObject = predicates.every(
+    ({ operand, fieldMetadataId, relationFieldMetadataId }) =>
+      ROW_LEVEL_PERMISSION_PREDICATE_OPERANDS_DEPENDING_ONLY_ON_COLUMN_VALUES.includes(
+        operand,
+      ) &&
+      findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: relationFieldMetadataId ?? fieldMetadataId,
+        flatEntityMaps: flatFieldMetadataMaps,
+      })?.objectMetadataId === objectMetadataId,
+  );
+
+  if (!arePredicatesReadingStoredValuesOfObject) {
     return true;
   }
 
-  const objectColumnNamesReadByRowLevelPermissionPredicates =
-    findObjectColumnNamesReadByRowLevelPermissionPredicates({
-      rowLevelPermissionPredicates,
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
-    });
-  const resolvedRelatedRecordPathsFeedingAccessGroups =
+  const predicateFieldMetadataIds = predicates
+    .flatMap(({ fieldMetadataId, relationFieldMetadataId }) => [
+      fieldMetadataId,
+      relationFieldMetadataId,
+    ])
+    .filter(isDefined);
+  const predicateMorphIds = new Set(
+    findManyFlatEntityByIdInFlatEntityMaps({
+      flatEntityIds: predicateFieldMetadataIds,
+      flatEntityMaps: flatFieldMetadataMaps,
+    })
+      .map(({ morphId }) => morphId)
+      .filter(isDefined),
+  );
+  const morphSiblingFieldMetadataIds = findManyFlatEntityByIdInFlatEntityMaps({
+    flatEntityIds: flatObjectMetadata.fieldIds,
+    flatEntityMaps: flatFieldMetadataMaps,
+  })
+    .filter(
+      ({ morphId }) => isDefined(morphId) && predicateMorphIds.has(morphId),
+    )
+    .map(({ id }) => id);
+
+  const fieldMetadataIdByColumnName = getColumnNameToFieldMetadataIdMap(
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+  );
+  const relatedRecordPathJoinFieldMetadataIds =
     findRelatedRecordPathsFeedingAccessGroups({
       ...metadataMaps,
       objectMetadataId,
-    });
-  const objectColumnNamesJoinedByRelatedRecordPaths =
-    resolvedRelatedRecordPathsFeedingAccessGroups.flatMap(
-      (resolvedRelatedRecordPath) =>
-        findObjectColumnNamesJoinedByRelatedRecordPath({
-          resolvedRelatedRecordPath,
-          objectMetadataId,
-        }),
-    );
-  const objectColumnNamesAffectingAccessGroups = new Set([
-    'deletedAt',
-    ...objectColumnNamesReadByRowLevelPermissionPredicates,
-    ...objectColumnNamesJoinedByRelatedRecordPaths,
-  ]);
-  const columnNamesWrittenByRecordUpdate = [...updatedColumnNames, 'updatedAt'];
+    })
+      .flatMap(({ hops, targetObjectMetadataId }) =>
+        hops.flatMap((hop, hopIndex) => {
+          const hopTargetObjectMetadataId =
+            hops[hopIndex + 1]?.flatObjectMetadata.id ?? targetObjectMetadataId;
 
-  return columnNamesWrittenByRecordUpdate.some((columnName) =>
-    objectColumnNamesAffectingAccessGroups.has(columnName),
-  );
+          return [
+            ...(hop.flatObjectMetadata.id === objectMetadataId
+              ? [hop.sourceColumnName]
+              : []),
+            ...(hopTargetObjectMetadataId === objectMetadataId
+              ? [hop.targetColumnName]
+              : []),
+          ];
+        }),
+      )
+      .map((columnName) => fieldMetadataIdByColumnName[columnName])
+      .filter(isDefined);
+
+  return isRecordUpdateWritingFieldMetadata({
+    updatedColumnNames,
+    fieldMetadataIds: new Set([
+      ...predicateFieldMetadataIds,
+      ...morphSiblingFieldMetadataIds,
+      ...relatedRecordPathJoinFieldMetadataIds,
+    ]),
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+  });
 };
