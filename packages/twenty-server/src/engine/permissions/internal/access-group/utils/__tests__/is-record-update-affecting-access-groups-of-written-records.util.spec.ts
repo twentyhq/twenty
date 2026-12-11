@@ -10,9 +10,9 @@ import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-module
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
-import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
 import { isRecordUpdateAffectingAccessGroupsOfWrittenRecords } from 'src/engine/permissions/internal/access-group/utils/is-record-update-affecting-access-groups-of-written-records.util';
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const OBJECT_ID = 'opportunity';
 
@@ -63,19 +63,63 @@ const buildPredicate = (
   ...overrides,
 });
 
+const COMPANY_FLAT_OBJECT_METADATA = getFlatObjectMetadataMock({
+  id: 'company',
+  universalIdentifier: 'company',
+});
+
 const COMPANY_TO_OPPORTUNITY_PATH: ResolvedRelatedRecordPath = {
   isInherent: false,
-  sourceFlatObjectMetadata: getFlatObjectMetadataMock({ id: 'company' }),
+  sourceFlatObjectMetadata: COMPANY_FLAT_OBJECT_METADATA,
   targetObjectMetadataId: OBJECT_ID,
   hops: [
     {
-      flatObjectMetadata: getFlatObjectMetadataMock({ id: 'company' }),
+      flatObjectMetadata: COMPANY_FLAT_OBJECT_METADATA,
       relationFieldMetadataId: 'company-inverse',
       sourceColumnName: 'id',
       targetColumnName: 'companyId',
     },
   ],
 };
+
+const buildRoleRecordsPermissions = (
+  predicatesByObjectMetadataId: Record<string, RowLevelPermissionPredicate[]>,
+): RoleRecordsPermissions => ({
+  canReadAllRecords: false,
+  canUpdateAllRecords: false,
+  canSoftDeleteAllRecords: false,
+  canDestroyAllRecords: false,
+  objects: Object.fromEntries(
+    Object.entries(predicatesByObjectMetadataId).map(
+      ([objectMetadataId, predicates]) => [
+        objectMetadataId,
+        {
+          canCreateAllRecords: false,
+          canReadAllRecords: false,
+          canUpdateAllRecords: false,
+          canSoftDeleteAllRecords: false,
+          canDestroyAllRecords: false,
+          unreadableFields: [],
+          uneditableFields: [],
+          rowLevelRecordsPermissions: [
+            {
+              ruleId: `${objectMetadataId}-rule`,
+              canCreateRecords: false,
+              canReadRecords: true,
+              canUpdateRecords: false,
+              canSoftDeleteRecords: false,
+              canDestroyRecords: false,
+              predicates,
+              predicateGroups: [],
+              unreadableFields: [],
+              uneditableFields: [],
+            },
+          ],
+        },
+      ],
+    ),
+  ),
+});
 
 const isUpdateAffectingAccessGroups = ({
   predicates = [],
@@ -85,40 +129,33 @@ const isUpdateAffectingAccessGroups = ({
   predicates?: RowLevelPermissionPredicate[];
   relatedRecordPaths?: ResolvedRelatedRecordPath[];
   updatedColumnNames: string[];
-}) => {
-  const metadataMaps = {
-    featureFlagsMap: {},
-    flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
-      flatEntity: getFlatObjectMetadataMock({
-        id: OBJECT_ID,
-        universalIdentifier: OBJECT_ID,
-        fieldIds: FIELDS.map(({ id }) => id),
-      }),
-      flatEntityMaps: createEmptyFlatEntityMaps(),
-    }),
-    flatFieldMetadataMaps: FIELDS.reduce(
-      (flatEntityMaps, flatEntity) =>
-        addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
-      createEmptyFlatEntityMaps(),
-    ),
-    flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
-    resolvedRelatedRecordPaths: relatedRecordPaths,
-    rolesPermissions: {
-      role: {
-        objects: {
-          [OBJECT_ID]: { rowLevelRecordsPermissions: [{ predicates }] },
-          company: { rowLevelRecordsPermissions: [{ predicates: [] }] },
-        },
-      },
-    },
-  } as unknown as RecordAccessGroupComputationMetadataMaps;
-
-  return isRecordUpdateAffectingAccessGroupsOfWrittenRecords({
+}) =>
+  isRecordUpdateAffectingAccessGroupsOfWrittenRecords({
     updatedColumnNames,
     objectMetadataId: OBJECT_ID,
-    metadataMaps,
+    metadataMaps: {
+      flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
+        flatEntity: getFlatObjectMetadataMock({
+          id: OBJECT_ID,
+          universalIdentifier: OBJECT_ID,
+          fieldIds: FIELDS.map(({ id }) => id),
+        }),
+        flatEntityMaps: createEmptyFlatEntityMaps(),
+      }),
+      flatFieldMetadataMaps: FIELDS.reduce(
+        (flatEntityMaps, flatEntity) =>
+          addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
+        createEmptyFlatEntityMaps(),
+      ),
+      resolvedRelatedRecordPaths: relatedRecordPaths,
+      rolesPermissions: {
+        role: buildRoleRecordsPermissions({
+          [OBJECT_ID]: predicates,
+          company: [],
+        }),
+      },
+    },
   });
-};
 
 describe('isRecordUpdateAffectingAccessGroupsOfWrittenRecords', () => {
   it.each([

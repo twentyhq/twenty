@@ -17,7 +17,13 @@ export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
 }: {
   updatedColumnNames: string[];
   objectMetadataId: string;
-  metadataMaps: RecordAccessGroupComputationMetadataMaps;
+  metadataMaps: Pick<
+    RecordAccessGroupComputationMetadataMaps,
+    | 'flatFieldMetadataMaps'
+    | 'flatObjectMetadataMaps'
+    | 'rolesPermissions'
+    | 'resolvedRelatedRecordPaths'
+  >;
 }): boolean => {
   const { flatFieldMetadataMaps, flatObjectMetadataMaps, rolesPermissions } =
     metadataMaps;
@@ -37,7 +43,6 @@ export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
     )
     .flatMap((rowLevelPermissionRule) => rowLevelPermissionRule.predicates);
 
-  // Clock-based or generated-column operands can change access without any column being written.
   const arePredicatesReadingStoredValuesOfObject = predicates.every(
     ({ operand, fieldMetadataId, relationFieldMetadataId }) =>
       ROW_LEVEL_PERMISSION_PREDICATE_OPERANDS_DEPENDING_ONLY_ON_COLUMN_VALUES.includes(
