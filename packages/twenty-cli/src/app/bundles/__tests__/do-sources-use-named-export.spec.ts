@@ -1,15 +1,21 @@
+import { isString } from '@sniptt/guards';
 import { describe, expect, it } from 'vitest';
 
-import { doSourcesUseNamedExport } from '@/app/bundles/do-sources-use-named-export';
+import {
+  doSourcesUseNamedExport,
+  parseSource,
+} from '@/app/bundles/do-sources-use-named-export';
 
 const usesApprovalCard = (
   ...sources: (string | { filePath: string; fileContent: string })[]
 ) =>
   doSourcesUseNamedExport({
-    sources: sources.map((source, index) =>
-      typeof source === 'string'
-        ? { filePath: `file-${index}.tsx`, fileContent: source }
-        : source,
+    sourceFiles: sources.map((source, index) =>
+      parseSource(
+        isString(source)
+          ? { filePath: `file-${index}.tsx`, fileContent: source }
+          : source,
+      ),
     ),
     exportName: 'ApprovalCard',
     moduleSpecifiers: [
@@ -21,7 +27,7 @@ const usesApprovalCard = (
 
 const usesToolCallApproval = (fileContent: string) =>
   doSourcesUseNamedExport({
-    sources: [{ filePath: 'card.tsx', fileContent }],
+    sourceFiles: [parseSource({ filePath: 'card.tsx', fileContent })],
     exportName: 'useToolCallApproval',
     moduleSpecifiers: ['twenty-sdk/front-component'],
   });
@@ -151,11 +157,49 @@ describe('doSourcesUseNamedExport', () => {
         ],
       ],
       [
+        'a card exported by a local barrel above its import',
+        [
+          `export { ApprovalCard };
+           import { ApprovalCard } from 'twenty-ui/components/feedback';`,
+          `import { ApprovalCard } from './ui';
+           export const Card = () => <ApprovalCard title="Book" />;`,
+        ],
+      ],
+      [
         'a card from a local barrel exporting the whole module',
         [
-          `export * from 'twenty-ui/components/feedback';`,
-          `import * as Ui from './ui';
-           export const Card = () => <Ui.ApprovalCard title="Book" />;`,
+          {
+            filePath: 'src/ui.ts',
+            fileContent: `export * from 'twenty-ui/components/feedback';`,
+          },
+          {
+            filePath: 'src/card.tsx',
+            fileContent: `import * as Ui from './ui';
+              export const Card = () => <Ui.ApprovalCard title="Book" />;`,
+          },
+        ],
+      ],
+      [
+        'a card from a local barrel namespace imported through the src alias',
+        [
+          {
+            filePath: 'src/ui/index.ts',
+            fileContent: `export * from 'twenty-ui/components/feedback';`,
+          },
+          {
+            filePath: 'src/front-components/card.tsx',
+            fileContent: `import * as Ui from 'src/ui';
+              export const Card = () => <Ui.ApprovalCard title="Book" />;`,
+          },
+        ],
+      ],
+      [
+        'a card namespace imported then exported by a local barrel',
+        [
+          `import * as Feedback from 'twenty-ui/components/feedback';
+           export { Feedback };`,
+          `import { Feedback } from './ui';
+           export const Card = () => <Feedback.ApprovalCard title="Book" />;`,
         ],
       ],
       [
@@ -253,6 +297,20 @@ describe('doSourcesUseNamedExport', () => {
           `export { ApprovalCard as BookingCard } from 'twenty-ui/components/feedback';`,
           `import Card from './card';
            export const Approval = () => <Card title="Book" />;`,
+        ],
+      ],
+      [
+        'a namespace of another package next to a local barrel',
+        [
+          {
+            filePath: 'src/ui.ts',
+            fileContent: `export { ApprovalCard } from 'twenty-ui/components/feedback';`,
+          },
+          {
+            filePath: 'src/card.tsx',
+            fileContent: `import * as Lodash from 'lodash';
+              export const Card = () => <Row items={Lodash} />;`,
+          },
         ],
       ],
       [

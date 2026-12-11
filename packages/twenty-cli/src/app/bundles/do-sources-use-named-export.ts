@@ -1,12 +1,20 @@
+import { posix } from 'node:path';
 import ts from 'typescript';
 import { isDefined } from 'twenty-shared/utils';
+
+import { SCRIPT_EXTENSION } from '@/app/bundles/constants/script-extension';
 
 type Source = {
   filePath: string;
   fileContent: string;
 };
 
-const parseSource = ({ filePath, fileContent }: Source) =>
+type ValueImports = {
+  bindings: { importedName: string; localName: string }[];
+  namespaceName?: string;
+};
+
+export const parseSource = ({ filePath, fileContent }: Source) =>
   ts.createSourceFile(filePath, fileContent, ts.ScriptTarget.Latest, true);
 
 const getSpecifierText = (specifier: ts.Expression | undefined) =>
@@ -17,28 +25,37 @@ const getSpecifierText = (specifier: ts.Expression | undefined) =>
 const getImportedName = (specifier: ts.ImportSpecifier | ts.ExportSpecifier) =>
   (specifier.propertyName ?? specifier.name).text;
 
-const getValueImportBindings = (
+const getValueImports = (
   importClause: ts.ImportClause | undefined,
-): { importedName: string; localName: string }[] => {
-  if (!isDefined(importClause) || importClause.isTypeOnly) {
-    return [];
+): ValueImports => {
+  if (
+    !isDefined(importClause) ||
+    importClause.phaseModifier === ts.SyntaxKind.TypeKeyword
+  ) {
+    return { bindings: [] };
   }
 
   const { name: defaultImport, namedBindings } = importClause;
 
-  return [
-    ...(isDefined(defaultImport)
-      ? [{ importedName: 'default', localName: defaultImport.text }]
-      : []),
-    ...(isDefined(namedBindings) && ts.isNamedImports(namedBindings)
-      ? namedBindings.elements
-          .filter((element) => !element.isTypeOnly)
-          .map((element) => ({
-            importedName: getImportedName(element),
-            localName: element.name.text,
-          }))
-      : []),
-  ];
+  return {
+    bindings: [
+      ...(isDefined(defaultImport)
+        ? [{ importedName: 'default', localName: defaultImport.text }]
+        : []),
+      ...(isDefined(namedBindings) && ts.isNamedImports(namedBindings)
+        ? namedBindings.elements
+            .filter((element) => !element.isTypeOnly)
+            .map((element) => ({
+              importedName: getImportedName(element),
+              localName: element.name.text,
+            }))
+        : []),
+    ],
+    namespaceName:
+      isDefined(namedBindings) && ts.isNamespaceImport(namedBindings)
+        ? namedBindings.name.text
+        : undefined,
+  };
 };
 
 const isDeclarationOrMemberName = (identifier: ts.Identifier) => {
@@ -55,21 +72,45 @@ const isDeclarationOrMemberName = (identifier: ts.Identifier) => {
 };
 
 export const doSourcesUseNamedExport = ({
-  sources,
+  sourceFiles,
   exportName,
   moduleSpecifiers,
 }: {
-  sources: Source[];
+  sourceFiles: ts.SourceFile[];
   exportName: string;
   moduleSpecifiers: string[];
 }): boolean => {
-  if (!sources.some(({ fileContent }) => fileContent.includes(exportName))) {
+  if (!sourceFiles.some(({ text }) => text.includes(exportName))) {
     return false;
   }
 
-  const sourceFiles = sources.map(parseSource);
   const isFromModule = (specifier: ts.Expression | undefined) =>
     moduleSpecifiers.includes(getSpecifierText(specifier) ?? '');
+
+  const sourceModulePaths = new Set(
+    sourceFiles.map(({ fileName }) => fileName.replace(SCRIPT_EXTENSION, '')),
+  );
+
+  // Resolves relative imports and the app template's src/* and ~/* aliases.
+  const isFromSourceFile = ({
+    importerPath,
+    specifier,
+  }: {
+    importerPath: string;
+    specifier: ts.Expression;
+  }) => {
+    const specifierText = getSpecifierText(specifier) ?? '';
+    const modulePath = (
+      specifierText.startsWith('.')
+        ? posix.join(posix.dirname(importerPath), specifierText)
+        : specifierText.replace(/^~\//, '')
+    ).replace(SCRIPT_EXTENSION, '');
+
+    return (
+      sourceModulePaths.has(modulePath) ||
+      sourceModulePaths.has(`${modulePath}/index`)
+    );
+  };
 
   const reExportedNames = new Set<string>();
   const reExportedNamespaceNames = new Set<string>();
@@ -84,19 +125,35 @@ export const doSourcesUseNamedExport = ({
 
   const collectReExports = (sourceFile: ts.SourceFile) => {
     const importedLocalNames = new Set<string>();
+    const importedNamespaceLocalNames = new Set<string>();
 
-    for (const statement of sourceFile.statements) {
-      if (ts.isImportDeclaration(statement)) {
-        const isFromPackage = isFromModule(statement.moduleSpecifier);
+    for (const statement of sourceFile.statements.filter(
+      ts.isImportDeclaration,
+    )) {
+      const isFromPackage = isFromModule(statement.moduleSpecifier);
+      const { bindings, namespaceName } = getValueImports(
+        statement.importClause,
+      );
 
-        getValueImportBindings(statement.importClause)
-          .filter(({ importedName }) =>
-            isExportName({ name: importedName, isFromPackage }),
-          )
-          .forEach(({ localName }) => importedLocalNames.add(localName));
+      if (isFromPackage && isDefined(namespaceName)) {
+        importedNamespaceLocalNames.add(namespaceName);
       }
 
-      if (!ts.isExportDeclaration(statement) || statement.isTypeOnly) {
+      for (const { importedName, localName } of bindings) {
+        if (isExportName({ name: importedName, isFromPackage })) {
+          importedLocalNames.add(localName);
+        }
+
+        if (!isFromPackage && reExportedNamespaceNames.has(importedName)) {
+          importedNamespaceLocalNames.add(localName);
+        }
+      }
+    }
+
+    for (const statement of sourceFile.statements.filter(
+      ts.isExportDeclaration,
+    )) {
+      if (statement.isTypeOnly) {
         continue;
       }
 
@@ -117,15 +174,29 @@ export const doSourcesUseNamedExport = ({
         continue;
       }
 
-      exportClause.elements
-        .filter(
-          (element) =>
-            !element.isTypeOnly &&
-            (isDefined(moduleSpecifier)
-              ? isExportName({ name: getImportedName(element), isFromPackage })
-              : importedLocalNames.has(getImportedName(element))),
-        )
-        .forEach((element) => reExportedNames.add(element.name.text));
+      for (const element of exportClause.elements) {
+        if (element.isTypeOnly) {
+          continue;
+        }
+
+        const importedName = getImportedName(element);
+
+        if (
+          isDefined(moduleSpecifier)
+            ? isExportName({ name: importedName, isFromPackage })
+            : importedLocalNames.has(importedName)
+        ) {
+          reExportedNames.add(element.name.text);
+        }
+
+        if (
+          isDefined(moduleSpecifier)
+            ? !isFromPackage && reExportedNamespaceNames.has(importedName)
+            : importedNamespaceLocalNames.has(importedName)
+        ) {
+          reExportedNamespaceNames.add(element.name.text);
+        }
+      }
     }
   };
 
@@ -150,28 +221,29 @@ export const doSourcesUseNamedExport = ({
     const packageNamespaceNames = new Set<string>();
     const barrelNamespaceNames = new Set<string>();
 
-    for (const statement of sourceFile.statements) {
-      if (
-        !ts.isImportDeclaration(statement) ||
-        statement.importClause?.isTypeOnly
-      ) {
-        continue;
-      }
-
+    for (const statement of sourceFile.statements.filter(
+      ts.isImportDeclaration,
+    )) {
       const isFromPackage = isFromModule(statement.moduleSpecifier);
-      const namedBindings = statement.importClause?.namedBindings;
+      const { bindings, namespaceName } = getValueImports(
+        statement.importClause,
+      );
 
-      if (isDefined(namedBindings) && ts.isNamespaceImport(namedBindings)) {
+      if (isDefined(namespaceName)) {
         if (isFromPackage) {
-          packageNamespaceNames.add(namedBindings.name.text);
-        } else if (reExportedNames.size > 0) {
-          barrelNamespaceNames.add(namedBindings.name.text);
+          packageNamespaceNames.add(namespaceName);
+        } else if (
+          reExportedNames.size > 0 &&
+          isFromSourceFile({
+            importerPath: sourceFile.fileName,
+            specifier: statement.moduleSpecifier,
+          })
+        ) {
+          barrelNamespaceNames.add(namespaceName);
         }
       }
 
-      for (const { importedName, localName } of getValueImportBindings(
-        statement.importClause,
-      )) {
+      for (const { importedName, localName } of bindings) {
         if (isExportName({ name: importedName, isFromPackage })) {
           localNames.add(localName);
         }

@@ -129,6 +129,8 @@ export const compileApplication = async ({
   const frontComponentToolCallApprovalUsage =
     await getFrontComponentToolCallApprovalUsage({
       appPath,
+      outputDir,
+      manifest,
       frontComponentSourcePaths,
     });
   const manifestWithChecksums = manifestUpdateChecksums({
