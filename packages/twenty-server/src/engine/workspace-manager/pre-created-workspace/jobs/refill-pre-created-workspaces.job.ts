@@ -3,7 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { Repository } from 'typeorm';
 
-import { PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -16,7 +15,6 @@ import { REFILL_PRE_CREATED_WORKSPACES_JOB_NAME } from 'src/engine/workspace-man
 export class RefillPreCreatedWorkspacesJob {
   constructor(
     private readonly workspaceService: WorkspaceService,
-    private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly twentyConfigService: TwentyConfigService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
@@ -24,24 +22,15 @@ export class RefillPreCreatedWorkspacesJob {
 
   @Process(REFILL_PRE_CREATED_WORKSPACES_JOB_NAME)
   async handle(): Promise<void> {
-    await this.postgresAdvisoryLockService.tryWithLock(
-      REFILL_PRE_CREATED_WORKSPACES_JOB_NAME,
-      async () => {
-        const targetCount = this.twentyConfigService.get(
-          'PRE_CREATED_WORKSPACE_COUNT',
-        );
-        const preCreatedWorkspaceCount = await this.workspaceRepository.count({
-          where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
-        });
-
-        for (
-          let count = preCreatedWorkspaceCount;
-          count < targetCount;
-          count++
-        ) {
-          await this.workspaceService.buildPreCreatedWorkspace();
-        }
-      },
+    const targetCount = this.twentyConfigService.get(
+      'PRE_CREATED_WORKSPACE_COUNT',
     );
+    const preCreatedWorkspaceCount = await this.workspaceRepository.count({
+      where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
+    });
+
+    for (let count = preCreatedWorkspaceCount; count < targetCount; count++) {
+      await this.workspaceService.buildPreCreatedWorkspace();
+    }
   }
 }
