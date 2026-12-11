@@ -13,7 +13,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Allo sync role',
   description:
-    'Writes Allo calls into Call and Call participant records. Matches callers to people by phone number or name, creates people for new numbers the team called, and reads workspace members to match the Allo user who took the call.',
+    'Saves Allo calls and their participants, linked to People and workspace members.',
   recordsPermissions: {
     canReadAllRecords: false,
     canCreateAllRecords: false,
