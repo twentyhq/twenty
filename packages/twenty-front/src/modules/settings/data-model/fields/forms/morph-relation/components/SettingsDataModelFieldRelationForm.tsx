@@ -64,8 +64,8 @@ type SettingsDataModelFieldRelationFormProps = {
   existingFieldMetadataId: string;
   disabled?: boolean;
   sourceFieldNameInput: ReactNode;
-  sourceObjectLabelSingular?: string;
-  sourceObjectLabelPlural?: string;
+  sourceObjectLabelSingular: string;
+  sourceObjectLabelPlural: string;
   destinationObjectLabelPlural?: string;
 };
 
