@@ -98,6 +98,30 @@ export class AlloWebhookRegistrationService {
     );
   }
 
+  async disconnectOrThrow(): Promise<void> {
+    const registration = await this.findRegistrationOrThrow();
+
+    await kv.delete(this.registrationKey);
+    await kv.delete(getAlloConnectionClaimKey(this.connectedAccountId), {
+      scope: 'SERVER',
+    });
+
+    if (!isDefined(registration)) {
+      return;
+    }
+
+    await this.deleteWebhooksOrThrow([registration.webhookId]).catch(
+      (error: unknown) => {
+        // Twenty runs this hook once, so this line is the only record of the webhook left in Allo
+        console.error(
+          `[allo] Left webhook ${registration.webhookId} of Allo connection ${this.connectedAccountId} in Allo: ${toErrorMessage(error)}`,
+        );
+
+        throw error;
+      },
+    );
+  }
+
   private getWebhookUrlOrThrow(): string {
     const webhookUrl = getAlloWebhookRouteUrlOrThrow();
 
