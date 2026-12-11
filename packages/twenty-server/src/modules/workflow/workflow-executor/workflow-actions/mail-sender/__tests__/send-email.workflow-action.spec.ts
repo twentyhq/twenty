@@ -76,7 +76,7 @@ describe('SendEmailWorkflowAction', () => {
             getExecutionContext: jest.fn().mockResolvedValue({
               authContext: { type: 'application' },
               application: { id: 'application-id' },
-              isStartedByWorkspaceMember: false,
+              initiator: { workspaceMemberId: null },
               workflowId: 'workflow-id',
               workflowName: 'Churn win-back',
             }),

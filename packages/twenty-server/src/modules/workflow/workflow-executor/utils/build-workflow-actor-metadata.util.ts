@@ -1,4 +1,5 @@
 import { type ActorMetadata } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { buildCreatedByFromWorkflow } from 'src/engine/core-modules/actor/utils/build-created-by-from-workflow.util';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
@@ -6,12 +7,12 @@ import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-exe
 export const buildWorkflowActorMetadata = (
   executionContext: Pick<
     WorkflowExecutionContext,
-    'isStartedByWorkspaceMember' | 'initiator' | 'workflowId' | 'workflowName'
+    'initiator' | 'workflowId' | 'workflowName'
   > & {
     application: Pick<WorkflowExecutionContext['application'], 'id'>;
   },
 ): ActorMetadata => {
-  if (!executionContext.isStartedByWorkspaceMember) {
+  if (!isDefined(executionContext.initiator.workspaceMemberId)) {
     return buildCreatedByFromWorkflow({
       workflow: {
         id: executionContext.workflowId,

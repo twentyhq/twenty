@@ -140,13 +140,11 @@ export class WorkflowExecutionContextService {
       flatRoleTargetByApplicationIdMaps,
     });
 
-    const isStartedByWorkspaceMember =
+    const actingWorkspaceMemberId =
       workflowRun.createdBy.source === FieldActorSource.MANUAL &&
-      isDefined(workflowRun.createdBy.workspaceMemberId);
-
-    const actingWorkspaceMemberId = isStartedByWorkspaceMember
-      ? workflowRun.createdBy.workspaceMemberId
-      : await this.findCreatorWorkspaceMemberId({ workflow, workspace });
+      isDefined(workflowRun.createdBy.workspaceMemberId)
+        ? workflowRun.createdBy.workspaceMemberId
+        : await this.findCreatorWorkspaceMemberId({ workflow, workspace });
 
     const authContext = isDefined(actingWorkspaceMemberId)
       ? await this.buildMemberAuthContext({
@@ -172,7 +170,6 @@ export class WorkflowExecutionContextService {
     }
 
     return {
-      isStartedByWorkspaceMember,
       initiator: workflowRun.createdBy,
       authContext,
       application,

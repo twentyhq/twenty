@@ -4,7 +4,6 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
 export type WorkflowExecutionContext = {
-  isStartedByWorkspaceMember: boolean;
   initiator: ActorMetadata;
   authContext: WorkspaceAuthContext;
   application: FlatApplication;

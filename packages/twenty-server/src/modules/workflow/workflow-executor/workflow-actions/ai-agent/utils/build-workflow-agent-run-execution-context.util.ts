@@ -1,4 +1,5 @@
 import { type ActorMetadata } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
@@ -13,7 +14,7 @@ export const buildWorkflowAgentRunExecutionContext = ({
   turnCreatedBy: ActorMetadata;
 }): AgentRunExecutionContext => ({
   authContext: executionContext.authContext,
-  actorMetadata: executionContext.isStartedByWorkspaceMember
+  actorMetadata: isDefined(executionContext.initiator.workspaceMemberId)
     ? executionContext.initiator
     : undefined,
   turnCreatedBy,
