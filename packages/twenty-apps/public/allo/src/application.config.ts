@@ -1,6 +1,9 @@
 import { defineApplication, FieldType } from 'twenty-sdk/define';
 
-import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variable-keys.constant';
+import {
+  ALLO_APPLICATION_VARIABLE_KEYS,
+  ALLO_CONTACT_CREATION_POLICY,
+} from 'src/constants/allo-application-variables.constant';
 import {
   APPLICATION_UNIVERSAL_IDENTIFIER,
   CONTACT_CREATION_POLICY_VARIABLE_UNIVERSAL_IDENTIFIER,
@@ -36,12 +39,15 @@ export default defineApplication({
       description: 'Add a new person when no one in Twenty matches the caller.',
       type: FieldType.SELECT,
       options: [
-        { label: 'Calls made and received', value: 'OUTBOUND_AND_INBOUND' },
-        { label: 'Calls made', value: 'OUTBOUND' },
-        { label: 'Never', value: 'NONE' },
+        {
+          label: 'Calls made and received',
+          value: ALLO_CONTACT_CREATION_POLICY.outboundAndInbound,
+        },
+        { label: 'Calls made', value: ALLO_CONTACT_CREATION_POLICY.outbound },
+        { label: 'Never', value: ALLO_CONTACT_CREATION_POLICY.none },
       ],
       isSecret: false,
-      value: 'OUTBOUND',
+      value: ALLO_CONTACT_CREATION_POLICY.outbound,
     },
   },
 });

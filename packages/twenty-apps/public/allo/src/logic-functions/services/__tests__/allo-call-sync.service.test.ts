@@ -1,7 +1,10 @@
 import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variable-keys.constant';
+import {
+  ALLO_APPLICATION_VARIABLE_KEYS,
+  ALLO_CONTACT_CREATION_POLICY,
+} from 'src/constants/allo-application-variables.constant';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
@@ -434,7 +437,7 @@ describe('AlloCallSyncService', () => {
     it('should create a person for an inbound call when contacts come from all calls', async () => {
       vi.stubEnv(
         ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy,
-        'OUTBOUND_AND_INBOUND',
+        ALLO_CONTACT_CREATION_POLICY.outboundAndInbound,
       );
       resetFakeTwenty({ people: [] });
 
@@ -444,7 +447,10 @@ describe('AlloCallSyncService', () => {
     });
 
     it('should not create a person for an outbound call when contact creation is off', async () => {
-      vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy, 'NONE');
+      vi.stubEnv(
+        ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy,
+        ALLO_CONTACT_CREATION_POLICY.none,
+      );
       resetFakeTwenty({ people: [] });
 
       await syncCall();

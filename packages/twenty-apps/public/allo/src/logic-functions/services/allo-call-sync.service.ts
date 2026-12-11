@@ -2,7 +2,10 @@ import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variable-keys.constant';
+import {
+  ALLO_APPLICATION_VARIABLE_KEYS,
+  ALLO_CONTACT_CREATION_POLICY,
+} from 'src/constants/allo-application-variables.constant';
 import { AlloPersonMatchingService } from 'src/logic-functions/services/allo-person-matching.service';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import {
@@ -175,9 +178,9 @@ export class AlloCallSyncService {
 
   private canCreatePerson(call: AlloCallCompletedEvent): boolean {
     switch (process.env[ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy]) {
-      case 'NONE':
+      case ALLO_CONTACT_CREATION_POLICY.none:
         return false;
-      case 'OUTBOUND_AND_INBOUND':
+      case ALLO_CONTACT_CREATION_POLICY.outboundAndInbound:
         return true;
       default:
         return call.type === 'OUTBOUND';

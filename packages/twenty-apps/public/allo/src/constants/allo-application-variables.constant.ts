@@ -2,3 +2,9 @@ export const ALLO_APPLICATION_VARIABLE_KEYS = {
   nameMatchingEnabled: 'ALLO_NAME_MATCHING_ENABLED',
   contactCreationPolicy: 'ALLO_CONTACT_CREATION_POLICY',
 } as const;
+
+export const ALLO_CONTACT_CREATION_POLICY = {
+  outboundAndInbound: 'OUTBOUND_AND_INBOUND',
+  outbound: 'OUTBOUND',
+  none: 'NONE',
+} as const;
