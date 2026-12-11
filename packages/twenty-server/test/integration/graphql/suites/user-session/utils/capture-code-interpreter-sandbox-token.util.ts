@@ -33,7 +33,7 @@ export const captureCodeInterpreterSandboxToken = async ({
         category: ToolCategory.ACTION,
         executionRef: { kind: 'static', toolId: 'code_interpreter' },
       },
-      { code: 'pass' },
+      { code: 'pass', loadingMessage: 'Running code' },
       {
         workspaceId: authContext.workspace.id,
         authContext,
