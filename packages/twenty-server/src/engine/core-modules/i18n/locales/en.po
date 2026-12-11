@@ -3634,6 +3634,11 @@ msgstr "Choose an active widget on this layout."
 msgid "Choose an existing timeline activity type to override"
 msgstr "Choose an existing timeline activity type to override"
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Choose between {minimum} and {maximum} credits."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
@@ -4665,6 +4670,11 @@ msgstr "Credit grant must expire after it becomes effective."
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Credit grant not found."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Credits can only be bought on an active USD subscription charged to a saved payment method."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
