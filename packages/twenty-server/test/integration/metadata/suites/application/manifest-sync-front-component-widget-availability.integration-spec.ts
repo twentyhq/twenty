@@ -347,6 +347,7 @@ describe('Manifest sync - front component widgetAvailability', () => {
         'get_dashboard',
         'get_page_layout_widget',
         'list_dashboards',
+        'list_front_components',
         'list_record_page_layouts',
         'place_front_component',
         'update_page_layout_tab',
@@ -396,7 +397,8 @@ describe('Manifest sync - front component widgetAvailability', () => {
           }),
         ).toMatchObject({
           success: false,
-          message: 'Tool "place_front_component" not found',
+          message:
+            'Tool "place_front_component" needs the "Layouts" permission',
         });
         const { data } = await findPageLayoutWidgets({
           input: { pageLayoutTabId },
