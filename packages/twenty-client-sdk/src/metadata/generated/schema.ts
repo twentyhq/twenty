@@ -1213,7 +1213,7 @@ export type CalendarChannelSyncStage = 'CALENDAR_EVENTS_IMPORT_ONGOING' | 'CALEN
 
 export type CalendarChannelSyncStatus = 'ACTIVE' | 'FAILED_INSUFFICIENT_PERMISSIONS' | 'FAILED_UNKNOWN' | 'NOT_SYNCED' | 'ONGOING'
 
-export type CalendarChannelVisibility = 'METADATA' | 'SHARE_EVERYTHING'
+export type CalendarChannelVisibility = 'METADATA' | 'NONE' | 'SHARE_EVERYTHING'
 
 export interface CalendarConfiguration {
     configurationType: WidgetConfigurationType
@@ -2509,7 +2509,7 @@ export type MessageChannelSyncStatus = 'ACTIVE' | 'FAILED_INSUFFICIENT_PERMISSIO
 
 export type MessageChannelType = 'APP' | 'EMAIL' | 'EMAIL_GROUP' | 'SMS'
 
-export type MessageChannelVisibility = 'METADATA' | 'SHARE_EVERYTHING' | 'SUBJECT'
+export type MessageChannelVisibility = 'METADATA' | 'NONE' | 'SHARE_EVERYTHING' | 'SUBJECT'
 
 export interface MessageFolder {
     createdAt: Scalars['DateTime']
@@ -14053,6 +14053,7 @@ export const enumCalendarChannelSyncStatus = {
 
 export const enumCalendarChannelVisibility = {
    METADATA: 'METADATA' as const,
+   NONE: 'NONE' as const,
    SHARE_EVERYTHING: 'SHARE_EVERYTHING' as const
 }
 
@@ -14422,6 +14423,7 @@ export const enumMessageChannelType = {
 
 export const enumMessageChannelVisibility = {
    METADATA: 'METADATA' as const,
+   NONE: 'NONE' as const,
    SHARE_EVERYTHING: 'SHARE_EVERYTHING' as const,
    SUBJECT: 'SUBJECT' as const
 }
