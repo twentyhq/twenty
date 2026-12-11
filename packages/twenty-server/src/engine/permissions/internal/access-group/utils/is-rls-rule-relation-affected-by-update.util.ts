@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { isRecordUpdateWritingFieldMetadata } from 'src/engine/permissions/internal/access-group/utils/is-record-update-writing-field-metadata.util';
+import { isAnyFieldWrittenByRecordUpdate } from 'src/engine/permissions/internal/access-group/utils/is-any-field-written-by-record-update.util';
 
 export const isRlsRuleRelationAffectedByUpdate = ({
   relationFieldMetadata,
@@ -20,7 +20,7 @@ export const isRlsRuleRelationAffectedByUpdate = ({
   targetFlatObjectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
 }): boolean =>
-  isRecordUpdateWritingFieldMetadata({
+  isAnyFieldWrittenByRecordUpdate({
     updatedColumnNames,
     fieldMetadataIds: new Set(
       [

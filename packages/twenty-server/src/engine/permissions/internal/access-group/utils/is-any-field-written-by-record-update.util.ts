@@ -6,7 +6,7 @@ import { getColumnNameToFieldMetadataIdMap } from 'src/engine/metadata-modules/f
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
 // The ORM bumps updatedAt without listing it, and deletedAt always changes access.
-export const isRecordUpdateWritingFieldMetadata = ({
+export const isAnyFieldWrittenByRecordUpdate = ({
   updatedColumnNames,
   fieldMetadataIds,
   flatObjectMetadata,

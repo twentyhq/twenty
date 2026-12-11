@@ -8,7 +8,7 @@ import { getColumnNameToFieldMetadataIdMap } from 'src/engine/metadata-modules/f
 import { ROW_LEVEL_PERMISSION_PREDICATE_OPERANDS_DEPENDING_ONLY_ON_COLUMN_VALUES } from 'src/engine/permissions/internal/access-group/constants/row-level-permission-predicate-operands-depending-only-on-column-values.constant';
 import { type RecordAccessGroupComputationMetadataMaps } from 'src/engine/permissions/internal/access-group/types/record-access-group-computation-metadata-maps.type';
 import { findRelatedRecordPathsFeedingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/find-related-record-paths-feeding-access-groups.util';
-import { isRecordUpdateWritingFieldMetadata } from 'src/engine/permissions/internal/access-group/utils/is-record-update-writing-field-metadata.util';
+import { isAnyFieldWrittenByRecordUpdate } from 'src/engine/permissions/internal/access-group/utils/is-any-field-written-by-record-update.util';
 
 export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
   updatedColumnNames,
@@ -103,7 +103,7 @@ export const isRecordUpdateAffectingAccessGroupsOfWrittenRecords = ({
       .map((columnName) => fieldMetadataIdByColumnName[columnName])
       .filter(isDefined);
 
-  return isRecordUpdateWritingFieldMetadata({
+  return isAnyFieldWrittenByRecordUpdate({
     updatedColumnNames,
     fieldMetadataIds: new Set([
       ...predicateFieldMetadataIds,
