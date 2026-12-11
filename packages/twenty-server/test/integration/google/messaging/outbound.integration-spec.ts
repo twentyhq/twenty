@@ -4,6 +4,7 @@ import {
   ConnectedAccountProvider,
   MessageFolderImportPolicy,
 } from 'twenty-shared/types';
+import { buildHtmlModeEmailDocument } from 'twenty-shared/utils';
 
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { getPropertyFromHeaders } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/get-property-from-headers.util';
@@ -100,10 +101,9 @@ describe('Gmail outbound messaging and calendar creation (integration)', () => {
       cc: RECIPIENTS.cc,
       bcc: RECIPIENTS.bcc,
       subject,
-      body: serializeEmailBody({
-        type: 'html',
-        html: '<p>Gmail reply body</p>',
-      }),
+      body: JSON.stringify(
+        buildHtmlModeEmailDocument('<p>Gmail reply body</p>'),
+      ),
       inReplyTo: '<gmail-parent@example.com>',
     });
 
@@ -260,10 +260,9 @@ describe('Gmail outbound messaging and calendar creation (integration)', () => {
       fromHandle: ALIAS,
       to: RECIPIENTS.to,
       subject,
-      body: serializeEmailBody({
-        type: 'html',
-        html: '<p>Gmail alias body</p>',
-      }),
+      body: JSON.stringify(
+        buildHtmlModeEmailDocument('<p>Gmail alias body</p>'),
+      ),
     });
 
     expect(result).toMatchObject({ success: true });
@@ -287,10 +286,9 @@ describe('Gmail outbound messaging and calendar creation (integration)', () => {
       fromHandle: 'not-my-alias@apple.dev',
       to: RECIPIENTS.to,
       subject: `Gmail rejected sender ${randomUUID()}`,
-      body: serializeEmailBody({
-        type: 'html',
-        html: '<p>Gmail rejected body</p>',
-      }),
+      body: JSON.stringify(
+        buildHtmlModeEmailDocument('<p>Gmail rejected body</p>'),
+      ),
     });
 
     expect(result).toMatchObject({
@@ -307,7 +305,7 @@ describe('Gmail outbound messaging and calendar creation (integration)', () => {
       connectedAccountId: channel.connectedAccountId,
       to: RECIPIENTS.to,
       subject,
-      body: serializeEmailBody({ type: 'html', html: '<p>Gmail body</p>' }),
+      body: JSON.stringify(buildHtmlModeEmailDocument('<p>Gmail body</p>')),
     });
 
     expect(result).toMatchObject({ success: true });
@@ -340,7 +338,7 @@ describe('Gmail outbound messaging and calendar creation (integration)', () => {
       connectedAccountId: channel.connectedAccountId,
       to: RECIPIENTS.to,
       subject,
-      body: serializeEmailBody({ type: 'html', html: '<p>Gmail body</p>' }),
+      body: JSON.stringify(buildHtmlModeEmailDocument('<p>Gmail body</p>')),
     });
 
     expect(result).toMatchObject({ success: true });

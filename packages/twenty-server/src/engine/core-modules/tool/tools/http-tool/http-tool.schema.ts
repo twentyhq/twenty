@@ -1,6 +1,8 @@
 import { isHttpUrl } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { normalizeHttpRequestHeaderValues } from 'src/engine/core-modules/tool/tools/http-tool/utils/normalize-http-request-header-values.util';
+
 export const HttpRequestInputZodSchema = z.object({
   url: z
     .string()
@@ -11,8 +13,10 @@ export const HttpRequestInputZodSchema = z.object({
     .enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'])
     .describe('The HTTP method to use'),
   headers: z
-    .record(z.string(), z.string())
-    .optional()
+    .preprocess(
+      normalizeHttpRequestHeaderValues,
+      z.record(z.string(), z.string()).optional(),
+    )
     .describe('HTTP headers to include in the request'),
   body: z
     .any()

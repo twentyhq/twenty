@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { ConnectedAccountProvider } from 'twenty-shared/types';
+import { buildHtmlModeEmailDocument } from 'twenty-shared/utils';
 
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
@@ -85,10 +86,9 @@ describe('Microsoft outbound messaging and calendar creation (integration)', () 
       cc: RECIPIENTS.cc,
       bcc: RECIPIENTS.bcc,
       subject,
-      body: serializeEmailBody({
-        type: 'html',
-        html: '<p>Microsoft reply body</p>',
-      }),
+      body: JSON.stringify(
+        buildHtmlModeEmailDocument('<p>Microsoft reply body</p>'),
+      ),
       inReplyTo: '<microsoft-parent@example.com>',
     });
 
@@ -257,10 +257,9 @@ describe('Microsoft outbound messaging and calendar creation (integration)', () 
       fromHandle: ALIAS,
       to: RECIPIENTS.to,
       subject,
-      body: serializeEmailBody({
-        type: 'html',
-        html: '<p>Microsoft alias body</p>',
-      }),
+      body: JSON.stringify(
+        buildHtmlModeEmailDocument('<p>Microsoft alias body</p>'),
+      ),
     });
 
     expect(result).toMatchObject({ success: true });
@@ -280,10 +279,9 @@ describe('Microsoft outbound messaging and calendar creation (integration)', () 
       fromHandle: ALIAS,
       to: RECIPIENTS.to,
       subject,
-      body: serializeEmailBody({
-        type: 'html',
-        html: '<p>Microsoft alias reply body</p>',
-      }),
+      body: JSON.stringify(
+        buildHtmlModeEmailDocument('<p>Microsoft alias reply body</p>'),
+      ),
       inReplyTo: '<microsoft-parent@example.com>',
     });
 
@@ -302,10 +300,9 @@ describe('Microsoft outbound messaging and calendar creation (integration)', () 
       fromHandle: 'not-my-alias@apple.dev',
       to: RECIPIENTS.to,
       subject: `Microsoft rejected sender ${randomUUID()}`,
-      body: serializeEmailBody({
-        type: 'html',
-        html: '<p>Microsoft rejected body</p>',
-      }),
+      body: JSON.stringify(
+        buildHtmlModeEmailDocument('<p>Microsoft rejected body</p>'),
+      ),
     });
 
     expect(result).toMatchObject({

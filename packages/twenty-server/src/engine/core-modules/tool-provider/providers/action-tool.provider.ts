@@ -38,8 +38,10 @@ import { ReadFileTool } from 'src/engine/core-modules/tool/tools/read-file-tool/
 import { ExtractJsonPathsTool } from 'src/engine/core-modules/tool/tools/output-navigation-tool/extract-json-paths-tool';
 import { SearchOutputTool } from 'src/engine/core-modules/tool/tools/output-navigation-tool/search-output-tool';
 import { SearchHelpCenterTool } from 'src/engine/core-modules/tool/tools/search-help-center-tool/search-help-center-tool';
+import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
+import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { SaveCampaignTool } from 'src/modules/emailing/tools/save-campaign-tool';
 
@@ -269,7 +271,18 @@ export class ActionToolProvider implements ToolProvider {
       );
     }
 
-    return tool.execute(args, {
+    const parsedInput = await (tool.inputSchema as z.ZodType).safeParseAsync(
+      args,
+    );
+
+    if (!parsedInput.success) {
+      return buildInvalidToolArgumentsOutput({
+        toolName,
+        error: parsedInput.error,
+      });
+    }
+
+    return tool.execute(parsedInput.data as ToolInput, {
       workspaceId: context.workspaceId,
       actorMetadata: context.actorMetadata,
       userId: context.userId,
