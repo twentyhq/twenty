@@ -19,7 +19,6 @@ import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/
 import { useResetFocusStackToRecordIndex } from '@/object-record/record-index/hooks/useResetFocusStackToRecordIndex';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
-import { getPanePageRecordIndexId } from '@/object-record/record-index/utils/getPanePageRecordIndexId';
 import { RecordSelectionEscapeHotkeyEffect } from '@/object-record/record-selection/components/RecordSelectionEscapeHotkeyEffect';
 import { RecordSelectionComponentInstanceContext } from '@/object-record/record-selection/states/contexts/RecordSelectionComponentInstanceContext';
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
@@ -27,6 +26,7 @@ import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/u
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
+import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -124,7 +124,10 @@ const resetPanePagePointers = () => {
 };
 
 const getPaneListId = (panePageId: string) =>
-  getPanePageRecordIndexId({ objectNamePlural: '', viewId: '', panePageId });
+  getPanePageScopedId({
+    id: getRecordIndexIdFromObjectNamePluralAndViewId('', ''),
+    panePageId,
+  });
 
 const PaneListEscapeHotkey = () => {
   const recordIndexId = useAtomComponentSelectorValue(
