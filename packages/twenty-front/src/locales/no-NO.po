@@ -1722,6 +1722,16 @@ msgstr "${price} per bruker per måned"
 msgid "${price} per user per month, billed annually"
 msgstr "${price} per bruker per måned, fakturert årlig"
 
+#. js-lingui-id: yBl5DC
+#: src/pages/onboarding/UpgradeFreeTrial.tsx
+msgid "${priceDisplay} per user/month"
+msgstr "${priceDisplay} per bruker/måned"
+
+#. js-lingui-id: WpXPE5
+#: src/pages/onboarding/UpgradeFreeTrial.tsx
+msgid "${priceDisplay} per user/year"
+msgstr "${priceDisplay} per bruker/år"
+
 #. js-lingui-id: XaFwfg
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -2134,6 +2144,7 @@ msgstr "Få tilgang til arbeidsområdets data fra din favoritt-MCP-klient som Cl
 #: src/modules/ui/navigation/bread-crumb/components/__stories__/Breadcrumb.interactions.stories.tsx
 #: src/modules/ui/navigation/bread-crumb/components/__stories__/Breadcrumb.interactions.stories.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 #: src/pages/settings/accounts/SettingsBuiltInAccountApp.tsx
 msgid "Account"
 msgstr "Konto"
@@ -2451,6 +2462,7 @@ msgid "Add a Workflow"
 msgstr "Legg til en arbeidsflyt"
 
 #. js-lingui-id: MPPZ54
+#: src/modules/accounts/hooks/useApplicationConnectedAccountSelectOptions.tsx
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
@@ -4195,6 +4207,11 @@ msgstr "årlig"
 msgid "Annual"
 msgstr "Årlig"
 
+#. js-lingui-id: X4cCTQ
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+msgid "Another member's account"
+msgstr "En annen medlems konto"
+
 #. js-lingui-id: GqCA/t
 #: src/modules/settings/admin-panel/components/SettingsAdminChatAskQuestionsPart.tsx
 msgid "Answered"
@@ -4297,21 +4314,33 @@ msgstr "API-nøkler"
 msgid "API Keys"
 msgstr "API-nøkler"
 
+#. js-lingui-id: 8GKTlg
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
+msgid "API name"
+msgstr "API-navn"
+
 #. js-lingui-id: kAtj+q
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "API Name"
 msgstr "API-navn"
 
 #. js-lingui-id: lwCAhN
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "API Name (Plural)"
 msgstr "API-navn (flertall)"
 
 #. js-lingui-id: KclpRp
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "API Name (Singular)"
 msgstr "API-navn (Entall)"
+
+#. js-lingui-id: IGfpIO
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/pages/settings/data-model/SettingsNewObject.tsx
+#: src/pages/settings/data-model/SettingsNewObject.tsx
+msgid "API names"
+msgstr "API-navn"
 
 #. js-lingui-id: DEd/H4
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
@@ -4416,6 +4445,7 @@ msgid "App server variable updated"
 msgstr "App-servervariabel oppdatert"
 
 #. js-lingui-id: hIGwzP
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "App URL"
 msgstr "App-URL"
@@ -5282,6 +5312,7 @@ msgstr "Auto er avhengig av Jev-modellen, som ikke er tilgjengelig i dette arbei
 
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 msgid "Auto update"
 msgstr "Automatisk oppdatering"
 
@@ -7923,6 +7954,7 @@ msgid "Configure how long audit logs are retained"
 msgstr "Konfigurer hvor lenge revisjonslogger skal beholdes"
 
 #. js-lingui-id: OLqG0t
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 msgid "Configure how this object appears in search results"
 msgstr "Konfigurer hvordan dette objektet vises i søkeresultatene"
@@ -11505,6 +11537,7 @@ msgstr "Ikke importer hendelser merket som private"
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupRenameInput.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
+#: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgid "Done"
 msgstr "Ferdig"
 
@@ -12398,7 +12431,7 @@ msgid "Embedding this workspace"
 msgstr "Innebygging av dette arbeidsområdet"
 
 #. js-lingui-id: eXoH4Q
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 msgid "employees"
 msgstr "ansatte"
 
@@ -15291,10 +15324,20 @@ msgstr "Gratis kreditter"
 msgid "Free credits earned"
 msgstr "Opptjente gratis kreditter"
 
+#. js-lingui-id: /4niAt
+#: src/pages/onboarding/UpgradeFreeTrial.tsx
+msgid "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
+msgstr "Gratis i prøveperioden, deretter {pricePerUser}. Vi sender deg en e-post 7 dager før den avsluttes, og du kan når som helst avbryte i Innstillinger."
+
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
 msgid "Free seats"
 msgstr "Gratis plasser"
+
+#. js-lingui-id: qnGXGD
+#: src/pages/onboarding/UpgradeFreeTrial.tsx
+msgid "Free until {trialEndDate}, then {pricePerUser}. We'll email you 7 days before, and you can cancel anytime in Settings."
+msgstr "Gratis til {trialEndDate}, deretter {pricePerUser}. Vi sender deg en e-post 7 dager før, og du kan når som helst avslutte i Innstillinger."
 
 #. js-lingui-id: nLC6tu
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -16217,6 +16260,11 @@ msgstr "Skjul"
 msgid "Hide {0}"
 msgstr "Skjul {0}"
 
+#. js-lingui-id: aMD1bM
+#: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
+msgid "Hide advanced settings"
+msgstr "Skjul avanserte innstillinger"
+
 #. js-lingui-id: ER1obD
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Hide API values"
@@ -16365,6 +16413,17 @@ msgstr "Hvor mye som kan brukes, og hvor ofte det tilbakestilles."
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 msgid "How records are shown and navigated."
 msgstr "Hvordan poster vises og navigeres."
+
+#. js-lingui-id: K4PSJA
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
+msgid "How this field is named in the API"
+msgstr "Hva dette feltet kalles i API-et"
+
+#. js-lingui-id: 0vnEF5
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/pages/settings/data-model/SettingsNewObject.tsx
+msgid "How this object is named in the API"
+msgstr "Hva dette objektet kalles i API-et"
 
 #. js-lingui-id: tdbxbk
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -16995,6 +17054,7 @@ msgstr "Indeks slettet"
 
 #. js-lingui-id: pZ/USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
@@ -17048,8 +17108,8 @@ msgid "Input"
 msgstr "Inndata"
 
 #. js-lingui-id: JE2tjr
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "Inndata må være i kamelkasse og kan ikke starte med et tall"
 
@@ -19811,6 +19871,7 @@ msgstr "Nevnte deg"
 #. js-lingui-id: /bZzdR
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
+#: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgid "Mentions"
 msgstr "Omtaler"
 
@@ -21422,11 +21483,6 @@ msgstr "Ingen kanal"
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "No channels match your search"
 msgstr "Ingen kanaler samsvarer med søket ditt"
-
-#. js-lingui-id: GgZThR
-#: src/pages/onboarding/UpgradeFreeTrial.tsx
-msgid "No charge will be made. You'll receive an email reminder 7 days before it ends."
-msgstr "Ingen belastning vil bli gjort. Du vil motta en e-postpåminnelse 7 dager før den avsluttes."
 
 #. js-lingui-id: NjIy4U
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
@@ -23148,6 +23204,7 @@ msgstr "Åpne"
 #. js-lingui-id: zzFeSa
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
+#: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgctxt "Inbox thread status"
 msgid "Open"
 msgstr "Åpne"
@@ -27537,6 +27594,7 @@ msgstr "SDK"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
@@ -28437,6 +28495,11 @@ msgstr "Velg alle oppføringer"
 msgid "Select all rows"
 msgstr "Velg alle rader"
 
+#. js-lingui-id: UsODUn
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
+msgid "Select an account"
+msgstr "Velg en konto"
+
 #. js-lingui-id: a6+167
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerAppEventForm.tsx
 msgid "Select an event"
@@ -29091,11 +29154,6 @@ msgstr "Innstillinger"
 msgid "settings menu item"
 msgstr "menyelement for innstillinger"
 
-#. js-lingui-id: o8ORjE
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Settings most workspaces never need to change"
-msgstr "Innstillinger som de fleste arbeidsområder aldri trenger å endre"
-
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -29239,12 +29297,12 @@ msgid "Shortcuts in the workspace sidebar"
 msgstr "Snarveier i sidefeltet for arbeidsområdet"
 
 #. js-lingui-id: gWk8gY
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 msgid "Should changing a field's label also change the API name?"
 msgstr "Skal en endring av feltets etikett også endre API-navnet?"
 
 #. js-lingui-id: WFtdWr
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "Should changing an object's label also change the API?"
 msgstr "Bør en endring av et objekts etikett også endre API-et?"
 
@@ -29276,6 +29334,11 @@ msgstr "Vis {hiddenOptionalCount} valgfrie argumenter"
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
 msgstr "Vis et flytende KI-inndatafelt i innstillingsskjemaer som fyller ut feltene slik at du kan gå gjennom og lagre dem."
+
+#. js-lingui-id: ydZ6yi
+#: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
+msgid "Show advanced settings"
+msgstr "Vis avanserte innstillinger"
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -29763,6 +29826,7 @@ msgstr "Utsett til {snoozedUntilLabel}"
 #. js-lingui-id: rz6s8e
 #: src/modules/inbox/constants/InboxChannelNavigationItems.ts
 #: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
+#: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgid "Snoozed"
 msgstr "Utsatt"
 
@@ -29969,6 +30033,11 @@ msgstr "Kunne ikke nå talegjenkjenning. Kontroller tilkoblingen."
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 msgid "Speed"
 msgstr "Hastighet"
+
+#. js-lingui-id: YNzvNO
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Speed up reads on the fields you filter or sort by most"
+msgstr "Gjør lesing raskere for feltene du filtrerer eller sorterer mest etter"
 
 #. js-lingui-id: pyfee5
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
@@ -30247,6 +30316,9 @@ msgstr "Statistikk"
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectValidationRulesSection.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
+#: src/modules/views/utils/getViewPresetFilterLabel.ts
+#: src/modules/views/utils/getViewPresetFilterLabel.ts
+#: src/modules/views/utils/getViewPresetFilterLabel.ts
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
 #: src/pages/settings/admin-panel/SettingsAdminIndicatorHealthStatus.tsx
 #: src/pages/settings/admin-panel/SettingsAdminInstanceStatus.tsx
@@ -30856,7 +30928,7 @@ msgid "Synchronize catalog"
 msgstr "Synkroniser katalog"
 
 #. js-lingui-id: AtzMpB
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 msgid "Synchronize Field Label and API Name"
 msgstr "Synkroniser feltetikett og API-navn"
 
@@ -30866,7 +30938,7 @@ msgid "Synchronize Label and API Name"
 msgstr "Synkroniser etikett og API-navn"
 
 #. js-lingui-id: WZ6bN9
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "Synchronize Objects Labels and API Names"
 msgstr "Synkroniser objektetiketter og API-navn"
 
@@ -32929,6 +33001,7 @@ msgstr "Oversette eller endre navn?"
 
 #. js-lingui-id: kAy5R9
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 #: src/pages/settings/data-model/SettingsObjectTranslations.tsx
 #: src/pages/settings/data-model/SettingsObjectTranslations.tsx
@@ -35601,6 +35674,11 @@ msgstr "Hva som setter grensen for dette arbeidsområdet. Standardverdier kommer
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "What each language displays for this field's labels"
 msgstr "Hva hvert språk viser for etikettene til dette feltet"
+
+#. js-lingui-id: y8JK2Q
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "What each language displays for this object"
+msgstr "Hva hvert språk viser for dette objektet"
 
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx

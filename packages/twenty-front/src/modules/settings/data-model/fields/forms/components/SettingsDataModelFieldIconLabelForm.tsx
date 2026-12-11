@@ -1,23 +1,17 @@
 import { styled } from '@linaria/react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { type z } from 'zod';
 
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { type SettingsDataModelFieldIconLabelFormValues } from '@/settings/data-model/types/SettingsDataModelFieldIconLabelFormValues';
 import { fieldMetadataItemSchema } from '@/object-metadata/validation-schemas/fieldMetadataItemSchema';
-import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
-import { IDENTIFIER_MAX_CHAR_LENGTH } from 'twenty-shared/metadata';
+import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/utils/isCustomNonRelationField';
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
-import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useLingui } from '@lingui/react/macro';
-import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { IconInfoCircle, IconRefresh } from 'twenty-ui/icon';
-import { Collapsible } from 'twenty-ui/primitives/layout';
-import { Card, Tooltip } from 'twenty-ui/primitives/surfaces';
-import { useTheme, themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables } from 'twenty-ui/theme';
 import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMetadataNameFromLabel';
 
 export const settingsDataModelFieldIconLabelFormSchema = (
@@ -38,23 +32,11 @@ export const settingsDataModelFieldIconLabelFormSchema = (
     );
 };
 
-type SettingsDataModelFieldIconLabelFormValues = z.infer<
-  ReturnType<typeof settingsDataModelFieldIconLabelFormSchema>
->;
-
 const StyledInputsContainer = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
   margin-bottom: ${themeCssVariables.spacing[1]};
   width: 100%;
-`;
-
-const StyledApiSettingsContainer = styled.div`
-  padding-top: ${themeCssVariables.spacing[4]};
-`;
-
-const StyledApiNameInputContainer = styled.div`
-  padding-top: ${themeCssVariables.spacing[4]};
 `;
 
 type SettingsDataModelFieldIconLabelFormProps = {
@@ -78,9 +60,6 @@ export const SettingsDataModelFieldIconLabelForm = ({
     trigger,
   } = useFormContext<SettingsDataModelFieldIconLabelFormValues>();
 
-  const theme = useTheme();
-  const label = watch('label');
-
   const { t } = useLingui();
 
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
@@ -89,7 +68,6 @@ export const SettingsDataModelFieldIconLabelForm = ({
     isDefined(fieldMetadataItem) && getIsMetadataItemCustom(fieldMetadataItem);
 
   const labelTextInputId = `${fieldMetadataItem?.id}-label`;
-  const nameTextInputId = `${fieldMetadataItem?.id}-name`;
 
   const isLabelSyncedWithName =
     watch('isLabelSyncedWithName') ??
@@ -104,14 +82,10 @@ export const SettingsDataModelFieldIconLabelForm = ({
       });
   };
 
-  const isRelation =
-    fieldMetadataItem?.type === FieldMetadataType.RELATION ||
-    fieldMetadataItem?.type === FieldMetadataType.MORPH_RELATION;
-
-  const isCustomButNotRelationField = isCustomField && !isRelation;
-
-  const canToggleSyncLabelWithName =
-    !isCreationMode && isCustomButNotRelationField;
+  const isCustomButNotRelationField = isCustomNonRelationField({
+    isCustomField,
+    fieldType: fieldMetadataItem?.type,
+  });
 
   const isLabelEditEnabled =
     isCreationMode ||
@@ -162,69 +136,6 @@ export const SettingsDataModelFieldIconLabelForm = ({
           )}
         />
       </StyledInputsContainer>
-      {canToggleSyncLabelWithName && (
-        <StyledApiSettingsContainer>
-          <Controller
-            name="isLabelSyncedWithName"
-            control={control}
-            defaultValue={fieldMetadataItem?.isLabelSyncedWithName ?? true}
-            render={({ field: { onChange, value } }) => (
-              <Card.Root>
-                <SettingsOptionCardContentSwitch
-                  Icon={IconRefresh}
-                  title={t`Synchronize Field Label and API Name`}
-                  description={t`Should changing a field's label also change the API name?`}
-                  checked={value ?? true}
-                  disabled={readonly}
-                  onChange={(value) => {
-                    onChange(value);
-                    if (value) {
-                      fillNameFromLabel(label);
-                    }
-                  }}
-                />
-              </Card.Root>
-            )}
-          />
-          <Collapsible.Root open={!isLabelSyncedWithName}>
-            <Collapsible.Panel dimension="height" containAnimation={false}>
-              <StyledApiNameInputContainer>
-                <Controller
-                  name="name"
-                  control={control}
-                  defaultValue={fieldMetadataItem?.name}
-                  render={({ field: { onChange, value } }) => (
-                    <SettingsTextInput
-                      instanceId={nameTextInputId}
-                      label={t`API Name`}
-                      placeholder={t`employees`}
-                      value={value}
-                      onChange={onChange}
-                      readOnly={readonly}
-                      fullWidth
-                      maxLength={IDENTIFIER_MAX_CHAR_LENGTH}
-                      RightIcon={() => (
-                        <Tooltip
-                          content={t`Input must be in camel case and cannot start with a number`}
-                          sideOffset={5}
-                          side="bottom"
-                          positionMethod="fixed"
-                          delay={TooltipDelay.shortDelay}
-                        >
-                          <IconInfoCircle
-                            size={theme.icon.size.md}
-                            color={theme.font.color.tertiary}
-                          />
-                        </Tooltip>
-                      )}
-                    />
-                  )}
-                />
-              </StyledApiNameInputContainer>
-            </Collapsible.Panel>
-          </Collapsible.Root>
-        </StyledApiSettingsContainer>
-      )}
     </>
   );
 };

@@ -1,13 +1,16 @@
 import { z } from 'zod';
 
 export const ReadFileInputZodSchema = z.object({
-  url: z
+  objectName: z
     .string()
     .describe(
-      'The signed url of the file, exactly as returned in a files field or attachment of a record.',
+      'Singular name of the object of the record that holds the file, such as "attachment".',
     ),
-  filename: z
+  recordId: z.string().describe('Id of the record that holds the file.'),
+  fieldName: z
     .string()
-    .optional()
-    .describe('The name of the file, with its extension.'),
+    .describe(
+      'Name of the field that holds the file, such as "file" on an attachment or "bodyV2" on a note.',
+    ),
+  fileId: z.string().describe('The fileId of the file to read.'),
 });

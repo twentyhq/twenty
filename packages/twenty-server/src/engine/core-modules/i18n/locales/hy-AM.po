@@ -3649,6 +3649,11 @@ msgstr "Ընտրեք {minimum}-ից մինչև {maximum} կրեդիտ։"
 msgid "Choose one person or one role to share with."
 msgstr "Ընտրեք մեկ անձի կամ մեկ դերի, որի հետ կկիսվեք։"
 
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Ընտրեք այն հաշիվը, որի իրադարձությունները սկսում են աշխատանքային հոսքը"
+
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"

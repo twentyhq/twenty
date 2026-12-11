@@ -6,10 +6,14 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { RELATED_RECORD_PATH_ACCESS_POLICY } from 'src/engine/metadata-modules/related-record-path/constants/related-record-path-access-policy.constant';
 import { RelatedRecordPathService } from 'src/engine/metadata-modules/related-record-path/related-record-path.service';
 import { RELATED_RECORD_PATH_TOOL_DESCRIPTION } from 'src/engine/metadata-modules/related-record-path/tools/related-record-path-tool-description.constant';
+import { resolveRelatedRecordPathHopsOrThrow } from 'src/engine/metadata-modules/related-record-path/tools/utils/resolve-related-record-path-hops-or-throw.util';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const isInherentSchema = z
   .boolean()
@@ -26,22 +30,24 @@ const pathIdSchema = z
 const upsertRelatedRecordPathInputSchema = z.discriminatedUnion('operation', [
   z.object({
     operation: z.literal('create'),
-    objectMetadataId: z
-      .uuid()
-      .describe('Id of the object the path starts from'),
-    firstFieldMetadataId: z
-      .uuid()
-      .describe('Relation field of that object, the first hop'),
-    secondFieldMetadataId: z
-      .uuid()
-      .nullable()
-      .optional()
-      .describe('Relation field of the object reached by the first hop'),
-    thirdFieldMetadataId: z
-      .uuid()
-      .nullable()
-      .optional()
-      .describe('Relation field of the object reached by the second hop'),
+    ...objectReferenceSchema({
+      description: 'Object the path starts from',
+      example: 'opportunity',
+    }),
+    ...fieldReferenceSchema({
+      prefix: 'first',
+      description: 'Relation field of that object, the first hop',
+    }),
+    ...fieldReferenceSchema({
+      prefix: 'second',
+      description: 'Relation field of the object reached by the first hop',
+      nullable: 'both',
+    }),
+    ...fieldReferenceSchema({
+      prefix: 'third',
+      description: 'Relation field of the object reached by the second hop',
+      nullable: 'both',
+    }),
     isInherent: isInherentSchema,
   }),
   z.object({
@@ -78,6 +84,7 @@ export class UpsertRelatedRecordPathTool extends BaseTool<
 
   constructor(
     private readonly relatedRecordPathService: RelatedRecordPathService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
@@ -90,12 +97,15 @@ export class UpsertRelatedRecordPathTool extends BaseTool<
   >): Promise<ToolOutput> {
     switch (input.operation) {
       case 'create': {
+        const metadataReferences =
+          await this.metadataReferenceResolverService.load(workspaceId);
+
         const relatedRecordPath = await this.relatedRecordPathService.create({
           input: {
-            objectMetadataId: input.objectMetadataId,
-            firstFieldMetadataId: input.firstFieldMetadataId,
-            secondFieldMetadataId: input.secondFieldMetadataId,
-            thirdFieldMetadataId: input.thirdFieldMetadataId,
+            ...resolveRelatedRecordPathHopsOrThrow({
+              input,
+              metadataReferences,
+            }),
             isInherent: input.isInherent,
           },
           workspaceId,

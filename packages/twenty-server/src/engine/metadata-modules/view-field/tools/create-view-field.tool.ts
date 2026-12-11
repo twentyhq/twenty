@@ -8,13 +8,14 @@ import { ViewFieldService } from 'src/engine/metadata-modules/view-field/service
 import { createViewFieldInputSchema } from 'src/engine/metadata-modules/view-field/tools/schemas/create-view-field-input.schema';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
+import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
 @DefineTool({
   name: 'create_view_field',
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FIELD_ACCESS_POLICY,
   description:
-    'Add a new column to a view. View fields define which columns are shown in table or kanban views. First call get_field_metadata to find the fieldMetadataId of the column to add, and list_views to find the target viewId.',
+    'Add a column to a view, by field name (e.g. "amount"). Use list_views to find the viewId.',
 })
 export class CreateViewFieldTool extends BaseTool<
   typeof createViewFieldInputSchema
@@ -24,6 +25,7 @@ export class CreateViewFieldTool extends BaseTool<
   constructor(
     private readonly viewFieldService: ViewFieldService,
     private readonly viewAccessService: ViewAccessService,
+    private readonly viewToolIdentifierService: ViewToolIdentifierService,
   ) {
     super();
   }
@@ -32,21 +34,27 @@ export class CreateViewFieldTool extends BaseTool<
     input,
     context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof createViewFieldInputSchema>): Promise<ToolOutput> {
-    await this.viewAccessService.findModifiableViewOrThrow({
+    const view = await this.viewAccessService.findModifiableViewOrThrow({
       viewId: input.viewId,
       authContext,
     });
+    const { fieldMetadataId, relationTargetFieldMetadataId } =
+      await this.viewToolIdentifierService.resolveViewFieldReferencesOrThrow({
+        workspaceId,
+        objectMetadataId: view.objectMetadataId,
+        viewField: input,
+      });
 
     const viewField = await this.viewFieldService.createOne({
       createViewFieldInput: {
         viewId: input.viewId,
-        fieldMetadataId: input.fieldMetadataId,
+        fieldMetadataId,
         isVisible: input.isVisible,
         size: input.size,
         position: input.position,
         aggregateOperation: input.aggregateOperation,
         isCanonical: input.isCanonical,
-        relationTargetFieldMetadataId: input.relationTargetFieldMetadataId,
+        relationTargetFieldMetadataId,
         relationScope: input.relationScope,
         label: input.label,
       },

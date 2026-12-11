@@ -9,6 +9,7 @@ import { ViewFieldService } from 'src/engine/metadata-modules/view-field/service
 import { updateViewFieldInputSchema } from 'src/engine/metadata-modules/view-field/tools/schemas/update-view-field-input.schema';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
+import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
 const updateManyViewFieldsInputSchema = z.object({
   viewFields: z
@@ -34,6 +35,7 @@ export class UpdateManyViewFieldsTool extends BaseTool<
   constructor(
     private readonly viewFieldService: ViewFieldService,
     private readonly viewAccessService: ViewAccessService,
+    private readonly viewToolIdentifierService: ViewToolIdentifierService,
   ) {
     super();
   }
@@ -65,7 +67,15 @@ export class UpdateManyViewFieldsTool extends BaseTool<
               position: viewField.position,
               aggregateOperation: viewField.aggregateOperation,
               relationTargetFieldMetadataId:
-                viewField.relationTargetFieldMetadataId,
+                await this.viewToolIdentifierService.resolveUpdatedRelationTargetFieldMetadataIdOrThrow(
+                  {
+                    workspaceId,
+                    viewFieldId: viewField.id,
+                    relationTargetFieldName: viewField.relationTargetFieldName,
+                    relationTargetFieldMetadataId:
+                      viewField.relationTargetFieldMetadataId,
+                  },
+                ),
               relationScope: viewField.relationScope,
               label: viewField.label,
             },

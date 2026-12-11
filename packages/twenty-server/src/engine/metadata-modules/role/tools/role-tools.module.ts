@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { DataloaderModule } from 'src/engine/dataloaders/dataloader.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
@@ -35,6 +36,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     WorkspaceCacheModule,
   ],
   providers: [
+    MetadataReferenceResolverService,
     ListRolesTool,
     CreateRoleTool,
     UpdateRoleTool,

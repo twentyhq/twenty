@@ -9,6 +9,7 @@ import { ViewFieldService } from 'src/engine/metadata-modules/view-field/service
 import { createViewFieldInputSchema } from 'src/engine/metadata-modules/view-field/tools/schemas/create-view-field-input.schema';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
+import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
 const createManyViewFieldsInputSchema = z.object({
   viewFields: z
@@ -33,6 +34,7 @@ export class CreateManyViewFieldsTool extends BaseTool<
   constructor(
     private readonly viewFieldService: ViewFieldService,
     private readonly viewAccessService: ViewAccessService,
+    private readonly viewToolIdentifierService: ViewToolIdentifierService,
   ) {
     super();
   }
@@ -43,7 +45,7 @@ export class CreateManyViewFieldsTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof createManyViewFieldsInputSchema
   >): Promise<ToolOutput> {
-    await Promise.all(
+    const views = await Promise.all(
       input.viewFields.map(({ viewId }) =>
         this.viewAccessService.findModifiableViewOrThrow({
           viewId,
@@ -52,16 +54,27 @@ export class CreateManyViewFieldsTool extends BaseTool<
       ),
     );
 
+    const fieldReferences = await Promise.all(
+      input.viewFields.map((viewField, index) =>
+        this.viewToolIdentifierService.resolveViewFieldReferencesOrThrow({
+          workspaceId,
+          objectMetadataId: views[index].objectMetadataId,
+          viewField,
+        }),
+      ),
+    );
+
     await this.viewFieldService.createMany({
-      createViewFieldInputs: input.viewFields.map((viewField) => ({
+      createViewFieldInputs: input.viewFields.map((viewField, index) => ({
         viewId: viewField.viewId,
-        fieldMetadataId: viewField.fieldMetadataId,
+        fieldMetadataId: fieldReferences[index].fieldMetadataId,
         isVisible: viewField.isVisible,
         size: viewField.size,
         position: viewField.position,
         aggregateOperation: viewField.aggregateOperation,
         isCanonical: viewField.isCanonical,
-        relationTargetFieldMetadataId: viewField.relationTargetFieldMetadataId,
+        relationTargetFieldMetadataId:
+          fieldReferences[index].relationTargetFieldMetadataId,
         relationScope: viewField.relationScope,
         label: viewField.label,
       })),
