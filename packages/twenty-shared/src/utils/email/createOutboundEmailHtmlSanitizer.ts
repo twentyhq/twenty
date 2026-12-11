@@ -1,3 +1,5 @@
+import { isDefined } from '@/utils/validation/isDefined';
+
 type SanitizedAttribute = {
   attrName: string;
   attrValue: string;
@@ -37,7 +39,7 @@ const keepOnlyContentTypeHttpEquiv = (
 const MAX_DOCTYPE_LENGTH = 512;
 
 const isWhitespace = (character: string | undefined): boolean =>
-  character !== undefined && /\s/u.test(character);
+  isDefined(character) && /\s/u.test(character);
 
 type HtmlDocumentPreamble = {
   isWholeDocument: boolean;
@@ -51,7 +53,7 @@ const findDoctypeEnd = (html: string, start: number): number | undefined => {
   for (let cursor = start + '<!doctype'.length; cursor < searchEnd; cursor++) {
     const character = html[cursor];
 
-    if (quote !== undefined) {
+    if (isDefined(quote)) {
       if (character === quote) {
         quote = undefined;
       }
@@ -116,12 +118,13 @@ const inspectHtmlDocumentPreamble = (html: string): HtmlDocumentPreamble => {
 
   if (startsWithDoctype) {
     const doctypeEnd = findDoctypeEnd(html, cursor);
-    const doctype =
-      doctypeEnd !== undefined ? html.slice(cursor, doctypeEnd + 1) : undefined;
+    const doctype = isDefined(doctypeEnd)
+      ? html.slice(cursor, doctypeEnd + 1)
+      : undefined;
 
     return {
       isWholeDocument: true,
-      ...(doctype !== undefined && isHtmlDoctype(doctype) && { doctype }),
+      ...(isDefined(doctype) && isHtmlDoctype(doctype) && { doctype }),
     };
   }
 
@@ -132,19 +135,13 @@ const inspectHtmlDocumentPreamble = (html: string): HtmlDocumentPreamble => {
   };
 };
 
-// Owns the whole config, hooks included, so the editor preview and the send cannot drift apart.
-export const createOutboundEmailHtmlSanitizer = (
-  purifier: OutboundEmailPurifier,
-): ((html: string) => string) => {
-  purifier.addHook('uponSanitizeAttribute', keepOnlyContentTypeHttpEquiv);
-
-  return (html) => sanitizeHtml(purifier, html);
-};
-
-const sanitizeHtml = (
-  purifier: OutboundEmailPurifier,
-  html: string,
-): string => {
+const sanitizeHtml = ({
+  purifier,
+  html,
+}: {
+  purifier: OutboundEmailPurifier;
+  html: string;
+}): string => {
   const preamble = inspectHtmlDocumentPreamble(html);
   const sanitizedHtml = purifier.sanitize(html, {
     WHOLE_DOCUMENT: preamble.isWholeDocument,
@@ -155,7 +152,16 @@ const sanitizeHtml = (
   });
 
   // Restore the doctype DOMPurify strips (standards mode); conditional comments stay stripped to avoid a sanitizer bypass.
-  return preamble.doctype === undefined
-    ? sanitizedHtml
-    : `${preamble.doctype}${sanitizedHtml}`;
+  return isDefined(preamble.doctype)
+    ? `${preamble.doctype}${sanitizedHtml}`
+    : sanitizedHtml;
+};
+
+// Owns the whole config, hooks included, so the editor preview and the send cannot drift apart.
+export const createOutboundEmailHtmlSanitizer = (
+  purifier: OutboundEmailPurifier,
+): ((html: string) => string) => {
+  purifier.addHook('uponSanitizeAttribute', keepOnlyContentTypeHttpEquiv);
+
+  return (html) => sanitizeHtml({ purifier, html });
 };
