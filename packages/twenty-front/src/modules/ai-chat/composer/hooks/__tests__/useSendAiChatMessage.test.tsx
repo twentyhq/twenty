@@ -19,6 +19,7 @@ import { serializePlainTextAsAdvancedTextEditorDocument } from '@/advanced-text-
 import { AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS } from '@/ai-chat/composer/constants/AiChatNewThreadDefaultRecipients';
 import { AI_CHAT_RESTORE_EDITOR_CONTENT_EVENT_NAME } from '@/ai-chat/composer/constants/AiChatRestoreEditorContentEventName';
 import { useAiChat } from '@/ai-chat/composer/hooks/useAiChat';
+import { useSendAiChatMessage } from '@/ai-chat/composer/hooks/useSendAiChatMessage';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { aiChatComposerQuotedMessageIdFamilyState } from '@/ai-chat/states/composer/aiChatComposerQuotedMessageIdFamilyState';
 import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatComposerDraftsState';
@@ -303,6 +304,7 @@ const renderAiChat = ({
 
       return {
         ...useAiChat(),
+        ...useSendAiChatMessage(),
         apolloClient: useApolloClient(),
         ...useContext(SelectedAiChatTestThreadContext),
         newAiChatThreadId: useAtomStateValue(newAiChatThreadIdState),
@@ -579,6 +581,32 @@ describe('useSendAiChatMessage', () => {
     expect(sentShouldAssistantReply).toHaveBeenCalledTimes(1);
     expect(sentShouldAssistantReply).toHaveBeenCalledWith(false);
     expect(readPersistedDrafts()).toEqual({ [THREAD_ID]: '' });
+  });
+
+  it('sends with the application token when an application sends the message', async () => {
+    const result = renderAiChat({
+      persistedDrafts: {
+        [THREAD_ID]: serializePlainTextAsAdvancedTextEditorDocument('Hello'),
+      },
+      sendChatMessageOutcomes: ['sent'],
+    });
+    const mutate = jest.spyOn(result.current.apolloClient, 'mutate');
+
+    await act(async () => {
+      await result.current.sendAiChatMessage({
+        threadId: THREAD_ID,
+        onThreadChange: jest.fn(),
+        senderApplicationAccessToken: 'application-access-token',
+      });
+    });
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        context: {
+          headers: { Authorization: 'Bearer application-access-token' },
+        },
+      }),
+    );
   });
 
   it('requests an assistant reply for a Marcel mention in a direct message', async () => {

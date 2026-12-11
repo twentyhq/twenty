@@ -42,7 +42,7 @@ const handleAddColumns = () =>
   openSidePanelPage({
     page: SidePanelPages.AskAI,
     pageTitle: t('Ask AI'),
-    preprompt: { text: ADD_COLUMNS_PROMPT },
+    preprompt: { text: ADD_COLUMNS_PROMPT, mode: 'PREFILL' },
   });
 
 type ColumnsSuggestionState = 'none' | 'suggested' | 'dismissed';
