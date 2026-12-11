@@ -58,7 +58,7 @@ describe('resolveCommandMenuItemPinning', () => {
       universalIdentifier: string,
     ): CommandMenuContextApi => ({
       ...EMPTY_COMMAND_MENU_CONTEXT_API,
-      currentView: { id: 'view-id', universalIdentifier, presetFilter: null },
+      currentView: { id: 'view-id', universalIdentifier },
     });
 
     expect(
