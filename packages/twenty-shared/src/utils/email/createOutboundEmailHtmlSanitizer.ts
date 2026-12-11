@@ -1,3 +1,9 @@
+type SanitizedAttribute = {
+  attrName: string;
+  attrValue: string;
+  keepAttr: boolean;
+};
+
 // The purifier is passed in: the server builds one on jsdom, the browser on its own window.
 type OutboundEmailPurifier = {
   sanitize: (
@@ -8,6 +14,24 @@ type OutboundEmailPurifier = {
       ADD_ATTR?: string[];
     },
   ) => string;
+  addHook: (
+    entryPoint: 'uponSanitizeAttribute',
+    hook: (node: { nodeName: string }, attribute: SanitizedAttribute) => void,
+  ) => void;
+};
+
+// http-equiv="refresh" can redirect the reader.
+const keepOnlyContentTypeHttpEquiv = (
+  node: { nodeName: string },
+  attribute: SanitizedAttribute,
+): void => {
+  if (
+    node.nodeName === 'META' &&
+    attribute.attrName === 'http-equiv' &&
+    attribute.attrValue.trim().toLowerCase() !== 'content-type'
+  ) {
+    attribute.keepAttr = false;
+  }
 };
 
 const MAX_DOCTYPE_LENGTH = 512;
@@ -108,7 +132,16 @@ const inspectHtmlDocumentPreamble = (html: string): HtmlDocumentPreamble => {
   };
 };
 
-export const sanitizeOutboundEmailHtmlWithPurifier = (
+// Owns the whole config, hooks included, so the editor preview and the send cannot drift apart.
+export const createOutboundEmailHtmlSanitizer = (
+  purifier: OutboundEmailPurifier,
+): ((html: string) => string) => {
+  purifier.addHook('uponSanitizeAttribute', keepOnlyContentTypeHttpEquiv);
+
+  return (html) => sanitizeHtml(purifier, html);
+};
+
+const sanitizeHtml = (
   purifier: OutboundEmailPurifier,
   html: string,
 ): string => {

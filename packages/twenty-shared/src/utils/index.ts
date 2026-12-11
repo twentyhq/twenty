@@ -90,16 +90,15 @@ export { turnPlainDateIntoUserTimeZoneInstantString } from './date/turnPlainDate
 export { turnPlainDateToShiftedDateInSystemTimeZone } from './date/turnPlainDateToShiftedDateInSystemTimeZone';
 export { deepMerge } from './deepMerge';
 export { canConnectedAccountPerformEmailOperation } from './email/canConnectedAccountPerformEmailOperation';
+export { createOutboundEmailHtmlSanitizer } from './email/createOutboundEmailHtmlSanitizer';
 export { formatEmailAddress } from './email/formatEmailAddress';
 export { getDomainFromEmail } from './email/getDomainFromEmail';
 export { getEmailProvidersForOperation } from './email/getEmailProvidersForOperation';
 export { getSendableEmailHandles } from './email/getSendableEmailHandles';
 export { isWorkDomain } from './email/isWorkDomain';
 export { isWorkEmail } from './email/isWorkEmail';
-export { keepOnlyContentTypeHttpEquiv } from './email/keepOnlyContentTypeHttpEquiv';
 export type { ParsedEmailAddress } from './email/parseEmailAddressList';
 export { parseEmailAddressList } from './email/parseEmailAddressList';
-export { sanitizeOutboundEmailHtmlWithPurifier } from './email/sanitizeOutboundEmailHtmlWithPurifier';
 export { CustomError } from './errors/CustomError';
 export { evalFromContext } from './evalFromContext';
 export { getEventLogRetentionInHours } from './event-logs/getEventLogRetentionInHours';

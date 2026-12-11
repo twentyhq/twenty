@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { UseGuards, UsePipes } from '@nestjs/common';
 import { Args, Query } from '@nestjs/graphql';
 
@@ -38,6 +39,7 @@ export class EmailDocumentResolver {
     if (!parseResult.success) {
       throw new UserInputError(
         `Body is not an email document: ${parseResult.error}`,
+        { userFriendlyMessage: msg`This email can't be previewed.` },
       );
     }
 
