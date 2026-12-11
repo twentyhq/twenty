@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { type IdentifiedAccount } from 'twenty-shared/application';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
 import { AppConnectionAccessService } from 'src/engine/core-modules/application/connection-provider/app-connection-access.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
@@ -366,6 +366,42 @@ export class ConnectionProviderConnectedAccountService {
           },
       select: { id: true, archivedAt: true, authFailedAt: true },
     });
+  }
+
+  // The external account id comes from the provider's callback, which a member can forge, so one member's
+  // account must never end up behind another member's connection
+  async assertAccountNotConnectedByAnotherMemberOrThrow({
+    provider,
+    workspaceId,
+    userWorkspaceId,
+    externalAccountId,
+    connectedAccountId,
+  }: {
+    provider: Pick<ConnectionProviderEntity, 'id'>;
+    workspaceId: string;
+    userWorkspaceId: string;
+    externalAccountId: string;
+    connectedAccountId: string | null;
+  }): Promise<void> {
+    const isConnectedByAnotherMember =
+      await this.connectedAccountRepository.exists({
+        where: {
+          workspaceId,
+          connectionProviderId: provider.id,
+          externalAccountId,
+          userWorkspaceId: Not(userWorkspaceId),
+          ...(isDefined(connectedAccountId) && {
+            id: Not(connectedAccountId),
+          }),
+        },
+      });
+
+    if (isConnectedByAnotherMember) {
+      throw new ConnectionProviderException(
+        'This account is already connected by another member of this workspace.',
+        ConnectionProviderExceptionCode.ACCOUNT_CONNECTED_BY_ANOTHER_MEMBER,
+      );
+    }
   }
 
   private async assertReconnectTargetUsableByCallerOrThrow({

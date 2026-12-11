@@ -14,41 +14,37 @@ import { getWhatsappAccountPhoneHandle } from 'src/logic-functions/utils/get-wha
 import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
 import { getOrCreateUnipileWorkspaceScopeId } from 'src/unipile/utils/get-or-create-unipile-workspace-scope-id.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
-import { isUnipileAccountClaimedByWorkspace } from 'src/unipile/utils/is-unipile-account-claimed-by-workspace.util';
-import { isUnipileAccountClaimedByAnotherWorkspace } from 'src/unipile/utils/is-unipile-account-claimed-by-another-workspace.util';
+import { getUnipileAccountClaimingWorkspaceId } from 'src/unipile/utils/get-unipile-account-claiming-workspace-id.util';
 import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-account-workspace-id.util';
 
 const WHATSAPP_CALLBACK_TIMEOUT_SECONDS = 10;
 
 const WHATSAPP_CALLBACK_DEADLINE_MARGIN_MILLISECONDS = 1000;
 
-// Rescanning a number already connected in this workspace is how a member reconnects it
-const findAlreadyLinkedWhatsappAccount = async ({
+const getWhatsappAccountInWorkspaceScope = async ({
   accountId,
   workspaceId,
 }: {
   accountId: string;
   workspaceId: string;
 }): Promise<UnipileAccount | undefined> => {
-  // Without a Service key accounts have no Scope, so only this workspace's claim proves ownership
-  if (!(await isUnipileAccountClaimedByWorkspace({ accountId, workspaceId }))) {
-    return undefined;
-  }
+  const account = await getUnipileAccount(accountId);
 
-  const account = await getUnipileAccount(accountId).catch(() => undefined);
-
-  if (account?.provider !== 'whatsapp') {
+  if (account.provider !== 'whatsapp') {
     return undefined;
   }
 
   const workspaceScopeId =
     await getOrCreateUnipileWorkspaceScopeId(workspaceId);
 
-  return (account.account_scope_id ?? undefined) === workspaceScopeId
-    ? account
-    : undefined;
+  if ((account.account_scope_id ?? undefined) !== workspaceScopeId) {
+    return undefined;
+  }
+
+  return account;
 };
 
+// Unipile refuses a number already linked and names the existing account in the detail
 const getAlreadyLinkedWhatsappAccountOrThrow = async ({
   errorTitle,
   errorDetail,
@@ -58,22 +54,36 @@ const getAlreadyLinkedWhatsappAccountOrThrow = async ({
   errorDetail: string | undefined;
   workspaceId: string;
 }): Promise<UnipileAccount> => {
-  const alreadyLinkedAccount = isNonEmptyString(errorDetail)
-    ? await findAlreadyLinkedWhatsappAccount({
-        accountId: errorDetail,
-        workspaceId,
-      })
-    : undefined;
-
-  if (isDefined(alreadyLinkedAccount)) {
-    return alreadyLinkedAccount;
+  if (!isNonEmptyString(errorDetail)) {
+    throw new Error(errorTitle);
   }
 
-  throw new Error(
-    isNonEmptyString(errorDetail)
-      ? `${errorTitle}: ${errorDetail}`
-      : errorTitle,
-  );
+  const claimingWorkspaceId =
+    await getUnipileAccountClaimingWorkspaceId(errorDetail);
+
+  if (
+    isNonEmptyString(claimingWorkspaceId) &&
+    claimingWorkspaceId !== workspaceId
+  ) {
+    throw new Error(
+      'This WhatsApp account is already connected in another workspace. Disconnect it there to connect it here.',
+    );
+  }
+
+  // Rescanning a number connected in this workspace reconnects it; without a Service key accounts
+  // have no Scope, so only this workspace's claim proves ownership
+  if (claimingWorkspaceId === workspaceId) {
+    const account = await getWhatsappAccountInWorkspaceScope({
+      accountId: errorDetail,
+      workspaceId,
+    });
+
+    if (isDefined(account)) {
+      return account;
+    }
+  }
+
+  throw new Error(`${errorTitle}: ${errorDetail}`);
 };
 
 const getNewlyLinkedWhatsappAccountOrThrow = async (
@@ -101,6 +111,28 @@ const getNewlyLinkedWhatsappAccountOrThrow = async (
   return account;
 };
 
+const getLinkedWhatsappAccountOrThrow = async ({
+  accountId,
+  errorTitle,
+  errorDetail,
+  workspaceId,
+}: {
+  accountId: string | undefined;
+  errorTitle: string | undefined;
+  errorDetail: string | undefined;
+  workspaceId: string;
+}): Promise<UnipileAccount> => {
+  if (isNonEmptyString(errorTitle)) {
+    return getAlreadyLinkedWhatsappAccountOrThrow({
+      errorTitle,
+      errorDetail,
+      workspaceId,
+    });
+  }
+
+  return getNewlyLinkedWhatsappAccountOrThrow(accountId);
+};
+
 export const whatsappCallbackHandler = async (
   { queryStringParameters }: ConnectionCallbackPayload,
   { workspaceId }: Pick<LogicFunctionExecutionContext, 'workspaceId'>,
@@ -115,26 +147,12 @@ export const whatsappCallbackHandler = async (
     error_detail: errorDetail,
   } = queryStringParameters;
 
-  // Unipile refuses a number already linked and names the existing account in the detail
-  if (
-    isNonEmptyString(errorDetail) &&
-    (await isUnipileAccountClaimedByAnotherWorkspace({
-      accountId: errorDetail,
-      workspaceId,
-    }))
-  ) {
-    throw new Error(
-      'This WhatsApp account is already connected in another workspace. Disconnect it there to connect it here.',
-    );
-  }
-
-  const account = isNonEmptyString(errorTitle)
-    ? await getAlreadyLinkedWhatsappAccountOrThrow({
-        errorTitle,
-        errorDetail,
-        workspaceId,
-      })
-    : await getNewlyLinkedWhatsappAccountOrThrow(accountId);
+  const account = await getLinkedWhatsappAccountOrThrow({
+    accountId,
+    errorTitle,
+    errorDetail,
+    workspaceId,
+  });
 
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
 
