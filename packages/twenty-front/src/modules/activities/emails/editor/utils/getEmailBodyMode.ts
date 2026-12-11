@@ -2,16 +2,20 @@ import { isNonEmptyString } from '@sniptt/guards';
 import {
   type EmailDocumentMode,
   getEmailDocumentMode,
-  isPlainObject,
+  parseEmailDocument,
   parseJson,
 } from 'twenty-shared/utils';
 
 export const getEmailBodyMode = (
   body: string | null | undefined,
 ): EmailDocumentMode => {
-  const document = isNonEmptyString(body) ? parseJson<unknown>(body) : null;
+  if (!isNonEmptyString(body)) {
+    return { type: 'rich' };
+  }
 
-  return isPlainObject(document) && Array.isArray(document.content)
-    ? getEmailDocumentMode({ content: document.content })
+  const result = parseEmailDocument(parseJson<unknown>(body));
+
+  return result.success
+    ? getEmailDocumentMode(result.document)
     : { type: 'rich' };
 };

@@ -1,14 +1,11 @@
 import { isString } from '@sniptt/guards';
 
 import { type EmailDocumentMode } from './email-document-mode';
+import { type EmailDocument } from './email-document-schema';
 import { TIPTAP_NODE_TYPES } from './tiptap-node-types';
 
-type EmailDocumentBlocks = {
-  content?: ReadonlyArray<{ type?: string; attrs?: Record<string, unknown> }>;
-};
-
 export const getEmailDocumentMode = (
-  emailDocument: EmailDocumentBlocks,
+  emailDocument: Pick<EmailDocument, 'content'>,
 ): EmailDocumentMode => {
   const [onlyBlock, ...otherBlocks] = emailDocument.content ?? [];
 
