@@ -163,11 +163,22 @@ export const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
       content: z.array(listItemNodeSchema).min(1),
     });
 
-  const columnNodeSchema = z.looseObject({
-    type: z.literal(TIPTAP_NODE_TYPES.COLUMN),
-    attrs: z.looseObject({ style: styleAttributeSchema }),
-    content: blockContentSchema.min(1),
-  });
+  const buildStyledContainerNodeSchema = <
+    TContainerType extends
+      | typeof TIPTAP_NODE_TYPES.SECTION
+      | typeof TIPTAP_NODE_TYPES.COLUMN,
+  >(
+    containerType: TContainerType,
+  ) =>
+    z.looseObject({
+      type: z.literal(containerType),
+      attrs: z.looseObject({ style: styleAttributeSchema }),
+      content: blockContentSchema.min(1),
+    });
+
+  const columnNodeSchema = buildStyledContainerNodeSchema(
+    TIPTAP_NODE_TYPES.COLUMN,
+  );
 
   const blockNodeSchemaByType = {
     [TIPTAP_NODE_TYPES.PARAGRAPH]: paragraphNodeSchema,
@@ -180,11 +191,9 @@ export const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
     ),
     [TIPTAP_NODE_TYPES.BLOCKQUOTE]: blockquoteNodeSchema,
     [TIPTAP_NODE_TYPES.IMAGE]: imageNodeSchema,
-    [TIPTAP_NODE_TYPES.SECTION]: z.looseObject({
-      type: z.literal(TIPTAP_NODE_TYPES.SECTION),
-      attrs: z.looseObject({ style: styleAttributeSchema }),
-      content: blockContentSchema.min(1),
-    }),
+    [TIPTAP_NODE_TYPES.SECTION]: buildStyledContainerNodeSchema(
+      TIPTAP_NODE_TYPES.SECTION,
+    ),
     [TIPTAP_NODE_TYPES.COLUMNS]: z.looseObject({
       type: z.literal(TIPTAP_NODE_TYPES.COLUMNS),
       attrs: z.looseObject({ style: styleAttributeSchema }),

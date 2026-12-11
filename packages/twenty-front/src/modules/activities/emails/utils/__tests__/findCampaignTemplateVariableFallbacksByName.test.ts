@@ -1,5 +1,3 @@
-import { type Editor } from '@tiptap/core';
-
 import { findCampaignTemplateVariableFallbacksByName } from '@/activities/emails/utils/findCampaignTemplateVariableFallbacksByName';
 
 describe('findCampaignTemplateVariableFallbacksByName', () => {
@@ -9,7 +7,6 @@ describe('findCampaignTemplateVariableFallbacksByName', () => {
       activeEmailEditor: {
         mode: 'html',
         html: '<p>Hi {{personId | default: "friend"}}</p>',
-        insertAtCursor: jest.fn(),
       },
     });
 
@@ -28,7 +25,7 @@ describe('findCampaignTemplateVariableFallbacksByName', () => {
           },
         ],
       }),
-    } as unknown as Editor;
+    };
 
     const fallbacksByName = findCampaignTemplateVariableFallbacksByName({
       subject: null,
