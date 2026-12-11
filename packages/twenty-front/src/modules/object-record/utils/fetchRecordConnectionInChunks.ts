@@ -1,43 +1,30 @@
-import {
-  type ApolloClient,
-  type DocumentNode,
-  type OperationVariables,
-} from '@apollo/client';
 import { isNonEmptyString } from '@sniptt/guards';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type RecordGqlConnectionEdgesRequired } from '@/object-record/graphql/types/RecordGqlConnectionEdgesRequired';
-import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
 import { filterUniqueRecordEdgesByCursor } from '@/object-record/utils/filterUniqueRecordEdgesByCursor';
 
 type FetchRecordConnectionInChunksArgs = {
-  apolloClient: Pick<ApolloClient, 'query'>;
-  query: DocumentNode;
-  variables: OperationVariables;
-  objectMetadataNamePlural: string;
+  fetchRecordConnectionChunk: (chunk: {
+    limit: number;
+    lastCursor?: string;
+  }) => Promise<RecordGqlConnectionEdgesRequired | undefined>;
   recordCount: number;
+  lastCursor?: string;
 };
 
 export const fetchRecordConnectionInChunks = async ({
-  apolloClient,
-  query,
-  variables,
-  objectMetadataNamePlural,
+  fetchRecordConnectionChunk,
   recordCount,
+  lastCursor,
 }: FetchRecordConnectionInChunksArgs): Promise<
   RecordGqlConnectionEdgesRequired | undefined
 > => {
-  const { data } = await apolloClient.query<RecordGqlOperationFindManyResult>({
-    query,
-    variables: {
-      ...variables,
-      limit: Math.min(recordCount, QUERY_MAX_RECORDS),
-    },
-    fetchPolicy: 'no-cache',
+  const recordConnection = await fetchRecordConnectionChunk({
+    limit: Math.min(recordCount, QUERY_MAX_RECORDS),
+    lastCursor,
   });
-
-  const recordConnection = data?.[objectMetadataNamePlural];
 
   if (!isDefined(recordConnection)) {
     return undefined;
@@ -48,22 +35,20 @@ export const fetchRecordConnectionInChunks = async ({
 
   if (
     remainingRecordCount <= 0 ||
-    recordConnection.pageInfo?.hasNextPage !== true ||
+    !recordConnection.pageInfo?.hasNextPage ||
     !isNonEmptyString(endCursor)
   ) {
     return recordConnection;
   }
 
   const followingRecordConnection = await fetchRecordConnectionInChunks({
-    apolloClient,
-    query,
-    variables: { ...variables, lastCursor: endCursor },
-    objectMetadataNamePlural,
+    fetchRecordConnectionChunk,
     recordCount: remainingRecordCount,
+    lastCursor: endCursor,
   });
 
   if (!isDefined(followingRecordConnection)) {
-    return recordConnection;
+    return undefined;
   }
 
   return {

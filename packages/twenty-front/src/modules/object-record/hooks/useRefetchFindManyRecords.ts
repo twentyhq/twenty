@@ -1,8 +1,12 @@
-import { type ObservableQuery } from '@apollo/client';
-import { isNumber } from '@sniptt/guards';
+import {
+  type DocumentNode,
+  type ObservableQuery,
+  type OperationVariables,
+} from '@apollo/client';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
 import { fetchRecordConnectionInChunks } from '@/object-record/utils/fetchRecordConnectionInChunks';
+import { getLoadedRecordCountWhenPastFirstPage } from '@/object-record/utils/getLoadedRecordCountWhenPastFirstPage';
 import { capitalize, isDefined } from 'twenty-shared/utils';
 
 export const useRefetchFindManyRecords = ({
@@ -13,18 +17,27 @@ export const useRefetchFindManyRecords = ({
   const apolloCoreClient = useApolloCoreClient();
 
   const refetchLoadedRecords = async ({
-    observableQuery,
+    query,
+    variables,
     loadedRecordCount,
   }: {
-    observableQuery: ObservableQuery<RecordGqlOperationFindManyResult>;
+    query: DocumentNode;
+    variables: OperationVariables;
     loadedRecordCount: number;
   }) => {
     const recordConnection = await fetchRecordConnectionInChunks({
-      apolloClient: apolloCoreClient,
-      query: observableQuery.query,
-      variables: observableQuery.variables,
-      objectMetadataNamePlural,
+      fetchRecordConnectionChunk: async ({ limit, lastCursor }) => {
+        const { data } =
+          await apolloCoreClient.query<RecordGqlOperationFindManyResult>({
+            query,
+            variables: { ...variables, limit, lastCursor },
+            fetchPolicy: 'no-cache',
+          });
+
+        return data?.[objectMetadataNamePlural];
+      },
       recordCount: loadedRecordCount,
+      lastCursor: variables.lastCursor,
     });
 
     if (!isDefined(recordConnection)) {
@@ -32,8 +45,8 @@ export const useRefetchFindManyRecords = ({
     }
 
     apolloCoreClient.writeQuery({
-      query: observableQuery.query,
-      variables: observableQuery.variables,
+      query,
+      variables,
       data: { [objectMetadataNamePlural]: recordConnection },
     });
   };
@@ -52,21 +65,19 @@ export const useRefetchFindManyRecords = ({
           return false;
         }
 
-        const loadedRecordCount =
-          observableQuery.getCurrentResult().data?.[objectMetadataNamePlural]
-            ?.edges?.length;
-        const firstPageRecordCount = observableQuery.variables.limit;
+        const { query, variables } = observableQuery;
 
-        const hasLoadedMoreThanFirstPage =
-          isNumber(loadedRecordCount) &&
-          isNumber(firstPageRecordCount) &&
-          loadedRecordCount > firstPageRecordCount;
+        const loadedRecordCount = getLoadedRecordCountWhenPastFirstPage({
+          recordConnection:
+            observableQuery.getCurrentResult().data?.[objectMetadataNamePlural],
+          firstPageRecordCount: variables.limit,
+        });
 
-        if (!hasLoadedMoreThanFirstPage) {
+        if (!isDefined(loadedRecordCount)) {
           return true;
         }
 
-        return refetchLoadedRecords({ observableQuery, loadedRecordCount });
+        return refetchLoadedRecords({ query, variables, loadedRecordCount });
       },
     });
   };
