@@ -9955,6 +9955,12 @@ msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "Сообщения"
 
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr ""
+
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
@@ -17704,6 +17710,12 @@ msgstr "отвязал(а) связанную заметку"
 msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "отвязал(а) связанную задачу"
+
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr ""
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
