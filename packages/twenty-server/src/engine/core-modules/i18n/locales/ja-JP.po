@@ -297,8 +297,7 @@ msgid "A database event trigger in this application is invalid."
 msgstr "このアプリケーションのデータベースイベントトリガーは無効です。"
 
 #. js-lingui-id: ePuBKW
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A date filter cannot have a source field"
 msgstr "日付フィルターにソースフィールドを設定することはできません"
 
@@ -337,6 +336,11 @@ msgstr "フィルターバインディングを別のフィルターまたはウ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "フィルターを別のページレイアウトに移動することはできません"
+
+#. js-lingui-id: EEGOlW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's type cannot be changed"
+msgstr "フィルターの種類は変更できません"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -665,6 +669,16 @@ msgstr "このラベルを持つ役割はすでに存在します。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
 msgstr "シークレット変数にはデフォルト値を設定できません。"
+
+#. js-lingui-id: WxWrf2
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter requires an active source field"
+msgstr "選択フィルターには有効なソースフィールドが必要です"
+
+#. js-lingui-id: fIzvau
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter source field must be a select or multi-select field"
+msgstr "選択フィルターのソースフィールドは、選択または複数選択フィールドである必要があります"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -3566,6 +3580,16 @@ msgstr "グラフまたはレコードテーブルを選択してください。
 msgid "Choose a date or date-time field."
 msgstr "日付または日時フィールドを選択してください。"
 
+#. js-lingui-id: nVYJ32
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose a select or multi-select field"
+msgstr "選択または複数選択フィールドを選択してください"
+
+#. js-lingui-id: 3aqje3
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a select or multi-select field."
+msgstr "選択または複数選択フィールドを選択してください。"
+
 #. js-lingui-id: ExPuWC
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
@@ -3621,8 +3645,7 @@ msgid "Choose the app event that starts the workflow"
 msgstr "ワークフローを開始するアプリイベントを選択"
 
 #. js-lingui-id: 3amuX+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the date field on each widget binding"
 msgstr "各ウィジェットバインディングで日付フィールドを選択してください"
 
@@ -3650,6 +3673,11 @@ msgstr "フィルタリングするワークスペースメンバーとのリレ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the relation used by this timeline activity type"
 msgstr "このタイムラインアクティビティタイプで使用するリレーションを選択してください"
+
+#. js-lingui-id: JMiOwv
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the select field the filter's options come from"
+msgstr "フィルターのオプションの取得元となる選択フィールドを選択してください"
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6801,6 +6829,7 @@ msgid "Filter on \"{0}\" uses option(s) {invalidValuesText} that do not exist. A
 msgstr "\"{0}\" に対するフィルターで、存在しないオプション {invalidValuesText} が使用されています。許可されている値: {allowedValuesText}。"
 
 #. js-lingui-id: MkIaen
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr "このフィールドタイプではフィルターオペランドはサポートされていません"
@@ -11140,6 +11169,11 @@ msgstr "オペランド \"{operand}\" はリレーションフィールドでは
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "オペランド \"{operand}\" はフィールドタイプ \"{filterType}\" ではサポートされていません。サポートされているオペランド: {0}。"
 
+#. js-lingui-id: Sq5/Pl
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
+msgstr "オペランド \"{operand}\" は選択ページレイアウトフィルターではサポートされていません。サポートされているオペランド: IS、IS_NOT。"
+
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" requires a value, an empty predicate would remove the row restriction entirely"
@@ -11488,6 +11522,11 @@ msgstr "ページレイアウトフィルターが見つかりません。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "ページレイアウトフィルターのページレイアウトは作成後に変更できません"
+
+#. js-lingui-id: /fVFyn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter type cannot be changed after creation"
+msgstr "ページレイアウトフィルターのタイプは作成後に変更できません"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -12880,12 +12919,12 @@ msgid "Relations"
 msgstr "関連"
 
 #. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Relative dates are not supported on dashboard filters"
 msgstr "ダッシュボードフィルターでは相対日付はサポートされていません"
 
 #. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Relative dates are not supported on page layout filters."
 msgstr "ページレイアウトフィルターでは相対日付はサポートされていません。"
 

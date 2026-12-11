@@ -297,8 +297,7 @@ msgid "A database event trigger in this application is invalid."
 msgstr "Un desencadenador d'esdeveniments de base de dades d'aquesta aplicació no és vàlid."
 
 #. js-lingui-id: ePuBKW
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A date filter cannot have a source field"
 msgstr "Un filtre de data no pot tenir un camp d'origen"
 
@@ -337,6 +336,11 @@ msgstr "No es pot moure una vinculació de filtre a un altre filtre o giny"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "No es pot moure un filtre a una altra disposició de pàgina"
+
+#. js-lingui-id: EEGOlW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's type cannot be changed"
+msgstr "El tipus d'un filtre no es pot canviar"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -665,6 +669,16 @@ msgstr "Ja existeix un rol amb aquesta etiqueta."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
 msgstr "Una variable secreta no pot tenir un valor per defecte."
+
+#. js-lingui-id: WxWrf2
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter requires an active source field"
+msgstr "Un filtre de selecció requereix un camp d'origen actiu"
+
+#. js-lingui-id: fIzvau
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter source field must be a select or multi-select field"
+msgstr "Un camp d'origen de filtre de selecció ha de ser un camp de selecció o de selecció múltiple"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -3566,6 +3580,16 @@ msgstr "Trieu un gràfic o una taula de registres."
 msgid "Choose a date or date-time field."
 msgstr "Trieu un camp de data o de data i hora."
 
+#. js-lingui-id: nVYJ32
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose a select or multi-select field"
+msgstr "Trieu un camp de selecció o de selecció múltiple"
+
+#. js-lingui-id: 3aqje3
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a select or multi-select field."
+msgstr "Trieu un camp de selecció o de selecció múltiple."
+
 #. js-lingui-id: ExPuWC
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
@@ -3621,8 +3645,7 @@ msgid "Choose the app event that starts the workflow"
 msgstr "Trieu l'esdeveniment de l'aplicació que inicia el flux de treball"
 
 #. js-lingui-id: 3amuX+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the date field on each widget binding"
 msgstr "Trieu el camp de data de cada vinculació de giny"
 
@@ -3650,6 +3673,11 @@ msgstr "Trieu la relació del membre de l'espai de treball que voleu filtrar"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the relation used by this timeline activity type"
 msgstr "Trieu la relació utilitzada per aquest tipus d'activitat de la línia de temps"
+
+#. js-lingui-id: JMiOwv
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the select field the filter's options come from"
+msgstr "Trieu el camp de selecció d'on provenen les opcions del filtre"
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6801,6 +6829,7 @@ msgid "Filter on \"{0}\" uses option(s) {invalidValuesText} that do not exist. A
 msgstr "El filtre sobre \"{0}\" utilitza opcions {invalidValuesText} que no existeixen. Valors permesos: {allowedValuesText}."
 
 #. js-lingui-id: MkIaen
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr "L'operand de filtre no és compatible amb aquest tipus de camp"
@@ -11140,6 +11169,11 @@ msgstr "L'operand \"{operand}\" no és compatible amb un camp de relació; utili
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr "L'operand \"{operand}\" no és compatible amb el tipus de camp \"{filterType}\". Operands compatibles: {0}."
 
+#. js-lingui-id: Sq5/Pl
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
+msgstr "L'operand \"{operand}\" no és compatible amb els filtres de disseny de pàgina de selecció. Operands compatibles: IS, IS_NOT."
+
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" requires a value, an empty predicate would remove the row restriction entirely"
@@ -11488,6 +11522,11 @@ msgstr "Filtre de la disposició de pàgina no trobat."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "No es pot canviar la disposició de pàgina d'un filtre de disposició de pàgina després de crear-lo"
+
+#. js-lingui-id: /fVFyn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter type cannot be changed after creation"
+msgstr "El tipus de filtre de disseny de pàgina no es pot canviar després de la creació"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -12880,12 +12919,12 @@ msgid "Relations"
 msgstr "Relacions"
 
 #. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Relative dates are not supported on dashboard filters"
 msgstr "Les dates relatives no són compatibles amb els filtres del tauler de control"
 
 #. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Relative dates are not supported on page layout filters."
 msgstr "Les dates relatives no són compatibles amb els filtres de disseny de pàgina."
 

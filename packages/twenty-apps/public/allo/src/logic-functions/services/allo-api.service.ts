@@ -110,7 +110,6 @@ const readWebhookOrThrow = ({
 
   const createdAt = webhook.created_at;
 
-  // Allo documents created_at as nullable
   if (
     !isNull(createdAt) &&
     (!isString(createdAt) || Number.isNaN(Date.parse(createdAt)))

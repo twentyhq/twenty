@@ -1,10 +1,10 @@
 import { type Duplex } from 'node:stream';
 
 import { type EgressProxyTokenClaims } from 'twenty-shared/logic-function';
+import { isDefined } from 'twenty-shared/utils';
 
 import { connectCheckedUpstream } from './connect-checked-upstream';
 import {
-  type EgressProxyCloseReason,
   type EgressProxyLogEvent,
   type EgressProxyRefusalReason,
 } from './types/egress-proxy-log-event.type';
@@ -13,6 +13,7 @@ import { type WorkspaceTunnelLimiter } from './utils/create-workspace-tunnel-lim
 import { isServerNameAllowed } from './utils/is-server-name-allowed';
 import { parseConnectTarget } from './utils/parse-connect-target';
 import { readClientHello } from './utils/read-client-hello';
+import { relayTunnel } from './utils/relay-tunnel';
 
 export type EgressProxyOptions = {
   tokenPublicKeys: CryptoKey[];
@@ -90,87 +91,63 @@ export const openEgressTunnel = async ({
     releaseWorkspaceTunnel,
   } = checkedUpstream;
 
-  // From here on, whatever ends the client also ends the upstream connection, an unexpected error included.
-  clientSocket.once('close', () => upstreamSocket.destroy());
+  let tunnelClosed: Promise<void> | undefined;
 
-  clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
+  try {
+    clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
 
-  // Any port is allowed, so this check is what keeps tunnels to TLS: other protocols carry no server name to check.
-  const clientHello = await readClientHello({ clientSocket, head });
+    // Any port is allowed, so this check is what keeps tunnels to TLS: other protocols carry no server name to check.
+    const clientHello = await readClientHello({ clientSocket, head });
 
-  // A client that left during the upstream connect closed before the listener above existed.
-  if (clientHello.status === 'client-gone') {
-    clientSocket.destroy();
-    upstreamSocket.destroy();
+    if (clientHello.status === 'client-gone') {
+      clientSocket.destroy();
 
-    return;
-  }
-
-  if (
-    clientHello.status === 'invalid' ||
-    !isServerNameAllowed({ serverName: clientHello.serverName, hostname })
-  ) {
-    releaseWorkspaceTunnel();
-    logRefusal({ reason: 'server-name-mismatch', claims });
-    clientSocket.destroy();
-
-    return;
-  }
-
-  const tunnel = {
-    workspaceId: claims.workspaceId,
-    logicFunctionId: claims.logicFunctionId,
-    host: hostname,
-    port: connectTarget.port,
-    address,
-  };
-
-  options.log({ event: 'opened', ...tunnel });
-
-  let isClosed = false;
-
-  const close = (closeReason: EgressProxyCloseReason) => {
-    if (isClosed) {
       return;
     }
 
-    isClosed = true;
-    clearTimeout(tokenExpiryTimeout);
-    clearTimeout(clientDrainTimeout);
-    clientSocket.destroy();
-    upstreamSocket.destroy();
-    options.log({
-      event: 'closed',
-      ...tunnel,
-      closeReason,
-      bytesSent: upstreamSocket.bytesWritten,
-      bytesReceived: upstreamSocket.bytesRead,
-      durationMs: Date.now() - startedAt,
+    if (
+      clientHello.status === 'invalid' ||
+      !isServerNameAllowed({ serverName: clientHello.serverName, hostname })
+    ) {
+      releaseWorkspaceTunnel();
+      logRefusal({ reason: 'server-name-mismatch', claims });
+      clientSocket.destroy();
+
+      return;
+    }
+
+    const tunnel = {
+      workspaceId: claims.workspaceId,
+      logicFunctionId: claims.logicFunctionId,
+      host: hostname,
+      port: connectTarget.port,
+      address,
+    };
+
+    options.log({ event: 'opened', ...tunnel });
+
+    tunnelClosed = relayTunnel({
+      clientSocket,
+      upstreamSocket,
+      clientHello: clientHello.data,
+      idleTimeoutMs: options.idleTimeoutMs,
+      tokenExpiresAtMs: claims.exp * 1_000,
+    }).then((closeReason) => {
+      options.log({
+        event: 'closed',
+        ...tunnel,
+        closeReason,
+        bytesSent: upstreamSocket.bytesWritten,
+        bytesReceived: upstreamSocket.bytesRead,
+        durationMs: Date.now() - startedAt,
+      });
     });
-  };
-
-  // The token is only checked at CONNECT, so a tunnel kept open must not outlive it.
-  const tokenExpiryTimeout = setTimeout(
-    () => close('token-expired'),
-    claims.exp * 1_000 - Date.now(),
-  );
-
-  let clientDrainTimeout: NodeJS.Timeout | undefined;
-
-  upstreamSocket.setTimeout(options.idleTimeoutMs, () => close('idle'));
-  clientSocket.on('close', () => close('ended'));
-  upstreamSocket.on('close', (hadError) => {
-    if (hadError) {
-      close('ended');
-
-      return;
+  } finally {
+    if (!isDefined(tunnelClosed)) {
+      upstreamSocket.destroy();
     }
+  }
 
-    // Ends rather than destroys the client, so response bytes still queued for a slow one go out first.
-    clientSocket.end();
-    clientDrainTimeout = setTimeout(() => close('idle'), options.idleTimeoutMs);
-  });
-  upstreamSocket.write(clientHello.data);
-  clientSocket.pipe(upstreamSocket);
-  upstreamSocket.pipe(clientSocket);
+  // Returned, not awaited: a suspended call would keep its arguments, the CONNECT's head buffer included, for the tunnel's lifetime.
+  return tunnelClosed.finally(() => upstreamSocket.destroy());
 };

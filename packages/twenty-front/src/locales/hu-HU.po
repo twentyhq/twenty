@@ -5514,16 +5514,6 @@ msgstr "Biztonsági kódok a vágólapra másolva"
 msgid "Backups"
 msgstr "Biztonsági mentések"
 
-#. js-lingui-id: puOJ0l
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Badge"
-msgstr "Jelvény"
-
-#. js-lingui-id: JSffYc
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Badge for {label}"
-msgstr "Jelvény ehhez: {label}"
-
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Balance by"
@@ -6973,6 +6963,11 @@ msgstr "Válasszon a Rövid és Teljes között"
 msgid "Choose folders to sync"
 msgstr "Válassza ki a szinkronizálandó mappákat"
 
+#. js-lingui-id: T61B0S
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Choose how each chat shows in the app and when to get a push notification. Applies to every device"
+msgstr "Válassza ki, hogyan jelenjenek meg az egyes csevegések az alkalmazásban, és mikor kapjon push értesítést. Minden eszközre vonatkozik"
+
 #. js-lingui-id: jDhTLC
 #: src/modules/side-panel/components/SidePanelPageLayoutInfo.tsx
 #: src/modules/ui/input/components/IconPicker.tsx
@@ -6994,11 +6989,6 @@ msgstr "Válasszon ikonszínt"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlansWithoutSubscription.tsx
 msgid "Choose plan"
 msgstr "Csomag választása"
-
-#. js-lingui-id: q6J+Ve
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
-msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
-msgstr "Válassza ki, hogy az egyes csevegések milyen jelvényt jelenítsenek meg a beérkező üzenetek között, és mikor kapjon leküldéses értesítést. Minden eszközre vonatkozik"
 
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -14628,6 +14618,16 @@ msgstr "Mezőjogosultságok itt: {objectLabel}"
 msgid "Field removed from search"
 msgstr "Mező eltávolítva a keresésből"
 
+#. js-lingui-id: 591faL
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+msgid "Field shown as the name of each record"
+msgstr "Az egyes rekordok neveként megjelenített mező"
+
+#. js-lingui-id: FCXBZT
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+msgid "Field shown as the picture of each record"
+msgstr "Az egyes rekordok képeként megjelenített mező"
+
 #. js-lingui-id: lcNTiF
 #: src/modules/side-panel/hooks/useOpenWidgetSettingsInSidePanel.ts
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -16171,11 +16171,6 @@ msgstr "Egészségi állapot"
 msgid "Hebrew"
 msgstr "Héber"
 
-#. js-lingui-id: c3XJ18
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
-msgid "Help"
-msgstr "Súgó"
-
 #. js-lingui-id: CRzGla
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Help center"
@@ -16865,6 +16860,16 @@ msgstr "{dateDiff} alatt"
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignRecipientsCard.tsx
 msgid "In {listName}"
 msgstr "{listName} alatt"
+
+#. js-lingui-id: RXEbZy
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "In app"
+msgstr "Az alkalmazásban"
+
+#. js-lingui-id: xBhko+
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "In app for {label}"
+msgstr "Az alkalmazásban ennél: {label}"
 
 #. js-lingui-id: gnVxUW
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -25416,6 +25421,7 @@ msgid "Read the availability and pinning rules of command menu items from their 
 msgstr "A parancsmenü menüpontjainak elérhetőségi és rögzítési szabályait csak a faformájukból olvassa be. Akkor engedélyeződik, miután a munkaterület frissítése átmásolja a tárolt szabályokat."
 
 #. js-lingui-id: 4X88Wc
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Read the guide"
 msgstr "Útmutató elolvasása"

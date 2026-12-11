@@ -31,8 +31,10 @@ export const createEgressProxyServer = ({
     { maxHeaderSize: MAX_HEADER_SIZE_BYTES },
     (request, response) => {
       if (request.url === '/health') {
-        // Lets the load balancer send new connections to other replicas while this one is full.
-        response.writeHead(isPastSoftCap() ? 503 : 200).end();
+        // Lets the load balancer send new connections to other replicas while this one is full or draining.
+        response
+          .writeHead(server.listening && !isPastSoftCap() ? 200 : 503)
+          .end();
 
         return;
       }
@@ -83,11 +85,14 @@ export const createEgressProxyServer = ({
         return;
       }
 
+      // Read here so the closure below doesn't keep the whole request alive while the tunnel is open.
+      const target = request.url;
+
       // An unhandled rejection would stop the process and every other tunnel with it.
       openEgressTunnel({
         options,
         workspaceTunnelLimiter,
-        target: request.url,
+        target,
         proxyAuthorization: request.headers['proxy-authorization'],
         clientSocket,
         head,
@@ -96,7 +101,7 @@ export const createEgressProxyServer = ({
         options.log({
           event: 'refused',
           reason: 'internal-error',
-          target: request.url ?? null,
+          target: target ?? null,
           workspaceId: null,
           logicFunctionId: null,
         });

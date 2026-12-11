@@ -5514,16 +5514,6 @@ msgstr "Wiederherstellungscodes in die Zwischenablage kopiert"
 msgid "Backups"
 msgstr "Sicherungen"
 
-#. js-lingui-id: puOJ0l
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Badge"
-msgstr "Abzeichen"
-
-#. js-lingui-id: JSffYc
-#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
-msgid "Badge for {label}"
-msgstr "Abzeichen für {label}"
-
 #. js-lingui-id: uayqnb
 #: src/modules/workflow/workflow-steps/workflow-actions/pick-record-action/components/WorkflowEditActionPickRecord.tsx
 msgid "Balance by"
@@ -6973,6 +6963,11 @@ msgstr "Wählen Sie zwischen Kurz und Voll"
 msgid "Choose folders to sync"
 msgstr "Zu synchronisierende Ordner auswählen"
 
+#. js-lingui-id: T61B0S
+#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
+msgid "Choose how each chat shows in the app and when to get a push notification. Applies to every device"
+msgstr "Lege fest, wie jeder Chat in der App angezeigt wird und wann du eine Push-Benachrichtigung erhältst. Gilt für alle Geräte"
+
 #. js-lingui-id: jDhTLC
 #: src/modules/side-panel/components/SidePanelPageLayoutInfo.tsx
 #: src/modules/ui/input/components/IconPicker.tsx
@@ -6994,11 +6989,6 @@ msgstr "Symbolfarbe auswählen"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlansWithoutSubscription.tsx
 msgid "Choose plan"
 msgstr "Tarif auswählen"
-
-#. js-lingui-id: q6J+Ve
-#: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
-msgid "Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device"
-msgstr "Wähle aus, welches Abzeichen jeder Chat in deinem Posteingang anzeigt und wann du eine Push-Benachrichtigung erhalten möchtest. Gilt für jedes Gerät"
 
 #. js-lingui-id: YcrXB2
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
@@ -14628,6 +14618,16 @@ msgstr "Feldberechtigungen für {objectLabel}"
 msgid "Field removed from search"
 msgstr "Feld aus der Suche entfernt"
 
+#. js-lingui-id: 591faL
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+msgid "Field shown as the name of each record"
+msgstr "Feld, das als Name jedes Datensatzes angezeigt wird"
+
+#. js-lingui-id: FCXBZT
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
+msgid "Field shown as the picture of each record"
+msgstr "Feld, das als Bild jedes Datensatzes angezeigt wird"
+
 #. js-lingui-id: lcNTiF
 #: src/modules/side-panel/hooks/useOpenWidgetSettingsInSidePanel.ts
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -16171,11 +16171,6 @@ msgstr "Gesundheitsstatus"
 msgid "Hebrew"
 msgstr "Hebräisch"
 
-#. js-lingui-id: c3XJ18
-#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
-msgid "Help"
-msgstr "Hilfe"
-
 #. js-lingui-id: CRzGla
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Help center"
@@ -16865,6 +16860,16 @@ msgstr "In {dateDiff}"
 #: src/modules/side-panel/pages/send-campaign/components/SendCampaignRecipientsCard.tsx
 msgid "In {listName}"
 msgstr "In {listName}"
+
+#. js-lingui-id: RXEbZy
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "In app"
+msgstr "In der App"
+
+#. js-lingui-id: xBhko+
+#: src/modules/settings/experience/components/InboxNotificationPreferences.tsx
+msgid "In app for {label}"
+msgstr "In der App für {label}"
 
 #. js-lingui-id: gnVxUW
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
@@ -25416,6 +25421,7 @@ msgid "Read the availability and pinning rules of command menu items from their 
 msgstr "Lies die Verfügbarkeits- und Anheftungsregeln von Befehlsmenü-Einträgen nur aus ihrer Baumform. Wird aktiviert, nachdem das Workspace-Upgrade die gespeicherten Regeln kopiert hat."
 
 #. js-lingui-id: 4X88Wc
+#: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Read the guide"
 msgstr "Anleitung lesen"

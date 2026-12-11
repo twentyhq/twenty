@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
 import { workflowStepConnectionOptionsSchema } from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-connection-options.schema';
-import {
-  type WorkflowToolContext,
-  type WorkflowToolDependencies,
-} from 'src/modules/workflow/workflow-tools/types/workflow-tool-dependencies.type';
-import { type WorkflowTool } from 'src/modules/workflow/workflow-tools/types/workflow-tool.type';
+import { ToolCategory } from 'twenty-shared/ai';
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
+import { CoreWorkflowVersionMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-version-mutation.workspace-service';
 
 const deleteWorkflowVersionEdgeSchema = z.object({
   coreWorkflowVersionId: z
@@ -19,34 +21,54 @@ const deleteWorkflowVersionEdgeSchema = z.object({
   sourceConnectionOptions: workflowStepConnectionOptionsSchema.optional(),
 });
 
-type DeleteWorkflowVersionEdgeInput = z.infer<
+@DefineTool({
+  name: 'delete_workflow_version_edge',
+  category: ToolCategory.WORKFLOW,
+  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  icon: 'IconSettingsAutomation',
+  isDestructive: true,
+  description: 'Delete a connection (edge) between workflow steps.',
+})
+export class DeleteWorkflowVersionEdgeTool extends WorkflowBaseTool<
   typeof deleteWorkflowVersionEdgeSchema
->;
+> {
+  readonly inputSchema = deleteWorkflowVersionEdgeSchema;
 
-export const createDeleteWorkflowVersionEdgeTool = (
-  deps: Pick<WorkflowToolDependencies, 'coreWorkflowVersionMutationService'>,
-  context: WorkflowToolContext,
-) =>
-  ({
-    name: 'delete_workflow_version_edge' as const,
-    isDestructive: true,
-    description: 'Delete a connection (edge) between workflow steps.',
-    inputSchema: deleteWorkflowVersionEdgeSchema,
-    execute: async (parameters: DeleteWorkflowVersionEdgeInput) => {
-      try {
-        return await deps.coreWorkflowVersionMutationService.deleteEdge({
+  constructor(
+    private readonly coreWorkflowVersionMutationService: CoreWorkflowVersionMutationWorkspaceService,
+  ) {
+    super();
+  }
+
+  async execute({
+    input: parameters,
+    context: toolContext,
+  }: ToolExecuteArgs<
+    typeof deleteWorkflowVersionEdgeSchema
+  >): Promise<ToolOutput> {
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
+
+    try {
+      const stepChanges =
+        await this.coreWorkflowVersionMutationService.deleteEdge({
           source: parameters.source,
           target: parameters.target,
           coreWorkflowVersionId: parameters.coreWorkflowVersionId,
           workspaceId: context.workspaceId,
           sourceConnectionOptions: parameters.sourceConnectionOptions,
         });
-      } catch (error) {
-        return {
-          success: false,
-          error: error.message,
-          message: `Failed to delete workflow version edge: ${error.message}`,
-        };
-      }
-    },
-  }) satisfies WorkflowTool;
+
+      return {
+        success: true,
+        message: `Disconnected ${parameters.source} from ${parameters.target}`,
+        result: stepChanges,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: `Failed to delete workflow version edge: ${error.message}`,
+      };
+    }
+  }
+}

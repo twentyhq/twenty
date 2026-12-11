@@ -12,6 +12,7 @@ import { RecordIndexCalendarContainer } from '@/object-record/record-index/compo
 import { RecordIndexEmptyStateNotShared } from '@/object-record/record-index/components/RecordIndexEmptyStateNotShared';
 import { RecordIndexFiltersToContextStoreEffect } from '@/object-record/record-index/components/RecordIndexFiltersToContextStoreEffect';
 import { RecordIndexLeaveCleanupEffect } from '@/object-record/record-index/components/RecordIndexLeaveCleanupEffect';
+import { RecordIndexPaneBlurCleanupEffect } from '@/object-record/record-index/components/RecordIndexPaneBlurCleanupEffect';
 import { useHasCurrentViewNonReadableFields } from '@/object-record/record-index/hooks/useHasCurrentViewNonReadableFields';
 import { RecordList } from '@/object-record/record-list/components/RecordList';
 import { ViewType } from '@/views/types/ViewType';
@@ -53,6 +54,7 @@ export const RecordIndexContainer = () => {
         <>
           <RecordIndexFiltersToContextStoreEffect />
           <RecordIndexLeaveCleanupEffect />
+          <RecordIndexPaneBlurCleanupEffect />
           {recordIndexViewType === ViewType.TABLE && (
             <RecordGroupTabsPortalProvider>
               <RecordIndexTableContainer recordTableId={recordIndexId} />
