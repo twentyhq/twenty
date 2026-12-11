@@ -1,12 +1,19 @@
-import { defineApplication } from 'twenty-sdk/define';
+import { defineApplication, FieldType } from 'twenty-sdk/define';
 
-import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  ALLO_APPLICATION_VARIABLE_KEYS,
+  ALLO_CONTACT_CREATION_POLICY,
+} from 'src/constants/allo-application-variables.constant';
+import {
+  APPLICATION_UNIVERSAL_IDENTIFIER,
+  CONTACT_CREATION_POLICY_VARIABLE_UNIVERSAL_IDENTIFIER,
+  NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 
 export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: 'Allo',
-  description:
-    'Log every Allo phone call in Twenty, filed on the people you talked to.',
+  description: 'Log every Allo phone call in Twenty as a Call.',
   author: 'Twenty',
   category: 'Communication',
   websiteUrl:
@@ -14,4 +21,33 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
+  allowedOutboundHosts: ['api.withallo.com'],
+  applicationVariables: {
+    [ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled]: {
+      universalIdentifier: NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
+      label: 'Match callers by name',
+      description:
+        'When no person has the number, give it to the only person with the same first and last name and no phone.',
+      type: FieldType.BOOLEAN,
+      isSecret: false,
+      value: true,
+    },
+    [ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy]: {
+      universalIdentifier:
+        CONTACT_CREATION_POLICY_VARIABLE_UNIVERSAL_IDENTIFIER,
+      label: 'Create contacts',
+      description: 'Add a new person when no one in Twenty matches the caller.',
+      type: FieldType.SELECT,
+      options: [
+        {
+          label: 'Calls made and received',
+          value: ALLO_CONTACT_CREATION_POLICY.outboundAndInbound,
+        },
+        { label: 'Calls made', value: ALLO_CONTACT_CREATION_POLICY.outbound },
+        { label: 'Never', value: ALLO_CONTACT_CREATION_POLICY.none },
+      ],
+      isSecret: false,
+      value: ALLO_CONTACT_CREATION_POLICY.outbound,
+    },
+  },
 });

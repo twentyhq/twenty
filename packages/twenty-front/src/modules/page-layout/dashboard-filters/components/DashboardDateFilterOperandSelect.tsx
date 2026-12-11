@@ -2,7 +2,7 @@ import { DATE_PICKER_DROPDOWN_CONTENT_WIDTH } from '@/object-record/object-filte
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { useTimeZoneAbbreviationForNowInUserTimeZone } from '@/object-record/record-filter/hooks/useTimeZoneAbbreviationForNowInUserTimeZone';
 import { DASHBOARD_DATE_FILTER_OPERANDS } from '@/page-layout/dashboard-filters/constants/DashboardDateFilterOperands';
-import { useSetDashboardDateFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardDateFilterValue';
+import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
 import { getDashboardDateFilterValueForOperand } from '@/page-layout/dashboard-filters/utils/getDashboardDateFilterValueForOperand';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { DropdownMenuInnerSelect } from '@/ui/layout/dropdown/components/DropdownMenuInnerSelect';
@@ -27,7 +27,7 @@ export const DashboardDateFilterOperandSelect = ({
   const { userTimezone, isSystemTimezone } = useUserTimezone();
   const { userTimeZoneAbbreviation } =
     useTimeZoneAbbreviationForNowInUserTimeZone();
-  const { setDashboardDateFilterValue } = useSetDashboardDateFilterValue();
+  const { setDashboardFilterValue } = useSetDashboardFilterValue();
 
   const options: SelectOption[] = DASHBOARD_DATE_FILTER_OPERANDS.map(
     (dateOperand) => ({
@@ -51,7 +51,7 @@ export const DashboardDateFilterOperandSelect = ({
       return;
     }
 
-    setDashboardDateFilterValue({
+    setDashboardFilterValue({
       filterId: dateFilter.id,
       value: getDashboardDateFilterValueForOperand({
         operand: newOperand,

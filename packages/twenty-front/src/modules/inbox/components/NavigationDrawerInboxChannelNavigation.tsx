@@ -109,7 +109,7 @@ export const NavigationDrawerInboxChannelNavigation = ({
         secondaryLabel={isChannelAccessible ? undefined : t`Not open to you`}
         Icon={icon ?? <AiChatChannelIcon channel={channel} />}
         iconAccessory={
-          hasChannelAttention ? (
+          hasChannelAttention && !isNavigationDrawerContentExpanded ? (
             <StyledNavigationDrawerAttentionDot
               data-attention-level={channelAttentionLevel}
               aria-hidden="true"
@@ -130,9 +130,18 @@ export const NavigationDrawerInboxChannelNavigation = ({
         aria-expanded={canShowChildren ? areChildrenVisible : undefined}
         aria-controls={areChildrenVisible ? childrenId : undefined}
         trailingIcon={
-          isChannelAccessible ? (
-            <NavigationMenuItemFolderChevron isOpen={areChildrenVisible} />
-          ) : undefined
+          <>
+            {hasChannelAttention && (
+              <StyledNavigationDrawerAttentionDot
+                data-attention-level={channelAttentionLevel}
+                data-placement="inline"
+                aria-hidden="true"
+              />
+            )}
+            {isChannelAccessible && (
+              <NavigationMenuItemFolderChevron isOpen={areChildrenVisible} />
+            )}
+          </>
         }
         rightOptions={rightOptions}
         isRightOptionsDropdownOpen={isRightOptionsDropdownOpen}

@@ -384,6 +384,8 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/layout/capabilities/navigation',
   USER_GUIDE_LAYOUT_CAPABILITIES_RECORD_PAGES:
     '/user-guide/layout/capabilities/record-pages',
+  USER_GUIDE_LAYOUT_HOW_TOS_RECORDS_FAQ:
+    '/user-guide/layout/how-tos/records-faq',
   USER_GUIDE_LAYOUT_OVERVIEW: '/user-guide/layout/overview',
   USER_GUIDE_LEGAL_HOW_TOS_LEGAL_FAQ: '/user-guide/legal/how-tos/legal-faq',
   USER_GUIDE_LEGAL_OVERVIEW: '/user-guide/legal/overview',

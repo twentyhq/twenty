@@ -31,6 +31,7 @@ import { FileUploadTargetService } from 'src/engine/core-modules/file/file-uploa
 import { assertValidDirectUploadSize } from 'src/engine/core-modules/file/file-upload/utils/assert-valid-direct-upload-size.util';
 import { buildSvgTooLargeException } from 'src/engine/core-modules/file/file-upload/utils/build-svg-too-large-exception.util';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
+import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/utils/is-field-holding-files.util';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { buildFileInfo } from 'src/engine/core-modules/file/utils/build-file-info.util';
 import { buildPendingUploadResourcePath } from 'src/engine/core-modules/file/file-upload/utils/build-pending-upload-resource-path.util';
@@ -374,7 +375,7 @@ export class FileUploadService {
       const fieldMetadata = await this.fieldMetadataRepository.findOneOrFail(
         workspaceId,
         {
-          select: ['applicationId', 'universalIdentifier'],
+          select: ['applicationId', 'universalIdentifier', 'type'],
           where: {
             ...(fieldMetadataId ? { id: fieldMetadataId } : {}),
             ...(fieldMetadataUniversalIdentifier
@@ -383,6 +384,16 @@ export class FileUploadService {
           },
         },
       );
+
+      if (!isFieldHoldingFiles(fieldMetadata)) {
+        throw new FileUploadException(
+          `Field ${fieldMetadata.universalIdentifier} of type ${fieldMetadata.type} does not hold files`,
+          FileUploadExceptionCode.BAD_REQUEST,
+          {
+            userFriendlyMessage: msg`Files cannot be uploaded to this field.`,
+          },
+        );
+      }
 
       const application = await this.applicationRepository.findOneOrFail(
         workspaceId,

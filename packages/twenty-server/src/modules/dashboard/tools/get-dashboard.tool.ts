@@ -122,6 +122,7 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
         pageLayout.tabs?.map((tab) => ({
           id: tab.id,
           title: tab.title,
+          icon: tab.icon,
           position: tab.position,
           layoutMode: tab.layoutMode,
           isActive: tab.isActive,

@@ -1,80 +1,32 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { Button } from 'twenty-ui/primitives/input';
-import { Card } from 'twenty-ui/primitives/surfaces';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
+import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
-
-const DECK_EDGE_HEIGHT_PX = 4;
-const DECK_BACK_EDGE_INSET_PX = 16;
-const DECK_MIDDLE_EDGE_INSET_PX = 8;
-const DECK_HEADER_HEIGHT_PX = 24;
-const DECK_HINT_MIN_WIDTH_PX = 160;
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 const StyledDeck = styled.div`
   min-width: 0;
   width: 100%;
 `;
 
-const StyledStackEdge = styled.div<{ inset: number }>`
-  background: ${themeCssVariables.background.secondary};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-bottom: 0;
-  border-radius: ${themeCssVariables.border.radius.sm}
-    ${themeCssVariables.border.radius.sm} 0 0;
-  box-sizing: border-box;
-  height: ${DECK_EDGE_HEIGHT_PX}px;
-  margin: 0 ${({ inset }) => inset}px;
-`;
-
-const StyledHeader = styled.div`
+const StyledTitleContent = styled.div`
   align-items: center;
   display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-`;
-
-const StyledTitle = styled.div`
-  align-items: center;
-  color: ${themeCssVariables.font.color.primary};
-  display: flex;
-  flex: 1;
-  font-size: ${themeCssVariables.font.size.md};
-  font-weight: ${themeCssVariables.font.weight.medium};
-  gap: ${themeCssVariables.spacing[2]};
-  min-height: ${DECK_HEADER_HEIGHT_PX}px;
+  gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
-  overflow-wrap: anywhere;
-  padding-left: ${themeCssVariables.spacing[1]};
 `;
 
-const StyledIcon = styled.span<{ isDestructive?: boolean }>`
-  color: ${({ isDestructive }) =>
-    isDestructive
-      ? themeCssVariables.font.color.danger
-      : themeCssVariables.font.color.secondary};
+const StyledDestructiveIcon = styled.span`
+  color: ${themeCssVariables.font.color.danger};
   display: inline-flex;
-  flex-shrink: 0;
-`;
-
-const StyledFooter = styled.div`
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${themeCssVariables.spacing[2]};
-`;
-
-const StyledHint = styled.div`
-  color: ${themeCssVariables.font.color.tertiary};
-  flex: 1 1 ${DECK_HINT_MIN_WIDTH_PX}px;
-  font-size: ${themeCssVariables.font.size.sm};
-  min-width: 0;
-  overflow-wrap: anywhere;
-  padding-left: ${themeCssVariables.spacing[1]};
 `;
 
 const StyledActions = styled.div`
@@ -82,7 +34,10 @@ const StyledActions = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: ${themeCssVariables.spacing[2]};
-  margin-left: auto;
+`;
+
+const StyledStatus = styled.div`
+  display: contents;
 `;
 
 const StyledOutcome = styled.div`
@@ -138,71 +93,47 @@ export const AiChatApprovalReviewDeck = ({
     hasSelectedItems &&
     pendingCards.every((card) => !card.isApprovalDisabled);
   const pendingCardCount = pendingCards.length;
-  const nextTitles = cards
-    .filter((card, index) => index > activeIndex && card.status === 'pending')
-    .map((card) => card.title)
-    .join(', ');
   const selectionSummary = t`${activeCard.selectedCount} selected · ${activeCard.skippedCount} skipped`;
-  const nextActionHint = isNonEmptyString(nextTitles)
-    ? t`Next: ${nextTitles}`
-    : selectionSummary;
-  const hint =
-    activeCard.skippedCount > 0
-      ? selectionSummary
-      : (activeCard.hint ?? nextActionHint);
+  const hint = activeCard.skippedCount > 0 ? selectionSummary : activeCard.hint;
 
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
-      {cards.length > 2 && <StyledStackEdge inset={DECK_BACK_EDGE_INSET_PX} />}
-      {cards.length > 1 && (
-        <StyledStackEdge inset={DECK_MIDDLE_EDGE_INSET_PX} />
-      )}
-      <Card.Root
-        fullWidth
-        variant="compact"
-        role="group"
-        aria-label={activeCard.title}
-      >
-        <Card.Header>
-          <StyledHeader>
-            <StyledTitle>
-              <StyledIcon
-                aria-hidden="true"
-                isDestructive={activeCard.isDestructive}
-              >
-                {activeCard.icon}
-              </StyledIcon>
-              {activeCard.title}
-            </StyledTitle>
-            {cards.length > 1 && (
-              <CountPager
-                index={activeIndex}
-                count={cards.length}
-                disabled={disabled}
-                onIndexChange={onActiveIndexChange}
-                positionText={`${activeIndex + 1}/${cards.length}`}
-                previousLabel={previousLabel ?? t`Previous approval`}
-                nextLabel={nextLabel ?? t`Next approval`}
+      <AiChatApprovalStack cardCount={cards.length}>
+        <ApprovalCard
+          role="group"
+          aria-label={activeCard.ariaLabel ?? activeCard.title}
+          contentVariant="plain"
+          icon={
+            activeCard.isDestructive ? (
+              <StyledDestructiveIcon>{activeCard.icon}</StyledDestructiveIcon>
+            ) : (
+              activeCard.icon
+            )
+          }
+          title={
+            <StyledTitleContent>
+              <OverflowingTextWithTooltip
+                text={activeCard.title}
+                tooltipDelay={TooltipDelay.shortDelay}
+                isTooltipMultiline
               />
-            )}
-          </StyledHeader>
-        </Card.Header>
-        <Card.Content>{activeCard.content}</Card.Content>
-        <div role="status" aria-atomic="true">
-          {!isActiveCardPending && (
-            <StyledOutcome>
-              <AiChatApprovalOutcome
-                status={activeCard.status}
-                message={activeCard.outcomeMessage}
-                progress={activeCard.progress}
-              />
-            </StyledOutcome>
-          )}
-        </div>
-        <Card.Footer divider={false}>
-          <StyledFooter>
-            <StyledHint>{hint}</StyledHint>
+              {activeCard.titleAccessory}
+            </StyledTitleContent>
+          }
+          hint={hint}
+          actions={
             <StyledActions>
+              {cards.length > 1 && (
+                <CountPager
+                  index={activeIndex}
+                  count={cards.length}
+                  disabled={disabled}
+                  onIndexChange={onActiveIndexChange}
+                  positionText={`${activeIndex + 1}/${cards.length}`}
+                  previousLabel={previousLabel ?? t`Previous approval`}
+                  nextLabel={nextLabel ?? t`Next approval`}
+                />
+              )}
               <Button
                 size="sm"
                 variant="outline"
@@ -233,9 +164,22 @@ export const AiChatApprovalReviewDeck = ({
                 {activeCard.approveLabel}
               </Button>
             </StyledActions>
-          </StyledFooter>
-        </Card.Footer>
-      </Card.Root>
+          }
+        >
+          {activeCard.content}
+          <StyledStatus role="status" aria-atomic="true">
+            {!isActiveCardPending && (
+              <StyledOutcome>
+                <AiChatApprovalOutcome
+                  status={activeCard.status}
+                  message={activeCard.outcomeMessage}
+                  progress={activeCard.progress}
+                />
+              </StyledOutcome>
+            )}
+          </StyledStatus>
+        </ApprovalCard>
+      </AiChatApprovalStack>
     </StyledDeck>
   );
 };

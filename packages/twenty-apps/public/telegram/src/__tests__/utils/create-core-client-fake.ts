@@ -62,7 +62,6 @@ type FakeQuery = {
     __args: { filter: RequestFilter; first: number };
   };
   telegramUserLinks?: { __args: { filter: EqualityFilter } };
-  workspaceMembers?: { __args: { filter?: EqualityFilter } };
 };
 
 type FakeMutation = {
@@ -92,10 +91,8 @@ const toConnection = <TNode>(nodes: TNode[]) => ({
 
 export const createCoreClientFake = ({
   links = [],
-  workspaceMemberIds = [],
 }: {
   links?: LinkRecord[];
-  workspaceMemberIds?: string[];
 } = {}) => {
   const requests: RequestRecord[] = [];
   const state = { links: [...links], createdCount: 0, requests };
@@ -104,18 +101,6 @@ export const createCoreClientFake = ({
     state,
     client: {
       query: async (query: FakeQuery) => {
-        if (isDefined(query.workspaceMembers)) {
-          const id = query.workspaceMembers.__args.filter?.id;
-
-          return {
-            workspaceMembers: toConnection(
-              workspaceMemberIds
-                .filter((memberId) => !isDefined(id) || memberId === id.eq)
-                .map((memberId) => ({ id: memberId })),
-            ),
-          };
-        }
-
         if (isDefined(query.telegramAssistantRequests)) {
           const { filter, first } = query.telegramAssistantRequests.__args;
 

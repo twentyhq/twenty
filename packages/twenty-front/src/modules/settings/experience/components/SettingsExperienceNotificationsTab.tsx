@@ -26,7 +26,7 @@ export const SettingsExperienceNotificationsTab = () => {
       <Section.Root>
         <Section.Header
           title={t`Inbox`}
-          description={t`Choose the badge each chat shows in your inbox and when to get a push notification. Applies to every device`}
+          description={t`Choose how each chat shows in the app and when to get a push notification. Applies to every device`}
         />
         <InboxNotificationPreferences />
       </Section.Root>

@@ -68,6 +68,8 @@ const createCommandMenuItem = (
   applicationId: null,
   coreWorkflowVersionId: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   navigationTargetObjectMetadataId: null,
   pageLayoutId: null,
   isActive: true,
@@ -824,7 +826,7 @@ export const AppActionsHiddenInLayoutPreview: Story = {
   },
 };
 
-export const SettingsGoToCommandsWithSettingsSubtitle: Story = {
+export const SettingsSubPageCommandsInSettingsSection: Story = {
   decorators: [
     createDecorator({
       commandMenuItems: [

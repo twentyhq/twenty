@@ -33,7 +33,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
         pageLayoutEditingWidgetId: widget.id,
         openTabId: null,
-        dashboardDateFilterEditingId: null,
+        dashboardFilterEditingId: null,
         editedTitle: null,
       }),
     ).result.current;
@@ -69,7 +69,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
         pageLayoutEditingWidgetId: widget.id,
         openTabId: null,
-        dashboardDateFilterEditingId: null,
+        dashboardFilterEditingId: null,
         editedTitle: null,
       }),
     );
@@ -94,7 +94,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
         pageLayoutEditingWidgetId: widget.id,
         openTabId: null,
-        dashboardDateFilterEditingId: null,
+        dashboardFilterEditingId: null,
         editedTitle: 'Edited field widget',
       }),
     );
@@ -133,7 +133,7 @@ describe('usePageLayoutHeaderInfo', () => {
           draftPageLayout: { tabs: [makeTab('tab-id', [widget])] },
           pageLayoutEditingWidgetId: widget.id,
           openTabId: null,
-          dashboardDateFilterEditingId: null,
+          dashboardFilterEditingId: null,
           editedTitle: null,
         }),
       );
@@ -150,7 +150,7 @@ describe('usePageLayoutHeaderInfo', () => {
         draftPageLayout: { tabs: [tab] },
         pageLayoutEditingWidgetId: null,
         openTabId: tab.id,
-        dashboardDateFilterEditingId: null,
+        dashboardFilterEditingId: null,
         editedTitle: null,
       }),
     );
@@ -166,7 +166,7 @@ describe('usePageLayoutHeaderInfo', () => {
   it('shows the edited dashboard filter name as an editable title', () => {
     const { result } = renderHook(() =>
       usePageLayoutHeaderInfo({
-        sidePanelPage: SidePanelPages.DashboardDateFilterSettings,
+        sidePanelPage: SidePanelPages.DashboardFilterSettings,
         draftPageLayout: {
           tabs: [],
           filters: [
@@ -181,7 +181,7 @@ describe('usePageLayoutHeaderInfo', () => {
         },
         pageLayoutEditingWidgetId: null,
         openTabId: null,
-        dashboardDateFilterEditingId: 'reporting-period',
+        dashboardFilterEditingId: 'reporting-period',
         editedTitle: null,
       }),
     );

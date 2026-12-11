@@ -66,7 +66,7 @@ export const transformPageLayoutEntityToFlatPageLayout = ({
     objectMetadataId: pageLayoutEntity.objectMetadataId,
     isSystemSideEffect: pageLayoutEntity.isSystemSideEffect,
     isFirstTabPinned: pageLayoutEntity.isFirstTabPinned,
-    isFullWidth: pageLayoutEntity.isFullWidth,
+    width: pageLayoutEntity.width,
     workspaceId: pageLayoutEntity.workspaceId,
     universalIdentifier: pageLayoutEntity.universalIdentifier,
     applicationId: pageLayoutEntity.applicationId,

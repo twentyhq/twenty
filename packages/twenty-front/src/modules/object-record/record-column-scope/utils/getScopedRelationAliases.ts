@@ -56,7 +56,6 @@ export const getScopedRelationAliases = ({
   objectMetadataItems,
   fieldMetadataItems,
   filterValueDependencies,
-  isLookupColumnsEnabled,
 }: {
   recordFields: Pick<
     RecordField,
@@ -71,7 +70,6 @@ export const getScopedRelationAliases = ({
   // Fields of every object: a scope filter can reach a field of a record related to the related records
   fieldMetadataItems: FieldMetadataItem[];
   filterValueDependencies: RecordFilterValueDependencies;
-  isLookupColumnsEnabled: boolean;
 }): ScopedRelationAlias[] =>
   recordFields.flatMap((recordField) => {
     const fieldMetadataItem =
@@ -86,7 +84,6 @@ export const getScopedRelationAliases = ({
       recordField,
       fieldMetadataItem,
       objectMetadataItems,
-      isLookupColumnsEnabled,
     });
 
     if (!isDefined(scopedRelationColumn)) {
