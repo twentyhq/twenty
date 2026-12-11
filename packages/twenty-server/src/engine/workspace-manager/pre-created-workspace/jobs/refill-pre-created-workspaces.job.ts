@@ -11,12 +11,10 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { WorkspaceService } from 'src/engine/core-modules/workspace/services/workspace.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { REFILL_PRE_CREATED_WORKSPACES_JOB_NAME } from 'src/engine/workspace-manager/pre-created-workspace/jobs/refill-pre-created-workspaces.job-constants';
-import { PreCreatedWorkspaceService } from 'src/engine/workspace-manager/pre-created-workspace/services/pre-created-workspace.service';
 
 @Processor(MessageQueue.workspaceQueue)
 export class RefillPreCreatedWorkspacesJob {
   constructor(
-    private readonly preCreatedWorkspaceService: PreCreatedWorkspaceService,
     private readonly workspaceService: WorkspaceService,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -29,13 +27,6 @@ export class RefillPreCreatedWorkspacesJob {
     await this.postgresAdvisoryLockService.tryWithLock(
       REFILL_PRE_CREATED_WORKSPACES_JOB_NAME,
       async () => {
-        const failedUpgradeWorkspaceIds =
-          await this.preCreatedWorkspaceService.findFailedUpgradePreCreatedWorkspaceIds();
-
-        for (const workspaceId of failedUpgradeWorkspaceIds) {
-          await this.workspaceService.deleteWorkspace(workspaceId);
-        }
-
         const targetCount = this.twentyConfigService.get(
           'PRE_CREATED_WORKSPACE_COUNT',
         );

@@ -47,7 +47,6 @@ import { UpdateWorkspaceMemberEmailJob } from 'src/engine/core-modules/user/jobs
 import { UserVarsModule } from 'src/engine/core-modules/user/user-vars/user-vars.module';
 import { UserModule } from 'src/engine/core-modules/user/user.module';
 import { RefillPreCreatedWorkspacesJob } from 'src/engine/workspace-manager/pre-created-workspace/jobs/refill-pre-created-workspaces.job';
-import { PreCreatedWorkspaceModule } from 'src/engine/workspace-manager/pre-created-workspace/pre-created-workspace.module';
 import { WorkspaceDeletionApplicationUninstallJob } from 'src/engine/core-modules/workspace/jobs/workspace-deletion-application-uninstall.job';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceModule } from 'src/engine/core-modules/workspace/workspace.module';
@@ -87,7 +86,6 @@ import { WorkflowModule } from 'src/modules/workflow/workflow.module';
     BillingModule,
     UserWorkspaceModule,
     WorkspaceModule,
-    PreCreatedWorkspaceModule,
     AuthModule,
     MessagingModule,
     CalendarModule,

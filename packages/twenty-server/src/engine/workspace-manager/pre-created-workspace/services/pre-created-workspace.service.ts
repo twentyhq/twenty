@@ -11,7 +11,6 @@ import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decora
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
-import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { REFILL_PRE_CREATED_WORKSPACES_JOB_NAME } from 'src/engine/workspace-manager/pre-created-workspace/jobs/refill-pre-created-workspaces.job-constants';
 import { type CreatedWorkspace } from 'src/engine/workspace-manager/types/created-workspace.type';
@@ -25,7 +24,6 @@ export class PreCreatedWorkspaceService {
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly twentyConfigService: TwentyConfigService,
-    private readonly upgradeMigrationService: UpgradeMigrationService,
     @InjectMessageQueue(MessageQueue.workspaceQueue)
     private readonly workspaceQueueService: MessageQueueService,
   ) {}
@@ -89,21 +87,5 @@ export class PreCreatedWorkspaceService {
       );
       this.exceptionHandlerService.captureExceptions([error]);
     }
-  }
-
-  async findFailedUpgradePreCreatedWorkspaceIds(): Promise<string[]> {
-    const preCreatedWorkspaces = await this.workspaceRepository.find({
-      select: { id: true },
-      where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
-    });
-
-    const workspaceCursors =
-      await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName(
-        preCreatedWorkspaces.map(({ id }) => id),
-      );
-
-    return [...workspaceCursors.values()]
-      .filter(({ status }) => status === 'failed')
-      .map(({ workspaceId }) => workspaceId);
   }
 }
