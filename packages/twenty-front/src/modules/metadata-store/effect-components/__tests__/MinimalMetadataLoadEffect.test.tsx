@@ -92,7 +92,9 @@ describe('MinimalMetadataLoadEffect', () => {
   });
 
   it('should reload metadata with a growing delay while the metadata gate stays closed', async () => {
-    const store = await renderEffectWithStore({ isMinimalMetadataReady: false });
+    const store = await renderEffectWithStore({
+      isMinimalMetadataReady: false,
+    });
 
     await advanceTimersBy(MINIMAL_METADATA_RETRY_DELAY_IN_MS);
 
@@ -114,7 +116,9 @@ describe('MinimalMetadataLoadEffect', () => {
   });
 
   it('should stop and report once the last retry leaves the gate closed', async () => {
-    const store = await renderEffectWithStore({ isMinimalMetadataReady: false });
+    const store = await renderEffectWithStore({
+      isMinimalMetadataReady: false,
+    });
 
     for (
       let attempt = 0;
