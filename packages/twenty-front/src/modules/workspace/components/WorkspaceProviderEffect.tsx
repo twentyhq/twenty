@@ -81,14 +81,17 @@ export const WorkspaceProviderEffect = () => {
   ]);
 
   useEffect(() => {
-    const isSignInUpPageWithSession =
+    const shouldLetUserChooseWorkspace =
       isLogged &&
+      isDefined(lastAuthenticatedWorkspaceDomain) &&
+      'hasMultipleWorkspaces' in lastAuthenticatedWorkspaceDomain &&
+      lastAuthenticatedWorkspaceDomain.hasMultipleWorkspaces === true &&
       isMatchingPathname(window.location.pathname, AppPath.SignInUp);
 
     if (
       isMultiWorkspaceEnabled &&
       isDefaultDomain &&
-      !isSignInUpPageWithSession &&
+      !shouldLetUserChooseWorkspace &&
       !isChooseWorkspaceActionRequested() &&
       isDefined(lastAuthenticatedWorkspaceDomain) &&
       'workspaceUrl' in lastAuthenticatedWorkspaceDomain &&

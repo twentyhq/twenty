@@ -112,8 +112,16 @@ describe('WorkspaceProviderEffect', () => {
       );
     });
 
-    it('lets a logged user on the sign-in page choose among their workspaces', async () => {
+    const setLastWorkspace = (hasMultipleWorkspaces: boolean) =>
+      jotaiStore.set(lastAuthenticatedWorkspaceDomainState.atom, {
+        workspaceUrl: 'http://acme.localhost',
+        workspaceId: 'acme-workspace-id',
+        hasMultipleWorkspaces,
+      });
+
+    it('lets a logged user with several workspaces choose one on the sign-in page', async () => {
       jotaiStore.set(isCookieAuthActiveState.atom, true);
+      setLastWorkspace(true);
 
       renderEffect();
 
@@ -121,8 +129,23 @@ describe('WorkspaceProviderEffect', () => {
       expect(windowOpenSpy).not.toHaveBeenCalled();
     });
 
-    it('still redirects a logged user outside the sign-in page', async () => {
+    it('redirects a logged user with a single workspace from the sign-in page', async () => {
       jotaiStore.set(isCookieAuthActiveState.atom, true);
+      setLastWorkspace(false);
+
+      renderEffect();
+
+      await waitFor(() =>
+        expect(windowOpenSpy).toHaveBeenCalledWith(
+          expect.stringContaining('http://acme.localhost/welcome'),
+          '_self',
+        ),
+      );
+    });
+
+    it('still redirects a logged user with several workspaces outside the sign-in page', async () => {
+      jotaiStore.set(isCookieAuthActiveState.atom, true);
+      setLastWorkspace(true);
       window.history.pushState({}, '', '/objects/companies');
 
       renderEffect();
