@@ -11,12 +11,11 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 import { EmailHtmlPreview } from '@/activities/emails/editor/components/EmailHtmlPreview';
+import { type EmailHtmlModeView } from '@/activities/emails/types/EmailHtmlModeView';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { useFullScreenModal } from '@/ui/layout/fullscreen/hooks/useFullScreenModal';
 import { type BreadcrumbProps } from '@/ui/navigation/bread-crumb/types/BreadcrumbProps';
-
-export type EmailHtmlModeView = 'preview' | 'code';
 
 const StyledPane = styled.div<{ hasFieldChrome: boolean }>`
   border: ${({ hasFieldChrome }) =>

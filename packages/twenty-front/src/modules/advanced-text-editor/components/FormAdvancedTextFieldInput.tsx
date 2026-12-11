@@ -107,7 +107,7 @@ const StyledFullScreenEditorContainer = styled.div`
   padding: ${themeCssVariables.spacing[2]};
 `;
 
-export type FormAdvancedTextFieldInputProps = {
+type FormAdvancedTextFieldInputProps = {
   label?: string;
   error?: string;
   hint?: string;

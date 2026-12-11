@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
-import { useId, useState } from 'react';
+import { type ComponentProps, useId, useState } from 'react';
 import {
   buildHtmlModeEmailDocument,
   EMAIL_DOCUMENT_SURFACES,
@@ -11,16 +11,11 @@ import {
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { EmailBodyOptionsMenu } from '@/activities/emails/editor/components/EmailBodyOptionsMenu';
-import {
-  EmailHtmlModeEditor,
-  type EmailHtmlModeView,
-} from '@/activities/emails/editor/components/EmailHtmlModeEditor';
+import { EmailHtmlModeEditor } from '@/activities/emails/editor/components/EmailHtmlModeEditor';
 import { useCompileEmailDocumentHtml } from '@/activities/emails/editor/hooks/useCompileEmailDocumentHtml';
 import { getEmailBodyMode } from '@/activities/emails/editor/utils/getEmailBodyMode';
-import {
-  FormAdvancedTextFieldInput,
-  type FormAdvancedTextFieldInputProps,
-} from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
+import { type EmailHtmlModeView } from '@/activities/emails/types/EmailHtmlModeView';
+import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -30,7 +25,7 @@ import { isDialogOpenedComponentState } from '@/ui/layout/dialog/states/isDialog
 const EMPTY_EMAIL_BODY = JSON.stringify(EMPTY_EMAIL_DOCUMENT);
 
 type EmailBodyEditorProps = Pick<
-  FormAdvancedTextFieldInputProps,
+  ComponentProps<typeof FormAdvancedTextFieldInput>,
   | 'label'
   | 'defaultValue'
   | 'onChange'
