@@ -1,5 +1,7 @@
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
+
 type FakeConnectionState =
   | { status: 'connected'; accessToken: string }
   | { status: 'unreadable'; error: Error };
@@ -108,10 +110,14 @@ export const fakeLogicFunctionSdk = {
 
       return {
         id,
-        providerName: 'allo',
+        providerName: ALLO_CONNECTION_PROVIDER_NAME,
         accessToken: connection.accessToken,
       };
     },
+    listConnections: async ({ providerName }: { providerName?: string }) =>
+      providerName === ALLO_CONNECTION_PROVIDER_NAME
+        ? [...connections.keys()].map((id) => ({ id, providerName }))
+        : [],
     reportConnectionAuthFailure: async (report: {
       connectionId: string;
       reason?: string;

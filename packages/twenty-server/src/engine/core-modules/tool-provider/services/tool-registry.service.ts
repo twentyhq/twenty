@@ -15,12 +15,14 @@ import { normalizeToolOutputToJsonValues } from 'src/engine/core-modules/tool-pr
 import { DefinedToolRegistryService } from 'src/engine/core-modules/tool-provider/services/defined-tool-registry.service';
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { type LearnToolsAspect } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
+import { type PermissionDeniedTool } from 'src/engine/core-modules/tool-provider/types/permission-denied-tool.type';
 import { type ToolCatalogOptions } from 'src/engine/core-modules/tool-provider/types/tool-catalog-options.type';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
 import { buildUnknownToolArgumentsOutput } from 'src/engine/core-modules/tool-provider/utils/build-unknown-tool-arguments-output.util';
+import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
 import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
@@ -277,6 +279,24 @@ export class ToolRegistryService {
     });
   }
 
+  async findPermissionDeniedTools({
+    context,
+    toolNames,
+  }: {
+    context: ToolContext;
+    toolNames: string[];
+  }): Promise<PermissionDeniedTool[]> {
+    const permissionDeniedTools =
+      await this.definedToolRegistryService.findPermissionDeniedTools({
+        context: await this.resolveExecutionContext(context),
+        toolNames,
+      });
+
+    return permissionDeniedTools.filter(
+      ({ name }) => !context.excludedToolNames?.has(name),
+    );
+  }
+
   async findCatalogEntry(
     toolName: string,
     context: ToolContext,
@@ -333,6 +353,19 @@ export class ToolRegistryService {
         const entry = index.find((indexEntry) => indexEntry.name === toolName);
 
         if (!isDefined(entry)) {
+          const [permissionDeniedTool] = await this.findPermissionDeniedTools({
+            context,
+            toolNames: [toolName],
+          });
+
+          if (isDefined(permissionDeniedTool)) {
+            return buildToolNotAvailableOutput({
+              toolName,
+              missingPermissionFlags:
+                permissionDeniedTool.missingPermissionFlags,
+            });
+          }
+
           const similarToolNames = findSimilarToolNames(
             toolName,
             index.map((indexEntry) => indexEntry.name),

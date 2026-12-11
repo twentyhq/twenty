@@ -18,6 +18,7 @@ import {
   PageLayoutType,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
 import { FileUploadDecorator } from '~/testing/decorators/FileUploadDecorator';
@@ -113,7 +114,7 @@ const emailThreadPageLayout = {
   name: 'Message Thread',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
-  isFullWidth: true,
+  width: PageLayoutWidth.WIDE,
   objectMetadataId: messageThreadObjectMetadataItem.id,
   isSystemSideEffect: false,
   applicationId: '',
