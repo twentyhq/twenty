@@ -4,6 +4,7 @@ import { isDefined, isValidUuid, resolveInput } from 'twenty-shared/utils';
 
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/interfaces/workflow-action.interface';
 
+import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { UpdateRecordService } from 'src/engine/core-modules/record-crud/services/update-record.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import {
@@ -17,7 +18,7 @@ import { filterValidFieldsInRecord } from 'src/modules/workflow/workflow-executo
 import { formatWorkflowRecordRelationFields } from 'src/modules/workflow/workflow-executor/utils/format-workflow-record-relation-fields.util';
 import { buildWorkflowActorMetadata } from 'src/modules/workflow/workflow-executor/utils/build-workflow-actor-metadata.util';
 import { JunctionRelationWriteService } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/services/junction-relation-write.service';
-import { extractJunctionRelationWrites } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/extract-junction-relation-writes.util';
+import { extractJunctionRelationWritesOrThrow } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/extract-junction-relation-writes-or-throw.util';
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { convertStepObjectRecordTipTapToMarkdown } from 'src/modules/workflow/workflow-executor/utils/convert-step-object-record-tiptap-to-markdown.util';
 import { resolveRichTextMarkdownVariables } from 'src/modules/workflow/workflow-executor/utils/resolve-rich-text-markdown-variables.util';
@@ -28,6 +29,7 @@ import { type WorkflowUpdateRecordActionInput } from 'src/modules/workflow/workf
 export class UpdateRecordWorkflowAction implements WorkflowAction {
   constructor(
     private readonly updateRecordService: UpdateRecordService,
+    private readonly findRecordsService: FindRecordsService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly junctionRelationWriteService: JunctionRelationWriteService,
@@ -90,7 +92,7 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
     }
 
     const { recordWithoutJunctionRelations, junctionRelationWrites } =
-      extractJunctionRelationWrites({
+      extractJunctionRelationWritesOrThrow({
         record: workflowActionInput.objectRecord,
         objectMetadataInfo,
       });
@@ -159,8 +161,23 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
       return { error: junctionOutput.error || junctionOutput.message };
     }
 
-    return {
-      result: toolOutput.result,
-    };
+    if (isDefined(toolOutput.result)) {
+      return { result: toolOutput.result };
+    }
+
+    // Only junction records changed, so the update itself returned no record
+    const findOutput = await this.findRecordsService.execute({
+      objectName: workflowActionInput.objectName,
+      filter: { id: { eq: workflowActionInput.objectRecordId } },
+      limit: 1,
+      authContext: executionContext.authContext,
+      shouldBuildEffectiveSelectFields: false,
+    });
+
+    if (!findOutput.success) {
+      return { error: findOutput.error || findOutput.message };
+    }
+
+    return { result: findOutput.result?.records[0] };
   }
 }

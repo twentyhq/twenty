@@ -94,7 +94,7 @@ const formatJunctionRecordOrThrow = ({
 };
 
 // A junction field's value lists the junction records that link the source record, without their source side
-export const extractJunctionRelationWrites = ({
+export const extractJunctionRelationWritesOrThrow = ({
   record,
   objectMetadataInfo,
 }: {

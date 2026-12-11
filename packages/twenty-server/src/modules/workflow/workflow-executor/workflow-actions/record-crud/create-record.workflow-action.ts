@@ -13,7 +13,7 @@ import { buildWorkflowActorMetadata } from 'src/modules/workflow/workflow-execut
 import { filterValidFieldsInRecord } from 'src/modules/workflow/workflow-executor/utils/filter-valid-fields-in-record.util';
 import { formatWorkflowRecordRelationFields } from 'src/modules/workflow/workflow-executor/utils/format-workflow-record-relation-fields.util';
 import { JunctionRelationWriteService } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/services/junction-relation-write.service';
-import { extractJunctionRelationWrites } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/extract-junction-relation-writes.util';
+import { extractJunctionRelationWritesOrThrow } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/extract-junction-relation-writes-or-throw.util';
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
 import { convertStepObjectRecordTipTapToMarkdown } from 'src/modules/workflow/workflow-executor/utils/convert-step-object-record-tiptap-to-markdown.util';
 import { resolveRichTextMarkdownVariables } from 'src/modules/workflow/workflow-executor/utils/resolve-rich-text-markdown-variables.util';
@@ -67,7 +67,7 @@ export class CreateRecordWorkflowAction implements WorkflowAction {
     ) as WorkflowCreateRecordActionInput;
 
     const { recordWithoutJunctionRelations, junctionRelationWrites } =
-      extractJunctionRelationWrites({
+      extractJunctionRelationWritesOrThrow({
         record: workflowActionInput.objectRecord,
         objectMetadataInfo,
       });

@@ -155,6 +155,7 @@ describe('Workflow record steps writing a junction relation field', () => {
 
     expect(updateRun.stepError).toBeUndefined();
     expect(updateRun.stepStatus).toBe('SUCCESS');
+    expect(updateRun.stepResult).toMatchObject({ id: noteId });
     expect(await findNoteTargets(noteId)).toEqual([
       { targetPersonId: null, targetCompanyId: companyId },
     ]);

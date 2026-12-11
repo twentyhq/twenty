@@ -6,7 +6,7 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type ObjectMetadataInfo } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowStepExecutorException } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
-import { extractJunctionRelationWrites } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/extract-junction-relation-writes.util';
+import { extractJunctionRelationWritesOrThrow } from 'src/modules/workflow/workflow-executor/workflow-actions/record-crud/utils/extract-junction-relation-writes-or-throw.util';
 
 const PERSON_ID = 'a1c3f8a0-0000-4000-8000-000000000001';
 const COMPANY_ID = 'a1c3f8a0-0000-4000-8000-000000000002';
@@ -143,9 +143,9 @@ const objectMetadataInfo: ObjectMetadataInfo = {
 };
 
 const extract = (record: Record<string, unknown>) =>
-  extractJunctionRelationWrites({ record, objectMetadataInfo });
+  extractJunctionRelationWritesOrThrow({ record, objectMetadataInfo });
 
-describe('extractJunctionRelationWrites', () => {
+describe('extractJunctionRelationWritesOrThrow', () => {
   it('turns each junction field entry into a junction record keyed by join columns', () => {
     expect(
       extract({
