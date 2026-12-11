@@ -19,10 +19,13 @@ type ConnectedAccountRow = Pick<
 
 const applicationHasPermissionFlag = jest.fn();
 
-const buildService = async (
-  connectedAccounts: ConnectedAccountRow[],
-  { hasRunAsWorkspaceMemberFlag = true } = {},
-) => {
+const buildService = async ({
+  connectedAccounts,
+  hasRunAsWorkspaceMemberFlag = true,
+}: {
+  connectedAccounts: ConnectedAccountRow[];
+  hasRunAsWorkspaceMemberFlag?: boolean;
+}) => {
   applicationHasPermissionFlag.mockResolvedValue(hasRunAsWorkspaceMemberFlag);
 
   const moduleRef = await Test.createTestingModule({
@@ -62,8 +65,8 @@ describe('WorkflowConnectedAccountAccessService', () => {
   });
 
   it('does not look up the flag for a workspace account', async () => {
-    const service = await buildService(
-      [
+    const service = await buildService({
+      connectedAccounts: [
         {
           id: ACCOUNT_ID,
           applicationId: APPLICATION_ID,
@@ -71,8 +74,8 @@ describe('WorkflowConnectedAccountAccessService', () => {
           userWorkspaceId: 'other-member',
         },
       ],
-      { hasRunAsWorkspaceMemberFlag: false },
-    );
+      hasRunAsWorkspaceMemberFlag: false,
+    });
 
     expect(
       await areUsable({ service, connectedAccountIds: [ACCOUNT_ID] }),
@@ -90,7 +93,8 @@ describe('WorkflowConnectedAccountAccessService', () => {
 
     expect(
       await areUsable({
-        service: await buildService([personalAccount], {
+        service: await buildService({
+          connectedAccounts: [personalAccount],
           hasRunAsWorkspaceMemberFlag: false,
         }),
         connectedAccountIds: [ACCOUNT_ID],
@@ -124,7 +128,9 @@ describe('WorkflowConnectedAccountAccessService', () => {
       },
     },
   ])('accepts $title', async ({ connectedAccount }) => {
-    const service = await buildService([connectedAccount]);
+    const service = await buildService({
+      connectedAccounts: [connectedAccount],
+    });
 
     expect(
       await areUsable({ service, connectedAccountIds: [ACCOUNT_ID] }),
@@ -151,7 +157,9 @@ describe('WorkflowConnectedAccountAccessService', () => {
       },
     },
   ])('rejects $title', async ({ connectedAccount }) => {
-    const service = await buildService([connectedAccount]);
+    const service = await buildService({
+      connectedAccounts: [connectedAccount],
+    });
 
     expect(
       await areUsable({ service, connectedAccountIds: [ACCOUNT_ID] }),
@@ -159,7 +167,7 @@ describe('WorkflowConnectedAccountAccessService', () => {
   });
 
   it('rejects a value that is not an id', async () => {
-    const service = await buildService([]);
+    const service = await buildService({ connectedAccounts: [] });
 
     expect(
       await areUsable({ service, connectedAccountIds: ['not-an-id'] }),
@@ -167,7 +175,7 @@ describe('WorkflowConnectedAccountAccessService', () => {
   });
 
   it('rejects an unknown account', async () => {
-    const service = await buildService([]);
+    const service = await buildService({ connectedAccounts: [] });
 
     expect(
       await areUsable({ service, connectedAccountIds: [MISSING_ACCOUNT_ID] }),
