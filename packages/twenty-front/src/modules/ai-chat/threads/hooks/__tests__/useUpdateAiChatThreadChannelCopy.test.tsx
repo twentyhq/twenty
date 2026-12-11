@@ -31,7 +31,7 @@ const renderUpdateChannelCopy = () => {
     id: LOADED_THREAD_ID,
     channelArchivedAt: null,
     channelSnoozedUntil: null,
-  } as never);
+  });
 
   const { result } = renderHook(() => useUpdateAiChatThreadChannelCopy(), {
     wrapper: ({ children }: { children: ReactNode }) => (
