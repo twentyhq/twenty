@@ -6,9 +6,8 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { ALLO_KEY_REJECTED_REASON } from 'src/constants/allo-key-rejected-reason.constant';
 import { ALLO_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { alloRegisterConnectionHandler } from 'src/logic-functions/handlers/allo-register-connection-handler';
+import { alloRegisterConnectionHandler } from 'src/logic-functions/allo-register-connection';
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
@@ -51,6 +50,8 @@ const HOOK_PAYLOAD = {
   connectionProviderId: 'provider-1',
   connectionProviderName: 'allo',
 };
+const KEY_REJECTED_REASON =
+  'Allo rejected the stored API key. Reconnect Allo with a new key.';
 const UNAUTHORIZED_STATUS = 401;
 const FORBIDDEN_STATUS = 403;
 const UNAVAILABLE_STATUS = 503;
@@ -349,7 +350,7 @@ describe('alloRegisterConnectionHandler', () => {
         AlloApiError,
       );
       expect(fakeLogicFunctionSdk.authFailureReports).toEqual([
-        { connectionId: CONNECTION_ID, reason: ALLO_KEY_REJECTED_REASON },
+        { connectionId: CONNECTION_ID, reason: KEY_REJECTED_REASON },
       ]);
     },
   );

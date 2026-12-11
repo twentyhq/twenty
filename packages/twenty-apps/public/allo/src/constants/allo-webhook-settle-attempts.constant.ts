@@ -1,1 +1,0 @@
-export const ALLO_WEBHOOK_SETTLE_ATTEMPTS = 3;

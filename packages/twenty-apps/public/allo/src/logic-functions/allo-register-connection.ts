@@ -1,7 +1,13 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 
 import { ALLO_REGISTER_CONNECTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { alloRegisterConnectionHandler } from 'src/logic-functions/handlers/allo-register-connection-handler';
+import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
+import { type AlloConnectionHookPayload } from 'src/logic-functions/types/allo-connection-hook-payload.type';
+
+export const alloRegisterConnectionHandler = ({
+  connectedAccountId,
+}: Pick<AlloConnectionHookPayload, 'connectedAccountId'>): Promise<void> =>
+  new AlloWebhookRegistrationService(connectedAccountId).registerOrThrow();
 
 export default defineLogicFunction({
   universalIdentifier:

@@ -9,9 +9,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CALL_COMPLETED_TOPIC } from 'src/constants/allo-call-completed-topic.constant';
-import { ALLO_KEY_REJECTED_REASON } from 'src/constants/allo-key-rejected-reason.constant';
 import { ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/allo-webhook-connection-query-parameter.constant';
-import { ALLO_WEBHOOK_SETTLE_ATTEMPTS } from 'src/constants/allo-webhook-settle-attempts.constant';
 import {
   AlloApiService,
   type AlloWebhook,
@@ -21,7 +19,7 @@ import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
 import { AlloWebhookRegistrationError } from 'src/logic-functions/types/allo-webhook-registration-error';
 import { getAlloConnectionClaimKey } from 'src/logic-functions/utils/get-allo-connection-claim-key.util';
-import { getAlloWebhookUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-url.util';
+import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-route-url.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 import { parseAlloWebhookRegistration } from 'src/logic-functions/utils/parse-allo-webhook-registration.util';
@@ -53,6 +51,7 @@ const toRetryableIfTransient = ({
   return toRetryableError({ operation, error });
 };
 
+// Allo may omit created_at: an undated webhook sorts last, so one known to be older is kept
 const getCreatedTime = ({
   createdAt,
 }: Pick<AlloWebhook, 'createdAt'>): number =>
@@ -71,9 +70,7 @@ export class AlloWebhookRegistrationService {
   }
 
   async registerOrThrow(): Promise<void> {
-    const webhookUrl = getAlloWebhookUrlOrThrow(
-      this.connectedAccountId,
-    ).toString();
+    const webhookUrl = this.getWebhookUrlOrThrow();
     const staleWebhookIds = await this.settleOnOneWebhookOrThrow(
       webhookUrl,
     ).catch(async (error: unknown) => {
@@ -101,6 +98,17 @@ export class AlloWebhookRegistrationService {
     );
   }
 
+  private getWebhookUrlOrThrow(): string {
+    const webhookUrl = getAlloWebhookRouteUrlOrThrow();
+
+    webhookUrl.searchParams.set(
+      ALLO_WEBHOOK_CONNECTION_QUERY_PARAMETER,
+      this.connectedAccountId,
+    );
+
+    return webhookUrl.toString();
+  }
+
   private async reportRejectedKeyOrThrow(error: unknown): Promise<void> {
     if (!isAlloKeyRejectedError(error)) {
       return;
@@ -108,7 +116,8 @@ export class AlloWebhookRegistrationService {
 
     await reportConnectionAuthFailure({
       connectionId: this.connectedAccountId,
-      reason: ALLO_KEY_REJECTED_REASON,
+      reason:
+        'Allo rejected the stored API key. Reconnect Allo with a new key.',
     }).catch((reportError: unknown) => {
       throw toRetryableError({
         operation: 'reporting the rejected key',
@@ -129,7 +138,7 @@ export class AlloWebhookRegistrationService {
     return this.storeOldestRegistrationOrThrow({
       webhookUrl,
       registration,
-      remainingAttempts: ALLO_WEBHOOK_SETTLE_ATTEMPTS,
+      remainingAttempts: 3,
     });
   }
 
