@@ -24,6 +24,8 @@ import { getToolMetricName } from 'src/engine/core-modules/tool-provider/utils/g
 import { isFailedToolOutput } from 'src/engine/core-modules/tool-provider/utils/is-failed-tool-output.util';
 import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
+import { FILE_TEXT_SOURCE_MAX_SIZE_BYTES } from 'src/engine/core-modules/tool/tools/read-file-tool/constants/file-text-source-max-size-bytes.constant';
+import { extractFileTextOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/extract-file-text-or-throw.util';
 import { getModelInputFile } from 'src/engine/core-modules/tool/utils/get-model-input-file.util';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
@@ -116,7 +118,10 @@ export class McpToolExecutorService {
         succeeded &&
         isDefined(viewContent);
 
-      const image = await this.readModelInputImage({ result, workspaceId });
+      const modelInputContent = await this.readModelInputFile({
+        result,
+        workspaceId,
+      });
 
       return {
         content: [
@@ -126,7 +131,7 @@ export class McpToolExecutorService {
               ? VIEW_ONLY_TOOL_RESULT_TEXT
               : JSON.stringify(result),
           },
-          ...(isDefined(image) ? [image] : []),
+          ...(isDefined(modelInputContent) ? [modelInputContent] : []),
         ],
         ...(isViewOnly
           ? { _meta: { [MCP_APP_VIEW_ONLY_RESULT_META_KEY]: viewContent } }
@@ -157,7 +162,8 @@ export class McpToolExecutorService {
     }
   }
 
-  private async readModelInputImage({
+  // MCP clients only pass text and images on to the model, so other files are read as text
+  private async readModelInputFile({
     result,
     workspaceId,
   }: {
@@ -166,22 +172,24 @@ export class McpToolExecutorService {
   }): Promise<ImageContent | TextContent | undefined> {
     const modelInputFile = getModelInputFile(result);
 
-    if (
-      !isDefined(modelInputFile) ||
-      !modelInputFile.mediaType.startsWith('image/')
-    ) {
+    if (!isDefined(modelInputFile)) {
       return undefined;
     }
+
+    const isImage = modelInputFile.mediaType.startsWith('image/');
+    const maxSizeBytes = isImage
+      ? MCP_MAX_IMAGE_SIZE_BYTES
+      : FILE_TEXT_SOURCE_MAX_SIZE_BYTES;
 
     const file = await this.fileService.getFileBySignedUrl({
       fileUrl: modelInputFile.url,
       workspaceId,
     });
 
-    if (isDefined(file) && file.size > MCP_MAX_IMAGE_SIZE_BYTES) {
+    if (isDefined(file) && file.size > maxSizeBytes) {
       return {
         type: 'text',
-        text: `${modelInputFile.filename} is larger than ${MCP_MAX_IMAGE_SIZE_BYTES / 1024 / 1024}MB, so it could not be attached.`,
+        text: `${modelInputFile.filename} is larger than ${maxSizeBytes / 1024 / 1024}MB, so it could not be attached.`,
       };
     }
 
@@ -198,11 +206,32 @@ export class McpToolExecutorService {
 
     const buffer = await streamToBuffer(fileStream.stream);
 
-    return {
-      type: 'image',
-      data: buffer.toString('base64'),
-      mimeType: fileStream.mimeType,
-    };
+    if (isImage) {
+      return {
+        type: 'image',
+        data: buffer.toString('base64'),
+        mimeType: fileStream.mimeType,
+      };
+    }
+
+    try {
+      const text = await extractFileTextOrThrow({
+        buffer,
+        mimeType: modelInputFile.mediaType,
+      });
+
+      return {
+        type: 'text',
+        text: isDefined(text)
+          ? `Content of ${modelInputFile.filename}:\n${text}`
+          : `The text of ${modelInputFile.mediaType} files cannot be read.`,
+      };
+    } catch (error) {
+      return {
+        type: 'text',
+        text: `The text of ${modelInputFile.filename} could not be read: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
   }
 
   async handleToolsListing(toolSet: McpToolSet): Promise<ListToolsResult> {

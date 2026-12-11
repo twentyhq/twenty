@@ -3,15 +3,19 @@ import { Injectable } from '@nestjs/common';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/utils/is-field-holding-files.util';
 import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
+import { FILE_TEXT_SOURCE_MAX_SIZE_BYTES } from 'src/engine/core-modules/tool/tools/read-file-tool/constants/file-text-source-max-size-bytes.constant';
 import { ReadFileInputZodSchema } from 'src/engine/core-modules/tool/tools/read-file-tool/read-file-tool.schema';
+import { extractFileTextOrThrow } from 'src/engine/core-modules/tool/tools/read-file-tool/utils/extract-file-text-or-throw.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
+import { streamToBuffer } from 'src/utils/stream-to-buffer';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
@@ -33,7 +37,7 @@ const failure = (error: string): ToolOutput => ({
 @Injectable()
 export class ReadFileTool implements Tool {
   description =
-    'Read a PDF or an image of a record, from a files field such as the "file" field of an attachment, or the files of a rich text field such as the body of a note. The content of the file is added to the conversation right after this call. For other file types, pass the url of the file to code_interpreter instead.';
+    'Read a file of a record, from a files field such as the "file" field of an attachment, or the files of a rich text field such as the body of a note. An image or a PDF is added to the conversation right after this call. A Word, Excel, PowerPoint, CSV or text file comes back as text, with the middle left out when it is very long. For other file types, pass the url of the file to code_interpreter instead.';
   inputSchema = ReadFileInputZodSchema;
 
   constructor(
@@ -112,15 +116,72 @@ export class ReadFileTool implements Tool {
       return fileNotFound;
     }
 
-    return {
-      success: true,
-      message: `The content of ${fileOfField.label} follows this tool result`,
-      modelInputFile: {
-        url: fileOfField.url,
-        filename: fileOfField.label,
-        mediaType: file.mimeType,
-      },
-    };
+    if (
+      file.mimeType.startsWith('image/') ||
+      file.mimeType === 'application/pdf'
+    ) {
+      return {
+        success: true,
+        message: `The content of ${fileOfField.label} follows this tool result`,
+        modelInputFile: {
+          url: fileOfField.url,
+          filename: fileOfField.label,
+          mediaType: file.mimeType,
+        },
+      };
+    }
+
+    return this.readFileText({
+      file,
+      label: fileOfField.label,
+      workspaceId: context.workspaceId,
+    });
+  }
+
+  private async readFileText({
+    file,
+    label,
+    workspaceId,
+  }: {
+    file: FileEntity;
+    label: string;
+    workspaceId: string;
+  }): Promise<ToolOutput> {
+    if (file.size > FILE_TEXT_SOURCE_MAX_SIZE_BYTES) {
+      return failure(
+        `${label} is larger than ${FILE_TEXT_SOURCE_MAX_SIZE_BYTES / 1024 / 1024}MB, so its text cannot be read.`,
+      );
+    }
+
+    const fileStream = await this.fileService.getFileStream({
+      file,
+      workspaceId,
+    });
+
+    if (!isDefined(fileStream)) {
+      return failure(`${label} could not be loaded.`);
+    }
+
+    try {
+      const text = await extractFileTextOrThrow({
+        buffer: await streamToBuffer(fileStream.stream),
+        mimeType: file.mimeType,
+      });
+
+      if (!isDefined(text)) {
+        return failure(`The text of ${file.mimeType} files cannot be read.`);
+      }
+
+      return {
+        success: true,
+        message: `Read the text of ${label}`,
+        result: { text },
+      };
+    } catch (error) {
+      return failure(
+        `The text of ${label} could not be read: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   private async findFieldHoldingFiles({

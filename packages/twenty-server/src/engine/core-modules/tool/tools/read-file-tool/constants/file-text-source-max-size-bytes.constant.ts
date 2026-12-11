@@ -1,0 +1,1 @@
+export const FILE_TEXT_SOURCE_MAX_SIZE_BYTES = 10 * 1024 * 1024;

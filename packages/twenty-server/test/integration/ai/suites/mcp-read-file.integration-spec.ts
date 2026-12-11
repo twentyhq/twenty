@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 import request from 'supertest';
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
@@ -21,6 +23,15 @@ const ONE_PIXEL_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAAABJRU5ErkJggg==',
   'base64',
 );
+
+const readSampleFile = (filename: string) =>
+  readFile(
+    join(
+      __dirname,
+      '../../../../src/engine/workspace-manager/dev-seeder/data/sample-files',
+      filename,
+    ),
+  );
 
 const readFileThroughMcp = async (
   toolArguments: Record<string, unknown>,
@@ -47,10 +58,13 @@ describe('read_file through MCP (integration)', () => {
   const createdAttachmentIds: string[] = [];
   const createdNoteIds: string[] = [];
 
-  const attachFile = async (filename: string) => {
+  const attachFile = async (
+    filename: string,
+    content: Buffer = ONE_PIXEL_PNG,
+  ) => {
     const uploadedFile = await uploadFileWithDirectUpload({
       filename,
-      content: ONE_PIXEL_PNG,
+      content,
       fileFolder: 'AgentChat',
     });
 
@@ -161,6 +175,50 @@ describe('read_file through MCP (integration)', () => {
       type: 'image',
       data: ONE_PIXEL_PNG.toString('base64'),
       mimeType: 'image/png',
+    });
+  });
+
+  it('should return the text of a PDF as MCP text content', async () => {
+    const { attachmentId, fileId } = await attachFile(
+      'contract.pdf',
+      await readSampleFile('sample-contract.pdf'),
+    );
+
+    const result = await readFileThroughMcp({
+      objectName: 'attachment',
+      recordId: attachmentId,
+      fieldName: 'file',
+      fileId,
+    });
+
+    expect(result.isError).toBe(false);
+    expect(result.content).toContainEqual({
+      type: 'text',
+      text: 'Content of contract.pdf:\nSample Contract Document',
+    });
+  });
+
+  it('should return the text of an Excel workbook in the tool result', async () => {
+    const { attachmentId, fileId } = await attachFile(
+      'budget.xlsx',
+      await readSampleFile('budget-2024.xlsx'),
+    );
+
+    const result = await readFileThroughMcp({
+      objectName: 'attachment',
+      recordId: attachmentId,
+      fieldName: 'file',
+      fileId,
+    });
+
+    const [firstBlock] = result.content;
+
+    expect(result.isError).toBe(false);
+    expect(firstBlock.type).toBe('text');
+    expect(
+      firstBlock.type === 'text' ? JSON.parse(firstBlock.text).result : null,
+    ).toEqual({
+      text: 'Sheet: Sheet1\nBudget 2024\nItem,Amount\nRevenue,"$100,000"',
     });
   });
 
