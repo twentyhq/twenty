@@ -141,10 +141,13 @@ const THREAD_TARGETS = [
   { id: '20202020-7c51-4000-8000-000000000032', threadId: SHARED_THREAD_ID },
 ];
 
-const createRecord = async (
-  objectMetadataSingularName: string,
-  data: object,
-) => {
+const createRecord = async ({
+  objectMetadataSingularName,
+  data,
+}: {
+  objectMetadataSingularName: string;
+  data: object;
+}) => {
   const response = await makeGraphqlApiRequest(
     createOneOperationFactory({
       objectMetadataSingularName,
@@ -156,7 +159,13 @@ const createRecord = async (
   expect(response.body.errors).toBeUndefined();
 };
 
-const destroyRecord = (objectMetadataSingularName: string, recordId: string) =>
+const destroyRecord = ({
+  objectMetadataSingularName,
+  recordId,
+}: {
+  objectMetadataSingularName: string;
+  recordId: string;
+}) =>
   makeGraphqlApiRequest(
     destroyOneOperationFactory({
       objectMetadataSingularName,
@@ -250,29 +259,41 @@ const findThread = (
 describe('timeline channel visibility through record-level permissions (integration)', () => {
   beforeAll(async () => {
     await grantRoleWideAccessToChannelObjects();
-    await createRecord('company', {
-      id: COMPANY_ID,
-      name: 'Marigold Timeline Company',
+    await createRecord({
+      objectMetadataSingularName: 'company',
+      data: {
+        id: COMPANY_ID,
+        name: 'Marigold Timeline Company',
+      },
     });
 
     for (const threadId of [JONY_THREAD_ID, SHARED_THREAD_ID]) {
-      await createRecord('messageThread', { id: threadId });
+      await createRecord({
+        objectMetadataSingularName: 'messageThread',
+        data: { id: threadId },
+      });
     }
 
     for (const message of MESSAGES) {
-      await createRecord('message', {
-        id: message.messageId,
-        messageThreadId: message.messageThreadId,
-        subject: message.subject,
-        text: message.text,
-        receivedAt: new Date(Date.now() + message.receivedAt).toISOString(),
+      await createRecord({
+        objectMetadataSingularName: 'message',
+        data: {
+          id: message.messageId,
+          messageThreadId: message.messageThreadId,
+          subject: message.subject,
+          text: message.text,
+          receivedAt: new Date(Date.now() + message.receivedAt).toISOString(),
+        },
       });
-      await createRecord('messageParticipant', {
-        id: message.participantId,
-        messageId: message.messageId,
-        role: 'FROM',
-        handle: 'marigold@example.com',
-        displayName: 'Marigold Sender',
+      await createRecord({
+        objectMetadataSingularName: 'messageParticipant',
+        data: {
+          id: message.participantId,
+          messageId: message.messageId,
+          role: 'FROM',
+          handle: 'marigold@example.com',
+          displayName: 'Marigold Sender',
+        },
       });
       await globalThis.testDataSource.query(
         `INSERT INTO "${WORKSPACE_SCHEMA}"."messageChannelMessageAssociation" ("id", "messageId", "messageChannelId", "messageExternalId", "messageThreadExternalId") VALUES ($1, $2, $3, $4, $5)`,
@@ -287,24 +308,33 @@ describe('timeline channel visibility through record-level permissions (integrat
     }
 
     for (const { id, threadId } of THREAD_TARGETS) {
-      await createRecord('messageThreadTarget', {
-        id,
-        messageThreadId: threadId,
-        targetCompanyId: COMPANY_ID,
+      await createRecord({
+        objectMetadataSingularName: 'messageThreadTarget',
+        data: {
+          id,
+          messageThreadId: threadId,
+          targetCompanyId: COMPANY_ID,
+        },
       });
     }
 
-    await createRecord('calendarEvent', {
-      id: CALENDAR_EVENT_ID,
-      title: 'Marigold quarterly review',
-      isFullDay: false,
-      startsAt: new Date().toISOString(),
-      endsAt: new Date(Date.now() + 60_000).toISOString(),
+    await createRecord({
+      objectMetadataSingularName: 'calendarEvent',
+      data: {
+        id: CALENDAR_EVENT_ID,
+        title: 'Marigold quarterly review',
+        isFullDay: false,
+        startsAt: new Date().toISOString(),
+        endsAt: new Date(Date.now() + 60_000).toISOString(),
+      },
     });
-    await createRecord('calendarEventTarget', {
-      id: CALENDAR_EVENT_TARGET_ID,
-      calendarEventId: CALENDAR_EVENT_ID,
-      targetCompanyId: COMPANY_ID,
+    await createRecord({
+      objectMetadataSingularName: 'calendarEventTarget',
+      data: {
+        id: CALENDAR_EVENT_TARGET_ID,
+        calendarEventId: CALENDAR_EVENT_ID,
+        targetCompanyId: COMPANY_ID,
+      },
     });
     await globalThis.testDataSource.query(
       `INSERT INTO "${WORKSPACE_SCHEMA}"."calendarChannelEventAssociation" ("id", "calendarEventId", "calendarChannelId", "eventExternalId") VALUES ($1, $2, $3, $4)`,
@@ -339,23 +369,44 @@ describe('timeline channel visibility through record-level permissions (integrat
       [CALENDAR_EVENT_ASSOCIATION_ID],
     );
 
-    await destroyRecord('calendarEventTarget', CALENDAR_EVENT_TARGET_ID);
-    await destroyRecord('calendarEvent', CALENDAR_EVENT_ID);
+    await destroyRecord({
+      objectMetadataSingularName: 'calendarEventTarget',
+      recordId: CALENDAR_EVENT_TARGET_ID,
+    });
+    await destroyRecord({
+      objectMetadataSingularName: 'calendarEvent',
+      recordId: CALENDAR_EVENT_ID,
+    });
 
     for (const { id } of THREAD_TARGETS) {
-      await destroyRecord('messageThreadTarget', id);
+      await destroyRecord({
+        objectMetadataSingularName: 'messageThreadTarget',
+        recordId: id,
+      });
     }
 
     for (const message of MESSAGES) {
-      await destroyRecord('messageParticipant', message.participantId);
-      await destroyRecord('message', message.messageId);
+      await destroyRecord({
+        objectMetadataSingularName: 'messageParticipant',
+        recordId: message.participantId,
+      });
+      await destroyRecord({
+        objectMetadataSingularName: 'message',
+        recordId: message.messageId,
+      });
     }
 
     for (const threadId of [JONY_THREAD_ID, SHARED_THREAD_ID]) {
-      await destroyRecord('messageThread', threadId);
+      await destroyRecord({
+        objectMetadataSingularName: 'messageThread',
+        recordId: threadId,
+      });
     }
 
-    await destroyRecord('company', COMPANY_ID);
+    await destroyRecord({
+      objectMetadataSingularName: 'company',
+      recordId: COMPANY_ID,
+    });
     await revokeRoleWideAccessToChannelObjects();
   });
 
