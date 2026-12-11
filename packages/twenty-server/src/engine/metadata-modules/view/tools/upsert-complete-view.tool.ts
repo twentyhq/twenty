@@ -129,7 +129,7 @@ DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each descri
 - A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).
 - An empty array [] CLEARS all entries of that kind.
 - Omitting the key leaves existing entries untouched.
-This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filter, update_view_sort, etc.) remain available.
+This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filters, update_view_sort, etc.) remain available.
 
 VIEW SETTINGS: on update, every setting you pass is applied (name, icon, type, isPrivate, grouping, kanban aggregate, calendar fields) and omitted ones stay unchanged. Defaults on create: TABLE, not private.
 

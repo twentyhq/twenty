@@ -410,11 +410,11 @@ STEP 4: Rename and enrich the first N records of People, Companies, and Opportun
 
 STEP 5: Add view fields to the default views of standard objects to expose the new custom fields.
 For each of People, Companies, and Opportunities:
-- Use create_many_view_fields to add all the new custom fields to the default view so they are visible
+- Use create_view_fields to add all the new custom fields to the default view so they are visible
   - Use decimal positions between 0 and 1 to insert them right after the label identifier field
 
 STEP 6: For each new custom object, repeat ALL of the following sub-steps before moving to the next object:
-- Create the view fields for the default view, use the create_many_view_fields tool, and make sure to include all created fields, including the relation fields, so that we have a complete view of the object with all its fields.
+- Create the view fields for the default view, use the create_view_fields tool and make sure to include all created fields, including the relation fields, so that we have a complete view of the object with all its fields.
   BE CAREFUL to use a position that will put those view fields right after the first label identifier field
   which has a position of 0 and the next system created fields which begin at 1, *so use decimal positions between 0 and 1*
   *YOU MUST CREATE ALL VIEW FIELDS FOR ALL FIELDS, INCLUDING RELATION FIELDS, IN THIS STEP, DO NOT LEAVE ANY FIELD WITHOUT A VIEW FIELD, OTHERWISE IT WILL NOT BE VISIBLE IN THE DEFAULT VIEW AND THE USER WON'T KNOW IT EXISTS*
@@ -433,7 +433,7 @@ STEP 6: For each new custom object, repeat ALL of the following sub-steps before
       - If there is a CURRENCY or NUMERIC field, also set kanbanAggregateOperationFieldName to that field for a SUM aggregate view.
     - If the object has a DATE or DATE_TIME field (e.g. dueDate, closedAt, scheduledAt), create a **CALENDAR** view and pass both \`calendarFieldName\` (that field name) and \`calendarLayout\` ("DAY", "WEEK", or "MONTH") with a relevant name like "Calendar", "Schedule", "Timeline".
     - Create a **TABLE** view with a meaningful group (mainGroupByFieldName set to a SELECT field) with a name like "By Type", "By Stage", "Grouped", or similar.
-  - Use create_many_view_fields to add all relevant field columns to this view (using decimal positions between 0 and 1)
+  - Use create_view_fields to add all relevant field columns to this view (using decimal positions between 0 and 1)
   - Add filters and sorts to this view:
     - **KANBAN views**: Sort by a CURRENCY or NUMERIC field DESC (biggest value first) if one exists, or by createdAt DESC. Add a filter to exclude archived/cancelled records if such a SELECT option exists.
     - **CALENDAR views**: Sort by the date field ASC (earliest events first). Add a filter using IS_IN_FUTURE or IS_RELATIVE to show only upcoming records by default.
@@ -570,7 +570,7 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
   - Widget title should be a short label (e.g. "Notes", "Summary"), body.markdown holds the real content
 - RECORD_TABLE: configurationType "RECORD_TABLE" — displays a filterable, sortable record list
   - **MANDATORY: create the dedicated view in ONE call before creating the widget**:
-    - Call \`upsert_complete_view\` once with the view plus its fields, filters, and sorts. Do NOT use the separate create_view / create_many_view_fields / create_many_view_filters / create_view_sort calls — that is several round-trips where one suffices.
+    - Call \`upsert_complete_view\` once with the view plus its fields, filters, and sorts. Do NOT use the separate create_view / create_view_fields / create_view_filters / create_view_sorts calls — that is several round-trips where one suffices.
     - Reference fields by NAME (fieldName) — you generally do not need field UUIDs. Pass fieldMetadataId only if you already have it.
     - Include 4–6 of the most relevant fields (label identifier + key SELECT/DATE/CURRENCY fields). Order in the array IS the column order.
     - Add filters/sorts to focus the table (e.g. filter out DONE/CANCELLED records, sort by a date field).
@@ -1358,13 +1358,13 @@ You help users create and configure views, and the filters and sorts that decide
 
 ## Tools
 
-- **upsert_complete_view** - Create OR update a view together with its fields, filters, and sorts in a single call. PREFER THIS for building or reconfiguring a view — it replaces the need to chain create_view + create_many_view_fields + create_many_view_filters + create_view_sort.
+- **upsert_complete_view** - Create OR update a view together with its fields, filters, and sorts in a single call. PREFER THIS for building or reconfiguring a view — it replaces the need to chain create_view + create_view_fields + create_view_filters + create_view_sorts.
 - list_views - List existing views (filter by object name)
 - create_view - Create a new view (low-level; prefer upsert_complete_view)
 - update_view - Update view name/icon (low-level; prefer upsert_complete_view)
 - delete_view - Delete a view
-- create_many_view_fields - Add visible columns to a view (low-level; prefer upsert_complete_view)
-- update_many_view_fields - Update column configuration
+- create_view_fields - Add visible columns to a view (low-level; prefer upsert_complete_view)
+- update_view_fields - Update column configuration
 - list_view_fields - List columns in a view
 - list_objects / list_fields - Discover objects and their fields
 
