@@ -50,7 +50,6 @@ export const writeClientFiles = async (
   }
 
   const schemaTypesCtx = new RenderContext(schema, config);
-  // A bundle keeps only the values of this file: type guards and enum maps.
   if (clientContent !== 'runtime') {
     renderResponseTypes(schema, schemaTypesCtx);
     renderRequestTypes(schema, schemaTypesCtx);

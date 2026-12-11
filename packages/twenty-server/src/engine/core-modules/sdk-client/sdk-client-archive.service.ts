@@ -279,7 +279,6 @@ export class SdkClientArchiveService {
       return storedTypesArchiveBuffer;
     }
 
-    // The types are stored with the client: a missing client is generated first.
     await this.downloadArchiveBufferOrGenerate(params);
 
     const generatedTypesArchiveBuffer = await readStoredTypesArchiveBuffer();

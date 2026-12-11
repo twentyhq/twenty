@@ -138,8 +138,7 @@ export class SdkClientGenerationService {
         schema: isDefined(schemaSDLResult)
           ? printSchema(buildSchema(schemaSDLResult.sdl))
           : '',
-        // Only AI front components read the types, and they are compiled
-        // against the workspace custom application.
+        // Only AI front components read types, compiled against this application.
         shouldStoreTypes:
           workspaceEntity.workspaceCustomApplicationId === applicationId,
       });
@@ -233,10 +232,14 @@ export class SdkClientGenerationService {
         resourcePath: SDK_CLIENT_TYPES_ARCHIVE_NAME,
       };
 
-      // One generation at a time, so the stored types always describe the
-      // stored client.
+      // One generation at a time, so stored types always describe the stored client.
       await this.cacheLockService.withLock(
         async () => {
+          // Removed first: a failed store must not leave them beside a newer client.
+          if (shouldStoreTypes) {
+            await this.fileStorageService.deleteFile(typesArchiveIdentifier);
+          }
+
           await this.fileStorageService.writeFile({
             workspaceId,
             applicationUniversalIdentifier,
@@ -252,8 +255,6 @@ export class SdkClientGenerationService {
               sourceFile: typesArchiveBuffer,
               settings: { isTemporaryFile: false, toDelete: false },
             });
-          } else if (shouldStoreTypes) {
-            await this.fileStorageService.deleteFile(typesArchiveIdentifier);
           }
         },
         `sdk-client-store:${workspaceId}:${applicationId}`,

@@ -14,6 +14,8 @@ import { encodeFrontComponentTypeReferencesOrThrow } from 'twenty-shared/front-c
 import unzipper from 'unzipper';
 import { v4 as uuidv4 } from 'uuid';
 
+import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
+import { SDK_CLIENT_TYPES_ARCHIVE_NAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-types-archive-name';
 import { SdkClientExceptionCode } from 'src/engine/core-modules/sdk-client/exceptions/sdk-client.exception';
 import { type SdkClientArchiveBuilderFactory } from 'src/engine/core-modules/sdk-client/sdk-client-archive-builder.factory';
 import { type SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
@@ -83,9 +85,13 @@ const buildRecordCountQueryWithStoredClient = async ({
     ).toString(),
   );
 
-  return (coreModule.generateQueryOp as (fields: unknown) => unknown)({
-    [namePlural]: { totalCount: true },
-  });
+  const { generateQueryOp } = coreModule;
+
+  if (typeof generateQueryOp !== 'function') {
+    throw new Error('The stored client does not export generateQueryOp');
+  }
+
+  return generateQueryOp({ [namePlural]: { totalCount: true } });
 };
 
 describe('SDK client archive content', () => {
@@ -251,6 +257,36 @@ describe('SDK client archive content', () => {
         });
       } finally {
         getCurrentDriverSpy.mockRestore();
+        await regenerateSdkClient();
+      }
+    }, 60_000);
+
+    it('does not keep the previous types when the new ones cannot be stored', async () => {
+      const fileStorageService =
+        getAppProviderByClassName<FileStorageService>('FileStorageService');
+      const writeFile = fileStorageService.writeFile.bind(fileStorageService);
+
+      await regenerateSdkClient();
+
+      const writeFileSpy = jest
+        .spyOn(fileStorageService, 'writeFile')
+        .mockImplementation((params) =>
+          params.resourcePath === SDK_CLIENT_TYPES_ARCHIVE_NAME
+            ? Promise.reject(new Error('Types cannot be stored'))
+            : writeFile(params),
+        );
+
+      try {
+        await expect(regenerateSdkClient()).rejects.toThrow(
+          'Types cannot be stored',
+        );
+        await expect(
+          getSdkClientArchiveService().getClientTypeReferences(application),
+        ).rejects.toMatchObject({
+          code: SdkClientExceptionCode.ARCHIVE_NOT_FOUND,
+        });
+      } finally {
+        writeFileSpy.mockRestore();
         await regenerateSdkClient();
       }
     }, 60_000);
