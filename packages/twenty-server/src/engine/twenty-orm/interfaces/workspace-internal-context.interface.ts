@@ -30,6 +30,7 @@ export interface WorkspaceInternalContext {
   recordPermissions: Pick<
     RecordPermissionsReadService,
     | 'isReadDisabled'
+    | 'canAccessSomeRecords'
     | 'assertCanRunOperationOrThrow'
     | 'buildReadRecordsAccessSQLCondition'
     | 'buildWriteRecordsAccessSQLCondition'
