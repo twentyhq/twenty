@@ -14,8 +14,8 @@ import { type MetadataFlatEntityAndRelatedFlatEntityMaps } from 'src/engine/meta
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
-import { addUniversalFlatEntityToUniversalFlatEntityAndRelatedEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/add-universal-flat-entity-to-universal-flat-entity-and-related-entity-maps-through-mutation-or-throw.util';
-import { addFlatEntityToFlatEntityMapsIdIndexesThroughMutation } from 'src/engine/workspace-manager/workspace-migration/utils/add-flat-entity-to-flat-entity-maps-id-indexes-through-mutation.util';
+import { addUniversalFlatEntityToRelatedEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/add-universal-flat-entity-to-related-entity-maps-through-mutation-or-throw.util';
+import { addFlatEntityToFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/utils/add-flat-entity-to-flat-entity-maps-through-mutation-or-throw.util';
 import { replaceFlatEntityInFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/utils/replace-flat-entity-in-flat-entity-maps-through-mutation-or-throw.util';
 
 type AddFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrowArgs<
@@ -34,22 +34,20 @@ export const addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow
     flatEntityAndRelatedMapsToMutate,
     skipMissingRelatedEntities = false,
   }: AddFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrowArgs<T>) => {
-    addUniversalFlatEntityToUniversalFlatEntityAndRelatedEntityMapsThroughMutationOrThrow(
-      {
-        metadataName,
-        universalFlatEntity: flatEntity,
-        universalFlatEntityAndRelatedMapsToMutate:
-          flatEntityAndRelatedMapsToMutate,
-        skipMissingRelatedEntities,
-      },
-    );
-
-    addFlatEntityToFlatEntityMapsIdIndexesThroughMutation({
+    addFlatEntityToFlatEntityMapsThroughMutationOrThrow({
       flatEntity,
       flatEntityMapsToMutate:
         flatEntityAndRelatedMapsToMutate[
           getMetadataFlatEntityMapsKey(metadataName)
         ],
+    });
+
+    addUniversalFlatEntityToRelatedEntityMapsThroughMutationOrThrow({
+      metadataName,
+      universalFlatEntity: flatEntity,
+      universalFlatEntityAndRelatedMapsToMutate:
+        flatEntityAndRelatedMapsToMutate,
+      skipMissingRelatedEntities,
     });
 
     const manyToOneRelations = ALL_MANY_TO_ONE_METADATA_RELATIONS[metadataName];
