@@ -24,6 +24,9 @@ export const main = async (params) => {
 export const fetchUndeclaredHost = async () => {
   await fetch('https://undeclared.example.com/');
 };
+
+export const fetchUndeclaredHostOverPlainHttp = async () =>
+  (await fetch('http://undeclared.example.com/')).status;
 `;
 
 const SCENARIO = `
@@ -71,6 +74,55 @@ try {
 }
 `;
 
+const WARM_RELAY_SCENARIO = `
+import http from 'node:http';
+
+import { handler } from './index.mjs';
+
+const refusingProxy = http
+  .createServer()
+  .on('connect', (request, socket) =>
+    socket.end('HTTP/1.1 403 Forbidden\\r\\nConnection: close\\r\\n\\r\\n'),
+  );
+
+await new Promise((resolve) => refusingProxy.listen(0, '127.0.0.1', resolve));
+
+const runFetchUndeclaredHost = async (env) => {
+  try {
+    await handler({ params: {}, context: {}, env, handlerName: 'fetchUndeclaredHost' });
+  } catch (error) {
+    return error.message;
+  }
+};
+
+const allowedOutboundHosts = JSON.stringify(['api.twenty.com']);
+
+const proxiedRunErrorMessage = await runFetchUndeclaredHost({
+  TWENTY_ALLOWED_OUTBOUND_HOSTS: allowedOutboundHosts,
+  TWENTY_EGRESS_PROXY_URL:
+    'http://twenty:token@127.0.0.1:' + refusingProxy.address().port,
+});
+const directRunErrorMessage = await runFetchUndeclaredHost({
+  TWENTY_ALLOWED_OUTBOUND_HOSTS: allowedOutboundHosts,
+});
+const directRunPlainHttpStatus = await handler({
+  params: {},
+  context: {},
+  env: { TWENTY_ALLOWED_OUTBOUND_HOSTS: allowedOutboundHosts },
+  handlerName: 'fetchUndeclaredHostOverPlainHttp',
+});
+
+refusingProxy.close();
+
+console.log(
+  JSON.stringify({
+    proxiedRunErrorMessage,
+    directRunErrorMessage,
+    directRunPlainHttpStatus,
+  }),
+);
+`;
+
 describe('executor handler', () => {
   let executorDirectory: string;
 
@@ -88,6 +140,10 @@ describe('executor handler', () => {
     await fs.writeFile(
       join(executorDirectory, 'refused-fetch-scenario.mjs'),
       REFUSED_FETCH_SCENARIO,
+    );
+    await fs.writeFile(
+      join(executorDirectory, 'warm-relay-scenario.mjs'),
+      WARM_RELAY_SCENARIO,
     );
   });
 
@@ -130,5 +186,30 @@ describe('executor handler', () => {
       message:
         'fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed: add it to allowedOutboundHosts in defineApplication()',
     });
+  });
+
+  it('logs why the relay of an earlier proxied run could not reach an undeclared host', async () => {
+    const { stdout, stderr } = await promisify(execFile)(
+      process.execPath,
+      ['warm-relay-scenario.mjs'],
+      { cwd: executorDirectory },
+    );
+
+    const relayRefusalMessage =
+      'fetch failed; caused by Error: Request was cancelled.; caused by AbortError [UND_ERR_ABORTED]: Proxy response (403) !== 200 when HTTP Tunneling';
+
+    expect(JSON.parse(stdout)).toEqual({
+      proxiedRunErrorMessage: relayRefusalMessage,
+      directRunErrorMessage: relayRefusalMessage,
+      directRunPlainHttpStatus: 403,
+    });
+    expect(stderr.split('\n')).toEqual(
+      expect.arrayContaining(
+        [443, 80].map(
+          (port) =>
+            `Egress relay could not reach undeclared.example.com:${port}: Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed: add it to allowedOutboundHosts in defineApplication()`,
+        ),
+      ),
+    );
   });
 });
