@@ -47,7 +47,7 @@ export const InboxThreadViewLiveRefreshEffect = ({
 
   const handleInboxThreadOperation = ({
     operation,
-  }: ObjectRecordOperationBrowserEventDetail) => {
+  }: Pick<ObjectRecordOperationBrowserEventDetail, 'operation'>) => {
     if (
       isObjectRecordOperationTouchingFields({
         operation,
@@ -60,7 +60,7 @@ export const InboxThreadViewLiveRefreshEffect = ({
 
   const handleInboxThreadParticipantOperation = ({
     operation,
-  }: ObjectRecordOperationBrowserEventDetail) => {
+  }: Pick<ObjectRecordOperationBrowserEventDetail, 'operation'>) => {
     if (
       isObjectRecordOperationTouchingFields({
         operation,
