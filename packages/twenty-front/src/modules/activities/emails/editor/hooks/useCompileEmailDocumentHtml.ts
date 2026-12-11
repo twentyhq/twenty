@@ -1,4 +1,5 @@
 import { useApolloClient } from '@apollo/client/react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { CustomError, isDefined } from 'twenty-shared/utils';
 
 import { COMPILE_EMAIL_DOCUMENT_HTML } from '@/activities/emails/graphql/metadata-queries/compileEmailDocumentHtml';
@@ -24,7 +25,7 @@ export const useCompileEmailDocumentHtml = () => {
 
     if (!isDefined(data)) {
       throw new CustomError(
-        'compileEmailDocumentHtml returned no data',
+        doNotTranslate('compileEmailDocumentHtml returned no data'),
         'COMPILE_EMAIL_DOCUMENT_HTML_NO_DATA',
       );
     }

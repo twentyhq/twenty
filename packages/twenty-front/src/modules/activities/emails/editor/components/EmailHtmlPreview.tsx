@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type SyntheticEvent, useMemo, useState } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { CANVAS_THEME_DEFAULTS, isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -60,7 +61,9 @@ export const EmailHtmlPreview = ({
       key={device}
       title={t`Email preview`}
       // No allow-scripts: same-origin only lets the app measure the content height.
-      sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+      sandbox={doNotTranslate(
+        'allow-same-origin allow-popups allow-popups-to-escape-sandbox',
+      )}
       srcDoc={sanitizedHtml}
       minHeight={minHeight}
       // The email's own page color, as in the rich canvas, whatever the app theme.
