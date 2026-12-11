@@ -223,6 +223,46 @@ export const EmailBodyEditor = ({
     />
   );
 
+  const richModeContent = (
+    <>
+      {isRichViewControlShown && (
+        <StyledRichToolbar>
+          <EmailBodyOptionsMenu
+            sections={[
+              <EmailBodyViewMenuSection
+                view={richView}
+                onViewChange={setRichView}
+                editView="rich"
+                isWideLayout
+              />,
+              richView !== 'edit' && (
+                <EmailBodyDeviceMenuSection
+                  device={device}
+                  onDeviceChange={setDevice}
+                />
+              ),
+              modeMenuSection,
+            ]}
+          />
+        </StyledRichToolbar>
+      )}
+      <StyledRichPanes view={shownRichView}>
+        <StyledRichEditorPane isHidden={shownRichView === 'preview'}>
+          {richEditor}
+        </StyledRichEditorPane>
+        {shownRichView !== 'edit' && (
+          <StyledRichPreviewPane>
+            <EmailDocumentPreview
+              body={body}
+              minHeight={editorMinHeight}
+              device={device}
+            />
+          </StyledRichPreviewPane>
+        )}
+      </StyledRichPanes>
+    </>
+  );
+
   return (
     <>
       <StyledLayout onDimensionChange={({ width }) => setLayoutWidth(width)}>
@@ -245,43 +285,7 @@ export const EmailBodyEditor = ({
             onInsertionTargetChange={handleHtmlInsertionTargetChange}
           />
         ) : (
-          <>
-            {isRichViewControlShown && (
-              <StyledRichToolbar>
-                <EmailBodyOptionsMenu
-                  sections={[
-                    <EmailBodyViewMenuSection
-                      view={richView}
-                      onViewChange={setRichView}
-                      editView="rich"
-                      isWideLayout
-                    />,
-                    richView !== 'edit' && (
-                      <EmailBodyDeviceMenuSection
-                        device={device}
-                        onDeviceChange={setDevice}
-                      />
-                    ),
-                    modeMenuSection,
-                  ]}
-                />
-              </StyledRichToolbar>
-            )}
-            <StyledRichPanes view={shownRichView}>
-              <StyledRichEditorPane isHidden={shownRichView === 'preview'}>
-                {richEditor}
-              </StyledRichEditorPane>
-              {shownRichView !== 'edit' && (
-                <StyledRichPreviewPane>
-                  <EmailDocumentPreview
-                    body={body}
-                    minHeight={editorMinHeight}
-                    device={device}
-                  />
-                </StyledRichPreviewPane>
-              )}
-            </StyledRichPanes>
-          </>
+          richModeContent
         )}
       </StyledLayout>
       {isDefined(modeMenuSection) && (
