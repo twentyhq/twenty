@@ -21,13 +21,13 @@ export const resolveUpdateObjectIdentifierFieldReferences = ({
   updateObjectInput: UpdateObjectMetadataToolInput;
   metadataReferences: MetadataReferenceResolver;
 }) => {
-  const labelIdentifierFieldId = metadataReferences.optionalFieldId({
+  const labelIdentifierFieldId = metadataReferences.optionalFieldIdOrThrow({
     objectMetadataId: input.id,
     id: labelIdentifierFieldMetadataId,
     name: labelIdentifierFieldName,
     argumentName: 'labelIdentifierFieldName',
   });
-  const imageIdentifierFieldId = metadataReferences.optionalFieldId({
+  const imageIdentifierFieldId = metadataReferences.optionalFieldIdOrThrow({
     objectMetadataId: input.id,
     id: imageIdentifierFieldMetadataId,
     name: imageIdentifierFieldName,

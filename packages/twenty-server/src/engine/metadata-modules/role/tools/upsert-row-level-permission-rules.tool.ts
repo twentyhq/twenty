@@ -238,11 +238,11 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
     const metadataReferences =
       await this.metadataReferenceResolverService.load(workspaceId);
 
-    const objectMetadataId = metadataReferences.objectId({
+    const objectMetadataId = metadataReferences.objectIdOrThrow({
       id: input.objectMetadataId,
       name: input.objectName,
     });
-    const workspaceMemberObjectMetadataId = metadataReferences.objectId({
+    const workspaceMemberObjectMetadataId = metadataReferences.objectIdOrThrow({
       name: 'workspaceMember',
     });
 
@@ -260,14 +260,14 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
       ...predicate
     }: RowLevelPermissionPredicateInput): RowLevelPermissionRulePredicateInput => {
       const resolvedRelationFieldMetadataId =
-        metadataReferences.optionalFieldId({
+        metadataReferences.optionalFieldIdOrThrow({
           objectMetadataId,
           id: relationFieldMetadataId,
           name: relationFieldName,
           argumentName: 'relationFieldName',
         });
       const resolvedWorkspaceMemberRelationFieldMetadataId =
-        metadataReferences.optionalFieldId({
+        metadataReferences.optionalFieldIdOrThrow({
           objectMetadataId: workspaceMemberObjectMetadataId,
           id: workspaceMemberRelationFieldMetadataId,
           name: workspaceMemberRelationFieldName,
@@ -280,7 +280,7 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
 
       return {
         ...predicate,
-        fieldMetadataId: metadataReferences.fieldId({
+        fieldMetadataId: metadataReferences.fieldIdOrThrow({
           objectMetadataId:
             metadataReferences.relationTargetObjectId(
               resolvedRelationFieldMetadataId,
@@ -289,16 +289,17 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
           name: fieldName,
         }),
         relationFieldMetadataId: resolvedRelationFieldMetadataId,
-        workspaceMemberFieldMetadataId: metadataReferences.optionalFieldId({
-          objectMetadataId: workspaceMemberRelatedObjectMetadataId,
-          id: workspaceMemberFieldMetadataId,
-          name: workspaceMemberFieldName,
-          argumentName: 'workspaceMemberFieldName',
-        }),
+        workspaceMemberFieldMetadataId:
+          metadataReferences.optionalFieldIdOrThrow({
+            objectMetadataId: workspaceMemberRelatedObjectMetadataId,
+            id: workspaceMemberFieldMetadataId,
+            name: workspaceMemberFieldName,
+            argumentName: 'workspaceMemberFieldName',
+          }),
         workspaceMemberRelationFieldMetadataId:
           resolvedWorkspaceMemberRelationFieldMetadataId,
         workspaceMemberRelationFilterFieldMetadataId:
-          metadataReferences.optionalFieldId({
+          metadataReferences.optionalFieldIdOrThrow({
             objectMetadataId: workspaceMemberRelatedObjectMetadataId,
             id: workspaceMemberRelationFilterFieldMetadataId,
             name: workspaceMemberRelationFilterFieldName,

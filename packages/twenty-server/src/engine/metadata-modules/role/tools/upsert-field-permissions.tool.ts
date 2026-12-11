@@ -95,15 +95,16 @@ export class UpsertFieldPermissionsTool extends BaseTool<
               fieldMetadataId,
               ...restrictions
             }) => {
-              const resolvedObjectMetadataId = metadataReferences.objectId({
-                id: objectMetadataId,
-                name: objectName,
-              });
+              const resolvedObjectMetadataId =
+                metadataReferences.objectIdOrThrow({
+                  id: objectMetadataId,
+                  name: objectName,
+                });
 
               return {
                 ...restrictions,
                 objectMetadataId: resolvedObjectMetadataId,
-                fieldMetadataId: metadataReferences.fieldId({
+                fieldMetadataId: metadataReferences.fieldIdOrThrow({
                   objectMetadataId: resolvedObjectMetadataId,
                   id: fieldMetadataId,
                   name: fieldName,

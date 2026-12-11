@@ -18,7 +18,7 @@ export const resolveCreateFieldObjectReferences = ({
   createFieldInput: CreateFieldMetadataInput;
   metadataReferences: MetadataReferenceResolver;
 }) => {
-  const resolvedObjectMetadataId = metadataReferences.objectId({
+  const resolvedObjectMetadataId = metadataReferences.objectIdOrThrow({
     id: objectMetadataId,
     name: objectName,
   });
@@ -39,7 +39,7 @@ export const resolveCreateFieldObjectReferences = ({
     objectMetadataId: resolvedObjectMetadataId,
     relationCreationPayload: {
       ...relation,
-      targetObjectMetadataId: metadataReferences.objectId({
+      targetObjectMetadataId: metadataReferences.objectIdOrThrow({
         id: targetObjectMetadataId,
         name: targetObjectName,
         argumentName: 'targetObjectName',

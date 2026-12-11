@@ -32,7 +32,7 @@ export class MetadataReferenceResolverService {
         'flatFieldMetadataMapsOrm',
       ]);
 
-    const objectId = ({ id, name, argumentName }: MetadataReference) =>
+    const objectIdOrThrow = ({ id, name, argumentName }: MetadataReference) =>
       resolveObjectMetadataReferenceOrThrow({
         objectMetadataId: id,
         objectName: name,
@@ -40,7 +40,7 @@ export class MetadataReferenceResolverService {
         argumentName,
       });
 
-    const fieldId = ({
+    const fieldIdOrThrow = ({
       id,
       name,
       objectMetadataId,
@@ -56,9 +56,9 @@ export class MetadataReferenceResolverService {
       });
 
     // Without a name the id passes through as given: undefined leaves the reference unchanged, null clears it
-    const optionalFieldId = (reference: FieldReference) =>
+    const optionalFieldIdOrThrow = (reference: FieldReference) =>
       isNonEmptyString(reference.name) && !isDefined(reference.id)
-        ? fieldId(reference)
+        ? fieldIdOrThrow(reference)
         : reference.id;
 
     const relationTargetObjectId = (
@@ -71,6 +71,11 @@ export class MetadataReferenceResolverService {
           })?.relationTargetObjectMetadataId ?? undefined)
         : undefined;
 
-    return { objectId, fieldId, optionalFieldId, relationTargetObjectId };
+    return {
+      objectIdOrThrow,
+      fieldIdOrThrow,
+      optionalFieldIdOrThrow,
+      relationTargetObjectId,
+    };
   }
 }

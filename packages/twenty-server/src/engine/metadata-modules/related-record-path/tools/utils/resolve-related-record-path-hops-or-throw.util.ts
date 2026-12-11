@@ -21,12 +21,12 @@ export const resolveRelatedRecordPathHopsOrThrow = ({
   input: RelatedRecordPathHopsInput;
   metadataReferences: MetadataReferenceResolver;
 }) => {
-  const objectMetadataId = metadataReferences.objectId({
+  const objectMetadataId = metadataReferences.objectIdOrThrow({
     id: input.objectMetadataId,
     name: input.objectName,
   });
 
-  const firstFieldMetadataId = metadataReferences.fieldId({
+  const firstFieldMetadataId = metadataReferences.fieldIdOrThrow({
     objectMetadataId,
     id: input.firstFieldMetadataId,
     name: input.firstFieldName,
@@ -36,14 +36,14 @@ export const resolveRelatedRecordPathHopsOrThrow = ({
     metadataReferences.relationTargetObjectId(firstFieldMetadataId) ??
     objectMetadataId;
 
-  const secondFieldMetadataId = metadataReferences.optionalFieldId({
+  const secondFieldMetadataId = metadataReferences.optionalFieldIdOrThrow({
     objectMetadataId: secondHopObjectMetadataId,
     id: input.secondFieldMetadataId,
     name: input.secondFieldName,
     argumentName: 'secondFieldName',
   });
 
-  const thirdFieldMetadataId = metadataReferences.optionalFieldId({
+  const thirdFieldMetadataId = metadataReferences.optionalFieldIdOrThrow({
     objectMetadataId:
       metadataReferences.relationTargetObjectId(secondFieldMetadataId) ??
       secondHopObjectMetadataId,

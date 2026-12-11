@@ -84,7 +84,7 @@ export class UpsertObjectPermissionsTool extends BaseTool<
           objectPermissions: input.objectPermissions.map(
             ({ objectName, objectMetadataId, ...permissions }) => ({
               ...permissions,
-              objectMetadataId: metadataReferences.objectId({
+              objectMetadataId: metadataReferences.objectIdOrThrow({
                 id: objectMetadataId,
                 name: objectName,
               }),

@@ -78,7 +78,7 @@ export class CreateManyRelationFieldsTool extends BaseTool<
 
     await this.fieldMetadataService.createManyFields({
       createFieldInputs: input.relations.map((relation) => ({
-        objectMetadataId: metadataReferences.objectId({
+        objectMetadataId: metadataReferences.objectIdOrThrow({
           id: relation.objectMetadataId,
           name: relation.objectName,
         }),
@@ -91,7 +91,7 @@ export class CreateManyRelationFieldsTool extends BaseTool<
           FIELD_TYPE_DEFAULT_ICONS[FieldMetadataType.RELATION],
         relationCreationPayload: {
           type: relation.type,
-          targetObjectMetadataId: metadataReferences.objectId({
+          targetObjectMetadataId: metadataReferences.objectIdOrThrow({
             id: relation.targetObjectMetadataId,
             name: relation.targetObjectName,
             argumentName: 'targetObjectName',

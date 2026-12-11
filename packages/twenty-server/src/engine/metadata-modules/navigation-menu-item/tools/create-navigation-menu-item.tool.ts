@@ -178,7 +178,7 @@ const toServiceInput = ({
       return {
         ...base,
         name: params.name,
-        targetObjectMetadataId: metadataReferences.objectId({
+        targetObjectMetadataId: metadataReferences.objectIdOrThrow({
           id: params.targetObjectMetadataId,
           name: params.targetObjectName,
           argumentName: 'targetObjectName',
@@ -191,7 +191,7 @@ const toServiceInput = ({
         ...base,
         name: params.name,
         targetRecordId: params.targetRecordId,
-        targetObjectMetadataId: metadataReferences.objectId({
+        targetObjectMetadataId: metadataReferences.objectIdOrThrow({
           id: params.targetObjectMetadataId,
           name: params.targetObjectName,
           argumentName: 'targetObjectName',

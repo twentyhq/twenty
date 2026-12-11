@@ -77,7 +77,7 @@ export class CreateValidationRuleTool extends BaseTool<
         ...input,
         objectMetadataId,
         errorFieldMetadataId:
-          metadataReferences.optionalFieldId({
+          metadataReferences.optionalFieldIdOrThrow({
             objectMetadataId,
             id: errorFieldMetadataId,
             name: errorFieldName,
