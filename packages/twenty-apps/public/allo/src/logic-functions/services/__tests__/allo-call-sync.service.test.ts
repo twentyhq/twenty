@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variable-keys.constant';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
@@ -428,6 +429,38 @@ describe('AlloCallSyncService', () => {
       await syncCall({ ...CALL, toName: '+33 6 12 34 56 78' });
 
       expect(twenty.fake.list('people')).toEqual([]);
+    });
+
+    it('should create a person for an inbound call when contacts come from all calls', async () => {
+      vi.stubEnv(
+        ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy,
+        'OUTBOUND_AND_INBOUND',
+      );
+      resetFakeTwenty({ people: [] });
+
+      await syncCall(INBOUND_CALL);
+
+      expect(getExternalPersonId()).toBe(CREATED_PERSON_ID);
+    });
+
+    it('should not create a person for an outbound call when contact creation is off', async () => {
+      vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy, 'NONE');
+      resetFakeTwenty({ people: [] });
+
+      await syncCall();
+
+      expect(twenty.fake.list('people')).toEqual([]);
+      expect(getExternalPersonId()).toBeNull();
+    });
+
+    it('should not give the number to a namesake when name matching is off', async () => {
+      vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled, 'false');
+      resetFakeTwenty({ people: [NAMESAKE] });
+
+      await syncCall(INBOUND_CALL);
+
+      expect(twenty.fake.list('people')).toEqual([NAMESAKE]);
+      expect(getExternalPersonId()).toBeNull();
     });
 
     it.each([

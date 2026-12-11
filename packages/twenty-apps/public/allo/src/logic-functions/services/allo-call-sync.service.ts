@@ -2,6 +2,7 @@ import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variable-keys.constant';
 import { AlloPersonMatchingService } from 'src/logic-functions/services/allo-person-matching.service';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import {
@@ -75,8 +76,10 @@ export class AlloCallSyncService {
       this.personMatchingService.findOrCreatePersonIdOrThrow({
         phoneNumber: externalParty.number,
         name: externalParty.name,
-        // Like WhatsApp's default, only people the rep reached out to become contacts
-        canCreatePerson: call.type === 'OUTBOUND',
+        isNameMatchingEnabled:
+          process.env[ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled] !==
+          'false',
+        canCreatePerson: this.canCreatePerson(call),
       }),
       this.personMatchingService.findWorkspaceMemberIdByEmailOrThrow(
         call.userEmail,
@@ -168,6 +171,17 @@ export class AlloCallSyncService {
         buildTarget({ targetOpportunityId: edge.node.id }),
       ),
     ];
+  }
+
+  private canCreatePerson(call: AlloCallCompletedEvent): boolean {
+    switch (process.env[ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy]) {
+      case 'NONE':
+        return false;
+      case 'OUTBOUND_AND_INBOUND':
+        return true;
+      default:
+        return call.type === 'OUTBOUND';
+    }
   }
 
   private async upsertCallOrThrow({
