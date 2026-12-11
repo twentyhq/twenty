@@ -1,7 +1,5 @@
 import { currentUserState } from '@/auth/states/currentUserState';
-import { qrCodeState } from '@/auth/states/qrCode';
 import { getTwoFactorAuthenticationErrorToastOptions } from '@/auth/utils/getTwoFactorAuthenticationErrorToastOptions';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
@@ -11,9 +9,14 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { useToast } from 'twenty-ui/components/feedback';
 import { InitiateOtpProvisioningForAuthenticatedUserDocument } from '~/generated-metadata/graphql';
 
-export const TwoFactorAuthenticationSetupForSettingsEffect = () => {
+type TwoFactorAuthenticationSetupForSettingsEffectProps = {
+  onProvisioningUriLoaded: (provisioningUri: string) => void;
+};
+
+export const TwoFactorAuthenticationSetupForSettingsEffect = ({
+  onProvisioningUriLoaded,
+}: TwoFactorAuthenticationSetupForSettingsEffectProps) => {
   const { enqueueToast } = useToast();
-  const [qrCode, setQrCode] = useAtomState(qrCodeState);
   const currentUser = useAtomStateValue(currentUserState);
 
   const { t } = useLingui();
@@ -23,7 +26,7 @@ export const TwoFactorAuthenticationSetupForSettingsEffect = () => {
   );
 
   useEffect(() => {
-    if (!isDefined(currentUser) || isDefined(qrCode)) {
+    if (!isDefined(currentUser)) {
       return;
     }
 
@@ -41,7 +44,7 @@ export const TwoFactorAuthenticationSetupForSettingsEffect = () => {
           );
         }
 
-        setQrCode(
+        onProvisioningUriLoaded(
           initiateOTPProvisioningResult.data
             .initiateOTPProvisioningForAuthenticatedUser.uri,
         );
@@ -62,8 +65,7 @@ export const TwoFactorAuthenticationSetupForSettingsEffect = () => {
     enqueueToast,
     initiateOTPProvisioningForAuthenticatedUser,
     t,
-    setQrCode,
-    qrCode,
+    onProvisioningUriLoaded,
     currentUser,
   ]);
 

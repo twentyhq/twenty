@@ -8,7 +8,6 @@ import { ThemeProvider } from 'twenty-ui/theme';
 
 import { SignInUpTOTPVerification } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationVerification';
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -38,12 +37,14 @@ jest.mock('twenty-ui/components/feedback', () => ({
 
 dynamicActivate(SOURCE_LOCALE);
 
-const renderVerificationStep = () =>
+const renderVerificationStep = ({
+  isProvisioning = false,
+}: { isProvisioning?: boolean } = {}) =>
   render(
     <JotaiProvider store={jotaiStore}>
       <ThemeProvider colorScheme="light">
         <I18nProvider i18n={i18n}>
-          <SignInUpTOTPVerification />
+          <SignInUpTOTPVerification isProvisioning={isProvisioning} />
         </I18nProvider>
       </ThemeProvider>
     </JotaiProvider>,
@@ -65,12 +66,7 @@ describe('SignInUpTOTPVerification', () => {
   });
 
   it('goes back to the authenticator setup when it was just provisioned', async () => {
-    jotaiStore.set(
-      qrCodeState.atom,
-      'otpauth://totp/Twenty:test@example.com?secret=SECRETKEY&issuer=Twenty',
-    );
-
-    renderVerificationStep();
+    renderVerificationStep({ isProvisioning: true });
     await userEvent.setup().click(screen.getByRole('button', { name: 'Back' }));
 
     expect(jotaiStore.get(signInUpStepState.atom)).toBe(

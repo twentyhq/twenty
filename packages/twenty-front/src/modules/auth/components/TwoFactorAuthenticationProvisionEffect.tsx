@@ -1,5 +1,4 @@
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -10,7 +9,6 @@ import { useCurrentUserWorkspaceTwoFactorAuthentication } from '@/settings/two-f
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useLingui } from '@lingui/react/macro';
-import { useStore } from 'jotai';
 import { useEffect } from 'react';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -18,7 +16,13 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 
-export const TwoFactorAuthenticationSetupEffect = () => {
+type TwoFactorAuthenticationSetupEffectProps = {
+  onProvisioningUriLoaded: (provisioningUri: string) => void;
+};
+
+export const TwoFactorAuthenticationSetupEffect = ({
+  onProvisioningUriLoaded,
+}: TwoFactorAuthenticationSetupEffectProps) => {
   const { initiateCurrentUserWorkspaceOtpProvisioning } =
     useCurrentUserWorkspaceTwoFactorAuthentication();
   const { enqueueToast } = useToast();
@@ -26,23 +30,11 @@ export const TwoFactorAuthenticationSetupEffect = () => {
   const navigate = useNavigateApp();
   const { origin } = useOrigin();
   const loginToken = useAtomStateValue(loginTokenState);
-  const qrCode = useAtomStateValue(qrCodeState);
-  const setQrCode = useSetAtomState(qrCodeState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
-  const store = useStore();
 
   const { t } = useLingui();
 
   useEffect(() => {
-    if (isDefined(qrCode)) {
-      return;
-    }
-
-    let hasLeftSetup = false;
-
-    const isResponseStale = () =>
-      hasLeftSetup || store.get(loginTokenState.atom) !== loginToken;
-
     const handleTwoFactorAuthenticationProvisioningInitiation = async () => {
       try {
         if (!loginToken) {
@@ -62,21 +54,14 @@ export const TwoFactorAuthenticationSetupEffect = () => {
             },
           });
 
-        if (
-          isResponseStale() ||
-          !initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri
-        ) {
+        if (!initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri) {
           return;
         }
 
-        setQrCode(
-          initiateOTPProvisioningResult.data?.initiateOTPProvisioning.uri,
+        onProvisioningUriLoaded(
+          initiateOTPProvisioningResult.data.initiateOTPProvisioning.uri,
         );
       } catch (error) {
-        if (isResponseStale()) {
-          return;
-        }
-
         if (isGraphqlErrorOfType(error, 'RECOVERY_ENROLLMENT_RESTRICTED')) {
           setSignInUpStep(SignInUpStep.TwoFactorAuthenticationRecovery);
         }
@@ -93,10 +78,6 @@ export const TwoFactorAuthenticationSetupEffect = () => {
     };
 
     handleTwoFactorAuthenticationProvisioningInitiation();
-
-    return () => {
-      hasLeftSetup = true;
-    };
 
     // Two factor authentication provisioning only needs to run once at mount
     // oxlint-disable-next-line react-hooks/exhaustive-deps

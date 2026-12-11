@@ -6,7 +6,6 @@ import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import QRCodeModule from 'react-qr-code';
 
-import { qrCodeState } from '@/auth/states/qrCode';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { DeleteTwoFactorAuthentication } from '@/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod';
@@ -79,7 +78,7 @@ const StyledDivider = styled.div`
 export const SettingsTwoFactorAuthenticationMethod = () => {
   const { t } = useLingui();
   const { copyToClipboard } = useCopyToClipboard();
-  const qrCode = useAtomStateValue(qrCodeState);
+  const [provisioningUri, setProvisioningUri] = useState<string | null>(null);
 
   const { currentUserWorkspaceTwoFactorAuthenticationMethods } =
     useCurrentUserWorkspaceTwoFactorAuthentication();
@@ -102,11 +101,11 @@ export const SettingsTwoFactorAuthenticationMethod = () => {
   const shouldShowActionButtons = !isSetupCompleted;
 
   const handleCopySetupKey = async () => {
-    if (!isNonEmptyString(qrCode)) {
+    if (!isNonEmptyString(provisioningUri)) {
       return;
     }
 
-    const secret = extractSecretFromOtpUri(qrCode);
+    const secret = extractSecretFromOtpUri(provisioningUri);
     if (isDefined(secret)) {
       await copyToClipboard(secret, t`Setup key copied to clipboard`);
     }
@@ -157,19 +156,23 @@ export const SettingsTwoFactorAuthenticationMethod = () => {
             </>
           ) : (
             <Section.Root>
-              <TwoFactorAuthenticationSetupForSettingsEffect />
+              {!isDefined(provisioningUri) && (
+                <TwoFactorAuthenticationSetupForSettingsEffect
+                  onProvisioningUriLoaded={setProvisioningUri}
+                />
+              )}
               <Section.Header
                 title={t`Authenticator app`}
                 description={t`Authenticator apps and browser extensions like 1Password, Authy, Microsoft Authenticator, etc. generate one-time passwords that are used as a second factor to verify your identity when prompted during sign-in.`}
               />
               <StyledQRCodeContainer>
-                {!qrCode ? (
+                {!provisioningUri ? (
                   <Loader />
                 ) : (
                   <>
                     <StyledQRCodeWrapper>
                       <StyledQRCodeSizer>
-                        <QRCode value={qrCode} />
+                        <QRCode value={provisioningUri} />
                       </StyledQRCodeSizer>
                     </StyledQRCodeWrapper>
                     <StyledCopySetupKeyText>

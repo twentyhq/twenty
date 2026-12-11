@@ -1,7 +1,6 @@
 import { useAuth } from '@/auth/hooks/useAuth';
 import { StyledTwoFactorInstructions } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationStyles';
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -41,7 +40,13 @@ const StyledActionBackLinkContainer = styled.div`
   margin: ${themeCssVariables.spacing[3]} 0 0;
 `;
 
-export const SignInUpTwoFactorAuthenticationRecovery = () => {
+type SignInUpTwoFactorAuthenticationRecoveryProps = {
+  onProvisioningUriLoaded: (provisioningUri: string) => void;
+};
+
+export const SignInUpTwoFactorAuthenticationRecovery = ({
+  onProvisioningUriLoaded,
+}: SignInUpTwoFactorAuthenticationRecoveryProps) => {
   const [recoveryCode, setRecoveryCode] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -51,7 +56,6 @@ export const SignInUpTwoFactorAuthenticationRecovery = () => {
   const { getCaptchaToken } = useGetCaptchaToken();
   const loginToken = useAtomStateValue(loginTokenState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
-  const setQrCode = useSetAtomState(qrCodeState);
   const { t } = useLingui();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -72,7 +76,7 @@ export const SignInUpTwoFactorAuthenticationRecovery = () => {
         );
 
       if (isDefined(provisioningUri)) {
-        setQrCode(provisioningUri);
+        onProvisioningUriLoaded(provisioningUri);
         setSignInUpStep(SignInUpStep.TwoFactorAuthenticationProvision);
         return;
       }

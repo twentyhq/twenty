@@ -9,7 +9,6 @@ import { ThemeProvider } from 'twenty-ui/theme';
 
 import { SignInUpTwoFactorAuthenticationRecovery } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery';
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -58,12 +57,16 @@ const buildGraphqlError = (
     ],
   });
 
+const mockOnProvisioningUriLoaded = jest.fn();
+
 const renderRecoveryStep = () =>
   render(
     <JotaiProvider store={jotaiStore}>
       <ThemeProvider colorScheme="light">
         <I18nProvider i18n={i18n}>
-          <SignInUpTwoFactorAuthenticationRecovery />
+          <SignInUpTwoFactorAuthenticationRecovery
+            onProvisioningUriLoaded={mockOnProvisioningUriLoaded}
+          />
         </I18nProvider>
       </ThemeProvider>
     </JotaiProvider>,
@@ -126,7 +129,8 @@ describe('SignInUpTwoFactorAuthenticationRecovery', () => {
     expect(jotaiStore.get(signInUpStepState.atom)).toBe(
       SignInUpStep.TwoFactorAuthenticationProvision,
     );
-    expect(jotaiStore.get(qrCodeState.atom)).toBe(provisioningUri);
+    expect(mockOnProvisioningUriLoaded).toHaveBeenCalledTimes(1);
+    expect(mockOnProvisioningUriLoaded).toHaveBeenCalledWith(provisioningUri);
     expect(jotaiStore.get(loginTokenState.atom)).toBe('login-token');
     expect(mockEnqueueToast).not.toHaveBeenCalled();
   });
