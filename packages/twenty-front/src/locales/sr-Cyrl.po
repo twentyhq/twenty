@@ -4314,21 +4314,33 @@ msgstr "API кључеви"
 msgid "API Keys"
 msgstr "API Кључеви"
 
+#. js-lingui-id: 8GKTlg
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
+msgid "API name"
+msgstr ""
+
 #. js-lingui-id: kAtj+q
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
 msgid "API Name"
 msgstr "Назив АПИ"
 
 #. js-lingui-id: lwCAhN
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "API Name (Plural)"
 msgstr "Име API-ја (множина)"
 
 #. js-lingui-id: KclpRp
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "API Name (Singular)"
 msgstr "Назив API-а (једнина)"
+
+#. js-lingui-id: IGfpIO
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/pages/settings/data-model/SettingsNewObject.tsx
+#: src/pages/settings/data-model/SettingsNewObject.tsx
+msgid "API names"
+msgstr ""
 
 #. js-lingui-id: DEd/H4
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
@@ -4433,6 +4445,7 @@ msgid "App server variable updated"
 msgstr "Променљива сервера апликације је ажурирана"
 
 #. js-lingui-id: hIGwzP
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "App URL"
 msgstr "URL апликације"
@@ -5299,6 +5312,7 @@ msgstr "Аутоматски режим се ослања на Jev модел, �
 
 #. js-lingui-id: KqBvMG
 #: src/pages/settings/applications/tabs/SettingsApplicationAutoUpdateSection.tsx
+#: src/pages/settings/applications/tabs/SettingsApplicationDetailGeneralTab.tsx
 msgid "Auto update"
 msgstr "Аутоматско ажурирање"
 
@@ -7940,6 +7954,7 @@ msgid "Configure how long audit logs are retained"
 msgstr "Подесите колико дуго се ревизијски дневници задржавају"
 
 #. js-lingui-id: OLqG0t
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 msgid "Configure how this object appears in search results"
 msgstr "Подесите како се овај објекат приказује у резултатима претраге"
@@ -12416,7 +12431,7 @@ msgid "Embedding this workspace"
 msgstr "Уграђивање овог радног простора"
 
 #. js-lingui-id: eXoH4Q
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 msgid "employees"
 msgstr "запослени"
 
@@ -16245,6 +16260,11 @@ msgstr "Сакриј"
 msgid "Hide {0}"
 msgstr "Сакриј {0}"
 
+#. js-lingui-id: aMD1bM
+#: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
+msgid "Hide advanced settings"
+msgstr ""
+
 #. js-lingui-id: ER1obD
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Hide API values"
@@ -16393,6 +16413,17 @@ msgstr "Колико се може потрошити и колико често
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
 msgid "How records are shown and navigated."
 msgstr "Како се записи приказују и како се кроз њих креће."
+
+#. js-lingui-id: K4PSJA
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
+msgid "How this field is named in the API"
+msgstr ""
+
+#. js-lingui-id: 0vnEF5
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+#: src/pages/settings/data-model/SettingsNewObject.tsx
+msgid "How this object is named in the API"
+msgstr ""
 
 #. js-lingui-id: tdbxbk
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -17023,6 +17054,7 @@ msgstr "Индекс је обрисан"
 
 #. js-lingui-id: pZ/USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
@@ -17076,8 +17108,8 @@ msgid "Input"
 msgstr "Унос"
 
 #. js-lingui-id: JE2tjr
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "Input must be in camel case and cannot start with a number"
 msgstr "Унос мора бити у camel case и не може почети са бројем"
 
@@ -27562,6 +27594,7 @@ msgstr "SDK"
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentWorkspaceMemberPickerDropdown.tsx
@@ -29121,11 +29154,6 @@ msgstr "Поставке"
 msgid "settings menu item"
 msgstr "ставка менија подешавања"
 
-#. js-lingui-id: o8ORjE
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Settings most workspaces never need to change"
-msgstr "Подешавања која већина радних простора никада не мора да мења"
-
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -29269,12 +29297,12 @@ msgid "Shortcuts in the workspace sidebar"
 msgstr "Пречице на бочној траци радног простора"
 
 #. js-lingui-id: gWk8gY
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 msgid "Should changing a field's label also change the API name?"
 msgstr "Да ли промена назива поља треба да промени и назив у API-у?"
 
 #. js-lingui-id: WFtdWr
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "Should changing an object's label also change the API?"
 msgstr "Да ли промена етикете објекта треба да промени и API?"
 
@@ -29306,6 +29334,11 @@ msgstr "Прикажи {hiddenOptionalCount} опционих аргуменат
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
 msgstr "Прикажите плутајући унос вештачке интелигенције у обрасцима подешавања који попуњава поља да бисте их прегледали и сачували."
+
+#. js-lingui-id: ydZ6yi
+#: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
+msgid "Show advanced settings"
+msgstr ""
 
 #. js-lingui-id: lZw9AX
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
@@ -30000,6 +30033,11 @@ msgstr "Није могуће приступити препознавању го
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 msgid "Speed"
 msgstr "Брзина"
+
+#. js-lingui-id: YNzvNO
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Speed up reads on the fields you filter or sort by most"
+msgstr ""
 
 #. js-lingui-id: pyfee5
 #: src/pages/settings/data-model/SettingsObjectIndexes.tsx
@@ -30890,7 +30928,7 @@ msgid "Synchronize catalog"
 msgstr "Синхронизуј каталог"
 
 #. js-lingui-id: AtzMpB
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 msgid "Synchronize Field Label and API Name"
 msgstr "Синхронизуј назив поља и назив API-а"
 
@@ -30900,7 +30938,7 @@ msgid "Synchronize Label and API Name"
 msgstr "Синхронизуј назив и API име"
 
 #. js-lingui-id: WZ6bN9
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
 msgid "Synchronize Objects Labels and API Names"
 msgstr "Синхронизуј етикете и називе API-а објеката"
 
@@ -32963,6 +33001,7 @@ msgstr "Prevesti ili preimenovati?"
 
 #. js-lingui-id: kAy5R9
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 #: src/pages/settings/data-model/SettingsObjectTranslations.tsx
 #: src/pages/settings/data-model/SettingsObjectTranslations.tsx
@@ -35635,6 +35674,11 @@ msgstr "Шта ограничава овај радни простор. Подр
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "What each language displays for this field's labels"
 msgstr "Šta svaki jezik prikazuje za oznake ovog polja"
+
+#. js-lingui-id: y8JK2Q
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "What each language displays for this object"
+msgstr ""
 
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
