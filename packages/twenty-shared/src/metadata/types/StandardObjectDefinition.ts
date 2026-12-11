@@ -15,6 +15,7 @@ export type StandardObjectDefinition = {
       viewFields: UniversalIdentifierByName;
       viewFieldGroups?: UniversalIdentifierByName;
       viewFilters?: UniversalIdentifierByName;
+      viewSorts?: UniversalIdentifierByName;
       viewGroups?: UniversalIdentifierByName;
     }
   >;

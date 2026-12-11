@@ -3,7 +3,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 import { clsx } from 'clsx';
 import { useState } from 'react';
-import { type JsonValue } from 'type-fest';
+import { type JsonArray, type JsonObject, type JsonValue } from 'type-fest';
 
 import { JsonArrow } from '@ui/components/data-display/JsonTree/internal/JsonArrow';
 import { JsonNode } from '@ui/components/data-display/JsonTree/internal/JsonNode';
@@ -18,6 +18,7 @@ import styles from './JsonNestedNode.module.scss';
 export const JsonNestedNode = ({
   label,
   Icon,
+  value,
   elements,
   renderElementsCount,
   emptyElementsText,
@@ -27,6 +28,7 @@ export const JsonNestedNode = ({
 }: {
   label?: string;
   Icon: IconComponent;
+  value?: JsonObject | JsonArray;
   elements: Array<{ id: string | number; label: string; value: JsonValue }>;
   renderElementsCount?: (count: number) => string;
   emptyElementsText: string;
@@ -34,7 +36,8 @@ export const JsonNestedNode = ({
   keyPath: string;
   highlighting?: JsonNodeHighlighting | undefined;
 }) => {
-  const { shouldExpandNodeInitially } = useJsonTreeContextOrThrow();
+  const { shouldExpandNodeInitially, onNodeValueClick } =
+    useJsonTreeContextOrThrow();
 
   const hideRoot = !isDefined(label);
 
@@ -73,6 +76,15 @@ export const JsonNestedNode = ({
     setIsOpen(!isOpen);
   };
 
+  const handleElementsCountClick = () => {
+    onNodeValueClick?.(JSON.stringify(value, null, 2));
+  };
+
+  const elementsCountClassName = clsx(
+    styles.elementsCount,
+    highlighting === 'red' && styles.elementsCountRed,
+  );
+
   if (hideRoot) {
     return <li className={styles.container}>{renderedChildren}</li>;
   }
@@ -102,16 +114,23 @@ export const JsonNestedNode = ({
           highlighting={highlighting === 'red' ? highlighting : undefined}
         />
 
-        {renderElementsCount && (
-          <span
-            className={clsx(
-              styles.elementsCount,
-              highlighting === 'red' && styles.elementsCountRed,
-            )}
-          >
-            {renderElementsCount(elements.length)}
-          </span>
-        )}
+        {renderElementsCount &&
+          (isDefined(onNodeValueClick) && isDefined(value) ? (
+            <button
+              className={clsx(
+                elementsCountClassName,
+                styles.elementsCountButton,
+              )}
+              type="button"
+              onClick={handleElementsCountClick}
+            >
+              {renderElementsCount(elements.length)}
+            </button>
+          ) : (
+            <span className={elementsCountClassName}>
+              {renderElementsCount(elements.length)}
+            </span>
+          ))}
       </div>
 
       <Collapsible.Panel className={styles.panel}>

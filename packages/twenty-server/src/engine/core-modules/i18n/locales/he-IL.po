@@ -3172,11 +3172,6 @@ msgstr "בוטל"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "לא ניתן להפעיל גרסה שאינה טיוטה או אינה הגרסה האחרונה שפורסמה."
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "לא ניתן להוסיף הרשאות שדה על אובייקטי מערכת."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -19852,11 +19847,6 @@ msgstr "אין באפשרותך לבחור רשומה זו בטופס זה."
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "אין אפשרות לשלוח מכתובת זו."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "לא ניתן להגדיר הרשאות שדה על אובייקטי מערכת מאחר שהם מנוהלים על ידי הפלטפורמה."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts

@@ -3172,11 +3172,6 @@ msgstr "Anulowana"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Nie można aktywować wersji innej niż robocza lub ostatnia opublikowana"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Nie można dodać uprawnień do pól na obiektach systemowych."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -19852,11 +19847,6 @@ msgstr "Nie możesz wybrać tego rekordu w tym formularzu."
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "Nie możesz wysyłać z tego adresu."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Nie możesz ustawić uprawnień do pól na obiektach systemowych, ponieważ są zarządzane przez platformę."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
