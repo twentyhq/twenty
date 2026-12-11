@@ -1,4 +1,4 @@
-// TODO: remove once timeline reads go through record-level permissions, which already hide these records
+// TODO(@charlesBochet): remove once timeline reads go through record-level permissions, which already hide these records
 export const buildVisibleMessageCondition = ({
   schemaName,
   messageAlias,

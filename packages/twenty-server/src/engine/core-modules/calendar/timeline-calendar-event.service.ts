@@ -88,7 +88,7 @@ export class TimelineCalendarEventService {
                 personId: Any(personIds),
               },
             }),
-        // TODO: remove once timeline reads go through record-level permissions
+        // TODO(@charlesBochet): remove once timeline reads go through record-level permissions
         ...(isNonEmptyArray(hiddenCalendarChannelIds) && {
           id: buildVisibleCalendarEventIdCondition({
             schemaName: getWorkspaceSchemaName(workspaceId),
@@ -352,7 +352,7 @@ export class TimelineCalendarEventService {
     return calendarEvents.map(({ id }) => id);
   }
 
-  // TODO: read with the viewer's auth context so record-level permissions apply, then drop the hand-written channel visibility
+  // TODO(@charlesBochet): read with the viewer's auth context so record-level permissions apply, then drop the hand-written channel visibility
   private async getSearchableCalendarChannelIds({
     userWorkspaceId,
     workspaceId,
