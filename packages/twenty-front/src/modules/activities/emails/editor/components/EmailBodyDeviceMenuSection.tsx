@@ -18,7 +18,11 @@ export const EmailBodyDeviceMenuSection = ({
   return (
     <Dropdown.SelectionGroup
       value={device}
-      onValueChange={(value) => onDeviceChange(value as EmailPreviewDevice)}
+      onValueChange={(value) => {
+        if (value === 'desktop' || value === 'mobile') {
+          onDeviceChange(value);
+        }
+      }}
     >
       <Dropdown.Section label={t`Preview on`}>
         <Dropdown.OptionItem value="desktop" startIcon={<IconDeviceDesktop />}>

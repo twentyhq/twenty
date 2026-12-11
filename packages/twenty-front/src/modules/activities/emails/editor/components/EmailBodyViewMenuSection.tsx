@@ -27,7 +27,11 @@ export const EmailBodyViewMenuSection = ({
   return (
     <Dropdown.SelectionGroup
       value={view}
-      onValueChange={(value) => onViewChange(value as EmailBodyView)}
+      onValueChange={(value) => {
+        if (value === 'edit' || value === 'split' || value === 'preview') {
+          onViewChange(value);
+        }
+      }}
     >
       <Dropdown.Section label={t`View`}>
         <Dropdown.OptionItem

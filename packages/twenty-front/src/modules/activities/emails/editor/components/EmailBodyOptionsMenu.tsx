@@ -1,5 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Fragment, type ReactNode, useId } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconDotsVertical } from 'twenty-ui/icon';
@@ -18,7 +19,7 @@ export const EmailBodyOptionsMenu = ({
   const instanceId = useId();
 
   const shownSections = sections.filter(
-    (section) => section !== null && section !== undefined && section !== false,
+    (section) => isDefined(section) && section !== false,
   );
 
   if (shownSections.length === 0) {
