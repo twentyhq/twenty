@@ -34,8 +34,8 @@ const StyledChangedFromDefaultDot = styled.span`
   border-radius: 50%;
   corner-shape: round;
   flex-shrink: 0;
-  height: 6px;
-  width: 6px;
+  height: ${themeCssVariables.spacing[1.5]};
+  width: ${themeCssVariables.spacing[1.5]};
 `;
 
 type SettingsRolePermissionsObjectOverrideRowProps = {
