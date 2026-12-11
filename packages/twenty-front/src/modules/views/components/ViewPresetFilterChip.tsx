@@ -1,5 +1,5 @@
 import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { VIEW_PRESET_FILTER_LABELS } from '@/views/constants/ViewPresetFilterLabels';
+import { getViewPresetFilterLabel } from '@/views/utils/getViewPresetFilterLabel';
 import { useLingui } from '@lingui/react/macro';
 import { type ViewPresetFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -14,7 +14,7 @@ export const ViewPresetFilterChip = ({
 }: ViewPresetFilterChipProps) => {
   const { t } = useLingui();
 
-  const { labelKey, labelValue } = VIEW_PRESET_FILTER_LABELS[presetFilter];
+  const { labelKey, labelValue } = getViewPresetFilterLabel(presetFilter);
 
   return (
     <SortOrFilterChip
