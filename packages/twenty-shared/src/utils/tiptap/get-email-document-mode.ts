@@ -1,11 +1,8 @@
 import { isString } from '@sniptt/guards';
 
+import { type EmailDocumentMode } from './email-document-mode';
 import { type EmailDocument } from './email-document-schema';
 import { TIPTAP_NODE_TYPES } from './tiptap-node-types';
-
-export type EmailDocumentMode =
-  | { type: 'rich' }
-  | { type: 'html'; html: string };
 
 export const getEmailDocumentMode = (
   emailDocument: Pick<EmailDocument, 'content'>,
