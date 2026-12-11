@@ -202,7 +202,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
         return undefined;
       }
 
-      if (shouldCopyFiltersAndSortsAndAggregate !== true) {
+      if (!shouldCopyFiltersAndSortsAndAggregate) {
         const defaultSortResult = await performViewSortApiCreate(
           getNewViewDefaultViewSorts(objectMetadataItem).map((viewSort) =>
             mapViewSortToCreateViewSortMutationVariables({

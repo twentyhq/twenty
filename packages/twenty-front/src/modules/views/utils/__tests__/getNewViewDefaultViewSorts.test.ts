@@ -1,4 +1,3 @@
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getNewViewDefaultViewSorts } from '@/views/utils/getNewViewDefaultViewSorts';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { ViewSortDirection } from '~/generated-metadata/graphql';
@@ -6,7 +5,7 @@ import { ViewSortDirection } from '~/generated-metadata/graphql';
 const fields = [
   { id: 'title-field-id', name: 'title' },
   { id: 'last-activity-field-id', name: 'lastActivityAt' },
-] as FieldMetadataItem[];
+];
 
 describe('getNewViewDefaultViewSorts', () => {
   it('should sort a new inbox thread view by last activity, most recent first', () => {

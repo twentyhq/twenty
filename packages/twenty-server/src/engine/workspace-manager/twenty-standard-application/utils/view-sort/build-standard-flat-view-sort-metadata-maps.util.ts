@@ -1,3 +1,5 @@
+import { typedObjectEntries } from 'twenty-shared/utils';
+
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
@@ -19,21 +21,11 @@ const STANDARD_FLAT_VIEW_SORT_METADATA_BUILDERS_BY_OBJECT_NAME = {
 export const buildStandardFlatViewSortMetadataMaps = (
   args: Omit<CreateStandardViewSortArgs, 'context' | 'objectName'>,
 ): FlatEntityMaps<FlatViewSort> => {
-  const allViewSortMetadatas: FlatViewSort[] = (
-    Object.keys(
-      STANDARD_FLAT_VIEW_SORT_METADATA_BUILDERS_BY_OBJECT_NAME,
-    ) as (keyof typeof STANDARD_FLAT_VIEW_SORT_METADATA_BUILDERS_BY_OBJECT_NAME)[]
-  ).flatMap((objectName) => {
-    const builder: StandardViewSortBuilder<typeof objectName> =
-      STANDARD_FLAT_VIEW_SORT_METADATA_BUILDERS_BY_OBJECT_NAME[objectName];
-
-    const result = builder({
-      ...args,
-      objectName,
-    });
-
-    return Object.values(result);
-  });
+  const allViewSortMetadatas: FlatViewSort[] = typedObjectEntries(
+    STANDARD_FLAT_VIEW_SORT_METADATA_BUILDERS_BY_OBJECT_NAME,
+  ).flatMap(([objectName, builder]) =>
+    Object.values(builder({ ...args, objectName })),
+  );
 
   let flatViewSortMaps = createEmptyFlatEntityMaps();
 
