@@ -7,6 +7,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
+import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const useSetChartDashboardFilterBinding = () => {
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
@@ -27,11 +28,11 @@ export const useSetChartDashboardFilterBinding = () => {
   const setChartDashboardFilterBinding = ({
     filterId,
     fieldMetadataId,
-    label,
+    newFilter,
   }: {
     filterId: string;
     fieldMetadataId: string | null;
-    label?: string;
+    newFilter?: Pick<PageLayoutFilter, 'label' | 'type'>;
   }) => {
     const widgetId = store.get(pageLayoutEditingWidgetIdState);
 
@@ -51,7 +52,7 @@ export const useSetChartDashboardFilterBinding = () => {
         filterId,
         widgetId,
         fieldMetadataId,
-        label,
+        newFilter,
       }),
     }));
 

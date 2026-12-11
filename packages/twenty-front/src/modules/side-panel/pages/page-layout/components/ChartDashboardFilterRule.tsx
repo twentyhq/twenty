@@ -3,7 +3,9 @@ import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/co
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
 import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
+import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
+import { getDashboardFilterTypeForFieldType } from '@/page-layout/dashboard-filters/utils/getDashboardFilterTypeForFieldType';
 import { ChartDashboardFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterPicker';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
@@ -17,12 +19,11 @@ import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
-import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconCalendarEvent } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-const CHART_DASHBOARD_DATE_FILTER_CHIP_MAX_WIDTH = 220;
+const CHART_DASHBOARD_FILTER_CHIP_MAX_WIDTH = 220;
 
 const StyledChipContainer = styled.div`
   align-items: center;
@@ -47,7 +48,7 @@ export const ChartDashboardFilterRule = ({
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const { objectMetadataItem } = useContext(AdvancedFilterContext);
-  const dateFilters = useAtomComponentSelectorValue(
+  const filters = useAtomComponentSelectorValue(
     dashboardDraftFiltersComponentSelector,
     pageLayoutId,
   );
@@ -57,28 +58,29 @@ export const ChartDashboardFilterRule = ({
   const { setChartDashboardFilterBinding } =
     useSetChartDashboardFilterBinding();
 
-  const dateFilter = dateFilters.find(({ id }) => id === filterId);
+  const filter = filters.find(({ id }) => id === filterId);
   const fieldMetadataItem = objectMetadataItem.fields.find(
     ({ id }) => id === fieldMetadataId,
   );
 
-  if (!isDefined(dateFilter) || !isDefined(fieldMetadataItem)) {
+  if (!isDefined(filter) || !isDefined(fieldMetadataItem)) {
     return null;
   }
 
-  const dateFieldMetadataItems = filterableFieldMetadataItems.filter(
-    ({ type }) => isFieldMetadataDateKind(type),
+  const compatibleFieldMetadataItems = filterableFieldMetadataItems.filter(
+    ({ type }) => getDashboardFilterTypeForFieldType(type) === filter.type,
   );
+  const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filter.type];
   const dropdownId = `chart-dashboard-filter-${widgetId}-${filterId}`;
   const fieldLabel = fieldMetadataItem.label;
-  const filterLabel = dateFilter.label;
+  const filterLabel = filter.label;
 
   return (
     <AdvancedFilterSidePanelColumn>
       <div>{isFirstCondition ? t`Where` : t`And`}</div>
       <DropdownRoot dropdownId={`${dropdownId}-field`} type="picker">
         <Dropdown.Trigger
-          aria-label={t`Date field: ${fieldLabel}`}
+          aria-label={t`Field: ${fieldLabel}`}
           render={<div />}
           nativeButton={false}
         >
@@ -86,7 +88,7 @@ export const ChartDashboardFilterRule = ({
             selectedOption={{
               label: fieldLabel,
               value: fieldMetadataId,
-              Icon: IconCalendarEvent,
+              Icon: FilterTypeIcon,
             }}
           />
         </Dropdown.Trigger>
@@ -95,19 +97,19 @@ export const ChartDashboardFilterRule = ({
           width={GenericDropdownContentWidth.ExtraLarge}
         >
           <Dropdown.Section scrollable>
-            {dateFieldMetadataItems.map((dateFieldMetadataItem) => (
+            {compatibleFieldMetadataItems.map((compatibleFieldMetadataItem) => (
               <Dropdown.OptionItem
-                key={dateFieldMetadataItem.id}
-                selected={dateFieldMetadataItem.id === fieldMetadataId}
+                key={compatibleFieldMetadataItem.id}
+                selected={compatibleFieldMetadataItem.id === fieldMetadataId}
                 onSelect={() =>
                   setChartDashboardFilterBinding({
                     filterId,
-                    fieldMetadataId: dateFieldMetadataItem.id,
+                    fieldMetadataId: compatibleFieldMetadataItem.id,
                   })
                 }
-                startIcon={<IconCalendarEvent />}
+                startIcon={<FilterTypeIcon />}
               >
-                {dateFieldMetadataItem.label}
+                {compatibleFieldMetadataItem.label}
               </Dropdown.OptionItem>
             ))}
           </Dropdown.Section>
@@ -122,7 +124,7 @@ export const ChartDashboardFilterRule = ({
             <StyledChipContainer>
               <BaseChip
                 label={filterLabel}
-                maxWidth={CHART_DASHBOARD_DATE_FILTER_CHIP_MAX_WIDTH}
+                maxWidth={CHART_DASHBOARD_FILTER_CHIP_MAX_WIDTH}
                 onRemove={() =>
                   setChartDashboardFilterBinding({
                     filterId,

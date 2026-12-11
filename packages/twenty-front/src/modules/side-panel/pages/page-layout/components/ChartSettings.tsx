@@ -51,7 +51,7 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
   const isDashboardFiltersEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
-  const draftDateFilters = useAtomComponentSelectorValue(
+  const draftFilters = useAtomComponentSelectorValue(
     dashboardDraftFiltersComponentSelector,
     pageLayoutId,
   );
@@ -101,9 +101,9 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
     (item) => item.id === widget.objectMetadataId,
   );
 
-  const connectedDateFilterCount = isDashboardFiltersEnabled
+  const connectedDashboardFilterCount = isDashboardFiltersEnabled
     ? getChartDashboardFilterRules({
-        dateFilters: draftDateFilters,
+        filters: draftFilters,
         widgetId: widget.id,
         fieldMetadataItems: objectMetadataItem?.fields ?? [],
       }).length
@@ -194,7 +194,7 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
                   item={item}
                   objectMetadataId={widget.objectMetadataId}
                   configuration={configuration}
-                  connectedDateFilterCount={connectedDateFilterCount}
+                  connectedDashboardFilterCount={connectedDashboardFilterCount}
                 />
               ))}
             </SidePanelGroup>

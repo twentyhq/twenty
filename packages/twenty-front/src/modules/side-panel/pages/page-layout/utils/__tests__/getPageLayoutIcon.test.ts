@@ -2,7 +2,7 @@ import { getPageLayoutIcon } from '@/side-panel/pages/page-layout/utils/getPageL
 import { SidePanelPages } from 'twenty-shared/types';
 import {
   IconAppWindow,
-  IconCalendarEvent,
+  IconFilter,
   IconChartPie,
   IconFrame,
   IconLayoutDashboard,
@@ -24,7 +24,7 @@ describe('getPageLayoutIcon', () => {
     [SidePanelPages.RecordPageFieldSettings, IconListSearch],
     [SidePanelPages.DashboardRecordTableSettings, IconTable],
     [SidePanelPages.PageLayoutRecordPageWidgetTypeSelect, IconPlus],
-    [SidePanelPages.DashboardFilterSettings, IconCalendarEvent],
+    [SidePanelPages.DashboardFilterSettings, IconFilter],
   ] as const)('returns the expected icon for %s', (page, expectedIcon) => {
     expect(getPageLayoutIcon(page)).toBe(expectedIcon);
   });

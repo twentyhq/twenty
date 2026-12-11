@@ -2,6 +2,7 @@ import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRe
 import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { isDefined } from 'twenty-shared/utils';
+import { type PageLayoutFilterType } from '~/generated-metadata/graphql';
 
 export const useConnectChartDashboardFilter = () => {
   const { closeDropdown } = useCloseDropdown();
@@ -13,6 +14,7 @@ export const useConnectChartDashboardFilter = () => {
     dropdownId,
     filterId,
     label,
+    type,
     fieldMetadataId,
     selectedFilterId,
     recordFilterId,
@@ -20,6 +22,7 @@ export const useConnectChartDashboardFilter = () => {
     dropdownId: string;
     filterId: string;
     label: string;
+    type: PageLayoutFilterType;
     fieldMetadataId: string;
     selectedFilterId?: string;
     recordFilterId?: string;
@@ -40,7 +43,7 @@ export const useConnectChartDashboardFilter = () => {
     const isConnected = setChartDashboardFilterBinding({
       filterId,
       fieldMetadataId,
-      label,
+      newFilter: { label, type },
     });
 
     if (!isConnected || !isDefined(recordFilterId)) {

@@ -46,7 +46,7 @@ export const SidePanelDashboardFilterSettings = () => {
     pageLayoutDraftComponentState,
     pageLayoutId,
   );
-  const dateFilters = useAtomComponentSelectorValue(
+  const filters = useAtomComponentSelectorValue(
     dashboardDraftFiltersComponentSelector,
     pageLayoutId,
   );
@@ -70,16 +70,14 @@ export const SidePanelDashboardFilterSettings = () => {
   const { navigatePageLayoutSidePanel } = useNavigatePageLayoutSidePanel();
   const { closeAnyOpenDropdown } = useCloseAnyOpenDropdown();
 
-  const dateFilter = dateFilters.find(
-    ({ id }) => id === dashboardFilterEditingId,
-  );
+  const filter = filters.find(({ id }) => id === dashboardFilterEditingId);
 
-  if (!isDefined(dateFilter)) {
+  if (!isDefined(filter)) {
     return null;
   }
 
   const boundChartWidgets = getChartWidgetsBoundToDashboardFilter({
-    dateFilter,
+    filter,
     tabs: pageLayoutDraft.tabs,
   });
 
@@ -127,7 +125,7 @@ export const SidePanelDashboardFilterSettings = () => {
       </StyledBoundCharts>
       <DashboardFilterSettingsFooter
         pageLayoutId={pageLayoutId}
-        dateFilterId={dateFilter.id}
+        filterId={filter.id}
       />
     </StyledContainer>
   );

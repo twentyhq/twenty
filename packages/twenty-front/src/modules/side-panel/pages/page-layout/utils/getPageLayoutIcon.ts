@@ -3,8 +3,8 @@ import { SidePanelPages } from 'twenty-shared/types';
 import { assertUnreachable } from 'twenty-shared/utils';
 import {
   IconAppWindow,
-  IconCalendarEvent,
   IconChartPie,
+  IconFilter,
   IconFrame,
   IconLayoutDashboard,
   IconListDetails,
@@ -19,7 +19,7 @@ export const getPageLayoutIcon = (page: PageLayoutSidePanelPage) => {
     case SidePanelPages.PageLayoutDashboardWidgetTypeSelect:
       return IconAppWindow;
     case SidePanelPages.DashboardFilterSettings:
-      return IconCalendarEvent;
+      return IconFilter;
     case SidePanelPages.DashboardChartSettings:
       return IconChartPie;
     case SidePanelPages.DashboardIframeSettings:

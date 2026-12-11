@@ -10,6 +10,7 @@ import { type FormEvent, useRef } from 'react';
 import { Button, Input } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { v4 } from 'uuid';
+import { type PageLayoutFilterType } from '~/generated-metadata/graphql';
 
 const StyledForm = styled.form`
   display: flex;
@@ -21,6 +22,7 @@ const StyledForm = styled.form`
 type ChartDashboardFilterCreateFormProps = {
   dropdownId: string;
   fieldMetadataId: string;
+  filterType: PageLayoutFilterType;
   selectedFilterId?: string;
   recordFilterId?: string;
 };
@@ -28,6 +30,7 @@ type ChartDashboardFilterCreateFormProps = {
 export const ChartDashboardFilterCreateForm = ({
   dropdownId,
   fieldMetadataId,
+  filterType,
   selectedFilterId,
   recordFilterId,
 }: ChartDashboardFilterCreateFormProps) => {
@@ -39,8 +42,7 @@ export const ChartDashboardFilterCreateForm = ({
       dropdownId,
       pageLayoutId,
     );
-  const { connectChartDashboardFilter } =
-    useConnectChartDashboardFilter();
+  const { connectChartDashboardFilter } = useConnectChartDashboardFilter();
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const label = chartDashboardFilterNewName.trim();
@@ -56,6 +58,7 @@ export const ChartDashboardFilterCreateForm = ({
       dropdownId,
       filterId: v4(),
       label,
+      type: filterType,
       fieldMetadataId,
       selectedFilterId,
       recordFilterId,
@@ -69,9 +72,7 @@ export const ChartDashboardFilterCreateForm = ({
         size="sm"
         aria-label={t`Filter name`}
         value={chartDashboardFilterNewName}
-        onChange={(event) =>
-          setChartDashboardFilterNewName(event.target.value)
-        }
+        onChange={(event) => setChartDashboardFilterNewName(event.target.value)}
       />
       <Button
         type="submit"
@@ -82,9 +83,7 @@ export const ChartDashboardFilterCreateForm = ({
       >
         {t`Create`}
       </Button>
-      <ChartDashboardFilterCreateFormFocusEffect
-        nameInputRef={nameInputRef}
-      />
+      <ChartDashboardFilterCreateFormFocusEffect nameInputRef={nameInputRef} />
     </StyledForm>
   );
 };

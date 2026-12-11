@@ -5,13 +5,15 @@ const makeFilter = ({
   id,
   position,
   widgetId,
+  type = PageLayoutFilterType.DATE,
 }: {
   id: string;
   position: number;
   widgetId: string;
+  type?: PageLayoutFilterType;
 }) => ({
   id,
-  type: PageLayoutFilterType.DATE,
+  type,
   position,
   bindings: [
     {
@@ -23,11 +25,17 @@ const makeFilter = ({
 });
 
 describe('getDashboardFiltersBoundToWidgets', () => {
-  it('keeps the date filters bound to the given widgets, by position', () => {
+  it('keeps the filters bound to the given widgets, by position', () => {
     const filters = [
       makeFilter({ id: 'quarter', position: 1, widgetId: 'pipeline-chart' }),
       makeFilter({ id: 'team-period', position: 0, widgetId: 'team-chart' }),
       makeFilter({ id: 'period', position: 0, widgetId: 'revenue-chart' }),
+      makeFilter({
+        id: 'stage',
+        position: 2,
+        widgetId: 'pipeline-chart',
+        type: PageLayoutFilterType.SELECT,
+      }),
     ];
 
     expect(
@@ -35,6 +43,6 @@ describe('getDashboardFiltersBoundToWidgets', () => {
         filters,
         widgets: [{ id: 'pipeline-chart' }, { id: 'revenue-chart' }],
       }).map(({ id }) => id),
-    ).toEqual(['period', 'quarter']);
+    ).toEqual(['period', 'quarter', 'stage']);
   });
 });

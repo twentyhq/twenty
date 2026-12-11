@@ -22,7 +22,7 @@ export const ChartDashboardFilterRules = ({
     pageLayoutEditingWidgetIdComponentState,
     pageLayoutId,
   );
-  const dateFilters = useAtomComponentSelectorValue(
+  const filters = useAtomComponentSelectorValue(
     dashboardDraftFiltersComponentSelector,
     pageLayoutId,
   );
@@ -32,7 +32,7 @@ export const ChartDashboardFilterRules = ({
   }
 
   const rules = getChartDashboardFilterRules({
-    dateFilters,
+    filters,
     widgetId: pageLayoutEditingWidgetId,
     fieldMetadataItems: objectMetadataItem.fields,
   });

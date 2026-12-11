@@ -1,6 +1,7 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
+import { getDashboardFilterTypeForFieldType } from '@/page-layout/dashboard-filters/utils/getDashboardFilterTypeForFieldType';
+import { isDefined } from 'twenty-shared/utils';
 
 export const isRecordFilterConnectableToDashboardFilter = ({
   recordFilter,
@@ -21,7 +22,7 @@ export const isRecordFilterConnectableToDashboardFilter = ({
   }
 
   return (
-    isFieldMetadataDateKind(fieldMetadataItem.type) &&
+    isDefined(getDashboardFilterTypeForFieldType(fieldMetadataItem.type)) &&
     !isDefined(recordFilter.relationTargetFieldMetadataId) &&
     !isDefined(recordFilter.subFieldName)
   );

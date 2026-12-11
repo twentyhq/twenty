@@ -32,7 +32,7 @@ export const ChartDashboardFilterPickerRow = ({
     <StyledRow hasLabelAboveControl={hasLabelAboveControl}>
       <StyledControl>{children}</StyledControl>
       <ChartDashboardFilterPicker
-        dropdownId={`chart-dashboard-date-filter-${recordFilterId}`}
+        dropdownId={`chart-dashboard-filter-${recordFilterId}`}
         fieldMetadataId={fieldMetadataId}
         isAttachedToInput={false}
         recordFilterId={recordFilterId}

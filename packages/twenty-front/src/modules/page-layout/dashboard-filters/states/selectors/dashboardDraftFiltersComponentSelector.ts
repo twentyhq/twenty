@@ -1,10 +1,7 @@
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { createAtomComponentSelector } from '@/ui/utilities/state/jotai/utils/createAtomComponentSelector';
-import {
-  type PageLayoutFilter,
-  PageLayoutFilterType,
-} from '~/generated-metadata/graphql';
+import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const dashboardDraftFiltersComponentSelector =
@@ -14,8 +11,6 @@ export const dashboardDraftFiltersComponentSelector =
     get:
       (componentStateKey) =>
       ({ get }) =>
-        (
-          get(pageLayoutDraftComponentState, componentStateKey).filters ?? []
-        ).filter(({ type }) => type === PageLayoutFilterType.DATE),
+        get(pageLayoutDraftComponentState, componentStateKey).filters ?? [],
     areEqual: isDeeplyEqual,
   });

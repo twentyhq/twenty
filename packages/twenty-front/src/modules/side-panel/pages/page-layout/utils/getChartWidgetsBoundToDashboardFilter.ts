@@ -5,10 +5,10 @@ import { isWidgetConfigurationOfTypeGraph } from '@/side-panel/pages/page-layout
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const getChartWidgetsBoundToDashboardFilter = ({
-  dateFilter,
+  filter,
   tabs,
 }: {
-  dateFilter: Pick<PageLayoutFilter, 'bindings'>;
+  filter: Pick<PageLayoutFilter, 'bindings'>;
   tabs: (Pick<PageLayoutTab, 'id' | 'isActive'> & {
     widgets: Pick<
       PageLayoutWidget,
@@ -17,7 +17,7 @@ export const getChartWidgetsBoundToDashboardFilter = ({
   })[];
 }) => {
   const boundWidgetIds = new Set(
-    dateFilter.bindings.map(({ pageLayoutWidgetId }) => pageLayoutWidgetId),
+    filter.bindings.map(({ pageLayoutWidgetId }) => pageLayoutWidgetId),
   );
 
   return tabs

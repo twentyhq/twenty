@@ -2,6 +2,7 @@ import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-
 import { useNavigatePageLayoutSidePanel } from '@/side-panel/pages/page-layout/hooks/useNavigatePageLayoutSidePanel';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { SidePanelPages } from 'twenty-shared/types';
+import { type IconComponent } from 'twenty-ui/icon';
 
 export const useOpenDashboardFilterSettings = () => {
   const setDashboardFilterEditingId = useSetAtomComponentState(
@@ -12,14 +13,17 @@ export const useOpenDashboardFilterSettings = () => {
   const openDashboardFilterSettings = ({
     filterId,
     label,
+    Icon,
   }: {
     filterId: string;
     label: string;
+    Icon: IconComponent;
   }) => {
     setDashboardFilterEditingId(filterId);
     navigatePageLayoutSidePanel({
       sidePanelPage: SidePanelPages.DashboardFilterSettings,
       pageTitle: label,
+      pageIcon: Icon,
       resetNavigationStack: true,
     });
   };

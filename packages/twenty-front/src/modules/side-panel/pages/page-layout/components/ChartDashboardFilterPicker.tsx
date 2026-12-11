@@ -1,5 +1,7 @@
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
+import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
+import { getDashboardFilterTypeForFieldType } from '@/page-layout/dashboard-filters/utils/getDashboardFilterTypeForFieldType';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { ChartDashboardFilterCreateForm } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm';
 import { ChartDashboardFilterPickerTrigger } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger';
@@ -16,9 +18,9 @@ import { useLingui } from '@lingui/react/macro';
 import { useContext, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconCalendarEvent, IconFilter } from 'twenty-ui/icon';
+import { IconFilter } from 'twenty-ui/icon';
 
-const CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET = 4;
+const CHART_DASHBOARD_FILTER_PICKER_SIDE_OFFSET = 4;
 
 type ChartDashboardFilterPickerProps = {
   dropdownId: string;
@@ -38,7 +40,7 @@ export const ChartDashboardFilterPicker = ({
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const { objectMetadataItem } = useContext(AdvancedFilterContext);
-  const dateFilters = useAtomComponentSelectorValue(
+  const filters = useAtomComponentSelectorValue(
     dashboardDraftFiltersComponentSelector,
     pageLayoutId,
   );
@@ -51,21 +53,26 @@ export const ChartDashboardFilterPicker = ({
     dropdownId,
     pageLayoutId,
   );
-  const { connectChartDashboardFilter } =
-    useConnectChartDashboardFilter();
+  const { connectChartDashboardFilter } = useConnectChartDashboardFilter();
   const [search, setSearch] = useState('');
 
   const fieldMetadataItem = objectMetadataItem.fields.find(
     ({ id }) => id === fieldMetadataId,
   );
 
-  if (!isDefined(fieldMetadataItem)) {
+  const filterType = isDefined(fieldMetadataItem)
+    ? getDashboardFilterTypeForFieldType(fieldMetadataItem.type)
+    : undefined;
+
+  if (!isDefined(fieldMetadataItem) || !isDefined(filterType)) {
     return null;
   }
 
   const fieldLabel = fieldMetadataItem.label;
-  const visibleDateFilters = dateFilters.filter(
-    ({ id, label, bindings }) =>
+  const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filterType];
+  const visibleFilters = filters.filter(
+    ({ id, type, label, bindings }) =>
+      type === filterType &&
       (id === selectedFilterId ||
         !bindings.some(
           ({ pageLayoutWidgetId }) =>
@@ -94,7 +101,7 @@ export const ChartDashboardFilterPicker = ({
       />
       <DropdownContent
         align="end"
-        sideOffset={CHART_DASHBOARD_DATE_FILTER_PICKER_SIDE_OFFSET}
+        sideOffset={CHART_DASHBOARD_FILTER_PICKER_SIDE_OFFSET}
         width={GenericDropdownContentWidth.ExtraLarge}
       >
         <Dropdown.Page id="root">
@@ -111,7 +118,7 @@ export const ChartDashboardFilterPicker = ({
           />
           <Dropdown.Separator />
           <Dropdown.Section scrollable>
-            {visibleDateFilters.map(({ id, label }) => (
+            {visibleFilters.map(({ id, label }) => (
               <Dropdown.OptionItem
                 key={id}
                 selected={id === selectedFilterId}
@@ -120,12 +127,13 @@ export const ChartDashboardFilterPicker = ({
                     dropdownId,
                     filterId: id,
                     label,
+                    type: filterType,
                     fieldMetadataId,
                     selectedFilterId,
                     recordFilterId,
                   })
                 }
-                startIcon={<IconCalendarEvent />}
+                startIcon={<FilterTypeIcon />}
               >
                 {label}
               </Dropdown.OptionItem>
@@ -149,6 +157,7 @@ export const ChartDashboardFilterPicker = ({
           <ChartDashboardFilterCreateForm
             dropdownId={dropdownId}
             fieldMetadataId={fieldMetadataId}
+            filterType={filterType}
             selectedFilterId={selectedFilterId}
             recordFilterId={recordFilterId}
           />

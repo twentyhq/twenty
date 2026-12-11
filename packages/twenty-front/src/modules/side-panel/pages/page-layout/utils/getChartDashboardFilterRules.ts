@@ -3,15 +3,15 @@ import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const getChartDashboardFilterRules = ({
-  dateFilters,
+  filters,
   widgetId,
   fieldMetadataItems,
 }: {
-  dateFilters: Pick<PageLayoutFilter, 'id' | 'bindings'>[];
+  filters: Pick<PageLayoutFilter, 'id' | 'bindings'>[];
   widgetId: string;
   fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive'>[];
 }) =>
-  dateFilters.flatMap(({ id, bindings }) => {
+  filters.flatMap(({ id, bindings }) => {
     const binding = bindings.find(
       ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widgetId,
     );

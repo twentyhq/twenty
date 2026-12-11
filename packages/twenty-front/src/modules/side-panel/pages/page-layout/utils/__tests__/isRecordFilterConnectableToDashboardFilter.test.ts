@@ -6,11 +6,13 @@ const fieldMetadataItems = [
   { id: 'created-at', type: FieldMetadataType.DATE_TIME, isActive: true },
   { id: 'archived-at', type: FieldMetadataType.DATE_TIME, isActive: false },
   { id: 'stage', type: FieldMetadataType.SELECT, isActive: true },
+  { id: 'tags', type: FieldMetadataType.MULTI_SELECT, isActive: true },
+  { id: 'name', type: FieldMetadataType.TEXT, isActive: true },
   { id: 'company', type: FieldMetadataType.RELATION, isActive: true },
 ];
 
 describe('isRecordFilterConnectableToDashboardFilter', () => {
-  it('should accept a filter on an active date or date and time field', () => {
+  it('should accept a filter on an active date, select or multi-select field', () => {
     expect(
       isRecordFilterConnectableToDashboardFilter({
         recordFilter: { fieldMetadataId: 'close-date' },
@@ -23,12 +25,24 @@ describe('isRecordFilterConnectableToDashboardFilter', () => {
         fieldMetadataItems,
       }),
     ).toBe(true);
-  });
-
-  it('should reject a filter on a field that is not a date, is deactivated or is unknown', () => {
     expect(
       isRecordFilterConnectableToDashboardFilter({
         recordFilter: { fieldMetadataId: 'stage' },
+        fieldMetadataItems,
+      }),
+    ).toBe(true);
+    expect(
+      isRecordFilterConnectableToDashboardFilter({
+        recordFilter: { fieldMetadataId: 'tags' },
+        fieldMetadataItems,
+      }),
+    ).toBe(true);
+  });
+
+  it('should reject a filter on a field of another type, deactivated or unknown', () => {
+    expect(
+      isRecordFilterConnectableToDashboardFilter({
+        recordFilter: { fieldMetadataId: 'name' },
         fieldMetadataItems,
       }),
     ).toBe(false);

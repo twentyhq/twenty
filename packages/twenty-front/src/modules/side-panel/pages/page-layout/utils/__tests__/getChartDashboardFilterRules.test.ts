@@ -23,7 +23,7 @@ const fieldMetadataItems = [
 
 describe('getChartDashboardFilterRules', () => {
   it('lists the date filters bound to the widget with the field each one filters', () => {
-    const dateFilters = [
+    const filters = [
       makeDateFilter({
         id: 'quarter',
         bindings: [
@@ -39,7 +39,7 @@ describe('getChartDashboardFilterRules', () => {
 
     expect(
       getChartDashboardFilterRules({
-        dateFilters,
+        filters,
         widgetId: 'pipeline-chart',
         fieldMetadataItems,
       }),
@@ -47,7 +47,7 @@ describe('getChartDashboardFilterRules', () => {
   });
 
   it('leaves out filters bound to a missing or deactivated field', () => {
-    const dateFilters = [
+    const filters = [
       makeDateFilter({
         id: 'archived',
         bindings: [
@@ -64,7 +64,7 @@ describe('getChartDashboardFilterRules', () => {
 
     expect(
       getChartDashboardFilterRules({
-        dateFilters,
+        filters,
         widgetId: 'pipeline-chart',
         fieldMetadataItems,
       }),

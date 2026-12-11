@@ -6,9 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 export const ChartDashboardFilterVariablePicker: VariablePickerComponent =
   () => {
-    const pickerContext = useContext(
-      ChartDashboardFilterVariablePickerContext,
-    );
+    const pickerContext = useContext(ChartDashboardFilterVariablePickerContext);
 
     if (!isDefined(pickerContext)) {
       return null;
@@ -18,7 +16,7 @@ export const ChartDashboardFilterVariablePicker: VariablePickerComponent =
 
     return (
       <ChartDashboardFilterPicker
-        dropdownId={`chart-dashboard-date-filter-${recordFilterId}`}
+        dropdownId={`chart-dashboard-filter-${recordFilterId}`}
         fieldMetadataId={fieldMetadataId}
         recordFilterId={recordFilterId}
         isAttachedToInput

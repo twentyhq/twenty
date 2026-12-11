@@ -36,27 +36,24 @@ export const DashboardFiltersBar = ({
   const filters = useDashboardFilters();
   const activeTab = usePageLayoutTabWithVisibleWidgetsOrThrow(activeTabId);
 
-  const dateFilters = getDashboardFiltersBoundToWidgets({
+  const boundFilters = getDashboardFiltersBoundToWidgets({
     filters,
     widgets: activeTab.widgets,
   });
 
-  if (!isNonEmptyArray(dateFilters)) {
+  if (!isNonEmptyArray(boundFilters)) {
     return null;
   }
 
   return (
     <StyledBar aria-label={t`Dashboard filters`} role="group">
       <StyledChips>
-        {dateFilters.map((dateFilter) => (
-          <DashboardFilterChip
-            key={dateFilter.id}
-            dateFilter={dateFilter}
-          />
+        {boundFilters.map((filter) => (
+          <DashboardFilterChip key={filter.id} filter={filter} />
         ))}
       </StyledChips>
       <DashboardFiltersResetButton
-        filterIds={dateFilters.map(({ id }) => id)}
+        filterIds={boundFilters.map(({ id }) => id)}
       />
     </StyledBar>
   );

@@ -27,6 +27,8 @@ import {
 import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const PAGE_LAYOUT_ID = 'dashboard-date-filters-bar-story';
 const OVERVIEW_TAB_ID = 'overview';
@@ -63,6 +65,34 @@ const makeDateFilter = ({
     },
   ],
 });
+
+const stageFieldMetadataItem = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: getMockObjectMetadataItemOrThrow('opportunity'),
+  fieldName: 'stage',
+});
+
+const stageFilter: NonNullable<PageLayout['filters']>[number] = {
+  __typename: 'PageLayoutFilter',
+  id: 'stage',
+  type: PageLayoutFilterType.SELECT,
+  label: 'Stage',
+  icon: null,
+  position: 1,
+  fieldMetadataId: stageFieldMetadataItem.id,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.IS,
+    value: '["MEETING"]',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `stage-${PIPELINE_CHART_ID}`,
+      pageLayoutWidgetId: PIPELINE_CHART_ID,
+      fieldMetadataId: stageFieldMetadataItem.id,
+    },
+  ],
+};
 
 const pageLayout: PageLayout = {
   ...makeDraft([
@@ -198,6 +228,65 @@ export const ShowsFiltersOfTheActiveTab: Story = {
   },
 };
 
+export const ViewerPicksSelectOptionsThenResets: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [stageFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(': Meeting');
+    await userEvent.click(await canvas.findByText('Stage'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Proposal' }),
+    );
+
+    await canvas.findByText(': Meeting, Proposal');
+
+    await userEvent.click(await body.findByText('Is'));
+    await userEvent.click(await body.findByRole('option', { name: 'Is not' }));
+
+    await canvas.findByText(': Not Meeting, Proposal');
+    await userEvent.click(await body.findByRole('button', { name: 'Close' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Meeting');
+  },
+};
+
+export const ViewerSelectOptionsKeepTheFieldOrder: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [stageFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await canvas.findByText('Stage'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Proposal' }),
+    );
+    await userEvent.click(await body.findByRole('option', { name: 'Meeting' }));
+    await userEvent.click(await body.findByRole('option', { name: 'Meeting' }));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'No value' }),
+    );
+
+    await canvas.findByText(': No value, Meeting, Proposal');
+  },
+};
+
 export const ViewerPicksAnotherOperandThenResets: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -211,7 +300,7 @@ export const ViewerPicksAnotherOperandThenResets: Story = {
 
     await canvas.findByText(': Today');
     expect(jotaiStore.get(sidePanelNavigationStackState.atom)).toEqual([]);
-    await userEvent.click(await body.findByRole('button', { name: 'Go back' }));
+    await userEvent.click(await body.findByRole('button', { name: 'Close' }));
 
     await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
 

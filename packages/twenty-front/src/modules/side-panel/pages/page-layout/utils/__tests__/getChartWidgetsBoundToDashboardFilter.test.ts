@@ -24,7 +24,7 @@ const makeChartWidget = ({
   isActive,
 });
 
-const dateFilter = {
+const filter = {
   bindings: [
     'revenue',
     'pipeline',
@@ -42,7 +42,7 @@ describe('getChartWidgetsBoundToDashboardFilter', () => {
   it('lists the active bound charts of active tabs with their tab and graph type', () => {
     expect(
       getChartWidgetsBoundToDashboardFilter({
-        dateFilter,
+        filter,
         tabs: [
           makeTab('overview', [
             makeChartWidget({ id: 'revenue' }),

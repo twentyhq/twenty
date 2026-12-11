@@ -8,12 +8,12 @@ import { IconTrash } from 'twenty-ui/icon';
 
 type DashboardFilterSettingsFooterProps = {
   pageLayoutId: string;
-  dateFilterId: string;
+  filterId: string;
 };
 
 export const DashboardFilterSettingsFooter = ({
   pageLayoutId,
-  dateFilterId,
+  filterId,
 }: DashboardFilterSettingsFooterProps) => {
   const dropdownId = useId();
   const { t } = useLingui();
@@ -21,7 +21,7 @@ export const DashboardFilterSettingsFooter = ({
     useDeleteDraftDashboardFilter(pageLayoutId);
 
   const handleDeleteDashboardFilter = () => {
-    deleteDraftDashboardFilter(dateFilterId);
+    deleteDraftDashboardFilter(filterId);
   };
 
   return (

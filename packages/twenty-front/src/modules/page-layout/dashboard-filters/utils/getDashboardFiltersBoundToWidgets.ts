@@ -1,11 +1,8 @@
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
-import {
-  type PageLayoutFilter,
-  PageLayoutFilterType,
-} from '~/generated-metadata/graphql';
+import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const getDashboardFiltersBoundToWidgets = <
-  TFilter extends Pick<PageLayoutFilter, 'type' | 'position' | 'bindings'>,
+  TFilter extends Pick<PageLayoutFilter, 'position' | 'bindings'>,
 >({
   filters,
   widgets,
@@ -16,12 +13,10 @@ export const getDashboardFiltersBoundToWidgets = <
   const widgetIds = new Set(widgets.map(({ id }) => id));
 
   return filters
-    .filter(
-      ({ type, bindings }) =>
-        type === PageLayoutFilterType.DATE &&
-        bindings.some(({ pageLayoutWidgetId }) =>
-          widgetIds.has(pageLayoutWidgetId),
-        ),
+    .filter(({ bindings }) =>
+      bindings.some(({ pageLayoutWidgetId }) =>
+        widgetIds.has(pageLayoutWidgetId),
+      ),
     )
     .toSorted((first, second) => first.position - second.position);
 };

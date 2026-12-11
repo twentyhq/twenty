@@ -6,10 +6,14 @@ import { ChartDashboardFilterPickerRow } from '@/side-panel/pages/page-layout/co
 import { ChartDashboardFilterValueInput } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterValueInput';
 import { RecordFilterOperand } from 'twenty-shared/types';
 
-const SINGLE_VALUE_DATE_OPERANDS = [
+// Operands whose value input can hold the dashboard filter picker itself.
+const VALUE_INPUT_PICKER_OPERANDS = [
   RecordFilterOperand.IS,
+  RecordFilterOperand.IS_NOT,
   RecordFilterOperand.IS_BEFORE,
   RecordFilterOperand.IS_AFTER,
+  RecordFilterOperand.CONTAINS,
+  RecordFilterOperand.DOES_NOT_CONTAIN,
 ];
 
 type ChartDashboardFilterControlsProps = Pick<
@@ -24,7 +28,7 @@ export const ChartDashboardFilterControls = ({
   fieldMetadataId,
   operand,
 }: ChartDashboardFilterControlsProps) => {
-  if (SINGLE_VALUE_DATE_OPERANDS.includes(operand)) {
+  if (VALUE_INPUT_PICKER_OPERANDS.includes(operand)) {
     return (
       <>
         <AdvancedFilterSidePanelRecordFilterOperandSelect
