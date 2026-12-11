@@ -3,17 +3,21 @@ import { useIsOnAuthOrOnboardingPage } from '@/auth/hooks/useIsOnAuthOrOnboardin
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { isCurrentUserLoadedState } from '@/auth/states/isCurrentUserLoadedState';
+import { MINIMAL_METADATA_MAX_RETRY_ATTEMPTS } from '@/metadata-store/constants/MinimalMetadataMaxRetryAttempts';
 import { MINIMAL_METADATA_RETRY_DELAY_IN_MS } from '@/metadata-store/constants/MinimalMetadataRetryDelayInMs';
 import { useInvalidateMetadataStore } from '@/metadata-store/hooks/useInvalidateMetadataStore';
 import { useLoadMinimalMetadata } from '@/metadata-store/hooks/useLoadMinimalMetadata';
 import { useLoadStaleMetadataEntities } from '@/metadata-store/hooks/useLoadStaleMetadataEntities';
+import { isMinimalMetadataLoadedSelector } from '@/metadata-store/states/isMinimalMetadataLoadedSelector';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { minimalMetadataLoadedVersionState } from '@/metadata-store/states/minimalMetadataLoadedVersionState';
 import { metadataLoadedVersionState } from '@/metadata-store/states/metadataLoadedVersionState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { useReplaceStaleViewsWithMinimalViews } from '@/views/hooks/useReplaceStaleViewsWithMinimalViews';
+import { captureMessage } from '@sentry/react';
 import { useEffect, useState } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { isWorkspaceProvisioned } from 'twenty-shared/workspace';
 
@@ -33,7 +37,11 @@ export const MinimalMetadataLoadEffect = () => {
   const { replaceStaleViewsWithMinimalViews } =
     useReplaceStaleViewsWithMinimalViews();
   const { invalidateMetadataStore } = useInvalidateMetadataStore();
+  const isMinimalMetadataLoaded = useAtomStateValue(
+    isMinimalMetadataLoadedSelector,
+  );
   const isMinimalMetadataReady = useAtomStateValue(isMinimalMetadataReadyState);
+  const [retryAttemptCount, setRetryAttemptCount] = useState(0);
 
   const isOnAuthOrOnboardingPage = useIsOnAuthOrOnboardingPage();
 
@@ -90,27 +98,39 @@ export const MinimalMetadataLoadEffect = () => {
   ]);
 
   const shouldRetryMinimalMetadataLoad =
-    shouldLoadRealMetadata && isDefined(currentUser) && !isMinimalMetadataReady;
+    shouldLoadRealMetadata &&
+    isDefined(currentUser) &&
+    isMinimalMetadataLoaded &&
+    !isMinimalMetadataReady;
 
   useEffect(() => {
     if (!shouldRetryMinimalMetadataLoad) {
       return;
     }
 
+    if (retryAttemptCount === MINIMAL_METADATA_MAX_RETRY_ATTEMPTS) {
+      captureMessage(
+        doNotTranslate('Metadata store still pending after the last retry'),
+      );
+      return;
+    }
+
     const retryTimeout = setTimeout(
-      () =>
+      () => {
+        setRetryAttemptCount(retryAttemptCount + 1);
         invalidateMetadataStore([
           'objectMetadataItems',
           'fieldMetadataItems',
           'views',
-        ]),
-      MINIMAL_METADATA_RETRY_DELAY_IN_MS,
+        ]);
+      },
+      MINIMAL_METADATA_RETRY_DELAY_IN_MS * 2 ** retryAttemptCount,
     );
 
     return () => clearTimeout(retryTimeout);
   }, [
     shouldRetryMinimalMetadataLoad,
-    metadataLoadedVersion,
+    retryAttemptCount,
     invalidateMetadataStore,
   ]);
 
