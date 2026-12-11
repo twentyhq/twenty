@@ -84,19 +84,43 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck', () => ({
     <div role="group" aria-label="Record approvals" />
   ),
 }));
-jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => ({
-  AiChatToolCallApprovalCard: ({
-    proposal,
-  }: {
-    proposal: ProposedToolCall;
-  }) => (
-    <div role="group" aria-label="Tool call approval">
-      {proposal.summary}
-      <textarea aria-label="Email body" />
-      <MockRequestStackSlots />
-    </div>
-  ),
+jest.mock('@/ai-chat/tool-calls/components/AiChatToolFrontComponent', () => ({
+  AiChatToolFrontComponent: () => <div>App card</div>,
 }));
+jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
+  const { AiChatToolCallApprovalFrontComponent } = jest.requireActual(
+    '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponent',
+  );
+
+  return {
+    AiChatToolCallApprovalCard: ({
+      toolCallId,
+      proposal,
+    }: {
+      toolCallId: string;
+      proposal: ProposedToolCall;
+    }) =>
+      proposal.toolName === 'app_tool' ? (
+        <AiChatToolCallApprovalFrontComponent
+          frontComponentId="app-card"
+          toolCall={{
+            toolCallId,
+            toolName: proposal.toolName,
+            status: 'approval-requested',
+            input: proposal.arguments,
+          }}
+          onToolCallApprovalAnswer={() => {}}
+          fallback={null}
+        />
+      ) : (
+        <div role="group" aria-label="Tool call approval">
+          {proposal.summary}
+          <textarea aria-label="Email body" />
+          <MockRequestStackSlots />
+        </div>
+      ),
+  };
+});
 
 const QUESTION: AskQuestionItem = {
   header: 'Plan',
@@ -113,6 +137,19 @@ const EMAIL_APPROVAL = {
     summary: 'Your renewal',
     arguments: {},
     template: 'email',
+  },
+  isPostedByWorkflow: false,
+};
+
+const APP_TOOL_APPROVAL = {
+  toolCallId: 'call-6',
+  kind: 'toolCallApproval',
+  proposal: {
+    toolName: 'app_tool',
+    toolLabel: 'App tool',
+    summary: 'Drawn by an app',
+    arguments: {},
+    template: 'generic',
   },
   isPostedByWorkflow: false,
 };
@@ -301,6 +338,25 @@ describe('AiChatPendingAskGate', () => {
       screen.queryByRole('group', { name: 'Tool call approval' }),
     ).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();
+  });
+
+  it('shows a single request drawn by an app without a pager card', () => {
+    mockPendingToolCalls([APP_TOOL_APPROVAL]);
+
+    renderGate();
+
+    expect(screen.getByText('App card').nextElementSibling).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Requests' })).toBeNull();
+  });
+
+  it('shows the pager under a request drawn by an app when there are several', () => {
+    mockPendingToolCalls([APP_TOOL_APPROVAL, EMAIL_APPROVAL]);
+
+    renderGate();
+
+    expect(screen.getByText('App card')).toBeVisible();
+    expect(screen.getByRole('group', { name: 'Requests' })).toBeVisible();
+    expect(screen.getByText('1/2')).toBeInTheDocument();
   });
 
   it('says nothing runs until every request of a batch is answered', async () => {

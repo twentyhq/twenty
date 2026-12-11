@@ -1,7 +1,7 @@
-import { createContext, type ReactNode } from 'react';
+import { createContext, type ReactElement } from 'react';
 
 type AiChatToolCallRequestStackContextValue = {
-  pager: ReactNode;
+  pager: ReactElement | null;
 };
 
 export const AiChatToolCallRequestStackContext =
