@@ -24,12 +24,10 @@ export const toTeamsMeetingOccurrence = (
     return undefined;
   }
 
-  const calendarReference = isNonEmptyString(event.seriesMasterId)
-    ? { eventExternalId: event.seriesMasterId }
-    : {
-        eventExternalId: event.id,
-        ...(isNonEmptyString(event.iCalUId) ? { iCalUId: event.iCalUId } : {}),
-      };
+  const calendarReference = {
+    eventExternalId: event.id,
+    ...(isNonEmptyString(event.iCalUId) ? { iCalUId: event.iCalUId } : {}),
+  };
 
   return { joinWebUrl, startDateTime, endDateTime, calendarReference };
 };

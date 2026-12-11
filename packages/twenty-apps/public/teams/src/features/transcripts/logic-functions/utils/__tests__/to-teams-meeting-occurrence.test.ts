@@ -29,15 +29,17 @@ describe('toTeamsMeetingOccurrence', () => {
     });
   });
 
-  it('should reference an occurrence of a recurring meeting by its series master', () => {
+  it('should reference an occurrence of a recurring meeting by its own event id and iCalUId', () => {
     expect(
       toTeamsMeetingOccurrence({
         ...ORGANIZED_TEAMS_EVENT,
         id: 'occurrence-1',
         iCalUId: 'ical-occurrence-1',
-        seriesMasterId: 'series-master-1',
       })?.calendarReference,
-    ).toEqual({ eventExternalId: 'series-master-1' });
+    ).toEqual({
+      eventExternalId: 'occurrence-1',
+      iCalUId: 'ical-occurrence-1',
+    });
   });
 
   it.each([

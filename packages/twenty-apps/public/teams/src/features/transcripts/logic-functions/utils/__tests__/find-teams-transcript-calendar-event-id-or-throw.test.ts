@@ -22,7 +22,6 @@ const TRANSCRIPT = { createdDateTime: '2026-09-19T10:02:00Z' };
 const buildCalendarEvent = (overrides: Record<string, unknown> = {}) => ({
   id: 'occurrence-3',
   iCalUId: 'ical-occurrence-3',
-  seriesMasterId: 'series-master-1',
   isOrganizer: true,
   isCancelled: false,
   onlineMeetingProvider: 'teamsForBusiness',
@@ -75,14 +74,13 @@ describe('findTeamsTranscriptCalendarEventIdOrThrow', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
-  it('should link an occurrence of a recurring meeting to the series event', async () => {
+  it('should link an occurrence of a recurring meeting to its own calendar event', async () => {
     mockGraph({
       'me/calendarView': {
         value: [
           buildCalendarEvent(),
           buildCalendarEvent({
             id: 'other-meeting',
-            seriesMasterId: null,
             onlineMeeting: { joinUrl: `${JOIN_WEB_URL}-other` },
           }),
         ],
@@ -91,8 +89,8 @@ describe('findTeamsTranscriptCalendarEventIdOrThrow', () => {
     const coreApiClient = buildCoreApiClient({
       associations: [
         {
-          eventExternalId: 'series-master-1',
-          calendarEventId: 'series-calendar-event',
+          eventExternalId: 'occurrence-3',
+          calendarEventId: 'occurrence-calendar-event',
         },
       ],
     });
@@ -104,7 +102,7 @@ describe('findTeamsTranscriptCalendarEventIdOrThrow', () => {
         meeting: { joinWebUrl: JOIN_WEB_URL },
         transcript: TRANSCRIPT,
       }),
-    ).resolves.toBe('series-calendar-event');
+    ).resolves.toBe('occurrence-calendar-event');
     expect(fetchGraphJson).toHaveBeenCalledWith(
       expect.objectContaining({
         url: expect.stringContaining('%24top=1000'),
@@ -114,20 +112,19 @@ describe('findTeamsTranscriptCalendarEventIdOrThrow', () => {
     expect(coreApiClient.query).toHaveBeenCalledWith({
       calendarChannelEventAssociations: expect.objectContaining({
         __args: expect.objectContaining({
-          filter: { eventExternalId: { in: ['series-master-1'] } },
+          filter: { eventExternalId: { in: ['occurrence-3'] } },
         }),
       }),
     });
   });
 
-  it("should fall back on the series master's iCalUId when no association exists", async () => {
+  it("should fall back on the occurrence's iCalUId when no association exists", async () => {
     mockGraph({
       'me/calendarView': { value: [buildCalendarEvent()] },
-      'me/events/series-master-1': { iCalUId: 'ical-series-master-1' },
     });
     const coreApiClient = buildCoreApiClient({
       calendarEvents: [
-        { id: 'attendee-calendar-event', iCalUid: 'ical-series-master-1' },
+        { id: 'attendee-calendar-event', iCalUid: 'ical-occurrence-3' },
       ],
     });
 
@@ -143,7 +140,7 @@ describe('findTeamsTranscriptCalendarEventIdOrThrow', () => {
       calendarEvents: expect.objectContaining({
         __args: expect.objectContaining({
           filter: {
-            iCalUid: { in: ['ical-series-master-1'] },
+            iCalUid: { in: ['ical-occurrence-3'] },
             isCanceled: { eq: false },
           },
         }),
@@ -166,15 +163,15 @@ describe('findTeamsTranscriptCalendarEventIdOrThrow', () => {
         coreApiClient: buildCoreApiClient({
           associations: [
             {
-              eventExternalId: 'series-master-1',
-              calendarEventId: 'series-calendar-event',
+              eventExternalId: 'occurrence-3',
+              calendarEventId: 'occurrence-calendar-event',
             },
           ],
         }),
         meeting: { joinWebUrl: JOIN_WEB_URL },
         transcript: TRANSCRIPT,
       }),
-    ).resolves.toBe('series-calendar-event');
+    ).resolves.toBe('occurrence-calendar-event');
   });
 
   it.each([403, 404, 500])(
@@ -201,10 +198,10 @@ describe('findTeamsTranscriptCalendarEventIdOrThrow', () => {
     },
   );
 
-  it('should leave the transcript unlinked when the series master cannot be read', async () => {
+  it("should leave the transcript unlinked when the meeting's iCalUId cannot be read", async () => {
     mockGraph({
-      'me/calendarView': { value: [buildCalendarEvent()] },
-      'me/events/series-master-1': new GraphRequestError({
+      'me/calendarView': { value: [buildCalendarEvent({ iCalUId: null })] },
+      'me/events/occurrence-3': new GraphRequestError({
         message: 'Microsoft Graph request failed (500)',
         status: 500,
         innerErrorCode: undefined,
