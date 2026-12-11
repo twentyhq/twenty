@@ -26,6 +26,7 @@ import {
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowRunInfo } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
+import { resolveAutomaticRunWorkspaceMemberId } from 'src/modules/workflow/workflow-executor/utils/resolve-automatic-run-workspace-member-id.util';
 import { resolveWorkflowRunApplicationOrThrow } from 'src/modules/workflow/workflow-executor/utils/resolve-workflow-run-application-or-throw.util';
 import { WorkflowRunWorkspaceService as WorkflowRunService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 
@@ -144,9 +145,17 @@ export class WorkflowExecutionContextService {
       workflowRun.createdBy.source === FieldActorSource.MANUAL &&
       isDefined(workflowRun.createdBy.workspaceMemberId);
 
-    const authContext = isActingOnBehalfOfUser
-      ? await this.buildMemberAuthContext({
+    const actingWorkspaceMemberId = isActingOnBehalfOfUser
+      ? workflowRun.createdBy.workspaceMemberId
+      : await this.findAutomaticRunWorkspaceMemberId({
           workflowRun,
+          workflow,
+          workspace,
+        });
+
+    const authContext = isDefined(actingWorkspaceMemberId)
+      ? await this.buildMemberAuthContext({
+          workspaceMemberId: actingWorkspaceMemberId,
           workspace,
           application,
         })
@@ -249,18 +258,44 @@ export class WorkflowExecutionContextService {
       : undefined;
   }
 
-  private async buildMemberAuthContext({
+  // Workspace workflows run with a member's permissions, never the broader workspace application role
+  private async findAutomaticRunWorkspaceMemberId({
     workflowRun,
+    workflow,
+    workspace,
+  }: {
+    workflowRun: WorkflowRunWorkspaceEntity;
+    workflow: FlatWorkflow;
+    workspace: FlatWorkspace;
+  }): Promise<string | null> {
+    if (workflow.applicationId !== workspace.workspaceCustomApplicationId) {
+      return null;
+    }
+
+    const { flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspace.id, [
+        'flatWorkspaceMemberMaps',
+      ]);
+
+    return resolveAutomaticRunWorkspaceMemberId({
+      workflowRun,
+      workflow,
+      flatWorkspaceMemberMaps,
+    });
+  }
+
+  private async buildMemberAuthContext({
+    workspaceMemberId,
     workspace,
     application,
   }: {
-    workflowRun: WorkflowRunWorkspaceEntity;
+    workspaceMemberId: string;
     workspace: FlatWorkspace;
     application: FlatApplication;
   }): Promise<WorkspaceAuthContext> {
     const workspaceMember =
       await this.userWorkspaceService.getWorkspaceMemberOrThrow({
-        workspaceMemberId: workflowRun.createdBy.workspaceMemberId!,
+        workspaceMemberId,
         workspaceId: workspace.id,
       });
 
