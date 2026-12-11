@@ -14,6 +14,7 @@ import { getWhatsappAccountPhoneHandle } from 'src/logic-functions/utils/get-wha
 import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
 import { getOrCreateUnipileWorkspaceScopeId } from 'src/unipile/utils/get-or-create-unipile-workspace-scope-id.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
+import { isUnipileAccountClaimedByWorkspace } from 'src/unipile/utils/is-unipile-account-claimed-by-workspace.util';
 import { isUnipileAccountClaimedByAnotherWorkspace } from 'src/unipile/utils/is-unipile-account-claimed-by-another-workspace.util';
 import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-account-workspace-id.util';
 
@@ -21,7 +22,7 @@ const WHATSAPP_CALLBACK_TIMEOUT_SECONDS = 10;
 
 const WHATSAPP_CALLBACK_DEADLINE_MARGIN_MILLISECONDS = 1000;
 
-// Rescanning a number already linked in this workspace's Scope is how a member reconnects it
+// Rescanning a number already connected in this workspace is how a member reconnects it
 const findAlreadyLinkedWhatsappAccount = async ({
   accountId,
   workspaceId,
@@ -29,6 +30,11 @@ const findAlreadyLinkedWhatsappAccount = async ({
   accountId: string;
   workspaceId: string;
 }): Promise<UnipileAccount | undefined> => {
+  // Without a Service key accounts have no Scope, so only this workspace's claim proves ownership
+  if (!(await isUnipileAccountClaimedByWorkspace({ accountId, workspaceId }))) {
+    return undefined;
+  }
+
   const account = await getUnipileAccount(accountId).catch(() => undefined);
 
   if (account?.provider !== 'whatsapp') {
@@ -147,7 +153,7 @@ export default defineLogicFunction({
   universalIdentifier: WHATSAPP_CALLBACK_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-callback',
   description:
-    'Confirms the WhatsApp account Unipile redirected back with once the QR code was scanned. Reuses a number already linked in this workspace to reconnect it, and refuses one connected in another workspace.',
+    'Confirms the WhatsApp account Unipile redirected back with once the QR code was scanned. Reuses a number already connected in this workspace to reconnect it, and refuses one connected in another workspace.',
   timeoutSeconds: WHATSAPP_CALLBACK_TIMEOUT_SECONDS,
   handler: whatsappCallbackHandler,
 });

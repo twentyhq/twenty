@@ -132,7 +132,7 @@ describe('whatsappCallbackHandler', () => {
   });
 
   it('refuses to reconnect an account outside the workspace Unipile Scope', async () => {
-    mocks.kvGet.mockResolvedValue(undefined);
+    mocks.kvGet.mockResolvedValue('workspace-id');
     mocks.getUnipileAccount.mockResolvedValue({
       ...buildAccount('Ada Lovelace'),
       account_scope_id: 'another-scope-id',
@@ -150,6 +150,29 @@ describe('whatsappCallbackHandler', () => {
         context,
       ),
     ).rejects.toThrow('Account already exists: acc_1');
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('refuses to reconnect an account no workspace has claimed', async () => {
+    mocks.kvGet.mockResolvedValue(null);
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      account_scope_id: null,
+    });
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_1',
+          },
+        },
+        context,
+      ),
+    ).rejects.toThrow('Account already exists: acc_1');
+    expect(mocks.getUnipileAccount).not.toHaveBeenCalled();
     expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
