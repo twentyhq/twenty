@@ -177,7 +177,9 @@ export class AlloPersonMatchingService {
         },
       });
 
-      return isNonEmptyArray(updatePeople) ? namesakePersonId : null;
+      if (isNonEmptyArray(updatePeople)) {
+        return namesakePersonId;
+      }
     } catch (error) {
       console.warn(
         `[allo] Could not add the caller's number to person ${namesakePersonId}: ${toErrorMessage(error)}`,
@@ -185,6 +187,28 @@ export class AlloPersonMatchingService {
 
       return null;
     }
+
+    // A concurrent delivery may have just given the namesake this number
+    const { people: namesakes } = await this.coreApiClient.query({
+      people: {
+        __args: { filter: { id: { eq: namesakePersonId } }, first: 1 },
+        edges: {
+          node: {
+            id: true,
+            phones: {
+              primaryPhoneNumber: true,
+              primaryPhoneCallingCode: true,
+              additionalPhones: { number: true, callingCode: true },
+            },
+          },
+        },
+      },
+    });
+    const namesake: PersonPhones | undefined = namesakes?.edges[0]?.node;
+
+    return isDefined(namesake) && hasPhone({ person: namesake, digits })
+      ? namesakePersonId
+      : null;
   }
 
   private async createPersonOrWarn({

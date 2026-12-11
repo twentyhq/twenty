@@ -452,6 +452,47 @@ describe('AlloCallSyncService', () => {
       },
     );
 
+    it('should reuse the namesake a concurrent delivery just gave the number to', async () => {
+      resetFakeTwenty({ people: [NAMESAKE] });
+      twenty.fake.runBeforeNextMutation({
+        mutationName: 'updatePeople',
+        run: () =>
+          twenty.fake.seed({
+            collection: 'people',
+            records: [{ ...NAMESAKE, phones: MARIE.phones }],
+          }),
+      });
+
+      await syncCall();
+
+      expect(getExternalPersonId()).toBe('person-namesake');
+      expect(twenty.fake.list('people')).toHaveLength(1);
+    });
+
+    it('should not link a namesake a concurrent delivery gave another number to', async () => {
+      resetFakeTwenty({ people: [NAMESAKE] });
+      twenty.fake.runBeforeNextMutation({
+        mutationName: 'updatePeople',
+        run: () =>
+          twenty.fake.seed({
+            collection: 'people',
+            records: [
+              {
+                ...NAMESAKE,
+                phones: {
+                  primaryPhoneCallingCode: '+44',
+                  primaryPhoneNumber: '7700900000',
+                },
+              },
+            ],
+          }),
+      });
+
+      await syncCall(INBOUND_CALL);
+
+      expect(getExternalPersonId()).toBeNull();
+    });
+
     it('should not match by name when two people share it', async () => {
       resetFakeTwenty({
         people: [NAMESAKE, { ...NAMESAKE, id: 'person-namesake-2' }],
