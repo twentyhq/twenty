@@ -340,7 +340,7 @@ msgstr "No es pot moure un filtre a una altra disposició de pàgina"
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter's type cannot be changed"
-msgstr ""
+msgstr "El tipus d'un filtre no es pot canviar"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -673,12 +673,12 @@ msgstr "Una variable secreta no pot tenir un valor per defecte."
 #. js-lingui-id: WxWrf2
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter requires an active source field"
-msgstr ""
+msgstr "Un filtre de selecció requereix un camp d'origen actiu"
 
 #. js-lingui-id: fIzvau
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
-msgstr ""
+msgstr "Un camp d'origen de filtre de selecció ha de ser un camp de selecció o de selecció múltiple"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -3583,12 +3583,12 @@ msgstr "Trieu un camp de data o de data i hora."
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
-msgstr ""
+msgstr "Trieu un camp de selecció o de selecció múltiple"
 
 #. js-lingui-id: 3aqje3
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a select or multi-select field."
-msgstr ""
+msgstr "Trieu un camp de selecció o de selecció múltiple."
 
 #. js-lingui-id: ExPuWC
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
@@ -3677,7 +3677,7 @@ msgstr "Trieu la relació utilitzada per aquest tipus d'activitat de la línia d
 #. js-lingui-id: JMiOwv
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
-msgstr ""
+msgstr "Trieu el camp de selecció d'on provenen les opcions del filtre"
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -11172,7 +11172,7 @@ msgstr "L'operand \"{operand}\" no és compatible amb el tipus de camp \"{filter
 #. js-lingui-id: Sq5/Pl
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr ""
+msgstr "L'operand \"{operand}\" no és compatible amb els filtres de disseny de pàgina de selecció. Operands compatibles: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -11526,7 +11526,7 @@ msgstr "No es pot canviar la disposició de pàgina d'un filtre de disposició d
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter type cannot be changed after creation"
-msgstr ""
+msgstr "El tipus de filtre de disseny de pàgina no es pot canviar després de la creació"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts

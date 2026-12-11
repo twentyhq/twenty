@@ -340,7 +340,7 @@ msgstr "Ένα φίλτρο δεν μπορεί να μετακινηθεί σε
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter's type cannot be changed"
-msgstr ""
+msgstr "Ο τύπος ενός φίλτρου δεν μπορεί να αλλάξει"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -673,12 +673,12 @@ msgstr "Μια μυστική μεταβλητή δεν μπορεί να έχε
 #. js-lingui-id: WxWrf2
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter requires an active source field"
-msgstr ""
+msgstr "Ένα φίλτρο επιλογής απαιτεί ένα ενεργό πεδίο προέλευσης"
 
 #. js-lingui-id: fIzvau
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
-msgstr ""
+msgstr "Ένα πεδίο προέλευσης φίλτρου επιλογής πρέπει να είναι πεδίο επιλογής ή πολλαπλής επιλογής"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -3583,12 +3583,12 @@ msgstr "Επιλέξτε ένα πεδίο ημερομηνίας ή ημερο�
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
-msgstr ""
+msgstr "Επιλέξτε ένα πεδίο επιλογής ή πολλαπλής επιλογής"
 
 #. js-lingui-id: 3aqje3
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a select or multi-select field."
-msgstr ""
+msgstr "Επιλέξτε ένα πεδίο επιλογής ή πολλαπλής επιλογής."
 
 #. js-lingui-id: ExPuWC
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
@@ -3677,7 +3677,7 @@ msgstr "Επιλέξτε τη σχέση που χρησιμοποιείται �
 #. js-lingui-id: JMiOwv
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
-msgstr ""
+msgstr "Επιλέξτε το πεδίο επιλογής από το οποίο προέρχονται οι επιλογές του φίλτρου"
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -11172,7 +11172,7 @@ msgstr "Ο τελεστής \"{operand}\" δεν υποστηρίζεται στ
 #. js-lingui-id: Sq5/Pl
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr ""
+msgstr "Ο τελεστής \"{operand}\" δεν υποστηρίζεται στα φίλτρα διάταξης σελίδας επιλογής. Υποστηριζόμενοι τελεστές: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -11526,7 +11526,7 @@ msgstr "Η διάταξη σελίδας του φίλτρου διάταξης 
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter type cannot be changed after creation"
-msgstr ""
+msgstr "Ο τύπος φίλτρου διάταξης σελίδας δεν μπορεί να αλλάξει μετά τη δημιουργία"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts

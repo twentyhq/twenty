@@ -340,7 +340,7 @@ msgstr "Фільтр не можна перемістити до іншого м
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter's type cannot be changed"
-msgstr ""
+msgstr "Тип фільтра не можна змінити"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -673,12 +673,12 @@ msgstr "Секретна змінна не може мати значення з
 #. js-lingui-id: WxWrf2
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter requires an active source field"
-msgstr ""
+msgstr "Фільтр вибору потребує активного вихідного поля"
 
 #. js-lingui-id: fIzvau
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A select filter source field must be a select or multi-select field"
-msgstr ""
+msgstr "Вихідне поле фільтра вибору має бути полем вибору або множинного вибору"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -3583,12 +3583,12 @@ msgstr "Виберіть поле дати або дати й часу."
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
-msgstr ""
+msgstr "Виберіть поле вибору або множинного вибору"
 
 #. js-lingui-id: 3aqje3
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a select or multi-select field."
-msgstr ""
+msgstr "Виберіть поле вибору або множинного вибору."
 
 #. js-lingui-id: ExPuWC
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
@@ -3677,7 +3677,7 @@ msgstr "Виберіть зв'язок, який використовуєтьс�
 #. js-lingui-id: JMiOwv
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
-msgstr ""
+msgstr "Виберіть поле вибору, з якого надходять параметри фільтра"
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -11172,7 +11172,7 @@ msgstr "Операнд \"{operand}\" не підтримується для ти
 #. js-lingui-id: Sq5/Pl
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
-msgstr ""
+msgstr "Операнд \"{operand}\" не підтримується у фільтрах макета сторінки за полем вибору. Підтримувані операнди: IS, IS_NOT."
 
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -11526,7 +11526,7 @@ msgstr "Макет сторінки фільтра макета сторінки
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter type cannot be changed after creation"
-msgstr ""
+msgstr "Тип фільтра макета сторінки не можна змінити після створення"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
