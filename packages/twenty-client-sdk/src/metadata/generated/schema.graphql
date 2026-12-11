@@ -2657,11 +2657,9 @@ enum FeatureFlagKey {
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
-  IS_FORMULA_FIELD_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
-  IS_LOOKUP_COLUMNS_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
   IS_METADATA_SHARING_ENABLED
@@ -2670,7 +2668,6 @@ enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_SETTINGS_FORM_AI_ENABLED
-  IS_SETTINGS_SEARCH_ENABLED
   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
 }
 
@@ -4398,6 +4395,7 @@ type PageLayout {
 type PageLayoutFilter {
   bindings: [PageLayoutFilterBinding!]!
   defaultValue: PageLayoutFilterDefaultValue
+  fieldMetadataId: UUID
   icon: String
   id: UUID!
   label: String!
@@ -4423,6 +4421,7 @@ input PageLayoutFilterDefaultValueInput {
 
 enum PageLayoutFilterType {
   DATE
+  SELECT
 }
 
 type PageLayoutTab {
@@ -6035,6 +6034,7 @@ input UpdatePageLayoutFilterBindingInput {
 input UpdatePageLayoutFilterInput {
   bindings: [UpdatePageLayoutFilterBindingInput!]
   defaultValue: PageLayoutFilterDefaultValueInput
+  fieldMetadataId: UUID
   icon: String
   id: UUID!
   label: String!
@@ -7258,6 +7258,7 @@ enum WorkspaceActivationStatus {
   INACTIVE
   ONGOING_CREATION
   PENDING_CREATION
+  PRE_CREATED
   SUSPENDED
 }
 

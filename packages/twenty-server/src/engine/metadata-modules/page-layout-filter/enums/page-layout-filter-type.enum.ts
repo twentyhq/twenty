@@ -4,6 +4,7 @@ import { type PageLayoutFilterType as StoredPageLayoutFilterType } from 'src/eng
 
 export const PageLayoutFilterType = {
   DATE: 'DATE',
+  SELECT: 'SELECT',
 } as const satisfies Record<
   StoredPageLayoutFilterType,
   StoredPageLayoutFilterType

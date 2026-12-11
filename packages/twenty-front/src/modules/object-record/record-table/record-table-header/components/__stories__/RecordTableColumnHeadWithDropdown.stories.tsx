@@ -1,4 +1,3 @@
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { RecordFieldColumnsProvider } from '@/object-record/record-column-scope/components/RecordFieldColumnsProvider';
 import { currentRecordFieldsComponentState } from '@/object-record/record-field/states/currentRecordFieldsComponentState';
 import { RecordTableWithWrappers } from '@/object-record/record-table/components/RecordTableWithWrappers';
@@ -11,7 +10,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { act } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
-import { AggregateOperations, FeatureFlagKey } from 'twenty-shared/types';
+import { AggregateOperations } from 'twenty-shared/types';
 import { Button } from 'twenty-ui/primitives/input';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
@@ -26,7 +25,6 @@ import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
 import { mockedWorkspaceMemberRecords } from '~/testing/mock-data/generated/data/workspaceMembers/mock-workspaceMembers-data';
 import { mockedViews } from '~/testing/mock-data/generated/metadata/views/mock-views-data';
-import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { sortByProperty } from '~/utils/array/sortByProperty';
@@ -223,17 +221,6 @@ const getMenuRows = (menu: HTMLElement) =>
 export const SummaryColumnMenu: Story = {
   decorators: [PermissionFlagsDecorator],
   parameters: { permissionFlags: [PermissionFlagType.VIEWS] },
-  beforeEach: () => {
-    const previousWorkspace = jotaiStore.get(currentWorkspaceState.atom);
-    jotaiStore.set(currentWorkspaceState.atom, {
-      ...mockCurrentWorkspace,
-      featureFlags: [
-        { key: FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED, value: true },
-      ],
-    });
-
-    return () => jotaiStore.set(currentWorkspaceState.atom, previousWorkspace);
-  },
   render: () => (
     <RecordFieldColumnsProvider>
       <CompanyTable />

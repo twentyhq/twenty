@@ -57,6 +57,7 @@ import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/
 import { CustomDomainManagerService } from 'src/engine/core-modules/domain/custom-domain-manager/services/custom-domain-manager.service';
 import { SubdomainManagerService } from 'src/engine/core-modules/domain/subdomain-manager/services/subdomain-manager.service';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
+import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
 import {
   EmailingDomainWorkspaceCleanupJob,
@@ -205,6 +206,7 @@ export class WorkspaceService {
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly dnsManagerService: DnsManagerService,
+    private readonly unsubscribeHostnameService: UnsubscribeHostnameService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly preInstalledAppsService: PreInstalledAppsService,
@@ -977,6 +979,15 @@ export class WorkspaceService {
   private async hardDeleteWorkspace(
     workspace: WorkspaceEntity,
   ): Promise<WorkspaceEntity> {
+    const emailingDomains = await this.coreDataSource
+      .getRepository(EmailingDomainEntity)
+      .find({ where: { workspaceId: workspace.id } });
+
+    // Runs first: the domain rows still stop other workspaces adopting these hostnames.
+    await this.unsubscribeHostnameService.deprovisionAllOrThrow(
+      emailingDomains,
+    );
+
     const userWorkspaces = await this.userWorkspaceRepository.find({
       where: {
         workspaceId: workspace.id,
@@ -1022,10 +1033,6 @@ export class WorkspaceService {
         isWorkspaceJob: true,
       },
     );
-
-    const emailingDomains = await this.coreDataSource
-      .getRepository(EmailingDomainEntity)
-      .find({ where: { workspaceId: workspace.id } });
 
     await this.deleteCascadeMessageQueueService.add<EmailingDomainWorkspaceCleanupJobData>(
       EmailingDomainWorkspaceCleanupJob.name,

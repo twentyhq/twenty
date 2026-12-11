@@ -20,8 +20,9 @@ import { RecordTitleCellFieldDisplay } from '@/object-record/record-title-cell/c
 import { RecordTitleCellFieldInput } from '@/object-record/record-title-cell/components/RecordTitleCellFieldInput';
 import { useRecordTitleCell } from '@/object-record/record-title-cell/hooks/useRecordTitleCell';
 import { RecordTitleCellComponentInstanceContext } from '@/object-record/record-title-cell/states/contexts/RecordTitleCellComponentInstanceContext';
-import { type RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
-import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
+import { RecordTitleCellOpenNewRecordEffect } from '@/object-record/record-title-cell/components/RecordTitleCellOpenNewRecordEffect';
+import { useRecordTitleCellInstanceId } from '@/object-record/record-title-cell/hooks/useRecordTitleCellInstanceId';
+import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 
 type RecordTitleCellProps = {
   loading?: boolean;
@@ -37,24 +38,19 @@ export const RecordTitleCell = ({
   const { fieldDefinition, recordId, isRecordFieldReadOnly } =
     useContext(FieldContext);
 
+  const recordTitleCellInstanceId = useRecordTitleCellInstanceId({
+    recordId,
+    fieldName: fieldDefinition.metadata.fieldName,
+    containerType,
+  });
+
   const isFieldInputOnly = useIsFieldInputOnly();
 
   const { closeRecordTitleCell } = useRecordTitleCell();
 
   const closeCell = useCallback(() => {
-    closeRecordTitleCell(
-      getRecordFieldInputInstanceId({
-        recordId,
-        fieldName: fieldDefinition.metadata.fieldName,
-        prefix: containerType,
-      }),
-    );
-  }, [
-    closeRecordTitleCell,
-    containerType,
-    fieldDefinition.metadata.fieldName,
-    recordId,
-  ]);
+    closeRecordTitleCell(recordTitleCellInstanceId);
+  }, [closeRecordTitleCell, recordTitleCellInstanceId]);
 
   const { persistFieldFromFieldInputContext } =
     usePersistFieldFromFieldInputContext();
@@ -110,18 +106,12 @@ export const RecordTitleCell = ({
         }}
       >
         <RecordTitleCellFieldInput
-          instanceId={getRecordFieldInputInstanceId({
-            recordId,
-            fieldName: fieldDefinition.metadata.fieldName,
-            prefix: containerType,
-          })}
+          instanceId={recordTitleCellInstanceId}
           sizeVariant={sizeVariant}
         />
       </FieldInputEventContext.Provider>
     ),
-    displayModeContent: (
-      <RecordTitleCellFieldDisplay containerType={containerType} />
-    ),
+    displayModeContent: <RecordTitleCellFieldDisplay />,
     editModeContentOnly: isFieldInputOnly,
     loading: loading,
     isReadOnly: isRecordFieldReadOnly,
@@ -131,22 +121,17 @@ export const RecordTitleCell = ({
   return (
     <RecordFieldComponentInstanceContext.Provider
       value={{
-        instanceId: getRecordFieldInputInstanceId({
-          recordId,
-          fieldName: fieldDefinition.metadata.fieldName,
-          prefix: containerType,
-        }),
+        instanceId: recordTitleCellInstanceId,
       }}
     >
       <RecordTitleCellComponentInstanceContext.Provider
         value={{
-          instanceId: getRecordFieldInputInstanceId({
-            recordId,
-            fieldName: fieldDefinition.metadata.fieldName,
-            prefix: containerType,
-          }),
+          instanceId: recordTitleCellInstanceId,
         }}
       >
+        {containerType === RecordTitleCellContainerType.PageHeader && (
+          <RecordTitleCellOpenNewRecordEffect />
+        )}
         <FieldFocusContextProvider>
           <RecordTitleCellContext.Provider value={recordTitleCellContextValue}>
             <RecordTitleCellContainer />

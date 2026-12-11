@@ -2,8 +2,7 @@ import { SdkClientModule } from 'src/engine/core-modules/sdk-client/sdk-client.m
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { FrontComponentEntity } from 'src/engine/metadata-modules/front-component/entities/front-component.entity';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
-import { Global, Module } from '@nestjs/common';
-import { AI_FRONT_COMPONENT_TOOL_SERVICE_TOKEN } from 'src/engine/core-modules/tool-provider/constants/ai-front-component-tool-service.token';
+import { Module } from '@nestjs/common';
 import { FrontComponentModule } from 'src/engine/metadata-modules/front-component/front-component.module';
 import { TypeORMModule } from 'src/database/typeorm/typeorm.module';
 
@@ -16,9 +15,11 @@ import { FrontComponentCompilerService } from 'src/engine/metadata-modules/ai/ai
 import { RecordCrudModule } from 'src/engine/core-modules/record-crud/record-crud.module';
 import { AiFrontComponentController } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller';
 import { AiFrontComponentService } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service';
-import { AiFrontComponentToolService } from 'src/engine/metadata-modules/ai/ai-front-component/tools/services/ai-front-component-tool.service';
+import { GetFrontComponentUiDocsTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/get-front-component-ui-docs.tool';
+import { InspectFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/inspect-front-component.tool';
+import { PreviewFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/preview-front-component.tool';
+import { PublishFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/publish-front-component.tool';
 
-@Global()
 @Module({
   imports: [
     TypeORMModule,
@@ -31,16 +32,14 @@ import { AiFrontComponentToolService } from 'src/engine/metadata-modules/ai/ai-f
     PermissionsModule,
     RecordCrudModule,
   ],
-  exports: [AI_FRONT_COMPONENT_TOOL_SERVICE_TOKEN],
   controllers: [AiFrontComponentController],
   providers: [
     provideWorkspaceScopedRepository(FrontComponentEntity),
     AiFrontComponentService,
-    AiFrontComponentToolService,
-    {
-      provide: AI_FRONT_COMPONENT_TOOL_SERVICE_TOKEN,
-      useExisting: AiFrontComponentToolService,
-    },
+    GetFrontComponentUiDocsTool,
+    InspectFrontComponentTool,
+    PreviewFrontComponentTool,
+    PublishFrontComponentTool,
     FrontComponentCompilerService,
     WorkspaceFrontComponentDependenciesService,
   ],
