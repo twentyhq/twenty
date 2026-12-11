@@ -3172,11 +3172,6 @@ msgstr "لغوشده"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "نمی‌توان نسخه‌ای را که پیش‌نویس یا آخرین نسخه منتشرشده نیست فعال کرد"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "نمی‌توان مجوزهای فیلد را به اشیای سیستمی افزود."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -19852,11 +19847,6 @@ msgstr "نمی‌توانید این رکورد را در این فرم انتخ
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "نمی‌توانید از این نشانی ارسال کنید."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "نمی‌توانید برای اشیای سیستمی مجوز فیلد تنظیم کنید، زیرا پلتفرم آن‌ها را مدیریت می‌کند."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts

@@ -3172,11 +3172,6 @@ msgstr "Gekanselleer"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Kan nie nie-dragstukkie of nie-laaste-gepubliseerde weergawe aktiveer nie"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Kan nie veldtoestemmings op stelselobjekte byvoeg nie."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -19852,11 +19847,6 @@ msgstr "Jy kan nie hierdie rekord in hierdie vorm kies nie."
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "Jy kan nie vanaf hierdie adres stuur nie."
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Jy kan nie veldtoestemmings instel op stelselobjekte nie, aangesien dit deur die platform bestuur word."
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts

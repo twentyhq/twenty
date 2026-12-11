@@ -3172,11 +3172,6 @@ msgstr "Չեղարկված է"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Չի կարելի ակտիվացնել ոչ սևագիր կամ ոչ վերջին հրապարակված տարբերակը"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Հնարավոր չէ ավելացնել դաշտերի թույլտվություններ համակարգային օբյեկտների համար։"
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -19852,11 +19847,6 @@ msgstr "Դուք չեք կարող ընտրել այս գրառումը այս �
 #: src/modules/messaging/message-outbound-manager/utils/get-connected-account-sendable-handle-or-throw.util.ts
 msgid "You cannot send from this address."
 msgstr "Դուք չեք կարող ուղարկել այս հասցեից։"
-
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Դուք չեք կարող սահմանել դաշտի թույլտվություններ համակարգային օբյեկտների վրա, քանի որ դրանք կառավարվում են հարթակի կողմից։"
 
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
