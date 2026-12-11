@@ -57,7 +57,7 @@ export const CreditOneTimeTopUpButton = () => {
         size="sm"
         variant="outline"
         onClick={handleOpen}
-      >{t`Buy credits`}</Button>
+      >{t`Buy one-time credits`}</Button>
       <CreditOneTimeTopUpModal
         creditAmount={creditAmount}
         isPaymentActionRequired={isDefined(paymentAction)}

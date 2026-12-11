@@ -67,7 +67,10 @@ const findDialog = ({
 
 export const Purchase: Story = {
   play: async ({ canvasElement, args }) => {
-    const dialog = await findDialog({ canvasElement, name: 'Buy credits' });
+    const dialog = await findDialog({
+      canvasElement,
+      name: 'Buy one-time credits',
+    });
     const canvas = within(dialog);
 
     await waitFor(() => expect(dialog).toBeVisible());
@@ -96,7 +99,10 @@ export const Purchase: Story = {
 export const Purchasing: Story = {
   args: { isPurchasing: true },
   play: async ({ canvasElement, args }) => {
-    const dialog = await findDialog({ canvasElement, name: 'Buy credits' });
+    const dialog = await findDialog({
+      canvasElement,
+      name: 'Buy one-time credits',
+    });
     const canvas = within(dialog);
 
     await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeDisabled();

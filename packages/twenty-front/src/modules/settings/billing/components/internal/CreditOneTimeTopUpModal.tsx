@@ -134,9 +134,9 @@ export const CreditOneTimeTopUpModal = ({
           ) : (
             <>
               <Dialog.Header>
-                <Dialog.Title>{t`Buy credits`}</Dialog.Title>
+                <Dialog.Title>{t`Buy one-time credits`}</Dialog.Title>
                 <Dialog.Description>
-                  {t`A one-time purchase on top of your plan, charged now to your saved payment method.`}
+                  {t`Charged once, now, to your saved payment method. They don't renew and don't expire, unlike your monthly credits.`}
                 </Dialog.Description>
               </Dialog.Header>
               <Dialog.Body>
