@@ -1,21 +1,15 @@
-import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
-import { type DynamicToolUIPart, getToolName, type ToolUIPart } from 'ai';
+import { getDisplayedToolName } from '@/ai/utils/tool-display/getDisplayedToolName';
+import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import { PREVIEW_FRONT_COMPONENT_TOOL_NAME } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 export const shouldToolPartRenderStandalone = ({
   toolPart,
   frontComponentId,
-  isFrontComponentPreviewEnabled = false,
 }: {
   toolPart: ToolUIPart | DynamicToolUIPart;
   frontComponentId?: string;
-  isFrontComponentPreviewEnabled?: boolean;
 }): boolean =>
+  toolPart.state !== 'input-streaming' &&
   (isDefined(frontComponentId) ||
-    (isFrontComponentPreviewEnabled &&
-      unwrapToolInput({
-        input: toolPart.input,
-        toolName: getToolName(toolPart),
-      }).toolName === PREVIEW_FRONT_COMPONENT_TOOL_NAME)) &&
-  toolPart.state !== 'input-streaming';
+    getDisplayedToolName(toolPart) === PREVIEW_FRONT_COMPONENT_TOOL_NAME);

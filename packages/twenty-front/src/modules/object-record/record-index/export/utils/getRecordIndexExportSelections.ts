@@ -81,7 +81,6 @@ export const getRecordIndexExportSelections = ({
   recordFields,
   objectMetadataItem,
   objectMetadataItems,
-  isLookupColumnsEnabled,
   scopedRelationAliases,
   objectPermissionsByObjectMetadataId,
   viewType = ViewType.TABLE,
@@ -96,7 +95,6 @@ export const getRecordIndexExportSelections = ({
     >)[];
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
-  isLookupColumnsEnabled: boolean;
   scopedRelationAliases: ExportedScopedRelationAlias[];
   objectPermissionsByObjectMetadataId: ObjectPermissionsByObjectMetadataId;
   viewType?: ViewType;
@@ -161,7 +159,6 @@ export const getRecordIndexExportSelections = ({
         recordField,
         fieldMetadataItem,
         objectMetadataItems,
-        isLookupColumnsEnabled,
       });
 
       // Without a lookup target the table renders the column as its plain field

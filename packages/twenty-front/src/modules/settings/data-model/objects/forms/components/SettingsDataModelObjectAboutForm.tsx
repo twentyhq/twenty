@@ -247,133 +247,136 @@ export const SettingsDataModelObjectAboutForm = ({
           />
         )}
       />
-      <StyledApiSettingsContainer>
-        {isDefined(conflictingObjectMetadataItem) && (
-          <InlineBanner
-            status="info"
-            action={
-              <InlineBanner.Action
-                onClick={() =>
-                  navigateSettings(SettingsPath.ObjectDetail, {
-                    objectNamePlural: conflictingObjectMetadataItem.namePlural,
-                  })
-                }
-              >{t`Open`}</InlineBanner.Action>
-            }
-          >{t`An object with this name already exists`}</InlineBanner>
-        )}
-        {!isStandardObject && (
-          <div>
+      {(isDefined(conflictingObjectMetadataItem) || !isStandardObject) && (
+        <StyledApiSettingsContainer>
+          {isDefined(conflictingObjectMetadataItem) && (
+            <InlineBanner
+              status="info"
+              action={
+                <InlineBanner.Action
+                  onClick={() =>
+                    navigateSettings(SettingsPath.ObjectDetail, {
+                      objectNamePlural:
+                        conflictingObjectMetadataItem.namePlural,
+                    })
+                  }
+                >{t`Open`}</InlineBanner.Action>
+              }
+            >{t`An object with this name already exists`}</InlineBanner>
+          )}
+          {!isStandardObject && (
+            <div>
+              <Controller
+                name="isLabelSyncedWithName"
+                control={control}
+                defaultValue={objectMetadataItem?.isLabelSyncedWithName}
+                render={({ field: { onChange, value } }) => (
+                  <Card.Root>
+                    <SettingsOptionCardContentSwitch
+                      Icon={IconRefresh}
+                      title={t`Synchronize Objects Labels and API Names`}
+                      description={t`Should changing an object's label also change the API?`}
+                      checked={value ?? true}
+                      disabled={disableEdition}
+                      onChange={(value) => {
+                        onChange(value);
+                        if (value) {
+                          fillNamesFromLabels(labelSingular, labelPlural);
+                        }
+                        onNewDirtyField?.();
+                      }}
+                    />
+                  </Card.Root>
+                )}
+              />
+              <Collapsible.Root open={!isLabelSyncedWithName}>
+                <Collapsible.Panel dimension="height" containAnimation={false}>
+                  <StyledApiNameInputsContainer>
+                    {[
+                      {
+                        label: t`API Name (Singular)`,
+                        fieldName:
+                          'nameSingular' as const satisfies StringKeyOf<EnrichedObjectMetadataItem>,
+                        placeholder: `listing`,
+                        defaultValue: objectMetadataItem?.nameSingular ?? '',
+                      },
+                      {
+                        label: t`API Name (Plural)`,
+                        fieldName:
+                          'namePlural' as const satisfies StringKeyOf<EnrichedObjectMetadataItem>,
+                        placeholder: `listings`,
+                        defaultValue: objectMetadataItem?.namePlural ?? '',
+                      },
+                    ].map(({ fieldName, label, placeholder, defaultValue }) => (
+                      <Controller
+                        key={`object-${fieldName}-text-input`}
+                        name={fieldName}
+                        control={control}
+                        defaultValue={defaultValue}
+                        render={({
+                          field: { onChange, value },
+                          formState: { errors },
+                        }) => (
+                          <SettingsTextInput
+                            instanceId={`${objectMetadataItem?.id}-${fieldName}`}
+                            label={label}
+                            placeholder={placeholder}
+                            value={value}
+                            onChange={onChange}
+                            disabled={disableEdition}
+                            fullWidth
+                            maxLength={OBJECT_NAME_MAXIMUM_LENGTH}
+                            onBlur={() => onNewDirtyField?.()}
+                            error={errors[fieldName]?.message}
+                            // TODO we should discuss on how to notify user about form validation schema issue, from now just displaying red borders
+                            noErrorHelper={true}
+                            RightIcon={() => (
+                              <Tooltip
+                                content={t`Input must be in camel case and cannot start with a number`}
+                                sideOffset={5}
+                                side="bottom"
+                                positionMethod="fixed"
+                                delay={TooltipDelay.shortDelay}
+                              >
+                                <IconInfoCircle
+                                  size={theme.icon.size.md}
+                                  color={theme.font.color.tertiary}
+                                />
+                              </Tooltip>
+                            )}
+                          />
+                        )}
+                      />
+                    ))}
+                  </StyledApiNameInputsContainer>
+                </Collapsible.Panel>
+              </Collapsible.Root>
+            </div>
+          )}
+          {!isDefined(objectMetadataItem) && (
             <Controller
-              name="isLabelSyncedWithName"
+              name="skipNameField"
               control={control}
-              defaultValue={objectMetadataItem?.isLabelSyncedWithName}
+              defaultValue={false}
               render={({ field: { onChange, value } }) => (
                 <Card.Root>
                   <SettingsOptionCardContentSwitch
-                    Icon={IconRefresh}
-                    title={t`Synchronize Objects Labels and API Names`}
-                    description={t`Should changing an object's label also change the API?`}
-                    checked={value ?? true}
+                    Icon={IconLink}
+                    title={t`Skip creating a Name field `}
+                    description={t`Useful for pivot/junction tables`}
+                    checked={value ?? false}
                     disabled={disableEdition}
                     onChange={(value) => {
                       onChange(value);
-                      if (value) {
-                        fillNamesFromLabels(labelSingular, labelPlural);
-                      }
                       onNewDirtyField?.();
                     }}
                   />
                 </Card.Root>
               )}
             />
-            <Collapsible.Root open={!isLabelSyncedWithName}>
-              <Collapsible.Panel dimension="height" containAnimation={false}>
-                <StyledApiNameInputsContainer>
-                  {[
-                    {
-                      label: t`API Name (Singular)`,
-                      fieldName:
-                        'nameSingular' as const satisfies StringKeyOf<EnrichedObjectMetadataItem>,
-                      placeholder: `listing`,
-                      defaultValue: objectMetadataItem?.nameSingular ?? '',
-                    },
-                    {
-                      label: t`API Name (Plural)`,
-                      fieldName:
-                        'namePlural' as const satisfies StringKeyOf<EnrichedObjectMetadataItem>,
-                      placeholder: `listings`,
-                      defaultValue: objectMetadataItem?.namePlural ?? '',
-                    },
-                  ].map(({ fieldName, label, placeholder, defaultValue }) => (
-                    <Controller
-                      key={`object-${fieldName}-text-input`}
-                      name={fieldName}
-                      control={control}
-                      defaultValue={defaultValue}
-                      render={({
-                        field: { onChange, value },
-                        formState: { errors },
-                      }) => (
-                        <SettingsTextInput
-                          instanceId={`${objectMetadataItem?.id}-${fieldName}`}
-                          label={label}
-                          placeholder={placeholder}
-                          value={value}
-                          onChange={onChange}
-                          disabled={disableEdition}
-                          fullWidth
-                          maxLength={OBJECT_NAME_MAXIMUM_LENGTH}
-                          onBlur={() => onNewDirtyField?.()}
-                          error={errors[fieldName]?.message}
-                          // TODO we should discuss on how to notify user about form validation schema issue, from now just displaying red borders
-                          noErrorHelper={true}
-                          RightIcon={() => (
-                            <Tooltip
-                              content={t`Input must be in camel case and cannot start with a number`}
-                              sideOffset={5}
-                              side="bottom"
-                              positionMethod="fixed"
-                              delay={TooltipDelay.shortDelay}
-                            >
-                              <IconInfoCircle
-                                size={theme.icon.size.md}
-                                color={theme.font.color.tertiary}
-                              />
-                            </Tooltip>
-                          )}
-                        />
-                      )}
-                    />
-                  ))}
-                </StyledApiNameInputsContainer>
-              </Collapsible.Panel>
-            </Collapsible.Root>
-          </div>
-        )}
-        {!isDefined(objectMetadataItem) && (
-          <Controller
-            name="skipNameField"
-            control={control}
-            defaultValue={false}
-            render={({ field: { onChange, value } }) => (
-              <Card.Root>
-                <SettingsOptionCardContentSwitch
-                  Icon={IconLink}
-                  title={t`Skip creating a Name field `}
-                  description={t`Useful for pivot/junction tables`}
-                  checked={value ?? false}
-                  disabled={disableEdition}
-                  onChange={(value) => {
-                    onChange(value);
-                    onNewDirtyField?.();
-                  }}
-                />
-              </Card.Root>
-            )}
-          />
-        )}
-      </StyledApiSettingsContainer>
+          )}
+        </StyledApiSettingsContainer>
+      )}
     </>
   );
 };

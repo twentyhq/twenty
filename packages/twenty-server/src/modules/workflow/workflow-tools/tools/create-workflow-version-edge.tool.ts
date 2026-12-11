@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
 import { workflowStepConnectionOptionsSchema } from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-connection-options.schema';
-import {
-  type WorkflowToolContext,
-  type WorkflowToolDependencies,
-} from 'src/modules/workflow/workflow-tools/types/workflow-tool-dependencies.type';
-import { type WorkflowTool } from 'src/modules/workflow/workflow-tools/types/workflow-tool.type';
+import { ToolCategory } from 'twenty-shared/ai';
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
+import { CoreWorkflowVersionMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-version-mutation.workspace-service';
 
 const createWorkflowVersionEdgeSchema = z.object({
   coreWorkflowVersionId: z
@@ -19,34 +21,54 @@ const createWorkflowVersionEdgeSchema = z.object({
   sourceConnectionOptions: workflowStepConnectionOptionsSchema.optional(),
 });
 
-type CreateWorkflowVersionEdgeInput = z.infer<
+@DefineTool({
+  name: 'create_workflow_version_edge',
+  category: ToolCategory.WORKFLOW,
+  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  icon: 'IconSettingsAutomation',
+  description:
+    'Create a connection (edge) between two workflow steps. This defines the flow between steps.',
+})
+export class CreateWorkflowVersionEdgeTool extends WorkflowBaseTool<
   typeof createWorkflowVersionEdgeSchema
->;
+> {
+  readonly inputSchema = createWorkflowVersionEdgeSchema;
 
-export const createCreateWorkflowVersionEdgeTool = (
-  deps: Pick<WorkflowToolDependencies, 'coreWorkflowVersionMutationService'>,
-  context: WorkflowToolContext,
-) =>
-  ({
-    name: 'create_workflow_version_edge' as const,
-    description:
-      'Create a connection (edge) between two workflow steps. This defines the flow between steps.',
-    inputSchema: createWorkflowVersionEdgeSchema,
-    execute: async (parameters: CreateWorkflowVersionEdgeInput) => {
-      try {
-        return await deps.coreWorkflowVersionMutationService.createEdge({
+  constructor(
+    private readonly coreWorkflowVersionMutationService: CoreWorkflowVersionMutationWorkspaceService,
+  ) {
+    super();
+  }
+
+  async execute({
+    input: parameters,
+    context: toolContext,
+  }: ToolExecuteArgs<
+    typeof createWorkflowVersionEdgeSchema
+  >): Promise<ToolOutput> {
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
+
+    try {
+      const stepChanges =
+        await this.coreWorkflowVersionMutationService.createEdge({
           source: parameters.source,
           target: parameters.target,
           coreWorkflowVersionId: parameters.coreWorkflowVersionId,
           workspaceId: context.workspaceId,
           sourceConnectionOptions: parameters.sourceConnectionOptions,
         });
-      } catch (error) {
-        return {
-          success: false,
-          error: error.message,
-          message: `Failed to create workflow version edge: ${error.message}`,
-        };
-      }
-    },
-  }) satisfies WorkflowTool;
+
+      return {
+        success: true,
+        message: `Connected ${parameters.source} to ${parameters.target}`,
+        result: stepChanges,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.message,
+        message: `Failed to create workflow version edge: ${error.message}`,
+      };
+    }
+  }
+}

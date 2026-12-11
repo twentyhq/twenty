@@ -4,6 +4,7 @@ export type CommandMenuItemSection =
   | 'THIS_OBJECT'
   | 'WORKSPACE'
   | 'GO_TO'
+  | 'SETTINGS'
   | 'CREATE_RECORD'
   | 'DEVELOPER'
   | 'ASK_AI'
