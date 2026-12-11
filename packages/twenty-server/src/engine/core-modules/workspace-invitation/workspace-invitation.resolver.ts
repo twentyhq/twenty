@@ -31,22 +31,9 @@ import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/sta
 
 import { SendInvitationsInput } from './dtos/send-invitations.input';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
-import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
-
-const WORKSPACE_INVITATION_WRITE_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
-    oauthClient: { withUser: true, withoutUser: false },
-    application: false,
-  },
-  requiredPermissionFlags: [PermissionFlagType.WORKSPACE_MEMBERS],
-};
+import { WORKSPACE_INVITATION_DELETE_ACCESS_POLICY } from 'src/engine/core-modules/workspace-invitation/constants/workspace-invitation-delete-access-policy.constant';
+import { WORKSPACE_INVITATION_READ_ACCESS_POLICY } from 'src/engine/core-modules/workspace-invitation/constants/workspace-invitation-read-access-policy.constant';
+import { WORKSPACE_INVITATION_WRITE_ACCESS_POLICY } from 'src/engine/core-modules/workspace-invitation/constants/workspace-invitation-write-access-policy.constant';
 
 @UsePipes(ResolverValidationPipe)
 @UseFilters(
@@ -63,22 +50,7 @@ export class WorkspaceInvitationResolver {
   ) {}
 
   @Mutation(() => String)
-  @UseGuards(
-    AccessPolicyGuard({
-      authPrincipals: {
-        userSession: {
-          standard: true,
-          impersonated: true,
-          playground: true,
-          workspaceAgnostic: false,
-        },
-        apiKey: true,
-        oauthClient: true,
-        application: false,
-      },
-      requiredPermissionFlags: [PermissionFlagType.WORKSPACE_MEMBERS],
-    }),
-  )
+  @UseGuards(AccessPolicyGuard(WORKSPACE_INVITATION_DELETE_ACCESS_POLICY))
   async deleteWorkspaceInvitation(
     @Args('appTokenId') appTokenId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
@@ -120,22 +92,7 @@ export class WorkspaceInvitationResolver {
   }
 
   @Query(() => [WorkspaceInvitation])
-  @UseGuards(
-    AccessPolicyGuard({
-      authPrincipals: {
-        userSession: {
-          standard: true,
-          impersonated: true,
-          playground: true,
-          workspaceAgnostic: false,
-        },
-        apiKey: true,
-        oauthClient: true,
-        application: true,
-      },
-      requiredPermissionFlags: [PermissionFlagType.WORKSPACE_MEMBERS],
-    }),
-  )
+  @UseGuards(AccessPolicyGuard(WORKSPACE_INVITATION_READ_ACCESS_POLICY))
   async findWorkspaceInvitations(@AuthWorkspace() workspace: WorkspaceEntity) {
     return this.workspaceInvitationService.loadWorkspaceInvitations(workspace);
   }

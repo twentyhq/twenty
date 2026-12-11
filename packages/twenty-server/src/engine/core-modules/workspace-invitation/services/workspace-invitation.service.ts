@@ -163,7 +163,7 @@ export class WorkspaceInvitationService {
     return appToken;
   }
 
-  async loadWorkspaceInvitations(workspace: WorkspaceEntity) {
+  async loadWorkspaceInvitations(workspace: Pick<WorkspaceEntity, 'id'>) {
     const appTokens = await this.appTokenRepository.find({
       where: {
         workspaceId: workspace.id,
