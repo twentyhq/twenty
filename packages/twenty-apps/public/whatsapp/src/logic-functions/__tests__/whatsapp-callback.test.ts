@@ -86,8 +86,9 @@ describe('whatsappCallbackHandler', () => {
     expect(mocks.getUnipileAccount).not.toHaveBeenCalled();
   });
 
-  it('reports the Unipile error when the number is already connected in this workspace', async () => {
+  it('reports the Unipile error when its detail names no WhatsApp account', async () => {
     mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockRejectedValue(new Error('Account not found'));
 
     await expect(
       whatsappCallbackHandler(
@@ -101,6 +102,55 @@ describe('whatsappCallbackHandler', () => {
         context,
       ),
     ).rejects.toThrow('Account already exists: acc_existing');
+  });
+
+  it('reconnects a number already linked in this workspace', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      account_scope_id: null,
+    });
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_1',
+          },
+        },
+        context,
+      ),
+    ).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: 'Ada Lovelace',
+    });
+    expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith('acc_1');
+  });
+
+  it('refuses to reconnect an account outside the workspace Unipile Scope', async () => {
+    mocks.kvGet.mockResolvedValue(undefined);
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      account_scope_id: 'another-scope-id',
+    });
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_1',
+          },
+        },
+        context,
+      ),
+    ).rejects.toThrow('Account already exists: acc_1');
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
   it('names the connection after the account when Unipile gives it a name', async () => {

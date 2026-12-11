@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
+import { isDefined } from 'twenty-sdk/utils';
 import {
   type ConnectionCallbackPayload,
   type ConnectionCallbackResult,
@@ -10,6 +11,8 @@ import { WHATSAPP_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
 import { getWhatsappAccountOwnerName } from 'src/logic-functions/utils/get-whatsapp-account-owner-name.util';
 import { getWhatsappAccountPhoneHandle } from 'src/logic-functions/utils/get-whatsapp-account-phone-handle.util';
+import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
+import { getOrCreateUnipileWorkspaceScopeId } from 'src/unipile/utils/get-or-create-unipile-workspace-scope-id.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
 import { isUnipileAccountClaimedByAnotherWorkspace } from 'src/unipile/utils/is-unipile-account-claimed-by-another-workspace.util';
 import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-account-workspace-id.util';
@@ -17,6 +20,80 @@ import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-acco
 const WHATSAPP_CALLBACK_TIMEOUT_SECONDS = 10;
 
 const WHATSAPP_CALLBACK_DEADLINE_MARGIN_MILLISECONDS = 1000;
+
+// Rescanning a number already linked in this workspace's Scope is how a member reconnects it
+const findAlreadyLinkedWhatsappAccount = async ({
+  accountId,
+  workspaceId,
+}: {
+  accountId: string;
+  workspaceId: string;
+}): Promise<UnipileAccount | undefined> => {
+  const account = await getUnipileAccount(accountId).catch(() => undefined);
+
+  if (account?.provider !== 'whatsapp') {
+    return undefined;
+  }
+
+  const workspaceScopeId =
+    await getOrCreateUnipileWorkspaceScopeId(workspaceId);
+
+  return (account.account_scope_id ?? undefined) === workspaceScopeId
+    ? account
+    : undefined;
+};
+
+const getAlreadyLinkedWhatsappAccountOrThrow = async ({
+  errorTitle,
+  errorDetail,
+  workspaceId,
+}: {
+  errorTitle: string;
+  errorDetail: string | undefined;
+  workspaceId: string;
+}): Promise<UnipileAccount> => {
+  const alreadyLinkedAccount = isNonEmptyString(errorDetail)
+    ? await findAlreadyLinkedWhatsappAccount({
+        accountId: errorDetail,
+        workspaceId,
+      })
+    : undefined;
+
+  if (isDefined(alreadyLinkedAccount)) {
+    return alreadyLinkedAccount;
+  }
+
+  throw new Error(
+    isNonEmptyString(errorDetail)
+      ? `${errorTitle}: ${errorDetail}`
+      : errorTitle,
+  );
+};
+
+const getNewlyLinkedWhatsappAccountOrThrow = async (
+  accountId: string | undefined,
+): Promise<UnipileAccount> => {
+  if (!isNonEmptyString(accountId)) {
+    throw new Error('WhatsApp linking returned no account');
+  }
+
+  const account = await getUnipileAccount(accountId);
+
+  if (account.provider !== 'whatsapp') {
+    throw new Error(`Unipile account ${accountId} is not a WhatsApp account`);
+  }
+
+  if (
+    Date.now() - new Date(account.created_at).getTime() >
+    UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
+  ) {
+    throw new Error(
+      `Unipile account ${accountId} was not created by this QR code`,
+    );
+  }
+
+  return account;
+};
 
 export const whatsappCallbackHandler = async (
   { queryStringParameters }: ConnectionCallbackPayload,
@@ -45,32 +122,13 @@ export const whatsappCallbackHandler = async (
     );
   }
 
-  if (isNonEmptyString(errorTitle)) {
-    throw new Error(
-      isNonEmptyString(errorDetail)
-        ? `${errorTitle}: ${errorDetail}`
-        : errorTitle,
-    );
-  }
-
-  if (!isNonEmptyString(accountId)) {
-    throw new Error('WhatsApp linking returned no account');
-  }
-
-  const account = await getUnipileAccount(accountId);
-
-  if (account.provider !== 'whatsapp') {
-    throw new Error(`Unipile account ${accountId} is not a WhatsApp account`);
-  }
-
-  if (
-    Date.now() - new Date(account.created_at).getTime() >
-    UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
-  ) {
-    throw new Error(
-      `Unipile account ${accountId} was not created by this QR code`,
-    );
-  }
+  const account = isNonEmptyString(errorTitle)
+    ? await getAlreadyLinkedWhatsappAccountOrThrow({
+        errorTitle,
+        errorDetail,
+        workspaceId,
+      })
+    : await getNewlyLinkedWhatsappAccountOrThrow(accountId);
 
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
 
@@ -89,7 +147,7 @@ export default defineLogicFunction({
   universalIdentifier: WHATSAPP_CALLBACK_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-callback',
   description:
-    'Confirms the WhatsApp account Unipile redirected back with once the QR code was scanned. Refuses a number Unipile reports as already connected in another workspace.',
+    'Confirms the WhatsApp account Unipile redirected back with once the QR code was scanned. Reuses a number already linked in this workspace to reconnect it, and refuses one connected in another workspace.',
   timeoutSeconds: WHATSAPP_CALLBACK_TIMEOUT_SECONDS,
   handler: whatsappCallbackHandler,
 });
