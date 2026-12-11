@@ -16,7 +16,7 @@ import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
 import { buildToolInputJsonSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/build-tool-input-json-schema-or-throw.util';
 import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
-import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/tool-set-to-descriptors.util';
+import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
 import { type ToolAccessPolicyVerdict } from 'src/engine/guards/types/tool-access-policy-verdict.type';
@@ -79,6 +79,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
             icon,
             isDestructive,
             isReadOnly,
+            approval,
             isOpenWorld,
           },
           inputJsonSchema,
@@ -92,6 +93,7 @@ export class DefinedToolRegistryService implements OnModuleInit {
             ...(isDefined(icon) && { icon }),
             ...(isDestructive && { isDestructive }),
             ...(isReadOnly && { isReadOnly }),
+            ...(isDefined(approval) && { approval }),
             ...(isOpenWorld && { isOpenWorld }),
           };
 
@@ -174,13 +176,24 @@ export class DefinedToolRegistryService implements OnModuleInit {
       );
 
     return Promise.all(
-      definedTools.map(({ options: { accessPolicy } }) =>
-        this.accessPolicyService.evaluateToolAccessPolicy({
-          accessPolicy,
-          authContext: context.authContext,
-          featureFlagsMap,
-        }),
-      ),
+      definedTools.map(async ({ options: { accessPolicy }, tool }) => {
+        const verdict = await this.accessPolicyService.evaluateToolAccessPolicy(
+          {
+            accessPolicy,
+            authContext: context.authContext,
+            featureFlagsMap,
+          },
+        );
+
+        if (
+          verdict.status === 'closedToCaller' ||
+          (await tool.isAvailableToCaller?.(context)) === false
+        ) {
+          return { status: 'closedToCaller' };
+        }
+
+        return verdict;
+      }),
     );
   }
 

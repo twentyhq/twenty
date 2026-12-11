@@ -62,17 +62,9 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Group tabs`,
     description: msg`Let grouped table and list views show their groups as tabs, one group at a time. Enable after the instance upgrade completes.`,
   },
-  [FeatureFlagKey.IS_FORMULA_FIELD_ENABLED]: {
-    label: msg`Formula fields`,
-    description: msg`Let fields compute their value from an expression over the record and its related records.`,
-  },
   [FeatureFlagKey.IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED]: {
     label: msg`Front components in iframes`,
     description: msg`Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet.`,
-  },
-  [FeatureFlagKey.IS_LOOKUP_COLUMNS_ENABLED]: {
-    label: msg`Lookup columns`,
-    description: msg`Add table columns that show a field of a related record, such as a person's company industry. Enable after the instance upgrade completes.`,
   },
   [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]: {
     label: msg`Widget visibility rule tree`,
@@ -89,10 +81,6 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
   [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]: {
     label: msg`Logic function egress proxy`,
     description: msg`Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts.`,
-  },
-  [FeatureFlagKey.IS_SETTINGS_SEARCH_ENABLED]: {
-    label: msg`Settings search`,
-    description: msg`Find settings pages, tabs and sections from the command menu once you start typing.`,
   },
   [FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED]: {
     label: msg`App permission approval`,

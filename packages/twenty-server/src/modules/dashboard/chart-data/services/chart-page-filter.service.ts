@@ -13,7 +13,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { PAGE_LAYOUT_TYPES_SUPPORTING_FILTERS } from 'src/engine/metadata-modules/flat-page-layout-filter/constants/page-layout-types-supporting-filters.constant';
-import { validatePageLayoutFilterDefaultValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util';
+import { validatePageLayoutFilterValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { getActivePageLayoutFilterBindingsWithValidTarget } from 'src/engine/metadata-modules/page-layout-filter/utils/get-active-page-layout-filter-bindings-with-valid-target.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -22,6 +22,7 @@ import {
   ChartDataException,
   ChartDataExceptionCode,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
+import { getPageFilterBindingOptionValues } from 'src/modules/dashboard/chart-data/utils/get-page-filter-binding-option-values.util';
 
 @Injectable()
 export class ChartPageFilterService {
@@ -72,6 +73,7 @@ export class ChartPageFilterService {
             'flatPageLayoutMaps',
             'flatPageLayoutFilterMaps',
             'flatPageLayoutFilterBindingMaps',
+            'flatFieldMetadataOptionMaps',
           ],
         },
       );
@@ -139,17 +141,26 @@ export class ChartPageFilterService {
       flatPageLayoutFilterBindingMaps: maps.flatPageLayoutFilterBindingMaps,
       flatEntityMaps: { ...maps, flatFieldMetadataMaps },
     }).filter(({ pageLayoutWidgetId }) => pageLayoutWidgetId === widget.id);
-    const hasInvalidValue = bindings.some(({ pageLayoutFilterId }) =>
-      isNonEmptyArray(
-        validatePageLayoutFilterDefaultValue(
-          valueByFilterId.get(pageLayoutFilterId),
-        ),
-      ),
-    );
+    const hasInvalidValue = bindings.some(({ pageLayoutFilterId }) => {
+      const filter = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: pageLayoutFilterId,
+        flatEntityMaps: maps.flatPageLayoutFilterMaps,
+      });
+
+      return (
+        !isDefined(filter) ||
+        isNonEmptyArray(
+          validatePageLayoutFilterValue({
+            type: filter.type,
+            filterValue: valueByFilterId.get(pageLayoutFilterId),
+          }),
+        )
+      );
+    });
 
     if (hasInvalidValue) {
       throw new ChartDataException(
-        'Invalid dashboard date filter value',
+        'Invalid dashboard filter value',
         ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
       );
     }
@@ -176,6 +187,10 @@ export class ChartPageFilterService {
               fieldMetadataId,
               relationTargetFieldMetadataId,
               fieldType: filteredField.type,
+              optionValues: getPageFilterBindingOptionValues({
+                filteredFlatFieldMetadata: filteredField,
+                flatFieldMetadataOptionMaps: maps.flatFieldMetadataOptionMaps,
+              }),
             },
           ];
         },

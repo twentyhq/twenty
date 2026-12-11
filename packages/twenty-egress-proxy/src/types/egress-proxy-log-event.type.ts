@@ -45,4 +45,9 @@ export type EgressProxyLogEvent =
       bytesSent: number;
       bytesReceived: number;
       durationMs: number;
-    });
+    })
+  | {
+      event: 'crashed';
+      origin: NodeJS.UncaughtExceptionOrigin;
+      errorCode: string | null;
+    };

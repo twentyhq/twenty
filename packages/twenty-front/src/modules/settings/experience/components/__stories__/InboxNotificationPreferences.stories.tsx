@@ -103,7 +103,7 @@ const getBadgeSelect = ({
 }) =>
   within(canvasElement).getByRole('button', {
     name: (accessibleName) =>
-      accessibleName.startsWith(`Badge for ${rowLabel}`),
+      accessibleName.startsWith(`In app for ${rowLabel}`),
   });
 
 const selectBadge = async ({

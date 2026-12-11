@@ -10,57 +10,55 @@ export type ClientHelloReadResult =
   | { status: 'client-gone' };
 
 // Leaves the socket paused with nothing consumed past the returned data, so it can be piped afterwards.
-export const readClientHello = ({
+export const readClientHello = async ({
   clientSocket,
   head,
 }: {
   clientSocket: Duplex;
   head: Buffer;
-}): Promise<ClientHelloReadResult> =>
-  new Promise((resolve) => {
-    // The client can leave while the proxy resolves DNS and connects upstream, before these listeners exist.
-    if (clientSocket.destroyed || clientSocket.readableEnded) {
-      resolve({ status: 'client-gone' });
+}): Promise<ClientHelloReadResult> => {
+  // The client can leave while the proxy resolves DNS and connects upstream.
+  if (clientSocket.destroyed || clientSocket.readableEnded) {
+    return { status: 'client-gone' };
+  }
 
-      return;
-    }
+  let data = head;
+  let result = readTlsServerName(data);
 
-    let data = head;
+  if (result.status === 'incomplete') {
+    // Pulls chunks instead of listening for 'data', so a throw while parsing rejects this promise.
+    const chunks = clientSocket.iterator({ destroyOnReturn: false });
+    let timeout: NodeJS.Timeout | undefined;
+    const timedOut = new Promise<'timed-out'>((resolve) => {
+      timeout = setTimeout(() => resolve('timed-out'), CLIENT_HELLO_TIMEOUT_MS);
+    });
 
-    const finish = (result: ClientHelloReadResult) => {
-      clearTimeout(timeout);
-      clientSocket.pause();
-      clientSocket.off('data', onData);
-      clientSocket.off('end', onClientGone);
-      clientSocket.off('close', onClientGone);
-      resolve(result);
-    };
+    try {
+      while (result.status === 'incomplete') {
+        // The iterator ends on 'end' and throws once the socket is destroyed, which covers a client that left.
+        const next = await Promise.race([chunks.next(), timedOut]).catch(
+          () => null,
+        );
 
-    const readServerName = () => {
-      const result = readTlsServerName(data);
+        if (next === 'timed-out') {
+          return { status: 'invalid' };
+        }
 
-      if (result.status === 'complete') {
-        finish({ status: 'complete', data, serverName: result.serverName });
-      } else if (result.status === 'invalid') {
-        finish({ status: 'invalid' });
+        if (next === null || next.done === true) {
+          return { status: 'client-gone' };
+        }
+
+        data = Buffer.concat([data, next.value]);
+        result = readTlsServerName(data);
       }
-    };
 
-    const onData = (chunk: Buffer) => {
-      data = Buffer.concat([data, chunk]);
-      readServerName();
-    };
+      await chunks.return?.();
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
 
-    // The proxy's server keeps half-open sockets, so a client that ends its side only emits 'end'.
-    const onClientGone = () => finish({ status: 'client-gone' });
-
-    const timeout = setTimeout(
-      () => finish({ status: 'invalid' }),
-      CLIENT_HELLO_TIMEOUT_MS,
-    );
-
-    clientSocket.on('data', onData);
-    clientSocket.once('end', onClientGone);
-    clientSocket.once('close', onClientGone);
-    readServerName();
-  });
+  return result.status === 'complete'
+    ? { status: 'complete', data, serverName: result.serverName }
+    : { status: 'invalid' };
+};
