@@ -60,24 +60,27 @@ export const InboxThreadInboxCommand = ({
       fetchPolicy: 'network-only',
     });
 
+  const isSelectAll = targetedRecordsRule.mode === 'exclusion';
+
   const getTargetedThreadIds = async () => {
-    if (targetedRecordsRule.mode === 'selection') {
+    if (!isSelectAll) {
       return selectedRecords.map(({ id }) => id);
     }
 
     const threadsMatchingView = await fetchAllThreadsMatchingView();
 
-    resetRecordSelection();
-
     return threadsMatchingView.map(({ id }) => id);
   };
 
-  const handleExecute = async () =>
-    executeAiChatThreadStatusAction({
-      threadIds: await getTargetedThreadIds(),
-      action,
-      isInChannel,
-    });
+  const handleExecute = async () => {
+    const threadIds = await getTargetedThreadIds();
+
+    if (isSelectAll) {
+      resetRecordSelection();
+    }
+
+    await executeAiChatThreadStatusAction({ threadIds, action, isInChannel });
+  };
 
   return <HeadlessEngineCommandWrapperEffect execute={handleExecute} />;
 };
