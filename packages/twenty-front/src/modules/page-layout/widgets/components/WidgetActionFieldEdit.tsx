@@ -16,11 +16,10 @@ import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { FieldWidgetEditAction } from '@/page-layout/widgets/field/components/FieldWidgetEditAction';
 import { FieldWidgetRelationEditAction } from '@/page-layout/widgets/field/components/FieldWidgetRelationEditAction';
 import { useFieldWidgetFieldDefinition } from '@/page-layout/widgets/field/hooks/useFieldWidgetFieldDefinition';
-import { generateFieldWidgetInstanceId } from '@/page-layout/widgets/field/utils/generateFieldWidgetInstanceId';
+import { useFieldWidgetInstanceId } from '@/page-layout/widgets/field/hooks/useFieldWidgetInstanceId';
 import { useTargetRecord } from '@/ui/layout/contexts/useTargetRecord';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
-import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 type WidgetActionFieldEditProps = {
   widget: PageLayoutWidget;
@@ -52,14 +51,12 @@ export const WidgetActionFieldEdit = ({
   const isRelationField =
     isFieldRelation(fieldDefinition) || isFieldMorphRelation(fieldDefinition);
 
-  const instanceId = usePanePageScopedId(
-    generateFieldWidgetInstanceId({
-      widgetId: widget.id,
-      recordId: targetRecord.id,
-      fieldName: fieldMetadataItem.name,
-      isInSidePanel,
-    }),
-  );
+  const instanceId = useFieldWidgetInstanceId({
+    widgetId: widget.id,
+    recordId: targetRecord.id,
+    fieldName: fieldMetadataItem.name,
+    isInSidePanel,
+  });
 
   if (isRelationField) {
     return (
