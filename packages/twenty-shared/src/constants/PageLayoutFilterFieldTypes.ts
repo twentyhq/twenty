@@ -7,4 +7,5 @@ export const PAGE_LAYOUT_FILTER_FIELD_TYPES: Record<
 > = {
   DATE: [FieldMetadataType.DATE, FieldMetadataType.DATE_TIME],
   SELECT: [FieldMetadataType.SELECT, FieldMetadataType.MULTI_SELECT],
+  RELATION: [FieldMetadataType.RELATION],
 };

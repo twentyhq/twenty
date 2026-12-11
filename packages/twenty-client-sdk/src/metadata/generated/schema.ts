@@ -3200,6 +3200,7 @@ export interface PageLayoutFilter {
     id: Scalars['UUID']
     label: Scalars['String']
     position: Scalars['Float']
+    targetObjectMetadataId?: Scalars['UUID']
     type: PageLayoutFilterType
     __typename: 'PageLayoutFilter'
 }
@@ -3217,7 +3218,7 @@ export interface PageLayoutFilterDefaultValue {
     __typename: 'PageLayoutFilterDefaultValue'
 }
 
-export type PageLayoutFilterType = 'DATE' | 'SELECT'
+export type PageLayoutFilterType = 'DATE' | 'RELATION' | 'SELECT'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -8431,6 +8432,7 @@ export interface PageLayoutFilterGenqlSelection{
     id?: boolean | number
     label?: boolean | number
     position?: boolean | number
+    targetObjectMetadataId?: boolean | number
     type?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -9687,7 +9689,7 @@ id: Scalars['UUID'],update: UpdateObjectPayload}
 
 export interface UpdatePageLayoutFilterBindingInput {fieldMetadataId: Scalars['UUID'],pageLayoutWidgetId: Scalars['UUID']}
 
-export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),fieldMetadataId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
+export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),fieldMetadataId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],targetObjectMetadataId?: (Scalars['UUID'] | null),type: PageLayoutFilterType}
 
 export interface UpdatePageLayoutInput {name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
@@ -14492,6 +14494,7 @@ export const enumOpenRecordIn = {
 
 export const enumPageLayoutFilterType = {
    DATE: 'DATE' as const,
+   RELATION: 'RELATION' as const,
    SELECT: 'SELECT' as const
 }
 

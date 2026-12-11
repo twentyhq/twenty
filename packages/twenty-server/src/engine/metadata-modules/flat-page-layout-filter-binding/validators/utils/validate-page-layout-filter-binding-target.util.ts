@@ -125,6 +125,7 @@ export const validatePageLayoutFilterBindingTarget = ({
     filter: {
       pageLayoutId: filter.pageLayoutUniversalIdentifier,
       type: filter.type,
+      targetObjectMetadataId: filter.targetObjectMetadataUniversalIdentifier,
     },
     shouldIgnoreUnavailableTargets,
     widget: isDefined(effectiveWidget)
@@ -151,6 +152,13 @@ export const validatePageLayoutFilterBindingTarget = ({
             type: filterField.type,
             objectMetadataId: field.objectMetadataUniversalIdentifier,
             isActive: isFieldActive,
+            relationType:
+              isDefined(filterField.universalSettings) &&
+              'relationType' in filterField.universalSettings
+                ? filterField.universalSettings.relationType
+                : undefined,
+            relationTargetObjectMetadataId:
+              filterField.relationTargetObjectMetadataUniversalIdentifier,
           }
         : undefined,
   });

@@ -4,6 +4,7 @@ import { PAGE_LAYOUT_FILTER_FIELD_TYPES } from 'twenty-shared/constants';
 import {
   compositeTypeDefinitions,
   type FieldMetadataType,
+  RelationType,
   WidgetType,
   type PageLayoutFilterType,
 } from 'twenty-shared/types';
@@ -15,6 +16,7 @@ const INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE: Record<
 > = {
   DATE: msg`Choose a date or date-time field.`,
   SELECT: msg`Choose a select or multi-select field.`,
+  RELATION: msg`Choose a many-to-one relation field.`,
 };
 
 export const getPageLayoutFilterBindingValidationMessage = ({
@@ -25,7 +27,11 @@ export const getPageLayoutFilterBindingValidationMessage = ({
   subFieldName,
   shouldIgnoreUnavailableTargets = false,
 }: {
-  filter: { pageLayoutId: string; type: PageLayoutFilterType };
+  filter: {
+    pageLayoutId: string;
+    type: PageLayoutFilterType;
+    targetObjectMetadataId: string | null;
+  };
   widget:
     | {
         type: WidgetType;
@@ -42,6 +48,8 @@ export const getPageLayoutFilterBindingValidationMessage = ({
         objectMetadataId: string;
         type: FieldMetadataType;
         isActive: boolean;
+        relationType: RelationType | undefined;
+        relationTargetObjectMetadataId: string | null;
       }
     | undefined;
   subFieldName?: string | null;
@@ -97,6 +105,18 @@ export const getPageLayoutFilterBindingValidationMessage = ({
     )
   ) {
     return INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE[filter.type];
+  }
+
+  if (filter.type !== 'RELATION') {
+    return undefined;
+  }
+
+  if (field.relationType !== RelationType.MANY_TO_ONE) {
+    return INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE.RELATION;
+  }
+
+  if (field.relationTargetObjectMetadataId !== filter.targetObjectMetadataId) {
+    return msg`Choose a relation field pointing to the filter's object.`;
   }
 
   return undefined;

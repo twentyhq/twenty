@@ -52,7 +52,10 @@ export class PageLayoutFilterBindingService {
       'id' | 'universalIdentifier'
     >;
     pageLayoutId: string;
-    filters: Pick<UpdatePageLayoutFilterInput, 'id' | 'type' | 'bindings'>[];
+    filters: Pick<
+      UpdatePageLayoutFilterInput,
+      'id' | 'type' | 'targetObjectMetadataId' | 'bindings'
+    >[];
     createdFilters: FlatEntityToCreateDeleteUpdate<'pageLayoutFilter'>['flatEntityToCreate'];
     tabs: Pick<UpdatePageLayoutTabWithWidgetsInput, 'id' | 'widgets'>[];
     changedTabs: FlatPageLayoutTab[];
@@ -65,8 +68,11 @@ export class PageLayoutFilterBindingService {
   >): Promise<
     FlatEntityToCreateDeleteUpdate<'pageLayoutFilterBinding'> | undefined
   > {
-    const filtersWithBindings = filters.flatMap(({ id, type, bindings }) =>
-      isDefined(bindings) ? [{ id, type, bindings }] : [],
+    const filtersWithBindings = filters.flatMap(
+      ({ id, type, targetObjectMetadataId, bindings }) =>
+        isDefined(bindings)
+          ? [{ id, type, targetObjectMetadataId, bindings }]
+          : [],
     );
 
     if (!isNonEmptyArray(filtersWithBindings)) {
@@ -131,11 +137,24 @@ export class PageLayoutFilterBindingService {
       universalIdentifier: applicationUniversalIdentifier,
     } = workspaceCustomApplication;
 
-    for (const { id, type, bindings } of filtersWithBindings) {
+    for (const {
+      id,
+      type,
+      targetObjectMetadataId: targetObjectMetadataIdInput,
+      bindings,
+    } of filtersWithBindings) {
       const filterId = id.toLowerCase();
       const filterUniversalIdentifier =
         flatPageLayoutFilterMaps.universalIdentifierById[filterId] ??
         createdFilterUniversalIdentifierById.get(filterId);
+      const savedFilter = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: filterId,
+        flatEntityMaps: flatPageLayoutFilterMaps,
+      });
+      // A saved filter's target object cannot change, so only a new one takes it from the input.
+      const targetObjectMetadataId = isDefined(savedFilter)
+        ? savedFilter.targetObjectMetadataId
+        : (targetObjectMetadataIdInput?.toLowerCase() ?? null);
 
       if (!isDefined(filterUniversalIdentifier)) {
         throw new PageLayoutFilterException({
@@ -212,7 +231,7 @@ export class PageLayoutFilterBindingService {
         });
 
         const validationMessage = getPageLayoutFilterBindingValidationMessage({
-          filter: { pageLayoutId, type },
+          filter: { pageLayoutId, type, targetObjectMetadataId },
           widget,
           tab,
           field: isDefined(field)
@@ -224,6 +243,12 @@ export class PageLayoutFilterBindingService {
                   flatEntity: field,
                   property: 'isActive',
                 }),
+                relationType:
+                  isDefined(field.settings) && 'relationType' in field.settings
+                    ? field.settings.relationType
+                    : undefined,
+                relationTargetObjectMetadataId:
+                  field.relationTargetObjectMetadataId,
               }
             : undefined,
         });

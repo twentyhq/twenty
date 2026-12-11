@@ -16,4 +16,11 @@ describe('getPageLayoutFilterOperands', () => {
       ViewFilterOperand.IS_NOT,
     ]);
   });
+
+  it('should offer only is and is not on relation filters', () => {
+    expect(getPageLayoutFilterOperands('RELATION')).toEqual([
+      ViewFilterOperand.IS,
+      ViewFilterOperand.IS_NOT,
+    ]);
+  });
 });

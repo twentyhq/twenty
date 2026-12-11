@@ -50,6 +50,11 @@ export class UpdatePageLayoutFilterInput {
   @IsUUID()
   fieldMetadataId?: string | null;
 
+  @Field(() => UUIDScalarType, { nullable: true })
+  @IsOptional()
+  @IsUUID()
+  targetObjectMetadataId?: string | null;
+
   @Field(() => PageLayoutFilterDefaultValueInput, { nullable: true })
   @IsOptional()
   @ValidateNested()
