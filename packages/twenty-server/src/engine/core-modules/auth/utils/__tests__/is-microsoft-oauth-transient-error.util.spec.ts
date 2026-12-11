@@ -1,3 +1,5 @@
+import { AuthorizationError, TokenError } from 'passport-oauth2';
+
 import { isMicrosoftOAuthTransientError } from 'src/engine/core-modules/auth/utils/is-microsoft-oauth-transient-error.util';
 
 describe('isMicrosoftOAuthTransientError', () => {
@@ -15,5 +17,18 @@ describe('isMicrosoftOAuthTransientError', () => {
     );
     expect(isMicrosoftOAuthTransientError('AADSTS650051')).toBe(false);
     expect(isMicrosoftOAuthTransientError(null)).toBe(false);
+  });
+
+  it('should reject OAuth errors returned without a description', () => {
+    expect(
+      isMicrosoftOAuthTransientError(
+        new AuthorizationError(undefined, 'server_error'),
+      ),
+    ).toBe(false);
+    expect(
+      isMicrosoftOAuthTransientError(
+        new TokenError(undefined, 'invalid_grant'),
+      ),
+    ).toBe(false);
   });
 });
