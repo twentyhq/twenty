@@ -6,17 +6,22 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
 import { normalizeIconName } from 'src/engine/core-modules/tool-provider/utils/normalize-icon-name.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { FIELD_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/field-metadata/constants/field-metadata-write-access-policy.constant';
 import { FieldMetadataService } from 'src/engine/metadata-modules/field-metadata/services/field-metadata.service';
 import { RELATION_TYPE_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/relation-type-description.constant';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const createManyRelationFieldsInputSchema = z.object({
   relations: z
     .array(
       z.object({
-        objectMetadataId: z.string().uuid().describe('Source object ID'),
+        ...objectReferenceSchema({
+          description: 'Object to add the relation field to',
+          example: 'person',
+        }),
         name: z.string().describe('Field name (camelCase)'),
         label: z.string().describe('Display label'),
         description: z.string().optional().describe('Description'),
@@ -25,7 +30,11 @@ const createManyRelationFieldsInputSchema = z.object({
           .optional()
           .describe('Tabler icon name for the relation field (e.g. IconUsers)'),
         type: z.nativeEnum(RelationType).describe(RELATION_TYPE_DESCRIPTION),
-        targetObjectMetadataId: z.string().uuid().describe('Target object ID'),
+        ...objectReferenceSchema({
+          prefix: 'target',
+          description: 'Object the relation points to',
+          example: 'company',
+        }),
         targetFieldLabel: z.string().describe('Inverse field label'),
         targetFieldIcon: z
           .string()
@@ -51,7 +60,10 @@ export class CreateManyRelationFieldsTool extends BaseTool<
 > {
   readonly inputSchema = createManyRelationFieldsInputSchema;
 
-  constructor(private readonly fieldMetadataService: FieldMetadataService) {
+  constructor(
+    private readonly fieldMetadataService: FieldMetadataService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
+  ) {
     super();
   }
 
@@ -61,9 +73,15 @@ export class CreateManyRelationFieldsTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof createManyRelationFieldsInputSchema
   >): Promise<ToolOutput> {
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
+
     await this.fieldMetadataService.createManyFields({
       createFieldInputs: input.relations.map((relation) => ({
-        objectMetadataId: relation.objectMetadataId,
+        objectMetadataId: metadataReferences.objectIdOrThrow({
+          id: relation.objectMetadataId,
+          name: relation.objectName,
+        }),
         type: FieldMetadataType.RELATION,
         name: relation.name,
         label: relation.label,
@@ -73,7 +91,11 @@ export class CreateManyRelationFieldsTool extends BaseTool<
           FIELD_TYPE_DEFAULT_ICONS[FieldMetadataType.RELATION],
         relationCreationPayload: {
           type: relation.type,
-          targetObjectMetadataId: relation.targetObjectMetadataId,
+          targetObjectMetadataId: metadataReferences.objectIdOrThrow({
+            id: relation.targetObjectMetadataId,
+            name: relation.targetObjectName,
+            argumentName: 'targetObjectName',
+          }),
           targetFieldLabel: relation.targetFieldLabel,
           targetFieldIcon:
             normalizeIconName(relation.targetFieldIcon) ??

@@ -8,8 +8,10 @@ import { SyncCallViewsAndRecordPagesCommand } from 'src/database/commands/upgrad
 import { UpdateRolesSkillAccessModelCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796810082936-update-roles-skill-access-model.command';
 import { CopyCommandMenuItemRulesToTreesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796904883949-copy-command-menu-item-rules-to-trees.command';
 import { UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796860027430-update-view-and-dashboard-building-skills-tool-arguments.command';
+import { UpdateSkillsToNameReferencesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796993010517-update-skills-to-name-references.command';
 import { RepointDomainsCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796914068000-repoint-domains-command-menu-item.command';
-import { RenameAddBlockCommandMenuItemToInsertCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797004023057-rename-add-block-command-menu-item-to-insert.command';
+import { SortInboxThreadViewsByLastActivityCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797007564608-sort-inbox-thread-views-by-last-activity.command';
+import { RenameAddBlockCommandMenuItemToInsertCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797010060816-rename-add-block-command-menu-item-to-insert.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -30,8 +32,10 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     SyncCallViewsAndRecordPagesCommand,
     UpdateRolesSkillAccessModelCommand,
     UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand,
+    UpdateSkillsToNameReferencesCommand,
     CopyCommandMenuItemRulesToTreesCommand,
     RepointDomainsCommandMenuItemCommand,
+    SortInboxThreadViewsByLastActivityCommand,
     RenameAddBlockCommandMenuItemToInsertCommand,
   ],
 })

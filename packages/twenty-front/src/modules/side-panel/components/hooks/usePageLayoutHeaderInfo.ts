@@ -1,3 +1,4 @@
+import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
@@ -11,7 +12,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  IconCalendarEvent,
   IconFrame,
   IconLayoutDashboard,
   IconListDetails,
@@ -45,7 +45,7 @@ type UsePageLayoutHeaderInfoParams = {
   };
   pageLayoutEditingWidgetId: string | null | undefined;
   openTabId: string | null | undefined;
-  dashboardDateFilterEditingId: string | null | undefined;
+  dashboardFilterEditingId: string | null | undefined;
   editedTitle: string | null | undefined;
 };
 
@@ -84,7 +84,7 @@ export const usePageLayoutHeaderInfo = ({
   draftPageLayout,
   pageLayoutEditingWidgetId,
   openTabId,
-  dashboardDateFilterEditingId,
+  dashboardFilterEditingId,
   editedTitle,
 }: UsePageLayoutHeaderInfoParams): PageLayoutHeaderInfo | null => {
   const { t } = useLingui();
@@ -133,20 +133,22 @@ export const usePageLayoutHeaderInfo = ({
       };
     }
 
-    case SidePanelPages.DashboardDateFilterSettings: {
-      const dateFilter = draftPageLayout.filters?.find(
-        ({ id }) => id === dashboardDateFilterEditingId,
+    case SidePanelPages.DashboardFilterSettings: {
+      const filter = draftPageLayout.filters?.find(
+        ({ id }) => id === dashboardFilterEditingId,
       );
 
-      if (!isDefined(dateFilter)) {
+      if (!isDefined(filter)) {
         return null;
       }
 
       return {
-        headerIcon: IconCalendarEvent,
+        headerIcon: isDefined(filter.icon)
+          ? getIcon(filter.icon)
+          : DASHBOARD_FILTER_TYPE_ICONS[filter.type],
         headerIconColor: iconColor,
         headerType: t`Dashboard filter`,
-        title: isDefined(editedTitle) ? editedTitle : dateFilter.label,
+        title: isDefined(editedTitle) ? editedTitle : filter.label,
         isReadonly: false,
         tab: undefined,
         widgetInEditMode: undefined,

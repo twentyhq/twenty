@@ -3,6 +3,7 @@ declare const classNames: {
   readonly labelContainer: 'labelContainer';
   readonly elementsCount: 'elementsCount';
   readonly elementsCountRed: 'elementsCountRed';
+  readonly elementsCountButton: 'elementsCountButton';
   readonly panel: 'panel';
   readonly list: 'list';
   readonly nested: 'nested';
