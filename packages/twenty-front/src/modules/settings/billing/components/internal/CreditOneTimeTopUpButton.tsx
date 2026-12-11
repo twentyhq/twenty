@@ -1,7 +1,6 @@
 import { CreditOneTimeTopUpModal } from '@/settings/billing/components/internal/CreditOneTimeTopUpModal';
 import { BILLING_MODAL_IDS } from '@/settings/billing/constants/BillingModalIds';
 import { usePurchaseCreditOneTimeTopUp } from '@/settings/billing/hooks/usePurchaseCreditOneTimeTopUp';
-import { type CreditOneTimeTopUpPaymentAction } from '@/settings/billing/types/CreditOneTimeTopUpPaymentAction';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
@@ -18,8 +17,7 @@ export const CreditOneTimeTopUpButton = () => {
     CREDIT_ONE_TIME_TOP_UP_CREDIT_AMOUNT_RANGE.minimum,
   );
   const [isPurchasing, setIsPurchasing] = useState(false);
-  const [paymentAction, setPaymentAction] =
-    useState<CreditOneTimeTopUpPaymentAction | null>(null);
+  const [hostedInvoiceUrl, setHostedInvoiceUrl] = useState<string | null>(null);
 
   const { purchaseCreditOneTimeTopUp, openCreditOneTimeTopUpPaymentPage } =
     usePurchaseCreditOneTimeTopUp({
@@ -27,7 +25,7 @@ export const CreditOneTimeTopUpButton = () => {
     });
 
   const handleOpen = () => {
-    setPaymentAction(null);
+    setHostedInvoiceUrl(null);
     openDialog(BILLING_MODAL_IDS.creditOneTimeTopUp);
   };
 
@@ -38,15 +36,15 @@ export const CreditOneTimeTopUpButton = () => {
 
     setIsPurchasing(true);
 
-    const nextPaymentAction = await purchaseCreditOneTimeTopUp(creditAmount);
+    const nextHostedInvoiceUrl = await purchaseCreditOneTimeTopUp(creditAmount);
 
     setIsPurchasing(false);
-    setPaymentAction(nextPaymentAction ?? null);
+    setHostedInvoiceUrl(nextHostedInvoiceUrl ?? null);
   };
 
   const handleOpenPaymentPage = () => {
-    if (isDefined(paymentAction)) {
-      openCreditOneTimeTopUpPaymentPage(paymentAction);
+    if (isDefined(hostedInvoiceUrl)) {
+      openCreditOneTimeTopUpPaymentPage(hostedInvoiceUrl);
     }
   };
 
@@ -60,7 +58,7 @@ export const CreditOneTimeTopUpButton = () => {
       >{t`Buy one-time credits`}</Button>
       <CreditOneTimeTopUpModal
         creditAmount={creditAmount}
-        isPaymentActionRequired={isDefined(paymentAction)}
+        isPaymentActionRequired={isDefined(hostedInvoiceUrl)}
         isPurchasing={isPurchasing}
         onCancel={() => closeDialog(BILLING_MODAL_IDS.creditOneTimeTopUp)}
         onCreditAmountChange={setCreditAmount}

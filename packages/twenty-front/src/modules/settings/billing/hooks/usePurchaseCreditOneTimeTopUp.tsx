@@ -1,11 +1,7 @@
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
-import { CREDIT_ONE_TIME_TOP_UP_GRANT_POLLING_INTERVAL_MS } from '@/settings/billing/constants/CreditOneTimeTopUpGrantPollingIntervalMs';
-import { CREDIT_ONE_TIME_TOP_UP_GRANT_POLLING_MAX_ATTEMPTS } from '@/settings/billing/constants/CreditOneTimeTopUpGrantPollingMaxAttempts';
 import { creditOneTimeTopUpIdempotencyKeyState } from '@/settings/billing/states/creditOneTimeTopUpIdempotencyKeyState';
-import { type CreditOneTimeTopUpPaymentAction } from '@/settings/billing/types/CreditOneTimeTopUpPaymentAction';
 import { isCreditOneTimeTopUpRefusalError } from '@/settings/billing/utils/isCreditOneTimeTopUpRefusalError';
-import { waitForCreditOneTimeTopUpGrant } from '@/settings/billing/utils/waitForCreditOneTimeTopUpGrant';
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { useLoadCurrentUser } from '@/users/hooks/useLoadCurrentUser';
@@ -19,14 +15,12 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { v4 } from 'uuid';
 import {
   BillingCreditOneTimeTopUpStatus,
-  BillingProductKey,
   GetAiChatUsageDocument,
   GetResourceCreditUsageDocument,
   PurchaseCreditOneTimeTopUpDocument,
 } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
 import { openUrlInNewTab } from '~/utils/openUrlInNewTab';
-import { sleep } from '~/utils/sleep';
 
 export const usePurchaseCreditOneTimeTopUp = ({
   dialogId,
@@ -62,17 +56,6 @@ export const usePurchaseCreditOneTimeTopUp = ({
     });
 
     return idempotencyKey;
-  };
-
-  const fetchWorkspaceCreditsExtraGranted = async () => {
-    const { data } = await client.query({
-      query: GetResourceCreditUsageDocument,
-      fetchPolicy: 'network-only',
-    });
-
-    return data?.getResourceCreditUsage.find(
-      ({ productKey }) => productKey === BillingProductKey.RESOURCE_CREDIT,
-    )?.workspaceCreditsExtraGranted;
   };
 
   const refreshWorkspaceCredits = async () => {
@@ -145,7 +128,7 @@ export const usePurchaseCreditOneTimeTopUp = ({
 
   const purchaseCreditOneTimeTopUp = async (
     creditAmount: number,
-  ): Promise<CreditOneTimeTopUpPaymentAction | undefined> => {
+  ): Promise<string | undefined> => {
     const creditOneTimeTopUp = await submitCreditOneTimeTopUpPurchase({
       creditAmount,
       idempotencyKey: getIdempotencyKey(creditAmount),
@@ -180,49 +163,18 @@ export const usePurchaseCreditOneTimeTopUp = ({
           return undefined;
         }
 
-        const initialWorkspaceCreditsExtraGranted =
-          await fetchWorkspaceCreditsExtraGranted().catch(() => undefined);
-
-        return {
-          creditAmount,
-          hostedInvoiceUrl: creditOneTimeTopUp.hostedInvoiceUrl,
-          initialWorkspaceCreditsExtraGranted,
-        };
+        return creditOneTimeTopUp.hostedInvoiceUrl;
       }
     }
   };
 
-  const openCreditOneTimeTopUpPaymentPage = async ({
-    creditAmount,
-    hostedInvoiceUrl,
-    initialWorkspaceCreditsExtraGranted,
-  }: CreditOneTimeTopUpPaymentAction) => {
+  const openCreditOneTimeTopUpPaymentPage = (hostedInvoiceUrl: string) => {
     openUrlInNewTab(hostedInvoiceUrl);
     closeDialog(dialogId);
-
-    if (!isDefined(initialWorkspaceCreditsExtraGranted)) {
-      enqueuePaymentNotConfirmedToast();
-
-      return;
-    }
-
-    const isGranted = await waitForCreditOneTimeTopUpGrant({
-      creditAmount,
-      fetchWorkspaceCreditsExtraGranted,
-      initialWorkspaceCreditsExtraGranted,
-      waitBeforeAttempt: () =>
-        sleep(CREDIT_ONE_TIME_TOP_UP_GRANT_POLLING_INTERVAL_MS),
-      maxAttempts: CREDIT_ONE_TIME_TOP_UP_GRANT_POLLING_MAX_ATTEMPTS,
+    enqueueToast({
+      status: 'info',
+      children: t`Confirm the payment on the page that just opened. Credits are added as soon as it goes through.`,
     });
-
-    if (!isGranted) {
-      enqueuePaymentNotConfirmedToast();
-
-      return;
-    }
-
-    await refreshWorkspaceCredits();
-    enqueueCreditsAddedToast(creditAmount);
   };
 
   return {
