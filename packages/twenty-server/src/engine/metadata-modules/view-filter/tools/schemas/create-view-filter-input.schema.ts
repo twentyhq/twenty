@@ -7,7 +7,7 @@ export const createViewFilterInputSchema = z.strictObject({
   viewId: z.string().uuid().describe('ID of the view to add the filter to'),
   ...fieldReferenceSchema({
     description:
-      'Field to filter on (e.g. "name"). get_field_metadata lists the fields of the view\'s object.',
+      'Field to filter on (e.g. "name"). list_fields lists the fields of the view\'s object.',
   }),
   operand: z
     .enum(ViewFilterOperand)

@@ -564,7 +564,7 @@ describe('MCP view tools (integration)', () => {
       success: false,
       message: 'Failed to execute create_view',
       error:
-        'Field "unknownField" not found on this object. Use get_field_metadata to list available fields.',
+        'Field "unknownField" not found on this object. Use list_fields to list available fields.',
     });
     expect(
       (await listViews({ objectName: 'company' })).map(({ name }) => name),

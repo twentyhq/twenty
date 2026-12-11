@@ -4218,11 +4218,6 @@ msgstr "Svar"
 msgid "Any {0} field"
 msgstr "Ethvert {0}-felt"
 
-#. js-lingui-id: COyjuu
-#: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
-msgid "Any device"
-msgstr "Alle enheter"
-
 #. js-lingui-id: I8f+hC
 #: src/modules/views/components/AnyFieldSearchChip.tsx
 msgid "Any field"
@@ -4587,7 +4582,7 @@ msgstr "Godkjenn alle {pendingCardCount}"
 #. js-lingui-id: XVu8HG
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Approve all {selectedRecordCount}"
-msgstr ""
+msgstr "Godkjenn alle {selectedRecordCount}"
 
 #. js-lingui-id: B4OjOW
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
@@ -6629,7 +6624,7 @@ msgstr "Endre hvor KI-leverandører behandler forespørslene dine og hva de lagr
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 msgid "Changed from default"
-msgstr ""
+msgstr "Endret fra standard"
 
 #. js-lingui-id: CWe7wB
 #: src/modules/settings/community/constants/SettingsCommunityPage.ts
@@ -9121,7 +9116,7 @@ msgstr "Opprett agent"
 #. js-lingui-id: hV3rYA
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Create all {selectedRecordCount}"
-msgstr ""
+msgstr "Opprett alle {selectedRecordCount}"
 
 #. js-lingui-id: bFIJZx
 #: src/pages/object-core/AgentCoreIndexPage.tsx
@@ -10074,7 +10069,7 @@ msgstr "Dashbord-widget"
 #. js-lingui-id: lMHBCR
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Dashboard widget · Sample data"
-msgstr ""
+msgstr "Kontrollpanelwidget · Eksempeldata"
 
 #. js-lingui-id: HKH+W+
 #: src/modules/object-core/agents/components/CoreAgentTriggerTypeList.tsx
@@ -10671,7 +10666,7 @@ msgstr "Slett agenter"
 #. js-lingui-id: 0vGFp/
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Delete all {selectedRecordCount}"
-msgstr ""
+msgstr "Slett alle {selectedRecordCount}"
 
 #. js-lingui-id: k2+blJ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -11094,7 +11089,6 @@ msgstr "Beskrivelse fra applikasjonen"
 
 #. js-lingui-id: BBqGS9
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
-#: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Desktop"
 msgstr "Datamaskin"
 
@@ -13432,7 +13426,7 @@ msgstr "Hver leverandør som behandler dataene dine"
 #. js-lingui-id: 10YMFG
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Every regular object follows the all objects access. Advanced objects have their own access, shown with the filter."
-msgstr ""
+msgstr "Alle vanlige objekter følger tilgangen for alle objekter. Avanserte objekter har sin egen tilgang, som vises med filteret."
 
 #. js-lingui-id: SpXUci
 #: src/modules/applications/utils/getStandardApplicationReadme.ts
@@ -15170,7 +15164,7 @@ msgstr "Følg med på hva som skjer i arbeidsområdet ditt: endringer i oppføri
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
 msgid "Follows {0}"
-msgstr ""
+msgstr "Følger {0}"
 
 #. js-lingui-id: q3il6U
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorTypographySettings.ts
@@ -16315,7 +16309,6 @@ msgid "Hide empty optional arguments"
 msgstr "Skjul tomme valgfrie argumenter"
 
 #. js-lingui-id: K+AYNB
-#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
 #: src/modules/views/components/ViewFieldsSearchDropdownSection.tsx
 #: src/modules/views/components/ViewFieldsVisibleDropdownSection.tsx
@@ -17118,7 +17111,7 @@ msgstr "Info"
 #. js-lingui-id: hBf4u4
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Inherited permissions"
-msgstr ""
+msgstr "Arvede tillatelser"
 
 #. js-lingui-id: XP/nZ1
 #: src/modules/log-console/constants/LogConsoleRecordActions.ts
@@ -20200,7 +20193,6 @@ msgstr "Oppdrag utført!"
 
 #. js-lingui-id: dMsM20
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
-#: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Mobile"
 msgstr "Mobil"
 
@@ -23749,12 +23741,12 @@ msgstr "Andre sikkerhetsinnstillinger"
 #. js-lingui-id: 2swhLK
 #: src/modules/settings/accounts/components/SettingsAccountsCalendarVisibilitySettingsCard.tsx
 msgid "Other workspace members won’t see events from this calendar."
-msgstr ""
+msgstr "Andre medlemmer av arbeidsområdet vil ikke se hendelser fra denne kalenderen."
 
 #. js-lingui-id: RQmwxD
 #: src/modules/settings/accounts/components/SettingsAccountsMessageVisibilityCard.tsx
 msgid "Other workspace members won’t see messages from this mailbox."
-msgstr ""
+msgstr "Andre medlemmer av arbeidsområdet vil ikke se meldinger fra denne postkassen."
 
 #. js-lingui-id: +vDFPm
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownDefaultComponents.tsx
@@ -25187,7 +25179,7 @@ msgstr "Publiser"
 #. js-lingui-id: 8iG+CN
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Publish component"
-msgstr ""
+msgstr "Publiser komponent"
 
 #. js-lingui-id: zSYgxW
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
@@ -25533,11 +25525,6 @@ msgstr "Les systeminstruksjonene for å forstå hvordan AI-en fungerer"
 msgid "Read the system prompts to understand how the AI works (~{0} tokens)"
 msgstr "Les systeminstruksjonene for å forstå hvordan AI-en fungerer (~{0} tokens)"
 
-#. js-lingui-id: SIPs3V
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Read the visibility rule of page layout widgets from its tree form only. Enabled after the workspace upgrade copies the stored rules."
-msgstr "Les synlighetsregelen for sideoppsett-widgeter kun fra treformen. Aktiveres etter at oppgraderingen av arbeidsområdet kopierer de lagrede reglene."
-
 #. js-lingui-id: afMuDE
 #: src/modules/applications/constants/OAuthScopeLabels.ts
 msgid "Read your profile"
@@ -25845,7 +25832,7 @@ msgstr "Widget for oppføringsside"
 #. js-lingui-id: nNvlBX
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 msgid "Record page widget · Sample data"
-msgstr ""
+msgstr "Widget for oppføringsside · Eksempeldata"
 
 #. js-lingui-id: pVTJSR
 #: src/modules/command-menu-item/edit/components/CommandMenuItemEditRecordSelectionDropdown.tsx
@@ -27142,7 +27129,7 @@ msgstr "Roller i denne kanalen"
 #. js-lingui-id: lwoET+
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Roles that can't see {objectLabel} can't see these related records either. <0>Set in Roles</0>"
-msgstr ""
+msgstr "Roller som ikke kan se {objectLabel}, kan heller ikke se disse relaterte postene. <0>Angi i Roller</0>"
 
 #. js-lingui-id: Q6o/eX
 #: src/modules/settings/admin-panel/constants/CreditGrantTypeLabels.ts
@@ -27770,7 +27757,7 @@ msgstr "Søk i et indeks..."
 #. js-lingui-id: BoNHR0
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 msgid "Search an object..."
-msgstr ""
+msgstr "Søk etter et objekt..."
 
 #. js-lingui-id: S+MGem
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownAnyFieldSearchInput.tsx
@@ -29439,7 +29426,6 @@ msgid "Show details"
 msgstr "Vis detaljer"
 
 #. js-lingui-id: tAUYYP
-#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
 #: src/modules/views/components/ViewFieldsHiddenDropdownSection.tsx
 #: src/modules/views/components/ViewFieldsSearchDropdownSection.tsx
@@ -34095,7 +34081,7 @@ msgstr "Oppdater {selectedCount}"
 #. js-lingui-id: eTHieg
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 msgid "Update all {selectedRecordCount}"
-msgstr ""
+msgstr "Oppdater alle {selectedRecordCount}"
 
 #. js-lingui-id: HELygz
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -35234,17 +35220,6 @@ msgstr "Fiolett"
 msgid "Visibility"
 msgstr "Synlighet"
 
-#. js-lingui-id: XQC+sL
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/WidgetVisibilityOptionsList.tsx
-#: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
-msgid "Visibility restriction"
-msgstr "Synlighetsbegrensning"
-
-#. js-lingui-id: gkAApJ
-#: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
-msgid "Visibility Restriction"
-msgstr "Synlighetsbegrensning"
-
 #. js-lingui-id: xrIwdi
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Visibility rules hide this tab's content from your role."
@@ -35906,11 +35881,6 @@ msgstr "Widget"
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Widget Settings"
 msgstr "Widgetinnstillinger"
-
-#. js-lingui-id: 0LuHF2
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Widget visibility rule tree"
-msgstr "Tre for synlighetsregel for widget"
 
 #. js-lingui-id: tL6W2K
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts

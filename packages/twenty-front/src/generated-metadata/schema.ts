@@ -2823,8 +2823,7 @@ export enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED = 'IS_RECORD_GROUP_TABS_ENABLED',
   IS_RECORD_LEVEL_SHARING_ENABLED = 'IS_RECORD_LEVEL_SHARING_ENABLED',
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT = 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT',
-  IS_SETTINGS_FORM_AI_ENABLED = 'IS_SETTINGS_FORM_AI_ENABLED',
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+  IS_SETTINGS_FORM_AI_ENABLED = 'IS_SETTINGS_FORM_AI_ENABLED'
 }
 
 export type Field = {
@@ -8630,8 +8629,6 @@ export type UpdatePageLayoutTabWithWidgetsInput = {
 
 export type UpdatePageLayoutWidgetInput = {
   conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
-  conditionalAvailabilityExpression?: InputMaybe<Scalars['String']['input']>;
-  conditionalDisplay?: InputMaybe<Scalars['JSON']['input']>;
   configuration?: InputMaybe<Scalars['JSON']['input']>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
@@ -8643,8 +8640,6 @@ export type UpdatePageLayoutWidgetInput = {
 
 export type UpdatePageLayoutWidgetWithIdInput = {
   conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
-  conditionalAvailabilityExpression?: InputMaybe<Scalars['String']['input']>;
-  conditionalDisplay?: InputMaybe<Scalars['JSON']['input']>;
   configuration?: InputMaybe<Scalars['JSON']['input']>;
   id: Scalars['UUID']['input'];
   objectMetadataId?: InputMaybe<Scalars['UUID']['input']>;

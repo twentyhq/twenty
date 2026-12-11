@@ -1,5 +1,6 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { FIELD_TYPE_DEFAULT_ICONS } from 'twenty-shared/constants';
+import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
@@ -13,17 +14,24 @@ import { normalizeRelationCreationPayloadIcon } from 'src/engine/metadata-module
 import { resolveCreateFieldObjectReferences } from 'src/engine/metadata-modules/field-metadata/tools/utils/resolve-create-field-object-references.util';
 import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
+const createFieldsInputSchema = z.strictObject({
+  fields: z
+    .array(createFieldMetadataInputSchema)
+    .min(1)
+    .max(20)
+    .describe('Fields to create (max 20).'),
+});
+
 @DefineTool({
-  name: 'create_field_metadata',
+  name: 'create_fields',
   category: ToolCategory.METADATA,
   accessPolicy: FIELD_METADATA_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
-  description: 'Create a new field on an object.',
+  description:
+    'Create fields on one or more objects, all in one migration: if one is invalid, none is created. A RELATION field needs relationCreationPayload, and its inverse field on the target object is created with it.',
 })
-export class CreateFieldMetadataTool extends BaseTool<
-  typeof createFieldMetadataInputSchema
-> {
-  readonly inputSchema = createFieldMetadataInputSchema;
+export class CreateFieldsTool extends BaseTool<typeof createFieldsInputSchema> {
+  readonly inputSchema = createFieldsInputSchema;
 
   constructor(
     private readonly fieldMetadataService: FieldMetadataService,
@@ -35,39 +43,45 @@ export class CreateFieldMetadataTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<
-    typeof createFieldMetadataInputSchema
-  >): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof createFieldsInputSchema>): Promise<ToolOutput> {
     const metadataReferences =
       await this.metadataReferenceResolverService.load(workspaceId);
-    const { icon, relationCreationPayload, ...createFieldInput } =
-      resolveCreateFieldObjectReferences({
-        createFieldInput: input,
-        metadataReferences,
-      });
 
-    const flatFieldMetadata = await this.fieldMetadataService.createOneField({
-      createFieldInput: {
-        ...createFieldInput,
-        icon: normalizeIconName(icon) ?? FIELD_TYPE_DEFAULT_ICONS[input.type],
-        relationCreationPayload: normalizeRelationCreationPayloadIcon(
-          relationCreationPayload,
-        ),
-      } as Parameters<
-        typeof this.fieldMetadataService.createOneField
-      >[0]['createFieldInput'],
-      workspaceId,
-    });
+    const flatFieldMetadatas = await this.fieldMetadataService.createManyFields(
+      {
+        createFieldInputs: input.fields
+          .map((field) =>
+            resolveCreateFieldObjectReferences({
+              createFieldInput: field,
+              metadataReferences,
+            }),
+          )
+          .map(({ icon, relationCreationPayload, ...createFieldInput }) => ({
+            ...createFieldInput,
+            icon:
+              normalizeIconName(icon) ??
+              FIELD_TYPE_DEFAULT_ICONS[createFieldInput.type],
+            relationCreationPayload: normalizeRelationCreationPayloadIcon(
+              relationCreationPayload,
+            ),
+          })) as Parameters<
+          typeof this.fieldMetadataService.createManyFields
+        >[0]['createFieldInputs'],
+        workspaceId,
+      },
+    );
 
     return {
       success: true,
-      message: `Created the field "${flatFieldMetadata.name}".`,
+      message: `Created ${flatFieldMetadatas.length} field(s).`,
       result: {
-        id: flatFieldMetadata.id,
-        name: flatFieldMetadata.name,
-        label: flatFieldMetadata.label,
-        type: flatFieldMetadata.type,
-        objectMetadataId: flatFieldMetadata.objectMetadataId,
+        fields: flatFieldMetadatas.map((flatFieldMetadata) => ({
+          id: flatFieldMetadata.id,
+          name: flatFieldMetadata.name,
+          label: flatFieldMetadata.label,
+          type: flatFieldMetadata.type,
+          objectMetadataId: flatFieldMetadata.objectMetadataId,
+        })),
       },
     };
   }

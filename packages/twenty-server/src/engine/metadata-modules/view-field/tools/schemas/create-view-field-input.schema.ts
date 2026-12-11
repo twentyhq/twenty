@@ -8,7 +8,7 @@ export const createViewFieldInputSchema = z.strictObject({
   viewId: z.string().uuid().describe('The ID of the view to add the field to.'),
   ...fieldReferenceSchema({
     description:
-      'Field to show (e.g. "name"). get_field_metadata lists the fields of the view\'s object.',
+      'Field to show (e.g. "name"). list_fields lists the fields of the view\'s object.',
   }),
   isVisible: z
     .boolean()

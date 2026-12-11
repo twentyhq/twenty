@@ -31,7 +31,7 @@ const OBJECT_STRIP_WHEN_NULLISH = [
   'icon',
 ];
 
-const getObjectMetadataInputSchema = z.strictObject({
+const listObjectsInputSchema = z.strictObject({
   id: z.uuid().optional().describe('Object ID. Returns one object if set.'),
   objectName: z
     .string()
@@ -43,7 +43,7 @@ const getObjectMetadataInputSchema = z.strictObject({
     .boolean()
     .default(false)
     .describe(
-      'When true, each returned object includes its fields as a compact array of {id, name, type, label}. Use this to fetch an object and all the field ids you need in a single call (e.g. before building a dashboard) instead of a separate get_field_metadata call.',
+      'When true, each returned object includes its fields as a compact array of {id, name, type, label}. Use this to fetch an object and all the field ids you need in a single call (e.g. before building a dashboard) instead of a separate list_fields call.',
     ),
   includeFullSystemObjects: z
     .boolean()
@@ -61,18 +61,16 @@ const getObjectMetadataInputSchema = z.strictObject({
 });
 
 @DefineTool({
-  name: 'get_object_metadata',
+  name: 'list_objects',
   isReadOnly: true,
   category: ToolCategory.METADATA,
   accessPolicy: OBJECT_METADATA_READ_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    "List object metadata, returned as { objects: [...] } in the result. Filter to a single object by id or objectName (singular or plural). Set includeFields to also return each object's fields ({id, name, type, label}) — enough to build a dashboard or view without a separate get_field_metadata call. System objects are otherwise returned as compact {id, nameSingular, namePlural}. Keep includeFullSystemObjects at its default (false); only set it true when you specifically need a system object's full configuration.",
+    "List the objects of the data model, returned as { objects: [...] }. Filter to a single object by id or objectName (singular or plural). Set includeFields to also return each object's fields ({id, name, type, label}) — enough to build a dashboard or view without a separate list_fields call. System objects are otherwise returned as compact {id, nameSingular, namePlural}. Keep includeFullSystemObjects at its default (false); only set it true when you specifically need a system object's full configuration.",
 })
-export class GetObjectMetadataTool extends BaseTool<
-  typeof getObjectMetadataInputSchema
-> {
-  readonly inputSchema = getObjectMetadataInputSchema;
+export class ListObjectsTool extends BaseTool<typeof listObjectsInputSchema> {
+  readonly inputSchema = listObjectsInputSchema;
 
   constructor(
     private readonly objectMetadataService: ObjectMetadataService,
@@ -84,9 +82,7 @@ export class GetObjectMetadataTool extends BaseTool<
   async execute({
     input,
     context: { workspaceId },
-  }: ToolExecuteArgs<
-    typeof getObjectMetadataInputSchema
-  >): Promise<ToolOutput> {
+  }: ToolExecuteArgs<typeof listObjectsInputSchema>): Promise<ToolOutput> {
     const flatObjectMetadatas =
       await this.objectMetadataService.findManyWithinWorkspace(workspaceId, {
         ...(input.id

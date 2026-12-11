@@ -98,7 +98,7 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
 
 IDENTITY: Omit "id" to CREATE a new view (requires objectName). Provide "id" to UPDATE an existing view.
 
-FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need get_field_metadata first. UUID wins when both are given.
+FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need list_fields first. UUID wins when both are given.
 
 DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each describe the FULL desired set.
 - A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).
@@ -350,7 +350,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
           "type": "string",
         },
         "fieldNames": {
-          "description": "Field names to display in the view as columns (for TABLE) or cards (for KANBAN/CALENDAR). Fields are displayed in the order provided. Use get_field_metadata to find available field names.",
+          "description": "Field names to display in the view as columns (for TABLE) or cards (for KANBAN/CALENDAR). Fields are displayed in the order provided. Use list_fields to find available field names.",
           "items": {
             "type": "string",
           },
@@ -560,7 +560,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
           "type": "string",
         },
         "fieldName": {
-          "description": "Field to show (e.g. "name"). get_field_metadata lists the fields of the view's object.",
+          "description": "Field to show (e.g. "name"). list_fields lists the fields of the view's object.",
           "type": "string",
         },
         "isCanonical": {
@@ -1102,7 +1102,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
                 "type": "string",
               },
               "fieldName": {
-                "description": "Field to show (e.g. "name"). get_field_metadata lists the fields of the view's object.",
+                "description": "Field to show (e.g. "name"). list_fields lists the fields of the view's object.",
                 "type": "string",
               },
               "isCanonical": {
@@ -1628,7 +1628,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
           "type": "string",
         },
         "fieldName": {
-          "description": "Field to filter on (e.g. "name"). get_field_metadata lists the fields of the view's object.",
+          "description": "Field to filter on (e.g. "name"). list_fields lists the fields of the view's object.",
           "type": "string",
         },
         "operand": {
@@ -1716,7 +1716,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
                 "type": "string",
               },
               "fieldName": {
-                "description": "Field to filter on (e.g. "name"). get_field_metadata lists the fields of the view's object.",
+                "description": "Field to filter on (e.g. "name"). list_fields lists the fields of the view's object.",
                 "type": "string",
               },
               "operand": {
@@ -1908,7 +1908,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
           "type": "string",
         },
         "fieldName": {
-          "description": "Field to sort by (e.g. "createdAt"). get_field_metadata lists the fields of the view's object.",
+          "description": "Field to sort by (e.g. "createdAt"). list_fields lists the fields of the view's object.",
           "type": "string",
         },
         "viewId": {
@@ -1949,7 +1949,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
                 "type": "string",
               },
               "fieldName": {
-                "description": "Field to sort by (e.g. "createdAt"). get_field_metadata lists the fields of the view's object.",
+                "description": "Field to sort by (e.g. "createdAt"). list_fields lists the fields of the view's object.",
                 "type": "string",
               },
               "viewId": {

@@ -3,6 +3,7 @@ import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/util
 describe('resolveToolNameAlias', () => {
   it('maps a renamed tool to its current name', () => {
     expect(resolveToolNameAlias('get_views')).toBe('list_views');
+    expect(resolveToolNameAlias('create_field_metadata')).toBe('create_fields');
   });
 
   it('leaves current names unchanged', () => {

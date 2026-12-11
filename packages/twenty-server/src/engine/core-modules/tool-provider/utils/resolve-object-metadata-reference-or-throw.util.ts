@@ -38,7 +38,7 @@ export const resolveObjectMetadataReferenceOrThrow = ({
 
   if (!isDefined(resolvedObjectMetadataId)) {
     throw new ObjectMetadataException(
-      `Object "${objectName}" not found. list_object_metadata_names lists the objects of this workspace.`,
+      `Object "${objectName}" not found. get_workspace_schema lists the objects of this workspace.`,
       ObjectMetadataExceptionCode.OBJECT_METADATA_NOT_FOUND,
     );
   }

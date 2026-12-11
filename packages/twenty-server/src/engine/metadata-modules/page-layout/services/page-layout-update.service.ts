@@ -677,9 +677,8 @@ export class PageLayoutUpdateService {
           applicationId: workspaceCustomApplicationId,
           applicationUniversalIdentifier:
             workspaceCustomApplicationUniversalIdentifier,
-          conditionalDisplay: widgetInput.conditionalDisplay ?? null,
-          conditionalAvailabilityExpression:
-            widgetInput.conditionalAvailabilityExpression ?? null,
+          conditionalDisplay: null,
+          conditionalAvailabilityExpression: null,
           conditionalAvailability: widgetInput.conditionalAvailability ?? null,
           overrides: null,
           universalOverrides: null,
@@ -821,16 +820,6 @@ export class PageLayoutUpdateService {
       configuration,
       pageLayoutTabId: widgetInput.pageLayoutTabId,
     };
-
-    if (widgetInput.conditionalDisplay !== undefined) {
-      editableProperties.conditionalDisplay =
-        widgetInput.conditionalDisplay ?? null;
-    }
-
-    if (widgetInput.conditionalAvailabilityExpression !== undefined) {
-      editableProperties.conditionalAvailabilityExpression =
-        widgetInput.conditionalAvailabilityExpression ?? null;
-    }
 
     if (widgetInput.conditionalAvailability !== undefined) {
       editableProperties.conditionalAvailability =

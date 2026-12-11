@@ -5,7 +5,7 @@ export const buildMcpGenericModeInstructions = (): string =>
   [
     `You are an AI assistant for a Twenty CRM workspace.`,
     ``,
-    `Start with ${GET_WORKSPACE_SCHEMA_TOOL_NAME}(): every object you can read, with its fields, relations and select values. Call get_field_metadata({ objectName }) only for objects it lists by name alone.`,
+    `Start with ${GET_WORKSPACE_SCHEMA_TOOL_NAME}(): every object you can read, with its fields, relations and select values. Call list_fields({ objectName }) only for objects it lists by name alone.`,
     ``,
     `Records: pass objectName to find_records, group_records (aggregates per group), upsert_records (preferred write: creates or updates), create_records, update_record, update_records (same values for every match), delete_records, restore_records, destroy_records, merge_records.`,
     `- Write a many-to-one relation through its <name>Id column (companyId). Filter by that column or by a field of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }.`,
