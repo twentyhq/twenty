@@ -92,7 +92,7 @@ export class PreCreatedWorkspaceService {
         'Non-critical: failed to enqueue pre-created workspaces refill',
         error,
       );
-      this.exceptionHandlerService.captureExceptions([error as Error]);
+      this.exceptionHandlerService.captureExceptions([error]);
     }
   }
 

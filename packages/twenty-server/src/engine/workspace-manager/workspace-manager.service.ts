@@ -73,8 +73,7 @@ export class WorkspaceManagerService {
     });
   }
 
-  // Only after the sign-up commit: before it, a concurrent read could re-cache the
-  // pre-created row and the refill would still count the claimed workspace
+  // After commit, or a concurrent read re-caches the pre-created row and the refill counts it
   async refreshCachesAndRefillPreCreatedWorkspaces(
     workspaceId: string,
   ): Promise<void> {

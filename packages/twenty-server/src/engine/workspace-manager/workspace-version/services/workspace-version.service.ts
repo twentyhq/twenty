@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { isDefined } from 'twenty-shared/utils';
 import { MoreThanOrEqual, QueryRunner, Repository } from 'typeorm';
 
-import { activationStatusIn } from 'src/database/commands/command-runners/utils/activation-status-in.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES } from 'src/engine/workspace-manager/workspace-version/constants/upgradable-workspace-activation-statuses.constant';
+import { createUpgradableWorkspacesQueryBuilder } from 'src/engine/workspace-manager/workspace-version/utils/create-upgradable-workspaces-query-builder.util';
 
 @Injectable()
 export class WorkspaceVersionService {
@@ -15,13 +15,9 @@ export class WorkspaceVersionService {
   ) {}
 
   async hasProvisionedWorkspaces(): Promise<boolean> {
-    return this.workspaceRepository.exists({
-      where: {
-        activationStatus: activationStatusIn(
-          UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES,
-        ),
-      },
-    });
+    return createUpgradableWorkspacesQueryBuilder(
+      this.workspaceRepository,
+    ).getExists();
   }
 
   async getProvisionedWorkspaceIds({
@@ -37,19 +33,16 @@ export class WorkspaceVersionService {
       ? queryRunner.manager.getRepository(WorkspaceEntity)
       : this.workspaceRepository;
 
-    const workspaces = await repository.find({
-      select: ['id'],
-      where: {
-        activationStatus: activationStatusIn(
-          UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES,
-        ),
-        ...(startFromWorkspaceId
-          ? { id: MoreThanOrEqual(startFromWorkspaceId) }
-          : {}),
-      },
-      order: { id: 'ASC' },
-      take: workspaceCountLimit,
-    });
+    const queryBuilder = createUpgradableWorkspacesQueryBuilder(repository)
+      .select('workspace.id')
+      .orderBy('workspace.id', 'ASC')
+      .take(workspaceCountLimit);
+
+    if (isDefined(startFromWorkspaceId)) {
+      queryBuilder.andWhere({ id: MoreThanOrEqual(startFromWorkspaceId) });
+    }
+
+    const workspaces = await queryBuilder.getMany();
 
     return workspaces.map((workspace) => workspace.id);
   }

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { UpgradeHealthEnum } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { InjectRepository } from '@nestjs/typeorm';
 import { TWENTY_CROSS_UPGRADE_SUPPORTED_VERSIONS } from 'src/engine/core-modules/upgrade/constants/twenty-cross-upgrade-supported-version.constant';
@@ -15,9 +15,8 @@ import {
   type UpgradeCursor,
 } from 'src/engine/core-modules/upgrade/utils/resolve-completed-version-from-cursor.util';
 
-import { activationStatusIn } from 'src/database/commands/command-runners/utils/activation-status-in.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES } from 'src/engine/workspace-manager/workspace-version/constants/upgradable-workspace-activation-statuses.constant';
+import { createUpgradableWorkspacesQueryBuilder } from 'src/engine/workspace-manager/workspace-version/utils/create-upgradable-workspaces-query-builder.util';
 import { In, Repository } from 'typeorm';
 
 export type LatestUpgradeCommand = UpgradeCursor & {
@@ -386,18 +385,17 @@ export class UpgradeStatusService {
   private async loadProvisionedWorkspaces(
     workspaceIds?: string[],
   ): Promise<Pick<WorkspaceEntity, 'id' | 'displayName'>[]> {
-    return this.workspaceRepository.find({
-      select: ['id', 'displayName'],
-      where: {
-        ...(workspaceIds && workspaceIds.length > 0
-          ? { id: In(workspaceIds) }
-          : {}),
-        activationStatus: activationStatusIn(
-          UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES,
-        ),
-      },
-      order: { id: 'ASC' },
-    });
+    const queryBuilder = createUpgradableWorkspacesQueryBuilder(
+      this.workspaceRepository,
+    )
+      .select(['workspace.id', 'workspace.displayName'])
+      .orderBy('workspace.id', 'ASC');
+
+    if (isNonEmptyArray(workspaceIds)) {
+      queryBuilder.andWhere({ id: In(workspaceIds) });
+    }
+
+    return queryBuilder.getMany();
   }
 
   private async loadWorkspaceNamesById(
