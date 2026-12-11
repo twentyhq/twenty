@@ -32,6 +32,15 @@ describe('getAiChatTurnSenderApplicationId', () => {
     ).toBe('application-id');
   });
 
+  it('returns nothing when the given message is not loaded', () => {
+    expect(
+      getAiChatTurnSenderApplicationId({
+        messages: [APPLICATION_PROMPT, ASSISTANT_QUESTION],
+        untilMessageId: 'unknown-message',
+      }),
+    ).toBeUndefined();
+  });
+
   it('returns nothing when a person sent the last user message', () => {
     expect(
       getAiChatTurnSenderApplicationId({
