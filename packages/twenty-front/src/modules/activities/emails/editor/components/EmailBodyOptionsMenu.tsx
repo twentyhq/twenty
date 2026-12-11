@@ -1,26 +1,29 @@
 import { useLingui } from '@lingui/react/macro';
-import { useId } from 'react';
-import { type EmailDocumentMode } from 'twenty-shared/utils';
+import { Fragment, type ReactNode, useId } from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconCode, IconDotsVertical, IconTrash } from 'twenty-ui/icon';
+import { IconDotsVertical } from 'twenty-ui/icon';
 
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 
 type EmailBodyOptionsMenuProps = {
-  mode: EmailDocumentMode['type'];
-  onSwitchToHtml: () => void;
-  onDiscardHtml: () => void;
+  sections: ReactNode[];
 };
 
 export const EmailBodyOptionsMenu = ({
-  mode,
-  onSwitchToHtml,
-  onDiscardHtml,
+  sections,
 }: EmailBodyOptionsMenuProps) => {
   const { t } = useLingui();
   const instanceId = useId();
+
+  const shownSections = sections.filter(
+    (section) => section !== null && section !== undefined && section !== false,
+  );
+
+  if (shownSections.length === 0) {
+    return null;
+  }
 
   return (
     <DropdownRoot dropdownId={`email-body-options-${instanceId}`} type="menu">
@@ -36,20 +39,12 @@ export const EmailBodyOptionsMenu = ({
         }
       />
       <DropdownContent align="end">
-        <Dropdown.Section>
-          {mode === 'rich' ? (
-            <Dropdown.ActionItem
-              startIcon={<IconCode />}
-              onClick={onSwitchToHtml}
-            >{t`Switch to HTML`}</Dropdown.ActionItem>
-          ) : (
-            <Dropdown.ActionItem
-              color="danger"
-              startIcon={<IconTrash />}
-              onClick={onDiscardHtml}
-            >{t`Discard HTML and start over`}</Dropdown.ActionItem>
-          )}
-        </Dropdown.Section>
+        {shownSections.map((section, index) => (
+          <Fragment key={index}>
+            {index > 0 && <Dropdown.Separator />}
+            {section}
+          </Fragment>
+        ))}
       </DropdownContent>
     </DropdownRoot>
   );

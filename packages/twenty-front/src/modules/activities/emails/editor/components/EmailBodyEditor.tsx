@@ -13,8 +13,10 @@ import {
 import { useToast } from 'twenty-ui/components/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { EmailBodyDeviceMenuSection } from '@/activities/emails/editor/components/EmailBodyDeviceMenuSection';
+import { EmailBodyModeMenuSection } from '@/activities/emails/editor/components/EmailBodyModeMenuSection';
 import { EmailBodyOptionsMenu } from '@/activities/emails/editor/components/EmailBodyOptionsMenu';
-import { EmailBodyViewControls } from '@/activities/emails/editor/components/EmailBodyViewControls';
+import { EmailBodyViewMenuSection } from '@/activities/emails/editor/components/EmailBodyViewMenuSection';
 import { EmailDocumentPreview } from '@/activities/emails/editor/components/EmailDocumentPreview';
 import { EmailHtmlModeEditor } from '@/activities/emails/editor/components/EmailHtmlModeEditor';
 import { EMAIL_BODY_WIDE_LAYOUT_MIN_WIDTH } from '@/activities/emails/editor/constants/EmailBodyWideLayoutMinWidth';
@@ -42,8 +44,7 @@ const StyledLayout = styled(NodeDimension)`
 const StyledRichToolbar = styled.div`
   align-items: center;
   display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
 `;
 
@@ -190,9 +191,9 @@ export const EmailBodyEditor = ({
     updateBody(EMPTY_EMAIL_BODY);
   };
 
-  const optionsMenu =
+  const modeMenuSection =
     isHtmlModeAllowed && !readonly ? (
-      <EmailBodyOptionsMenu
+      <EmailBodyModeMenuSection
         mode={mode.type}
         onSwitchToHtml={() => openDialog(switchToHtmlDialogId)}
         onDiscardHtml={() => openDialog(discardHtmlDialogId)}
@@ -212,7 +213,11 @@ export const EmailBodyEditor = ({
       label={label}
       minHeight={minHeight}
       VariablePicker={VariablePicker}
-      actions={isRichViewControlShown ? undefined : optionsMenu}
+      actions={
+        isRichViewControlShown ? undefined : (
+          <EmailBodyOptionsMenu sections={[modeMenuSection]} />
+        )
+      }
       enableFullScreen={enableFullScreen}
       fullScreenBreadcrumbs={fullScreenBreadcrumbs}
     />
@@ -234,7 +239,7 @@ export const EmailBodyEditor = ({
             device={device}
             onDeviceChange={setDevice}
             VariablePicker={VariablePicker}
-            actions={optionsMenu}
+            modeMenuSection={modeMenuSection}
             enableFullScreen={enableFullScreen ?? profile.enableFullScreen}
             fullScreenBreadcrumbs={fullScreenBreadcrumbs}
             onInsertionTargetChange={handleHtmlInsertionTargetChange}
@@ -243,15 +248,23 @@ export const EmailBodyEditor = ({
           <>
             {isRichViewControlShown && (
               <StyledRichToolbar>
-                <EmailBodyViewControls
-                  view={richView}
-                  onViewChange={setRichView}
-                  device={device}
-                  onDeviceChange={setDevice}
-                  editView="rich"
-                  isWideLayout
+                <EmailBodyOptionsMenu
+                  sections={[
+                    <EmailBodyViewMenuSection
+                      view={richView}
+                      onViewChange={setRichView}
+                      editView="rich"
+                      isWideLayout
+                    />,
+                    richView !== 'edit' && (
+                      <EmailBodyDeviceMenuSection
+                        device={device}
+                        onDeviceChange={setDevice}
+                      />
+                    ),
+                    modeMenuSection,
+                  ]}
                 />
-                {optionsMenu}
               </StyledRichToolbar>
             )}
             <StyledRichPanes view={shownRichView}>
@@ -271,7 +284,7 @@ export const EmailBodyEditor = ({
           </>
         )}
       </StyledLayout>
-      {isDefined(optionsMenu) && (
+      {isDefined(modeMenuSection) && (
         <>
           <ConfirmationDialog
             dialogId={switchToHtmlDialogId}

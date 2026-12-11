@@ -11,7 +11,9 @@ import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
-import { EmailBodyViewControls } from '@/activities/emails/editor/components/EmailBodyViewControls';
+import { EmailBodyDeviceMenuSection } from '@/activities/emails/editor/components/EmailBodyDeviceMenuSection';
+import { EmailBodyOptionsMenu } from '@/activities/emails/editor/components/EmailBodyOptionsMenu';
+import { EmailBodyViewMenuSection } from '@/activities/emails/editor/components/EmailBodyViewMenuSection';
 import { EmailHtmlPreview } from '@/activities/emails/editor/components/EmailHtmlPreview';
 import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
 import { type EmailHtmlInsertionTarget } from '@/activities/emails/types/EmailHtmlInsertionTarget';
@@ -35,21 +37,15 @@ const StyledPane = styled.div<{ hasFieldChrome: boolean }>`
   overflow: hidden;
 `;
 
+// Reserves the variable picker's height so the toolbar keeps its size when switching views.
 const StyledToolbar = styled.div`
   align-items: center;
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
   display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  justify-content: space-between;
-  padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
-`;
-
-// Reserves the variable picker's height so the toolbar keeps its size when switching views.
-const StyledToolbarActions = styled.div`
-  align-items: center;
-  display: flex;
   gap: ${themeCssVariables.spacing[1]};
+  justify-content: flex-end;
   min-height: ${themeCssVariables.spacing[9]};
+  padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
 `;
 
 const StyledVariablePickerSlot = styled.div`
@@ -103,7 +99,7 @@ type EmailHtmlModeEditorProps = {
   device: EmailPreviewDevice;
   onDeviceChange: (device: EmailPreviewDevice) => void;
   VariablePicker?: VariablePickerComponent;
-  actions?: ReactNode;
+  modeMenuSection?: ReactNode;
   enableFullScreen?: boolean;
   fullScreenBreadcrumbs?: BreadcrumbProps['links'];
   onInsertionTargetChange?: (
@@ -123,7 +119,7 @@ export const EmailHtmlModeEditor = ({
   device,
   onDeviceChange,
   VariablePicker,
-  actions,
+  modeMenuSection,
   enableFullScreen = false,
   fullScreenBreadcrumbs,
   onInsertionTargetChange,
@@ -255,21 +251,35 @@ export const EmailHtmlModeEditor = ({
     </StyledVariablePickerSlot>
   ) : null;
 
+  const renderOptionsMenu = (menuView: EmailBodyView, isMenuWide: boolean) => (
+    <EmailBodyOptionsMenu
+      sections={[
+        !readonly && (
+          <EmailBodyViewMenuSection
+            view={menuView}
+            onViewChange={setView}
+            editView="code"
+            isWideLayout={isMenuWide}
+          />
+        ),
+        isMenuWide && menuView !== 'edit' && (
+          <EmailBodyDeviceMenuSection
+            device={device}
+            onDeviceChange={onDeviceChange}
+          />
+        ),
+        modeMenuSection,
+      ]}
+    />
+  );
+
   const { renderFullScreenModal } = useFullScreenModal({
     links: fullScreenBreadcrumbs ?? [{ children: t`HTML email` }],
     onClose: () => setIsFullScreen(false),
     hasClosePageButton: !isMobile,
     actions: (
       <>
-        <EmailBodyViewControls
-          view={view}
-          onViewChange={setView}
-          device={device}
-          onDeviceChange={onDeviceChange}
-          editView="code"
-          isWideLayout
-        />
-        {actions}
+        {renderOptionsMenu(view, true)}
         {view !== 'preview' && variablePicker}
       </>
     ),
@@ -354,29 +364,18 @@ export const EmailHtmlModeEditor = ({
         <StyledPane ref={handlePaneRef} hasFieldChrome={hasFieldChrome}>
           {isToolbarShown && (
             <StyledToolbar>
-              <EmailBodyViewControls
-                view={inlineView}
-                onViewChange={setView}
-                device={device}
-                onDeviceChange={onDeviceChange}
-                editView="code"
-                isWideLayout={isWideLayout}
-                readonly={readonly}
-              />
-              <StyledToolbarActions>
-                {!isFullScreen && actions}
-                {isFullScreenEnabled && !isFullScreen && (
-                  <LightIconButton
-                    size="sm"
-                    emphasis="subtle"
-                    aria-label={t`Expand to full screen`}
-                    onClick={handleExpand}
-                  >
-                    <IconMaximize />
-                  </LightIconButton>
-                )}
-                {isInlineCodeShown && variablePicker}
-              </StyledToolbarActions>
+              {!isFullScreen && renderOptionsMenu(inlineView, isWideLayout)}
+              {isFullScreenEnabled && !isFullScreen && (
+                <LightIconButton
+                  size="sm"
+                  emphasis="subtle"
+                  aria-label={t`Expand to full screen`}
+                  onClick={handleExpand}
+                >
+                  <IconMaximize />
+                </LightIconButton>
+              )}
+              {isInlineCodeShown && variablePicker}
             </StyledToolbar>
           )}
           <StyledContent>{renderInlineContent()}</StyledContent>

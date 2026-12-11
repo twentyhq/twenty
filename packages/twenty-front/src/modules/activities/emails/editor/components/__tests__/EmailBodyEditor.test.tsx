@@ -17,14 +17,6 @@ jest.mock(
   }),
 );
 
-jest.mock('@/activities/emails/editor/components/EmailBodyOptionsMenu', () => ({
-  EmailBodyOptionsMenu: ({
-    onSwitchToHtml,
-  }: {
-    onSwitchToHtml: () => void;
-  }) => <button onClick={onSwitchToHtml}>Switch to HTML…</button>,
-}));
-
 jest.mock('@/activities/emails/editor/components/EmailHtmlModeEditor', () => ({
   EmailHtmlModeEditor: ({ html }: { html: string }) => (
     <pre aria-label="HTML code">{html}</pre>
@@ -77,6 +69,9 @@ const renderEditor = (onChange: (body: string) => void) =>
       </Provider>
     </I18nProvider>,
   );
+
+const openOptionsMenu = (user: ReturnType<typeof userEvent.setup>) =>
+  user.click(screen.getByRole('button', { name: 'Email body options' }));
 
 const deferCompiledHtml = () => {
   let resolveHtml: (html: string) => void = () => {};
@@ -140,7 +135,8 @@ describe('EmailBodyEditor', () => {
     const resolveCompiledHtml = deferCompiledHtml();
 
     renderEditor(onChange);
-    await user.click(screen.getByRole('button', { name: 'Switch to HTML…' }));
+    await openOptionsMenu(user);
+    await user.click(screen.getByRole('menuitem', { name: 'Switch to HTML' }));
     await user.click(screen.getByRole('button', { name: 'Switch to HTML' }));
     await resolveCompiledHtml('<p>Hi</p>');
 
@@ -153,11 +149,14 @@ describe('EmailBodyEditor', () => {
     );
   });
 
-  it('shows no view switch for a rich email in a narrow editor', () => {
+  it('offers no view choice for a rich email in a narrow editor', async () => {
+    const user = userEvent.setup();
+
     renderEditor(jest.fn());
+    await openOptionsMenu(user);
 
     expect(
-      screen.queryByRole('radiogroup', { name: 'Email view' }),
+      screen.queryByRole('menuitemradio', { name: 'Preview' }),
     ).not.toBeInTheDocument();
   });
 
@@ -172,13 +171,20 @@ describe('EmailBodyEditor', () => {
 
       expect(screen.queryByLabelText('Email preview')).not.toBeInTheDocument();
 
-      await user.click(screen.getByRole('radio', { name: 'Side by side' }));
+      await openOptionsMenu(user);
+      expect(
+        screen.queryByRole('menuitemradio', { name: 'Mobile' }),
+      ).not.toBeInTheDocument();
+      await user.click(
+        screen.getByRole('menuitemradio', { name: 'Side by side' }),
+      );
       expect(screen.getByLabelText('Rich editor')).toBeVisible();
       expect(screen.getByLabelText('Email preview')).toHaveTextContent(
         'desktop',
       );
 
-      await user.click(screen.getByRole('radio', { name: 'Mobile' }));
+      await openOptionsMenu(user);
+      await user.click(screen.getByRole('menuitemradio', { name: 'Mobile' }));
       expect(screen.getByLabelText('Email preview')).toHaveTextContent(
         'mobile',
       );
@@ -193,7 +199,8 @@ describe('EmailBodyEditor', () => {
     const resolveCompiledHtml = deferCompiledHtml();
 
     renderEditor(onChange);
-    await user.click(screen.getByRole('button', { name: 'Switch to HTML…' }));
+    await openOptionsMenu(user);
+    await user.click(screen.getByRole('menuitem', { name: 'Switch to HTML' }));
     await user.click(screen.getByRole('button', { name: 'Switch to HTML' }));
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     await resolveCompiledHtml('<p>Hi</p>');
