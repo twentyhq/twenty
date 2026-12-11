@@ -161,7 +161,6 @@ export const EmailHtmlModeEditor = ({
     mountedCodeEditor.focus();
   };
 
-  // From the preview, text lands where the cursor last was, else just before </body>.
   const getRestoredInsertionRange = (
     mountedCodeEditor: editor.IStandaloneCodeEditor,
   ): IRange | undefined => {

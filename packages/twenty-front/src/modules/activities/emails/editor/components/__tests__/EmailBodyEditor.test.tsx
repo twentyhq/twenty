@@ -9,11 +9,11 @@ import { ToastProvider } from 'twenty-ui/components/feedback';
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
 
-const compileEmailDocumentHtml = jest.fn();
+const compileEmailDocumentHtmlOrThrow = jest.fn();
 jest.mock(
   '@/activities/emails/editor/hooks/useCompileEmailDocumentHtml',
   () => ({
-    useCompileEmailDocumentHtml: () => ({ compileEmailDocumentHtml }),
+    useCompileEmailDocumentHtml: () => ({ compileEmailDocumentHtmlOrThrow }),
   }),
 );
 
@@ -81,7 +81,7 @@ const renderEditor = (onChange: (body: string) => void) =>
 const deferCompiledHtml = () => {
   let resolveHtml: (html: string) => void = () => {};
 
-  compileEmailDocumentHtml.mockReturnValue(
+  compileEmailDocumentHtmlOrThrow.mockReturnValue(
     new Promise<string>((resolve) => {
       resolveHtml = resolve;
     }),
@@ -131,7 +131,7 @@ describe('EmailBodyEditor', () => {
   });
 
   beforeEach(() => {
-    compileEmailDocumentHtml.mockReset();
+    compileEmailDocumentHtmlOrThrow.mockReset();
   });
 
   it('switches to HTML mode from the email as it renders', async () => {
@@ -144,7 +144,7 @@ describe('EmailBodyEditor', () => {
     await user.click(screen.getByRole('button', { name: 'Switch to HTML' }));
     await resolveCompiledHtml('<p>Hi</p>');
 
-    expect(compileEmailDocumentHtml).toHaveBeenCalledWith(RICH_BODY);
+    expect(compileEmailDocumentHtmlOrThrow).toHaveBeenCalledWith(RICH_BODY);
     expect(screen.getByLabelText('HTML code')).toHaveTextContent('<p>Hi</p>');
     expect(JSON.parse(onChange.mock.lastCall[0])).toEqual(
       expect.objectContaining({

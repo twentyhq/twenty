@@ -81,6 +81,9 @@ const StyledAdvancedTextFieldInnerContainer = styled.div<{
 const StyledEditorActionButtonContainer = styled.div<{
   hasVariablePicker?: boolean;
 }>`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[1]};
   margin-top: ${themeCssVariables.spacing[1]};
   position: absolute;
   right: ${({ hasVariablePicker }) =>
@@ -89,12 +92,6 @@ const StyledEditorActionButtonContainer = styled.div<{
       : themeCssVariables.spacing[1]};
   top: ${themeCssVariables.spacing[0]};
   z-index: 1;
-`;
-
-const StyledEditorActionButtons = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[1]};
 `;
 
 const StyledFullScreenEditorContainer = styled.div`
@@ -330,7 +327,6 @@ export const FormAdvancedTextFieldInput = ({
                 <StyledEditorActionButtonContainer
                   hasVariablePicker={isDefined(VariablePicker) && !readonly}
                 >
-                  <StyledEditorActionButtons>
                     {actions}
                     {isFullScreenEnabled && !readonly && !isFullScreen && (
                       <LightIconButton
@@ -342,7 +338,6 @@ export const FormAdvancedTextFieldInput = ({
                         <IconMaximize />
                       </LightIconButton>
                     )}
-                  </StyledEditorActionButtons>
                 </StyledEditorActionButtonContainer>
               )}
 

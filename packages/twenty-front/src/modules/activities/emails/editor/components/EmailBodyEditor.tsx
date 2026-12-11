@@ -110,7 +110,7 @@ export const EmailBodyEditor = ({
   const { openDialog } = useDialog();
   const store = useStore();
   const { enqueueToast } = useToast();
-  const { compileEmailDocumentHtml } = useCompileEmailDocumentHtml();
+  const { compileEmailDocumentHtmlOrThrow } = useCompileEmailDocumentHtml();
 
   const [body, setBody] = useState(defaultValue ?? '');
   const [richEditorSession, setRichEditorSession] = useState({
@@ -167,7 +167,7 @@ export const EmailBodyEditor = ({
 
   const handleSwitchToHtml = async () => {
     try {
-      const html = await compileEmailDocumentHtml(
+      const html = await compileEmailDocumentHtmlOrThrow(
         isNonEmptyString(body) ? body : EMPTY_EMAIL_BODY,
       );
 

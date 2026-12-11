@@ -1,5 +1,5 @@
 import { useApolloClient } from '@apollo/client/react';
-import { isDefined } from 'twenty-shared/utils';
+import { CustomError, isDefined } from 'twenty-shared/utils';
 
 import { COMPILE_EMAIL_DOCUMENT_HTML } from '@/activities/emails/graphql/metadata-queries/compileEmailDocumentHtml';
 import {
@@ -10,7 +10,7 @@ import {
 export const useCompileEmailDocumentHtml = () => {
   const apolloClient = useApolloClient();
 
-  const compileEmailDocumentHtml = async (body: string): Promise<string> => {
+  const compileEmailDocumentHtmlOrThrow = async (body: string): Promise<string> => {
     const { data } = await apolloClient.query<
       CompileEmailDocumentHtmlQuery,
       CompileEmailDocumentHtmlQueryVariables
@@ -21,11 +21,14 @@ export const useCompileEmailDocumentHtml = () => {
     });
 
     if (!isDefined(data)) {
-      throw new Error('compileEmailDocumentHtml returned no data');
+      throw new CustomError(
+        'compileEmailDocumentHtml returned no data',
+        'COMPILE_EMAIL_DOCUMENT_HTML_NO_DATA',
+      );
     }
 
     return data.compileEmailDocumentHtml.html;
   };
 
-  return { compileEmailDocumentHtml };
+  return { compileEmailDocumentHtmlOrThrow };
 };

@@ -46,7 +46,13 @@ type HtmlDocumentPreamble = {
   doctype?: string;
 };
 
-const findDoctypeEnd = (html: string, start: number): number | undefined => {
+const findDoctypeEnd = ({
+  html,
+  start,
+}: {
+  html: string;
+  start: number;
+}): number | undefined => {
   const searchEnd = Math.min(html.length, start + MAX_DOCTYPE_LENGTH);
   let quote: '"' | "'" | undefined;
 
@@ -117,7 +123,7 @@ const inspectHtmlDocumentPreamble = (html: string): HtmlDocumentPreamble => {
     (html[cursor + 9] === '>' || isWhitespace(html[cursor + 9]));
 
   if (startsWithDoctype) {
-    const doctypeEnd = findDoctypeEnd(html, cursor);
+    const doctypeEnd = findDoctypeEnd({ html, start: cursor });
     const doctype = isDefined(doctypeEnd)
       ? html.slice(cursor, doctypeEnd + 1)
       : undefined;
