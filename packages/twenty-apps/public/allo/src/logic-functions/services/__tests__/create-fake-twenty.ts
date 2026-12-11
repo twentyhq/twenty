@@ -1,5 +1,3 @@
-import { randomUUID } from 'crypto';
-
 import { isArray, isNonEmptyString, isNumber, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -222,14 +220,10 @@ export const createFakeTwenty = () => {
     const candidates = isArray(parameters.data)
       ? parameters.data
       : [parameters.data];
-    const records = candidates
-      .filter(isJsonRecord)
-      .map((record) =>
-        isFakeRecord(record) ? record : { ...record, id: randomUUID() },
-      );
+    const records = candidates.filter(isFakeRecord);
 
     if (records.length !== candidates.length) {
-      throw new Error(`Cannot ${mutationName} ${JSON.stringify(candidates)}`);
+      throw new Error(`Cannot ${mutationName} a record without an id`);
     }
 
     if (records.some((record) => collection.has(record.id))) {

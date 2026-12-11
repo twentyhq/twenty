@@ -12,9 +12,19 @@ const PEOPLE_PER_PAGE = 200;
 const PEOPLE_PAGES_MAX = 2;
 
 const PERSON_WITHOUT_PHONE_FILTER = {
-  or: [
-    { phones: { primaryPhoneNumber: { is: 'NULL' as const } } },
-    { phones: { primaryPhoneNumber: { eq: '' } } },
+  and: [
+    {
+      or: [
+        { phones: { primaryPhoneNumber: { is: 'NULL' as const } } },
+        { phones: { primaryPhoneNumber: { eq: '' } } },
+      ],
+    },
+    {
+      or: [
+        { phones: { additionalPhones: { is: 'NULL' as const } } },
+        { phones: { additionalPhones: { like: '[]' } } },
+      ],
+    },
   ],
 };
 
@@ -63,9 +73,6 @@ const splitCallerName = (name: string | null): PersonName | undefined => {
 
   return { firstName, lastName: lastNameParts.join(' ') };
 };
-
-const isPersonIdTakenError = (error: unknown): boolean =>
-  toErrorMessage(error).includes('person_pkey');
 
 export class AlloPersonMatchingService {
   private readonly coreApiClient = new CoreApiClient();
@@ -170,9 +177,7 @@ export class AlloPersonMatchingService {
         },
       });
 
-      if (isNonEmptyArray(updatePeople)) {
-        return namesakePersonId;
-      }
+      return isNonEmptyArray(updatePeople) ? namesakePersonId : null;
     } catch (error) {
       console.warn(
         `[allo] Could not add the caller's number to person ${namesakePersonId}: ${toErrorMessage(error)}`,
@@ -180,10 +185,6 @@ export class AlloPersonMatchingService {
 
       return null;
     }
-
-    const [personId] = await this.findPersonIdsByPhoneOrThrow(digits);
-
-    return personId ?? null;
   }
 
   private async createPersonOrWarn({
@@ -198,28 +199,42 @@ export class AlloPersonMatchingService {
     try {
       return await this.insertPersonOrThrow({ id, digits, personName });
     } catch (error) {
-      try {
-        const [existingPersonId] =
-          await this.findPersonIdsByPhoneOrThrow(digits);
-
-        if (isDefined(existingPersonId)) {
-          return existingPersonId;
-        }
-
-        if (!isPersonIdTakenError(error)) {
-          throw error;
-        }
-
-        // The person made for this number was deleted, and its id stays taken
-        return await this.insertPersonOrThrow({ digits, personName });
-      } catch (retryError) {
-        console.warn(
-          `[allo] Could not create a person for the caller: ${toErrorMessage(retryError)}`,
-        );
-
-        return null;
+      if (await this.doesPersonMatchOrThrow({ id: { eq: id } })) {
+        return id;
       }
+
+      // Like deleted calls, a person deleted after the app created it stays deleted
+      if (
+        !(await this.doesPersonMatchOrThrow({
+          id: { eq: id },
+          deletedAt: { is: 'NOT_NULL' },
+        }))
+      ) {
+        console.warn(
+          `[allo] Could not create a person for the caller: ${toErrorMessage(error)}`,
+        );
+      }
+
+      return null;
     }
+  }
+
+  private async doesPersonMatchOrThrow(filter: {
+    id: { eq: string };
+    deletedAt?: { is: 'NOT_NULL' };
+  }): Promise<boolean> {
+    const { people } = await this.coreApiClient.query({
+      people: {
+        __args: { filter, first: 1 },
+        edges: { node: { id: true } },
+      },
+    });
+
+    if (!isDefined(people)) {
+      throw new Error('People query returned no connection');
+    }
+
+    return isNonEmptyArray(people.edges);
   }
 
   private async insertPersonOrThrow({
@@ -227,7 +242,7 @@ export class AlloPersonMatchingService {
     digits,
     personName,
   }: {
-    id?: string;
+    id: string;
     digits: string;
     personName: PersonName;
   }): Promise<string> {
@@ -235,7 +250,7 @@ export class AlloPersonMatchingService {
       createPerson: {
         __args: {
           data: {
-            ...(isDefined(id) ? { id } : {}),
+            id,
             name: personName,
             phones: { primaryPhoneNumber: `+${digits}` },
           },

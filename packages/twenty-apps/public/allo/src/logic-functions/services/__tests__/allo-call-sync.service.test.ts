@@ -544,26 +544,51 @@ describe('AlloCallSyncService', () => {
       expect(twenty.fake.list('people')).toHaveLength(1);
     });
 
-    it('should create the person again under a new id after it was deleted', async () => {
+    it('should not bring back a person someone deleted', async () => {
+      const deletedPerson = {
+        id: CREATED_PERSON_ID,
+        deletedAt: '2026-12-10T09:00:00.000Z',
+      };
+
+      resetFakeTwenty({ people: [deletedPerson] });
+
+      await syncCall();
+
+      expect(getExternalPersonId()).toBeNull();
+      expect(twenty.fake.list('people')).toEqual([deletedPerson]);
+    });
+
+    it('should not match a namesake who has an additional phone', async () => {
       resetFakeTwenty({
         people: [
           {
-            id: CREATED_PERSON_ID,
-            deletedAt: '2026-12-10T09:00:00.000Z',
+            ...NAMESAKE,
+            phones: {
+              primaryPhoneNumber: '',
+              additionalPhones: [{ callingCode: '+44', number: '7700900000' }],
+            },
           },
         ],
       });
 
-      await syncCall();
+      await syncCall(INBOUND_CALL);
 
-      const externalPersonId = getExternalPersonId();
+      expect(getExternalPersonId()).toBeNull();
+    });
 
-      expect(externalPersonId).not.toBe(CREATED_PERSON_ID);
-      expect(twenty.fake.list('people')).toContainEqual({
-        id: externalPersonId,
-        name: { firstName: 'Marie', lastName: 'Dupont' },
-        phones: { primaryPhoneNumber: '+33612345678' },
+    it('should match a namesake whose additional phones are an empty list', async () => {
+      resetFakeTwenty({
+        people: [
+          {
+            ...NAMESAKE,
+            phones: { primaryPhoneNumber: '', additionalPhones: [] },
+          },
+        ],
       });
+
+      await syncCall(INBOUND_CALL);
+
+      expect(getExternalPersonId()).toBe('person-namesake');
     });
 
     it('should still save the call when Twenty refuses the new person', async () => {
