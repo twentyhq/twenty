@@ -1,11 +1,8 @@
-/**
- * @jest-environment node
- */
-import { EGRESS_PROXY_TOKEN_HEADER } from '@/logic-function/internal/egress-proxy-token-header';
-import { type EgressProxyTokenClaims } from '@/logic-function/egress-proxy-token-claims.type';
-import { importEgressProxyTokenKey } from '@/logic-function/import-egress-proxy-token-key';
-import { signEgressProxyToken } from '@/logic-function/sign-egress-proxy-token';
-import { verifyEgressProxyToken } from '@/logic-function/verify-egress-proxy-token';
+import { EGRESS_PROXY_TOKEN_HEADER } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/egress-proxy-token-header.constant';
+import { type EgressProxyTokenClaims } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/egress-proxy-token-claims.type';
+import { importEgressProxyTokenKey } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/import-egress-proxy-token-key.util';
+import { signEgressProxyToken } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/sign-egress-proxy-token.util';
+import { verifyEgressProxyToken } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/verify-egress-proxy-token.util';
 
 const NOW_IN_SECONDS = 1_800_000_000;
 

@@ -1,6 +1,6 @@
-import { EGRESS_PROXY_TOKEN_HEADER } from '@/logic-function/internal/egress-proxy-token-header';
-import { type EgressProxyTokenClaims } from '@/logic-function/egress-proxy-token-claims.type';
-import { base64UrlEncode } from '@/utils/base64UrlEncode';
+import { EGRESS_PROXY_TOKEN_HEADER } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/egress-proxy-token-header.constant';
+import { type EgressProxyTokenClaims } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/egress-proxy-token-claims.type';
+import { base64UrlEncode } from 'twenty-shared/utils';
 
 export const signEgressProxyToken = async ({
   claims,
