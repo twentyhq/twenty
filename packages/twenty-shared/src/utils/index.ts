@@ -376,6 +376,7 @@ export { parseTemplateVariableWithFallback } from './template-variable/parse-tem
 export { replaceTemplateVariables } from './template-variable/replace-template-variables';
 export { TEMPLATE_VARIABLE_PATTERN } from './template-variable/template-variable-pattern';
 export type { TemplateVariableWithFallback } from './template-variable/template-variable-with-fallback';
+export { buildEmailDocumentSchema } from './tiptap/build-email-document-schema';
 export { buildHtmlModeEmailDocument } from './tiptap/build-html-mode-email-document';
 export type { CanvasTheme } from './tiptap/canvas-theme';
 export { CANVAS_THEME_DEFAULTS } from './tiptap/canvas-theme';
@@ -386,11 +387,13 @@ export { convertTipTapBlocksToDocument } from './tiptap/convert-tiptap-blocks-to
 export { convertTipTapBlocksToMarkdown } from './tiptap/convert-tiptap-blocks-to-markdown';
 export type { EmailBodyInput } from './tiptap/email-body-input-schema';
 export { emailBodyInputSchema } from './tiptap/email-body-input-schema';
+export type { EmailDocumentBlockNodeType } from './tiptap/email-document-block-node-type';
 export type { EmailDocumentMarkType } from './tiptap/email-document-mark-catalog';
 export {
   EMAIL_DOCUMENT_MARK_CATALOG,
   isEmailDocumentMarkType,
 } from './tiptap/email-document-mark-catalog';
+export type { EmailDocumentMode } from './tiptap/email-document-mode';
 export type {
   EmailDocumentNodeType,
   RenderedEmailDocumentNodeType,
@@ -401,22 +404,15 @@ export {
   isRenderedEmailDocumentNodeType,
 } from './tiptap/email-document-node-catalog';
 export type { EmailDocumentNode } from './tiptap/email-document-node';
+export { EMAIL_DOCUMENT_SCHEMA_BY_SURFACE } from './tiptap/email-document-schema-by-surface';
 export { EMAIL_DOCUMENT_SCHEMA_VERSION } from './tiptap/email-document-schema-version';
 export type { EmailDocument } from './tiptap/email-document-schema';
-export {
-  emailDocumentSchema,
-  messageEmailDocumentSchema,
-  EMAIL_DOCUMENT_SCHEMA_BY_SURFACE,
-} from './tiptap/email-document-schema';
+export { emailDocumentSchema } from './tiptap/email-document-schema';
 export type { EmailDocumentStringContext } from './tiptap/email-document-string-context';
-export type {
-  EmailDocumentSurface,
-  EmailDocumentBlockNodeType,
-} from './tiptap/email-document-surfaces';
+export type { EmailDocumentSurface } from './tiptap/email-document-surface';
 export { EMAIL_DOCUMENT_SURFACES } from './tiptap/email-document-surfaces';
 export { EMAIL_TYPOGRAPHY } from './tiptap/email-typography';
 export { EMPTY_EMAIL_DOCUMENT } from './tiptap/empty-email-document';
-export type { EmailDocumentMode } from './tiptap/get-email-document-mode';
 export { getEmailDocumentMode } from './tiptap/get-email-document-mode';
 export { getTipTapFileUrlAttributeName } from './tiptap/get-tiptap-file-url-attribute-name';
 export { isCanvasTheme } from './tiptap/is-canvas-theme';
@@ -424,6 +420,7 @@ export { isEmailDocumentShape } from './tiptap/is-email-document-shape';
 export { isStorableRichTextUrl } from './tiptap/is-storable-rich-text-url';
 export type { CampaignVariableDefinition } from './tiptap/list-campaign-variables-for-fields';
 export { listCampaignVariablesForFields } from './tiptap/list-campaign-variables-for-fields';
+export { messageEmailDocumentSchema } from './tiptap/message-email-document-schema';
 export {
   parseEmailDocument,
   parseCanonicalEmailDocument,

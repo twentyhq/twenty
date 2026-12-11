@@ -30,8 +30,3 @@ export const EMAIL_DOCUMENT_SURFACES = {
     isHtmlModeAllowed: true,
   },
 } as const;
-
-export type EmailDocumentSurface = keyof typeof EMAIL_DOCUMENT_SURFACES;
-
-export type EmailDocumentBlockNodeType =
-  (typeof DESIGNED_BLOCK_NODE_TYPES)[number];

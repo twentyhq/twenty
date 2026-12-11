@@ -1,9 +1,7 @@
 import { z } from 'zod';
 
-import {
-  emailDocumentSchema,
-  messageEmailDocumentSchema,
-} from '../email-document-schema';
+import { emailDocumentSchema } from '../email-document-schema';
+import { messageEmailDocumentSchema } from '../message-email-document-schema';
 
 const paragraph = (text: string) => ({
   type: 'paragraph',

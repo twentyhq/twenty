@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { messageEmailDocumentSchema } from './email-document-schema';
+import { messageEmailDocumentSchema } from './message-email-document-schema';
 
 export const emailBodyInputSchema = z.discriminatedUnion('type', [
   messageEmailDocumentSchema,
