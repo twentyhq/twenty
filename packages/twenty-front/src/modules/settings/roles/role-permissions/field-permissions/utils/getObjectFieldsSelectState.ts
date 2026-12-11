@@ -24,13 +24,8 @@ const getLockedReason = ({
 }): MessageDescriptor | undefined => {
   const hasReadRestriction = fieldPermission?.canReadFieldValue === false;
 
-  const readOnlyFieldLockedReason = getReadOnlyFieldLockedReason({
-    field,
-    mode,
-  });
-
-  if (isDefined(readOnlyFieldLockedReason)) {
-    return readOnlyFieldLockedReason;
+  if (!(field.isUIEditable ?? true)) {
+    return getReadOnlyFieldLockedReason({ field, fieldPermission, mode });
   }
 
   if (isAlwaysVisibleLabelIdentifier) {
