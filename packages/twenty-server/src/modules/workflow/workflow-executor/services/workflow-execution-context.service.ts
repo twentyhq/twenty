@@ -141,11 +141,11 @@ export class WorkflowExecutionContextService {
       flatRoleTargetByApplicationIdMaps,
     });
 
-    const isActingOnBehalfOfUser =
+    const isStartedByWorkspaceMember =
       workflowRun.createdBy.source === FieldActorSource.MANUAL &&
       isDefined(workflowRun.createdBy.workspaceMemberId);
 
-    const actingWorkspaceMemberId = isActingOnBehalfOfUser
+    const actingWorkspaceMemberId = isStartedByWorkspaceMember
       ? workflowRun.createdBy.workspaceMemberId
       : await this.findAutomaticRunWorkspaceMemberId({
           workflowRun,
@@ -177,7 +177,7 @@ export class WorkflowExecutionContextService {
     }
 
     return {
-      isActingOnBehalfOfUser,
+      isStartedByWorkspaceMember,
       initiator: workflowRun.createdBy,
       authContext,
       application,

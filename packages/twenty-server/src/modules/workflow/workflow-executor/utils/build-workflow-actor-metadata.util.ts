@@ -6,12 +6,12 @@ import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-exe
 export const buildWorkflowActorMetadata = (
   executionContext: Pick<
     WorkflowExecutionContext,
-    'isActingOnBehalfOfUser' | 'initiator' | 'workflowId' | 'workflowName'
+    'isStartedByWorkspaceMember' | 'initiator' | 'workflowId' | 'workflowName'
   > & {
     application: Pick<WorkflowExecutionContext['application'], 'id'>;
   },
 ): ActorMetadata => {
-  if (!executionContext.isActingOnBehalfOfUser) {
+  if (!executionContext.isStartedByWorkspaceMember) {
     return buildCreatedByFromWorkflow({
       workflow: {
         id: executionContext.workflowId,

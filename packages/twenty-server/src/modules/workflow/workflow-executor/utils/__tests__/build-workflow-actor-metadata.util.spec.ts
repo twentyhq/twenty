@@ -14,7 +14,7 @@ type WorkflowActorInput = Parameters<typeof buildWorkflowActorMetadata>[0];
 const buildExecutionContext = (
   overrides: Partial<WorkflowActorInput> = {},
 ): WorkflowActorInput => ({
-  isActingOnBehalfOfUser: false,
+  isStartedByWorkspaceMember: false,
   initiator: MEMBER_INITIATOR,
   workflowId: 'workflow-id',
   workflowName: 'Churn win-back',
@@ -42,7 +42,7 @@ describe('buildWorkflowActorMetadata', () => {
   it('keeps the member as the actor of a run they launched, and records the workflow', () => {
     expect(
       buildWorkflowActorMetadata(
-        buildExecutionContext({ isActingOnBehalfOfUser: true }),
+        buildExecutionContext({ isStartedByWorkspaceMember: true }),
       ),
     ).toEqual({
       ...MEMBER_INITIATOR,

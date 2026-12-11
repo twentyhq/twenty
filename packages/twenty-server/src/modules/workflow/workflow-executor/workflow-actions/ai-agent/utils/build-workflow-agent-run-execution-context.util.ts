@@ -13,7 +13,7 @@ export const buildWorkflowAgentRunExecutionContext = ({
   turnCreatedBy: ActorMetadata;
 }): AgentRunExecutionContext => ({
   authContext: executionContext.authContext,
-  actorMetadata: executionContext.isActingOnBehalfOfUser
+  actorMetadata: executionContext.isStartedByWorkspaceMember
     ? executionContext.initiator
     : undefined,
   turnCreatedBy,
