@@ -32,7 +32,6 @@ import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForR
 import { getAiChatReplyStatusUnlessStreaming } from '@/ai-chat/utils/getAiChatReplyStatusUnlessStreaming';
 import { refetchAiChatThreadMessages } from '@/ai-chat/utils/refetchAiChatThreadMessages';
 import { toAiChatError } from '@/ai-chat/utils/toAiChatError';
-import { buildAiChatApplicationRequestContext } from '@/ai-chat/utils/buildAiChatApplicationRequestContext';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { aiModelsState } from '@/client-config/states/aiModelsState';
@@ -172,7 +171,11 @@ export const useSendAiChatMessageToThread = () => {
             quotedMessageId,
           },
           context: isDefined(senderApplicationAccessToken)
-            ? buildAiChatApplicationRequestContext(senderApplicationAccessToken)
+            ? {
+                headers: {
+                  Authorization: `Bearer ${senderApplicationAccessToken}`,
+                },
+              }
             : undefined,
         });
 

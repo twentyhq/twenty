@@ -2,8 +2,6 @@ import { useCallback } from 'react';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getAiChatTurnSenderApplicationId } from '@/ai-chat/utils/getAiChatTurnSenderApplicationId';
-import { buildAiChatApplicationRequestContext } from '@/ai-chat/utils/buildAiChatApplicationRequestContext';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 
 export const useAiChatTurnSenderRequestContext = () => {
@@ -18,10 +16,14 @@ export const useAiChatTurnSenderRequestContext = () => {
       messages: ExtendedUIMessage[];
       turnId: string | null | undefined;
     }) => {
-      const senderApplicationId = getAiChatTurnSenderApplicationId({
-        messages,
-        turnId,
-      });
+      if (!isDefined(turnId)) {
+        return undefined;
+      }
+
+      const senderApplicationId = messages.find(
+        (message) =>
+          message.role === 'user' && message.metadata?.turnId === turnId,
+      )?.metadata?.senderApplicationId;
 
       if (!isDefined(senderApplicationId)) {
         return undefined;
@@ -30,7 +32,9 @@ export const useAiChatTurnSenderRequestContext = () => {
       const { applicationAccessToken } =
         await loadFrontComponentApplicationTokenPair(senderApplicationId);
 
-      return buildAiChatApplicationRequestContext(applicationAccessToken.token);
+      return {
+        headers: { Authorization: `Bearer ${applicationAccessToken.token}` },
+      };
     },
     [loadFrontComponentApplicationTokenPair],
   );

@@ -1,12 +1,12 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useAiChatTurnSenderRequestContext } from '@/ai-chat/hooks/useAiChatTurnSenderRequestContext';
 import { refetchAiChatThreadMessages } from '@/ai-chat/utils/refetchAiChatThreadMessages';
+import { isToolUIPart } from 'ai';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatErrorCode } from '@/ai-chat/utils/aiChatErrorCode';
-import { findToolCallMessage } from '@/ai-chat/tool-calls/utils/findToolCallMessage';
 import { findToolPart } from '@/ai-chat/tool-calls/utils/findToolPart';
 import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
 import { aiChatThreadReplyStatusFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyStatusFamilyState';
@@ -62,8 +62,11 @@ export const useAnswerAiChatToolCall = () => {
 
       const messages = store.get(messagesAtom);
       const previousToolOutput = findToolPart({ messages, toolCallId })?.output;
-      const toolCallTurnId = findToolCallMessage({ messages, toolCallId })
-        ?.metadata?.turnId;
+      const toolCallTurnId = messages.find((message) =>
+        message.parts.some(
+          (part) => isToolUIPart(part) && part.toolCallId === toolCallId,
+        ),
+      )?.metadata?.turnId;
 
       if (isDefined(optimisticToolOutput)) {
         store.set(messagesAtom, (messages) =>
