@@ -290,8 +290,12 @@ Note: creating a new custom object via create_object_metadata already auto-creat
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Id of the object to pin",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
+              "type": "string",
+            },
+            "targetObjectName": {
+              "description": "Object to pin, singular or plural (e.g. "company")",
               "type": "string",
             },
             "type": {
@@ -302,7 +306,6 @@ Note: creating a new custom object via create_object_metadata already auto-creat
           "required": [
             "type",
             "scope",
-            "targetObjectMetadataId",
           ],
           "type": "object",
         },
@@ -388,8 +391,12 @@ Note: creating a new custom object via create_object_metadata already auto-creat
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Id of the record's object metadata",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
+              "type": "string",
+            },
+            "targetObjectName": {
+              "description": "The record's object, singular or plural (e.g. "company")",
               "type": "string",
             },
             "targetRecordId": {
@@ -406,7 +413,6 @@ Note: creating a new custom object via create_object_metadata already auto-creat
             "type",
             "scope",
             "targetRecordId",
-            "targetObjectMetadataId",
           ],
           "type": "object",
         },

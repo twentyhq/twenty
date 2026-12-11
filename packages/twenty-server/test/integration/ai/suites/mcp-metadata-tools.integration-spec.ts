@@ -66,6 +66,7 @@ type ObjectSummary = {
   id: string;
   nameSingular: string;
   namePlural: string;
+  labelIdentifierFieldMetadataId?: string;
   fields?: FieldSummary[];
 };
 type ValidationRuleSummary = { id: string; name: string };
@@ -264,7 +265,7 @@ describe('MCP metadata tools (integration)', () => {
     const nicknameField = await runMetadataTool<FieldSummary>({
       toolName: 'create_field_metadata',
       toolArguments: {
-        objectMetadataId: petId,
+        objectName: PET_NAME_SINGULAR,
         type: 'TEXT',
         name: 'nickname',
         label: 'Nickname',
@@ -292,6 +293,20 @@ describe('MCP metadata tools (integration)', () => {
       type: 'TEXT',
     });
 
+    for (const labelIdentifierFieldName of ['nickname', 'name']) {
+      await runMetadataTool({
+        toolName: 'update_object_metadata',
+        toolArguments: { id: petId, labelIdentifierFieldName },
+      });
+
+      const [pet] = await listObjects({ id: petId, includeFields: true });
+
+      expect(
+        pet.fields?.find(({ id }) => id === pet.labelIdentifierFieldMetadataId)
+          ?.name,
+      ).toBe(labelIdentifierFieldName);
+    }
+
     expect(
       await runMetadataTool({
         toolName: 'create_many_field_metadata',
@@ -304,7 +319,7 @@ describe('MCP metadata tools (integration)', () => {
               label: 'Age',
             },
             {
-              objectMetadataId: petId,
+              objectName: PET_NAME_PLURAL,
               type: 'SELECT',
               name: 'species',
               label: 'Species',
@@ -365,11 +380,11 @@ describe('MCP metadata tools (integration)', () => {
         toolArguments: {
           relations: [
             {
-              objectMetadataId: petId,
+              objectName: PET_NAME_SINGULAR,
               name: 'company',
               label: 'Company',
               type: 'MANY_TO_ONE',
-              targetObjectMetadataId: company.id,
+              targetObjectName: 'company',
               targetFieldLabel: 'MCP metadata tools pets',
               targetFieldIcon: 'IconPaw',
             },
