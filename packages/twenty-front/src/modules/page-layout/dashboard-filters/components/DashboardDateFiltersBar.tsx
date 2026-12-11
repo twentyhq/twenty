@@ -1,9 +1,8 @@
 import { DashboardDateFilterChip } from '@/page-layout/dashboard-filters/components/DashboardDateFilterChip';
 import { DashboardDateFiltersResetButton } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersResetButton';
-import { dashboardViewerFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardViewerFiltersComponentSelector';
+import { useDashboardDateFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardDateFilters';
 import { getDashboardDateFiltersBoundToWidgets } from '@/page-layout/dashboard-filters/utils/getDashboardDateFiltersBoundToWidgets';
 import { usePageLayoutTabWithVisibleWidgetsOrThrow } from '@/page-layout/hooks/usePageLayoutTabWithVisibleWidgetsOrThrow';
-import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
@@ -34,13 +33,11 @@ export const DashboardDateFiltersBar = ({
   activeTabId,
 }: DashboardDateFiltersBarProps) => {
   const { t } = useLingui();
-  const viewerFilters = useAtomComponentSelectorValue(
-    dashboardViewerFiltersComponentSelector,
-  );
+  const filters = useDashboardDateFilters();
   const activeTab = usePageLayoutTabWithVisibleWidgetsOrThrow(activeTabId);
 
   const dateFilters = getDashboardDateFiltersBoundToWidgets({
-    filters: viewerFilters,
+    filters,
     widgets: activeTab.widgets,
   });
 

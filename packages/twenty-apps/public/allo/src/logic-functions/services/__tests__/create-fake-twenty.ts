@@ -1,0 +1,259 @@
+import { isArray, isNonEmptyString, isNumber, isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
+
+import {
+  isJsonRecord,
+  type JsonRecord,
+} from 'src/logic-functions/utils/is-json-record.util';
+
+type FakeRecord = JsonRecord & { id: string };
+
+const COLLECTION_BY_MUTATION: Record<string, string> = {
+  createCall: 'calls',
+  updateCall: 'calls',
+  createCallParticipants: 'callParticipants',
+};
+
+const isFakeRecord = (value: unknown): value is FakeRecord =>
+  isJsonRecord(value) && isNonEmptyString(value.id);
+
+const REGEX_SPECIAL_CHARACTERS = '[.*+?^${}()|[\\]\\\\]';
+
+const matchesLikePattern = ({
+  value,
+  pattern,
+  isCaseInsensitive,
+}: {
+  value: string;
+  pattern: string;
+  isCaseInsensitive: boolean;
+}): boolean => {
+  const source = pattern.replace(
+    new RegExp(`\\\\(.)|(%)|(_)|(${REGEX_SPECIAL_CHARACTERS})`, 'g'),
+    (_match, escaped, percent, underscore, special) => {
+      if (isDefined(escaped)) {
+        return escaped.replace(
+          new RegExp(REGEX_SPECIAL_CHARACTERS, 'g'),
+          '\\$&',
+        );
+      }
+
+      if (isDefined(percent)) {
+        return '.*';
+      }
+
+      return isDefined(underscore) ? '.' : `\\${special}`;
+    },
+  );
+
+  return new RegExp(`^${source}$`, isCaseInsensitive ? 'is' : 's').test(value);
+};
+
+const matchesCondition = ({
+  value,
+  condition,
+}: {
+  value: unknown;
+  condition: unknown;
+}): boolean =>
+  isJsonRecord(condition) &&
+  Object.entries(condition).every(([key, operand]) => {
+    switch (key) {
+      case 'or':
+        return (
+          isArray(operand) &&
+          operand.some((part) => matchesCondition({ value, condition: part }))
+        );
+      case 'eq':
+        return value === operand;
+      case 'in':
+        return isArray(operand) && operand.includes(value);
+      case 'like':
+      case 'ilike':
+        return (
+          isString(operand) &&
+          matchesLikePattern({
+            value: isString(value) ? value : JSON.stringify(value),
+            pattern: operand,
+            isCaseInsensitive: key === 'ilike',
+          })
+        );
+      case 'is':
+        return operand === 'NOT_NULL' ? isDefined(value) : !isDefined(value);
+      default:
+        return matchesCondition({
+          value: isJsonRecord(value) ? value[key] : undefined,
+          condition: operand,
+        });
+    }
+  });
+
+// Like Twenty's core API: trashed records only match a filter on deletedAt
+const matchesFilter = ({
+  record,
+  filter,
+}: {
+  record: FakeRecord;
+  filter: unknown;
+}): boolean =>
+  (isJsonRecord(filter) && isDefined(filter.deletedAt)) ===
+    isDefined(record.deletedAt) &&
+  (!isDefined(filter) ||
+    matchesCondition({ value: record, condition: filter }));
+
+export const createFakeTwenty = () => {
+  const collections = new Map<string, Map<string, FakeRecord>>();
+  const failure: { error: Error | null } = { error: null };
+  const beforeMutation = new Map<string, () => void>();
+
+  const getCollection = (name: string): Map<string, FakeRecord> => {
+    const collection = collections.get(name) ?? new Map<string, FakeRecord>();
+
+    collections.set(name, collection);
+
+    return collection;
+  };
+
+  const seed = ({
+    collection,
+    records,
+  }: {
+    collection: string;
+    records: FakeRecord[];
+  }) => {
+    records.forEach((record) =>
+      getCollection(collection).set(record.id, record),
+    );
+  };
+
+  const list = (collection: string): FakeRecord[] => [
+    ...getCollection(collection).values(),
+  ];
+
+  const failIfBrokenOrThrow = () => {
+    if (isDefined(failure.error)) {
+      throw failure.error;
+    }
+  };
+
+  const readConnection = ({
+    collection,
+    selection,
+  }: {
+    collection: string;
+    selection: unknown;
+  }) => {
+    const parameters =
+      isJsonRecord(selection) && isJsonRecord(selection.__args)
+        ? selection.__args
+        : {};
+    const matchingRecords = list(collection).filter((record) =>
+      matchesFilter({ record, filter: parameters.filter }),
+    );
+    const start = isString(parameters.after) ? Number(parameters.after) : 0;
+    const end =
+      start +
+      (isNumber(parameters.first) ? parameters.first : matchingRecords.length);
+
+    return {
+      edges: matchingRecords
+        .slice(start, end)
+        .map((record) => ({ node: record })),
+      pageInfo: {
+        hasNextPage: end < matchingRecords.length,
+        endCursor: String(end),
+      },
+    };
+  };
+
+  const query = async (request: JsonRecord) => {
+    failIfBrokenOrThrow();
+
+    return Object.fromEntries(
+      Object.entries(request).map(([collection, selection]) => [
+        collection,
+        readConnection({ collection, selection }),
+      ]),
+    );
+  };
+
+  const writeRecordsOrThrow = ({
+    mutationName,
+    parameters,
+  }: {
+    mutationName: string;
+    parameters: JsonRecord;
+  }) => {
+    const collection = getCollection(
+      COLLECTION_BY_MUTATION[mutationName] ?? mutationName,
+    );
+
+    if (mutationName.startsWith('update') && isString(parameters.id)) {
+      const existingRecord = collection.get(parameters.id);
+
+      if (!isDefined(existingRecord) || !isJsonRecord(parameters.data)) {
+        throw new Error(`Cannot ${mutationName} record ${parameters.id}`);
+      }
+
+      collection.set(parameters.id, {
+        ...existingRecord,
+        ...parameters.data,
+      });
+
+      return;
+    }
+
+    const candidates = isArray(parameters.data)
+      ? parameters.data
+      : [parameters.data];
+    const records = candidates.filter(isFakeRecord);
+
+    if (records.length !== candidates.length) {
+      throw new Error(`Cannot ${mutationName} a record without an id`);
+    }
+
+    if (records.some((record) => collection.has(record.id))) {
+      throw new Error('duplicate key value violates unique constraint');
+    }
+
+    records.forEach((record) => collection.set(record.id, record));
+  };
+
+  const mutation = async (request: JsonRecord) => {
+    failIfBrokenOrThrow();
+    Object.entries(request).forEach(([mutationName, selection]) => {
+      const run = beforeMutation.get(mutationName);
+
+      beforeMutation.delete(mutationName);
+      run?.();
+      writeRecordsOrThrow({
+        mutationName,
+        parameters:
+          isJsonRecord(selection) && isJsonRecord(selection.__args)
+            ? selection.__args
+            : {},
+      });
+    });
+
+    return {};
+  };
+
+  return {
+    query,
+    mutation,
+    seed,
+    list,
+    breakWith: (error: Error) => {
+      failure.error = error;
+    },
+    runBeforeNextMutation: ({
+      mutationName,
+      run,
+    }: {
+      mutationName: string;
+      run: () => void;
+    }) => {
+      beforeMutation.set(mutationName, run);
+    },
+  };
+};

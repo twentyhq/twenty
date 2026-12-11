@@ -30,10 +30,4 @@ export class AgentChatChannelSummaryDTO {
 
   @Field(() => Int)
   doneCount: number;
-
-  @Field(() => Boolean)
-  hasUnreadOpen: boolean;
-
-  @Field(() => Boolean)
-  hasUnreadAssignedToMe: boolean;
 }

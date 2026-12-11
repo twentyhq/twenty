@@ -1,5 +1,4 @@
 import { msg } from '@lingui/core/macro';
-import isEqual from 'lodash.isequal';
 import { type FieldMetadataFormula, RelationType } from 'twenty-shared/types';
 import {
   getFieldMetadataFormulaEvaluation,
@@ -8,10 +7,8 @@ import {
   isFormulaFieldMetadata,
   isFormulaFieldMetadataType,
   listFieldMetadataFormulaFieldNodes,
-  parseExpressionNode,
   printFieldMetadataFormula,
 } from 'twenty-shared/utils';
-import { printExpressionNode } from 'twenty-shared/expression';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
@@ -34,29 +31,6 @@ type FormulaSourceUniversalFlatFieldMetadataMaps = {
     Record<string, FormulaSourceUniversalFlatFieldMetadata>
   >;
 };
-
-const toCanonicalFormulaText = (expression?: string) => {
-  if (!isDefined(expression)) {
-    return undefined;
-  }
-
-  const parsing = parseExpressionNode(expression);
-
-  return parsing.isValid
-    ? printExpressionNode({ node: parsing.node })
-    : expression;
-};
-
-const toCanonicalFormulaTexts = ({
-  expression,
-  currencyCodeExpression,
-}: {
-  expression?: string;
-  currencyCodeExpression?: string;
-}) => ({
-  expression: toCanonicalFormulaText(expression),
-  currencyCodeExpression: toCanonicalFormulaText(currencyCodeExpression),
-});
 
 const buildMissingExpressionErrors = (
   formula: FieldMetadataFormula,
@@ -83,7 +57,6 @@ export const validateFlatFieldMetadataFormula = ({
   universalFlatObjectMetadataMaps,
   universalFlatFieldMetadataMaps,
   pendingUniversalFlatFieldMetadataMaps,
-  isFormulaFieldEnabled,
 }: {
   flatFieldMetadataToValidate: Pick<
     UniversalFlatFieldMetadata,
@@ -110,7 +83,6 @@ export const validateFlatFieldMetadataFormula = ({
   };
   universalFlatFieldMetadataMaps: FormulaSourceUniversalFlatFieldMetadataMaps;
   pendingUniversalFlatFieldMetadataMaps?: FormulaSourceUniversalFlatFieldMetadataMaps;
-  isFormulaFieldEnabled: boolean;
 }): FlatFieldMetadataValidationError[] => {
   if (!isDefined(formula)) {
     return [];
@@ -210,30 +182,6 @@ export const validateFlatFieldMetadataFormula = ({
 
   if (!isDefined(expression)) {
     return buildMissingExpressionErrors(formula);
-  }
-
-  // An existing formula stays editable when the flag is turned off; storing it as a tree or respacing it is no edit
-  if (
-    !isFormulaFieldEnabled &&
-    (!isEqual(
-      toCanonicalFormulaTexts({ expression, currencyCodeExpression }),
-      toCanonicalFormulaTexts(
-        printFieldMetadataFormula({
-          formula: existingFormula,
-          fields,
-        }),
-      ),
-    ) ||
-      getFieldMetadataFormulaEvaluation({ formula }) !==
-        getFieldMetadataFormulaEvaluation({ formula: existingFormula }))
-  ) {
-    return [
-      {
-        code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-        message: 'Formula fields are not enabled for this workspace',
-        userFriendlyMessage: msg`Formula fields are not enabled for this workspace`,
-      },
-    ];
   }
 
   if (errors.length > 0) {
