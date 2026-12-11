@@ -80,10 +80,12 @@ export class AlloPersonMatchingService {
   async findOrCreatePersonIdOrThrow({
     phoneNumber,
     name,
+    isNameMatchingEnabled,
     canCreatePerson,
   }: {
     phoneNumber: string | null;
     name: string | null;
+    isNameMatchingEnabled: boolean;
     canCreatePerson: boolean;
   }): Promise<string | null> {
     const digits = getPhoneDigits(phoneNumber);
@@ -99,10 +101,9 @@ export class AlloPersonMatchingService {
       return personId ?? null;
     }
 
-    const namesakePersonId = await this.findNamesakeWithoutPhoneOrThrow({
-      digits,
-      personName,
-    });
+    const namesakePersonId = isNameMatchingEnabled
+      ? await this.findNamesakeWithoutPhoneOrThrow({ digits, personName })
+      : null;
 
     if (isDefined(namesakePersonId) || !canCreatePerson) {
       return namesakePersonId;

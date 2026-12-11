@@ -17,6 +17,13 @@
 
 Self-hosted? Serve Twenty over HTTPS, then claim the Allo app and install it on its owner workspace: Allo sends every call to that workspace, which passes it on to yours.
 
+## Settings
+
+In **Settings → Applications → Allo → Variables**:
+
+- **Match callers by name**: on by default
+- **Create contacts**: from calls made (default), calls made and received, or never
+
 ## Not yet
 
 - Recordings, transcripts and AI summaries
