@@ -58,7 +58,10 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   },
   create_many_view_filters: {
     toolName: 'create_view_filters',
-    toToolArguments: renameToolArgument('filters', 'viewFilters'),
+    toToolArguments: renameToolArgument({
+      fromKey: 'filters',
+      toKey: 'viewFilters',
+    }),
   },
   create_view_sort: {
     toolName: 'create_view_sorts',
@@ -66,6 +69,9 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   },
   create_many_view_sorts: {
     toolName: 'create_view_sorts',
-    toToolArguments: renameToolArgument('sorts', 'viewSorts'),
+    toToolArguments: renameToolArgument({
+      fromKey: 'sorts',
+      toKey: 'viewSorts',
+    }),
   },
 };
