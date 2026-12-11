@@ -1,13 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 
-import { FeatureFlagKey } from 'twenty-shared/types';
-
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { SyncAgentChatThreadRulesJob } from 'src/engine/permissions/agent-chat-thread-access/jobs/sync-agent-chat-thread-rules.job';
 import { type SyncAgentChatThreadRulesJobData } from 'src/engine/permissions/agent-chat-thread-access/types/sync-agent-chat-thread-rules-job-data.type';
+import { isAgentChatRuleAccessEnabled } from 'src/engine/permissions/agent-chat-thread-access/utils/is-agent-chat-rule-access-enabled.util';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { OnDatabaseBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-database-batch-event.decorator';
@@ -46,7 +45,7 @@ export class AgentChatThreadRuleSyncListener {
       ['featureFlagsMap'],
     );
 
-    if (featureFlagsMap[FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED]) {
+    if (isAgentChatRuleAccessEnabled({ featureFlagsMap })) {
       await this.messageQueueService.add<SyncAgentChatThreadRulesJobData>(
         SyncAgentChatThreadRulesJob.name,
         { workspaceId },

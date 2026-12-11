@@ -5,7 +5,7 @@ description: Отображайте фронтенд-компоненты как
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Обзор
+## Обзор {#overview}
 
 **Элемент командного меню** — это мост между пользователем и [фронтенд-компонентом](/ru/developers/extend/apps/layout/front-components). Он регистрирует компонент в командном меню Twenty (Cmd+K) и, при необходимости, как закреплённую кнопку быстрого действия в правом верхнем углу страницы.
 
@@ -22,7 +22,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## Поля конфигурации
+## Поля конфигурации {#configuration-fields}
 
 | Поле                                    | Обязательно | Описание                                                                                                                                                                                                                                                                                               |
 | --------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -37,7 +37,7 @@ export default defineCommandMenuItem({
 | `conditionalAvailabilityExpression`     | Нет         | Логическое выражение, которое динамически управляет видимостью (см. ниже)                                                                                                                                                                                                                              |
 | `conditionalPinnedExpression`           | Нет         | Логическое выражение, которое сужает `isPinned`: команда отображается как кнопка быстрого действия, только пока оно истинно, а в противном случае остаётся в меню команд. Тот же синтаксис и переменные, что и у `conditionalAvailabilityExpression`                                                   |
 
-## Команды без интерфейса
+## Команды без интерфейса {#headless-commands}
 
 Элемент командного меню в паре с [фронтенд-компонентом без интерфейса](/ru/developers/extend/apps/layout/front-components#headless-vs-non-headless) — идиоматичный способ предоставить действие в один клик: выполнить код, перейти или подтвердить и выполнить. Страница Front Components описывает [SDK Command components](/ru/developers/extend/apps/layout/front-components#sdk-command-components) (`Command`, `CommandLink`, `CommandModal`, `CommandOpenSidePanelPage`), которые реализуют шаблон «действие и размонтирование».
 
@@ -53,7 +53,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## Выражения условной доступности
+## Выражения условной доступности {#conditional-availability-expressions}
 
 Поле `conditionalAvailabilityExpression` позволяет управлять видимостью команды в зависимости от текущего контекста страницы. Импортируйте типизированные переменные и операторы из `twenty-sdk`, чтобы составлять выражения:
 
@@ -81,7 +81,7 @@ export default defineCommandMenuItem({
   `RECORD_SELECTION` уже подразумевает, что есть выбранные записи — используйте `numberOfSelectedRecords` только для конкретных количеств (например, `>= 2`).
 </Note>
 
-### Переменные контекста
+### Переменные контекста {#context-variables}
 
 Они представляют текущее состояние страницы:
 
@@ -100,7 +100,7 @@ export default defineCommandMenuItem({
 | `objectMetadataItem`           | `object`  | Метаданные текущего типа объекта                                         |
 | `hasAnySoftDeleteFilterOnView` | `boolean` | Есть ли у текущего представления фильтр мягкого удаления                 |
 
-### Операторы
+### Операторы {#operators}
 
 Комбинируйте переменные в логические выражения:
 

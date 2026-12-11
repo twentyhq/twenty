@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CodeEditorReference from '/snippets/ui/generated/components/code-editor/code-editor.mdx';
 import CodeEditorHeaderReference from '/snippets/ui/generated/components/code-editor/code-editor-header.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `CodeEditor` redă un editor [Monaco](https://microsoft.github.io/monaco-editor/) care urmează tema Twenty în modurile luminos și întunecat. `CodeEditorHeader` adaugă deasupra o bară pentru un titlu, file sau acțiuni. Ambele provin din `twenty-ui/components/code-editor`, un punct de intrare separat, astfel încât restul Twenty UI funcționează fără Monaco.
 
 <StoryEmbed storyId="ui-components-codeeditor--display" title="Exemplu de editor de cod" height={280} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { CodeEditor, CodeEditorHeader } from 'twenty-ui/components/code-editor';
@@ -37,7 +37,7 @@ export const WorkspaceEditor = () => (
 );
 ```
 
-## Configurare
+## Configurare {#setup}
 
 Instalează dependențele peer opționale ale editorului:
 
@@ -49,7 +49,7 @@ Editorul încarcă pachetul `monaco-editor` instalat de tine, în locul unei cop
 
 Editorul de cod nu rulează încă în [componente front](/ro/developers/extend/apps/layout/front-components).
 
-## Conținut controlat
+## Conținut controlat {#controlled-content}
 
 ```tsx
 import { useState } from 'react';
@@ -80,7 +80,7 @@ export const PayloadEditor = () => {
 
 Un `Loader` Twenty este afișat până când se încarcă Monaco. Transmiteți `loading` pentru a personaliza acel conținut sau setați `isLoading` pentru a-l menține vizibil în timp ce se încarcă propriile date. `isLoading` demontează un editor existent și respectă regulile Monaco React de eliminare a modelelor.
 
-## Modele și valori
+## Modele și valori {#models-and-values}
 
 Utilizați `defaultValue`, `defaultLanguage` și `defaultPath` pentru a inițializa un model necontrolat sau `value`, `language` și `path` pentru actualizări. Aceste proprietăți păstrează comportamentul Monaco React, inclusiv regulile sale pentru alegerea valorilor inițiale și reutilizarea URI-ului unui model existent. Modificarea `defaultValue` nu suprascrie un model care există deja.
 
@@ -99,7 +99,7 @@ export const FileEditor = () => (
 );
 ```
 
-## Integrare nativă
+## Integrare nativă {#native-integration}
 
 `ref` indică spre div-ul extern al grupului Twenty, care utilizează implicit `display: contents`. Aceasta menține secțiunea Monaco în dimensionarea și aspectul flex ale părintelui. Div-ul extern nu are o casetă de aspect măsurabilă.
 
@@ -125,7 +125,7 @@ export const NamedEditor = () => {
 };
 ```
 
-## Adaugă un antet
+## Adaugă un antet {#add-a-header}
 
 ```tsx
 import { CodeEditor, CodeEditorHeader } from 'twenty-ui/components/code-editor';
@@ -155,7 +155,7 @@ export const ScriptEditor = ({ script, onRun }: ScriptEditorProps) => (
 
 Antetul acceptă conținut de nod în `title`, `startElement` și `endElement`. Utilizați fragmente pentru mai multe file sau acțiuni. Proprietățile native, `className`, `style` și `ref` vizează elementul său div rădăcină. Utilizați `render` pentru a înlocui acea rădăcină, de exemplu `render={<header />}`. Proprietatea `title` furnizează conținut vizibil; pentru a seta un atribut nativ title, transmiteți-l pe elementul furnizat pentru `render`.
 
-## Dimensiune și aspect
+## Dimensiune și aspect {#size-and-appearance}
 
 Editorul are implicit 450px înălțime și 100% lățime. `width` și `height` acceptă pixeli sau o lungime CSS.
 
@@ -173,15 +173,15 @@ Twenty furnizează valori implicite pentru font, formatare, bară de derulare, m
 
 O valoare explicită pentru `theme` are prioritate față de `options.theme`; în caz contrar, editorul urmează tema luminoasă sau întunecată Twenty. Definiți teme Monaco personalizate în `beforeMount`. Temele Monaco sunt globale, astfel încât modificarea uneia afectează alte editoare Monaco de pe aceeași pagină. `transparentBackground` controlează independent aspectul wrapperului Twenty.
 
-## Validare
+## Validare {#validation}
 
 Monaco raportează propriile diagnostice, cum ar fi erorile de sintaxă JSON, prin `onValidate`. Pentru a le adăuga pe ale tale, returnează date despre marcatori din `setMarkers`. Se execută la montare, la selectarea modelului și la fiecare modificare a conținutului modelului, inclusiv la actualizările valorilor controlate, și înlocuiește markerii personalizați pentru modelul curent.
 
-## Tastatură
+## Tastatură {#keyboard}
 
 Cât timp editorul are focalizarea, oprește propagarea evenimentelor de tastatură. Gestionarele de taste React de pe componentele părinte și comenzile rapide la nivel de document nu primesc apăsările de taste introduse în editor.
 
-## Proprietăți
+## Proprietăți {#props}
 
 ### CodeEditor
 

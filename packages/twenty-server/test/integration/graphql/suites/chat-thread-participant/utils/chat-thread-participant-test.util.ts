@@ -91,7 +91,7 @@ export const addParticipants = ({
     reason: AgentChatInboxDeliveryReason.MENTION,
   });
 
-const ADD_PARTICIPANTS = parse(
+export const ADD_PARTICIPANTS = parse(
   `mutation AddParticipants($input: AddAgentChatThreadParticipantsInput!) { addAgentChatThreadParticipants(input: $input) }`,
 );
 
@@ -121,32 +121,6 @@ type Participant = {
   isSubscribed: boolean;
   lastMentionedAt: string | null;
   mentionsResolvedAt: string | null;
-};
-
-const OPEN_THREADS_SUMMARY = parse(
-  `query OpenThreadsSummary { agentChatOpenThreadsSummary { openThreadCount unreadOpenThreadCount needsInputThreadCount hasUnreadOpenThread hasUnreadMentionThread hasUnreadAssignedThread } }`,
-);
-
-type OpenThreadsSummary = {
-  openThreadCount: number;
-  unreadOpenThreadCount: number;
-  needsInputThreadCount: number;
-  hasUnreadOpenThread: boolean;
-  hasUnreadMentionThread: boolean;
-  hasUnreadAssignedThread: boolean;
-};
-
-export const findOpenThreadsSummary = async (
-  token: string = APPLE_JONY_MEMBER_ACCESS_TOKEN,
-): Promise<OpenThreadsSummary> => {
-  const response = await makeMetadataApiRequest(
-    { query: OPEN_THREADS_SUMMARY },
-    token,
-  );
-
-  expect(response.body.errors).toBeUndefined();
-
-  return response.body.data.agentChatOpenThreadsSummary;
 };
 
 export const runInboxAction = (

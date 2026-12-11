@@ -113,6 +113,7 @@ export const PAGE_LAYOUT_WIDGET_FRAGMENT = gql`
         displayDataLabel
         showCenterMetric
         displayLegend
+        displayCategoryLabel
         numberFormat
         hideEmptyCategory
         splitMultiValueFields

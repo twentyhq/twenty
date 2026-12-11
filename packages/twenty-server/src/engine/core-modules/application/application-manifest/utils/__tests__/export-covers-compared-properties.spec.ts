@@ -243,6 +243,7 @@ const PAGE_LAYOUT_MANIFEST: PageLayoutManifest = {
   objectUniversalIdentifier: OBJECT_UID,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: PAGE_LAYOUT_TAB_UID,
   isFirstTabPinned: false,
+  isFullWidth: false,
   tabs: [PAGE_LAYOUT_TAB_MANIFEST],
 };
 
@@ -360,7 +361,7 @@ const FIELD_RESTRICTION_LISTS =
   'written as unreadableFields and uneditableFields under its object or rule';
 
 const NOT_IN_APP_MANIFESTS_YET =
-  'only set on individual roles, which are not exported';
+  'only set on base access roles, which are not exported';
 
 const NESTED_IN_RULE =
   'a predicate and a predicate group are written under their rule';
@@ -439,6 +440,7 @@ const AGENT_MANIFEST: AgentManifest = {
   icon: 'IconRobot',
   avatarColor: 'pink',
   avatarShape: 'pill',
+  avatarFace: 'playful',
   description: 'Scores new leads',
   prompt: 'Score the lead.',
   modelId: 'gpt-4o',
@@ -600,7 +602,10 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: { universalRelationScope: 'relationScope' },
     workspaceLocalProperties: ['isActive', 'universalOverrides'],
-    knownGaps: {},
+    knownGaps: {
+      conditionalAvailability:
+        'no manifest slot; a view field carrying one is written without it',
+    },
   },
   {
     metadataName: 'viewFilter',

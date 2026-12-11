@@ -15,7 +15,7 @@ import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permiss
 import { ChannelVisibilityRuleSyncService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync.service';
 import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import { MessageChannelRuleSyncService } from 'src/engine/permissions/channel-visibility/services/message-channel-rule-sync.service';
-import { WorkspaceMemberIndividualRoleModule } from 'src/engine/permissions/workspace-member-individual-role/workspace-member-individual-role.module';
+import { PrincipalBaseAccessRoleModule } from 'src/engine/permissions/principal-base-access-role/principal-base-access-role.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 
@@ -28,7 +28,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     ]),
     WorkspaceCacheModule,
     CacheLockModule,
-    WorkspaceMemberIndividualRoleModule,
+    PrincipalBaseAccessRoleModule,
     WorkspaceMigrationModule,
     ApplicationModule,
   ],

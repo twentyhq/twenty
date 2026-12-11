@@ -1,0 +1,97 @@
+import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
+import { IconDeviceDesktop } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+
+import { SettingsOptionCardContentButton } from '@/settings/components/SettingsOptions/SettingsOptionCardContentButton';
+import { BrowserNotificationSetupDialog } from '@/settings/experience/components/BrowserNotificationSetupDialog';
+import { BROWSER_NOTIFICATION_SETUP_DIALOG_ID } from '@/settings/experience/constants/BrowserNotificationSetupDialogId';
+import { useSendBrowserTestNotification } from '@/settings/experience/hooks/useSendBrowserTestNotification';
+import { browserNotificationSetupStepState } from '@/settings/experience/states/browserNotificationSetupStepState';
+import { type BrowserNotificationSetupStep } from '@/settings/experience/types/BrowserNotificationSetupStep';
+import { openInboxNotificationsHelp } from '@/settings/experience/utils/openInboxNotificationsHelp';
+import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
+import { BrowserNotificationPermissionEffect } from '@/web-push/components/BrowserNotificationPermissionEffect';
+import { browserNotificationPermissionState } from '@/web-push/states/browserNotificationPermissionState';
+
+export const BrowserNotificationPermissionCardContent = () => {
+  const { t } = useLingui();
+  const { openDialog } = useDialog();
+  const browserNotificationPermission = useAtomStateValue(
+    browserNotificationPermissionState,
+  );
+  const setBrowserNotificationSetupStep = useSetAtomState(
+    browserNotificationSetupStepState,
+  );
+  const [isSendingTestNotification, setIsSendingTestNotification] =
+    useState(false);
+  const { sendBrowserTestNotification } = useSendBrowserTestNotification();
+
+  const descriptionByPermission = {
+    default: t`Allow this browser to show push notifications`,
+    granted: t`Push notifications show while your browser is running`,
+    denied: t`Blocked in this browser. Allow notifications for this site in the browser settings`,
+    unsupported: t`This browser cannot show push notifications`,
+  };
+
+  const openSetupDialogAtStep = (step: BrowserNotificationSetupStep) => {
+    setBrowserNotificationSetupStep(step);
+    openDialog(BROWSER_NOTIFICATION_SETUP_DIALOG_ID);
+  };
+
+  // The OS can block the browser while permission stays granted, so ask the user
+  const sendTestNotificationAndAskIfSeen = async () => {
+    setIsSendingTestNotification(true);
+
+    const isSent = await sendBrowserTestNotification().finally(() =>
+      setIsSendingTestNotification(false),
+    );
+
+    if (isSent) {
+      openSetupDialogAtStep('confirm');
+    }
+  };
+
+  const buttonByPermission = {
+    default: (
+      <Button
+        size="sm"
+        variant="solid"
+        color="accent"
+        onClick={() => openSetupDialogAtStep('allow')}
+      >
+        {t`Allow`}
+      </Button>
+    ),
+    granted: (
+      <Button
+        size="sm"
+        onClick={() => void sendTestNotificationAndAskIfSeen()}
+        loading={isSendingTestNotification}
+      >
+        {t`Send test`}
+      </Button>
+    ),
+    denied: (
+      <Button size="sm" onClick={openInboxNotificationsHelp}>
+        {t`Read the guide`}
+      </Button>
+    ),
+    unsupported: undefined,
+  };
+
+  return (
+    <>
+      <SettingsOptionCardContentButton
+        Icon={IconDeviceDesktop}
+        title={t`Notifications`}
+        description={descriptionByPermission[browserNotificationPermission]}
+        Button={buttonByPermission[browserNotificationPermission]}
+      />
+      <BrowserNotificationPermissionEffect />
+      <BrowserNotificationSetupDialog />
+    </>
+  );
+};

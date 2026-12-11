@@ -5,7 +5,7 @@ description: Notificați automat managerii când oportunitățile nu au fost act
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Problema
+## Problema {#the-problem}
 
 Oportunitățile lăsate fără actualizări duc la:
 
@@ -13,24 +13,24 @@ Oportunitățile lăsate fără actualizări duc la:
 * Previziuni nesigure
 * Venituri pierdute
 
-## Soluția
+## Soluția {#the-solution}
 
 Creați un flux de lucru programat care găsește oportunități stagnante și le trimite prin e-mail managerilor lor.
 
-## Configurare pas cu pas
+## Configurare pas cu pas {#step-by-step-setup}
 
-### Pasul 1: Creați fluxul de lucru
+### Pasul 1: Creați fluxul de lucru {#step-1-create-the-workflow}
 
 1. Mergeți la **Fluxuri de lucru** în bara laterală
 2. Click **New Workflow**
 3. Denumiți-l "Alertă pentru oportunități stagnante"
 
-### Pasul 2: Configurați declanșatorul
+### Pasul 2: Configurați declanșatorul {#step-2-configure-the-trigger}
 
 1. Selectați **On a Schedule**
 2. Setați să ruleze zilnic (de exemplu, în fiecare zi la 8 AM)
 
-### Pasul 3: Căutați oportunități stagnante
+### Pasul 3: Căutați oportunități stagnante {#step-3-search-for-stale-opportunities}
 
 1. Adăugați acțiunea **Search Records**
 2. Configurați:
@@ -42,13 +42,13 @@ Creați un flux de lucru programat care găsește oportunități stagnante și l
 | **Filtru** | Stage nu este "Closed Won" ȘI nu este "Closed Lost" |
 | **Limită** | 100                                                 |
 
-### Pasul 4: Verificați dacă s-au găsit rezultate
+### Pasul 4: Verificați dacă s-au găsit rezultate {#step-4-check-if-any-found}
 
 1. Adăugați acțiunea **Filter**
 2. Condiție: `{{searchRecords.length}}` este mai mare decât 0
 3. Dacă nu există oportunități stagnante, fluxul de lucru se oprește aici
 
-### Pasul 5: Formatați alerta (acțiune Code)
+### Pasul 5: Formatați alerta (acțiune Code) {#step-5-format-the-alert-code-action}
 
 Adăugați o acțiune **Code** pentru a formata e-mailul:
 
@@ -88,7 +88,7 @@ export const main = async (params) => {
 };
 ```
 
-### Pasul 6: Trimiteți e-mailul de alertă
+### Pasul 6: Trimiteți e-mailul de alertă {#step-6-send-alert-email}
 
 Adăugați acțiunea **Send Email**:
 
@@ -98,15 +98,15 @@ Adăugați acțiunea **Send Email**:
 | **Subiect** | `🚨 {{code.totalCount}} oportunități stagnante necesită atenție` |
 | **Corp**    | `{{code.summary}}`                                               |
 
-### Pasul 7: Testați și activați
+### Pasul 7: Testați și activați {#step-7-test-and-activate}
 
 1. Faceți clic pe **Test** pentru a rula fluxul de lucru
 2. Verificați că e-mailul conține datele corecte
 3. Activați când sunteți gata
 
-## Opțiuni de personalizare
+## Opțiuni de personalizare {#customization-options}
 
-### Modificați pragul de stagnare
+### Modificați pragul de stagnare {#change-staleness-threshold}
 
 Modificați filtrul Search Records pentru a schimba de la 7 zile la perioada preferată:
 
@@ -114,11 +114,11 @@ Modificați filtrul Search Records pentru a schimba de la 7 zile la perioada pre
 * 14 zile pentru tranzacții enterprise
 * 30 de zile pentru cicluri de vânzări lungi
 
-### Alerte pentru reprezentanți individuali
+### Alerte pentru reprezentanți individuali {#alert-individual-reps}
 
 În loc de un singur e-mail către manager, folosiți **Iterator** pentru a trimite e-mailuri personalizate fiecărui reprezentant despre tranzacțiile lor stagnante.
 
-### Adăugați escaladare
+### Adăugați escaladare {#add-escalation}
 
 Creați mai multe fluxuri de lucru cu severitate în creștere:
 
@@ -126,11 +126,11 @@ Creați mai multe fluxuri de lucru cu severitate în creștere:
 2. Ziua 14: E-mail către reprezentant + manager
 3. Ziua 21: Creați o sarcină pentru ca managerul să intervină
 
-### Includeți în Slack
+### Includeți în Slack {#include-in-slack}
 
 Utilizați **HTTP Request** pentru a posta către un webhook Slack în locul sau pe lângă e-mail.
 
-## Conexe
+## Conexe {#related}
 
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
 * [Trimiteți e-mailuri din fluxuri de lucru](/ro/user-guide/workflows/capabilities/send-emails-from-workflows)

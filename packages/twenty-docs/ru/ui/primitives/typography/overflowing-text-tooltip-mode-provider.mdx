@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import OverflowingTextTooltipModeProviderReference from '/snippets/ui/generated/typography/overflowing-text-tooltip-mode-provider.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `OverflowingTextTooltipModeProvider` задаёт, как каждый [OverflowingTextWithTooltip](/ru/ui/primitives/typography/overflowing-text-with-tooltip) внутри него обрабатывает свою подсказку. Он не отображает DOM-элемент.
 
 <StoryEmbed storyId="ui-typography-overflowingtexttooltipmodeprovider--display" title="Пример поставщика режима всплывающих подсказок для переполняющего текста" height={180} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import {
@@ -38,7 +38,7 @@ export const RecordCell = () => (
 
 Наведите указатель или установите фокус на усечённой метке, чтобы прочитать её полное значение. Измените `mode` в элементах управления Storybook, чтобы сравнить, когда доступна всплывающая подсказка.
 
-## Режимы
+## Режимы {#modes}
 
 * `measure-on-hover`, используемый по умолчанию без провайдера, проверяет усечение при наведении указателя и фокусировке. Метка, которая помещается целиком, не мешает всплывающей подсказке родительского элемента.
 * `measure-on-open` проверяет усечение, когда всплывающая подсказка пытается открыться. Используйте его для меток, которые монтируются под указателем, например для наложения при наведении, когда наведение указателя не происходит.
@@ -48,7 +48,7 @@ export const RecordCell = () => (
 
 Вложенные провайдеры переопределяют режим для своего поддерева.
 
-## Свойства
+## Свойства {#props}
 
 <OverflowingTextTooltipModeProviderReference />
 

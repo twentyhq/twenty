@@ -18,6 +18,7 @@ const buildAgent = (overrides: Partial<CoreAgent>): CoreAgent => ({
   icon: null,
   avatarColor: null,
   avatarShape: null,
+  avatarFace: null,
   prompt: 'Prompt',
   modelId: 'workspace-default-model',
   responseFormat: null,

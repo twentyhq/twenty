@@ -9,8 +9,8 @@ import { v5 } from 'uuid';
 import { type CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
-import { type WorkspaceMemberIndividualRolePrincipal } from 'src/engine/permissions/workspace-member-individual-role/types/workspace-member-individual-role.type';
-import { getWorkspaceMemberIndividualRoleUniversalIdentifier } from 'src/engine/permissions/workspace-member-individual-role/utils/get-workspace-member-individual-role-universal-identifier.util';
+import { type BaseAccessRolePrincipal } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
+import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 
 export const buildChannelVisibilityObjectRecordsPermissions = ({
   principal,
@@ -21,7 +21,7 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
   unreadableFieldUniversalIdentifiersByVisibility,
   canUpdateRecords,
 }: {
-  principal: WorkspaceMemberIndividualRolePrincipal;
+  principal: BaseAccessRolePrincipal;
   channels: (Pick<
     MessageChannelEntity | CalendarChannelEntity,
     'id' | 'visibility'
@@ -36,8 +36,9 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
   >;
   canUpdateRecords: boolean;
 }): ObjectRecordsPermissionsManifest => {
-  const roleUniversalIdentifier =
-    getWorkspaceMemberIndividualRoleUniversalIdentifier({ principal });
+  const roleUniversalIdentifier = getPrincipalBaseAccessRoleUniversalIdentifier(
+    { principal },
+  );
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   const isOwnedByPrincipal = (channel: (typeof channels)[number]): boolean =>
     principal.type === 'userWorkspace' &&

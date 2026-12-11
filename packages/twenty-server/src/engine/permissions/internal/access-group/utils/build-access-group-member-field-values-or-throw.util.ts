@@ -2,21 +2,16 @@
 
 import {
   type RowLevelPermissionPredicate,
-  RowLevelPermissionPredicateOperand,
   type RowLevelPermissionPredicateValue,
 } from 'twenty-shared/types';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
+import { RLS_ANY_OF_OPERANDS } from 'src/engine/permissions/internal/rls/constants/rls-any-of-operands.constant';
 import { type RlsMemberFieldValues } from 'src/engine/permissions/internal/rls/types/rls-member-field-values.type';
 import { type RlsWorkspaceMember } from 'src/engine/permissions/internal/rls/types/rls-workspace-member.type';
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
 import { buildMemberFieldValuesOrThrow } from 'src/engine/permissions/internal/rls/utils/build-member-field-values-or-throw.util';
-
-const ANY_OF_OPERANDS: RowLevelPermissionPredicateOperand[] = [
-  RowLevelPermissionPredicateOperand.IS,
-  RowLevelPermissionPredicateOperand.CONTAINS,
-];
 
 const canSplitMemberFieldValues = ({
   memberFieldKey,
@@ -31,7 +26,7 @@ const canSplitMemberFieldValues = ({
 
   return (
     predicatesReadingKey.length === 1 &&
-    ANY_OF_OPERANDS.includes(predicatesReadingKey[0].operand)
+    RLS_ANY_OF_OPERANDS.includes(predicatesReadingKey[0].operand)
   );
 };
 

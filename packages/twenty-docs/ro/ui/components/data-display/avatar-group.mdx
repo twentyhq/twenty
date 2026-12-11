@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AvatarGroupReference from '/snippets/ui/generated/components/data-display/avatar-group.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `AvatarGroup` primește avatare randate și derivă numărul ascuns. `maxVisible` numără avatarurile efective; indicatorul de depășire este suplimentar. Opt avataruri furnizate cu `maxVisible={3}` afișează trei avataruri și `+5`.
 
 <StoryEmbed storyId="ui-data-display-avatargroup--display" title="Opt avataruri, dintre care trei vizibile" height={100} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { AvatarGroup } from 'twenty-ui/components/data-display';
@@ -49,13 +49,13 @@ export const TeamAvatars = () => (
 
 Furnizați chei stabile pentru a menține avatarurile rămase montate atunci când limita, totalul sau ordinea de afișare se schimbă. Avatarurile sunt decorative în mod implicit. Când grupul este singura reprezentare a membrilor săi, furnizează numele fiecărui membru prin `imageProps.alt` pentru a eticheta imaginea și alternativa implicită. Păstrează avatarurile decorative atunci când textul vizibil sau o etichetă a proprietarului oferă deja acea identitate.
 
-## Opțiuni vizuale
+## Opțiuni vizuale {#visual-options}
 
 Comparați avatarele circulare și pătrate la fiecare dimensiune. Grupul păstrează trei membri vizibili în această comparație.
 
 <StoryEmbed storyId="ui-data-display-avatargroup--catalog" title="Comparați formele și dimensiunile avatarelor" height={850} />
 
-## Colecții încărcate parțial
+## Colecții încărcate parțial {#partially-loaded-collections}
 
 Utilizați `total` pentru dimensiunea completă a colecției atunci când sunt încărcate doar unele avataruri. Trei avataruri furnizate și vizibile cu `total={20}` afișează `+17`. Transmiteți toate avatarurile încărcate și lăsați grupul să aplice `maxVisible`.
 
@@ -80,7 +80,7 @@ Valoarea implicită pentru `maxVisible` este `4`. Limitele finite sunt rotunjite
 
 <StoryEmbed storyId="ui-data-display-avatargroup--partially-loaded" title="Trei membri încărcați dintr-o echipă de douăzeci" height={100} />
 
-## Depășire personalizată
+## Depășire personalizată {#custom-overflow}
 
 `renderOverflow` primește același număr derivat de avataruri ascunse ca indicatorul implicit `+N`. Se execută numai atunci când acel număr este pozitiv. Returnați `null` pentru a ascunde indicatorul fără a modifica avatarurile vizibile.
 
@@ -117,11 +117,11 @@ export const TeamAvatarsWithAction = ({
 
 <StoryEmbed storyId="ui-data-display-avatargroup--custom-overflow" title="Buton personalizat de depășire" height={100} />
 
-## Aspect
+## Aspect {#appearance}
 
 Avatarurile ulterioare sunt întotdeauna randate deasupra celor anterioare. `overlap` alege marginea fizică, `left` sau `right`, care are decalajul negativ. `overlapOffset` setează acel decalaj ca lungime CSS. `overflowShape` setează forma indicatorului numeric implicit. `overflowSize` îi stabilește dimensiunea ca a unui avatar de dimensiunea respectivă.
 
-## Personalizarea rădăcinii
+## Personalizarea rădăcinii {#root-customization}
 
 Atributele native, gestionarii de evenimente, `className` și `style` ajung la rădăcină. Elementul său implicit este un `div`, inclusiv atunci când este furnizat `onClick`. Utilizați elemente interactive native pentru acțiuni, cum ar fi butonul de depășire de mai sus.
 
@@ -150,7 +150,7 @@ export const NamedTeamAvatars = () => {
 };
 ```
 
-## Proprietăți
+## Proprietăți {#props}
 
 `AvatarGroupProps` este exportat din `twenty-ui/components/data-display`.
 

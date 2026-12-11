@@ -7,12 +7,14 @@ import { buildHostFetchPolicyFromFrontComponentUrls } from '@/host/fetch/utils/b
 import { createHostFetchEnforcingPolicy } from '@/host/fetch/utils/createHostFetchEnforcingPolicy';
 import { createFrontComponentIframe } from '@/host/iframe/utils/createFrontComponentIframe';
 import { createFrontComponentIframeHostThread } from '@/host/iframe/utils/createFrontComponentIframeHostThread';
+import { dispatchFrontComponentIframeKeyDown } from '@/host/iframe/utils/dispatchFrontComponentIframeKeyDown';
 import { buildFrontComponentStorageSnapshots } from '@/host/storage/utils/buildFrontComponentStorageSnapshots';
 import { FRONT_COMPONENT_IFRAME_DOCUMENT } from '@/remote/iframe/generated/frontComponentIframeDocument';
 import { createFrontComponentSandboxMessageHandler } from '@/remote/sandbox/utils/createFrontComponentSandboxMessageHandler';
 import { type FrontComponentIframeThread } from '@/types/FrontComponentIframeThread';
 import { type FrontComponentSources } from '@/types/FrontComponentSources';
 import { type SdkClientUrls } from '@/types/SdkClientUrls';
+import { isFrontComponentForwardedKeyDown } from '@/utils/isFrontComponentForwardedKeyDown';
 
 type FrontComponentIframeEffectProps = {
   containerRef: RefObject<HTMLDivElement | null>;
@@ -89,6 +91,11 @@ export const FrontComponentIframeEffect = ({
       hostFetch: createHostFetchEnforcingPolicy(hostFetchPolicy),
       resizeIframe: (contentHeight) => {
         iframe.style.height = `${contentHeight}px`;
+      },
+      forwardKeyDown: (keyDown) => {
+        if (isFrontComponentForwardedKeyDown(keyDown)) {
+          dispatchFrontComponentIframeKeyDown({ iframe, keyDown });
+        }
       },
     });
 

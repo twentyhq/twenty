@@ -1,6 +1,7 @@
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { useAggregateRecords } from '@/object-record/hooks/useAggregateRecords';
 import { transformAggregateRawValueIntoAggregateDisplayValue } from '@/object-record/record-aggregate/utils/transformAggregateRawValueIntoAggregateDisplayValue';
+import { type PersistedRecordFilter } from '@/object-record/record-filter/types/PersistedRecordFilter';
 import { AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';
 import { getRecordAggregateDisplayLabel } from '@/object-record/record-index/utils/getRecordndexAggregateDisplayLabel';
 
@@ -20,15 +21,18 @@ import { useLingui } from '@lingui/react/macro';
 export const useGraphWidgetAggregateQuery = ({
   objectMetadataItemId,
   configuration,
+  dashboardRecordFilters,
 }: {
   objectMetadataItemId: string;
   configuration: AggregateChartConfiguration;
+  dashboardRecordFilters?: PersistedRecordFilter[];
 }) => {
   const { t } = useLingui();
   const { objectMetadataItem, gqlOperationFilter, aggregateField } =
     useGraphWidgetQueryCommon({
       objectMetadataItemId,
       configuration,
+      dashboardRecordFilters,
     });
 
   const aggregateOperation = configuration.aggregateOperation;

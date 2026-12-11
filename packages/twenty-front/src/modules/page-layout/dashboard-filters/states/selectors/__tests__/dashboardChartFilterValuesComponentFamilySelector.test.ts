@@ -1,0 +1,105 @@
+import { createStore } from 'jotai';
+
+import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/dashboardFilterOverridesFamilyState';
+import { dashboardChartFilterValuesComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardChartFilterValuesComponentFamilySelector';
+import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
+import { makeDraft } from '@/page-layout/testing/pageLayoutDraftFixtures';
+import {
+  PageLayoutFilterType,
+  PageLayoutType,
+  ViewFilterOperand,
+} from '~/generated-metadata/graphql';
+import { MOCKED_DATE } from '~/testing/constants/MockedDate';
+
+const INSTANCE_ID = 'dashboard-instance';
+const PAGE_LAYOUT_ID = 'dashboard';
+const CHART_ID = 'pipeline-chart';
+
+const getChartFilterValues = (store: ReturnType<typeof createStore>) =>
+  store.get(
+    dashboardChartFilterValuesComponentFamilySelector.selectorFamily({
+      instanceId: INSTANCE_ID,
+      familyKey: CHART_ID,
+    }),
+  );
+
+describe('dashboardChartFilterValuesComponentFamilySelector', () => {
+  const store = createStore();
+
+  beforeEach(() => {
+    store.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: INSTANCE_ID,
+      }),
+      {
+        ...makeDraft([]),
+        id: PAGE_LAYOUT_ID,
+        type: PageLayoutType.DASHBOARD,
+        applicationId: '',
+        isFullWidth: true,
+        universalIdentifier: PAGE_LAYOUT_ID,
+        isSystemSideEffect: false,
+        createdAt: MOCKED_DATE,
+        updatedAt: MOCKED_DATE,
+        deletedAt: null,
+        filters: [
+          {
+            id: 'reporting-period',
+            type: PageLayoutFilterType.DATE,
+            label: 'Reporting period',
+            position: 0,
+            defaultValue: { operand: ViewFilterOperand.IS_IN_PAST, value: '' },
+            bindings: [
+              {
+                id: 'binding',
+                pageLayoutWidgetId: CHART_ID,
+                fieldMetadataId: 'close-date',
+              },
+            ],
+          },
+        ],
+      },
+    );
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('should use the saved value when the viewer picked nothing', () => {
+    store.set(
+      dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      {},
+    );
+
+    expect(getChartFilterValues(store)).toEqual([
+      {
+        pageLayoutFilterId: 'reporting-period',
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_IN_PAST,
+        value: '',
+      },
+    ]);
+  });
+
+  it('should use the value the viewer picked for this dashboard', () => {
+    store.set(dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID), {
+      'reporting-period': { operand: ViewFilterOperand.IS_TODAY, value: '' },
+    });
+    store.set(dashboardFilterOverridesFamilyState.atomFamily('other'), {
+      'reporting-period': {
+        operand: ViewFilterOperand.IS_IN_FUTURE,
+        value: '',
+      },
+    });
+
+    expect(getChartFilterValues(store)).toEqual([
+      {
+        pageLayoutFilterId: 'reporting-period',
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_TODAY,
+        value: '',
+      },
+    ]);
+  });
+});

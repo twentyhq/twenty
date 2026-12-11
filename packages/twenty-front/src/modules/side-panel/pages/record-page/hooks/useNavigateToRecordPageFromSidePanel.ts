@@ -5,14 +5,18 @@ import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { getSidePanelCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getSidePanelCommandMenuDropdownIdFromCommandMenuId';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
+import { getRecordPageTabListInstanceId } from '@/page-layout/utils/getRecordPageTabListInstanceId';
+import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
+import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useComponentInstanceStateContext } from '@/ui/utilities/state/component-state/hooks/useComponentInstanceStateContext';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
+import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 type NavigateToRecordPageParams = {
   objectNameSingular: string;
@@ -57,6 +61,32 @@ export const useNavigateToRecordPageFromSidePanel = () => {
             }),
           )
         : undefined;
+
+      const sidePanelTabListInstanceId = isDefined(sidePanelPageInstanceId)
+        ? getRecordPageTabListInstanceId({
+            recordId,
+            objectNameSingular,
+            sidePanelPageInstanceId,
+            store,
+          })
+        : undefined;
+
+      // A full page already on this record shows its current tab, so there is
+      // no earlier visit to forget and the URL carries any tab change over.
+      if (!isMatchingPathname(window.location.pathname, recordPath)) {
+        setRecordPageActiveTabId({
+          recordId,
+          objectNameSingular,
+          tabId: isDefined(sidePanelTabListInstanceId)
+            ? store.get(
+                activeTabIdComponentState.atomFamily({
+                  instanceId: sidePanelTabListInstanceId,
+                }),
+              )
+            : null,
+          store,
+        });
+      }
 
       navigateApp(
         AppPath.RecordShowPage,

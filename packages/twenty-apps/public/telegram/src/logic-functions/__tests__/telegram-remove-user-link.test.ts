@@ -50,10 +50,7 @@ describe('disconnecting Telegram accounts from Twenty', () => {
 
   beforeEach(async () => {
     kvFake = createKvFake();
-    coreFake = createCoreClientFake({
-      links: LINKS,
-      workspaceMemberIds: ['member-1', 'member-2'],
-    });
+    coreFake = createCoreClientFake({ links: LINKS });
     kvHolder.kv = kvFake.kv;
     clientHolder.client = coreFake.client;
     hasRolesPermissionMock.mockResolvedValue(false);
@@ -101,26 +98,7 @@ describe('disconnecting Telegram accounts from Twenty', () => {
   it('frees every connected account when the app is uninstalled', async () => {
     await expect(telegramUninstallHandler()).resolves.toEqual({
       releasedClaimCount: 2,
-      deletedPendingLinkTokenCount: 0,
     });
     expect(kvFake.serverClaims.size).toBe(0);
-  });
-
-  it('frees connection links still pending when the app is uninstalled', async () => {
-    await kvFake.kv.set('telegram-link-token:hash-1', null, {
-      scope: 'SERVER',
-    });
-    await kvFake.kv.set('telegram-link-token:hash-1', {
-      workspaceMemberId: 'member-2',
-      expiresAtMs: 0,
-    });
-    await kvFake.kv.set('telegram-pending-link-token:member-2', 'hash-1');
-
-    await expect(telegramUninstallHandler()).resolves.toEqual({
-      releasedClaimCount: 2,
-      deletedPendingLinkTokenCount: 1,
-    });
-    expect(kvFake.serverClaims.size).toBe(0);
-    expect(kvFake.workspaceValues.size).toBe(0);
   });
 });

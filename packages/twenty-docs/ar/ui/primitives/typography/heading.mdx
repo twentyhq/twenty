@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import HeadingReference from '/snippets/ui/generated/typography/heading.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يعرض `Heading` عنصر `h2` افتراضياً. استخدم `children` للمحتوى، و`level` لبنية المستند، و`size` للمظهر.
 
 <StoryEmbed storyId="ui-typography-heading--display" title="مثال على العنوان" height={90} />
 
-## استخدام
+## استخدام {#usage}
 
 اختر المستويات وفق ترتيب المستند. لا يغيّر الحجم المرئي الأصغر المستوى الذي تعلنه التقنية المساعدة.
 
@@ -26,7 +26,7 @@ export const WorkspaceTitle = () => <Heading>Workspace settings</Heading>;
 
 تستخدم الأحجام `xs` و`sm` و`md` و`lg` و`xl` و`xxl` رموز الخط المطابقة. تستخدم الأحجام الأكبر `1.54rem` و`1.85rem` على التوالي. تحافظ جميع الأحجام على وزن شبه عريض وارتفاع سطر قدره `1.1`. يقبل `Section.Header` و`Dialog.Title` قيم الأحجام نفسها. لا تحتوي العناوين على هامش خارجي؛ إذ يتولى التخطيط المحيط بها المسافات.
 
-## اللون والتكوين
+## اللون والتكوين {#color-and-composition}
 
 <StoryEmbed storyId="ui-typography-heading--catalog" title="أحجام العناوين وألوانها" height={480} />
 
@@ -36,7 +36,7 @@ export const WorkspaceTitle = () => <Heading>Workspace settings</Heading>;
 
 للعنوان الذي يتضمن نصًا داعمًا أو إجراءات، استخدم [Section](/ar/ui/components/layout/section).
 
-## الإزاحة
+## الإزاحة {#props}
 
 <HeadingReference />
 

@@ -55,7 +55,7 @@ describe('mcpServer tool sync (e2e)', () => {
 
   afterEach(async () => {
     for (const id of createdMcpServerIds.splice(0)) {
-      const response = await deleteMcpServer(id);
+      const response = await deleteMcpServer({ id: id });
 
       expect(response.body.errors).toBeUndefined();
     }
@@ -165,7 +165,7 @@ describe('mcpServer tool sync (e2e)', () => {
       );
     } finally {
       for (const id of createdMcpServerIds.splice(0)) {
-        await deleteMcpServer(id);
+        await deleteMcpServer({ id: id });
       }
       await connectedAccountRepository.delete({ id: connectedAccount.id });
       await connectionProviderRepository.delete({ id: connectionProvider.id });
@@ -215,7 +215,7 @@ describe('mcpServer tool sync (e2e)', () => {
     await fakeMcpServer.close();
 
     try {
-      const synced = await syncMcpServerTools(created.id);
+      const synced = await syncMcpServerTools({ id: created.id });
 
       expect(synced.body.data.syncMcpServerTools.toolsSyncError).toEqual(
         expect.any(String),

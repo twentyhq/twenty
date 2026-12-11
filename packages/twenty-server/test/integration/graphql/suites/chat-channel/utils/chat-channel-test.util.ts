@@ -89,11 +89,11 @@ export const CHANNEL_THREAD_IDS = parse(
 );
 
 const CHANNEL_SUMMARIES = parse(
-  `query Summaries { agentChatChannelSummaries { channelId openCount assignedToMeCount snoozedCount doneCount hasUnreadOpen hasUnreadAssignedToMe } }`,
+  `query Summaries { agentChatChannelSummaries { channelId openCount assignedToMeCount snoozedCount doneCount } }`,
 );
 
-const OPEN_THREADS_SUMMARY = parse(
-  `query Summary { agentChatOpenThreadsSummary { openThreadCount hasUnreadOpenThread } }`,
+const TRIAGE_OPEN_COUNT = parse(
+  `query TriageOpenCount { inboxAttention { triageCounts { openCount } } }`,
 );
 
 // Outlasts any test, yet within the delay the test queue fast-forwards
@@ -164,13 +164,13 @@ export const getOpenThreadCount = async (
   token: string = APPLE_JANE_ADMIN_ACCESS_TOKEN,
 ): Promise<number> => {
   const response = await makeMetadataApiRequest(
-    { query: OPEN_THREADS_SUMMARY },
+    { query: TRIAGE_OPEN_COUNT },
     token,
   );
 
   assertGraphQLSuccessfulResponse(response);
 
-  return response.body.data.agentChatOpenThreadsSummary.openThreadCount;
+  return response.body.data.inboxAttention.triageCounts.openCount;
 };
 
 export const readMemberCopy = async (
@@ -370,9 +370,6 @@ export const deleteChannelBehindStaleCache = async (channelId: string) => {
       'AgentChatChannelAccessService',
     );
 
-  jest
-    .spyOn(channelAccessService, 'assertChannelAccess')
-    .mockResolvedValue(staleChannel);
   jest
     .spyOn(channelAccessService, 'assertCallerChannelAccessOrThrow')
     .mockResolvedValue(staleChannel);
