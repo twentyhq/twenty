@@ -5,7 +5,7 @@ import {
   type ObjectRecordDeleteEvent,
   type ObjectRecordUpdateEvent,
 } from 'twenty-shared/database-events';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { objectRecordChangedProperties as objectRecordUpdateEventChangedProperties } from 'src/engine/core-modules/event-emitter/utils/object-record-changed-properties.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -14,11 +14,11 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { OnDatabaseBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-database-batch-event.decorator';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
-import { CALL_PARTICIPANT_PERSON_HANDLE_FIELD } from 'src/modules/call/call-participant-manager/constants/call-participant-person-handle-field.constant';
 import {
-  CallParticipantMatchParticipantJob,
-  type CallParticipantMatchParticipantJobData,
-} from 'src/modules/call/call-participant-manager/jobs/call-participant-match-participant.job';
+  CallParticipantPersonMatchParticipantJob,
+  type CallParticipantPersonMatchParticipantJobData,
+} from 'src/modules/call/call-participant-manager/jobs/call-participant-person-match-participant.job';
+import { CallParticipantMatchingService } from 'src/modules/call/call-participant-manager/services/call-participant-matching.service';
 import {
   getChangedPersonHandles,
   type PersonChange,
@@ -30,6 +30,7 @@ export class CallParticipantPersonListener {
   constructor(
     @InjectMessageQueue(MessageQueue.messagingQueue)
     private readonly messageQueueService: MessageQueueService,
+    private readonly callParticipantMatchingService: CallParticipantMatchingService,
   ) {}
 
   @OnDatabaseBatchEvent('person', DatabaseEventAction.CREATED)
@@ -56,18 +57,15 @@ export class CallParticipantPersonListener {
   ) {
     await this.enqueueMatching({
       workspaceId: payload.workspaceId,
-      personChanges: payload.events
-        .filter(({ properties }) =>
-          objectRecordUpdateEventChangedProperties(
-            properties.before,
-            properties.after,
-          ).includes(CALL_PARTICIPANT_PERSON_HANDLE_FIELD.name),
-        )
-        .map(({ recordId, properties }) => ({
-          personId: recordId,
-          before: properties.before,
-          after: properties.after,
-        })),
+      personChanges: payload.events.map(({ recordId, properties }) => ({
+        personId: recordId,
+        before: properties.before,
+        after: properties.after,
+        changedFieldNames: objectRecordUpdateEventChangedProperties(
+          properties.before,
+          properties.after,
+        ),
+      })),
     });
   }
 
@@ -92,20 +90,33 @@ export class CallParticipantPersonListener {
     personChanges,
   }: {
     workspaceId: string;
-    personChanges: PersonChange[];
+    personChanges: (PersonChange & { changedFieldNames?: string[] })[];
   }): Promise<void> {
-    const changedPersonHandles = getChangedPersonHandles({
-      personHandleField: CALL_PARTICIPANT_PERSON_HANDLE_FIELD,
-      personChanges,
-    });
+    const personHandleField =
+      await this.callParticipantMatchingService.findPersonHandleField(
+        workspaceId,
+      );
 
-    if (!isNonEmptyArray(changedPersonHandles.handles)) {
+    if (!isDefined(personHandleField)) {
       return;
     }
 
-    await this.messageQueueService.add<CallParticipantMatchParticipantJobData>(
-      CallParticipantMatchParticipantJob.name,
-      { workspaceId, changedPersonHandles },
+    const { handles, changedPersonIds } = getChangedPersonHandles({
+      personHandleField,
+      personChanges: personChanges.filter(
+        ({ changedFieldNames }) =>
+          !isDefined(changedFieldNames) ||
+          changedFieldNames.includes(personHandleField.name),
+      ),
+    });
+
+    if (!isNonEmptyArray(handles)) {
+      return;
+    }
+
+    await this.messageQueueService.add<CallParticipantPersonMatchParticipantJobData>(
+      CallParticipantPersonMatchParticipantJob.name,
+      { workspaceId, handles, changedPersonIds },
       { workspaceId, isWorkspaceJob: true },
     );
   }

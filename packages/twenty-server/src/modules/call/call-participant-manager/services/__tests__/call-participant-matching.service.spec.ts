@@ -6,6 +6,7 @@ import { isStandardObjectInWorkspaceContext } from 'src/engine/twenty-orm/utils/
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { CallParticipantMatchingService } from 'src/modules/call/call-participant-manager/services/call-participant-matching.service';
 import { MatchParticipantService } from 'src/modules/match-participant/match-participant.service';
+import { PersonHandleFieldService } from 'src/modules/match-participant/person-handle-field/person-handle-field.service';
 
 jest.mock(
   'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util',
@@ -41,6 +42,14 @@ describe('CallParticipantMatchingService', () => {
           },
         },
         { provide: MatchParticipantService, useValue: { matchParticipants } },
+        {
+          provide: PersonHandleFieldService,
+          useValue: {
+            findByUniversalIdentifier: jest
+              .fn()
+              .mockResolvedValue({ name: 'phones', type: 'PHONES' }),
+          },
+        },
       ],
     }).compile();
 
