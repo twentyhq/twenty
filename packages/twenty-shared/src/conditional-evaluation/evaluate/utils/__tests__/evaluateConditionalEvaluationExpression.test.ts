@@ -68,6 +68,7 @@ describe('evaluateConditionalEvaluationExpression', () => {
             currentView: {
               id: 'view-id',
               universalIdentifier: '20202020-0000-4000-8000-000000000001',
+              presetFilter: null,
             },
           }),
         ),
@@ -79,7 +80,11 @@ describe('evaluateConditionalEvaluationExpression', () => {
         evaluateConditionalEvaluationExpression(
           expression,
           buildContext({
-            currentView: { id: 'view-id', universalIdentifier: null },
+            currentView: {
+              id: 'view-id',
+              universalIdentifier: null,
+              presetFilter: null,
+            },
           }),
         ),
       ).toBe(false);
