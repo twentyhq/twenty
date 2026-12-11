@@ -11,6 +11,7 @@ import { type WhatsappIngestResult } from 'src/logic-functions/types/whatsapp-in
 import { attachWhatsappFilesToPersons } from 'src/logic-functions/utils/attach-whatsapp-files-to-persons.util';
 import { buildWhatsappChatSubject } from 'src/logic-functions/utils/build-whatsapp-chat-subject.util';
 import { getWhatsappFilePersonIds } from 'src/logic-functions/utils/get-whatsapp-file-person-ids.util';
+import { isWhatsappGroupChat } from 'src/logic-functions/utils/is-whatsapp-group-chat.util';
 import { importWhatsappMessageAttachments } from 'src/logic-functions/utils/import-whatsapp-message-attachments.util';
 import { limitWhatsappMessageParticipants } from 'src/logic-functions/utils/limit-whatsapp-message-participants.util';
 import { mapWhatsappMessages } from 'src/logic-functions/utils/map-whatsapp-messages.util';
@@ -28,7 +29,7 @@ export const ingestWhatsappChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  channel: Pick<AppMessageChannel, 'id' | 'handle'>;
+  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'visibility'>;
   chat: UnipileChat;
   counterparts: WhatsappCounterpart[];
   personIdByHandle: Map<string, string>;
@@ -99,10 +100,16 @@ export const ingestWhatsappChatMessages = async ({
         messages: [{ ...ingestMessage, attachments }],
       });
 
+      // Copies on a person skip the per-channel message visibility the server enforces
+      if (channel.visibility !== 'SHARE_EVERYTHING') {
+        return;
+      }
+
       await attachWhatsappFilesToPersons({
         personIds: getWhatsappFilePersonIds({
           participants: ingestMessage.participants,
           channelHandle: channel.handle,
+          isGroupChat: isWhatsappGroupChat(chat),
         }),
         files,
         deadlineAtMs: attachmentDeadlineAtMs,

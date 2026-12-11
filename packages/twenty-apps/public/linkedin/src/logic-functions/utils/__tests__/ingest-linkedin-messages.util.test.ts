@@ -1,4 +1,5 @@
 import { isDefined } from 'twenty-sdk/utils';
+import { type AppMessageChannel } from 'twenty-sdk/logic-function';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_LINKEDIN_SETTINGS } from 'src/constants/default-linkedin-settings.constant';
@@ -137,11 +138,13 @@ const ALL_CHATS_SETTINGS: LinkedinSettings = {
 };
 
 const ingest = ({
+  visibility = 'SHARE_EVERYTHING' as AppMessageChannel['visibility'],
   settings = ALL_CHATS_SETTINGS,
   messages = [buildMessage(true)],
   chat = ONE_TO_ONE_CHAT,
   counterparts = [PRIYA],
 }: {
+  visibility?: AppMessageChannel['visibility'];
   counterparts?: UnipileUser[];
   settings?: LinkedinSettings;
   messages?: UnipileMessage[];
@@ -154,6 +157,7 @@ const ingest = ({
       id: 'channel-id',
       handle: 'https://www.linkedin.com/in/me',
       connectedAccountId: 'connection-id',
+      visibility,
     },
     settings,
     chat,
@@ -492,6 +496,35 @@ describe('ingestLinkedinMessages', () => {
       files,
       deadlineAtMs: DEADLINE_AT_MS,
     });
+  });
+
+  it('keeps the files of a private conversation off the contact', async () => {
+    mocks.importLinkedinMessageAttachments.mockImplementation(
+      async ({
+        onMessageAttachments,
+      }: {
+        onMessageAttachments: (messageAttachments: {
+          messageExternalId: string;
+          attachments: { fileId: string; label: string }[];
+          files: { filename: string; content: Buffer }[];
+        }) => Promise<void>;
+      }) => {
+        await onMessageAttachments({
+          messageExternalId: 'message-sent',
+          attachments: [{ fileId: 'file-1', label: 'Proposal.pdf' }],
+          files: [{ filename: 'Proposal.pdf', content: Buffer.from('pdf') }],
+        });
+
+        return 1;
+      },
+    );
+
+    await ingest({
+      visibility: 'METADATA' as AppMessageChannel['visibility'],
+    });
+
+    expect(mocks.ingestMessages).toHaveBeenCalledTimes(2);
+    expect(mocks.attachLinkedinFilesToPersons).not.toHaveBeenCalled();
   });
 
   it('does not download the attachments of a message that already has some', async () => {

@@ -25,7 +25,7 @@ export const ingestWhatsappMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  channel: Pick<AppMessageChannel, 'id' | 'handle'>;
+  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'visibility'>;
   settings: WhatsappSettings;
   chat: UnipileChat;
   counterparts: UnipileUser[];

@@ -8,7 +8,7 @@
 - **Contacts can be created automatically**
 - **Personal chats stay personal**: imported conversations are private by default
 - **LinkedIn prospecting on autopilot**: +10 workflow actions let your workflows message, connect, follow, enrich, search and fill Sales Navigator lists for you
-- **Shared files on the contact**: files exchanged in a conversation land in the person's Files tab
+- **Shared files on the contact**: when you share conversations with your team, files exchanged in them land in the person's Files tab
 
 ## Billing
 

@@ -74,7 +74,16 @@ describe('linkedinBackfillPersonFilesHandler', () => {
     vi.useRealTimers();
     vi.clearAllMocks();
     mocks.listMessageChannels.mockResolvedValue([
-      { id: 'linkedin-channel', handle: CHANNEL_HANDLE },
+      {
+        id: 'linkedin-channel',
+        handle: CHANNEL_HANDLE,
+        visibility: 'SHARE_EVERYTHING',
+      },
+      {
+        id: 'private-channel',
+        handle: CHANNEL_HANDLE,
+        visibility: 'METADATA',
+      },
     ]);
     mocks.downloadTwentyFile.mockResolvedValue(Buffer.from('pdf'));
   });
@@ -110,10 +119,11 @@ describe('linkedinBackfillPersonFilesHandler', () => {
     });
   });
 
-  it('skips files of other channels and of messages without a contact', async () => {
+  it('skips files of other or private channels and of messages without a contact', async () => {
     mocks.findLinkedinMessageAttachmentsPage.mockResolvedValueOnce({
       items: [
         buildAttachment({ messageChannelIds: ['gmail-channel'] }),
+        buildAttachment({ messageChannelIds: ['private-channel'] }),
         buildAttachment({
           participants: [
             { role: 'FROM', handle: 'https://www.linkedin.com/in/priya' },

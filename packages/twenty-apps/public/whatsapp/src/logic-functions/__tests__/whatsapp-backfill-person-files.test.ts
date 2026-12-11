@@ -70,7 +70,16 @@ describe('whatsappBackfillPersonFilesHandler', () => {
     vi.useRealTimers();
     vi.clearAllMocks();
     mocks.listMessageChannels.mockResolvedValue([
-      { id: 'whatsapp-channel', handle: CHANNEL_HANDLE },
+      {
+        id: 'whatsapp-channel',
+        handle: CHANNEL_HANDLE,
+        visibility: 'SHARE_EVERYTHING',
+      },
+      {
+        id: 'private-channel',
+        handle: CHANNEL_HANDLE,
+        visibility: 'METADATA',
+      },
     ]);
     mocks.downloadTwentyFile.mockResolvedValue(Buffer.from('pdf'));
   });
@@ -106,10 +115,11 @@ describe('whatsappBackfillPersonFilesHandler', () => {
     });
   });
 
-  it('skips files of other channels and of messages without a contact', async () => {
+  it('skips files of other or private channels and of messages without a contact', async () => {
     mocks.findWhatsappMessageAttachmentsPage.mockResolvedValueOnce({
       items: [
         buildAttachment({ messageChannelIds: ['gmail-channel'] }),
+        buildAttachment({ messageChannelIds: ['private-channel'] }),
         buildAttachment({
           participants: [
             { role: 'FROM', handle: '+33622222222' },

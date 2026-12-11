@@ -29,8 +29,11 @@ export const linkedinBackfillPersonFilesHandler = async (
   const stopAtMs =
     timeoutAtMs - LINKEDIN_BACKFILL_PERSON_FILES_STOP_MARGIN_MILLISECONDS;
 
+  // Copies on a person skip the per-channel message visibility the server enforces
   const channelHandleById = new Map(
-    (await listMessageChannels()).map(({ id, handle }) => [id, handle]),
+    (await listMessageChannels())
+      .filter(({ visibility }) => visibility === 'SHARE_EVERYTHING')
+      .map(({ id, handle }) => [id, handle]),
   );
   let cursor = payload.cursor;
   let copiedFileCount = 0;
@@ -68,6 +71,8 @@ export const linkedinBackfillPersonFilesHandler = async (
         ? getLinkedinFilePersonIds({
             participants: attachment.participants,
             channelHandle,
+            // Every LinkedIn member is stored, so the recipient count tells a group apart
+            isGroupChat: false,
           })
         : [];
 

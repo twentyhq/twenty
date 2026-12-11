@@ -193,7 +193,10 @@ export const ingestLinkedinChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
+  channel: Pick<
+    AppMessageChannel,
+    'id' | 'handle' | 'connectedAccountId' | 'visibility'
+  >;
   chat: UnipileChat;
   counterparts: UnipileUser[];
   personIdByHandle: Map<string, string>;
@@ -273,10 +276,16 @@ export const ingestLinkedinChatMessages = async ({
         messages: [{ ...ingestMessage, attachments }],
       });
 
+      // Copies on a person skip the per-channel message visibility the server enforces
+      if (channel.visibility !== 'SHARE_EVERYTHING') {
+        return;
+      }
+
       await attachLinkedinFilesToPersons({
         personIds: getLinkedinFilePersonIds({
           participants: ingestMessage.participants,
           channelHandle: channel.handle,
+          isGroupChat: isLinkedinGroupChat(chat),
         }),
         files,
         deadlineAtMs: attachmentDeadlineAtMs,
@@ -317,7 +326,10 @@ export const ingestLinkedinMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
+  channel: Pick<
+    AppMessageChannel,
+    'id' | 'handle' | 'connectedAccountId' | 'visibility'
+  >;
   settings: LinkedinSettings;
   chat: UnipileChat;
   counterparts: UnipileUser[];
