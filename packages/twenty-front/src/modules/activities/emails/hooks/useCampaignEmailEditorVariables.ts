@@ -1,12 +1,11 @@
 import { activeEmailCampaignIdState } from '@/activities/emails/states/activeEmailCampaignIdState';
 import { activeEmailEditorState } from '@/activities/emails/states/activeEmailEditorState';
-import { findTemplateVariableFallbacksByName } from '@/advanced-text-editor/utils/findTemplateVariableFallbacksByName';
+import { findCampaignTemplateVariableFallbacksByName } from '@/activities/emails/utils/findCampaignTemplateVariableFallbacksByName';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
-import { isString } from '@sniptt/guards';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import {
   formatTemplateVariableWithFallback,
@@ -36,16 +35,7 @@ export const useCampaignEmailEditorVariables = () => {
   ];
 
   const findExistingFallbacksByName = () =>
-    findTemplateVariableFallbacksByName({
-      rawContent: [
-        isString(subject) ? subject : '',
-        activeEmailEditor?.mode === 'html' ? activeEmailEditor.html : '',
-      ].join('\n'),
-      editorContent:
-        activeEmailEditor?.mode === 'rich'
-          ? activeEmailEditor.editor.getJSON()
-          : undefined,
-    });
+    findCampaignTemplateVariableFallbacksByName({ subject, activeEmailEditor });
 
   const formatTemplateVariableWithExistingFallback = (name: string) =>
     formatTemplateVariableWithFallback({
