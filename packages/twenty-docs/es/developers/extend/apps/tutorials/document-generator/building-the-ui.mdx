@@ -7,14 +7,14 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Ahora mismo los objetos sólo son accesibles a través de Configuración. Vamos a dar a la aplicación una presencia
 real en la interfaz de usuario: vistas de lista, entradas de la barra lateral, un comando de
 **Generar documento**, un componente frontal de página de registro para **previsualizar** un documento
 y una pestaña de **editor** de texto nativo para plantillas.
 
-## Vistas y navegación
+## Vistas y navegación {#views-and-navigation}
 
 Una [view](/es/developers/extend/apps/layout/views) es una lista guardada de un objeto dado.
 Un [elemento del menú de navegación](/es/developers/extend/apps/layout/navigation-menu-items)
@@ -63,7 +63,7 @@ Añadir el mismo par para las plantillas. Ambos ahora se muestran en la barra la
   <img src="/images/docs/developers/extends/apps/document-generator/04-documents-view.png" alt="Vista de documentos con un documento generado" />
 </Frame>
 
-## Un componente frontal
+## Un componente frontal {#a-front-component}
 
 Un [componente delantero](/es/developers/extend/apps/layout/front-components) es un componente de React
 en el interior de Twenty. Nuestra nuestra lee el registro seleccionado, carga las plantillas
@@ -120,7 +120,7 @@ export default defineFrontComponent({
   Lee `useTheme()` o `themeCssVariables` de `twenty-ui/theme` dentro del cuerpo del componente al aplicar estilos con los tokens de Twenty. La CLI simula `twenty-ui` durante la extracción del manifiesto, por lo que desreferenciar constantes de tema importadas en el ámbito del módulo puede provocar un error de compilación. Consulta [Tematización y tokens de tema](/es/developers/extend/apps/layout/front-components#theming-and-theme-tokens) y el [componente completo](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/front-components/generate-document-form.front-component.tsx).
 </Warning>
 
-## Un comando para abrirlo
+## Un comando para abrirlo {#a-command-to-open-it}
 
 Un [elemento del menú de comandos](/es/developers/extend/apps/layout/command-menu-items) con
 `availabilityType: 'RECORD_SELECTION'` aparece cuando se selecciona una Persona, y
@@ -140,7 +140,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## Prueba todo el flujo
+## Prueba todo el flujo {#try-the-whole-flow}
 
 Abre **Personas**, marca a una persona y pulsa <kbd>mañK</kbd> / <kbd>Ctrl K</kbd>.
 "Generar documento" aparece, etiquetado con tu aplicación:
@@ -162,7 +162,7 @@ Cada documento generado registra tu aplicación como su autor:
   <img src="/images/docs/developers/extends/apps/document-generator/05-document-record.png" alt="Un registro de documento generado" />
 </Frame>
 
-## Vista previa de un documento en su página de registro
+## Vista previa de un documento en su página de registro {#preview-a-document-on-its-record-page}
 
 Un componente frontal no solo para los menús de comandos: puedes montar uno como una \*\*pestaña en una página de registro
 . Añadamos una pestaña de *Vista previa* al registro de documentos que renderiza el cuerpo de Markdown
@@ -261,7 +261,7 @@ y el PDF:
   <img src="/images/docs/developers/extends/apps/document-generator/09-document-viewer.png" alt="Componente frontal del visor de documentos en una pestaña de página de registro" />
 </Frame>
 
-## Editar una plantilla con el editor de texto
+## Editar una plantilla con el editor de texto {#edit-a-template-with-the-rich-text-editor}
 
 Las plantillas no necesitan ningún componente personalizado. Porque el `body` es un campo
 `RICH_TEXT`, Veinte ya proporciona un editor de texto completo para él — el mismo

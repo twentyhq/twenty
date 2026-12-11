@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Aggiungi metadati di mercato
+## Aggiungi metadati di mercato {#add-marketplace-metadata}
 
 La [application config](/it/developers/extend/apps/config/application) contiene l'identità
 che appare nel marketplace: autore, categoria, logo e supporta i link
@@ -42,7 +42,7 @@ Aggiungi anche la parola chiave `twenty-app` a `package.json` così l'app è sco
 { "keywords": ["twenty-app"] }
 ```
 
-## Aggiungi screenshot galleria
+## Aggiungi screenshot galleria {#add-gallery-screenshots}
 
 Una quotazione di mercato si vende con screenshot. Trascina alcuni PNG in `public/gallery/` di
 e li referenzia con `galleryImages` — rendono come una galleria
@@ -70,7 +70,7 @@ Dare `README.md` lo stesso trattamento — è la prima pagina su npm e GitHub.
 Apri con la proposizione del valore e uno screenshot, elenca le caratteristiche del titolo,
 quindi tieni i dettagli della build sotto la piega.
 
-## Controllare prima di spedire
+## Controllare prima di spedire {#check-before-you-ship}
 
 Eseguire lo stesso cancelli CI fa:
 
@@ -86,7 +86,7 @@ un buon controllo finale di coerenza. Vedi
 [Testing](/it/developers/extend/apps/operations/testing) e
 [Sincronizzazione & recupero](/it/developers/extend/apps/operations/sync-and-recovery).
 
-## Pubblica
+## Pubblica {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -103,7 +103,7 @@ nel marketplace di un'istanza, attendere la sincronizzazione del catalogo del ma
 Dettagli completi e la lista di controllo rilascio:
 [Publishing](/it/developers/extend/apps/operations/publishing).
 
-## Hai costruito un'app 🎉
+## Hai costruito un'app 🎉 {#you-built-an-app-}
 
 In sei capitoli hai usato la maggior parte della superficie SDK:
 
@@ -116,7 +116,7 @@ In sei capitoli hai usato la maggior parte della superficie SDK:
 L'app completata è su
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator).
 
-## Dove andare avanti
+## Dove andare avanti {#where-to-go-next}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/it/developers/extend/apps/data/overview" img="/images/documentation/section-overview-icons-v1/apps-data.svg">

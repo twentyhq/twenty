@@ -7,6 +7,8 @@
  *                              |___/
  */
 
+export { useChartColors } from './color/hooks/useChartColors';
+export type { ChartColor } from './color/types/ChartColor';
 export { getMainColorNameFromPaletteColorName } from './color/utils/getMainColorNameFromPaletteColorName';
 export { parseThemeColor } from './color/utils/parseThemeColor';
 export {

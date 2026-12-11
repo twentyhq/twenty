@@ -1,6 +1,11 @@
 import { Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import {
+  type InboxAttentionPreferences,
+  type InboxPreferenceScope,
+  parseInboxAttentionPreferences,
+} from 'twenty-shared/ai';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import { FileFolder, OpenRecordIn } from 'twenty-shared/types';
 import {
@@ -128,7 +133,6 @@ export class UserWorkspaceService {
   async updateInboxNotificationSettings({
     workspaceId,
     userWorkspaceId,
-    inboxNotificationLevel,
     isInboxNotificationPreviewEnabled,
   }: InboxNotificationSettings & {
     workspaceId: string;
@@ -136,7 +140,48 @@ export class UserWorkspaceService {
   }): Promise<UserWorkspaceEntity> {
     await this.userWorkspaceRepository.update(
       { id: userWorkspaceId, workspaceId },
-      { inboxNotificationLevel, isInboxNotificationPreviewEnabled },
+      { isInboxNotificationPreviewEnabled },
+    );
+
+    return this.userWorkspaceRepository.findOneOrFail({
+      where: { id: userWorkspaceId, workspaceId },
+    });
+  }
+
+  getInboxAttentionPreferences(
+    userWorkspace: Pick<
+      UserWorkspaceEntity,
+      'id' | 'inboxAttentionPreferences'
+    >,
+  ): InboxAttentionPreferences {
+    const storedPreferences = parseInboxAttentionPreferences(
+      userWorkspace.inboxAttentionPreferences,
+    );
+
+    if (
+      isDefined(userWorkspace.inboxAttentionPreferences) &&
+      !isDefined(storedPreferences)
+    ) {
+      this.logger.warn(
+        `Ignoring corrupt inbox attention preferences of user workspace ${userWorkspace.id}`,
+      );
+    }
+
+    return storedPreferences ?? {};
+  }
+
+  async setInboxAttentionPreferences({
+    workspaceId,
+    userWorkspaceId,
+    memberPreferences,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+    memberPreferences: InboxPreferenceScope;
+  }): Promise<UserWorkspaceEntity> {
+    await this.userWorkspaceRepository.update(
+      { id: userWorkspaceId, workspaceId },
+      { inboxAttentionPreferences: { member: memberPreferences } },
     );
 
     return this.userWorkspaceRepository.findOneOrFail({
@@ -150,16 +195,25 @@ export class UserWorkspaceService {
   }: {
     workspaceId: string;
     userIds: string[];
-  }): Promise<Partial<Record<string, InboxNotificationSettings>>> {
+  }): Promise<
+    Partial<
+      Record<
+        string,
+        InboxNotificationSettings &
+          Pick<UserWorkspaceEntity, 'inboxAttentionPreferences'>
+      >
+    >
+  > {
     if (userIds.length === 0) {
       return {};
     }
 
     const userWorkspaces = await this.userWorkspaceRepository.find({
       select: {
+        id: true,
         userId: true,
-        inboxNotificationLevel: true,
         isInboxNotificationPreviewEnabled: true,
+        inboxAttentionPreferences: true,
       },
       where: { workspaceId, userId: In(userIds) },
     });
@@ -167,7 +221,11 @@ export class UserWorkspaceService {
     return Object.fromEntries(
       userWorkspaces.map((userWorkspace) => [
         userWorkspace.userId,
-        userWorkspace,
+        {
+          ...userWorkspace,
+          inboxAttentionPreferences:
+            this.getInboxAttentionPreferences(userWorkspace),
+        },
       ]),
     );
   }
@@ -292,32 +350,38 @@ export class UserWorkspaceService {
       workspace,
     );
 
-    const userWorkspace =
-      await this.billingSeatService.addMemberWithinSeatLimit({
-        workspaceId: workspace.id,
-        addMember: async () => {
-          const createdUserWorkspace = await this.create({
-            userId: user.id,
+    await this.billingSeatService.addMemberWithinSeatLimit({
+      workspaceId: workspace.id,
+      addMember: async () => {
+        const userWorkspace = await this.create({
+          userId: user.id,
+          workspaceId: workspace.id,
+          isExistingUser: true,
+          locale: user.locale,
+        });
+
+        try {
+          await this.roleAssignmentWriteService.assignRoleToUserWorkspaces({
             workspaceId: workspace.id,
-            isExistingUser: true,
-            locale: user.locale,
+            userWorkspaceIds: [userWorkspace.id],
+            roleId: resolvedRoleId,
           });
 
           await this.createWorkspaceMember(workspace.id, user);
+        } catch (error) {
+          await this.deleteUserWorkspace({
+            userWorkspaceId: userWorkspace.id,
+            workspaceId: workspace.id,
+          });
 
-          return createdUserWorkspace;
-        },
-      });
+          throw error;
+        }
+      },
+    });
 
     await this.workspaceCacheService.invalidateAndRecompute(workspace.id, [
       'flatWorkspaceMemberMaps',
     ]);
-
-    await this.roleAssignmentWriteService.assignRoleToUserWorkspaces({
-      workspaceId: workspace.id,
-      userWorkspaceIds: [userWorkspace.id],
-      roleId: resolvedRoleId,
-    });
 
     await this.workspaceInvitationService.invalidateWorkspaceInvitation(
       workspace.id,

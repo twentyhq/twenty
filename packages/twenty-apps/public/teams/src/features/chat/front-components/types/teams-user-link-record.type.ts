@@ -3,6 +3,10 @@ import { type TeamsUserLinkSource } from 'src/features/chat/logic-functions/type
 export type TeamsUserLinkRecord = {
   id: string;
   name: string;
+  email: string | undefined;
+  teamsUserAadObjectId: string | undefined;
+  workspaceMemberId: string | undefined;
   workspaceMemberName: string;
+  workspaceMemberEmail: string | undefined;
   source: TeamsUserLinkSource | undefined;
 };

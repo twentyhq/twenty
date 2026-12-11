@@ -7,13 +7,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Pentru că `generate-document` este expus ca **unealtă**, un agent AI îl poate chema.
 Hai să adăugăm un agent și o abilitate astfel încât utilizatorii să poată spune *"generează o propunere pentru
 Jeffery Griffin"*.
 
-## Abilitatea
+## Abilitatea {#the-skill}
 
 Un [skill](/ro/developers/extend/apps/logic/skills-and-agents) este reutilizabil
 instrucțiuni - cunoștințele atașate la agenți. Noi învață modelul cum să folosești
@@ -38,7 +38,7 @@ export default defineSkill({
 });
 ```
 
-## Agentul
+## Agentul {#the-agent}
 
 Un [agent](/ro/developers/extend/apps/logic/skills-and-agents) împerechează o recomandare cu un model
 . Setați în mod explicit `responseFormat` pentru a evita un avertisment de construire.
@@ -68,7 +68,7 @@ Agentul poate apela instrumentul doar dacă rolul său îi permite acest lucru. 
 [capitolul 2](/ro/developers/extend/apps/tutorials/document-generator/generating-documents#grant-it-access).
 </Note>
 
-## Încearcă-l
+## Încearcă-l {#try-it}
 
 Deschideți o conversație cu **Asistentul pentru documente** și cereți-i să elaboreze un document pentru o persoană
 din CRM. Găsește înregistrarea, apelează `generate-document`, și raportează

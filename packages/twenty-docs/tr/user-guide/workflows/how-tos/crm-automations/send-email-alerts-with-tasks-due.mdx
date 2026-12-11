@@ -9,7 +9,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Her takım üyesine, son tarihi bugün olan görevleri hakkında günlük e-posta hatırlatmaları gönderin.
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Bu iş akışı bir zamanlamaya göre çalışır ve:
 
@@ -18,29 +18,29 @@ Bu iş akışı bir zamanlamaya göre çalışır ve:
 3. Son tarihi bugün olan görevlerini bulur
 4. Kişiselleştirilmiş bir e-postayı biçimlendirir ve gönderir
 
-## Adım adım kurulum
+## Adım adım kurulum {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="Video gösterimi" />
 
-### Adım 1: Tetikleyiciyi Yapılandırın
+### Adım 1: Tetikleyiciyi Yapılandırın {#step-1-configure-the-trigger}
 
 1. **Ayarlar → İş Akışları**'na gidin ve yeni bir iş akışı oluşturun
 2. Tetikleyici olarak **Zamanlanmış Olarak**'ı seçin
 3. Her gün saat 08:00 için bir cron ifadesi kullanın: `0 8 * * *`
 
-### Adım 2: Tüm Çalışma Alanı Üyelerini Arayın
+### Adım 2: Tüm Çalışma Alanı Üyelerini Arayın {#step-2-search-for-all-workspace-members}
 
 1. Bir **Kayıtları Ara** eylemi ekleyin
 2. (Gelişmiş nesneler altında) **Çalışma Alanı Üyeleri**'ni seçin
 3. Filtre gerekmez — bu, tüm üyeleri döndürür
 
-### Adım 3: Bir Yineleyici Ekleyin
+### Adım 3: Bir Yineleyici Ekleyin {#step-3-add-an-iterator}
 
 1. Bir **Iterator** eylemi ekleyin
 2. Girdi dizisini önceki adımdaki çalışma alanı üyelerine ayarlayın
 3. Yineleyici içindeki tüm eylemler, üye başına bir kez çalışır
 
-### Adım 4: Bugün Son Tarihi Olan Görevleri Arayın (Yineleyici İçinde)
+### Adım 4: Bugün Son Tarihi Olan Görevleri Arayın (Yineleyici İçinde) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. Yineleyici içinde bir **Kayıtları Ara** eylemi ekleyin
 2. Nesne olarak **Görevler**'i seçin
@@ -48,7 +48,7 @@ Bu iş akışı bir zamanlamaya göre çalışır ve:
    * **Atanan** = mevcut çalışma alanı üyesi (yineleyiciden)
    * **Son Tarih** = bugün
 
-### Adım 5: Görevleri E-posta Gövdesine Biçimlendirin (Yineleyici İçinde)
+### Adım 5: Görevleri E-posta Gövdesine Biçimlendirin (Yineleyici İçinde) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 Görevleri bağlantılarla okunabilir bir listeye dönüştürmek için bir **Kod** eylemi ekleyin:
 
@@ -82,7 +82,7 @@ export const main = async (params: {
 `yourSubDomain` değerini, gerçek Twenty çalışma alanı alt alan adınızla değiştirin.
 </Note>
 
-### Adım 6: E-posta Gönderin (Yineleyici İçinde)
+### Adım 6: E-posta Gönderin (Yineleyici İçinde) {#step-6-send-email-inside-iterator}
 
 1. Bir **E-posta Gönder** eylemi ekleyin (halen yineleyici içinde)
 2. Yapılandırın:
@@ -93,13 +93,13 @@ export const main = async (params: {
 | **Konu**   | Bugün Son Tarihi Olan Görevleriniz                                      |
 | **İçerik** | `{{code.formattedTasks}}`                                               |
 
-### Adım 7: Test Edin ve Etkinleştirin
+### Adım 7: Test Edin ve Etkinleştirin {#step-7-test-and-activate}
 
 1. İş akışını manuel olarak çalıştırmak için **Test**'e tıklayın
 2. E-postalar için gelen kutularını kontrol edin
 3. İş akışını etkinleştirin
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışı Eylemleri](/tr/user-guide/workflows/capabilities/workflow-actions)
 * [İş Akışlarından E-posta Gönderme](/tr/user-guide/workflows/capabilities/send-emails-from-workflows)

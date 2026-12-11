@@ -31,24 +31,29 @@ export const buildReasoningProviderOptions = (
   const { effort } = model;
   const thinksAdaptively =
     model.supportsReasoning && isAdaptiveThinkingClaudeModel(model.modelId);
-  // OpenAI and Gemini keep their reasoning hidden unless asked for a summary.
+  // OpenAI, Gemini and Claude 4.7+ keep their reasoning hidden unless asked for a summary.
   const includesReasoningSummary =
     shouldIncludeReasoningSummary &&
     model.supportsReasoning &&
     effort !== 'none';
 
   switch (model.sdkPackage) {
-    case AI_SDK_ANTHROPIC:
+    case AI_SDK_ANTHROPIC: {
       if (!thinksAdaptively && !isDefined(effort)) {
         return {};
       }
 
+      const thinking = includesReasoningSummary
+        ? { type: 'adaptive', display: 'summarized' }
+        : { type: 'adaptive' };
+
       return {
         anthropic: {
-          ...(thinksAdaptively ? { thinking: { type: 'adaptive' } } : {}),
+          ...(thinksAdaptively ? { thinking } : {}),
           ...(isDefined(effort) ? { effort } : {}),
         },
       };
+    }
     case AI_SDK_BEDROCK:
       if (!thinksAdaptively) {
         return {};

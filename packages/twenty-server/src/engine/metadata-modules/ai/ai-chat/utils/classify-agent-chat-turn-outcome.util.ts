@@ -12,17 +12,21 @@ const CREDITS_FAILURE_PHASE = {
 export const classifyAgentChatTurnOutcome = ({
   hasText,
   isAborted,
+  isInterrupted = false,
   isAwaitingUserAnswer,
   isSilent,
   isToolsOnly = false,
+  isContentFiltered = false,
   stopReason,
   isTextReplyRequired = true,
 }: {
   hasText: boolean;
   isAborted: boolean;
+  isInterrupted?: boolean;
   isAwaitingUserAnswer: boolean;
   isSilent: boolean;
   isToolsOnly?: boolean;
+  isContentFiltered?: boolean;
   stopReason: StepDebitResult['stopReason'];
   isTextReplyRequired?: boolean;
 }): AgentChatTurnOutcome => {
@@ -36,6 +40,16 @@ export const classifyAgentChatTurnOutcome = ({
       kind: 'cancelled',
       reason: AgentChatTurnCancellationReason.USER_CANCELLED,
     };
+  }
+
+  // the provider stream ended without a finish signal, so whatever it wrote may be cut off
+  if (isInterrupted) {
+    return { kind: 'failed', failurePhase: 'interrupted' };
+  }
+
+  // any text kept is a reply the provider cut off, so the turn fails even when it wrote some
+  if (isContentFiltered) {
+    return { kind: 'failed', failurePhase: 'content_filtered' };
   }
 
   // a background run that ran out of credits fails, whatever it wrote before

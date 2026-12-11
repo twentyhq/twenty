@@ -15,7 +15,7 @@ import { useShouldShowAiChatEmptyState } from '@/ai-chat/hooks/useShouldShowAiCh
 const StyledEmptyState = styled.div`
   bottom: 0;
   height: calc(
-    60cqh - 2 * ${AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK} -
+    60cqh - ${AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK} -
       ${AI_CHAT_COMPOSER_MIN_HEIGHT}
   );
   inset-inline: 0;

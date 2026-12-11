@@ -5,7 +5,7 @@ description: Incluye flujos de trabajo predefinidos con tu aplicación.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Define un flujo de trabajo
+## Define un flujo de trabajo {#define-a-workflow}
 
 Las aplicaciones pueden incluir flujos de trabajo. Cada llamada a `defineWorkflow()` describe un flujo de trabajo: un desencadenador y los pasos que ejecuta. Al instalarse, Twenty lo crea como un flujo de trabajo activo en el espacio de trabajo, listo para ejecutarse.
 
@@ -74,7 +74,7 @@ Puntos clave:
 * La compilación valida toda la definición: los tipos de desencadenador o de paso no compatibles, los enlaces de pasos rotos y las referencias a pasos desconocidos hacen que falle.
 * `isSystem` (opcional, el valor predeterminado es `false`) oculta el flujo de trabajo de las listas que excluyen los flujos de trabajo del sistema. Solo cambia lo que se muestra.
 
-## Referencia a otras entidades
+## Referencia a otras entidades {#referencing-other-entities}
 
 Los pasos y los desencadenadores apuntan a metadatos mediante identificador universal, nunca por nombre o id:
 
@@ -84,7 +84,7 @@ Los pasos y los desencadenadores apuntan a metadatos mediante identificador univ
 
 Una referencia que Twenty no puede resolver hace que falle la instalación.
 
-## Disparadores
+## Disparadores {#triggers}
 
 | Tipo             | Se ejecuta cuando                                      | Configuración                                                                                                                                                                            |
 | ---------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -99,7 +99,7 @@ Cada desencadenador también acepta `name`, `position` y `outputSchema` opcional
 
 Un flujo de trabajo de webhook escucha en `https://\<your-twenty-domain>/webhooks/workflows/\<workspaceId>/\<workflowId>`, donde `workflowId` es el id del flujo de trabajo instalado. El cuerpo de la solicitud está disponible como `{{trigger.\<path>}}`.
 
-## Pasos
+## Pasos {#steps}
 
 Los workflows de aplicaciones admiten estos tipos de pasos: `LOGIC_FUNCTION`, `CODE`, `AI_AGENT`, `HTTP_REQUEST`, `CLASSIFY`, `CREATE_RECORD`, `UPDATE_RECORD`, `UPSERT_RECORD`, `DELETE_RECORD`, `FIND_RECORDS`, `PICK_RECORD`, `FILTER`, `IF_ELSE`, `ITERATOR`, `FORM`, `DELAY`, `WAIT_FOR_EVENT`, `SEND_EMAIL`, `DRAFT_EMAIL`, `CREATE_CALENDAR_EVENT`, `SEND_CHAT_MESSAGE` y `EMPTY`.
 
@@ -139,13 +139,13 @@ Sus entradas coinciden con los pasos del [generador de flujos de trabajo](/es/us
   Establece exactamente uno de los dos.
 * `SEND_CHAT_MESSAGE` publica en la bandeja de entrada de un miembro del espacio de trabajo, configurado con `workspaceMemberId`. Los ID de miembro también son locales para cada espacio de trabajo, por lo que una aplicación pasa una variable, como `{{trigger.properties.after.assigneeId}}`. Los miembros mencionados en su `text`, como los de un cuerpo de nota pasado como `{{trigger.properties.after.bodyV2.markdown}}`, reciben una notificación, al igual que con los [mensajes de la bandeja de entrada](/es/developers/extend/apps/logic/inbox#mentions-and-record-references).
 
-## Después de la instalación
+## Después de la instalación {#after-install}
 
 * El flujo de trabajo está activo en cuanto se instala la aplicación, y sus ejecuciones aparecen junto con las otras ejecuciones de flujos de trabajo del espacio de trabajo.
 * La instalación de una nueva versión de la aplicación actualiza el flujo de trabajo en el mismo lugar.
 * Los usuarios no pueden editar un flujo de trabajo instalado. Para personalizar uno, lo duplican: la copia es suya para editarla.
 
-## Workflows de la aplicación personalizada del espacio de trabajo
+## Workflows de la aplicación personalizada del espacio de trabajo {#workflows-of-the-workspace-custom-application}
 
 La aplicación personalizada del espacio de trabajo posee los flujos de trabajo creados en el generador de flujos de trabajo, y el código es tan autoritativo para ellos como el generador:
 

@@ -157,6 +157,7 @@ export class LambdaExecutorManagerService {
       await this.workspaceCacheService.getOrRecompute(
         context.flatLogicFunction.workspaceId,
         ['flatApplicationMaps'],
+        { checkFreshness: true },
       );
 
     const refreshedFlatApplication =

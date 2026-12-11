@@ -2,6 +2,7 @@ import { isBoolean, isNonEmptyString } from '@sniptt/guards';
 import {
   AI_CHAT_ASSISTANT_AVATAR_COLORS,
   AI_CHAT_ASSISTANT_AVATAR_SHAPES,
+  AI_CHAT_ASSISTANT_AVATAR_FACES,
   type ModelConfiguration,
 } from 'twenty-shared/ai';
 import {
@@ -119,6 +120,15 @@ export const defineAgent: DefineEntity<AgentManifest> = (config) => {
   ) {
     errors.push(
       `Agent '${config.name}' avatarShape must be one of: ${AI_CHAT_ASSISTANT_AVATAR_SHAPES.join(', ')}`,
+    );
+  }
+
+  if (
+    isDefined(config.avatarFace) &&
+    !AI_CHAT_ASSISTANT_AVATAR_FACES.includes(config.avatarFace)
+  ) {
+    errors.push(
+      `Agent '${config.name}' avatarFace must be one of: ${AI_CHAT_ASSISTANT_AVATAR_FACES.join(', ')}`,
     );
   }
 

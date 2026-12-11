@@ -9,11 +9,21 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
 
-const COMPATIBLE_FIELD_TYPES_BY_FILTER_TYPE: Record<
+const COMPATIBLE_FIELDS_BY_FILTER_TYPE: Record<
   PageLayoutFilterType,
-  readonly FieldMetadataType[]
+  {
+    fieldTypes: readonly FieldMetadataType[];
+    incompatibleFieldMessage: MessageDescriptor;
+  }
 > = {
-  DATE: [FieldMetadataType.DATE, FieldMetadataType.DATE_TIME],
+  DATE: {
+    fieldTypes: [FieldMetadataType.DATE, FieldMetadataType.DATE_TIME],
+    incompatibleFieldMessage: msg`Choose a date or date-time field.`,
+  },
+  SELECT: {
+    fieldTypes: [FieldMetadataType.SELECT, FieldMetadataType.MULTI_SELECT],
+    incompatibleFieldMessage: msg`Choose a select or multi-select field.`,
+  },
 };
 
 export const getPageLayoutFilterBindingValidationMessage = ({
@@ -90,12 +100,11 @@ export const getPageLayoutFilterBindingValidationMessage = ({
     return msg`Choose a valid part of the field.`;
   }
 
-  if (
-    !COMPATIBLE_FIELD_TYPES_BY_FILTER_TYPE[filter.type].includes(
-      subField?.type ?? field.type,
-    )
-  ) {
-    return msg`Choose a date or date-time field.`;
+  const { fieldTypes, incompatibleFieldMessage } =
+    COMPATIBLE_FIELDS_BY_FILTER_TYPE[filter.type];
+
+  if (!fieldTypes.includes(subField?.type ?? field.type)) {
+    return incompatibleFieldMessage;
   }
 
   return undefined;

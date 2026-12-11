@@ -15,7 +15,7 @@ import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FIELD_ACCESS_POLICY,
   description:
-    "Update properties of a column in a view. You can change its visibility, width (size in pixels), display position, or aggregate operation. Use get_view_fields to find the view field ID. Constraints: position must not be -1, must not precede the label identifier field, and must not conflict with another field's position.",
+    "Update properties of a column in a view. You can change its visibility, width (size in pixels), display position, or aggregate operation. Use list_view_fields to find the view field ID. Constraints: position must not be -1, must not precede the label identifier field, and must not conflict with another field's position.",
 })
 export class UpdateViewFieldTool extends BaseTool<
   typeof updateViewFieldInputSchema
@@ -31,12 +31,12 @@ export class UpdateViewFieldTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof updateViewFieldInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.findModifiableParentViewOrThrow({
       kind: 'viewField',
       entityId: input.id,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const viewField = await this.viewFieldService.updateOne({
@@ -53,6 +53,7 @@ export class UpdateViewFieldTool extends BaseTool<
         },
       },
       workspaceId,
+      authContext,
     });
 
     return {

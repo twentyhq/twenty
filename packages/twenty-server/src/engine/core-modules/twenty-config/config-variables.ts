@@ -56,6 +56,7 @@ import { DEFAULT_WORKSPACE_AUTO_LOGIN_WINDOW } from 'src/engine/core-modules/aut
 import { IsNonNegativeDuration } from 'src/engine/core-modules/twenty-config/decorators/is-non-negative-duration.decorator';
 import { IsPositiveDuration } from 'src/engine/core-modules/twenty-config/decorators/is-positive-duration.decorator';
 import { IsOptionalOrEmptyString } from 'src/engine/core-modules/twenty-config/decorators/is-optional-or-empty-string.decorator';
+import { IsSetAlongWith } from 'src/engine/core-modules/twenty-config/decorators/is-set-along-with.decorator';
 import { IsStrictlyLowerThan } from 'src/engine/core-modules/twenty-config/decorators/is-strictly-lower-than.decorator';
 import { IsTwentySemVer } from 'src/engine/core-modules/twenty-config/decorators/is-twenty-semver.decorator';
 import { ConfigVariableType } from 'src/engine/core-modules/twenty-config/enums/config-variable-type.enum';
@@ -938,6 +939,39 @@ export class ConfigVariables {
   )
   @IsOptional()
   LOGIC_FUNCTION_LAMBDA_ENDPOINT?: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    description:
+      'URL of the egress proxy that Lambda logic functions go through when IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED is on for their workspace (e.g. http://egress-proxy:3128)',
+    type: ConfigVariableType.STRING,
+  })
+  @IsUrl(
+    {
+      require_tld: false,
+      require_protocol: true,
+      protocols: ['http'],
+      require_port: true,
+    },
+    {
+      message:
+        'LOGIC_FUNCTION_EGRESS_PROXY_URL must be an http:// address with a port, such as http://egress-proxy:3128',
+    },
+  )
+  @IsSetAlongWith('LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY')
+  @IsOptional()
+  LOGIC_FUNCTION_EGRESS_PROXY_URL?: string;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
+    isSensitive: true,
+    description:
+      'Ed25519 private key, PEM or its base64 body, that signs the token of each run sent through the egress proxy. The proxy holds the matching public key.',
+    type: ConfigVariableType.STRING,
+  })
+  @IsSetAlongWith('LOGIC_FUNCTION_EGRESS_PROXY_URL')
+  @IsOptional()
+  LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY?: string;
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.CODE_INTERPRETER_CONFIG,

@@ -1,0 +1,88 @@
+---
+title: BarChart
+description: Compare values across categories with vertical or horizontal bars.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import BarChartReference from '/snippets/ui/generated/components/charts/bar-chart.mdx';
+
+## Overview
+
+`BarChart` draws one bar per category and series, grouped or stacked, with axes, a legend, and a tooltip. It fills its container, so give the parent a height. Charts come from `twenty-ui/components/charts`, a separate entry point, so the rest of Twenty UI does not load the chart engines.
+
+<StoryEmbed
+  storyId="ui-components-charts-barchart--display"
+  title="Bar chart example"
+  height={340}
+/>
+
+## Usage
+
+Pass one row per category. Each row holds the category under `categoryKey` and one number per series key.
+
+```tsx
+import { BarChart } from 'twenty-ui/components/charts';
+
+const REVENUE_BY_QUARTER = [
+  { quarter: 'Q1', newBusiness: 42000, expansion: 12000 },
+  { quarter: 'Q2', newBusiness: 51000, expansion: 18000 },
+  { quarter: 'Q3', newBusiness: 38000, expansion: 21000 },
+];
+
+export const RevenueChart = () => (
+  <div style={{ height: 320 }}>
+    <BarChart
+      data={REVENUE_BY_QUARTER}
+      categoryKey="quarter"
+      series={[
+        { key: 'newBusiness', label: 'New business' },
+        { key: 'expansion', label: 'Expansion' },
+      ]}
+      stacked
+      valueAxisLabel="Revenue"
+    />
+  </div>
+);
+```
+
+## Colors
+
+Without colors, series take the chart palette in alphabetical order of their keys, so colors do not depend on the order of `series` and stay the same when the legend hides a series. Set `color` on a series to pin it to a theme color, or set `color` on the chart to shade every series from one hue.
+
+To show the same colors outside a chart, such as in a color picker, call `useChartColors({ count, color })` from `twenty-ui/utilities`. It returns the `{ colorName, value }` a chart gives `count` series without their own color, in alphabetical order of their keys.
+
+## Formatting values
+
+`formatValue` receives the number and where it is shown: `axis`, `label`, or `tooltip`. Use the context to keep axes compact and tooltips precise.
+
+```tsx
+import {
+  BarChart,
+  type ChartValueFormatter,
+} from 'twenty-ui/components/charts';
+
+const formatRevenue: ChartValueFormatter = (value, context) =>
+  context === 'axis'
+    ? `$${value / 1000}k`
+    : `$${value.toLocaleString('en-US')}`;
+
+export const FormattedRevenueChart = () => (
+  <div style={{ height: 320 }}>
+    <BarChart
+      data={[{ quarter: 'Q1', revenue: 42000 }]}
+      categoryKey="quarter"
+      series={[{ key: 'revenue', label: 'Revenue' }]}
+      formatValue={formatRevenue}
+      showValueLabels
+    />
+  </div>
+);
+```
+
+## Labels
+
+The chart's own text defaults to English: `emptyLabel`, `clickHintLabel`, `previousLabel`, and `nextLabel`. Pass translated strings when your app is localized.
+
+<BarChartReference />

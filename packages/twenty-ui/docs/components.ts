@@ -5,6 +5,7 @@ import { TEXTAREA_PROP_DESCRIPTIONS } from './textareaPropDescriptions';
 import { INPUT_GROUP_PROP_DESCRIPTIONS } from './inputGroupPropDescriptions';
 import { FORM_FIELD_ROW_PROP_DESCRIPTIONS } from './formFieldRowPropDescriptions';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
+import { CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS } from './chipsComboboxPartPropDescriptions';
 import { COUNTRY_SELECT_PROP_DESCRIPTIONS } from './countrySelectPropDescriptions';
 import { COUNTRY_SELECT_PART_PROP_DESCRIPTIONS } from './countrySelectPartPropDescriptions';
 import { CURRENCY_PICKER_PART_PROP_DESCRIPTIONS } from './currencyPickerPartPropDescriptions';
@@ -62,6 +63,11 @@ import { CARD_FOOTER_PROP_DESCRIPTIONS } from './cardFooterPropDescriptions';
 import { CARD_HEADER_PROP_DESCRIPTIONS } from './cardHeaderPropDescriptions';
 import { CARD_PROP_DESCRIPTIONS } from './cardPropDescriptions';
 import { CHIP_PROP_DESCRIPTIONS } from './chipPropDescriptions';
+import {
+  BAR_CHART_PROP_DESCRIPTIONS,
+  LINE_CHART_PROP_DESCRIPTIONS,
+  PIE_CHART_PROP_DESCRIPTIONS,
+} from './chartPropDescriptions';
 import { CODE_EDITOR_HEADER_PROP_DESCRIPTIONS } from './codeEditorHeaderPropDescriptions';
 import { CODE_EDITOR_PROP_DESCRIPTIONS } from './codeEditorPropDescriptions';
 import { COLOR_SAMPLE_PROP_DESCRIPTIONS } from './colorSamplePropDescriptions';
@@ -601,6 +607,18 @@ export const DOCUMENTED_COMPONENTS = [
     },
   },
   {
+    name: 'ChipsCombobox',
+    source: 'primitives/input/ChipsCombobox/ChipsCombobox.tsx',
+    entryPoint: 'twenty-ui/primitives/input',
+    slug: 'input/chips-combobox',
+    parts: ['Root', 'Chip', 'Input'],
+    partPropDescriptions: CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS,
+    partPropDefaults: {
+      Root: { disabled: 'false', readOnly: 'false' },
+      Chip: { isInvalid: 'false', selectOnClick: 'true', maxWidth: '240' },
+    },
+  },
+  {
     name: 'Select',
     source: 'primitives/input/Select/Select.tsx',
     entryPoint: 'twenty-ui/primitives/input',
@@ -938,7 +956,7 @@ export const DOCUMENTED_COMPONENTS = [
         'Text naming the separator. Supplied and localized by the caller.',
       labelPosition:
         'Place the label between two lines or at the end of one line.',
-      tone: 'Neutral divider or red marker with a thicker rule.',
+      tone: 'Neutral divider, accent marker, or red marker with a thicker rule.',
       hasStartMarker: 'Show a decorative cap at the beginning of the rule.',
     },
     propDefaults: {
@@ -971,6 +989,27 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/code-editor',
     slug: 'components/code-editor/code-editor-header',
     propDescriptions: CODE_EDITOR_HEADER_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'BarChart',
+    source: 'components/charts/BarChart/BarChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/bar-chart',
+    propDescriptions: BAR_CHART_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'LineChart',
+    source: 'components/charts/LineChart/LineChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/line-chart',
+    propDescriptions: LINE_CHART_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'PieChart',
+    source: 'components/charts/PieChart/PieChart.tsx',
+    entryPoint: 'twenty-ui/components/charts',
+    slug: 'components/charts/pie-chart',
+    propDescriptions: PIE_CHART_PROP_DESCRIPTIONS,
   },
   {
     name: 'ListItemButton',
@@ -1028,15 +1067,17 @@ export const DOCUMENTED_COMPONENTS = [
   {
     name: 'AssistantAvatar',
     nativeProps: 'span',
-    source: 'components/data-display/AssistantAvatar/AssistantAvatar.tsx',
-    entryPoint: 'twenty-ui/components/data-display',
-    slug: 'components/data-display/assistant-avatar',
+    source: 'components/assistant-avatar/AssistantAvatar/AssistantAvatar.tsx',
+    entryPoint: 'twenty-ui/components/assistant-avatar',
+    slug: 'components/assistant-avatar/assistant-avatar',
     propDescriptions: ASSISTANT_AVATAR_PROP_DESCRIPTIONS,
     propDefaults: {
       shape: 'circle',
       color: 'blue',
       face: 'default',
       size: '24',
+      activity: 'static',
+      followsPointer: 'false',
       isAnimated: 'false',
     },
   },

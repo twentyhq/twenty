@@ -22,6 +22,7 @@ export enum SidePanelPages {
   AskAI = 'ask-ai',
   PageLayoutDashboardWidgetTypeSelect = 'page-layout-dashboard-widget-type-select',
   PageLayoutTabSettings = 'page-layout-tab-settings',
+  DashboardDateFilterSettings = 'dashboard-date-filter-settings',
   PageLayoutWidgetSettings = 'page-layout-widget-settings',
   DashboardChartSettings = 'dashboard-chart-settings',
   DashboardIframeSettings = 'dashboard-iframe-settings',
@@ -65,4 +66,5 @@ export enum SidePanelPages {
   AiChatToolCall = 'ai-chat-tool-call',
   AiChatPromptDetails = 'ai-chat-prompt-details',
   EditColumn = 'edit-column',
+  NavigationMenuItemVisibility = 'navigation-menu-item-visibility',
 }

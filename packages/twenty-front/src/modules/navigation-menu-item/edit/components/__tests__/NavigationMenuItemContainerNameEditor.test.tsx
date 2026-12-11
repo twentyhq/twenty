@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 
+import { navigationMenuTabIdToPickIconState } from '@/navigation-menu-item/common/states/navigationMenuTabIdToPickIconState';
 import { NavigationMenuItemContainerNameEditor } from '@/navigation-menu-item/edit/components/NavigationMenuItemContainerNameEditor';
 
 const mockUpdateItem = jest.fn();
@@ -45,5 +46,38 @@ describe('NavigationMenuItemContainerNameEditor', () => {
     expect(mockUpdateItem).not.toHaveBeenCalledWith('sales-section-id', {
       name: 'Sales',
     });
+  });
+
+  it('opens the icon picker for a tab that was just added', async () => {
+    const store = createStore();
+    store.set(navigationMenuTabIdToPickIconState.atom, 'new-tab-id');
+
+    render(
+      <JotaiProvider store={store}>
+        <NavigationMenuItemContainerNameEditor
+          item={{ id: 'new-tab-id', name: 'New tab', icon: null }}
+          placeholder="Tab name"
+          hasIconPicker
+          onSubmit={jest.fn()}
+        />
+      </JotaiProvider>,
+    );
+
+    expect(await screen.findByLabelText('Search icon')).toBeVisible();
+  });
+
+  it('keeps the icon picker closed for an existing tab', () => {
+    render(
+      <JotaiProvider store={createStore()}>
+        <NavigationMenuItemContainerNameEditor
+          item={{ id: 'sales-tab-id', name: 'Sales', icon: null }}
+          placeholder="Tab name"
+          hasIconPicker
+          onSubmit={jest.fn()}
+        />
+      </JotaiProvider>,
+    );
+
+    expect(screen.queryByLabelText('Search icon')).not.toBeInTheDocument();
   });
 });

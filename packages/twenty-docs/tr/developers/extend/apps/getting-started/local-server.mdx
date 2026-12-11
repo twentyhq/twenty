@@ -3,7 +3,7 @@ title: Yerel Sunucu
 description: Yerel Twenty Docker sunucusunu yönetin — başlatın, durdurun, yükseltin, paralel test örneği çalıştırın ve manuel SDK kurulumu yapın.
 ---
 
-## Yerel sunucuyu yönetme
+## Yerel sunucuyu yönetme {#start-twenty-locally}
 
 Yerel Twenty konteynerini kontrol etmek için `yarn twenty docker:*` kullanın:
 
@@ -21,7 +21,7 @@ Yerel Twenty konteynerini kontrol etmek için `yarn twenty docker:*` kullanın:
 
 Veriler, yeniden başlatmalar arasında iki Docker biriminde kalıcıdır (PostgreSQL için `twenty-app-dev-data`, dosyalar için `twenty-app-dev-storage`). Her şeyi silmek için `reset` kullanın.
 
-## Sunucu sürümünü sabitleme
+## Sunucu sürümünü sabitleme {#upgrade-or-reset}
 
 Herhangi bir sürüm iletilmediğinde, `docker:start` sürümü uygulamanızın `package.json` içindeki `engines.twenty` aralığından çözümler — bu, uygulamanız yüklendiğinde sunucunun doğruladığı aralıkla aynıdır. Bu komut, aralığı karşılayan en yeni yayımlanmış `twenty-app-dev` imajını başlatır; alan yoksa veya hiçbir yayımlanmış sürüm eşleşmiyorsa `latest` değerine geri döner:
 
@@ -35,7 +35,7 @@ Herhangi bir sürüm iletilmediğinde, `docker:start` sürümü uygulamanızın 
 
 Aralığı tek bir çalıştırma için geçersiz kılmak amacıyla sürümü açıkça iletin: `yarn twenty docker:start 2.3.0`. Bir kapsayıcı zaten farklı bir sürümde mevcutsa, `docker:start` onu yerinde yükseltir (veri birimlerinizi korurken kapsayıcıyı yeniden oluşturarak).
 
-## Sunucu imajını yükseltme
+## Sunucu imajını yükseltme {#integration-tests}
 
 `yarn twenty docker:upgrade`, en güncel imajı çeker, özetleri karşılaştırır ve yalnızca gerçekten bir şey değiştiyse konteyneri yeniden oluşturur. Birimler korunur — yalnızca konteyner değiştirilir. Yeni bir imaj çekildiyse ve konteyner çalışıyorsa, yükseltme otomatik olarak yeni bir konteyner başlatır; sağlıklı hale gelmesini beklemek için ardından `yarn twenty docker:start` çalıştırın.
 
@@ -46,7 +46,7 @@ yarn twenty docker:upgrade 2.2.0      # Specific version
 
 Çalışan sürümü `yarn twenty docker:status` ile doğrulayabilirsiniz (konteynere gömülü `APP_VERSION` değerini gösterir).
 
-## Paralel bir test örneği çalıştırma
+## Paralel bir test örneği çalıştırma {#other-local-setups}
 
 Ana geliştirme verilerinize dokunmadan entegrasyon testlerini veya denemeleri yürütmek için, herhangi bir `docker:*` komutuna `--test` parametresini vererek ikinci, tamamen yalıtılmış bir örneği yönetebilirsiniz:
 
@@ -61,7 +61,7 @@ Ana geliştirme verilerinize dokunmadan entegrasyon testlerini veya denemeleri y
 
 Test örneği, kendine ait bir Docker konteynerinde (`twenty-app-dev-test`), ayrılmış birimlerle (`twenty-app-dev-test-data`, `twenty-app-dev-test-storage`) ve yapılandırmayla çalışır; böylece ana örneğinizle çakışma olmadan paralel olarak çalışabilir. Varsayılan 2021'i geçersiz kılmak için `--test` ile `--port`'u birlikte kullanın.
 
-## Manuel kurulum (iskelet oluşturucu olmadan)
+## Manuel kurulum (iskelet oluşturucu olmadan) {#project-dependencies}
 
 SDK'yı mevcut bir projeye ekliyorsanız iskelet oluşturma adımını atlayın:
 

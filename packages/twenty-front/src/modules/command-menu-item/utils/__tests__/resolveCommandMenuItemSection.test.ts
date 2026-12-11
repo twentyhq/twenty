@@ -30,13 +30,30 @@ describe('resolveCommandMenuItemSection', () => {
     }
   });
 
-  it('sends every navigation command to Go to, whatever it targets', () => {
+  it.each(['/people', '/settings/profile'])(
+    'sends the navigation command to %s to Go to',
+    (path) => {
+      expect(
+        resolveCommandMenuItemSection({
+          engineComponentKey: EngineComponentKey.NAVIGATION,
+          availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+          payload: { __typename: 'PathCommandMenuItemPayload', path },
+        }),
+      ).toBe('GO_TO');
+    },
+  );
+
+  it('sends a navigation command to a settings sub-page to Settings', () => {
     expect(
       resolveCommandMenuItemSection({
         engineComponentKey: EngineComponentKey.NAVIGATION,
         availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+        payload: {
+          __typename: 'PathCommandMenuItemPayload',
+          path: '/settings/members',
+        },
       }),
-    ).toBe('GO_TO');
+    ).toBe('SETTINGS');
   });
 
   it('separates the two Compose Email commands by availability', () => {

@@ -46,6 +46,29 @@ describe('buildDraftViewGroupsForFieldMetadataItem', () => {
     });
   });
 
+  it('should skip inactive options, like the server does on save', () => {
+    const viewGroups = buildDraftViewGroupsForFieldMetadataItem({
+      viewId: VIEW_ID,
+      fieldMetadataItem: {
+        ...baseFieldMetadataItem,
+        options: [
+          {
+            id: '1',
+            label: 'Old',
+            value: 'OLD',
+            color: 'red',
+            position: 0,
+            isActive: false,
+          },
+          { id: '2', label: 'New', value: 'NEW', color: 'blue', position: 1 },
+        ],
+      },
+    });
+
+    expect(viewGroups).toHaveLength(1);
+    expect(viewGroups[0]).toMatchObject({ fieldValue: 'NEW', position: 0 });
+  });
+
   it('should append an empty group for nullable fields', () => {
     const viewGroups = buildDraftViewGroupsForFieldMetadataItem({
       viewId: VIEW_ID,

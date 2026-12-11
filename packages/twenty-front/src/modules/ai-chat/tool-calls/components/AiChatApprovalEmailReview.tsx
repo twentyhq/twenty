@@ -19,6 +19,9 @@ const StyledEmail = styled.div`
 `;
 
 const StyledBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  max-height: calc(25dvh / var(--t-zoom, 1));
   padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[1]};
 `;
 

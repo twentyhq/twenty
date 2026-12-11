@@ -5,7 +5,7 @@ description: "Supervisa cómo se comporta tu aplicación en cada espacio de trab
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Una vez que tu aplicación está instalada en otros espacios de trabajo, necesitas saber cuándo deja de funcionar. Twenty registra lo que sucede con tu aplicación en la plataforma y lo muestra en dos lugares:
 
@@ -24,13 +24,13 @@ Una vez que tu aplicación está instalada en otros espacios de trabajo, necesit
    all installs, aggregated         one workspace, row by row
 ```
 
-## Abre la página de supervisión
+## Abre la página de supervisión {#open-the-monitoring-page}
 
 Ve a **Configuración → Desarrolladores → Aplicaciones**, abre tu aplicación y, a continuación, haz clic en **Ver supervisión** en la pestaña **General**. Necesitas el permiso **Claves de API y webhooks** en el espacio de trabajo propietario del registro de la aplicación.
 
 Elige un período en el encabezado: las últimas 2 horas, 24 horas, 7 días, 30 días o 90 días. Los datos se conservan durante **90 días**. Sin el derecho **Registros de auditoría**, solo son visibles las últimas 2 horas.
 
-## Qué muestra la página
+## Qué muestra la página {#what-the-page-shows}
 
 | Sección                                               | Qué te indica                                                                                                                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -44,7 +44,7 @@ Elige un período en el encabezado: las últimas 2 horas, 24 horas, 7 días, 30 
 
 Los recuentos son exactos: se cuenta cada solicitud rechazada y cada trabajo omitido, incluso cuando los registros siguientes solo conservan una fila por minuto.
 
-## Qué se registra
+## Qué se registra {#what-gets-recorded}
 
 Cada evento siguiente se cuenta en la página de supervisión. Cada uno también escribe registros de la aplicación en el espacio de trabajo donde ocurrió, con una **fuente** que indica de dónde provino:
 
@@ -60,13 +60,13 @@ Cada evento siguiente se cuenta en la página de supervisión. Cada uno también
 
 Los fallos de límite de tasa y de rutas de servidor pueden repetirse muchas veces por segundo, por lo que los registros conservan **una fila por minuto** para cada instalación, función y código de error. La página de supervisión sigue contando cada ocurrencia.
 
-## Registros del espacio de trabajo
+## Registros del espacio de trabajo {#workspace-logs}
 
 Los administradores de un espacio de trabajo que instaló tu aplicación ven los mismos eventos, solo para su espacio de trabajo, en **Configuración → General → Registros**. Pueden filtrar por fuente; por ejemplo, para enumerar solo los fallos de `INSTALL` o los límites de tasa. Indica a tus usuarios que consulten ese lugar cuando informen de un problema: el código de error y el mensaje te indican dónde buscar.
 
 Para tu propio servidor de desarrollo, `twenty app logs` transmite los registros de funciones en directo en la terminal. Consulta [CLI](/es/developers/extend/apps/operations/cli#watching-function-logs).
 
-## Interpretación de las señales
+## Interpretación de las señales {#reading-the-signals}
 
 * **Los errores aumentan justo después de una versión**: compara las versiones en la tabla **Versiones** y, a continuación, corrige y publica una versión superior. Consulta [Publicación](/es/developers/extend/apps/operations/publishing).
 * **Las solicitudes a la API tienen límite de tasa**: tu aplicación llama a la API con demasiada frecuencia. Agrupa las lecturas y escrituras por lotes, y evita llamar a la API en bucles ajustados.

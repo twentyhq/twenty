@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Wenn ein Deal abgeschlossen wird, müssen mehrere Dinge geschehen: Unternehmensstatus aktualisieren, Teammitglieder benachrichtigen, Onboarding-Aufgaben erstellen. Automatisieren Sie all das mit einem einzigen Workflow.
 
-## Das Problem
+## Das Problem {#the-problem}
 
 Wenn eine Opportunity zu "Closed Won" wechselt:
 
@@ -18,30 +18,30 @@ Wenn eine Opportunity zu "Closed Won" wechselt:
 
 Dies manuell zu erledigen ist zeitaufwendig und fehleranfällig.
 
-## Die Lösung
+## Die Lösung {#the-solution}
 
 Erstellen Sie einen Workflow, der alle Post-Win-Aktivitäten automatisch erledigt.
 
-## Vollständige Workflow-Einrichtung
+## Vollständige Workflow-Einrichtung {#complete-workflow-setup}
 
-### Schritt 1: Workflow erstellen
+### Schritt 1: Workflow erstellen {#step-1-create-the-workflow}
 
 1. Gehen Sie zu **Einstellungen → Workflows**
 2. Klicken Sie auf **+ Neuer Workflow**
 3. Benennen Sie ihn "Deal Won - Post-Win Automation"
 
-### Schritt 2: Trigger konfigurieren
+### Schritt 2: Trigger konfigurieren {#step-2-configure-the-trigger}
 
 1. Wählen Sie **Datensatz wird aktualisiert** aus
 2. Wählen Sie **Opportunities**
 3. Wählen Sie unter "Fields to monitor" **Stage** aus
 
-### Schritt 3: Stage-Filter hinzufügen
+### Schritt 3: Stage-Filter hinzufügen {#step-3-add-stage-filter}
 
 1. Fügen Sie eine **Filter**-Aktion hinzu
 2. Bedingung: `{{trigger.object.stage}}` ist gleich "Closed Won"
 
-### Schritt 4: Unternehmenstyp aktualisieren
+### Schritt 4: Unternehmenstyp aktualisieren {#step-4-update-company-type}
 
 1. Fügen Sie die Aktion **Datensatz aktualisieren** hinzu
 2. Konfigurieren:
@@ -54,7 +54,7 @@ Erstellen Sie einen Workflow, der alle Post-Win-Aktivitäten automatisch erledig
 | **Datum des ersten Deals** | `{{trigger.object.closedAt}}`   |
 | **Kontoinhaber**           | `{{trigger.object.owner.id}}`   |
 
-### Schritt 5: Onboarding-Aufgabe erstellen
+### Schritt 5: Onboarding-Aufgabe erstellen {#step-5-create-onboarding-task}
 
 1. Fügen Sie die Aktion **Datensatz erstellen** hinzu
 2. Konfigurieren:
@@ -70,7 +70,7 @@ Erstellen Sie einen Workflow, der alle Post-Win-Aktivitäten automatisch erledig
 | **Zugehörige Opportunity**  | `{{trigger.object.id}}`                                                                          |
 | **Beschreibung**            | `Neukunden-Onboarding für {{trigger.object.company.name}}. Deal-Wert: {{trigger.object.amount}}` |
 
-### Schritt 6: Customer Success benachrichtigen
+### Schritt 6: Customer Success benachrichtigen {#step-6-notify-customer-success}
 
 1. Fügen Sie eine **E-Mail senden**-Aktion hinzu
 2. Konfigurieren:
@@ -99,7 +99,7 @@ An onboarding task has been created automatically.
 Let's give them a great start!
 ```
 
-### Schritt 7: Bestätigung an Vertriebsmitarbeiter senden
+### Schritt 7: Bestätigung an Vertriebsmitarbeiter senden {#step-7-confirm-to-sales-rep}
 
 1. Fügen Sie eine weitere **E-Mail senden**-Aktion hinzu
 2. Konfigurieren:
@@ -110,7 +110,7 @@ Let's give them a great start!
 | **Betreff** | `✅ Deal abgeschlossen: {{trigger.object.name}}`                                                                                     |
 | **Inhalt**  | Herzlichen Glückwunsch! Ihr Deal wurde verarbeitet. Das Customer-Success-Team wurde benachrichtigt und das Onboarding hat begonnen. |
 
-### Schritt 8: Testen und aktivieren
+### Schritt 8: Testen und aktivieren {#step-8-test-and-activate}
 
 1. Testen Sie, indem Sie eine Test-Opportunity auf "Closed Won" verschieben
 2. Verifizieren:
@@ -120,21 +120,21 @@ Let's give them a great start!
    * Vertriebsmitarbeiter hat Bestätigung erhalten
 3. Aktivieren Sie, sobald alles bereit ist
 
-## Closed Lost behandeln
+## Closed Lost behandeln {#handling-closed-lost}
 
 Erstellen Sie einen ähnlichen Workflow für verlorene Deals:
 
-### Auslöser
+### Auslöser {#trigger}
 
 * Datensatz wird aktualisiert (Opportunities, Stage = "Closed Lost")
 
-### Aktionen
+### Aktionen {#actions}
 
 1. **Datensatz erstellen**: Aufgabe für "Lost Deal Analysis"
 2. **Datensatz aktualisieren**: Grund für verlorenen Deal zum Unternehmensdatensatz hinzufügen
 3. **E-Mail senden**: Manager über verlorenen Deal benachrichtigen
 
-## Erweitert: Mehrstufiges Onboarding
+## Erweitert: Mehrstufiges Onboarding {#advanced-multi-step-onboarding}
 
 Für komplexes Onboarding mehrere Aufgaben erstellen:
 
@@ -153,13 +153,13 @@ export const main = async (params) => {
 
 Verwenden Sie **Iterator**, um jede Aufgabe aus dem Array zu erstellen.
 
-## Ideen zur Anpassung
+## Ideen zur Anpassung {#customization-ideas}
 
-### Halten Sie Ihre anderen Tools auf dem neuesten Stand
+### Halten Sie Ihre anderen Tools auf dem neuesten Stand {#keep-your-other-tools-up-to-date}
 
 * Kunden im Abrechnungssystem per **HTTP Request** erstellen
 
-### Bedingte Aktionen
+### Bedingte Aktionen {#conditional-actions}
 
 Verwenden Sie **Filter**-Aktionen, um:
 
@@ -167,7 +167,7 @@ Verwenden Sie **Filter**-Aktionen, um:
 * Unterschiedliche Zuständige je nach Region
 * Benachrichtigungen für kleine Deals überspringen
 
-### Deal-Details einbeziehen
+### Deal-Details einbeziehen {#include-deal-details}
 
 Verwenden Sie die **Code**-Aktion, um zu formatieren:
 
@@ -175,7 +175,7 @@ Verwenden Sie die **Code**-Aktion, um zu formatieren:
 * Übergabenotizen für das CS-Team
 * Individuelle Onboarding-Checklisten
 
-## Verwandt
+## Verwandt {#related}
 
 * [Workflow-Aktionen](/de/user-guide/workflows/capabilities/workflow-actions)
 * [E-Mails aus Workflows senden](/de/user-guide/workflows/capabilities/send-emails-from-workflows)
