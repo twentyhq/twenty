@@ -2883,6 +2883,18 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     return readableRelationRecords.map(({ id }) => id);
   }
 
+  async canReadSomeRecords(): Promise<boolean> {
+    if (this.options.shouldBypassPermissionChecks) {
+      return true;
+    }
+
+    return this.options.internalContext.recordPermissions.canAccessSomeRecords({
+      operationType: 'read',
+      principals: this.resolvePermissionsPrincipalsOrThrow(),
+      objectMetadataId: this.options.flatObjectMetadata.id,
+    });
+  }
+
   async isReadDisabled(): Promise<boolean> {
     if (this.options.shouldBypassPermissionChecks) {
       return false;

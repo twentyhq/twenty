@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import omit from 'lodash.omit';
 import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
 import { isNonEmptyString } from '@sniptt/guards';
 import { escapeForIlike, isDefined } from 'twenty-shared/utils';
@@ -9,24 +10,17 @@ import { Any, type Repository } from 'typeorm';
 import { CalendarChannelVisibility } from 'twenty-shared/types';
 import { TIMELINE_CALENDAR_EVENTS_DEFAULT_PAGE_SIZE } from 'src/engine/core-modules/calendar/constants/calendar.constants';
 import { type TimelineCalendarEventSearchResultDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-event-search-result.dto';
-import { type TimelineCalendarEventCallRecordingDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-event-call-recording.dto';
-import { type TimelineCalendarEventParticipantDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-event-participant.dto';
 import { type TimelineCalendarEventDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-event.dto';
 import { type TimelineCalendarEventsWithTotalDTO } from 'src/engine/core-modules/calendar/dtos/timeline-calendar-events-with-total.dto';
-import {
-  TimelineCalendarEventException,
-  TimelineCalendarEventExceptionCode,
-} from 'src/engine/core-modules/calendar/timeline-calendar-event.exception';
 import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { RelatedPersonIdsService } from 'src/engine/core-modules/related-person-ids/services/related-person-ids.service';
 import { type TargetFilter } from 'src/engine/core-modules/target/utils/get-target-field-name-for-object-record.util';
 import { MessageCalendarTargetReadinessService } from 'src/engine/core-modules/target/services/message-calendar-target-readiness.service';
-import { TimelineReadService } from 'src/engine/core-modules/timeline-read/services/timeline-read.service';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
 import { type CalendarEventWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event.workspace-entity';
+import { type CallRecordingStatus } from 'src/modules/call-recording/common/enums/call-recording-status.enum';
 import { type CallRecordingWorkspaceEntity } from 'src/modules/call-recording/standard-objects/call-recording.workspace-entity';
 
 @Injectable()
@@ -38,7 +32,6 @@ export class TimelineCalendarEventService {
     private readonly relatedPersonIdsService: RelatedPersonIdsService,
     private readonly fileUrlService: FileUrlService,
     private readonly messageCalendarTargetReadinessService: MessageCalendarTargetReadinessService,
-    private readonly timelineReadService: TimelineReadService,
   ) {}
 
   async getCalendarEventsFromPersonIds({
@@ -62,9 +55,7 @@ export class TimelineCalendarEventService {
           'calendarEvent',
         );
 
-      if (
-        !(await this.timelineReadService.canReadSomeRecords('calendarEvent'))
-      ) {
+      if (!(await calendarEventRepository.canReadSomeRecords())) {
         return {
           totalNumberOfCalendarEvents: 0,
           timelineCalendarEvents: [],
@@ -276,7 +267,7 @@ export class TimelineCalendarEventService {
         'calendarEvent',
       );
 
-    if (!(await this.timelineReadService.canReadSomeRecords('calendarEvent'))) {
+    if (!(await calendarEventRepository.canReadSomeRecords())) {
       return [];
     }
 
@@ -369,221 +360,141 @@ export class TimelineCalendarEventService {
       return [];
     }
 
-    const [
-      readableEventFields,
-      readableParticipantFields,
-      readableCallRecordingFields,
-    ] = await Promise.all([
-      this.timelineReadService.findReadableFields({
-        objectNameSingular: 'calendarEvent',
-        fieldNames: [
-          'id',
-          'title',
-          'description',
-          'isCanceled',
-          'isFullDay',
-          'startsAt',
-          'endsAt',
-          'location',
-          'conferenceSolution',
-          'conferenceLink',
-        ],
-      }),
-      this.timelineReadService.findReadableFields({
-        objectNameSingular: 'calendarEventParticipant',
-        fieldNames: [
-          'id',
-          'calendarEvent',
-          'person',
-          'workspaceMember',
-          'handle',
-          'displayName',
-        ],
-      }),
-      this.timelineReadService.findReadableFields({
-        objectNameSingular: 'callRecording',
-        fieldNames: ['id', 'status', 'applicationId', 'calendarEvent'],
-      }),
-    ]);
+    const callRecordingRepository =
+      this.workspaceOrmManager.getRepository<CallRecordingWorkspaceEntity>(
+        'callRecording',
+      );
 
-    if (
-      !readableEventFields.canRead ||
-      !readableEventFields.readableFieldNames.has('id')
-    ) {
-      return [];
-    }
+    const [
+      canReadParticipants,
+      canReadPeople,
+      canReadWorkspaceMembers,
+      canReadCallRecordings,
+    ] = await Promise.all(
+      [
+        this.workspaceOrmManager.getRepository('calendarEventParticipant'),
+        this.workspaceOrmManager.getRepository('person'),
+        this.workspaceOrmManager.getRepository('workspaceMember'),
+        callRecordingRepository,
+      ].map((repository) => repository.canReadSomeRecords()),
+    );
 
     const events = await this.workspaceOrmManager
       .getRepository<CalendarEventWorkspaceEntity>('calendarEvent')
-      .find({ where: { id: Any(ids) }, select: readableEventFields.select });
-
-    const participants =
-      readableParticipantFields.canRead &&
-      readableParticipantFields.readableFieldNames.has('calendarEvent')
-        ? await this.workspaceOrmManager
-            .getRepository<CalendarEventParticipantWorkspaceEntity>(
-              'calendarEventParticipant',
-            )
-            .find({
-              where: { calendarEventId: Any(ids) },
-              select: readableParticipantFields.select,
-            })
-        : [];
-
-    const callRecordings =
-      readableCallRecordingFields.canRead &&
-      readableCallRecordingFields.readableFieldNames.has('calendarEvent')
-        ? await this.workspaceOrmManager
-            .getRepository<CallRecordingWorkspaceEntity>('callRecording')
-            .find({
-              where: { calendarEventId: Any(ids) },
-              select: readableCallRecordingFields.select,
-            })
-        : [];
-
-    const { personById, workspaceMemberById } =
-      await this.timelineReadService.findPeopleAndWorkspaceMembers({
-        personIds: participants
-          .map((participant) => participant.personId)
-          .filter(isDefined),
-        workspaceMemberIds: participants
-          .map((participant) => participant.workspaceMemberId)
-          .filter(isDefined),
+      .find({
+        where: {
+          id: Any(ids),
+        },
+        relations: {
+          calendarEventParticipants: canReadParticipants && {
+            person: canReadPeople,
+            workspaceMember: canReadWorkspaceMembers,
+          },
+        },
       });
 
-    const participantsByCalendarEventId = new Map<
-      string,
-      TimelineCalendarEventParticipantDTO[]
-    >();
+    const callRecordings = canReadCallRecordings
+      ? await callRecordingRepository.find({
+          where: {
+            calendarEventId: Any(ids),
+          },
+          select: {
+            id: true,
+            status: true,
+            applicationId: true,
+            calendarEventId: true,
+          },
+        })
+      : [];
 
-    for (const participant of participants) {
-      const person = isDefined(participant.personId)
-        ? personById.get(participant.personId)
-        : undefined;
-      const workspaceMember = isDefined(participant.workspaceMemberId)
-        ? workspaceMemberById.get(participant.workspaceMemberId)
-        : undefined;
-      const personAvatarFileUrl =
-        await this.fileUrlService.signFirstFilesFieldFileUrl({
-          filesFieldValue: person?.avatarFile,
-          workspaceId,
-        });
-      const eventParticipants =
-        participantsByCalendarEventId.get(participant.calendarEventId) ?? [];
-
-      eventParticipants.push({
-        personId: participant.personId ?? null,
-        workspaceMemberId: participant.workspaceMemberId ?? null,
-        firstName:
-          person?.name?.firstName || workspaceMember?.name?.firstName || '',
-        lastName:
-          person?.name?.lastName || workspaceMember?.name?.lastName || '',
-        displayName:
-          person?.name?.firstName ||
-          person?.name?.lastName ||
-          workspaceMember?.name?.firstName ||
-          workspaceMember?.name?.lastName ||
-          participant.displayName ||
-          participant.handle ||
-          '',
-        avatarUrl:
-          personAvatarFileUrl ||
-          person?.avatarUrl ||
-          workspaceMember?.avatarUrl ||
-          '',
-        handle: participant.handle ?? '',
-      });
-      participantsByCalendarEventId.set(
-        participant.calendarEventId,
-        eventParticipants,
-      );
-    }
-
-    const callRecordingsByCalendarEventId = new Map<
-      string,
-      TimelineCalendarEventCallRecordingDTO[]
-    >();
-
-    for (const callRecording of callRecordings) {
+    const callRecordingsByCalendarEventId = callRecordings.reduce<
+      Map<
+        string,
+        {
+          id: string;
+          status: CallRecordingStatus;
+          applicationId: string | null;
+        }[]
+      >
+    >((acc, callRecording) => {
       if (!isDefined(callRecording.calendarEventId)) {
-        continue;
+        return acc;
       }
 
-      const eventCallRecordings =
-        callRecordingsByCalendarEventId.get(callRecording.calendarEventId) ??
-        [];
+      const existing = acc.get(callRecording.calendarEventId) ?? [];
 
-      eventCallRecordings.push({
+      existing.push({
         id: callRecording.id,
         status: callRecording.status,
         applicationId: callRecording.applicationId ?? null,
       });
-      callRecordingsByCalendarEventId.set(
-        callRecording.calendarEventId,
-        eventCallRecordings,
+      acc.set(callRecording.calendarEventId, existing);
+
+      return acc;
+    }, new Map());
+
+    const orderedEvents = events.sort(
+      (a, b) => ids.indexOf(a.id) - ids.indexOf(b.id),
+    );
+
+    const timelineCalendarEventPromises = orderedEvents.map(async (event) => {
+      const participantPromises = (event.calendarEventParticipants ?? []).map(
+        async (participant) => {
+          const personAvatarFileUrl =
+            await this.fileUrlService.signFirstFilesFieldFileUrl({
+              filesFieldValue: participant.person?.avatarFile,
+              workspaceId,
+            });
+
+          return {
+            calendarEventId: event.id,
+            personId: participant.personId ?? null,
+            workspaceMemberId: participant.workspaceMemberId ?? null,
+            firstName:
+              participant.person?.name?.firstName ||
+              participant.workspaceMember?.name.firstName ||
+              '',
+            lastName:
+              participant.person?.name?.lastName ||
+              participant.workspaceMember?.name.lastName ||
+              '',
+            displayName:
+              participant.person?.name?.firstName ||
+              participant.person?.name?.lastName ||
+              participant.workspaceMember?.name.firstName ||
+              participant.workspaceMember?.name.lastName ||
+              participant.displayName ||
+              participant.handle ||
+              '',
+            avatarUrl:
+              personAvatarFileUrl ||
+              participant.person?.avatarUrl ||
+              participant.workspaceMember?.avatarUrl ||
+              '',
+            handle: participant.handle ?? '',
+          };
+        },
       );
-    }
 
-    const { readableFieldNames } = readableEventFields;
-    const readRestrictedText = ({
-      fieldName,
-      value,
-    }: {
-      fieldName: 'title' | 'description';
-      value: string | null;
-    }) =>
-      readableFieldNames.has(fieldName)
-        ? (value ?? '')
-        : FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED;
+      const participants = await Promise.all(participantPromises);
 
-    return events
-      .sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
-      .map((event) => {
-        const title = readRestrictedText({
-          fieldName: 'title',
-          value: event.title,
-        });
+      return {
+        ...omit(event, ['calendarEventParticipants']),
+        title: event.title ?? '',
+        description: event.description ?? '',
+        startsAt: event.startsAt as unknown as Date,
+        endsAt: event.endsAt as unknown as Date,
+        participants,
+        callRecordings: callRecordingsByCalendarEventId.get(event.id) ?? [],
+        visibility:
+          event.title === FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED
+            ? CalendarChannelVisibility.METADATA
+            : CalendarChannelVisibility.SHARE_EVERYTHING,
+        location: event.location ?? '',
+        conferenceSolution: event.conferenceSolution ?? '',
+      };
+    });
 
-        return {
-          id: event.id,
-          title,
-          description: readRestrictedText({
-            fieldName: 'description',
-            value: event.description,
-          }),
-          isCanceled: event.isCanceled ?? false,
-          isFullDay: event.isFullDay ?? false,
-          startsAt: this.toEventDateOrThrow({ event, fieldName: 'startsAt' }),
-          endsAt: this.toEventDateOrThrow({ event, fieldName: 'endsAt' }),
-          location: event.location ?? '',
-          conferenceSolution: event.conferenceSolution ?? '',
-          conferenceLink: event.conferenceLink,
-          participants: participantsByCalendarEventId.get(event.id) ?? [],
-          callRecordings: callRecordingsByCalendarEventId.get(event.id) ?? [],
-          visibility:
-            title === FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED
-              ? CalendarChannelVisibility.METADATA
-              : CalendarChannelVisibility.SHARE_EVERYTHING,
-        };
-      });
-  }
-
-  private toEventDateOrThrow({
-    event,
-    fieldName,
-  }: {
-    event: Pick<CalendarEventWorkspaceEntity, 'id' | 'startsAt' | 'endsAt'>;
-    fieldName: 'startsAt' | 'endsAt';
-  }): Date {
-    const value = event[fieldName];
-
-    if (!isDefined(value)) {
-      throw new TimelineCalendarEventException({
-        message: `Calendar event ${event.id} has no ${fieldName}`,
-        code: TimelineCalendarEventExceptionCode.CALENDAR_EVENT_DATE_MISSING,
-      });
-    }
-
-    return new Date(value);
+    return Promise.all(timelineCalendarEventPromises);
   }
 }

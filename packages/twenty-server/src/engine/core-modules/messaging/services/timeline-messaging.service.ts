@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { type MessagingProviderConversationStyle } from 'twenty-shared/application';
-import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
 import { MessageParticipantRole } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
 import { escapeForIlike, isDefined } from 'twenty-shared/utils';
@@ -15,9 +14,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { type TimelineThreadChannelFilterInput } from 'src/engine/core-modules/messaging/dtos/timeline-thread-channel-filter.input';
 import { type TimelineThreadChannelDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread-channel.dto';
 import { type TimelineThreadDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread.dto';
-import { type TimelineThreadParticipant } from 'src/engine/core-modules/messaging/types/timeline-thread-participant.type';
 import { getTimelineThreadVisibility } from 'src/engine/core-modules/messaging/utils/get-timeline-thread-visibility.util';
-import { TimelineReadService } from 'src/engine/core-modules/timeline-read/services/timeline-read.service';
 import { type TargetFilter } from 'src/engine/core-modules/target/utils/get-target-field-name-for-object-record.util';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
@@ -26,7 +23,6 @@ import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-bu
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { type MessageThreadWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-thread.workspace-entity';
-import { type MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
 
 type TimelineMessageThread = Omit<
   TimelineThreadDTO,
@@ -48,7 +44,6 @@ export class TimelineMessagingService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly fileUrlService: FileUrlService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
-    private readonly timelineReadService: TimelineReadService,
   ) {}
 
   public async getAndCountMessageThreads({
@@ -333,10 +328,13 @@ export class TimelineMessagingService {
   }
 
   private async canReadThreadsAndMessages(): Promise<boolean> {
-    const [canReadThreads, canReadMessages] = await Promise.all([
-      this.timelineReadService.canReadSomeRecords('messageThread'),
-      this.timelineReadService.canReadSomeRecords('message'),
-    ]);
+    const [canReadThreads, canReadMessages] = await Promise.all(
+      ['messageThread', 'message'].map((objectNameSingular) =>
+        this.workspaceOrmManager
+          .getRepository(objectNameSingular)
+          .canReadSomeRecords(),
+      ),
+    );
 
     return canReadThreads && canReadMessages;
   }
@@ -392,78 +390,54 @@ export class TimelineMessagingService {
       return [];
     }
 
-    const { canRead, select, readableFieldNames } =
-      await this.timelineReadService.findReadableFields({
-        objectNameSingular: 'message',
-        fieldNames: [
-          'id',
-          'messageThread',
-          'subject',
-          'text',
-          'receivedAt',
-          'isDraft',
-        ],
-      });
-
-    if (!canRead || !readableFieldNames.has('messageThread')) {
-      return [];
-    }
-
-    const messages = await this.workspaceOrmManager
-      .getRepository<MessageWorkspaceEntity>('message')
+    const messageThreads = await this.workspaceOrmManager
+      .getRepository<MessageThreadWorkspaceEntity>('messageThread')
       .find({
-        where: { messageThreadId: In(messageThreadIds) },
-        select,
-        ...(readableFieldNames.has('receivedAt') && {
-          order: { receivedAt: 'DESC' },
-        }),
+        where: {
+          id: In(messageThreadIds),
+        },
+        order: {
+          messages: {
+            receivedAt: 'DESC',
+          },
+        },
+        relations: ['messages'],
       });
 
-    const messagesByThreadId = new Map<string, MessageWorkspaceEntity[]>();
+    const messageThreadPositionById = new Map(
+      messageThreadIds.map((messageThreadId, index) => [
+        messageThreadId,
+        index,
+      ]),
+    );
 
-    for (const message of messages) {
-      if (!isDefined(message.messageThreadId)) {
-        continue;
-      }
+    return messageThreads
+      .filter((messageThread) => messageThread.messages.length > 0)
+      .sort(
+        (a, b) =>
+          (messageThreadPositionById.get(a.id) ?? 0) -
+          (messageThreadPositionById.get(b.id) ?? 0),
+      )
+      .map((messageThread) => {
+        const lastMessage = messageThread.messages[0];
+        const firstMessage =
+          messageThread.messages[messageThread.messages.length - 1];
+        const subject = firstMessage.subject ?? '';
+        const lastMessageBody = lastMessage.text ?? '';
 
-      const threadMessages =
-        messagesByThreadId.get(message.messageThreadId) ?? [];
-
-      threadMessages.push(message);
-      messagesByThreadId.set(message.messageThreadId, threadMessages);
-    }
-
-    return messageThreadIds.flatMap((messageThreadId) => {
-      const threadMessages = messagesByThreadId.get(messageThreadId) ?? [];
-
-      if (threadMessages.length === 0) {
-        return [];
-      }
-
-      const lastMessage = threadMessages[0];
-      const firstMessage = threadMessages[threadMessages.length - 1];
-      const subject = readableFieldNames.has('subject')
-        ? (firstMessage.subject ?? '')
-        : FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED;
-      const lastMessageBody = readableFieldNames.has('text')
-        ? (lastMessage.text ?? '')
-        : FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED;
-
-      return [
-        {
-          id: messageThreadId,
+        return {
+          id: messageThread.id,
           subject,
           lastMessageBody,
           lastMessageReceivedAt: lastMessage.receivedAt ?? new Date(),
-          numberOfMessagesInThread: threadMessages.length,
+          numberOfMessagesInThread: messageThread.messages.length,
           lastMessageIsDraft: lastMessage.isDraft ?? false,
           visibility: getTimelineThreadVisibility({
             subject,
             lastMessageBody,
           }),
-        },
-      ];
-    });
+        };
+      });
   }
 
   public async getThreadParticipantsByThreadId({
@@ -472,139 +446,134 @@ export class TimelineMessagingService {
   }: {
     messageThreadIds: string[];
     workspaceId: string;
-  }): Promise<Record<string, TimelineThreadParticipant[]>> {
+  }): Promise<{
+    [key: string]: MessageParticipantWorkspaceEntity[];
+  }> {
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      const [readableMessageFields, readableParticipantFields] =
-        await Promise.all([
-          this.timelineReadService.findReadableFields({
-            objectNameSingular: 'message',
-            fieldNames: ['id', 'messageThread', 'receivedAt'],
-          }),
-          this.timelineReadService.findReadableFields({
-            objectNameSingular: 'messageParticipant',
-            fieldNames: [
-              'id',
-              'message',
-              'role',
-              'handle',
-              'displayName',
-              'person',
-              'workspaceMember',
-            ],
-          }),
-        ]);
+      const messageParticipantRepository =
+        this.workspaceOrmManager.getRepository<MessageParticipantWorkspaceEntity>(
+          'messageParticipant',
+        );
 
-      if (
-        !readableMessageFields.canRead ||
-        !readableMessageFields.readableFieldNames.has('messageThread') ||
-        !readableParticipantFields.canRead ||
-        !readableParticipantFields.readableFieldNames.has('message') ||
-        !readableParticipantFields.readableFieldNames.has('handle')
-      ) {
+      const [canReadParticipants, canReadPeople, canReadWorkspaceMembers] =
+        await Promise.all(
+          ['messageParticipant', 'person', 'workspaceMember'].map(
+            (objectNameSingular) =>
+              this.workspaceOrmManager
+                .getRepository(objectNameSingular)
+                .canReadSomeRecords(),
+          ),
+        );
+
+      if (!canReadParticipants) {
         return {};
       }
 
-      const messages = await this.workspaceOrmManager
-        .getRepository<MessageWorkspaceEntity>('message')
-        .find({
-          where: { messageThreadId: In(messageThreadIds) },
-          select: readableMessageFields.select,
-        });
+      const threadParticipantsQueryBuilder = messageParticipantRepository
+        .createQueryBuilder()
+        .select('messageParticipant')
+        .addSelect('message.messageThreadId')
+        .addSelect('message.receivedAt')
+        .innerJoin('messageParticipant.message', 'message')
+        .where('message.messageThreadId = ANY(:messageThreadIds)', {
+          messageThreadIds,
+        })
+        .andWhere('messageParticipant.role = :role', {
+          role: MessageParticipantRole.FROM,
+        })
+        .orderBy('message.messageThreadId')
+        .distinctOn(['message.messageThreadId', 'messageParticipant.handle']);
 
-      if (messages.length === 0) {
-        return {};
+      if (canReadPeople) {
+        threadParticipantsQueryBuilder.leftJoinAndSelect(
+          'messageParticipant.person',
+          'person',
+        );
       }
 
-      const messageById = new Map(
-        messages.map((message) => [message.id, message]),
+      if (canReadWorkspaceMembers) {
+        threadParticipantsQueryBuilder.leftJoinAndSelect(
+          'messageParticipant.workspaceMember',
+          'workspaceMember',
+        );
+      }
+
+      const threadParticipants =
+        await threadParticipantsQueryBuilder.getMany<MessageParticipantWorkspaceEntity>();
+
+      const orderedThreadParticipants = threadParticipants.sort(
+        (a, b) =>
+          (a.message.receivedAt ?? new Date()).getTime() -
+          (b.message.receivedAt ?? new Date()).getTime(),
       );
 
-      const participants = await this.workspaceOrmManager
-        .getRepository<MessageParticipantWorkspaceEntity>('messageParticipant')
-        .find({
-          where: {
-            messageId: In([...messageById.keys()]),
-            role: MessageParticipantRole.FROM,
-          },
-          select: readableParticipantFields.select,
-        });
+      const threadParticipantPromises = orderedThreadParticipants.map(
+        async (threadParticipant) => {
+          const personAvatarFileUrl =
+            await this.fileUrlService.signFirstFilesFieldFileUrl({
+              filesFieldValue: threadParticipant.person?.avatarFile,
+              workspaceId,
+            });
 
-      const { personById, workspaceMemberById } =
-        await this.timelineReadService.findPeopleAndWorkspaceMembers({
-          personIds: participants
-            .map((participant) => participant.personId)
-            .filter(isDefined),
-          workspaceMemberIds: participants
-            .map((participant) => participant.workspaceMemberId)
-            .filter(isDefined),
-        });
+          return {
+            ...threadParticipant,
+            person: {
+              id: threadParticipant.person?.id,
+              name: {
+                //oxlint-disable-next-line
+                //@ts-ignore
+                firstName: threadParticipant.person?.nameFirstName,
+                //oxlint-disable-next-line
+                //@ts-ignore
+                lastName: threadParticipant.person?.nameLastName,
+              },
+              avatarUrl:
+                personAvatarFileUrl || threadParticipant.person?.avatarUrl,
+            },
+            workspaceMember: {
+              id: threadParticipant.workspaceMember?.id,
+              name: {
+                //oxlint-disable-next-line
+                //@ts-ignore
+                firstName: threadParticipant.workspaceMember?.nameFirstName,
+                //oxlint-disable-next-line
+                //@ts-ignore
+                lastName: threadParticipant.workspaceMember?.nameLastName,
+              },
+              avatarUrl: threadParticipant.workspaceMember?.avatarUrl,
+            },
+          };
+        },
+      );
 
-      const getReceivedAtTime = (messageId: string) =>
-        messageById.get(messageId)?.receivedAt?.getTime() ?? Date.now();
+      const threadParticipantsWithCompositeFields = await Promise.all(
+        threadParticipantPromises,
+      );
 
-      const participantsByThreadId: Record<
-        string,
-        TimelineThreadParticipant[]
-      > = {};
-      const seenHandlesByThreadId = new Map<string, Set<string>>();
+      return threadParticipantsWithCompositeFields.reduce(
+        (threadParticipantsAcc, threadParticipant) => {
+          if (!threadParticipant.message.messageThreadId) {
+            return threadParticipantsAcc;
+          }
 
-      for (const participant of [...participants].sort(
-        (a, b) =>
-          getReceivedAtTime(a.messageId) - getReceivedAtTime(b.messageId),
-      )) {
-        const messageThreadId = messageById.get(
-          participant.messageId,
-        )?.messageThreadId;
+          if (
+            // @ts-expect-error legacy noImplicitAny
+            !threadParticipantsAcc[threadParticipant.message.messageThreadId]
+          ) {
+            // @ts-expect-error legacy noImplicitAny
+            threadParticipantsAcc[threadParticipant.message.messageThreadId] =
+              [];
+          }
 
-        if (!isDefined(messageThreadId)) {
-          continue;
-        }
+          // @ts-expect-error legacy noImplicitAny
+          threadParticipantsAcc[threadParticipant.message.messageThreadId].push(
+            threadParticipant,
+          );
 
-        const seenHandles =
-          seenHandlesByThreadId.get(messageThreadId) ?? new Set<string>();
-
-        if (seenHandles.has(participant.handle ?? '')) {
-          continue;
-        }
-
-        seenHandles.add(participant.handle ?? '');
-        seenHandlesByThreadId.set(messageThreadId, seenHandles);
-
-        const person = isDefined(participant.personId)
-          ? personById.get(participant.personId)
-          : undefined;
-        const workspaceMember = isDefined(participant.workspaceMemberId)
-          ? workspaceMemberById.get(participant.workspaceMemberId)
-          : undefined;
-        const personAvatarFileUrl =
-          await this.fileUrlService.signFirstFilesFieldFileUrl({
-            filesFieldValue: person?.avatarFile,
-            workspaceId,
-          });
-
-        (participantsByThreadId[messageThreadId] ??= []).push({
-          id: participant.id,
-          role: participant.role,
-          handle: participant.handle,
-          displayName: participant.displayName,
-          personId: participant.personId,
-          workspaceMemberId: participant.workspaceMemberId,
-          person: isDefined(person)
-            ? {
-                name: person.name,
-                avatarUrl: personAvatarFileUrl || person.avatarUrl,
-              }
-            : null,
-          workspaceMember: isDefined(workspaceMember)
-            ? {
-                name: workspaceMember.name,
-                avatarUrl: workspaceMember.avatarUrl,
-              }
-            : null,
-        });
-      }
-
-      return participantsByThreadId;
+          return threadParticipantsAcc;
+        },
+        {},
+      );
     }, getWorkspaceAuthContext());
   }
 

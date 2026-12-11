@@ -11,7 +11,6 @@ import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channe
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { ConnectedAccountModule } from 'src/modules/connected-account/connected-account.module';
 import { TargetModule } from 'src/engine/core-modules/target/target.module';
-import { TimelineReadModule } from 'src/engine/core-modules/timeline-read/timeline-read.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
@@ -21,7 +20,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     PermissionsModule,
     RelatedPersonIdsModule,
     TargetModule,
-    TimelineReadModule,
     WorkspaceCacheModule,
     TypeOrmModule.forFeature([MessageChannelEntity, ConnectedAccountEntity]),
   ],
