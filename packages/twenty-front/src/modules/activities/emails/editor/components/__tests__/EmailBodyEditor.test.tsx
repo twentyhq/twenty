@@ -9,6 +9,7 @@ import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
+import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
 
 const compileEmailDocumentHtmlOrThrow = jest.fn();
@@ -70,9 +71,11 @@ const RICH_BODY = JSON.stringify({
 const renderEditor = ({
   onChange = jest.fn(),
   onActiveEditorChange,
+  previewDevice,
 }: {
   onChange?: (body: string) => void;
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
+  previewDevice?: EmailPreviewDevice | null;
 } = {}) =>
   render(
     <I18nProvider i18n={i18n}>
@@ -83,6 +86,7 @@ const renderEditor = ({
             onChange={onChange}
             profile={DESIGNED_PROFILE}
             onActiveEditorChange={onActiveEditorChange}
+            previewDevice={previewDevice}
           />
         </ToastProvider>
       </Provider>
@@ -239,6 +243,12 @@ describe('EmailBodyEditor', () => {
     } finally {
       globalThis.ResizeObserver = originalResizeObserver;
     }
+  });
+
+  it('shows the preview its host asks for', () => {
+    renderEditor({ onActiveEditorChange: jest.fn(), previewDevice: 'mobile' });
+
+    expect(screen.getByLabelText('Email preview')).toHaveTextContent('mobile');
   });
 
   it('keeps the rich email when the switch is cancelled while compiling', async () => {

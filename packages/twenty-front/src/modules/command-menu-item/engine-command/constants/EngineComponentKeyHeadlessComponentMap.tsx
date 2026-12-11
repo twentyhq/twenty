@@ -11,8 +11,6 @@ import { DuplicateMessageCampaignSingleRecordCommand } from '@/command-menu-item
 import { SendMessageCampaignTestSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/message-campaign/components/SendMessageCampaignTestSingleRecordCommand';
 import { OpenEmailBlockSettingsSingleRecordCommand } from '@/command-menu-item/engine-command/record/components/OpenEmailBlockSettingsSingleRecordCommand';
 import { OpenEmailPageStyleSingleRecordCommand } from '@/command-menu-item/engine-command/record/components/OpenEmailPageStyleSingleRecordCommand';
-import { OpenEmailHtmlSingleRecordCommand } from '@/command-menu-item/engine-command/record/components/OpenEmailHtmlSingleRecordCommand';
-import { OpenEmailPreviewSingleRecordCommand } from '@/command-menu-item/engine-command/record/components/OpenEmailPreviewSingleRecordCommand';
 import { ComposeEmailCommand } from '@/command-menu-item/engine-command/global/components/ComposeEmailCommand';
 import { EditLayoutCommand } from '@/command-menu-item/engine-command/global/components/EditLayoutCommand';
 import { DeleteRecordsCommand } from '@/command-menu-item/engine-command/record/components/DeleteRecordsCommand';
@@ -322,8 +320,6 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
   [EngineComponentKey.EMAIL_PAGE_STYLE]: (
     <OpenEmailPageStyleSingleRecordCommand />
   ),
-  [EngineComponentKey.EMAIL_PREVIEW]: <OpenEmailPreviewSingleRecordCommand />,
-  [EngineComponentKey.EMAIL_HTML]: <OpenEmailHtmlSingleRecordCommand />,
 
   // Deprecated keys kept for backward compatibility until migration runs
   [EngineComponentKey.DELETE_SINGLE_RECORD]: <DeleteRecordsCommand />,

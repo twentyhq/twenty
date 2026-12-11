@@ -100,7 +100,8 @@ type EmailHtmlModeEditorProps = {
   onDeviceChange: (device: EmailPreviewDevice) => void;
   VariablePicker?: VariablePickerComponent;
   modeMenuSection?: ReactNode;
-  hasHostedControls?: boolean;
+  // Set by a host that offers the view itself, which then replaces the editor's own view menu.
+  hostedView?: EmailBodyView;
   enableFullScreen?: boolean;
   fullScreenBreadcrumbs?: BreadcrumbProps['links'];
   onInsertionTargetChange?: (
@@ -121,7 +122,7 @@ export const EmailHtmlModeEditor = ({
   onDeviceChange,
   VariablePicker,
   modeMenuSection,
-  hasHostedControls = false,
+  hostedView,
   enableFullScreen = false,
   fullScreenBreadcrumbs,
   onInsertionTargetChange,
@@ -138,8 +139,9 @@ export const EmailHtmlModeEditor = ({
   const [pendingInsertion, setPendingInsertion] = useState<string>();
   const [previewHtml] = useDebounce(html, 300);
 
+  const hasHostedControls = isDefined(hostedView);
   const inlineView: EmailBodyView =
-    !isWideLayout && view === 'split' ? 'edit' : view;
+    hostedView ?? (!isWideLayout && view === 'split' ? 'edit' : view);
   const isFullScreenEnabled = enableFullScreen && !readonly;
   const isInlineCodeShown =
     inlineView !== 'preview' && !readonly && !isFullScreen;
@@ -320,7 +322,7 @@ export const EmailHtmlModeEditor = ({
     />
   );
 
-  const inlineDevice = isWideLayout ? device : 'desktop';
+  const inlineDevice = isWideLayout || hasHostedControls ? device : 'desktop';
   const inlineCodeEditorHeight = Math.max(minHeight, 400);
 
   const renderInlineContent = () => {

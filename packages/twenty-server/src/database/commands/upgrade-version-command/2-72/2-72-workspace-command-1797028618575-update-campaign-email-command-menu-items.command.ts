@@ -5,7 +5,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { buildInsertCommandMenuItemLabelUpdates } from 'src/database/commands/upgrade-version-command/2-72/utils/build-insert-command-menu-item-label-updates.util';
+import { buildCampaignEmailCommandMenuItemUpdates } from 'src/database/commands/upgrade-version-command/2-72/utils/build-campaign-email-command-menu-item-updates.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -13,11 +13,11 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 
 @RegisteredWorkspaceCommand('2.72.0', 1797028618575)
 @Command({
-  name: 'upgrade:2-72:rename-add-block-command-menu-item-to-insert',
+  name: 'upgrade:2-72:update-campaign-email-command-menu-items',
   description:
-    'Rename the standard Add Block campaign command menu item to Insert in existing workspaces',
+    'Rename the campaign Add Block command menu item to Insert and pin Email Style in existing workspaces',
 })
-export class RenameAddBlockCommandMenuItemToInsertCommand extends ProvisionedWorkspaceCommandRunner {
+export class UpdateCampaignEmailCommandMenuItemsCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -35,7 +35,7 @@ export class RenameAddBlockCommandMenuItemToInsertCommand extends ProvisionedWor
         'flatCommandMenuItemMaps',
       ]);
 
-    const commandMenuItemsToUpdate = buildInsertCommandMenuItemLabelUpdates({
+    const commandMenuItemsToUpdate = buildCampaignEmailCommandMenuItemUpdates({
       commandMenuItems: Object.values(
         flatCommandMenuItemMaps.byUniversalIdentifier,
       ).filter(isDefined),
@@ -47,7 +47,7 @@ export class RenameAddBlockCommandMenuItemToInsertCommand extends ProvisionedWor
     }
 
     this.logger.log(
-      `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: renaming the Add Block command menu item to Insert`,
+      `${options.dryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: updating the campaign email command menu items`,
     );
 
     if (options.dryRun) {

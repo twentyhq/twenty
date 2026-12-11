@@ -87,8 +87,9 @@ type EmailBodyEditorProps = Pick<
   | 'enableFullScreen'
   | 'fullScreenBreadcrumbs'
 > & {
-  // A host that receives the active editor, like the campaign page, offers view and mode as its own commands.
+  // A host that receives the active editor, like the campaign page, offers view and mode itself.
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
+  previewDevice?: EmailPreviewDevice | null;
 };
 
 export const EmailBodyEditor = ({
@@ -105,6 +106,7 @@ export const EmailBodyEditor = ({
   onImageUpload,
   EditorComponent,
   onActiveEditorChange,
+  previewDevice,
 }: EmailBodyEditorProps) => {
   const { t } = useLingui();
   const instanceId = useId();
@@ -136,7 +138,15 @@ export const EmailBodyEditor = ({
   // The rich canvas is already what you see; a preview only adds room to compare or a phone width.
   const isRichViewControlShown =
     isWideLayout && !readonly && !areControlsHosted;
-  const shownRichView = isRichViewControlShown ? richView : 'edit';
+  const hostedView: EmailBodyView | undefined = areControlsHosted
+    ? isDefined(previewDevice)
+      ? 'preview'
+      : 'edit'
+    : undefined;
+  const shownRichView = isRichViewControlShown
+    ? richView
+    : (hostedView ?? 'edit');
+  const shownDevice = previewDevice ?? device;
 
   const handleRichEditorReady = useCallback(
     (editor: Editor | null) =>
@@ -280,7 +290,7 @@ export const EmailBodyEditor = ({
             <EmailDocumentPreview
               body={body}
               minHeight={editorMinHeight}
-              device={device}
+              device={shownDevice}
             />
           </StyledRichPreviewPane>
         )}
@@ -299,13 +309,13 @@ export const EmailBodyEditor = ({
             label={label}
             hasFieldChrome={hasFieldChrome}
             minHeight={editorMinHeight}
-            initialView={areControlsHosted ? 'edit' : htmlModeInitialView}
+            initialView={htmlModeInitialView}
             isWideLayout={isWideLayout}
-            device={device}
+            device={shownDevice}
             onDeviceChange={setDevice}
             VariablePicker={VariablePicker}
             modeMenuSection={modeMenuSection}
-            hasHostedControls={areControlsHosted}
+            hostedView={hostedView}
             enableFullScreen={enableFullScreen ?? profile.enableFullScreen}
             fullScreenBreadcrumbs={fullScreenBreadcrumbs}
             onInsertionTargetChange={handleHtmlInsertionTargetChange}

@@ -1,13 +1,14 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 
-import { buildInsertCommandMenuItemLabelUpdates } from 'src/database/commands/upgrade-version-command/2-72/utils/build-insert-command-menu-item-label-updates.util';
+import { buildCampaignEmailCommandMenuItemUpdates } from 'src/database/commands/upgrade-version-command/2-72/utils/build-campaign-email-command-menu-item-updates.util';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 
 const CREATED_AT = '2026-12-01T00:00:00.000Z';
 const NOW = '2026-12-09T00:00:00.000Z';
 const ADD_BLOCK_UNIVERSAL_IDENTIFIER = '5c8a2f41-97be-4f3d-9a46-2f18d17f30a2';
+const EMAIL_STYLE_UNIVERSAL_IDENTIFIER = 'c1c2d63f-7ec3-46aa-8a79-414cefb42705';
 
 const buildCommandMenuItem = (
   overrides: Partial<FlatCommandMenuItem>,
@@ -51,10 +52,10 @@ const buildCommandMenuItem = (
   ...overrides,
 });
 
-describe('buildInsertCommandMenuItemLabelUpdates', () => {
+describe('buildCampaignEmailCommandMenuItemUpdates', () => {
   it('should rename the standard Add Block label and short label to Insert', () => {
     expect(
-      buildInsertCommandMenuItemLabelUpdates({
+      buildCampaignEmailCommandMenuItemUpdates({
         commandMenuItems: [
           buildCommandMenuItem({
             universalIdentifier: ADD_BLOCK_UNIVERSAL_IDENTIFIER,
@@ -76,7 +77,7 @@ describe('buildInsertCommandMenuItemLabelUpdates', () => {
 
   it('should keep a label the workspace has already changed', () => {
     expect(
-      buildInsertCommandMenuItemLabelUpdates({
+      buildCampaignEmailCommandMenuItemUpdates({
         commandMenuItems: [
           buildCommandMenuItem({
             universalIdentifier: ADD_BLOCK_UNIVERSAL_IDENTIFIER,
@@ -96,14 +97,43 @@ describe('buildInsertCommandMenuItemLabelUpdates', () => {
     ]);
   });
 
+  it('should pin Email Style and shorten its short label', () => {
+    expect(
+      buildCampaignEmailCommandMenuItemUpdates({
+        commandMenuItems: [
+          buildCommandMenuItem({
+            universalIdentifier: EMAIL_STYLE_UNIVERSAL_IDENTIFIER,
+            label: 'Email Style',
+            shortLabel: 'Email Style',
+            isPinned: false,
+          }),
+        ],
+        now: NOW,
+      }),
+    ).toEqual([
+      buildCommandMenuItem({
+        universalIdentifier: EMAIL_STYLE_UNIVERSAL_IDENTIFIER,
+        label: 'Email Style',
+        shortLabel: 'Style',
+        isPinned: true,
+        updatedAt: NOW,
+      }),
+    ]);
+  });
+
   it('should leave other command menu items and already renamed ones untouched', () => {
     expect(
-      buildInsertCommandMenuItemLabelUpdates({
+      buildCampaignEmailCommandMenuItemUpdates({
         commandMenuItems: [
           buildCommandMenuItem({
             universalIdentifier: ADD_BLOCK_UNIVERSAL_IDENTIFIER,
             label: 'Insert',
             shortLabel: 'Insert',
+          }),
+          buildCommandMenuItem({
+            universalIdentifier: EMAIL_STYLE_UNIVERSAL_IDENTIFIER,
+            shortLabel: 'Style',
+            isPinned: true,
           }),
           buildCommandMenuItem({ label: 'Add Block', shortLabel: 'Add Block' }),
           buildCommandMenuItem({

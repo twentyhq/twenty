@@ -1,1 +1,0 @@
-export const EMAIL_PREVIEW_DESKTOP_WIDTH = 640;

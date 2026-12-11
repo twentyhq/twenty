@@ -21,13 +21,6 @@ import { EMAIL_PAGE_THEME_FIELDS } from '@/side-panel/pages/email-block-settings
 import { themeBoxValueToSides } from '@/side-panel/pages/email-block-settings/utils/themeBoxValueToSides';
 import { type EmailThemeField } from '@/side-panel/pages/email-block-settings/types/EmailThemeField';
 
-const StyledContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[3]};
-  padding: ${themeCssVariables.spacing[2]};
-`;
-
 const StyledFields = styled.div`
   display: flex;
   flex-direction: column;
@@ -106,7 +99,7 @@ export const EmailPageStyleSection = ({
   };
 
   return (
-    <StyledContainer>
+    <>
       <CommandMenuItemSectionGroup heading={t`Page`}>
         <SidePanelGroupFormContainer>
           <StyledFields>
@@ -121,6 +114,6 @@ export const EmailPageStyleSection = ({
           </StyledFields>
         </SidePanelGroupFormContainer>
       </CommandMenuItemSectionGroup>
-    </StyledContainer>
+    </>
   );
 };

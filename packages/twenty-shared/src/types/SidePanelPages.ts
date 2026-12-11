@@ -46,8 +46,6 @@ export enum SidePanelPages {
   WorkflowVersion = 'workflow-version',
   EmailBlockSettings = 'email-block-settings',
   EmailPageStyle = 'email-page-style',
-  EmailPreview = 'email-preview',
-  EmailHtml = 'email-html',
   EmailBlockStyle = 'email-block-style',
   SettingsMetadataTranslations = 'settings-metadata-translations',
   RoutedPage = 'routed-page',
