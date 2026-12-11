@@ -11,6 +11,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import {
+  createProgram,
+  flattenDiagnosticMessageText,
+  getPreEmitDiagnostics,
+} from 'typescript';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { replaceCoreClient } from '../generate-core-client';
@@ -44,6 +49,38 @@ const listFiles = async (directory: string) =>
 
 describe('replaceCoreClient content', () => {
   let packageRoot: string;
+
+  const readCoreBundles = async () => ({
+    esm: await readFile(join(packageRoot, 'dist', 'core.mjs'), 'utf-8'),
+    commonJs: await readFile(join(packageRoot, 'dist', 'core.cjs'), 'utf-8'),
+  });
+
+  const typeCheckAgainstGeneratedClient = async (statement: string) => {
+    const fixturePath = join(packageRoot, 'consumer.ts');
+
+    await writeFile(
+      fixturePath,
+      `import { createClient } from './dist/core/generated';
+
+const client = createClient();
+
+export const run = async () => {
+  ${statement}
+};
+`,
+    );
+
+    return getPreEmitDiagnostics(
+      createProgram([fixturePath], {
+        noEmit: true,
+        strict: true,
+        skipLibCheck: true,
+        types: [],
+      }),
+    ).map((diagnostic) =>
+      flattenDiagnosticMessageText(diagnostic.messageText, '\n'),
+    );
+  };
 
   beforeEach(async () => {
     packageRoot = await mkdtemp(join(tmpdir(), 'twenty-core-client-content-'));
@@ -93,7 +130,13 @@ describe('replaceCoreClient content', () => {
     });
 
     expect(result).toEqual({ person: { id: '1' } });
-    expect(JSON.parse(String(fetch.mock.calls[0][1]?.body)).query).toContain(
+    expect(fetch).toHaveBeenCalledTimes(1);
+
+    const [calledUrl, requestInit] = fetch.mock.calls[0];
+
+    expect(calledUrl).toBe('http://test.local');
+    expect(requestInit?.method).toBe('POST');
+    expect(JSON.parse(String(requestInit?.body)).query).toContain(
       'person(id:$v1){id,name}',
     );
     expect(coreModule.enumPersonStageEnum).toEqual({
@@ -103,11 +146,26 @@ describe('replaceCoreClient content', () => {
     expect(coreModule.isPerson({ __typename: 'Person' })).toBe(true);
   }, 60000);
 
-  it('leaves the sources that type-check, without bundles, for a types client', async () => {
+  it('writes the same bundles for a runtime client as for a full one', async () => {
+    await replaceCoreClient({ packageRoot, schema: SCHEMA });
+
+    const fullBundles = await readCoreBundles();
+
+    await replaceCoreClient({
+      packageRoot,
+      schema: SCHEMA,
+      content: 'runtime',
+    });
+
+    expect(await readCoreBundles()).toEqual(fullBundles);
+  }, 60000);
+
+  it('leaves sources without bundles for a types client', async () => {
     await replaceCoreClient({ packageRoot, schema: SCHEMA, content: 'types' });
 
-    const generatedDirectory = join(packageRoot, 'dist', 'core', 'generated');
-    const generatedFiles = await listFiles(generatedDirectory);
+    const generatedFiles = await listFiles(
+      join(packageRoot, 'dist', 'core', 'generated'),
+    );
 
     expect(generatedFiles).toEqual(
       expect.arrayContaining(['index.ts', 'schema.ts', 'types.ts']),
@@ -115,12 +173,33 @@ describe('replaceCoreClient content', () => {
     expect(
       generatedFiles.filter((file) => /\.(mjs|cjs|graphql|json)$/.test(file)),
     ).toEqual([]);
+    expect(await readCoreBundles()).toEqual({
+      esm: STUB_CORE_MODULE,
+      commonJs: STUB_CORE_MODULE,
+    });
+  }, 60000);
+
+  it('type-checks requests and responses against a types client', async () => {
+    await replaceCoreClient({ packageRoot, schema: SCHEMA, content: 'types' });
+
     expect(
-      await readFile(join(generatedDirectory, 'schema.ts'), 'utf-8'),
-    ).toContain('export interface Person {');
-    expect(await readFile(join(packageRoot, 'dist', 'core.mjs'), 'utf-8')).toBe(
-      STUB_CORE_MODULE,
-    );
+      await typeCheckAgainstGeneratedClient(
+        `const { person } = await client.query({ person: { __args: { id: '1' }, name: true } });
+  const name: string | null | undefined = person?.name;
+  return name;`,
+      ),
+    ).toEqual([]);
+    expect(
+      await typeCheckAgainstGeneratedClient(
+        `return client.query({ person: { __args: { id: 1 }, name: true } });`,
+      ),
+    ).toEqual([expect.stringContaining("Type 'number' is not assignable")]);
+    expect(
+      await typeCheckAgainstGeneratedClient(
+        `const { person } = await client.query({ person: { __args: { id: '1' }, name: true } });
+  return person?.stage;`,
+      ),
+    ).toEqual([expect.stringContaining("'stage' does not exist")]);
   }, 60000);
 
   it('keeps the lookup table out of a types client', async () => {

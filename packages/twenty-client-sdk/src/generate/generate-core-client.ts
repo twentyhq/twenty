@@ -18,8 +18,8 @@ const COMMON_SCALAR_TYPES = {
 
 export const GENERATED_CORE_DIR = 'core/generated';
 
-// Generates the core API client from a GraphQL schema string.
-// Produces both TypeScript source and compiled ESM/CJS bundles.
+// Generates the core API client from a GraphQL schema string: TypeScript
+// sources, plus compiled ESM/CJS bundles unless only types are asked for.
 export const generateCoreClientFromSchema = async ({
   schema,
   outputPath,
@@ -66,10 +66,10 @@ export const generateCoreClientFromSchema = async ({
   }
 };
 
-// Generates the core client and replaces the pre-built stub inside
-// an installed twenty-client-sdk package (dist/core.mjs and dist/core.cjs).
-// Generated source files are kept in dist/generated-core/ for consumers
-// that need the raw .ts files (e.g. the app:dev upload step).
+// Generates the core client inside an installed twenty-client-sdk package.
+// 'full' replaces the stub bundles (dist/core.mjs, dist/core.cjs) and keeps
+// the sources in dist/core/generated, 'runtime' only replaces the bundles,
+// 'types' only writes the sources.
 export const replaceCoreClient = async ({
   packageRoot,
   schema,

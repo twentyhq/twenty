@@ -18,6 +18,5 @@ export interface Config {
   scalarTypes?: { [k: string]: string };
   // sort the schema lexicographically before rendering
   sortProperties?: boolean;
-  // which files to write; everything when omitted
   content?: CoreClientContent;
 }
