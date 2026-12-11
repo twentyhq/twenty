@@ -29,10 +29,8 @@ import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-pro
 import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
 import { ToolOutputSpillService } from 'src/engine/core-modules/tool/services/tool-output-spill.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import {
-  resolveToolCallAlias,
-  resolveToolNameAlias,
-} from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
+import { resolveToolCallAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-call-alias.util';
+import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 
 @Injectable()
 export class ToolRegistryService {
