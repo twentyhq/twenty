@@ -2,7 +2,13 @@ import { CombinedGraphQLErrors } from '@apollo/client/errors';
 
 import { isCreditOneTimeTopUpRefusalError } from '@/settings/billing/utils/isCreditOneTimeTopUpRefusalError';
 
-const createBillingError = (code: string, subCode: string) =>
+const createBillingError = ({
+  code,
+  subCode,
+}: {
+  code: string;
+  subCode: string;
+}) =>
   new CombinedGraphQLErrors({
     errors: [{ message: 'Refused', extensions: { code, subCode } }],
     data: null,
@@ -15,14 +21,17 @@ describe('isCreditOneTimeTopUpRefusalError', () => {
     ['FORBIDDEN', 'BILLING_UPGRADE_INVOICE_PAYMENT_FAILED'],
   ])('is true for %s %s, which charged nothing', (code, subCode) => {
     expect(
-      isCreditOneTimeTopUpRefusalError(createBillingError(code, subCode)),
+      isCreditOneTimeTopUpRefusalError(createBillingError({ code, subCode })),
     ).toBe(true);
   });
 
   it('is false for a Stripe error, whose charge outcome is unknown', () => {
     expect(
       isCreditOneTimeTopUpRefusalError(
-        createBillingError('INTERNAL_SERVER_ERROR', 'BILLING_STRIPE_ERROR'),
+        createBillingError({
+          code: 'INTERNAL_SERVER_ERROR',
+          subCode: 'BILLING_STRIPE_ERROR',
+        }),
       ),
     ).toBe(false);
   });

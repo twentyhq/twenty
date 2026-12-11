@@ -64,7 +64,7 @@ export const usePurchaseCreditOneTimeTopUp = ({
     return idempotencyKey;
   };
 
-  const fetchWorkspaceCreditsTotalGranted = async () => {
+  const fetchWorkspaceCreditsExtraGranted = async () => {
     const { data } = await client.query({
       query: GetResourceCreditUsageDocument,
       fetchPolicy: 'network-only',
@@ -72,7 +72,7 @@ export const usePurchaseCreditOneTimeTopUp = ({
 
     return data?.getResourceCreditUsage.find(
       ({ productKey }) => productKey === BillingProductKey.RESOURCE_CREDIT,
-    )?.workspaceCreditsTotalGranted;
+    )?.workspaceCreditsExtraGranted;
   };
 
   const refreshWorkspaceCredits = async () => {
@@ -115,19 +115,23 @@ export const usePurchaseCreditOneTimeTopUp = ({
       ),
     });
 
-  const purchaseCreditOneTimeTopUp = async (
-    creditAmount: number,
-  ): Promise<CreditOneTimeTopUpPaymentAction | undefined> => {
-    const idempotencyKey = getIdempotencyKey(creditAmount);
-
-    let creditOneTimeTopUp;
-
+  const submitCreditOneTimeTopUpPurchase = async ({
+    creditAmount,
+    idempotencyKey,
+  }: {
+    creditAmount: number;
+    idempotencyKey: string;
+  }) => {
     try {
       const { data } = await purchaseCreditOneTimeTopUpMutation({
         variables: { creditAmount, idempotencyKey },
       });
 
-      creditOneTimeTopUp = data?.purchaseCreditOneTimeTopUp;
+      if (!isDefined(data?.purchaseCreditOneTimeTopUp)) {
+        enqueueToast({ status: 'error', children: t`An error occurred.` });
+      }
+
+      return data?.purchaseCreditOneTimeTopUp;
     } catch (error) {
       if (isCreditOneTimeTopUpRefusalError(error)) {
         store.set(creditOneTimeTopUpIdempotencyKeyState.atom, null);
@@ -137,10 +141,17 @@ export const usePurchaseCreditOneTimeTopUp = ({
 
       return undefined;
     }
+  };
+
+  const purchaseCreditOneTimeTopUp = async (
+    creditAmount: number,
+  ): Promise<CreditOneTimeTopUpPaymentAction | undefined> => {
+    const creditOneTimeTopUp = await submitCreditOneTimeTopUpPurchase({
+      creditAmount,
+      idempotencyKey: getIdempotencyKey(creditAmount),
+    });
 
     if (!isDefined(creditOneTimeTopUp)) {
-      enqueueToast({ status: 'error', children: t`An error occurred.` });
-
       return undefined;
     }
 
@@ -169,13 +180,13 @@ export const usePurchaseCreditOneTimeTopUp = ({
           return undefined;
         }
 
-        const initialWorkspaceCreditsTotalGranted =
-          await fetchWorkspaceCreditsTotalGranted().catch(() => undefined);
+        const initialWorkspaceCreditsExtraGranted =
+          await fetchWorkspaceCreditsExtraGranted().catch(() => undefined);
 
         return {
           creditAmount,
           hostedInvoiceUrl: creditOneTimeTopUp.hostedInvoiceUrl,
-          initialWorkspaceCreditsTotalGranted,
+          initialWorkspaceCreditsExtraGranted,
         };
       }
     }
@@ -184,20 +195,21 @@ export const usePurchaseCreditOneTimeTopUp = ({
   const openCreditOneTimeTopUpPaymentPage = async ({
     creditAmount,
     hostedInvoiceUrl,
-    initialWorkspaceCreditsTotalGranted,
+    initialWorkspaceCreditsExtraGranted,
   }: CreditOneTimeTopUpPaymentAction) => {
     openUrlInNewTab(hostedInvoiceUrl);
     closeDialog(dialogId);
 
-    if (!isDefined(initialWorkspaceCreditsTotalGranted)) {
+    if (!isDefined(initialWorkspaceCreditsExtraGranted)) {
       enqueuePaymentNotConfirmedToast();
 
       return;
     }
 
     const isGranted = await waitForCreditOneTimeTopUpGrant({
-      fetchWorkspaceCreditsTotalGranted,
-      initialWorkspaceCreditsTotalGranted,
+      creditAmount,
+      fetchWorkspaceCreditsExtraGranted,
+      initialWorkspaceCreditsExtraGranted,
       waitBeforeAttempt: () =>
         sleep(CREDIT_ONE_TIME_TOP_UP_GRANT_POLLING_INTERVAL_MS),
       maxAttempts: CREDIT_ONE_TIME_TOP_UP_GRANT_POLLING_MAX_ATTEMPTS,

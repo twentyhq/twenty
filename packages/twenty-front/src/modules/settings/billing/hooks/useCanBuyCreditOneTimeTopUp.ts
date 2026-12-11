@@ -18,7 +18,7 @@ export const useCanBuyCreditOneTimeTopUp = () => {
   return (
     hasBillingPermission &&
     !isImpersonating &&
-    currentBillingSubscription?.isCreditOneTimeTopUpAllowed === true &&
+    (currentBillingSubscription?.isCreditOneTimeTopUpAllowed ?? false) &&
     billingHasPaymentMethod !== false
   );
 };

@@ -57,12 +57,17 @@ const meta: Meta<typeof CreditOneTimeTopUpModal> = {
 export default meta;
 type Story = StoryObj<typeof CreditOneTimeTopUpModal>;
 
-const findDialog = (canvasElement: HTMLElement, name: string) =>
-  within(canvasElement.ownerDocument.body).findByRole('dialog', { name });
+const findDialog = ({
+  canvasElement,
+  name,
+}: {
+  canvasElement: HTMLElement;
+  name: string;
+}) => within(canvasElement.ownerDocument.body).findByRole('dialog', { name });
 
 export const Purchase: Story = {
   play: async ({ canvasElement, args }) => {
-    const dialog = await findDialog(canvasElement, 'Buy credits');
+    const dialog = await findDialog({ canvasElement, name: 'Buy credits' });
     const canvas = within(dialog);
 
     await waitFor(() => expect(dialog).toBeVisible());
@@ -91,7 +96,7 @@ export const Purchase: Story = {
 export const Purchasing: Story = {
   args: { isPurchasing: true },
   play: async ({ canvasElement, args }) => {
-    const dialog = await findDialog(canvasElement, 'Buy credits');
+    const dialog = await findDialog({ canvasElement, name: 'Buy credits' });
     const canvas = within(dialog);
 
     await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeDisabled();
@@ -108,7 +113,10 @@ export const Purchasing: Story = {
 export const PaymentActionRequired: Story = {
   args: { isPaymentActionRequired: true },
   play: async ({ canvasElement, args }) => {
-    const dialog = await findDialog(canvasElement, 'Confirm your payment');
+    const dialog = await findDialog({
+      canvasElement,
+      name: 'Confirm your payment',
+    });
     const canvas = within(dialog);
 
     await userEvent.click(

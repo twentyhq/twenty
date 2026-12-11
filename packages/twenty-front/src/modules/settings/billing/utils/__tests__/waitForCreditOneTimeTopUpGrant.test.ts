@@ -1,5 +1,7 @@
 import { waitForCreditOneTimeTopUpGrant } from '@/settings/billing/utils/waitForCreditOneTimeTopUpGrant';
 
+jest.mock('~/utils/logError');
+
 type FetchStep = number | undefined | Error;
 
 const runWait = async ({
@@ -13,7 +15,8 @@ const runWait = async ({
   let waitCount = 0;
 
   const isGranted = await waitForCreditOneTimeTopUpGrant({
-    fetchWorkspaceCreditsTotalGranted: async () => {
+    creditAmount: 10,
+    fetchWorkspaceCreditsExtraGranted: async () => {
       const step = steps[Math.min(fetchCount, steps.length - 1)];
 
       fetchCount++;
@@ -24,7 +27,7 @@ const runWait = async ({
 
       return step;
     },
-    initialWorkspaceCreditsTotalGranted: 100,
+    initialWorkspaceCreditsExtraGranted: 100,
     waitBeforeAttempt: async () => {
       waitCount++;
     },
@@ -35,7 +38,7 @@ const runWait = async ({
 };
 
 describe('waitForCreditOneTimeTopUpGrant', () => {
-  it('should stop as soon as the granted total rises', async () => {
+  it('should stop as soon as the granted credits rise by the amount bought', async () => {
     const { isGranted, fetchCount, waitCount } = await runWait({
       steps: [100, 110],
     });
@@ -54,9 +57,9 @@ describe('waitForCreditOneTimeTopUpGrant', () => {
     expect(fetchCount).toBe(3);
   });
 
-  it('should give up after the last attempt when the total never rises', async () => {
+  it('should give up when the granted credits rise by less than the amount bought', async () => {
     const { isGranted, fetchCount, waitCount } = await runWait({
-      steps: [100],
+      steps: [105],
       maxAttempts: 4,
     });
 
