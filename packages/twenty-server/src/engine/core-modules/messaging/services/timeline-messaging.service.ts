@@ -7,7 +7,11 @@ import {
   MessageParticipantRole,
 } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
-import { escapeForIlike, isDefined } from 'twenty-shared/utils';
+import {
+  escapeForIlike,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { In, IsNull, type Repository } from 'typeorm';
 
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -437,7 +441,7 @@ export class TimelineMessagingService {
       hiddenMessageChannelIds,
     }: { workspaceId: string; hiddenMessageChannelIds: string[] },
   ): void {
-    if (hiddenMessageChannelIds.length === 0) {
+    if (!isNonEmptyArray(hiddenMessageChannelIds)) {
       return;
     }
 
@@ -555,7 +559,7 @@ export class TimelineMessagingService {
     workspaceId: string;
     hiddenMessageChannelIds: string[];
   }): Promise<Set<string>> {
-    if (hiddenMessageChannelIds.length === 0) {
+    if (!isNonEmptyArray(hiddenMessageChannelIds)) {
       return new Set();
     }
 
@@ -617,7 +621,7 @@ export class TimelineMessagingService {
         .orderBy('message.messageThreadId')
         .distinctOn(['message.messageThreadId', 'messageParticipant.handle']);
 
-      if (hiddenMessageChannelIds.length > 0) {
+      if (isNonEmptyArray(hiddenMessageChannelIds)) {
         threadParticipantsQueryBuilder.andWhere(
           buildVisibleMessageCondition({
             schemaName: getWorkspaceSchemaName(workspaceId),
