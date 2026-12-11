@@ -14,7 +14,6 @@ import { Button } from 'twenty-ui/primitives/input';
 import { THEME_COMMON, themeCssVariables } from 'twenty-ui/theme';
 
 import { CallParticipantList } from 'src/front-components/components/CallParticipantList';
-import { FrontComponentThemeProvider } from 'src/front-components/components/FrontComponentThemeProvider';
 import { StyledChipSkeleton } from 'src/front-components/components/StyledChipSkeleton';
 import { useCalendarEventTitle } from 'src/front-components/hooks/use-calendar-event-title';
 import { formatMeetingTimeRange } from 'src/front-components/utils/format-meeting-time-range.util';
@@ -162,42 +161,40 @@ export const CallRecordingMeetingCard = () => {
     toolCall?.status === 'approval-responded'
   ) {
     return (
-      <FrontComponentThemeProvider>
-        <ApprovalCard
-          title={t('Show meeting')}
-          contentVariant="plain"
-          actions={
-            <>
-              <Button
-                size="sm"
-                disabled={!canAnswer}
-                loading={pendingDecision === 'reject'}
-                onClick={() => void reject()}
-              >
-                {t('Skip')}
-              </Button>
-              <Button
-                size="sm"
-                variant="solid"
-                disabled={!canAnswer}
-                loading={pendingDecision === 'approve'}
-                onClick={() => void approve()}
-              >
-                {t('Show')}
-              </Button>
-            </>
-          }
-        >
-          {!isUndefined(meetingCardInput) && (
-            <StyledMeetingCard>
-              <CallRecordingMeetingDetails
-                meetingCardInput={meetingCardInput}
-                calendarEventTitleState={calendarEventTitleState}
-              />
-            </StyledMeetingCard>
-          )}
-        </ApprovalCard>
-      </FrontComponentThemeProvider>
+      <ApprovalCard
+        title={t('Show meeting')}
+        contentVariant="plain"
+        actions={
+          <>
+            <Button
+              size="sm"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'reject'}
+              onClick={() => void reject()}
+            >
+              {t('Skip')}
+            </Button>
+            <Button
+              size="sm"
+              variant="solid"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'approve'}
+              onClick={() => void approve()}
+            >
+              {t('Show')}
+            </Button>
+          </>
+        }
+      >
+        {!isUndefined(meetingCardInput) && (
+          <StyledMeetingCard>
+            <CallRecordingMeetingDetails
+              meetingCardInput={meetingCardInput}
+              calendarEventTitleState={calendarEventTitleState}
+            />
+          </StyledMeetingCard>
+        )}
+      </ApprovalCard>
     );
   }
 
@@ -212,20 +209,18 @@ export const CallRecordingMeetingCard = () => {
     });
 
   return (
-    <FrontComponentThemeProvider>
-      <StyledMeetingCard>
-        <CallRecordingMeetingDetails
-          meetingCardInput={meetingCardInput}
-          calendarEventTitleState={calendarEventTitleState}
-        />
-        {calendarEventTitleState.status !== 'unavailable' && (
-          <StyledMeetingFooter>
-            <Button size="sm" variant="outline" onClick={handleOpenMeeting}>
-              {t('Open meeting')}
-            </Button>
-          </StyledMeetingFooter>
-        )}
-      </StyledMeetingCard>
-    </FrontComponentThemeProvider>
+    <StyledMeetingCard>
+      <CallRecordingMeetingDetails
+        meetingCardInput={meetingCardInput}
+        calendarEventTitleState={calendarEventTitleState}
+      />
+      {calendarEventTitleState.status !== 'unavailable' && (
+        <StyledMeetingFooter>
+          <Button size="sm" variant="outline" onClick={handleOpenMeeting}>
+            {t('Open meeting')}
+          </Button>
+        </StyledMeetingFooter>
+      )}
+    </StyledMeetingCard>
   );
 };
