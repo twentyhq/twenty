@@ -12,6 +12,7 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCall: 'calls',
   updateCall: 'calls',
   createCallParticipants: 'callParticipants',
+  createCallTargets: 'callTargets',
   createPerson: 'people',
   updatePeople: 'people',
 };

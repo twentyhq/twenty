@@ -6,6 +6,7 @@ import {
 import {
   CALL_OBJECT_UNIVERSAL_IDENTIFIER,
   CALL_PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIER,
+  CALL_TARGET_OBJECT_UNIVERSAL_IDENTIFIER,
   DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
@@ -33,6 +34,11 @@ export default defineApplicationRole({
         canCreateAllRecords: true,
       },
       {
+        objectUniversalIdentifier: CALL_TARGET_OBJECT_UNIVERSAL_IDENTIFIER,
+        canReadAllRecords: true,
+        canCreateAllRecords: true,
+      },
+      {
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
         canReadAllRecords: true,
@@ -43,6 +49,11 @@ export default defineApplicationRole({
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workspaceMember
             .universalIdentifier,
+        canReadAllRecords: true,
+      },
+      {
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier,
         canReadAllRecords: true,
       },
     ],

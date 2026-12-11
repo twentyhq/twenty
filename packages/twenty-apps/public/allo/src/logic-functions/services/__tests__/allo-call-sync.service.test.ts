@@ -118,6 +118,7 @@ describe('AlloCallSyncService', () => {
     await expect(syncCall()).resolves.toEqual({
       outcome: 'CREATED',
       createdParticipantCount: 2,
+      createdTargetCount: 1,
     });
     expect(twenty.fake.list('calls')).toEqual([
       {
@@ -159,7 +160,11 @@ describe('AlloCallSyncService', () => {
 
     await expect(
       syncCall({ ...CALL, toName: 'Marie Martin' }),
-    ).resolves.toEqual({ outcome: 'UPDATED', createdParticipantCount: 0 });
+    ).resolves.toEqual({
+      outcome: 'UPDATED',
+      createdParticipantCount: 0,
+      createdTargetCount: 0,
+    });
     expect(twenty.fake.list('calls')).toEqual([
       expect.objectContaining({ title: 'Call with Marie Martin' }),
     ]);
@@ -175,6 +180,7 @@ describe('AlloCallSyncService', () => {
     await expect(syncCall()).resolves.toEqual({
       outcome: 'SKIPPED_DELETED',
       createdParticipantCount: 0,
+      createdTargetCount: 0,
     });
     expect(twenty.fake.list('calls')).toEqual([
       { id: CALL_ID, title: 'Kept', deletedAt: '2026-12-09' },
@@ -226,6 +232,7 @@ describe('AlloCallSyncService', () => {
     await expect(syncCall()).resolves.toEqual({
       outcome: 'CREATED',
       createdParticipantCount: 0,
+      createdTargetCount: 1,
     });
   });
 
@@ -664,6 +671,7 @@ describe('AlloCallSyncService', () => {
       await expect(syncCall()).resolves.toEqual({
         outcome: 'CREATED',
         createdParticipantCount: 2,
+        createdTargetCount: 0,
       });
       expect(getExternalPersonId()).toBeNull();
     });
@@ -682,6 +690,107 @@ describe('AlloCallSyncService', () => {
 
       expect(getExternalPersonId()).toBeNull();
       expect(twenty.fake.list('people')).toEqual([NAMESAKE]);
+    });
+  });
+
+  describe('call targets', () => {
+    const buildTarget = (
+      target: Partial<{
+        targetPersonId: string;
+        targetCompanyId: string;
+        targetOpportunityId: string;
+      }>,
+    ) => ({
+      id: computeAlloRecordId(
+        `call-target:${CALL_ID}:${target.targetPersonId ?? ''}:${target.targetCompanyId ?? ''}:${target.targetOpportunityId ?? ''}`,
+      ),
+      callId: CALL_ID,
+      targetPersonId: null,
+      targetCompanyId: null,
+      targetOpportunityId: null,
+      ...target,
+      isAutomaticallyAssigned: true,
+      isManuallyAssigned: false,
+    });
+
+    beforeEach(() => {
+      resetFakeTwenty({ people: [{ ...MARIE, companyId: 'company-acme' }] });
+      twenty.fake.seed({
+        collection: 'opportunities',
+        records: [
+          { id: 'opportunity-renewal', pointOfContactId: 'person-marie' },
+          { id: 'opportunity-other', pointOfContactId: 'person-paul' },
+        ],
+      });
+    });
+
+    it('should file the call on the person, their company and their opportunities', async () => {
+      await expect(syncCall()).resolves.toMatchObject({
+        createdTargetCount: 3,
+      });
+      expect(twenty.fake.list('callTargets')).toEqual([
+        buildTarget({ targetPersonId: 'person-marie' }),
+        buildTarget({ targetCompanyId: 'company-acme' }),
+        buildTarget({ targetOpportunityId: 'opportunity-renewal' }),
+      ]);
+    });
+
+    it('should file the call on the person alone when they have no company', async () => {
+      resetFakeTwenty();
+
+      await syncCall();
+
+      expect(twenty.fake.list('callTargets')).toEqual([
+        buildTarget({ targetPersonId: 'person-marie' }),
+      ]);
+    });
+
+    it('should not file the call anywhere when no person matches', async () => {
+      resetFakeTwenty({ people: [] });
+
+      await expect(syncCall(UNNAMED_CALL)).resolves.toMatchObject({
+        createdTargetCount: 0,
+      });
+      expect(twenty.fake.list('callTargets')).toEqual([]);
+    });
+
+    it('should not file the call on a person deleted while it was saved', async () => {
+      twenty.fake.runBeforeNextMutation({
+        mutationName: 'createCallParticipants',
+        run: () =>
+          twenty.fake.seed({
+            collection: 'people',
+            records: [{ ...MARIE, deletedAt: '2026-12-10T09:00:00.000Z' }],
+          }),
+      });
+
+      await syncCall();
+
+      expect(twenty.fake.list('callTargets')).toEqual([]);
+    });
+
+    it('should add no target twice when Allo delivers the call again', async () => {
+      await syncCall();
+
+      await expect(syncCall()).resolves.toMatchObject({
+        createdTargetCount: 0,
+      });
+      expect(twenty.fake.list('callTargets')).toHaveLength(3);
+    });
+
+    it('should not bring back a target the user deleted', async () => {
+      const deletedTarget = {
+        ...buildTarget({ targetCompanyId: 'company-acme' }),
+        deletedAt: '2026-12-10T09:00:00.000Z',
+      };
+
+      twenty.fake.seed({ collection: 'callTargets', records: [deletedTarget] });
+
+      await expect(syncCall()).resolves.toMatchObject({
+        createdTargetCount: 2,
+      });
+      expect(twenty.fake.list('callTargets')).toContainEqual(deletedTarget);
+      expect(twenty.fake.list('callTargets')).toHaveLength(3);
     });
   });
 });

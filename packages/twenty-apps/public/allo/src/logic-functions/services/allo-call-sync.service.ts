@@ -7,6 +7,7 @@ import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call
 import {
   type CallParticipantRecord,
   type CallSyncFields,
+  type CallTargetRecord,
 } from 'src/logic-functions/types/call-sync-fields.type';
 import { buildAlloCallParticipants } from 'src/logic-functions/utils/build-allo-call-participants.util';
 import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-call-sync-fields.util';
@@ -18,7 +19,16 @@ type CallUpsertOutcome = 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED';
 export type AlloCallSyncResult = {
   outcome: CallUpsertOutcome;
   createdParticipantCount: number;
+  createdTargetCount: number;
 };
+
+const CREATE_MUTATION_BY_CALL_CHILD_COLLECTION = {
+  callParticipants: 'createCallParticipants',
+  callTargets: 'createCallTargets',
+} as const;
+
+type CallChildCollection =
+  keyof typeof CREATE_MUTATION_BY_CALL_CHILD_COLLECTION;
 
 type CallFilter = {
   id: { eq: string };
@@ -55,7 +65,7 @@ export class AlloCallSyncService {
     });
 
     if (outcome === 'SKIPPED_DELETED') {
-      return { outcome, createdParticipantCount: 0 };
+      return { outcome, createdParticipantCount: 0, createdTargetCount: 0 };
     }
 
     const externalParty = getAlloCallExternalParty(call);
@@ -71,17 +81,91 @@ export class AlloCallSyncService {
       ),
     ]);
 
-    return {
-      outcome,
-      createdParticipantCount: await this.createMissingParticipantsOrThrow(
-        buildAlloCallParticipants({
-          call,
-          callId,
-          personId,
-          workspaceMemberId,
-        }),
+    const createdParticipantCount = await this.createMissingRecordsOrThrow({
+      collection: 'callParticipants',
+      records: buildAlloCallParticipants({
+        call,
+        callId,
+        personId,
+        workspaceMemberId,
+      }),
+    });
+    const createdTargetCount = isDefined(personId)
+      ? await this.createMissingRecordsOrThrow({
+          collection: 'callTargets',
+          records: await this.buildCallTargetsOrThrow({ callId, personId }),
+        })
+      : 0;
+
+    return { outcome, createdParticipantCount, createdTargetCount };
+  }
+
+  // Same targets core gives emails and meetings: the person, their company and their opportunities
+  private async buildCallTargetsOrThrow({
+    callId,
+    personId,
+  }: {
+    callId: string;
+    personId: string;
+  }): Promise<CallTargetRecord[]> {
+    const [{ people }, { opportunities }] = await Promise.all([
+      this.coreApiClient.query({
+        people: {
+          __args: { filter: { id: { eq: personId } }, first: 1 },
+          edges: { node: { id: true, companyId: true } },
+        },
+      }),
+      this.coreApiClient.query({
+        opportunities: {
+          __args: {
+            filter: { pointOfContactId: { eq: personId } },
+            first: 200,
+          },
+          edges: { node: { id: true } },
+        },
+      }),
+    ]);
+
+    if (!isDefined(people) || !isDefined(opportunities)) {
+      throw new Error('People or opportunities query returned no connection');
+    }
+
+    const person: { companyId?: string | null } | undefined =
+      people.edges[0]?.node;
+
+    if (!isDefined(person)) {
+      return [];
+    }
+
+    const buildTarget = (
+      target: Partial<
+        Pick<
+          CallTargetRecord,
+          'targetPersonId' | 'targetCompanyId' | 'targetOpportunityId'
+        >
+      >,
+    ): CallTargetRecord => ({
+      id: computeAlloRecordId(
+        `call-target:${callId}:${target.targetPersonId ?? ''}:${target.targetCompanyId ?? ''}:${target.targetOpportunityId ?? ''}`,
       ),
-    };
+      callId,
+      targetPersonId: null,
+      targetCompanyId: null,
+      targetOpportunityId: null,
+      ...target,
+      isAutomaticallyAssigned: true,
+      isManuallyAssigned: false,
+    });
+
+    return [
+      buildTarget({ targetPersonId: personId }),
+      ...(isNonEmptyString(person.companyId)
+        ? [buildTarget({ targetCompanyId: person.companyId })]
+        : []),
+      ...opportunities.edges.map((edge: { node: { id: string } }) =>
+        buildTarget({ targetOpportunityId: edge.node.id }),
+      ),
+    ];
   }
 
   private async upsertCallOrThrow({
@@ -160,72 +244,80 @@ export class AlloCallSyncService {
     });
   }
 
-  private async createMissingParticipantsOrThrow(
-    participants: CallParticipantRecord[],
-  ): Promise<number> {
-    const participantIds = participants.map((participant) => participant.id);
-    const existingIds =
-      await this.findExistingOrTrashedParticipantIdsOrThrow(participantIds);
-    const missingParticipants = participants.filter(
-      (participant) => !existingIds.has(participant.id),
+  private async createMissingRecordsOrThrow({
+    collection,
+    records,
+  }: {
+    collection: CallChildCollection;
+    records: CallParticipantRecord[] | CallTargetRecord[];
+  }): Promise<number> {
+    const recordIds = records.map((record) => record.id);
+    const existingIds = await this.findExistingOrTrashedRecordIdsOrThrow({
+      collection,
+      recordIds,
+    });
+    const missingRecords = records.filter(
+      (record) => !existingIds.has(record.id),
     );
 
-    if (!isNonEmptyArray(missingParticipants)) {
+    if (!isNonEmptyArray(missingRecords)) {
       return 0;
     }
 
     try {
       await this.coreApiClient.mutation({
-        createCallParticipants: {
-          __args: { data: missingParticipants },
+        [CREATE_MUTATION_BY_CALL_CHILD_COLLECTION[collection]]: {
+          __args: { data: missingRecords },
           id: true,
         },
       });
     } catch (error) {
-      const idsAfterFailure =
-        await this.findExistingOrTrashedParticipantIdsOrThrow(participantIds);
+      const idsAfterFailure = await this.findExistingOrTrashedRecordIdsOrThrow({
+        collection,
+        recordIds,
+      });
 
-      if (
-        !missingParticipants.every((participant) =>
-          idsAfterFailure.has(participant.id),
-        )
-      ) {
+      if (!missingRecords.every((record) => idsAfterFailure.has(record.id))) {
         throw error;
       }
 
       return 0;
     }
 
-    return missingParticipants.length;
+    return missingRecords.length;
   }
 
-  // Trashed participants count as existing, so a late delivery never brings them back
-  private async findExistingOrTrashedParticipantIdsOrThrow(
-    participantIds: string[],
-  ): Promise<Set<string>> {
+  // Trashed records count as existing, so a late delivery never brings them back
+  private async findExistingOrTrashedRecordIdsOrThrow({
+    collection,
+    recordIds,
+  }: {
+    collection: CallChildCollection;
+    recordIds: string[];
+  }): Promise<Set<string>> {
     const findIdsOrThrow = async (filter: {
       id: { in: string[] };
       deletedAt?: { is: 'NOT_NULL' };
     }): Promise<string[]> => {
-      const { callParticipants } = await this.coreApiClient.query({
-        callParticipants: {
-          __args: { filter, first: participantIds.length },
+      const { [collection]: connection } = await this.coreApiClient.query({
+        [collection]: {
+          __args: { filter, first: recordIds.length },
           edges: { node: { id: true } },
         },
       });
 
-      if (!isDefined(callParticipants)) {
-        throw new Error('Call participants query returned no connection');
+      if (!isDefined(connection)) {
+        throw new Error(`${collection} query returned no connection`);
       }
 
-      return callParticipants.edges.map(
+      return connection.edges.map(
         (edge: { node: { id: string } }) => edge.node.id,
       );
     };
     const [activeIds, trashedIds] = await Promise.all([
-      findIdsOrThrow({ id: { in: participantIds } }),
+      findIdsOrThrow({ id: { in: recordIds } }),
       findIdsOrThrow({
-        id: { in: participantIds },
+        id: { in: recordIds },
         deletedAt: { is: 'NOT_NULL' },
       }),
     ]);
