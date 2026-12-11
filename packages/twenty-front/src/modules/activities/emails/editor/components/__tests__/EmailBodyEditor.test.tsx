@@ -90,6 +90,41 @@ const deferCompiledHtml = () => {
   return (html: string) => act(async () => resolveHtml(html));
 };
 
+const WIDE_CONTENT_RECT: DOMRectReadOnly = {
+  x: 0,
+  y: 0,
+  top: 0,
+  left: 0,
+  width: 1000,
+  height: 600,
+  right: 1000,
+  bottom: 600,
+  toJSON: () => ({}),
+};
+
+class WideResizeObserver implements ResizeObserver {
+  constructor(private readonly callback: ResizeObserverCallback) {}
+
+  observe(target: Element) {
+    this.callback(
+      [
+        {
+          target,
+          contentRect: WIDE_CONTENT_RECT,
+          borderBoxSize: [],
+          contentBoxSize: [],
+          devicePixelContentBoxSize: [],
+        },
+      ],
+      this,
+    );
+  }
+
+  unobserve() {}
+
+  disconnect() {}
+}
+
 describe('EmailBodyEditor', () => {
   beforeAll(() => {
     window.PointerEvent ??= MouseEvent as typeof PointerEvent;
@@ -130,21 +165,7 @@ describe('EmailBodyEditor', () => {
     const user = userEvent.setup();
     const originalResizeObserver = globalThis.ResizeObserver;
 
-    globalThis.ResizeObserver = class {
-      constructor(private readonly callback: ResizeObserverCallback) {}
-      observe() {
-        this.callback(
-          [
-            {
-              contentRect: { width: 1000, height: 600 },
-            } as ResizeObserverEntry,
-          ],
-          this as unknown as ResizeObserver,
-        );
-      }
-      unobserve() {}
-      disconnect() {}
-    } as unknown as typeof ResizeObserver;
+    globalThis.ResizeObserver = WideResizeObserver;
 
     try {
       renderEditor(jest.fn());

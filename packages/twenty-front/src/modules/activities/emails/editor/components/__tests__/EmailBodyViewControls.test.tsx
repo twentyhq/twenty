@@ -7,7 +7,7 @@ import { EmailBodyViewControls } from '@/activities/emails/editor/components/Ema
 
 const renderControls = ({
   view = 'edit',
-  editsCode = true,
+  editView = 'code',
   isWideLayout = false,
   readonly = false,
 }: Partial<ComponentProps<typeof EmailBodyViewControls>>) =>
@@ -18,7 +18,7 @@ const renderControls = ({
         onViewChange={jest.fn()}
         device="desktop"
         onDeviceChange={jest.fn()}
-        editsCode={editsCode}
+        editView={editView}
         isWideLayout={isWideLayout}
         readonly={readonly}
       />
@@ -40,7 +40,7 @@ describe('EmailBodyViewControls', () => {
   });
 
   it('offers side by side and devices in a wide editor once a preview shows', () => {
-    renderControls({ view: 'split', isWideLayout: true, editsCode: false });
+    renderControls({ view: 'split', isWideLayout: true, editView: 'rich' });
 
     expect(screen.getByRole('radio', { name: 'Edit' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Side by side' })).toBeChecked();

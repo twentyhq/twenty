@@ -19,7 +19,6 @@ type EmailDocumentPreviewProps = {
   device: EmailPreviewDevice;
 };
 
-// Renders a rich email as it is sent: the server compiles it, as when switching to HTML.
 export const EmailDocumentPreview = ({
   body,
   minHeight,

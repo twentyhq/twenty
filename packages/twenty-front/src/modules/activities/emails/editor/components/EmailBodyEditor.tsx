@@ -251,7 +251,7 @@ export const EmailBodyEditor = ({
                   onViewChange={setRichView}
                   device={device}
                   onDeviceChange={setDevice}
-                  editsCode={false}
+                  editView="rich"
                   isWideLayout
                 />
                 {optionsMenu}

@@ -28,7 +28,7 @@ type EmailBodyViewControlsProps = {
   onViewChange: (view: EmailBodyView) => void;
   device: EmailPreviewDevice;
   onDeviceChange: (device: EmailPreviewDevice) => void;
-  editsCode: boolean;
+  editView: 'code' | 'rich';
   isWideLayout: boolean;
   readonly?: boolean;
 };
@@ -38,7 +38,7 @@ export const EmailBodyViewControls = ({
   onViewChange,
   device,
   onDeviceChange,
-  editsCode,
+  editView,
   isWideLayout,
   readonly = false,
 }: EmailBodyViewControlsProps) => {
@@ -56,7 +56,7 @@ export const EmailBodyViewControls = ({
           value={view}
           onValueChange={onViewChange}
           options={[
-            editsCode
+            editView === 'code'
               ? {
                   value: 'edit',
                   startIcon: <IconCode />,

@@ -138,7 +138,6 @@ export const EmailHtmlModeEditor = ({
   const [lastSelection, setLastSelection] = useState<IRange>();
   const [pendingInsertion, setPendingInsertion] = useState<string>();
 
-  // A narrow editor can't show both panes, so side by side falls back to the code.
   const inlineView: EmailBodyView =
     !isWideLayout && view === 'split' ? 'edit' : view;
   const isFullScreenEnabled = enableFullScreen && !readonly;
@@ -262,7 +261,7 @@ export const EmailHtmlModeEditor = ({
           onViewChange={setView}
           device={device}
           onDeviceChange={onDeviceChange}
-          editsCode
+          editView="code"
           isWideLayout
         />
         {actions}
@@ -318,24 +317,23 @@ export const EmailHtmlModeEditor = ({
     return renderCodeEditor(inlineCodeEditorHeight);
   };
 
+  const fullScreenPanes = (
+    <div data-globally-prevent-click-outside="true">
+      <StyledFullScreenPanes>
+        {view !== 'preview' && (
+          <StyledFullScreenPane>
+            {renderCodeEditor('100%')}
+          </StyledFullScreenPane>
+        )}
+        {view !== 'edit' && (
+          <StyledFullScreenPane>{renderPreview(device)}</StyledFullScreenPane>
+        )}
+      </StyledFullScreenPanes>
+    </div>
+  );
+
   const fullScreenOverlay = isFullScreenEnabled
-    ? renderFullScreenModal(
-        <div data-globally-prevent-click-outside="true">
-          <StyledFullScreenPanes>
-            {view !== 'preview' && (
-              <StyledFullScreenPane>
-                {renderCodeEditor('100%')}
-              </StyledFullScreenPane>
-            )}
-            {view !== 'edit' && (
-              <StyledFullScreenPane>
-                {renderPreview(device)}
-              </StyledFullScreenPane>
-            )}
-          </StyledFullScreenPanes>
-        </div>,
-        isFullScreen,
-      )
+    ? renderFullScreenModal(fullScreenPanes, isFullScreen)
     : null;
 
   const isToolbarShown = !readonly || isWideLayout;
@@ -352,7 +350,7 @@ export const EmailHtmlModeEditor = ({
                 onViewChange={setView}
                 device={device}
                 onDeviceChange={onDeviceChange}
-                editsCode
+                editView="code"
                 isWideLayout={isWideLayout}
                 readonly={readonly}
               />
