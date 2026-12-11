@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { Any, Repository } from 'typeorm';
+import { Any, Not, Repository } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -77,19 +77,28 @@ export class CalendarFetchEventsService {
                 'calendarChannelEventAssociation',
               );
 
+            // A deleted recurring event takes along its stored instances, except those listed again in this sync.
             const associationsToDelete =
               await calendarChannelEventAssociationRepository.find({
-                where: {
-                  eventExternalId: Any(calendarEventIdsToDelete),
-                  calendarChannelId: calendarChannel.id,
-                },
-                select: { calendarEventId: true },
+                where: [
+                  {
+                    eventExternalId: Any(calendarEventIdsToDelete),
+                    calendarChannelId: calendarChannel.id,
+                  },
+                  {
+                    recurringEventExternalId: Any(calendarEventIdsToDelete),
+                    eventExternalId: Not(Any(calendarEventIds)),
+                    calendarChannelId: calendarChannel.id,
+                  },
+                ],
+                select: { id: true, calendarEventId: true },
               });
 
-            await calendarChannelEventAssociationRepository.delete({
-              eventExternalId: Any(calendarEventIdsToDelete),
-              calendarChannelId: calendarChannel.id,
-            });
+            if (associationsToDelete.length > 0) {
+              await calendarChannelEventAssociationRepository.delete({
+                id: Any(associationsToDelete.map(({ id }) => id)),
+              });
+            }
 
             await this.calendarEventCleanerService.deleteOrphanedCalendarEvents(
               {
