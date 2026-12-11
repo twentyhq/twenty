@@ -14,6 +14,8 @@ import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-ca
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
 
+const RECORDS_PER_REQUEST = 200;
+
 type CallUpsertOutcome = 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED';
 
 export type AlloCallSyncResult = {
@@ -119,7 +121,7 @@ export class AlloCallSyncService {
         opportunities: {
           __args: {
             filter: { pointOfContactId: { eq: personId } },
-            first: 200,
+            first: RECORDS_PER_REQUEST,
           },
           edges: { node: { id: true } },
         },
@@ -245,6 +247,25 @@ export class AlloCallSyncService {
   }
 
   private async createMissingRecordsOrThrow({
+    collection,
+    records,
+  }: {
+    collection: CallChildCollection;
+    records: CallParticipantRecord[] | CallTargetRecord[];
+  }): Promise<number> {
+    let createdCount = 0;
+
+    for (let start = 0; start < records.length; start += RECORDS_PER_REQUEST) {
+      createdCount += await this.createMissingRecordBatchOrThrow({
+        collection,
+        records: records.slice(start, start + RECORDS_PER_REQUEST),
+      });
+    }
+
+    return createdCount;
+  }
+
+  private async createMissingRecordBatchOrThrow({
     collection,
     records,
   }: {

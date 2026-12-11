@@ -778,6 +778,24 @@ describe('AlloCallSyncService', () => {
       expect(twenty.fake.list('callTargets')).toHaveLength(3);
     });
 
+    it('should file the call on more targets than fit in one request', async () => {
+      twenty.fake.seed({
+        collection: 'opportunities',
+        records: Array.from({ length: 198 }, (_, index) => ({
+          id: `opportunity-${index}`,
+          pointOfContactId: 'person-marie',
+        })),
+      });
+
+      await expect(syncCall()).resolves.toMatchObject({
+        createdTargetCount: 201,
+      });
+      await expect(syncCall()).resolves.toMatchObject({
+        createdTargetCount: 0,
+      });
+      expect(twenty.fake.list('callTargets')).toHaveLength(201);
+    });
+
     it('should not bring back a target the user deleted', async () => {
       const deletedTarget = {
         ...buildTarget({ targetCompanyId: 'company-acme' }),
