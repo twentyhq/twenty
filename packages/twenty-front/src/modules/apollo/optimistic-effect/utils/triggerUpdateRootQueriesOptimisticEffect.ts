@@ -48,12 +48,19 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
         const rootQueryFilter = rootQueryVariables?.filter ?? {};
         const rootQueryOrderBy = rootQueryVariables?.orderBy;
 
-        const isMatchingRootQueryFilter = (record: RecordGqlNode) =>
+        const isMatchingRootQueryFilter = ({
+          record,
+          shouldMatchUnloadedRelations,
+        }: {
+          record: RecordGqlNode;
+          shouldMatchUnloadedRelations: boolean;
+        }) =>
           isRecordMatchingFilter({
             record,
             filter: rootQueryFilter,
             objectMetadataItem,
             objectMetadataItems,
+            shouldMatchUnloadedRelations,
           });
 
         // Counted from edges, not the filter: one change can reach a list several times (update, then cascaded detach),
@@ -72,7 +79,16 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
             );
           const updatedRecordFoundInRootQueryEdges =
             updatedRecordIndexInRootQueryEdges > -1;
-          const updatedRecordMatches = isMatchingRootQueryFilter(updatedRecord);
+          const updatedRecordMatches = isMatchingRootQueryFilter({
+            record: updatedRecord,
+            shouldMatchUnloadedRelations: false,
+          });
+          const updatedRecordCanMatch =
+            updatedRecordMatches ||
+            isMatchingRootQueryFilter({
+              record: updatedRecord,
+              shouldMatchUnloadedRelations: true,
+            });
 
           if (updatedRecordMatches && !updatedRecordFoundInRootQueryEdges) {
             const updatedRecordNodeReference = toReference(updatedRecord);
@@ -87,7 +103,7 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
             }
           }
 
-          if (!updatedRecordMatches && updatedRecordFoundInRootQueryEdges) {
+          if (!updatedRecordCanMatch && updatedRecordFoundInRootQueryEdges) {
             rootQueryNextEdges.splice(updatedRecordIndexInRootQueryEdges, 1);
             totalCountDelta -= 1;
           }

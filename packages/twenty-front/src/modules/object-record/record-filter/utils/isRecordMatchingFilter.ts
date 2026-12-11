@@ -139,6 +139,7 @@ const isRecordMatchingNestedRelationFilter = ({
   relationFieldMetadataItem,
   objectMetadataItems,
   isWithinNegatedFilter,
+  shouldMatchUnloadedRelations,
   parentRecord,
 }: {
   relationRecord: unknown;
@@ -146,15 +147,16 @@ const isRecordMatchingNestedRelationFilter = ({
   relationFieldMetadataItem: Pick<FieldMetadataItem, 'relation'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   isWithinNegatedFilter: boolean;
+  shouldMatchUnloadedRelations: boolean;
   parentRecord: Record<string, unknown>;
 }): boolean => {
-  // Null fails the nested predicate (backend NOT EXISTS); unloaded returns the negation parity to stay excluded.
+  // Null fails the nested predicate (backend NOT EXISTS); unloaded follows the negation parity to stay excluded, or matched when asked.
   if (relationRecord === null) {
     return false;
   }
 
   if (!isObject(relationRecord)) {
-    return isWithinNegatedFilter;
+    return shouldMatchUnloadedRelations !== isWithinNegatedFilter;
   }
 
   const relationTargetObjectMetadataItem = objectMetadataItems.find(
@@ -174,6 +176,7 @@ const isRecordMatchingNestedRelationFilter = ({
       objectMetadataItem: relationTargetObjectMetadataItem,
       objectMetadataItems,
       isWithinNegatedFilter,
+      shouldMatchUnloadedRelations,
       parentRecord,
     });
 
@@ -215,6 +218,7 @@ export const isRecordMatchingFilter = ({
   objectMetadataItem,
   objectMetadataItems,
   isWithinNegatedFilter = false,
+  shouldMatchUnloadedRelations = false,
   parentRecord,
 }: {
   record: any;
@@ -222,6 +226,7 @@ export const isRecordMatchingFilter = ({
   objectMetadataItem: EnrichedObjectMetadataItem;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   isWithinNegatedFilter?: boolean;
+  shouldMatchUnloadedRelations?: boolean;
   parentRecord?: Record<string, unknown>;
 }): boolean => {
   if (Object.keys(filter).length === 0 && record.deletedAt === null) {
@@ -236,6 +241,7 @@ export const isRecordMatchingFilter = ({
         objectMetadataItem,
         objectMetadataItems,
         isWithinNegatedFilter,
+        shouldMatchUnloadedRelations,
         parentRecord,
       }),
     );
@@ -260,6 +266,7 @@ export const isRecordMatchingFilter = ({
           objectMetadataItem,
           objectMetadataItems,
           isWithinNegatedFilter,
+          shouldMatchUnloadedRelations,
           parentRecord,
         }),
       )
@@ -279,6 +286,7 @@ export const isRecordMatchingFilter = ({
             objectMetadataItem,
             objectMetadataItems,
             isWithinNegatedFilter,
+            shouldMatchUnloadedRelations,
             parentRecord,
           }),
         )
@@ -293,6 +301,7 @@ export const isRecordMatchingFilter = ({
         objectMetadataItem,
         objectMetadataItems,
         isWithinNegatedFilter,
+        shouldMatchUnloadedRelations,
         parentRecord,
       });
     }
@@ -319,6 +328,7 @@ export const isRecordMatchingFilter = ({
         objectMetadataItem,
         objectMetadataItems,
         isWithinNegatedFilter: !isWithinNegatedFilter,
+        shouldMatchUnloadedRelations,
         parentRecord,
       })
     );
@@ -510,6 +520,7 @@ export const isRecordMatchingFilter = ({
             relationFieldMetadataItem: objectMetadataField,
             objectMetadataItems,
             isWithinNegatedFilter,
+            shouldMatchUnloadedRelations,
             parentRecord: record,
           });
         }
