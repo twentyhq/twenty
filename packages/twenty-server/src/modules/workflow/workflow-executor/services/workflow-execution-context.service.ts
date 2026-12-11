@@ -26,7 +26,6 @@ import {
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { type WorkflowRunInfo } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
-import { resolveAutomaticRunWorkspaceMemberId } from 'src/modules/workflow/workflow-executor/utils/resolve-automatic-run-workspace-member-id.util';
 import { resolveWorkflowRunApplicationOrThrow } from 'src/modules/workflow/workflow-executor/utils/resolve-workflow-run-application-or-throw.util';
 import { WorkflowRunWorkspaceService as WorkflowRunService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 
@@ -147,11 +146,7 @@ export class WorkflowExecutionContextService {
 
     const actingWorkspaceMemberId = isStartedByWorkspaceMember
       ? workflowRun.createdBy.workspaceMemberId
-      : await this.findAutomaticRunWorkspaceMemberId({
-          workflowRun,
-          workflow,
-          workspace,
-        });
+      : await this.findCreatorWorkspaceMemberId({ workflow, workspace });
 
     const authContext = isDefined(actingWorkspaceMemberId)
       ? await this.buildMemberAuthContext({
@@ -258,16 +253,17 @@ export class WorkflowExecutionContextService {
       : undefined;
   }
 
-  private async findAutomaticRunWorkspaceMemberId({
-    workflowRun,
+  private async findCreatorWorkspaceMemberId({
     workflow,
     workspace,
   }: {
-    workflowRun: Pick<WorkflowRunWorkspaceEntity, 'state'>;
     workflow: Pick<FlatWorkflow, 'applicationId' | 'createdByUserWorkspaceId'>;
     workspace: Pick<FlatWorkspace, 'id' | 'workspaceCustomApplicationId'>;
   }): Promise<string | null> {
-    if (workflow.applicationId !== workspace.workspaceCustomApplicationId) {
+    if (
+      workflow.applicationId !== workspace.workspaceCustomApplicationId ||
+      !isDefined(workflow.createdByUserWorkspaceId)
+    ) {
       return null;
     }
 
@@ -276,12 +272,11 @@ export class WorkflowExecutionContextService {
         'flatWorkspaceMemberMaps',
       ]);
 
-    return resolveAutomaticRunWorkspaceMemberId({
-      triggerType: workflowRun.state?.flow?.trigger?.type,
-      triggerPayload: workflowRun.state?.stepInfos?.trigger?.result,
-      createdByUserWorkspaceId: workflow.createdByUserWorkspaceId,
-      flatWorkspaceMemberMaps,
-    });
+    return (
+      flatWorkspaceMemberMaps.idByUserWorkspaceId[
+        workflow.createdByUserWorkspaceId
+      ] ?? null
+    );
   }
 
   private async buildMemberAuthContext({
