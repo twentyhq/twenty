@@ -1,22 +1,28 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { useRef, useState } from 'react';
+import { type ReactNode, useRef, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import {
   ScrollProgressEffect,
   useBreakpointStepSync,
   useMediaQuery,
 } from '@/platform/motion';
-import { BREAKPOINT_PX, mediaUp, spacing } from '@/tokens';
+import { BREAKPOINT_PX, mediaUp, MENU_HEIGHT_PX, spacing } from '@/tokens';
 import { SectionShell } from '@/ui';
 
 import { HomeStepperLottie } from './components/HomeStepperLottie';
 import { HomeStepperSteps } from './components/HomeStepperSteps';
 import { HomeStepperVisualFrame } from './components/HomeStepperVisualFrame';
-import { STEPPER_STEPS } from './data/stepper.data';
+import { STEPPER_STEPS, type StepperStep } from './data/stepper.data';
 
 const ScrollStage = styled.div`
+  scroll-margin-top: ${MENU_HEIGHT_PX}px;
+
+  &:focus {
+    outline: none;
+  }
   display: grid;
   grid-template-columns: 1fr;
   min-width: 0;
@@ -62,7 +68,22 @@ const VisualMeasure = styled.div`
   }
 `;
 
-export function HomeStepper() {
+export type HomeStepperVisualState = {
+  activeStepIndex: number;
+  localProgress: number | undefined;
+};
+
+type HomeStepperProps = {
+  anchorId?: string;
+  renderVisual?: (state: HomeStepperVisualState) => ReactNode;
+  steps?: readonly StepperStep[];
+};
+
+export function HomeStepper({
+  anchorId,
+  renderVisual,
+  steps = STEPPER_STEPS,
+}: HomeStepperProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isMdUp = useMediaQuery(`(min-width: ${BREAKPOINT_PX.md}px)`);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -71,11 +92,11 @@ export function HomeStepper() {
     localProgress,
     mobileStepIndex,
     setMobileStepIndex,
-  } = useBreakpointStepSync(isMdUp, scrollProgress, STEPPER_STEPS.length);
+  } = useBreakpointStepSync(isMdUp, scrollProgress, steps.length);
 
   const visualScrollProgress = isMdUp
     ? scrollProgress
-    : (mobileStepIndex + 0.5) / STEPPER_STEPS.length;
+    : (mobileStepIndex + 0.5) / steps.length;
 
   return (
     <SectionShell scheme="muted">
@@ -84,18 +105,29 @@ export function HomeStepper() {
         onScrollProgress={setScrollProgress}
         scrollContainerRef={scrollContainerRef}
       />
-      <ScrollStage ref={scrollContainerRef}>
+      <ScrollStage
+        id={anchorId}
+        ref={scrollContainerRef}
+        tabIndex={isDefined(anchorId) ? -1 : undefined}
+      >
         <HomeStepperSteps
           activeStepIndex={activeStepIndex}
           layoutMode={isMdUp ? 'scroll' : 'swipe'}
           localProgress={localProgress}
           onMobileStepIndexChange={setMobileStepIndex}
-          steps={STEPPER_STEPS}
+          steps={steps}
         />
         <VisualColumn>
           <VisualMeasure>
             <HomeStepperVisualFrame>
-              <HomeStepperLottie scrollProgress={visualScrollProgress} />
+              {!isDefined(renderVisual) ? (
+                <HomeStepperLottie scrollProgress={visualScrollProgress} />
+              ) : (
+                renderVisual({
+                  activeStepIndex: isMdUp ? activeStepIndex : mobileStepIndex,
+                  localProgress: isMdUp ? localProgress : undefined,
+                })
+              )}
             </HomeStepperVisualFrame>
           </VisualMeasure>
         </VisualColumn>
