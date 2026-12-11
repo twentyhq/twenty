@@ -149,7 +149,6 @@ export class TimelineMessagingResolver {
     CustomPermissionGuard,
   )
   async getTimelineThreadsFromObjectRecord(
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args()
     {
@@ -161,7 +160,6 @@ export class TimelineMessagingResolver {
     }: GetTimelineThreadsFromObjectRecordArgs,
   ) {
     return this.getMessagesFromPersonIdsService.getMessagesFromObjectRecord({
-      userWorkspaceId,
       objectNameSingular,
       recordId,
       workspaceId: workspace.id,
@@ -197,13 +195,11 @@ export class TimelineMessagingResolver {
     CustomPermissionGuard,
   )
   async getMessageThreadChannel(
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args() { messageThreadId }: GetMessageThreadChannelArgs,
   ): Promise<TimelineThreadChannelDTO | null> {
     return this.timelineMessagingService.getMessageThreadChannel({
       messageThreadId,
-      userWorkspaceId,
       workspaceId: workspace.id,
     });
   }
@@ -236,12 +232,10 @@ export class TimelineMessagingResolver {
     CustomPermissionGuard,
   )
   async getTimelineThreadsFromPersonId(
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args() { personId, page, pageSize }: GetTimelineThreadsFromPersonIdArgs,
   ) {
     return this.getMessagesFromPersonIdsService.getMessagesFromObjectRecord({
-      userWorkspaceId,
       objectNameSingular: StandardObjectNameSingular.Person,
       recordId: personId,
       workspaceId: workspace.id,
@@ -258,12 +252,10 @@ export class TimelineMessagingResolver {
     CustomPermissionGuard,
   )
   async getTimelineThreadsFromCompanyId(
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args() { companyId, page, pageSize }: GetTimelineThreadsFromCompanyIdArgs,
   ) {
     return this.getMessagesFromPersonIdsService.getMessagesFromObjectRecord({
-      userWorkspaceId,
       objectNameSingular: StandardObjectNameSingular.Company,
       recordId: companyId,
       workspaceId: workspace.id,
@@ -280,13 +272,11 @@ export class TimelineMessagingResolver {
     CustomPermissionGuard,
   )
   async getTimelineThreadsFromOpportunityId(
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args()
     { opportunityId, page, pageSize }: GetTimelineThreadsFromOpportunityIdArgs,
   ) {
     return this.getMessagesFromPersonIdsService.getMessagesFromObjectRecord({
-      userWorkspaceId,
       objectNameSingular: StandardObjectNameSingular.Opportunity,
       recordId: opportunityId,
       workspaceId: workspace.id,
