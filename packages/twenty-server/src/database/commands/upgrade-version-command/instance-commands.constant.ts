@@ -392,7 +392,9 @@ import { AddPageLayoutIsFullWidthFastInstanceCommand } from 'src/database/comman
 import { AddConditionalRulesToCommandMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796904882949-add-conditional-rules-to-command-menu-item';
 import { AddSelectPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796921582783-add-select-page-layout-filter-type';
 import { AddPreCreatedWorkspaceActivationStatusSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796986891836-add-pre-created-workspace-activation-status';
-import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796991850153-add-none-channel-visibility';
+import { AddPageLayoutWidthFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796996058978-add-page-layout-width';
+import { BackfillPageLayoutWidthSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796996059978-backfill-page-layout-width';
+import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796999220208-add-none-channel-visibility';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -787,5 +789,7 @@ export const INSTANCE_COMMANDS = [
   AddConditionalRulesToCommandMenuItemFastInstanceCommand,
   AddSelectPageLayoutFilterTypeFastInstanceCommand,
   AddPreCreatedWorkspaceActivationStatusSlowInstanceCommand,
+  AddPageLayoutWidthFastInstanceCommand,
+  BackfillPageLayoutWidthSlowInstanceCommand,
   AddNoneChannelVisibilityFastInstanceCommand,
 ];

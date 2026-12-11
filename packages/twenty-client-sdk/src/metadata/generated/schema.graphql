@@ -1144,6 +1144,21 @@ type BillingApplicationConnectedAccountOwner {
   userWorkspaceId: UUID!
 }
 
+type BillingCreditOneTimeTopUp {
+  """
+  Stripe page where the customer completes a payment that needs their action
+  """
+  hostedInvoiceUrl: String
+  status: BillingCreditOneTimeTopUpStatus!
+}
+
+"""Where a one-time credit top-up stands"""
+enum BillingCreditOneTimeTopUpStatus {
+  PAID
+  PROCESSING
+  REQUIRES_ACTION
+}
+
 type BillingCustomer {
   hasPaymentMethod: Boolean
   id: UUID!
@@ -3940,6 +3955,7 @@ type Mutation {
   moveAgentChatThreadToChannel(channelId: UUID, threadId: UUID!): Boolean!
   openDirectMessage(workspaceMemberId: UUID!): UUID!
   prepareGettingStartedWorkflow(stepActionKey: GettingStartedStepActionKey!): GettingStartedWorkflow!
+  purchaseCreditOneTimeTopUp(creditAmount: Int!, idempotencyKey: UUID!): BillingCreditOneTimeTopUp!
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
@@ -4384,7 +4400,6 @@ type PageLayout {
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
-  isFullWidth: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4392,6 +4407,7 @@ type PageLayout {
   type: PageLayoutType!
   universalIdentifier: UUID!
   updatedAt: DateTime!
+  width: PageLayoutWidth!
 }
 
 type PageLayoutFilter {
@@ -4506,6 +4522,12 @@ type PageLayoutWidgetVerticalListPosition {
   heightBehavior: PageLayoutWidgetVerticalListHeightBehavior
   index: Int!
   layoutMode: PageLayoutTabLayoutMode!
+}
+
+enum PageLayoutWidth {
+  FULL
+  NARROW
+  WIDE
 }
 
 type PathCommandMenuItemPayload {

@@ -1,4 +1,6 @@
 import { useAuth } from '@/auth/hooks/useAuth';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import {
   StyledTwoFactorInstructions,
   StyledTwoFactorMainContent,
@@ -8,7 +10,6 @@ import {
   useTwoFactorAuthenticationForm,
 } from '@/auth/sign-in-up/hooks/useTwoFactorAuthenticationForm';
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -177,8 +178,10 @@ export const SignInUpTOTPVerification = () => {
   const navigate = useNavigateApp();
   const { getCaptchaToken } = useGetCaptchaToken();
   const loginToken = useAtomStateValue(loginTokenState);
-  const qrCode = useAtomStateValue(qrCodeState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
+  const twoFactorAuthenticationProvisioningUri = useAtomComponentStateValue(
+    twoFactorAuthenticationProvisioningUriComponentState,
+  );
   const { t } = useLingui();
 
   const { form } = useTwoFactorAuthenticationForm();
@@ -209,7 +212,7 @@ export const SignInUpTOTPVerification = () => {
 
   const handleBack = () => {
     setSignInUpStep(
-      isDefined(qrCode)
+      isDefined(twoFactorAuthenticationProvisioningUri)
         ? SignInUpStep.TwoFactorAuthenticationProvision
         : SignInUpStep.Init,
     );

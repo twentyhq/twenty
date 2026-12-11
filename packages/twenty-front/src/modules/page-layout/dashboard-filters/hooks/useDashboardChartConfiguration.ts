@@ -16,7 +16,10 @@ export const useDashboardChartConfiguration = <
   configuration,
 }: {
   widgetId: string;
-  fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive' | 'type'>[];
+  fieldMetadataItems: Pick<
+    FieldMetadataItem,
+    'id' | 'isActive' | 'type' | 'options'
+  >[];
   configuration: TChartConfiguration;
 }): TChartConfiguration => {
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();

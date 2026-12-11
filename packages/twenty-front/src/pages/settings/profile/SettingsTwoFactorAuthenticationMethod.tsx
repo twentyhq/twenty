@@ -1,4 +1,7 @@
 import { Button } from 'twenty-ui/primitives/input';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
+import { SETTINGS_TWO_FACTOR_AUTHENTICATION_PROVISIONING_INSTANCE_ID } from '@/settings/two-factor-authentication/constants/SettingsTwoFactorAuthenticationProvisioningInstanceId';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { styled } from '@linaria/react';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -6,7 +9,6 @@ import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import QRCodeModule from 'react-qr-code';
 
-import { qrCodeState } from '@/auth/states/qrCode';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { DeleteTwoFactorAuthentication } from '@/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod';
@@ -26,7 +28,6 @@ import {
 } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { Loader } from 'twenty-ui/primitives/feedback';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { resolveCjsModuleDefaultExport } from '~/utils/resolveCjsModuleDefaultExport';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
@@ -80,7 +81,10 @@ const StyledDivider = styled.div`
 export const SettingsTwoFactorAuthenticationMethod = () => {
   const { t } = useLingui();
   const { copyToClipboard } = useCopyToClipboard();
-  const qrCode = useAtomStateValue(qrCodeState);
+  const twoFactorAuthenticationProvisioningUri = useAtomComponentStateValue(
+    twoFactorAuthenticationProvisioningUriComponentState,
+    SETTINGS_TWO_FACTOR_AUTHENTICATION_PROVISIONING_INSTANCE_ID,
+  );
 
   const { currentUserWorkspaceTwoFactorAuthenticationMethods } =
     useCurrentUserWorkspaceTwoFactorAuthentication();
@@ -103,11 +107,13 @@ export const SettingsTwoFactorAuthenticationMethod = () => {
   const shouldShowActionButtons = !isSetupCompleted;
 
   const handleCopySetupKey = async () => {
-    if (!isNonEmptyString(qrCode)) {
+    if (!isNonEmptyString(twoFactorAuthenticationProvisioningUri)) {
       return;
     }
 
-    const secret = extractSecretFromOtpUri(qrCode);
+    const secret = extractSecretFromOtpUri(
+      twoFactorAuthenticationProvisioningUri,
+    );
     if (isDefined(secret)) {
       await copyToClipboard(secret, t`Setup key copied to clipboard`);
     }
@@ -158,19 +164,23 @@ export const SettingsTwoFactorAuthenticationMethod = () => {
             </>
           ) : (
             <Section.Root>
-              <TwoFactorAuthenticationSetupForSettingsEffect />
+              {!isDefined(twoFactorAuthenticationProvisioningUri) && (
+                <TwoFactorAuthenticationSetupForSettingsEffect />
+              )}
               <Section.Header
                 title={t`Authenticator app`}
                 description={t`Authenticator apps and browser extensions like 1Password, Authy, Microsoft Authenticator, etc. generate one-time passwords that are used as a second factor to verify your identity when prompted during sign-in.`}
               />
               <StyledQRCodeContainer>
-                {!qrCode ? (
+                {!twoFactorAuthenticationProvisioningUri ? (
                   <Loader />
                 ) : (
                   <>
                     <StyledQRCodeWrapper>
                       <StyledQRCodeSizer>
-                        <QRCode value={qrCode} />
+                        <QRCode
+                          value={twoFactorAuthenticationProvisioningUri}
+                        />
                       </StyledQRCodeSizer>
                     </StyledQRCodeWrapper>
                     <StyledCopySetupKeyText>
