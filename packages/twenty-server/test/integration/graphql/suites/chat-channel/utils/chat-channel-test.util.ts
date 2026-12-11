@@ -110,6 +110,23 @@ export const runThreadMutation = (
     token,
   );
 
+const UPDATE_CHANNEL_INBOX_STATE = parse(
+  `mutation UpdateChannelInboxState($threadIds: [UUID!]!, $action: AgentChatInboxAction!, $snoozedUntil: DateTime) { updateAgentChatThreadChannelInboxState(threadIds: $threadIds, action: $action, snoozedUntil: $snoozedUntil) }`,
+);
+
+export const runChannelInboxAction = (
+  action: AgentChatInboxAction,
+  threadIds: string[],
+  token: string = APPLE_JANE_ADMIN_ACCESS_TOKEN,
+) =>
+  makeMetadataApiRequest(
+    {
+      query: UPDATE_CHANNEL_INBOX_STATE,
+      variables: { threadIds, action },
+    },
+    token,
+  );
+
 export const runInboxAction = (
   action: AgentChatInboxAction,
   threadId: string,

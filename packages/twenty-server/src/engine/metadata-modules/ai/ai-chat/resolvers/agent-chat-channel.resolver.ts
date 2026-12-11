@@ -9,6 +9,7 @@ import {
 } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -31,7 +32,12 @@ import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/
 import { AgentChatChannelThreadsService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-threads.service';
 import { AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { buildAgentChatThreadTriageChange } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-triage-change.util';
 import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
+import {
+  AiException,
+  AiExceptionCode,
+} from 'src/engine/metadata-modules/ai/ai.exception';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { IS_CUSTOM_DEPRECATION_REASON } from 'src/engine/metadata-modules/utils/constants/is-custom-deprecation-reason.constant';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
@@ -243,6 +249,40 @@ export class AgentChatChannelResolver {
       change: { action: AgentChatInboxAction.MOVE_TO_INBOX },
       authContext: getAgentInboxCallerAuthContextOrThrow(),
     });
+
+    return true;
+  }
+
+  @Mutation(() => Boolean)
+  @UseGuards(AccessPolicyGuard(AGENT_CHAT_CHANNEL_ACCESS_POLICY))
+  async updateAgentChatThreadChannelInboxState(
+    @Args('threadIds', { type: () => [UUIDScalarType] }) threadIds: string[],
+    @Args('action', { type: () => AgentChatInboxAction })
+    action: AgentChatInboxAction,
+    @Args('snoozedUntil', { type: () => Date, nullable: true })
+    snoozedUntil: Date | null,
+  ): Promise<boolean> {
+    const change = buildAgentChatThreadTriageChange({
+      action,
+      snoozedUntil: snoozedUntil ?? null,
+    });
+
+    if (!isDefined(change)) {
+      throw new AiException(
+        'A channel only takes archiving, moving to the inbox, or snoozing until a time',
+        AiExceptionCode.INVALID_CHAT_CHANNEL_INBOX_ACTION,
+      );
+    }
+
+    const authContext = getAgentInboxCallerAuthContextOrThrow();
+
+    for (const threadId of new Set(threadIds)) {
+      await this.triageService.applyToChannelCopy({
+        threadId,
+        change,
+        authContext,
+      });
+    }
 
     return true;
   }

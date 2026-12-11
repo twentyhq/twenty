@@ -21,6 +21,7 @@ export enum AiExceptionCode {
   CHAT_THREAD_ASSIGNEE_CANNOT_REPLY = 'CHAT_THREAD_ASSIGNEE_CANNOT_REPLY',
   CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE = 'CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE',
   CHAT_THREAD_NOT_IN_CHANNEL = 'CHAT_THREAD_NOT_IN_CHANNEL',
+  INVALID_CHAT_CHANNEL_INBOX_ACTION = 'INVALID_CHAT_CHANNEL_INBOX_ACTION',
   CHAT_THREAD_CANNOT_LEAVE_CHANNEL = 'CHAT_THREAD_CANNOT_LEAVE_CHANNEL',
   CHAT_CHANNEL_NOT_FOUND = 'CHAT_CHANNEL_NOT_FOUND',
   CHAT_CHANNELS_UNAVAILABLE = 'CHAT_CHANNELS_UNAVAILABLE',
@@ -86,6 +87,8 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`Unassign yourself before unsubscribing from this chat.`;
     case AiExceptionCode.CHAT_THREAD_NOT_IN_CHANNEL:
       return msg`This chat is not in a channel.`;
+    case AiExceptionCode.INVALID_CHAT_CHANNEL_INBOX_ACTION:
+      return msg`Only Done, Move to inbox and Snooze with a time apply to a channel.`;
     case AiExceptionCode.CHAT_THREAD_CANNOT_LEAVE_CHANNEL:
       return msg`This chat has no owner, so it has to stay in a channel.`;
     case AiExceptionCode.CHAT_CHANNEL_NOT_FOUND:

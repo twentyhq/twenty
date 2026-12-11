@@ -25,6 +25,7 @@ import {
   ASSIGN,
   CHANNEL_THREAD_IDS,
   buildFutureSnoozedUntil,
+  runChannelInboxAction,
   runThreadMutation,
   runInboxAction,
   findChannelThreadIds,
@@ -700,6 +701,26 @@ describe('Chat channel access and triage through the authenticated API', () => {
     expect(
       (await findChannelThreadIds(channelId, { status: 'OPEN' })).threadIds,
     ).toEqual([threadId]);
+  });
+
+  it('files every selected chat for the channel in one request', async () => {
+    const channelId = await createChannel();
+    const threadIds = [
+      await createThreadInChannel(channelId),
+      await createThreadInChannel(channelId),
+    ];
+
+    assertGraphQLSuccessfulResponse(
+      await runChannelInboxAction('ARCHIVE', threadIds),
+    );
+
+    expect(
+      (await findChannelThreadIds(channelId, { status: 'DONE' })).threadIds,
+    ).toEqual(expect.arrayContaining(threadIds));
+
+    const readResponse = await runChannelInboxAction('READ', threadIds);
+
+    expect(readResponse.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
   });
 
   it('refuses channel triage on a chat outside any channel', async () => {
