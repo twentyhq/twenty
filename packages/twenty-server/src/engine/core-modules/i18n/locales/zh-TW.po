@@ -37,6 +37,11 @@ msgstr "「{0}」不是複合欄位 — 請移除子欄位的選取。"
 msgid "\"{0}\" is not a valid sub-field of \"{1}\"."
 msgstr "「{0}」不是「{1}」的有效子欄位。"
 
+#. js-lingui-id: e5zKcy
+#: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
+msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
+msgstr "無法更新工作區成員的「{blockedFieldName}」。"
+
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts
 msgid "\"{fieldName}\" received an invalid value."
@@ -95,6 +100,11 @@ msgstr "欄位 {0} 已停用 {action}"
 msgid "{action} is disabled on object {0}"
 msgstr "物件 {0} 上的 {action} 已停用"
 
+#. js-lingui-id: RFIIO5
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "{assignerName} assigned you"
+msgstr "{assignerName} 已指派給您"
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -115,6 +125,11 @@ msgstr "{fieldType} 欄位不能設置默認值。"
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-chart-configuration-field-references.util.ts
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
+
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} 已由 {ownerName} 連結。請要求對方從「設定」>「帳戶」重新連結。"
 
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
@@ -287,8 +302,7 @@ msgid "A database event trigger in this application is invalid."
 msgstr "此應用程式中的資料庫事件觸發條件無效。"
 
 #. js-lingui-id: ePuBKW
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A date filter cannot have a source field"
 msgstr "日期篩選器不能有來源欄位"
 
@@ -327,6 +341,11 @@ msgstr "篩選器繫結無法移至另一個篩選器或小工具"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "篩選器無法移至其他頁面版面配置"
+
+#. js-lingui-id: EEGOlW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's type cannot be changed"
+msgstr "篩選器的類型不得變更"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -655,6 +674,16 @@ msgstr "此標籤的角色已存在。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
 msgstr "機密變數不能有預設值。"
+
+#. js-lingui-id: WxWrf2
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter requires an active source field"
+msgstr "選取篩選器需要有效的來源欄位"
+
+#. js-lingui-id: fIzvau
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter source field must be a select or multi-select field"
+msgstr "選取篩選器的來源欄位必須是選取或多重選取欄位"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1066,6 +1095,11 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Add Block"
 msgstr "新增區塊"
 
+#. js-lingui-id: h82HzE
+#: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
+msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
+msgstr "以 CARD 模式新增關聯欄位，然後使用 update_page_layout_widget 將其切換為 TABLE。"
+
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -1373,11 +1407,6 @@ msgstr "指派給工作區成員的 AI 聊天討論串"
 msgctxt "fieldMetadata.description"
 msgid "AI chat threads owned by the workspace member"
 msgstr "由工作區成員擁有的 AI 聊天執行緒"
-
-#. js-lingui-id: 1ahMBt
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "AI component builder is disabled."
-msgstr "AI 元件建構工具已停用。"
 
 #. js-lingui-id: eObJ3x
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -2013,6 +2042,11 @@ msgstr "分配給我"
 msgctxt "view.name"
 msgid "Assigned to Me"
 msgstr "分配給我"
+
+#. js-lingui-id: 7RNUhk
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Assigned to you"
+msgstr "已指派給您"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -3551,6 +3585,23 @@ msgstr "選擇圖表或記錄表格。"
 msgid "Choose a date or date-time field."
 msgstr "選擇日期或日期時間欄位。"
 
+#. js-lingui-id: nVYJ32
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose a select or multi-select field"
+msgstr "選擇單選或多選欄位"
+
+#. js-lingui-id: 3aqje3
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a select or multi-select field."
+msgstr "選擇單選或多選欄位。"
+
+#. js-lingui-id: ExPuWC
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
+msgid "Choose a shared Fields widget view on the record page object."
+msgstr "在記錄頁面物件上選擇共用的欄位小工具檢視。"
+
 #. js-lingui-id: lCaBzt
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a valid part of the field."
@@ -3588,10 +3639,20 @@ msgstr "選擇此版面配置上的有效小工具。"
 msgid "Choose an existing timeline activity type to override"
 msgstr "選擇要覆寫的現有時間軸活動類型"
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "請選擇 {minimum} 至 {maximum} 點數。"
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "請選擇一位人員或一個角色進行分享。"
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "選擇其事件會啟動工作流程的帳戶"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3599,8 +3660,7 @@ msgid "Choose the app event that starts the workflow"
 msgstr "選擇啟動工作流程的應用程式事件"
 
 #. js-lingui-id: 3amuX+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the date field on each widget binding"
 msgstr "請在每個小工具繫結中選擇日期欄位"
 
@@ -3628,6 +3688,11 @@ msgstr "選擇要篩選的工作區成員關聯"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the relation used by this timeline activity type"
 msgstr "選擇此時間軸活動類型使用的關聯"
+
+#. js-lingui-id: JMiOwv
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the select field the filter's options come from"
+msgstr "選擇篩選器選項來源的單選欄位"
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -3746,6 +3811,11 @@ msgstr "找不到命令選單項目"
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Command menu item not found."
 msgstr "找不到命令選單項目。"
+
+#. js-lingui-id: gWH1l9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Command menu item rule cannot be read"
+msgstr "無法讀取命令選單項目規則"
 
 #. js-lingui-id: xO/lDZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -3896,12 +3966,12 @@ msgid "Conference Solution"
 msgstr "會議解決方案"
 
 #. js-lingui-id: yU57/s
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget"
 msgstr "欄位小工具需要設定"
 
 #. js-lingui-id: tj1Qu0
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget \"{widgetTitle}\""
 msgstr "欄位小工具「{widgetTitle}」需要設定"
 
@@ -4610,6 +4680,11 @@ msgstr "信用授予在生效後必須有到期時間。"
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "找不到信用授予。"
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "只能在使用已儲存付款方式扣款的有效 USD 訂閱方案中購買點數。"
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -6031,10 +6106,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "與工作區成員相關的事件"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "每週一，為未來 30 天內即將成交的每筆商機擬定後續追蹤電子郵件。"
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "每週一上午 9 點，為每筆將在未來 30 天內成交的交易草擬一封後續追蹤電子郵件。"
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -6565,6 +6640,11 @@ msgstr "用於全文搜索的字段"
 msgid "Field value is required"
 msgstr "需要欄位值"
 
+#. js-lingui-id: yy0EP5
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
+msgid "Field widgets require a record page for the selected object."
+msgstr "欄位小工具需要所選物件的記錄頁面。"
+
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
 msgid "FieldMetadataId is required to create a view field."
@@ -6624,6 +6704,12 @@ msgstr "欄位小工具沒有關聯的檢視"
 #: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 msgid "Fields widget not found"
 msgstr "找不到欄位小工具"
+
+#. js-lingui-id: Qwtik8
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+msgid "Fields widgets require a record page for the selected object."
+msgstr "欄位小工具需要所選物件的記錄頁面。"
 
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
@@ -6734,6 +6820,12 @@ msgctxt "fieldMetadata.description"
 msgid "Files attached to the message"
 msgstr "附加至訊息的檔案"
 
+#. js-lingui-id: QpuAxj
+#: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
+#: src/engine/core-modules/file/files-field/services/files-field.service.ts
+msgid "Files cannot be uploaded to this field."
+msgstr "無法將檔案上傳至此欄位。"
+
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
 msgid "Files field is not supported for unique fields"
@@ -6757,6 +6849,7 @@ msgid "Filter on \"{0}\" uses option(s) {invalidValuesText} that do not exist. A
 msgstr "在「{0}」上的篩選使用了不存在的選項 {invalidValuesText}。允許的值：{allowedValuesText}。"
 
 #. js-lingui-id: MkIaen
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr "此欄位類型不支援篩選運算元"
@@ -6871,11 +6964,6 @@ msgstr "前成員"
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
 msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
 msgstr "公式欄位 {fieldName} 在由以下項目建立索引時無法在讀取時計算：{indexNamesText}"
-
-#. js-lingui-id: Ngac6o
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "此工作區未啟用公式欄位"
 
 #. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -7153,6 +7241,12 @@ msgstr ""
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-pie-chart-configuration.util.ts
 msgid "Group by field is required for pie chart widget \"{widgetTitle}\""
 msgstr ""
+
+#. js-lingui-id: PhIuKA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+msgid "Group by field must belong to the view object"
+msgstr "分組依據欄位必須屬於檢視物件"
 
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7677,18 +7771,23 @@ msgstr "無效的分類請求。"
 msgid "Invalid command menu item input."
 msgstr "無效的命令選單項目輸入。"
 
+#. js-lingui-id: +HUkpT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Invalid command menu item rule: {untranslatedErrorMessage}"
+msgstr "無效的命令選單項目規則：{untranslatedErrorMessage}"
+
 #. js-lingui-id: 5OY08H
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Invalid component draft input."
 msgstr "無效的元件草稿輸入。"
 
 #. js-lingui-id: wJMQQx
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget"
 msgstr "欄位小工具的設定類型無效"
 
 #. js-lingui-id: luyinP
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget \"{widgetTitle}\". Expected FIELDS, got {actualString}"
 msgstr "欄位小工具「{widgetTitle}」的設定類型無效。預期為 FIELDS，實際為 {actualString}。"
 
@@ -8100,12 +8199,12 @@ msgid "Invalid navigation menu item input."
 msgstr "無效的導覽選單項目輸入。"
 
 #. js-lingui-id: pQNAUc
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget"
 msgstr "欄位小工具的 newFieldDefaultVisibility 無效"
 
 #. js-lingui-id: 1FhQYt
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget \"{widgetTitle}\". Expected a boolean"
 msgstr "欄位小工具「{widgetTitle}」的 newFieldDefaultVisibility 無效。預期為布林值"
 
@@ -8499,16 +8598,6 @@ msgstr "無效的驗證碼。"
 msgid "Invalid verification code. Please try again."
 msgstr "驗證碼無效。請再試一次。"
 
-#. js-lingui-id: UV7Pll
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget"
-msgstr "欄位小工具的 viewUniversalIdentifier 無效"
-
-#. js-lingui-id: Bj1WZ+
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expected a valid UUID"
-msgstr "欄位小工具「{widgetTitle}」的 viewUniversalIdentifier 無效。預期為有效的 UUID"
-
 #. js-lingui-id: PwvY87
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
@@ -8754,21 +8843,17 @@ msgstr "六月"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field metadata not found"
 msgstr "找不到看板主要群組依據欄位的元數據"
 
 #. js-lingui-id: Ce++y2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a select or a many-to-one relation field"
 msgstr "看板主要群組依據欄位必須是選擇欄位或多對一關聯欄位"
 
 #. js-lingui-id: 9SKooF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a SELECT or a many-to-one relation field"
 msgstr "看板主要群組依據欄位必須是 SELECT 欄位或多對一關聯欄位"
@@ -9890,6 +9975,12 @@ msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "訊息"
 
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "自成員上次閱讀討論串後傳送給該成員的訊息"
+
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
@@ -10232,6 +10323,11 @@ msgstr "需要採取動作"
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "需要輸入"
+
+#. js-lingui-id: 1OU+O9
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Needs your input"
+msgstr "需要您的意見"
 
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
@@ -11088,6 +11184,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "開啟記錄的方式"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "「{type}」頁面版面配置篩選器不支援運算元「{operand}」。支援的運算元：{supportedOperandList}。"
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11448,6 +11549,11 @@ msgstr "找不到頁面版面配置篩選器。"
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "建立後無法變更頁面版面配置篩選器的頁面版面配置"
 
+#. js-lingui-id: /fVFyn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter type cannot be changed after creation"
+msgstr "建立後無法變更頁面版面配置篩選器類型"
+
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
@@ -11726,7 +11832,7 @@ msgstr "非空百分比"
 #. js-lingui-id: 0Lbaux
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Permanently delete"
-msgstr ""
+msgstr "永久刪除"
 
 #. js-lingui-id: 2TPvIG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -12838,16 +12944,6 @@ msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "關係"
 
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "儀表板篩選器不支援相對日期"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "頁面版面配置篩選器不支援相對日期。"
-
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
 msgid "Remote objects are not production ready yet"
@@ -13038,7 +13134,7 @@ msgstr "回應狀態"
 #. js-lingui-id: yKu/3Y
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Restore"
-msgstr ""
+msgstr "還原"
 
 #. js-lingui-id: Zdd8u/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -16467,6 +16563,11 @@ msgstr "此日誌篩選條件無效。"
 msgid "This log table is not valid."
 msgstr "此日誌資料表無效。"
 
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "此信箱已由其他工作區成員連接。"
+
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17625,6 +17726,12 @@ msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "已取消連結相關工作"
 
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "未讀訊息數量"
+
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -17936,7 +18043,7 @@ msgstr "當使用者要求研究或充實公司或人員資訊、填補 CRM 不�
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
 msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
-msgstr ""
+msgstr "當使用者詢問誰可以查看或變更哪些內容時使用：角色、物件、欄位和列層級權限、權限旗標、記錄共用，或將角色指派給某人"
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
@@ -18461,6 +18568,7 @@ msgid "View not found after upsert"
 msgstr "執行 upsert 後找不到檢視"
 
 #. js-lingui-id: RAcTQ1
+#: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "View not found for widget"
 msgstr "找不到小工具的檢視"
@@ -18942,11 +19050,6 @@ msgctxt "fieldMetadata.description"
 msgid "Why the access was granted"
 msgstr "授予存取權的原因"
 
-#. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
-msgid "Widget configuration is required."
-msgstr "需要小工具設定。"
-
 #. js-lingui-id: OHlJ1X
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid height"
@@ -18957,6 +19060,11 @@ msgstr ""
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid width"
 msgstr ""
+
+#. js-lingui-id: E8H/HK
+#: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
+msgid "Widget group by field must be a select field"
+msgstr "小工具群組依據欄位必須是選擇欄位"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -19892,6 +20000,11 @@ msgstr "您無權創建工作區層次的視圖。"
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
 msgid "You don't have permission to modify this view."
 msgstr "您無權修改此視圖。"
+
+#. js-lingui-id: 8xBNwo
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "You have been mentioned"
+msgstr "有人提及您"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

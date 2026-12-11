@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 
+import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -69,6 +70,11 @@ export class AgentChatShareCommandVisibilityService {
                 {
                   ...shareCommandMenuItem,
                   conditionalAvailabilityExpression,
+                  ...fromCommandMenuItemExpressionsToConditionalRules({
+                    conditionalAvailabilityExpression,
+                    conditionalPinnedExpression:
+                      shareCommandMenuItem.conditionalPinnedExpression,
+                  }),
                   updatedAt: new Date().toISOString(),
                 },
               ],

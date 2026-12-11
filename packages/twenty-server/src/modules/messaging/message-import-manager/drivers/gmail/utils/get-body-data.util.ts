@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { type gmail_v1 as gmailV1 } from 'googleapis';
 
 type MessagePart = gmailV1.Schema$MessagePart;
@@ -32,7 +33,9 @@ export const getBodyData = (
       continue;
     }
 
-    const isAttachment = Boolean(part.body.attachmentId && part.filename);
+    const isAttachment =
+      isNonEmptyString(part.body.attachmentId) &&
+      isNonEmptyString(part.filename);
 
     if (isAttachment) {
       continue;

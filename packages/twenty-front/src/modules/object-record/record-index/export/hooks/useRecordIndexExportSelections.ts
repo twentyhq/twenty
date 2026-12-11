@@ -2,7 +2,6 @@ import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadat
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
-import { isLookupColumnsEnabledSelector } from '@/object-record/record-column-lookup/states/isLookupColumnsEnabledSelector';
 import { getScopedRelationAliases } from '@/object-record/record-column-scope/utils/getScopedRelationAliases';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/useFilterValueDependencies';
@@ -35,10 +34,6 @@ export const useRecordIndexExportSelections = ({
     recordIndexId,
   );
 
-  const isLookupColumnsEnabled = useAtomStateValue(
-    isLookupColumnsEnabledSelector,
-  );
-
   const flattenedFieldMetadataItems = useAtomStateValue(
     flattenedFieldMetadataItemsSelector,
   );
@@ -53,7 +48,6 @@ export const useRecordIndexExportSelections = ({
     recordFields: visibleRecordFields,
     objectMetadataItem,
     objectMetadataItems,
-    isLookupColumnsEnabled,
     scopedRelationAliases: getScopedRelationAliases({
       recordFields: visibleRecordFields,
       fieldMetadataItemByFieldMetadataItemId: Object.fromEntries(
@@ -65,7 +59,6 @@ export const useRecordIndexExportSelections = ({
       objectMetadataItems,
       fieldMetadataItems: flattenedFieldMetadataItems,
       filterValueDependencies,
-      isLookupColumnsEnabled,
     }),
     objectPermissionsByObjectMetadataId,
     viewType: recordIndexViewType,

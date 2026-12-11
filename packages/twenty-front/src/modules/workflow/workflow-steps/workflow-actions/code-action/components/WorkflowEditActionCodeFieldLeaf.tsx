@@ -10,9 +10,12 @@ import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerCom
 import { type FieldArrayValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { WorkflowCodeFieldsDynamicEnumOptionsEffect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowCodeFieldsDynamicEnumOptionsEffect';
+import { WorkflowFilesInput } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowFilesInput';
+import { WorkflowEditActionCodeFieldConnectionSelect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCodeFieldConnectionSelect';
 import { WorkflowEditActionCodeFieldEnumSelect } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCodeFieldEnumSelect';
 import { workflowCodeFieldsDynamicEnumOptionsFamilyState } from '@/workflow/workflow-steps/workflow-actions/code-action/states/workflowCodeFieldsDynamicEnumOptionsFamilyState';
 import { getWorkflowCodeFieldsEnumArraySelectOptions } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsEnumArraySelectOptions';
+import { getWorkflowFilesInputValue } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowFilesInputValue';
 import { getWorkflowCodeFieldsLeafKind } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/getWorkflowCodeFieldsLeafKind';
 import {
   isBoolean,
@@ -38,6 +41,7 @@ type WorkflowEditActionCodeFieldLeafProps = {
   onChange: (value: unknown) => void;
   VariablePicker?: VariablePickerComponent;
   stepInput?: FunctionInput;
+  applicationId?: string;
 };
 
 export const WorkflowEditActionCodeFieldLeaf = ({
@@ -48,6 +52,7 @@ export const WorkflowEditActionCodeFieldLeaf = ({
   onChange,
   VariablePicker,
   stepInput,
+  applicationId,
 }: WorkflowEditActionCodeFieldLeafProps) => {
   const { t } = useLingui();
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -122,6 +127,31 @@ export const WorkflowEditActionCodeFieldLeaf = ({
         />
       );
     }
+  }
+
+  if (leafKind === 'connection') {
+    return (
+      <WorkflowEditActionCodeFieldConnectionSelect
+        label={label}
+        inputValue={isString(inputValue) ? inputValue : undefined}
+        applicationId={applicationId}
+        readonly={readonly}
+        onChange={onChange}
+        VariablePicker={VariablePicker}
+      />
+    );
+  }
+
+  if (leafKind === 'files') {
+    return (
+      <WorkflowFilesInput
+        label={label}
+        files={getWorkflowFilesInputValue(inputValue)}
+        onChange={onChange}
+        readonly={readonly}
+        VariablePicker={VariablePicker}
+      />
+    );
   }
 
   if (leafKind === 'enum-array') {

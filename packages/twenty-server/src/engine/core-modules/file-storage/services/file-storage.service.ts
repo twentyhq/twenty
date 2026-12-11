@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import { createHash } from 'crypto';
@@ -10,6 +10,7 @@ import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
   type FindOptionsWhere,
+  IsNull,
   LessThan,
   Like,
   type QueryRunner,
@@ -60,6 +61,8 @@ export type ResourceIdentifier = {
 
 @Injectable()
 export class FileStorageService {
+  private readonly logger = new Logger(FileStorageService.name);
+
   constructor(
     private readonly fileStorageDriverFactory: FileStorageDriverFactory,
     @InjectWorkspaceScopedRepository(FileEntity)
@@ -884,6 +887,41 @@ export class FileStorageService {
       this.validateAndBuildFileStoragePathOrThrow(params);
 
     return driver.getFileMetadata({ filePath: onStorageFilePath });
+  }
+
+  // shortcut: runs outside the write lock, so an upload of the same path completing meanwhile can keep this one's checksum; take the lock if that shows up.
+  async saveContentSha256({
+    workspaceId,
+    fileId,
+    resourceIdentifier,
+  }: {
+    workspaceId: string;
+    fileId: string;
+    resourceIdentifier: ResourceIdentifier;
+  }): Promise<void> {
+    const driver = this.fileStorageDriverFactory.getCurrentDriver();
+    const { onStorageFilePath } =
+      this.validateAndBuildFileStoragePathOrThrow(resourceIdentifier);
+
+    try {
+      const contentSha256 = await driver.getContentSha256({
+        filePath: onStorageFilePath,
+      });
+
+      if (!isDefined(contentSha256)) {
+        return;
+      }
+
+      await this.fileRepository.update(
+        workspaceId,
+        { id: fileId, status: FILE_STATUS.UPLOADED, contentSha256: IsNull() },
+        { contentSha256 },
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Could not save the content checksum of ${resourceIdentifier.resourcePath}: ${error.message}`,
+      );
+    }
   }
 
   async getPresignedUploadUrl(

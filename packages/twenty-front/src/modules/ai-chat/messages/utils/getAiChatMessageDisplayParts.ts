@@ -15,11 +15,9 @@ import { getDisplayedToolName } from '@/ai/utils/tool-display/getDisplayedToolNa
 export const getAiChatMessageDisplayParts = ({
   messageParts,
   frontComponentIdByToolName,
-  isFrontComponentPreviewEnabled,
 }: {
   messageParts: ExtendedUIMessagePart[];
   frontComponentIdByToolName: Map<string, string>;
-  isFrontComponentPreviewEnabled: boolean;
 }): AiChatMessageDisplayParts => {
   const hasCodeExecutionData = messageParts.some(
     (part) => part.type === 'data-code-execution',
@@ -49,7 +47,6 @@ export const getAiChatMessageDisplayParts = ({
           frontComponentId: frontComponentIdByToolName.get(
             getDisplayedToolName(part),
           ),
-          isFrontComponentPreviewEnabled,
         }),
     });
   return {

@@ -1453,18 +1453,18 @@
         "description": "Element or render callback composed through Base UI useRender."
       },
       {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "required": false,
+        "defaultValue": "sm",
+        "description": "Circle size: sm (14px) or md (16px)."
+      },
+      {
         "name": "style",
         "type": "CSSProperties",
         "required": false,
         "defaultValue": null,
         "description": "Native styles merged with the swatch color defaults. Explicit styles win."
-      },
-      {
-        "name": "variant",
-        "type": "\"circle\" | \"default\"",
-        "required": false,
-        "defaultValue": null,
-        "description": "Generic swatch shape: `default` or `circle`. Omitting it uses the default shape."
       }
     ]
   },

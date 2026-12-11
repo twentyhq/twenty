@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 import { FieldMetadataModule } from 'src/engine/metadata-modules/field-metadata/field-metadata.module';
 import { CreateFieldMetadataTool } from 'src/engine/metadata-modules/field-metadata/tools/create-field-metadata.tool';
 import { CreateManyFieldMetadataTool } from 'src/engine/metadata-modules/field-metadata/tools/create-many-field-metadata.tool';
@@ -19,7 +20,8 @@ import { MetadataToolIdentifierService } from 'src/engine/metadata-modules/objec
 import { UpdateManyObjectMetadataTool } from 'src/engine/metadata-modules/object-metadata/tools/update-many-object-metadata.tool';
 import { UpdateObjectMetadataTool } from 'src/engine/metadata-modules/object-metadata/tools/update-object-metadata.tool';
 import { CreateValidationRuleTool } from 'src/engine/metadata-modules/validation-rule/tools/create-validation-rule.tool';
-import { GetValidationRulesTool } from 'src/engine/metadata-modules/validation-rule/tools/get-validation-rules.tool';
+import { DeleteValidationRuleTool } from 'src/engine/metadata-modules/validation-rule/tools/delete-validation-rule.tool';
+import { ListValidationRulesTool } from 'src/engine/metadata-modules/validation-rule/tools/list-validation-rules.tool';
 import { UpdateValidationRuleTool } from 'src/engine/metadata-modules/validation-rule/tools/update-validation-rule.tool';
 import { ValidateValidationRuleExpressionTool } from 'src/engine/metadata-modules/validation-rule/tools/validate-validation-rule-expression.tool';
 import { ValidationRuleModule } from 'src/engine/metadata-modules/validation-rule/validation-rule.module';
@@ -34,6 +36,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     WorkspaceCacheModule,
   ],
   providers: [
+    MetadataReferenceResolverService,
     MetadataToolIdentifierService,
     GetObjectMetadataTool,
     CreateObjectMetadataTool,
@@ -49,10 +52,11 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     UpdateManyFieldMetadataTool,
     CreateManyRelationFieldsTool,
     ValidateFormulaExpressionTool,
-    GetValidationRulesTool,
+    ListValidationRulesTool,
     ValidateValidationRuleExpressionTool,
     CreateValidationRuleTool,
     UpdateValidationRuleTool,
+    DeleteValidationRuleTool,
   ],
 })
 export class MetadataToolsModule {}

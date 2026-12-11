@@ -15,6 +15,9 @@ import { NAVIGATION_MENU_ITEM_WRITE_ACCESS_POLICY } from 'src/engine/metadata-mo
 import { type CreateNavigationMenuItemInput } from 'src/engine/metadata-modules/navigation-menu-item/dtos/create-navigation-menu-item.input';
 import { NavigationMenuItemService } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.service';
 import { navigationMenuItemScopeSchema } from 'src/engine/metadata-modules/navigation-menu-item/tools/schemas/navigation-menu-item-scope.schema';
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
+import { type MetadataReferenceResolver } from 'src/engine/core-modules/tool-provider/types/metadata-reference-resolver.type';
 
 const commonOptionalFields = {
   icon: z
@@ -88,10 +91,11 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal(NavigationMenuItemType.OBJECT),
     scope: navigationMenuItemScopeSchema,
-    targetObjectMetadataId: z
-      .string()
-      .uuid()
-      .describe('Id of the object to pin'),
+    ...objectReferenceSchema({
+      prefix: 'target',
+      description: 'Object to pin',
+      example: 'company',
+    }),
     name: derivedNameField,
     ...commonOptionalFields,
   }),
@@ -106,10 +110,11 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
     type: z.literal(NavigationMenuItemType.RECORD),
     scope: navigationMenuItemScopeSchema,
     targetRecordId: z.string().uuid().describe('Id of the record to pin'),
-    targetObjectMetadataId: z
-      .string()
-      .uuid()
-      .describe("Id of the record's object metadata"),
+    ...objectReferenceSchema({
+      prefix: 'target',
+      description: "The record's object",
+      example: 'company',
+    }),
     name: derivedNameField,
     ...commonOptionalFields,
   }),
@@ -135,10 +140,15 @@ type CreateNavigationMenuItemParams = z.infer<
   typeof createNavigationMenuItemInputSchema
 >;
 
-const toServiceInput = (
-  params: CreateNavigationMenuItemParams,
-  userWorkspaceId: string | undefined,
-): CreateNavigationMenuItemInput => {
+const toServiceInput = ({
+  params,
+  userWorkspaceId,
+  metadataReferences,
+}: {
+  params: CreateNavigationMenuItemParams;
+  userWorkspaceId: string | undefined;
+  metadataReferences: MetadataReferenceResolver;
+}): CreateNavigationMenuItemInput => {
   const resolvedUserWorkspaceId =
     params.scope === 'user' ? userWorkspaceId : undefined;
   const base = {
@@ -166,7 +176,11 @@ const toServiceInput = (
       return {
         ...base,
         name: params.name,
-        targetObjectMetadataId: params.targetObjectMetadataId,
+        targetObjectMetadataId: metadataReferences.objectIdOrThrow({
+          id: params.targetObjectMetadataId,
+          name: params.targetObjectName,
+          argumentName: 'targetObjectName',
+        }),
       };
     case NavigationMenuItemType.VIEW:
       return { ...base, name: params.name, viewId: params.viewId };
@@ -175,7 +189,11 @@ const toServiceInput = (
         ...base,
         name: params.name,
         targetRecordId: params.targetRecordId,
-        targetObjectMetadataId: params.targetObjectMetadataId,
+        targetObjectMetadataId: metadataReferences.objectIdOrThrow({
+          id: params.targetObjectMetadataId,
+          name: params.targetObjectName,
+          argumentName: 'targetObjectName',
+        }),
       };
     case NavigationMenuItemType.PAGE_LAYOUT:
       return {
@@ -218,13 +236,14 @@ export class CreateNavigationMenuItemTool extends BaseTool<
 
   constructor(
     private readonly navigationMenuItemService: NavigationMenuItemService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
   ) {
     super();
   }
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId },
+    context: { workspaceId, userWorkspaceId, authContext },
   }: ToolExecuteArgs<
     typeof createNavigationMenuItemInputSchema
   >): Promise<ToolOutput> {
@@ -277,10 +296,18 @@ export class CreateNavigationMenuItemTool extends BaseTool<
         };
       }
 
+      const metadataReferences =
+        await this.metadataReferenceResolverService.load(workspaceId);
+
       const created = await this.navigationMenuItemService.create({
-        input: toServiceInput(input, userWorkspaceId),
+        input: toServiceInput({
+          params: input,
+          userWorkspaceId,
+          metadataReferences,
+        }),
         workspaceId,
         authUserWorkspaceId: userWorkspaceId,
+        authContext,
       });
 
       return {

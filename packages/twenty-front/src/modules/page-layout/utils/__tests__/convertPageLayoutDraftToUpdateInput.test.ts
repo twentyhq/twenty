@@ -150,6 +150,7 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
         type: PageLayoutFilterType.DATE,
         label: 'Reporting period',
         icon: null,
+        fieldMetadataId: null,
         position: 4,
         defaultValue: { operand: ViewFilterOperand.IS, value: '2026-12-04' },
         bindings: [
@@ -157,6 +158,35 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
         ],
       },
     ]);
+  });
+
+  it('should send the source field of a select filter', () => {
+    const draft = {
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [
+        {
+          ...savedDateFilter,
+          type: PageLayoutFilterType.SELECT,
+          fieldMetadataId: 'stage',
+          defaultValue: {
+            __typename: 'PageLayoutFilterDefaultValue' as const,
+            operand: ViewFilterOperand.IS,
+            value: '["PROPOSAL"]',
+          },
+        },
+      ],
+    };
+
+    expect(
+      convertPageLayoutDraftToUpdateInput({
+        pageLayoutDraft: draft,
+        isDashboardFiltersEnabled: true,
+      }).filters?.[0],
+    ).toMatchObject({
+      type: PageLayoutFilterType.SELECT,
+      fieldMetadataId: 'stage',
+      defaultValue: { operand: ViewFilterOperand.IS, value: '["PROPOSAL"]' },
+    });
   });
 
   it('should send a null default when the filter has none', () => {

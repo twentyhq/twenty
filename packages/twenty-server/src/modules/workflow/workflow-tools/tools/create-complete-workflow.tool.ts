@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { ToolCategory } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import {
   isWorkflowAiAgentGenerateStep,
@@ -10,7 +11,15 @@ import {
 import { z } from 'zod';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { type CreatedCoreWorkflow } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { CoreWorkflowLifecycleWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service';
+import {
+  CoreWorkflowMutationWorkspaceService,
+  type CreatedCoreWorkflow,
+} from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
+import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
 import {
   WorkflowVersionStepException,
   WorkflowVersionStepExceptionCode,
@@ -18,11 +27,8 @@ import {
 import { type WorkflowVersionEdge } from 'src/modules/workflow/workflow-builder/utils/assemble-workflow-version-content.util';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { workflowStepConnectionOptionsSchema } from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-connection-options.schema';
-import {
-  type WorkflowToolContext,
-  type WorkflowToolDependencies,
-} from 'src/modules/workflow/workflow-tools/types/workflow-tool-dependencies.type';
-import { type WorkflowTool } from 'src/modules/workflow/workflow-tools/types/workflow-tool.type';
+import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { assertIfElseStepsEndWithElseBranchOrThrow } from 'src/modules/workflow/workflow-tools/utils/assert-if-else-steps-end-with-else-branch-or-throw.util';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
@@ -58,15 +64,11 @@ const createCompleteWorkflowSchema = z.object({
 
 type CreateCompleteWorkflowToolDeps = {
   coreWorkflowMutationService: Pick<
-    WorkflowToolDependencies['coreWorkflowMutationService'],
+    CoreWorkflowMutationWorkspaceService,
     'createWorkflowWithContent'
   >;
-  coreWorkflowLifecycleService: Pick<
-    WorkflowToolDependencies['coreWorkflowLifecycleService'],
-    'activateCoreWorkflowVersion'
-  >;
   workflowAiAgentStepAgentService: Pick<
-    WorkflowToolDependencies['workflowAiAgentStepAgentService'],
+    WorkflowAiAgentStepAgentService,
     'findAgentRunnableByNewStepOrThrow'
   >;
 };
@@ -77,13 +79,12 @@ type CreateCompleteWorkflowFailure = {
   error: string;
 };
 
-export const createCreateCompleteWorkflowTool = (
-  deps: CreateCompleteWorkflowToolDeps,
-  context: WorkflowToolContext,
-) =>
-  ({
-    name: 'create_complete_workflow' as const,
-    description: `Create a complete workflow with trigger, steps, and connections in a single operation.
+@DefineTool({
+  name: 'create_complete_workflow',
+  category: ToolCategory.WORKFLOW,
+  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  icon: 'IconSettingsAutomation',
+  description: `Create a complete workflow with trigger, steps, and connections in a single operation.
 
 CRITICAL SCHEMA REQUIREMENTS:
 - Trigger type MUST be one of: DATABASE_EVENT, MANUAL, CRON, WEBHOOK
@@ -121,67 +122,77 @@ This is the most efficient way for AI to create workflows as it handles all the 
 Returns the core workflow ID and core workflow version ID, which every other workflow tool expects.
 
 Call validate_workflow once when the workflow is complete, before activating.`,
-    inputSchema: createCompleteWorkflowSchema,
-    execute: async (parameters: {
-      name: string;
-      description?: string;
-      trigger: WorkflowTrigger;
-      steps: WorkflowAction[];
-      edges?: Array<{
-        source: string;
-        target: string;
-        sourceConnectionOptions?: z.infer<
-          typeof workflowStepConnectionOptionsSchema
-        >;
-      }>;
-      activate?: boolean;
-    }) => {
-      const creation = await createWorkflowOrBuildFailure({
-        deps,
-        workspaceId: context.workspaceId,
-        authContext: context.authContext,
-        name: parameters.name,
-        trigger: parameters.trigger,
-        steps: parameters.steps,
-        edges: parameters.edges ?? [],
-      });
+})
+export class CreateCompleteWorkflowTool extends WorkflowBaseTool<
+  typeof createCompleteWorkflowSchema
+> {
+  readonly inputSchema = createCompleteWorkflowSchema;
 
-      if ('failure' in creation) {
-        return creation.failure;
+  constructor(
+    private readonly coreWorkflowMutationService: CoreWorkflowMutationWorkspaceService,
+    private readonly coreWorkflowLifecycleService: CoreWorkflowLifecycleWorkspaceService,
+    private readonly workflowAiAgentStepAgentService: WorkflowAiAgentStepAgentService,
+  ) {
+    super();
+  }
+
+  async execute({
+    input: parameters,
+    context: toolContext,
+  }: ToolExecuteArgs<
+    typeof createCompleteWorkflowSchema
+  >): Promise<ToolOutput> {
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
+
+    const creation = await createWorkflowOrBuildFailure({
+      deps: {
+        coreWorkflowMutationService: this.coreWorkflowMutationService,
+        workflowAiAgentStepAgentService: this.workflowAiAgentStepAgentService,
+      },
+      workspaceId: context.workspaceId,
+      authContext: context.authContext,
+      name: parameters.name,
+      trigger: parameters.trigger as WorkflowTrigger,
+      steps: parameters.steps as WorkflowAction[],
+      edges: parameters.edges ?? [],
+    });
+
+    if ('failure' in creation) {
+      return creation.failure;
+    }
+
+    const { coreWorkflow, coreWorkflowVersionId } = creation.createdWorkflow;
+
+    const result = {
+      coreWorkflowId: coreWorkflow.id,
+      coreWorkflowVersionId,
+      name: parameters.name,
+      stepIds: parameters.steps.map((step) => step.id),
+    };
+
+    if (parameters.activate) {
+      try {
+        await this.coreWorkflowLifecycleService.activateCoreWorkflowVersion({
+          workspaceId: context.workspaceId,
+          coreWorkflowVersionId,
+        });
+      } catch (error) {
+        return {
+          success: false,
+          message: `Workflow "${parameters.name}" was created as a draft but could not be activated: ${error.message}. Do not create it again: fix the draft (coreWorkflowVersionId ${coreWorkflowVersionId}), call validate_workflow, then activate_workflow_version.`,
+          error: error.message,
+          result,
+        };
       }
+    }
 
-      const { coreWorkflow, coreWorkflowVersionId } = creation.createdWorkflow;
-
-      const result = {
-        coreWorkflowId: coreWorkflow.id,
-        coreWorkflowVersionId,
-        name: parameters.name,
-        stepIds: parameters.steps.map((step) => step.id),
-      };
-
-      if (parameters.activate) {
-        try {
-          await deps.coreWorkflowLifecycleService.activateCoreWorkflowVersion({
-            workspaceId: context.workspaceId,
-            coreWorkflowVersionId,
-          });
-        } catch (error) {
-          return {
-            success: false,
-            message: `Workflow "${parameters.name}" was created as a draft but could not be activated: ${error.message}. Do not create it again: fix the draft (coreWorkflowVersionId ${coreWorkflowVersionId}), call validate_workflow, then activate_workflow_version.`,
-            error: error.message,
-            result,
-          };
-        }
-      }
-
-      return {
-        success: true,
-        message: `Workflow "${parameters.name}" created successfully with ${parameters.steps.length} steps`,
-        result,
-      };
-    },
-  }) satisfies WorkflowTool;
+    return {
+      success: true,
+      message: `Workflow "${parameters.name}" created successfully with ${parameters.steps.length} steps`,
+      result,
+    };
+  }
+}
 
 const createWorkflowOrBuildFailure = async ({
   deps,

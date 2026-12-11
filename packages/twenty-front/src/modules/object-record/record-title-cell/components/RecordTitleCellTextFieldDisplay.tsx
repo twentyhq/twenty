@@ -1,8 +1,6 @@
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { useRecordTitleCell } from '@/object-record/record-title-cell/hooks/useRecordTitleCell';
-import { type RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
-import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -33,11 +31,7 @@ const StyledEmptyText = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
 `;
 
-export const RecordTitleCellSingleTextDisplayMode = ({
-  containerType,
-}: {
-  containerType: RecordTitleCellContainerType;
-}) => {
+export const RecordTitleCellSingleTextDisplayMode = () => {
   const { t } = useLingui();
   const { recordId, fieldDefinition } = useContext(FieldContext);
 
@@ -54,11 +48,6 @@ export const RecordTitleCellSingleTextDisplayMode = ({
         openRecordTitleCell({
           recordId,
           fieldMetadataItemId: fieldDefinition.fieldMetadataId,
-          instanceId: getRecordFieldInputInstanceId({
-            recordId,
-            fieldName: fieldDefinition.metadata.fieldName,
-            prefix: containerType,
-          }),
         });
       }}
     >

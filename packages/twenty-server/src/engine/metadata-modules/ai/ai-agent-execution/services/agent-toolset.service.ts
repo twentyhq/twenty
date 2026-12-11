@@ -343,7 +343,7 @@ export class AgentToolsetService {
           executeTool: async ({ toolName, args }) =>
             isToolAllowed(toolName)
               ? this.toolRegistry.resolveAndExecute(toolName, args, toolContext)
-              : buildToolNotAvailableOutput(toolName),
+              : buildToolNotAvailableOutput({ toolName }),
         });
       },
     });

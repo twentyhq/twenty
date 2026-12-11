@@ -9,6 +9,7 @@ import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/
 import { createViewSortInputSchema } from 'src/engine/metadata-modules/view-sort/tools/schemas/create-view-sort-input.schema';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { VIEW_SORT_ACCESS_POLICY } from 'src/engine/metadata-modules/view-sort/constants/view-sort-access-policy.constant';
+import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
 const createManyViewSortsInputSchema = z.object({
   sorts: z
@@ -23,7 +24,7 @@ const createManyViewSortsInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_SORT_ACCESS_POLICY,
   description:
-    'Add multiple sorts to a view in one call. Use get_field_metadata to get fieldMetadataId values.',
+    'Add multiple sorts to a view in one call. Reference each field by name.',
 })
 export class CreateManyViewSortsTool extends BaseTool<
   typeof createManyViewSortsInputSchema
@@ -33,6 +34,7 @@ export class CreateManyViewSortsTool extends BaseTool<
   constructor(
     private readonly viewSortService: ViewSortService,
     private readonly viewAccessService: ViewAccessService,
+    private readonly viewToolIdentifierService: ViewToolIdentifierService,
   ) {
     super();
   }
@@ -43,7 +45,7 @@ export class CreateManyViewSortsTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof createManyViewSortsInputSchema
   >): Promise<ToolOutput> {
-    await Promise.all(
+    const views = await Promise.all(
       input.sorts.map(({ viewId }) =>
         this.viewAccessService.findModifiableViewOrThrow({
           viewId,
@@ -54,11 +56,18 @@ export class CreateManyViewSortsTool extends BaseTool<
 
     const results = [];
 
-    for (const sortInput of input.sorts) {
+    for (const [index, sortInput] of input.sorts.entries()) {
+      const fieldMetadataId =
+        await this.viewToolIdentifierService.getFieldMetadataIdOrThrow({
+          workspaceId,
+          objectMetadataId: views[index].objectMetadataId,
+          reference: sortInput,
+        });
+
       const sort = await this.viewSortService.createOne({
         createViewSortInput: {
           viewId: sortInput.viewId,
-          fieldMetadataId: sortInput.fieldMetadataId,
+          fieldMetadataId,
           direction: sortInput.direction,
         },
         workspaceId,

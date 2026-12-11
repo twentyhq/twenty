@@ -7,9 +7,10 @@ import { GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout
 import { ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
 import { DeletePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/delete-page-layout-widget.tool';
 import { UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
+import { UpdatePageLayoutTabTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-tab.tool';
 import { UpdatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool';
-import { AddPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool';
-import { AddPageLayoutTabTool } from 'src/engine/metadata-modules/page-layout/tools/add-page-layout-tab.tool';
+import { CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
+import { CreatePageLayoutTabTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-tab.tool';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab/page-layout-tab.module';
 import { PageLayoutWidgetModule } from 'src/engine/metadata-modules/page-layout-widget/page-layout-widget.module';
@@ -30,10 +31,11 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     ListRecordPageLayoutsTool,
     GetPageLayoutWidgetTool,
     DeletePageLayoutWidgetTool,
+    UpdatePageLayoutTabTool,
     UpdatePageLayoutWidgetTool,
     UpdatePageLayoutWidgetViewTool,
-    AddPageLayoutWidgetTool,
-    AddPageLayoutTabTool,
+    CreatePageLayoutWidgetTool,
+    CreatePageLayoutTabTool,
     PageLayoutToolService,
   ],
   exports: [PageLayoutToolService],

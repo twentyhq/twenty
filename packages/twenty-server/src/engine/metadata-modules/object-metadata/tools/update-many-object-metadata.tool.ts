@@ -10,6 +10,8 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { OBJECT_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/object-metadata/constants/object-metadata-write-access-policy.constant';
 import { ObjectMetadataService } from 'src/engine/metadata-modules/object-metadata/object-metadata.service';
 import { updateObjectMetadataInputSchema } from 'src/engine/metadata-modules/object-metadata/tools/schemas/update-object-metadata-input.schema';
+import { resolveUpdateObjectIdentifierFieldReferences } from 'src/engine/metadata-modules/object-metadata/tools/utils/resolve-update-object-identifier-field-references.util';
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
 const updateManyObjectMetadataInputSchema = z.object({
   objects: z
@@ -26,14 +28,17 @@ const updateManyObjectMetadataInputSchema = z.object({
   accessPolicy: OBJECT_METADATA_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    'Update multiple objects at once. Batch version of update_object_metadata. Applies the whole batch in one migration, so a rename (nameSingular or namePlural) or a labelIdentifierFieldMetadataId change cannot share a batch with another object: send each of those as its own call.',
+    'Update multiple objects at once. Batch version of update_object_metadata. Applies the whole batch in one migration, so a rename (nameSingular or namePlural) or a label identifier change cannot share a batch with another object: send each of those as its own call.',
 })
 export class UpdateManyObjectMetadataTool extends BaseTool<
   typeof updateManyObjectMetadataInputSchema
 > {
   readonly inputSchema = updateManyObjectMetadataInputSchema;
 
-  constructor(private readonly objectMetadataService: ObjectMetadataService) {
+  constructor(
+    private readonly objectMetadataService: ObjectMetadataService,
+    private readonly metadataReferenceResolverService: MetadataReferenceResolverService,
+  ) {
     super();
   }
 
@@ -43,8 +48,15 @@ export class UpdateManyObjectMetadataTool extends BaseTool<
   }: ToolExecuteArgs<
     typeof updateManyObjectMetadataInputSchema
   >): Promise<ToolOutput> {
+    const metadataReferences =
+      await this.metadataReferenceResolverService.load(workspaceId);
     await this.objectMetadataService.updateManyObjects({
-      updateObjectInputs: input.objects.map(({ id, icon, ...update }) => {
+      updateObjectInputs: input.objects.map((object) => {
+        const { id, icon, ...update } =
+          resolveUpdateObjectIdentifierFieldReferences({
+            updateObjectInput: object,
+            metadataReferences,
+          });
         const normalizedIcon = normalizeIconName(icon);
 
         return {
