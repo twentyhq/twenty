@@ -91,7 +91,6 @@ export const doSourcesUseNamedExport = ({
     sourceFiles.map(({ fileName }) => fileName.replace(SCRIPT_EXTENSION, '')),
   );
 
-  // Resolves relative imports and the app template's src/* and ~/* aliases.
   const isFromSourceFile = ({
     importerPath,
     specifier,

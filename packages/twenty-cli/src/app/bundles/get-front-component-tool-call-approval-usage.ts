@@ -50,7 +50,6 @@ export const getFrontComponentToolCallApprovalUsage = async ({
       continue;
     }
 
-    // The output copies, since the app's files can change during the typecheck.
     const sourceFiles = await Promise.all(
       sourcePaths
         .filter((filePath) => SCRIPT_EXTENSION.test(filePath))
