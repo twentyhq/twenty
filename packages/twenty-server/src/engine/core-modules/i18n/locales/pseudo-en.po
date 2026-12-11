@@ -292,8 +292,7 @@ msgid "A database event trigger in this application is invalid."
 msgstr ""
 
 #. js-lingui-id: ePuBKW
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A date filter cannot have a source field"
 msgstr ""
 
@@ -331,6 +330,11 @@ msgstr ""
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
+msgstr ""
+
+#. js-lingui-id: EEGOlW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's type cannot be changed"
 msgstr ""
 
 #. js-lingui-id: lDO6A7
@@ -659,6 +663,16 @@ msgstr ""
 #. js-lingui-id: qk/eV0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
+msgstr ""
+
+#. js-lingui-id: WxWrf2
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter requires an active source field"
+msgstr ""
+
+#. js-lingui-id: fIzvau
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter source field must be a select or multi-select field"
 msgstr ""
 
 #. js-lingui-id: KQFDmH
@@ -3561,6 +3575,16 @@ msgstr ""
 msgid "Choose a date or date-time field."
 msgstr ""
 
+#. js-lingui-id: nVYJ32
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose a select or multi-select field"
+msgstr ""
+
+#. js-lingui-id: 3aqje3
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a select or multi-select field."
+msgstr ""
+
 #. js-lingui-id: ExPuWC
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
@@ -3616,8 +3640,7 @@ msgid "Choose the app event that starts the workflow"
 msgstr ""
 
 #. js-lingui-id: 3amuX+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the date field on each widget binding"
 msgstr ""
 
@@ -3644,6 +3667,11 @@ msgstr ""
 #. js-lingui-id: PDwfT5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the relation used by this timeline activity type"
+msgstr ""
+
+#. js-lingui-id: JMiOwv
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the select field the filter's options come from"
 msgstr ""
 
 #. js-lingui-id: NGL+Sl
@@ -6796,6 +6824,7 @@ msgid "Filter on \"{0}\" uses option(s) {invalidValuesText} that do not exist. A
 msgstr ""
 
 #. js-lingui-id: MkIaen
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr ""
@@ -11135,6 +11164,11 @@ msgstr ""
 msgid "Operand \"{operand}\" is not supported on field type \"{filterType}\". Supported operands: {0}."
 msgstr ""
 
+#. js-lingui-id: Sq5/Pl
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on select page layout filters. Supported operands: IS, IS_NOT."
+msgstr ""
+
 #. js-lingui-id: iD+jGc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" requires a value, an empty predicate would remove the row restriction entirely"
@@ -11482,6 +11516,11 @@ msgstr ""
 #. js-lingui-id: Lexeir
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter page layout cannot be changed after creation"
+msgstr ""
+
+#. js-lingui-id: /fVFyn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter type cannot be changed after creation"
 msgstr ""
 
 #. js-lingui-id: fMwiEQ
@@ -12875,12 +12914,12 @@ msgid "Relations"
 msgstr ""
 
 #. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Relative dates are not supported on dashboard filters"
 msgstr ""
 
 #. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Relative dates are not supported on page layout filters."
 msgstr ""
 
