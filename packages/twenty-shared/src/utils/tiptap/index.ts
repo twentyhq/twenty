@@ -1,7 +1,6 @@
 export * from './canvas-theme';
 export * from './email-document-node';
 export * from './email-document-schema';
-export * from './email-document-schema-by-surface';
 export * from './email-document-schema-version';
 export * from './email-document-string-context';
 export * from './email-typography';

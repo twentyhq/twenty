@@ -1,5 +1,3 @@
-import { CampaignEmailBodyContext } from '@/activities/emails/contexts/CampaignEmailBodyContext';
-import { getEmailBodyMode } from '@/activities/emails/editor/utils/getEmailBodyMode';
 import { activeEmailCampaignIdState } from '@/activities/emails/states/activeEmailCampaignIdState';
 import { activeEmailEditorState } from '@/activities/emails/states/activeEmailEditorState';
 import { findTemplateVariableFallbacksByName } from '@/advanced-text-editor/utils/findTemplateVariableFallbacksByName';
@@ -9,7 +7,6 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
 import { isString } from '@sniptt/guards';
-import { useContext } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import {
   formatTemplateVariableWithFallback,
@@ -22,11 +19,10 @@ export const useCampaignEmailEditorVariables = () => {
     useObjectMetadataItem({
       objectNameSingular: StandardObjectNameSingular.Person,
     });
-  const campaignEmailBody = useContext(CampaignEmailBodyContext);
   const activeEmailCampaignId = useAtomStateValue(activeEmailCampaignIdState);
   const activeEmailEditor = useAtomStateValue(activeEmailEditorState);
   const subject = useAtomFamilySelectorValue(recordStoreFamilySelector, {
-    recordId: campaignEmailBody?.campaignId ?? activeEmailCampaignId ?? '',
+    recordId: activeEmailCampaignId ?? '',
     fieldName: 'subject',
   });
 
@@ -39,19 +35,12 @@ export const useCampaignEmailEditorVariables = () => {
     { label: t`Person ID`, name: 'personId' },
   ];
 
-  const getBodyHtml = () => {
-    if (activeEmailEditor?.mode === 'html') {
-      return activeEmailEditor.html;
-    }
-
-    const bodyMode = getEmailBodyMode(campaignEmailBody?.body);
-
-    return bodyMode.type === 'html' ? bodyMode.html : '';
-  };
-
   const findExistingFallbacksByName = () =>
     findTemplateVariableFallbacksByName({
-      rawContent: [isString(subject) ? subject : '', getBodyHtml()].join('\n'),
+      rawContent: [
+        isString(subject) ? subject : '',
+        activeEmailEditor?.mode === 'html' ? activeEmailEditor.html : '',
+      ].join('\n'),
       editorContent:
         activeEmailEditor?.mode === 'rich'
           ? activeEmailEditor.editor.getJSON()

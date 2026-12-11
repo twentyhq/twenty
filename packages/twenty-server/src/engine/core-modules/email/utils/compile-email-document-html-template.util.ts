@@ -9,9 +9,13 @@ import { compileOutboundEmailContent } from 'src/engine/core-modules/email/utils
 import { resolveEmailDocumentBindings } from 'src/engine/core-modules/email/utils/resolve-email-document-bindings.util';
 
 // Variables become opaque tokens while rendering, so quoted fallbacks stay unescaped.
-export const compileEmailDocumentHtmlTemplate = async (
-  document: EmailDocument,
-): Promise<string> => {
+export const compileEmailDocumentHtmlTemplate = async ({
+  document,
+  shouldPrettify,
+}: {
+  document: EmailDocument;
+  shouldPrettify: boolean;
+}): Promise<string> => {
   const tokenPrefix = `v${randomUUID().replace(/-/g, '')}`;
   const variables: string[] = [];
 
@@ -25,7 +29,7 @@ export const compileEmailDocumentHtmlTemplate = async (
 
   const { html } = await compileOutboundEmailContent({
     document: documentWithTokens,
-    shouldPrettify: true,
+    shouldPrettify,
   });
 
   return html.replace(

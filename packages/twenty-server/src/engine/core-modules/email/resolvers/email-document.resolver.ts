@@ -33,6 +33,12 @@ export class EmailDocumentResolver {
   @Query(() => CompiledEmailDocumentHtmlDTO)
   async compileEmailDocumentHtml(
     @Args('body', { type: () => String }) body: string,
+    @Args('shouldPrettify', {
+      type: () => Boolean,
+      nullable: true,
+      defaultValue: false,
+    })
+    shouldPrettify: boolean,
   ): Promise<CompiledEmailDocumentHtmlDTO> {
     const parseResult = parseEmailDocument(parseJson<unknown>(body));
 
@@ -44,7 +50,10 @@ export class EmailDocumentResolver {
     }
 
     return {
-      html: await compileEmailDocumentHtmlTemplate(parseResult.document),
+      html: await compileEmailDocumentHtmlTemplate({
+        document: parseResult.document,
+        shouldPrettify,
+      }),
     };
   }
 }

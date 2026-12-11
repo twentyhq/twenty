@@ -22,8 +22,9 @@ describe('compileEmailDocumentHtmlTemplate', () => {
   });
 
   it('keeps variables as written, quoted fallbacks included', async () => {
-    const html = await compileEmailDocumentHtmlTemplate(
-      documentWith(
+    const html = await compileEmailDocumentHtmlTemplate({
+      shouldPrettify: false,
+      document: documentWith(
         paragraph(
           { type: 'text', text: 'Hi ' },
           {
@@ -37,7 +38,7 @@ describe('compileEmailDocumentHtmlTemplate', () => {
           content: [{ type: 'text', text: 'Open {{trigger.url}}' }],
         },
       ),
-    );
+    });
 
     expect(html).toMatch(/Hi\s+\{\{firstName \| default: "New York & co"\}\}/);
     expect(html).toContain('href="{{city | default: "Paris"}}"');
@@ -46,15 +47,16 @@ describe('compileEmailDocumentHtmlTemplate', () => {
   });
 
   it('pretty-prints without changing the text', async () => {
-    const html = await compileEmailDocumentHtmlTemplate(
-      documentWith(
+    const html = await compileEmailDocumentHtmlTemplate({
+      shouldPrettify: true,
+      document: documentWith(
         paragraph(
           { type: 'text', text: 'Hi there' },
           { type: 'text', text: ',' },
           { type: 'text', marks: [{ type: 'bold' }], text: ' Tim' },
         ),
       ),
-    );
+    });
 
     expect(html.split('\n').length).toBeGreaterThan(10);
     expect(html).toContain('Hi there,<strong> Tim</strong>');
@@ -62,11 +64,12 @@ describe('compileEmailDocumentHtmlTemplate', () => {
   });
 
   it('returns the HTML of an HTML mode document with its variables', async () => {
-    const html = await compileEmailDocumentHtmlTemplate(
-      buildHtmlModeEmailDocument(
+    const html = await compileEmailDocumentHtmlTemplate({
+      shouldPrettify: false,
+      document: buildHtmlModeEmailDocument(
         '<p>Designed for {{firstName | default: "you"}}</p>',
       ),
-    );
+    });
 
     expect(html).toContain(
       '<p>Designed for {{firstName | default: "you"}}</p>',

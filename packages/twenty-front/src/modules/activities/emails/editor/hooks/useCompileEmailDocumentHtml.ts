@@ -10,13 +10,15 @@ import {
 export const useCompileEmailDocumentHtml = () => {
   const apolloClient = useApolloClient();
 
-  const compileEmailDocumentHtmlOrThrow = async (body: string): Promise<string> => {
+  const compileEmailDocumentHtmlOrThrow = async (
+    body: string,
+  ): Promise<string> => {
     const { data } = await apolloClient.query<
       CompileEmailDocumentHtmlQuery,
       CompileEmailDocumentHtmlQueryVariables
     >({
       query: COMPILE_EMAIL_DOCUMENT_HTML,
-      variables: { body },
+      variables: { body, shouldPrettify: true },
       fetchPolicy: 'no-cache',
     });
 

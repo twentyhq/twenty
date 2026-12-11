@@ -1,25 +1,16 @@
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useRef } from 'react';
-import { EMAIL_IMAGE_MIME_TYPES } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { ListItemButton } from 'twenty-ui/components/navigation';
-import { IconPhoto, IconVariable } from 'twenty-ui/icon';
+import { IconVariable } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCampaignEmailEditorVariables';
 import { useUploadEmailImage } from '@/activities/emails/hooks/useUploadEmailImage';
+import { EmailImageInsertItem } from '@/side-panel/pages/email-block-settings/components/EmailImageInsertItem';
+import { StyledEmailInsertList } from '@/side-panel/pages/email-block-settings/components/StyledEmailInsertList';
 import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
-
-const StyledList = styled.div`
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
-  padding: ${themeCssVariables.spacing[2]};
-`;
 
 // Built through the DOM so the uploaded URL is escaped like any attribute.
 const buildImageHtml = (url: string) => {
@@ -40,7 +31,6 @@ export const EmailHtmlInsertList = ({
   insertAtCursor,
 }: EmailHtmlInsertListProps) => {
   const { t } = useLingui();
-  const imageFileInputRef = useRef<HTMLInputElement>(null);
   const { listVariablesWithExistingFallback } =
     useCampaignEmailEditorVariables();
   const { uploadEmailImage } = useUploadEmailImage();
@@ -65,28 +55,9 @@ export const EmailHtmlInsertList = ({
   };
 
   return (
-    <StyledList>
-      <input
-        ref={imageFileInputRef}
-        type="file"
-        accept={EMAIL_IMAGE_MIME_TYPES.join(',')}
-        hidden
-        onChange={(event) => {
-          handleImageFilePicked(event.target.files?.[0]);
-          event.target.value = '';
-        }}
-      />
+    <StyledEmailInsertList>
       <CommandMenuItemSectionGroup heading={t`Content`}>
-        <ListItemButton
-          startIcon={
-            <ListItemIconContainer>
-              <IconPhoto color={themeCssVariables.color.orange9} size={16} />
-            </ListItemIconContainer>
-          }
-          onClick={() => imageFileInputRef.current?.click()}
-        >
-          {t`Image`}
-        </ListItemButton>
+        <EmailImageInsertItem onImageFilePicked={handleImageFilePicked} />
       </CommandMenuItemSectionGroup>
       <CommandMenuItemSectionGroup heading={t`Variables`}>
         {listVariablesWithExistingFallback().map(
@@ -108,6 +79,6 @@ export const EmailHtmlInsertList = ({
           ),
         )}
       </CommandMenuItemSectionGroup>
-    </StyledList>
+    </StyledEmailInsertList>
   );
 };

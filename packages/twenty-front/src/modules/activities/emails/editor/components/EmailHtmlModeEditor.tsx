@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { type editor, type IRange } from 'monaco-editor';
 import { type ReactNode, useId, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { useDebounce } from 'use-debounce';
 import { CodeEditor } from 'twenty-ui/components/code-editor';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconMaximize } from 'twenty-ui/icon';
@@ -137,6 +138,7 @@ export const EmailHtmlModeEditor = ({
   const [codeEditor, setCodeEditor] = useState<editor.IStandaloneCodeEditor>();
   const [lastSelection, setLastSelection] = useState<IRange>();
   const [pendingInsertion, setPendingInsertion] = useState<string>();
+  const [previewHtml] = useDebounce(html, 300);
 
   const inlineView: EmailBodyView =
     !isWideLayout && view === 'split' ? 'edit' : view;
@@ -217,19 +219,23 @@ export const EmailHtmlModeEditor = ({
       mountedCodeEditor.revealRangeInCenter(lastSelection);
     }
 
-    const insertionRange = isDefined(pendingInsertion)
-      ? getRestoredInsertionRange(mountedCodeEditor)
-      : undefined;
-
-    if (isDefined(pendingInsertion) && isDefined(insertionRange)) {
-      insertIntoCodeEditor({
-        mountedCodeEditor,
-        text: pendingInsertion,
-        range: insertionRange,
-      });
-      mountedCodeEditor.revealRangeInCenter(insertionRange);
-      setPendingInsertion(undefined);
+    if (!isDefined(pendingInsertion)) {
+      return;
     }
+
+    const insertionRange = getRestoredInsertionRange(mountedCodeEditor);
+
+    if (!isDefined(insertionRange)) {
+      return;
+    }
+
+    insertIntoCodeEditor({
+      mountedCodeEditor,
+      text: pendingInsertion,
+      range: insertionRange,
+    });
+    mountedCodeEditor.revealRangeInCenter(insertionRange);
+    setPendingInsertion(undefined);
   };
 
   // Re-registers on every render so the side panel always inserts with the current editor.
@@ -290,7 +296,7 @@ export const EmailHtmlModeEditor = ({
 
   const renderPreview = (previewDevice: EmailPreviewDevice) => (
     <EmailHtmlPreview
-      html={html}
+      html={previewHtml}
       minHeight={minHeight}
       device={previewDevice}
     />
@@ -300,6 +306,10 @@ export const EmailHtmlModeEditor = ({
   const inlineCodeEditorHeight = Math.max(minHeight, 400);
 
   const renderInlineContent = () => {
+    if (isFullScreen) {
+      return null;
+    }
+
     if (!isInlineCodeShown) {
       return renderPreview(inlineDevice);
     }

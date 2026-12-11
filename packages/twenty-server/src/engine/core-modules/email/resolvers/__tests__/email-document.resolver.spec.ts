@@ -13,6 +13,7 @@ describe('EmailDocumentResolver.compileEmailDocumentHtml', () => {
   it('compiles an email document to HTML', async () => {
     const { html } = await resolver.compileEmailDocumentHtml(
       JSON.stringify(buildHtmlModeEmailDocument('<p>Designed</p>')),
+      false,
     );
 
     expect(html).toContain('<p>Designed</p>');
@@ -22,6 +23,7 @@ describe('EmailDocumentResolver.compileEmailDocumentHtml', () => {
     await expect(
       resolver.compileEmailDocumentHtml(
         JSON.stringify({ type: 'doc', content: [{ type: 'table' }] }),
+        false,
       ),
     ).rejects.toBeInstanceOf(UserInputError);
   });

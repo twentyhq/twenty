@@ -377,6 +377,7 @@ export { replaceTemplateVariables } from './template-variable/replace-template-v
 export { TEMPLATE_VARIABLE_PATTERN } from './template-variable/template-variable-pattern';
 export type { TemplateVariableWithFallback } from './template-variable/template-variable-with-fallback';
 export { buildEmailDocumentSchema } from './tiptap/build-email-document-schema';
+export { buildEmailDocument } from './tiptap/build-email-document';
 export { buildHtmlModeEmailDocument } from './tiptap/build-html-mode-email-document';
 export type { CanvasTheme } from './tiptap/canvas-theme';
 export { CANVAS_THEME_DEFAULTS } from './tiptap/canvas-theme';
@@ -404,7 +405,6 @@ export {
   isRenderedEmailDocumentNodeType,
 } from './tiptap/email-document-node-catalog';
 export type { EmailDocumentNode } from './tiptap/email-document-node';
-export { EMAIL_DOCUMENT_SCHEMA_BY_SURFACE } from './tiptap/email-document-schema-by-surface';
 export { EMAIL_DOCUMENT_SCHEMA_VERSION } from './tiptap/email-document-schema-version';
 export type { EmailDocument } from './tiptap/email-document-schema';
 export { emailDocumentSchema } from './tiptap/email-document-schema';

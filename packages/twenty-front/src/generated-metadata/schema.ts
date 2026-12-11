@@ -6916,6 +6916,7 @@ export type QueryCommandMenuItemArgs = {
 
 export type QueryCompileEmailDocumentHtmlArgs = {
   body: Scalars['String']['input'];
+  shouldPrettify?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 

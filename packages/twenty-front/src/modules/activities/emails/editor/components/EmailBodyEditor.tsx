@@ -7,6 +7,7 @@ import { type ComponentProps, useCallback, useId, useState } from 'react';
 import {
   buildHtmlModeEmailDocument,
   EMAIL_DOCUMENT_SURFACES,
+  type EmailDocumentMode,
   isDefined,
 } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -113,17 +114,15 @@ export const EmailBodyEditor = ({
   const { compileEmailDocumentHtmlOrThrow } = useCompileEmailDocumentHtml();
 
   const [body, setBody] = useState(defaultValue ?? '');
-  const [richEditorSession, setRichEditorSession] = useState({
-    key: 0,
-    initialBody: defaultValue,
-  });
+  const [mode, setMode] = useState<EmailDocumentMode>(() =>
+    getEmailBodyMode(defaultValue),
+  );
   const [htmlModeInitialView, setHtmlModeInitialView] =
     useState<EmailBodyView>('preview');
   const [richView, setRichView] = useState<EmailBodyView>('edit');
   const [device, setDevice] = useState<EmailPreviewDevice>('desktop');
   const [layoutWidth, setLayoutWidth] = useState(0);
 
-  const mode = getEmailBodyMode(body);
   const isHtmlModeAllowed =
     isDefined(profile.emailSurface) &&
     EMAIL_DOCUMENT_SURFACES[profile.emailSurface].isHtmlModeAllowed;
@@ -154,8 +153,10 @@ export const EmailBodyEditor = ({
     onChange?.(nextBody);
   };
 
-  const updateHtml = (html: string) =>
-    updateBody(JSON.stringify(buildHtmlModeEmailDocument(html)));
+  const updateHtml = (html: string) => {
+    setMode({ type: 'html', html });
+    onChange?.(JSON.stringify(buildHtmlModeEmailDocument(html)));
+  };
 
   // The dialog stays cancellable while the HTML compiles, and a cancelled switch must not land
   const isSwitchToHtmlDialogOpen = () =>
@@ -185,10 +186,7 @@ export const EmailBodyEditor = ({
   };
 
   const handleDiscardHtml = () => {
-    setRichEditorSession((session) => ({
-      key: session.key + 1,
-      initialBody: EMPTY_EMAIL_BODY,
-    }));
+    setMode({ type: 'rich' });
     updateBody(EMPTY_EMAIL_BODY);
   };
 
@@ -203,12 +201,11 @@ export const EmailBodyEditor = ({
 
   const richEditor = (
     <FormAdvancedTextFieldInput
-      key={richEditorSession.key}
       placeholder={placeholder}
       onImageUpload={onImageUpload}
       EditorComponent={EditorComponent}
       onEditorReady={handleRichEditorReady}
-      defaultValue={richEditorSession.initialBody}
+      defaultValue={body}
       onChange={updateBody}
       profile={profile}
       readonly={readonly}
