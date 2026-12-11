@@ -366,6 +366,28 @@ describe('Egress proxy lets runs reach their declared hosts (integration)', () =
     expect((await sendConnect({ token })).statusCode).toBe(200);
   });
 
+  it("closes a tunnel and frees its workspace's slot when its upstream resets before the client's TLS handshake", async () => {
+    const { upstreamServer, sendConnect, signToken, logEvents } =
+      await startEgressProxy({ maxTunnelsPerWorkspace: 1 });
+    const upstreamConnection = once(upstreamServer, 'connection');
+    const token = await signToken();
+    const { socket } = await sendConnect({ token });
+    const [upstreamSocket]: Socket[] = await upstreamConnection;
+
+    upstreamSocket.resetAndDestroy();
+    await once(upstreamSocket, 'close');
+    socket.on('error', () => undefined);
+    socket.write(await captureClientHello(ALLOWED_HOST));
+
+    await vi.waitFor(() =>
+      expect(logEvents.at(-1)).toEqual(
+        expect.objectContaining({ event: 'closed', closeReason: 'ended' }),
+      ),
+    );
+    expect(socket.destroyed).toBe(true);
+    expect((await sendConnect({ token })).statusCode).toBe(200);
+  });
+
   it('stops accepting connections on drain but lets open tunnels finish', async () => {
     const { sendConnect, signToken, proxyServer, proxyPort } =
       await startEgressProxy({ isUpstreamKeptOpen: true });

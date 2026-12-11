@@ -1,10 +1,11 @@
 import { type Socket } from 'node:net';
 import { type Duplex } from 'node:stream';
+import { finished, pipeline } from 'node:stream/promises';
 
 import { type EgressProxyCloseReason } from '../types/egress-proxy-log-event.type';
 
-// Resolves once the client is closed, with the reason the tunnel ended.
-export const relayTunnel = ({
+// Resolves once both sockets are closed, with the reason the tunnel ended.
+export const relayTunnel = async ({
   clientSocket,
   upstreamSocket,
   clientHello,
@@ -16,52 +17,47 @@ export const relayTunnel = ({
   clientHello: Buffer;
   idleTimeoutMs: number;
   tokenExpiresAtMs: number;
-}): Promise<EgressProxyCloseReason> =>
-  new Promise((resolve) => {
-    if (clientSocket.destroyed) {
-      upstreamSocket.destroy();
-      resolve('ended');
+}): Promise<EgressProxyCloseReason> => {
+  let closeReason: EgressProxyCloseReason = 'ended';
 
-      return;
-    }
+  const closeTunnel = (reason: EgressProxyCloseReason) => {
+    closeReason = reason;
+    clientSocket.destroy();
+  };
 
-    let closeReason: EgressProxyCloseReason = 'ended';
-    let clientDrainTimeout: NodeJS.Timeout | undefined;
+  upstreamSocket.write(clientHello);
+  // Not a pipeline: it would destroy the client once the upstream closes, dropping bytes still queued for it.
+  clientSocket.pipe(upstreamSocket);
 
-    const closeTunnel = (reason: EgressProxyCloseReason) => {
-      closeReason = reason;
-      clientSocket.destroy();
-    };
+  // The token is only checked at CONNECT, so a tunnel kept open must not outlive it.
+  const tokenExpiryTimeout = setTimeout(
+    () => closeTunnel('token-expired'),
+    tokenExpiresAtMs - Date.now(),
+  );
+  let clientDrainTimeout: NodeJS.Timeout | undefined;
 
-    // The token is only checked at CONNECT, so a tunnel kept open must not outlive it.
-    const tokenExpiryTimeout = setTimeout(
-      () => closeTunnel('token-expired'),
-      tokenExpiresAtMs - Date.now(),
-    );
+  // The closed upstream no longer reads the client, so drain its last bytes and FIN, and bound a client that stops reading.
+  const drainClient = () => {
+    clientSocket.resume();
+    clientDrainTimeout = setTimeout(() => closeTunnel('idle'), idleTimeoutMs);
+  };
 
-    const onUpstreamClose = (hadError: boolean) => {
-      if (hadError) {
-        clientSocket.destroy();
+  upstreamSocket.setTimeout(idleTimeoutMs, () => closeTunnel('idle'));
+  upstreamSocket.once('close', drainClient);
 
-        return;
-      }
+  try {
+    // Ends rather than destroys the client after the upstream ends, so bytes queued for a slow one still go out.
+    await pipeline(upstreamSocket, clientSocket);
+    await finished(clientSocket);
+  } catch {
+    // A reset or a side closing early ends the tunnel like a normal close.
+  } finally {
+    upstreamSocket.off('close', drainClient);
+    clearTimeout(tokenExpiryTimeout);
+    clearTimeout(clientDrainTimeout);
+    clientSocket.destroy();
+    upstreamSocket.destroy();
+  }
 
-      // Ends rather than destroys the client so queued bytes still go out, and reads its last bytes and FIN.
-      clientSocket.end();
-      clientSocket.resume();
-      clientDrainTimeout = setTimeout(() => closeTunnel('idle'), idleTimeoutMs);
-    };
-
-    upstreamSocket.setTimeout(idleTimeoutMs, () => closeTunnel('idle'));
-    upstreamSocket.once('close', onUpstreamClose);
-    clientSocket.once('close', () => {
-      upstreamSocket.off('close', onUpstreamClose);
-      clearTimeout(tokenExpiryTimeout);
-      clearTimeout(clientDrainTimeout);
-      upstreamSocket.destroy();
-      resolve(closeReason);
-    });
-    upstreamSocket.write(clientHello);
-    clientSocket.pipe(upstreamSocket);
-    upstreamSocket.pipe(clientSocket);
-  });
+  return closeReason;
+};
