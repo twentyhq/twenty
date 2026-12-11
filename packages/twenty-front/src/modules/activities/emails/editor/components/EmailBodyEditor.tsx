@@ -93,6 +93,9 @@ export const EmailBodyEditor = ({
     onChange?.(nextBody);
   };
 
+  const updateHtml = (html: string) =>
+    updateBody(JSON.stringify(buildHtmlModeEmailDocument(html)));
+
   // The dialog stays cancellable while the HTML compiles, and a cancelled switch must not land
   const isSwitchToHtmlDialogOpen = () =>
     store.get(
@@ -112,7 +115,7 @@ export const EmailBodyEditor = ({
       }
 
       setHtmlModeInitialView('code');
-      updateBody(JSON.stringify(buildHtmlModeEmailDocument(html)));
+      updateHtml(html);
     } catch (error) {
       if (isSwitchToHtmlDialogOpen()) {
         enqueueToast(getToastOptionsFromError({ error }));
@@ -142,9 +145,7 @@ export const EmailBodyEditor = ({
       {mode.type === 'html' ? (
         <EmailHtmlModeEditor
           html={mode.html}
-          onHtmlChange={(html) =>
-            updateBody(JSON.stringify(buildHtmlModeEmailDocument(html)))
-          }
+          onHtmlChange={updateHtml}
           readonly={readonly}
           label={label}
           hasFieldChrome={hasFieldChrome}
