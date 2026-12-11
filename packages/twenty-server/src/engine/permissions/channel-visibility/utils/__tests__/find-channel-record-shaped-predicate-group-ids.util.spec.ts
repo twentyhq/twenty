@@ -68,4 +68,19 @@ describe('findChannelRecordShapedPredicateGroupIds', () => {
       ),
     ).toEqual([]);
   });
+
+  it('ignores a channel record condition with nested groups under it', () => {
+    expect(
+      findIds(
+        [
+          { id: 'root', parentRowLevelPermissionPredicateGroupId: null },
+          { id: 'child', parentRowLevelPermissionPredicateGroupId: 'root' },
+        ],
+        [
+          buildPredicate({ groupId: 'root' }),
+          buildPredicate({ groupId: 'child', fieldMetadataId: 'name' }),
+        ],
+      ),
+    ).toEqual([]);
+  });
 });

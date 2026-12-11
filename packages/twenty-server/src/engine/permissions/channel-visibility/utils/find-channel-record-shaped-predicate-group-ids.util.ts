@@ -20,8 +20,15 @@ export const findChannelRecordShapedPredicateGroupIds = ({
   predicateGroups: PredicateGroup[];
   predicates: Predicate[];
   channelRecordFieldMetadataIds: string[];
-}): string[] =>
-  predicateGroups
+}): string[] => {
+  const parentPredicateGroupIds = new Set(
+    predicateGroups.map(
+      ({ parentRowLevelPermissionPredicateGroupId }) =>
+        parentRowLevelPermissionPredicateGroupId,
+    ),
+  );
+
+  return predicateGroups
     .filter((predicateGroup) => {
       const groupPredicates = predicates.filter(
         (predicate) =>
@@ -31,6 +38,7 @@ export const findChannelRecordShapedPredicateGroupIds = ({
 
       return (
         predicateGroup.parentRowLevelPermissionPredicateGroupId === null &&
+        !parentPredicateGroupIds.has(predicateGroup.id) &&
         groupPredicates.length === 1 &&
         predicate.operand === RowLevelPermissionPredicateOperand.IS_EMPTY &&
         predicate.relationFieldMetadataId === null &&
@@ -38,3 +46,4 @@ export const findChannelRecordShapedPredicateGroupIds = ({
       );
     })
     .map(({ id }) => id);
+};
