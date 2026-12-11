@@ -53,14 +53,15 @@ export const slackListUnlinkedUsersHandler =
     }
 
     try {
-      const linkedSlackUserIds = await listLinkedSlackUserIds(
-        new CoreApiClient({ runAs: 'application' }),
-        { slackTeamId: installedTeamId },
-      );
-
       const { members, isTruncated } = await collectSlackRosterMembers({
         slackClient,
-        shouldCollectMember: (member) => !linkedSlackUserIds.has(member.id),
+        shouldCollectMember: listLinkedSlackUserIds(
+          new CoreApiClient({ runAs: 'application' }),
+          { slackTeamId: installedTeamId },
+        ).then(
+          (linkedSlackUserIds) => (member) =>
+            !linkedSlackUserIds.has(member.id),
+        ),
         maxMembers: MAX_UNLINKED_RESULTS,
       });
 

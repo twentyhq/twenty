@@ -24,6 +24,14 @@ const StyledRows = styled.div`
   gap: ${() => themeCssVariables.spacing[2]};
 `;
 
+export const SlackSettingsRowsSkeleton = () => (
+  <StyledRows>
+    {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+      <Skeleton key={index} layout="block" height={SKELETON_HEIGHT_SIZES.l} />
+    ))}
+  </StyledRows>
+);
+
 export const SlackUserLinksSettingsSkeleton = () => (
   <StyledContainer aria-busy="true" aria-label="Loading Slack user links">
     <Skeleton layout="block" width={140} height={SKELETON_HEIGHT_SIZES.s} />
@@ -31,10 +39,6 @@ export const SlackUserLinksSettingsSkeleton = () => (
       <Skeleton layout="block" height={SKELETON_HEIGHT_SIZES.xs} />
       <Skeleton layout="block" width="60%" height={SKELETON_HEIGHT_SIZES.xs} />
     </StyledDescription>
-    <StyledRows>
-      {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-        <Skeleton key={index} layout="block" height={SKELETON_HEIGHT_SIZES.l} />
-      ))}
-    </StyledRows>
+    <SlackSettingsRowsSkeleton />
   </StyledContainer>
 );

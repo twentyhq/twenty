@@ -14,7 +14,10 @@ import { ThemeProvider, themeCssVariables } from 'twenty-ui/theme';
 
 import { SlackUserLinkForm } from 'src/front-components/components/SlackUserLinkForm';
 import { SlackUserLinksList } from 'src/front-components/components/SlackUserLinksList';
-import { SlackUserLinksSettingsSkeleton } from 'src/front-components/components/SlackUserLinksSettingsSkeleton';
+import {
+  SlackSettingsRowsSkeleton,
+  SlackUserLinksSettingsSkeleton,
+} from 'src/front-components/components/SlackUserLinksSettingsSkeleton';
 import { UnlinkedSlackUsersList } from 'src/front-components/components/UnlinkedSlackUsersList';
 import { useCanManageSlackUserLinks } from 'src/front-components/hooks/use-can-manage-slack-user-links';
 import { useMatchSlackUserLinks } from 'src/front-components/hooks/use-match-slack-user-links';
@@ -202,7 +205,7 @@ const SlackUserLinksSettingsContent = () => {
     return null;
   }
 
-  if (!hasLoadedSlackUserLinks || (canManage && !hasLoadedUnlinkedSlackUsers)) {
+  if (!hasLoadedSlackUserLinks) {
     return <SlackUserLinksSettingsSkeleton />;
   }
 
@@ -231,7 +234,9 @@ const SlackUserLinksSettingsContent = () => {
             title="Unlinked Slack users"
             description="Only Slack users linked to a workspace member can use the assistant. Pick a workspace member on a row to link them in place, or auto-link everyone whose Slack email matches a workspace member."
           />
-          {isUnlinkedSlackUsersLoading && unlinkedSlackUsers.length === 0 ? (
+          {!hasLoadedUnlinkedSlackUsers ? (
+            <SlackSettingsRowsSkeleton />
+          ) : isUnlinkedSlackUsersLoading && unlinkedSlackUsers.length === 0 ? (
             <StyledCenteredState>
               Loading unlinked Slack users…
             </StyledCenteredState>
