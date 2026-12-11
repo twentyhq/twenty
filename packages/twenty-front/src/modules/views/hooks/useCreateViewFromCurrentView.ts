@@ -203,7 +203,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       }
 
       if (!shouldCopyFiltersAndSortsAndAggregate) {
-        const defaultSortResult = await performViewSortApiCreate(
+        await performViewSortApiCreate(
           getNewViewDefaultViewSorts(objectMetadataItem).map((viewSort) =>
             mapViewSortToCreateViewSortMutationVariables({
               viewSort,
@@ -211,10 +211,6 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
             }),
           ),
         );
-
-        if (defaultSortResult.status === 'failed') {
-          return undefined;
-        }
       }
 
       if (shouldCopyFiltersAndSortsAndAggregate === true) {
