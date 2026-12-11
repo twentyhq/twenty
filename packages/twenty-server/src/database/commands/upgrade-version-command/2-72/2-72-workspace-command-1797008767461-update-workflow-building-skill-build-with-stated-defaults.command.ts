@@ -18,7 +18,7 @@ const UPDATED_SKILL_UNIVERSAL_IDENTIFIERS = [
   STANDARD_SKILL['workflow-building'].universalIdentifier,
 ];
 
-@RegisteredWorkspaceCommand('2.72.0', 1797004569412)
+@RegisteredWorkspaceCommand('2.72.0', 1797008767461)
 @Command({
   name: 'upgrade:2-72:update-workflow-building-skill-build-with-stated-defaults',
   description:

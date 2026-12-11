@@ -583,6 +583,20 @@ describe('MCP tool catalog (integration)', () => {
       });
     });
 
+    it('should keep running a renamed tool under its old name', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_views',
+        { objectName: 'company', limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        success: true,
+      });
+    });
+
     it('should keep execute_tool callable for clients that listed it earlier', async () => {
       const result = await callMcpTool(
         adminApiKeyToken,

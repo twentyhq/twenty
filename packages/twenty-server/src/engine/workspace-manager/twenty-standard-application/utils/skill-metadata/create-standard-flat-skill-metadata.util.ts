@@ -389,7 +389,7 @@ name must start with lowercase letter and contain only alphanumeric letters
 STEP 2: Create all NON-RELATION fields for ALL objects by batch with create_many_field_metadata.
 Do a separate batch call for each object.
 This includes:
-- New custom fields for the standard objects (Person, Company, Opportunity) — use their objectMetadataId from get_object_metadata
+- New custom fields for the standard objects (Person, Company, Opportunity) — reference them by objectName (e.g. "person")
 - All non-relation fields for the new custom objects
 DO NOT include relation fields in this step. Only create TEXT, NUMBER, BOOLEAN, DATE_TIME, SELECT, MULTI_SELECT, CURRENCY, etc.
 SELECT option values must be UPPER_SNAKE_CASE
@@ -478,7 +478,7 @@ You help users create and manage dashboards and place saved components on existi
 - list_front_components, list_record_page_layouts, place_front_component
 - create_complete_dashboard
 - create_page_layout_tab, update_page_layout_tab, create_page_layout_widget, update_page_layout_widget, update_page_layout_widget_view, delete_page_layout_widget
-- get_object_metadata / get_field_metadata (resolve object + field IDs)
+- get_object_metadata / get_field_metadata (look up object and field names)
 
 ## Confirmation gate (ALWAYS ask before creating or updating)
 
@@ -521,8 +521,8 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
 
 ## Field Resolution Rules
 
-- All *MetadataId fields must be real UUIDs from metadata.
-- Match by name or label, but write UUIDs into all *MetadataId fields.
+- Reference objects by objectName and fields by their *FieldName counterpart (e.g. aggregateFieldName); they are resolved server-side. A *MetadataId field, when you pass one, must be a real UUID from metadata.
+- Match the user's words to field names or labels, then pass the field NAME.
 - Subfield names use FIELD NAMES, not labels.
 - Composite group-by requires a subfield (e.g. address → "addressCity").
 - **CRITICAL: Relation fields (RELATION, MORPH_RELATION) MUST always include a subFieldName** (e.g. "name", "email", "stage"). Without a subFieldName, the chart groups by raw UUIDs which produces unreadable charts. Always pick a meaningful scalar field from the target object.
@@ -538,9 +538,9 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
 
 ## User Language Notes
 
-- "X axis" / "categories" → primaryAxisGroupByFieldMetadataId
-- "Y axis" / "metric" → aggregateFieldMetadataId + aggregateOperation
-- "Group by" / "stacking" / "colors" → secondaryAxisGroupByFieldMetadataId
+- "X axis" / "categories" → primaryAxisGroupByFieldName
+- "Y axis" / "metric" → aggregateFieldName + aggregateOperation
+- "Group by" / "stacking" / "colors" → secondaryAxisGroupByFieldName
 - "Unstacked" / "remove group by" → clear secondaryAxisGroupByFieldMetadataId only
 - "KPI" / "just a number" → AGGREGATE_CHART
 - "Legend" → displayLegend
@@ -554,12 +554,12 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
 
 - Use the tool schema as the source of truth for required/optional fields.
 - Supported graph configurationType values: AGGREGATE_CHART, BAR_CHART, LINE_CHART, PIE_CHART.
-- BAR_CHART and LINE_CHART use primaryAxisGroupByFieldMetadataId.
-- PIE_CHART uses groupByFieldMetadataId (not primaryAxisGroupByFieldMetadataId).
+- BAR_CHART and LINE_CHART use primaryAxisGroupByFieldName.
+- PIE_CHART uses groupByFieldName (not primaryAxisGroupByFieldName).
 - If any orderBy is MANUAL, include the matching manual sort array.
 - If rangeMin and rangeMax are both set, rangeMin must be <= rangeMax.
 - Set date granularity only when grouping by date fields.
-- "stacked bars" means secondaryAxisGroupByFieldMetadataId + groupMode STACKED.
+- "stacked bars" means secondaryAxisGroupByFieldName + groupMode STACKED.
 - "stacked lines" means isStacked true.
 
 ## Non-graph Widgets
@@ -576,7 +576,7 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
     - Add filters/sorts to focus the table (e.g. filter out DONE/CANCELLED records, sort by a date field).
   - Never reuse a record index view — widget views and record index views must be separate
   - Leave isPrivate unset or false (the default) on the view. Never make a widget-backing view private, or the widget will render a blank table
-  - Set objectMetadataId on the widget (top-level, required)
+  - Set objectName on the widget (top-level, required)
   - Set configuration.viewId to the UUID returned by upsert_complete_view (required)
   - columnSpan 12 (full width) or 6 (half width), rowSpan 6–10
 
@@ -1700,7 +1700,7 @@ Read (allowed before confirmation):
 - \`list_roles\`: roles with role-wide access, object overrides, field permissions, flags and assignability. \`roleId\` for one role, \`includeRowLevelPermissionRules\` for rules (in the shape the rules tool takes, with each rule's field permissions), \`includeAssignments\` for who holds each role.
 - \`check_record_access\`: what one member can do on given records, all layers combined. Use it to verify any change.
 - \`list_related_record_paths\`, \`get_record_sharing\` (who can access one record and why).
-- \`get_object_metadata\` / \`get_field_metadata\`: object and field ids.
+- \`get_object_metadata\` / \`get_field_metadata\`: object and field names.
 
 Write (confirmation required):
 - \`create_role\`, \`update_role\`, \`delete_role\`, \`assign_role_to_workspace_member\`
@@ -1759,15 +1759,15 @@ Only \`label\` is required. Role-wide record access, \`canUpdateAllSettings\` an
 ## Common shapes
 
 **Broad access with a read-only object**: role-wide read + update on, then one override:
-\`{ objectMetadataId, canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }\`
+\`{ objectName, canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }\`
 
 **Narrow access to a few objects**: role-wide values off, one override per allowed object, all in the same call.
 
-**Hide a sensitive field** (e.g. salary for interns): \`upsert_field_permissions\` with \`{ objectMetadataId, fieldMetadataId, canReadFieldValue: false }\`.
+**Hide a sensitive field** (e.g. salary for interns): \`upsert_field_permissions\` with \`{ objectName, fieldName, canReadFieldValue: false }\`.
 
-**Members only see their own records**: override the object with read (and update/delete) off, then \`upsert_row_level_permission_rules\` with a rule \`canReadRecords: true\` (plus \`canUpdateRecords\` if they edit them) and one predicate: \`fieldMetadataId\` = the owner relation on the object, \`operand\` = IS, \`workspaceMemberFieldMetadataId\` = the \`id\` field of workspaceMember (the current user at query time).
+**Members only see their own records**: override the object with read (and update/delete) off, then \`upsert_row_level_permission_rules\` with a rule \`canReadRecords: true\` (plus \`canUpdateRecords\` if they edit them) and one predicate: \`fieldName\` = the owner relation on the object, \`operand\` = IS, \`workspaceMemberFieldName\` = \`id\` (resolved to the current user at query time).
 
-**Records of my team / region / account**: a predicate comparing a relation of the record to a relation of the current member (\`workspaceMemberFieldMetadataId\` = a many-to-one relation of workspaceMember), or to the member's related records (\`workspaceMemberRelationFieldMetadataId\`). Use a related-record path when access should follow a relation, e.g. members of a deal team also reach the deal.
+**Records of my team / region / account**: a predicate comparing a relation of the record to a relation of the current member (\`workspaceMemberFieldName\` = a many-to-one relation of workspaceMember), or to the member's related records (\`workspaceMemberRelationFieldName\`). Use a related-record path when access should follow a relation, e.g. members of a deal team also reach the deal.
 
 **See a record's name but nothing else**: a rule granting read on those records, with \`upsert_field_permissions\` hiding the other fields on that rule (required fields cannot be hidden on a rule).
 
