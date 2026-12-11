@@ -67,6 +67,8 @@ export { INBOX_PREFERENCE_DEFINITIONS } from './constants/inbox-preference-defin
 export { INBOX_PREFERENCE_KEY } from './constants/inbox-preference-key.const';
 export type { InboxPreferenceKey } from './constants/inbox-preference-keys.const';
 export { INBOX_PREFERENCE_KEYS } from './constants/inbox-preference-keys.const';
+export { INBOX_VIEW_PRESET_PARTICIPANT_FIELD_NAMES } from './constants/inbox-view-preset-participant-field-names.const';
+export { INBOX_VIEW_PRESET_THREAD_FIELD_NAMES } from './constants/inbox-view-preset-thread-field-names.const';
 export { JEV_MODEL_ID } from './constants/jev-model-id.const';
 export { NO_REPLY_TOOL_NAME } from './constants/no-reply-tool-name.const';
 export { PAUSING_TOOL_NAMES } from './constants/pausing-tool-names.const';

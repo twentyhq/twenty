@@ -1,7 +1,9 @@
+import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { isImpersonatingState } from '@/auth/states/isImpersonatingState';
 import { InboxAppBadgeEffect } from '@/inbox/components/InboxAppBadgeEffect';
 import { InboxChannelSyncEffect } from '@/inbox/components/InboxChannelSyncEffect';
 import { InboxThreadSyncEffect } from '@/inbox/components/InboxThreadSyncEffect';
+import { InboxThreadViewLiveRefreshEffect } from '@/inbox/components/InboxThreadViewLiveRefreshEffect';
 import { useIsInboxWebPushEnabled } from '@/inbox/hooks/useIsInboxWebPushEnabled';
 import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNavigationDrawerTab';
 import { useHasNavigationMenuDirectMessagesSection } from '@/navigation-menu-item/display/hooks/useHasNavigationMenuDirectMessagesSection';
@@ -12,6 +14,7 @@ import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerT
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { WebPushSubscriptionEffect } from '@/web-push/components/WebPushSubscriptionEffect';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { isDefined } from 'twenty-shared/utils';
 import {
   FeatureFlagKey,
   PermissionFlagType,
@@ -27,6 +30,9 @@ export const InboxEffects = () => {
   const isInboxTabActive =
     useActiveNavigationDrawerTab() === NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY;
   const hasDirectMessagesSection = useHasNavigationMenuDirectMessagesSection();
+  const aiChatThreadObjectMetadataItem = useAtomStateValue(
+    aiChatThreadObjectMetadataItemSelector,
+  );
 
   const isInboxAvailable = isAiChatInboxEnabled && hasAiPermission;
 
@@ -34,6 +40,11 @@ export const InboxEffects = () => {
     <>
       <InboxThreadSyncEffect />
       <InboxChannelSyncEffect />
+      {isDefined(aiChatThreadObjectMetadataItem) && (
+        <InboxThreadViewLiveRefreshEffect
+          inboxThreadObjectMetadataItem={aiChatThreadObjectMetadataItem}
+        />
+      )}
       {isInboxAvailable && !isImpersonating && <TabPresenceEffect />}
       {isInboxAvailable && (isInboxTabActive || hasDirectMessagesSection) && (
         <OnlineWorkspaceMemberIdsEffect />

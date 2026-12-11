@@ -15,6 +15,8 @@ export const useRefetchFindManyRecords = ({
 
     await apolloCoreClient.refetchQueries({
       include: [findManyRecordsQueryName],
+      onQueryUpdated: (observableQuery) =>
+        observableQuery.options.fetchPolicy !== 'standby',
     });
   };
 
