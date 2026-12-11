@@ -31,6 +31,12 @@ jest.mock('@/activities/emails/editor/components/EmailHtmlModeEditor', () => ({
   ),
 }));
 
+jest.mock('@/activities/emails/editor/components/EmailDocumentPreview', () => ({
+  EmailDocumentPreview: ({ device }: { device: string }) => (
+    <div aria-label="Email preview">{device}</div>
+  ),
+}));
+
 jest.mock(
   '@/advanced-text-editor/components/FormAdvancedTextFieldInput',
   () => ({
@@ -110,6 +116,54 @@ describe('EmailBodyEditor', () => {
         content: [{ type: 'htmlDocument', attrs: { html: '<p>Hi</p>' } }],
       }),
     );
+  });
+
+  it('shows no view switch for a rich email in a narrow editor', () => {
+    renderEditor(jest.fn());
+
+    expect(
+      screen.queryByRole('radiogroup', { name: 'Email view' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('previews a rich email side by side and at phone width in a wide editor', async () => {
+    const user = userEvent.setup();
+    const originalResizeObserver = globalThis.ResizeObserver;
+
+    globalThis.ResizeObserver = class {
+      constructor(private readonly callback: ResizeObserverCallback) {}
+      observe() {
+        this.callback(
+          [
+            {
+              contentRect: { width: 1000, height: 600 },
+            } as ResizeObserverEntry,
+          ],
+          this as unknown as ResizeObserver,
+        );
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+
+    try {
+      renderEditor(jest.fn());
+
+      expect(screen.queryByLabelText('Email preview')).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('radio', { name: 'Side by side' }));
+      expect(screen.getByLabelText('Rich editor')).toBeVisible();
+      expect(screen.getByLabelText('Email preview')).toHaveTextContent(
+        'desktop',
+      );
+
+      await user.click(screen.getByRole('radio', { name: 'Mobile' }));
+      expect(screen.getByLabelText('Email preview')).toHaveTextContent(
+        'mobile',
+      );
+    } finally {
+      globalThis.ResizeObserver = originalResizeObserver;
+    }
   });
 
   it('keeps the rich email when the switch is cancelled while compiling', async () => {

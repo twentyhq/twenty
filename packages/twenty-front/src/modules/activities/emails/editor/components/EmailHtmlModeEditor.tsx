@@ -4,15 +4,17 @@ import { type editor, type IRange } from 'monaco-editor';
 import { type ReactNode, useId, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { CodeEditor } from 'twenty-ui/components/code-editor';
-import { LightIconButton, SegmentedControl } from 'twenty-ui/components/input';
+import { LightIconButton } from 'twenty-ui/components/input';
 import { IconMaximize } from 'twenty-ui/icon';
 import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
+import { EmailBodyViewControls } from '@/activities/emails/editor/components/EmailBodyViewControls';
 import { EmailHtmlPreview } from '@/activities/emails/editor/components/EmailHtmlPreview';
+import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
 import { type EmailHtmlInsertionTarget } from '@/activities/emails/types/EmailHtmlInsertionTarget';
-import { type EmailHtmlModeView } from '@/activities/emails/types/EmailHtmlModeView';
+import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import { useFullScreenModal } from '@/ui/layout/fullscreen/hooks/useFullScreenModal';
@@ -55,15 +57,16 @@ const StyledVariablePickerSlot = styled.div`
   width: ${themeCssVariables.spacing[9]};
 `;
 
-const StyledSplit = styled.div`
+const StyledFullScreenPanes = styled.div`
   display: grid;
   flex: 1;
   gap: ${themeCssVariables.spacing[3]};
-  grid-template-columns: 1fr 1fr;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   min-height: 0;
 `;
 
-const StyledSplitPane = styled.div`
+const StyledFullScreenPane = styled.div`
   background-color: ${themeCssVariables.background.primary};
   border: 1px solid ${themeCssVariables.border.color.medium};
   border-radius: ${themeCssVariables.border.radius.md};
@@ -77,6 +80,16 @@ const StyledContent = styled.div`
   overflow: auto;
 `;
 
+const StyledInlineSplit = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100%;
+
+  > :last-child {
+    border-left: 1px solid ${themeCssVariables.border.color.light};
+  }
+`;
+
 type EmailHtmlModeEditorProps = {
   html: string;
   onHtmlChange: (html: string) => void;
@@ -84,7 +97,10 @@ type EmailHtmlModeEditorProps = {
   label?: string;
   hasFieldChrome: boolean;
   minHeight: number;
-  initialView: EmailHtmlModeView;
+  initialView: EmailBodyView;
+  isWideLayout: boolean;
+  device: EmailPreviewDevice;
+  onDeviceChange: (device: EmailPreviewDevice) => void;
   VariablePicker?: VariablePickerComponent;
   actions?: ReactNode;
   enableFullScreen?: boolean;
@@ -102,6 +118,9 @@ export const EmailHtmlModeEditor = ({
   hasFieldChrome,
   minHeight,
   initialView,
+  isWideLayout,
+  device,
+  onDeviceChange,
   VariablePicker,
   actions,
   enableFullScreen = false,
@@ -112,15 +131,19 @@ export const EmailHtmlModeEditor = ({
   const instanceId = useId();
   const isMobile = useIsMobile();
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const [view, setView] = useState<EmailHtmlModeView>(
+  const [view, setView] = useState<EmailBodyView>(
     readonly ? 'preview' : initialView,
   );
   const [codeEditor, setCodeEditor] = useState<editor.IStandaloneCodeEditor>();
   const [lastSelection, setLastSelection] = useState<IRange>();
   const [pendingInsertion, setPendingInsertion] = useState<string>();
 
-  const isCodeViewShown = view === 'code' && !readonly && !isFullScreen;
+  // A narrow editor can't show both panes, so side by side falls back to the code.
+  const inlineView: EmailBodyView =
+    !isWideLayout && view === 'split' ? 'edit' : view;
   const isFullScreenEnabled = enableFullScreen && !readonly;
+  const isInlineCodeShown =
+    inlineView !== 'preview' && !readonly && !isFullScreen;
   // A code editor unmounted by a view switch keeps its instance but loses its model.
   const isCodeEditorMounted = isDefined(codeEditor?.getModel());
 
@@ -180,7 +203,7 @@ export const EmailHtmlModeEditor = ({
     }
 
     setPendingInsertion(text);
-    setView('code');
+    setView(isWideLayout || isFullScreen ? 'split' : 'edit');
   };
 
   const handleCodeEditorMount = (
@@ -234,11 +257,24 @@ export const EmailHtmlModeEditor = ({
     hasClosePageButton: !isMobile,
     actions: (
       <>
+        <EmailBodyViewControls
+          view={view}
+          onViewChange={setView}
+          device={device}
+          onDeviceChange={onDeviceChange}
+          editsCode
+          isWideLayout
+        />
         {actions}
-        {variablePicker}
+        {view !== 'preview' && variablePicker}
       </>
     ),
   });
+
+  const handleExpand = () => {
+    setView('split');
+    setIsFullScreen(true);
+  };
 
   const renderCodeEditor = (codeEditorHeight: number | string) => (
     <CodeEditor
@@ -254,38 +290,71 @@ export const EmailHtmlModeEditor = ({
     />
   );
 
-  // Side by side needs room: the inline field shows one view at a time.
+  const renderPreview = (previewDevice: EmailPreviewDevice) => (
+    <EmailHtmlPreview
+      html={html}
+      minHeight={minHeight}
+      device={previewDevice}
+    />
+  );
+
+  const inlineDevice = isWideLayout ? device : 'desktop';
+  const inlineCodeEditorHeight = Math.max(minHeight, 400);
+
+  const renderInlineContent = () => {
+    if (!isInlineCodeShown) {
+      return renderPreview(inlineDevice);
+    }
+
+    if (inlineView === 'split') {
+      return (
+        <StyledInlineSplit>
+          <div>{renderCodeEditor(inlineCodeEditorHeight)}</div>
+          <div>{renderPreview(inlineDevice)}</div>
+        </StyledInlineSplit>
+      );
+    }
+
+    return renderCodeEditor(inlineCodeEditorHeight);
+  };
+
   const fullScreenOverlay = isFullScreenEnabled
     ? renderFullScreenModal(
         <div data-globally-prevent-click-outside="true">
-          <StyledSplit>
-            <StyledSplitPane>{renderCodeEditor('100%')}</StyledSplitPane>
-            <StyledSplitPane>
-              <EmailHtmlPreview html={html} minHeight={minHeight} />
-            </StyledSplitPane>
-          </StyledSplit>
+          <StyledFullScreenPanes>
+            {view !== 'preview' && (
+              <StyledFullScreenPane>
+                {renderCodeEditor('100%')}
+              </StyledFullScreenPane>
+            )}
+            {view !== 'edit' && (
+              <StyledFullScreenPane>
+                {renderPreview(device)}
+              </StyledFullScreenPane>
+            )}
+          </StyledFullScreenPanes>
         </div>,
         isFullScreen,
       )
     : null;
+
+  const isToolbarShown = !readonly || isWideLayout;
 
   return (
     <>
       <FormFieldInputContainer>
         {isDefined(label) && <Field.Label>{label}</Field.Label>}
         <StyledPane ref={handlePaneRef} hasFieldChrome={hasFieldChrome}>
-          {!readonly && (
+          {isToolbarShown && (
             <StyledToolbar>
-              <SegmentedControl
-                aria-label={t`HTML view`}
-                size="sm"
-                itemWidth="content"
-                value={view}
-                onValueChange={setView}
-                options={[
-                  { value: 'preview', label: t`Preview` },
-                  { value: 'code', label: t`Code` },
-                ]}
+              <EmailBodyViewControls
+                view={inlineView}
+                onViewChange={setView}
+                device={device}
+                onDeviceChange={onDeviceChange}
+                editsCode
+                isWideLayout={isWideLayout}
+                readonly={readonly}
               />
               <StyledToolbarActions>
                 {!isFullScreen && actions}
@@ -294,22 +363,16 @@ export const EmailHtmlModeEditor = ({
                     size="sm"
                     emphasis="subtle"
                     aria-label={t`Expand to full screen`}
-                    onClick={() => setIsFullScreen(true)}
+                    onClick={handleExpand}
                   >
                     <IconMaximize />
                   </LightIconButton>
                 )}
-                {isCodeViewShown && variablePicker}
+                {isInlineCodeShown && variablePicker}
               </StyledToolbarActions>
             </StyledToolbar>
           )}
-          <StyledContent>
-            {isCodeViewShown ? (
-              renderCodeEditor(Math.max(minHeight, 400))
-            ) : (
-              <EmailHtmlPreview html={html} minHeight={minHeight} />
-            )}
-          </StyledContent>
+          <StyledContent>{renderInlineContent()}</StyledContent>
         </StyledPane>
       </FormFieldInputContainer>
       {fullScreenOverlay}
