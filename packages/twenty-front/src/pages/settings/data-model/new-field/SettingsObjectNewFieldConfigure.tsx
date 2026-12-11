@@ -100,7 +100,9 @@ export const SettingsObjectNewFieldConfigure = () => {
 
   const handleFieldTypeChange = (nextFieldType: SettingsFieldType) => {
     const { label, name, formula, formulaEvaluation } = formConfig.getValues();
-    const isFormulaKept = isFormulaFieldMetadataType(nextFieldType);
+    const isFormulaKept = isFormulaFieldMetadataType(
+      nextFieldType as FieldMetadataType,
+    );
 
     formConfig.reset({
       type: nextFieldType,
