@@ -57,7 +57,7 @@ import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/
 import { CustomDomainManagerService } from 'src/engine/core-modules/domain/custom-domain-manager/services/custom-domain-manager.service';
 import { SubdomainManagerService } from 'src/engine/core-modules/domain/subdomain-manager/services/subdomain-manager.service';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
-import { getRegisteredUnsubscribeHostnames } from 'src/engine/core-modules/emailing-domain/utils/get-registered-unsubscribe-hostnames.util';
+import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
 import {
   EmailingDomainWorkspaceCleanupJob,
@@ -206,6 +206,7 @@ export class WorkspaceService {
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly dnsManagerService: DnsManagerService,
+    private readonly unsubscribeHostnameService: UnsubscribeHostnameService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly preInstalledAppsService: PreInstalledAppsService,
@@ -986,31 +987,17 @@ export class WorkspaceService {
     return advisoryLockResult.value;
   }
 
-  // Runs while the emailing domain rows still reserve their domains, so no
-  // other workspace can have adopted the hostname. Errors stop the hard delete
-  // before anything irreversible runs.
-  private async deleteUnsubscribeHostnamesBeforeHardDelete(
-    workspaceId: string,
-  ): Promise<void> {
-    if (!this.dnsManagerService.isConfigured()) {
-      return;
-    }
-
-    const emailingDomains = await this.coreDataSource
-      .getRepository(EmailingDomainEntity)
-      .find({ where: { workspaceId } });
-
-    for (const unsubscribeHostname of getRegisteredUnsubscribeHostnames(
-      emailingDomains,
-    )) {
-      await this.dnsManagerService.deleteHostnameIfExists(unsubscribeHostname);
-    }
-  }
-
   private async hardDeleteWorkspace(
     workspace: WorkspaceEntity,
   ): Promise<WorkspaceEntity> {
-    await this.deleteUnsubscribeHostnamesBeforeHardDelete(workspace.id);
+    const emailingDomains = await this.coreDataSource
+      .getRepository(EmailingDomainEntity)
+      .find({ where: { workspaceId: workspace.id } });
+
+    // Runs first: the domain rows still stop other workspaces adopting these hostnames.
+    await this.unsubscribeHostnameService.deprovisionAllOrThrow(
+      emailingDomains,
+    );
 
     const userWorkspaces = await this.userWorkspaceRepository.find({
       where: {
@@ -1057,10 +1044,6 @@ export class WorkspaceService {
         isWorkspaceJob: true,
       },
     );
-
-    const emailingDomains = await this.coreDataSource
-      .getRepository(EmailingDomainEntity)
-      .find({ where: { workspaceId: workspace.id } });
 
     await this.deleteCascadeMessageQueueService.add<EmailingDomainWorkspaceCleanupJobData>(
       EmailingDomainWorkspaceCleanupJob.name,
