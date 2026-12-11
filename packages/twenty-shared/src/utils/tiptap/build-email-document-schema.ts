@@ -150,6 +150,19 @@ export const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
     })
     .meta({ id: `email${capitalize(surface)}ListItemNode` });
 
+  const buildListNodeSchema = <
+    TListType extends
+      | typeof TIPTAP_NODE_TYPES.BULLET_LIST
+      | typeof TIPTAP_NODE_TYPES.ORDERED_LIST,
+  >(
+    listType: TListType,
+  ) =>
+    z.looseObject({
+      type: z.literal(listType),
+      attrs: z.looseObject({}).optional(),
+      content: z.array(listItemNodeSchema).min(1),
+    });
+
   const columnNodeSchema = z.looseObject({
     type: z.literal(TIPTAP_NODE_TYPES.COLUMN),
     attrs: z.looseObject({ style: styleAttributeSchema }),
@@ -159,16 +172,12 @@ export const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
   const blockNodeSchemaByType = {
     [TIPTAP_NODE_TYPES.PARAGRAPH]: paragraphNodeSchema,
     [TIPTAP_NODE_TYPES.HEADING]: headingNodeSchema,
-    [TIPTAP_NODE_TYPES.BULLET_LIST]: z.looseObject({
-      type: z.literal(TIPTAP_NODE_TYPES.BULLET_LIST),
-      attrs: z.looseObject({}).optional(),
-      content: z.array(listItemNodeSchema).min(1),
-    }),
-    [TIPTAP_NODE_TYPES.ORDERED_LIST]: z.looseObject({
-      type: z.literal(TIPTAP_NODE_TYPES.ORDERED_LIST),
-      attrs: z.looseObject({}).optional(),
-      content: z.array(listItemNodeSchema).min(1),
-    }),
+    [TIPTAP_NODE_TYPES.BULLET_LIST]: buildListNodeSchema(
+      TIPTAP_NODE_TYPES.BULLET_LIST,
+    ),
+    [TIPTAP_NODE_TYPES.ORDERED_LIST]: buildListNodeSchema(
+      TIPTAP_NODE_TYPES.ORDERED_LIST,
+    ),
     [TIPTAP_NODE_TYPES.BLOCKQUOTE]: blockquoteNodeSchema,
     [TIPTAP_NODE_TYPES.IMAGE]: imageNodeSchema,
     [TIPTAP_NODE_TYPES.SECTION]: z.looseObject({

@@ -96,8 +96,7 @@ const withUpdatedFlatEntities = <TFlatEntity extends SyncableFlatEntity>(
   },
 });
 
-// Later commands move the standard on (2-72 renames Add Block to Insert), so
-// pin the presentation 2-48 itself targets.
+// 2-72 renames Add Block to Insert, so pin the label 2-48 targets.
 const ADD_BLOCK_PRESENTATION: CommandMenuItemPresentation = {
   label: 'Add Block',
   shortLabel: 'Add Block',
