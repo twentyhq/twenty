@@ -13,7 +13,6 @@ import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util'
 
 const ALLO_WEBHOOK_SCOPE = 'WEBHOOKS_READ_WRITE';
 
-// Twenty gives an app no server route address until the app has a registration
 const getWebhookRouteUrlOrThrow = (): URL => {
   try {
     return getAlloWebhookRouteUrlOrThrow();
@@ -25,7 +24,6 @@ const getWebhookRouteUrlOrThrow = (): URL => {
   }
 };
 
-// Identify runs before the connection is saved; on-connect failures only surface later
 const assertAlloCanReachTwentyOrThrow = (): void => {
   const { protocol, origin } = getWebhookRouteUrlOrThrow();
 

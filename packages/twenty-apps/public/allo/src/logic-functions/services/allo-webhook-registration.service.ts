@@ -29,7 +29,6 @@ import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util'
 
 type FailedOperation = { operation: string; error: unknown };
 
-// Twenty retries the on-connect hook only on RetryableLogicFunctionError
 const toRetryableError = ({
   operation,
   error,
@@ -54,7 +53,6 @@ const toRetryableIfTransient = ({
   return toRetryableError({ operation, error });
 };
 
-// Allo may leave created_at empty, so such webhooks rank after every dated one
 const getCreatedTime = ({
   createdAt,
 }: Pick<AlloWebhook, 'createdAt'>): number =>
@@ -103,7 +101,6 @@ export class AlloWebhookRegistrationService {
     );
   }
 
-  // Without the report the connection keeps showing Connected while no call arrives
   private async reportRejectedKeyOrThrow(error: unknown): Promise<void> {
     if (!isAlloKeyRejectedError(error)) {
       return;
@@ -234,7 +231,6 @@ export class AlloWebhookRegistrationService {
     }
   }
 
-  // A listed webhook can be deleted in Allo before its secret is read
   private async findSigningSecretOrThrow(
     webhookId: string,
   ): Promise<string | null> {
@@ -260,7 +256,6 @@ export class AlloWebhookRegistrationService {
     ).deleteWebhooksOrThrow(webhookIds);
   }
 
-  // Allo's listing also finds webhooks created by a run that failed before storing them
   private async listConnectionWebhooksOrThrow(): Promise<AlloWebhook[]> {
     try {
       return (
@@ -305,7 +300,6 @@ export class AlloWebhookRegistrationService {
     return this.apiKeyPromise;
   }
 
-  // A rejected key needs a reconnect; any other read failure may pass on a retry
   private async readApiKeyOrThrow(): Promise<string | null> {
     try {
       const { accessToken } = await getConnection(this.connectedAccountId);

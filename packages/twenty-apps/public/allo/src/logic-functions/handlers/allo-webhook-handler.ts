@@ -18,7 +18,6 @@ type AlloWebhookResult =
   | { success: true; skipped: true; topic: string }
   | { success: false; error: string };
 
-// Allo already got a 2xx from the resolver, so this log is the only trace of a refused delivery
 const refuseDelivery = ({
   delivery,
   error,
