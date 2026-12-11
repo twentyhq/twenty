@@ -736,9 +736,9 @@ describe('isRecordMatchingFilter', () => {
     });
 
     it('does not match an unloaded relation that the join column rules out', () => {
-      const filter = {
+      const filter: RecordGqlOperationFilter = {
         pointOfContact: { id: { eq: personId } },
-      } as RecordGqlOperationFilter;
+      };
 
       const canMatchWithPointOfContactId = (pointOfContactId: string | null) =>
         isRecordMatchingFilter({

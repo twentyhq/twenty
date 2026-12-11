@@ -10,6 +10,7 @@ import {
   type FieldReferenceFilter,
   type FilesFilter,
   type FloatFilter,
+  type LeafFilter,
   type LeafObjectRecordFilter,
   type MultiSelectFilter,
   type NotObjectRecordFilter,
@@ -135,25 +136,33 @@ const getJoinColumnValue = ({
 
 const isUnloadedRelationRuledOutByJoinColumn = ({
   joinColumnValue,
-  nestedFilter,
+  relatedRecordIdFilter,
+  relationTargetObjectMetadataItem,
+  objectMetadataItems,
 }: {
   joinColumnValue: unknown;
-  nestedFilter: RecordGqlOperationFilter;
+  relatedRecordIdFilter: LeafFilter | undefined;
+  relationTargetObjectMetadataItem: EnrichedObjectMetadataItem | undefined;
+  objectMetadataItems: EnrichedObjectMetadataItem[];
 }): boolean => {
   if (joinColumnValue === null) {
     return true;
   }
 
-  const nestedIdFilter = 'id' in nestedFilter ? nestedFilter.id : undefined;
+  if (
+    !isString(joinColumnValue) ||
+    !isDefined(relatedRecordIdFilter) ||
+    !isDefined(relationTargetObjectMetadataItem)
+  ) {
+    return false;
+  }
 
-  return (
-    isString(joinColumnValue) &&
-    isDefined(nestedIdFilter) &&
-    !isMatchingUUIDFilter({
-      uuidFilter: nestedIdFilter as UUIDFilter,
-      value: joinColumnValue,
-    })
-  );
+  return !isRecordMatchingFilter({
+    record: { id: joinColumnValue },
+    filter: { id: relatedRecordIdFilter },
+    objectMetadataItem: relationTargetObjectMetadataItem,
+    objectMetadataItems,
+  });
 };
 
 const isRecordMatchingNestedRelationFilter = ({
@@ -180,21 +189,28 @@ const isRecordMatchingNestedRelationFilter = ({
     return false;
   }
 
+  const relationTargetObjectMetadataItem = objectMetadataItems.find(
+    (objectMetadataItem) =>
+      objectMetadataItem.id ===
+      relationFieldMetadataItem.relation?.targetObjectMetadata.id,
+  );
+
   if (!isObject(relationRecord)) {
     if (
-      isUnloadedRelationRuledOutByJoinColumn({ joinColumnValue, nestedFilter })
+      isUnloadedRelationRuledOutByJoinColumn({
+        joinColumnValue,
+        relatedRecordIdFilter: isLeafFilter(nestedFilter)
+          ? nestedFilter.id
+          : undefined,
+        relationTargetObjectMetadataItem,
+        objectMetadataItems,
+      })
     ) {
       return false;
     }
 
     return shouldMatchUnloadedRelations !== isWithinNegatedFilter;
   }
-
-  const relationTargetObjectMetadataItem = objectMetadataItems.find(
-    (objectMetadataItem) =>
-      objectMetadataItem.id ===
-      relationFieldMetadataItem.relation?.targetObjectMetadata.id,
-  );
 
   if (!isDefined(relationTargetObjectMetadataItem)) {
     return isWithinNegatedFilter;
