@@ -477,7 +477,6 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "FILES",
                   "FULL_NAME",
                   "LINKS",
-                  "MORPH_RELATION",
                   "MULTI_SELECT",
                   "NUMBER",
                   "NUMERIC",
