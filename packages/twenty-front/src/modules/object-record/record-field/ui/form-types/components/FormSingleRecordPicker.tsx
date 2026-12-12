@@ -1,3 +1,5 @@
+import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { buildIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/utils/buildIdentifierGqlFields';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
@@ -22,7 +24,13 @@ import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSe
 import { isStandaloneVariableString } from 'twenty-shared/workflow';
 import { hasFullFormFieldBorder } from '@/ui/input/utils/hasFullFormFieldBorder';
 import { styled } from '@linaria/react';
-import { type KeyboardEvent, useCallback, useId, useState } from 'react';
+import {
+  type KeyboardEvent,
+  useCallback,
+  useId,
+  useMemo,
+  useState,
+} from 'react';
 import { CustomError, isDefined, isValidUuid } from 'twenty-shared/utils';
 import { Key } from 'ts-key-enum';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -136,12 +144,22 @@ export const FormSingleRecordPicker = ({
     );
   }
 
+  const { objectMetadataItem } = useObjectMetadataItem({
+    objectNameSingular: resolvedObjectNameSingular,
+  });
+
+  const recordChipGqlFields = useMemo(
+    () => buildIdentifierGqlFields(objectMetadataItem),
+    [objectMetadataItem],
+  );
+
   const { record: selectedRecord } = useFindOneRecord({
     objectRecordId:
       isDefined(defaultValue) && !isStandaloneVariableString(defaultValue)
         ? defaultValue
         : '',
     objectNameSingular: resolvedObjectNameSingular,
+    recordGqlFields: recordChipGqlFields,
     withSoftDeleted: true,
     skip: !isDefined(defaultValue) || !isValidUuid(defaultValue),
   });
