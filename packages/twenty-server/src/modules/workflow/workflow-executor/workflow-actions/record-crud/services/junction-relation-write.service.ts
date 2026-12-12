@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type ActorMetadata } from 'twenty-shared/types';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -66,14 +66,19 @@ export class JunctionRelationWriteService {
       },
     );
 
-    if (!existingJunctionRecordsOutput.success) {
-      return existingJunctionRecordsOutput;
+    const existingJunctionRecords =
+      existingJunctionRecordsOutput.result?.records;
+
+    if (
+      !existingJunctionRecordsOutput.success ||
+      !isDefined(existingJunctionRecords)
+    ) {
+      return { ...existingJunctionRecordsOutput, success: false };
     }
 
     const { junctionRecordIdsToDelete, junctionRecordsToCreate } =
       computeJunctionRecordChanges({
-        existingJunctionRecords:
-          existingJunctionRecordsOutput.result?.records ?? [],
+        existingJunctionRecords,
         desiredJunctionRecords: junctionRecords.map((junctionRecord) => ({
           ...junctionRecord,
           [sourceJoinColumnName]: sourceRecordId,
