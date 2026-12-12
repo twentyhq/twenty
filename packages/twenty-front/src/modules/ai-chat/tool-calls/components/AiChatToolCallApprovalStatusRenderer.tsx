@@ -5,6 +5,7 @@ import {
   getChatReferencePlainText,
   type ProposeToolCallToolResult,
   type ProposeToolCallToolStatus,
+  type ProposedToolCall,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -25,6 +26,17 @@ import { getProposedToolCallLabel } from '@/ai-chat/tool-calls/utils/getProposed
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
 import { getToolIcon } from '@/ai/utils/getToolIcon';
+
+const getPendingIcon = (template: ProposedToolCall['template']) => {
+  switch (template) {
+    case 'email':
+      return IconMail;
+    case 'application':
+      return IconApps;
+    default:
+      return IconTool;
+  }
+};
 
 const IS_FAILURE_BY_DECIDED_APPROVAL_STATUS = {
   queued: false,
@@ -161,13 +173,7 @@ export const AiChatToolCallApprovalStatusRenderer = ({
 
   return (
     <AiChatAskStatusRow
-      Icon={
-        proposal.template === 'email'
-          ? IconMail
-          : proposal.template === 'application'
-            ? IconApps
-            : IconTool
-      }
+      Icon={getPendingIcon(proposal.template)}
       message={t`Waiting for your approval`}
       isShimmering={isStreaming}
     >

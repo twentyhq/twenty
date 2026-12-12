@@ -144,6 +144,15 @@ export const InstallMcpServer: Story = {
       },
     }),
   },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText('Install Linear')).toBeVisible();
+    await expect(canvas.getByText('MCP')).toBeVisible();
+    await expect(canvas.getByText('Tools from Linear')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Install' })).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Not now' })).toBeEnabled();
+  },
 };
 
 export const InstallPaid: Story = {

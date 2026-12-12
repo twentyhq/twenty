@@ -23,8 +23,7 @@ const applicationProposalRoleShapeSchema = z.looseObject({
   recordsPermissions: z.record(z.string(), z.unknown()),
 });
 
-// Snapshot of what an application change does, taken when the AI proposes it,
-// so the person approves the app exactly as it was described to them
+// Snapshot taken when the change is proposed, so a later edit can be detected
 export const applicationProposalSchema = z.object({
   action: z.enum(['install', 'uninstall', 'updateVariable']),
   universalIdentifier: z.string(),

@@ -7,9 +7,7 @@ export type ApplicationChangeApproval =
   | { isApproved: true; isApprovedInTwenty: boolean }
   | { isApproved: false; output: ToolOutput };
 
-// Installing, removing or configuring an app changes what code runs in the
-// workspace, so a person always confirms it: in Twenty through the approval
-// card, or in the host of an external MCP client before it sends the call
+// A person confirms on the approval card, or in the host of an external MCP client
 export const getApplicationChangeApproval = ({
   context,
   toolName,
@@ -23,7 +21,7 @@ export const getApplicationChangeApproval = ({
     return { isApproved: true, isApprovedInTwenty: true };
   }
 
-  if (context.isMcpClientCall === true) {
+  if (context.isMcpClientCall) {
     return { isApproved: true, isApprovedInTwenty: false };
   }
 

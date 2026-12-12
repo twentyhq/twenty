@@ -42,10 +42,13 @@ const INSTALLED_APPLICATION = {
   ],
 };
 
-const buildBaseProposal = (
-  toolName: string,
-  args: Record<string, unknown>,
-) => ({
+const buildBaseProposal = ({
+  toolName,
+  args,
+}: {
+  toolName: string;
+  args: Record<string, unknown>;
+}) => ({
   toolName,
   toolLabel: toolName,
   summary: 'Do it',
@@ -63,12 +66,16 @@ describe('buildApplicationProposal', () => {
     });
 
     const resolution = await buildApplicationProposal({
-      baseProposal: buildBaseProposal('install_application', {
-        universalIdentifier: UNIVERSAL_IDENTIFIER,
+      baseProposal: buildBaseProposal({
+        toolName: 'install_application',
+        args: {
+          universalIdentifier: UNIVERSAL_IDENTIFIER,
+        },
       }),
       executeTool,
     });
 
+    expect(executeTool).toHaveBeenCalledTimes(1);
     expect(executeTool).toHaveBeenCalledWith({
       toolName: 'get_marketplace_application',
       args: { universalIdentifier: UNIVERSAL_IDENTIFIER },
@@ -83,8 +90,11 @@ describe('buildApplicationProposal', () => {
 
   it('refuses to propose installing an app that is already installed', async () => {
     const resolution = await buildApplicationProposal({
-      baseProposal: buildBaseProposal('install_application', {
-        universalIdentifier: UNIVERSAL_IDENTIFIER,
+      baseProposal: buildBaseProposal({
+        toolName: 'install_application',
+        args: {
+          universalIdentifier: UNIVERSAL_IDENTIFIER,
+        },
       }),
       executeTool: executeToolReturning({
         application: APPLICATION_SUMMARY,
@@ -99,8 +109,11 @@ describe('buildApplicationProposal', () => {
 
   it('passes on the refusal for an unreviewed listing', async () => {
     const resolution = await buildApplicationProposal({
-      baseProposal: buildBaseProposal('install_application', {
-        universalIdentifier: UNIVERSAL_IDENTIFIER,
+      baseProposal: buildBaseProposal({
+        toolName: 'install_application',
+        args: {
+          universalIdentifier: UNIVERSAL_IDENTIFIER,
+        },
       }),
       executeTool: jest.fn().mockResolvedValue({
         success: false,
@@ -115,8 +128,11 @@ describe('buildApplicationProposal', () => {
 
   it('describes the objects lost on uninstall', async () => {
     const resolution = await buildApplicationProposal({
-      baseProposal: buildBaseProposal('uninstall_application', {
-        universalIdentifier: UNIVERSAL_IDENTIFIER,
+      baseProposal: buildBaseProposal({
+        toolName: 'uninstall_application',
+        args: {
+          universalIdentifier: UNIVERSAL_IDENTIFIER,
+        },
       }),
       executeTool: executeToolReturning({
         applications: [INSTALLED_APPLICATION],
@@ -135,10 +151,13 @@ describe('buildApplicationProposal', () => {
 
   it('shows the current value of a setting being changed', async () => {
     const resolution = await buildApplicationProposal({
-      baseProposal: buildBaseProposal('update_application_variable', {
-        universalIdentifier: UNIVERSAL_IDENTIFIER,
-        key: 'DEFAULT_CHANNEL',
-        value: '#revenue',
+      baseProposal: buildBaseProposal({
+        toolName: 'update_application_variable',
+        args: {
+          universalIdentifier: UNIVERSAL_IDENTIFIER,
+          key: 'DEFAULT_CHANNEL',
+          value: '#revenue',
+        },
       }),
       executeTool: executeToolReturning({
         applications: [INSTALLED_APPLICATION],
@@ -157,10 +176,13 @@ describe('buildApplicationProposal', () => {
 
   it('never proposes a secret, so its value stays out of the conversation', async () => {
     const resolution = await buildApplicationProposal({
-      baseProposal: buildBaseProposal('update_application_variable', {
-        universalIdentifier: UNIVERSAL_IDENTIFIER,
-        key: 'SLACK_BOT_TOKEN',
-        value: 'xoxb-secret',
+      baseProposal: buildBaseProposal({
+        toolName: 'update_application_variable',
+        args: {
+          universalIdentifier: UNIVERSAL_IDENTIFIER,
+          key: 'SLACK_BOT_TOKEN',
+          value: 'xoxb-secret',
+        },
       }),
       executeTool: executeToolReturning({
         applications: [INSTALLED_APPLICATION],

@@ -194,6 +194,20 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     formatNumber,
   ]);
 
+  const getVariableHint = ({
+    isSecret,
+    isRequired,
+  }: Pick<
+    ApplicationProposal['variablesToConfigure'][number],
+    'isSecret' | 'isRequired'
+  >) => {
+    if (isSecret) {
+      return t`secret, you enter it in Settings`;
+    }
+
+    return isRequired ? t`required` : t`optional`;
+  };
+
   const objectLabels = objects.map(({ labelPlural }) => labelPlural).join(', ');
   const metaParts = [
     isDefined(author) ? t`by ${author}` : undefined,
@@ -284,11 +298,7 @@ export const AiChatToolCallApprovalApplicationDetails = ({
               </StyledRowIcon>
               {label}
               <StyledRowHint>
-                {isSecret
-                  ? t`secret, you enter it in Settings`
-                  : isRequired
-                    ? t`required`
-                    : t`optional`}
+                {getVariableHint({ isSecret, isRequired })}
               </StyledRowHint>
             </StyledRow>
           ))}

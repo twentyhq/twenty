@@ -57,8 +57,7 @@ const readToolResult = async ({
   return { result: toolOutput.result };
 };
 
-// The card shows what the app can reach and what is lost on removal, read at
-// proposal time, so the person never approves a bare identifier
+// Read when proposed, so the person never approves a bare identifier
 export const buildApplicationProposal = async ({
   baseProposal,
   executeTool,
@@ -90,7 +89,7 @@ export const buildApplicationProposal = async ({
       return read;
     }
 
-    if (read.result.isInstalled === true) {
+    if (read.result.isInstalled) {
       return { error: 'This application is already installed.' };
     }
 

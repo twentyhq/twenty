@@ -32,6 +32,7 @@ import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspac
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type ReviewedMarketplaceApp = {
   detail: MarketplaceAppDetailDTO;
@@ -52,6 +53,7 @@ export class ApplicationToolsService {
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly domainServerConfigService: DomainServerConfigService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   // An unlisted package is whatever its author uploaded: it must never reach the AI
@@ -178,6 +180,24 @@ export class ApplicationToolsService {
       authContext,
       permissionFlag: PermissionFlagType.APPLICATIONS,
     });
+  }
+
+  // Fields include those of the app's own objects and those it adds to existing ones
+  async doesApplicationHoldData({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<boolean> {
+    const { flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldMetadataMaps',
+      ]);
+
+    return isNonEmptyArray(
+      flatFieldMetadataMaps.universalIdentifiersByApplicationId[applicationId],
+    );
   }
 
   async findInstalledApplications({
