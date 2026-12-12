@@ -37,7 +37,6 @@ import {
   readChannelGrantRoleIds,
   setRoleAllChannelsAccess,
   waitForChannelGrantRewrites,
-  getChannelGrantService,
   waitForBlockedChannelGrantLock,
   countThreadsInChannel,
   insertChannelGrant,
@@ -462,45 +461,6 @@ describe('Chat channel access and triage through the authenticated API', () => {
     });
     expect((await readChannelState(threadId)).channelId).toBeNull();
     expect(await countThreadsInChannel(channelId)).toBe(0);
-  });
-
-  it("removes a role's access to all channels once a failed rewrite is retried", async () => {
-    const channelId = await createChannel();
-    const threadId = await createThreadInChannel(channelId);
-    const { id: memberRoleId } = await findOneRoleByLabel({ label: 'Member' });
-
-    expect(await readChannelGrantRoleIds(threadId)).toContain(memberRoleId);
-
-    const rewriteAllChannelGrants = jest
-      .spyOn(getChannelGrantService(), 'rewriteAllChannelGrants')
-      .mockRejectedValueOnce(new Error('Grant rewrite failed'));
-
-    roleIdsToReopenToAllChannels.add(memberRoleId);
-    await setRoleAllChannelsAccess(memberRoleId, false);
-    await waitForChannelGrantRewrites();
-
-    expect(rewriteAllChannelGrants).toHaveBeenCalledTimes(2);
-    expect(await readChannelGrantRoleIds(threadId)).not.toContain(memberRoleId);
-  });
-
-  it("applies a channel's new access once a failed rewrite is retried", async () => {
-    const memberRoleId = await closeMemberAllChannelsAccess();
-    const channelId = await createChannel({ roleIds: [memberRoleId] });
-    const threadId = await createThreadInChannel(channelId);
-
-    expect(await readChannelGrantRoleIds(threadId)).toContain(memberRoleId);
-
-    jest
-      .spyOn(getChannelGrantService(), 'rewriteChannelGrants')
-      .mockRejectedValueOnce(new Error('Grant rewrite failed'));
-
-    const response = await updateChannel(channelId, { roleIds: [] });
-
-    expect(response.body.errors).toBeDefined();
-
-    await waitForChannelGrantRewrites();
-
-    expect(await readChannelGrantRoleIds(threadId)).not.toContain(memberRoleId);
   });
 
   it("restores a channel's grants when its unchanged access is saved again", async () => {

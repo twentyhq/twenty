@@ -120,11 +120,6 @@ export const useSendAiChatMessage = () => {
 
       const directMessageWorkspaceMemberId =
         getAiChatNewThreadDirectMessageWorkspaceMemberId({
-          isDirectMessageIdentityEnabled:
-            checkIfFeatureFlagIsEnabledOnWorkspace(
-              FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
-              currentWorkspace,
-            ),
           newThreadRecipients,
           isAssistantMentioned,
           channelId,

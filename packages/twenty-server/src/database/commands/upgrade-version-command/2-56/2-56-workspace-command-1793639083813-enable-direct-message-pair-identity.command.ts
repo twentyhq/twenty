@@ -3,7 +3,7 @@ import { Inject } from '@nestjs/common';
 import { Command } from 'nest-commander';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { type FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
@@ -63,7 +63,8 @@ export class EnableDirectMessagePairIdentityCommand extends ProvisionedWorkspace
 
     await this.featureFlagService.upsertWorkspaceFeatureFlag({
       workspaceId,
-      featureFlag: FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
+      featureFlag:
+        'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' as FeatureFlagKey,
       value: true,
     });
   }

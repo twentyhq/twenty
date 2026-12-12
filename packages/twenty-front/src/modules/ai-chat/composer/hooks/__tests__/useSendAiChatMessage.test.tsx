@@ -211,7 +211,6 @@ const renderAiChat = ({
   sendChatMessageOutcomes,
   hasAiModels = true,
   isAiChatInboxEnabled = false,
-  isDirectMessageIdentityEnabled = false,
   isDirectMessage = false,
   newThreadChannelId = null,
   newThreadRecipients = AI_CHAT_NEW_THREAD_DEFAULT_RECIPIENTS,
@@ -222,7 +221,6 @@ const renderAiChat = ({
   sendChatMessageOutcomes: SendChatMessageOutcome[];
   hasAiModels?: boolean;
   isAiChatInboxEnabled?: boolean;
-  isDirectMessageIdentityEnabled?: boolean;
   isDirectMessage?: boolean;
   newThreadChannelId?: string | null;
   newThreadRecipients?: AiChatNewThreadRecipients;
@@ -269,10 +267,6 @@ const renderAiChat = ({
           {
             key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
             value: isAiChatInboxEnabled,
-          },
-          {
-            key: FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
-            value: isDirectMessageIdentityEnabled,
           },
         ],
       });
@@ -720,7 +714,6 @@ describe('useSendAiChatMessage', () => {
       },
       sendChatMessageOutcomes: ['sent'],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,
@@ -761,7 +754,6 @@ describe('useSendAiChatMessage', () => {
       },
       sendChatMessageOutcomes: ['sent'],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,
@@ -815,7 +807,6 @@ describe('useSendAiChatMessage', () => {
       },
       sendChatMessageOutcomes: ['failed'],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,
@@ -898,7 +889,6 @@ describe('useSendAiChatMessage', () => {
       },
       sendChatMessageOutcomes: ['sent'],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,
@@ -940,7 +930,6 @@ describe('useSendAiChatMessage', () => {
       persistedDrafts: { [THREAD_ID]: draft },
       sendChatMessageOutcomes: [],
       isAiChatInboxEnabled: true,
-      isDirectMessageIdentityEnabled: true,
       newThreadRecipients: {
         channelId: null,
         isAssistantParticipant: false,

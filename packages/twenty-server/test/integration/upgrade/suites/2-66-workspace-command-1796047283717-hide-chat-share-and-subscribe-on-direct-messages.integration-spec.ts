@@ -19,8 +19,7 @@ const RUN_ON_WORKSPACE_ARGUMENTS = {
 const EXCLUDE_DIRECT_MESSAGES_CLAUSE =
   ' and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
-const EXCLUDE_RULE_ACCESS_CLAUSE =
-  ' and not featureFlags.IS_AGENT_CHAT_RULE_ACCESS_ENABLED';
+const SHARE_RECORD_EXPRESSION_AFTER_COMMAND = `numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")${EXCLUDE_DIRECT_MESSAGES_CLAUSE}`;
 
 const CHAT_COMMAND_MENU_ITEMS = [
   STANDARD_COMMAND_MENU_ITEMS.shareRecord,
@@ -29,10 +28,11 @@ const CHAT_COMMAND_MENU_ITEMS = [
 ].map(({ universalIdentifier, conditionalAvailabilityExpression }) => {
   assertIsDefinedOrThrow(conditionalAvailabilityExpression);
 
-  const expressionAfterCommand = conditionalAvailabilityExpression.replace(
-    EXCLUDE_RULE_ACCESS_CLAUSE,
-    '',
-  );
+  const expressionAfterCommand =
+    universalIdentifier ===
+    STANDARD_COMMAND_MENU_ITEMS.shareRecord.universalIdentifier
+      ? SHARE_RECORD_EXPRESSION_AFTER_COMMAND
+      : conditionalAvailabilityExpression;
 
   return {
     universalIdentifier,

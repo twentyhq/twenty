@@ -1,12 +1,9 @@
-import { FeatureFlagKey } from 'twenty-shared/types';
-
 import { OPEN_DIRECT_MESSAGE } from 'test/integration/ai/utils/open-direct-message-mutation.constant';
 import { CREATE_THREAD } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { ADD_PARTICIPANTS } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -21,12 +18,7 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 
-const setRuleAccess = async (value: boolean) => {
-  await updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
-    value,
-    expectToFail: false,
-  });
+const syncRules = async () => {
   await getAppProviderByClassName<AgentChatThreadRuleSyncService>(
     'AgentChatThreadRuleSyncService',
   ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
@@ -75,7 +67,7 @@ describe('Chats reached through access rules (integration)', () => {
 
   beforeAll(async () => {
     await setMemberRoleChatAccess(false);
-    await setRuleAccess(true);
+    await syncRules();
   });
 
   afterAll(async () => {
@@ -85,7 +77,6 @@ describe('Chats reached through access rules (integration)', () => {
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
     }
-    await setRuleAccess(false);
     await setMemberRoleChatAccess(true);
   });
 

@@ -13,17 +13,10 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-object-universal-identifiers.constant';
 import { buildAgentChatThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-principal-object-records-permissions.util';
 import { findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/agent-chat-thread-access/utils/find-agent-chat-thread-accessible-channel-ids-by-user-workspace-id.util';
-import { isAgentChatRuleAccessEnabled } from 'src/engine/permissions/agent-chat-thread-access/utils/is-agent-chat-rule-access-enabled.util';
 import { PrincipalBaseAccessRoleService } from 'src/engine/permissions/principal-base-access-role/services/principal-base-access-role.service';
 import { buildPrincipalBaseAccessRoleObjectsRecordsPermissions } from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-role-objects-records-permissions.util';
 import { getBaseAccessRolePrincipals } from 'src/engine/permissions/principal-base-access-role/utils/get-base-access-role-principals.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-
-type SyncRulesArgs = {
-  workspaceId: string;
-  // TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
-  isSwitchingToRules: boolean;
-};
 
 @Injectable()
 export class AgentChatThreadRuleSyncService {
@@ -36,29 +29,14 @@ export class AgentChatThreadRuleSyncService {
   ) {}
 
   async syncWorkspace(workspaceId: string): Promise<void> {
-    await this.syncWithLock({ workspaceId, isSwitchingToRules: false });
-  }
-
-  // TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
-  async writeRulesBeforeSwitch(workspaceId: string): Promise<void> {
-    await this.syncWithLock({ workspaceId, isSwitchingToRules: true });
-  }
-
-  private async syncWithLock({
-    workspaceId,
-    isSwitchingToRules,
-  }: SyncRulesArgs): Promise<void> {
     await this.cacheLockService.withLock(
-      () => this.syncExistingWorkspace({ workspaceId, isSwitchingToRules }),
+      () => this.syncExistingWorkspace(workspaceId),
       buildWorkspaceLockKey(workspaceId),
       WORKSPACE_LOCK_OPTIONS,
     );
   }
 
-  private async syncExistingWorkspace({
-    workspaceId,
-    isSwitchingToRules,
-  }: SyncRulesArgs): Promise<void> {
+  private async syncExistingWorkspace(workspaceId: string): Promise<void> {
     const workspace = await this.workspaceRepository.findOneBy({
       id: workspaceId,
     });
@@ -67,15 +45,11 @@ export class AgentChatThreadRuleSyncService {
       return;
     }
 
-    await this.writeOrRemoveRules({ workspaceId, isSwitchingToRules });
+    await this.writeRules(workspaceId);
   }
 
-  private async writeOrRemoveRules({
-    workspaceId,
-    isSwitchingToRules,
-  }: SyncRulesArgs): Promise<void> {
+  private async writeRules(workspaceId: string): Promise<void> {
     const {
-      featureFlagsMap,
       flatWorkspaceMemberMaps,
       flatObjectMetadataMaps,
       flatRoleMaps,
@@ -84,7 +58,6 @@ export class AgentChatThreadRuleSyncService {
       flatAgentChatChannelMaps,
       flatAgentChatChannelRoleMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'featureFlagsMap',
       'flatWorkspaceMemberMaps',
       'flatObjectMetadataMaps',
       'flatRoleMaps',
@@ -94,8 +67,6 @@ export class AgentChatThreadRuleSyncService {
       'flatAgentChatChannelRoleMaps',
     ]);
 
-    const areRulesWritten =
-      isSwitchingToRules || isAgentChatRuleAccessEnabled({ featureFlagsMap });
     const agentChatChannelIdsByUserWorkspaceId =
       findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId({
         userWorkspaceIds: Object.keys(
@@ -121,19 +92,16 @@ export class AgentChatThreadRuleSyncService {
       }).map((principal) => ({
         principal,
         recordsPermissions: {
-          objects: areRulesWritten
-            ? buildPrincipalBaseAccessRoleObjectsRecordsPermissions({
-                objectUniversalIdentifiers:
-                  AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
-                flatObjectMetadataMaps,
-                objectsRecordsPermissions:
-                  buildAgentChatThreadPrincipalObjectRecordsPermissions({
-                    principal,
-                    agentChatChannelIdsByUserWorkspaceId,
-                    allAgentChatChannelIds,
-                  }),
-              })
-            : [],
+          objects: buildPrincipalBaseAccessRoleObjectsRecordsPermissions({
+            objectUniversalIdentifiers: AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
+            flatObjectMetadataMaps,
+            objectsRecordsPermissions:
+              buildAgentChatThreadPrincipalObjectRecordsPermissions({
+                principal,
+                agentChatChannelIdsByUserWorkspaceId,
+                allAgentChatChannelIds,
+              }),
+          }),
         },
       })),
     });

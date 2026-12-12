@@ -4,14 +4,12 @@ import { type AiChatNewThreadRecipients } from '@/ai-chat/composer/types/AiChatN
 import { type AiChatParticipantMention } from '@/ai-chat/composer/types/AiChatParticipantMention';
 
 export const getAiChatNewThreadDirectMessageWorkspaceMemberId = ({
-  isDirectMessageIdentityEnabled,
   newThreadRecipients,
   isAssistantMentioned,
   channelId,
   initialRecipients,
   participantMentions,
 }: {
-  isDirectMessageIdentityEnabled: boolean;
   newThreadRecipients: AiChatNewThreadRecipients | undefined;
   isAssistantMentioned: boolean;
   channelId: string | null | undefined;
@@ -19,7 +17,6 @@ export const getAiChatNewThreadDirectMessageWorkspaceMemberId = ({
   participantMentions: AiChatParticipantMention[];
 }): string | undefined => {
   if (
-    !isDirectMessageIdentityEnabled ||
     !isDefined(newThreadRecipients) ||
     newThreadRecipients.isAssistantParticipant ||
     isAssistantMentioned ||

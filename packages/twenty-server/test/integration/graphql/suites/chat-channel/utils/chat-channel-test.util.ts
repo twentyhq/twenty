@@ -17,7 +17,6 @@ import { type AgentChatChannelMetadataService } from 'src/engine/metadata-module
 import { type AgentChatChannelSummaryDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/agent-chat-channel-summary.dto';
 import { type UpdateAgentChatChannelInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/update-agent-chat-channel.input';
 import { type AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
-import { type AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
 import { acquireAgentChatChannelGrantLocks } from 'src/engine/metadata-modules/ai/ai-chat/utils/acquire-agent-chat-channel-grant-locks.util';
 import { buildAgentChatChannelDeletionLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-channel-deletion-lock-key.util';
 import { buildAgentChatChannelGrantLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-channel-grant-lock-key.util';
@@ -266,11 +265,6 @@ export const waitForChannelGrantRewrites = async () => {
   ).drain();
   await waitForAllJobsToFinish();
 };
-
-export const getChannelGrantService = () =>
-  getAppProviderByClassName<AgentChatChannelGrantService>(
-    'AgentChatChannelGrantService',
-  );
 
 export const waitForBlockedChannelGrantLock = (channelId: string) =>
   expectEventually(async () => {

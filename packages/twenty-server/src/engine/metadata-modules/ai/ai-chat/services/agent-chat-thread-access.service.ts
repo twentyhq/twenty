@@ -4,7 +4,6 @@ import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
-import { isAgentChatRuleAccessEnabled } from 'src/engine/permissions/agent-chat-thread-access/utils/is-agent-chat-rule-access-enabled.util';
 import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -15,15 +14,6 @@ export class AgentChatThreadAccessService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordAccessGroupWriteService: RecordAccessGroupWriteService,
   ) {}
-
-  async isRuleAccessEnabled(workspaceId: string): Promise<boolean> {
-    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['featureFlagsMap'],
-    );
-
-    return isAgentChatRuleAccessEnabled({ featureFlagsMap });
-  }
 
   async recomputeThreadsAccess({
     workspaceId,
