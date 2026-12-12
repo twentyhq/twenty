@@ -43,6 +43,7 @@ import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/
 import { LOGIC_FUNCTION_EXECUTED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/logic-function/logic-function-executed';
 import { EventLogLiveService } from 'src/engine/core-modules/event-logs/live/event-log-live.service';
 import { parseApplicationLogLines } from 'src/engine/core-modules/event-logs/producers/application-log/parse-application-log-lines';
+import { SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
 import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
@@ -152,6 +153,7 @@ export class LogicFunctionExecutorService {
     private readonly applicationStopService: ApplicationStopService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly fileStorageDriverFactory: FileStorageDriverFactory,
+    private readonly sdkClientArchiveService: SdkClientArchiveService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
@@ -235,8 +237,12 @@ export class LogicFunctionExecutorService {
       return;
     }
 
-    const { flatLogicFunction, flatApplication, env, secretValues } =
-      warmUpParams;
+    const { flatLogicFunction, env, secretValues } = warmUpParams;
+    const flatApplication =
+      await this.sdkClientArchiveService.refreshOutdatedSdkClient({
+        workspaceId,
+        flatApplication: warmUpParams.flatApplication,
+      });
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
     await driver.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
@@ -448,12 +454,18 @@ export class LogicFunctionExecutorService {
       ['featureFlagsMap'],
     );
 
+    const currentFlatApplication =
+      await this.sdkClientArchiveService.refreshOutdatedSdkClient({
+        workspaceId,
+        flatApplication,
+      });
+
     let resultLogicFunction: LogicFunctionExecuteResult;
 
     try {
       resultLogicFunction = await driver.execute({
         flatLogicFunction,
-        flatApplication,
+        flatApplication: currentFlatApplication,
         payload,
         context,
         env: envVariables,

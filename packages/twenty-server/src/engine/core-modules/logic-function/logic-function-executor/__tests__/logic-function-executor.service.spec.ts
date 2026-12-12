@@ -9,6 +9,7 @@ import { ApplicationStopService } from 'src/engine/core-modules/application/appl
 import { ApplicationVariableEntityService } from 'src/engine/core-modules/application/application-variable/application-variable.service';
 import { UserApplicationVariableValueService } from 'src/engine/core-modules/application/application-variable/user-application-variable-value.service';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
+import { SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
 import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/file-storage-driver.factory';
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -254,6 +255,15 @@ describe('LogicFunctionExecutorService.warmUp', () => {
             getCurrentDriver: () => ({
               getPresignedUrlHostname: jest.fn().mockResolvedValue(null),
             }),
+          },
+        },
+        {
+          provide: SdkClientArchiveService,
+          useValue: {
+            refreshOutdatedSdkClient: jest.fn(
+              ({ flatApplication }: { flatApplication: FlatApplication }) =>
+                Promise.resolve(flatApplication),
+            ),
           },
         },
       ],

@@ -4,13 +4,12 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { findOneApplication } from 'test/integration/metadata/suites/application/utils/find-one-application.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
-import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
-import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { buildUniqueMetadataName } from 'test/integration/sdk-client/utils/build-unique-metadata-name.util';
+import { findWorkspaceCustomApplicationIdentifiers } from 'test/integration/sdk-client/utils/find-workspace-custom-application-identifiers.util';
 import { loadSdkClientCoreModule } from 'test/integration/sdk-client/utils/load-sdk-client-core-module.util';
+import { typeCheckRecordCountComponent } from 'test/integration/sdk-client/utils/type-check-record-count-component.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
-import { encodeFrontComponentTypeReferencesOrThrow } from 'twenty-shared/front-component-build';
 import unzipper from 'unzipper';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -20,8 +19,6 @@ import { SdkClientExceptionCode } from 'src/engine/core-modules/sdk-client/excep
 import { type SdkClientArchiveBuilderFactory } from 'src/engine/core-modules/sdk-client/sdk-client-archive-builder.factory';
 import { type SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
 import { type SdkClientGenerationService } from 'src/engine/core-modules/sdk-client/sdk-client-generation.service';
-import { getFrontComponentCompilerTypeReferences } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-compiler-type-references.util';
-import { validateFrontComponentTypesOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/validate-front-component-types-or-throw.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 type ApplicationIdentifiers = {
@@ -30,44 +27,8 @@ type ApplicationIdentifiers = {
   applicationUniversalIdentifier: string;
 };
 
-const buildRecordCountComponentSource = (
-  namePlural: string,
-) => `import { useEffect, useState } from 'react';
-import { CoreApiClient } from 'twenty-client-sdk/core';
-
-export const Component = () => {
-  const [recordCount, setRecordCount] = useState<number>(0);
-
-  useEffect(() => {
-    void new CoreApiClient()
-      .query({ ${namePlural}: { totalCount: true } })
-      .then((result) =>
-        setRecordCount(result.${namePlural}?.totalCount ?? 0),
-      );
-  }, []);
-
-  return <div>{recordCount}</div>;
-};`;
-
 const getSdkClientArchiveService = () =>
   getAppProviderByClassName<SdkClientArchiveService>('SdkClientArchiveService');
-
-const typeCheckRecordCountComponent = async ({
-  application,
-  namePlural,
-}: {
-  application: ApplicationIdentifiers;
-  namePlural: string;
-}) =>
-  validateFrontComponentTypesOrThrow({
-    source: buildRecordCountComponentSource(namePlural),
-    typeReferences: encodeFrontComponentTypeReferencesOrThrow({
-      ...getFrontComponentCompilerTypeReferences(),
-      ...(await getSdkClientArchiveService().getClientTypeReferences(
-        application,
-      )),
-    }).toString('base64'),
-  });
 
 const buildRecordCountQueryWithStoredClient = async ({
   application,
@@ -198,21 +159,7 @@ describe('SDK client archive content', () => {
       ).generateSdkClientForApplication(application);
 
     beforeAll(async () => {
-      const [workspaceCustomApplication] = await global.testDataSource.query(
-        `SELECT application.id, application."universalIdentifier"
-         FROM core.application application
-         JOIN core.workspace workspace
-           ON workspace."workspaceCustomApplicationId" = application.id
-         WHERE workspace.id = $1`,
-        [SEED_APPLE_WORKSPACE_ID],
-      );
-
-      application = {
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-        applicationId: workspaceCustomApplication.id,
-        applicationUniversalIdentifier:
-          workspaceCustomApplication.universalIdentifier,
-      };
+      application = await findWorkspaceCustomApplicationIdentifiers();
     });
 
     it('type-checks a front component against the stored client', async () => {
@@ -290,51 +237,5 @@ describe('SDK client archive content', () => {
         await regenerateSdkClient();
       }
     }, 60_000);
-
-    it('keeps the types on the schema the stored client was built from', async () => {
-      const nameSingular = buildUniqueMetadataName('sdkContentProbe');
-      const namePlural = `${nameSingular}s`;
-
-      await regenerateSdkClient();
-
-      const { data } = await createOneObjectMetadata({
-        input: {
-          nameSingular,
-          namePlural,
-          labelSingular: nameSingular,
-          labelPlural: namePlural,
-          icon: 'IconTicket',
-        },
-        gqlFields: 'id',
-        expectToFail: false,
-      });
-
-      try {
-        await waitForDeferredWorkspaceOperationsOrThrow();
-
-        await expect(
-          buildRecordCountQueryWithStoredClient({ application, namePlural }),
-        ).rejects.toThrow(namePlural);
-        await expect(
-          typeCheckRecordCountComponent({ application, namePlural }),
-        ).rejects.toThrow(/TS\d+/);
-
-        await regenerateSdkClient();
-
-        await expect(
-          buildRecordCountQueryWithStoredClient({ application, namePlural }),
-        ).resolves.toBeDefined();
-        await expect(
-          typeCheckRecordCountComponent({ application, namePlural }),
-        ).resolves.toBeUndefined();
-      } finally {
-        await deleteOneObjectMetadata({
-          input: { idToDelete: data.createOneObject.id },
-          expectToFail: false,
-        });
-        await waitForDeferredWorkspaceOperationsOrThrow();
-        await regenerateSdkClient();
-      }
-    }, 120_000);
   });
 });

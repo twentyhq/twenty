@@ -5,5 +5,6 @@ export type SdkClientGenerationTrigger =
   | 'workspace-activation'
   | 'manifest-sync'
   | 'missing-archive'
+  | 'schema-change'
   | 'dev-seeder'
   | 'unknown';

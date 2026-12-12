@@ -9,7 +9,9 @@ import {
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined, readLruEntry, writeLruEntry } from 'twenty-shared/utils';
 
+import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import {
@@ -25,6 +27,7 @@ import {
   SdkClientExceptionCode,
 } from 'src/engine/core-modules/sdk-client/exceptions/sdk-client.exception';
 import { SdkClientGenerationService } from 'src/engine/core-modules/sdk-client/sdk-client-generation.service';
+import { isSdkClientOutdated } from 'src/engine/core-modules/sdk-client/utils/is-sdk-client-outdated.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -49,7 +52,68 @@ export class SdkClientArchiveService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly sdkClientGenerationService: SdkClientGenerationService,
     private readonly cacheLockService: CacheLockService,
+    private readonly coreEntityCacheService: CoreEntityCacheService,
   ) {}
+
+  // Returns the application as it is once its client matches the workspace
+  // schema. A failed refresh keeps the previous client: stale beats unusable.
+  async refreshOutdatedSdkClient({
+    workspaceId,
+    flatApplication,
+  }: {
+    workspaceId: string;
+    flatApplication: FlatApplication;
+  }): Promise<FlatApplication> {
+    if (!(await this.isOutdated({ workspaceId, flatApplication }))) {
+      return flatApplication;
+    }
+
+    try {
+      return await this.cacheLockService.withLock(
+        async () => {
+          const currentFlatApplication =
+            (await this.findFlatApplication({
+              workspaceId,
+              applicationId: flatApplication.id,
+            })) ?? flatApplication;
+
+          if (
+            !(await this.isOutdated({
+              workspaceId,
+              flatApplication: currentFlatApplication,
+            }))
+          ) {
+            return currentFlatApplication;
+          }
+
+          await this.sdkClientGenerationService.generateSdkClientForApplication(
+            {
+              workspaceId,
+              applicationId: flatApplication.id,
+              applicationUniversalIdentifier:
+                flatApplication.universalIdentifier,
+              trigger: 'schema-change',
+            },
+          );
+
+          return (
+            (await this.findFlatApplication({
+              workspaceId,
+              applicationId: flatApplication.id,
+            })) ?? currentFlatApplication
+          );
+        },
+        `sdk-client-generation:${workspaceId}:${flatApplication.id}`,
+        SDK_CLIENT_GENERATION_LOCK_OPTIONS,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to refresh the outdated SDK client of application "${flatApplication.universalIdentifier}" in workspace "${workspaceId}": ${error instanceof Error ? error.message : String(error)}`,
+      );
+
+      return flatApplication;
+    }
+  }
 
   async downloadAndExtractToPackage({
     workspaceId,
@@ -106,6 +170,11 @@ export class SdkClientArchiveService {
   }): Promise<Buffer> {
     const filePath = `dist/${moduleName}.mjs`;
 
+    await this.refreshOutdatedSdkClientOfApplication({
+      workspaceId,
+      applicationId,
+    });
+
     const archiveBuffer = await this.downloadArchiveBufferOrGenerate({
       workspaceId,
       applicationId,
@@ -134,6 +203,8 @@ export class SdkClientArchiveService {
     applicationId: string;
     applicationUniversalIdentifier: string;
   }): Promise<Record<string, string>> {
+    await this.refreshOutdatedSdkClientOfApplication(params);
+
     const archiveIdentifier = {
       workspaceId: params.workspaceId,
       applicationUniversalIdentifier: params.applicationUniversalIdentifier,
@@ -216,6 +287,56 @@ export class SdkClientArchiveService {
     await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
       'flatApplicationMaps',
     ]);
+  }
+
+  private async refreshOutdatedSdkClientOfApplication({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<void> {
+    const flatApplication = await this.findFlatApplication({
+      workspaceId,
+      applicationId,
+    });
+
+    if (isDefined(flatApplication)) {
+      await this.refreshOutdatedSdkClient({ workspaceId, flatApplication });
+    }
+  }
+
+  private async isOutdated({
+    workspaceId,
+    flatApplication,
+  }: {
+    workspaceId: string;
+    flatApplication: FlatApplication;
+  }): Promise<boolean> {
+    const workspace = await this.coreEntityCacheService.get(
+      'workspaceEntity',
+      workspaceId,
+    );
+
+    return (
+      isDefined(workspace) &&
+      isSdkClientOutdated({ application: flatApplication, workspace })
+    );
+  }
+
+  private async findFlatApplication({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<FlatApplication | undefined> {
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    return flatApplicationMaps.byId[applicationId];
   }
 
   private async downloadArchiveBufferOrGenerate({

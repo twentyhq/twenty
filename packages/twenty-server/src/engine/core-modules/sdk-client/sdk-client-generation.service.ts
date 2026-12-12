@@ -141,6 +141,7 @@ export class SdkClientGenerationService {
         // Only AI front components read types, compiled against this application.
         shouldStoreTypes:
           workspaceEntity.workspaceCustomApplicationId === applicationId,
+        sdkClientMetadataVersion: workspaceEntity.metadataVersion,
       });
 
       const generationDurationMs = performance.now() - generationStart;
@@ -192,12 +193,14 @@ export class SdkClientGenerationService {
     applicationUniversalIdentifier,
     schema,
     shouldStoreTypes,
+    sdkClientMetadataVersion,
   }: {
     workspaceId: string;
     applicationId: string;
     applicationUniversalIdentifier: string;
     schema: string;
     shouldStoreTypes: boolean;
+    sdkClientMetadataVersion: number;
   }): Promise<Buffer> {
     try {
       const archiveBuilder =
@@ -266,6 +269,7 @@ export class SdkClientGenerationService {
         applicationId,
         applicationUniversalIdentifier,
         sdkClientCoreChecksum,
+        sdkClientMetadataVersion,
       });
 
       return archiveBuffer;
@@ -286,16 +290,19 @@ export class SdkClientGenerationService {
     applicationId,
     applicationUniversalIdentifier,
     sdkClientCoreChecksum,
+    sdkClientMetadataVersion,
   }: {
     workspaceId: string;
     applicationId: string;
     applicationUniversalIdentifier: string;
     sdkClientCoreChecksum: string;
+    sdkClientMetadataVersion: number;
   }): Promise<void> {
     try {
       await this.applicationService.update(applicationId, {
         isSdkLayerStale: true,
         sdkClientCoreChecksum,
+        sdkClientMetadataVersion,
         workspaceId,
       });
     } catch (error) {
