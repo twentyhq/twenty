@@ -35,7 +35,11 @@ export const createFieldMetadataInputSchema = z.object({
     description: 'Object to add the field to',
     example: 'company',
   }),
-  type: z.nativeEnum(FieldMetadataType).describe('Field type'),
+  // The tool exposes no morph relation payload, so the server would reject every MORPH_RELATION
+  type: z
+    .enum(FieldMetadataType)
+    .exclude([FieldMetadataType.MORPH_RELATION])
+    .describe('Field type'),
   name: z.string().describe('Field name (camelCase)'),
   label: z.string().describe('Display label'),
   description: z.string().optional().describe('Description'),

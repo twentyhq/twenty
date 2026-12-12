@@ -24,8 +24,9 @@ export const createViewFieldInputSchema = z.object({
   position: z
     .number()
     .optional()
-    .default(0)
-    .describe('Position of the field in the view (0-based).'),
+    .describe(
+      "Position of the field in the view (0-based). Leave it out to add the column after the view's last column.",
+    ),
   aggregateOperation: z
     .enum(AggregateOperations)
     .optional()

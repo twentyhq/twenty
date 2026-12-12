@@ -159,6 +159,25 @@ describe('MCP role tools (integration)', () => {
       },
     });
 
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'upsert_object_permissions',
+        toolArguments: { roleId, objectPermissions: [] },
+      }),
+    ).toMatchObject({
+      success: true,
+      result: { roleId, objectPermissions: [] },
+    });
+
+    const rolesAfterClearing = await executeToolThroughMcp<{
+      roles: (RoleSummary & { objectPermissions: unknown[] })[];
+    }>({ toolName: 'list_roles', toolArguments: {} });
+
+    expect(
+      rolesAfterClearing.result?.roles.find(({ id }) => id === roleId)
+        ?.objectPermissions,
+    ).toEqual([]);
+
     const renamed = await executeToolThroughMcp<RoleSummary>({
       toolName: 'update_role',
       toolArguments: { id: roleId, label: RENAMED_ROLE_LABEL },

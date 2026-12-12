@@ -38,9 +38,8 @@ const upsertObjectPermissionsInputSchema = z.object({
           .describe('Override destroy access for this object'),
       }),
     )
-    .min(1)
     .describe(
-      "The complete set of per-object overrides to keep on the role. Overrides for objects omitted from this list are removed and fall back to the role's global permissions.",
+      "The complete set of per-object overrides to keep on the role. Overrides for objects omitted from this list are removed and fall back to the role's global permissions; an empty list removes them all.",
     ),
 });
 
@@ -51,7 +50,7 @@ const upsertObjectPermissionsInputSchema = z.object({
   accessPolicy: ROLE_WRITE_ACCESS_POLICY,
   description: `Set per-object permission overrides on a role, e.g. make an object read-only for that role.
 
-IMPORTANT: this replaces the role's full override list. Include every override you want to keep; objects omitted from the list revert to the role's global permissions (canReadAllObjectRecords, ...). Use list_roles first to see current overrides.
+IMPORTANT: this replaces the role's full override list. Include every override you want to keep; objects omitted from the list revert to the role's global permissions (canReadAllObjectRecords, ...), and an empty list clears every override. Use list_roles first to see current overrides.
 Example read-only override: { objectName: "company", canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }.
 Granting write access without read access is rejected. System-managed roles (like Admin) cannot be changed.`,
 })
