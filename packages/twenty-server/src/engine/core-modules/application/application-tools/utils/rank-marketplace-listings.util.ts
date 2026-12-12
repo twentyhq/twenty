@@ -8,7 +8,6 @@ type SearchableListing = {
 const countMatches = (words: string[], text: string): number =>
   words.filter((word) => text.includes(word)).length;
 
-// Filler words like "integration" must not hide a listing whose name matches
 export const rankMarketplaceListings = <TListing extends SearchableListing>({
   listings,
   query = '',

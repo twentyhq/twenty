@@ -31,7 +31,9 @@ import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { type FlatApplicationVariableMaps } from 'src/engine/metadata-modules/flat-application-variable/types/flat-application-variable-maps.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type ReviewedMarketplaceApp = {
   detail: MarketplaceAppDetailDTO;
@@ -52,6 +54,7 @@ export class ApplicationToolsService {
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly domainServerConfigService: DomainServerConfigService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   // An unlisted package is whatever its author uploaded: it must never reach the AI
@@ -197,6 +200,10 @@ export class ApplicationToolsService {
           }),
         ].filter(isDefined)
       : await this.applicationService.findManyApplications(workspaceId);
+    const { flatApplicationVariableMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationVariableMaps',
+      ]);
 
     return Promise.all(
       applications.map((application) =>
@@ -204,6 +211,7 @@ export class ApplicationToolsService {
           application,
           workspaceId,
           authContext,
+          flatApplicationVariableMaps,
         }),
       ),
     );
@@ -213,15 +221,18 @@ export class ApplicationToolsService {
     application,
     workspaceId,
     authContext,
+    flatApplicationVariableMaps,
   }: {
     application: ApplicationEntity;
     workspaceId: string;
     authContext?: WorkspaceAuthContext;
+    flatApplicationVariableMaps: FlatApplicationVariableMaps;
   }): Promise<InstalledApplicationSummary> {
     const flatApplicationVariables =
       await this.applicationVariableService.findFlatApplicationVariables({
         workspaceId,
         applicationId: application.id,
+        flatApplicationVariableMaps,
       });
 
     const variables: InstalledApplicationVariableSummary[] =

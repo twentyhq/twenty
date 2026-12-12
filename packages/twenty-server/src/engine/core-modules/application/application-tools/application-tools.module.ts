@@ -12,6 +12,7 @@ import { DomainServerConfigModule } from 'src/engine/core-modules/domain/domain-
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { PermissionsModule } from 'src/engine/permissions/permissions.module';
     PermissionsModule,
     WorkspaceDomainsModule,
     DomainServerConfigModule,
+    WorkspaceCacheModule,
   ],
   providers: [
     ApplicationToolsService,
