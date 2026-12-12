@@ -131,5 +131,27 @@ export const validateMorphRelationFlatFieldMetadata = (
     });
   }
 
+  const existingFieldWithMorphId = isDefined(
+    universalFlatFieldMetadataToValidate.morphId,
+  )
+    ? flatFieldMetadataMaps.byUniversalIdentifier[
+        universalFlatFieldMetadataToValidate.morphId
+      ]
+    : undefined;
+
+  if (
+    isDefined(existingFieldWithMorphId) &&
+    (!isMorphRelationHead(existingFieldWithMorphId) ||
+      existingFieldWithMorphId.objectMetadataUniversalIdentifier !==
+        sourceObjectMetadataUniversalIdentifier)
+  ) {
+    errors.push({
+      code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+      message:
+        'Morph relation field morph id must reference a morph relation head on the same object',
+      userFriendlyMessage: msg`Invalid morph relation field`,
+    });
+  }
+
   return errors;
 };

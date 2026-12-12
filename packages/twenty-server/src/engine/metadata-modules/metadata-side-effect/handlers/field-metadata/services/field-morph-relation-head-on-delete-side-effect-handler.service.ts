@@ -43,6 +43,11 @@ export class FieldMorphRelationHeadOnDeleteSideEffectHandlerService extends Meta
 
     if (
       !isDefined(head) ||
+      !isMorphRelationHead(head) ||
+      head.objectMetadataUniversalIdentifier !==
+        target.objectMetadataUniversalIdentifier ||
+      head.applicationUniversalIdentifier !==
+        target.applicationUniversalIdentifier ||
       isDefined(fieldsToDelete[head.universalIdentifier])
     ) {
       return { status: 'noop' };
