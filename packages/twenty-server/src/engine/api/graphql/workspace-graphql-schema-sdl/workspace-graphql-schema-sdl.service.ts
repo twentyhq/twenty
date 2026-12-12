@@ -7,9 +7,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { CORE_WORKFLOW_APP_OPERATIONS_SDL_APPENDER } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/core-workflow-app-operations-sdl.constants';
 import { type CoreWorkflowAppOperationsSdlAppender } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/types/core-workflow-app-operations-sdl-appender.type';
 import { computeApplicationSchemaScopeFlatEntityIds } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/utils/compute-application-schema-scope-flat-entity-ids.util';
+import { getSchemaScopeApplicationId } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/utils/get-schema-scope-application-id.util';
 import { type SchemaGenerationContext } from 'src/engine/api/graphql/workspace-schema-builder/types/schema-generation-context.type';
 import { WorkspaceGraphQLSchemaGenerator } from 'src/engine/api/graphql/workspace-schema-builder/workspace-graphql-schema.factory';
-import { isWorkspaceCustomApplication } from 'src/engine/core-modules/application/utils/is-workspace-custom-application.util';
 import { FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import {
   FlatEntityMapsException,
@@ -93,14 +93,11 @@ export class WorkspaceGraphqlSchemaSDLService {
     let flatFieldMetadataMaps = allFlatFieldMetadataMaps;
     let flatIndexMaps = allFlatIndexMaps;
 
-    const scopeApplicationId =
-      isDefined(applicationId) &&
-      !isWorkspaceCustomApplication({
-        application: { id: applicationId },
-        workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
-      })
-        ? applicationId
-        : undefined;
+    const scopeApplicationId = getSchemaScopeApplicationId({
+      applicationId,
+      flatApplicationMaps,
+      workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+    });
 
     if (isDefined(scopeApplicationId)) {
       const twentyStandardApplicationId =
