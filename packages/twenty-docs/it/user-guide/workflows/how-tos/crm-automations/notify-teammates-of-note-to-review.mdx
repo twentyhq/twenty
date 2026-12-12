@@ -9,14 +9,14 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 ## La sfida {#the-challenge}
 
 <Note>
-**Menzionare direttamente i colleghi nelle note non è ancora supportato.** Questa funzionalità è prevista per il primo trimestre del 2027. Nel frattempo, questo flusso di lavoro fornisce una soluzione alternativa pratica.
+**Le menzioni nelle note non inviano notifiche a nessuno.** Puoi digitare `@` in una nota per menzionare un record, ma la menzione crea solo un link. Questo workflow invia invece la notifica.
 </Note>
 
-Vuoi menzionare un collega in una nota affinché riceva una notifica per rivederla. Al momento, Twenty non supporta le @menzioni nelle note o nelle attività.
+Vuoi menzionare un collega in una nota affinché riceva una notifica per rivederla.
 
 ## La soluzione alternativa {#the-workaround}
 
-Invece di menzionare nel testo della nota, puoi:
+Invece di fare affidamento su una menzione nel testo della nota, puoi:
 
 1. Crea un campo di relazione **Reviewer** sull'oggetto Note
 2. Assegna il revisore quando crei o modifichi la nota
@@ -32,7 +32,7 @@ Invece di menzionare nel testo della nota, puoi:
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
-1. Vai a **Impostazioni → Modello di dati → Note**
+1. Vai a **Impostazioni → Modello dati → Note**
 2. Fai clic su **Aggiungi campo**
 3. Configura:
 
@@ -52,7 +52,7 @@ Invece di menzionare nel testo della nota, puoi:
 #### Crea il trigger del flusso di lavoro {#create-the-workflow-trigger}
 
 1. Vai alla vista principale e crea un nuovo flusso di lavoro
-2. Seleziona **Record Updated** come trigger
+2. Seleziona **Record is updated** come trigger
 3. Scegli **Note** come oggetto e specifica il campo Reviewer.
 4. Questo si attiverà ogni volta che il revisore di una nota viene aggiornato.
 
