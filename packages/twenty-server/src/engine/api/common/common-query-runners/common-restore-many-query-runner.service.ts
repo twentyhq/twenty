@@ -18,8 +18,7 @@ export class CommonRestoreManyQueryRunnerService extends CommonFilteredMutationM
   protected readonly operationName = CommonQueryNames.RESTORE_MANY;
   protected readonly mutationKind = 'restore';
 
-  // Active rows matching the filter are left alone: restoring them would report them as restored.
-  // An empty filter stays empty so the bulk-mutation guard still rejects it.
+  // Only deleted rows are restored; an empty filter is passed through so the bulk-mutation guard rejects it
   async computeArgs(
     args: CommonInput<
       DeleteManyQueryArgs | DestroyManyQueryArgs | RestoreManyQueryArgs
