@@ -1,15 +1,24 @@
-import { WorkflowActionType } from 'twenty-shared/workflow';
+import {
+  type WorkflowValidationIssue,
+  WorkflowActionType,
+} from 'twenty-shared/workflow';
+
+import { WorkflowVersionStatus as CoreWorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import {
   WorkflowVersionStepException,
   WorkflowVersionStepExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
+import {
+  WorkflowVersionValidationException,
+  WorkflowVersionValidationExceptionCode,
+} from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
 import { createMockIfElseStep } from 'src/modules/workflow/workflow-executor/utils/create-mock-workflow-steps.util';
 import { type WorkflowAiAgentActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/types/workflow-ai-agent-action-input.type';
 import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-import { CreateCompleteWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/create-complete-workflow.tool';
+import { SaveWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/save-workflow.tool';
 import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
 import {
   type WorkflowTrigger,
@@ -24,6 +33,7 @@ const AUTH_CONTEXT = {
   workspace: { id: 'workspace-id' },
 } as WorkspaceAuthContext;
 const STEP_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+const DRAFT_VERSION_ID = 'b3b8a4f0-0000-4000-8000-000000000004';
 
 const trigger: WorkflowTrigger = {
   name: 'Manual Trigger',
@@ -75,6 +85,13 @@ const buildAiAgentStep = (
 
 const edges = [{ source: 'trigger', target: STEP_ID }];
 
+const ISSUE: WorkflowValidationIssue = {
+  severity: 'error',
+  code: 'DANGLING_REFERENCE',
+  message: 'Step references an unknown step',
+  stepId: STEP_ID,
+};
+
 const buildTool = () => {
   const coreWorkflowMutationService = {
     createWorkflowWithContent: jest.fn().mockResolvedValue({
@@ -84,18 +101,72 @@ const buildTool = () => {
       },
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
     }),
+    updateWorkflow: jest.fn().mockResolvedValue(undefined),
   };
   const coreWorkflowLifecycleService = {
+    validateCoreWorkflowVersion: jest.fn().mockResolvedValue(undefined),
     activateCoreWorkflowVersion: jest.fn().mockResolvedValue(true),
+  };
+  const coreWorkflowListService = {
+    findOneById: jest.fn().mockResolvedValue({ name: 'My workflow' }),
+  };
+  const coreWorkflowVersionListService = {
+    findManyByCoreWorkflowId: jest
+      .fn<Promise<({ id: string } & Record<string, unknown>)[]>, []>()
+      .mockResolvedValue([]),
+    findOneByCoreWorkflowVersionId: jest.fn(),
+  };
+
+  coreWorkflowVersionListService.findOneByCoreWorkflowVersionId.mockImplementation(
+    async ({ coreWorkflowVersionId }: { coreWorkflowVersionId: string }) =>
+      (await coreWorkflowVersionListService.findManyByCoreWorkflowId()).find(
+        ({ id }) => id === coreWorkflowVersionId,
+      ) ?? {
+        id: coreWorkflowVersionId,
+        trigger,
+        steps: [sendEmailStep],
+      },
+  );
+  const coreWorkflowVersionMutationService = {
+    createDraftFromCoreWorkflowVersion: jest
+      .fn()
+      .mockResolvedValue({ id: DRAFT_VERSION_ID }),
+  };
+  const coreWorkflowVersionWriteService = {
+    getValidatedDraftCoreWorkflowVersion: jest.fn().mockResolvedValue({
+      coreWorkflowVersion: { triggers: null, steps: null },
+    }),
+    writeContent: jest.fn().mockResolvedValue(undefined),
   };
   const workflowAiAgentStepAgentService = {
     findAgentRunnableByNewStepOrThrow: jest.fn(),
   };
+  const workflowVersionStepOperationsService = {
+    assertActionTypeEnabled: jest.fn().mockResolvedValue(undefined),
+  };
+  const workflowSchemaService = {
+    computeStepOutputSchema: jest.fn().mockResolvedValue({}),
+    enrichStepsOutputSchema: jest
+      .fn()
+      .mockImplementation(async ({ steps }) => steps),
+  };
+  const workflowVersionValidationService = {
+    assertWorkflowVersionIsActivableOrThrow: jest
+      .fn()
+      .mockResolvedValue(undefined),
+  };
   const tool = buildWorkflowToolExecutor({
-    tool: new CreateCompleteWorkflowTool(
+    tool: new SaveWorkflowTool(
       coreWorkflowMutationService as never,
       coreWorkflowLifecycleService as never,
+      coreWorkflowListService as never,
+      coreWorkflowVersionListService as never,
+      coreWorkflowVersionMutationService as never,
+      coreWorkflowVersionWriteService as never,
       workflowAiAgentStepAgentService as never,
+      workflowVersionStepOperationsService as never,
+      workflowSchemaService as never,
+      workflowVersionValidationService as never,
     ),
     context: {
       workspaceId: 'workspace-id',
@@ -108,16 +179,22 @@ const buildTool = () => {
     tool,
     coreWorkflowMutationService,
     coreWorkflowLifecycleService,
+    coreWorkflowVersionListService,
+    coreWorkflowVersionMutationService,
+    coreWorkflowVersionWriteService,
     workflowAiAgentStepAgentService,
+    workflowVersionValidationService,
   };
 };
 
 type ToolInput = {
-  name: string;
+  coreWorkflowId?: string;
+  name?: string;
   trigger: WorkflowTrigger;
   steps: WorkflowAction[];
   edges?: { source: string; target: string }[];
   activate?: boolean;
+  dryRun?: boolean;
 };
 
 const buildInput = (overrides: Partial<ToolInput> = {}): ToolInput => ({
@@ -128,7 +205,7 @@ const buildInput = (overrides: Partial<ToolInput> = {}): ToolInput => ({
   ...overrides,
 });
 
-describe('CreateCompleteWorkflowTool', () => {
+describe('SaveWorkflowTool', () => {
   it('creates the workflow with its whole content in one server call', async () => {
     const { tool, coreWorkflowMutationService } = buildTool();
 
@@ -144,9 +221,9 @@ describe('CreateCompleteWorkflowTool', () => {
         workspaceId: 'workspace-id',
         authContext: AUTH_CONTEXT,
         name: 'My workflow',
-        trigger,
-        steps: [sendEmailStep],
-        edges,
+        trigger: expect.objectContaining({ nextStepIds: [STEP_ID] }),
+        steps: [expect.objectContaining({ id: STEP_ID })],
+        edges: [],
       }),
     );
     expect(result).toEqual(
@@ -161,7 +238,7 @@ describe('CreateCompleteWorkflowTool', () => {
     );
   });
 
-  it('reports that nothing was created when the creation fails', async () => {
+  it('reports that nothing was saved when the creation fails', async () => {
     const { tool, coreWorkflowMutationService } = buildTool();
 
     coreWorkflowMutationService.createWorkflowWithContent.mockRejectedValue(
@@ -173,7 +250,7 @@ describe('CreateCompleteWorkflowTool', () => {
     expect(result).toEqual({
       success: false,
       error: "Target step 'unknown' not found",
-      message: expect.stringContaining('nothing was created'),
+      message: expect.stringContaining('nothing was saved'),
     });
   });
 
@@ -338,5 +415,154 @@ describe('CreateCompleteWorkflowTool', () => {
         }),
       }),
     );
+  });
+
+  it('refuses to activate a version with validation issues', async () => {
+    const { tool, coreWorkflowLifecycleService } = buildTool();
+
+    coreWorkflowLifecycleService.validateCoreWorkflowVersion.mockRejectedValue(
+      new WorkflowVersionValidationException(
+        WorkflowVersionValidationExceptionCode.NON_ACTIVABLE_WORKFLOW_VERSION,
+        [ISSUE],
+      ),
+    );
+
+    const result = await tool.execute(buildInput({ activate: true }));
+
+    expect(
+      coreWorkflowLifecycleService.activateCoreWorkflowVersion,
+    ).not.toHaveBeenCalled();
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: false,
+        result: expect.objectContaining({
+          issues: [
+            { code: ISSUE.code, message: ISSUE.message, stepId: STEP_ID },
+          ],
+        }),
+      }),
+    );
+  });
+
+  it('saves nothing on a dry run and returns the issues', async () => {
+    const {
+      tool,
+      coreWorkflowMutationService,
+      workflowVersionValidationService,
+    } = buildTool();
+
+    const result = await tool.execute(buildInput({ dryRun: true }));
+
+    expect(
+      workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow,
+    ).toHaveBeenCalledTimes(1);
+    expect(
+      coreWorkflowMutationService.createWorkflowWithContent,
+    ).not.toHaveBeenCalled();
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: true,
+        result: expect.objectContaining({ issues: [] }),
+      }),
+    );
+  });
+
+  it('writes the graph into the existing draft of a workflow', async () => {
+    const {
+      tool,
+      coreWorkflowVersionListService,
+      coreWorkflowVersionMutationService,
+      coreWorkflowVersionWriteService,
+    } = buildTool();
+
+    coreWorkflowVersionListService.findManyByCoreWorkflowId.mockResolvedValue([
+      {
+        id: CORE_WORKFLOW_VERSION_ID,
+        status: CoreWorkflowVersionStatus.DRAFT,
+        trigger,
+        steps: [{ ...sendEmailStep, position: { x: 10, y: 20 } }],
+      },
+    ]);
+
+    const result = await tool.execute(
+      buildInput({ coreWorkflowId: CORE_WORKFLOW_ID, name: undefined }),
+    );
+
+    expect(result.success).toBe(true);
+    expect(
+      coreWorkflowVersionMutationService.createDraftFromCoreWorkflowVersion,
+    ).not.toHaveBeenCalled();
+    expect(coreWorkflowVersionWriteService.writeContent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
+        steps: [
+          expect.objectContaining({
+            id: STEP_ID,
+            position: { x: 10, y: 20 },
+          }),
+        ],
+      }),
+    );
+  });
+
+  it('saves into a new draft when the workflow has none, leaving the active version running', async () => {
+    const {
+      tool,
+      coreWorkflowVersionListService,
+      coreWorkflowVersionMutationService,
+      coreWorkflowVersionWriteService,
+    } = buildTool();
+
+    coreWorkflowVersionListService.findManyByCoreWorkflowId.mockResolvedValue([
+      {
+        id: CORE_WORKFLOW_VERSION_ID,
+        status: CoreWorkflowVersionStatus.ACTIVE,
+        trigger,
+        steps: [sendEmailStep],
+      },
+    ]);
+
+    const result = await tool.execute(
+      buildInput({ coreWorkflowId: CORE_WORKFLOW_ID, name: undefined }),
+    );
+
+    expect(result.success).toBe(true);
+    expect(
+      coreWorkflowVersionMutationService.createDraftFromCoreWorkflowVersion,
+    ).toHaveBeenCalledWith({
+      workspaceId: 'workspace-id',
+      coreWorkflowId: CORE_WORKFLOW_ID,
+      coreWorkflowVersionIdToCopy: CORE_WORKFLOW_VERSION_ID,
+    });
+    expect(coreWorkflowVersionWriteService.writeContent).toHaveBeenCalledWith(
+      expect.objectContaining({ coreWorkflowVersionId: DRAFT_VERSION_ID }),
+    );
+  });
+
+  it('lets an existing CODE step keep its stored function', async () => {
+    const { tool, coreWorkflowVersionListService } = buildTool();
+    const existingCodeStep = buildCodeStep({
+      logicFunctionId: 'logic-function-id',
+      logicFunctionInput: {},
+    });
+
+    coreWorkflowVersionListService.findManyByCoreWorkflowId.mockResolvedValue([
+      {
+        id: CORE_WORKFLOW_VERSION_ID,
+        status: CoreWorkflowVersionStatus.DRAFT,
+        trigger,
+        steps: [existingCodeStep],
+      },
+    ]);
+
+    const result = await tool.execute(
+      buildInput({
+        coreWorkflowId: CORE_WORKFLOW_ID,
+        name: undefined,
+        steps: [existingCodeStep],
+      }),
+    );
+
+    expect(result.success).toBe(true);
   });
 });

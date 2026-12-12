@@ -85,4 +85,31 @@ describe('resolveToolCallAlias', () => {
       resolveToolCallAlias({ toolName: 'create_objects', toolArguments }),
     ).toEqual({ toolName: 'create_objects', toolArguments });
   });
+
+  it('adds the status an old activation tool implied', () => {
+    expect(
+      resolveToolCallAlias({
+        toolName: 'deactivate_workflow_version',
+        toolArguments: { coreWorkflowVersionId: 'version-id' },
+      }),
+    ).toEqual({
+      toolName: 'update_workflow',
+      toolArguments: {
+        coreWorkflowVersionId: 'version-id',
+        status: 'DEACTIVATED',
+      },
+    });
+  });
+
+  it('drops the arguments the new tool no longer takes', () => {
+    expect(
+      resolveToolCallAlias({
+        toolName: 'create_complete_workflow',
+        toolArguments: { name: 'Onboarding', description: 'Welcome emails' },
+      }),
+    ).toEqual({
+      toolName: 'save_workflow',
+      toolArguments: { name: 'Onboarding' },
+    });
+  });
 });

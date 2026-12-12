@@ -132,7 +132,7 @@ describe('workflow MCP tools on core identities (integration)', () => {
       const created = await callWorkflowTool<{
         success: boolean;
         result: { coreWorkflowId: string; coreWorkflowVersionId: string };
-      }>('create_complete_workflow', {
+      }>('save_workflow', {
         name: workflowName,
         trigger: buildManualTrigger(),
         steps: [
@@ -213,16 +213,17 @@ describe('workflow MCP tools on core identities (integration)', () => {
       const current = await callWorkflowTool<{
         success: boolean;
         result: {
-          coreWorkflowVersionId: string;
           coreWorkflowId: string;
-          steps: { id: string }[];
+          version: { coreWorkflowVersionId: string; steps: { id: string }[] };
         };
-      }>('get_workflow_current_version', { coreWorkflowId });
+      }>('get_workflow', { coreWorkflowId });
 
       expect(current.success).toBe(true);
-      expect(current.result.coreWorkflowVersionId).toBe(coreWorkflowVersionId);
       expect(current.result.coreWorkflowId).toBe(coreWorkflowId);
-      expect(current.result.steps.map(({ id }) => id)).toEqual(
+      expect(current.result.version.coreWorkflowVersionId).toBe(
+        coreWorkflowVersionId,
+      );
+      expect(current.result.version.steps.map(({ id }) => id)).toEqual(
         expect.arrayContaining([iteratorStepId, loopBodyStepId]),
       );
     });
@@ -267,15 +268,30 @@ describe('workflow MCP tools on core identities (integration)', () => {
 
     it('should write an edit through the shared writer', async () => {
       const renamedStepName = `Renamed ${randomUUID()}`;
-      const coreVersion = await readCoreVersionRow(coreWorkflowVersionId);
-      const stepToUpdate = (
-        coreVersion.steps as { id: string; name: string }[]
-      ).find((step) => step.id === loopBodyStepId);
+      const current = await callWorkflowTool<{
+        result: {
+          version: {
+            trigger: Record<string, unknown>;
+            steps: { id: string; name: string }[];
+          };
+        };
+      }>('get_workflow', { coreWorkflowId });
 
-      await callWorkflowTool('update_workflow_version_step', {
-        coreWorkflowVersionId,
-        step: { ...stepToUpdate, name: renamedStepName },
+      const saved = await callWorkflowTool<{
+        success: boolean;
+        result: { coreWorkflowVersionId: string };
+      }>('save_workflow', {
+        coreWorkflowId,
+        trigger: current.result.version.trigger,
+        steps: current.result.version.steps.map((step) =>
+          step.id === loopBodyStepId
+            ? { ...step, name: renamedStepName }
+            : step,
+        ),
       });
+
+      expect(saved.success).toBe(true);
+      expect(saved.result.coreWorkflowVersionId).toBe(coreWorkflowVersionId);
 
       const updatedCoreVersion = await readCoreVersionRow(
         coreWorkflowVersionId,
@@ -291,14 +307,18 @@ describe('workflow MCP tools on core identities (integration)', () => {
     it('should validate and activate using the core version id', async () => {
       const validated = await callWorkflowTool<{
         success: boolean;
-        result?: { issues: unknown[] };
-      }>('validate_workflow', { coreWorkflowVersionId });
+        result: { version: { issues: unknown[] } };
+      }>('get_workflow', { coreWorkflowVersionId });
 
-      expect(validated).toMatchObject({ success: true });
+      expect(validated.success).toBe(true);
+      expect(validated.result.version.issues).toEqual([]);
 
-      await callWorkflowTool('activate_workflow_version', {
-        coreWorkflowVersionId,
-      });
+      const activated = await callWorkflowTool<{ success: boolean }>(
+        'update_workflow',
+        { coreWorkflowVersionId, status: 'ACTIVE' },
+      );
+
+      expect(activated.success).toBe(true);
 
       const activatedCoreVersion = await readCoreVersionRow(
         coreWorkflowVersionId,
@@ -333,11 +353,12 @@ describe('workflow MCP tools on core identities (integration)', () => {
       expect(result.error).toBe('Workflow not found');
     });
 
-    it('should delete a workflow by its core id', async () => {
+    it('should delete a workflow created through the old tool name', async () => {
       const created = await callWorkflowTool<{
         result: { coreWorkflowId: string };
       }>('create_complete_workflow', {
         name: `Deletable core workflow ${randomUUID()}`,
+        description: 'Kept working for one release',
         trigger: buildManualTrigger(),
         steps: [buildCodeFreeStep(randomUUID(), 'Only step')],
         edges: [],

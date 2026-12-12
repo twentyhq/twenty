@@ -189,11 +189,11 @@ describe('createLearnToolsTool', () => {
 
   it('defers the schemas that do not fit together and says to ask again', async () => {
     const firstToolInfo = {
-      name: 'create_complete_workflow',
+      name: 'save_workflow',
       inputSchema: { type: 'object', description: 'x'.repeat(800) },
     };
     const secondToolInfo = {
-      name: 'update_workflow_version_step',
+      name: 'update_workflow_run',
       inputSchema: { type: 'object', description: 'x'.repeat(800) },
     };
 
@@ -210,14 +210,14 @@ describe('createLearnToolsTool', () => {
     );
 
     const result = await learnTools.execute({
-      toolNames: ['create_complete_workflow', 'update_workflow_version_step'],
+      toolNames: ['save_workflow', 'update_workflow_run'],
       aspects: ['schema'],
     });
 
     expect(result.tools).toEqual([firstToolInfo]);
-    expect(result.deferredToolNames).toEqual(['update_workflow_version_step']);
+    expect(result.deferredToolNames).toEqual(['update_workflow_run']);
     expect(result.message).toBe(
-      'Learned 1 tool: create_complete_workflow. Too large to return together, call learn_tools again for: update_workflow_version_step.',
+      'Learned 1 tool: save_workflow. Too large to return together, call learn_tools again for: update_workflow_run.',
     );
   });
 
