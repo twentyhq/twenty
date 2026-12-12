@@ -1,7 +1,6 @@
 import { type SaveViewInput } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
 
-// What upsertViewWidget lets the Layouts permission change on a widget view;
-// a set lists the keys allowed in each entry, null allows every key
+// A set lists the keys allowed in each list entry; null allows the whole value
 export const WIDGET_VIEW_LAYOUTS_EDITABLE_INPUT_KEYS: ReadonlyMap<
   string,
   ReadonlySet<string> | null
