@@ -24,8 +24,12 @@ export const buildViewSortFlatOperations = ({
   flatApplication: FlatApplication;
   sorts: CompleteViewSortSpec[];
 } & CompleteViewChildrenMaps): FlatEntityToCreateDeleteUpdate<'viewSort'> => {
-  const unmatchedFlatViewSorts = findViewChildren(flatViewSortMaps, viewId);
-  // The view cache lists sorts by creation, which is their priority
+  const unmatchedFlatViewSorts = findViewChildren({
+    flatEntityMaps: flatViewSortMaps,
+    viewId,
+  });
+  // Priority follows creation: the view cache lists sorts in that order, and
+  // sorts created together get distinct, ordered timestamps
   const existingFlatViewSortIds =
     findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: viewId,
@@ -33,7 +37,6 @@ export const buildViewSortFlatOperations = ({
     })?.viewSortIds ?? [];
   let lastKeptExistingSortIndex = -1;
   let isRecreatingRemainingSorts = false;
-  // Priority follows createdAt, so sorts created together get distinct, ordered timestamps
   const creationTime = Date.now();
 
   const operations: FlatEntityToCreateDeleteUpdate<'viewSort'> = {
@@ -45,10 +48,11 @@ export const buildViewSortFlatOperations = ({
   for (const sort of sorts) {
     const existingFlatViewSort = isRecreatingRemainingSorts
       ? undefined
-      : takeFirstMatch(
-          unmatchedFlatViewSorts,
-          ({ fieldMetadataId }) => fieldMetadataId === sort.fieldMetadataId,
-        );
+      : takeFirstMatch({
+          candidates: unmatchedFlatViewSorts,
+          isMatch: ({ fieldMetadataId }) =>
+            fieldMetadataId === sort.fieldMetadataId,
+        });
     const existingSortIndex = isDefined(existingFlatViewSort)
       ? existingFlatViewSortIds.indexOf(existingFlatViewSort.id)
       : -1;
@@ -109,5 +113,3 @@ export const buildViewSortFlatOperations = ({
 
   return operations;
 };
-
-// Listed groups are shown in the given order; the others are hidden after them

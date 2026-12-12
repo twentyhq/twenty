@@ -26,10 +26,10 @@ export const buildViewFieldFlatOperations = ({
   flatApplication: FlatApplication;
   fields: CompleteViewFieldSpec[];
 } & CompleteViewChildrenMaps): FlatEntityToCreateDeleteUpdate<'viewField'> => {
-  const unmatchedFlatViewFields = findViewChildren<FlatViewField>(
-    flatViewFieldMaps,
+  const unmatchedFlatViewFields = findViewChildren<FlatViewField>({
+    flatEntityMaps: flatViewFieldMaps,
     viewId,
-  );
+  });
 
   const operations: FlatEntityToCreateDeleteUpdate<'viewField'> = {
     flatEntityToCreate: [],
@@ -40,15 +40,15 @@ export const buildViewFieldFlatOperations = ({
   fields.forEach((field, position) => {
     const isCanonical = field.isCanonical ?? true;
     // A field has one canonical column; its extra columns match in order
-    const existingFlatViewField = takeFirstMatch(
-      unmatchedFlatViewFields,
-      (flatViewField) =>
+    const existingFlatViewField = takeFirstMatch({
+      candidates: unmatchedFlatViewFields,
+      isMatch: (flatViewField) =>
         flatViewField.fieldMetadataId === field.fieldMetadataId &&
         flatViewField.isCanonical === isCanonical &&
         (isCanonical ||
           (flatViewField.relationTargetFieldMetadataId ?? undefined) ===
             field.relationTargetFieldMetadataId),
-    );
+    });
 
     if (!isDefined(existingFlatViewField)) {
       operations.flatEntityToCreate.push(

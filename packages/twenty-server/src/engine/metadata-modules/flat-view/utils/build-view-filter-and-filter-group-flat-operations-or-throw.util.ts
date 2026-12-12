@@ -46,13 +46,16 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
   'viewFilter' | 'viewFilterGroup'
 > => {
   const existingFlatViewFilterGroupById = new Map(
-    findViewChildren<FlatViewFilterGroup>(flatViewFilterGroupMaps, viewId).map(
-      (flatViewFilterGroup) => [flatViewFilterGroup.id, flatViewFilterGroup],
-    ),
+    findViewChildren<FlatViewFilterGroup>({
+      flatEntityMaps: flatViewFilterGroupMaps,
+      viewId,
+    }).map((flatViewFilterGroup) => [
+      flatViewFilterGroup.id,
+      flatViewFilterGroup,
+    ]),
   );
 
-  // New groups get their id up front so children can point at them before
-  // the migration runs
+  // New groups get ids up front so their children can reference them
   const filterGroupIdByReference = new Map(
     filterGroups.map(({ id }) => [
       id,
@@ -82,10 +85,10 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
       .filter((id) => !existingFlatViewFilterGroupById.has(id))
       .map((id) => [id, id]),
   );
-  const flatViewFilterGroupMapsWithNewGroups = withExtraUniversalIdentifiers(
-    flatViewFilterGroupMaps,
-    newFilterGroupUniversalIdentifierById,
-  );
+  const flatViewFilterGroupMapsWithNewGroups = withExtraUniversalIdentifiers({
+    flatEntityMaps: flatViewFilterGroupMaps,
+    extraUniversalIdentifierById: newFilterGroupUniversalIdentifierById,
+  });
 
   // Filters and sub-groups share one ordering inside their parent group
   const nextPositionByParent = new Map<string | null, number>();
@@ -158,10 +161,10 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
   });
   const isWidgetView =
     isDefined(flatView) && isRecordTableWidgetViewType(flatView.type);
-  const existingFlatViewFilters = findViewChildren<FlatViewFilter>(
-    flatViewFilterMaps,
+  const existingFlatViewFilters = findViewChildren<FlatViewFilter>({
+    flatEntityMaps: flatViewFilterMaps,
     viewId,
-  );
+  });
   // A widget's current-record filter only ever matches itself, so no ordinary filter can overwrite it
   const unmatchedScopeFlatViewFilters = isWidgetView
     ? existingFlatViewFilters.filter(isCurrentRecordScopeFilter)
@@ -181,16 +184,21 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
     const positionInViewFilterGroup = isDefined(viewFilterGroupId)
       ? takeNextPosition(viewFilterGroupId)
       : null;
-    const existingFlatViewFilter = takeFirstMatch(
-      isWidgetView && isCurrentRecordScopeFilter(filter)
-        ? unmatchedScopeFlatViewFilters
-        : unmatchedFlatViewFilters,
-      ({ fieldMetadataId, subFieldName, relationTargetFieldMetadataId }) =>
+    const existingFlatViewFilter = takeFirstMatch({
+      candidates:
+        isWidgetView && isCurrentRecordScopeFilter(filter)
+          ? unmatchedScopeFlatViewFilters
+          : unmatchedFlatViewFilters,
+      isMatch: ({
+        fieldMetadataId,
+        subFieldName,
+        relationTargetFieldMetadataId,
+      }) =>
         fieldMetadataId === filter.fieldMetadataId &&
         (subFieldName ?? undefined) === filter.subFieldName &&
         (relationTargetFieldMetadataId ?? undefined) ===
           filter.relationTargetFieldMetadataId,
-    );
+    });
 
     if (!isDefined(existingFlatViewFilter)) {
       viewFilter.flatEntityToCreate.push(

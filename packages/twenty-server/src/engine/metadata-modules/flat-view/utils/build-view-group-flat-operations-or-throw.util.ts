@@ -13,6 +13,7 @@ import {
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 
+// Listed groups are shown in the given order; the others are hidden after them
 export const buildViewGroupFlatOperationsOrThrow = ({
   viewId,
   viewGroups,
@@ -28,10 +29,10 @@ export const buildViewGroupFlatOperationsOrThrow = ({
       ({ universalIdentifier }) => universalIdentifier,
     ),
   );
-  const existingFlatViewGroups = findViewChildren(
-    flatViewGroupMaps,
+  const existingFlatViewGroups = findViewChildren({
+    flatEntityMaps: flatViewGroupMaps,
     viewId,
-  ).filter(
+  }).filter(
     ({ universalIdentifier }) =>
       !deletedUniversalIdentifiers.has(universalIdentifier),
   );
@@ -75,12 +76,17 @@ export const buildViewGroupFlatOperationsOrThrow = ({
   }) => {
     const listedIndex = listedFieldValues.indexOf(fieldValue);
 
-    return listedIndex === -1
-      ? {
-          isVisible: false,
-          position: listedFieldValues.length + currentPosition,
-        }
-      : { isVisible: viewGroups[listedIndex].isVisible, position: listedIndex };
+    if (listedIndex === -1) {
+      return {
+        isVisible: false,
+        position: listedFieldValues.length + currentPosition,
+      };
+    }
+
+    return {
+      isVisible: viewGroups[listedIndex].isVisible,
+      position: listedIndex,
+    };
   };
 
   return {

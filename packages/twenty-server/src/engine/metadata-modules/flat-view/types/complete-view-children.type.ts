@@ -10,7 +10,6 @@ import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules
 import { type ViewFieldRelationScopeInput } from 'src/engine/metadata-modules/view-field/dtos/inputs/view-field-relation-scope.input';
 import { type ViewFilterValue } from 'src/engine/metadata-modules/view-filter/types/view-filter-value.type';
 
-// Children specs with field names already resolved to fieldMetadataId
 export type CompleteViewFieldSpec = {
   fieldMetadataId: string;
   isCanonical?: boolean;

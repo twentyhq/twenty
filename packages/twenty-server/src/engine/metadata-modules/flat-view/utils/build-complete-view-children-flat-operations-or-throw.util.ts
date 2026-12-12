@@ -51,8 +51,18 @@ export const buildCompleteViewChildrenFlatOperationsOrThrow = ({
     );
   }
 
-  const emptyViewGroupOperations: FlatEntityToCreateDeleteUpdate<'viewGroup'> =
-    { flatEntityToCreate: [], flatEntityToUpdate: [], flatEntityToDelete: [] };
+  const viewGroup = isDefined(viewGroups)
+    ? buildViewGroupFlatOperationsOrThrow({
+        viewId,
+        viewGroups,
+        viewGroupOperations: viewGroupOperations ?? {
+          flatEntityToCreate: [],
+          flatEntityToUpdate: [],
+          flatEntityToDelete: [],
+        },
+        ...flatEntityMaps,
+      })
+    : viewGroupOperations;
 
   return {
     ...(isDefined(fields) && {
@@ -79,16 +89,6 @@ export const buildCompleteViewChildrenFlatOperationsOrThrow = ({
         ...flatEntityMaps,
       }),
     }),
-    ...(isDefined(viewGroups)
-      ? {
-          viewGroup: buildViewGroupFlatOperationsOrThrow({
-            viewId,
-            viewGroups,
-            viewGroupOperations:
-              viewGroupOperations ?? emptyViewGroupOperations,
-            ...flatEntityMaps,
-          }),
-        }
-      : isDefined(viewGroupOperations) && { viewGroup: viewGroupOperations }),
+    ...(isDefined(viewGroup) && { viewGroup }),
   };
 };
