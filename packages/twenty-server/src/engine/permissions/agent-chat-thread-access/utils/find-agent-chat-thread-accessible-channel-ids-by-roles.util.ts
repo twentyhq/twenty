@@ -6,20 +6,17 @@ import { isAgentChatChannelOpenToRoles } from 'src/engine/metadata-modules/ai/ai
 import { type FlatAgentChatChannelRole } from 'src/engine/metadata-modules/flat-agent-chat-channel-role/types/flat-agent-chat-channel-role.type';
 import { type FlatAgentChatChannel } from 'src/engine/metadata-modules/flat-agent-chat-channel/types/flat-agent-chat-channel.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
-import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
+import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
 
-export const findAgentChatThreadAccessibleChannelIdsByRoleId = ({
-  roleIds,
-  flatRoleMaps,
+export const findAgentChatThreadAccessibleChannelIdsByRoles = ({
+  rolesByKey,
   flatRolePermissionFlagMaps,
   flatAgentChatChannelMaps,
   flatAgentChatChannelRoleMaps,
 }: {
-  roleIds: string[];
-  flatRoleMaps: FlatRoleMaps;
+  rolesByKey: Map<string, FlatRole[]>;
   flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
   flatAgentChatChannelMaps: FlatEntityMaps<FlatAgentChatChannel>;
   flatAgentChatChannelRoleMaps: FlatEntityMaps<FlatAgentChatChannelRole>;
@@ -34,29 +31,25 @@ export const findAgentChatThreadAccessibleChannelIdsByRoleId = ({
     );
 
   return new Map(
-    [...new Set(roleIds)].flatMap((roleId) => {
-      const flatRole = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: roleId,
-        flatEntityMaps: flatRoleMaps,
-      });
-
-      if (
-        !isDefined(flatRole) ||
-        !isPermissionFlagGrantedToFlatRole({
+    [...rolesByKey].flatMap(([key, roles]) => {
+      const isAiGranted = roles.some((flatRole) =>
+        isPermissionFlagGrantedToFlatRole({
           flatRole,
           permissionFlag: PermissionFlagType.AI,
           flatRolePermissionFlagMaps,
-        })
-      ) {
+        }),
+      );
+
+      if (!isAiGranted) {
         return [];
       }
 
       return [
         [
-          roleId,
+          key,
           channels
             .filter((channel) =>
-              isAgentChatChannelOpenToRoles({ channel, roles: [flatRole] }),
+              isAgentChatChannelOpenToRoles({ channel, roles }),
             )
             .map(({ id }) => id),
         ],

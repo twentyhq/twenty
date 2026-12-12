@@ -301,7 +301,6 @@ export class AgentChatThreadService {
     return thread;
   }
 
-  // owned threads are skipped so an upsert cannot reassign them
   async defaultCreatedThreadsOwnerToCreator({
     authContext,
     records,
@@ -354,6 +353,7 @@ export class AgentChatThreadService {
     return new Set(threads.map(({ id }) => id));
   }
 
+  // owned threads are skipped so an upsert cannot reassign them
   async assignCreatedThreadsToCreator({
     authContext,
     threadIds,
@@ -656,7 +656,6 @@ export class AgentChatThreadService {
     await this.writeThreadChannel({ workspaceId, thread, channelId });
   }
 
-  // For a sender that already checked it may file into the channel
   async fileThreadInChannel({
     workspaceId,
     threadId,
