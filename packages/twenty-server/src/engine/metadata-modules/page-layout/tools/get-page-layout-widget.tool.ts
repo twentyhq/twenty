@@ -21,7 +21,7 @@ const getPageLayoutWidgetSchema = z.object({
   name: 'get_page_layout_widget',
   isReadOnly: true,
   description:
-    'Read a page layout widget by ID, including its configuration and the layout settings of the view it displays. Use the returned view ID with list_view_fields, list_view_filters, or list_view_sorts for details.',
+    'Read a page layout widget by ID, including its configuration and the layout settings of the view it displays. Read the returned view with get_view and change it with save_view.',
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_WIDGET_READ_ACCESS_POLICY,
   icon: 'IconAppWindow',

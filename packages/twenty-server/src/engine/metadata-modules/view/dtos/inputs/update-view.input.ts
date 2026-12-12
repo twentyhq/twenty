@@ -72,12 +72,12 @@ export class UpdateViewInput {
   @IsOptional()
   @IsEnum(AggregateOperations)
   @Field(() => AggregateOperations, { nullable: true })
-  kanbanAggregateOperation?: AggregateOperations;
+  kanbanAggregateOperation?: AggregateOperations | null;
 
   @IsOptional()
   @IsUUID()
   @Field(() => UUIDScalarType, { nullable: true })
-  kanbanAggregateOperationFieldMetadataId?: string;
+  kanbanAggregateOperationFieldMetadataId?: string | null;
 
   @IsOptional()
   @IsString()

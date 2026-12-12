@@ -6,12 +6,14 @@ import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-app
 
 @RegisteredWorkspaceCommand('2.72.0', 1797072836813)
 @Command({
-  name: 'upgrade:2-72:update-view-building-skill-for-get-view-and-groups',
+  name: 'upgrade:2-72:update-skills-for-save-view',
   description:
-    'Update the view-building skill for get_view, filter groups, kanban groups and in-place view updates',
+    'Update the skills that build views to get_view and save_view, which replace the view, view field, view filter and view sort tools',
 })
-export class UpdateViewBuildingSkillForGetViewAndGroupsCommand extends StandardSkillContentUpdateCommandRunner {
+export class UpdateSkillsForSaveViewCommand extends StandardSkillContentUpdateCommandRunner {
   protected readonly updatedSkillUniversalIdentifiers = [
     STANDARD_SKILL['view-building'].universalIdentifier,
+    STANDARD_SKILL['workspace-demo-seeding'].universalIdentifier,
+    STANDARD_SKILL['dashboard-building'].universalIdentifier,
   ];
 }

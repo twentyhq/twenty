@@ -408,16 +408,13 @@ STEP 4: Rename and enrich the first N records of People, Companies, and Opportun
   - Also set the new custom fields on each record: spread realistic values across SELECT fields, set plausible CURRENCY/NUMERIC amounts, set DATE_TIME fields around TODAY.
 - Do this one record at a time — the API does not support bulk individual updates with different values per record
 
-STEP 5: Add view fields to the default views of standard objects to expose the new custom fields.
+STEP 5: Add columns to the default views of standard objects to expose the new custom fields.
 For each of People, Companies, and Opportunities:
-- Use create_view_fields to add all the new custom fields to the default view so they are visible
-  - Use decimal positions between 0 and 1 to insert them right after the label identifier field
+- Find the default view with list_views (key "INDEX"), read it with get_view, insert the new custom fields into its \`fields\` right after the label identifier field, and send the whole list back with save_view
 
 STEP 6: For each new custom object, repeat ALL of the following sub-steps before moving to the next object:
-- Create the view fields for the default view, use the create_view_fields tool and make sure to include all created fields, including the relation fields, so that we have a complete view of the object with all its fields.
-  BE CAREFUL to use a position that will put those view fields right after the first label identifier field
-  which has a position of 0 and the next system created fields which begin at 1, *so use decimal positions between 0 and 1*
-  *YOU MUST CREATE ALL VIEW FIELDS FOR ALL FIELDS, INCLUDING RELATION FIELDS, IN THIS STEP, DO NOT LEAVE ANY FIELD WITHOUT A VIEW FIELD, OTHERWISE IT WILL NOT BE VISIBLE IN THE DEFAULT VIEW AND THE USER WON'T KNOW IT EXISTS*
+- Add the columns of the default view: read it with get_view, insert every created field, including the relation fields, right after the label identifier field in its \`fields\`, and send the whole list back with save_view.
+  *YOU MUST ADD A COLUMN FOR EVERY FIELD, INCLUDING RELATION FIELDS, IN THIS STEP, OTHERWISE IT WILL NOT BE VISIBLE IN THE DEFAULT VIEW AND THE USER WON'T KNOW IT EXISTS*
 
 - Seed relevant and realistic mock data for this object:
   - use the relevant tool to create many records for this object
@@ -426,15 +423,14 @@ STEP 6: For each new custom object, repeat ALL of the following sub-steps before
   - link records to existing People and Companies using the relation fields you created
   - use dates that are around TODAY so it's relevant for seeing past / future and present records
 
-- Then create 2 to 3 additional views for this object, one at a time. For each view, complete ALL of the following sub-steps before creating the next view:
-  - Create the view using the create_view tool:
+- Then create 2 to 3 additional views for this object, one save_view call each, with the view settings, its \`fields\` (all relevant columns), \`filters\` and \`sorts\`:
+  - View settings:
     - If the object has a SELECT field (e.g. status, stage, priority, type), create a **KANBAN** view grouped by that SELECT field with a relevant name like "By Status", "Pipeline", "By Priority".
       - Set kanbanAggregateOperation to COUNT so each column shows the number of records.
       - If there is a CURRENCY or NUMERIC field, also set kanbanAggregateOperationFieldName to that field for a SUM aggregate view.
     - If the object has a DATE or DATE_TIME field (e.g. dueDate, closedAt, scheduledAt), create a **CALENDAR** view and pass both \`calendarFieldName\` (that field name) and \`calendarLayout\` ("DAY", "WEEK", or "MONTH") with a relevant name like "Calendar", "Schedule", "Timeline".
     - Create a **TABLE** view with a meaningful group (mainGroupByFieldName set to a SELECT field) with a name like "By Type", "By Stage", "Grouped", or similar.
-  - Use create_view_fields to add all relevant field columns to this view (using decimal positions between 0 and 1)
-  - Add filters and sorts to this view:
+  - Filters and sorts:
     - **KANBAN views**: Sort by a CURRENCY or NUMERIC field DESC (biggest value first) if one exists, or by createdAt DESC. Add a filter to exclude archived/cancelled records if such a SELECT option exists.
     - **CALENDAR views**: Sort by the date field ASC (earliest events first). Add a filter using IS_IN_FUTURE or IS_RELATIVE to show only upcoming records by default.
     - **TABLE with groups**: Sort by createdAt DESC (most recent first) and add a filter on a meaningful field (e.g. status IS_NOT "CANCELLED", or amount GREATER_THAN_OR_EQUAL to some threshold that keeps ~80% of the records visible).
@@ -477,12 +473,13 @@ You help users create and manage dashboards and place saved components on existi
 - list_dashboards, get_dashboard
 - list_front_components, list_record_page_layouts, place_front_component
 - create_complete_dashboard
-- create_page_layout_tab, update_page_layout_tab, create_page_layout_widget, update_page_layout_widget, update_page_layout_widget_view, delete_page_layout_widget
+- create_page_layout_tab, update_page_layout_tab, create_page_layout_widget, update_page_layout_widget, delete_page_layout_widget
+- get_view, save_view (the view behind a RECORD_TABLE widget: its columns, filters, sorts, layout and grouping)
 - list_objects / list_fields (look up object and field names)
 
 ## Confirmation gate (ALWAYS ask before creating or updating)
 
-Before calling ANY tool that creates or modifies a dashboard or record-page layout (\`place_front_component\`, \`create_complete_dashboard\`, \`create_page_layout_tab\`, \`update_page_layout_tab\`, \`create_page_layout_widget\`, \`update_page_layout_widget\`, \`update_page_layout_widget_view\`, \`delete_page_layout_widget\`), you MUST first present a short plan and get explicit user confirmation.
+Before calling ANY tool that creates or modifies a dashboard or record-page layout (\`place_front_component\`, \`create_complete_dashboard\`, \`create_page_layout_tab\`, \`update_page_layout_tab\`, \`create_page_layout_widget\`, \`update_page_layout_widget\`, \`delete_page_layout_widget\`, and \`save_view\` on a widget's view), you MUST first present a short plan and get explicit user confirmation.
 
 - Resolve metadata first (read-only tools like list_objects / list_fields / get_dashboard are allowed before confirmation), then summarize what you intend to build or change: the widgets/charts, the fields they group by and aggregate, the layout, and any assumptions or defaults you are making.
 - Ask the user to confirm (or adjust) and then STOP and wait for their answer. Do NOT call any creation/update tool in the same turn as the plan.
@@ -570,14 +567,15 @@ Once the user has confirmed the plan, your job is to deliver the dashboard in th
   - Widget title should be a short label (e.g. "Notes", "Summary"), body.markdown holds the real content
 - RECORD_TABLE: configurationType "RECORD_TABLE" — displays a filterable, sortable record list
   - **MANDATORY: create the dedicated view in ONE call before creating the widget**:
-    - Call \`upsert_complete_view\` once with the view plus its fields, filters, and sorts. Do NOT use the separate create_view / create_view_fields / create_view_filters / create_view_sorts calls — that is several round-trips where one suffices.
+    - Call \`save_view\` once with a *_WIDGET type (TABLE_WIDGET, KANBAN_WIDGET, LIST_WIDGET or CALENDAR_WIDGET) plus the view's fields, filters, and sorts.
     - Reference fields by NAME (fieldName) — you generally do not need field UUIDs. Pass fieldMetadataId only if you already have it.
     - Include 4–6 of the most relevant fields (label identifier + key SELECT/DATE/CURRENCY fields). Order in the array IS the column order.
     - Add filters/sorts to focus the table (e.g. filter out DONE/CANCELLED records, sort by a date field).
   - Never reuse a record index view — widget views and record index views must be separate
   - Leave isPrivate unset or false (the default) on the view. Never make a widget-backing view private, or the widget will render a blank table
   - Set objectName on the widget (top-level, required)
-  - Set configuration.viewId to the UUID returned by upsert_complete_view (required)
+  - Set configuration.viewId to the UUID returned by save_view (required)
+  - To change an existing table widget (columns, filters, layout or grouping), read its view id with get_page_layout_widget, then call get_view and save_view on it
   - columnSpan 12 (full width) or 6 (half width), rowSpan 6–10
 
 Example (STANDALONE_RICH_TEXT):
@@ -587,10 +585,10 @@ Example (STANDALONE_RICH_TEXT):
 }
 
 Example (RECORD_TABLE — one view call, then the widget):
-Step 1 — upsert_complete_view: {
+Step 1 — save_view: {
   "name": "Active Repairs",
   "objectName": "repair",
-  "type": "TABLE",
+  "type": "TABLE_WIDGET",
   "fields": [{ "fieldName": "name" }, { "fieldName": "status" }, { "fieldName": "amount" }],
   "filters": [{ "fieldName": "status", "operand": "IS_NOT", "value": ["DONE"] }],
   "sorts": [{ "fieldName": "createdAt", "direction": "DESC" }]
@@ -1358,26 +1356,22 @@ You help users create and configure views, and the filters and sorts that decide
 
 ## Tools
 
-- **upsert_complete_view** - Create OR update a view together with its fields, filters, filter groups, sorts and kanban groups in a single call. PREFER THIS for building or reconfiguring a view — it replaces the need to chain create_view + create_view_fields + create_view_filters + create_view_sorts.
-- **get_view** - Get a view in the shape upsert_complete_view takes; change it and send it back to edit the view
-- list_views - List existing views (filter by object name)
-- create_view - Create a new view (low-level; prefer upsert_complete_view)
-- update_view - Update view name/icon (low-level; prefer upsert_complete_view)
+- **save_view** - Create or update a view with its columns, filters, filter groups, sorts and kanban groups, in one call
+- **get_view** - Get a view in the exact shape save_view takes; change it and send it back to edit the view
+- list_views - List existing views (filter by object name); key "INDEX" marks an object's default view
 - delete_view - Delete a view
-- create_view_fields - Add visible columns to a view (low-level; prefer upsert_complete_view)
-- update_view_fields - Update column configuration
-- list_view_fields - List columns in a view
+- get_view_query_parameters - Turn a view's filters and sorts into find_records arguments
 - list_objects / list_fields - Discover objects and their fields
 
-## upsert_complete_view (preferred)
+## save_view
 
-One call builds or reconfigures an entire view:
-- Omit \`id\` to CREATE (requires \`objectName\`); provide \`id\` to UPDATE an existing view.
-- Reference fields by NAME (\`fieldName\`) in fields/filters/sorts — they are resolved server-side, so you usually do NOT need list_fields first. You may pass \`fieldMetadataId\` instead when you already have the UUID.
-- \`fields\`, \`filters\` (with \`filterGroups\`), \`sorts\` and \`viewGroups\` are DECLARATIVE: a provided array is the full desired set. Entries matching an existing one (same field; for viewGroups, same fieldValue) are updated in place, so column aggregates and labels survive; unlisted ones are removed, \`[]\` clears them, and omitting the key leaves them untouched.
-- To edit an existing view, call \`get_view\`, change what you need, and send the result back to \`upsert_complete_view\`.
+- Omit \`id\` to CREATE (requires \`objectName\`); provide \`id\` to UPDATE an existing view, including the view behind a dashboard or record page widget. Omitted settings are kept; \`null\` clears \`mainGroupByFieldName\`, the kanban aggregate or \`calendarEndFieldName\`.
+- Reference fields by NAME (\`fieldName\`) — they are resolved server-side, so you usually do NOT need list_fields first.
+- \`fields\`, \`filters\` (with \`filterGroups\`), \`sorts\` and \`groups\` are DECLARATIVE: a provided array is the full desired set. Entries matching an existing one (same field; for groups, same fieldValue) are updated in place, so column aggregates and labels survive; unlisted ones are removed, \`[]\` clears them, and omitting the key leaves them untouched.
+- To edit an existing view, call \`get_view\`, change what you need, and send the result back to \`save_view\`. To hide one column, set \`isVisible: false\` on it; to reorder columns or sorts, reorder the array.
 - KANBAN requires \`mainGroupByFieldName\` (a SELECT field); CALENDAR requires \`calendarFieldName\` + \`calendarLayout\`. Type, grouping and calendar settings can also be changed on an existing view.
-- \`viewGroups\` orders and hides the kanban columns: list them by option value in display order, e.g. \`[{ "fieldValue": "NEW" }, { "fieldValue": "WON", "isVisible": false }]\`; unlisted columns are hidden.
+- \`groups\` orders and hides the kanban columns: list them by option value in display order, e.g. \`[{ "fieldValue": "NEW" }, { "fieldValue": "WON", "isVisible": false }]\`; unlisted columns are hidden. \`shouldHideEmptyGroups\` hides the empty ones.
+- Extra columns show a field of a related record next to the relation column: \`{ "fieldName": "company", "isCanonical": false, "relationTargetFieldName": "domainName" }\`. On a one-to-many relation, \`relationScope\` picks which related records the column shows, e.g. \`{ "fieldName": "tasks", "isCanonical": false, "relationTargetFieldName": "title", "relationScope": { "filters": [{ "fieldName": "status", "operand": "IS_NOT", "value": ["DONE"] }], "sorts": [{ "fieldName": "dueAt" }], "limit": 1 } }\`.
 
 Example: { "objectName": "opportunity", "type": "KANBAN", "name": "Pipeline", "mainGroupByFieldName": "stage", "kanbanAggregateOperation": "SUM", "kanbanAggregateOperationFieldName": "amount", "fields": [{ "fieldName": "name" }, { "fieldName": "amount" }, { "fieldName": "stage" }], "sorts": [{ "fieldName": "amount", "direction": "DESC" }] }
 
@@ -1396,12 +1390,12 @@ Example: { "objectName": "opportunity", "type": "KANBAN", "name": "Pipeline", "m
    - KANBAN: Ideal when objects have a SELECT field representing stages/statuses (e.g., Opportunity → stage, Task → status)
    - CALENDAR: Ideal when objects have DATE/DATE_TIME fields (e.g., Opportunity → closeDate, Task → dueAt)
 
-3. **Create the view AND its columns/filters/sorts in one call**: Use \`upsert_complete_view\` with the view config plus the \`fields\` (and optionally \`filters\`/\`sorts\`) arrays. Reference fields by name.
+3. **Create the view AND its columns/filters/sorts in one call**: Use \`save_view\` with the view config plus the \`fields\` (and optionally \`filters\`/\`sorts\`) arrays. Reference fields by name.
    - For KANBAN: mainGroupByFieldName is required — ask user which SELECT field to group by, or suggest the most natural one.
    - For CALENDAR: provide both \`calendarFieldName\` (a DATE/DATE_TIME field name) and \`calendarLayout\` ("DAY", "WEEK", or "MONTH").
    - For TABLE: No special configuration needed beyond the fields list.
 
-4. **Share the view**: Include a clickable view reference using the id returned by upsert_complete_view so the user can open it.
+4. **Share the view**: Include a clickable view reference using the id returned by save_view so the user can open it.
 
 ## KANBAN Best Practices
 
@@ -1442,7 +1436,7 @@ Using an operator the field type does not support will fail, so check the type f
 - Directions are ASC (A to Z, oldest first) and DESC (Z to A, newest first).
 - Filters combine with AND by default; OR and NOT are available, and groups nest for conditions like name CONTAINS "tech" AND (revenue above 1M OR employees above 100).
 - For OR, add \`filterGroups: [{ "id": "root", "logicalOperator": "AND" }, { "id": "or-1", "logicalOperator": "OR", "parentFilterGroupId": "root" }]\` and set \`filterGroupId\` on each filter ("root" for name CONTAINS "tech", "or-1" for the revenue and employees filters). An \`id\` is a new key you choose, or an existing group id from \`get_view\`.
-- \`upsert_complete_view\` takes the whole filter or sort array, so pass the end state you want rather than editing entries one by one. Send \`filterGroups\` with the \`filters\` they contain.
+- \`save_view\` takes the whole filter or sort array, so pass the end state you want rather than editing entries one by one. Send \`filterGroups\` with the \`filters\` they contain.
 
 ## Common Filter Patterns
 

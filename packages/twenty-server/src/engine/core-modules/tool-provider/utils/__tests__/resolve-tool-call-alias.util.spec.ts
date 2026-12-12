@@ -64,16 +64,31 @@ describe('resolveToolCallAlias', () => {
     });
   });
 
-  it('renames the array argument of an old many-item tool', () => {
+  it('renames the view id argument of an old view child listing tool', () => {
     expect(
       resolveToolCallAlias({
-        toolName: 'create_many_view_sorts',
-        toolArguments: { sorts: [{ viewId: 'view-id', fieldName: 'name' }] },
+        toolName: 'list_view_sorts',
+        toolArguments: { viewId: 'view-id' },
+      }),
+    ).toEqual({ toolName: 'get_view', toolArguments: { id: 'view-id' } });
+  });
+
+  it('turns the column names of create_view into save_view columns', () => {
+    expect(
+      resolveToolCallAlias({
+        toolName: 'create_view',
+        toolArguments: {
+          name: 'Pipeline',
+          objectName: 'opportunity',
+          fieldNames: ['name', 'amount'],
+        },
       }),
     ).toEqual({
-      toolName: 'create_view_sorts',
+      toolName: 'save_view',
       toolArguments: {
-        viewSorts: [{ viewId: 'view-id', fieldName: 'name' }],
+        name: 'Pipeline',
+        objectName: 'opportunity',
+        fields: [{ fieldName: 'name' }, { fieldName: 'amount' }],
       },
     });
   });

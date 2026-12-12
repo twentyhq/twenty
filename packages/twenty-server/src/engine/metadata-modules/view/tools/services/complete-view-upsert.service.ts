@@ -52,7 +52,7 @@ type ViewUpsertRootOperations = Pick<
   viewUniversalIdentifier?: string;
 };
 
-// Backs the AI `upsert_complete_view` tool: upserts a view and its children in
+// Backs the AI `save_view` tool: upserts a view and its children in
 // one workspace migration, updating existing children in place
 @Injectable()
 export class CompleteViewUpsertService {
@@ -73,6 +73,7 @@ export class CompleteViewUpsertService {
     type,
     isPrivate,
     mainGroupByFieldMetadataId,
+    shouldHideEmptyGroups,
     kanbanAggregateOperation,
     kanbanAggregateOperationFieldMetadataId,
     calendarLayout,
@@ -92,12 +93,13 @@ export class CompleteViewUpsertService {
     icon?: string;
     type?: ViewType;
     isPrivate?: boolean;
-    mainGroupByFieldMetadataId?: string;
-    kanbanAggregateOperation?: AggregateOperations;
-    kanbanAggregateOperationFieldMetadataId?: string;
+    mainGroupByFieldMetadataId?: string | null;
+    shouldHideEmptyGroups?: boolean;
+    kanbanAggregateOperation?: AggregateOperations | null;
+    kanbanAggregateOperationFieldMetadataId?: string | null;
     calendarLayout?: ViewCalendarLayout;
     calendarFieldMetadataId?: string;
-    calendarEndFieldMetadataId?: string;
+    calendarEndFieldMetadataId?: string | null;
     fields?: CompleteViewFieldSpec[];
     filterGroups?: CompleteViewFilterGroupSpec[];
     filters?: CompleteViewFilterSpec[];
@@ -154,6 +156,7 @@ export class CompleteViewUpsertService {
             icon,
             type,
             mainGroupByFieldMetadataId,
+            shouldHideEmptyGroups,
             kanbanAggregateOperation,
             kanbanAggregateOperationFieldMetadataId,
             calendarLayout,
@@ -172,12 +175,14 @@ export class CompleteViewUpsertService {
           icon,
           type,
           isPrivate,
-          mainGroupByFieldMetadataId,
-          kanbanAggregateOperation,
-          kanbanAggregateOperationFieldMetadataId,
+          mainGroupByFieldMetadataId: mainGroupByFieldMetadataId ?? undefined,
+          shouldHideEmptyGroups,
+          kanbanAggregateOperation: kanbanAggregateOperation ?? undefined,
+          kanbanAggregateOperationFieldMetadataId:
+            kanbanAggregateOperationFieldMetadataId ?? undefined,
           calendarLayout,
           calendarFieldMetadataId,
-          calendarEndFieldMetadataId,
+          calendarEndFieldMetadataId: calendarEndFieldMetadataId ?? undefined,
           createdByUserWorkspaceId:
             getUserWorkspaceIdFromAuthContext(authContext),
           flatApplication: workspaceCustomFlatApplication,
@@ -264,6 +269,7 @@ export class CompleteViewUpsertService {
     type,
     isPrivate,
     mainGroupByFieldMetadataId,
+    shouldHideEmptyGroups,
     kanbanAggregateOperation,
     kanbanAggregateOperationFieldMetadataId,
     calendarLayout,
@@ -281,6 +287,7 @@ export class CompleteViewUpsertService {
     type?: ViewType;
     isPrivate?: boolean;
     mainGroupByFieldMetadataId?: string;
+    shouldHideEmptyGroups?: boolean;
     kanbanAggregateOperation?: AggregateOperations;
     kanbanAggregateOperationFieldMetadataId?: string;
     calendarLayout?: ViewCalendarLayout;
@@ -308,6 +315,7 @@ export class CompleteViewUpsertService {
           type: type ?? ViewType.TABLE,
           isPrivate: isPrivate ?? false,
           mainGroupByFieldMetadataId,
+          shouldHideEmptyGroups,
           kanbanAggregateOperation,
           kanbanAggregateOperationFieldMetadataId,
           calendarLayout,
@@ -358,7 +366,7 @@ export class CompleteViewUpsertService {
     flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
     flatFieldMetadataOptionMaps: AllFlatEntityMaps['flatFieldMetadataOptionMaps'];
   }): ViewUpsertRootOperations {
-    if (Object.values(updateViewInput).every((value) => !isDefined(value))) {
+    if (Object.values(updateViewInput).every((value) => value === undefined)) {
       return { viewId: existingViewId };
     }
 

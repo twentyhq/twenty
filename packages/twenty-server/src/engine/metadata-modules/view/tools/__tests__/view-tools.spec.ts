@@ -16,22 +16,16 @@ import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/type
 import { type BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { ViewFieldService } from 'src/engine/metadata-modules/view-field/services/view-field.service';
-import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
-import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/view-sort.service';
-import { CreateViewSortsTool } from 'src/engine/metadata-modules/view-sort/tools/create-view-sorts.tool';
-import { UpdateViewSortTool } from 'src/engine/metadata-modules/view-sort/tools/update-view-sort.tool';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { CreateViewTool } from 'src/engine/metadata-modules/view/tools/create-view.tool';
 import { DeleteViewTool } from 'src/engine/metadata-modules/view/tools/delete-view.tool';
 import { GetViewTool } from 'src/engine/metadata-modules/view/tools/get-view.tool';
 import { GetViewQueryParametersTool } from 'src/engine/metadata-modules/view/tools/get-view-query-parameters.tool';
 import { ListViewsTool } from 'src/engine/metadata-modules/view/tools/list-views.tool';
+import { SaveViewTool } from 'src/engine/metadata-modules/view/tools/save-view.tool';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
-import { UpdateViewTool } from 'src/engine/metadata-modules/view/tools/update-view.tool';
-import { UpsertCompleteViewTool } from 'src/engine/metadata-modules/view/tools/upsert-complete-view.tool';
+import { ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/services/view-tool-output.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { ViewEntityLookupService } from 'src/engine/metadata-modules/view/services/view-entity-lookup.service';
@@ -40,8 +34,6 @@ describe('View tools', () => {
   let testingModule: TestingModule;
   let viewService: jest.Mocked<ViewService>;
   let completeViewUpsertService: jest.Mocked<CompleteViewUpsertService>;
-  let viewFieldService: jest.Mocked<ViewFieldService>;
-  let viewSortService: jest.Mocked<ViewSortService>;
   let viewQueryParamsService: jest.Mocked<ViewQueryParamsService>;
   let settingPermissionsService: jest.Mocked<SettingPermissionsService>;
 
@@ -49,7 +41,6 @@ describe('View tools', () => {
   const mockUserWorkspaceId = 'user-workspace-id';
   const mockViewId = 'c1f4b2a0-7d3e-4a8b-9c1d-2e3f4a5b6c7d';
   const mockOtherUsersViewId = 'b8c1d9e7-4f0a-4b2c-9d3e-0f1a2b3c4d5e';
-  const mockViewSortId = 'a7b0c8d6-3e9f-4a1b-8c2d-9e0f1a2b3c4d';
   const mockObjectMetadataId = 'object-metadata-id';
   const mockObjectNameSingular = 'company';
   const mockCalendarFieldMetadataId = 'f4c7e5d3-0a6b-4dbe-af4a-5b6c7d8e9fa0';
@@ -57,6 +48,9 @@ describe('View tools', () => {
 
   const mockNameFieldMetadataId = 'd2a5c3b1-8e4f-4b9c-8d2e-3f4a5b6c7d8e';
   const mockStageFieldMetadataId = 'e3b6d4c2-9f5a-4cad-9e3f-4a5b6c7d8e9f';
+  const mockPeopleFieldMetadataId = 'c7e0a8f6-3d9b-4a1c-9e2f-8a9b0c1d2e3f';
+  const mockPersonObjectMetadataId = 'person-object-metadata-id';
+  const mockJobTitleFieldMetadataId = 'd8f1b9a7-4e0c-4b2d-8f3a-9b0c1d2e3f4a';
 
   const mockFlatFieldMetadataMaps = {
     byUniversalIdentifier: {
@@ -88,27 +82,30 @@ describe('View tools', () => {
         objectMetadataId: mockObjectMetadataId,
         universalIdentifier: 'stage-field-universal-id',
       },
+      'people-field-universal-id': {
+        id: mockPeopleFieldMetadataId,
+        name: 'people',
+        type: FieldMetadataType.RELATION,
+        objectMetadataId: mockObjectMetadataId,
+        relationTargetObjectMetadataId: mockPersonObjectMetadataId,
+        universalIdentifier: 'people-field-universal-id',
+      },
+      'job-title-field-universal-id': {
+        id: mockJobTitleFieldMetadataId,
+        name: 'jobTitle',
+        type: FieldMetadataType.TEXT,
+        objectMetadataId: mockPersonObjectMetadataId,
+        universalIdentifier: 'job-title-field-universal-id',
+      },
     },
     universalIdentifierById: {
       [mockCalendarFieldMetadataId]: 'field-universal-id',
       [mockCalendarEndFieldMetadataId]: 'end-field-universal-id',
       [mockNameFieldMetadataId]: 'name-field-universal-id',
       [mockStageFieldMetadataId]: 'stage-field-universal-id',
+      [mockPeopleFieldMetadataId]: 'people-field-universal-id',
+      [mockJobTitleFieldMetadataId]: 'job-title-field-universal-id',
     },
-  };
-
-  const mockFlatViewSortMaps = {
-    byUniversalIdentifier: {
-      'view-sort-universal-id': {
-        id: mockViewSortId,
-        viewId: mockViewId,
-        universalIdentifier: 'view-sort-universal-id',
-      },
-    },
-    universalIdentifierById: {
-      [mockViewSortId]: 'view-sort-universal-id',
-    },
-    universalIdentifiersByApplicationId: {},
   };
 
   const mockView = {
@@ -145,15 +142,12 @@ describe('View tools', () => {
         ListViewsTool,
         GetViewTool,
         GetViewQueryParametersTool,
-        UpsertCompleteViewTool,
-        CreateViewTool,
-        UpdateViewTool,
+        SaveViewTool,
         DeleteViewTool,
-        CreateViewSortsTool,
-        UpdateViewSortTool,
         ViewAccessService,
         ViewEntityLookupService,
         ViewToolIdentifierService,
+        ViewToolOutputService,
         {
           provide: SettingPermissionsService,
           useValue: { hasPermissionFlag: jest.fn().mockResolvedValue(true) },
@@ -166,8 +160,6 @@ describe('View tools', () => {
             findById: jest.fn(),
             findByIdWithRelations: jest.fn(),
             findByIdWithRelationsVisibleToCallerOrThrow: jest.fn(),
-            createOne: jest.fn(),
-            updateOne: jest.fn(),
             deleteOne: jest.fn(),
           },
         },
@@ -175,31 +167,6 @@ describe('View tools', () => {
           provide: CompleteViewUpsertService,
           useValue: {
             upsertCompleteView: jest.fn(),
-          },
-        },
-        {
-          provide: ViewFieldService,
-          useValue: {
-            createMany: jest.fn().mockResolvedValue([]),
-            findByViewId: jest.fn().mockResolvedValue([]),
-            deleteOne: jest.fn(),
-          },
-        },
-        {
-          provide: ViewFilterService,
-          useValue: {
-            createOne: jest.fn(),
-            findByViewId: jest.fn().mockResolvedValue([]),
-            deleteOne: jest.fn(),
-          },
-        },
-        {
-          provide: ViewSortService,
-          useValue: {
-            createOne: jest.fn(),
-            updateOne: jest.fn(),
-            findByViewId: jest.fn().mockResolvedValue([]),
-            deleteOne: jest.fn(),
           },
         },
         {
@@ -214,7 +181,6 @@ describe('View tools', () => {
             getOrRecomputeManyOrAllFlatEntityMaps: jest.fn().mockResolvedValue({
               flatObjectMetadataMaps: mockFlatObjectMetadataMaps,
               flatFieldMetadataMaps: mockFlatFieldMetadataMaps,
-              flatViewSortMaps: mockFlatViewSortMaps,
             }),
           },
         },
@@ -224,8 +190,6 @@ describe('View tools', () => {
     testingModule = module;
     viewService = module.get(ViewService);
     completeViewUpsertService = module.get(CompleteViewUpsertService);
-    viewFieldService = module.get(ViewFieldService);
-    viewSortService = module.get(ViewSortService);
     viewQueryParamsService = module.get(ViewQueryParamsService);
     settingPermissionsService = module.get(SettingPermissionsService);
   });
@@ -286,28 +250,12 @@ describe('View tools', () => {
         tool: testingModule.get(GetViewQueryParametersTool),
         context,
       }),
-      upsert_complete_view: toToolExecutor({
-        tool: testingModule.get(UpsertCompleteViewTool),
-        context,
-      }),
-      create_view: toToolExecutor({
-        tool: testingModule.get(CreateViewTool),
-        context,
-      }),
-      update_view: toToolExecutor({
-        tool: testingModule.get(UpdateViewTool),
+      save_view: toToolExecutor({
+        tool: testingModule.get(SaveViewTool),
         context,
       }),
       delete_view: toToolExecutor({
         tool: testingModule.get(DeleteViewTool),
-        context,
-      }),
-      create_view_sorts: toToolExecutor({
-        tool: testingModule.get(CreateViewSortsTool),
-        context,
-      }),
-      update_view_sort: toToolExecutor({
-        tool: testingModule.get(UpdateViewSortTool),
         context,
       }),
     };
@@ -316,7 +264,7 @@ describe('View tools', () => {
   describe('read tools', () => {
     describe('list_views tool', () => {
       it('should return all views when no objectName filter', async () => {
-        const mockViews = [mockView];
+        const mockViews = [{ ...mockView, key: 'INDEX' }];
 
         viewService.findByWorkspaceId.mockResolvedValue(mockViews as any);
 
@@ -337,7 +285,8 @@ describe('View tools', () => {
             {
               id: mockViewId,
               name: 'All Companies',
-              objectMetadataId: mockObjectMetadataId,
+              objectName: mockObjectNameSingular,
+              key: 'INDEX',
               type: ViewType.TABLE,
               icon: 'IconBuilding',
               isPrivate: false,
@@ -389,12 +338,13 @@ describe('View tools', () => {
     });
 
     describe('get_view tool', () => {
-      it('should return the view in the shape upsert_complete_view takes', async () => {
+      it('should return the view in the shape save_view takes', async () => {
         viewService.findByIdWithRelationsVisibleToCallerOrThrow.mockResolvedValue(
           {
             ...mockView,
             type: ViewType.KANBAN,
             mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+            shouldHideEmptyGroups: true,
             calendarLayout: null,
             viewFields: [
               {
@@ -416,11 +366,31 @@ describe('View tools', () => {
                 label: 'Company',
               },
               {
-                fieldMetadataId: mockNameFieldMetadataId,
+                fieldMetadataId: mockPeopleFieldMetadataId,
                 isVisible: true,
                 size: 100,
                 position: 2,
                 isCanonical: false,
+                relationTargetFieldMetadataId: mockJobTitleFieldMetadataId,
+                relationScope: {
+                  filters: [
+                    {
+                      id: 'scope-filter-id',
+                      fieldMetadataId: mockJobTitleFieldMetadataId,
+                      operand: ViewFilterOperand.IS_NOT_EMPTY,
+                      value: '',
+                      filterGroupId: null,
+                    },
+                  ],
+                  filterGroups: [],
+                  sorts: [
+                    {
+                      fieldMetadataId: mockJobTitleFieldMetadataId,
+                      direction: ViewSortDirection.ASC,
+                    },
+                  ],
+                  limit: 1,
+                },
               },
             ],
             viewFilterGroups: [
@@ -477,6 +447,25 @@ describe('View tools', () => {
               label: 'Company',
             },
             { fieldName: 'stage', isVisible: true, size: 120 },
+            {
+              fieldName: 'people',
+              isCanonical: false,
+              relationTargetFieldName: 'jobTitle',
+              relationScope: {
+                filters: [
+                  {
+                    fieldName: 'jobTitle',
+                    operand: 'IS_NOT_EMPTY',
+                    value: '',
+                  },
+                ],
+                filterGroups: [],
+                sorts: [{ fieldName: 'jobTitle', direction: 'ASC' }],
+                limit: 1,
+              },
+              isVisible: true,
+              size: 100,
+            },
           ],
           filterGroups: [{ id: 'filter-group-id', logicalOperator: 'OR' }],
           filters: [
@@ -488,15 +477,14 @@ describe('View tools', () => {
             },
           ],
           sorts: [{ fieldName: 'name', direction: 'DESC' }],
-          viewGroups: [
+          shouldHideEmptyGroups: true,
+          groups: [
             { fieldValue: 'NEW', isVisible: true },
             { fieldValue: 'WON', isVisible: false },
           ],
         });
         expect(
-          testingModule
-            .get(UpsertCompleteViewTool)
-            .inputSchema.safeParse(result).success,
+          testingModule.get(SaveViewTool).inputSchema.safeParse(result).success,
         ).toBe(true);
       });
     });
@@ -538,107 +526,25 @@ describe('View tools', () => {
   });
 
   describe('write tools', () => {
-    describe('create_view tool', () => {
-      it('should create a new view', async () => {
-        const createdView = {
-          id: 'new-view-id',
-          name: 'New View',
-          objectMetadataId: mockObjectMetadataId,
-          type: ViewType.TABLE,
-          icon: 'IconTable',
-          isPrivate: false,
-        };
+    describe('save_view tool: rules', () => {
+      const savedView = {
+        ...mockView,
+        viewFields: [],
+        viewFilters: [],
+        viewFilterGroups: [],
+        viewSorts: [],
+        viewGroups: [],
+      };
 
-        viewService.createOne.mockResolvedValue(createdView as any);
-
-        const tools = buildViewTools({
+      const buildUserTools = () =>
+        buildViewTools({
           workspaceId: mockWorkspaceId,
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        const { result } = await tools.create_view.execute({
-          name: 'New View',
-          objectName: mockObjectNameSingular,
-          icon: 'IconTable',
-        });
-
-        expect(viewService.createOne).toHaveBeenCalledWith({
-          createViewInput: {
-            name: 'New View',
-            objectMetadataId: mockObjectMetadataId,
-            icon: 'IconTable',
-            type: ViewType.TABLE,
-            isPrivate: false,
-          },
-          workspaceId: mockWorkspaceId,
-          authContext: expect.objectContaining({ type: 'user' }),
-        });
-        expect(result).toEqual({
-          id: 'new-view-id',
-          name: 'New View',
-          objectName: mockObjectNameSingular,
-          type: ViewType.TABLE,
-          icon: 'IconTable',
-          isPrivate: false,
-        });
-      });
-
-      it('should create view fields when fieldNames is provided', async () => {
-        const createdView = {
-          id: 'new-view-id',
-          name: 'Kanban View',
-          objectMetadataId: mockObjectMetadataId,
-          type: ViewType.KANBAN,
-          icon: 'IconLayoutKanban',
-          isPrivate: false,
-        };
-
-        viewService.createOne.mockResolvedValue(createdView as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        await tools.create_view.execute({
-          name: 'Kanban View',
-          objectName: mockObjectNameSingular,
-          icon: 'IconLayoutKanban',
-          type: ViewType.KANBAN,
-          mainGroupByFieldName: 'stage',
-          fieldNames: ['name', 'stage'],
-        });
-
-        expect(viewFieldService.createMany).toHaveBeenCalledWith({
-          createViewFieldInputs: [
-            {
-              viewId: 'new-view-id',
-              fieldMetadataId: mockNameFieldMetadataId,
-              isVisible: true,
-              size: 150,
-              position: 0,
-            },
-            {
-              viewId: 'new-view-id',
-              fieldMetadataId: mockStageFieldMetadataId,
-              isVisible: true,
-              size: 150,
-              position: 1,
-            },
-          ],
-          workspaceId: mockWorkspaceId,
-          authContext: expect.objectContaining({ type: 'user' }),
-        });
-      });
-
-      it('should throw when KANBAN view missing mainGroupByFieldName', async () => {
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
+      it('should throw when a KANBAN view has no mainGroupByFieldName', async () => {
         await expect(
-          tools.create_view.execute({
+          buildUserTools().save_view.execute({
             name: 'Kanban View',
             objectName: mockObjectNameSingular,
             type: ViewType.KANBAN,
@@ -646,14 +552,9 @@ describe('View tools', () => {
         ).rejects.toThrow('KANBAN views require mainGroupByFieldName');
       });
 
-      it('should throw when CALENDAR view missing calendarFieldName', async () => {
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
+      it('should throw when a CALENDAR view has no calendarFieldName', async () => {
         await expect(
-          tools.create_view.execute({
+          buildUserTools().save_view.execute({
             name: 'Calendar View',
             objectName: mockObjectNameSingular,
             type: ViewType.CALENDAR,
@@ -662,14 +563,9 @@ describe('View tools', () => {
         ).rejects.toThrow('CALENDAR views require calendarFieldName');
       });
 
-      it('should throw when CALENDAR view missing calendarLayout', async () => {
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
+      it('should throw when a CALENDAR view has no calendarLayout', async () => {
         await expect(
-          tools.create_view.execute({
+          buildUserTools().save_view.execute({
             name: 'Calendar View',
             objectName: mockObjectNameSingular,
             type: ViewType.CALENDAR,
@@ -678,144 +574,51 @@ describe('View tools', () => {
         ).rejects.toThrow('CALENDAR views require calendarLayout');
       });
 
-      it('should not create view fields when fieldNames is not provided', async () => {
-        const createdView = {
-          id: 'new-view-id',
-          name: 'New View',
-          objectMetadataId: mockObjectMetadataId,
-          type: ViewType.TABLE,
-          icon: 'IconTable',
-          isPrivate: false,
-        };
+      it('should create a calendar view with its layout and date field', async () => {
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue(
+          savedView as any,
+        );
 
-        viewService.createOne.mockResolvedValue(createdView as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        await tools.create_view.execute({
-          name: 'New View',
-          objectName: mockObjectNameSingular,
-          icon: 'IconTable',
-        });
-
-        expect(viewFieldService.createMany).not.toHaveBeenCalled();
-      });
-
-      it('should create a calendar view with layout and field', async () => {
-        const createdView = {
-          id: 'new-calendar-view-id',
-          name: 'Calendar View',
-          objectMetadataId: mockObjectMetadataId,
-          type: ViewType.CALENDAR,
-          icon: 'IconCalendar',
-          isPrivate: false,
-        };
-
-        viewService.createOne.mockResolvedValue(createdView as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        const { result } = await tools.create_view.execute({
+        await buildUserTools().save_view.execute({
           name: 'Calendar View',
           objectName: mockObjectNameSingular,
-          icon: 'IconCalendar',
           type: ViewType.CALENDAR,
           calendarLayout: ViewCalendarLayout.WEEK,
           calendarFieldName: 'dueAt',
         });
 
-        expect(viewService.createOne).toHaveBeenCalledWith({
-          createViewInput: {
-            name: 'Calendar View',
-            objectMetadataId: mockObjectMetadataId,
-            icon: 'IconCalendar',
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
             type: ViewType.CALENDAR,
-            isPrivate: false,
             calendarLayout: ViewCalendarLayout.WEEK,
             calendarFieldMetadataId: mockCalendarFieldMetadataId,
-          },
-          workspaceId: mockWorkspaceId,
-          authContext: expect.objectContaining({ type: 'user' }),
-        });
-        expect(result).toEqual({
-          id: 'new-calendar-view-id',
-          name: 'Calendar View',
-          objectName: mockObjectNameSingular,
-          type: ViewType.CALENDAR,
-          icon: 'IconCalendar',
-          isPrivate: false,
-        });
-      });
-
-      it('should reject creating a workspace view without the Views permission', async () => {
-        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        await expect(
-          tools.create_view.execute({
-            name: 'New View',
-            objectName: mockObjectNameSingular,
           }),
-        ).rejects.toThrow(
-          'You do not have permission to create workspace-level views',
         );
-        expect(
-          settingPermissionsService.hasPermissionFlag,
-        ).toHaveBeenCalledTimes(1);
-        expect(
-          settingPermissionsService.hasPermissionFlag,
-        ).toHaveBeenCalledWith({
-          authContext: expect.objectContaining({ type: 'user' }),
-          permissionFlag: PermissionFlagType.VIEWS,
-        });
-        expect(viewService.createOne).not.toHaveBeenCalled();
       });
 
       it('should create an unlisted view without the Views permission', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
-        viewService.createOne.mockResolvedValue({
-          id: 'new-view-id',
-          name: 'My View',
-          objectMetadataId: mockObjectMetadataId,
-          type: ViewType.TABLE,
-          icon: 'IconList',
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue({
+          ...savedView,
           isPrivate: true,
         } as any);
 
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        await tools.create_view.execute({
+        await buildUserTools().save_view.execute({
           name: 'My View',
           objectName: mockObjectNameSingular,
           isPrivate: true,
         });
 
-        expect(viewService.createOne).toHaveBeenCalledTimes(1);
-        expect(viewService.createOne).toHaveBeenCalledWith(
-          expect.objectContaining({
-            authContext: expect.objectContaining({ type: 'user' }),
-          }),
-        );
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledWith(expect.objectContaining({ isPrivate: true }));
       });
 
       it('should reject creating an unlisted view without a user', async () => {
-        const tools = buildViewTools({ workspaceId: mockWorkspaceId });
-
         await expect(
-          tools.create_view.execute({
+          buildViewTools({ workspaceId: mockWorkspaceId }).save_view.execute({
             name: 'My View',
             objectName: mockObjectNameSingular,
             isPrivate: true,
@@ -823,58 +626,28 @@ describe('View tools', () => {
         ).rejects.toThrow(
           'You do not have permission to create workspace-level views',
         );
-        expect(viewService.createOne).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('update-view tool', () => {
-      it('should update a workspace view', async () => {
-        const existingView = {
-          ...mockView,
-          isPrivate: false,
-        };
-        const updatedView = {
-          ...existingView,
-          name: 'Updated Name',
-        };
-
-        viewService.findById.mockResolvedValue(existingView as any);
-        viewService.updateOne.mockResolvedValue(updatedView as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        const { result } = await tools.update_view.execute({
-          id: mockViewId,
-          name: 'Updated Name',
-        });
-
-        expect(viewService.updateOne).toHaveBeenCalled();
-        expect(result).toMatchObject({ name: 'Updated Name' });
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).not.toHaveBeenCalled();
       });
 
-      it('should allow updating own unlisted view', async () => {
+      it('should update own unlisted view without the Views permission', async () => {
+        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
+
         const existingView = {
           ...mockView,
           isPrivate: true,
           createdByUserWorkspaceId: mockUserWorkspaceId,
         };
-        const updatedView = {
-          ...existingView,
-          name: 'Updated Name',
-        };
 
         viewService.findById.mockResolvedValue(existingView as any);
-        viewService.updateOne.mockResolvedValue(updatedView as any);
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue({
+          ...savedView,
+          ...existingView,
+          name: 'Updated Name',
+        } as any);
 
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        const { result } = await tools.update_view.execute({
+        const { result } = await buildUserTools().save_view.execute({
           id: mockViewId,
           name: 'Updated Name',
         });
@@ -886,102 +659,37 @@ describe('View tools', () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
         viewService.findById.mockResolvedValue(mockView as any);
 
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
         await expect(
-          tools.update_view.execute({
+          buildUserTools().save_view.execute({
             id: mockViewId,
             name: 'Updated Name',
           }),
         ).rejects.toThrow('You do not have permission to modify this view');
-        expect(viewService.updateOne).not.toHaveBeenCalled();
-      });
-
-      it('should allow updating own unlisted view without the Views permission', async () => {
-        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
-
-        const existingView = {
-          ...mockView,
-          isPrivate: true,
-          createdByUserWorkspaceId: mockUserWorkspaceId,
-        };
-
-        viewService.findById.mockResolvedValue(existingView as any);
-        viewService.updateOne.mockResolvedValue({
-          ...existingView,
-          name: 'Updated Name',
-        } as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        const { result } = await tools.update_view.execute({
-          id: mockViewId,
-          name: 'Updated Name',
-        });
-
-        expect(result).toMatchObject({ name: 'Updated Name' });
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).not.toHaveBeenCalled();
       });
 
       it('should treat another users unlisted view as missing for a Views holder', async () => {
-        const existingView = {
+        viewService.findById.mockResolvedValue({
           ...mockView,
           isPrivate: true,
           createdByUserWorkspaceId: 'other-user-workspace-id',
-        };
-
-        viewService.findById.mockResolvedValue(existingView as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
+        } as any);
 
         await expect(
-          tools.update_view.execute({
-            id: mockViewId,
-            name: 'Updated Name',
-          }),
-        ).rejects.toThrow(`View with id ${mockViewId} not found`);
-        expect(viewService.updateOne).not.toHaveBeenCalled();
-      });
-
-      it('should treat another users unlisted view as missing without the Views permission', async () => {
-        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
-
-        const existingView = {
-          ...mockView,
-          isPrivate: true,
-          createdByUserWorkspaceId: 'other-user-workspace-id',
-        };
-
-        viewService.findById.mockResolvedValue(existingView as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        await expect(
-          tools.update_view.execute({
+          buildUserTools().save_view.execute({
             id: mockViewId,
             name: 'Updated Name',
           }),
         ).rejects.toThrow(`View with id ${mockViewId} not found`);
       });
 
-      it('should throw error when view not found', async () => {
+      it('should throw when the view does not exist', async () => {
         viewService.findById.mockResolvedValue(null);
 
-        const tools = buildViewTools({ workspaceId: mockWorkspaceId });
-
         await expect(
-          tools.update_view.execute({
+          buildUserTools().save_view.execute({
             id: 'b6e9a7f5-2c8d-4fd0-8c6c-7d8e9fa0b1c2',
             name: 'Updated Name',
           }),
@@ -989,10 +697,158 @@ describe('View tools', () => {
           'View with id b6e9a7f5-2c8d-4fd0-8c6c-7d8e9fa0b1c2 not found',
         );
       });
+
+      it('should let the Layouts permission edit a widget view', async () => {
+        settingPermissionsService.hasPermissionFlag.mockImplementation(
+          async ({ permissionFlag }) =>
+            permissionFlag === PermissionFlagType.LAYOUTS,
+        );
+
+        const widgetView = { ...mockView, type: ViewType.TABLE_WIDGET };
+
+        viewService.findById.mockResolvedValue(widgetView as any);
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue({
+          ...savedView,
+          ...widgetView,
+        } as any);
+
+        await buildUserTools().save_view.execute({
+          id: mockViewId,
+          type: ViewType.LIST_WIDGET,
+        });
+
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({ type: ViewType.LIST_WIDGET }),
+        );
+      });
+
+      it('should keep a widget view on a widget type', async () => {
+        viewService.findById.mockResolvedValue({
+          ...mockView,
+          type: ViewType.TABLE_WIDGET,
+        } as any);
+
+        await expect(
+          buildUserTools().save_view.execute({
+            id: mockViewId,
+            type: ViewType.TABLE,
+          }),
+        ).rejects.toThrow('A widget view keeps a *_WIDGET type');
+      });
+
+      it('should clear the grouping and the calendar end field when given null', async () => {
+        viewService.findById.mockResolvedValue({
+          ...mockView,
+          mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+        } as any);
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue(
+          savedView as any,
+        );
+
+        await buildUserTools().save_view.execute({
+          id: mockViewId,
+          mainGroupByFieldName: null,
+          calendarEndFieldName: null,
+          kanbanAggregateOperation: null,
+        });
+
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            mainGroupByFieldMetadataId: null,
+            calendarEndFieldMetadataId: null,
+            kanbanAggregateOperation: null,
+          }),
+        );
+      });
+
+      it('should refuse to clear the grouping of a KANBAN view', async () => {
+        viewService.findById.mockResolvedValue({
+          ...mockView,
+          type: ViewType.KANBAN,
+          mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+        } as any);
+
+        await expect(
+          buildUserTools().save_view.execute({
+            id: mockViewId,
+            mainGroupByFieldName: null,
+          }),
+        ).rejects.toThrow('KANBAN views require mainGroupByFieldName');
+      });
+
+      it('should resolve an extra related-record column and its relation scope by name', async () => {
+        viewService.findById.mockResolvedValue(mockView as any);
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue(
+          savedView as any,
+        );
+
+        await buildUserTools().save_view.execute({
+          id: mockViewId,
+          fields: [
+            { fieldName: 'name' },
+            {
+              fieldName: 'people',
+              isCanonical: false,
+              relationTargetFieldName: 'jobTitle',
+              relationScope: {
+                filters: [
+                  {
+                    fieldName: 'jobTitle',
+                    operand: 'IS_NOT_EMPTY',
+                    value: '',
+                    filterGroupId: 'any',
+                  },
+                ],
+                filterGroups: [{ id: 'any', logicalOperator: 'OR' }],
+                sorts: [{ fieldName: 'jobTitle' }],
+                limit: 1,
+              },
+            },
+          ],
+        });
+
+        const [{ fields }] =
+          completeViewUpsertService.upsertCompleteView.mock.calls[0];
+        const scopeFilterGroupId =
+          fields?.[1].relationScope?.filterGroups[0].id;
+
+        expect(fields).toEqual([
+          { fieldMetadataId: mockNameFieldMetadataId },
+          {
+            fieldMetadataId: mockPeopleFieldMetadataId,
+            relationTargetFieldMetadataId: mockJobTitleFieldMetadataId,
+            isCanonical: false,
+            relationScope: {
+              filters: [
+                {
+                  id: expect.any(String),
+                  fieldMetadataId: mockJobTitleFieldMetadataId,
+                  operand: 'IS_NOT_EMPTY',
+                  value: '',
+                  filterGroupId: scopeFilterGroupId,
+                },
+              ],
+              filterGroups: [{ id: expect.any(String), logicalOperator: 'OR' }],
+              sorts: [
+                {
+                  fieldMetadataId: mockJobTitleFieldMetadataId,
+                  direction: 'ASC',
+                },
+              ],
+              limit: 1,
+            },
+          },
+        ]);
+        expect(scopeFilterGroupId).not.toBe('any');
+      });
     });
 
-    describe('upsert_complete_view tool', () => {
-      it('should create a view with fields, filters, and sorts referenced by name in a single upsert call', async () => {
+    describe('save_view tool: children', () => {
+      it('should create a view with fields, filters, and sorts referenced by name in one call', async () => {
         completeViewUpsertService.upsertCompleteView.mockResolvedValue({
           id: 'new-view-id',
           name: 'Pipeline',
@@ -1000,9 +856,22 @@ describe('View tools', () => {
           type: ViewType.TABLE,
           icon: 'IconTable',
           isPrivate: false,
-          viewFields: [{}, {}],
-          viewFilters: [{}],
-          viewSorts: [{}],
+          viewFields: [
+            {
+              fieldMetadataId: mockNameFieldMetadataId,
+              isCanonical: true,
+              isVisible: true,
+              size: 180,
+              position: 0,
+            },
+          ],
+          viewFilters: [],
+          viewSorts: [
+            {
+              fieldMetadataId: mockNameFieldMetadataId,
+              direction: ViewSortDirection.DESC,
+            },
+          ],
         } as any);
 
         const tools = buildViewTools({
@@ -1010,7 +879,7 @@ describe('View tools', () => {
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        const { result } = await tools.upsert_complete_view.execute({
+        const { result } = await tools.save_view.execute({
           objectName: mockObjectNameSingular,
           name: 'Pipeline',
           type: ViewType.TABLE,
@@ -1019,7 +888,6 @@ describe('View tools', () => {
           sorts: [{ fieldName: 'name', direction: 'DESC' }],
         });
 
-        expect(viewService.createOne).not.toHaveBeenCalled();
         expect(
           completeViewUpsertService.upsertCompleteView,
         ).toHaveBeenCalledWith(
@@ -1049,16 +917,15 @@ describe('View tools', () => {
         );
         expect(result).toEqual({
           id: 'new-view-id',
+          objectName: mockObjectNameSingular,
           name: 'Pipeline',
-          objectMetadataId: mockObjectMetadataId,
           type: ViewType.TABLE,
           icon: 'IconTable',
           isPrivate: false,
-          fieldCount: 2,
-          filterCount: 1,
-          filterGroupCount: 0,
-          sortCount: 1,
-          visibleViewGroupCount: 0,
+          fields: [{ fieldName: 'name', isVisible: true, size: 180 }],
+          filterGroups: [],
+          filters: [],
+          sorts: [{ fieldName: 'name', direction: 'DESC' }],
         });
       });
 
@@ -1078,7 +945,7 @@ describe('View tools', () => {
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        await tools.upsert_complete_view.execute({
+        await tools.save_view.execute({
           objectName: mockObjectNameSingular,
           name: 'By Id',
           fields: [{ fieldMetadataId: mockStageFieldMetadataId }],
@@ -1100,7 +967,7 @@ describe('View tools', () => {
         });
 
         await expect(
-          tools.upsert_complete_view.execute({
+          tools.save_view.execute({
             name: 'Missing object',
             fields: [{ fieldName: 'name' }],
           }),
@@ -1124,7 +991,7 @@ describe('View tools', () => {
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        await tools.upsert_complete_view.execute({
+        await tools.save_view.execute({
           id: mockViewId,
           filters: [{ fieldName: 'stage', operand: 'IS', value: ['WON'] }],
         });
@@ -1145,7 +1012,6 @@ describe('View tools', () => {
             ],
           }),
         );
-        expect(viewService.createOne).not.toHaveBeenCalled();
       });
 
       it('should resolve and update the calendar end field on an existing view', async () => {
@@ -1166,7 +1032,7 @@ describe('View tools', () => {
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        await tools.upsert_complete_view.execute({
+        await tools.save_view.execute({
           id: mockViewId,
           calendarEndFieldName: 'endsAt',
         });
@@ -1199,7 +1065,7 @@ describe('View tools', () => {
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        await tools.upsert_complete_view.execute({
+        await tools.save_view.execute({
           id: mockViewId,
           sorts: [],
         });
@@ -1226,7 +1092,7 @@ describe('View tools', () => {
           userWorkspaceId: mockUserWorkspaceId,
         });
 
-        await tools.upsert_complete_view.execute({
+        await tools.save_view.execute({
           id: mockViewId,
           type: ViewType.KANBAN,
           mainGroupByFieldName: 'stage',
@@ -1239,7 +1105,7 @@ describe('View tools', () => {
               filterGroupId: 'or-1',
             },
           ],
-          viewGroups: [{ fieldValue: 'WON' }],
+          groups: [{ fieldValue: 'WON' }],
         });
 
         expect(
@@ -1270,7 +1136,7 @@ describe('View tools', () => {
         });
 
         await expect(
-          tools.upsert_complete_view.execute({
+          tools.save_view.execute({
             id: mockViewId,
             isPrivate: true,
           }),
@@ -1289,7 +1155,7 @@ describe('View tools', () => {
         });
 
         await expect(
-          tools.upsert_complete_view.execute({
+          tools.save_view.execute({
             objectName: mockObjectNameSingular,
             name: 'Pipeline',
           }),
@@ -1318,7 +1184,7 @@ describe('View tools', () => {
         });
 
         await expect(
-          tools.upsert_complete_view.execute({
+          tools.save_view.execute({
             id: mockViewId,
             name: 'Updated',
           }),
@@ -1399,121 +1265,6 @@ describe('View tools', () => {
             id: mockViewId,
           }),
         ).rejects.toThrow(`View with id ${mockViewId} not found`);
-      });
-    });
-
-    describe('view sort tools', () => {
-      it('should update a sort on own unlisted view', async () => {
-        viewService.findById.mockResolvedValue({
-          ...mockView,
-          isPrivate: true,
-          createdByUserWorkspaceId: mockUserWorkspaceId,
-        } as any);
-        viewSortService.updateOne.mockResolvedValue({
-          id: mockViewSortId,
-          viewId: mockViewId,
-          direction: ViewSortDirection.DESC,
-        } as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        const { result } = await tools.update_view_sort.execute({
-          id: mockViewSortId,
-          direction: ViewSortDirection.DESC,
-        });
-
-        expect(viewService.findById).toHaveBeenCalledTimes(1);
-        expect(viewService.findById).toHaveBeenCalledWith(
-          mockViewId,
-          mockWorkspaceId,
-        );
-        expect(viewSortService.updateOne).toHaveBeenCalledTimes(1);
-        expect(viewSortService.updateOne).toHaveBeenCalledWith({
-          updateViewSortInput: {
-            id: mockViewSortId,
-            update: { direction: ViewSortDirection.DESC },
-          },
-          workspaceId: mockWorkspaceId,
-          authContext: expect.objectContaining({ type: 'user' }),
-        });
-        expect(result).toMatchObject({ direction: ViewSortDirection.DESC });
-      });
-
-      it('should treat a sort on another users unlisted view as missing', async () => {
-        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
-
-        viewService.findById.mockResolvedValue({
-          ...mockView,
-          isPrivate: true,
-          createdByUserWorkspaceId: 'other-user-workspace-id',
-        } as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        await expect(
-          tools.update_view_sort.execute({
-            id: mockViewSortId,
-            direction: ViewSortDirection.DESC,
-          }),
-        ).rejects.toThrow(`View with id ${mockViewId} not found`);
-        expect(viewSortService.updateOne).not.toHaveBeenCalled();
-      });
-
-      it('should reject updating a sort on a workspace view without the Views permission', async () => {
-        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
-        viewService.findById.mockResolvedValue(mockView as any);
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        await expect(
-          tools.update_view_sort.execute({
-            id: mockViewSortId,
-            direction: ViewSortDirection.DESC,
-          }),
-        ).rejects.toThrow('You do not have permission to modify this view');
-        expect(viewSortService.updateOne).not.toHaveBeenCalled();
-      });
-
-      it('should add no sort when one of the views is another users unlisted view without the Views permission', async () => {
-        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
-
-        viewService.findById.mockImplementation(async (viewId) =>
-          viewId === mockViewId
-            ? (mockView as any)
-            : ({
-                ...mockView,
-                id: mockOtherUsersViewId,
-                isPrivate: true,
-                createdByUserWorkspaceId: 'other-user-workspace-id',
-              } as any),
-        );
-
-        const tools = buildViewTools({
-          workspaceId: mockWorkspaceId,
-          userWorkspaceId: mockUserWorkspaceId,
-        });
-
-        await expect(
-          tools.create_view_sorts.execute({
-            viewSorts: [
-              { viewId: mockViewId, fieldMetadataId: mockNameFieldMetadataId },
-              {
-                viewId: mockOtherUsersViewId,
-                fieldMetadataId: mockNameFieldMetadataId,
-              },
-            ],
-          }),
-        ).rejects.toThrow(`View with id ${mockOtherUsersViewId} not found`);
-        expect(viewSortService.createOne).not.toHaveBeenCalled();
       });
     });
   });

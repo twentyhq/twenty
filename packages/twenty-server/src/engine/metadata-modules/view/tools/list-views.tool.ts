@@ -6,6 +6,8 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { VIEW_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-read-access-policy.constant';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
@@ -32,7 +34,7 @@ const listViewsInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_READ_ACCESS_POLICY,
   description:
-    'List views in the workspace. Views define how records are displayed, filtered, and sorted.',
+    'List views in the workspace: how records are displayed, filtered and sorted. key "INDEX" marks the default view of an object. get_view returns one view in full.',
 })
 export class ListViewsTool extends BaseTool<typeof listViewsInputSchema> {
   readonly inputSchema = listViewsInputSchema;
@@ -40,6 +42,7 @@ export class ListViewsTool extends BaseTool<typeof listViewsInputSchema> {
   constructor(
     private readonly viewService: ViewService,
     private readonly viewToolIdentifierService: ViewToolIdentifierService,
+    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {
     super();
   }
@@ -59,6 +62,10 @@ export class ListViewsTool extends BaseTool<typeof listViewsInputSchema> {
       : await this.viewService.findByWorkspaceId(workspaceId);
 
     const limitedViews = views.slice(0, input.limit);
+    const { flatObjectMetadataMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatObjectMetadataMaps'] },
+      );
 
     return {
       success: true,
@@ -67,7 +74,11 @@ export class ListViewsTool extends BaseTool<typeof listViewsInputSchema> {
         views: limitedViews.map((view) => ({
           id: view.id,
           name: view.name,
-          objectMetadataId: view.objectMetadataId,
+          objectName: findFlatEntityByIdInFlatEntityMaps({
+            flatEntityId: view.objectMetadataId,
+            flatEntityMaps: flatObjectMetadataMaps,
+          })?.nameSingular,
+          key: view.key,
           type: view.type,
           icon: view.icon,
           isPrivate: view.isPrivate,

@@ -6,7 +6,6 @@ import { PlaceFrontComponentTool } from 'src/engine/metadata-modules/page-layout
 import { GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
 import { ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
 import { DeletePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/delete-page-layout-widget.tool';
-import { UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { UpdatePageLayoutTabTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-tab.tool';
 import { UpdatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool';
 import { CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
@@ -33,7 +32,6 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     DeletePageLayoutWidgetTool,
     UpdatePageLayoutTabTool,
     UpdatePageLayoutWidgetTool,
-    UpdatePageLayoutWidgetViewTool,
     CreatePageLayoutWidgetTool,
     CreatePageLayoutTabTool,
     PageLayoutToolService,

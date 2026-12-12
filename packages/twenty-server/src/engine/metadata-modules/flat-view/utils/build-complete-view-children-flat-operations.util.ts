@@ -29,6 +29,7 @@ import { fromUpdateViewFilterInputToFlatViewFilterToUpdateOrThrow } from 'src/en
 import { fromUpdateViewGroupInputToFlatViewGroupToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util';
 import { fromCreateViewSortInputToFlatViewSortToCreate } from 'src/engine/metadata-modules/flat-view-sort/utils/from-create-view-sort-input-to-flat-view-sort-to-create.util';
 import { fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view-sort/utils/from-update-view-sort-input-to-flat-view-sort-to-update-or-throw.util';
+import { type ViewFieldRelationScopeInput } from 'src/engine/metadata-modules/view-field/dtos/inputs/view-field-relation-scope.input';
 import { type ViewFilterValue } from 'src/engine/metadata-modules/view-filter/types/view-filter-value.type';
 import {
   ViewException,
@@ -38,6 +39,9 @@ import {
 // Children specs with field names already resolved to fieldMetadataId
 export type CompleteViewFieldSpec = {
   fieldMetadataId: string;
+  isCanonical?: boolean;
+  relationTargetFieldMetadataId?: string;
+  relationScope?: ViewFieldRelationScopeInput | null;
   isVisible?: boolean;
   size?: number;
   aggregateOperation?: AggregateOperations | null;
@@ -53,6 +57,7 @@ export type CompleteViewFilterGroupSpec = {
 
 export type CompleteViewFilterSpec = {
   fieldMetadataId: string;
+  relationTargetFieldMetadataId?: string;
   operand: ViewFilterOperand;
   value: ViewFilterValue;
   subFieldName?: string;
@@ -61,6 +66,7 @@ export type CompleteViewFilterSpec = {
 
 export type CompleteViewSortSpec = {
   fieldMetadataId: string;
+  relationTargetFieldMetadataId?: string;
   direction: ViewSortDirection;
   subFieldName?: string;
 };
@@ -160,13 +166,9 @@ const buildViewFieldOperations = ({
   flatApplication: FlatApplication;
   fields: CompleteViewFieldSpec[];
 } & CompleteViewChildrenMaps): FlatEntityToCreateDeleteUpdate<'viewField'> => {
-  const existingFlatViewFields = findViewChildren<FlatViewField>(
+  const unmatchedFlatViewFields = findViewChildren<FlatViewField>(
     flatViewFieldMaps,
     viewId,
-  );
-  // Columns showing a related record's field are not described by `fields`
-  const unmatchedCanonicalFlatViewFields = existingFlatViewFields.filter(
-    ({ isCanonical }) => isCanonical,
   );
 
   const operations: FlatEntityToCreateDeleteUpdate<'viewField'> = {
@@ -176,9 +178,16 @@ const buildViewFieldOperations = ({
   };
 
   fields.forEach((field, position) => {
+    const isCanonical = field.isCanonical ?? true;
+    // A field has one canonical column; its extra columns match in order
     const existingFlatViewField = takeFirstMatch(
-      unmatchedCanonicalFlatViewFields,
-      ({ fieldMetadataId }) => fieldMetadataId === field.fieldMetadataId,
+      unmatchedFlatViewFields,
+      (flatViewField) =>
+        flatViewField.fieldMetadataId === field.fieldMetadataId &&
+        flatViewField.isCanonical === isCanonical &&
+        (isCanonical ||
+          (flatViewField.relationTargetFieldMetadataId ?? undefined) ===
+            field.relationTargetFieldMetadataId),
     );
 
     if (!isDefined(existingFlatViewField)) {
@@ -192,6 +201,9 @@ const buildViewFieldOperations = ({
             position,
             aggregateOperation: field.aggregateOperation ?? undefined,
             label: field.label ?? undefined,
+            isCanonical,
+            relationTargetFieldMetadataId: field.relationTargetFieldMetadataId,
+            relationScope: field.relationScope ?? undefined,
           },
           flatApplication,
           flatFieldMetadataMaps,
@@ -215,6 +227,9 @@ const buildViewFieldOperations = ({
               aggregateOperation: field.aggregateOperation,
             }),
             ...(field.label !== undefined && { label: field.label }),
+            ...(field.relationScope !== undefined && {
+              relationScope: field.relationScope,
+            }),
           },
         },
         flatViewFieldMaps,
@@ -228,7 +243,7 @@ const buildViewFieldOperations = ({
     );
   });
 
-  operations.flatEntityToDelete = unmatchedCanonicalFlatViewFields;
+  operations.flatEntityToDelete = unmatchedFlatViewFields;
 
   return operations;
 };
@@ -440,9 +455,11 @@ const buildViewFilterAndFilterGroupOperations = ({
       isWidgetView && isCurrentRecordScopeFilter(filter)
         ? unmatchedScopeFlatViewFilters
         : unmatchedFlatViewFilters,
-      ({ fieldMetadataId, subFieldName }) =>
+      ({ fieldMetadataId, subFieldName, relationTargetFieldMetadataId }) =>
         fieldMetadataId === filter.fieldMetadataId &&
-        (subFieldName ?? undefined) === filter.subFieldName,
+        (subFieldName ?? undefined) === filter.subFieldName &&
+        (relationTargetFieldMetadataId ?? undefined) ===
+          filter.relationTargetFieldMetadataId,
     );
 
     if (!isDefined(existingFlatViewFilter)) {
@@ -454,6 +471,7 @@ const buildViewFilterAndFilterGroupOperations = ({
             operand: filter.operand,
             value: filter.value,
             subFieldName: filter.subFieldName,
+            relationTargetFieldMetadataId: filter.relationTargetFieldMetadataId,
             viewFilterGroupId: viewFilterGroupId ?? undefined,
             positionInViewFilterGroup: positionInViewFilterGroup ?? undefined,
           },
@@ -533,7 +551,8 @@ const buildViewSortOperations = ({
       flatEntityId: viewId,
       flatEntityMaps: flatViewMaps,
     })?.viewSortIds ?? [];
-  let lastMatchedExistingSortIndex = -1;
+  let lastKeptExistingSortIndex = -1;
+  let isRecreatingRemainingSorts = false;
 
   const operations: FlatEntityToCreateDeleteUpdate<'viewSort'> = {
     flatEntityToCreate: [],
@@ -542,56 +561,58 @@ const buildViewSortOperations = ({
   };
 
   for (const sort of sorts) {
-    const existingFlatViewSort = takeFirstMatch(
-      unmatchedFlatViewSorts,
-      ({ fieldMetadataId }) => fieldMetadataId === sort.fieldMetadataId,
-    );
-
+    const existingFlatViewSort = isRecreatingRemainingSorts
+      ? undefined
+      : takeFirstMatch(
+          unmatchedFlatViewSorts,
+          ({ fieldMetadataId }) => fieldMetadataId === sort.fieldMetadataId,
+        );
     const existingSortIndex = isDefined(existingFlatViewSort)
       ? existingFlatViewSortIds.indexOf(existingFlatViewSort.id)
       : -1;
 
+    // Priority cannot be edited, so from the first sort out of order on, sorts are recreated
     if (
-      existingSortIndex !== -1 &&
-      (operations.flatEntityToCreate.length > 0 ||
-        existingSortIndex < lastMatchedExistingSortIndex)
+      isDefined(existingFlatViewSort) &&
+      existingSortIndex > lastKeptExistingSortIndex
     ) {
-      throw new ViewException(
-        t`Existing sorts keep their priority and new sorts come after them. To reorder, first send sorts without the ones to move down, then send the full list.`,
-        ViewExceptionCode.INVALID_VIEW_DATA,
-      );
-    }
-
-    if (!isDefined(existingFlatViewSort)) {
-      operations.flatEntityToCreate.push(
-        fromCreateViewSortInputToFlatViewSortToCreate({
-          createViewSortInput: {
-            viewId,
-            fieldMetadataId: sort.fieldMetadataId,
-            direction: sort.direction,
-            subFieldName: sort.subFieldName,
+      lastKeptExistingSortIndex = existingSortIndex;
+      operations.flatEntityToUpdate.push(
+        fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow({
+          updateViewSortInput: {
+            id: existingFlatViewSort.id,
+            update: {
+              direction: sort.direction,
+              subFieldName: sort.subFieldName ?? null,
+              relationTargetFieldMetadataId:
+                sort.relationTargetFieldMetadataId ?? null,
+            },
           },
-          flatApplication,
+          flatViewSortMaps,
           flatFieldMetadataMaps,
-          flatViewMaps,
         }),
       );
 
       continue;
     }
 
-    lastMatchedExistingSortIndex = existingSortIndex;
-    operations.flatEntityToUpdate.push(
-      fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow({
-        updateViewSortInput: {
-          id: existingFlatViewSort.id,
-          update: {
-            direction: sort.direction,
-            subFieldName: sort.subFieldName ?? null,
-          },
+    if (isDefined(existingFlatViewSort)) {
+      unmatchedFlatViewSorts.push(existingFlatViewSort);
+    }
+    isRecreatingRemainingSorts = true;
+
+    operations.flatEntityToCreate.push(
+      fromCreateViewSortInputToFlatViewSortToCreate({
+        createViewSortInput: {
+          viewId,
+          fieldMetadataId: sort.fieldMetadataId,
+          direction: sort.direction,
+          subFieldName: sort.subFieldName,
+          relationTargetFieldMetadataId: sort.relationTargetFieldMetadataId,
         },
-        flatViewSortMaps,
+        flatApplication,
         flatFieldMetadataMaps,
+        flatViewMaps,
       }),
     );
   }
@@ -633,7 +654,7 @@ const buildViewGroupOperations = ({
 
   if (availableFieldValues.length === 0) {
     throw new ViewException(
-      t`viewGroups needs a view grouped by a field (mainGroupByFieldName)`,
+      t`groups needs a view grouped by a field (mainGroupByFieldName)`,
       ViewExceptionCode.INVALID_VIEW_DATA,
     );
   }
