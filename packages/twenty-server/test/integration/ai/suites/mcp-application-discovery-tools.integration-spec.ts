@@ -1,7 +1,9 @@
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
 import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
 import { getMcpToolCatalog } from 'test/integration/graphql/suites/application-role-intersection/utils/get-mcp-tool-catalog.util';
+import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { insertCatalogApplicationRegistration } from 'test/integration/metadata/suites/application/utils/insert-catalog-application-registration.util';
+import { setupApplicationWithVariable } from 'test/integration/metadata/suites/application/utils/setup-application-with-variable.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { ToolCategory } from 'twenty-shared/ai';
 
@@ -69,6 +71,31 @@ describe('MCP application discovery tools (integration)', () => {
         ({ universalIdentifier }) => universalIdentifier,
       ),
     ).toContain(TWENTY_STANDARD_APPLICATION.universalIdentifier);
+  });
+
+  it('should not say whether a personal setting is set', async () => {
+    const application = await setupApplicationWithVariable({
+      name: 'Discovery personal setting app',
+      variableKey: 'SIGNATURE',
+      variableScope: 'USER',
+    });
+
+    try {
+      const output = await executeToolThroughMcp<{
+        applications: { variables: Record<string, unknown>[] }[];
+      }>({
+        toolName: 'list_applications',
+        toolArguments: { universalIdentifier: application.universalIdentifier },
+      });
+      const [variable] = output.result?.applications[0].variables ?? [];
+
+      expect(variable).toMatchObject({ key: 'SIGNATURE', isPerUser: true });
+      expect(variable).not.toHaveProperty('isSet');
+    } finally {
+      await cleanupApplicationAndAppRegistration({
+        applicationUniversalIdentifier: application.universalIdentifier,
+      });
+    }
   });
 
   it('should let a member without the Workspace Apps permission only browse', async () => {
