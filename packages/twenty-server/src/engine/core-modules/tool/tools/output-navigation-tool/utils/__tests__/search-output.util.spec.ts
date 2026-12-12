@@ -1,7 +1,20 @@
 import { MAX_SEARCH_OUTPUT_CONTEXT_CHARS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-context-chars.constant';
 import { MAX_SEARCH_OUTPUT_MATCHES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-matches.constant';
 import { SEARCH_OUTPUT_MAX_MATCH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/search-output-max-match-length.constant';
+import { SEARCH_OUTPUT_TIMEOUT_MS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/search-output-timeout-ms.constant';
 import { searchOutput } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/search-output.util';
+
+const searchOutputToCompletion = (
+  parameters: Parameters<typeof searchOutput>[0],
+) => {
+  const outcome = searchOutput(parameters);
+
+  if (outcome.status !== 'completed') {
+    throw new Error('Expected search to complete');
+  }
+
+  return outcome.result;
+};
 
 const multiLineContent = [
   'line 0 ok',
@@ -14,7 +27,7 @@ const multiLineContent = [
 
 describe('searchOutput', () => {
   it('returns each occurrence with a character window and offset', () => {
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: multiLineContent,
       pattern: 'error',
       maxMatches: 10,
@@ -36,7 +49,7 @@ describe('searchOutput', () => {
   it('finds every occurrence on a single newline-free line', () => {
     const compact = '{"a":"error","b":"error","c":"error"}';
 
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: compact,
       pattern: 'error',
       maxMatches: 10,
@@ -54,7 +67,7 @@ describe('searchOutput', () => {
   });
 
   it('caps results at maxMatches and reports hasMore', () => {
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: multiLineContent,
       pattern: 'error',
       maxMatches: 2,
@@ -70,7 +83,7 @@ describe('searchOutput', () => {
   it('caps an oversized maxMatches to the maximum', () => {
     const totalMatches = MAX_SEARCH_OUTPUT_MATCHES + 50;
 
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: 'needle '.repeat(totalMatches),
       pattern: 'needle',
       maxMatches: MAX_SEARCH_OUTPUT_MATCHES + 400,
@@ -86,7 +99,7 @@ describe('searchOutput', () => {
   it('caps an oversized contextChars to the maximum', () => {
     const paddingLength = MAX_SEARCH_OUTPUT_CONTEXT_CHARS + 1000;
 
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: `${'a'.repeat(paddingLength)}needle${'b'.repeat(paddingLength)}`,
       pattern: 'needle',
       maxMatches: 10,
@@ -100,7 +113,7 @@ describe('searchOutput', () => {
   });
 
   it('paginates with offset', () => {
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: multiLineContent,
       pattern: 'error',
       maxMatches: 2,
@@ -117,7 +130,7 @@ describe('searchOutput', () => {
   });
 
   it('returns an empty result for zero matches', () => {
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: multiLineContent,
       pattern: 'nonexistent',
       maxMatches: 10,
@@ -129,7 +142,7 @@ describe('searchOutput', () => {
   });
 
   it('supports regex patterns', () => {
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: multiLineContent,
       pattern: 'splat|boom',
       maxMatches: 10,
@@ -141,7 +154,7 @@ describe('searchOutput', () => {
   });
 
   it('terminates on a zero-width pattern instead of looping forever', () => {
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: 'abc',
       pattern: 'x*',
       maxMatches: 10,
@@ -154,7 +167,7 @@ describe('searchOutput', () => {
   });
 
   it('falls back to literal matching for invalid regex', () => {
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: 'a (b c d e f',
       pattern: '(b',
       maxMatches: 10,
@@ -169,7 +182,7 @@ describe('searchOutput', () => {
   it('truncates an overly long single match with a centered ellipsis', () => {
     const longMatch = 'z'.repeat(SEARCH_OUTPUT_MAX_MATCH_LENGTH + 200);
 
-    const result = searchOutput({
+    const result = searchOutputToCompletion({
       content: longMatch,
       pattern: 'z+',
       maxMatches: 10,
@@ -194,5 +207,22 @@ describe('searchOutput', () => {
         contextChars: 0,
       }),
     ).toThrow('Search pattern must be a non-empty string.');
+  });
+
+  it('stops a catastrophic backtracking pattern within the timeout', () => {
+    const startedAt = Date.now();
+
+    const outcome = searchOutput({
+      content: `${'a'.repeat(50)}b`,
+      pattern: '(a+)+$',
+      maxMatches: 10,
+      offset: 0,
+      contextChars: 0,
+    });
+
+    expect(outcome).toEqual({ status: 'timedOut' });
+    expect(Date.now() - startedAt).toBeLessThan(
+      SEARCH_OUTPUT_TIMEOUT_MS + 2000,
+    );
   });
 });

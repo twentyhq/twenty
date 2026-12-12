@@ -75,13 +75,23 @@ export class SearchOutputTool implements Tool {
 
     const content = fileContent.buffer.toString('utf-8');
 
-    const result = searchOutput({
+    const outcome = searchOutput({
       content,
       pattern,
       maxMatches: maxMatches ?? DEFAULT_SEARCH_OUTPUT_MAX_MATCHES,
       offset: offset ?? 0,
       contextChars: contextChars ?? DEFAULT_SEARCH_OUTPUT_CONTEXT_CHARS,
     });
+
+    if (outcome.status === 'timedOut') {
+      return {
+        success: false,
+        message: 'Search timed out',
+        error: `Pattern "${pattern}" took too long to evaluate. Use a simpler pattern.`,
+      };
+    }
+
+    const { result } = outcome;
 
     return {
       success: true,
