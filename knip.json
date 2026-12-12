@@ -34,7 +34,6 @@
         "src/engine/metadata-modules/ai/ai-front-component/front-component-compiler.service.ts",
         "src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/http-egress/http-egress-lambda.handler.ts",
         "src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/sdk-client-generation/sdk-client-generation-lambda.handler.ts",
-        "lingui.config.ts",
         "scripts/**/*.ts",
         "**/*.spec.ts",
         "**/*.integration-spec.ts",
@@ -64,7 +63,6 @@
         "src/**/graphql/**/*.{ts,tsx}",
         "src/modules/geo-map/graphql-query/*.{ts,tsx}",
         "vitest.config.ts",
-        "lingui.config.ts",
         "nyc.config.cjs",
         "jest-failures-only-reporter.cjs"
       ],
@@ -77,7 +75,6 @@
       "ignoreDependencies": [
         "@babel/preset-typescript",
         "@storybook/addon-coverage",
-        "buffer",
         "emojibase-data",
         "rollup-plugin-node-polyfills"
       ]
@@ -95,15 +92,8 @@
       "ignore": ["src/styles/abstracts/**"],
       "ignoreDependencies": ["@storybook/addon-coverage", "@swc/core"]
     },
-    "packages/create-twenty-app": {
-      "ignoreDependencies": ["jest-environment-node"]
-    },
     "packages/twenty-cli": {
-      "entry": ["scripts/**/*.mjs"],
-      "ignoreDependencies": ["vite-tsconfig-paths"]
-    },
-    "packages/twenty-companion": {
-      "entry": ["lingui.config.ts"]
+      "entry": ["scripts/**/*.mjs"]
     },
     "packages/twenty-e2e-testing": {
       "entry": ["playwright.config.ts", "tests/**/*.ts", "reporters/**/*.ts"],
@@ -116,11 +106,8 @@
       "ignoreDependencies": ["preact"]
     },
     "packages/twenty-website": {
-      "entry": ["lingui.config.ts", "wyw-in-js.config.cjs"],
+      "entry": ["wyw-in-js.config.cjs"],
       "ignoreDependencies": ["@lingui/swc-plugin"]
-    },
-    "packages/twenty-zapier": {
-      "ignoreDependencies": ["jest-environment-node"]
     }
   }
 }
