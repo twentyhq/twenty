@@ -3,7 +3,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type SyncCampaignComposerStandardMetadataCommand } from 'src/database/commands/upgrade-version-command/2-48/2-48-workspace-command-1792064982496-sync-campaign-composer-standard-metadata.command';
-import { type UpdateCampaignEmailCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797028618575-update-campaign-email-command-menu-items.command';
+import { type UpdateCampaignEmailCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797077128796-update-campaign-email-command-menu-items.command';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';

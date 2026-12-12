@@ -867,6 +867,16 @@ msgstr "{dayOfMonthDescription} 和 {dayOfWeekDescription}"
 msgid "{days, plural, one {{days} day} other {{days} days}}"
 msgstr "{days, plural, other {{days} 天}}"
 
+#. js-lingui-id: XWEqQj
+#: src/utils/format/formatRoundedDuration.ts
+msgid "{days}d"
+msgstr "{days}天"
+
+#. js-lingui-id: V3Hkp/
+#: src/utils/format/formatRoundedDuration.ts
+msgid "{days}d {hours}h"
+msgstr "{days}天 {hours}小时"
+
 #. js-lingui-id: omamQu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
 msgid "{daysLeft, plural, one {day left in your trial} other {days left in your trial}}"
@@ -4218,11 +4228,6 @@ msgstr "回答"
 msgid "Any {0} field"
 msgstr "任意 {0} 字段"
 
-#. js-lingui-id: COyjuu
-#: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
-msgid "Any device"
-msgstr "任何设备"
-
 #. js-lingui-id: I8f+hC
 #: src/modules/views/components/AnyFieldSearchChip.tsx
 msgid "Any field"
@@ -6246,6 +6251,11 @@ msgstr "营销活动已移至 {sendTime}"
 #: src/modules/activities/emails/hooks/useSendMessageCampaign.ts
 msgid "Campaign scheduled for {sendTime}"
 msgstr "营销活动计划于 {sendTime} 发送"
+
+#. js-lingui-id: kRljLE
+#: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
+msgid "Campaign Test Send"
+msgstr "营销活动测试发送"
 
 #. js-lingui-id: gL6+M4
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts
@@ -11094,7 +11104,6 @@ msgstr "由应用程序提供的描述"
 
 #. js-lingui-id: BBqGS9
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
-#: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Desktop"
 msgstr "桌面端"
 
@@ -12367,11 +12376,13 @@ msgstr "电子邮件/域名"
 #. js-lingui-id: P4hLVz
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
+#: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 msgid "emails"
 msgstr "电子邮件"
 
 #. js-lingui-id: BXEcos
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
+#: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
@@ -14985,11 +14996,6 @@ msgstr "过滤器"
 msgid "Finding {objectLabel}"
 msgstr "正在查找 {objectLabel}"
 
-#. js-lingui-id: DWUicC
-#: src/modules/ai/constants/ActionToolStatusLabels.ts
-msgid "Finding connected accounts"
-msgstr "正在查找已连接的账户"
-
 #. js-lingui-id: JmZ/+d
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Finish"
@@ -15314,11 +15320,6 @@ msgstr "已找到 {objectLabel}"
 #: src/modules/getting-started/components/step-preview/GettingStartedFollowUpPreview.tsx
 msgid "Found <0>4 deals</0> closing in the next 30 days"
 msgstr "发现 <0>4 笔交易</0>将在未来 30 天内成交"
-
-#. js-lingui-id: 5Vg0Q7
-#: src/modules/ai/constants/ActionToolStatusLabels.ts
-msgid "Found connected accounts"
-msgstr "已找到已连接的账户"
 
 #. js-lingui-id: Vc8HGN
 #: src/modules/getting-started/components/GettingStartedInviteAction.tsx
@@ -16315,7 +16316,6 @@ msgid "Hide empty optional arguments"
 msgstr "隐藏空的可选参数"
 
 #. js-lingui-id: K+AYNB
-#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
 #: src/modules/views/components/ViewFieldsSearchDropdownSection.tsx
 #: src/modules/views/components/ViewFieldsVisibleDropdownSection.tsx
@@ -18926,6 +18926,11 @@ msgstr "带复选框的列表"
 msgid "Listed"
 msgstr "已上架"
 
+#. js-lingui-id: b1ForY
+#: src/modules/ai/constants/ActionToolStatusLabels.ts
+msgid "Listed connected accounts"
+msgstr "已列出连接账户"
+
 #. js-lingui-id: Xf6LIi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationGeneralSwitches.tsx
 msgid "Listed on the marketplace"
@@ -18941,6 +18946,11 @@ msgstr "显示在退订页面上"
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 msgid "Listing"
 msgstr "列表"
+
+#. js-lingui-id: S7/wwv
+#: src/modules/ai/constants/ActionToolStatusLabels.ts
+msgid "Listing connected accounts"
+msgstr "正在列出连接账户"
 
 #. js-lingui-id: DL2sg0
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -20200,7 +20210,6 @@ msgstr "任务完成！"
 
 #. js-lingui-id: dMsM20
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
-#: src/modules/side-panel/pages/page-layout/hooks/useVisibilityLabels.ts
 msgid "Mobile"
 msgstr "移动端"
 
@@ -25533,11 +25542,6 @@ msgstr "阅读系统提示词以了解 AI 的工作方式"
 msgid "Read the system prompts to understand how the AI works (~{0} tokens)"
 msgstr "阅读系统提示词以了解 AI 的工作方式 (~{0} 个标记)"
 
-#. js-lingui-id: SIPs3V
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Read the visibility rule of page layout widgets from its tree form only. Enabled after the workspace upgrade copies the stored rules."
-msgstr "仅从页面布局小组件的树形结构读取其可见性规则。在工作区升级复制已存储的规则后启用。"
-
 #. js-lingui-id: afMuDE
 #: src/modules/applications/constants/OAuthScopeLabels.ts
 msgid "Read your profile"
@@ -29439,7 +29443,6 @@ msgid "Show details"
 msgstr "显示详细信息"
 
 #. js-lingui-id: tAUYYP
-#: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFieldVisibility.tsx
 #: src/modules/views/components/ViewFieldsHiddenDropdownSection.tsx
 #: src/modules/views/components/ViewFieldsSearchDropdownSection.tsx
@@ -35234,17 +35237,6 @@ msgstr "紫罗兰色"
 msgid "Visibility"
 msgstr "可见性"
 
-#. js-lingui-id: XQC+sL
-#: src/modules/side-panel/pages/page-layout/components/dropdown-content/WidgetVisibilityOptionsList.tsx
-#: src/modules/side-panel/pages/page-layout/components/SingleWidgetTabSettingsContent.tsx
-msgid "Visibility restriction"
-msgstr "可见性限制"
-
-#. js-lingui-id: gkAApJ
-#: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
-msgid "Visibility Restriction"
-msgstr "可见性限制"
-
 #. js-lingui-id: xrIwdi
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "Visibility rules hide this tab's content from your role."
@@ -35906,11 +35898,6 @@ msgstr "小部件"
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
 msgid "Widget Settings"
 msgstr "小部件设置"
-
-#. js-lingui-id: 0LuHF2
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Widget visibility rule tree"
-msgstr "小组件可见性规则树"
 
 #. js-lingui-id: tL6W2K
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts

@@ -17,7 +17,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { ViewFieldService } from 'src/engine/metadata-modules/view-field/services/view-field.service';
 import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
 import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/view-sort.service';
-import { CreateManyViewSortsTool } from 'src/engine/metadata-modules/view-sort/tools/create-many-view-sorts.tool';
+import { CreateViewSortsTool } from 'src/engine/metadata-modules/view-sort/tools/create-view-sorts.tool';
 import { UpdateViewSortTool } from 'src/engine/metadata-modules/view-sort/tools/update-view-sort.tool';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
@@ -139,7 +139,7 @@ describe('View tools', () => {
         CreateViewTool,
         UpdateViewTool,
         DeleteViewTool,
-        CreateManyViewSortsTool,
+        CreateViewSortsTool,
         UpdateViewSortTool,
         ViewAccessService,
         ViewEntityLookupService,
@@ -287,8 +287,8 @@ describe('View tools', () => {
         tool: testingModule.get(DeleteViewTool),
         context,
       }),
-      create_many_view_sorts: toToolExecutor({
-        tool: testingModule.get(CreateManyViewSortsTool),
+      create_view_sorts: toToolExecutor({
+        tool: testingModule.get(CreateViewSortsTool),
         context,
       }),
       update_view_sort: toToolExecutor({
@@ -1321,8 +1321,8 @@ describe('View tools', () => {
         });
 
         await expect(
-          tools.create_many_view_sorts.execute({
-            sorts: [
+          tools.create_view_sorts.execute({
+            viewSorts: [
               { viewId: mockViewId, fieldMetadataId: mockNameFieldMetadataId },
               {
                 viewId: mockOtherUsersViewId,

@@ -8,12 +8,15 @@ import { SyncCallViewsAndRecordPagesCommand } from 'src/database/commands/upgrad
 import { UpdateRolesSkillAccessModelCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796810082936-update-roles-skill-access-model.command';
 import { CopyCommandMenuItemRulesToTreesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796904883949-copy-command-menu-item-rules-to-trees.command';
 import { UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796860027430-update-view-and-dashboard-building-skills-tool-arguments.command';
+import { UpdateSkillsToObjectAndFieldToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797009622129-update-skills-to-object-and-field-tool-names.command';
+import { UpdateSkillsToViewToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797030140157-update-skills-to-view-tool-names.command';
 import { UpdateSkillsToNameReferencesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796993010517-update-skills-to-name-references.command';
 import { RepointDomainsCommandMenuItemCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1796914068000-repoint-domains-command-menu-item.command';
 import { SortInboxThreadViewsByLastActivityCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797007564608-sort-inbox-thread-views-by-last-activity.command';
 import { UpdateWorkflowBuildingSkillBuildWithStatedDefaultsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797017975953-update-workflow-building-skill-build-with-stated-defaults.command';
 import { CopyRemainingPageLayoutWidgetRulesToConditionalAvailabilityCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797027348504-copy-remaining-page-layout-widget-rules-to-conditional-availability.command';
-import { UpdateCampaignEmailCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797028618575-update-campaign-email-command-menu-items.command';
+import { UpdateWorkflowBuildingSkillToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797031747989-update-workflow-building-skill-tool-names.command';
+import { UpdateCampaignEmailCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797077128796-update-campaign-email-command-menu-items.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -35,11 +38,14 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     UpdateRolesSkillAccessModelCommand,
     UpdateViewAndDashboardBuildingSkillsToolArgumentsCommand,
     UpdateSkillsToNameReferencesCommand,
+    UpdateSkillsToObjectAndFieldToolNamesCommand,
+    UpdateSkillsToViewToolNamesCommand,
     CopyCommandMenuItemRulesToTreesCommand,
     RepointDomainsCommandMenuItemCommand,
     SortInboxThreadViewsByLastActivityCommand,
     UpdateWorkflowBuildingSkillBuildWithStatedDefaultsCommand,
     CopyRemainingPageLayoutWidgetRulesToConditionalAvailabilityCommand,
+    UpdateWorkflowBuildingSkillToolNamesCommand,
     UpdateCampaignEmailCommandMenuItemsCommand,
   ],
 })

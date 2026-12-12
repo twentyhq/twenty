@@ -3689,6 +3689,11 @@ msgstr "Trieu la relació utilitzada per aquest tipus d'activitat de la línia d
 msgid "Choose the select field the filter's options come from"
 msgstr "Trieu el camp de selecció d'on provenen les opcions del filtre"
 
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Per triar el rol d'una invitació cal el permís de rols."
+
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6879,11 +6884,6 @@ msgstr "Els filtres només es poden afegir als quadres de comandament i a les p�
 msgid "Find"
 msgstr "Cerca"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Cerca comptes connectats"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8681,6 +8681,11 @@ msgstr "Versió del flux de treball no vàlida."
 msgid "Invitation not found"
 msgstr "No s'ha trobat la invitació"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Les invitacions només les pot enviar un membre de l'espai de treball."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9180,6 +9185,11 @@ msgstr "Llista"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Llista"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Llista de comptes connectats"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -19781,6 +19791,11 @@ msgstr "Podeu permetre fins a {MAX_ALLOWED_IFRAME_ORIGINS} orígens."
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Pots tenir com a màxim {MAX_CUSTOM_INDEXES_PER_OBJECT} índexs personalitzats per objecte. Suprimeix-ne un abans de crear-ne un de nou."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Podeu sortir d'un espai de treball des de la vostra configuració, no mitjançant una eina."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19874,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "No tens accés a aquesta carpeta de missatges."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "No tens permís per accedir a aquesta funció. Si us plau, contacta amb l'administrador del teu espai de treball per obtenir accés."
@@ -19900,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "No tens permís per crear elements del menú de navegació a nivell d'espai de treball. Si us plau, contacta amb l'administrador del teu espai de treball per obtenir accés."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "No tens permís per eliminar aquest usuari de l'espai de treball. Si us plau, contacta amb l'administrador del teu espai de treball per obtenir accés."
 

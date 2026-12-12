@@ -3689,6 +3689,11 @@ msgstr "Ushbu vaqt jadvali faoliyati turi foydalanadigan bog‘lanishni tanlang"
 msgid "Choose the select field the filter's options come from"
 msgstr "Filtr parametrlari olinadigan tanlash maydonini tanlang"
 
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Taklif uchun rolni tanlash Rollar ruxsatini talab qiladi."
+
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6879,11 +6884,6 @@ msgstr "Filtrlarni faqat boshqaruv panellari va mustaqil sahifalarga qo‘shish 
 msgid "Find"
 msgstr "Topish"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Ulangan akkauntlarni topish"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8681,6 +8681,11 @@ msgstr "Noto‘g‘ri ish jarayoni versiyasi."
 msgid "Invitation not found"
 msgstr "Taklifnoma topilmadi"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Taklifnomalarni faqat ish maydoni a'zosi yuborishi mumkin."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9180,6 +9185,11 @@ msgstr "Ro‘yxat"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Ro‘yxat"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Ulangan akkauntlarni roʻyxatlash"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -19781,6 +19791,11 @@ msgstr "{MAX_ALLOWED_IFRAME_ORIGINS} tagacha manbaga ruxsat berishingiz mumkin."
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Har bir obyekt uchun maksimal {MAX_CUSTOM_INDEXES_PER_OBJECT} ta maxsus indeksga ega bo‘lishingiz mumkin. Yangi yaratishdan oldin bittasini o‘chirib tashlang."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Siz ish maydonini vosita orqali emas, o'z sozlamalaringiz orqali tark etishingiz mumkin."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19874,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "Sizda ushbu xabar jildiga kirish huquqi yo‘q."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Sizda ushbu funksiyaga kirish ruxsati yo‘q. Iltimos, ish maydoni administratoriga murojaat qiling."
@@ -19900,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Ish maydoni darajasidagi navigatsiya menyusi elementlarini yaratish uchun sizda ruxsat yo‘q. Iltimos, ish maydoni administratoriga murojaat qiling."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Sizda bu foydalanuvchini ish maydonidan o‘chirish uchun ruxsat yo‘q. Iltimos, kirish uchun ish maydoni administratoringiz bilan bog‘laning."
 

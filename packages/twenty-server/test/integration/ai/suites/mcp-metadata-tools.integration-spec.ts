@@ -10,19 +10,14 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
 const OBJECT_AND_FIELD_TOOL_NAMES = [
-  'get_object_metadata',
-  'create_object_metadata',
-  'update_object_metadata',
-  'delete_object_metadata',
-  'create_many_object_metadata',
-  'update_many_object_metadata',
-  'get_field_metadata',
-  'create_field_metadata',
-  'update_field_metadata',
-  'delete_field_metadata',
-  'create_many_field_metadata',
-  'update_many_field_metadata',
-  'create_many_relation_fields',
+  'list_objects',
+  'create_objects',
+  'update_objects',
+  'delete_object',
+  'list_fields',
+  'create_fields',
+  'update_fields',
+  'delete_field',
   'validate_formula_expression',
 ];
 
@@ -40,8 +35,8 @@ const METADATA_TOOL_NAMES = [
 ];
 
 const METADATA_READ_TOOL_NAMES = [
-  'get_object_metadata',
-  'get_field_metadata',
+  'list_objects',
+  'list_fields',
   'list_validation_rules',
 ];
 
@@ -53,6 +48,9 @@ const VISIT_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Visits`;
 const PETS_ON_COMPANY_FIELD_NAME = 'mcpMetadataToolsPets';
 const PARCEL_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Parcel`;
 const PARCEL_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Parcels`;
+const CRATE_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Crate`;
+const CRATE_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Crates`;
+const SKIPPED_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Skipped`;
 
 type FieldSummary = {
   id: string;
@@ -117,7 +115,7 @@ const listObjects = async (
   toolArguments: Record<string, unknown>,
 ): Promise<ObjectSummary[]> => {
   const result = await runMetadataTool<{ objects: ObjectSummary[] }>({
-    toolName: 'get_object_metadata',
+    toolName: 'list_objects',
     toolArguments,
   });
 
@@ -130,13 +128,39 @@ const listFields = async (
   toolArguments: Record<string, unknown>,
 ): Promise<FieldSummary[]> => {
   const result = await runMetadataTool<{ fields: FieldSummary[] }>({
-    toolName: 'get_field_metadata',
+    toolName: 'list_fields',
     toolArguments,
   });
 
   jestExpectToBeDefined(result);
 
   return result.fields;
+};
+
+const createObject = async (
+  object: Record<string, unknown>,
+): Promise<ObjectSummary> => {
+  const result = await runMetadataTool<{ objects: ObjectSummary[] }>({
+    toolName: 'create_objects',
+    toolArguments: { objects: [object] },
+  });
+
+  jestExpectToBeDefined(result);
+
+  return result.objects[0];
+};
+
+const createField = async (
+  field: Record<string, unknown>,
+): Promise<FieldSummary> => {
+  const result = await runMetadataTool<{ fields: FieldSummary[] }>({
+    toolName: 'create_fields',
+    toolArguments: { fields: [field] },
+  });
+
+  jestExpectToBeDefined(result);
+
+  return result.fields[0];
 };
 
 const findObjectOrThrow = async (objectName: string) => {
@@ -211,15 +235,12 @@ describe('MCP metadata tools (integration)', () => {
   });
 
   it('should build, edit and delete a custom object', async () => {
-    const createdPet = await runMetadataTool<ObjectSummary>({
-      toolName: 'create_object_metadata',
-      toolArguments: {
-        nameSingular: PET_NAME_SINGULAR,
-        namePlural: PET_NAME_PLURAL,
-        labelSingular: 'MCP metadata tools pet',
-        labelPlural: 'MCP metadata tools pets',
-        icon: 'paw',
-      },
+    const createdPet = await createObject({
+      nameSingular: PET_NAME_SINGULAR,
+      namePlural: PET_NAME_PLURAL,
+      labelSingular: 'MCP metadata tools pet',
+      labelPlural: 'MCP metadata tools pets',
+      icon: 'paw',
     });
 
     expect(createdPet).toEqual({
@@ -228,7 +249,7 @@ describe('MCP metadata tools (integration)', () => {
       labelSingular: 'MCP metadata tools pet',
     });
 
-    const petId = createdPet?.id;
+    const petId = createdPet.id;
 
     jestExpectToBeDefined(petId);
 
@@ -249,30 +270,34 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(
       await runMetadataTool({
-        toolName: 'update_object_metadata',
+        toolName: 'update_objects',
         toolArguments: {
-          id: petId,
-          labelSingular: 'MCP metadata tools animal',
-          description: 'Animals followed by the clinic',
+          objects: [
+            {
+              id: petId,
+              labelSingular: 'MCP metadata tools animal',
+              description: 'Animals followed by the clinic',
+            },
+          ],
         },
       }),
     ).toEqual({
-      id: petId,
-      nameSingular: PET_NAME_SINGULAR,
-      labelSingular: 'MCP metadata tools animal',
+      objects: [
+        {
+          id: petId,
+          nameSingular: PET_NAME_SINGULAR,
+          labelSingular: 'MCP metadata tools animal',
+        },
+      ],
     });
 
-    const nicknameField = await runMetadataTool<FieldSummary>({
-      toolName: 'create_field_metadata',
-      toolArguments: {
-        objectName: PET_NAME_SINGULAR,
-        type: 'TEXT',
-        name: 'nickname',
-        label: 'Nickname',
-      },
+    const nicknameField = await createField({
+      objectName: PET_NAME_SINGULAR,
+      type: 'TEXT',
+      name: 'nickname',
+      label: 'Nickname',
     });
 
-    jestExpectToBeDefined(nicknameField);
     expect(nicknameField).toEqual({
       id: expect.any(String),
       name: 'nickname',
@@ -283,20 +308,26 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(
       await runMetadataTool({
-        toolName: 'update_field_metadata',
-        toolArguments: { id: nicknameField.id, label: 'Pet nickname' },
+        toolName: 'update_fields',
+        toolArguments: {
+          fields: [{ id: nicknameField.id, label: 'Pet nickname' }],
+        },
       }),
     ).toEqual({
-      id: nicknameField.id,
-      name: 'nickname',
-      label: 'Pet nickname',
-      type: 'TEXT',
+      fields: [
+        {
+          id: nicknameField.id,
+          name: 'nickname',
+          label: 'Pet nickname',
+          type: 'TEXT',
+        },
+      ],
     });
 
     for (const labelIdentifierFieldName of ['nickname', 'name']) {
       await runMetadataTool({
-        toolName: 'update_object_metadata',
-        toolArguments: { id: petId, labelIdentifierFieldName },
+        toolName: 'update_objects',
+        toolArguments: { objects: [{ id: petId, labelIdentifierFieldName }] },
       });
 
       const [pet] = await listObjects({ id: petId, includeFields: true });
@@ -309,7 +340,7 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(
       await runMetadataTool({
-        toolName: 'create_many_field_metadata',
+        toolName: 'create_fields',
         toolArguments: {
           fields: [
             {
@@ -331,7 +362,12 @@ describe('MCP metadata tools (integration)', () => {
           ],
         },
       }),
-    ).toBeUndefined();
+    ).toEqual({
+      fields: [
+        expect.objectContaining({ name: 'age', type: 'NUMBER' }),
+        expect.objectContaining({ name: 'species', type: 'SELECT' }),
+      ],
+    });
 
     const ageField = await findFieldOrThrow({
       objectName: PET_NAME_SINGULAR,
@@ -340,12 +376,21 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(
       await runMetadataTool({
-        toolName: 'update_many_field_metadata',
+        toolName: 'update_fields',
         toolArguments: {
           fields: [{ id: ageField.id, label: 'Age in years' }],
         },
       }),
-    ).toBeUndefined();
+    ).toEqual({
+      fields: [
+        {
+          id: ageField.id,
+          name: 'age',
+          label: 'Age in years',
+          type: 'NUMBER',
+        },
+      ],
+    });
 
     const petFields = await listFields({ objectMetadataId: petId });
 
@@ -376,22 +421,27 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(
       await runMetadataTool({
-        toolName: 'create_many_relation_fields',
+        toolName: 'create_fields',
         toolArguments: {
-          relations: [
+          fields: [
             {
               objectName: PET_NAME_SINGULAR,
+              type: 'RELATION',
               name: 'company',
               label: 'Company',
-              type: 'MANY_TO_ONE',
-              targetObjectName: 'company',
-              targetFieldLabel: 'MCP metadata tools pets',
-              targetFieldIcon: 'IconPaw',
+              relationCreationPayload: {
+                type: 'MANY_TO_ONE',
+                targetObjectName: 'company',
+                targetFieldLabel: 'MCP metadata tools pets',
+                targetFieldIcon: 'IconPaw',
+              },
             },
           ],
         },
       }),
-    ).toBeUndefined();
+    ).toEqual({
+      fields: [expect.objectContaining({ name: 'company', type: 'RELATION' })],
+    });
 
     expect(
       await findFieldOrThrow({
@@ -408,7 +458,7 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(
       await runMetadataTool({
-        toolName: 'create_many_object_metadata',
+        toolName: 'create_objects',
         toolArguments: {
           objects: [
             {
@@ -421,35 +471,40 @@ describe('MCP metadata tools (integration)', () => {
           ],
         },
       }),
-    ).toBeUndefined();
+    ).toEqual({
+      objects: [
+        {
+          id: expect.any(String),
+          nameSingular: VISIT_NAME_SINGULAR,
+          labelSingular: 'MCP metadata tools visit',
+        },
+      ],
+    });
 
     const visit = await findObjectOrThrow(VISIT_NAME_SINGULAR);
 
     expect(
       await runMetadataTool({
-        toolName: 'update_many_object_metadata',
+        toolName: 'update_objects',
         toolArguments: {
           objects: [{ id: visit.id, description: 'Visits to the clinic' }],
         },
       }),
-    ).toBeUndefined();
+    ).toMatchObject({ objects: [{ id: visit.id }] });
     expect(await findObjectOrThrow(VISIT_NAME_SINGULAR)).toMatchObject({
       description: 'Visits to the clinic',
     });
 
     expect(
-      await runMetadataTool({
-        toolName: 'create_field_metadata',
-        toolArguments: {
-          objectMetadataId: visit.id,
-          type: 'RELATION',
-          name: 'pet',
-          label: 'Pet',
-          relationCreationPayload: {
-            type: 'MANY_TO_ONE',
-            targetObjectMetadataId: petId,
-            targetFieldLabel: 'Visits',
-          },
+      await createField({
+        objectMetadataId: visit.id,
+        type: 'RELATION',
+        name: 'pet',
+        label: 'Pet',
+        relationCreationPayload: {
+          type: 'MANY_TO_ONE',
+          targetObjectMetadataId: petId,
+          targetFieldLabel: 'Visits',
         },
       }),
     ).toMatchObject({
@@ -539,7 +594,7 @@ describe('MCP metadata tools (integration)', () => {
 
     expect(
       await runMetadataTool({
-        toolName: 'delete_field_metadata',
+        toolName: 'delete_field',
         toolArguments: { id: nicknameField.id },
       }),
     ).toEqual({ id: nicknameField.id, deleted: true });
@@ -550,7 +605,7 @@ describe('MCP metadata tools (integration)', () => {
     for (const objectId of [visit.id, petId]) {
       expect(
         await runMetadataTool({
-          toolName: 'delete_object_metadata',
+          toolName: 'delete_object',
           toolArguments: { id: objectId },
         }),
       ).toEqual({ id: objectId, deleted: true });
@@ -566,7 +621,7 @@ describe('MCP metadata tools (integration)', () => {
 
   it.each([
     {
-      toolName: 'get_field_metadata',
+      toolName: 'list_fields',
       toolArguments: { objectName: 'unknownObject' },
     },
     {
@@ -590,7 +645,7 @@ describe('MCP metadata tools (integration)', () => {
           success: false,
           message: `Failed to execute ${toolName}`,
           error:
-            'Object "unknownObject" not found. Use get_object_metadata to list available objects.',
+            'Object "unknownObject" not found. Use list_objects to list available objects.',
         },
       );
     },
@@ -640,44 +695,33 @@ describe('MCP metadata tools (integration)', () => {
   });
 
   it('should create a formula field and keep its formula when its settings change', async () => {
-    const parcel = await runMetadataTool<ObjectSummary>({
-      toolName: 'create_object_metadata',
-      toolArguments: {
-        nameSingular: PARCEL_NAME_SINGULAR,
-        namePlural: PARCEL_NAME_PLURAL,
-        labelSingular: 'MCP metadata tools parcel',
-        labelPlural: 'MCP metadata tools parcels',
-      },
+    const parcel = await createObject({
+      nameSingular: PARCEL_NAME_SINGULAR,
+      namePlural: PARCEL_NAME_PLURAL,
+      labelSingular: 'MCP metadata tools parcel',
+      labelPlural: 'MCP metadata tools parcels',
     });
 
-    jestExpectToBeDefined(parcel);
+    await createField({
+      objectMetadataId: parcel.id,
+      type: 'NUMBER',
+      name: 'weight',
+      label: 'Weight',
+    });
+
+    const doubleWeightField = await createField({
+      objectMetadataId: parcel.id,
+      type: 'NUMBER',
+      name: 'doubleWeight',
+      label: 'Double weight',
+      formula: { expression: 'weight * 2' },
+    });
 
     await runMetadataTool({
-      toolName: 'create_field_metadata',
+      toolName: 'update_fields',
       toolArguments: {
-        objectMetadataId: parcel.id,
-        type: 'NUMBER',
-        name: 'weight',
-        label: 'Weight',
+        fields: [{ id: doubleWeightField.id, settings: { decimals: 1 } }],
       },
-    });
-
-    const doubleWeightField = await runMetadataTool<FieldSummary>({
-      toolName: 'create_field_metadata',
-      toolArguments: {
-        objectMetadataId: parcel.id,
-        type: 'NUMBER',
-        name: 'doubleWeight',
-        label: 'Double weight',
-        formula: { expression: 'weight * 2' },
-      },
-    });
-
-    jestExpectToBeDefined(doubleWeightField);
-
-    await runMetadataTool({
-      toolName: 'update_field_metadata',
-      toolArguments: { id: doubleWeightField.id, settings: { decimals: 1 } },
     });
 
     expect(
@@ -688,6 +732,122 @@ describe('MCP metadata tools (integration)', () => {
     ).toMatchObject({
       settings: { decimals: 1 },
       formula: { expression: 'weight * 2' },
+    });
+  });
+
+  it('should stop a batch at the failed item and return what it applied', async () => {
+    const crateObject = {
+      nameSingular: CRATE_NAME_SINGULAR,
+      namePlural: CRATE_NAME_PLURAL,
+      labelSingular: 'MCP metadata tools crate',
+      labelPlural: 'MCP metadata tools crates',
+    };
+
+    const createObjectsOutput = await runFailingMetadataTool({
+      toolName: 'create_objects',
+      toolArguments: {
+        objects: [
+          crateObject,
+          crateObject,
+          {
+            nameSingular: SKIPPED_NAME_SINGULAR,
+            namePlural: `${SKIPPED_NAME_SINGULAR}s`,
+            labelSingular: 'MCP metadata tools skipped',
+            labelPlural: 'MCP metadata tools skipped items',
+          },
+        ],
+      },
+    });
+
+    expect(createObjectsOutput).toMatchObject({
+      success: false,
+      message: `Created 1 of 3 object(s); "${CRATE_NAME_SINGULAR}" failed.`,
+      error: expect.any(String),
+      result: {
+        objects: [
+          expect.objectContaining({ nameSingular: CRATE_NAME_SINGULAR }),
+        ],
+      },
+    });
+    expect(await listObjects({ objectName: SKIPPED_NAME_SINGULAR })).toEqual(
+      [],
+    );
+
+    const [width, height] = await Promise.all(
+      ['width', 'height'].map((name) =>
+        createField({
+          objectName: CRATE_NAME_SINGULAR,
+          type: 'NUMBER',
+          name,
+          label: name,
+        }),
+      ),
+    );
+    const unknownFieldId = '20202020-0000-4000-8000-000000000000';
+
+    expect(
+      await runFailingMetadataTool({
+        toolName: 'update_fields',
+        toolArguments: {
+          fields: [
+            { id: width.id, label: 'Width (cm)' },
+            { id: unknownFieldId, label: 'Unknown' },
+            { id: height.id, label: 'Height (cm)' },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      success: false,
+      message: `Updated 1 of 3 field(s); field ${unknownFieldId} failed.`,
+      error: expect.any(String),
+      result: { fields: [{ id: width.id, label: 'Width (cm)' }] },
+    });
+    expect(
+      await findFieldOrThrow({
+        objectName: CRATE_NAME_SINGULAR,
+        fieldName: 'height',
+      }),
+    ).toMatchObject({ label: 'height' });
+  });
+
+  it('should accept the old single-item tool names with their old arguments', async () => {
+    const result = await callMcpTool({
+      toolName: 'create_field_metadata',
+      toolArguments: {
+        objectName: 'company',
+        type: 'TEXT',
+        name: 'mcpMetadataToolsLegacyName',
+        label: 'MCP metadata tools legacy name',
+      },
+      token: API_KEY_ACCESS_TOKEN,
+    });
+
+    expect(result.isError).toBe(false);
+
+    const field = await findFieldOrThrow({
+      objectName: 'company',
+      fieldName: 'mcpMetadataToolsLegacyName',
+    });
+
+    await runMetadataTool({
+      toolName: 'update_field_metadata',
+      toolArguments: { id: field.id, label: 'MCP metadata tools old name' },
+    });
+
+    expect(
+      await findFieldOrThrow({
+        objectName: 'company',
+        fieldName: 'mcpMetadataToolsLegacyName',
+      }),
+    ).toMatchObject({ label: 'MCP metadata tools old name' });
+
+    await runMetadataTool({
+      toolName: 'update_fields',
+      toolArguments: { fields: [{ id: field.id, isActive: false }] },
+    });
+    await runMetadataTool({
+      toolName: 'delete_field',
+      toolArguments: { id: field.id },
     });
   });
 
@@ -723,7 +883,7 @@ describe('MCP metadata tools (integration)', () => {
       const [company] =
         (
           await runMetadataTool<{ objects: ObjectSummary[] }>({
-            toolName: 'get_object_metadata',
+            toolName: 'list_objects',
             toolArguments: { objectName: 'company' },
             token,
           })
@@ -734,7 +894,7 @@ describe('MCP metadata tools (integration)', () => {
       expect(
         (
           await runMetadataTool<{ fields: FieldSummary[] }>({
-            toolName: 'get_field_metadata',
+            toolName: 'list_fields',
             toolArguments: { objectName: 'company' },
             token,
           })

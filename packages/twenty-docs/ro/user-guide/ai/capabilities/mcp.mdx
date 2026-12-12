@@ -106,8 +106,8 @@ Roagă-ți asistentul AI să interacționeze cu CRM-ul tău:
 Odată conectat, serverul MCP listează aceleași instrumente în fiecare spațiu de lucru:
 
 * **Instrumentele pentru înregistrări** acceptă obiectul ca argument: `find_records`, `group_records`, `create_records`, `update_record`, `update_records`, `upsert_records`, `delete_records`, `restore_records`, `destroy_records` și `merge_records`. `delete_records` mută înregistrările în coșul de gunoi, `restore_records` le readuce, iar `destroy_records` șterge înregistrările definitiv. De exemplu, `find_records({ objectName: "company", select: ["name"] })`. Pentru a găsi o înregistrare după nume, `search_records` caută simultan în fiecare obiect pe care îl puteți citi, la fel ca bara de căutare: `search_records({ query: "acme" })`.
-* **Instrumentele de descoperire** îi indică asistentului ce conține spațiul dvs. de lucru: `get_workspace_schema` descrie într-un singur apel fiecare obiect pe care îl puteți citi, cu câmpurile, relațiile și valorile sale de selecție. `list_object_metadata_names` enumeră obiectele, iar `get_field_metadata`, câmpurile unui obiect.
-* **Instrumente de metadate** pentru citirea și modificarea modelului de date, cum ar fi `get_object_metadata` sau `create_field_metadata`.
+* **Instrumentele de descoperire** îi indică asistentului ce conține spațiul dvs. de lucru: `get_workspace_schema` descrie într-un singur apel fiecare obiect pe care îl puteți citi, cu câmpurile, relațiile și valorile sale de selecție. `list_fields` oferă configurația completă a câmpurilor unui obiect.
+* **Instrumente de metadate** pentru citirea și modificarea modelului de date, cum ar fi `list_objects` sau `create_fields`.
 * **Toate celelalte instrumente integrate**, fiecare enumerat cu schema sa de intrare: fluxuri de lucru, panouri de control, vizualizări, navigare, webhookuri, roluri, agenți, componente front-end și instrumente pentru e-mail, calendar și fișiere.
 * **Competențe și ajutor**: `list_skills`, `load_skills` și `search_help_center`.
 
