@@ -1,13 +1,15 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, createEvent, fireEvent, render } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { SidePanelForDesktop } from '@/side-panel/components/SidePanelForDesktop';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { isSidePanelShrinkingFromFullWidthState } from '@/side-panel/states/isSidePanelShrinkingFromFullWidthState';
+import { resizablePanelWidthChangeSourcesState } from '@/ui/layout/resizable-panel/states/resizablePanelWidthChangeSourcesState';
 import {
   jotaiStore,
   resetJotaiStore,
@@ -51,6 +53,30 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
     <JotaiProvider store={jotaiStore}>{children}</JotaiProvider>
   </I18nProvider>
 );
+
+// jsdom has no TransitionEvent, so propertyName must be set by hand
+const fireWidthTransitionEvent = (
+  element: Element,
+  eventName: 'transitionRun' | 'transitionEnd',
+) => {
+  const event = createEvent[eventName](element);
+
+  Object.defineProperty(event, 'propertyName', { value: 'width' });
+  fireEvent(element, event);
+};
+
+const getSidePanelWrapperElement = (container: HTMLElement) => {
+  const wrapperElement = container.querySelector('[data-side-panel]');
+
+  if (!isDefined(wrapperElement)) {
+    throw new Error('side panel wrapper not found');
+  }
+
+  return wrapperElement;
+};
+
+const getWidthChangeSources = () =>
+  jotaiStore.get(resizablePanelWidthChangeSourcesState.atom);
 
 const startHandoffShrink = () => {
   act(() => {
@@ -194,5 +220,82 @@ describe('SidePanelForDesktop', () => {
       'data-shrink-from-full-width',
       'false',
     );
+  });
+
+  it('should mark the side panel width as changing while its width transition runs', () => {
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+    const { container } = render(<SidePanelForDesktop />, { wrapper: Wrapper });
+    const wrapperElement = getSidePanelWrapperElement(container);
+
+    fireWidthTransitionEvent(wrapperElement, 'transitionRun');
+
+    expect(getWidthChangeSources()).toEqual(['side-panel']);
+
+    fireWidthTransitionEvent(wrapperElement, 'transitionEnd');
+
+    expect(getWidthChangeSources()).toEqual([]);
+  });
+
+  it('should keep another panel width change active when its own transition ends', () => {
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+    jotaiStore.set(resizablePanelWidthChangeSourcesState.atom, [
+      'navigation-drawer',
+    ]);
+
+    const { container } = render(<SidePanelForDesktop />, { wrapper: Wrapper });
+    const wrapperElement = getSidePanelWrapperElement(container);
+
+    fireWidthTransitionEvent(wrapperElement, 'transitionRun');
+    fireWidthTransitionEvent(wrapperElement, 'transitionEnd');
+
+    expect(getWidthChangeSources()).toEqual(['navigation-drawer']);
+  });
+
+  it('should ignore width transitions of nested elements', () => {
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+    const { getByTestId } = render(<SidePanelForDesktop />, {
+      wrapper: Wrapper,
+    });
+
+    fireWidthTransitionEvent(
+      getByTestId('side-panel-content'),
+      'transitionRun',
+    );
+
+    expect(getWidthChangeSources()).toEqual([]);
+  });
+
+  it('should release the width change when the shrink is canceled without an animation end', () => {
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+    render(<SidePanelForDesktop />, { wrapper: Wrapper });
+
+    startHandoffShrink();
+
+    expect(getWidthChangeSources()).toEqual(['side-panel-shrink']);
+
+    act(() => {
+      jotaiStore.set(isSidePanelShrinkingFromFullWidthState.atom, false);
+    });
+
+    expect(getWidthChangeSources()).toEqual([]);
+  });
+
+  it('should release its width changes when unmounted mid-transition', () => {
+    jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+    const { container, unmount } = render(<SidePanelForDesktop />, {
+      wrapper: Wrapper,
+    });
+
+    fireWidthTransitionEvent(
+      getSidePanelWrapperElement(container),
+      'transitionRun',
+    );
+    unmount();
+
+    expect(getWidthChangeSources()).toEqual([]);
   });
 });

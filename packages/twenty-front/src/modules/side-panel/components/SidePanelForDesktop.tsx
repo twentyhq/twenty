@@ -1,8 +1,11 @@
-import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
+import { ResizablePanelWidthChangeEffect } from '@/ui/layout/resizable-panel/components/ResizablePanelWidthChangeEffect';
+import { useResizablePanelWidthChange } from '@/ui/layout/resizable-panel/hooks/useResizablePanelWidthChange';
 import { SidePanelRouter } from '@/side-panel/components/SidePanelRouter';
 import { SidePanelWidthEffect } from '@/side-panel/components/SidePanelWidthEffect';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
 import { SIDE_PANEL_CONSTRAINTS } from '@/side-panel/constants/SidePanelConstraints';
+import { SIDE_PANEL_SHRINK_WIDTH_CHANGE_SOURCE } from '@/side-panel/constants/SidePanelShrinkWidthChangeSource';
+import { SIDE_PANEL_WIDTH_CHANGE_SOURCE } from '@/side-panel/constants/SidePanelWidthChangeSource';
 import { useSidePanelCloseAnimationCompleteCleanup } from '@/side-panel/hooks/useSidePanelCloseAnimationCompleteCleanup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
@@ -18,11 +21,15 @@ import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 import { ParentClickOutsideIdContext } from '@/ui/utilities/pointer-event/contexts/ParentClickOutsideIdContext';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { styled } from '@linaria/react';
 import { useReducedMotion } from 'framer-motion';
 import { useStore } from 'jotai';
-import { type AnimationEvent, useCallback, useState } from 'react';
+import {
+  type AnimationEvent,
+  type TransitionEvent,
+  useCallback,
+  useState,
+} from 'react';
 import { isSidePanelShrinkingFromFullWidthState } from '@/side-panel/states/isSidePanelShrinkingFromFullWidthState';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -98,9 +105,8 @@ export const SidePanelForDesktop = () => {
   const isShrinkingFromFullWidth =
     isSidePanelShrinkingFromFullWidth && shouldReduceMotion !== true;
 
-  const setIsResizablePanelDragging = useSetAtomState(
-    isResizablePanelDraggingState,
-  );
+  const { startWidthChange, stopWidthChange, widthTransitionHandlers } =
+    useResizablePanelWidthChange(SIDE_PANEL_WIDTH_CHANGE_SOURCE);
 
   const shouldShowContent = isSidePanelOpened || shouldRenderContent;
 
@@ -108,7 +114,7 @@ export const SidePanelForDesktop = () => {
     setShouldRenderContent(true);
   }
 
-  const handleTransitionEnd = () => {
+  const closeSidePanelContentIfClosed = () => {
     if (isSidePanelOpened) {
       return;
     }
@@ -120,13 +126,18 @@ export const SidePanelForDesktop = () => {
     }
   };
 
+  const handleTransitionEnd = (event: TransitionEvent<HTMLDivElement>) => {
+    widthTransitionHandlers.onTransitionEnd(event);
+    closeSidePanelContentIfClosed();
+  };
+
   const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) {
       return;
     }
 
     setIsSidePanelShrinkingFromFullWidth(false);
-    handleTransitionEnd();
+    closeSidePanelContentIfClosed();
   };
 
   const handleModalContainerRef = useCallback(
@@ -141,9 +152,9 @@ export const SidePanelForDesktop = () => {
       setSidePanelWidth(width);
       setLiveWidth(null);
       setIsResizing(false);
-      setIsResizablePanelDragging(false);
+      stopWidthChange();
     },
-    [setSidePanelWidth, setIsResizablePanelDragging],
+    [setSidePanelWidth, stopWidthChange],
   );
 
   const handleWidthPreview = (width: number) => {
@@ -157,24 +168,31 @@ export const SidePanelForDesktop = () => {
   const handleResizeEnd = () => {
     setLiveWidth(null);
     setIsResizing(false);
-    setIsResizablePanelDragging(false);
+    stopWidthChange();
   };
 
   const handleResizeStart = useCallback(() => {
     setIsResizing(true);
-    setIsResizablePanelDragging(true);
-  }, [setIsResizablePanelDragging]);
+    startWidthChange();
+  }, [startWidthChange]);
 
   const handleCollapse = useCallback(() => {
     closeSidePanelMenu();
     setLiveWidth(null);
     setIsResizing(false);
-    setIsResizablePanelDragging(false);
-  }, [closeSidePanelMenu, setIsResizablePanelDragging]);
+    stopWidthChange();
+  }, [closeSidePanelMenu, stopWidthChange]);
 
   return (
     <>
       <SidePanelWidthEffect />
+      <ResizablePanelWidthChangeEffect
+        source={SIDE_PANEL_WIDTH_CHANGE_SOURCE}
+      />
+      <ResizablePanelWidthChangeEffect
+        source={SIDE_PANEL_SHRINK_WIDTH_CHANGE_SOURCE}
+        isChanging={isShrinkingFromFullWidth}
+      />
       {isSidePanelOpened && (
         <ResizeHandle
           edge="left"
@@ -195,7 +213,9 @@ export const SidePanelForDesktop = () => {
       <StyledSidePanelWrapper
         isOpen={isSidePanelOpened}
         isResizing={isResizing}
+        onTransitionRun={widthTransitionHandlers.onTransitionRun}
         onTransitionEnd={handleTransitionEnd}
+        onTransitionCancel={widthTransitionHandlers.onTransitionCancel}
         onAnimationEnd={handleAnimationEnd}
         data-shrink-from-full-width={isShrinkingFromFullWidth}
         data-side-panel=""
