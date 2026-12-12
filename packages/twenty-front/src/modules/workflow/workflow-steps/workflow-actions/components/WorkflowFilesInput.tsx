@@ -116,7 +116,9 @@ export const WorkflowFilesInput = ({
     });
   };
 
-  const handleAddVariable = ({ rawVariableName }: VariableSelection) => {
+  const handleAddVariable = ({
+    rawVariableName,
+  }: Pick<VariableSelection, 'rawVariableName'>) => {
     onChange([...files, rawVariableName]);
   };
 

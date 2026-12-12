@@ -132,7 +132,9 @@ export const FormMultiSelectFieldInput = ({
     onChange(value);
   };
 
-  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
+  const handleVariableTagInsert = ({
+    rawVariableName,
+  }: Pick<VariableSelection, 'rawVariableName'>) => {
     setDraftValue({
       type: 'variable',
       value: rawVariableName,

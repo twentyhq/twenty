@@ -332,7 +332,9 @@ export const FormArrayFieldInput = ({
     setIsInputDisplayed(true);
   };
 
-  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
+  const handleVariableTagInsert = ({
+    rawVariableName,
+  }: Pick<VariableSelection, 'rawVariableName'>) => {
     setDraftValue({
       type: 'variable',
       value: rawVariableName,

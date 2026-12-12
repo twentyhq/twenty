@@ -157,7 +157,9 @@ export const FormMultiRecordPicker = ({
     onChange(updatedValue);
   };
 
-  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
+  const handleVariableTagInsert = ({
+    rawVariableName,
+  }: Pick<VariableSelection, 'rawVariableName'>) => {
     setDraftValue({ type: 'variable', value: rawVariableName });
     onChange(rawVariableName);
   };

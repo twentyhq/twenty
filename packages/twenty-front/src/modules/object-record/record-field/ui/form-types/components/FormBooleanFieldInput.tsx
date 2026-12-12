@@ -97,7 +97,9 @@ export const FormBooleanFieldInput = ({
     onChange(optionAsBoolean);
   };
 
-  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
+  const handleVariableTagInsert = ({
+    rawVariableName,
+  }: Pick<VariableSelection, 'rawVariableName'>) => {
     setDraftValue({
       type: 'variable',
       value: rawVariableName,

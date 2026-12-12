@@ -109,7 +109,9 @@ export const FormNumberFieldInput = ({
     onChange(null);
   };
 
-  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
+  const handleVariableTagInsert = ({
+    rawVariableName,
+  }: Pick<VariableSelection, 'rawVariableName'>) => {
     onChange(rawVariableName);
   };
 

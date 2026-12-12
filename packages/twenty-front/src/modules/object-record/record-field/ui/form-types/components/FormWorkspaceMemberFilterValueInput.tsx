@@ -140,7 +140,7 @@ export const FormWorkspaceMemberFilterValueInput = ({
   );
 
   const handleVariableTagInsert = useCallback(
-    ({ rawVariableName }: VariableSelection) => {
+    ({ rawVariableName }: Pick<VariableSelection, 'rawVariableName'>) => {
       onChange(rawVariableName);
     },
     [onChange],

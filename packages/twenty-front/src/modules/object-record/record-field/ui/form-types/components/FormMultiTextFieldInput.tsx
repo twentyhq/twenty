@@ -44,7 +44,9 @@ export const FormMultiTextFieldInput = ({
     },
   });
 
-  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
+  const handleVariableTagInsert = ({
+    rawVariableName,
+  }: Pick<VariableSelection, 'rawVariableName'>) => {
     if (!isDefined(editor)) {
       throw new Error(
         doNotTranslate(
