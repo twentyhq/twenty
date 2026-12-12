@@ -56,3 +56,6 @@ export type { SegmentedControlOption } from './SegmentedControl/types/SegmentedC
 export type { SegmentedControlProps } from './SegmentedControl/types/SegmentedControlProps';
 export type { SegmentedControlSize } from './SegmentedControl/types/SegmentedControlSize';
 export type { SegmentedControlVariant } from './SegmentedControl/types/SegmentedControlVariant';
+export { SelectInput } from './SelectInput/SelectInput';
+export type { SelectInputOption } from './SelectInput/types/SelectInputOption';
+export type { SelectInputProps } from './SelectInput/types/SelectInputProps';
