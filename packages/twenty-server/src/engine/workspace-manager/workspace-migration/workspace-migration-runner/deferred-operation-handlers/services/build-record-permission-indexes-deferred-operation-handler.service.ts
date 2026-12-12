@@ -36,7 +36,7 @@ export class BuildRecordPermissionIndexesDeferredOperationHandlerService impleme
     });
 
     if (!isDefined(flatObjectMetadata)) {
-      return 'payloadEntityNotFound';
+      return 'retryWithFreshMetadata';
     }
 
     const { schemaName, tableName } = getWorkspaceSchemaContextForMigration({

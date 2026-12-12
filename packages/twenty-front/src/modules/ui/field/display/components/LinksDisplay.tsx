@@ -10,7 +10,7 @@ import {
   getUrlHostnameOrThrow,
   isDefined,
 } from 'twenty-shared/utils';
-import { RoundedLink } from '@/ui/navigation/link/components/RoundedLink/RoundedLink';
+import { ChipLink } from 'twenty-ui/components/data-display';
 import { checkUrlType } from '@/ui/field/display/utils/checkUrlType';
 import { isSocialLinkType } from '@/ui/field/display/utils/isSocialLinkType';
 
@@ -58,12 +58,13 @@ export const LinksDisplay = ({ value, onLinkClick }: LinksDisplayProps) => {
             onClick={(event) => onLinkClick?.(url, event)}
           />
         ) : (
-          <RoundedLink
+          <ChipLink
             key={index}
             href={url}
-            label={displayLabel}
             onClick={(event) => onLinkClick?.(url, event)}
-          />
+          >
+            {displayLabel}
+          </ChipLink>
         ),
       )}
     </OverflowingList>

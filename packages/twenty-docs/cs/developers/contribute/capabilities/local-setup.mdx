@@ -3,7 +3,7 @@ title: Místní nastavení
 description: Průvodce pro přispěvatele (nebo zvídavé vývojáře), kteří chtějí spustit Twenty lokálně.
 ---
 
-## Předpoklady
+## Předpoklady {#prerequisites}
 
 <Tabs>
 <Tab title="Linux a macOS">
@@ -70,7 +70,7 @@ corepack enable
 
 ---
 
-## Krok 1: Git Clone
+## Krok 1: Git Clone {#step-1-git-clone}
 
 V terminálu spusťte následující příkaz.
 
@@ -90,7 +90,7 @@ git clone https://github.com/twentyhq/twenty.git
 </Tab>
 </Tabs>
 
-## Krok 2: Umístěte se na kořen
+## Krok 2: Umístěte se na kořen {#step-2-position-yourself-at-the-root}
 
 ```bash
 cd twenty
@@ -98,7 +98,7 @@ cd twenty
 
 Všechny příkazy v následujících krocích byste měli provádět z kořene projektu.
 
-## Krok 3: Nastavení PostgreSQL databáze
+## Krok 3: Nastavení PostgreSQL databáze {#step-3-set-up-a-postgresql-database}
 
 <Tabs>
   <Tab title="Linux">
@@ -192,7 +192,7 @@ Nyní můžete přistupovat k databázi na adrese `localhost:5432`.
 
 Pokud jste použili výše uvedenou možnost Dockeru, výchozí přihlašovací údaje jsou uživatelské jméno `postgres` a heslo `postgres`. U nativních instalací PostgreSQL použijte přihlašovací údaje a role nakonfigurované na vašem počítači.
 
-## Krok 4: Nastavení Redis databáze (cache)
+## Krok 4: Nastavení Redis databáze (cache) {#step-4-set-up-a-redis-database-cache}
 
 Twenty vyžaduje ke svému provozu Redis cache pro zajištění nejlepšího výkonu.
 
@@ -234,7 +234,7 @@ Twenty vyžaduje ke svému provozu Redis cache pro zajištění nejlepšího vý
 
 Pokud potřebujete GUI klienta, doporučujeme [Redis Insight](https://redis.io/insight/) (k dispozici je bezplatná verze).
 
-## Krok 5: Nastavení proměnných prostředí
+## Krok 5: Nastavení proměnných prostředí {#step-5-set-up-environment-variables}
 
 Použijte proměnné prostředí nebo `.env` soubory, abyste nakonfigurovali váš projekt. Více informací [zde](/cs/developers/self-host/capabilities/setup).
 
@@ -249,7 +249,7 @@ cp ./packages/twenty-server/.env.example ./packages/twenty-server/.env
 **Režim více pracovních prostorů:** Ve výchozím nastavení běží Twenty v režimu jednoho pracovního prostoru, ve kterém lze vytvořit pouze jeden pracovní prostor. Chcete-li povolit podporu více pracovních prostorů (užitečné pro testování funkcí založených na subdoménách), nastavte v serverovém souboru `.env` hodnotu `IS_MULTIWORKSPACE_ENABLED=true`. Podrobnosti viz [Režim více pracovních prostorů](/cs/developers/self-host/capabilities/setup#multi-workspace-mode).
 </Info>
 
-## Krok 6: Instalace závislostí
+## Krok 6: Instalace závislostí {#step-6-installing-dependencies}
 
 Pro sestavení Twenty serveru a zavedení některých dat do vaší databáze spusťte následující příkaz:
 
@@ -259,7 +259,7 @@ yarn
 
 Všimněte si, že `npm` nebo `pnpm` nebudou fungovat.
 
-## Krok 7: Spuštění projektu
+## Krok 7: Spuštění projektu {#step-7-running-the-project}
 
 <Tabs>
   <Tab title="Linux">
@@ -298,7 +298,7 @@ Alternativně můžete spustit všechny služby najednou:
 npx nx start
 ```
 
-## Krok 8: Použijte Twenty
+## Krok 8: Použijte Twenty {#step-8-use-twenty}
 
 **Frontend**
 
@@ -311,6 +311,6 @@ Můžete se přihlásit pomocí výchozího demo účtu: `tim@apple.dev` (heslo:
 * K GraphQL API se dostanete na [http://localhost:3000/graphql](http://localhost:3000/graphql)
 * K REST API je přístup na [http://localhost:3000/rest](http://localhost:3000/rest)
 
-## Řešení potíží
+## Řešení potíží {#troubleshooting}
 
 Pokud narazíte na jakýkoli problém, zkontrolujte sekci [Řešení potíží](/cs/developers/self-host/capabilities/troubleshooting) pro možná řešení.

@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SwitchReference from '/snippets/ui/generated/input/switch.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استخدم `Switch` لتفضيل التشغيل أو الإيقاف. امنح عنصر التحكم تسمية مرئية أو اسمًا يمكن الوصول إليه.
 
 <StoryEmbed storyId="ui-input-switch-switch--display" title="مثال على المفتاح" height={90} />
 
-## استخدام
+## استخدام {#usage}
 
-### حالة غير متحكَّم بها
+### حالة غير متحكَّم بها {#uncontrolled-state}
 
 استخدم `defaultChecked` لتعيين حالة التحديد الأولية. يمتلك المفتاح التبديل التغييرات اللاحقة.
 
@@ -40,13 +40,13 @@ export const NotificationsPreference = () => {
 };
 ```
 
-## الخيارات المرئية
+## الخيارات المرئية {#visual-choices}
 
 قارن بين الحجمين في حالات التشغيل والإيقاف والتعطيل والقراءة فقط والتركيز. استخدم الأمثلة المفعّلة لتجربة التبديل.
 
 <StoryEmbed storyId="ui-input-switch-switch--catalog" title="الخيارات المرئية لمفتاح التبديل" height={440} />
 
-## حالة متحكَّم بها
+## حالة متحكَّم بها {#controlled-state}
 
 مرّر `checked` وحدّثه باستخدام `onCheckedChange` لامتلاك التفضيل نفسه في حالة React.
 
@@ -80,13 +80,13 @@ export const NotificationsPreference = () => {
 
 لصف بعرض كامل ومتسق يتضمن أيقونة ووصفًا ومفتاح تبديل، استخدم [SettingsRow](/ar/ui/components/settings/settings-row).
 
-## لوحة المفاتيح والنماذج
+## لوحة المفاتيح والنماذج {#keyboard-and-forms}
 
 ينقل مفتاح Tab التركيز إلى المفتاح، ويبدّله مفتاح Space. يؤدي النقر على التسمية المرتبطة به أيضًا إلى تبديله. استخدم `disabled` لمنع التفاعل أو `readOnly` للإبقاء على عنصر تحكم قابل للتركيز لا يمكن تغيير قيمته.
 
 يرسل المفتاح المُسمّى قيمته عند تحديده. استخدم `value` لتخصيص تلك القيمة، واستخدم `uncheckedValue` إذا كان يجب أن يرسل النموذج أيضًا قيمة عندما يكون في وضع الإيقاف.
 
-## الأجزاء والمحتوى المخصص
+## الأجزاء والمحتوى المخصص {#parts-and-custom-content}
 
 يجمع `Switch` الجذر المصمم ومقبضه الافتراضي. استخدم `Switch.Root` مع `Switch.Thumb` لتملك محتوى المقبض. يدير Root الحالة ومظهر المسار؛ ويعرض Thumb المحتوى الذي توفره.
 
@@ -110,7 +110,7 @@ export const CustomPreference = () => (
 
 لإعادة تعيين نموذج متحكم به، عالج `onReset` الخاص بالنموذج وأعد `checked` إلى قيمتك الأولية. لا يستعيد Base UI 1.8 حالة المكونات غير المتحكم بها عند إعادة تعيين النموذج الأصلية. تحافظ `required` و`form` و`value` و`uncheckedValue` على سلوك حقل الإدخال الأصلي المصدر.
 
-## الإزاحة
+## الإزاحة {#props}
 
 يتضمن المرجع خصائص خاصة بالمكوّن وخصائص Base UI الموروثة. تُقبل أيضًا السمات الأصلية مثل `aria-label` و`data-*`.
 

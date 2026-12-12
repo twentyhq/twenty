@@ -121,6 +121,7 @@ describe('matchTeamsDirectoryByEmail', () => {
           teamsUserAadObjectId: 'aad-ada',
           workspaceMemberId: 'member-ada',
           displayName: 'Ada',
+          email: 'Ada@twenty.com',
         },
       ],
     });

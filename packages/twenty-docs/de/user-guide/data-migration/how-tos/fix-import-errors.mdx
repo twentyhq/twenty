@@ -3,11 +3,11 @@ title: Importfehler beheben
 description: Umfassende Anleitung zur Fehlerbehebung bei CSV-Importfehlern.
 ---
 
-## Übersicht
+## Übersicht {#overview}
 
 Import funktioniert nicht? Diese Anleitung hilft Ihnen, häufige Importfehler Schritt für Schritt zu erkennen und zu beheben.
 
-## Wie die Importvalidierung funktioniert
+## Wie die Importvalidierung funktioniert {#how-import-validation-works}
 
 Nachdem Sie Ihre Datei hochgeladen und die Spalten zugeordnet haben, validiert Twenty Ihre Daten:
 
@@ -18,9 +18,9 @@ Nachdem Sie Ihre Datei hochgeladen und die Spalten zugeordnet haben, validiert T
 
 <Note>**Beheben Sie Fehler in der UI.** Sie müssen nicht zu Ihrer Tabellenkalkulation zurückkehren. Bearbeiten Sie Zellen direkt während des Imports, um Zeit zu sparen.</Note>
 
-## Schritt-für-Schritt-Fehlerbehebung
+## Schritt-für-Schritt-Fehlerbehebung {#step-by-step-troubleshooting}
 
-### Schritt 1: Fehlertyp bestimmen
+### Schritt 1: Fehlertyp bestimmen {#step-1-identify-the-error-type}
 
 Klicken Sie auf eine hervorgehobene Zeile, um die spezifische Fehlermeldung anzuzeigen. Häufige Fehlertypen:
 
@@ -32,26 +32,26 @@ Klicken Sie auf eine hervorgehobene Zeile, um die spezifische Fehlermeldung anzu
 | `Can't connect to {object}. No unique record found...` (Import schlägt fehl)   | Referenzierter Datensatz existiert nicht                               |
 | `Too many records. Up to 10000 allowed` (Upload blockiert)                     | Die Datei enthält mehr als 10.000 Datensätze                           |
 
-### Schritt 2: Fehler beheben
+### Schritt 2: Fehler beheben {#step-2-fix-the-error}
 
 Befolgen Sie die unten stehenden spezifischen Anweisungen für jeden Fehlertyp.
 
 ---
 
-## Fehler: Doppelter Wert
+## Fehler: Doppelter Wert {#error-duplicate-value}
 
 ### Was Sie sehen werden
 
 Zeilen mit doppelten Werten werden in der Import-UI **gelb hervorgehoben**, bevor der Import startet.
 
-### Was es bedeutet
+### Was es bedeutet {#what-it-means}
 
 Ein eindeutiges Feld (E-Mail, Domain) entweder:
 
 * Existiert bereits in Twenty
 * Kommt in Ihrer Datei doppelt vor
 
-### So beheben Sie den Fehler
+### So beheben Sie den Fehler {#how-to-fix}
 
 **Option 1: Doppelt vorhandenen Wert bearbeiten**
 
@@ -79,7 +79,7 @@ Ein eindeutiges Feld (E-Mail, Domain) entweder:
 Solange ein eindeutiger Bezeichner übereinstimmt, aktualisiert Twenty den Datensatz.
 </Note>
 
-### So vermeiden Sie diesen Fehler
+### So vermeiden Sie diesen Fehler {#how-to-prevent-this-error}
 
 Vor dem Import:
 
@@ -97,7 +97,7 @@ Weitere Details: [Eindeutigkeitsbeschränkungen](/de/user-guide/data-migration/c
 
 ---
 
-## Fehler: Ungültiges Format
+## Fehler: Ungültiges Format {#error-invalid-format}
 
 ### Was Sie sehen werden
 
@@ -107,13 +107,13 @@ Der Zellwert ist gelb hervorgehoben. Fahren Sie mit der Maus darüber, um die Fe
 {field name} is not a valid {field type}
 ```
 
-### Was es bedeutet
+### Was es bedeutet {#what-it-means-2}
 
 Die Daten entsprechen nicht dem erwarteten Format für diesen Feldtyp.
 
-### So beheben Sie den Fehler — nach Feldtyp
+### So beheben Sie den Fehler — nach Feldtyp {#how-to-fix-—-by-field-type}
 
-#### E-Mail
+#### E-Mail {#email}
 
 **Problem:** Ungültiges E-Mail-Format
 **Lösung:** Verwenden Sie das Format `name@domain.com`
@@ -124,7 +124,7 @@ Die Daten entsprechen nicht dem erwarteten Format für diesen Feldtyp.
 ✓ john.smith@acme.com
 ```
 
-#### Domäne
+#### Domäne {#domain}
 
 **Problem:** Uneinheitliches Format kann Duplikate verursachen
 **Lösung:** Verwenden Sie das Format `https://domain.com` (empfohlen)
@@ -137,7 +137,7 @@ Die Daten entsprechen nicht dem erwarteten Format für diesen Feldtyp.
 
 <Note>Alle Formate sind gültig, aber `https://domain.com` wird empfohlen, da es dem von der E-Mail-/Kalendersynchronisierung verwendeten Format entspricht. Die Verwendung anderer Formate kann doppelte Unternehmen erzeugen.</Note>
 
-#### Datum
+#### Datum {#date}
 
 **Problem:** Nicht erkanntes Datumsformat
 **Lösung:** Verwenden Sie in der gesamten Datei durchgängig das Format `YYYY-MM-DD`
@@ -148,7 +148,7 @@ Die Daten entsprechen nicht dem erwarteten Format für diesen Feldtyp.
 ❌ 15/03/2024        (DD/MM/YYYY)
 ```
 
-#### Telefon
+#### Telefon {#phone}
 
 **Problem:** Erforderliche Spalten fehlen
 **Lösung:** Alle Telefonspalten einschließen
@@ -159,7 +159,7 @@ Die Daten entsprechen nicht dem erwarteten Format für diesen Feldtyp.
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-#### Boolesch
+#### Boolesch {#boolean}
 
 **Problem:** Falscher boolescher Wert
 **Lösung:** Verwenden Sie `TRUE` oder `FALSE` in Großbuchstaben
@@ -172,7 +172,7 @@ Die Daten entsprechen nicht dem erwarteten Format für diesen Feldtyp.
 ✓ FALSE
 ```
 
-#### Auswahl / Mehrfachauswahl
+#### Auswahl / Mehrfachauswahl {#select-/-multi-select}
 
 **Problem:** Wert stimmt nicht mit vorhandenen Optionen überein
 **Lösung:** Verwenden Sie **API-Namen**, nicht Anzeigenamen
@@ -189,7 +189,7 @@ So finden Sie API-Namen:
 ✓ HIGH_PRIORITY
 ```
 
-#### Währung
+#### Währung {#currency}
 
 **Problem:** Betrag oder Währungscode fehlt
 **Lösung:** Beide Spalten ausfüllen
@@ -199,7 +199,7 @@ So finden Sie API-Namen:
 | **Amount / Amount**   | `1234.56` |
 | **Amount / Currency** | `USD`     |
 
-#### Nummer
+#### Nummer {#number}
 
 **Problem:** Nichtnumerische Zeichen
 **Lösung:** Nur Zahlen, Punkt für Dezimalstellen
@@ -214,17 +214,17 @@ Vollständige Formatreferenz: [Referenz zur Feldzuordnung](/de/user-guide/data-m
 
 ---
 
-## Fehler: Erforderliches Feld fehlt
+## Fehler: Erforderliches Feld fehlt {#error-required-field-missing}
 
 ### Was Sie sehen werden
 
 Die Zeile ist gelb hervorgehoben, und die Zelle des erforderlichen Felds ist markiert.
 
-### Was es bedeutet
+### Was es bedeutet {#what-it-means-3}
 
 Ein erforderliches Feld ist in dieser Zeile leer.
 
-### So beheben Sie den Fehler
+### So beheben Sie den Fehler {#how-to-fix-2}
 
 **Option 1: Einen Wert eingeben**
 
@@ -236,7 +236,7 @@ Ein erforderliches Feld ist in dieser Zeile leer.
 
 1. Wenn Ihnen die Daten fehlen, klicken Sie auf X, um die Zeile zu überspringen
 
-### So vermeiden Sie diesen Fehler
+### So vermeiden Sie diesen Fehler {#how-to-prevent-this-error-2}
 
 Identifizieren Sie vor dem Import die erforderlichen Felder:
 
@@ -246,7 +246,7 @@ Identifizieren Sie vor dem Import die erforderlichen Felder:
 
 ---
 
-## Fehler: Relation nicht gefunden
+## Fehler: Relation nicht gefunden {#error-relation-not-found}
 
 ### Was Sie sehen werden
 
@@ -260,11 +260,11 @@ Das bedeutet, dass es in Twenty kein Unternehmen mit diesem spezifischen Bezeich
 
 <Note>Im Gegensatz zu anderen Fehlern wird dieser im Schritt der Datenüberprüfung nicht erkannt. Der Import startet und schlägt dann fehl, wenn die fehlende Relation auftritt.</Note>
 
-### Was es bedeutet
+### Was es bedeutet {#what-it-means-4}
 
 Sie versuchen, auf einen Datensatz zu verweisen, der in Twenty nicht existiert.
 
-### So beheben Sie den Fehler
+### So beheben Sie den Fehler {#how-to-fix-3}
 
 **Option 1: Importieren Sie zuerst die übergeordneten Datensätze**
 
@@ -283,7 +283,7 @@ Sie versuchen, auf einen Datensatz zu verweisen, der in Twenty nicht existiert.
 1. Leeren Sie die Zelle, um ohne die Relation zu importieren
 2. Fügen Sie die Relation später manuell hinzu
 
-### So vermeiden Sie diesen Fehler
+### So vermeiden Sie diesen Fehler {#how-to-prevent-this-error-3}
 
 1. **In der richtigen Reihenfolge importieren:**
    * Zuerst Unternehmen
@@ -305,7 +305,7 @@ Weitere Details: [Beziehungen importieren](/de/user-guide/data-migration/capabil
 
 ---
 
-## Fehler: Datei zu groß
+## Fehler: Datei zu groß {#error-file-too-large}
 
 ### Was Sie sehen werden
 
@@ -317,11 +317,11 @@ Too many records. Up to 10000 allowed
 
 Sie können erst mit dem Schritt der Datenüberprüfung fortfahren, wenn Sie die Dateigröße reduziert haben.
 
-### Was es bedeutet
+### Was es bedeutet {#what-it-means-5}
 
 Ihre Datei enthält mehr als 10.000 Datensätze.
 
-### So beheben Sie den Fehler
+### So beheben Sie den Fehler {#how-to-fix-4}
 
 **Option 1: In mehrere Dateien aufteilen**
 
@@ -335,13 +335,13 @@ Siehe: [So importieren Sie Daten über die API](/de/user-guide/data-migration/ho
 
 ---
 
-## Fehler: Feld nicht erkannt
+## Fehler: Feld nicht erkannt {#error-field-not-recognized}
 
-### Was es bedeutet
+### Was es bedeutet {#what-it-means-6}
 
 Eine Spalte in Ihrer Datei kann nicht zugeordnet werden, weil das Feld in Twenty nicht existiert.
 
-### So beheben Sie den Fehler
+### So beheben Sie den Fehler {#how-to-fix-5}
 
 1. Gehen Sie zu **Einstellungen → Datenmodell**
 2. Wählen Sie das Objekt aus, das Sie importieren
@@ -353,19 +353,19 @@ Eine Spalte in Ihrer Datei kann nicht zugeordnet werden, weil das Feld in Twenty
 
 ---
 
-## Fehler: Benutzerrelation leer
+## Fehler: Benutzerrelation leer {#error-user-relation-empty}
 
-### Was es bedeutet
+### Was es bedeutet {#what-it-means-7}
 
 Sie versuchen, einen Datensatz einem Benutzer zuzuweisen (Owner, Assignee), aber die Relation wird nicht zugeordnet.
 
-### Häufige Ursachen
+### Häufige Ursachen {#common-causes}
 
 1. **Benutzer hat seine Einladung nicht angenommen** — der Benutzer existiert noch nicht in Twenty
 2. **Benutzer-ID aus altem System verwendet** — Twenty kann IDs aus einem anderen System nicht zuordnen
 3. **Falsches E-Mail-Format** — die E-Mail entspricht nicht dem Twenty-Konto des Benutzers
 
-### So beheben Sie den Fehler
+### So beheben Sie den Fehler {#how-to-fix-6}
 
 1. Stellen Sie sicher, dass alle Benutzer **ihre Einladung** zu Ihrem Twenty-Arbeitsbereich **angenommen haben**
 2. Verwenden Sie die **E-Mail-Adresse** des Benutzers (nicht seinen Namen oder die alte System-ID)
@@ -379,44 +379,44 @@ Wenn ein Benutzer seine Einladung nicht angenommen hat, haben Datensätze, die a
 
 ---
 
-## Checkliste vor dem Import
+## Checkliste vor dem Import {#pre-import-checklist}
 
 Vermeiden Sie Fehler, indem Sie vor dem Import Folgendes prüfen:
 
-### Dateianforderungen
+### Dateianforderungen {#file-requirements}
 
 <Check>Datei ist im CSV-, XLSX- oder XLS-Format</Check>
 <Check>Datei enthält weniger als 10.000 Datensätze</Check>
 <Check>Datei verwendet UTF-8-Kodierung</Check>
 
-### Datenqualität
+### Datenqualität {#data-quality}
 
 <Check>Keine doppelten E-Mails (für Personen)</Check>
 <Check>Keine doppelten Domains (für Unternehmen)</Check>
 <Check>Alle Datumsangaben verwenden ein einheitliches Format</Check>
 <Check>Alle Domains verwenden das Format `https://domain.com`</Check>
 
-### Feldformate
+### Feldformate {#field-formats}
 
 <Check>Boolesche Felder verwenden `TRUE` oder `FALSE` (Großbuchstaben)</Check>
 <Check>Auswahlfelder verwenden API-Namen, nicht Anzeigenamen</Check>
 <Check>Telefonfelder enthalten alle erforderlichen Spalten</Check>
 <Check>Währungsfelder enthalten sowohl Betrag als auch Währungscode</Check>
 
-### Beziehungen
+### Beziehungen {#relations}
 
 <Check>Übergeordnete Datensätze vor untergeordneten Datensätzen importiert</Check>
 <Check>Relationsspalten verweisen auf vorhandene Datensätze</Check>
 <Check>Domain-Format entspricht exakt dem Format von Twenty</Check>
 
-### Datenmodell
+### Datenmodell {#data-model}
 
 <Check>Alle benutzerdefinierten Felder existieren in Einstellungen → Datenmodell</Check>
 <Check>Auswahloptionen existieren vor dem Import</Check>
 
 ---
 
-## Gibt es weiterhin Probleme?
+## Gibt es weiterhin Probleme? {#still-having-issues}
 
 Wenn Sie die obigen Lösungen ausprobiert haben:
 

@@ -23,14 +23,9 @@ jest.mock(
   }),
 );
 
-jest.mock(
-  '@/ai-chat/messages/components/AiChatInitialLoadingIndicator',
-  () => ({
-    AiChatInitialLoadingIndicator: () => (
-      <div data-testid="initial-loading-indicator" />
-    ),
-  }),
-);
+jest.mock('@/ai-chat/messages/components/AiChatThinkingPlaceholder', () => ({
+  AiChatThinkingPlaceholder: () => <div data-testid="thinking-placeholder" />,
+}));
 
 jest.mock('@/ui/utilities/scroll/components/ScrollWrapper', () => ({
   ScrollWrapper: ({
@@ -100,7 +95,7 @@ describe('AiChatTabMessageList preamble branch', () => {
     const { getByTestId, queryByTestId } = renderPreambleBranch();
 
     expect(getByTestId('preamble')).toBeInTheDocument();
-    expect(getByTestId('initial-loading-indicator')).toBeInTheDocument();
+    expect(getByTestId('thinking-placeholder')).toBeInTheDocument();
     expect(queryByTestId('scroll-wrapper')).not.toBeInTheDocument();
   });
 });

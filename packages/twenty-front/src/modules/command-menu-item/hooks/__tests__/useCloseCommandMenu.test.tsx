@@ -75,6 +75,7 @@ const getWrapper =
           canAccessFullAdminPanel: false,
           objectMetadataItem: {},
           objectMetadataLabel: '',
+          nativePageKey: null,
           coreObjectName: null,
           currentView: null,
         },

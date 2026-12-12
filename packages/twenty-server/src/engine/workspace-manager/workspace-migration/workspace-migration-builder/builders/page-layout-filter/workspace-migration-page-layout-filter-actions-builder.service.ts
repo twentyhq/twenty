@@ -46,7 +46,7 @@ export class WorkspaceMigrationPageLayoutFilterActionsBuilderService extends Wor
       action: {
         type: 'create',
         metadataName: 'pageLayoutFilter',
-        flatEntity: flatPageLayoutFilterToValidate,
+        flatEntities: [flatPageLayoutFilterToValidate],
       },
     };
   }

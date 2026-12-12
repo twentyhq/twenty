@@ -12,6 +12,9 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { SettingsSecurityAddWebsiteForm } from '@/settings/security/components/SettingsSecurityAddWebsiteForm';
 import { SettingsSecurityIframeOriginsTable } from '@/settings/security/components/SettingsSecurityIframeOriginsTable';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
+import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
+import { SETTINGS_GENERAL_TABS } from '@/settings/workspace/constants/SettingsGeneralTabs';
 import {
   GetWorkspaceAllowedEmbeddingOriginsDocument,
   UpdateWorkspaceAllowedEmbeddingOriginsDocument,
@@ -22,6 +25,11 @@ const StyledContent = styled.div`
   flex-direction: column;
   gap: ${themeCssVariables.spacing[4]};
 `;
+
+const EMBEDDING_SECTION =
+  SETTINGS_GENERAL_PAGE.tabs[SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY].sections[
+    SETTINGS_GENERAL_SECTION_IDS.EMBEDDING
+  ];
 
 export const SettingsSecurityIframeOrigins = () => {
   const { t } = useLingui();
@@ -82,7 +90,7 @@ export const SettingsSecurityIframeOrigins = () => {
   return (
     <Section.Root>
       <Section.Header
-        title={t`Embedding this workspace`}
+        title={t(EMBEDDING_SECTION.label)}
         description={t`Websites allowed to embed this workspace. Only add ones you fully trust.`}
       />
       <StyledContent>

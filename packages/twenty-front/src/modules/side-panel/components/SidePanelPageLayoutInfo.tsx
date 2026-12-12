@@ -1,3 +1,5 @@
+import { useUpdateDraftDashboardFilter } from '@/page-layout/dashboard-filters/hooks/useUpdateDraftDashboardFilter';
+import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
 import { useUpdatePageLayoutTab } from '@/page-layout/hooks/useUpdatePageLayoutTab';
 import { useUpdatePageLayoutWidget } from '@/page-layout/hooks/useUpdatePageLayoutWidget';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
@@ -70,9 +72,16 @@ export const SidePanelPageLayoutInfo = ({
     pageLayoutId,
   );
 
+  const dashboardFilterEditingId = useAtomComponentStateValue(
+    dashboardFilterEditingIdComponentState,
+    pageLayoutId,
+  );
+
   const { updateSidePanelPageInfo } = useUpdateSidePanelPageInfo();
   const { updatePageLayoutWidget } = useUpdatePageLayoutWidget(pageLayoutId);
   const { updatePageLayoutTab } = useUpdatePageLayoutTab(pageLayoutId);
+  const { updateDraftDashboardFilter } =
+    useUpdateDraftDashboardFilter(pageLayoutId);
 
   const [editedTitle, setEditedTitle] = useState<string | null>(null);
 
@@ -81,6 +90,7 @@ export const SidePanelPageLayoutInfo = ({
     draftPageLayout: pageLayoutDraft,
     pageLayoutEditingWidgetId,
     openTabId: pageLayoutTabSettingsOpenTabId,
+    dashboardFilterEditingId,
     editedTitle,
   });
 
@@ -123,6 +133,14 @@ export const SidePanelPageLayoutInfo = ({
       isDefined(tab)
     ) {
       updatePageLayoutTab(tab.id, { title: finalTitle });
+    } else if (
+      sidePanelPage === SidePanelPages.DashboardFilterSettings &&
+      isDefined(dashboardFilterEditingId)
+    ) {
+      updateDraftDashboardFilter({
+        filterId: dashboardFilterEditingId,
+        edit: { label: finalTitle },
+      });
     } else if (isDefined(widgetInEditMode)) {
       updatePageLayoutWidget(widgetInEditMode.id, {
         title: finalTitle,

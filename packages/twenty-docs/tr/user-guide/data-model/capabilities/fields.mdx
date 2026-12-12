@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Alanlar Hakkında
+## Alanlar Hakkında {#about-fields}
 
 Alanlar bir elektronik tablo içindeki sütunlar gibidir. Metin, sayı veya tarih gibi farklı türde verileri depolarlar. Alanlar standart (gömülü) veya özel (kendi oluşturduğunuz) olabilir.
 
-### Standart Alanlar
+### Standart Alanlar {#standard-fields}
 
 Standart alanlar, yaygın iş ihtiyaçlarını karşılamak için Twenty ile yerleşik olarak gelir.
 
@@ -23,7 +23,7 @@ Ayrıca standart `SELECT` türü alanların seçeneklerini özelleştirebilirsin
 
 <img src="/images/user-guide/fields/standard-fields.png" style={{width:'100%'}} />
 
-### Özel Alanlar
+### Özel Alanlar {#custom-fields}
 
 Özel alanlar herhangi bir nesneye eklenebilir. Metin, sayı, tarih, açılan seçimler ve daha fazlasını depolayabilirsiniz. Özel alanları, işinize özgü bilgileri izlemek için kullanın.
 
@@ -31,7 +31,7 @@ Ayrıca standart `SELECT` türü alanların seçeneklerini özelleştirebilirsin
 
 <img src="/images/user-guide/fields/custom-fields.png" style={{width:'100%'}} />
 
-## Alan Türleri
+## Alan Türleri {#field-types}
 
 Twenty çeşitli alan türlerini destekler:
 
@@ -56,7 +56,7 @@ Twenty çeşitli alan türlerini destekler:
 | Seç           | Önceden tanımlı bir listeden tek seçim                              | Aşama, Durum           |
 | Metin         | Tek satırlık metin                                                  | Ad, Başlık             |
 
-## Özel Alan Oluştur
+## Özel Alan Oluştur {#create-a-custom-field}
 
 Herhangi bir nesneye özel bir alan eklemek için şu adımları izleyin:
 
@@ -73,7 +73,7 @@ Yeni oluşturulan alanınız artık uygulamanın alanları içinde kullanılabil
 
 <img src="/images/user-guide/fields/quick-new-field.png" style={{width:'100%'}} />
 
-## Bir alanı devre dışı bırakın
+## Bir alanı devre dışı bırakın {#deactivate-a-field}
 
 Verilerinizi kaybetmeden alanı uygulamadan gizlemek için devre dışı bırakabilirsiniz. Alanı silmek yerine gizleme olarak düşünün.
 
@@ -93,33 +93,33 @@ Bir alanı devre dışı bıraktığınızda ne olur?
 
 Standart ve Özel Alanları tekrar etkin hale getirebilir veya kalıcı olarak silebilirsiniz.
 
-## Alanları Benzersiz Yap
+## Alanları Benzersiz Yap {#make-fields-unique}
 
 Farklı kayıtların aynı değere sahip olamaması için bir alanı benzersiz yapın. Örneğin, e-posta adresleri her kişi için benzersizdir.
 
 Benzersizliği ayarlarken bir hata alırsanız, verilerinizde (silinen kayıtlar dahil) yinelenen değerleri kontrol edin.
 
-## Dizinler (Gelişmiş)
+## Dizinler (Gelişmiş) {#indexes-advanced}
 
 Veritabanı dizinleri otomatik olarak yönetilir — kendi dizinlerinizi eklemeniz nadiren gereklidir ve yanlış yapmak da kolaydır. Gelişmiş mod açıkken, bir dizine ihtiyacınız olduğunu bildiğiniz durumlar için her nesnenin `Ayarlar → Veri Modeli → <object>` altında bir **Dizinler** bölümü bulunur.
 
-## Alan Yapılandırma En İyi Uygulamaları
+## Alan Yapılandırma En İyi Uygulamaları {#field-configuration-best-practices}
 
-### Adlandırma Kuralları ve Kısıtlamaları
+### Adlandırma Kuralları ve Kısıtlamaları {#naming-conventions-and-limitations}
 
 * **Tekil ve çoğul adlar farklı olmalıdır**: GraphQL API'miz mutasyonlar için farklı adlara ihtiyaç duyar
 * **Korunan alan adları**: bazı adlar sistem kullanımı için ayrılmıştır (ör. `Type`, `Application`)
 
-### Para ve Telefon Alanları
+### Para ve Telefon Alanları {#currency-and-phone-fields}
 
 * **Varsayılan para birimi**: veri modeli aracılığıyla yapılandırılabilir
 * **Varsayılan ülke kodları**: telefon alanları için veri modeli aracılığıyla yapılandırılabilir
 
-### Seçim Alanları
+### Seçim Alanları {#select-fields}
 
 * **Her Seçim alanı için varsayılan bir seçenek** seçilebilir
 
-### Kayıt Metin Alanları
+### Kayıt Metin Alanları {#record-text-fields}
 
 * **Her nesnenin bir ana gösterim alanı vardır**: Bu alan sol sütunda görünür ve diğer nesnelerle bağlantı kurulduğunda kaydı temsil eder. Bu bir metin alanı olmalıdır. Örneğin, Kişiler bir kişi bir şirkete bağlantı kurulduğunda `İsim` ana alanını kullanır, şirketin görünümünde isimlerini görürsünüz.
 

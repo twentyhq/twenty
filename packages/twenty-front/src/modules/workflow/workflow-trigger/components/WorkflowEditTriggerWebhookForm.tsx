@@ -99,7 +99,7 @@ export const WorkflowEditTriggerWebhookForm = ({
           value={trigger.settings.httpMethod}
           options={WEBHOOK_TRIGGER_HTTP_METHOD_OPTIONS}
           onChange={(newTriggerType) => {
-            if (triggerOptions.readonly === true) {
+            if (triggerOptions.readonly) {
               return;
             }
 
@@ -129,7 +129,7 @@ export const WorkflowEditTriggerWebhookForm = ({
               2,
             )}
             onChange={(newExpectedBody) => {
-              if (triggerOptions.readonly === true) {
+              if (triggerOptions.readonly) {
                 return;
               }
 
@@ -183,7 +183,7 @@ export const WorkflowEditTriggerWebhookForm = ({
             }),
           )}
           onChange={(newAuthenticationType) => {
-            if (triggerOptions.readonly === true) {
+            if (triggerOptions.readonly) {
               return;
             }
 

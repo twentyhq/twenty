@@ -27,7 +27,7 @@ jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
 
 let mockCommandMenuContextApi = {
   ...EMPTY_COMMAND_MENU_CONTEXT_API,
-  coreObjectName: 'workflow' as const,
+  nativePageKey: 'workflows' as const,
 };
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => (
@@ -67,7 +67,7 @@ describe('useCoreObjectsCommands', () => {
   beforeEach(() => {
     mockCommandMenuContextApi = {
       ...EMPTY_COMMAND_MENU_CONTEXT_API,
-      coreObjectName: 'workflow',
+      nativePageKey: 'workflows',
     };
     mockHasPermission.mockReturnValue(true);
     jotaiStore.set(coreWorkflowsFilterSettingsState.atom, {});

@@ -6,6 +6,7 @@ import { destroyOnePageLayoutWidget } from 'test/integration/metadata/suites/pag
 import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
+import { createRelationBetweenObjects } from 'test/integration/metadata/suites/object-metadata/utils/create-relation-between-objects.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { findViewGroups } from 'test/integration/metadata/suites/view-group/utils/find-view-groups.util';
@@ -15,6 +16,7 @@ import { upsertViewWidget } from 'test/integration/metadata/suites/view/utils/up
 import {
   FieldMetadataType,
   PageLayoutTabLayoutMode,
+  RelationType,
   ViewCalendarLayout,
   ViewType,
   WidgetType,
@@ -389,6 +391,16 @@ describe('upsertViewWidget view settings', () => {
     let fieldWidgetViewId: string;
 
     beforeAll(async () => {
+      const childrenField = await createRelationBetweenObjects({
+        objectMetadataId,
+        targetObjectMetadataId: objectMetadataId,
+        type: FieldMetadataType.RELATION,
+        relationType: RelationType.ONE_TO_MANY,
+        name: 'children',
+        label: 'Children',
+        targetFieldLabel: 'Parent',
+      });
+
       const { data: fieldViewData } = await createOneView({
         expectToFail: false,
         input: {
@@ -417,7 +429,7 @@ describe('upsertViewWidget view settings', () => {
           },
           configuration: {
             configurationType: WidgetConfigurationType.FIELD,
-            fieldMetadataId: selectFieldMetadataId,
+            fieldMetadataId: childrenField.id,
             fieldDisplayMode: FieldDisplayMode.TABLE,
             viewId: fieldWidgetViewId,
           },
@@ -438,7 +450,7 @@ describe('upsertViewWidget view settings', () => {
       });
     });
 
-    it('should switch a field table widget embedded view to KANBAN_WIDGET', async () => {
+    it('switches the embedded view to Kanban and rejects clearing its grouping field', async () => {
       const { data } = await upsertViewWidget({
         expectToFail: false,
         input: {
@@ -454,6 +466,18 @@ describe('upsertViewWidget view settings', () => {
       expect(data.upsertViewWidget.type).toBe(ViewType.KANBAN_WIDGET);
       expect(data.upsertViewWidget.mainGroupByFieldMetadataId).toBe(
         selectFieldMetadataId,
+      );
+
+      const { errors } = await upsertViewWidget({
+        expectToFail: true,
+        input: {
+          widgetId: fieldWidgetId,
+          view: { mainGroupByFieldMetadataId: null },
+        },
+      });
+
+      expect(JSON.stringify(errors)).toContain(
+        'Kanban view must have a main group by field',
       );
     });
 

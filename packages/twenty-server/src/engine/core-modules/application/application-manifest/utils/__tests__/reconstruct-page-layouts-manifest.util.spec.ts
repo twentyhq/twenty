@@ -19,6 +19,8 @@ import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engin
 import { fromFrontComponentManifestToUniversalFlatFrontComponent } from 'src/engine/core-modules/application/application-manifest/converters/from-front-component-manifest-to-universal-flat-front-component.util';
 import { fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-widget-manifest-to-universal-flat-page-layout-widget.util';
 import { fromViewManifestToUniversalFlatView } from 'src/engine/core-modules/application/application-manifest/converters/from-view-manifest-to-universal-flat-view.util';
+import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
+import { getPrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/utils/get-private-universal-identifiers-by-metadata-name.util';
 import { reconstructPageLayoutsManifest } from 'src/engine/core-modules/application/application-manifest/utils/reconstruct-page-layouts-manifest.util';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
@@ -399,6 +401,52 @@ const reasonOf = (
 ) => statusOf(coverage, universalIdentifier)?.reason;
 
 describe('reconstructPageLayoutsManifest', () => {
+  it('prunes a widget using a private view from the application tab and preserves the workspace tab', () => {
+    const widget = buildFlatPageLayoutWidget({
+      pageLayoutWidgetManifest: FIELDS_WIDGET_MANIFEST,
+      pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
+    });
+    const workspaceMaps = buildMaps({
+      views: [{ ...allPetsView, isPrivate: true }],
+      pageLayoutTabs: [
+        {
+          ...companyHomeTab,
+          widgetIds: [widget.id],
+          widgetUniversalIdentifiers: [widget.universalIdentifier],
+        },
+      ],
+      pageLayoutWidgets: [widget],
+    });
+    const applicationMaps = getApplicationSubAllFlatEntityMaps({
+      applicationIds: [APP_ID],
+      fromAllFlatEntityMaps: workspaceMaps,
+      privateUniversalIdentifiersByMetadataName:
+        getPrivateUniversalIdentifiersByMetadataName(workspaceMaps),
+    });
+
+    expect(
+      applicationMaps.flatPageLayoutWidgetMaps.byUniversalIdentifier,
+    ).toEqual({});
+    expect(
+      applicationMaps.flatPageLayoutTabMaps.byUniversalIdentifier[
+        COMPANY_HOME_TAB_UID
+      ]?.widgetUniversalIdentifiers,
+    ).toEqual([]);
+    expect(
+      workspaceMaps.flatPageLayoutTabMaps.byUniversalIdentifier[
+        COMPANY_HOME_TAB_UID
+      ]?.widgetUniversalIdentifiers,
+    ).toEqual([widget.universalIdentifier]);
+
+    const { coverage } = reconstructPageLayoutsManifest({
+      applicationAllFlatEntityMaps: applicationMaps,
+      allFlatEntityMaps: workspaceMaps,
+      exportedObjectUniversalIdentifiers: EXPORTED_OBJECT_UNIVERSAL_IDENTIFIERS,
+    });
+
+    expect(statusOf(coverage, widget.universalIdentifier)).toBeUndefined();
+  });
+
   it('exports a widget referencing an exported app-owned front component', () => {
     const applicationAllFlatEntityMaps = buildMaps({
       frontComponents: [frontComponent],

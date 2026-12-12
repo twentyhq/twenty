@@ -39,7 +39,6 @@ export const permissionGraphqlApiExceptionHandler = (
     case PermissionsExceptionCode.MEMBER_ROLE_CANNOT_BE_DELETED:
     case PermissionsExceptionCode.CUSTOM_ROLES_NOT_ENTITLED:
     case PermissionsExceptionCode.CANNOT_ADD_OBJECT_PERMISSION_ON_SYSTEM_OBJECT:
-    case PermissionsExceptionCode.CANNOT_ADD_FIELD_PERMISSION_ON_SYSTEM_OBJECT:
       throw new ForbiddenError(error);
     case PermissionsExceptionCode.INVALID_ARG:
     case PermissionsExceptionCode.INVALID_SETTING:
@@ -59,6 +58,7 @@ export const permissionGraphqlApiExceptionHandler = (
     case PermissionsExceptionCode.FIELD_METADATA_NOT_FOUND:
     case PermissionsExceptionCode.FIELD_PERMISSION_NOT_FOUND:
     case PermissionsExceptionCode.PERMISSION_NOT_FOUND:
+    case PermissionsExceptionCode.WORKSPACE_MEMBER_NOT_FOUND:
       throw new NotFoundError(error);
     case PermissionsExceptionCode.UPSERT_FIELD_PERMISSION_FAILED:
     case PermissionsExceptionCode.DEFAULT_ROLE_NOT_FOUND:
@@ -66,7 +66,6 @@ export const permissionGraphqlApiExceptionHandler = (
     case PermissionsExceptionCode.TOO_MANY_ADMIN_CANDIDATES:
     case PermissionsExceptionCode.USER_WORKSPACE_ALREADY_HAS_ROLE:
     case PermissionsExceptionCode.ADMIN_ROLE_NOT_FOUND:
-    case PermissionsExceptionCode.WORKSPACE_MEMBER_NOT_FOUND:
     case PermissionsExceptionCode.UNKNOWN_OPERATION_NAME:
     case PermissionsExceptionCode.UNKNOWN_REQUIRED_PERMISSION:
     case PermissionsExceptionCode.NO_ROLE_FOUND_FOR_USER_WORKSPACE:

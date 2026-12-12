@@ -18,10 +18,14 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconAt, IconPlus } from 'twenty-ui/icon';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 import { MessageChannelType } from '~/generated/graphql';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 export const WidgetActionMessageCompose = () => {
   const { t } = useLingui();
   const targetRecord = useTargetRecord();
+  const dropdownId = usePanePageScopedId(
+    `widget-action-message-compose-${targetRecord.id}`,
+  );
   const myConnectedAccounts = useAtomStateValue(myConnectedAccountsState);
   const { openComposer, openComposerWithConnectedAccount, loading } =
     useComposeEmailForTargetRecord(targetRecord);
@@ -59,10 +63,7 @@ export const WidgetActionMessageCompose = () => {
   }
 
   return (
-    <DropdownRoot
-      dropdownId={`widget-action-message-compose-${targetRecord.id}`}
-      type="menu"
-    >
+    <DropdownRoot dropdownId={dropdownId} type="menu">
       <Dropdown.Trigger
         render={
           <WidgetCardHeaderActionButton

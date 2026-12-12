@@ -2,14 +2,14 @@ import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-c
 import { useHeadlessCommandContextApi } from '@/command-menu-item/engine-command/hooks/useHeadlessCommandContextApi';
 import { isPathCommandMenuItemPayload } from '@/command-menu-item/engine-command/utils/isPathCommandMenuItemPayload';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { useNavigate } from 'react-router-dom';
+import { useNavigateOutsideSplitView } from '@/pane-page/hooks/useNavigateOutsideSplitView';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 export const NavigationEngineCommand = () => {
   const { payload, navigationTargetObjectMetadataId } =
     useHeadlessCommandContextApi();
-  const navigate = useNavigate();
+  const navigateOutsideSplitView = useNavigateOutsideSplitView();
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const onExecute = () => {
@@ -22,19 +22,17 @@ export const NavigationEngineCommand = () => {
         return;
       }
 
-      const path = getAppPath(AppPath.RecordIndexPage, {
-        objectNamePlural: objectMetadataItem.namePlural,
-      });
-
-      // eslint-disable-next-line twenty/no-navigate-prefer-link
-      navigate(path);
+      navigateOutsideSplitView(
+        getAppPath(AppPath.RecordIndexPage, {
+          objectNamePlural: objectMetadataItem.namePlural,
+        }),
+      );
 
       return;
     }
 
     if (isDefined(payload) && isPathCommandMenuItemPayload(payload)) {
-      // eslint-disable-next-line twenty/no-navigate-prefer-link
-      navigate(payload.path);
+      navigateOutsideSplitView(payload.path);
     }
   };
 

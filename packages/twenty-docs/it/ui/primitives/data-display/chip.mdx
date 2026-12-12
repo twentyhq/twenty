@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import ChipReference from '/snippets/ui/generated/data-display/chip.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Usa `Chip` per riferimenti compatti a persone, record o file. Usa [Tag](/it/ui/primitives/data-display/tag) per le categorie colorate e [Status](/it/ui/primitives/data-display/status) per gli stati del workflow.
 
 <StoryEmbed storyId="ui-data-display-chip--display" title="Esempio di Chip" height={90} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Avatar, Chip } from 'twenty-ui/primitives/data-display';
@@ -36,13 +36,13 @@ Gli elementi figli accettano testo o nodi. `startElement` e `endElement` accetta
 
 Chip non inserisce mai un'etichetta. Fornisci un fallback tradotto dalla tua applicazione quando necessario. Ometti i children per i contenuti composti interamente da slot. Un chip interattivo con una sola icona necessita di un nome accessibile fornito dal chiamante.
 
-## Aspetto
+## Aspetto {#appearance}
 
 <StoryEmbed storyId="ui-data-display-chip--catalog" title="Varianti e dimensioni del chip" height={200} />
 
 `size` accetta `sm` o `md`, con altezze totali di 20px e 24px. `variant` accetta `ghost`, `soft`, `solid`, `plain` o `outline`; `ghost` è il valore predefinito. I chip plain non hanno riempimento a riposo né spaziatura interna iniziale. I chip con contorno hanno un bordo marcato di 1px, un riempimento a riposo più chiaro e una spaziatura interna orizzontale di 8px su ciascun lato, con la stessa altezza totale delle altre varianti. I chip `plain` e `outline` cliccabili utilizzano gli sfondi al passaggio del mouse e alla pressione di `ghost`, il cursore puntatore e l'anello di focus. Usa `shape="round"` per una pillola, `weight="medium"` per l'enfasi e `color="secondary"` per il testo secondario. Imposta `padding="md"` per ottenere 8 px di spaziatura interna orizzontale su ciascun lato di qualsiasi variante, oppure `padding="sm"` per 4 px; se omesso, viene impostato dalla variante.
 
-## Pulsanti e link
+## Pulsanti e link {#buttons-and-links}
 
 ```tsx
 import { Avatar, Chip } from 'twenty-ui/primitives/data-display';
@@ -90,7 +90,7 @@ export const DocumentationChip = () => (
 
 Il testo dell'URL rimane testo normale. I link intenzionali appartengono al contenuto del chiamante o alla composizione esplicita della radice.
 
-## Troncamento e tooltip
+## Troncamento e tooltip {#truncation-and-tooltips}
 
 ```tsx
 import { Chip } from 'twenty-ui/primitives/data-display';
@@ -104,7 +104,7 @@ export const FileChip = () => (
 
 `maxWidth` limita la larghezza del chip renderizzato in pixel, inclusi il padding e qualsiasi bordo del contorno. Lo stesso limite si applica ai chip semplici con spaziatura interna asimmetrica. Per impostazione predefinita, il contenuto viene troncato con un'ellissi; `truncate={false}` lo lascia senza vincoli di troncamento. I children stringa forniscono il proprio testo del tooltip. Imposta `tooltipContent` per testo personalizzato o contenuto nodo, `tooltipDelay` per il ritardo di apertura e `isTooltipMultiline` per mantenere le interruzioni di riga. `alwaysShowTooltip` abilita inoltre il tooltip quando il contenuto rientra. Queste opzioni seguono [OverflowingTextWithTooltip](/it/ui/primitives/typography/overflowing-text-with-tooltip). Mantieni disponibili le informazioni essenziali senza fare affidamento sul passaggio del mouse.
 
-## Migrazione
+## Migrazione {#migration}
 
 Sostituisci `emptyLabel` con children di fallback forniti dal chiamante e sostituisci `forceEmptyText` o `isLabelHidden` con children omessi. Mantieni nell'applicazione i fallback tradotti del prodotto. Sostituisci `tooltipLabel` con `tooltipContent`. Sposta `disabled` al proprietario interattivo esplicito e rimuovi `nativeButton`. Aggiungi un pulsante nativo o un link tramite `render` ovunque il chip si basasse in precedenza su `onClick` per scegliere il proprio elemento.
 

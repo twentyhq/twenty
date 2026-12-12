@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { type EventOccurrence } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { buildApplicationQueueJobScope } from 'src/engine/core-modules/application/utils/build-application-queue-job-scope.util';
 import { isApplicationInstallPending } from 'src/engine/core-modules/application/utils/is-application-install-pending.util';
@@ -10,10 +11,16 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { isCachedAppEventTrigger } from 'src/engine/core-modules/workflow/utils/cached-workflow-automated-trigger.util';
 import { runOncePerAppEventOccurrence } from 'src/engine/metadata-modules/event-metadata/utils/run-once-per-app-event-occurrence.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { type TriggerFilterSettings } from 'src/modules/workflow/workflow-trigger/automated-trigger/constants/automated-trigger-settings';
+import { isTriggerPayloadMatchingFilter } from 'src/modules/workflow/workflow-trigger/utils/is-trigger-payload-matching-filter.util';
 import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/workflow-trigger/workspace-services/workflow-trigger-dispatch.workspace-service';
 
 @Injectable()
 export class WorkflowAppEventTriggerWorkspaceService {
+  private readonly logger = new Logger(
+    WorkflowAppEventTriggerWorkspaceService.name,
+  );
+
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workflowTriggerDispatchWorkspaceService: WorkflowTriggerDispatchWorkspaceService,
@@ -23,12 +30,16 @@ export class WorkflowAppEventTriggerWorkspaceService {
 
   async triggerWorkflows({
     workspaceId,
+    applicationId,
     eventUniversalIdentifier,
     occurrence,
+    connectedAccountId,
   }: {
     workspaceId: string;
+    applicationId: string;
     eventUniversalIdentifier: string;
     occurrence: EventOccurrence;
+    connectedAccountId?: string;
   }): Promise<void> {
     const { workflowAutomatedTriggerMaps, flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -43,7 +54,18 @@ export class WorkflowAppEventTriggerWorkspaceService {
         !isCachedAppEventTrigger(trigger) ||
         trigger.settings.eventUniversalIdentifier !==
           eventUniversalIdentifier ||
-        isApplicationInstallPending(flatApplicationMaps, trigger.applicationId)
+        isApplicationInstallPending(
+          flatApplicationMaps,
+          trigger.applicationId,
+        ) ||
+        (isDefined(connectedAccountId) &&
+          trigger.applicationId !== applicationId &&
+          trigger.settings.connectedAccountId !== connectedAccountId) ||
+        !this.occurrenceMatchesFilter({
+          occurrence,
+          filter: trigger.settings.filter,
+          workflowId: trigger.workflowId,
+        })
       ) {
         continue;
       }
@@ -74,6 +96,28 @@ export class WorkflowAppEventTriggerWorkspaceService {
             },
           }),
       });
+    }
+  }
+
+  private occurrenceMatchesFilter({
+    occurrence,
+    filter,
+    workflowId,
+  }: {
+    occurrence: EventOccurrence;
+    filter: TriggerFilterSettings | undefined;
+    workflowId: string;
+  }): boolean {
+    try {
+      return isTriggerPayloadMatchingFilter({ filter, payload: occurrence });
+    } catch (error) {
+      this.logger.error(
+        `Failed to evaluate app-event trigger filter for workflow ${workflowId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+
+      return false;
     }
   }
 }

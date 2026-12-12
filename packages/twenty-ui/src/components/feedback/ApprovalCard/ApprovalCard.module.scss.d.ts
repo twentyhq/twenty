@@ -6,6 +6,7 @@ declare const classNames: {
   readonly title: 'title';
   readonly content: 'content';
   readonly contentList: 'contentList';
+  readonly contentPlain: 'contentPlain';
   readonly footer: 'footer';
   readonly hint: 'hint';
 };

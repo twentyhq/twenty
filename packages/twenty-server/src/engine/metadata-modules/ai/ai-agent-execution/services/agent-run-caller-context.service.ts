@@ -16,10 +16,6 @@ import { type AgentRunCallerRef } from 'src/engine/metadata-modules/ai/ai-agent-
 import { type AgentRunExecutionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-execution-context.type';
 import { buildAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-auth-context.util';
 import { buildAgentRunTurnCreatedBy } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-turn-created-by.util';
-import {
-  AiException,
-  AiExceptionCode,
-} from 'src/engine/metadata-modules/ai/ai.exception';
 
 @Injectable()
 export class AgentRunCallerContextService {
@@ -40,7 +36,7 @@ export class AgentRunCallerContextService {
     agentId?: string;
     callerRef: AgentRunCallerRef;
     requestUserWorkspaceId: string | null;
-    application: FlatApplication | undefined;
+    application: FlatApplication;
     // differs from application when an application runs an agent of another one
     callerApplication: FlatApplication | undefined;
   }): Promise<AgentRunExecutionContext> {
@@ -48,9 +44,10 @@ export class AgentRunCallerContextService {
       await this.buildCallerContextOrThrow({
         workspace,
         callerRef,
-        applicationAuthContext: isDefined(application)
-          ? buildApplicationAuthContext({ workspace, application })
-          : undefined,
+        applicationAuthContext: buildApplicationAuthContext({
+          workspace,
+          application,
+        }),
       });
     const authContext = buildAgentRunAuthContext({
       authContext: callerAuthContext,
@@ -86,7 +83,7 @@ export class AgentRunCallerContextService {
   }: {
     workspace: FlatWorkspace;
     callerRef: AgentRunCallerRef;
-    applicationAuthContext?: ApplicationWorkspaceAuthContext;
+    applicationAuthContext: ApplicationWorkspaceAuthContext;
   }): Promise<AgentRunCallerContext> {
     if (isDefined(callerRef.callerWorkspaceMemberId)) {
       const { authContext, actorMetadata } =
@@ -110,13 +107,6 @@ export class AgentRunCallerContextService {
           apiKey: fromApiKeyEntityToFlat(apiKey),
         }),
       };
-    }
-
-    if (!isDefined(applicationAuthContext)) {
-      throw new AiException(
-        'The call has no application to act as',
-        AiExceptionCode.RUN_AGENT_NOT_ALLOWED,
-      );
     }
 
     return { authContext: applicationAuthContext };

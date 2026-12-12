@@ -1,10 +1,10 @@
 import { COMPANY_GQL_FIELDS } from 'test/integration/constants/company-gql-fields.constants';
 import { OBJECT_MODEL_COMMON_FIELDS } from 'test/integration/constants/object-model-common-fields';
-import { PERSON_GQL_FIELDS } from 'test/integration/constants/person-gql-fields.constants';
+import { PERSON_GQL_FIELDS } from 'test/integration/constants/person-gql-fields.constant';
 import {
   TEST_COMPANY_1_ID,
   TEST_COMPANY_2_ID,
-} from 'test/integration/constants/test-company-ids.constants';
+} from 'test/integration/constants/test-company-ids.constant';
 import {
   TEST_PERSON_1_ID,
   TEST_PERSON_2_ID,
@@ -15,14 +15,14 @@ import {
   TEST_PERSON_7_ID,
   TEST_PERSON_8_ID,
   TEST_PERSON_9_ID,
-} from 'test/integration/constants/test-person-ids.constants';
+} from 'test/integration/constants/test-person-ids.constant';
 import {
   TEST_PET_ID_1,
   TEST_PET_ID_2,
   TEST_PET_ID_3,
   TEST_PET_ID_4,
   TEST_PET_ID_5,
-} from 'test/integration/constants/test-pet-ids.constants';
+} from 'test/integration/constants/test-pet-ids.constant';
 import { createManyOperation } from 'test/integration/graphql/utils/create-many-operation.util';
 import { search } from 'test/integration/graphql/utils/search.util';
 import { deleteAllRecords } from 'test/integration/utils/delete-all-records';
@@ -38,7 +38,7 @@ import {
 } from 'src/engine/api/common/utils/cursors.util';
 import { type SearchArgs } from 'src/engine/core-modules/search/dtos/search-args';
 import { type SearchResultEdgeDTO } from 'src/engine/core-modules/search/dtos/search-result-edge.dto';
-import { type SearchCursor } from 'src/engine/core-modules/search/services/search.service';
+import { type SearchCursor } from 'src/engine/core-modules/search/types/search-cursor.type';
 
 describe('SearchResolver', () => {
   const persons = [
@@ -252,16 +252,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                person: searchInput3Person.id,
-                company: naiveCorp.id,
-                pet: cjkPet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput3', null],
-                company: ['Naïve Solutions'],
-                pet: ['示例商业线索'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: cjkPet.id,
+              lastLabelIdentifierValues: ['示例商业线索'],
             },
           },
         },
@@ -285,14 +278,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput1Person.id,
-                pet: searchInput1Pet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput1', null],
-                pet: ['searchInput1'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: searchInput1Pet.id,
+              lastLabelIdentifierValues: ['searchInput1'],
             },
           },
         },
@@ -323,12 +311,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                pet: cjkPet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                pet: ['示例商业线索'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: cjkPet.id,
+              lastLabelIdentifierValues: ['示例商业线索'],
             },
           },
         },
@@ -364,14 +349,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                company: naiveCorp.id,
-                pet: cjkPet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                company: ['Naïve Solutions'],
-                pet: ['示例商业线索'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: cjkPet.id,
+              lastLabelIdentifierValues: ['示例商业线索'],
             },
           },
         },
@@ -396,12 +376,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                pet: searchInput1Pet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                pet: ['searchInput1'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: searchInput1Pet.id,
+              lastLabelIdentifierValues: ['searchInput1'],
             },
           },
         },
@@ -430,12 +407,9 @@ describe('SearchResolver', () => {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                person: josePerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['José', 'García'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: josePerson.id,
+              lastLabelIdentifierValues: ['José', 'García'],
             },
           },
         },
@@ -459,12 +433,9 @@ describe('SearchResolver', () => {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                person: francoisPerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['François', 'Müller'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: francoisPerson.id,
+              lastLabelIdentifierValues: ['François', 'Müller'],
             },
           },
         },
@@ -482,12 +453,9 @@ describe('SearchResolver', () => {
           ],
           after: encodeCursorData({
             lastRanks: { tsRank: 0, tsRankCD: 0 },
-            lastRecordIdsPerObject: {
-              person: francoisPerson.id,
-            },
-            lastLabelIdentifierValuesPerObject: {
-              person: ['François', 'Müller'],
-            },
+            lastObjectNameSingular: 'person',
+            lastRecordId: francoisPerson.id,
+            lastLabelIdentifierValues: ['François', 'Müller'],
           }),
           limit: 2,
         },
@@ -497,12 +465,9 @@ describe('SearchResolver', () => {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                person: josePerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['José', 'García'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: josePerson.id,
+              lastLabelIdentifierValues: ['José', 'García'],
             },
           },
         },
@@ -531,14 +496,9 @@ describe('SearchResolver', () => {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                pet: searchInput1Pet.id,
-                person: searchInput3Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput3', null],
-                pet: ['searchInput1'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: searchInput1Pet.id,
+              lastLabelIdentifierValues: ['searchInput1'],
             },
           },
         },
@@ -562,12 +522,9 @@ describe('SearchResolver', () => {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput2Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput2', null],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: searchInput2Person.id,
+              lastLabelIdentifierValues: ['searchInput2', null],
             },
           },
         },
@@ -586,9 +543,8 @@ describe('SearchResolver', () => {
           ],
           after: encodeCursorData({
             lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-            lastRecordIdsPerObject: {
-              person: searchInput2Person.id,
-            },
+            lastObjectNameSingular: 'person',
+            lastRecordId: searchInput2Person.id,
           }),
           limit: 2,
         },
@@ -598,14 +554,9 @@ describe('SearchResolver', () => {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                pet: searchInput1Pet.id,
-                person: searchInput3Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput3', null],
-                pet: ['searchInput1'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: searchInput1Pet.id,
+              lastLabelIdentifierValues: ['searchInput1'],
             },
           },
         },
@@ -624,9 +575,8 @@ describe('SearchResolver', () => {
           ],
           after: encodeCursorData({
             lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-            lastRecordIdsPerObject: {
-              person: searchInput2Person.id,
-            },
+            lastObjectNameSingular: 'person',
+            lastRecordId: searchInput2Person.id,
           }),
           limit: 2,
           filter: { id: { neq: searchInput1Pet.id } },
@@ -637,14 +587,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput3Person.id,
-                pet: searchInput2Pet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput3', null],
-                pet: ['searchInput2'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: searchInput2Pet.id,
+              lastLabelIdentifierValues: ['searchInput2'],
             },
           },
         },
@@ -669,12 +614,9 @@ describe('SearchResolver', () => {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                company: cafeCorp.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                company: ['Café Corp'],
-              },
+              lastObjectNameSingular: 'company',
+              lastRecordId: cafeCorp.id,
+              lastLabelIdentifierValues: ['Café Corp'],
             },
           },
         },
@@ -699,12 +641,9 @@ describe('SearchResolver', () => {
             hasNextPage: true,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                pet: cafePet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                pet: ['Café'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: cafePet.id,
+              lastLabelIdentifierValues: ['Café'],
             },
           },
         },
@@ -750,12 +689,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.12158542, tsRankCD: 0.2 },
-              lastRecordIdsPerObject: {
-                person: josePerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['José', 'García'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: josePerson.id,
+              lastLabelIdentifierValues: ['José', 'García'],
             },
           },
         },
@@ -780,12 +716,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: josePerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['José', 'García'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: josePerson.id,
+              lastLabelIdentifierValues: ['José', 'García'],
             },
           },
         },
@@ -815,16 +748,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: josePerson.id,
-                company: cafeCorp.id,
-                pet: cafePet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                company: ['Café Corp'],
-                person: ['José', 'García'],
-                pet: ['Café'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: cafePet.id,
+              lastLabelIdentifierValues: ['Café'],
             },
           },
         },
@@ -854,16 +780,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: francoisPerson.id,
-                company: naiveCorp.id,
-                pet: naivePet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                company: ['Naïve Solutions'],
-                person: ['François', 'Müller'],
-                pet: ['Naïve'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: naivePet.id,
+              lastLabelIdentifierValues: ['Naïve'],
             },
           },
         },
@@ -888,12 +807,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: francoisPerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['François', 'Müller'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: francoisPerson.id,
+              lastLabelIdentifierValues: ['François', 'Müller'],
             },
           },
         },
@@ -918,12 +834,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.12158542, tsRankCD: 0.2 },
-              lastRecordIdsPerObject: {
-                person: francoisPerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['François', 'Müller'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: francoisPerson.id,
+              lastLabelIdentifierValues: ['François', 'Müller'],
             },
           },
         },
@@ -947,12 +860,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput1Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput1', null],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: searchInput1Person.id,
+              lastLabelIdentifierValues: ['searchInput1', null],
             },
           },
         },
@@ -976,12 +886,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput1Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput1', null],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: searchInput1Person.id,
+              lastLabelIdentifierValues: ['searchInput1', null],
             },
           },
         },
@@ -1005,12 +912,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput1Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput1', null],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: searchInput1Person.id,
+              lastLabelIdentifierValues: ['searchInput1', null],
             },
           },
         },
@@ -1034,12 +938,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput1Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput1', null],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: searchInput1Person.id,
+              lastLabelIdentifierValues: ['searchInput1', null],
             },
           },
         },
@@ -1063,12 +964,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: josePerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['José', 'García'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: josePerson.id,
+              lastLabelIdentifierValues: ['José', 'García'],
             },
           },
         },
@@ -1092,12 +990,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput2Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput2', null],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: searchInput2Person.id,
+              lastLabelIdentifierValues: ['searchInput2', null],
             },
           },
         },
@@ -1121,12 +1016,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput2Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput2', null],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: searchInput2Person.id,
+              lastLabelIdentifierValues: ['searchInput2', null],
             },
           },
         },
@@ -1151,12 +1043,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: josePerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['José', 'García'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: josePerson.id,
+              lastLabelIdentifierValues: ['José', 'García'],
             },
           },
         },
@@ -1181,14 +1070,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput1Person.id,
-                pet: searchInput1Pet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput1', null],
-                pet: ['searchInput1'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: searchInput1Pet.id,
+              lastLabelIdentifierValues: ['searchInput1'],
             },
           },
         },
@@ -1208,12 +1092,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: multiEmailPerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['MultiEmail', 'Person'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: multiEmailPerson.id,
+              lastLabelIdentifierValues: ['MultiEmail', 'Person'],
             },
           },
         },
@@ -1233,12 +1114,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: multiEmailPerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['MultiEmail', 'Person'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: multiEmailPerson.id,
+              lastLabelIdentifierValues: ['MultiEmail', 'Person'],
             },
           },
         },
@@ -1258,12 +1136,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: multiEmailPerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['MultiEmail', 'Person'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: multiEmailPerson.id,
+              lastLabelIdentifierValues: ['MultiEmail', 'Person'],
             },
           },
         },
@@ -1283,12 +1158,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: multiPhonePerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['MultiPhone', 'Person'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: multiPhonePerson.id,
+              lastLabelIdentifierValues: ['MultiPhone', 'Person'],
             },
           },
         },
@@ -1308,12 +1180,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: multiPhonePerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['MultiPhone', 'Person'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: multiPhonePerson.id,
+              lastLabelIdentifierValues: ['MultiPhone', 'Person'],
             },
           },
         },
@@ -1333,12 +1202,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                company: cafeCorp.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                company: ['Café Corp'],
-              },
+              lastObjectNameSingular: 'company',
+              lastRecordId: cafeCorp.id,
+              lastLabelIdentifierValues: ['Café Corp'],
             },
           },
         },
@@ -1358,12 +1224,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                company: cafeCorp.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                company: ['Café Corp'],
-              },
+              lastObjectNameSingular: 'company',
+              lastRecordId: cafeCorp.id,
+              lastLabelIdentifierValues: ['Café Corp'],
             },
           },
         },
@@ -1383,12 +1246,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: multiPhonePerson.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['MultiPhone', 'Person'],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: multiPhonePerson.id,
+              lastLabelIdentifierValues: ['MultiPhone', 'Person'],
             },
           },
         },
@@ -1408,12 +1268,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                person: searchInput2Person.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                person: ['searchInput2', null],
-              },
+              lastObjectNameSingular: 'person',
+              lastRecordId: searchInput2Person.id,
+              lastLabelIdentifierValues: ['searchInput2', null],
             },
           },
         },
@@ -1433,12 +1290,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-              lastRecordIdsPerObject: {
-                company: naiveCorp.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                company: ['Naïve Solutions'],
-              },
+              lastObjectNameSingular: 'company',
+              lastRecordId: naiveCorp.id,
+              lastLabelIdentifierValues: ['Naïve Solutions'],
             },
           },
         },
@@ -1464,12 +1318,9 @@ describe('SearchResolver', () => {
             hasNextPage: false,
             decodedEndCursor: {
               lastRanks: { tsRank: 0, tsRankCD: 0 },
-              lastRecordIdsPerObject: {
-                pet: cjkPet.id,
-              },
-              lastLabelIdentifierValuesPerObject: {
-                pet: ['示例商业线索'],
-              },
+              lastObjectNameSingular: 'pet',
+              lastRecordId: cjkPet.id,
+              lastLabelIdentifierValues: ['示例商业线索'],
             },
           },
         },
@@ -1584,23 +1435,17 @@ describe('SearchResolver', () => {
         {
           cursor: encodeCursorData({
             lastRanks: { tsRankCD: 0.1, tsRank: 0.06079271 },
-            lastRecordIdsPerObject: {
-              person: searchInput1Person.id,
-            },
-            lastLabelIdentifierValuesPerObject: {
-              person: ['searchInput1', null],
-            },
+            lastObjectNameSingular: 'person',
+            lastRecordId: searchInput1Person.id,
+            lastLabelIdentifierValues: ['searchInput1', null],
           }),
         },
         {
           cursor: encodeCursorData({
             lastRanks: { tsRankCD: 0.1, tsRank: 0.06079271 },
-            lastRecordIdsPerObject: {
-              person: searchInput2Person.id,
-            },
-            lastLabelIdentifierValuesPerObject: {
-              person: ['searchInput2', null],
-            },
+            lastObjectNameSingular: 'person',
+            lastRecordId: searchInput2Person.id,
+            lastLabelIdentifierValues: ['searchInput2', null],
           }),
         },
       ],
@@ -1608,12 +1453,9 @@ describe('SearchResolver', () => {
         hasNextPage: true,
         endCursor: encodeCursorData({
           lastRanks: { tsRankCD: 0.1, tsRank: 0.06079271 },
-          lastRecordIdsPerObject: {
-            person: searchInput2Person.id,
-          },
-          lastLabelIdentifierValuesPerObject: {
-            person: ['searchInput2', null],
-          },
+          lastObjectNameSingular: 'person',
+          lastRecordId: searchInput2Person.id,
+          lastLabelIdentifierValues: ['searchInput2', null],
         }),
       },
     };
@@ -1637,9 +1479,8 @@ describe('SearchResolver', () => {
       limit: 2,
       after: encodeCursorData({
         lastRanks: { tsRank: 0.06079271, tsRankCD: 0.1 },
-        lastRecordIdsPerObject: {
-          person: searchInput2Person.id,
-        },
+        lastObjectNameSingular: 'person',
+        lastRecordId: searchInput2Person.id,
       }),
       expectToFail: false,
     });
@@ -1649,25 +1490,17 @@ describe('SearchResolver', () => {
         {
           cursor: encodeCursorData({
             lastRanks: { tsRankCD: 0.1, tsRank: 0.06079271 },
-            lastRecordIdsPerObject: {
-              person: searchInput3Person.id,
-            },
-            lastLabelIdentifierValuesPerObject: {
-              person: ['searchInput3', null],
-            },
+            lastObjectNameSingular: 'person',
+            lastRecordId: searchInput3Person.id,
+            lastLabelIdentifierValues: ['searchInput3', null],
           }),
         },
         {
           cursor: encodeCursorData({
             lastRanks: { tsRankCD: 0.1, tsRank: 0.06079271 },
-            lastRecordIdsPerObject: {
-              person: searchInput3Person.id,
-              pet: searchInput1Pet.id,
-            },
-            lastLabelIdentifierValuesPerObject: {
-              person: ['searchInput3', null],
-              pet: ['searchInput1'],
-            },
+            lastObjectNameSingular: 'pet',
+            lastRecordId: searchInput1Pet.id,
+            lastLabelIdentifierValues: ['searchInput1'],
           }),
         },
       ],
@@ -1675,14 +1508,9 @@ describe('SearchResolver', () => {
         hasNextPage: true,
         endCursor: encodeCursorData({
           lastRanks: { tsRankCD: 0.1, tsRank: 0.06079271 },
-          lastRecordIdsPerObject: {
-            person: searchInput3Person.id,
-            pet: searchInput1Pet.id,
-          },
-          lastLabelIdentifierValuesPerObject: {
-            person: ['searchInput3', null],
-            pet: ['searchInput1'],
-          },
+          lastObjectNameSingular: 'pet',
+          lastRecordId: searchInput1Pet.id,
+          lastLabelIdentifierValues: ['searchInput1'],
         }),
       },
     };
@@ -1694,4 +1522,56 @@ describe('SearchResolver', () => {
       })),
     }).toEqual(expectedResult);
   });
+
+  it.each([
+    { searchInput: 'naive', limit: 1 },
+    { searchInput: '', limit: 3 },
+  ])(
+    'should return every record exactly once when paginating across object priorities (searchInput "$searchInput", limit $limit)',
+    async ({ searchInput, limit }) => {
+      const excludedObjectNameSingulars = [
+        'workspaceMember',
+        'employmentHistory',
+        'petCareAgreement',
+        'workflow',
+        'messageCampaign',
+        'messageList',
+      ];
+
+      const singlePageResponse = await search({
+        searchInput,
+        excludedObjectNameSingulars,
+        limit: 50,
+        expectToFail: false,
+      });
+
+      const paginatedRecordIds: string[] = [];
+      let after: string | undefined;
+      let hasNextPage = true;
+
+      for (let pageIndex = 0; hasNextPage && pageIndex < 50; pageIndex++) {
+        const response = await search({
+          searchInput,
+          excludedObjectNameSingulars,
+          limit,
+          after,
+          expectToFail: false,
+        });
+
+        const { edges, pageInfo } = response.data.search;
+
+        paginatedRecordIds.push(
+          ...edges.map((edge: SearchResultEdgeDTO) => edge.node.recordId),
+        );
+        hasNextPage = pageInfo.hasNextPage;
+        after = pageInfo.endCursor ?? undefined;
+      }
+
+      expect(paginatedRecordIds).toEqual(
+        singlePageResponse.data.search.edges.map(
+          (edge: SearchResultEdgeDTO) => edge.node.recordId,
+        ),
+      );
+    },
+  );
 });

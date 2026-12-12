@@ -1,12 +1,15 @@
+import { t } from '@lingui/core/macro';
 import { isNumber } from '@sniptt/guards';
 import {
   AggregateOperations,
+  FieldDisplayMode,
   ObjectRecordGroupByDateGranularity,
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,
   ViewFilterOperand,
   WidgetType,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { AxisNameDisplay } from 'src/engine/metadata-modules/page-layout-widget/enums/axis-name-display.enum';
@@ -168,6 +171,7 @@ export const chartFilterSchema = z
 
 const displayDataLabelSchema = z.boolean().optional();
 const displayLegendSchema = z.boolean().optional();
+const displayCategoryLabelSchema = z.boolean().optional();
 const chartNumberFormatSchema = z
   .enum(CHART_NUMBER_FORMAT_OPTIONS)
   .optional()
@@ -562,6 +566,7 @@ const pieChartConfigSchemaCore = z.object({
   color: z.enum(CHART_COLORS).optional().describe('Chart color theme'),
   displayDataLabel: displayDataLabelSchema,
   displayLegend: displayLegendSchema,
+  displayCategoryLabel: displayCategoryLabelSchema,
   numberFormat: chartNumberFormatSchema,
   showCenterMetric: showCenterMetricSchema,
   hideEmptyCategory: hideEmptyCategorySchema,
@@ -576,6 +581,7 @@ const pieChartConfigSchema = withManualSortRefinement(
   pieChartConfigSchemaCore.extend({
     displayDataLabel: displayDataLabelSchema.default(true),
     displayLegend: displayLegendSchema.default(true),
+    displayCategoryLabel: displayCategoryLabelSchema.default(false),
     showCenterMetric: showCenterMetricSchema.default(true),
     hideEmptyCategory: hideEmptyCategorySchema.default(false),
   }),
@@ -663,6 +669,39 @@ export const widgetConfigurationSchema = z
   ])
   .optional()
   .describe('Widget configuration - structure depends on widget type');
+
+export const createWidgetConfigurationSchema = z.discriminatedUnion(
+  'configurationType',
+  [
+    ...widgetConfigurationSchema.unwrap().options,
+    z
+      .object({
+        configurationType: z.literal(WidgetConfigurationType.FIELD),
+        fieldName: z.string().optional(),
+        fieldMetadataId: z.uuid().optional(),
+        fieldDisplayMode: z.enum(FieldDisplayMode).exclude(['VIEW']),
+        nestedRelationFieldMetadataId: z.uuid().optional(),
+      })
+      .refine(
+        ({ fieldDisplayMode, nestedRelationFieldMetadataId }) =>
+          fieldDisplayMode !== FieldDisplayMode.TABLE ||
+          isDefined(nestedRelationFieldMetadataId),
+        {
+          path: ['fieldDisplayMode'],
+          error: () =>
+            t`Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE.`,
+        },
+      ),
+    z.object({
+      configurationType: z.literal(WidgetConfigurationType.FIELDS),
+      viewId: z
+        .uuid()
+        .describe(
+          'ID of a shared FIELDS_WIDGET view created for this widget on the record page object.',
+        ),
+    }),
+  ],
+);
 
 export const widgetConfigurationSchemaWithoutDefaults = z
   .discriminatedUnion('configurationType', [

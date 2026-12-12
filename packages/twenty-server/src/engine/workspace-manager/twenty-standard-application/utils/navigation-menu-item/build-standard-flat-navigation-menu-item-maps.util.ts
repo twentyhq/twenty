@@ -108,6 +108,26 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
     addBuiltInSection({ sectionName });
   }
 
+  const homeTabDefinition = STANDARD_NAVIGATION_MENU_ITEMS.homeTab;
+
+  addFlatNavigationMenuItemToMapsAndUpdateIndex({
+    flatNavigationMenuItem: {
+      ...createStandardNavigationMenuItemFolderFlatMetadata({
+        universalIdentifier: homeTabDefinition.universalIdentifier,
+        name: homeTabDefinition.name,
+        icon: homeTabDefinition.icon,
+        color: null,
+        position: homeTabDefinition.position,
+        navigationMenuItemId: v4(),
+        workspaceId,
+        twentyStandardApplicationId,
+        now,
+      }),
+      type: NavigationMenuItemType.TAB,
+    },
+    flatNavigationMenuItemMaps,
+  });
+
   const chatsTabDefinition = STANDARD_NAVIGATION_MENU_ITEMS.chatsTab;
   const chatsTab: FlatNavigationMenuItem = {
     ...createStandardNavigationMenuItemFolderFlatMetadata({

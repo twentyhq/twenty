@@ -5,7 +5,7 @@ description: Controlla l'accesso a oggetti, campi e impostazioni con permessi ba
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Il sistema di permessi di Twenty ti consente di controllare l'accesso a tre aree principali:
 
@@ -13,7 +13,7 @@ Il sistema di permessi di Twenty ti consente di controllare l'accesso a tre aree
 * **Impostazioni**: Gestisci l'accesso alla configurazione dello spazio di lavoro e alle funzioni amministrative
 * **Azioni**: Controlla le azioni generali dello spazio di lavoro come importare dati o inviare e-mail
 
-## Crea un Ruolo
+## Crea un Ruolo {#create-a-role}
 
 <Note>
 Su Twenty Cloud, la creazione e l'assegnazione di ruoli personalizzati a membri o chiavi API richiedono il piano **Organization**. Con **Pro**, i membri utilizzano i ruoli integrati **Admin** e **Member**; gli agenti IA possono avere ruoli personalizzati con qualsiasi piano. I piani **Pro (Early)** mantengono i ruoli personalizzati e le istanze self-hosted li includono in ogni piano.
@@ -27,7 +27,7 @@ Per creare un nuovo ruolo:
 4. Nella scheda predefinita **Permessi**, [configura i permessi](#customize-permissions)
 5. Clicca su **Salva** per concludere
 
-## Elimina un Ruolo
+## Elimina un Ruolo {#delete-a-role}
 
 Per eliminare un ruolo:
 
@@ -40,15 +40,15 @@ Per eliminare un ruolo:
 Se un ruolo viene eliminato, ogni membro dello spazio di lavoro assegnato a esso verrà automaticamente riassegnato al ruolo predefinito. I ruoli **Admin** e **Membro** e l'attuale ruolo predefinito non possono essere eliminati. Deve sempre esserci almeno un membro assegnato al ruolo di **Admin**.
 </Note>
 
-## Assegna Ruoli ai Membri
+## Assegna Ruoli ai Membri {#assign-roles-to-members}
 
-### Visualizza Assegnazioni Correnti
+### Visualizza Assegnazioni Correnti {#view-current-assignments}
 
 * Vai a **Impostazioni → Membri → Ruoli**
 * Vedi tutti i ruoli e quanti membri sono assegnati a ciascuno
 * Visualizza quali membri hanno quali ruoli
 
-### Assegna un Ruolo a un Membro
+### Assegna un Ruolo a un Membro {#assign-a-role-to-a-member}
 
 1. Vai a **Impostazioni → Membri → Ruoli**
 2. Clicca sul ruolo che vuoi assegnare
@@ -57,7 +57,7 @@ Se un ruolo viene eliminato, ogni membro dello spazio di lavoro assegnato a esso
 5. Seleziona il membro dello spazio di lavoro dall'elenco
 6. Conferma l'assegnazione
 
-### Imposta Ruolo Predefinito
+### Imposta Ruolo Predefinito {#set-default-role}
 
 1. Vai a **Impostazioni → Generale → Sicurezza** (richiede l'autorizzazione **Sicurezza**)
 2. Nella sezione **Altro** trova **Predefinito**
@@ -68,15 +68,15 @@ Se un ruolo viene eliminato, ogni membro dello spazio di lavoro assegnato a esso
 Puoi assegnare ruoli solo ai membri esistenti dello spazio di lavoro. Per invitare nuovi membri, utilizza [Gestione Membri](/l/it/user-guide/settings/capabilities/member-management).
 </Note>
 
-## Personalizza Permessi
+## Personalizza Permessi {#customize-permissions}
 
 I permessi determinano a cosa ogni ruolo può accedere o modificare all'interno del tuo workspace, inclusi oggetti workspace, record, impostazioni e azioni.
 
-### Permessi a livello di oggetto
+### Permessi a livello di oggetto {#object-permissions}
 
 La sezione **Oggetti** controlla cosa può fare questo ruolo con i record in tutto il tuo spazio di lavoro.
 
-#### Imposta i permessi predefiniti (Tutti gli oggetti)
+#### Imposta i permessi predefiniti (Tutti gli oggetti) {#set-default-permissions-all-objects}
 
 In primo luogo, nella scheda **Tutti gli oggetti** utilizzare **Azioni consentite** per scegliere la base che si applica a ogni oggetto:
 
@@ -93,7 +93,7 @@ Seleziona o deseleziona in base a quello che dovrebbe essere il comportamento pr
 **Esempio — ruolo Tirocinante**: Un tirocinante dovrebbe poter vedere tutti gli oggetti ma non modificarli per impostazione predefinita. Seleziona **Vedi** ma lascia **Modifica** deselezionato.
 </Note>
 
-#### Aggiungi eccezioni a livello di oggetto
+#### Aggiungi eccezioni a livello di oggetto {#add-object-level-exceptions}
 
 Dopo aver impostato i valori predefiniti, utilizzare la tabella **Overrides** per sovrascrivere i valori predefiniti per gli oggetti specifici.
 
@@ -108,7 +108,7 @@ L'elenco include anche oggetti di sistema, quali messaggi, eventi del calendario
 | Opportunità → deseleziona **Vedi** | Il tirocinante non può vedere affatto l'oggetto Opportunities               |
 | Persone → controllare **Modifica** | Il tirocinante può modificare i record di People (ma non gli altri oggetti) |
 
-### Permessi a Livello di Riga
+### Permessi a Livello di Riga {#row-level-permissions}
 
 <Note>
 I permessi a livello di riga costituiscono una **funzionalità Premium** disponibile nel piano **Organization** (Cloud e Self-Hosted).
@@ -124,7 +124,7 @@ I permessi a livello di riga ti consentono di limitare quali singoli record un r
 
 Per configurare i permessi di riga livello, apri un ruolo, espandi un oggetto nella tabella **Overrides** della scheda **Permessi** e fai clic su **Nuova regola**. Definire la **Condizione** che i record corrispondenti devono soddisfare e quale regola **Consenti**, quindi fare clic su **Finish**.
 
-### Permessi a livello di campo
+### Permessi a livello di campo {#field-permissions}
 
 All'interno di ogni oggetto sovrascritto, puoi andare oltre e configurare **i permessi sul campo** per controllare l'accesso a campi specifici. Sulle righe **Vedi** e **Modifica** aprire il selettore dei campi (**Campi per vedere** o **Campi per modificare**) e scegliere quali campi il ruolo può vedere o modificare. I campi lasciati fuori da **Campi da vedere** sono nascosti; i campi lasciati fuori da **Campi da modificare** sono di sola lettura.
 
@@ -137,7 +137,7 @@ Per il ruolo Tirocinante con accesso di modifica a People, potresti voler limita
 
 Questo consente al tirocinante di modificare la maggior parte dei campi di People proteggendo al contempo le informazioni sensibili.
 
-### Come funziona l'ereditarietà dei permessi
+### Come funziona l'ereditarietà dei permessi {#how-permission-inheritance-works}
 
 I permessi si applicano in cascata dal globale allo specifico:
 
@@ -147,13 +147,13 @@ I permessi si applicano in cascata dal globale allo specifico:
 
 Le impostazioni più specifiche hanno sempre la precedenza.
 
-### Gestione degli Override sui Permessi
+### Gestione degli Override sui Permessi {#managing-permission-overrides}
 
 Per rimuovere un override, espandilo nella tabella **Overrides** e fai clic sull'icona del cestino (**Rimuovi override**). L'oggetto segue nuovamente **Tutti gli oggetti**
 
 Quando finito, clicca su **Salva** nella pagina dei ruoli.
 
-### Permessi delle Impostazioni dello Spazio di lavoro
+### Permessi delle Impostazioni dello Spazio di lavoro {#workspace-settings-permissions}
 
 Controlla l'accesso alle impostazioni di workspace nella sezione **Layout** in due modi:
 
@@ -166,25 +166,25 @@ L'autorizzazione **Sviluppatori** (gestione di chiavi API, webhook e app) determ
 **Limitazione attuale**: Per attivare manualmente i workflow è attualmente richiesto l'accesso alla gestione dei workflow. Questo comportamento potrebbe cambiare nelle versioni future.
 </Note>
 
-### Permessi per Azioni dello Spazio di lavoro
+### Permessi per Azioni dello Spazio di lavoro {#workspace-action-permissions}
 
 Controlla l'accesso alle azioni generali dello spazio di lavoro nella sezione **Logic**:
 
 * Attiva/Disattiva **Accesso a Logica** per concedere permessi completi
 * Oppure abilita azioni individuali come **Chiedi AI**, **Carica file**, **Scarica file**, **Invia email**, **Crea evento calendario**, **Interprete di codice**, **Importa CSV**, **Esporta CSV**, **App utente**, **Modifica profilo** e **Gestisci viste**
 
-## Assegna ruoli alle chiavi API e agli agenti AI
+## Assegna ruoli alle chiavi API e agli agenti AI {#assign-roles-to-api-keys-and-ai-agents}
 
 Oltre ai membri dello spazio di lavoro, i ruoli possono essere assegnati anche alle **Chiavi API** e agli **Agenti IA**. Questo è particolarmente utile per i team che vogliono controllare esattamente "chi" può fare cosa nel loro spazio di lavoro, inclusi i processi automatizzati e le integrazioni.
 
-### Perché assegnare ruoli a chiavi API e Agenti IA?
+### Perché assegnare ruoli a chiavi API e Agenti IA? {#why-assign-roles-to-api-keys-and-ai-agents}
 
 * **Sicurezza**: Limita ciò a cui i processi automatizzati possono accedere o che possono modificare
 * **Conformità**: Garantisci che le integrazioni accedano solo ai dati di cui hanno bisogno
 * **Controllo**: Previeni modifiche accidentali ai dati dovute ad automazioni configurate in modo errato
 * **Auditabilità**: Tieni traccia di quali azioni sono state eseguite da quale integrazione o agente
 
-### Assegna un ruolo a una chiave API
+### Assegna un ruolo a una chiave API {#assign-a-role-to-an-api-key}
 
 Ogni chiave API ha un ruolo: lo scegli quando crei la chiave in **Impostazioni → Sviluppatori → API** e puoi modificarlo in seguito dalla pagina della chiave. Possono essere selezionati solo i ruoli con **Assegnabile alle chiavi API** abilitato.
 
@@ -203,7 +203,7 @@ La chiave API erediterà ora tutti i permessi definiti da quel ruolo. Qualsiasi 
 Per creare o modificare oggetti e campi tramite l'API Metadata, il ruolo della chiave necessita dell'autorizzazione delle impostazioni **Modello di dati**. Per una maggiore sicurezza, assegna alle chiavi di produzione un ruolo limitato a ciò di cui l'integrazione ha effettivamente bisogno.
 </Note>
 
-### Assegna un ruolo a un Agente IA
+### Assegna un ruolo a un Agente IA {#assign-a-role-to-an-ai-agent}
 
 1. Vai a **Impostazioni → Membri → Ruoli**
 2. Clicca sul ruolo che vuoi assegnare

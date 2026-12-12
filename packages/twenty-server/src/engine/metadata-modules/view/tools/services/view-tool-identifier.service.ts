@@ -8,8 +8,9 @@ import {
 import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
+import { getObjectMetadataIdByName } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-object-metadata-id-by-name.util';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
 import {
   ViewException,
@@ -35,10 +36,10 @@ export class ViewToolIdentifierService {
 
   async resolveObjectMetadataIdOrThrow({
     workspaceId,
-    objectNameSingular,
+    objectName,
   }: {
     workspaceId: string;
-    objectNameSingular: string;
+    objectName: string;
   }): Promise<string> {
     const { flatObjectMetadataMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -48,15 +49,14 @@ export class ViewToolIdentifierService {
         },
       );
 
-    const { idByNameSingular } = buildObjectIdByNameMaps(
+    const objectMetadataId = getObjectMetadataIdByName({
       flatObjectMetadataMaps,
-    );
-
-    const objectMetadataId = idByNameSingular[objectNameSingular];
+      objectName,
+    });
 
     if (!isDefined(objectMetadataId)) {
       throw new ViewException(
-        `Object "${objectNameSingular}" not found. Use get_object_metadata to list available objects.`,
+        `Object "${objectName}" not found. Use list_objects to list available objects.`,
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
@@ -91,7 +91,7 @@ export class ViewToolIdentifierService {
 
     if (!isDefined(fieldMetadata)) {
       throw new ViewException(
-        `Field "${fieldName}" not found on this object. Use get_field_metadata to list available fields.`,
+        `Field "${fieldName}" not found on this object. Use list_fields to list available fields.`,
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
@@ -167,6 +167,129 @@ export class ViewToolIdentifierService {
     return fieldMetadata.id;
   }
 
+  async resolveRelationTargetFieldMetadataIdOrThrow({
+    workspaceId,
+    relationFieldMetadataId,
+    fieldName,
+  }: {
+    workspaceId: string;
+    relationFieldMetadataId: string;
+    fieldName: string;
+  }): Promise<string> {
+    const { flatFieldMetadataMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatFieldMetadataMaps'],
+        },
+      );
+
+    const relationTargetObjectMetadataId = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: relationFieldMetadataId,
+      flatEntityMaps: flatFieldMetadataMaps,
+    })?.relationTargetObjectMetadataId;
+
+    if (!isDefined(relationTargetObjectMetadataId)) {
+      throw new ViewException(
+        'relationTargetFieldName needs a relation field.',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+
+    return this.resolveFieldMetadataIdOrThrow({
+      workspaceId,
+      objectMetadataId: relationTargetObjectMetadataId,
+      fieldName,
+    });
+  }
+
+  async resolveViewFieldReferencesOrThrow({
+    workspaceId,
+    objectMetadataId,
+    viewField,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    viewField: FieldReference & {
+      relationTargetFieldName?: string;
+      relationTargetFieldMetadataId?: string;
+    };
+  }): Promise<{
+    fieldMetadataId: string;
+    relationTargetFieldMetadataId?: string;
+  }> {
+    const fieldMetadataId = await this.getFieldMetadataIdOrThrow({
+      workspaceId,
+      objectMetadataId,
+      reference: viewField,
+    });
+
+    if (
+      isDefined(viewField.relationTargetFieldMetadataId) ||
+      !isDefined(viewField.relationTargetFieldName)
+    ) {
+      return {
+        fieldMetadataId,
+        relationTargetFieldMetadataId: viewField.relationTargetFieldMetadataId,
+      };
+    }
+
+    return {
+      fieldMetadataId,
+      relationTargetFieldMetadataId:
+        await this.resolveRelationTargetFieldMetadataIdOrThrow({
+          workspaceId,
+          relationFieldMetadataId: fieldMetadataId,
+          fieldName: viewField.relationTargetFieldName,
+        }),
+    };
+  }
+
+  async resolveUpdatedRelationTargetFieldMetadataIdOrThrow({
+    workspaceId,
+    viewFieldId,
+    relationTargetFieldName,
+    relationTargetFieldMetadataId,
+  }: {
+    workspaceId: string;
+    viewFieldId: string;
+    relationTargetFieldName?: string;
+    relationTargetFieldMetadataId?: string | null;
+  }): Promise<string | null | undefined> {
+    if (
+      relationTargetFieldMetadataId !== undefined ||
+      !isDefined(relationTargetFieldName)
+    ) {
+      return relationTargetFieldMetadataId;
+    }
+
+    const { flatViewFieldMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatViewFieldMaps'],
+        },
+      );
+
+    const viewField = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: viewFieldId,
+      flatEntityMaps: flatViewFieldMaps,
+    });
+
+    if (!isDefined(viewField)) {
+      throw new ViewException(
+        `View field ${viewFieldId} not found`,
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+
+    return this.resolveRelationTargetFieldMetadataIdOrThrow({
+      workspaceId,
+      relationFieldMetadataId: viewField.fieldMetadataId,
+      fieldName: relationTargetFieldName,
+    });
+  }
+
   async getFieldMetadataIdOrThrow({
     workspaceId,
     objectMetadataId,
@@ -200,7 +323,7 @@ export class ViewToolIdentifierService {
     workspaceId,
   }: {
     input: {
-      objectNameSingular?: string;
+      objectName?: string;
       type?: ViewType;
       mainGroupByFieldName?: string;
       kanbanAggregateOperationFieldName?: string;
@@ -227,16 +350,16 @@ export class ViewToolIdentifierService {
       };
     }
 
-    if (!isDefined(input.objectNameSingular)) {
+    if (!isDefined(input.objectName)) {
       throw new ViewException(
-        'objectNameSingular is required when creating a view (no id provided).',
+        'objectName is required when creating a view (no id provided).',
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
 
     const objectMetadataId = await this.resolveObjectMetadataIdOrThrow({
       workspaceId,
-      objectNameSingular: input.objectNameSingular,
+      objectName: input.objectName,
     });
 
     if (

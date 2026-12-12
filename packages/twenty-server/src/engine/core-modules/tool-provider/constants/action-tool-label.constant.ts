@@ -16,8 +16,8 @@ export const ACTION_TOOL_LABELS = {
     label: i18nLabel(msg`Draft Email`),
     icon: 'IconMail',
   },
-  find_connected_accounts: {
-    label: i18nLabel(msg`Find Connected Accounts`),
+  list_connected_accounts: {
+    label: i18nLabel(msg`List Connected Accounts`),
     icon: 'IconAt',
   },
   create_calendar_event: {
@@ -41,9 +41,6 @@ export const ACTION_TOOL_LABELS = {
   },
   complete_file_upload: {
     label: i18nLabel(msg`Complete File Upload`),
-  },
-  share_record: {
-    label: i18nLabel(msg`Share Record`),
   },
 } satisfies Record<string, ActionToolLabel>;
 

@@ -53,14 +53,13 @@ const updateMorphFlatFieldName = ({
       })
     : undefined;
 
-  const newLabel =
-    fromMorphFlatFieldMetadata.isSystemSideEffect === true
-      ? computeSystemMorphTargetFieldLabel({
-          morphId: fromMorphFlatFieldMetadata.morphId,
-          targetObjectNameSingular:
-            toRelationTargetFlatObjectMetadata.nameSingular,
-        })
-      : fromMorphFlatFieldMetadata.label;
+  const newLabel = fromMorphFlatFieldMetadata.isSystemSideEffect
+    ? computeSystemMorphTargetFieldLabel({
+        morphId: fromMorphFlatFieldMetadata.morphId,
+        targetObjectNameSingular:
+          toRelationTargetFlatObjectMetadata.nameSingular,
+      })
+    : fromMorphFlatFieldMetadata.label;
 
   return {
     ...fromMorphFlatFieldMetadata,
@@ -108,7 +107,7 @@ export const renameRelatedMorphFieldOnObjectNamesUpdate = ({
       objectFlatFieldMetadatas,
     }).filter(
       (morphFlatFieldMetadata) =>
-        (morphFlatFieldMetadata.isSystemSideEffect === true) ===
+        morphFlatFieldMetadata.isSystemSideEffect ===
         systemSideEffectMorphFieldsOnly,
     );
 
