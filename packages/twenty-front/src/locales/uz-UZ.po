@@ -6715,11 +6715,6 @@ msgstr "Diagramma turi"
 msgid "Charts"
 msgstr "Diagrammalar"
 
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "Chatga kirish qoidalari"
-
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11255,11 +11250,6 @@ msgstr "Sinov bildirishnomasini ko‘rdingizmi?"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "Bu safar uni ko‘rdingizmi?"
-
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "To‘g‘ridan-to‘g‘ri xabar juftligi identifikatori"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -26985,11 +26975,6 @@ msgstr "Qaytariladigan qiymat"
 msgid "Returns an array of records"
 msgstr "Yozuvlar massivini qaytaradi"
 
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "Bir xil ikkita ish maydoni a’zosi to‘g‘ridan-to‘g‘ri xabarni boshlaganda, ayni suhbatdan qayta foydalaning. Ish maydoni yangilanishi tugallangandan keyin yoqiladi."
-
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36402,11 +36387,6 @@ msgstr "Ba’zi ko‘rsatmalar yozing"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "Elektron xatni yozish"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "A'zolarga o'zlari egalik qiladigan, ishtirok etadigan yoki rollari ochadigan kanalga tegishli chatlarga kirish imkonini beruvchi qoidalarni yozing. Ish maydoni ko'chirilmaguncha, chatlarga ulashishlari orqali kirish mumkin bo'lib qoladi."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
