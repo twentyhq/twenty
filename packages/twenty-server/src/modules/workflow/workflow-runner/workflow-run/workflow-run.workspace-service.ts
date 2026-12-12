@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { StepStatus, type WorkflowRunStepInfo } from 'twenty-shared/workflow';
 import { v4 } from 'uuid';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WithLock } from 'src/engine/core-modules/cache-lock/with-lock.decorator';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
@@ -532,13 +533,16 @@ export class WorkflowRunWorkspaceService {
   // read with the requester's own permissions, which follow the visibility of the run's workflow
   async isWorkflowRunReadableByRequester(
     workflowRunId: string,
+    authContext?: WorkspaceAuthContext,
   ): Promise<boolean> {
     try {
       const workflowRun =
-        await this.workspaceOrmManager.executeInWorkspaceContext(() =>
-          this.workspaceOrmManager
-            .getRepository<WorkflowRunWorkspaceEntity>('workflowRun')
-            .findOne({ where: { id: workflowRunId }, select: { id: true } }),
+        await this.workspaceOrmManager.executeInWorkspaceContext(
+          () =>
+            this.workspaceOrmManager
+              .getRepository<WorkflowRunWorkspaceEntity>('workflowRun')
+              .findOne({ where: { id: workflowRunId }, select: { id: true } }),
+          authContext,
         );
 
       return isDefined(workflowRun);

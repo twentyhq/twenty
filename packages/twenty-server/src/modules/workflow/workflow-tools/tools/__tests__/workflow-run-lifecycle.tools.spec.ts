@@ -1,0 +1,195 @@
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
+import { RetryWorkflowRunTool } from 'src/modules/workflow/workflow-tools/tools/retry-workflow-run.tool';
+import { StopWorkflowRunTool } from 'src/modules/workflow/workflow-tools/tools/stop-workflow-run.tool';
+import { SubmitWorkflowFormStepTool } from 'src/modules/workflow/workflow-tools/tools/submit-workflow-form-step.tool';
+import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
+
+const WORKFLOW_RUN_ID = 'b3b8a4f0-0000-4000-8000-000000000002';
+const STEP_ID = 'b3b8a4f0-0000-4000-8000-000000000003';
+const AUTH_CONTEXT = {
+  type: 'user',
+  workspace: { id: 'workspace-id' },
+} as WorkspaceAuthContext;
+const CONTEXT = { workspaceId: 'workspace-id', authContext: AUTH_CONTEXT };
+
+const buildServices = () => ({
+  workflowRunWorkspaceService: {
+    isWorkflowRunReadableByRequester: jest.fn().mockResolvedValue(true),
+  },
+  workflowRunnerWorkspaceService: {
+    stopWorkflowRun: jest.fn().mockResolvedValue({
+      id: WORKFLOW_RUN_ID,
+      status: WorkflowRunStatus.STOPPED,
+    }),
+    retryWorkflowRun: jest.fn().mockResolvedValue({
+      id: WORKFLOW_RUN_ID,
+      status: WorkflowRunStatus.RUNNING,
+    }),
+    submitFormStep: jest.fn().mockResolvedValue(undefined),
+  },
+});
+
+describe('StopWorkflowRunTool', () => {
+  const buildTool = () => {
+    const services = buildServices();
+
+    return {
+      ...services,
+      tool: buildWorkflowToolExecutor({
+        tool: new StopWorkflowRunTool(
+          services.workflowRunWorkspaceService as never,
+          services.workflowRunnerWorkspaceService as never,
+        ),
+        context: CONTEXT,
+      }),
+    };
+  };
+
+  it('should stop a run the caller can read', async () => {
+    const {
+      tool,
+      workflowRunWorkspaceService,
+      workflowRunnerWorkspaceService,
+    } = buildTool();
+
+    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+
+    expect(
+      workflowRunWorkspaceService.isWorkflowRunReadableByRequester,
+    ).toHaveBeenCalledWith(WORKFLOW_RUN_ID, AUTH_CONTEXT);
+    expect(workflowRunnerWorkspaceService.stopWorkflowRun).toHaveBeenCalledWith(
+      'workspace-id',
+      WORKFLOW_RUN_ID,
+    );
+    expect(result.success).toBe(true);
+    expect(result.result).toEqual({
+      workflowRunId: WORKFLOW_RUN_ID,
+      status: WorkflowRunStatus.STOPPED,
+    });
+  });
+
+  it('should not stop a run hidden from the caller', async () => {
+    const {
+      tool,
+      workflowRunWorkspaceService,
+      workflowRunnerWorkspaceService,
+    } = buildTool();
+
+    workflowRunWorkspaceService.isWorkflowRunReadableByRequester.mockResolvedValue(
+      false,
+    );
+
+    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+
+    expect(
+      workflowRunnerWorkspaceService.stopWorkflowRun,
+    ).not.toHaveBeenCalled();
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Workflow run not found');
+  });
+
+  it('should fail when the run had already ended', async () => {
+    const { tool, workflowRunnerWorkspaceService } = buildTool();
+
+    workflowRunnerWorkspaceService.stopWorkflowRun.mockResolvedValue({
+      id: WORKFLOW_RUN_ID,
+      status: WorkflowRunStatus.COMPLETED,
+    });
+
+    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('COMPLETED');
+  });
+});
+
+describe('RetryWorkflowRunTool', () => {
+  const buildTool = () => {
+    const services = buildServices();
+
+    return {
+      ...services,
+      tool: buildWorkflowToolExecutor({
+        tool: new RetryWorkflowRunTool(
+          services.workflowRunWorkspaceService as never,
+          services.workflowRunnerWorkspaceService as never,
+        ),
+        context: CONTEXT,
+      }),
+    };
+  };
+
+  it('should retry a failed run', async () => {
+    const { tool, workflowRunnerWorkspaceService } = buildTool();
+
+    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+
+    expect(
+      workflowRunnerWorkspaceService.retryWorkflowRun,
+    ).toHaveBeenCalledWith('workspace-id', WORKFLOW_RUN_ID);
+    expect(result.success).toBe(true);
+  });
+
+  it('should fail when the run is not FAILED', async () => {
+    const { tool, workflowRunnerWorkspaceService } = buildTool();
+
+    workflowRunnerWorkspaceService.retryWorkflowRun.mockResolvedValue({
+      id: WORKFLOW_RUN_ID,
+      status: WorkflowRunStatus.COMPLETED,
+    });
+
+    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('only a FAILED run');
+  });
+});
+
+describe('SubmitWorkflowFormStepTool', () => {
+  const buildTool = () => {
+    const services = buildServices();
+
+    return {
+      ...services,
+      tool: buildWorkflowToolExecutor({
+        tool: new SubmitWorkflowFormStepTool(
+          services.workflowRunWorkspaceService as never,
+          services.workflowRunnerWorkspaceService as never,
+        ),
+        context: CONTEXT,
+      }),
+    };
+  };
+
+  const input = {
+    workflowRunId: WORKFLOW_RUN_ID,
+    stepId: STEP_ID,
+    response: { email: 'jane@acme.com' },
+  };
+
+  it('should submit the form response', async () => {
+    const { tool, workflowRunnerWorkspaceService } = buildTool();
+
+    const result = await tool.execute(input);
+
+    expect(workflowRunnerWorkspaceService.submitFormStep).toHaveBeenCalledWith({
+      workspaceId: 'workspace-id',
+      ...input,
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it('should return the runner error when the form no longer waits', async () => {
+    const { tool, workflowRunnerWorkspaceService } = buildTool();
+
+    workflowRunnerWorkspaceService.submitFormStep.mockRejectedValue(
+      new Error('Form step is no longer waiting for an answer'),
+    );
+
+    const result = await tool.execute(input);
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBe('Form step is no longer waiting for an answer');
+  });
+});

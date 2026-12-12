@@ -102,6 +102,13 @@ LOGIC_FUNCTION steps execute logic functions provided by installed applications.
 
 To discover existing workflows in the workspace, use \`list_workflows\`. Use this before modifying a workflow when the user refers to it by name rather than id — resolve the \`coreWorkflowId\` here first, then call \`get_workflow_current_version\` with it.
 
+## Renaming, Duplicating and Versions
+
+- \`update_workflow\` renames a workflow (\`name\`) or changes whether only its creator sees it (\`isPrivate\`).
+- \`duplicate_workflow\` copies one version of a workflow (\`coreWorkflowId\` and \`coreWorkflowVersionId\`) into a new, inactive workflow named "<name> (Duplicate)".
+- \`list_workflow_versions\` lists every version of a workflow with its \`coreWorkflowVersionId\` and status (DRAFT, ACTIVE, DEACTIVATED, ARCHIVED).
+- \`discard_workflow_draft\` deletes the DRAFT version and its unpublished changes, so the workflow goes back to its last published version. Confirm with the user first.
+
 ## Deleting Workflows
 
 To delete a workflow entirely, use \`delete_workflow\` with its \`coreWorkflowId\`. This also removes the workflow's versions, runs and automated triggers, and deactivates any active version — it is a destructive, irreversible operation.
@@ -127,6 +134,14 @@ For requests like "fix my latest failed workflow" where no run or workflow id is
 2. If results span multiple \`coreWorkflowId\`s, disambiguate by name with the user before editing anything.
 3. Call \`get_workflow_run\` on the chosen run id to read the failed step(s) and their error/logs.
 4. Map back to the workflow definition via \`get_workflow_current_version(coreWorkflowId)\`, then propose or apply a fix.
+
+### Acting on a run
+
+- \`stop_workflow_run\` stops an ENQUEUED or RUNNING run. Steps already done are not undone.
+- \`retry_workflow_run\` re-runs a FAILED run from its failed steps, on the version it started from. After fixing the workflow, start a new run with \`run_workflow_version\` instead.
+- \`submit_workflow_form_step\` answers the FORM step a run waits on (\`workflowRunId\`, the step \`id\` from \`get_workflow_run\`, and \`response\` keyed by field name), then resumes the run.
+
+Retrying and submitting a form run the next steps with real side effects: confirm with the user first.
 
 ## DRAFT_EMAIL Steps
 
