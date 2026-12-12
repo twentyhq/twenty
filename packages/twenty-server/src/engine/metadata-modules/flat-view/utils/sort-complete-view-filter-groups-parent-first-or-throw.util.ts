@@ -35,13 +35,21 @@ export const sortCompleteViewFilterGroupsParentFirstOrThrow = (
     );
 
     if (placeableFilterGroups.length === 0) {
-      const [{ id: filterGroupId, parentFilterGroupId = '' }] =
+      const [{ id: filterGroupId, parentFilterGroupId }] =
         remainingFilterGroups;
 
+      if (
+        isDefined(parentFilterGroupId) &&
+        !filterGroupIds.has(parentFilterGroupId)
+      ) {
+        throw new ViewException(
+          t`Filter group "${filterGroupId}" has parentFilterGroupId "${parentFilterGroupId}", which is not in filterGroups`,
+          ViewExceptionCode.INVALID_VIEW_DATA,
+        );
+      }
+
       throw new ViewException(
-        filterGroupIds.has(parentFilterGroupId)
-          ? t`Filter groups cannot contain each other`
-          : t`Filter group "${filterGroupId}" has parentFilterGroupId "${parentFilterGroupId}", which is not in filterGroups`,
+        t`Filter groups cannot contain each other`,
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
