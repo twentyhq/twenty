@@ -11,8 +11,9 @@ export type InstalledApplicationVariableSummary = {
   description?: string;
   isSecret: boolean;
   isRequired: boolean;
-  isSet: boolean;
   isPerUser: boolean;
+  // Each member sets their own value of a personal setting, so it has no status here
+  isSet?: boolean;
   // Secret values never reach the model
   value?: string;
 };

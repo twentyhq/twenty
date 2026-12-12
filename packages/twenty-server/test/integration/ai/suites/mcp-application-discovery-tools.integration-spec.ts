@@ -1,13 +1,51 @@
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
 import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
 import { getMcpToolCatalog } from 'test/integration/graphql/suites/application-role-intersection/utils/get-mcp-tool-catalog.util';
+import { insertCatalogApplicationRegistration } from 'test/integration/metadata/suites/application/utils/insert-catalog-application-registration.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { ToolCategory } from 'twenty-shared/ai';
 
+import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
+import { MARKETPLACE_CATALOG_CACHE_ENTITY_ID } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-apps-cache.constant';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 
 const UNKNOWN_UNIVERSAL_IDENTIFIER = '6f3c1f0e-7f0b-4f0e-9a55-0d8f6f1b7c21';
+const REVIEWED_UNIVERSAL_IDENTIFIER = '0b9f6c52-3a41-4d0e-8f57-91c2d7e4a601';
+const UNREVIEWED_UNIVERSAL_IDENTIFIER = '4e7a2d18-6c95-4b3f-a1d0-58f3b6c9e702';
+
+type SearchMarketplaceResult = {
+  listings: { universalIdentifier: string; isInstalled?: boolean }[];
+};
+
+const invalidateMarketplaceCatalog = () =>
+  getAppProviderByClassName<CoreEntityCacheService>(
+    'CoreEntityCacheService',
+  ).invalidate('marketplaceCatalog', MARKETPLACE_CATALOG_CACHE_ENTITY_ID);
 
 describe('MCP application discovery tools (integration)', () => {
+  beforeAll(async () => {
+    await insertCatalogApplicationRegistration({
+      universalIdentifier: REVIEWED_UNIVERSAL_IDENTIFIER,
+      name: 'Discovery reviewed app',
+      sourcePackage: 'twenty-app-discovery-reviewed',
+    });
+    await insertCatalogApplicationRegistration({
+      universalIdentifier: UNREVIEWED_UNIVERSAL_IDENTIFIER,
+      name: 'Discovery unreviewed app',
+      sourcePackage: 'twenty-app-discovery-unreviewed',
+      isListed: false,
+    });
+    await invalidateMarketplaceCatalog();
+  });
+
+  afterAll(async () => {
+    await globalThis.testDataSource.query(
+      `DELETE FROM core."applicationRegistration" WHERE "universalIdentifier" = ANY($1)`,
+      [[REVIEWED_UNIVERSAL_IDENTIFIER, UNREVIEWED_UNIVERSAL_IDENTIFIER]],
+    );
+    await invalidateMarketplaceCatalog();
+  });
+
   it('should let an admin browse the marketplace and list installed applications', async () => {
     const catalog = await getMcpToolCatalog({
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
@@ -57,10 +95,57 @@ describe('MCP application discovery tools (integration)', () => {
     });
   });
 
-  it('should not describe a listing Twenty has not reviewed', async () => {
+  it('should tell an admin which reviewed apps are installed', async () => {
+    const output = await executeToolThroughMcp<SearchMarketplaceResult>({
+      toolName: 'search_marketplace',
+      toolArguments: { query: 'discovery' },
+    });
+
+    expect(output.result?.listings).toEqual([
+      expect.objectContaining({
+        universalIdentifier: REVIEWED_UNIVERSAL_IDENTIFIER,
+        isInstalled: false,
+      }),
+    ]);
+  });
+
+  it.each([
+    {
+      toolName: 'search_marketplace',
+      toolArguments: { query: 'discovery' },
+    },
+    {
+      toolName: 'get_marketplace_application',
+      toolArguments: { universalIdentifier: REVIEWED_UNIVERSAL_IDENTIFIER },
+    },
+  ])(
+    'should keep the install status in $toolName from a member without the Workspace Apps permission',
+    async ({ toolName, toolArguments }) => {
+      const result = await callMcpTool({
+        toolName: 'execute_tool',
+        toolArguments: { toolName, arguments: toolArguments },
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+      const text = result.content[0].text;
+
+      expect(text).toContain(REVIEWED_UNIVERSAL_IDENTIFIER);
+      expect(text).not.toContain('isInstalled');
+    },
+  );
+
+  it.each([
+    {
+      title: 'a listing Twenty has not reviewed',
+      universalIdentifier: UNREVIEWED_UNIVERSAL_IDENTIFIER,
+    },
+    {
+      title: 'an unknown identifier',
+      universalIdentifier: UNKNOWN_UNIVERSAL_IDENTIFIER,
+    },
+  ])('should not describe $title', async ({ universalIdentifier }) => {
     const output = await executeToolThroughMcp({
       toolName: 'get_marketplace_application',
-      toolArguments: { universalIdentifier: UNKNOWN_UNIVERSAL_IDENTIFIER },
+      toolArguments: { universalIdentifier },
     });
 
     expect(output).toMatchObject({

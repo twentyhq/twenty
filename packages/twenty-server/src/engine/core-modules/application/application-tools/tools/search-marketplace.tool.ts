@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { MARKETPLACE_TOOLS_ACCESS_POLICY } from 'src/engine/core-modules/application/application-tools/constants/application-tools-access-policies.constant';
 import { ApplicationToolsService } from 'src/engine/core-modules/application/application-tools/services/application-tools.service';
+import { rankMarketplaceListings } from 'src/engine/core-modules/application/application-tools/utils/rank-marketplace-listings.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
@@ -55,7 +56,7 @@ export class SearchMarketplaceTool extends BaseTool<
       await this.applicationToolsService.canSeeInstalledApplications(
         authContext,
       );
-    const [apps, installedApplications] = await Promise.all([
+    const [listings, installedApplications] = await Promise.all([
       this.applicationToolsService.findReviewedMarketplaceApps({
         workspaceId,
         kind,
@@ -70,51 +71,27 @@ export class SearchMarketplaceTool extends BaseTool<
         ({ universalIdentifier }) => universalIdentifier,
       ),
     );
-    const queryWords = (query ?? '')
-      .toLowerCase()
-      .split(/\s+/)
-      .filter((word) => word.length > 0);
-
-    // Filler words like "integration" must not hide a listing whose name matches
-    const matchingApps = apps
-      .map((app) => {
-        const name = app.name.toLowerCase();
-        const haystack =
-          `${name} ${app.description} ${app.category} ${app.author}`.toLowerCase();
-
-        return {
-          app,
-          nameMatchCount: queryWords.filter((word) => name.includes(word))
-            .length,
-          matchCount: queryWords.filter((word) => haystack.includes(word))
-            .length,
-        };
-      })
-      .filter(({ matchCount }) => queryWords.length === 0 || matchCount > 0)
-      .sort(
-        (first, second) =>
-          second.nameMatchCount - first.nameMatchCount ||
-          second.matchCount - first.matchCount,
-      )
-      .map(({ app }) => ({
-        universalIdentifier: app.id,
-        name: app.name,
-        description: app.description,
-        category: app.category,
-        author: app.author,
-        kind: app.hasMcpServers ? 'mcpServer' : 'application',
+    const matchingListings = rankMarketplaceListings({ listings, query }).map(
+      (listing) => ({
+        universalIdentifier: listing.id,
+        name: listing.name,
+        description: listing.description,
+        category: listing.category,
+        author: listing.author,
+        kind: listing.hasMcpServers ? 'mcpServer' : 'application',
         ...(canSeeInstalledApplications
-          ? { isInstalled: installedUniversalIdentifiers.has(app.id) }
+          ? { isInstalled: installedUniversalIdentifiers.has(listing.id) }
           : {}),
-      }));
+      }),
+    );
 
     return {
       success: true,
       message:
-        matchingApps.length > 0
-          ? `Found ${matchingApps.length} reviewed listing(s), best match first`
-          : `No reviewed listing matches. ${apps.length} reviewed listing(s) are available: call again without a query to see them all.`,
-      result: { listings: matchingApps, count: matchingApps.length },
+        matchingListings.length > 0
+          ? `Found ${matchingListings.length} reviewed listing(s), best match first`
+          : `No reviewed listing matches. ${listings.length} reviewed listing(s) are available: call again without a query to see them all.`,
+      result: { listings: matchingListings, count: matchingListings.length },
     };
   }
 }

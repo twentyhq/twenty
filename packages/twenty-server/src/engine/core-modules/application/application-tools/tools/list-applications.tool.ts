@@ -25,7 +25,7 @@ const listApplicationsInputSchema = z.object({
   icon: 'IconApps',
   isReadOnly: true,
   description:
-    'List the applications installed in the workspace, with their version, settings (secret values are never returned, only whether they are set) and whether required settings are still missing.',
+    'List the applications installed in the workspace, with their version, settings (secret values are never returned, only whether they are set, and personal settings come without a status) and whether required settings are still missing.',
 })
 export class ListApplicationsTool extends BaseTool<
   typeof listApplicationsInputSchema

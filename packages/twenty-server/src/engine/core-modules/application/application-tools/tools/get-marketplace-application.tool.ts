@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { MARKETPLACE_TOOLS_ACCESS_POLICY } from 'src/engine/core-modules/application/application-tools/constants/application-tools-access-policies.constant';
 import { ApplicationToolsService } from 'src/engine/core-modules/application/application-tools/services/application-tools.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -61,17 +62,11 @@ export class GetMarketplaceApplicationTool extends BaseTool<
       };
     }
 
-    const canSeeInstalledApplications =
-      await this.applicationToolsService.canSeeInstalledApplications(
-        authContext,
-      );
-    const installedApplication = canSeeInstalledApplications
-      ? await this.applicationService.findOneApplication({
-          universalIdentifier,
-          workspaceId,
-        })
-      : null;
-
+    const installStatus = await this.findInstallStatus({
+      workspaceId,
+      authContext,
+      universalIdentifier,
+    });
     const application =
       this.applicationToolsService.toMarketplaceApplicationSummary({
         ...reviewedApp,
@@ -80,16 +75,38 @@ export class GetMarketplaceApplicationTool extends BaseTool<
 
     return {
       success: true,
-      message: `${application.name}${isDefined(installedApplication) ? ' (installed)' : ''}`,
-      result: {
-        application,
-        ...(canSeeInstalledApplications
-          ? {
-              isInstalled: isDefined(installedApplication),
-              installedVersion: installedApplication?.version ?? undefined,
-            }
-          : {}),
-      },
+      message: `${application.name}${installStatus.isInstalled ? ' (installed)' : ''}`,
+      result: { application, ...installStatus },
+    };
+  }
+
+  private async findInstallStatus({
+    workspaceId,
+    authContext,
+    universalIdentifier,
+  }: {
+    workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
+    universalIdentifier: string;
+  }): Promise<{ isInstalled?: boolean; installedVersion?: string }> {
+    const canSeeInstalledApplications =
+      await this.applicationToolsService.canSeeInstalledApplications(
+        authContext,
+      );
+
+    if (!canSeeInstalledApplications) {
+      return {};
+    }
+
+    const installedApplication =
+      await this.applicationService.findOneApplication({
+        universalIdentifier,
+        workspaceId,
+      });
+
+    return {
+      isInstalled: isDefined(installedApplication),
+      installedVersion: installedApplication?.version ?? undefined,
     };
   }
 }
