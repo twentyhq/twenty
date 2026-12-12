@@ -87,7 +87,7 @@ export class RunWorkflowTool extends WorkflowBaseTool<
         parameters.coreWorkflowVersionId ??
         (await this.findCurrentVersionIdOrThrow({
           workspaceId: context.workspaceId,
-          coreWorkflowId: parameters.coreWorkflowId ?? '',
+          coreWorkflowId: parameters.coreWorkflowId,
         }));
 
       const { workflowRunId } = await this.coreWorkflowVersionRunService.run({
@@ -115,8 +115,15 @@ export class RunWorkflowTool extends WorkflowBaseTool<
     coreWorkflowId,
   }: {
     workspaceId: string;
-    coreWorkflowId: string;
+    coreWorkflowId: string | undefined;
   }): Promise<string> {
+    if (!isDefined(coreWorkflowId)) {
+      throw new WorkflowVersionStepException(
+        'Pass coreWorkflowId, or coreWorkflowVersionId for a specific version',
+        WorkflowVersionStepExceptionCode.INVALID_REQUEST,
+      );
+    }
+
     const currentVersion = findCurrentCoreWorkflowVersion(
       await this.coreWorkflowVersionListService.findManyByCoreWorkflowId({
         workspaceId,

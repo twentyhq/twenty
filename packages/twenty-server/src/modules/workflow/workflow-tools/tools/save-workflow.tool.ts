@@ -187,7 +187,10 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
 
     try {
       const baseVersion = isDefined(coreWorkflowId)
-        ? await this.findBaseVersionOrThrow({ context, coreWorkflowId })
+        ? await this.findBaseVersionOrThrow({
+            workspaceId: context.workspaceId,
+            coreWorkflowId,
+          })
         : undefined;
 
       const content = keepExistingPositions({
@@ -201,7 +204,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
         baseVersion,
       });
 
-      if (parameters.dryRun === true) {
+      if (parameters.dryRun) {
         return await this.checkWithoutSaving({ context, content });
       }
 
@@ -223,7 +226,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
       return await this.checkAndActivate({
         context,
         savedVersion,
-        shouldActivate: parameters.activate === true,
+        shouldActivate: parameters.activate ?? false,
       });
     } catch (error) {
       return {
@@ -235,15 +238,15 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
   }
 
   private async findBaseVersionOrThrow({
-    context,
+    workspaceId,
     coreWorkflowId,
   }: {
-    context: WorkflowToolContext;
+    workspaceId: string;
     coreWorkflowId: string;
   }): Promise<CoreWorkflowVersionDTO> {
     const baseVersion = findCurrentCoreWorkflowVersion(
       await this.coreWorkflowVersionListService.findManyByCoreWorkflowId({
-        workspaceId: context.workspaceId,
+        workspaceId,
         callerApplication: undefined,
         coreWorkflowId,
       }),
@@ -253,7 +256,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
     const baseVersionContent = isDefined(baseVersion)
       ? await this.coreWorkflowVersionListService.findOneByCoreWorkflowVersionId(
           {
-            workspaceId: context.workspaceId,
+            workspaceId,
             callerApplication: undefined,
             coreWorkflowVersionId: baseVersion.id,
           },
@@ -312,11 +315,14 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
         const agentId = findReusedAgentId(step);
         const existingStep = existingStepsById.get(step.id);
 
-        return isDefined(agentId) &&
-          (!isDefined(existingStep) ||
-            findReusedAgentId(existingStep) !== agentId)
-          ? [agentId]
-          : [];
+        if (!isDefined(agentId)) {
+          return [];
+        }
+
+        return isDefined(existingStep) &&
+          findReusedAgentId(existingStep) === agentId
+          ? []
+          : [agentId];
       }),
     );
 
@@ -469,7 +475,6 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
     return coreWorkflowVersionId;
   }
 
-  // copying the published version goes through the same locked, access-checked path as the builder
   private async createDraft({
     workspaceId,
     coreWorkflowId,
@@ -523,15 +528,22 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
         coreWorkflowVersionId,
       });
 
+    if (!isDefined(savedContent)) {
+      throw new WorkflowVersionStepException(
+        `Saved workflow version ${coreWorkflowVersionId} not found`,
+        WorkflowVersionStepExceptionCode.NOT_FOUND,
+      );
+    }
+
     const result = {
       ...savedVersion,
       status: CoreWorkflowVersionStatus.DRAFT,
-      stepIds: (savedContent?.steps ?? []).map((step) => step.id),
+      stepIds: (savedContent.steps ?? []).map((step) => step.id),
       issues,
       outputSchemas: await this.buildOutputSchemas({
         context,
-        trigger: savedContent?.trigger ?? null,
-        steps: savedContent?.steps ?? [],
+        trigger: savedContent.trigger,
+        steps: savedContent.steps ?? [],
       }),
     };
 

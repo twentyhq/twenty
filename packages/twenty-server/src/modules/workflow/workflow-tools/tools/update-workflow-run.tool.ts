@@ -10,6 +10,10 @@ import { withAgentsAdmitted } from 'src/engine/guards/access-policy/utils/with-a
 import { WORKFLOW_VERSION_STEP_ACCESS_POLICY } from 'src/engine/core-modules/workflow/constants/workflow-version-step-access-policy.constant';
 import { classifyWorkspaceAuthContext } from 'src/engine/guards/utils/classify-workspace-auth-context.util';
 import { isAuthPrincipalVariantAccepted } from 'src/engine/guards/utils/is-auth-principal-variant-accepted.util';
+import {
+  WorkflowVersionStepException,
+  WorkflowVersionStepExceptionCode,
+} from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
 import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
 import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 import { WorkflowRunnerWorkspaceService } from 'src/modules/workflow/workflow-runner/workspace-services/workflow-runner.workspace-service';
@@ -79,8 +83,7 @@ const buildRunNotChangedOutput = ({
   message: `Workflow run ${workflowRunId} was not ${verb}: it is ${status}, and only ${allowedStatuses} can be ${verb}`,
 });
 
-// A form is answered on behalf of a person, as in WorkflowVersionStepResolver.submitFormStep;
-// same evaluation the registry applies to a tool's own access policy
+// a form is answered on behalf of a person, as in WorkflowVersionStepResolver.submitFormStep
 const canSubmitForms = (authContext: WorkspaceAuthContext): boolean => {
   const authPrincipalVariant = classifyWorkspaceAuthContext(authContext);
 
@@ -256,10 +259,16 @@ export class UpdateWorkflowRunTool extends WorkflowBaseTool<
     parameters: { workflowRunId, stepId, response },
   }: {
     context: WorkflowToolContext;
-    parameters: UpdateWorkflowRunInput;
+    parameters: Pick<
+      UpdateWorkflowRunInput,
+      'workflowRunId' | 'stepId' | 'response'
+    >;
   }): Promise<ToolOutput> {
     if (!isDefined(stepId) || !isDefined(response)) {
-      throw new Error('SUBMIT_FORM takes stepId and response');
+      throw new WorkflowVersionStepException(
+        'SUBMIT_FORM takes stepId and response',
+        WorkflowVersionStepExceptionCode.INVALID_REQUEST,
+      );
     }
 
     await this.workflowRunnerWorkspaceService.submitFormStep({

@@ -198,11 +198,11 @@ export class UpdateWorkflowTool extends WorkflowBaseTool<
 
     if (!isDefined(targetVersion)) {
       throw new WorkflowVersionStepException(
-        isDefined(coreWorkflowVersionId)
-          ? `Workflow version ${coreWorkflowVersionId} not found in workflow ${coreWorkflowId}`
-          : status === CoreWorkflowVersionStatus.ACTIVE
-            ? 'The workflow has no version to activate'
-            : 'The workflow has no active version to deactivate',
+        describeMissingTargetVersion({
+          coreWorkflowId,
+          coreWorkflowVersionId,
+          status,
+        }),
         WorkflowVersionStepExceptionCode.NOT_FOUND,
       );
     }
@@ -232,6 +232,24 @@ export class UpdateWorkflowTool extends WorkflowBaseTool<
     };
   }
 }
+
+const describeMissingTargetVersion = ({
+  coreWorkflowId,
+  coreWorkflowVersionId,
+  status,
+}: {
+  coreWorkflowId: string;
+  coreWorkflowVersionId: string | undefined;
+  status: WorkflowStatus;
+}): string => {
+  if (isDefined(coreWorkflowVersionId)) {
+    return `Workflow version ${coreWorkflowVersionId} not found in workflow ${coreWorkflowId}`;
+  }
+
+  return status === CoreWorkflowVersionStatus.ACTIVE
+    ? 'The workflow has no version to activate'
+    : 'The workflow has no active version to deactivate';
+};
 
 const findDefaultVersionForStatus = ({
   versions,
