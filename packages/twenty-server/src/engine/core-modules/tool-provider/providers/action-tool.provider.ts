@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { EmailOperation } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
@@ -40,8 +42,18 @@ import { SearchOutputTool } from 'src/engine/core-modules/tool/tools/output-navi
 import { SearchHelpCenterTool } from 'src/engine/core-modules/tool/tools/search-help-center-tool/search-help-center-tool';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
+import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { SaveCampaignTool } from 'src/modules/emailing/tools/save-campaign-tool';
+
+const CONNECTED_ACCOUNT_CAPABILITY_BY_TOOL_NAME: Record<
+  string,
+  EmailOperation | 'CREATE_CALENDAR_EVENT'
+> = {
+  send_email: EmailOperation.SEND,
+  draft_email: EmailOperation.DRAFT,
+  create_calendar_event: 'CREATE_CALENDAR_EVENT',
+};
 
 @Injectable()
 export class ActionToolProvider implements ToolProvider {
@@ -65,6 +77,7 @@ export class ActionToolProvider implements ToolProvider {
     private readonly readFileTool: ReadFileTool,
     private readonly codeInterpreterService: CodeInterpreterService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
     private readonly i18nService: I18nService,
   ) {
     this.toolMap = new Map<string, Tool>([
@@ -269,6 +282,47 @@ export class ActionToolProvider implements ToolProvider {
       );
     }
 
+    const connectedAccountCapability =
+      CONNECTED_ACCOUNT_CAPABILITY_BY_TOOL_NAME[toolName];
+
+    if (isDefined(connectedAccountCapability)) {
+      const requestedConnectedAccountId = isNonEmptyString(
+        args.connectedAccountId,
+      )
+        ? args.connectedAccountId
+        : undefined;
+
+      const connectedAccountId =
+        await this.connectedAccountMetadataService.resolveToolConnectedAccountIdUsableByCaller(
+          {
+            workspaceId: context.workspaceId,
+            userWorkspaceId: context.userWorkspaceId,
+            connectedAccountId: requestedConnectedAccountId,
+            capability: connectedAccountCapability,
+          },
+        );
+
+      if (!isDefined(connectedAccountId)) {
+        return {
+          success: false,
+          message: `Failed to execute ${toolName}`,
+          error: isDefined(requestedConnectedAccountId)
+            ? `No connected account found for id '${requestedConnectedAccountId}'`
+            : 'No connected account available to the caller for this action',
+        };
+      }
+
+      return this.executeTool(tool, { ...args, connectedAccountId }, context);
+    }
+
+    return this.executeTool(tool, args, context);
+  }
+
+  private executeTool(
+    tool: Tool,
+    args: Record<string, unknown>,
+    context: ToolContext,
+  ): Promise<ToolOutput> {
     return tool.execute(args, {
       workspaceId: context.workspaceId,
       actorMetadata: context.actorMetadata,

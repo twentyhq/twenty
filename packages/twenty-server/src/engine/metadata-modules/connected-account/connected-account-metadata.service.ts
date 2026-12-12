@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { isNonEmptyString } from '@sniptt/guards';
 import { In, IsNull, Repository } from 'typeorm';
 
 import {
@@ -17,6 +18,7 @@ import {
   getEmailProvidersForOperation,
   isDefined,
   isNonEmptyArray,
+  isValidUuid,
 } from 'twenty-shared/utils';
 
 import { ConnectionProviderLifecycleHookService } from 'src/engine/core-modules/application/connection-provider/connection-provider-lifecycle-hook.service';
@@ -43,6 +45,7 @@ import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channe
 import { type MessageChannelDeletedEvent } from 'src/engine/metadata-modules/message-channel/types/message-channel-deleted.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
+import { isCalendarCreationSupportedProvider } from 'src/modules/calendar/calendar-event-creation-manager/utils/is-calendar-creation-supported-provider.util';
 import { CalendarWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/calendar-webhook-subscription.service';
 import { MessagingWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/messaging-webhook-subscription.service';
 
@@ -102,13 +105,98 @@ export class ConnectedAccountMetadataService {
         }),
       )
       .filter((connectedAccount) =>
-        isDefined(userWorkspaceId)
-          ? isConnectedAccountUsableByCaller({
-              connectedAccount,
-              userWorkspaceId,
-            })
-          : connectedAccount.scope === 'WORKSPACE',
+        this.isUsableByOptionalCaller({ connectedAccount, userWorkspaceId }),
       );
+  }
+
+  async resolveToolConnectedAccountIdUsableByCaller({
+    workspaceId,
+    userWorkspaceId,
+    connectedAccountId,
+    capability,
+  }: {
+    workspaceId: string;
+    userWorkspaceId?: string;
+    connectedAccountId?: string;
+    capability: EmailOperation | 'CREATE_CALENDAR_EVENT';
+  }): Promise<string | undefined> {
+    if (isNonEmptyString(connectedAccountId)) {
+      if (!isValidUuid(connectedAccountId)) {
+        return undefined;
+      }
+
+      const connectedAccount = await this.repository.findOne({
+        where: { id: connectedAccountId, workspaceId },
+        select: { id: true, scope: true, userWorkspaceId: true },
+      });
+
+      return isDefined(connectedAccount) &&
+        this.isUsableByOptionalCaller({ connectedAccount, userWorkspaceId })
+        ? connectedAccount.id
+        : undefined;
+    }
+
+    const usableConnectedAccounts: Pick<
+      ConnectedAccountEntity,
+      'id' | 'userWorkspaceId'
+    >[] =
+      capability === 'CREATE_CALENDAR_EVENT'
+        ? await this.findCalendarEventCreatorsUsableByCaller({
+            workspaceId,
+            userWorkspaceId,
+          })
+        : await this.findMailboxesUsableByCaller({
+            workspaceId,
+            userWorkspaceId,
+            operation: capability,
+          });
+
+    const ownConnectedAccount = usableConnectedAccounts.find(
+      (connectedAccount) =>
+        isDefined(userWorkspaceId) &&
+        connectedAccount.userWorkspaceId === userWorkspaceId,
+    );
+
+    return (ownConnectedAccount ?? usableConnectedAccounts[0])?.id;
+  }
+
+  private async findCalendarEventCreatorsUsableByCaller({
+    workspaceId,
+    userWorkspaceId,
+  }: {
+    workspaceId: string;
+    userWorkspaceId?: string;
+  }): Promise<Pick<ConnectedAccountEntity, 'id' | 'userWorkspaceId'>[]> {
+    const calendarChannels = await this.calendarChannelRepository.find({
+      where: {
+        workspaceId,
+        isSyncEnabled: true,
+        connectedAccount: { archivedAt: IsNull() },
+      },
+      relations: { connectedAccount: true },
+      order: { createdAt: 'ASC' },
+    });
+
+    return calendarChannels
+      .map(({ connectedAccount }) => connectedAccount)
+      .filter(
+        (connectedAccount) =>
+          isDefined(connectedAccount) &&
+          isCalendarCreationSupportedProvider(connectedAccount.provider) &&
+          this.isUsableByOptionalCaller({ connectedAccount, userWorkspaceId }),
+      );
+  }
+
+  private isUsableByOptionalCaller({
+    connectedAccount,
+    userWorkspaceId,
+  }: {
+    connectedAccount: Pick<ConnectedAccountEntity, 'scope' | 'userWorkspaceId'>;
+    userWorkspaceId?: string;
+  }): boolean {
+    return isDefined(userWorkspaceId)
+      ? isConnectedAccountUsableByCaller({ connectedAccount, userWorkspaceId })
+      : connectedAccount.scope === 'WORKSPACE';
   }
 
   async findUsableByCaller({
