@@ -12,7 +12,16 @@ export type { ServerRouteDispatchResult } from 'twenty-shared/application';
 export type {
   InstallHandler,
   InstallPayload,
+  PostInstallHandler,
+  PostInstallPayload,
 } from '@/sdk/define/logic-functions/install-payload-type';
+
+export type {
+  ApprovedPermissions,
+  ApprovedRecordsPermissions,
+  PermissionsApprovalHandler,
+  PermissionsApprovalPayload,
+} from '@/sdk/define/logic-functions/permissions-approval-payload-type';
 
 export type {
   UninstallHandler,

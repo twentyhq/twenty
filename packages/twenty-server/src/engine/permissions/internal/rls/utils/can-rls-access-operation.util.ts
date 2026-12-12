@@ -6,18 +6,14 @@ import {
 } from 'twenty-shared/utils';
 
 import { type PermissionsObjectAccessRequest } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
-import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 
 export const canRlsAccessOperation = ({
-  principals,
-  metadataMaps,
+  computedRecordPermissions,
   flatObjectMetadata,
   operationType,
 }: PermissionsObjectAccessRequest): boolean => {
-  const objectRecordsPermissions = getPermissionsPrincipalsRecordsPermissions({
-    principals,
-    metadataMaps,
-  }).objects[flatObjectMetadata.id];
+  const objectRecordsPermissions =
+    computedRecordPermissions.objects[flatObjectMetadata.id];
 
   return (
     !canAccessThroughAllRecordsPermission({

@@ -175,10 +175,12 @@ export class ViewController {
   async delete(
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<{ success: boolean }> {
     const deletedView = await this.viewService.deleteOne({
       deleteViewInput: { id },
       workspaceId: workspace.id,
+      authContext,
     });
 
     return { success: isDefined(deletedView) };

@@ -25,10 +25,10 @@ import {
 
 const createViewInputSchema = z.object({
   name: z.string().describe('View name'),
-  objectNameSingular: z
+  objectName: z
     .string()
     .describe(
-      'Object name this view is for (e.g., "task", "person", "company")',
+      'Object this view is for, singular or plural (e.g. "task" or "tasks")',
     ),
   icon: z
     .string()
@@ -40,7 +40,7 @@ const createViewInputSchema = z.object({
     .optional()
     .default(ViewType.TABLE)
     .describe(
-      'View type. Use the *_WIDGET variants (TABLE_WIDGET, KANBAN_WIDGET, LIST_WIDGET, CALENDAR_WIDGET) for views backing a dashboard widget so they stay out of record index view pickers.',
+      'View type. Use FIELDS_WIDGET for a Fields group on a record page. Use the other *_WIDGET types for embedded record views.',
     ),
   isPrivate: z
     .boolean()
@@ -91,7 +91,7 @@ const createViewInputSchema = z.object({
     .array(z.string())
     .optional()
     .describe(
-      'Field names to display in the view as columns (for TABLE) or cards (for KANBAN/CALENDAR). Fields are displayed in the order provided. Use get_field_metadata to find available field names.',
+      'Field names to display in the view as columns (for TABLE) or cards (for KANBAN/CALENDAR). Fields are displayed in the order provided. Use list_fields to find available field names.',
     ),
 });
 
@@ -116,17 +116,17 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<typeof createViewInputSchema>): Promise<ToolOutput> {
     await this.viewAccessService.canUserCreateView({
       isPrivate: input.isPrivate,
-      accessContext: { workspaceId, userWorkspaceId, authContext },
+      authContext,
     });
 
     const objectMetadataId =
       await this.viewToolIdentifierService.resolveObjectMetadataIdOrThrow({
         workspaceId,
-        objectNameSingular: input.objectNameSingular,
+        objectName: input.objectName,
       });
 
     if (
@@ -245,6 +245,7 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
           }),
         ),
         workspaceId,
+        authContext,
       });
     }
 
@@ -254,7 +255,7 @@ export class CreateViewTool extends BaseTool<typeof createViewInputSchema> {
       result: {
         id: view.id,
         name: view.name,
-        objectNameSingular: input.objectNameSingular,
+        objectName: input.objectName,
         type: view.type,
         icon: view.icon,
         isPrivate: view.isPrivate,

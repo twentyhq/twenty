@@ -1,3 +1,5 @@
+import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
+import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 import { Injectable } from '@nestjs/common';
 
 import {
@@ -37,6 +39,8 @@ export class AgentChatChannelGrantService {
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
+    private readonly threadAccessService: AgentChatThreadAccessService,
+    private readonly agentChatThreadRuleSyncService: AgentChatThreadRuleSyncService,
     @InjectWorkspaceScopedRepository(AgentChatChannelEntity)
     private readonly channelRepository: WorkspaceScopedRepository<AgentChatChannelEntity>,
     @InjectWorkspaceScopedRepository(AgentChatChannelRoleEntity)
@@ -50,6 +54,10 @@ export class AgentChatChannelGrantService {
   async enqueueChannelGrantsRewrite(
     data: RewriteAgentChatChannelGrantsJobData,
   ): Promise<void> {
+    if (await this.threadAccessService.isRuleAccessEnabled(data.workspaceId)) {
+      return;
+    }
+
     await this.workspaceQueueService.add<RewriteAgentChatChannelGrantsJobData>(
       REWRITE_AGENT_CHAT_CHANNEL_GRANTS_JOB_NAME,
       data,
@@ -76,6 +84,17 @@ export class AgentChatChannelGrantService {
       return;
     }
 
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      await this.threadAccessService.recomputeThreadsAccess({
+        workspaceId,
+        threadIds,
+        participantIds: [],
+        transactionScope,
+      });
+
+      return;
+    }
+
     await acquireAgentChatChannelGrantLocksForThreadWriteOrThrow({
       transactionScope,
       workspaceId,
@@ -96,6 +115,12 @@ export class AgentChatChannelGrantService {
     workspaceId: string;
     channelId: string;
   }): Promise<void> {
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      await this.agentChatThreadRuleSyncService.syncWorkspace(workspaceId);
+
+      return;
+    }
+
     await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
       async (transactionScope) => {
         await acquireAgentChatChannelGrantLocks({
@@ -121,6 +146,10 @@ export class AgentChatChannelGrantService {
   }: {
     workspaceId: string;
   }): Promise<void> {
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      return;
+    }
+
     const channels = await this.channelRepository.find(workspaceId, {
       select: { id: true },
       order: { id: 'ASC' },

@@ -47,7 +47,7 @@ export class WorkspaceMigrationPageLayoutWidgetActionsBuilderService extends Wor
       action: {
         type: 'create',
         metadataName: 'pageLayoutWidget',
-        flatEntity: args.flatEntityToValidate,
+        flatEntities: [args.flatEntityToValidate],
       },
     };
   }

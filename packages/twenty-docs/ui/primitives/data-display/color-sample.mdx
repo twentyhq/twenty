@@ -3,7 +3,7 @@ title: ColorSample
 description: Display a theme color or a custom color alongside a text label.
 ---
 
-import { PageBanner } from "/snippets/page-banner.mdx"
+import { PageBanner } from '/snippets/page-banner.mdx';
 
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
@@ -33,7 +33,7 @@ export const PriorityColor = () => (
 );
 ```
 
-`colorName` selects a theme palette entry for the fill and border. `variant` accepts `default` or `circle`. Omitting it uses the default shape.
+`colorName` selects a theme palette entry for the fill and border. Every swatch is a circle sized like an icon, so it lines up with icons in the same row: `size` is `sm` (14px, default) or `md` (16px).
 
 ## Custom colors
 
@@ -58,7 +58,7 @@ A custom `color` overrides the fill; `colorName` remains required and still dete
 
 ## Migration
 
-`ColorSampleProps` and `ColorSampleVariant` remain available from the data-display family. The unused `pipeline` variant is removed. Product-specific indicators belong in the application, using native styles or composition. Default and circle swatches keep their existing appearance.
+The `variant` prop and the `ColorSampleVariant` type are removed. Every swatch now renders as the former `circle` shape. Drop `variant` from call sites; to keep the old 12×16 pill, pass `style` or `className`. Product-specific indicators belong in the application, using native styles or composition.
 
 ## Props
 

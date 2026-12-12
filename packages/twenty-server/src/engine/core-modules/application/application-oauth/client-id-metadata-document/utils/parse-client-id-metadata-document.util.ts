@@ -1,8 +1,12 @@
 import { isNonEmptyString, isString } from '@sniptt/guards';
-import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isNonEmptyArray,
+  isPlainObject,
+  validateRedirectUri,
+} from 'twenty-shared/utils';
 
 import { type ClientIdMetadataDocument } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/types/client-id-metadata-document.type';
-import { validateRedirectUri } from 'src/engine/core-modules/auth/utils/validate-redirect-uri.util';
 
 const SHARED_SECRET_FIELDS = ['client_secret', 'client_secret_expires_at'];
 

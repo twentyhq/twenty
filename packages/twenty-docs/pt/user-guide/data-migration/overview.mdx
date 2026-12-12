@@ -5,7 +5,7 @@ description: Importe e exporte os seus dados de CRM através de ficheiros CSV ou
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Métodos de importação
+## Métodos de importação {#import-methods}
 
 A Twenty suporta dois métodos principais para importar dados:
 
@@ -16,13 +16,13 @@ A Twenty suporta dois métodos principais para importar dados:
 
 <Note>Para conjuntos de dados muito grandes (centenas de milhares de registos), utilize a API. Os nossos [parceiros de implementação](/pt/user-guide/getting-started/capabilities/implementation-services) podem ajudar a executar estes scripts, se necessário.</Note>
 
-## Noções básicas da importação de CSV
+## Noções básicas da importação de CSV {#csv-import-basics}
 
 Pode importar dados para qualquer objeto utilizando ficheiros CSV, XLSX ou XLS. Cada ficheiro deve conter **apenas um tipo de objeto** (por exemplo, apenas registos de Pessoas).
 
 <Note>**Os campos têm de existir antes da importação.** Carregar um CSV cria registos, mas não cria campos. Se precisar de campos personalizados, crie-os primeiro em **Definições → Modelo de dados**.</Note>
 
-### Passos
+### Passos {#steps}
 
 1. Navegue até ao objeto onde pretende importar dados
 2. Clique no ícone **⋮** no canto superior direito (este é o Menu de Comandos) e clique em **Importar registos**
@@ -32,7 +32,7 @@ Pode importar dados para qualquer objeto utilizando ficheiros CSV, XLSX ou XLS. 
 6. Revise os erros (realçados a amarelo) e corrija-os, editando diretamente na interface
 7. Confirme a importação
 
-### Importar Relações Entre Objetos
+### Importar Relações Entre Objetos {#importing-relations-between-objects}
 
 Você pode importar relações entre objetos usando a função de importação CSV. Tem de referenciar o objeto relacionado utilizando um campo único desse objeto: o `id`, o `email` para Pessoas e Membros do espaço de trabalho, o `domain` para empresas, ou qualquer outro campo definido como único no modelo de dados para qualquer outro objeto.
 
@@ -52,11 +52,11 @@ Porquê? O lado "um" de uma relação um-para-muitos tem de existir antes de o p
 
 Consulte [este artigo](/pt/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) para um guia passo a passo sobre como proceder.
 
-## Exportar Dados
+## Exportar Dados {#export-data}
 
 Exporte os dados do seu espaço de trabalho para cópias de segurança, relatórios ou migração.
 
-### Passos
+### Passos {#steps-2}
 
 1. Navegue até ao objeto que pretende exportar
 2. Configure a visualização com as colunas de que necessita
@@ -67,7 +67,7 @@ Exporte os dados do seu espaço de trabalho para cópias de segurança, relatór
 
 <Note>**Limites de exportação**: Até 20 000 registos por exportação.</Note>
 
-## Permissões
+## Permissões {#permissions}
 
 A importação e a exportação de dados requerem permissões específicas:
 
@@ -76,7 +76,7 @@ A importação e a exportação de dados requerem permissões específicas:
 
 Contacte o administrador do seu espaço de trabalho se não tiver estas permissões.
 
-## Próximos Passos
+## Próximos Passos {#next-steps}
 
 * [Prepare os seus ficheiros CSV](/pt/user-guide/data-migration/how-tos/prepare-your-csv-files)
 * [Importar relações entre objetos](/pt/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv)

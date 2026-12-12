@@ -3,11 +3,11 @@ title: Corriger les erreurs d'importation
 description: Guide de dépannage complet pour résoudre les erreurs d'importation CSV.
 ---
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 L'importation ne fonctionne pas ? Ce guide vous aide, étape par étape, à identifier et à corriger les erreurs d'importation courantes.
 
-## Comment fonctionne la validation de l'importation
+## Comment fonctionne la validation de l'importation {#how-import-validation-works}
 
 Après avoir téléversé votre fichier et fait la correspondance des colonnes, Twenty valide vos données :
 
@@ -18,9 +18,9 @@ Après avoir téléversé votre fichier et fait la correspondance des colonnes, 
 
 <Note>**Corrigez les erreurs dans l'interface.** Vous n'avez pas besoin de revenir à votre feuille de calcul. Modifiez les cellules directement pendant l'importation pour gagner du temps.</Note>
 
-## Dépannage étape par étape
+## Dépannage étape par étape {#step-by-step-troubleshooting}
 
-### Étape 1 : Identifier le type d'erreur
+### Étape 1 : Identifier le type d'erreur {#step-1-identify-the-error-type}
 
 Cliquez sur une ligne surlignée pour voir le message d'erreur spécifique. Types d'erreurs courants :
 
@@ -32,26 +32,26 @@ Cliquez sur une ligne surlignée pour voir le message d'erreur spécifique. Type
 | `Can't connect to {object}. No unique record found...` (l'importation échoue) | L'enregistrement référencé n'existe pas                                    |
 | `Too many records. Up to 10000 allowed` (téléversement bloqué)                | Le fichier contient plus de 10 000 enregistrements                         |
 
-### Étape 2 : Corriger l'erreur
+### Étape 2 : Corriger l'erreur {#step-2-fix-the-error}
 
 Suivez les instructions spécifiques ci-dessous pour chaque type d'erreur.
 
 ---
 
-## Erreur : Valeur en double
+## Erreur : Valeur en double {#error-duplicate-value}
 
 ### Ce que vous verrez
 
 Les lignes avec des valeurs en double sont **surlignées en jaune** dans l'interface d'importation avant le début de l'importation.
 
-### Ce que cela signifie
+### Ce que cela signifie {#what-it-means}
 
 Un champ unique (e-mail, domaine) :
 
 * Existe déjà dans Twenty
 * Apparaît deux fois dans votre fichier
 
-### Comment corriger
+### Comment corriger {#how-to-fix}
 
 **Option 1 : Modifier la valeur en double**
 
@@ -79,7 +79,7 @@ Un champ unique (e-mail, domaine) :
 Tant qu'un identifiant unique correspond, Twenty met à jour l'enregistrement.
 </Note>
 
-### Comment éviter cette erreur
+### Comment éviter cette erreur {#how-to-prevent-this-error}
 
 Avant l'importation :
 
@@ -97,7 +97,7 @@ Pour plus de détails : [Contraintes d'unicité](/fr/user-guide/data-migration/c
 
 ---
 
-## Erreur : Format invalide
+## Erreur : Format invalide {#error-invalid-format}
 
 ### Ce que vous verrez
 
@@ -107,13 +107,13 @@ La valeur de la cellule est surlignée en jaune. Survolez-la pour voir le messag
 {field name} is not a valid {field type}
 ```
 
-### Ce que cela signifie
+### Ce que cela signifie {#what-it-means-2}
 
 Les données ne correspondent pas au format attendu pour ce type de champ.
 
-### Comment corriger — selon le type de champ
+### Comment corriger — selon le type de champ {#how-to-fix-—-by-field-type}
 
-#### E-mail
+#### E-mail {#email}
 
 **Problème :** Format d'e-mail invalide
 **Solution :** Utilisez le format `name@domain.com`
@@ -124,7 +124,7 @@ Les données ne correspondent pas au format attendu pour ce type de champ.
 ✓ john.smith@acme.com
 ```
 
-#### Domaine
+#### Domaine {#domain}
 
 **Problème :** Un format incohérent peut provoquer des doublons
 **Solution :** Utilisez le format `https://domain.com` (recommandé)
@@ -148,7 +148,7 @@ Les données ne correspondent pas au format attendu pour ce type de champ.
 ❌ 15/03/2024        (DD/MM/YYYY)
 ```
 
-#### Téléphone
+#### Téléphone {#phone}
 
 **Problème :** Colonnes obligatoires manquantes
 **Solution :** Incluez toutes les colonnes de téléphone
@@ -159,7 +159,7 @@ Les données ne correspondent pas au format attendu pour ce type de champ.
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-#### Booléen
+#### Booléen {#boolean}
 
 **Problème :** Valeur booléenne incorrecte
 **Solution :** Utilisez `TRUE` ou `FALSE` en majuscules
@@ -172,7 +172,7 @@ Les données ne correspondent pas au format attendu pour ce type de champ.
 ✓ FALSE
 ```
 
-#### Sélection / Sélection multiple
+#### Sélection / Sélection multiple {#select-/-multi-select}
 
 **Problème :** La valeur ne correspond pas aux options existantes
 **Solution :** Utilisez les **noms d'API**, pas les libellés d'affichage
@@ -189,7 +189,7 @@ Comment trouver les noms d'API :
 ✓ HIGH_PRIORITY
 ```
 
-#### Devise
+#### Devise {#currency}
 
 **Problème :** Montant ou code de devise manquant
 **Solution :** Renseignez les deux colonnes
@@ -199,7 +199,7 @@ Comment trouver les noms d'API :
 | **Amount / Amount**   | `1234.56` |
 | **Amount / Currency** | `USD`     |
 
-#### Nombre
+#### Nombre {#number}
 
 **Problème :** Caractères non numériques
 **Solution :** Chiffres uniquement, point pour les décimales
@@ -214,17 +214,17 @@ Pour la référence complète des formats : [Correspondance des champs](/fr/user
 
 ---
 
-## Erreur : Champ obligatoire manquant
+## Erreur : Champ obligatoire manquant {#error-required-field-missing}
 
 ### Ce que vous verrez
 
 La ligne est surlignée en jaune et la cellule du champ obligatoire est indiquée.
 
-### Ce que cela signifie
+### Ce que cela signifie {#what-it-means-3}
 
 Un champ obligatoire est vide pour cette ligne.
 
-### Comment corriger
+### Comment corriger {#how-to-fix-2}
 
 **Option 1 : Saisir une valeur**
 
@@ -236,7 +236,7 @@ Un champ obligatoire est vide pour cette ligne.
 
 1. Si vous n'avez pas les données, cliquez sur X pour ignorer la ligne
 
-### Comment éviter cette erreur
+### Comment éviter cette erreur {#how-to-prevent-this-error-2}
 
 Avant l'importation, identifiez les champs obligatoires :
 
@@ -246,7 +246,7 @@ Avant l'importation, identifiez les champs obligatoires :
 
 ---
 
-## Erreur : Relation introuvable
+## Erreur : Relation introuvable {#error-relation-not-found}
 
 ### Ce que vous verrez
 
@@ -260,11 +260,11 @@ Cela signifie qu'il n'existe aucune entreprise dans Twenty avec cet identifiant 
 
 <Note>Contrairement aux autres erreurs, celle-ci n'est pas détectée lors de l'étape de révision des données. L'importation commencera puis échouera lorsqu'elle rencontrera la relation manquante.</Note>
 
-### Ce que cela signifie
+### Ce que cela signifie {#what-it-means-4}
 
 Vous essayez de lier un enregistrement qui n'existe pas dans Twenty.
 
-### Comment corriger
+### Comment corriger {#how-to-fix-3}
 
 **Option 1 : Importer d'abord les enregistrements parents**
 
@@ -283,7 +283,7 @@ Vous essayez de lier un enregistrement qui n'existe pas dans Twenty.
 1. Effacez la cellule pour importer sans la relation
 2. Ajoutez la relation manuellement plus tard
 
-### Comment éviter cette erreur
+### Comment éviter cette erreur {#how-to-prevent-this-error-3}
 
 1. **Importez dans le bon ordre :**
    * Entreprises en premier
@@ -305,7 +305,7 @@ Pour plus de détails : [Import des relations](/fr/user-guide/data-migration/cap
 
 ---
 
-## Erreur : Fichier trop volumineux
+## Erreur : Fichier trop volumineux {#error-file-too-large}
 
 ### Ce que vous verrez
 
@@ -317,11 +317,11 @@ Too many records. Up to 10000 allowed
 
 Vous ne pourrez pas passer à l'étape de révision des données tant que vous n'aurez pas réduit la taille du fichier.
 
-### Ce que cela signifie
+### Ce que cela signifie {#what-it-means-5}
 
 Votre fichier contient plus de 10 000 enregistrements.
 
-### Comment corriger
+### Comment corriger {#how-to-fix-4}
 
 **Option 1 : Fractionner en plusieurs fichiers**
 
@@ -335,13 +335,13 @@ Voir : [Comment importer des données via l'API](/fr/user-guide/data-migration/h
 
 ---
 
-## Erreur : Champ non reconnu
+## Erreur : Champ non reconnu {#error-field-not-recognized}
 
-### Ce que cela signifie
+### Ce que cela signifie {#what-it-means-6}
 
 Une colonne de votre fichier ne peut pas être mise en correspondance car le champ n'existe pas dans Twenty.
 
-### Comment corriger
+### Comment corriger {#how-to-fix-5}
 
 1. Allez dans **Paramètres → Modèle de données**
 2. Sélectionnez l'objet que vous importez
@@ -353,19 +353,19 @@ Une colonne de votre fichier ne peut pas être mise en correspondance car le cha
 
 ---
 
-## Erreur : Relation utilisateur vide
+## Erreur : Relation utilisateur vide {#error-user-relation-empty}
 
-### Ce que cela signifie
+### Ce que cela signifie {#what-it-means-7}
 
 Vous essayez d'assigner un enregistrement à un utilisateur (Propriétaire, Assignataire) mais la relation n'est pas mise en correspondance.
 
-### Causes courantes
+### Causes courantes {#common-causes}
 
 1. **L'utilisateur n'a pas accepté son invitation** — l'utilisateur n'existe pas encore dans Twenty
 2. **Utilisation de l'ID utilisateur de l'ancien système** — Twenty ne peut pas faire correspondre les ID d'un autre système
 3. **Format d'e-mail incorrect** — l'adresse e-mail ne correspond pas au compte Twenty de l'utilisateur
 
-### Comment corriger
+### Comment corriger {#how-to-fix-6}
 
 1. Assurez-vous que tous les utilisateurs ont **accepté leur invitation** à votre espace de travail Twenty
 2. Utilisez l'**adresse e-mail** de l'utilisateur (pas son nom ni l'ID de l'ancien système)
@@ -379,24 +379,24 @@ Si un utilisateur n'a pas accepté son invitation, les enregistrements qui s'y r
 
 ---
 
-## Liste de vérification avant l'importation
+## Liste de vérification avant l'importation {#pre-import-checklist}
 
 Évitez les erreurs en vérifiant ces éléments avant l'importation :
 
-### Exigences relatives au fichier
+### Exigences relatives au fichier {#file-requirements}
 
 <Check>Le fichier est au format CSV, XLSX ou XLS</Check>
 <Check>Le fichier contient moins de 10 000 enregistrements</Check>
 <Check>Le fichier utilise l'encodage UTF-8</Check>
 
-### Qualité des données
+### Qualité des données {#data-quality}
 
 <Check>Aucune adresse e-mail en double (pour Personnes)</Check>
 <Check>Aucun domaine en double (pour Entreprises)</Check>
 <Check>Toutes les dates utilisent un format cohérent</Check>
 <Check>Tous les domaines utilisent le format `https://domain.com`</Check>
 
-### Formats des champs
+### Formats des champs {#field-formats}
 
 <Check>Les champs booléens utilisent `TRUE` ou `FALSE` (majuscules)</Check>
 <Check>Les champs de sélection utilisent les noms d'API, pas les libellés d'affichage</Check>
@@ -409,14 +409,14 @@ Si un utilisateur n'a pas accepté son invitation, les enregistrements qui s'y r
 <Check>Les colonnes de relation font référence à des enregistrements existants</Check>
 <Check>Le format de domaine correspond exactement au format de Twenty</Check>
 
-### Modèle de données
+### Modèle de données {#data-model}
 
 <Check>Tous les champs personnalisés existent dans Paramètres → Modèle de données</Check>
 <Check>Les options de sélection existent avant l'importation</Check>
 
 ---
 
-## Vous avez encore des problèmes ?
+## Vous avez encore des problèmes ? {#still-having-issues}
 
 Si vous avez essayé les solutions ci-dessus :
 

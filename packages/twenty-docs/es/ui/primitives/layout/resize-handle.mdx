@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import ResizeHandleReference from '/snippets/ui/generated/layout/resize-handle.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `ResizeHandle` gestiona un tamaño numérico y expone un separador que puede recibir el foco. La aplicación aplica ese tamaño al panel; el controlador no cambia automáticamente el tamaño de otro elemento.
 
 <StoryEmbed storyId="ui-layout-resizehandle--display" title="Ejemplo de ResizeHandle" height={600} />
 
-## "Uso"
+## "Uso" {#usage}
 
 Usa `edge` para un límite de panel, o `axis="y"` para el cambio de tamaño de altura en línea y `axis="x"` para el cambio de tamaño de anchura en línea. Asigna al controlador un nombre accesible específico y usa `aria-controls` para identificar el panel.
 
@@ -71,7 +71,7 @@ export const ResizableNotes = () => {
 
 El controlador posee su valor. `onValueChange` copia el tamaño más reciente al diseño del panel sin controlar el controlador. `defaultValue` solo establece el tamaño inicial.
 
-## Estado controlado
+## Estado controlado {#controlled-state}
 
 ```tsx
 import { useId, useState } from 'react';
@@ -125,7 +125,7 @@ export const ResizableNotes = () => {
 
 La aplicación posee el valor y puede actualizarlo desde otros controles. Refleje los cambios en tiempo real en `value`; use `onValueCommitted` para guardar el tamaño final. Mantenga `value` y `defaultValue` separados y conserve el mismo modo de propiedad durante toda la vida útil del componente.
 
-## Bordes y espacios entre paneles
+## Bordes y espacios entre paneles {#panel-edges-and-gaps}
 
 `edge="left"`, `"right"`, `"top"` o `"bottom"` determina tanto el eje como la dirección física de aumento. El movimiento hacia la izquierda aumenta un borde izquierdo, el movimiento hacia arriba aumenta un borde superior, y lo contrario se aplica a los bordes derecho e inferior. Este comportamiento se mantiene igual en contenido de derecha a izquierda. Use `edge` o bien `axis` y `direction`.
 
@@ -176,7 +176,7 @@ export const ResizableDetails = ({
 
 La aplicación controla el diseño, el tamaño guardado, el estado contraído y el destino del foco cuando al contraer se elimina el controlador. Use `onActivate` para una acción opcional de contraer.
 
-## Teclado y límites
+## Teclado y límites {#keyboard-and-bounds}
 
 Para `axis="y"`, Abajo aumenta el tamaño y Arriba lo disminuye. Para `axis="x"`, Derecha aumenta e Izquierda disminuye en contenido de izquierda a derecha; las direcciones se invierten con [DirectionProvider](/es/ui/primitives/layout/direction-provider) con `direction="rtl"`.
 
@@ -184,13 +184,13 @@ Las teclas de flecha usan `step`, cuyo valor predeterminado es `10`. Inicio se m
 
 La orientación del separador describe el borde divisorio: horizontal para cambiar el tamaño de la altura y vertical para cambiar el tamaño del ancho.
 
-## Direcciones físicas y zoom
+## Direcciones físicas y zoom {#physical-directions-and-zoom}
 
 Establezca `direction="normal"` o `direction="reverse"` cuando el aumento de tamaño deba seguir una dirección física fija, independientemente de la dirección del texto. Normal aumenta con el movimiento hacia la derecha o hacia abajo. Inverso aumenta con el movimiento hacia la izquierda o hacia arriba. Omita `direction` para conservar el comportamiento de dirección del texto descrito anteriormente.
 
 `scale` acepta un factor de zoom positivo o una función que devuelva uno. El controlador lo toma al presionar el puntero y divide el movimiento del puntero por ese valor. Los pasos del teclado permanecen sin cambios.
 
-## Ciclo de vida del gesto
+## Ciclo de vida del gesto {#gesture-lifecycle}
 
 `onValueChange` informa de valores en tiempo real. `onValueCommitted` informa del valor final después de un arrastre exitoso con el puntero o un cambio efectivo con el teclado. Las teclas Inicio, Fin y de flecha confirman inmediatamente cuando cambian el tamaño.
 
@@ -200,7 +200,7 @@ Proporcione `onActivate` para gestionar un clic sin arrastrar, Intro o Espacio. 
 
 Los controladores nativos se ejecutan antes de la interacción del controlador. Llamar a `preventDefault()` en `onPointerDown` o `onKeyDown` omite esa interacción. Evitar `onPointerMove` omite solo esa actualización y mantiene activo el gesto. Evitar `onPointerUp` cancela el arrastre, restaura el valor limitado inicial y omite `onValueCommitted`. La cancelación del puntero y la pérdida de captura siguen finalizando el gesto.
 
-## Controlador personalizado
+## Controlador personalizado {#custom-handle}
 
 `ref`, los atributos nativos, `className`, `style` y los controladores de eventos nativos se dirigen al elemento raíz del separador, un `div` de forma predeterminada. El `ref` no se dirige al panel redimensionado ni al tirador visible.
 

@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import DirectionProviderReference from '/snippets/ui/generated/layout/direction-provider.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يوفر `DirectionProvider` الاتجاه `ltr` أو `rtl` لعناصر التحكم في Twenty UI. لا يعرض عنصر DOM ولا يضبط سمة HTML `dir`. اضبط كلاً من اتجاه الموفّر واتجاه المستند المطابق.
 
 <StoryEmbed storyId="ui-layout-directionprovider--display" title="مثال على DirectionProvider" height={160} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { SegmentedControl } from 'twenty-ui/components/input';
@@ -42,11 +42,11 @@ export const DirectionalChoices = ({ direction }: DirectionalChoicesProps) => (
 
 يوفر التطبيق المضيف التسميات المترجمة ويختار الاتجاه. يؤثر سياق الاتجاه في التفاعلات الاتجاهية؛ بينما تتولى سمة HTML معالجة النص والتخطيط. على سبيل المثال، يعكس [SegmentedControl](/ar/ui/components/input/segmented-control) التنقل الأفقي باستخدام مفاتيح الأسهم، ويعكس [ResizeHandle](/ar/ui/primitives/layout/resize-handle) تغيير الحجم الأفقي.
 
-## النطاق والحالة
+## النطاق والحالة {#scope-and-state}
 
 ضع موفّرًا واحدًا حول عناصر التحكم التي تشترك في اتجاه واحد. يمكن للموفّرات المتداخلة تجاوز الاتجاه لشجرة فرعية؛ أقرن كل تجاوز بسمة `dir` مطابقة. تملك التطبيق `direction` وقيمته الافتراضية هي `ltr`، بما يتوافق مع Base UI. العناصر الفرعية اختيارية. استورد `DirectionProviderProps` من نقطة الإدخال نفسها. ليس للموفّر هدف DOM أو خصائص أصلية أو ref. لا يترجم الموفّر المحتوى ولا يختار الاتجاه من الإعدادات المحلية تلقائيًا.
 
-## البوابات والتخطيط
+## البوابات والتخطيط {#portals-and-layout}
 
 تنقل بوابات Dropdown وPopover وTooltip وSelect وDialog وToast اتجاه الموفر حتى عندما تكون حاويتها خارج العنصر الذي يحتوي على `dir`. من دون موفّر، ترث اتجاه حاويتها. حافظ على اتساق اتجاه الموفّر واتجاه HTML للمشغّل. يظل `ThemeProvider` ذو النطاق المحدد مسؤولًا عن حاوية البوابة الافتراضية.
 
@@ -56,7 +56,7 @@ export const DirectionalChoices = ({ direction }: DirectionalChoicesProps) => (
 
 <StoryEmbed storyId="ui-layout-directionprovider--reading-directions" title="تخطيطات من اليسار إلى اليمين ومن اليمين إلى اليسار" height={1260} />
 
-## الإزاحة
+## الإزاحة {#props}
 
 <DirectionProviderReference />
 

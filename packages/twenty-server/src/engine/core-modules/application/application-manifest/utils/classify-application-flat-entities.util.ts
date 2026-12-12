@@ -5,6 +5,8 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
+import { type PrivateUniversalIdentifiersByMetadataName } from 'src/engine/core-modules/application/application-manifest/types/private-universal-identifiers-by-metadata-name.type';
+import { buildFilterExcludingPrivateMetadata } from 'src/engine/core-modules/application/application-manifest/utils/build-filter-excluding-private-metadata.util';
 import { compareByCodePoint } from 'src/engine/core-modules/application/application-manifest/utils/compare-by-code-point.util';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -19,6 +21,7 @@ type ApplicationFlatEntity = MetadataFlatEntity<AllMetadataName>;
 type Classification = Pick<ApplicationExportCoverageEntry, 'status' | 'reason'>;
 
 type ClassificationContext = {
+  privateUniversalIdentifiersByMetadataName: PrivateUniversalIdentifiersByMetadataName;
   flatApplication: Pick<FlatApplication, 'id'>;
   applicationAllFlatEntityMaps: AllFlatEntityMaps;
   allFlatEntityMaps: AllFlatEntityMaps;
@@ -164,7 +167,16 @@ const buildContainedFlatEntityScan =
     containerUniversalForeignKey: keyof MetadataFlatEntity<TMetadataName> &
       string;
   }): ContainedFlatEntityScan =>
-  ({ flatApplication, applicationAllFlatEntityMaps, allFlatEntityMaps }) => {
+  ({
+    flatApplication,
+    applicationAllFlatEntityMaps,
+    allFlatEntityMaps,
+    privateUniversalIdentifiersByMetadataName,
+  }) => {
+    const shouldIncludeFlatEntity = buildFilterExcludingPrivateMetadata({
+      metadataName,
+      privateUniversalIdentifiersByMetadataName,
+    });
     const containerByUniversalIdentifier =
       applicationAllFlatEntityMaps[
         getMetadataFlatEntityMapsKey(containerMetadataName)
@@ -182,7 +194,10 @@ const buildContainedFlatEntityScan =
         isSystemSideEffectFlatEntity(flatEntity) ||
         isSoftDeleted(flatEntity) ||
         typeof containerUniversalIdentifier !== 'string' ||
-        !isDefined(containerByUniversalIdentifier[containerUniversalIdentifier])
+        !isDefined(
+          containerByUniversalIdentifier[containerUniversalIdentifier],
+        ) ||
+        shouldIncludeFlatEntity?.(flatEntity) === false
       ) {
         continue;
       }
@@ -351,6 +366,7 @@ const compareCoverageEntries = (
 
 export const classifyApplicationFlatEntities = ({
   flatApplication,
+  privateUniversalIdentifiersByMetadataName,
   applicationAllFlatEntityMaps,
   allFlatEntityMaps,
   reconstructedCoverage,
@@ -386,6 +402,7 @@ export const classifyApplicationFlatEntities = ({
 
   const context = {
     flatApplication,
+    privateUniversalIdentifiersByMetadataName,
     applicationAllFlatEntityMaps,
     allFlatEntityMaps,
   };

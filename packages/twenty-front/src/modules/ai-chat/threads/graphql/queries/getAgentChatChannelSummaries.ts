@@ -7,7 +7,6 @@ export const GET_INBOX_CHANNEL_SUMMARIES = gql`
       openCount
       needsInputCount
       mentionedCount
-      hasUnreadOpen
       assignedToMeCount
       assignedCount
       unassignedCount

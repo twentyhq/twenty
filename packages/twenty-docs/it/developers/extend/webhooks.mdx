@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Twenty invia un HTTP POST al tuo URL ogni volta che un record viene creato, aggiornato o eliminato. Tutti i tipi di oggetto sono supportati, inclusi gli oggetti personalizzati.
 
-## Crea un Webhook
+## Crea un Webhook {#create-a-webhook}
 
 1. Vai a **Impostazioni → Sviluppatori → Webhook**
 2. Clicca su **Crea webhook**
@@ -22,13 +22,13 @@ Il webhook si attiva immediatamente e inizia a inviare notifiche.
 
 <VimeoEmbed videoId="928786708" title="Creazione di un webhook" />
 
-### Gestisci Webhook
+### Gestisci Webhook {#manage-webhooks}
 
 **Modifica**: Fai clic sul webhook → Aggiorna URL → **Salva**
 
 **Elimina**: Fai clic sul webhook → **Elimina** → Conferma
 
-## Eventi
+## Eventi {#events}
 
 Twenty invia webhook per questi tipi di eventi:
 
@@ -40,7 +40,7 @@ Twenty invia webhook per questi tipi di eventi:
 
 Tutti i tipi di eventi vengono inviati all'URL del tuo webhook. Il filtraggio degli eventi potrebbe essere aggiunto nelle versioni future.
 
-## Formato del payload
+## Formato del payload {#payload-format}
 
 Ogni webhook invia una richiesta HTTP POST con un corpo JSON:
 
@@ -69,25 +69,25 @@ Ogni webhook invia una richiesta HTTP POST con un corpo JSON:
 Rispondi con uno **status HTTP 2xx** (200-299) per confermare la ricezione. Le risposte non 2xx vengono registrate come errori di consegna.
 </Note>
 
-## Convalida del Webhook
+## Convalida del Webhook {#webhook-validation}
 
 Twenty firma ogni richiesta webhook per motivi di sicurezza. Convalida le firme per assicurarti che le richieste siano autentiche.
 
-### Intestazioni
+### Intestazioni {#headers}
 
 | Intestazione                 | Descrizione               |
 | ---------------------------- | ------------------------- |
 | `X-Twenty-Webhook-Signature` | Firma HMAC SHA256         |
 | `X-Twenty-Webhook-Timestamp` | Timestamp della richiesta |
 
-### Passaggi di convalida
+### Passaggi di convalida {#validation-steps}
 
 1. Ottieni il timestamp da `X-Twenty-Webhook-Timestamp`
 2. Crea la stringa: `{timestamp}:{JSON payload}`
 3. Calcola HMAC SHA256 usando il segreto del tuo webhook
 4. Confronta con `X-Twenty-Webhook-Signature`
 
-### Esempio (Node.js)
+### Esempio (Node.js) {#example-node-js}
 
 ```javascript
 const crypto = require("crypto");

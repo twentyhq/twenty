@@ -16,6 +16,8 @@ export const AVATAR_GROUP_PROP_DESCRIPTIONS = {
     'Element or render function for the root. Forward the supplied props and ref; the default element is a div.',
   ref: 'Ref to the rendered root element.',
   overflowShape: 'Shape of the numeric overflow indicator.',
+  overflowSize:
+    'Avatar size the numeric overflow indicator matches. Without it, the indicator hugs its count.',
   overlap:
     'Physical margin, left or right, that carries the negative overlap offset. Later avatars always render above earlier ones.',
   overlapOffset: 'CSS length of the overlap between avatars.',

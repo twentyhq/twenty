@@ -18,23 +18,11 @@ import { RecordSharingWriteService } from 'src/engine/permissions/record-share/s
 import { recordShareGraphqlApiExceptionHandler } from 'src/engine/permissions/record-share/utils/record-share-graphql-api-exception-handler.util';
 import { RecordTargetInput } from 'src/engine/permissions/record-permissions/dtos/record-target.input';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/record-share/constants/record-sharing-access-policy.constant';
 
 @MetadataResolver()
 @UseGuards(
-  AccessPolicyGuard({
-    authPrincipals: {
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: false,
-      oauthClient: { withUser: true, withoutUser: false },
-      application: { withUser: true, withoutUser: false },
-    },
-    requiredPermissionFlags: [],
-  }),
+  AccessPolicyGuard(RECORD_SHARING_ACCESS_POLICY),
   CustomPermissionGuard,
 )
 export class RecordSharingResolver {

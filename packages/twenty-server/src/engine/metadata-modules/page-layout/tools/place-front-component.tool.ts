@@ -8,7 +8,7 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
-import { AddPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool';
+import { CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
 import { widgetPositionSchema } from 'src/engine/metadata-modules/page-layout/tools/schemas/widget.schema';
 
 const placeFrontComponentSchema = z.object({
@@ -31,7 +31,7 @@ export class PlaceFrontComponentTool extends BaseTool<
   readonly inputSchema = placeFrontComponentSchema;
 
   constructor(
-    private readonly addPageLayoutWidgetTool: AddPageLayoutWidgetTool,
+    private readonly createPageLayoutWidgetTool: CreatePageLayoutWidgetTool,
   ) {
     super();
   }
@@ -40,7 +40,7 @@ export class PlaceFrontComponentTool extends BaseTool<
     input: parameters,
     context,
   }: ToolExecuteArgs<typeof placeFrontComponentSchema>): Promise<ToolOutput> {
-    return this.addPageLayoutWidgetTool.execute({
+    return this.createPageLayoutWidgetTool.execute({
       context,
       input: {
         pageLayoutTabId: parameters.pageLayoutTabId,

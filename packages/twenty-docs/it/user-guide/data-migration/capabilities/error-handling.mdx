@@ -6,11 +6,11 @@ description: Esamina e correggi gli errori di importazione direttamente nell'int
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Convalida pre-importazione
+## Convalida pre-importazione {#pre-import-validation}
 
 Dopo aver caricato il file e mappato i campi, Twenty convalida i tuoi dati **prima** dell'importazione. Questo ti permette di individuare e correggere gli errori senza influire sui dati esistenti.
 
-## Come Funziona
+## Come Funziona {#how-it-works}
 
 1. **Carica** il tuo file CSV
 2. **Mappa** le colonne ai campi di Twenty
@@ -20,7 +20,7 @@ Dopo aver caricato il file e mappato i campi, Twenty convalida i tuoi dati **pri
 
 <VimeoEmbed videoId="1145273857" title="Dimostrazione video" />
 
-## Visualizzazione degli errori
+## Visualizzazione degli errori {#error-display}
 
 Le righe con problemi sono evidenziate in **giallo**. Puoi:
 
@@ -29,9 +29,9 @@ Le righe con problemi sono evidenziate in **giallo**. Puoi:
 
 Questa modifica in linea fa risparmiare tempo — non è necessario tornare al foglio di calcolo, correggere gli errori e caricare nuovamente il file.
 
-## Tipi di errore comuni
+## Tipi di errore comuni {#common-error-types}
 
-### Valori duplicati
+### Valori duplicati {#duplicate-values}
 
 **Causa**: Un campo univoco (email, dominio) appare due volte nel tuo file. Un valore che esiste già in Twenty non è un errore: gli aggiornamenti di importazione che record.
 
@@ -42,7 +42,7 @@ Questa modifica in linea fa risparmiare tempo — non è necessario tornare al f
 
 Vedi [Vincoli di unicità](/it/user-guide/data-migration/capabilities/uniqueness-constraints) per maggiori dettagli su come viene applicata l'unicità.
 
-### Formato non valido
+### Formato non valido {#invalid-format}
 
 **Causa**: I dati non corrispondono al formato previsto (ad es., email non valida, formato data errato).
 
@@ -50,13 +50,13 @@ Vedi [Vincoli di unicità](/it/user-guide/data-migration/capabilities/uniqueness
 
 Vedi [Mappatura dei campi](/it/user-guide/data-migration/capabilities/field-mapping) per il formato previsto di ogni tipo di campo.
 
-### Campi obbligatori mancanti
+### Campi obbligatori mancanti {#missing-required-fields}
 
 **Causa**: Un campo obbligatorio è vuoto.
 
 **Soluzione**: Inserisci un valore nel campo obbligatorio oppure rimuovi la riga.
 
-### Relazione non trovata
+### Relazione non trovata {#relation-not-found}
 
 **Causa**: Il record di riferimento non esiste (ad es., un dominio aziendale che non è stato importato).
 
@@ -67,7 +67,7 @@ Vedi [Mappatura dei campi](/it/user-guide/data-migration/capabilities/field-mapp
 
 Vedi [Importazione delle relazioni](/it/user-guide/data-migration/capabilities/import-relations) per l'ordine di importazione corretto e come collegare i record.
 
-## Suggerimenti per ridurre gli errori
+## Suggerimenti per ridurre gli errori {#tips-for-fewer-errors}
 
 1. **Scarica il campione** per vedere il formato previsto prima di importare il tuo file
 2. **Pulisci i dati** nel foglio di calcolo prima

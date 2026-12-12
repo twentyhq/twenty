@@ -12,6 +12,7 @@ import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLo
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsEmailingDomainDnsRecords } from '@/settings/emailing-domains/components/SettingsEmailingDomainDnsRecords';
 import { SettingsEmailingDomainVerifyButton } from '@/settings/emailing-domains/components/SettingsEmailingDomainVerifyButton';
+import { SETTINGS_COMMUNICATION_PAGE } from '@/settings/workspace/constants/SettingsCommunicationPage';
 import { getDocumentationUrl } from '@/support/utils/getDocumentationUrl';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -160,7 +161,7 @@ export const SettingsWorkspaceCommunicationGroupChannelDetail = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`Communication`,
+          children: t(SETTINGS_COMMUNICATION_PAGE.label),
           href: getSettingsPath(SettingsPath.WorkspaceCommunications),
         },
         { children: sourceHandle },

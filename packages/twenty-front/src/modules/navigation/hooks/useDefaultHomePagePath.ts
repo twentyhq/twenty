@@ -1,8 +1,6 @@
+import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
-import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
-import { metadataStoreStatusFamilySelector } from '@/metadata-store/states/metadataStoreStatusFamilySelector';
 import { useNavigationMenuItemsByFolder } from '@/navigation-menu-item/display/folder/hooks/useNavigationMenuItemsByFolder';
-import { useNavigationMenuItemSectionItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemSectionItems';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
 import { useSortedNavigationMenuItems } from '@/navigation-menu-item/display/hooks/useSortedNavigationMenuItems';
 import { getHomeNavigationMenuItemsInDisplayOrder } from '@/navigation-menu-item/display/utils/getHomeNavigationMenuItemsInDisplayOrder';
@@ -15,40 +13,29 @@ import { filterReadableActiveObjectMetadataItems } from '@/object-metadata/utils
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import isEmpty from 'lodash.isempty';
 import { useCallback, useMemo } from 'react';
 import { AppPath, SettingsPath } from 'twenty-shared/types';
 import { getAppPath, getSettingsPath, isDefined } from 'twenty-shared/utils';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useDefaultHomePagePath = () => {
   const currentUser = useAtomStateValue(currentUserState);
   const isMobile = useIsMobile();
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
-  const metadataStore = useAtomFamilyStateValue(
-    metadataStoreState,
+  const areObjectMetadataItemsLoaded = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
     'objectMetadataItems',
   );
-  const areObjectMetadataItemsLoaded = metadataStore.status === 'up-to-date';
-  const navigationMenuItemsStatus = useAtomFamilySelectorValue(
-    metadataStoreStatusFamilySelector,
+  const areNavigationMenuItemsLoaded = useAtomFamilySelectorValue(
+    isMetadataStoreEntityUpToDateFamilySelector,
     'navigationMenuItems',
   );
-  const areNavigationMenuItemsLoaded =
-    navigationMenuItemsStatus === 'up-to-date';
 
   const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
-  const legacyNavigationMenuItemsInDisplayOrder =
-    useNavigationMenuItemSectionItems({ shouldFlattenTopLevelSections: true });
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
   const { workspaceNavigationMenuItemsSorted } = useSortedNavigationMenuItems();
   const { workspaceNavigationMenuItemsByFolder } =
@@ -79,29 +66,25 @@ export const useDefaultHomePagePath = () => {
     [views],
   );
 
-  const navigationMenuItemsInDisplayOrder = useMemo(() => {
-    if (!isCustomizableSidebarEnabled) {
-      return legacyNavigationMenuItemsInDisplayOrder;
-    }
-
-    return getHomeNavigationMenuItemsInDisplayOrder({
+  const navigationMenuItemsInDisplayOrder = useMemo(
+    () =>
+      getHomeNavigationMenuItemsInDisplayOrder({
+        workspaceNavigationMenuItems,
+        workspaceNavigationMenuItemsSorted,
+        workspaceNavigationMenuItemsByFolder,
+        objectMetadataItems,
+        views,
+        objectPermissionsByObjectMetadataId,
+      }),
+    [
       workspaceNavigationMenuItems,
       workspaceNavigationMenuItemsSorted,
       workspaceNavigationMenuItemsByFolder,
       objectMetadataItems,
-      views,
       objectPermissionsByObjectMetadataId,
-    });
-  }, [
-    isCustomizableSidebarEnabled,
-    legacyNavigationMenuItemsInDisplayOrder,
-    workspaceNavigationMenuItems,
-    workspaceNavigationMenuItemsSorted,
-    workspaceNavigationMenuItemsByFolder,
-    objectMetadataItems,
-    objectPermissionsByObjectMetadataId,
-    views,
-  ]);
+      views,
+    ],
+  );
 
   const firstNavigationMenuItemLink = useMemo(
     () =>

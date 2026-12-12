@@ -3,9 +3,9 @@ title: İş Akışı Sorun Giderme
 description: Yaygın iş akışı sorunları ve bunları çözme yöntemleri.
 ---
 
-## Sık Görülen Sorunlar ve Çözümleri
+## Sık Görülen Sorunlar ve Çözümleri {#common-issues-and-solutions}
 
-### İş Akışı Tetiklenmiyor
+### İş Akışı Tetiklenmiyor {#workflow-not-triggering}
 
 **Belirtiler**: İş akışınız beklediğinizde çalışmıyor.
 
@@ -23,7 +23,7 @@ description: Yaygın iş akışı sorunları ve bunları çözme yöntemleri.
 * Tetikleyici yapılandırmasını gözden geçirin
 * İzinler konusunda yöneticinizle iletişime geçin
 
-### İş Akışı Çok Erken Tetikleniyor (Boş Alanlar)
+### İş Akışı Çok Erken Tetikleniyor (Boş Alanlar) {#workflow-triggers-too-early-empty-fields}
 
 **Belirtiler**: Kullanıcı arayüzünde (UI) bir kaydı manuel olarak oluştururken, tüm alanları dolduracak zamanınız olmadan iş akışınız tetikleniyor. İş akışı, alan değerlerinin çoğu boşken çalışır.
 
@@ -44,7 +44,7 @@ description: Yaygın iş akışı sorunları ve bunları çözme yöntemleri.
 Kayıt başına iş akışının yalnızca bir kez çalışmasını istiyorsanız, `createdAt equals updatedAt` (ilk kaydetme) gibi bir alanı kontrol etmek için bir Filtre eylemi ekleyin veya iş akışının daha önce çalışıp çalışmadığını izlemek için özel bir onay kutusu alanı kullanın.
 </Tip>
 
-### Eylemler Başarısız Oluyor
+### Eylemler Başarısız Oluyor {#actions-failing}
 
 **Belirtiler**: İş akışı çalışıyor ancak bazı eylemler başarısız oluyor.
 
@@ -62,7 +62,7 @@ Kayıt başına iş akışının yalnızca bir kez çalışmasını istiyorsanı
 * API bağlantılarını bağımsız olarak test edin
 * Rol izinlerini gözden geçirin
 
-### HTTP İstek Hataları
+### HTTP İstek Hataları {#http-request-errors}
 
 **Belirtiler**: HTTP Request eylemleri başarısız oluyor veya beklenmeyen sonuçlar döndürüyor.
 
@@ -82,7 +82,7 @@ Kayıt başına iş akışının yalnızca bir kez çalışmasını istiyorsanı
 * Önce API çağrısını Twenty dışında test edin
 * Code eylemlerine hata işleme ekleyin
 
-### Code Eylemi Hataları
+### Code Eylemi Hataları {#code-action-errors}
 
 **Belirtiler**: JavaScript kodu yürütülemiyor.
 
@@ -100,7 +100,7 @@ Kayıt başına iş akışının yalnızca bir kez çalışmasını istiyorsanı
 * Hata ayıklama için console.log ifadeleri ekleyin
 * Karmaşık işlemleri basitleştirin
 
-### E-posta Gönderilmiyor
+### E-posta Gönderilmiyor {#email-not-sending}
 
 **Belirtiler**: Send Email eylemi e-postaları göndermiyor.
 
@@ -118,9 +118,9 @@ Kayıt başına iş akışının yalnızca bir kez çalışmasını istiyorsanı
 * E-posta sağlayıcısı limitlerini kontrol edin
 * Spam tetikleyicileri açısından e-posta içeriğini gözden geçirin
 
-## İş Akışlarında Hata Ayıklama
+## İş Akışlarında Hata Ayıklama {#debugging-workflows}
 
-### İş Akışı Çalıştırmalarını Kullanma
+### İş Akışı Çalıştırmalarını Kullanma {#using-workflow-runs}
 
 1. İş akışı düzenleyicisine gidin
 2. **Runs** panelini açın
@@ -128,14 +128,14 @@ Kayıt başına iş akışının yalnızca bir kez çalışmasını istiyorsanı
 4. Adım adım ayrıntıları görmek için tıklayın
 5. Hata mesajlarını ve çıktı verilerini gözden geçirin
 
-### Bireysel Adımları Test Etme
+### Bireysel Adımları Test Etme {#testing-individual-steps}
 
 1. Code eylemleri için **Test** düğmesini kullanın
 2. HTTP istekleri için endpoint'i ayrı olarak test edin
 3. İş akışlarını tetiklemek için test kayıtları oluşturun
 4. Kontrollü test için manuel tetikleyiciler kullanın
 
-### Yaygın Hata Ayıklama Kalıpları
+### Yaygın Hata Ayıklama Kalıpları {#common-debugging-patterns}
 
 **Günlükleme ekleyin**:
 Hata ayıklama için ara değerleri kaydetmek üzere Code eylemlerini kullanın.
@@ -146,23 +146,23 @@ Hataları belirlemek için her adımı bağımsız olarak test edin.
 **Veri akışını kontrol edin**:
 Her adımın beklenen giriş verilerini aldığını doğrulayın.
 
-## Sorunlardan Kaçınmak İçin En İyi Uygulamalar
+## Sorunlardan Kaçınmak İçin En İyi Uygulamalar {#best-practices-to-avoid-issues}
 
-### Etkinleştirmeden Önce
+### Etkinleştirmeden Önce {#before-activation}
 
 * Taslak modunda kapsamlı şekilde test edin
 * Tüm API bağlantılarını doğrulayın
 * Tetikleyici koşullarını dikkatlice gözden geçirin
 * Beklenen davranışı belgeleyin
 
-### Geliştirme Sırasında
+### Geliştirme Sırasında {#during-development}
 
 * Açıklayıcı adım adları kullanın
 * Code eylemlerine yorum ekleyin
 * Gerçekçi verilerle test edin
 * Uç durumlar için plan yapın
 
-### Etkinleştirmeden Sonra
+### Etkinleştirmeden Sonra {#after-activation}
 
 * İlk çalıştırmaları yakından izleyin
 * Başarısızlıklar için uyarılar ayarlayın

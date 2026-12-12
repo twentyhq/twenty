@@ -4,15 +4,15 @@ title: Команды фронтенда
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Полезные команды
+## Полезные команды {#useful-commands}
 
-### Запуск приложения
+### Запуск приложения {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### Перегенерировать схему graphql на основе схемы API graphql
+### Перегенерировать схему graphql на основе схемы API graphql {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -24,20 +24,20 @@ npx nx run twenty-front:graphql:generate --configuration=metadata
 npx nx run twenty-front:graphql:generate
 ```
 
-### Линт
+### Линт {#lint}
 
 ```bash
 npx nx run twenty-front:lint # pass --fix to fix lint errors
 ```
 
-## Переводы
+## Переводы {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
 npx nx run twenty-front:lingui:compile
 ```
 
-### Тест
+### Тест {#test}
 
 ```bash
 npx nx run twenty-front:test # run jest tests
@@ -46,7 +46,7 @@ npx nx run twenty-front:storybook:test # run tests # (needs yarn storybook:serve
 npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to be running)
 ```
 
-## Технологический стек
+## Технологический стек {#tech-stack}
 
 Проект имеет чистый и простой стек с минимальным кодом.
 
@@ -69,21 +69,21 @@ npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to 
 * [Craco](https://craco.js.org/docs/)
 * [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 
-## Архитектура
+## Архитектура {#architecture}
 
-### Маршрутизация
+### Маршрутизация {#routing}
 
 [React Router](https://reactrouter.com/) обрабатывает маршрутизацию.
 
 Чтобы избежать ненужных [перерисовок](/l/ru/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders), вся логика маршрутизации находится в `useEffect` в `PageChangeEffect`.
 
-### Управление состоянием
+### Управление состоянием {#state-management}
 
 [Jotai](https://jotai.org/) отвечает за управление состоянием.
 
 [лучшие практики](/l/ru/developers/contribute/capabilities/frontend-development/best-practices-front#state-management) для получения дополнительной информации об управлении состоянием.
 
-## Тестирование
+## Тестирование {#testing}
 
 [Jest](https://jestjs.io/) служит инструментом для модульного тестирования, а [Storybook](https://storybook.js.org/) — для тестирования компонентов.
 

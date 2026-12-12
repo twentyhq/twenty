@@ -3,19 +3,19 @@ title: Migration von Selbstgehostet zu Cloud
 description: Schritt-für-Schritt-Anleitung zur Migration Ihrer selbstgehosteten Twenty-Instanz zu Twenty Cloud.
 ---
 
-## Übersicht
+## Übersicht {#overview}
 
 Diese Anleitung führt Sie durch die Migration Ihrer Daten von einer selbstgehosteten Twenty-Instanz zu Twenty Cloud. Der Prozess umfasst das Einrichten Ihres Cloud-Arbeitsbereichs, das Exportieren Ihrer Daten und deren erneutes Importieren.
 
 <Note>Ansichten, Workflows und Rollen müssen nach der Migration manuell neu erstellt werden. Planen Sie Zeit für diese Konfigurationsarbeiten ein.</Note>
 
-## Schritt 1: Erstellen Sie Ihren Cloud-Arbeitsbereich
+## Schritt 1: Erstellen Sie Ihren Cloud-Arbeitsbereich {#step-1-create-your-cloud-workspace}
 
 1. Gehen Sie zu [app.twenty.com](https://app.twenty.com) und erstellen Sie einen neuen Arbeitsbereich
 2. Schließen Sie den Einrichtungsassistenten ab
 3. Notieren Sie sich die URL Ihres neuen Arbeitsbereichs
 
-## Schritt 2: Datenmodell neu erstellen
+## Schritt 2: Datenmodell neu erstellen {#step-2-recreate-your-data-model}
 
 Erstellen Sie vor dem Import der Daten Ihre benutzerdefinierten Objekte und Felder neu:
 
@@ -26,7 +26,7 @@ Erstellen Sie vor dem Import der Daten Ihre benutzerdefinierten Objekte und Feld
 
 <Note>Machen Sie Screenshots Ihres selbstgehosteten Datenmodells als Referenz oder halten Sie beide Instanzen nebeneinander geöffnet.</Note>
 
-## Schritt 3: Alle Benutzer einladen
+## Schritt 3: Alle Benutzer einladen {#step-3-invite-all-users}
 
 <Warning>
 **Wichtig: Laden Sie Benutzer ein, BEVOR Sie Daten importieren.**
@@ -39,7 +39,7 @@ Benutzer müssen ihre Einladungen annehmen, bevor Sie Datensätze importieren, d
 3. **Warten Sie, bis alle** ihre Einladung angenommen haben
 4. Überprüfen Sie, ob alle Benutzer in Ihrer Mitgliederliste erscheinen
 
-## Schritt 4: Daten aus der selbstgehosteten Instanz exportieren
+## Schritt 4: Daten aus der selbstgehosteten Instanz exportieren {#step-4-export-data-from-self-hosted}
 
 Exportieren Sie jedes Objekt aus Ihrer selbstgehosteten Instanz:
 
@@ -56,7 +56,7 @@ Exportieren Sie jedes Objekt aus Ihrer selbstgehosteten Instanz:
 4. Benutzerdefinierte Objekte (entsprechend ihren Abhängigkeiten)
 5. Aufgaben, Notizen
 
-## Schritt 5: Verweise auf Arbeitsbereichsmitglieder aktualisieren
+## Schritt 5: Verweise auf Arbeitsbereichsmitglieder aktualisieren {#step-5-update-workspace-member-references}
 
 Die exportierten CSVs enthalten Benutzer-IDs aus Ihrer selbstgehosteten Instanz. Diese IDs stimmen nicht mit Ihrer Cloud-Instanz überein, daher müssen Sie sie durch E-Mail-Adressen ersetzen.
 
@@ -85,7 +85,7 @@ Acme Corp,https://acme.com,john@yourcompany.com
 
 <Note>Verwenden Sie dieselben E-Mail-Adressen, mit denen die Benutzer die Einladung zu Ihrem Cloud-Arbeitsbereich angenommen haben.</Note>
 
-## Schritt 6: Importreihenfolge planen
+## Schritt 6: Importreihenfolge planen {#step-6-plan-your-import-order}
 
 Importieren Sie die Dateien in der richtigen Reihenfolge, um Beziehungen beizubehalten:
 
@@ -97,7 +97,7 @@ Importieren Sie die Dateien in der richtigen Reihenfolge, um Beziehungen beizube
 
 Siehe [So importieren Sie Beziehungen](/de/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) für Details zum Beibehalten von Beziehungen.
 
-## Schritt 7: In die Cloud importieren
+## Schritt 7: In die Cloud importieren {#step-7-import-to-cloud}
 
 Führen Sie Folgendes der Reihe nach für jede CSV-Datei aus:
 
@@ -111,11 +111,11 @@ Führen Sie Folgendes der Reihe nach für jede CSV-Datei aus:
 6. Bestätigen Sie den Import
 7. Überprüfen Sie einige Datensätze, bevor Sie mit der nächsten Datei fortfahren
 
-## Schritt 8: Konfiguration neu erstellen
+## Schritt 8: Konfiguration neu erstellen {#step-8-recreate-configuration}
 
 Erstellen Sie nach dem Import der Daten manuell neu:
 
-### Ansichten
+### Ansichten {#views}
 
 * Erstellen Sie gespeicherte Ansichten mit Filtern, Sortierungen und Spaltenkonfigurationen neu
 * Richten Sie ggf. Kanban- oder Kalenderansichten ein
@@ -125,17 +125,17 @@ Erstellen Sie nach dem Import der Daten manuell neu:
 * Erstellen Sie Automatisierungen in **Einstellungen → Workflows** neu
 * Testen Sie jeden Workflow, bevor Sie sich darauf verlassen
 
-### Rollen und Berechtigungen
+### Rollen und Berechtigungen {#roles-and-permissions}
 
 * Richten Sie Rollen unter **Einstellungen → Mitglieder → Rollen** ein
 * Weisen Sie Benutzer den entsprechenden Rollen zu
 
-### Integrationen
+### Integrationen {#integrations}
 
 * Stellen Sie für jeden Benutzer die E-Mail- und Kalendersynchronisierung wieder her
 * Konfigurieren Sie alle API-Integrationen mit neuen API-Schlüsseln neu
 
-## Checkliste nach der Migration
+## Checkliste nach der Migration {#post-migration-checklist}
 
 <Check>Alle Daten erfolgreich importiert</Check>
 <Check>Beziehungen zwischen Objekten funktionieren korrekt</Check>
@@ -166,7 +166,7 @@ Erstellen Sie nach dem Import der Daten manuell neu:
   </Accordion>
 </AccordionGroup>
 
-## Brauchen Sie Hilfe?
+## Brauchen Sie Hilfe? {#need-help}
 
 <Tip>
   Migrieren Sie einen großen oder komplexen Workspace? [Holen Sie sich einen zertifizierten Twenty-Partner](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-migrate-cloud), der den Umzug Ende-zu-Ende übernimmt. *(Oder binden Sie unser Team ein: [contact@twenty.com](mailto:contact@twenty.com).)*

@@ -18,18 +18,22 @@ import { WorkflowStepTabPanel } from '@/workflow/workflow-steps/components/Workf
 import { WorkflowEditActionCodeFields } from '@/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCodeFields';
 import { mergeDefaultFunctionInputAndFunctionInput } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/mergeDefaultFunctionInputAndFunctionInput';
 import { setNestedValue } from '@/workflow/workflow-steps/workflow-actions/code-action/utils/setNestedValue';
+import { WorkflowLogicFunctionDeclaredOutput } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/components/WorkflowLogicFunctionDeclaredOutput';
 import { WORKFLOW_LOGIC_FUNCTION_ACTION_TAB_LIST_COMPONENT_ID } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/constants/WorkflowLogicFunctionActionTabListComponentId';
+import { getLogicFunctionActionInput } from '@/workflow/workflow-steps/workflow-actions/logic-function-action/utils/getLogicFunctionActionInput';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { isObject } from '@sniptt/guards';
-import { useMemo } from 'react';
-import { getOutputSchemaFromValue } from 'twenty-shared/logic-function';
-import { isDefined } from 'twenty-shared/utils';
-import { getFunctionInputFromInputSchema } from 'twenty-shared/workflow';
+import { useMemo, useState } from 'react';
+import {
+  getDeclaredOutputSchema,
+  getOutputSchemaFromValue,
+} from 'twenty-shared/logic-function';
+import { type FunctionInput } from 'twenty-shared/workflow';
 import { Callout } from 'twenty-ui/components/feedback';
 import { IconPlayerPlay, IconSettingsAutomation } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 
 const INPUT_TAB_ID = 'input';
@@ -51,6 +55,18 @@ const StyledResultContainer = styled.div`
   flex-direction: column;
   position: relative;
 `;
+
+type WorkflowLogicFunctionActionSettings =
+  WorkflowLogicFunctionAction['settings'];
+
+type WorkflowLogicFunctionActionSettingsEdits = Partial<
+  Pick<
+    WorkflowLogicFunctionActionSettings,
+    'expectedOutputSchema' | 'outputSchema'
+  >
+> & {
+  logicFunctionInput?: FunctionInput;
+};
 
 type WorkflowEditActionLogicFunctionProps = {
   action: WorkflowLogicFunctionAction;
@@ -85,54 +101,70 @@ export const WorkflowEditActionLogicFunction = ({
     WORKFLOW_LOGIC_FUNCTION_ACTION_TAB_LIST_COMPONENT_ID,
   );
 
-  const functionInput = useMemo(() => {
-    const inputSchema =
-      logicFunction?.workflowActionTriggerSettings?.inputSchema;
+  const inputSchema = logicFunction?.workflowActionTriggerSettings?.inputSchema;
 
-    if (!isDefined(inputSchema)) {
-      return action.settings.input.logicFunctionInput ?? {};
-    }
-
-    const defaultInput = getFunctionInputFromInputSchema(inputSchema)[0];
-
-    if (!isObject(defaultInput)) {
-      return action.settings.input.logicFunctionInput ?? {};
-    }
-
-    return mergeDefaultFunctionInputAndFunctionInput({
-      newInput: defaultInput,
-      oldInput: action.settings.input.logicFunctionInput ?? {},
-    });
-  }, [
-    logicFunction?.workflowActionTriggerSettings?.inputSchema,
-    action.settings.input.logicFunctionInput,
-  ]);
-
-  const updateAction = useDebouncedCallback(
-    (actionUpdate: Partial<WorkflowLogicFunctionAction>) => {
-      if (actionOptions.readonly === true) {
-        return;
-      }
-
-      actionOptions.onActionUpdate({
-        ...action,
-        ...actionUpdate,
-      });
-    },
-    500,
+  // The server ignores expectedOutputSchema when the function declares its output
+  const declaredOutputSchema = getDeclaredOutputSchema(
+    logicFunction?.workflowActionTriggerSettings?.outputSchema,
   );
 
-  const updateOutputSchemaFromTestResult = (testResult: object) => {
+  // Edits wait here until the debounced save, so that quick successive edits compose
+  const [pendingSettingsEdits, setPendingSettingsEdits] =
+    useState<WorkflowLogicFunctionActionSettingsEdits>({});
+
+  const {
+    logicFunctionInput: pendingLogicFunctionInput,
+    ...pendingSettingsFields
+  } = pendingSettingsEdits;
+
+  const logicFunctionInput =
+    pendingLogicFunctionInput ?? action.settings.input.logicFunctionInput;
+
+  const functionInput = useMemo(
+    () => getLogicFunctionActionInput({ inputSchema, logicFunctionInput }),
+    [inputSchema, logicFunctionInput],
+  );
+
+  const saveSettings = useDebouncedCallback(() => {
     if (actionOptions.readonly === true) {
+      return;
+    }
+
+    actionOptions.onActionUpdate({
+      ...action,
+      settings: {
+        ...action.settings,
+        ...pendingSettingsFields,
+        input: {
+          ...action.settings.input,
+          logicFunctionInput,
+        },
+      },
+    });
+
+    setPendingSettingsEdits({});
+  }, 500);
+
+  const updateSettings = (
+    getUpdatedSettingsEdits: (
+      currentSettingsEdits: WorkflowLogicFunctionActionSettingsEdits,
+    ) => WorkflowLogicFunctionActionSettingsEdits,
+  ) => {
+    setPendingSettingsEdits(getUpdatedSettingsEdits);
+    saveSettings();
+  };
+
+  const updateOutputSchemaFromTestResult = (testResult: object) => {
+    if (actionOptions.readonly === true || isDefined(declaredOutputSchema)) {
       return;
     }
 
     const newOutputSchema = getOutputSchemaFromValue(testResult);
 
-    updateAction({
-      ...action,
-      settings: { ...action.settings, outputSchema: newOutputSchema },
-    });
+    updateSettings((currentSettingsEdits) => ({
+      ...currentSettingsEdits,
+      outputSchema: newOutputSchema,
+    }));
   };
 
   const {
@@ -151,17 +183,19 @@ export const WorkflowEditActionLogicFunction = ({
   });
 
   const handleInputChange = (value: unknown, path: string[]) => {
-    const updatedFunctionInput = setNestedValue(functionInput, path, value);
-
-    updateAction({
-      settings: {
-        ...action.settings,
-        input: {
-          ...action.settings.input,
-          logicFunctionInput: updatedFunctionInput,
-        },
-      },
-    });
+    updateSettings((currentSettingsEdits) => ({
+      ...currentSettingsEdits,
+      logicFunctionInput: setNestedValue(
+        getLogicFunctionActionInput({
+          inputSchema,
+          logicFunctionInput:
+            currentSettingsEdits.logicFunctionInput ??
+            action.settings.input.logicFunctionInput,
+        }),
+        path,
+        value,
+      ),
+    }));
   };
 
   const handleTestInputChange = (value: unknown, path: string[]) => {
@@ -181,12 +215,10 @@ export const WorkflowEditActionLogicFunction = ({
       return;
     }
 
-    updateAction({
-      settings: {
-        ...action.settings,
-        expectedOutputSchema: parsedValue,
-      },
-    });
+    updateSettings((currentSettingsEdits) => ({
+      ...currentSettingsEdits,
+      expectedOutputSchema: parsedValue,
+    }));
   };
 
   const handleTestFunction = async () => {
@@ -224,9 +256,8 @@ export const WorkflowEditActionLogicFunction = ({
         <>
           <WorkflowEditActionCodeFields
             functionInput={testInput}
-            inputSchema={
-              logicFunction?.workflowActionTriggerSettings?.inputSchema
-            }
+            inputSchema={inputSchema}
+            applicationId={logicFunction?.applicationId ?? undefined}
             onInputChange={handleTestInputChange}
             readonly={actionOptions.readonly}
           />
@@ -251,9 +282,8 @@ export const WorkflowEditActionLogicFunction = ({
           {hasInputFields ? (
             <WorkflowEditActionCodeFields
               functionInput={functionInput}
-              inputSchema={
-                logicFunction?.workflowActionTriggerSettings?.inputSchema
-              }
+              inputSchema={inputSchema}
+              applicationId={logicFunction?.applicationId ?? undefined}
               readonly={actionOptions.readonly}
               onInputChange={handleInputChange}
               VariablePicker={WorkflowVariablePicker}
@@ -266,11 +296,17 @@ export const WorkflowEditActionLogicFunction = ({
               description={t`You can see the function logic in your application settings.`}
             />
           )}
-          <WorkflowExpectedOutputBodyInput
-            defaultValue={action.settings.expectedOutputSchema}
-            onChange={handleExpectedOutputBodyChange}
-            readonly={actionOptions.readonly}
-          />
+          {isDefined(declaredOutputSchema) ? (
+            <WorkflowLogicFunctionDeclaredOutput
+              declaredOutputSchema={declaredOutputSchema}
+            />
+          ) : (
+            <WorkflowExpectedOutputBodyInput
+              defaultValue={action.settings.expectedOutputSchema}
+              onChange={handleExpectedOutputBodyChange}
+              readonly={actionOptions.readonly}
+            />
+          )}
         </StyledContainer>
       )}
     </WorkflowStepBody>

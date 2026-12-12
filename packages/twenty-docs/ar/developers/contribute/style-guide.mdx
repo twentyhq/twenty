@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## React
 
-### المكوّنات الوظيفية فقط
+### المكوّنات الوظيفية فقط {#functional-components-only}
 
 استخدم دائمًا مكوّنات TSX الوظيفية مع تصديرات مسمّاة.
 
@@ -24,7 +24,7 @@ export function MyComponent() {
 };
 ```
 
-### الخصائص
+### الخصائص {#props}
 
 أنشئ نوعًا باسم `{ComponentName}Props`. استخدم التفكيك. لا تستخدم `React.FC`.
 
@@ -36,7 +36,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-### لا تستخدم نشر الخصائص من متغير واحد
+### لا تستخدم نشر الخصائص من متغير واحد {#no-single-variable-prop-spreading}
 
 ```tsx
 // ❌ Bad
@@ -46,9 +46,9 @@ const MyComponent = (props: MyComponentProps) => <Other {...props} />;
 const MyComponent = ({ prop1, prop2 }: MyComponentProps) => <Other {...{ prop1, prop2 }} />;
 ```
 
-## إدارة الحالة
+## إدارة الحالة {#state-management}
 
-### ذرات Jotai للحالة العامة
+### ذرات Jotai للحالة العامة {#jotai-atoms-for-global-state}
 
 ```tsx
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
@@ -64,7 +64,7 @@ export const myAtomState = createAtomState<string>({
 * لا تستخدم `useRef` للحالة — استخدم `useState` أو الذرات
 * استخدم عائلات الذرات والمحددات للقوائم
 
-### تجنّب عمليات إعادة التصيير غير الضرورية
+### تجنّب عمليات إعادة التصيير غير الضرورية {#avoid-unnecessary-re-renders}
 
 * انقل `useEffect` وجلب البيانات إلى مكوّنات جانبية شقيقة (sidecar)
 * فضّل معالِجات الأحداث (`handleClick`, `handleChange`) على `useEffect`
@@ -111,7 +111,7 @@ const value = process.env.MY_VALUE ?? 'default';
 onClick?.();
 ```
 
-## التسمية
+## التسمية {#naming}
 
 * **المتغيرات**: camelCase، وصفية (`email` وليس `value`، `fieldMetadata` وليس `fm`)
 * **الثوابت**: SCREAMING_SNAKE_CASE
@@ -121,7 +121,7 @@ onClick?.();
 * **خصائص المكوّن**: ابدأ باسم المكوّن (`ButtonProps`)
 * **مكوّنات Styled**: ابدأ بـ `Styled` (`StyledTitle`)
 
-## التنسيق
+## التنسيق {#styling}
 
 استخدم مكوّنات [Linaria](https://github.com/callstack/linaria) المنسقة. استخدم قيم السمة — وتجنّب القيم المضمّنة صراحة مثل `px` و`rem` أو الألوان.
 
@@ -141,7 +141,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## استيرادات
+## استيرادات {#imports}
 
 استخدم الأسماء المستعارة بدل المسارات النسبية:
 
@@ -154,7 +154,7 @@ import { Foo } from '~/testing/decorators/Foo';
 import { Bar } from '@/modules/bar/components/Bar';
 ```
 
-## هيكلية المجلدات
+## هيكلية المجلدات {#folder-structure}
 
 ```
 front

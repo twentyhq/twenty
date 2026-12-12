@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import RadioGroupReference from '/snippets/ui/generated/input/radio-group.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `RadioGroup` coordina el valor, la navegación con el teclado y el envío de formularios de sus elementos secundarios [Radio](/es/ui/primitives/input/radio).
 
 <StoryEmbed storyId="ui-input-radiogroup--display" title="Ejemplo de RadioGroup" height={110} />
 
-## "Uso"
+## "Uso" {#usage}
 
-### Estado no controlado
+### Estado no controlado {#uncontrolled-state}
 
 Usa `defaultValue` para establecer la frecuencia de facturación inicial. El grupo controla los cambios posteriores.
 
@@ -37,7 +37,7 @@ export const BillingFrequency = () => (
 
 El `name` del grupo identifica el valor seleccionado al enviar el formulario. Proporciona al grupo un nombre accesible, además de etiquetar cada radio.
 
-### Diseño horizontal
+### Diseño horizontal {#horizontal-layout}
 
 Los grupos usan una columna vertical de forma predeterminada. Establece `orientation="horizontal"` para una fila. La prop controla el diseño visual mediante `data-orientation`; no establece `aria-orientation` ni cambia la navegación con teclado. Las teclas de flecha horizontales y verticales conservan el comportamiento existente de Base UI, incluida la navegación de derecha a izquierda mediante [DirectionProvider](/es/ui/primitives/layout/direction-provider).
 
@@ -61,7 +61,7 @@ export const HorizontalBillingFrequency = () => (
 
 El espacio predeterminado se mantiene igual en cualquier dirección.
 
-## Anatomía
+## Anatomía {#anatomy}
 
 Coloca cada `Radio` o `Radio.Root` dentro del grupo y asócialo con una etiqueta. Usa `Radio.Indicator` para crear un indicador personalizado. `RadioGroup` y `Radio` son exportaciones independientes.
 
@@ -84,7 +84,7 @@ fieldset
 
 Proporcione al grupo su propio nombre accesible mediante `aria-label` o `aria-labelledby`. En los ejemplos siguientes, `aria-labelledby` conecta el grupo con la leyenda. Cada botón de opción también necesita su propio nombre. Coloque las propiedades de selección en `RadioGroup` y los valores de opción en `Radio`.
 
-## Estado controlado
+## Estado controlado {#controlled-state}
 
 Pasa `value` y actualízalo con `onValueChange` para controlar la misma frecuencia de facturación en el estado de React. La selección pertenece al grupo, no a los controles de radio individuales.
 
@@ -121,7 +121,7 @@ export const BillingFrequency = () => {
 
 `onValueChange` recibe el siguiente valor y los detalles del evento. El tipo de valor genérico se infiere de las props. Usa `disabled` en el grupo para deshabilitar todas las opciones, o en un radio individual para deshabilitar una opción. Las teclas de flecha permiten navegar y seleccionar opciones habilitadas; Tab sale del grupo. La versión instalada de Base UI admite teclas de flecha tanto horizontales como verticales. RadioGroup añade la prop `orientation` solo visual sin cambiar ese contrato de teclado.
 
-## Integración nativa y detalles de eventos
+## Integración nativa y detalles de eventos {#native-integration-and-event-details}
 
 `RadioGroup` representa un div de forma predeterminada. Las props nativas y `ref` se dirigen a ese elemento; `render` compone otro elemento y cambia el destino real de ref. `inputRef` se dirige a la entrada oculta representativa de un radio secundario, usando la opción habilitada seleccionada o una alternativa habilitada. Los tipos públicos incluyen los genéricos `RadioGroupProps`, `RadioGroupState`, `RadioGroupChangeEventReason` y `RadioGroupChangeEventDetails`.
 

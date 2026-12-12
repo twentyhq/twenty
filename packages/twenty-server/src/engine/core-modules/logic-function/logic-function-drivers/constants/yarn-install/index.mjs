@@ -2,7 +2,7 @@ import { randomBytes } from 'crypto';
 import { createWriteStream, promises as fs } from 'fs';
 import { join, resolve } from 'path';
 
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import { pipeline } from 'stream/promises';
 import { installYarnDependencies } from './yarn-engine/install-yarn-dependencies.cjs';
 
@@ -23,8 +23,6 @@ const runYarnInstall = async (nodejsDir) => {
       directory: nodejsDir,
       yarnEngineDirectory: YARN_ENGINE_DIR,
       args: ['workspaces', 'focus', '--all', '--production'],
-      // The Lambda user's HOME does not exist.
-      env: { HOME: '/tmp' },
       timeout: YARN_INSTALL_TIMEOUT_MS,
     });
   } catch (error) {
@@ -51,7 +49,7 @@ const runYarnInstall = async (nodejsDir) => {
 
 const createZip = async (buildDir, zipPath) => {
   const output = createWriteStream(zipPath);
-  const archive = archiver('zip', { zlib: { level: 9 } });
+  const archive = new ZipArchive({ zlib: { level: 9 } });
 
   const p = pipeline(archive, output);
 

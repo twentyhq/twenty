@@ -6,16 +6,13 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
-import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
-import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import { PAGE_LAYOUT_WIDGET_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout-widget/constants/page-layout-widget-read-access-policy.constant';
+import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
+import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-inline-editing-setting.util';
 import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 
 const getPageLayoutWidgetSchema = z.object({
-  widgetId: z
+  id: z
     .uuid()
     .describe('Widget ID from list_record_page_layouts or get_dashboard.'),
 });
@@ -24,7 +21,7 @@ const getPageLayoutWidgetSchema = z.object({
   name: 'get_page_layout_widget',
   isReadOnly: true,
   description:
-    'Read a page layout widget by ID, including its configuration and the layout settings of the view it displays. Use the returned view ID with get_view_fields, get_view_filters, or get_view_sorts for details.',
+    'Read a page layout widget by ID, including its configuration and the layout settings of the view it displays. Use the returned view ID with list_view_fields, list_view_filters, or list_view_sorts for details.',
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_WIDGET_READ_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -34,10 +31,7 @@ export class GetPageLayoutWidgetTool extends BaseTool<
 > {
   readonly inputSchema = getPageLayoutWidgetSchema;
 
-  constructor(
-    private readonly widgetService: PageLayoutWidgetService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
-  ) {
+  constructor(private readonly pageLayoutToolService: PageLayoutToolService) {
     super();
   }
 
@@ -45,39 +39,12 @@ export class GetPageLayoutWidgetTool extends BaseTool<
     input,
     context: { workspaceId },
   }: ToolExecuteArgs<typeof getPageLayoutWidgetSchema>) {
-    const widget = await this.widgetService.findByIdOrThrow({
-      id: input.widgetId,
-      workspaceId,
-    });
-    const { flatPageLayoutTabMaps, flatPageLayoutMaps, flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: [
-            'flatPageLayoutTabMaps',
-            'flatPageLayoutMaps',
-            'flatViewMaps',
-          ],
-        },
-      );
-    const tab = findFlatPageLayoutTabByIdOrThrow({
-      id: widget.pageLayoutTabId,
-      flatPageLayoutTabMaps,
-    });
-    const pageLayout = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: tab.pageLayoutId,
-      flatEntityMaps: flatPageLayoutMaps,
-    });
-    if (
-      !widget.isActive ||
-      !resolveEffectiveFlatEntityProperty({
-        metadataName: 'pageLayoutTab',
-        flatEntity: tab,
-        property: 'isActive',
-      }) ||
-      !isDefined(pageLayout) ||
-      isDefined(pageLayout.deletedAt)
-    ) {
+    const activeWidget =
+      await this.pageLayoutToolService.findActiveWidgetWithPageLayout({
+        widgetId: input.id,
+        workspaceId,
+      });
+    if (!isDefined(activeWidget)) {
       return {
         success: false,
         message: 'Page layout widget not found.',
@@ -85,6 +52,7 @@ export class GetPageLayoutWidgetTool extends BaseTool<
       };
     }
 
+    const { widget, pageLayout, flatViewMaps } = activeWidget;
     const { layout, view } = getPageLayoutWidgetLayoutAndView({
       configuration: widget.configuration,
       flatViewMaps,
@@ -100,8 +68,13 @@ export class GetPageLayoutWidgetTool extends BaseTool<
           type: widget.type,
           position: widget.position,
           pageLayoutId: pageLayout.id,
-          pageLayoutTabId: tab.id,
+          pageLayoutTabId: widget.pageLayoutTabId,
           layout,
+          isUIEditable: getPageLayoutWidgetInlineEditingSetting({
+            configuration: widget.configuration,
+            view,
+            pageLayoutType: pageLayout.type,
+          }),
           configuration: omit(widget.configuration, 'viewId'),
         },
         view: isDefined(view)

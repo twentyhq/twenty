@@ -387,17 +387,15 @@ export class CleanerWorkspaceService {
               `${dryRun ? 'DRY RUN - ' : ''}Enqueuing destruction of workspace ${workspace.id} ${workspace.displayName}`,
             );
 
-            if (!dryRun) {
-              const jobId = await this.enqueueWorkspaceDestruction(
-                workspace.id,
-              );
+            const isEnqueued =
+              dryRun ||
+              isDefined(await this.enqueueWorkspaceDestruction(workspace.id));
 
-              if (isDefined(jobId)) {
-                enqueuedWorkspacesCount++;
-                this.logger.log(
-                  `Enqueued ${enqueuedWorkspacesCount} workspaces on ${this.maxNumberOfWorkspacesDeletedPerExecution} limit during this execution`,
-                );
-              }
+            if (isEnqueued) {
+              enqueuedWorkspacesCount++;
+              this.logger.log(
+                `${dryRun ? 'DRY RUN - ' : ''}Enqueued ${enqueuedWorkspacesCount} workspaces on ${this.maxNumberOfWorkspacesDeletedPerExecution} limit during this execution`,
+              );
             }
           }
           continue;

@@ -8,11 +8,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import ComponentStorybookLayoutReference from '/snippets/ui/generated/testing/component-storybook-layout.mdx';
 import GroupedCatalogReference from '/snippets/ui/generated/testing/grouped-catalog.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يعرّض `twenty-ui/testing` مُزيّنات Storybook، ومساعدات تخطيط المعاينة، وتجاوزات استعلامات الوسائط. اضبط الأنماط و[ThemeProvider](/ar/ui/theming) في معاينة Storybook قبل عرض المكونات ذات النسق.
 
-## أدوار القصص
+## أدوار القصص {#story-roles}
 
 ابدأ دليل كل مكوّن بقصة `Display` تعرض مثالاً واحداً تمثيلياً قابلاً للاستخدام. اتبعها برمز Usage يعيد إنتاج المعاينة باستخدام عمليات استيراد عامة. توضح المكوّنات المركبة أجزاءها معاً. يوضح الموفّرون ومساعدات إمكانية الوصول تأثيرهم في السياق.
 
@@ -41,7 +41,7 @@ export default meta;
 export const Display = { args: { children: 'Save changes' } };
 ```
 
-## الكتالوج المجمّع
+## الكتالوج المجمّع {#groupedcatalog}
 
 يوفر `GroupedCatalog` للكتالوجات المنسقة تخطيطاً مشتركاً للعناوين والصفوف الملتفة والتباعد. تحتوي كل مجموعة على `label` ومصفوفة `examples`. يحتاج كل مثال إلى `label` فريد ضمن مجموعته؛ ويمكنه حمل أي بيانات أخرى يستخدمها `renderExample`.
 
@@ -121,7 +121,7 @@ export const ButtonPreview = () => (
 
 <ComponentStorybookLayoutReference />
 
-## تجاوزات استعلامات الوسائط
+## تجاوزات استعلامات الوسائط {#media-query-overrides}
 
 استخدم `overrideMediaQueryMatches` في `beforeEach` الخاص بالقصة لفرض نتائج الخطافات المتجاوبة. أعِد دالة التنظيف الخاصة بها لاستعادة `window.matchMedia` بعد القصة:
 
@@ -146,7 +146,7 @@ export const Mobile = {
 
 تحتفظ الاستعلامات المحذوفة من التجاوز بسلوكها الأصلي. تجاوز `TOUCH_DEVICE_MEDIA_QUERY` بشكل منفصل عندما يعتمد مثال على إدخال اللمس. تتحكم هذه التجاوزات في نتائج `matchMedia`؛ استخدم منفذ عرض Storybook لتغيير استعلامات وسائط CSS وعرض المعاينة.
 
-## معاينات التوثيق
+## معاينات التوثيق {#documentation-previews}
 
 يجب أن تكون القصص المضمّنة في التوثيق مخصّصة للعرض وألا تحتوي على دالة `play`. احتفظ باختبارات التفاعل في قصص منفصلة. شارك `args` و`render` و`decorators` و`parameters` الصريحة عند الحاجة، بدلًا من نشر قصة تفاعل داخل معاينة. يرفض فحص تضمين التوثيق القصص المعلَّمة بوسم `play-fn` الخاص بـ Storybook، بما في ذلك دوال التشغيل الموروثة.
 
