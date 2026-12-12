@@ -228,18 +228,26 @@ export class ApplicationToolsService {
       flatApplicationVariables
         .filter((variable) => !variable.isDeprecated)
         .map((variable) => {
-          const displayValue =
-            this.applicationVariableService.getDisplayValue(variable);
-          const isSet = isNonEmptyString(displayValue);
-
-          return {
+          const summary = {
             key: variable.key,
             label: variable.label ?? variable.key,
             description: variable.description || undefined,
             isSecret: variable.isSecret,
             isRequired: variable.isRequired,
-            isSet,
             isPerUser: variable.scope === 'USER',
+          };
+
+          if (summary.isPerUser) {
+            return summary;
+          }
+
+          const displayValue =
+            this.applicationVariableService.getDisplayValue(variable);
+          const isSet = isNonEmptyString(displayValue);
+
+          return {
+            ...summary,
+            isSet,
             ...(variable.isSecret || !isSet ? {} : { value: displayValue }),
           };
         });
