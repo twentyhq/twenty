@@ -2,4 +2,5 @@ import { type UnipileWebhookEvent } from 'src/unipile/types/unipile-webhook-even
 
 export type WhatsappWebhookEventJobPayload = UnipileWebhookEvent & {
   rateLimitRetryCount?: number;
+  missingMessageRetryCount?: number;
 };

@@ -7,6 +7,7 @@
 - **WhatsApp conversations in your CRM**: reply without leaving Twenty
 - **Contacts can be created automatically**
 - **Personal chats stay personal**: imported conversations are private by default
+- **WhatsApp in your workflows**: start a workflow when a message is received or read, and send messages or create groups from one
 
 ## Billing
 

@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+
+import { isNull } from '@sniptt/guards';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
@@ -19,6 +22,7 @@ const mocks = vi.hoisted(() => ({
   mutation: vi.fn(),
   restartWhatsappHistoryImport: vi.fn(),
   refreshWhatsappHistoryImportState: vi.fn(),
+  emitEvent: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -36,6 +40,7 @@ vi.mock('twenty-sdk/logic-function', () => ({
   uploadMessageAttachment: mocks.uploadMessageAttachment,
   reportConnectionAuthFailure: mocks.reportConnectionAuthFailure,
   kv: { get: mocks.kvGet, set: mocks.kvSet },
+  emitEvent: mocks.emitEvent,
 }));
 
 vi.mock('twenty-client-sdk/core', () => ({
@@ -613,5 +618,280 @@ describe('whatsappHandleWebhookEventHandler', () => {
       ),
     ).resolves.toEqual({ handled: false, reason: 'Unknown WhatsApp account' });
     expect(mocks.ingestMessages).not.toHaveBeenCalled();
+  });
+
+  describe('workflow triggers', () => {
+    const INGESTED_MESSAGE = {
+      externalId: 'message-1',
+      messageId: 'message-id',
+      messageThreadId: 'thread-id',
+      hasAttachments: false,
+    };
+
+    const READ_RECEIPT_EVENT: UnipileWebhookEvent = {
+      id: 'evt_3',
+      created_at: '2026-10-29T07:45:00.000Z',
+      account_id: 'acc_1',
+      account_provider: 'whatsapp',
+      type: 'message.receipt.read',
+      payload: {
+        chat_id: 'chat-1',
+        message_id: 'message-1',
+        user_id: '33622222222@s.whatsapp.net',
+        timestamp: '2026-10-29T07:45:00.000Z',
+      },
+    };
+
+    const DAPHNE_PEOPLE_QUERY_RESULT = {
+      people: {
+        edges: [
+          {
+            node: {
+              id: 'daphne-person-id',
+              phones: {
+                primaryPhoneNumber: '622222222',
+                primaryPhoneCallingCode: '+33',
+                additionalPhones: [],
+              },
+            },
+          },
+        ],
+      },
+    };
+
+    const buildAssociationEdges = ({
+      direction,
+      messageId,
+      messageThreadId,
+    }: {
+      direction: 'INCOMING' | 'OUTGOING' | null;
+      messageId: string;
+      messageThreadId: string;
+    }) => {
+      if (isNull(direction)) {
+        return [];
+      }
+
+      return [{ node: { direction, messageId, message: { messageThreadId } } }];
+    };
+
+    const mockTwentyQueries = ({
+      direction,
+      messageId = INGESTED_MESSAGE.messageId,
+      messageThreadId = INGESTED_MESSAGE.messageThreadId,
+    }: {
+      direction: 'INCOMING' | 'OUTGOING' | null;
+      messageId?: string;
+      messageThreadId?: string;
+    }) =>
+      mocks.query.mockImplementation(async (query: Record<string, unknown>) => {
+        if (!('messageChannelMessageAssociations' in query)) {
+          return DAPHNE_PEOPLE_QUERY_RESULT;
+        }
+
+        return {
+          messageChannelMessageAssociations: {
+            edges: buildAssociationEdges({
+              direction,
+              messageId,
+              messageThreadId,
+            }),
+          },
+        };
+      });
+
+    beforeEach(() => {
+      mocks.ingestMessages.mockResolvedValue([INGESTED_MESSAGE]);
+    });
+
+    // Mirrors EVENT_OCCURRENCE_ID_PATTERN, which the server enforces on emitted ids
+    const EVENT_OCCURRENCE_ID_PATTERN = /^[\w.-]{1,128}$/;
+
+    it('emits occurrence ids the server accepts for real Twenty and WhatsApp ids', async () => {
+      const uuid = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
+      mocks.listConnections.mockResolvedValue([
+        { id: uuid, externalAccountId: 'acc_1' },
+      ]);
+      mocks.kvGet.mockImplementation(async (key: string) =>
+        key === `whatsapp-settings:${uuid}` ? { importPolicy: 'ALL' } : null,
+      );
+      mocks.ingestMessages.mockResolvedValue([
+        { ...INGESTED_MESSAGE, messageId: uuid, messageThreadId: uuid },
+      ]);
+      mockTwentyQueries({
+        direction: 'OUTGOING',
+        messageId: uuid,
+        messageThreadId: uuid,
+      });
+
+      await whatsappHandleWebhookEventHandler(
+        buildMessageEvent({
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+        }),
+      );
+      await whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT);
+
+      expect(mocks.emitEvent).toHaveBeenCalledTimes(2);
+      mocks.emitEvent.mock.calls.forEach(([{ id }]) =>
+        expect(id).toMatch(EVENT_OCCURRENCE_ID_PATTERN),
+      );
+    });
+
+    it('emits Message Received for a received message', async () => {
+      await whatsappHandleWebhookEventHandler(
+        buildMessageEvent({
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+        }),
+      );
+
+      expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
+        eventUniversalIdentifier: '1c939405-a8c6-469b-86a8-4860d6ee86e0',
+        id: 'whatsapp-message-received.connection-id.message-id',
+        properties: {
+          connectedAccountId: 'connection-id',
+          accountPhoneNumber: CHANNEL_HANDLE,
+          messageId: 'message-id',
+          messageThreadId: 'thread-id',
+          senderPhoneNumber: '+33622222222',
+          isGroupChat: false,
+          receivedAt: '2026-10-29T07:44:08.382Z',
+        },
+      });
+    });
+
+    it('does not emit Message Received for a message the account sent', async () => {
+      await whatsappHandleWebhookEventHandler(
+        buildMessageEvent({ sender_id: 'me', is_sender: true }),
+      );
+
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('fails the job so it is retried when the trigger cannot be emitted', async () => {
+      mocks.emitEvent.mockRejectedValueOnce(new Error('down'));
+
+      await expect(
+        whatsappHandleWebhookEventHandler(
+          buildMessageEvent({
+            sender_id: DAPHNE.id,
+            sender: DAPHNE,
+            is_sender: false,
+          }),
+        ),
+      ).rejects.toMatchObject({ name: 'RetryableLogicFunctionError' });
+    });
+
+    it('emits Message Read with the reader for a read receipt of a sent message', async () => {
+      mockTwentyQueries({ direction: 'OUTGOING' });
+
+      await expect(
+        whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
+      ).resolves.toEqual({ handled: true });
+
+      expect(mocks.query).toHaveBeenCalledWith(
+        expect.objectContaining({
+          messageChannelMessageAssociations: expect.objectContaining({
+            __args: {
+              filter: {
+                messageChannelId: { eq: 'channel-id' },
+                messageExternalId: { eq: 'message-1' },
+              },
+              first: 1,
+            },
+          }),
+        }),
+      );
+      expect(mocks.ingestMessages).not.toHaveBeenCalled();
+      expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
+        eventUniversalIdentifier: '0cae6f37-922a-4bed-ae2e-1224fccdaa53',
+        id: `whatsapp-message-read.${createHash('sha256')
+          .update('connection-id.message-id.33622222222@s.whatsapp.net')
+          .digest('hex')}`,
+        properties: {
+          connectedAccountId: 'connection-id',
+          accountPhoneNumber: CHANNEL_HANDLE,
+          messageId: 'message-id',
+          messageThreadId: 'thread-id',
+          readerPersonId: 'daphne-person-id',
+          readerPhoneNumber: '+33622222222',
+          isGroupChat: false,
+          readAt: '2026-10-29T07:45:00.000Z',
+        },
+      });
+    });
+
+    it('ignores a read receipt of a message the account received', async () => {
+      mockTwentyQueries({ direction: 'INCOMING' });
+
+      await expect(
+        whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Read message was not sent by the account',
+      });
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('retries a read receipt later when its message is not imported yet', async () => {
+      mockTwentyQueries({ direction: null });
+
+      await expect(
+        whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Read message is not in Twenty yet, retried in 60s',
+      });
+      expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith({
+        logicFunctionUniversalIdentifier: expect.any(String),
+        jobs: [
+          {
+            jobId: 'whatsapp-webhook-event-evt_3-missing-message-1',
+            payload: { ...READ_RECEIPT_EVENT, missingMessageRetryCount: 1 },
+          },
+        ],
+        delayMs: 60_000,
+      });
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('gives up on a read receipt whose message is still not imported after the last retry', async () => {
+      mockTwentyQueries({ direction: null });
+
+      await expect(
+        whatsappHandleWebhookEventHandler({
+          ...READ_RECEIPT_EVENT,
+          missingMessageRetryCount: 3,
+        }),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Read message is not in Twenty',
+        isMessageMissing: true,
+      });
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('does not emit Message Read when the conversation is not imported', async () => {
+      mocks.kvGet.mockImplementation(async (key: string) =>
+        key === 'whatsapp-settings:connection-id'
+          ? { importPolicy: 'SELECTED', selectedChats: [] }
+          : null,
+      );
+
+      await expect(
+        whatsappHandleWebhookEventHandler(READ_RECEIPT_EVENT),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Conversation is not selected',
+      });
+      expect(mocks.query).not.toHaveBeenCalled();
+      expect(mocks.getUnipileChat).not.toHaveBeenCalled();
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
   });
 });

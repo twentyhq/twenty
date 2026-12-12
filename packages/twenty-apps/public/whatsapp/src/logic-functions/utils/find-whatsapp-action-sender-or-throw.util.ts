@@ -1,0 +1,50 @@
+import { isNonEmptyString, isString } from '@sniptt/guards';
+import {
+  findConnectionForRequest,
+  listConnections,
+  type LogicFunctionExecutionContext,
+} from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
+
+import { WHATSAPP_PROVIDER_NAME } from 'src/constants/whatsapp-provider-name.constant';
+
+export const findWhatsappActionSenderOrThrow = async ({
+  connectedAccountId,
+  context,
+}: {
+  connectedAccountId: unknown;
+  context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>;
+}): Promise<{ connectedAccountId: string; unipileAccountId: string }> => {
+  const connectionId = isString(connectedAccountId)
+    ? connectedAccountId.trim()
+    : '';
+
+  if (!isNonEmptyString(connectionId)) {
+    throw new Error('connectedAccountId is required.');
+  }
+
+  const connections = await listConnections({
+    providerName: WHATSAPP_PROVIDER_NAME,
+  });
+  const connection = findConnectionForRequest(
+    connections.filter(({ id }) => id === connectionId),
+    context,
+  );
+
+  if (!isDefined(connection)) {
+    throw new Error(
+      'This WhatsApp account is unavailable to this run. A personal account only works in a workflow launched manually by its owner, not from a record, schedule or webhook trigger.',
+    );
+  }
+
+  if (!isNonEmptyString(connection.externalAccountId)) {
+    throw new Error(
+      'This WhatsApp account has no Unipile account. Reconnect it.',
+    );
+  }
+
+  return {
+    connectedAccountId: connection.id,
+    unipileAccountId: connection.externalAccountId,
+  };
+};
