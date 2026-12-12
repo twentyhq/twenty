@@ -545,11 +545,19 @@ export class FlatRowLevelPermissionPredicateValidatorService {
     const relationValue =
       jsonRelationFilterValueSchema.safeParse(stringifiedValue);
 
-    if (
-      !relationValue.success ||
-      relationValue.data.selectedRecordIds.length > 0 ||
-      relationValue.data.isCurrentWorkspaceMemberSelected === true
-    ) {
+    if (!relationValue.success) {
+      return undefined;
+    }
+
+    if (relationValue.data.isCurrentWorkspaceMemberSelected === true) {
+      return {
+        code: RowLevelPermissionPredicateExceptionCode.INVALID_ROW_LEVEL_PERMISSION_PREDICATE_DATA,
+        message: t`Value "${stringifiedValue}" selects the current workspace member, which a row level permission predicate cannot resolve: compare the field to a workspace member field instead`,
+        userFriendlyMessage: msg`Predicate value is not valid for this operand`,
+      };
+    }
+
+    if (relationValue.data.selectedRecordIds.length > 0) {
       return undefined;
     }
 

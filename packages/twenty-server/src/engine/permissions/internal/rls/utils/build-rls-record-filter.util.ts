@@ -23,6 +23,7 @@ import {
   isRecordFilterOperandExpectingValue,
   isRecordFilterValueValid,
   isWorkspaceMemberFieldCompatibleWithRlsPredicate,
+  jsonRelationFilterValueSchema,
   mapRLSOperandToRecordFilterOperand,
 } from 'twenty-shared/utils';
 
@@ -125,6 +126,17 @@ const keepTargetFieldOptions = ({
 
   return isNonEmptyArray(keptValues) ? keptValues : null;
 };
+
+const isCurrentWorkspaceMemberRelationValue = ({
+  filterType,
+  value,
+}: {
+  filterType: ReturnType<typeof getFilterTypeFromFieldType>;
+  value: RowLevelPermissionPredicateValue;
+}): boolean =>
+  filterType === 'RELATION' &&
+  jsonRelationFilterValueSchema.safeParse(convertViewFilterValueToString(value))
+    .data?.isCurrentWorkspaceMemberSelected === true;
 
 const buildPredicateRecordFilter = ({
   predicate,
@@ -240,6 +252,13 @@ const buildPredicateRecordFilter = ({
 
     return Object.keys(recordFilter).length > 0 ? recordFilter : undefined;
   };
+
+  if (
+    !isDefined(currentWorkspaceMemberId) &&
+    isCurrentWorkspaceMemberRelationValue({ filterType, value: predicateValue })
+  ) {
+    return UNSATISFIABLE_RECORD_FILTER;
+  }
 
   if (!isDefined(workspaceMemberFieldMetadata)) {
     return buildValueRecordFilter(predicateValue);

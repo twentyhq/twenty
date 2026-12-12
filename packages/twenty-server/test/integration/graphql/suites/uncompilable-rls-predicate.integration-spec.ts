@@ -113,12 +113,15 @@ describe('row-level permission predicates that compile to nothing', () => {
     });
   });
 
-  it('accepts a selection resolving to the current workspace member', async () => {
+  it('rejects a selection resolving to the current workspace member', async () => {
     await upsertAccountOwnerRlsPredicate({
       setup: rlsRole,
       predicateId: PREDICATE_ID,
       value: { selectedRecordIds: [], isCurrentWorkspaceMemberSelected: true },
+      expectToFail: true,
     });
+
+    expect(await findCompanyIdsAsRestrictedRole()).toEqual([OWNED_COMPANY_ID]);
   });
 
   it('rejects a predicate value that is not valid for its field type and operand', async () => {
