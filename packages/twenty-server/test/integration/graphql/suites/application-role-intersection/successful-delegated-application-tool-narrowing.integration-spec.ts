@@ -26,8 +26,8 @@ const ROLE_WRITE_TOOL_NAMES = [
   'update_role',
   'delete_role',
   'assign_role_to_workspace_member',
-  'upsert_object_permissions',
-  'upsert_row_level_permission_rules',
+  'set_object_permissions',
+  'set_row_level_permission_rules',
 ];
 
 const executeListWebhooksThroughMcp = (token: string) =>
