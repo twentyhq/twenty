@@ -93,8 +93,15 @@ export class LambdaExecutorManagerService {
     await this.clearLambdaExecutorCache(executorReference);
   }
 
-  async ensureExecutorUpToDate(context: LambdaExecutorContext): Promise<void> {
-    if (isExecutorUpToDate(await this.getExecutorState(context))) {
+  async ensureExecutorUpToDate(
+    context: LambdaExecutorContext,
+    { shouldCreateExecutor = true }: { shouldCreateExecutor?: boolean } = {},
+  ): Promise<void> {
+    const hasNothingToDo = (executorState: ExecutorState) =>
+      isExecutorUpToDate(executorState) ||
+      (!shouldCreateExecutor && !isDefined(executorState.lambdaExecutor));
+
+    if (hasNothingToDo(await this.getExecutorState(context))) {
       return;
     }
 
@@ -120,7 +127,7 @@ export class LambdaExecutorManagerService {
 
           const executorState = await this.getExecutorState(refreshedContext);
 
-          if (isExecutorUpToDate(executorState)) {
+          if (hasNothingToDo(executorState)) {
             return;
           }
 
@@ -157,7 +164,7 @@ export class LambdaExecutorManagerService {
         await this.refreshContext(context),
       );
 
-      if (!isExecutorUpToDate(executorState)) {
+      if (!hasNothingToDo(executorState)) {
         throw error;
       }
 
