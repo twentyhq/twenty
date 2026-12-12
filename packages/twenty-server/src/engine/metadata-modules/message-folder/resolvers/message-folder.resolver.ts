@@ -14,6 +14,7 @@ import {
 import { MessageFolderGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/message-folder/interceptors/message-folder-graphql-api-exception.interceptor';
 import { MessageFolderMetadataService } from 'src/engine/metadata-modules/message-folder/message-folder-metadata.service';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { OWNED_CHANNEL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/connected-account/constants/owned-channel-write-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @UseGuards(
@@ -65,6 +66,7 @@ export class MessageFolderResolver {
   }
 
   @Mutation(() => MessageFolderDTO)
+  @UseGuards(AccessPolicyGuard(OWNED_CHANNEL_WRITE_ACCESS_POLICY))
   async updateMessageFolder(
     @Args('input') input: UpdateMessageFolderInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
@@ -84,6 +86,7 @@ export class MessageFolderResolver {
   }
 
   @Mutation(() => [MessageFolderDTO])
+  @UseGuards(AccessPolicyGuard(OWNED_CHANNEL_WRITE_ACCESS_POLICY))
   async updateMessageFolders(
     @Args('input') input: UpdateMessageFoldersInput,
     @AuthWorkspace() workspace: WorkspaceEntity,

@@ -51,6 +51,7 @@ import {
   MessageChannelType,
   MessageFolderPendingSyncAction,
 } from 'twenty-shared/types';
+import { OWNED_CHANNEL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/connected-account/constants/owned-channel-write-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
@@ -66,21 +67,6 @@ const MESSAGE_CHANNEL_ACCESS_POLICY: AccessPolicy = {
     apiKey: true,
     oauthClient: true,
     application: true,
-  },
-  requiredPermissionFlags: [],
-};
-
-const MESSAGE_CHANNEL_WRITE_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: true,
-    oauthClient: true,
-    application: false,
   },
   requiredPermissionFlags: [],
 };
@@ -270,7 +256,7 @@ export class MessageChannelResolver {
 
   @Mutation(() => MessageChannelDTO)
   @UseGuards(
-    AccessPolicyGuard(MESSAGE_CHANNEL_WRITE_ACCESS_POLICY),
+    AccessPolicyGuard(OWNED_CHANNEL_WRITE_ACCESS_POLICY),
     CustomPermissionGuard,
   )
   async updateMessageChannel(

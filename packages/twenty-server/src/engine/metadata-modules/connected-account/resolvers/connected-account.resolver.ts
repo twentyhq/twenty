@@ -20,6 +20,7 @@ import { ConnectedAccountGraphqlApiExceptionInterceptor } from 'src/engine/metad
 import { buildPublicConnectedAccount } from 'src/engine/metadata-modules/connected-account/utils/build-public-connected-account.util';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
+import { OWNED_CHANNEL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/connected-account/constants/owned-channel-write-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 
@@ -34,21 +35,6 @@ const CONNECTED_ACCOUNT_ACCESS_POLICY: AccessPolicy = {
     apiKey: true,
     oauthClient: true,
     application: true,
-  },
-  requiredPermissionFlags: [],
-};
-
-const CONNECTED_ACCOUNT_WRITE_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: true,
-    oauthClient: true,
-    application: false,
   },
   requiredPermissionFlags: [],
 };
@@ -122,7 +108,7 @@ export class ConnectedAccountResolver {
 
   @Mutation(() => ConnectedAccountPublicDTO)
   @UseGuards(
-    AccessPolicyGuard(CONNECTED_ACCOUNT_WRITE_ACCESS_POLICY),
+    AccessPolicyGuard(OWNED_CHANNEL_WRITE_ACCESS_POLICY),
     CustomPermissionGuard,
   )
   async deleteConnectedAccount(
@@ -146,7 +132,7 @@ export class ConnectedAccountResolver {
 
   @Mutation(() => ConnectedAccountPublicDTO)
   @UseGuards(
-    AccessPolicyGuard(CONNECTED_ACCOUNT_WRITE_ACCESS_POLICY),
+    AccessPolicyGuard(OWNED_CHANNEL_WRITE_ACCESS_POLICY),
     CustomPermissionGuard,
   )
   async disconnectConnectedAccount(

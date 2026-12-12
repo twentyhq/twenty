@@ -17,6 +17,7 @@ import { ConnectedAccountPublicDTO } from 'src/engine/metadata-modules/connected
 import { CalendarChannelGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/calendar-channel/interceptors/calendar-channel-graphql-api-exception.interceptor';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { CalendarChannelSyncStatusService } from 'src/modules/calendar/common/services/calendar-channel-sync-status.service';
+import { OWNED_CHANNEL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/connected-account/constants/owned-channel-write-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
@@ -32,21 +33,6 @@ const CALENDAR_CHANNEL_ACCESS_POLICY: AccessPolicy = {
     apiKey: true,
     oauthClient: true,
     application: true,
-  },
-  requiredPermissionFlags: [],
-};
-
-const CALENDAR_CHANNEL_WRITE_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: true,
-    oauthClient: true,
-    application: false,
   },
   requiredPermissionFlags: [],
 };
@@ -107,7 +93,7 @@ export class CalendarChannelResolver {
   }
 
   @Mutation(() => CalendarChannelDTO)
-  @UseGuards(AccessPolicyGuard(CALENDAR_CHANNEL_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(OWNED_CHANNEL_WRITE_ACCESS_POLICY))
   async updateCalendarChannel(
     @Args('input') input: UpdateCalendarChannelInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
