@@ -155,7 +155,10 @@ export class LambdaAwsClientService {
       throw error;
     }
 
-    if (getFunctionResult.Configuration?.State === 'Active') {
+    if (
+      getFunctionResult.Configuration?.State === 'Active' &&
+      getFunctionResult.Configuration?.LastUpdateStatus !== 'InProgress'
+    ) {
       await this.options.cacheStorageService.set(
         cacheKey,
         getFunctionResult,

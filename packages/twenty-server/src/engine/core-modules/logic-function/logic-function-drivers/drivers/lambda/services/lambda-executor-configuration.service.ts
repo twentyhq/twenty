@@ -55,6 +55,8 @@ export class LambdaExecutorConfigurationService {
   }): Promise<boolean> {
     return (
       lambdaExecutor.Configuration?.State === 'Active' &&
+      // Until an update completes, invokes run on the previous configuration, VPC included.
+      lambdaExecutor.Configuration?.LastUpdateStatus !== 'InProgress' &&
       lambdaExecutor.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME &&
       this.isVpcConfigUpToDate({
         currentVpcConfig: lambdaExecutor.Configuration?.VpcConfig,
@@ -129,6 +131,8 @@ export class LambdaExecutorConfigurationService {
         }),
       }),
     );
+    // The cache still holds the previous configuration, which runs would otherwise invoke until the update ends.
+    await this.awsClient.clearFunctionCache(functionName);
     await this.awsClient.waitFunctionUpdated(
       functionName,
       EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
