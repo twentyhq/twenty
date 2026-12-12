@@ -925,7 +925,7 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
     }),
   };
 
-  const compute = ({
+  const computeRecordsPermissions = ({
     apiKeyId = 'api-key-id',
     scopeObjectPermissions,
     hasScope = true,
@@ -960,9 +960,14 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
           rolesPermissions: rolesPermissionsWithPredicate,
           flatObjectMetadataMaps,
           flatFieldMetadataMaps,
-        }).objects[INVOICE_ID]
+        })
       : undefined;
   };
+
+  const compute = (
+    args: Parameters<typeof computeRecordsPermissions>[0],
+  ): ObjectRecordsPermissions | undefined =>
+    computeRecordsPermissions(args)?.objects[INVOICE_ID];
 
   it('narrows the roles to what the scope allows', () => {
     const invoicePermissions = compute({
@@ -1028,6 +1033,22 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
     ).toEqual([[USER_PREDICATE]]);
   });
 
+  it("keeps the roles' row-level predicates on a field the scope denies writing", () => {
+    const invoicePermissions = compute({
+      scopeObjectPermissions: {
+        ...FULL_ACCESS,
+        unreadableFields: [],
+        uneditableFields: [AMOUNT_FIELD_ID],
+      },
+    });
+
+    expect(
+      invoicePermissions?.rowLevelRecordsPermissions?.map(
+        ({ predicates }) => predicates,
+      ),
+    ).toEqual([[USER_PREDICATE]]);
+  });
+
   it('adds the field restrictions of the scope', () => {
     const invoicePermissions = compute({
       scopeObjectPermissions: {
@@ -1044,16 +1065,13 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
   describe('inserting a record that sets the predicate field', () => {
     // the user role cannot update amount (a disabled action), which its own predicate exempts on insert
     const insertAmount = (
-      invoicePermissions: ObjectRecordsPermissions | undefined,
+      recordsPermissions: RoleRecordsPermissions | undefined,
     ) =>
       validateOperationIsPermittedOrThrow({
         entityName: 'invoice',
         operationType: 'create',
-        recordsPermissions: buildRoleRecordsPermissions(
-          isDefined(invoicePermissions)
-            ? { [INVOICE_ID]: invoicePermissions }
-            : {},
-        ),
+        recordsPermissions:
+          recordsPermissions ?? buildRoleRecordsPermissions({}),
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
         objectIdByNameSingular: { invoice: INVOICE_ID },
@@ -1062,13 +1080,15 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
       });
 
     it('is allowed without a scope', () => {
-      expect(() => insertAmount(compute({ hasScope: false }))).not.toThrow();
+      expect(() =>
+        insertAmount(computeRecordsPermissions({ hasScope: false })),
+      ).not.toThrow();
     });
 
     it('is allowed when the scope does not restrict the field', () => {
       expect(() =>
         insertAmount(
-          compute({
+          computeRecordsPermissions({
             scopeObjectPermissions: FULL_ACCESS,
           }),
         ),
@@ -1078,7 +1098,7 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
     it('is refused when the scope denies writing the field', () => {
       expect(() =>
         insertAmount(
-          compute({
+          computeRecordsPermissions({
             scopeObjectPermissions: {
               ...FULL_ACCESS,
               unreadableFields: [],
