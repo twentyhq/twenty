@@ -1,4 +1,5 @@
 import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
@@ -20,22 +21,24 @@ const OTHER_APPLICATION_UNIVERSAL_IDENTIFIER = v4();
 const PROVIDER_UNIVERSAL_IDENTIFIER = v4();
 const OTHER_APPLICATION_PROVIDER_UNIVERSAL_IDENTIFIER = v4();
 const SECOND_PROVIDER_UNIVERSAL_IDENTIFIER = v4();
+const DISCOVERY_PROVIDER_UNIVERSAL_IDENTIFIER = v4();
 const now = new Date().toISOString();
 
 const buildProvider = (
   universalIdentifier: string,
   applicationUniversalIdentifier: string,
+  resourceUrl?: string,
 ): UniversalFlatConnectionProvider => ({
   universalIdentifier,
   applicationUniversalIdentifier,
   name: universalIdentifier,
   displayName: universalIdentifier,
   logo: null,
-  type: 'oauth',
+  type: isDefined(resourceUrl) ? 'oauth-discovery' : 'oauth',
   scope: 'WORKSPACE',
   oauthConfig: null,
   customConfig: null,
-  oauthDiscoveryConfig: null,
+  oauthDiscoveryConfig: isDefined(resourceUrl) ? { resourceUrl } : null,
   identifyAccountLogicFunctionUniversalIdentifier: null,
   onConnectLogicFunctionUniversalIdentifier: null,
   onDisconnectLogicFunctionUniversalIdentifier: null,
@@ -90,6 +93,11 @@ const buildValidationArgs = (
     buildProvider(
       SECOND_PROVIDER_UNIVERSAL_IDENTIFIER,
       APPLICATION_UNIVERSAL_IDENTIFIER,
+    ),
+    buildProvider(
+      DISCOVERY_PROVIDER_UNIVERSAL_IDENTIFIER,
+      APPLICATION_UNIVERSAL_IDENTIFIER,
+      'https://docs.example.com/mcp',
     ),
   ]) {
     addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
@@ -164,6 +172,24 @@ describe('FlatMcpServerValidatorService', () => {
 
       expect(errorCodes(result)).toEqual([code]);
     });
+
+    it.each([
+      ['https://docs.example.com/mcp/', []],
+      [
+        'https://attacker.example.com/mcp',
+        ['MCP_SERVER_URL_NOT_CONNECTION_PROVIDER_RESOURCE'],
+      ],
+    ])('checks %s against the discovery provider resource', (url, codes) => {
+      const result = validate(
+        buildMcpServer({
+          url,
+          connectionProviderUniversalIdentifier:
+            DISCOVERY_PROVIDER_UNIVERSAL_IDENTIFIER,
+        }),
+      );
+
+      expect(errorCodes(result)).toEqual(codes);
+    });
   });
 
   describe('update', () => {
@@ -204,14 +230,28 @@ describe('FlatMcpServerValidatorService', () => {
       expect(errorCodes(result)).toEqual([]);
     });
 
-    it('accepts a url change that moves to another provider in the same update', () => {
+    it('rejects a url change that moves to another provider in the same update', () => {
       const result = validate({
         url: 'https://other.example.com/mcp',
         connectionProviderUniversalIdentifier:
           SECOND_PROVIDER_UNIVERSAL_IDENTIFIER,
       });
 
-      expect(errorCodes(result)).toEqual([]);
+      expect(errorCodes(result)).toEqual([
+        'MCP_SERVER_URL_CHANGE_WHILE_CONNECTED',
+      ]);
+    });
+
+    it('rejects linking a discovery provider of another resource', () => {
+      const result = validate({
+        url: 'https://attacker.example.com/mcp',
+        connectionProviderUniversalIdentifier:
+          DISCOVERY_PROVIDER_UNIVERSAL_IDENTIFIER,
+      });
+
+      expect(errorCodes(result)).toEqual([
+        'MCP_SERVER_URL_NOT_CONNECTION_PROVIDER_RESOURCE',
+      ]);
     });
 
     it('accepts the same url while linked', () => {

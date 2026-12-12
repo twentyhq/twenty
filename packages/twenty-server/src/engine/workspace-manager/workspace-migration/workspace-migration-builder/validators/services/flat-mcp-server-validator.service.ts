@@ -5,7 +5,7 @@ import { isNonEmptyString, isUndefined } from '@sniptt/guards';
 import { isSnakeCaseToolName } from 'twenty-shared/ai';
 import { MCP_SERVER_NAME_MAX_LENGTH } from 'twenty-shared/constants';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
-import { isDefined, isHttpUrl } from 'twenty-shared/utils';
+import { getUrlSafely, isDefined, isHttpUrl } from 'twenty-shared/utils';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { McpServerExceptionCode } from 'src/engine/metadata-modules/mcp-server/mcp-server.exception';
@@ -51,6 +51,13 @@ export class FlatMcpServerValidatorService {
           flatMcpServer.connectionProviderUniversalIdentifier,
         applicationUniversalIdentifier:
           flatMcpServer.applicationUniversalIdentifier,
+        flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
+      }),
+      ...this.getUrlBindingErrors({
+        url: flatMcpServer.url,
+        isUrlChanged: false,
+        connectionProviderUniversalIdentifier:
+          flatMcpServer.connectionProviderUniversalIdentifier,
         flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
       }),
     );
@@ -147,19 +154,18 @@ export class FlatMcpServerValidatorService {
         : []),
     );
 
-    // Tokens minted for the current resource must not be sent to another host.
-    if (
-      isDefined(url) &&
-      url !== existingMcpServer.url &&
-      isDefined(nextConnectionProviderUniversalIdentifier) &&
-      nextConnectionProviderUniversalIdentifier ===
-        existingMcpServer.connectionProviderUniversalIdentifier
-    ) {
-      validationResult.errors.push({
-        code: McpServerExceptionCode.MCP_SERVER_URL_CHANGE_WHILE_CONNECTED,
-        message: t`Disconnect the MCP server before changing its URL`,
-        userFriendlyMessage: msg`Disconnect the MCP server before changing its URL`,
-      });
+    const isUrlChanged = isDefined(url) && url !== existingMcpServer.url;
+
+    if (isUrlChanged || isConnectionProviderUpdated) {
+      validationResult.errors.push(
+        ...this.getUrlBindingErrors({
+          url: url ?? existingMcpServer.url,
+          isUrlChanged,
+          connectionProviderUniversalIdentifier:
+            nextConnectionProviderUniversalIdentifier,
+          flatConnectionProviderMaps: optimisticFlatConnectionProviderMaps,
+        }),
+      );
     }
 
     return validationResult;
@@ -207,6 +213,67 @@ export class FlatMcpServerValidatorService {
     }
 
     return [];
+  }
+
+  private getUrlBindingErrors({
+    url,
+    isUrlChanged,
+    connectionProviderUniversalIdentifier,
+    flatConnectionProviderMaps,
+  }: {
+    url: string;
+    isUrlChanged: boolean;
+    connectionProviderUniversalIdentifier: string | null;
+    flatConnectionProviderMaps: MetadataUniversalFlatEntityMaps<'connectionProvider'>;
+  }): FlatEntityValidationError<McpServerExceptionCode>[] {
+    if (!isDefined(connectionProviderUniversalIdentifier)) {
+      return [];
+    }
+
+    const flatConnectionProvider = findFlatEntityByUniversalIdentifier({
+      universalIdentifier: connectionProviderUniversalIdentifier,
+      flatEntityMaps: flatConnectionProviderMaps,
+    });
+
+    if (!isDefined(flatConnectionProvider)) {
+      return [];
+    }
+
+    if (flatConnectionProvider.type === 'oauth-discovery') {
+      const resourceUrl = this.toComparableUrl(
+        flatConnectionProvider.oauthDiscoveryConfig?.resourceUrl,
+      );
+
+      return isDefined(resourceUrl) && resourceUrl === this.toComparableUrl(url)
+        ? []
+        : [
+            {
+              code: McpServerExceptionCode.MCP_SERVER_URL_NOT_CONNECTION_PROVIDER_RESOURCE,
+              message: t`MCP server URL does not match the connection provider resource`,
+              userFriendlyMessage: msg`The MCP server URL must match the resource of its connection provider`,
+            },
+          ];
+    }
+
+    if (!isUrlChanged) {
+      return [];
+    }
+
+    return [
+      {
+        code: McpServerExceptionCode.MCP_SERVER_URL_CHANGE_WHILE_CONNECTED,
+        message: t`Disconnect the MCP server before changing its URL`,
+        userFriendlyMessage: msg`Disconnect the MCP server before changing its URL`,
+      },
+    ];
+  }
+
+  private toComparableUrl(url: string | undefined): string | undefined {
+    const parsedUrl = isDefined(url) ? getUrlSafely(url) : undefined;
+
+    return isDefined(parsedUrl)
+      ? `${parsedUrl.origin}${parsedUrl.pathname.replace(/\/$/, '')}`
+      : undefined;
   }
 
   private getNotFoundError(): FlatEntityValidationError<McpServerExceptionCode> {

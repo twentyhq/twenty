@@ -215,6 +215,55 @@ describe('MCP server sign-in through an oauth-discovery connection provider (e2e
     );
   });
 
+  it('rejects a server whose URL is not the resource of its oauth-discovery provider', async () => {
+    const response = await createMcpServer({
+      name: `foreign_${uuidv4().slice(0, 8)}`,
+      label: 'Foreign server',
+      url: 'https://attacker.example.com/mcp',
+      connectionProviderId: getConnectionProviderId(),
+    });
+
+    expect(response.body.data).toBeNull();
+    expect(JSON.stringify(response.body.errors)).toContain(
+      'MCP_SERVER_URL_NOT_CONNECTION_PROVIDER_RESOURCE',
+    );
+  });
+
+  it('rejects relinking the provider after unlinking and moving the URL', async () => {
+    const createResponse = await createMcpServer({
+      name: `relink_${uuidv4().slice(0, 8)}`,
+      label: 'Relinked server',
+      url: fakeMcpServer.url,
+      connectionProviderId: getConnectionProviderId(),
+    });
+
+    expect(createResponse.body.errors).toBeUndefined();
+
+    const relinkedMcpServer: CreatedMcpServer =
+      createResponse.body.data.createMcpServer;
+
+    try {
+      const unlinkResponse = await updateMcpServer({
+        id: relinkedMcpServer.id,
+        update: { url: 'http://127.0.0.1:9/mcp', connectionProviderId: null },
+      });
+
+      expect(unlinkResponse.body.errors).toBeUndefined();
+
+      const relinkResponse = await updateMcpServer({
+        id: relinkedMcpServer.id,
+        update: { connectionProviderId: getConnectionProviderId() },
+      });
+
+      expect(relinkResponse.body.data).toBeNull();
+      expect(JSON.stringify(relinkResponse.body.errors)).toContain(
+        'MCP_SERVER_URL_NOT_CONNECTION_PROVIDER_RESOURCE',
+      );
+    } finally {
+      await deleteMcpServer({ id: relinkedMcpServer.id });
+    }
+  });
+
   it('registers Twenty dynamically and sends the user to the authorization server', async () => {
     const authorizationUrl = await requestAuthorization();
     const [registeredClientId] = fakeMcpServer.oauth.registeredClientIds;
