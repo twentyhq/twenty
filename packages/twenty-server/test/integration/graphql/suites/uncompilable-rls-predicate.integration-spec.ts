@@ -114,12 +114,18 @@ describe('row-level permission predicates that compile to nothing', () => {
   });
 
   it('rejects a selection resolving to the current workspace member', async () => {
-    await upsertAccountOwnerRlsPredicate({
+    const { errors } = await upsertAccountOwnerRlsPredicate({
       setup: rlsRole,
       predicateId: PREDICATE_ID,
       value: { selectedRecordIds: [], isCurrentWorkspaceMemberSelected: true },
       expectToFail: true,
     });
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0].extensions.code).not.toBe('INTERNAL_SERVER_ERROR');
+    expect(JSON.stringify(errors[0])).toContain(
+      'selects the current workspace member',
+    );
 
     expect(await findCompanyIdsAsRestrictedRole()).toEqual([OWNED_COMPANY_ID]);
   });

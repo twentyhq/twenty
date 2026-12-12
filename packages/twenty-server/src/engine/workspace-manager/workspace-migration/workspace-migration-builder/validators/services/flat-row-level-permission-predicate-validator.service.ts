@@ -27,6 +27,7 @@ import {
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { isMorphOrRelationUniversalFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
+import { isCurrentWorkspaceMemberPredicateValue } from 'src/engine/permissions/internal/rls/utils/is-current-workspace-member-predicate-value.util';
 import { RowLevelPermissionPredicateExceptionCode } from 'src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception';
 import { type UniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-maps.type';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
@@ -547,14 +548,6 @@ export class FlatRowLevelPermissionPredicateValidatorService {
 
     if (!relationValue.success) {
       return undefined;
-    }
-
-    if (relationValue.data.isCurrentWorkspaceMemberSelected === true) {
-      return {
-        code: RowLevelPermissionPredicateExceptionCode.INVALID_ROW_LEVEL_PERMISSION_PREDICATE_DATA,
-        message: t`Value "${stringifiedValue}" selects the current workspace member, which a row level permission predicate cannot resolve: compare the field to a workspace member field instead`,
-        userFriendlyMessage: msg`Predicate value is not valid for this operand`,
-      };
     }
 
     if (relationValue.data.selectedRecordIds.length > 0) {
@@ -1125,6 +1118,14 @@ export class FlatRowLevelPermissionPredicateValidatorService {
         code: RowLevelPermissionPredicateExceptionCode.INVALID_ROW_LEVEL_PERMISSION_PREDICATE_DATA,
         message: t`Operand "${operand}" requires a value, an empty predicate would remove the row restriction entirely`,
         userFriendlyMessage: msg`Predicate is missing a value`,
+      };
+    }
+
+    if (isCurrentWorkspaceMemberPredicateValue(value)) {
+      return {
+        code: RowLevelPermissionPredicateExceptionCode.INVALID_ROW_LEVEL_PERMISSION_PREDICATE_DATA,
+        message: t`Value "${convertViewFilterValueToString(value)}" selects the current workspace member, which callers without a workspace member and record access groups cannot evaluate: bind the predicate to a workspace member field instead`,
+        userFriendlyMessage: msg`Predicate value is not valid for this operand`,
       };
     }
 

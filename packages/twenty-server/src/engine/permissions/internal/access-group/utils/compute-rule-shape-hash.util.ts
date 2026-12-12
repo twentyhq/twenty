@@ -8,8 +8,10 @@ import {
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { CURRENT_WORKSPACE_MEMBER_PREDICATE_SHAPE_HASH_MARKER } from 'src/engine/permissions/internal/access-group/constants/current-workspace-member-predicate-shape-hash-marker.constant';
 import { RELATION_PREDICATE_SHAPE_HASH_MARKER } from 'src/engine/permissions/internal/access-group/constants/relation-predicate-shape-hash-marker.constant';
 import { type RlsRule } from 'src/engine/permissions/internal/rls/utils/build-rls-record-filter.util';
+import { isCurrentWorkspaceMemberPredicateValue } from 'src/engine/permissions/internal/rls/utils/is-current-workspace-member-predicate-value.util';
 
 const sortByContent = <TEntry>(entries: TEntry[]): string[] =>
   entries.map((entry) => JSON.stringify(entry)).sort();
@@ -69,6 +71,9 @@ const serializeRowLevelPermissionPredicateGroup = ({
         predicate.workspaceMemberFieldMetadataId,
         predicate.workspaceMemberSubFieldName,
         ...serializeWorkspaceMemberRelation(predicate),
+        ...(isCurrentWorkspaceMemberPredicateValue(predicate.value)
+          ? [CURRENT_WORKSPACE_MEMBER_PREDICATE_SHAPE_HASH_MARKER]
+          : []),
       ]),
   ),
   predicateGroups: sortByContent(

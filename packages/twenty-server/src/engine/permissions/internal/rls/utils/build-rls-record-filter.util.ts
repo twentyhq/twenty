@@ -23,7 +23,6 @@ import {
   isRecordFilterOperandExpectingValue,
   isRecordFilterValueValid,
   isWorkspaceMemberFieldCompatibleWithRlsPredicate,
-  jsonRelationFilterValueSchema,
   mapRLSOperandToRecordFilterOperand,
 } from 'twenty-shared/utils';
 
@@ -40,6 +39,7 @@ import { RLS_NONE_OF_OPERANDS } from 'src/engine/permissions/internal/rls/consta
 import { UNSATISFIABLE_RECORD_FILTER } from 'src/engine/permissions/internal/rls/constants/unsatisfiable-record-filter.constant';
 import { type RlsMemberFieldValues } from 'src/engine/permissions/internal/rls/types/rls-member-field-values.type';
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
+import { isCurrentWorkspaceMemberPredicateValue } from 'src/engine/permissions/internal/rls/utils/is-current-workspace-member-predicate-value.util';
 import { isRlsOneToManyEmptinessPredicate } from 'src/engine/permissions/internal/rls/utils/is-rls-one-to-many-emptiness-predicate.util';
 import {
   PermissionsException,
@@ -126,17 +126,6 @@ const keepTargetFieldOptions = ({
 
   return isNonEmptyArray(keptValues) ? keptValues : null;
 };
-
-const isCurrentWorkspaceMemberRelationValue = ({
-  filterType,
-  value,
-}: {
-  filterType: ReturnType<typeof getFilterTypeFromFieldType>;
-  value: RowLevelPermissionPredicateValue;
-}): boolean =>
-  filterType === 'RELATION' &&
-  jsonRelationFilterValueSchema.safeParse(convertViewFilterValueToString(value))
-    .data?.isCurrentWorkspaceMemberSelected === true;
 
 const buildPredicateRecordFilter = ({
   predicate,
@@ -255,7 +244,7 @@ const buildPredicateRecordFilter = ({
 
   if (
     !isDefined(currentWorkspaceMemberId) &&
-    isCurrentWorkspaceMemberRelationValue({ filterType, value: predicateValue })
+    isCurrentWorkspaceMemberPredicateValue(predicateValue)
   ) {
     return UNSATISFIABLE_RECORD_FILTER;
   }
