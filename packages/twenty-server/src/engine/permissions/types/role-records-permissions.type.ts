@@ -6,7 +6,7 @@ export type RoleRecordsPermissions = {
   canSoftDeleteAllRecords: boolean;
   canDestroyAllRecords: boolean;
   objects: Partial<Record<ObjectMetadataId, ObjectRecordsPermissions>>;
-  rlsPredicateFieldsNotWritableOnCreate?: Partial<
+  rowLevelPredicateFieldsNotWritableOnCreate?: Partial<
     Record<ObjectMetadataId, string[]>
   >;
 };
