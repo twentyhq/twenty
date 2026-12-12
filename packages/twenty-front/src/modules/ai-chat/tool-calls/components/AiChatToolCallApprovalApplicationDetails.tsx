@@ -66,7 +66,7 @@ const StyledMeta = styled.span`
 const StyledDescription = styled.p`
   color: ${themeCssVariables.font.color.secondary};
   font-size: ${themeCssVariables.font.size.sm};
-  line-height: 1.4;
+  line-height: ${themeCssVariables.text.lineHeight.md};
   margin: 0;
 `;
 

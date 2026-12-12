@@ -57,26 +57,14 @@ const SLACK_APPLICATION: ApplicationProposal = {
   ],
 };
 
-const buildProposal = ({
-  toolName,
-  toolLabel,
-  summary,
-  args,
-  application,
-}: {
-  toolName: string;
-  toolLabel: string;
-  summary: string;
-  args: Record<string, unknown>;
-  application: ApplicationProposal;
-}): ProposedToolCall => ({
-  toolName,
-  toolLabel,
-  summary,
-  arguments: args,
-  template: 'application',
-  application,
-});
+type ApplicationProposedToolCall = Extract<
+  ProposedToolCall,
+  { template: 'application' }
+>;
+
+const buildProposal = (
+  proposal: Omit<ApplicationProposedToolCall, 'template'>,
+): ApplicationProposedToolCall => ({ ...proposal, template: 'application' });
 
 const meta: Meta<typeof AiChatToolCallApprovalCard> = {
   title: 'Modules/AI/AiChatToolCallApprovalApplicationCard',
@@ -101,7 +89,7 @@ export const Install: Story = {
       toolName: 'install_application',
       toolLabel: 'Install Application',
       summary: 'Install Slack so deal updates are posted to #sales',
-      args: { universalIdentifier: SLACK_UNIVERSAL_IDENTIFIER },
+      arguments: { universalIdentifier: SLACK_UNIVERSAL_IDENTIFIER },
       application: SLACK_APPLICATION,
     }),
   },
@@ -127,7 +115,9 @@ export const InstallMcpServer: Story = {
       toolName: 'install_application',
       toolLabel: 'Install Application',
       summary: 'Connect Linear so I can look up and create issues for you',
-      args: { universalIdentifier: '3c9b8f1e-5a7d-4c2b-8e6f-1d0a9b8c7e6f' },
+      arguments: {
+        universalIdentifier: '3c9b8f1e-5a7d-4c2b-8e6f-1d0a9b8c7e6f',
+      },
       application: {
         ...SLACK_APPLICATION,
         universalIdentifier: '3c9b8f1e-5a7d-4c2b-8e6f-1d0a9b8c7e6f',
@@ -162,7 +152,9 @@ export const InstallPaid: Story = {
       toolName: 'install_application',
       toolLabel: 'Install Application',
       summary: 'Install the call recorder so meetings are transcribed',
-      args: { universalIdentifier: '5d2f7a90-3b1c-4e6d-9f80-7c6b5a493827' },
+      arguments: {
+        universalIdentifier: '5d2f7a90-3b1c-4e6d-9f80-7c6b5a493827',
+      },
       application: {
         ...SLACK_APPLICATION,
         universalIdentifier: '5d2f7a90-3b1c-4e6d-9f80-7c6b5a493827',
@@ -202,7 +194,7 @@ export const Uninstall: Story = {
       toolName: 'uninstall_application',
       toolLabel: 'Uninstall Application',
       summary: 'Remove Slack, which you no longer use',
-      args: { universalIdentifier: SLACK_UNIVERSAL_IDENTIFIER },
+      arguments: { universalIdentifier: SLACK_UNIVERSAL_IDENTIFIER },
       application: {
         ...SLACK_APPLICATION,
         action: 'uninstall',
@@ -232,7 +224,7 @@ export const UpdateSetting: Story = {
       toolName: 'update_application_variable',
       toolLabel: 'Update Application Variable',
       summary: 'Post deal updates to #revenue instead of #sales',
-      args: {
+      arguments: {
         universalIdentifier: SLACK_UNIVERSAL_IDENTIFIER,
         key: 'DEFAULT_CHANNEL',
         value: '#revenue',

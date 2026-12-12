@@ -42,13 +42,13 @@ const installedApplicationSchema = applicationSummarySchema.extend({
 const readToolResult = async ({
   executeTool,
   toolName,
-  args,
+  toolArguments,
 }: {
   executeTool: PausingToolCompletionContext['executeTool'];
   toolName: string;
-  args: Record<string, unknown>;
+  toolArguments: Record<string, unknown>;
 }): Promise<{ result: Record<string, unknown> } | { error: string }> => {
-  const toolOutput = await executeTool({ toolName, args });
+  const toolOutput = await executeTool({ toolName, args: toolArguments });
 
   if (!toolOutput.success || !isPlainObject(toolOutput.result)) {
     return { error: toolOutput.error ?? toolOutput.message };
@@ -82,7 +82,7 @@ export const buildApplicationProposal = async ({
     const read = await readToolResult({
       executeTool,
       toolName: GET_MARKETPLACE_APPLICATION_TOOL_NAME,
-      args: { universalIdentifier },
+      toolArguments: { universalIdentifier },
     });
 
     if ('error' in read) {
@@ -113,7 +113,7 @@ export const buildApplicationProposal = async ({
   const read = await readToolResult({
     executeTool,
     toolName: LIST_APPLICATIONS_TOOL_NAME,
-    args: { universalIdentifier },
+    toolArguments: { universalIdentifier },
   });
 
   if ('error' in read) {

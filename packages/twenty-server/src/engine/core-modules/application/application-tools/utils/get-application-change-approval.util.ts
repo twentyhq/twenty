@@ -7,7 +7,6 @@ export type ApplicationChangeApproval =
   | { isApproved: true; isApprovedInTwenty: boolean }
   | { isApproved: false; output: ToolOutput };
 
-// A person confirms on the approval card, or in the host of an external MCP client
 export const getApplicationChangeApproval = ({
   context,
   toolName,
