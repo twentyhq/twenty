@@ -79,7 +79,10 @@ export class CreateViewFieldsTool extends BaseTool<
         size: viewField.size,
         position:
           viewField.position ??
-          this.takeNextPosition(nextPositionByViewId, viewField.viewId),
+          this.takeNextPosition({
+            nextPositionByViewId,
+            viewId: viewField.viewId,
+          }),
         aggregateOperation: viewField.aggregateOperation,
         isCanonical: viewField.isCanonical,
         relationTargetFieldMetadataId:
@@ -139,10 +142,13 @@ export class CreateViewFieldsTool extends BaseTool<
     );
   }
 
-  private takeNextPosition(
-    nextPositionByViewId: Map<string, number>,
-    viewId: string,
-  ): number {
+  private takeNextPosition({
+    nextPositionByViewId,
+    viewId,
+  }: {
+    nextPositionByViewId: Map<string, number>;
+    viewId: string;
+  }): number {
     const position = nextPositionByViewId.get(viewId) ?? 0;
 
     nextPositionByViewId.set(viewId, position + 1);
