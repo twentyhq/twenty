@@ -5,8 +5,15 @@ import { GET_TIMELINE_CALENDAR_EVENTS_WITH_VISIBILITY_QUERY } from 'test/integra
 import { GET_TIMELINE_THREADS_WITH_VISIBILITY_QUERY } from 'test/integration/graphql/utils/get-timeline-threads-with-visibility-query.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { SEARCH_RECORD_TIMELINE_THREAD_IDS_QUERY } from 'test/integration/graphql/utils/search-record-timeline-thread-ids-query.util';
+import { upsertFieldPermissions } from 'test/integration/metadata/suites/field-permission/utils/upsert-field-permissions.util';
+import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
+import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
+import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
+import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
 import { updateMessageChannelVisibility } from 'test/integration/permissions/channel-visibility/utils/update-message-channel-visibility.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import {
   grantRoleWideAccessToChannelObjects,
@@ -24,6 +31,7 @@ import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/ge
 import { CALENDAR_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/calendar-channel-seed-ids.constant';
 import { MESSAGE_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/message-channel-seed-ids.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const RESTRICTED = FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED;
@@ -373,5 +381,72 @@ describe('timeline channel visibility through record-level permissions (integrat
       totalNumberOfCalendarEvents: 0,
       timelineCalendarEvents: [],
     });
+  });
+
+  it('shows a field the viewer role cannot read as restricted instead of failing', async () => {
+    await setJonyChannelsVisibility({
+      messageChannelVisibility: MessageChannelVisibility.SHARE_EVERYTHING,
+      calendarChannelVisibility: CalendarChannelVisibility.SHARE_EVERYTHING,
+    });
+
+    const memberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
+    const { data } = await createOneRole({
+      expectToFail: false,
+      input: {
+        label: 'Timeline hidden message text',
+        description: 'Timeline hidden message text',
+        canReadAllObjectRecords: true,
+      },
+    });
+    const roleId: string = data.createOneRole.id;
+    const messageObjectMetadataId = await findObjectMetadataIdByName('message');
+
+    try {
+      await upsertFieldPermissions({
+        expectToFail: false,
+        input: {
+          roleId,
+          fieldPermissions: [
+            {
+              objectMetadataId: messageObjectMetadataId,
+              fieldMetadataId: await findFieldMetadataIdByName({
+                objectMetadataId: messageObjectMetadataId,
+                fieldName: 'text',
+              }),
+              canReadFieldValue: false,
+            },
+          ],
+        },
+      });
+      await updateWorkspaceMemberRole({
+        expectToFail: false,
+        input: {
+          roleId,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+      });
+
+      const ownerThreads = await queryThreads(APPLE_JONY_MEMBER_ACCESS_TOKEN);
+
+      expect(ownerThreads.timelineThreads).toContainEqual({
+        id: JONY_THREAD_ID,
+        subject: JONY_SUBJECT,
+        lastMessageBody: RESTRICTED,
+        numberOfMessagesInThread: 1,
+        visibility: MessageChannelVisibility.SUBJECT,
+      });
+    } finally {
+      await updateWorkspaceMemberRole({
+        expectToFail: false,
+        input: {
+          roleId: memberRoleId,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+      });
+      await deleteOneRole({
+        expectToFail: false,
+        input: { idToDelete: roleId },
+      });
+    }
   });
 });

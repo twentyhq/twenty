@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { type MessagingProviderConversationStyle } from 'twenty-shared/application';
+import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
 import { MessageParticipantRole } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
 import { escapeForIlike, isDefined } from 'twenty-shared/utils';
@@ -406,15 +407,26 @@ export class TimelineMessagingService {
     const messageRepository =
       this.workspaceOrmManager.getRepository<MessageWorkspaceEntity>('message');
 
-    const messages = await messageRepository.find({
-      select: await messageRepository.findReadableColumnsSelect(),
-      where: {
-        messageThreadId: In(messageThreadIds),
-      },
-      order: {
-        receivedAt: 'DESC',
-      },
-    });
+    const messageSelect = await messageRepository.findReadableColumnsSelect();
+    const messages = (
+      await messageRepository.find({
+        select: messageSelect,
+        where: {
+          messageThreadId: In(messageThreadIds),
+        },
+        order: {
+          receivedAt: 'DESC',
+        },
+      })
+    ).map((message) => ({
+      ...message,
+      subject: isDefined(messageSelect.subject)
+        ? message.subject
+        : FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
+      text: isDefined(messageSelect.text)
+        ? message.text
+        : FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
+    }));
 
     return messageThreadIds.flatMap((messageThreadId) => {
       const threadMessages = messages.filter(
