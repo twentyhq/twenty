@@ -14,7 +14,6 @@ import {
   castAsNumberOrNull,
 } from '~/utils/cast-as-number-or-null';
 import { useLingui } from '@lingui/react/macro';
-import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 type FormNumberFieldInputProps = {
   label?: string;
@@ -109,10 +108,8 @@ export const FormNumberFieldInput = ({
     onChange(null);
   };
 
-  const handleVariableTagInsert = ({
-    rawVariableName,
-  }: Pick<VariableSelection, 'rawVariableName'>) => {
-    onChange(rawVariableName);
+  const handleVariableTagInsert = (variableName: string) => {
+    onChange(variableName);
   };
 
   const error = errorMessage ?? errorFromProps;

@@ -10,10 +10,7 @@ import { type InputSchemaPropertyType } from 'twenty-shared/workflow';
 
 import { useAvailableVariablesInWorkflowStep } from '@/workflow/workflow-variables/hooks/useAvailableVariablesInWorkflowStep';
 import { type StepOutputSchemaV2 } from '@/workflow/workflow-variables/types/StepOutputSchemaV2';
-import {
-  type WorkflowVariableSelection,
-  type WorkflowVariableStepSelection,
-} from '@/workflow/workflow-variables/types/WorkflowVariableSelection';
+import { type WorkflowVariableStepSelection } from '@/workflow/workflow-variables/types/WorkflowVariableSelection';
 import { useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -27,7 +24,7 @@ type WorkflowVariablesDropdownProps = {
   disabled?: boolean;
   fieldTypesToExclude?: InputSchemaPropertyType[];
   instanceId: string;
-  onVariableSelect: (variableSelection: WorkflowVariableSelection) => void;
+  onVariableSelect: (variableName: string) => void;
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
   shouldDisplayRecordLists?: boolean;
@@ -140,7 +137,9 @@ export const WorkflowVariablesDropdown = ({
           <WorkflowVariablesDropdownSteps
             steps={availableVariablesInWorkflowStep}
             onSelect={handleStepSelect}
-            onVariableSelect={onVariableSelect}
+            onVariableSelect={({ rawVariableName }) =>
+              onVariableSelect(rawVariableName)
+            }
             shouldDisplayRecordObjects={shouldDisplayRecordObjects}
             objectNameSingularsToSelect={objectNameSingularsToSelect}
           />

@@ -62,10 +62,9 @@ export const CampaignVariablePicker: VariablePickerComponent = ({
               key={name}
               startIcon={<SelectOptionIcon Icon={IconVariable} />}
               onSelect={() =>
-                onVariableSelect({
-                  rawVariableName:
-                    formatTemplateVariableWithExistingFallback(name),
-                })
+                onVariableSelect(
+                  formatTemplateVariableWithExistingFallback(name),
+                )
               }
             >
               {label}

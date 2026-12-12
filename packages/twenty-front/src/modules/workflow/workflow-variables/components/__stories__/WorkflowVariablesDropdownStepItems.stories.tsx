@@ -75,12 +75,7 @@ export const NestedFieldSearch: Story = {
       canvas.getByText('Run code / Result', { exact: false }),
     ).toBeInTheDocument();
     await userEvent.click(canvas.getByText('Employees'));
-    expect(args.onSelect).toHaveBeenCalledWith({
-      rawVariableName: '{{code.result.employees}}',
-      stepId: 'code',
-      isFullRecord: false,
-      recordObjectMetadataId: undefined,
-    });
+    expect(args.onSelect).toHaveBeenCalledWith('{{code.result.employees}}');
   },
 };
 

@@ -67,7 +67,7 @@ describe('generateFindRecordsOutputSchema', () => {
         label: 'All Companies',
         type: 'array',
         value: 'Returns an array of records',
-        recordObjectMetadataId: 'test-object-id',
+        objectMetadataId: 'test-object-id',
       });
     });
 

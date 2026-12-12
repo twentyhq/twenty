@@ -31,7 +31,6 @@ import { IconPlus } from 'twenty-ui/icon';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { toSpliced } from '~/utils/array/toSpliced';
-import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 type FormArrayFieldInputProps = {
   label?: string;
@@ -332,15 +331,13 @@ export const FormArrayFieldInput = ({
     setIsInputDisplayed(true);
   };
 
-  const handleVariableTagInsert = ({
-    rawVariableName,
-  }: Pick<VariableSelection, 'rawVariableName'>) => {
+  const handleVariableTagInsert = (variableName: string) => {
     setDraftValue({
       type: 'variable',
-      value: rawVariableName,
+      value: variableName,
     });
 
-    onChange(rawVariableName);
+    onChange(variableName);
   };
 
   const handleUnlinkVariable = () => {

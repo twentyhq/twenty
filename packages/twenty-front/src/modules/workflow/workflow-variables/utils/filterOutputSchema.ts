@@ -19,14 +19,14 @@ const isLeafSelectableAsRecord = ({
   leaf,
   recordListObjectMetadataIds = [],
 }: {
-  leaf: Pick<Leaf, 'recordObjectMetadataId'> & {
+  leaf: Pick<Leaf, 'objectMetadataId'> & {
     type?: InputSchemaPropertyType;
   };
   recordListObjectMetadataIds?: string[];
 }) =>
   isFieldTypeCompatibleWithRecordId(leaf.type) ||
-  (isDefined(leaf.recordObjectMetadataId) &&
-    recordListObjectMetadataIds.includes(leaf.recordObjectMetadataId));
+  (isDefined(leaf.objectMetadataId) &&
+    recordListObjectMetadataIds.includes(leaf.objectMetadataId));
 
 const isValidRecordOutputSchema = ({
   shouldDisplayRecordFields,

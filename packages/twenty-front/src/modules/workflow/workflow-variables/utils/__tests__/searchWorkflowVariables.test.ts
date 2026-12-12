@@ -97,7 +97,6 @@ describe('searchWorkflowVariables', () => {
         label: 'Company',
         isLeaf: true,
         isFullRecord: true,
-        recordObjectMetadataId: COMPANY_SCHEMA.object.objectMetadataId,
       }),
     ]);
   });

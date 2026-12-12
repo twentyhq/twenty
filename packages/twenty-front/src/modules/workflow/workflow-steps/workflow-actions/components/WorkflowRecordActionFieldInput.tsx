@@ -1,9 +1,8 @@
-import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { isFieldRelationJunction } from '@/object-record/record-field/ui/types/guards/isFieldRelationJunction';
 import { WorkflowJunctionRelationFieldInput } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowJunctionRelationFieldInput';
-import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
+import { WorkflowRecordFieldInput } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowRecordFieldInput';
 import { type JsonValue } from 'type-fest';
 
 type WorkflowRecordActionFieldInputProps = {
@@ -33,12 +32,11 @@ export const WorkflowRecordActionFieldInput = ({
   }
 
   return (
-    <FormFieldInput
+    <WorkflowRecordFieldInput
       field={field}
       defaultValue={defaultValue}
       onChange={onChange}
       onClear={onClear}
-      VariablePicker={WorkflowVariablePicker}
       readonly={readonly}
     />
   );

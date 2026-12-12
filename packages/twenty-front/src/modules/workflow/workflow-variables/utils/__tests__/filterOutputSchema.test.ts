@@ -149,12 +149,12 @@ describe('filterOutputSchema', () => {
           type: 'array',
           label: 'All Companies',
           value: 'Returns an array of records',
-          recordObjectMetadataId: 'company-id',
+          objectMetadataId: 'company-id',
         };
         const personList = {
           ...companyList,
           label: 'All People',
-          recordObjectMetadataId: 'person-id',
+          objectMetadataId: 'person-id',
         };
         const inputSchema = createBaseSchema({ companyList, personList });
 

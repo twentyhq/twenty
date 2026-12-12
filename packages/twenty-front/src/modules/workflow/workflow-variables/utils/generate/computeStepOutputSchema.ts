@@ -176,7 +176,7 @@ export const computeStepOutputSchema = ({
                 label: objectLabelPlural,
                 type: 'array',
                 value: t`Array of ${objectLabelPlural}`,
-                recordObjectMetadataId: objectMetadataItem.id,
+                objectMetadataId: objectMetadataItem.id,
               },
             },
           },

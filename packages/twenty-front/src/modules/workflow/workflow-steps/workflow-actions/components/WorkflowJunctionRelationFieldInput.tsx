@@ -1,6 +1,5 @@
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
-import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldRelationMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { getJunctionConfig } from '@/object-record/record-field/ui/utils/junction/getJunctionConfig';
@@ -11,6 +10,7 @@ import {
   type RecordActionFieldValues,
 } from '@/workflow/workflow-steps/workflow-actions/utils/buildUpdatedRecordActionFormData';
 import { getRecordActionFormFieldValue } from '@/workflow/workflow-steps/workflow-actions/utils/getRecordActionFormFieldValue';
+import { WorkflowRecordFieldInput } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowRecordFieldInput';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
 import { isArray } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
@@ -130,7 +130,7 @@ export const WorkflowJunctionRelationFieldInput = ({
     <FormFieldInputContainer>
       <Field.Label>{field.label}</Field.Label>
       {displayedJunctionRecords.map((junctionRecord, index) => (
-        <FormFieldInput
+        <WorkflowRecordFieldInput
           key={index}
           field={{ ...targetFieldDefinition, label: '' }}
           defaultValue={getRecordActionFormFieldValue({

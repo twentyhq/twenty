@@ -29,7 +29,6 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { IconChevronDown, IconForbid } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
-import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 const StyledFormSelectContainerWrapper = styled.div<{
   readonly?: boolean;
@@ -89,10 +88,7 @@ export type FormSingleRecordPickerProps = {
   objectNameSingulars: string[];
   selectedObjectNameSingular?: string;
   onMorphItemSelected?: (
-    selectedMorphItem: Pick<
-      RecordPickerPickableMorphItem,
-      'objectMetadataId' | 'recordId'
-    >,
+    selectedMorphItem: RecordPickerPickableMorphItem,
   ) => void;
   disabled?: boolean;
   testId?: string;
@@ -202,19 +198,8 @@ export const FormSingleRecordPicker = ({
     closeDropdown(dropdownId);
   };
 
-  const handleVariableTagInsert = ({
-    rawVariableName,
-    recordObjectMetadataId,
-  }: VariableSelection) => {
-    if (isDefined(onMorphItemSelected) && isDefined(recordObjectMetadataId)) {
-      onMorphItemSelected({
-        objectMetadataId: recordObjectMetadataId,
-        recordId: rawVariableName,
-      });
-      return;
-    }
-
-    onChange?.(rawVariableName);
+  const handleVariableTagInsert = (variable: string) => {
+    onChange?.(variable);
   };
 
   const handleUnlinkVariable = (event?: React.MouseEvent<HTMLDivElement>) => {

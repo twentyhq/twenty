@@ -10,7 +10,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { turnIntoEmptyStringIfWhitespacesOnly } from '~/utils/string/turnIntoEmptyStringIfWhitespacesOnly';
 import { useLingui } from '@lingui/react/macro';
-import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 type FormFilesFieldInputProps = {
   label?: string;
@@ -61,9 +60,7 @@ export const FormFilesFieldInput = ({
     },
   });
 
-  const handleVariableTagInsert = ({
-    rawVariableName,
-  }: Pick<VariableSelection, 'rawVariableName'>) => {
+  const handleVariableTagInsert = (variableName: string) => {
     if (!isDefined(editor)) {
       throw new Error(
         doNotTranslate(
@@ -72,7 +69,7 @@ export const FormFilesFieldInput = ({
       );
     }
 
-    editor.chain().focus().insertVariableTag(rawVariableName).run();
+    editor.chain().focus().insertVariableTag(variableName).run();
   };
 
   if (!isDefined(editor)) {

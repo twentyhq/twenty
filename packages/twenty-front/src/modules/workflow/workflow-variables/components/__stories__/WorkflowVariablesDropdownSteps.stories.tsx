@@ -190,7 +190,6 @@ export const WholeRecordSearch: Story = {
       rawVariableName: '{{trigger.id}}',
       stepId: 'trigger',
       isFullRecord: true,
-      recordObjectMetadataId: 'company',
     });
   },
 };

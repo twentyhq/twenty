@@ -29,7 +29,6 @@ import { IconMaximize } from 'twenty-ui/icon';
 import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
-import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 const StyledAdvancedTextFieldContainerWrapper = styled.div<{
   hasFieldChrome: boolean;
@@ -208,9 +207,7 @@ export const FormAdvancedTextFieldInput = ({
     editor?.commands.focus();
   };
 
-  const handleVariableTagInsert = ({
-    rawVariableName,
-  }: Pick<VariableSelection, 'rawVariableName'>) => {
+  const handleVariableTagInsert = (variableName: string) => {
     if (!isDefined(editor)) {
       throw new Error(
         doNotTranslate(
@@ -226,11 +223,7 @@ export const FormAdvancedTextFieldInput = ({
         ? focusedHtmlEditor
         : editor;
 
-    variableTargetEditor
-      .chain()
-      .focus()
-      .insertVariableTag(rawVariableName)
-      .run();
+    variableTargetEditor.chain().focus().insertVariableTag(variableName).run();
   };
 
   const defaultBreadcrumbs: BreadcrumbProps['links'] = [

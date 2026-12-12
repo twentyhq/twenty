@@ -102,7 +102,7 @@ export const WithVariable: Story = {
       return (
         <button
           onClick={() => {
-            onVariableSelect({ rawVariableName: `{{${MOCKED_STEP_ID}.name}}` });
+            onVariableSelect(`{{${MOCKED_STEP_ID}.name}}`);
           }}
         >
           Add variable
@@ -288,7 +288,7 @@ export const HasHistory: Story = {
       return (
         <button
           onClick={() => {
-            onVariableSelect({ rawVariableName: `{{${MOCKED_STEP_ID}.name}}` });
+            onVariableSelect(`{{${MOCKED_STEP_ID}.name}}`);
           }}
         >
           Add variable
