@@ -23,6 +23,7 @@ Keep the essentials below in mind, then read the relevant official component pag
 
 Prefer Twenty UI primitives and shared components for native-looking controls:
 
+- Check the components in `twenty-ui/components/input` before composing primitives: `ImageInput` for an image or logo upload, `CountrySelect` for a country, `PhoneCountryPicker`, `CurrencyPicker`, `DatePicker` and `NumberStepper` for their values.
 - Use `MainButton` for prominent actions and `LightButton` for lightweight actions, from `twenty-ui/components/input`. Use `Button` from `twenty-ui/primitives/input` when the foundational control is sufficient.
 - Use `Field`, `Input`, `Select`, `Checkbox`, and other controls from `twenty-ui/primitives/input` for forms. Compose their documented parts rather than recreating labels, selection, and focus behavior.
 - Use `Heading` and `Text` from `twenty-ui/primitives/typography`, or `Section.Header` from `twenty-ui/components/layout` for a heading with a description or action.
@@ -33,7 +34,7 @@ Prefer Twenty UI primitives and shared components for native-looking controls:
 
 ## Menus And Pickers
 
-Use `Dropdown` from `twenty-ui/components/navigation` for action menus, searchable pickers, and compact form panels. Compose `Dropdown.Root`, `Dropdown.Trigger`, and `Dropdown.Content`; provide a Twenty button through the trigger's `render` prop and give the content an accessible label.
+Use `Dropdown` from `twenty-ui/components/navigation` for action menus, pickers outside a form, and compact form panels. In a form, choose a value from a fixed list with `Select`, or with a dedicated component above when one fits. Use `Autocomplete` only for suggestions under a text input. Compose `Dropdown.Root`, `Dropdown.Trigger`, and `Dropdown.Content`; provide a Twenty button through the trigger's `render` prop and give the content an accessible label.
 
 Choose the root's `type` for its interaction:
 
@@ -101,6 +102,45 @@ Design the visible states before polishing the ready state:
 Give inputs visible labels with `Field.Label` and associate help and errors through the component's documented composition. Put visible action text in button children; `title` alone does not provide a visible label. Give icon-only actions an `aria-label` and hide decorative icons from assistive technology.
 
 Preserve keyboard navigation, focus handling, and accessible names when composing triggers. Prefer the library's interaction behavior over hand-written clickable containers.
+
+## Screen Rules
+
+`twenty-ui-gaps.md` sits at the app's root. One line per entry: what is missing or custom, where in the app, what was done instead. It is read when the app is reviewed.
+
+### Layout
+
+- Choose each tab's layout: `VERTICAL_LIST` (one column) or `GRID` (Twenty's 12-column grid). Never code a page grid or page column widths in the app.
+- On a standalone page, choose the width: full (the default) or narrow (`isFullWidth: false`) for a form or a reading page. Narrow centers the content and the tabs. Same kind of content, same width on every page of the app. Never set a fixed width or center the page content in the app.
+- Do not choose the page padding: Twenty provides it.
+- Page tabs: declare them in the page layout, Twenty draws and places them. Tabs inside a block: use `Tabs` from Twenty UI. Never draw tabs by hand.
+- Do not add a page title: Twenty shows the navigation item's name and icon.
+- One name per page, the navigation item's: Twenty shows it as the title. A single-tab page gives its tab that same name. With several tabs, each tab names its part, never an empty title.
+- A block's title is its widget title: do not draw a title inside the block.
+
+### Components
+
+- Use the Twenty UI component that exists, never rebuild it. Look in the components first, then in the primitives. If it is missing, do not add it to Twenty UI: note it in `twenty-ui-gaps.md`, with what was done instead.
+- Do not restyle a component, use its props. If no prop is enough, keep the setting and note it in `twenty-ui-gaps.md`. If a piece or a token renders badly in light or dark mode, note it in `twenty-ui-gaps.md` and do not fix it in the app.
+- A twenty-front piece missing from Twenty UI: do not recompose it. Use the primitives as they are, even if the screen looks less finished, and note the piece in `twenty-ui-gaps.md` so it can be exposed in Twenty UI.
+- To build something that does not exist, first check that it exists nowhere (components, primitives, twenty-front). Then take the closest piece and adapt the need to it. Only if nothing comes close: assemble it from Twenty UI pieces as they are and tokens, keep it in the app, and list it as custom in `twenty-ui-gaps.md`. What the app assembles must work in light and dark mode.
+- Do a task the way Twenty does it: reuse the product's pattern (saving, showing an error, confirming, empty state). Do not invent another one. Note any new pattern in `twenty-ui-gaps.md`.
+- Pick a piece for its role, as Twenty uses it: an action is a `MainButton` (the main action) or a `LightButton` (the others); a status or a label is a `Tag` or a `Status`; a field label is a `Field.Label`; a message about a block's state is a `Callout`; a value chosen from a list is a `Select` (or a `CountrySelect` for a country), never a button. Never style a text, a link or a clickable block to imitate one of them.
+- Create only the components the app needs, and reuse them: one need, one component, on every page of the app. No variant of a component for a single page. List each one in `twenty-ui-gaps.md`.
+- Space with `spacing[n]` (n × 4 px): multiples of 8, or of 4 for small gaps. Put the space between two pieces as a `gap` on their container.
+- Round corners with `border.radius` (`xs` to `xxl`, `pill`, `rounded`), the same as the neighbouring Twenty pieces. Never in px.
+- Color with `font.color`, `background` and `border.color`, never with a hex value. Never black: the darkest text is `font.color.primary`. Never white on white inside a card: use `background.secondary`. Tokens follow the theme on their own; an image or an illustration must work on a light and a dark background.
+- Set sizes and weights with `font.size` and `font.weight` (regular, medium, semi-bold), never in px.
+- Hover, focus and press come from the components: do not add your own hover or shadow.
+- Use a `div` only to arrange pieces (flex or grid, with a token `gap`). Never a `div` that imitates a piece: a card is a `Card`, a line is a `Separator`, a section is a `Section`.
+
+### States
+
+- Show a status only when something happens, in a reserved place: when it appears, nothing else moves.
+- Show a field error once, on the field (`Field.Error`). Use a toast only for an error that concerns no field. While the error is there, the value is not saved.
+
+### Check
+
+- After each page, check it against the other pages of the app: same width for the same content, same components for the same need, same patterns. Check each page in light and dark mode. For each block, say whether it is a Twenty UI component as is, an assembly of Twenty UI pieces or custom, with its file. Fix the gaps before handing over.
 
 ## Quick Checks
 
