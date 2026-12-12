@@ -14,8 +14,6 @@ export const buildAgentChatAssistantReplyProviderMetadata = (
       assistantReplyContext: {
         isAssistantMentioned: context.isAssistantMentioned,
         isDirectAssistantChat: context.isDirectAssistantChat,
-        isStructuredRequestContinuation:
-          context.isStructuredRequestContinuation,
       },
     },
   };

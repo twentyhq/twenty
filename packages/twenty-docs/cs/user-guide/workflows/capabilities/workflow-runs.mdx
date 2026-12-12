@@ -3,25 +3,25 @@ title: Běhy průběhu práce
 description: Sledujte a spravujte běhy pracovních postupů.
 ---
 
-## O bězích
+## O bězích {#about-runs}
 
 **Běh** je záznam provedení pracovního postupu. Při každém spuštění pracovního postupu—ať už událostí záznamu, plánem, ruční akcí nebo webhookem—se vytvoří nový běh.
 
-## Zobrazení běhů
+## Zobrazení běhů {#viewing-runs}
 
-### Z editoru pracovních postupů
+### Z editoru pracovních postupů {#from-the-workflow-editor}
 
 1. Otevřete pracovní postup, který chcete sledovat
 2. Klikněte na panel **Běhů** na pravé straně
 3. Zobrazte seznam nedávných běhů s jejich stavem
 
-### Ze zobrazení běhů pracovních postupů
+### Ze zobrazení běhů pracovních postupů {#from-the-workflow-runs-view}
 
 1. V postranním panelu přejděte na **Běhy pracovních postupů**
 2. Zobrazte běhy napříč všemi pracovními postupy
 3. Filtrujte podle stavu, pracovního postupu nebo data
 
-## Stavy běhů
+## Stavy běhů {#run-statuses}
 
 | Stav          | Popis                                                                               |
 | ------------- | ----------------------------------------------------------------------------------- |
@@ -30,7 +30,7 @@ description: Sledujte a spravujte běhy pracovních postupů.
 | **Selhalo**   | Pracovní postup narazil na chybu a zastavil se                                      |
 | **Čekání**    | Pracovní postup je pozastaven (např. čeká na akci Zpoždění nebo odeslání formuláře) |
 
-## Podrobnosti běhu
+## Podrobnosti běhu {#run-details}
 
 Kliknutím na libovolný běh zobrazíte:
 
@@ -41,7 +41,7 @@ Kliknutím na libovolný běh zobrazíte:
 * **Výstupy kroků**: Data vrácená jednotlivými kroky
 * **Chybové zprávy**: Pokud běh selhal, co se pokazilo
 
-## Provádění krok za krokem
+## Provádění krok za krokem {#step-by-step-execution}
 
 Každý běh ukazuje průchod vaším pracovním postupem:
 
@@ -50,7 +50,7 @@ Každý běh ukazuje průchod vaším pracovním postupem:
 3. Zobrazte data předávaná mezi kroky
 4. Laděte problémy zkoumáním vstupů a výstupů kroků
 
-## Zpracování chyb
+## Zpracování chyb {#error-handling}
 
 Když běh selže:
 
@@ -65,7 +65,7 @@ Běžné problémy:
 * Chyby externího API
 * Problémy s oprávněními
 
-## Opětovné spuštění pracovních postupů
+## Opětovné spuštění pracovních postupů {#re-running-workflows}
 
 Pokud spuštění selže, můžete:
 
@@ -73,20 +73,20 @@ Pokud spuštění selže, můžete:
 * U manuálních pracovních postupů spustit znovu se stejnými nebo aktualizovanými daty
 * Zkontrolovat logiku pracovního postupu, abyste předešli budoucím selháním
 
-## Tipy pro výkon
+## Tipy pro výkon {#performance-tips}
 
-### Správa historie spouštění
+### Správa historie spouštění {#managing-run-history}
 
 * Runy se uchovávají pro historickou referenci
 * Velmi staré běhy mohou být archivovány automaticky
 * Exportovat běh dat, pokud potřebujete uchovávat záznamy
 
-### Monitorování osvědčených postupů
+### Monitorování osvědčených postupů {#monitoring-best-practices}
 
 * Po aktivaci nových pracovních postupů pravidelně kontrolovat běh
 * Recenze selhala pro identifikaci vzorů
 
-## Související
+## Související {#related}
 
 * [Spouštěče pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-triggers)
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions)

@@ -5,13 +5,13 @@ description: Guida completa passo per passo all'importazione di persone/contatti
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Questa guida ti accompagna nell'importazione dei tuoi contatti (Persone) in Twenty.
 
-## Prima di Iniziare
+## Prima di Iniziare {#before-you-start}
 
-### Lista di controllo dei prerequisiti
+### Lista di controllo dei prerequisiti {#prerequisites-checklist}
 
 <Check>
 Il file è in formato CSV, XLSX o XLS
@@ -39,9 +39,9 @@ Tutti i campi personalizzati esistono in **Impostazioni → Modello dati**
 Se vuoi collegare le Persone alle Aziende, importa prima le Aziende. L'Azienda deve esistere prima di potervi fare riferimento.
 </Warning>
 
-## Passo 1: Prepara i tuoi dati di contatto
+## Passo 1: Prepara i tuoi dati di contatto {#step-1-prepare-your-contact-data}
 
-### Campi obbligatori e consigliati
+### Campi obbligatori e consigliati {#required-and-recommended-fields}
 
 | Campo                    | Obbligatorio? | Formato           | Note                           |
 | ------------------------ | ------------- | ----------------- | ------------------------------ |
@@ -53,7 +53,7 @@ Se vuoi collegare le Persone alle Aziende, importa prima le Aziende. L'Azienda d
 | **Titolo di lavoro**     | Facoltativo   | Testo             |                                |
 | **Campi personalizzati** | Facoltativo   | Varia             | Deve esistere nel Modello dati |
 
-### Formato email
+### Formato email {#email-format}
 
 * Deve avere un formato email valido: `name@domain.com`
 * **Deve essere univoca** — nessun duplicato nel tuo file o in Twenty
@@ -63,7 +63,7 @@ Se vuoi collegare le Persone alle Aziende, importa prima le Aziende. L'Azienda d
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Formato telefono
+### Formato telefono {#phone-format}
 
 Telefono è un **campo annidato** che richiede più colonne:
 
@@ -73,7 +73,7 @@ Telefono è un **campo annidato** che richiede più colonne:
 | **Telefoni / Codice paese del telefono principale**        | `US`         |
 | **Telefoni / Prefisso telefonico del telefono principale** | `+1`         |
 
-### Collegamento alle Aziende
+### Collegamento alle Aziende {#linking-to-companies}
 
 Aggiungi una colonna con l'identificatore univoco dell'Azienda:
 
@@ -86,7 +86,7 @@ Aggiungi una colonna con l'identificatore univoco dell'Azienda:
 **Usa il dominio**, non l'etichetta. I domini vengono normalizzati prima della corrispondenza, quindi sia `https://acme.com` sia `acme.com` funzionano.
 </Note>
 
-### Esempio di struttura CSV
+### Esempio di struttura CSV {#sample-csv-structure}
 
 ```csv
 firstName,lastName,email,jobTitle,companyDomain,Phones / Primary Phone Number,Phones / Primary Phone Country Code
@@ -98,7 +98,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 **Suggerimento avanzato:** Fai clic su **Scarica esempio** durante l'importazione oppure esporta alcune Persone esistenti per vedere i nomi di colonna esatti che Twenty si aspetta.
 </Note>
 
-## Passo 2: Accedi alla funzione di importazione
+## Passo 2: Accedi alla funzione di importazione {#step-2-access-the-import-feature}
 
 **Opzione 1: dalla vista Persone**
 
@@ -112,13 +112,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 2. Digita "import"
 3. Seleziona **Importa Persone** (disponibile dalla pagina Persone)
 
-## Passo 3: Carica il tuo file
+## Passo 3: Carica il tuo file {#step-3-upload-your-file}
 
 1. Fai clic su **Seleziona file**
 2. Scegli il tuo file CSV, XLSX o XLS
 3. Attendi che Twenty analizzi il tuo file
 
-## Passo 4: Mappa le tue colonne
+## Passo 4: Mappa le tue colonne {#step-4-map-your-columns}
 
 Twenty tenta automaticamente di associare le tue colonne ai campi. Verifica e regola:
 
@@ -126,7 +126,7 @@ Twenty tenta automaticamente di associare le tue colonne ai campi. Verifica e re
 2. **Correggi le mappature errate** — fai clic sul menu a discesa per selezionare il campo corretto
 3. **Salta colonne** — seleziona **Non importare** per le colonne che non vuoi importare
 
-### Regole importanti di mappatura
+### Regole importanti di mappatura {#important-mapping-rules}
 
 | Tipo di colonna         | Mappa su                       | Note                                          |
 | ----------------------- | ------------------------------ | --------------------------------------------- |
@@ -137,7 +137,7 @@ Twenty tenta automaticamente di associare le tue colonne ai campi. Verifica e re
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-### Mappare la relazione con l'Azienda
+### Mappare la relazione con l'Azienda {#mapping-the-company-relation}
 
 Quando mappi la colonna dell'azienda:
 
@@ -151,7 +151,7 @@ Quando mappi la colonna dell'azienda:
 Non mappare sia `companyId` che `companyDomain`. Scegline uno — preferibilmente il dominio, perché è facilmente leggibile.
 </Warning>
 
-## Passaggio 5: Mappa i valori dei campi Selezione
+## Passaggio 5: Mappa i valori dei campi Selezione {#step-5-map-select-field-values}
 
 Se hai campi Selezione o Multiselezione (come Origine del lead):
 
@@ -163,7 +163,7 @@ Se hai campi Selezione o Multiselezione (come Origine del lead):
 I valori che corrispondono al **nome API** di un'opzione o all'etichetta visualizzata esatta vengono associati automaticamente. Per visualizzarli, apri il campo in **Impostazioni → Modello di dati**, quindi scegli **Mostra valori API** dal menu **⋮** accanto a **Opzioni**.
 </Note>
 
-## Passaggio 6: Rivedi e correggi gli errori
+## Passaggio 6: Rivedi e correggi gli errori {#step-6-review-and-fix-errors}
 
 Prima di completare l'importazione, Twenty convalida i tuoi dati:
 
@@ -172,7 +172,7 @@ Prima di completare l'importazione, Twenty convalida i tuoi dati:
 3. **Correggi gli errori direttamente** — fai clic su una cella e modifica il valore
 4. **Rimuovi le righe problematiche** — fai clic sulla X per saltare quella riga
 
-### Errori comuni di importazione dei contatti
+### Errori comuni di importazione dei contatti {#common-contact-import-errors}
 
 | Errore                          | Causa                                            | Soluzione                                                                                   |
 | ------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
@@ -181,14 +181,14 @@ Prima di completare l'importazione, Twenty convalida i tuoi dati:
 | **Relazione non trovata**       | L'Azienda non esiste                             | Importa prima le Aziende oppure correggi il riferimento                                     |
 | **Campo obbligatorio mancante** | Il campo obbligatorio è vuoto                    | Compila il valore oppure rimuovi la riga                                                    |
 
-## Passaggio 7: Completa l'importazione
+## Passaggio 7: Completa l'importazione {#step-7-complete-the-import}
 
 1. Rivedi il riepilogo dell'importazione
 2. Fai clic su **Conferma** per importare
 3. Attendi il completamento dell'importazione
 4. Verifica controllando alcuni record e i relativi collegamenti all'Azienda
 
-## Dopo l'importazione dei contatti
+## Dopo l'importazione dei contatti {#after-importing-contacts}
 
 I tuoi contatti sono ora in Twenty! Prossimi passaggi:
 
@@ -196,7 +196,7 @@ I tuoi contatti sono ora in Twenty! Prossimi passaggi:
 2. **Importa le Opportunità** — se necessario, collegale a Persone e Aziende
 3. **Configura la sincronizzazione email** — collega la tua casella di posta per vedere lo storico delle email sui record dei contatti
 
-## Aggiornare i contatti esistenti
+## Aggiornare i contatti esistenti {#updating-existing-contacts}
 
 Per aggiornare i contatti invece di crearne di nuovi:
 
@@ -234,7 +234,7 @@ Per i dettagli, vedi [Come aggiornare i record esistenti](/it/user-guide/data-mi
   </Accordion>
 </AccordionGroup>
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 Problemi? Controlla:
 

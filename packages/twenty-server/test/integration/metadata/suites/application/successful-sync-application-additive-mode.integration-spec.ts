@@ -14,7 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 const TEST_APP_ID = uuidv4();
 const TEST_ROLE_ID = uuidv4();
-const SKILL_NAME = 'additiveModeSkill';
+const SKILL_NAME = 'additive-mode-skill';
 const CLEANUP_LOGIC_FUNCTION_ID = uuidv4();
 const SETTINGS_FRONT_COMPONENT_ID = uuidv4();
 const BUILT_SETTINGS_COMPONENT_PATH = 'src/front-components/settings.mjs';

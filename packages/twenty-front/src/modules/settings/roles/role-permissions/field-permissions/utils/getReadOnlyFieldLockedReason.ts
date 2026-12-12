@@ -3,6 +3,7 @@ import { msg } from '@lingui/core/macro';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
+import { isAlwaysVisibleField } from '@/settings/roles/role-permissions/field-permissions/utils/isAlwaysVisibleField';
 import { type FieldPermission } from '~/generated-metadata/graphql';
 
 export const getReadOnlyFieldLockedReason = ({
@@ -10,7 +11,10 @@ export const getReadOnlyFieldLockedReason = ({
   fieldPermission,
   mode,
 }: {
-  field: Pick<FieldMetadataItem, 'isUIEditable'>;
+  field: Pick<
+    FieldMetadataItem,
+    'isUIEditable' | 'name' | 'isSystem' | 'universalIdentifier'
+  >;
   fieldPermission: FieldPermission | undefined;
   mode: SettingsRoleFieldsSelectMode;
 }): MessageDescriptor | undefined => {
@@ -22,7 +26,8 @@ export const getReadOnlyFieldLockedReason = ({
     return msg`Can't be edited`;
   }
 
-  return fieldPermission?.canReadFieldValue === false
+  return fieldPermission?.canReadFieldValue === false ||
+    !isAlwaysVisibleField(field)
     ? undefined
     : msg`Always visible`;
 };

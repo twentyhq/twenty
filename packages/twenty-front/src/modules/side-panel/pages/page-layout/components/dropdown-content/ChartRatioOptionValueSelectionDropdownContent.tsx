@@ -4,6 +4,7 @@ import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hoo
 import { useWidgetInEditMode } from '@/side-panel/pages/page-layout/hooks/useWidgetInEditMode';
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { filterSelectableFieldOptions } from '@/object-record/record-field/ui/utils/filterSelectableFieldOptions';
 import { useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -41,6 +42,14 @@ export const ChartRatioOptionValueSelectionDropdownContent = ({
     return null;
   }
 
+  const currentRatioAggregateConfig =
+    widgetInEditMode.configuration.ratioAggregateConfig;
+
+  const currentRatioOptionValue =
+    currentRatioAggregateConfig?.fieldMetadataId === currentFieldMetadataId
+      ? currentRatioAggregateConfig.optionValue
+      : undefined;
+
   const sourceObjectMetadataItem = objectMetadataItems.find(
     (item) => item.id === widgetInEditMode.objectMetadataId,
   );
@@ -65,8 +74,12 @@ export const ChartRatioOptionValueSelectionDropdownContent = ({
       selectedField.type === FieldMetadataType.SELECT ||
       selectedField.type === FieldMetadataType.MULTI_SELECT
     ) {
-      const fieldOptions = selectedField.options ?? [];
-      return fieldOptions.map((option) => ({
+      return filterSelectableFieldOptions({
+        options: selectedField.options ?? [],
+        selectedValues: isDefined(currentRatioOptionValue)
+          ? [currentRatioOptionValue]
+          : [],
+      }).map((option) => ({
         value: option.value,
         label: option.label,
         color: option.color as ThemeColor,

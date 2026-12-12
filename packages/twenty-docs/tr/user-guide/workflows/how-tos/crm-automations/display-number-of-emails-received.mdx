@@ -7,11 +7,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Bu iş akışı, her yeni e-posta alındığında tetiklenir ve Kişi kaydındaki özel bir alanı, bu gönderenin e-postalarının toplam sayısıyla günceller.
 
-## Ön Gereksinimler
+## Ön Gereksinimler {#prerequisites}
 
 Bu iş akışını kurmadan önce, **Kişiler** nesnesinde özel bir alan oluşturun:
 
@@ -19,11 +19,11 @@ Bu iş akışını kurmadan önce, **Kişiler** nesnesinde özel bir alan oluşt
 2. Yeni bir **Sayı** alanı ekleyin
 3. Adını "Bu kişiden alınan e-posta sayısı" gibi koyun
 
-## Adım Adım Kurulum
+## Adım Adım Kurulum {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="Video gösterimi" />
 
-### Adım 1: Tetikleyiciyi Yapılandırın
+### Adım 1: Tetikleyiciyi Yapılandırın {#step-1-configure-the-trigger}
 
 1. **İş Akışları**'na gidin ve yeni bir iş akışı oluşturun
 2. Tetikleyici olarak **Kayıt Oluşturuldu**'yu seçin
@@ -33,14 +33,14 @@ Bu iş akışını kurmadan önce, **Kişiler** nesnesinde özel bir alan oluşt
 Bir Mesaj Katılımcısı, bir mesaj kimliği ile bir kişi kimliğinin birleşimidir ve mesaj başına tekil bir kayıt oluşturur. Bu, Mesajları doğrudan izlemekten daha kolaydır çünkü gönderenin (veya alıcının) e-posta adresini içeren `handle` alanına erişebiliriz.
 </Note>
 
-### Adım 2: Role göre filtreleyin
+### Adım 2: Role göre filtreleyin {#step-2-filter-on-role}
 
 1. **Filtre** eylemi ekleyin
 2. Koşulu ayarlayın: **Rol** **FROM**'a eşittir
 
 Bu, yalnızca bu kişi tarafından gönderilen mesajları saymanızı ve onlara gönderilen mesajları saymamanızı sağlar.
 
-### Adım 3: Aynı handle'a sahip tüm Mesaj Katılımcılarını arayın
+### Adım 3: Aynı handle'a sahip tüm Mesaj Katılımcılarını arayın {#step-3-search-all-message-participants-with-same-handle}
 
 1. Bir **Kayıtları Ara** eylemi ekleyin
 2. Nesne olarak **Mesaj Katılımcıları**'nı seçin
@@ -53,7 +53,7 @@ Bu, toplam sayıyı elde etmek için bu e-posta adresinden gelen tüm mesajları
 Kayıtları Ara eylemi en fazla 200 kayıt döndürmekle sınırlıdır. Ancak, yalnızca `totalCount` değerini (tek tek kayıtları değil) kullandığınız için bu adım, bu kişi tarafından gönderilen e-postaların toplam sayısını döndürecektir.
 </Note>
 
-### Adım 4: Kayıt Oluştur veya Güncelle eylemiyle Kişi kaydını güncelleyin
+### Adım 4: Kayıt Oluştur veya Güncelle eylemiyle Kişi kaydını güncelleyin {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. Bir **Kayıt Oluştur veya Güncelle** eylemi ekleyin
 2. Nesne olarak **Kişiler**'i seçin
@@ -62,7 +62,7 @@ Kayıtları Ara eylemi en fazla 200 kayıt döndürmekle sınırlıdır. Ancak, 
 
 Kayıtları Ara eyleminden gelen `totalCount` değeri, bu kişiden alınan e-postaların toplam sayısını ifade eder.
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışı Eylemleri](/tr/user-guide/workflows/capabilities/workflow-actions)
 * [Özel Alanlar Oluşturma](/tr/user-guide/data-model/how-tos/customize-your-data-model)

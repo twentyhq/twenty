@@ -6,7 +6,7 @@ title: Docker Compose
 Docker 容器适用于生产环境托管或自托管。 如需参与贡献，请查看[本地设置](/zh/developers/contribute/capabilities/local-setup)。
 </Warning>
 
-## 概览
+## 概览 {#overview}
 
 本指南提供了使用Docker Compose安装和配置Twenty应用程序的分步说明。 其目的是使过程简单明了，并防止可能造成设置中断的常见错误。
 
@@ -14,12 +14,12 @@ Docker 容器适用于生产环境托管或自托管。 如需参与贡献，请
 
 有关高级配置，请参阅[设置环境变量](/zh/developers/self-host/capabilities/setup)。 所有环境变量必须在 `docker-compose.yml` 文件中声明，具体在服务器和/或 worker 层级，取决于变量。
 
-## 系统要求
+## 系统要求 {#system-requirements}
 
 * RAM：确保您的环境至少有2GB的RAM。 内存不足会导致进程崩溃。
 * Docker & Docker Compose：确保两者均已安装并是最新的。
 
-## 选项 1：单行脚本
+## 选项 1：单行脚本 {#option-1-one-line-script}
 
 通过简单的命令安装最新的Twenty稳定版本：
 
@@ -36,11 +36,11 @@ VERSION=vx.y.z BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.
 * 将x.y.z替换为所需的版本号。
 * 将branch-name替换为您要安装的分支名称。
 
-## 选项 2：手动步骤
+## 选项 2：手动步骤 {#option-2-manual-steps}
 
 请按以下步骤进行手动设置。
 
-### 步骤 1：设置环境文件
+### 步骤 1：设置环境文件 {#step-1-set-up-the-environment-file}
 
 1. **创建 .env 文件**
 
@@ -78,7 +78,7 @@ VERSION=vx.y.z BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.
    PG_DATABASE_PASSWORD=my_strong_password
    ```
 
-### 步骤2：获取Docker Compose文件
+### 步骤2：获取Docker Compose文件 {#step-2-obtain-the-docker-compose-file}
 
 将`docker-compose.yml`文件下载到工作目录：
 
@@ -86,7 +86,7 @@ VERSION=vx.y.z BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.
 curl -o docker-compose.yml https://raw.githubusercontent.com/twentyhq/twenty/refs/heads/main/packages/twenty-docker/docker-compose.yml
 ```
 
-### 步骤3：启动应用程序
+### 步骤3：启动应用程序 {#step-3-launch-the-application}
 
 启动Docker容器：
 
@@ -94,7 +94,7 @@ curl -o docker-compose.yml https://raw.githubusercontent.com/twentyhq/twenty/ref
 docker compose up -d
 ```
 
-### 步骤4：访问应用程序
+### 步骤4：访问应用程序 {#step-4-access-the-application}
 
 如果您在自己的电脑上托管twentyCRM，打开浏览器并导航到[http://localhost:3000](http://localhost:3000)。
 
@@ -104,13 +104,13 @@ docker compose up -d
 curl http://localhost:3000
 ```
 
-## 配置
+## 配置 {#configuration}
 
-### 将Twenty暴露给外部访问
+### 将Twenty暴露给外部访问 {#expose-twenty-to-external-access}
 
 默认情况下，Twenty在`localhost`的端口`3000`上运行。 UI 会基于浏览器自身的源（origin）解析 API 地址，因此它可以从任何能访问该容器的主机名加载——但仍需要将 `SERVER_URL` 设置为你的公共 URL：服务器会用它来生成链接（邮件、OAuth 回调），并据此检测是否启用 HTTPS，以设置安全 Cookie。
 
-#### 理解`SERVER_URL`
+#### 理解`SERVER_URL` {#understanding-server_url}
 
 * **协议:** 根据您的设置，使用`http`或者`https`。
   * 如果您没有设置SSL，请使用`http`。
@@ -118,7 +118,7 @@ curl http://localhost:3000
 * **域名/IP:** 这是您的应用程序可访问的域名或IP地址。
 * **端口:** 如果您没有使用默认端口(`http`为80，`https`为443)，请包括端口号。
 
-### SSL要求
+### SSL要求 {#ssl-requirements}
 
 某些浏览器功能需要SSL（HTTPS）才能正常工作。 虽然这些功能在本地开发期间可能正常工作（因为浏览器对待localhost不同），但在常规域上托管Twenty时需要正确的SSL设置。
 
@@ -126,7 +126,7 @@ curl http://localhost:3000
 
 我们强烈建议您在带有SSL终止的反向代理背后设置Twenty，以实现最佳的安全性和功能。
 
-#### 配置`SERVER_URL`
+#### 配置`SERVER_URL` {#configuring-server_url}
 
 1. **确定您的访问URL**
    * **没有反向代理（直接访问）：**
@@ -181,7 +181,7 @@ curl http://localhost:3000
    docker compose up -d
    ```
 
-#### 注意事项
+#### 注意事项 {#considerations}
 
 * **反向代理配置:**
 
@@ -195,7 +195,7 @@ curl http://localhost:3000
 
   `SERVER_URL` 必须与用户在浏览器中访问您的应用程序的方式匹配。
 
-#### 数据持久化
+#### 数据持久化 {#persistence}
 
 * **数据卷:**
 
@@ -205,17 +205,17 @@ curl http://localhost:3000
 
   如果部署到无状态环境（例如，某些云服务），请配置外部存储以持久化数据。
 
-## 备份与恢复
+## 备份与恢复 {#backup-and-restore}
 
 定期备份可保护您的 CRM 数据免于丢失。
 
-### 创建数据库备份
+### 创建数据库备份 {#create-a-database-backup}
 
 ```bash
 docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).sql
 ```
 
-### 自动化每日备份
+### 自动化每日备份 {#automate-daily-backups}
 
 将以下内容添加到您的 crontab（`crontab -e`）：
 
@@ -223,7 +223,7 @@ docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).
 0 2 * * * docker exec twenty-postgres pg_dump -U postgres twenty > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
-### 从备份恢复
+### 从备份恢复 {#restore-from-backup}
 
 1. 停止应用程序：
 
@@ -243,18 +243,18 @@ docker exec -i twenty-postgres psql -U postgres twenty < backup_20240115.sql
 docker compose up -d
 ```
 
-### 备份最佳实践
+### 备份最佳实践 {#backup-best-practices}
 
 * **定期测试恢复** — 验证备份确实有效
 * **将备份异地存储** — 使用云存储（S3、GCS 等）
 * **加密敏感数据** — 使用加密保护备份
 * **保留多份副本** — 同时保留每日、每周和每月的备份
 
-## 故障排除
+## 故障排除 {#troubleshooting}
 
 如果您遇到任何问题，请检查[故障排除](/zh/developers/self-host/capabilities/troubleshooting)以获取解决方案。
 
-## 托管服务
+## 托管服务 {#managed-hosting}
 
 <Tip>
   不想自己运行和维护 Twenty 吗？ [寻找经过认证的 Twenty 托管合作伙伴](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-docker-compose) 来端到端部署、托管和管理你的实例。 *(或者联系我们的团队： [contact@twenty.com](mailto:contact@twenty.com)。)*

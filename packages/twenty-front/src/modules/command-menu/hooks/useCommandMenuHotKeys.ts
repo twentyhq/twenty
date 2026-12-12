@@ -7,9 +7,7 @@ import { useOpenRecordsSearchPageInSidePanel } from '@/side-panel/hooks/useOpenR
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { Key } from 'ts-key-enum';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useCommandMenuHotKeys = () => {
   const { toggleSidePanelMenu } = useSidePanelMenu();
@@ -21,10 +19,6 @@ export const useCommandMenuHotKeys = () => {
   const handleSidePanelEscape = useHandleSidePanelEscape();
 
   const { closeKeyboardShortcutMenu } = useKeyboardShortcutMenu();
-
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
 
   const isSettingsPage = useIsSettingsPage();
 
@@ -41,12 +35,8 @@ export const useCommandMenuHotKeys = () => {
       toggleSidePanelMenu();
     },
     containsModifier: true,
-    enableOnSettingsPage: isCustomizableSidebarEnabled,
-    dependencies: [
-      closeKeyboardShortcutMenu,
-      toggleSidePanelMenu,
-      isCustomizableSidebarEnabled,
-    ],
+    enableOnSettingsPage: true,
+    dependencies: [closeKeyboardShortcutMenu, toggleSidePanelMenu],
   });
 
   useGlobalHotkeys({
@@ -55,8 +45,8 @@ export const useCommandMenuHotKeys = () => {
       openRecordsSearchPage();
     },
     containsModifier: false,
-    enableOnSettingsPage: isCustomizableSidebarEnabled,
-    dependencies: [openRecordsSearchPage, isCustomizableSidebarEnabled],
+    enableOnSettingsPage: true,
+    dependencies: [openRecordsSearchPage],
     options: searchAndAskAiHotkeysOptions,
   });
 
@@ -66,8 +56,8 @@ export const useCommandMenuHotKeys = () => {
       openAskAiPage({ resetNavigationStack: true });
     },
     containsModifier: false,
-    enableOnSettingsPage: isCustomizableSidebarEnabled,
-    dependencies: [openAskAiPage, isCustomizableSidebarEnabled],
+    enableOnSettingsPage: true,
+    dependencies: [openAskAiPage],
     options: searchAndAskAiHotkeysOptions,
   });
 

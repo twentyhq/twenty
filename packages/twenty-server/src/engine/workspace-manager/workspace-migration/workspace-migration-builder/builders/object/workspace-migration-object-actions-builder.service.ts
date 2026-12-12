@@ -45,7 +45,7 @@ export class WorkspaceMigrationObjectActionsBuilderService extends WorkspaceEnti
         type: 'create',
         metadataName: 'objectMetadata',
         universalFlatFieldMetadatas: [],
-        flatEntity: flatObjectMetadataToValidate,
+        flatEntities: [flatObjectMetadataToValidate],
       },
     };
   }

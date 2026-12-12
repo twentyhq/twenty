@@ -10,7 +10,9 @@ import {
   BillingException,
   BillingExceptionCode,
 } from 'src/engine/core-modules/billing/billing.exception';
+import { BillingCreditOneTimeTopUpStatus } from 'src/engine/core-modules/billing/enums/billing-credit-one-time-top-up-status.enum';
 import { StripeSDKService } from 'src/engine/core-modules/billing/stripe/stripe-sdk/services/stripe-sdk.service';
+import { isInvoicePaymentActionRequiredError } from 'src/engine/core-modules/billing/utils/is-invoice-payment-action-required-error.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
 @Injectable()
@@ -128,6 +130,104 @@ export class StripeInvoiceService {
         invoiceId: invoice.id,
         payError,
       });
+    }
+  }
+
+  async chargeOneOffInvoice({
+    stripeCustomerId,
+    stripePaymentMethodId,
+    amountInCents,
+    currency,
+    description,
+    lineDescription,
+    metadata,
+    isAutomaticTaxEnabled,
+    idempotencyKey,
+  }: {
+    stripeCustomerId: string;
+    stripePaymentMethodId?: string;
+    amountInCents: number;
+    currency: string;
+    description: string;
+    lineDescription: string;
+    metadata: Stripe.MetadataParam;
+    isAutomaticTaxEnabled: boolean;
+    idempotencyKey: string;
+  }): Promise<{
+    status: BillingCreditOneTimeTopUpStatus;
+    invoice: Stripe.Invoice;
+  }> {
+    const invoice = await this.stripe.invoices.create(
+      {
+        customer: stripeCustomerId,
+        default_payment_method: stripePaymentMethodId,
+        currency,
+        description,
+        metadata,
+        pending_invoice_items_behavior: 'exclude',
+        automatic_tax: { enabled: isAutomaticTaxEnabled },
+        discounts: '',
+        auto_advance: false,
+      },
+      { idempotencyKey: `${idempotencyKey}-invoice` },
+    );
+
+    await this.stripe.invoiceItems.create(
+      {
+        customer: stripeCustomerId,
+        invoice: invoice.id,
+        amount: amountInCents,
+        currency,
+        description: lineDescription,
+        tax_behavior: 'exclusive',
+      },
+      { idempotencyKey: `${idempotencyKey}-invoice-item` },
+    );
+
+    const finalizedInvoice = await this.stripe.invoices.finalizeInvoice(
+      invoice.id,
+      { auto_advance: false },
+      { idempotencyKey: `${idempotencyKey}-finalize` },
+    );
+
+    if (finalizedInvoice.status === 'paid') {
+      return {
+        invoice: finalizedInvoice,
+        status: BillingCreditOneTimeTopUpStatus.PAID,
+      };
+    }
+
+    try {
+      const paidInvoice = await this.stripe.invoices.pay(
+        invoice.id,
+        {},
+        { idempotencyKey: `${idempotencyKey}-pay` },
+      );
+
+      return {
+        invoice: paidInvoice,
+        status:
+          paidInvoice.status === 'paid'
+            ? BillingCreditOneTimeTopUpStatus.PAID
+            : BillingCreditOneTimeTopUpStatus.PROCESSING,
+      };
+    } catch (payError) {
+      if (isInvoicePaymentActionRequiredError(payError)) {
+        return {
+          invoice: finalizedInvoice,
+          status: BillingCreditOneTimeTopUpStatus.REQUIRES_ACTION,
+        };
+      }
+
+      await this.settleFailedUpgradeInvoiceOrThrow({
+        invoiceId: invoice.id,
+        payError,
+      });
+
+      return {
+        invoice: finalizedInvoice,
+        status: BillingCreditOneTimeTopUpStatus.PAID,
+      };
     }
   }
 

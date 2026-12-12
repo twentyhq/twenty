@@ -7,11 +7,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
-## 概览
+## 概览 {#overview}
 
 此工作流在每次收到新电子邮件时触发，并将该发件人发送的电子邮件总数更新到人员记录上的自定义字段。
 
-## 先决条件
+## 先决条件 {#prerequisites}
 
 在设置此工作流之前，请在 **人员** 对象上创建一个自定义字段：
 
@@ -19,11 +19,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 2. 添加一个新的 **数字** 字段
 3. 将其命名为 "从此人收到的电子邮件数量"
 
-## 分步设置
+## 分步设置 {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="视频演示" />
 
-### 步骤 1：配置触发器
+### 步骤 1：配置触发器 {#step-1-configure-the-trigger}
 
 1. 转到 **工作流** 并创建一个新工作流
 2. 选择 **记录已创建** 作为触发器
@@ -33,14 +33,14 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 消息参与者是消息 ID 与人员 ID 的组合，每条消息对应一个唯一记录。 这比直接在消息上跟踪更容易，因为我们可以访问 `handle` 字段，其中包含发件人（或收件人）的电子邮件地址。
 </Note>
 
-### 步骤 2：按角色筛选
+### 步骤 2：按角色筛选 {#step-2-filter-on-role}
 
 1. 添加 **过滤** 操作
 2. 设置条件：**角色** 等于 **FROM**
 
 这可确保你只统计此人发送的消息，而不是发送给他们的消息。
 
-### 步骤 3：搜索 handle 相同的所有消息参与者
+### 步骤 3：搜索 handle 相同的所有消息参与者 {#step-3-search-all-message-participants-with-same-handle}
 
 1. 添加 **搜索记录** 操作
 2. 选择 **消息参与者** 作为对象
@@ -53,7 +53,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 “搜索记录”操作最多只能返回 200 条记录。 但是，由于你只使用 `totalCount` 值（而不是单条记录），此步骤将返回该人发送的电子邮件总数。
 </Note>
 
-### 步骤 4：使用创建或更新记录操作更新人员记录
+### 步骤 4：使用创建或更新记录操作更新人员记录 {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. 添加 **创建或更新记录** 操作
 2. 选择 **人员** 作为对象
@@ -62,7 +62,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 “搜索记录”操作中的 `totalCount` 值表示从该人员收到的电子邮件总数。
 
-## 相关内容
+## 相关内容 {#related}
 
 * [工作流操作](/zh/user-guide/workflows/capabilities/workflow-actions)
 * [创建自定义字段](/zh/user-guide/data-model/how-tos/customize-your-data-model)

@@ -6,7 +6,6 @@ export const UPDATE_INBOX_NOTIFICATION_SETTINGS = gql`
   ) {
     updateInboxNotificationSettings(input: $input) {
       id
-      inboxNotificationLevel
       isInboxNotificationPreviewEnabled
     }
   }

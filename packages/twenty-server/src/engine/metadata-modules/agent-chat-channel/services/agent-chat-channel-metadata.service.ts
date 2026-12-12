@@ -376,18 +376,20 @@ export class AgentChatChannelMetadataService {
         },
       );
 
-    const { viewsToCreate, viewFiltersToCreate, viewFieldsToCreate } =
-      buildAgentChatChannelViewsToCreateForChannels({
-        channelIds: Object.values(
-          flatAgentChatChannelMaps.byUniversalIdentifier,
-        )
-          .filter(isDefined)
-          .map(({ id }) => id),
-        flatViewMaps,
-        flatViewFilterMaps,
-        applicationUniversalIdentifier:
-          workspaceCustomFlatApplication.universalIdentifier,
-      });
+    const {
+      viewsToCreate,
+      viewFiltersToCreate,
+      viewFieldsToCreate,
+      viewSortsToCreate,
+    } = buildAgentChatChannelViewsToCreateForChannels({
+      channelIds: Object.values(flatAgentChatChannelMaps.byUniversalIdentifier)
+        .filter(isDefined)
+        .map(({ id }) => id),
+      flatViewMaps,
+      flatViewFilterMaps,
+      applicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+    });
 
     if (viewsToCreate.length === 0) {
       return;
@@ -400,6 +402,7 @@ export class AgentChatChannelMetadataService {
       viewsToCreate,
       viewFiltersToCreate,
       viewFieldsToCreate,
+      viewSortsToCreate,
     });
   }
 
@@ -428,6 +431,7 @@ export class AgentChatChannelMetadataService {
     viewsToCreate = [],
     viewFiltersToCreate = [],
     viewFieldsToCreate = [],
+    viewSortsToCreate = [],
     viewsToDelete = [],
   }: {
     workspaceId: string;
@@ -441,6 +445,7 @@ export class AgentChatChannelMetadataService {
     viewsToCreate?: FlatEntityToCreateDeleteUpdate<'view'>['flatEntityToCreate'];
     viewFiltersToCreate?: FlatEntityToCreateDeleteUpdate<'viewFilter'>['flatEntityToCreate'];
     viewFieldsToCreate?: FlatEntityToCreateDeleteUpdate<'viewField'>['flatEntityToCreate'];
+    viewSortsToCreate?: FlatEntityToCreateDeleteUpdate<'viewSort'>['flatEntityToCreate'];
     viewsToDelete?: FlatView[];
   }): Promise<void> {
     const result =
@@ -474,6 +479,11 @@ export class AgentChatChannelMetadataService {
             },
             viewField: {
               flatEntityToCreate: viewFieldsToCreate,
+              flatEntityToUpdate: [],
+              flatEntityToDelete: [],
+            },
+            viewSort: {
+              flatEntityToCreate: viewSortsToCreate,
               flatEntityToUpdate: [],
               flatEntityToDelete: [],
             },

@@ -2,7 +2,7 @@ import {
   getSystemPageLayoutTabUniversalIdentifier,
   getSystemRecordFormPageLayoutUniversalIdentifier,
 } from 'twenty-shared/application';
-import { PageLayoutType } from 'twenty-shared/types';
+import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
 
 import {
   RECORD_FORM_PAGE_LAYOUT_NAME,
@@ -63,6 +63,7 @@ export const computeSystemRecordFormPageLayoutToCreate = ({
     name: RECORD_FORM_PAGE_LAYOUT_NAME,
     type: PageLayoutType.RECORD_FORM,
     isFirstTabPinned: true,
+    width: PageLayoutWidth.WIDE,
     objectMetadataUniversalIdentifier: objectMetadata.universalIdentifier,
     navigationMenuItemUniversalIdentifiers: [],
     tabUniversalIdentifiers: [pageLayoutTabUniversalIdentifier],

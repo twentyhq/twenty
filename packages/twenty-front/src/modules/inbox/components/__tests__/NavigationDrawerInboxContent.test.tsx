@@ -75,8 +75,12 @@ jest.mock('@/inbox/components/NavigationDrawerInboxDirectMessageItem', () => ({
   }) => <div>{directMessage.peer?.name}</div>,
 }));
 
-jest.mock('@/inbox/components/InboxOpenDirectMessageButton', () => ({
-  InboxOpenDirectMessageButton: () => null,
+jest.mock('@/inbox/components/InboxNewDirectMessageButton', () => ({
+  InboxNewDirectMessageButton: () => null,
+}));
+
+jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat', () => ({
+  useSwitchToNewAiChat: () => ({ switchToNewAiChat: jest.fn() }),
 }));
 
 jest.mock('@/inbox/components/NavigationDrawerInboxThreadItem', () => ({
@@ -99,6 +103,13 @@ jest.mock(
     }) => <section aria-label={label}>{children}</section>,
   }),
 );
+
+jest.mock('@/inbox/hooks/useInboxAttention', () => ({
+  useInboxAttention: () => ({
+    directMessages: [],
+    getDirectMessageAttentionLevel: () => 'NONE',
+  }),
+}));
 
 jest.mock('@/inbox/hooks/useInboxThreadList', () => ({
   useInboxThreadList: () => ({ threads: mockThreads, isLoading: false }),

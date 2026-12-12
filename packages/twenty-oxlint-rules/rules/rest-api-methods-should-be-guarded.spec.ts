@@ -81,18 +81,21 @@ ruleTester.run(RULE_NAME, rule, {
         }
       `,
     },
-    ...['FileByIdGuard', 'FileUploadTokenGuard', 'FilePathGuard'].map(
-      (fileTokenGuard) => ({
-        code: `
+    ...[
+      'FileByIdGuard',
+      'FileUploadTokenGuard',
+      'FilePathGuard',
+      'FrontComponentMcpAppModuleTokenGuard',
+    ].map((fileTokenGuard) => ({
+      code: `
         class TestController {
           @Get()
           @UseGuards(${fileTokenGuard}, NoPermissionGuard)
           testMethod() {}
         }
       `,
-        filename: 'test.tsx',
-      }),
-    ),
+      filename: 'test.tsx',
+    })),
     ...AUTHENTICATING_GUARD_NAMES.map((authenticatingGuardName) => ({
       code: `
         @UseGuards(

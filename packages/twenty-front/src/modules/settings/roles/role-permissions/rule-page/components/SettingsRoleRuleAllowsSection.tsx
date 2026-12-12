@@ -1,3 +1,5 @@
+import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
+import { getRecordLevelPermissionFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getRecordLevelPermissionFieldsSelectState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsRoleRecordLevelPermissionFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleRecordLevelPermissionFieldsSelect';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
@@ -122,11 +124,25 @@ export const SettingsRoleRuleAllowsSection = ({
         {SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.map((operation, index) => {
           const isAllowedOnAllRecords =
             allRecordsOperations.includes(operation);
+          const isReadOrUpdateOperation =
+            operation === 'canReadObjectRecords' ||
+            operation === 'canUpdateObjectRecords';
+          const fieldsSelectMode: SettingsRoleFieldsSelectMode =
+            operation === 'canReadObjectRecords' ? 'read' : 'update';
+          const { fieldMetadataItems, lockedReasonByFieldId } =
+            getRecordLevelPermissionFieldsSelectState({
+              objectMetadataItem,
+              roleFieldPermissions: [],
+              recordLevelPermissionFieldPermissions: [],
+              mode: fieldsSelectMode,
+            });
+          const hasUnlockedField = fieldMetadataItems.some(
+            ({ id }) => !isDefined(lockedReasonByFieldId[id]),
+          );
           const hasFieldsSelect =
-            !objectMetadataItem.isSystem &&
             !isAllowedOnAllRecords &&
-            (operation === 'canReadObjectRecords' ||
-              operation === 'canUpdateObjectRecords');
+            isReadOrUpdateOperation &&
+            hasUnlockedField;
 
           return (
             <SettingsOptionCardContentSwitch
@@ -153,9 +169,7 @@ export const SettingsRoleRuleAllowsSection = ({
                     roleId={roleId}
                     objectMetadataItem={objectMetadataItem}
                     rowLevelPermissionPredicateGroupId={rootPredicateGroupId}
-                    mode={
-                      operation === 'canReadObjectRecords' ? 'read' : 'update'
-                    }
+                    mode={fieldsSelectMode}
                     disabled={
                       !settingsDraftRole.areRecordPermissionsEditable ||
                       !ruleOperations.includes(operation)

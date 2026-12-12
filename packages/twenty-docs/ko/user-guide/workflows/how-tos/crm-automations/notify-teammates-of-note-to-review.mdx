@@ -9,11 +9,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 **노트에서 팀원을 직접 태그하는 기능은 아직 지원되지 않습니다.** 이 기능은 2026년 하반기에 제공될 예정입니다. 그동안 이 워크플로우가 실질적인 대안을 제공합니다.
 </Note>
 
-## 과제
+## 과제 {#the-challenge}
 
 노트에서 동료를 태그해 검토 알림을 받도록 하고 싶습니다. 현재 Twenty는 노트나 작업에서 @멘션을 지원하지 않습니다.
 
-## 대안 방법
+## 대안 방법 {#the-workaround}
 
 노트 본문에서 태그하는 대신 다음을 수행할 수 있습니다:
 
@@ -25,9 +25,9 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 **제한 사항**: 이 방법은 필드당 한 명의 검토자만 지정할 수 있습니다. 여러 사람에게 알림이 필요하다면 추가 관계 필드를 생성하세요(예: 검토자 1, 검토자 2). 한 번에 많은 공동 작업자를 태그해야 하는 경우 확장성이 떨어집니다.
 </Warning>
 
-## 단계별 설정
+## 단계별 설정 {#step-by-step-setup}
 
-### 1단계: 검토자 필드 생성
+### 1단계: 검토자 필드 생성 {#step-1-create-the-reviewer-field}
 
 <img src="/images/user-guide/workflows/reviewer-field-for-note.png" style={{width:'100%'}} />
 
@@ -44,18 +44,18 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 4. 필드를 저장합니다
 
-### 2단계: 워크플로우 생성
+### 2단계: 워크플로우 생성 {#step-2-create-the-workflow}
 
 <VimeoEmbed videoId="1151897168" title="동영상 시연" />
 
-#### 워크플로우 트리거 만들기
+#### 워크플로우 트리거 만들기 {#create-the-workflow-trigger}
 
 1. 메인 화면으로 이동해 새 워크플로우를 생성합니다
 2. 트리거로 **레코드가 업데이트됨**을 선택합니다
 3. 개체로 **노트**를 선택하고 검토자 필드를 지정합니다.
 4. 노트의 검토자가 업데이트될 때마다 트리거됩니다.
 
-#### 방금 검토자가 지정되었는지 확인하는 필터 추가
+#### 방금 검토자가 지정되었는지 확인하는 필터 추가 {#add-a-filter-to-check-reviewer-was-just-assigned}
 
 검토자가 지정된 경우에만 워크플로우가 계속되도록 **필터** 작업을 추가합니다:
 
@@ -63,7 +63,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 | ------- | -------- |
 | **검토자** | 비어 있지 않음 |
 
-#### 워크스페이스 구성원 검색
+#### 워크스페이스 구성원 검색 {#search-for-the-workspace-member}
 
 1. **레코드 검색** 작업을 추가합니다
 2. 고급 객체 아래의 **Workspace Member**를 선택합니다
@@ -75,7 +75,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 이렇게 하면 이메일 주소와 이름을 포함한 전체 워크스페이스 구성원 레코드를 가져옵니다.
 
-#### 알림 이메일 보내기
+#### 알림 이메일 보내기 {#send-the-notification-email}
 
 1. **이메일 보내기** 작업을 추가합니다
 2. 구성:
@@ -104,14 +104,14 @@ Twenty
 `yourSubDomain`을 실제 Twenty 워크스페이스 서브도메인으로 바꾸세요.
 </Note>
 
-#### 테스트 및 활성화
+#### 테스트 및 활성화 {#test-and-activate}
 
 1. 워크플로우를 수동으로 실행하려면 **Test**를 클릭합니다
 2. 노트를 생성하거나 편집하고 검토자를 지정합니다
 3. 검토자의 받은편지함에서 알림 이메일을 확인합니다
 4. 워크플로우를 활성화합니다
 
-## 사용법
+## 사용법 {#usage}
 
 설정이 완료되면 팀은 다음과 같이 이 워크플로우를 사용할 수 있습니다:
 
@@ -119,7 +119,7 @@ Twenty
 2. **검토자** 필드에서 동료를 선택합니다
 3. 동료는 노트로 바로 이동하는 링크가 포함된 이메일을 자동으로 받습니다
 
-## 관련 항목
+## 관련 항목 {#related}
 
 * [워크플로우 트리거](/ko/user-guide/workflows/capabilities/workflow-triggers)
 * [워크플로우에서 이메일 보내기](/ko/user-guide/workflows/capabilities/send-emails-from-workflows)

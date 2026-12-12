@@ -7,31 +7,31 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Informazioni sulle viste Kanban
+## Informazioni sulle viste Kanban {#about-kanban-views}
 
 Le viste Kanban mappano visivamente i flussi di processo, dove ogni colonna rappresenta una fase distinta e ogni scheda rappresenta un record.
 
-## Sposta le Carte tra le Fasi
+## Sposta le Carte tra le Fasi {#move-cards-between-stages}
 
 Puoi spostare ogni carta tra le fasi mentre attraversa il tuo flusso di lavoro facendo clic e tenendo premuto su una carta, quindi trascinandola alla fase successiva.
 
 <VimeoEmbed videoId="927888627" title="Dimostrazione video" />
 
-## Aggiungi ed elimina fasi
+## Aggiungi ed elimina fasi {#add-and-delete-stages}
 
 Puoi adattare il tuo flusso di lavoro alle tue esigenze usando le fasi, ognuna delle quali rappresenta un valore in un campo Seleziona:
 
-### Aggiungi Fasi
+### Aggiungi Fasi {#add-stages}
 
 Per aggiungere una fase, accedi alle impostazioni del campo Seleziona navigando in Impostazioni > Modello dati, selezionando il tuo oggetto e quindi il campo da cui dipende la tua bacheca Kanban.
 
 <VimeoEmbed videoId="927890428" title="Dimostrazione video" />
 
-### Rimuovi Fasi
+### Rimuovi Fasi {#remove-stages}
 
 Per rimuovere una fase, passa il mouse sul nome della fase o sull'icona `⋮` e fai clic su `Edit` per aprire le impostazioni del campo Select (richiede l'autorizzazione **Data Model**). Quindi aprire il menu accanto alla fase pertinente e fare clic su **Rimuovi opzione**.
 
-## Campi da visualizzare
+## Campi da visualizzare {#display-fields}
 
 Puoi configurare la tua bacheca Kanban per mostrare alcuni campi e nasconderne altri. Per mostrare o nascondere un campo, fai clic su **Opzioni** in alto a destra, poi su **Campi** per visualizzare l'elenco delle opzioni e fai clic sull'icona dell'occhio accanto al campo per mostrarlo o nasconderlo.
 
@@ -39,7 +39,7 @@ Puoi anche riordinare l'ordine dei campi tenendo premuto sul nome del campo e tr
 
 <img src="/images/user-guide/kanban-views/filter.png" style={{width:'100%'}} />
 
-## Vista compatta
+## Vista compatta {#compact-view}
 
 Puoi nascondere tutti i campi e ottenere una panoramica di tutti i record a colpo d'occhio. Per abilitare:
 
@@ -48,11 +48,11 @@ Puoi nascondere tutti i campi e ottenere una panoramica di tutti i record a colp
 
 <img src="/images/user-guide/kanban-views/compact-view.png" style={{width:'100%'}} />
 
-## Aggregazioni per colonna
+## Aggregazioni per colonna {#column-aggregations}
 
 Ogni colonna in una vista Kanban può mostrare in alto valori aggregati, aiutandoti a comprendere i dati a colpo d'occhio.
 
-### Aggregazioni disponibili
+### Aggregazioni disponibili {#available-aggregations}
 
 | Aggregazione                                                  | Descrizione                                                           |
 | ------------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -66,7 +66,7 @@ Ogni colonna in una vista Kanban può mostrare in alto valori aggregati, aiutand
 | **Prima data**, **Ultima data**                               | Primo o ultimo valore di un campo data                                |
 | **Count true**, **Count false**                               | Numero di record in cui un campo vero/falso è vero o falso            |
 
-### Configurazione delle aggregazioni
+### Configurazione delle aggregazioni {#configuring-aggregations}
 
 1. Fai clic sul numero visualizzato accanto al valore della fase, nella parte superiore di una colonna
 2. Seleziona il tipo di aggregazione
@@ -74,7 +74,7 @@ Ogni colonna in una vista Kanban può mostrare in alto valori aggregati, aiutand
 
 **Esempio:** Mostra il valore totale delle trattative per fase aggregando il campo Importo con Somma.
 
-## Quando utilizzare le viste Kanban
+## Quando utilizzare le viste Kanban {#when-to-use-kanban-views}
 
 Le viste Kanban sono ideali per:
 
@@ -83,21 +83,21 @@ Le viste Kanban sono ideali per:
 * **Selezione del personale**: Tieni traccia dei candidati attraverso le fasi di assunzione
 * **Qualsiasi processo a fasi**: Visualizza qualsiasi flusso di lavoro con fasi definite
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
-### Organizza le fasi
+### Organizza le fasi {#organize-your-stages}
 
 * **Limita le fasi**: 5-7 fasi sono ideali per la visibilità
 * **Nomi chiari**: Usa nomi di fasi descrittivi
 * **Ordine logico**: Disponi le fasi nell'ordine del processo
 
-### Ottimizza la visualizzazione delle schede
+### Ottimizza la visualizzazione delle schede {#optimize-card-display}
 
 * **Mostra i campi chiave**: Visualizza solo le informazioni più importanti
 * **Usa la vista compatta**: per panoramiche di alto livello
 * **Codifica a colori**: Usa i colori delle fasi per identificare rapidamente lo stato
 
-### Mantieni la qualità dei dati
+### Mantieni la qualità dei dati {#maintain-data-quality}
 
 * **Aggiorna regolarmente**: Mantieni le schede in movimento tra le fasi
 * **Archivia gli elementi completati**: Sposta gli elementi chiusi fuori dalla vista attiva

@@ -35,11 +35,14 @@ describe('workspace route objects', () => {
 
   it('shares one route definition while exposing only verified panel pages', () => {
     const routeObjects = createWorkspaceRouteObjects({});
-    const mainRoutes = getWorkspaceRouteObjectsForSurface(routeObjects, 'main');
-    const panelRoutes = getWorkspaceRouteObjectsForSurface(
+    const mainRoutes = getWorkspaceRouteObjectsForSurface({
       routeObjects,
-      'side-panel',
-    );
+      surface: 'main',
+    });
+    const panelRoutes = getWorkspaceRouteObjectsForSurface({
+      routeObjects,
+      surface: 'side-panel',
+    });
 
     expect(panelRoutes.map(({ path }) => path)).toEqual([
       AppPath.WorkflowIndexPage,
@@ -61,11 +64,14 @@ describe('workspace route objects', () => {
 
   it('preserves settings guards while recursively filtering their leaves', () => {
     const routeObjects = createWorkspaceRouteObjects({});
-    const mainRoutes = getWorkspaceRouteObjectsForSurface(routeObjects, 'main');
-    const panelRoutes = getWorkspaceRouteObjectsForSurface(
+    const mainRoutes = getWorkspaceRouteObjectsForSurface({
       routeObjects,
-      'side-panel',
-    );
+      surface: 'main',
+    });
+    const panelRoutes = getWorkspaceRouteObjectsForSurface({
+      routeObjects,
+      surface: 'side-panel',
+    });
     const objectSettingsMatches = matchRoutes(
       panelRoutes,
       '/settings/objects/companies',

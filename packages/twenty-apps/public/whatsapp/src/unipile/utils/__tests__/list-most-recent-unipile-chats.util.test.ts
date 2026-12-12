@@ -46,4 +46,30 @@ describe('listMostRecentUnipileChats', () => {
       mocks.listUnipileChats.mock.calls.map(([input]) => input.limit),
     ).toEqual([3, 1]);
   });
+
+  it('never asks Unipile for more than 100 chats at once, which WhatsApp rejects', async () => {
+    mocks.listUnipileChats
+      .mockResolvedValueOnce({
+        items: Array.from({ length: 100 }, (_, index) =>
+          buildChat({ id: `first-${index}`, day: 20 }),
+        ),
+        nextCursor: 'page-2',
+      })
+      .mockResolvedValueOnce({
+        items: Array.from({ length: 100 }, (_, index) =>
+          buildChat({ id: `second-${index}`, day: 19 }),
+        ),
+        nextCursor: undefined,
+      });
+
+    const chats = await listMostRecentUnipileChats({
+      accountId: 'acc_1',
+      limit: 200,
+    });
+
+    expect(chats).toHaveLength(200);
+    expect(
+      mocks.listUnipileChats.mock.calls.map(([input]) => input.limit),
+    ).toEqual([100, 100]);
+  });
 });

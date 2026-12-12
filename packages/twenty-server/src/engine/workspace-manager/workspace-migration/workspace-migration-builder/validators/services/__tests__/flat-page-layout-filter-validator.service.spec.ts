@@ -1,4 +1,8 @@
-import { PageLayoutType, ViewFilterOperand } from 'twenty-shared/types';
+import {
+  PageLayoutType,
+  PageLayoutWidth,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
 import { v4 } from 'uuid';
 
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
@@ -29,6 +33,7 @@ const buildUniversalFlatPageLayout = ({
   type,
   isSystemSideEffect: false,
   isFirstTabPinned: false,
+  width: PageLayoutWidth.WIDE,
   objectMetadataUniversalIdentifier: null,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: null,
   tabUniversalIdentifiers: [],

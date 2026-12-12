@@ -5,9 +5,9 @@ description: Solución de problemas de correos faltantes en los registros.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Causas comunes
+## Causas comunes {#common-reasons}
 
-### 1. La sincronización inicial aún está en curso
+### 1. La sincronización inicial aún está en curso {#1-initial-sync-still-in-progress}
 
 La sincronización de correo electrónico lleva tiempo, especialmente para buzones grandes. Twenty importa correos electrónicos a aproximadamente **400 mensajes por minuto** (limitado por el límite de tasa de la API de Gmail).
 
@@ -25,31 +25,31 @@ Los correos electrónicos solo aparecen en los registros de Personas existentes.
 
 **Solución**: Ve a **Configuración → Cuentas**, selecciona tu buzón y habilita la creación automática de contactos.
 
-### 3. Los correos internos están excluidos
+### 3. Los correos internos están excluidos {#3-internal-emails-are-excluded}
 
 Los correos entre colegas (mismo dominio de correo) nunca se sincronizan para mantener la privacidad.
 
 **Solución**: Este es el comportamiento esperado. Solo se sincronizan los correos externos.
 
-### 4. El correo proviene de un grupo o lista de distribución
+### 4. El correo proviene de un grupo o lista de distribución {#4-email-is-from-a-group-or-distribution-list}
 
 Los correos de grupo y las listas de distribución están excluidos de la sincronización.
 
 **Solución**: Este es el comportamiento esperado.
 
-### 5. Carpeta no seleccionada para la sincronización
+### 5. Carpeta no seleccionada para la sincronización {#5-folder-not-selected-for-sync}
 
 Si estás usando la función Message Folder, es posible que algunas carpetas estén excluidas.
 
 **Solución**: Ve a **Configuración → Cuentas**, selecciona tu buzón y revisa la configuración de sincronización de carpetas.
 
-### 6. Dirección de correo incorrecta en el registro
+### 6. Dirección de correo incorrecta en el registro {#6-wrong-email-address-on-record}
 
 Es posible que el registro de Persona tenga una dirección de correo diferente a la usada en el correo.
 
 **Solución**: Agrega la dirección de correo correcta al registro de Persona.
 
-## ¿Sigue sin funcionar?
+## ¿Sigue sin funcionar? {#still-not-working}
 
 1. Intenta desconectar y volver a conectar tu buzón
 2. Contacta al soporte si los problemas persisten

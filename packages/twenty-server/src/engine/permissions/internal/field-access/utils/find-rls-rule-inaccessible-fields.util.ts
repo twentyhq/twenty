@@ -1,9 +1,8 @@
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { type RlsRule } from 'src/engine/permissions/internal/rls/utils/build-rls-record-filter.util';
 import { findRlsRulesAccessingOperation } from 'src/engine/permissions/internal/rls/utils/find-rls-rules-accessing-operation.util';
-import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const OPERATION_TYPE_BY_INACCESSIBLE_FIELDS_KEY = {
   unreadableFields: 'read',
@@ -12,16 +11,11 @@ const OPERATION_TYPE_BY_INACCESSIBLE_FIELDS_KEY = {
 
 // Rules listing nothing are returned too: one of them matching a record makes a field visible
 export const findRlsRuleInaccessibleFields = ({
-  principals,
-  metadataMaps,
+  computedRecordPermissions,
   objectMetadataId,
   inaccessibleFieldsKey,
 }: {
-  principals: PermissionsPrincipalsWithRolesContext;
-  metadataMaps: Pick<
-    PermissionsMetadataMaps,
-    'rolesPermissions' | 'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
-  >;
+  computedRecordPermissions: RoleRecordsPermissions;
   objectMetadataId: string;
   inaccessibleFieldsKey: 'unreadableFields' | 'uneditableFields';
 }): {
@@ -30,8 +24,7 @@ export const findRlsRuleInaccessibleFields = ({
 }[] => {
   const rlsRuleInaccessibleFields = (
     findRlsRulesAccessingOperation({
-      principals,
-      metadataMaps,
+      computedRecordPermissions,
       objectMetadataId,
       operationType:
         OPERATION_TYPE_BY_INACCESSIBLE_FIELDS_KEY[inaccessibleFieldsKey],

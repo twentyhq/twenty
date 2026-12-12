@@ -12,6 +12,7 @@ import {
 import { findRecordsMatchingRecordFilter } from 'src/engine/permissions/internal/rls/utils/find-records-matching-record-filter.util';
 import { resolveRlsRuleRecordFilter } from 'src/engine/permissions/internal/rls/utils/resolve-rls-rule-record-filter.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -22,17 +23,20 @@ export const validateRlsPredicatesForRecords = async <T extends ObjectRecord>({
   objectMetadata,
   principals,
   metadataMaps,
+  computedRecordPermissions,
   findRelationJoinValues,
 }: {
   records: T[];
   objectMetadata: FlatObjectMetadata;
   principals: PermissionsPrincipalsWithRolesContext;
   metadataMaps: PermissionsMetadataMaps;
+  computedRecordPermissions: RoleRecordsPermissions;
   findRelationJoinValues: RowAccessEvaluationContext['findRelationJoinValues'];
 }): Promise<void> => {
   const recordFilter = resolveRlsRuleRecordFilter({
     principals,
     metadataMaps,
+    computedRecordPermissions,
     flatObjectMetadata: objectMetadata,
     operationType: 'create',
   });

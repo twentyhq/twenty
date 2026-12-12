@@ -64,15 +64,8 @@ const DATA_DISPLAY_ENTRIES: GalleryEntry[] = [
     node: <ColorSample colorName="red" aria-hidden="true" />,
   },
   {
-    name: 'CircleColorSample',
-    node: (
-      <ColorSample
-        colorName="green"
-        variant="circle"
-        role="img"
-        aria-label="Green"
-      />
-    ),
+    name: 'LabeledColorSample',
+    node: <ColorSample colorName="green" role="img" aria-label="Green" />,
   },
   {
     name: 'CommandBlock',

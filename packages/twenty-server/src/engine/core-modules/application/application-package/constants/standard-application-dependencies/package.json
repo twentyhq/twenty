@@ -15,7 +15,7 @@
     "@types/lodash.pickby": "^4.6.9",
     "@types/lodash.snakecase": "^4.1.9",
     "@types/lodash.upperfirst": "^4.3.9",
-    "archiver": "^7.0.1",
+    "archiver": "^8.0.0",
     "axios": "^1.16.1",
     "bcrypt": "^6.0.0",
     "body-parser": "^1.20.9",

@@ -21,7 +21,6 @@ const resolve = (application: TestApplication | null) =>
   resolveWorkflowRunApplicationOrThrow({
     applicationId: INSTALLED_APPLICATION_ID,
     applicationsById: application ? { [application.id]: application } : {},
-    workspaceId: 'workspace-id',
     workspaceCustomApplicationId: 'workspace-custom-application-id',
     flatRoleTargetByApplicationIdMaps: {
       [INSTALLED_APPLICATION_ID]: { roleId: 'installed-app-grant-role-id' },

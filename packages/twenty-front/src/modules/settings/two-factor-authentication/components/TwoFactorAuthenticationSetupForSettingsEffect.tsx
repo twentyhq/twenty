@@ -1,7 +1,8 @@
 import { currentUserState } from '@/auth/states/currentUserState';
-import { qrCodeState } from '@/auth/states/qrCode';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
+import { SETTINGS_TWO_FACTOR_AUTHENTICATION_PROVISIONING_INSTANCE_ID } from '@/settings/two-factor-authentication/constants/SettingsTwoFactorAuthenticationProvisioningInstanceId';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { getTwoFactorAuthenticationErrorToastOptions } from '@/auth/utils/getTwoFactorAuthenticationErrorToastOptions';
-import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
@@ -13,8 +14,11 @@ import { InitiateOtpProvisioningForAuthenticatedUserDocument } from '~/generated
 
 export const TwoFactorAuthenticationSetupForSettingsEffect = () => {
   const { enqueueToast } = useToast();
-  const [qrCode, setQrCode] = useAtomState(qrCodeState);
   const currentUser = useAtomStateValue(currentUserState);
+  const setTwoFactorAuthenticationProvisioningUri = useSetAtomComponentState(
+    twoFactorAuthenticationProvisioningUriComponentState,
+    SETTINGS_TWO_FACTOR_AUTHENTICATION_PROVISIONING_INSTANCE_ID,
+  );
 
   const { t } = useLingui();
 
@@ -23,7 +27,7 @@ export const TwoFactorAuthenticationSetupForSettingsEffect = () => {
   );
 
   useEffect(() => {
-    if (!isDefined(currentUser) || isDefined(qrCode)) {
+    if (!isDefined(currentUser)) {
       return;
     }
 
@@ -41,7 +45,7 @@ export const TwoFactorAuthenticationSetupForSettingsEffect = () => {
           );
         }
 
-        setQrCode(
+        setTwoFactorAuthenticationProvisioningUri(
           initiateOTPProvisioningResult.data
             .initiateOTPProvisioningForAuthenticatedUser.uri,
         );
@@ -62,8 +66,7 @@ export const TwoFactorAuthenticationSetupForSettingsEffect = () => {
     enqueueToast,
     initiateOTPProvisioningForAuthenticatedUser,
     t,
-    setQrCode,
-    qrCode,
+    setTwoFactorAuthenticationProvisioningUri,
     currentUser,
   ]);
 
