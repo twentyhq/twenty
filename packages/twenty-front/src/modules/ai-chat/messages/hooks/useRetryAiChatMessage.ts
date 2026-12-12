@@ -1,9 +1,11 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
+import { useAiChatTurnSenderRequestContext } from '@/ai-chat/hooks/useAiChatTurnSenderRequestContext';
 import { refetchAiChatThreadMessages } from '@/ai-chat/utils/refetchAiChatThreadMessages';
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
+import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
 import { aiChatThreadReplyStatusFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyStatusFamilyState';
 import { endAiChatReplyStatus } from '@/ai-chat/utils/endAiChatReplyStatus';
@@ -19,6 +21,8 @@ export const useRetryAiChatMessage = () => {
   const apolloClient = useApolloClient();
   const store = useStore();
   const { threadId } = useAiChatInstanceOrThrow();
+  const { getAiChatTurnSenderRequestContext } =
+    useAiChatTurnSenderRequestContext();
 
   const retryChatMessage = useCallback(async () => {
     const errorAtom = aiChatThreadReplyErrorFamilyState.atomFamily({
@@ -36,9 +40,16 @@ export const useRetryAiChatMessage = () => {
     );
 
     try {
+      const context = await getAiChatTurnSenderRequestContext({
+        messages: store.get(
+          aiChatThreadDisplayedMessagesFamilyState.atomFamily({ threadId }),
+        ),
+      });
+
       await apolloClient.mutate({
         mutation: RetryChatMessageDocument,
         variables: { threadId, modelId: getAiChatModelIdForRequest(store) },
+        context,
       });
 
       markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted({
@@ -58,7 +69,7 @@ export const useRetryAiChatMessage = () => {
         store.set(currentWorkspaceState.atom, markWorkspaceCreditsExhausted);
       }
     }
-  }, [apolloClient, store, threadId]);
+  }, [apolloClient, store, threadId, getAiChatTurnSenderRequestContext]);
 
   return { retryChatMessage };
 };
