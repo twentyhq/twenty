@@ -1,4 +1,4 @@
-import { getEffectiveToolName } from '@/ai-chat/tool-calls/utils/getEffectiveToolName';
+import { getDisplayedToolName } from '@/ai/utils/tool-display/getDisplayedToolName';
 import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import { PREVIEW_FRONT_COMPONENT_TOOL_NAME } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
@@ -6,13 +6,10 @@ import { isDefined } from 'twenty-shared/utils';
 export const shouldToolPartRenderStandalone = ({
   toolPart,
   frontComponentId,
-  isFrontComponentPreviewEnabled = false,
 }: {
   toolPart: ToolUIPart | DynamicToolUIPart;
   frontComponentId?: string;
-  isFrontComponentPreviewEnabled?: boolean;
 }): boolean =>
+  toolPart.state !== 'input-streaming' &&
   (isDefined(frontComponentId) ||
-    (isFrontComponentPreviewEnabled &&
-      getEffectiveToolName(toolPart) === PREVIEW_FRONT_COMPONENT_TOOL_NAME)) &&
-  toolPart.state !== 'input-streaming';
+    getDisplayedToolName(toolPart) === PREVIEW_FRONT_COMPONENT_TOOL_NAME);

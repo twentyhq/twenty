@@ -24,6 +24,7 @@ import { recordIndexFieldDefinitionsState } from '@/object-record/record-index/s
 import { recordIndexGroupAggregateFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupAggregateFieldMetadataItemComponentState';
 import { recordIndexGroupAggregateOperationComponentState } from '@/object-record/record-index/states/recordIndexGroupAggregateOperationComponentState';
 import { recordIndexGroupLoadLimitComponentState } from '@/object-record/record-index/states/recordIndexGroupLoadLimitComponentState';
+import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { recordIndexKanbanColumnWidthComponentState } from '@/object-record/record-index/states/recordIndexKanbanColumnWidthComponentState';
 import { recordIndexShouldDisplayGroupsAsTabsComponentState } from '@/object-record/record-index/states/recordIndexShouldDisplayGroupsAsTabsComponentState';
@@ -372,6 +373,13 @@ export const useLoadRecordIndexStates = () => {
           );
 
           batchSet(
+            recordIndexIsCompactComponentState.atomFamily({
+              instanceId: recordIndexId,
+            }),
+            view.isCompact,
+          );
+
+          batchSet(
             recordIndexShouldHideEmptyRecordGroupsAtom,
             view.shouldHideEmptyGroups,
           );
@@ -418,7 +426,6 @@ export const useLoadRecordIndexStates = () => {
       );
 
       setRecordGroupsFromViewGroups({
-        viewId: view.id,
         mainGroupByFieldMetadataId: view.mainGroupByFieldMetadataId ?? '',
         viewGroups: view.viewGroups,
         objectMetadataItem,

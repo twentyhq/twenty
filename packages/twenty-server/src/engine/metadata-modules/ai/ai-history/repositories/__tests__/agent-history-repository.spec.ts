@@ -1,8 +1,3 @@
-import {
-  INBOX_OBJECT_NAMES_BY_LEGACY_NAME,
-  LEGACY_INBOX_OBJECT_NAMES_BY_LEGACY_NAME,
-} from 'twenty-shared/ai';
-
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 
@@ -15,9 +10,7 @@ it('reads native workspace fields and precision from workspace storage', async (
   };
   const storage = {
     run: jest.fn(),
-    getContext: jest.fn().mockResolvedValue({
-      inboxObjectNamesByLegacyName: LEGACY_INBOX_OBJECT_NAMES_BY_LEGACY_NAME,
-    }),
+    getContext: jest.fn().mockReturnValue({}),
   };
   const find = jest.fn().mockResolvedValue([record]);
   const count = jest.fn().mockResolvedValue(1);
@@ -50,7 +43,7 @@ it('reads native workspace fields and precision from workspace storage', async (
   expect(storage.getContext).toHaveBeenCalledTimes(2);
 });
 
-it('reads the object under the name resolved for the workspace', async () => {
+it('reads the object under its inbox name', async () => {
   const orm = {
     executeInWorkspaceContext: jest
       .fn()
@@ -63,9 +56,7 @@ it('reads the object under the name resolved for the workspace', async () => {
     'agentChatThread',
     {
       run: jest.fn(),
-      getContext: jest.fn().mockResolvedValue({
-        inboxObjectNamesByLegacyName: INBOX_OBJECT_NAMES_BY_LEGACY_NAME,
-      }),
+      getContext: jest.fn().mockReturnValue({}),
     },
     orm,
   );

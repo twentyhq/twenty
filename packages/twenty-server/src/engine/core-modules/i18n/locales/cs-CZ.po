@@ -37,13 +37,18 @@ msgstr "\"{0}\" není složené pole — odstraňte výběr podpole."
 msgid "\"{0}\" is not a valid sub-field of \"{1}\"."
 msgstr "\"{0}\" není platné podpole \"{1}\"."
 
+#. js-lingui-id: e5zKcy
+#: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
+msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
+msgstr "Pole \"{blockedFieldName}\" nelze u člena pracovního prostoru aktualizovat."
+
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts
 msgid "\"{fieldName}\" received an invalid value."
 msgstr "\"{fieldName}\" obsahuje neplatnou hodnotu."
 
 #. js-lingui-id: fx2IXJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "\"{name}\" cannot be used in this visibility restriction"
 msgstr "\"{name}\" nelze použít v tomto omezení viditelnosti"
 
@@ -55,27 +60,33 @@ msgstr "\"{payloadKey}\" není platným polem člena pracovního prostoru."
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr "{0} nepatří k objektu, na který {1} ukazuje."
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr "{0} nepatří k objektu tohoto widgetu."
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr "{0} musí být relační pole typu one-to-many nebo many-to-one."
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} musí být relační pole typu one-to-many."
+
+#. js-lingui-id: eGJhle
+#. placeholder {0}: targetObject.labelPlural
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "{0} Table"
+msgstr "Tabulka {0}"
 
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
@@ -88,6 +99,11 @@ msgstr "Akce {action} je pro pole {0} zakázána."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "{action} is disabled on object {0}"
 msgstr "{action} je pro objekt {0} zakázána/zakázáno"
+
+#. js-lingui-id: RFIIO5
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "{assignerName} assigned you"
+msgstr "{assignerName} vám přiřadil(a)"
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
@@ -110,14 +126,19 @@ msgstr "Pole {fieldType} nemohou mít výchozí hodnotu."
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} už je připojen(a) uživatelem {ownerName}. Požádejte jej, aby jej znovu připojil(a) v Nastavení > Účty."
+
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
 msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
 msgstr "Pro doménu \"{domainName}\" byl nalezen počet názvů hostitelů: {hostnameCount}. Očekává se 1."
 
 #. js-lingui-id: GLGs1+
-#: src/modules/dashboard/chart-data/utils/__tests__/get-aggregate-value-label.util.spec.ts
-#: src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util.ts
+#: src/engine/utils/__tests__/get-aggregate-value-label.util.spec.ts
+#: src/engine/utils/get-aggregate-value-label.util.ts
 msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{operationLabel} pro {aggregateFieldLabel}"
 
@@ -149,6 +170,12 @@ msgstr "Položku navigační nabídky typu {type} nelze umístit do položky typ
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 msgid "A {type} navigation menu item cannot be placed inside a built-in section"
 msgstr "Položku navigační nabídky typu {type} nelze umístit do vestavěné sekce"
+
+#. js-lingui-id: JGUR10
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
+msgid "A {type} navigation menu item cannot be placed inside the Home tab"
+msgstr "Položku navigační nabídky {type} nelze umístit na kartu Domů"
 
 #. js-lingui-id: OUcoW0
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -188,6 +215,12 @@ msgctxt "objectMetadata.description"
 msgid "A calendar event target"
 msgstr "Cíl události kalendáře"
 
+#. js-lingui-id: p5U4nj
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A call target"
+msgstr "Cíl hovoru"
+
 #. js-lingui-id: K4qBJM
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "A campaign is still sending. Wait for it to finish or cancel it before removing this sender."
@@ -224,11 +257,11 @@ msgstr "Filtr grafu widgetu \"{widgetTitle}\" nemá univerzální identifikátor
 msgid "A column name cannot be empty"
 msgstr "Název sloupce nesmí být prázdný"
 
-#. js-lingui-id: aFbjy7
+#. js-lingui-id: GVg2y4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "A command menu item cannot target both an object and a core object"
-msgstr "Položka nabídky příkazů nemůže cílit současně na objekt i základní objekt"
+msgid "A command menu item cannot target both an object and a native page"
+msgstr "Položka nabídky příkazů nemůže cílit zároveň na objekt i nativní stránku"
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -268,6 +301,11 @@ msgstr "Panel"
 msgid "A database event trigger in this application is invalid."
 msgstr "Databázový trigger události v této aplikaci je neplatný."
 
+#. js-lingui-id: ePuBKW
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A date filter cannot have a source field"
+msgstr "Filtr data nemůže mít zdrojové pole"
+
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -294,10 +332,30 @@ msgstr "Došlo k chybě správce DNS."
 msgid "A field with this name already exists."
 msgstr "Pole s tímto názvem již existuje."
 
+#. js-lingui-id: wsGP6b
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "A filter binding cannot be moved to another filter or widget"
+msgstr "Vazbu filtru nelze přesunout do jiného filtru nebo widgetu"
+
+#. js-lingui-id: FEJqdp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter cannot be moved to another page layout"
+msgstr "Filtr nelze přesunout do jiného rozložení stránky"
+
+#. js-lingui-id: EEGOlW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's type cannot be changed"
+msgstr "Typ filtru nelze změnit"
+
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "A formula cannot read its own value, directly or through other formulas"
 msgstr "Vzorec nemůže načítat svou vlastní hodnotu, ať už přímo, nebo prostřednictvím jiných vzorců"
+
+#. js-lingui-id: +dWILy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
+msgstr "Vzorec vypočítaný při načtení nelze indexovat. Nejprve ho vypočítejte při uložení nebo na pozadí."
 
 #. js-lingui-id: 01ujS8
 #: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
@@ -438,7 +496,7 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr "Položka navigace nemůže obsahovat zároveň cestu i objekt cíle navigace"
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr "Vnořený widget relace musí používat tabulkové rozložení."
 
@@ -491,6 +549,11 @@ msgstr "Vztah jedna ku mnoha podporuje pouze operandy IS_EMPTY a IS_NOT_EMPTY; p
 msgid "A page layout navigation menu item can only point to a standalone page"
 msgstr "Položka navigačního menu rozvržení stránky může odkazovat pouze na samostatnou stránku"
 
+#. js-lingui-id: VNDAe8
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
+msgstr "Rozložení stránky s filtry se nemůže stát rozložením stránky typu {pageLayoutType}"
+
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "A path or a navigation target object is required for navigation items"
@@ -523,6 +586,12 @@ msgstr "Osoba"
 msgctxt "objectMetadata.description"
 msgid "A person's membership in a list"
 msgstr "Členství osoby v seznamu"
+
+#. js-lingui-id: 0keAOg
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A phone call"
+msgstr "Telefonní hovor"
 
 #. js-lingui-id: T6Bc2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -605,6 +674,16 @@ msgstr "Role s tímto štítkem již existuje."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
 msgstr "Tajná proměnná nemůže mít výchozí hodnotu."
+
+#. js-lingui-id: WxWrf2
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter requires an active source field"
+msgstr "Filtr výběru vyžaduje aktivní zdrojové pole"
+
+#. js-lingui-id: fIzvau
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter source field must be a select or multi-select field"
+msgstr "Zdrojové pole filtru výběru musí být pole typu výběr nebo vícenásobný výběr"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1016,6 +1095,11 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Add Block"
 msgstr "Přidat blok"
 
+#. js-lingui-id: h82HzE
+#: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
+msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
+msgstr "Přidejte pole relace v režimu CARD a poté ho pomocí update_page_layout_widget přepněte na TABLE."
+
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -1063,6 +1147,12 @@ msgctxt "fieldMetadata.description"
 msgid "Address of the company"
 msgstr "Adresa firmy"
 
+#. js-lingui-id: OlifU4
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Admin Panel"
+msgstr "Administrační panel"
+
 #. js-lingui-id: /fcRNd
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1083,6 +1173,11 @@ msgstr "Agent „{label}“ je archivován nebo patří do jiného kroku workflo
 #: src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service.ts
 msgid "Agent \"{label}\" is archived."
 msgstr "Agent \"{label}\" je archivován."
+
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr "Identifikátor eventUniversalIdentifier triggeru události aplikace Agent musí být UUID"
 
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -1245,6 +1340,12 @@ msgstr "Tahy agenta"
 msgid "Agent with name \"{name}\" already exists"
 msgstr "Agent s názvem \"{name}\" již existuje"
 
+#. js-lingui-id: At8z/i
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Agents"
+msgstr "Agenti"
+
 #. js-lingui-id: 6KWIu6
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1277,6 +1378,12 @@ msgctxt "objectMetadata.description"
 msgid "Aggregated / filtered event to be displayed on the timeline"
 msgstr "Agregovaná / filtrovaná událost k zobrazení na časové ose"
 
+#. js-lingui-id: mMu0QB
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "AI"
+msgstr "AI"
+
 #. js-lingui-id: 9cFndZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1300,11 +1407,6 @@ msgstr "Vlákna chatu AI přiřazená členovi pracovního prostoru"
 msgctxt "fieldMetadata.description"
 msgid "AI chat threads owned by the workspace member"
 msgstr "Vlákna chatu AI vlastněná členem pracovního prostoru"
-
-#. js-lingui-id: 1ahMBt
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "AI component builder is disabled."
-msgstr "Nástroj pro tvorbu komponent AI je deaktivován."
 
 #. js-lingui-id: eObJ3x
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -1374,6 +1476,11 @@ msgstr "Agent s tímto názvem již existuje"
 msgid "An agent with this name already exists."
 msgstr "Agent s tímto názvem již existuje."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "Aplikace může deklarovat až {MAX_ALLOWED_OUTBOUND_HOSTS} povolených odchozích hostitelů"
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -1422,6 +1529,21 @@ msgstr "Došlo k chybě v datech dvoufaktorového ověřování."
 #: src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service.ts
 msgid "An error occurred."
 msgstr "Došlo k chybě."
+
+#. js-lingui-id: tu7jLy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event property references an object that does not exist"
+msgstr "Vlastnost události odkazuje na objekt, který neexistuje"
+
+#. js-lingui-id: o/4JpS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event with this name already exists for this application"
+msgstr "Událost s tímto názvem již pro tuto aplikaci existuje"
+
+#. js-lingui-id: pb8I0K
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "An event with this name already exists for this application."
+msgstr "Událost s tímto názvem již pro tuto aplikaci existuje."
 
 #. js-lingui-id: CKXJCD
 #: src/engine/core-modules/record-export/__tests__/record-export-exception-filter.spec.ts
@@ -1598,6 +1720,18 @@ msgstr "Jiná položka nabídky nastavení této aplikace již používá tento 
 msgid "Another timeline activity type already handles this action, object, and target relation"
 msgstr "Jiný typ aktivity časové osy již zpracovává tuto akci, objekt a cílový vztah."
 
+#. js-lingui-id: SmSZhy
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Answered"
+msgstr "Zodpovězené"
+
+#. js-lingui-id: DCABhP
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Answered At"
+msgstr "Zodpovězeno v"
+
 #. js-lingui-id: fRWsMD
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "API key is not configured."
@@ -1658,6 +1792,7 @@ msgstr "Čištění aplikace stále probíhá. Zkuste to prosím znovu."
 
 #. js-lingui-id: 8O6Zab
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Application ID"
 msgstr "ID aplikace"
@@ -1808,11 +1943,23 @@ msgstr "Schválená přístupová doména byla již ověřena"
 msgid "Approved access domain not found."
 msgstr "Schválená přístupová doména nenalezena."
 
+#. js-lingui-id: sTEeZ6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Apps"
+msgstr "Aplikace"
+
 #. js-lingui-id: zMMTZj
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Apps"
 msgstr "Aplikace"
+
+#. js-lingui-id: 7B2LmF
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Apps preferences"
+msgstr "Předvolby aplikací"
 
 #. js-lingui-id: 8tmqLx
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1895,6 +2042,11 @@ msgstr "Přiřazeno mně"
 msgctxt "view.name"
 msgid "Assigned to Me"
 msgstr "Přiřazeno mně"
+
+#. js-lingui-id: 7RNUhk
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Assigned to you"
+msgstr "Přiřazeno vám"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -2115,6 +2267,11 @@ msgctxt "navigationMenuItem.name"
 msgid "Automations"
 msgstr "Automatizace"
 
+#. js-lingui-id: GdiwLS
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
+msgstr "availabilityNativePageKey a availabilityCoreObjectName se musí shodovat. availabilityCoreObjectName je zastaralé, použijte availabilityNativePageKey."
+
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -2125,6 +2282,11 @@ msgstr "Avatar"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "Barva avataru musí být jednou z následujících: {allowedColors}"
+
+#. js-lingui-id: 76APLT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
+msgid "Avatar face must be one of: {allowedFaces}"
+msgstr "Obličej avatara musí být jedním z následujících: {allowedFaces}"
 
 #. js-lingui-id: KEsv0p
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -2144,7 +2306,7 @@ msgid "Avatar URL"
 msgstr "URL avatara"
 
 #. js-lingui-id: 3uQmjD
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Average"
 msgstr "Průměrně"
 
@@ -2158,6 +2320,12 @@ msgstr "Dávkový režim spouštěče databázové události musí být true neb
 msgctxt "fieldMetadata.label"
 msgid "Bcc"
 msgstr "Bcc"
+
+#. js-lingui-id: pL4ADK
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Billing"
+msgstr "Fakturace"
 
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2356,6 +2524,12 @@ msgstr "Obchodní"
 msgctxt "viewFieldGroup.name"
 msgid "Business"
 msgstr "Obchodní"
+
+#. js-lingui-id: qyXUiN
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Busy"
+msgstr "Obsazeno"
 
 #. js-lingui-id: Q6cUtT
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-opportunity-views.util.ts
@@ -2689,6 +2863,77 @@ msgstr "Zobrazení kalendáře musí mít pole kalendáře"
 msgid "Calendar view must have a calendar layout"
 msgstr "Zobrazení kalendáře musí mít rozvržení kalendáře"
 
+#. js-lingui-id: KlH4SG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call"
+msgstr "Hovor"
+
+#. js-lingui-id: ixk8Zn
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Call"
+msgstr "Hovor"
+
+#. js-lingui-id: JINXib
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Call"
+msgstr "Hovor"
+
+#. js-lingui-id: RrCWgd
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Call participant"
+msgstr "Účastník hovoru"
+
+#. js-lingui-id: QrhDjs
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call participant record position"
+msgstr "Pozice záznamu účastníka hovoru"
+
+#. js-lingui-id: 1tneUz
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call participants"
+msgstr "Účastníci hovoru"
+
+#. js-lingui-id: LKeSb1
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Call participants"
+msgstr "Účastníci hovoru"
+
+#. js-lingui-id: V8YUjV
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Call participants"
+msgstr "Účastníci hovoru"
+
+#. js-lingui-id: WRvaE8
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call Participants"
+msgstr "Účastníci hovoru"
+
+#. js-lingui-id: +yrJ3v
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Call Participants"
+msgstr "Účastníci hovoru"
+
+#. js-lingui-id: 944vjB
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call record position"
+msgstr "Pozice záznamu hovoru"
+
 #. js-lingui-id: WwTvrh
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
@@ -2709,12 +2954,14 @@ msgstr "Pozice záznamu nahrávky hovoru"
 
 #. js-lingui-id: tv4sza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call Recordings"
 msgstr "Nahrávky hovorů"
 
 #. js-lingui-id: 3Xznjo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call Recordings"
 msgstr "Nahrávky hovorů"
@@ -2727,6 +2974,7 @@ msgstr "Nahrávky hovorů"
 
 #. js-lingui-id: rqQpQX
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Call Recordings"
 msgstr "Nahrávky hovorů"
@@ -2735,6 +2983,74 @@ msgstr "Nahrávky hovorů"
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Call requested"
 msgstr "Hovor vyžádán"
+
+#. js-lingui-id: hCAg8s
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Call Target"
+msgstr "Cíl hovoru"
+
+#. js-lingui-id: +opq6B
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call target call"
+msgstr "Hovor cíle hovoru"
+
+#. js-lingui-id: 7SFwlW
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call targets"
+msgstr "Cíle hovoru"
+
+#. js-lingui-id: jkOFh6
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Call Targets"
+msgstr "Cíle hovoru"
+
+#. js-lingui-id: 8ismp2
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call title"
+msgstr "Název hovoru"
+
+#. js-lingui-id: ISpAPQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Callback requested"
+msgstr "Požadováno zpětné volání"
+
+#. js-lingui-id: tG+ioN
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Calls"
+msgstr "Hovory"
+
+#. js-lingui-id: QnM0PE
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Calls"
+msgstr "Hovory"
+
+#. js-lingui-id: 2eZ+0S
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Calls tied to the company"
+msgstr "Hovory spojené se společností"
+
+#. js-lingui-id: jzO1P+
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Calls tied to the contact"
+msgstr "Hovory spojené s kontaktem"
+
+#. js-lingui-id: vqe7bB
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Calls tied to the opportunity"
+msgstr "Hovory spojené s příležitostí"
 
 #. js-lingui-id: swt/ln
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2856,11 +3172,6 @@ msgstr "Zrušeno"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Nelze aktivovat verzi, která není konceptem nebo naposledy publikovaná"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Nelze přidat oprávnění k polím na systémových objektech."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -2870,6 +3181,11 @@ msgstr "Nelze přidat oprávnění na systémových objektech."
 #: src/engine/api/graphql/workspace-query-runner/workspace-query-runner.exception.ts
 msgid "Cannot complete operation due to related records."
 msgstr "Operaci nelze dokončit kvůli souvisejícím záznamům."
+
+#. js-lingui-id: RITFxu
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
+msgstr "Pro toto pole nelze vytvořit zobrazení souvisejících záznamů. V režimu Upravit rozvržení vyberte rozvržení Tabulka."
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -2924,6 +3240,11 @@ msgstr "Nelze udělit oprávnění k zápisu bez oprávnění ke čtení."
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Cannot have more than one active workflow version"
 msgstr "Nelze mít více než jednu aktivní verzi pracovního postupu"
+
+#. js-lingui-id: JsRMVQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
+msgstr "Pole vzorce {fieldName} nelze indexovat: vypočítává se při načtení, takže nemá uloženou hodnotu"
 
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
@@ -3249,20 +3570,94 @@ msgctxt "fieldMetadata.description"
 msgid "Chats tied to the opportunity"
 msgstr "Chaty spojené s příležitostí"
 
+#. js-lingui-id: DV0ojP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a chart or record table."
+msgstr "Vyberte graf nebo tabulku záznamů."
+
+#. js-lingui-id: NvuLLS
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a date or date-time field."
+msgstr "Vyberte pole data nebo data a času."
+
+#. js-lingui-id: nVYJ32
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose a select or multi-select field"
+msgstr "Vyberte pole typu Select nebo Multi-Select"
+
+#. js-lingui-id: 3aqje3
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a select or multi-select field."
+msgstr "Vyberte pole typu Select nebo Multi-Select."
+
+#. js-lingui-id: ExPuWC
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
+msgid "Choose a shared Fields widget view on the record page object."
+msgstr "Vyberte sdílené zobrazení widgetu Fields v objektu stránky záznamu."
+
+#. js-lingui-id: lCaBzt
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a valid part of the field."
+msgstr "Vyberte platnou část pole."
+
+#. js-lingui-id: LSi09r
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active field from the widget's object."
+msgstr "Vyberte aktivní pole z objektu widgetu."
+
+#. js-lingui-id: it28xQ
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active field on the related record."
+msgstr "Vyberte aktivní pole v souvisejícím záznamu."
+
+#. js-lingui-id: pBTyRI
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active filter on this layout."
+msgstr "Vyberte aktivní filtr v tomto rozvržení."
+
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "Choose an active tab and a widget position matching its layout mode."
 msgstr "Vyberte aktivní kartu a pozici widgetu odpovídající jejímu režimu rozvržení."
+
+#. js-lingui-id: 4fbUaG
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active widget on this layout."
+msgstr "Vyberte aktivní widget v tomto rozvržení."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose an existing timeline activity type to override"
 msgstr "Vyberte existující typ aktivity časové osy, který chcete přepsat."
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Vyberte si mezi {minimum} a {maximum} kredity."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Vyberte jednu osobu nebo jednu roli, se kterou chcete sdílet."
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Vyberte účet, jehož události spustí workflow"
+
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
+msgstr "Zvolte událost aplikace, která spustí pracovní postup"
+
+#. js-lingui-id: 3amuX+
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the date field on each widget binding"
+msgstr "Vyberte pole data u každé vazby widgetu"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3288,6 +3683,16 @@ msgstr "Vyberte vztah člena pracovního prostoru, podle kterého chcete filtrov
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the relation used by this timeline activity type"
 msgstr "Vyberte vztah používaný tímto typem aktivity časové osy."
+
+#. js-lingui-id: JMiOwv
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the select field the filter's options come from"
+msgstr "Vyberte pole typu Select, ze kterého pocházejí možnosti filtru"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Výběr role pozvánky vyžaduje oprávnění Role."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -3407,6 +3812,11 @@ msgstr "Položka příkazové nabídky nenalezena"
 msgid "Command menu item not found."
 msgstr "Položka příkazové nabídky nenalezena."
 
+#. js-lingui-id: gWH1l9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Command menu item rule cannot be read"
+msgstr "Pravidlo položky příkazové nabídky nelze načíst"
+
 #. js-lingui-id: xO/lDZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Command menu item with same universal identifier already exists"
@@ -3417,6 +3827,12 @@ msgstr "Položka nabídky příkazů se stejným univerzálním identifikátorem
 msgctxt "fieldMetadata.label"
 msgid "Commas and dot"
 msgstr "Čárky a tečka"
+
+#. js-lingui-id: 9Alb5j
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Community"
+msgstr "Komunita"
 
 #. js-lingui-id: snetsR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -3550,12 +3966,12 @@ msgid "Conference Solution"
 msgstr "Řešení pro konference"
 
 #. js-lingui-id: yU57/s
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget"
 msgstr "Konfigurace je vyžadována pro widget polí"
 
 #. js-lingui-id: tj1Qu0
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget \"{widgetTitle}\""
 msgstr "Konfigurace je vyžadována pro widget polí \"{widgetTitle}\""
 
@@ -3985,43 +4401,43 @@ msgid "Could not resolve the existing object to reconcile its record-page label 
 msgstr "Nepodařilo se nalézt existující objekt, aby bylo možné sladit jeho pole identifikátoru štítku v zobrazení stránky záznamu"
 
 #. js-lingui-id: wBMjJ2
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count"
 msgstr "Počet"
 
 #. js-lingui-id: EkZfen
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count all"
 msgstr "Celkový počet"
 
 #. js-lingui-id: vQJINq
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count empty"
 msgstr "Počet prázdných"
 
 #. js-lingui-id: sLDQbp
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count false"
 msgstr "Počet nepravdivých"
 
 #. js-lingui-id: DzRsDJ
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count not empty"
 msgstr "Počet neprázdných"
 
 #. js-lingui-id: ft6dHY
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count true"
 msgstr "Počet Ano"
 
 #. js-lingui-id: 9FZBbf
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count unique values"
 msgstr "Počet unikátních hodnot"
 
 #. js-lingui-id: hYgDIe
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Create"
 msgstr "Vytvořit"
 
@@ -4121,7 +4537,9 @@ msgstr "Vytvořil"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4164,7 +4582,9 @@ msgstr "Vytvoření záznamu soukromého objektu vyžaduje argument shareWith"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4199,7 +4619,9 @@ msgstr "Datum vytvoření"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4258,6 +4680,11 @@ msgstr "Přidělení kreditu musí po nabytí účinnosti vypršet."
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Přidělení kreditu nenalezeno."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Kredity lze zakoupit pouze v rámci aktivního předplatného v USD účtovaného uloženou platební metodou."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -4355,6 +4782,11 @@ msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "Vytváření panelů"
 
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr "Filtry řídicího panelu jsou pro tento pracovní prostor zakázány."
+
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Dashboard not found."
@@ -4395,6 +4827,12 @@ msgctxt "skill.label"
 msgid "Data Manipulation"
 msgstr "Manipulace s daty"
 
+#. js-lingui-id: VrnA2t
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Data Model"
+msgstr "Datový model"
+
 #. js-lingui-id: zU5mL2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -4431,7 +4869,9 @@ msgstr "Formát data"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4468,11 +4908,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate"
 msgstr "Deaktivovat"
 
-#. js-lingui-id: lPFYWf
+#. js-lingui-id: OWJ8xw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Deactivate Workflow"
-msgstr "Deaktivovat pracovní postup"
+msgid "Deactivate Active Version"
+msgstr "Deaktivovat aktivní verzi"
+
+#. js-lingui-id: /3lRlI
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Deactivate Active Version"
+msgstr "Deaktivovat aktivní verzi"
+
+#. js-lingui-id: 1Elnw6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Deactivate Version"
+msgstr "Deaktivovat verzi"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -4554,6 +5006,18 @@ msgstr "Výchozí rozvržení události kalendáře"
 msgctxt "pageLayout.name"
 msgid "Default Calendar Event Participant Layout"
 msgstr "Výchozí rozvržení účastníka události v kalendáři"
+
+#. js-lingui-id: VX9Ofy
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Layout"
+msgstr "Výchozí rozvržení hovoru"
+
+#. js-lingui-id: Yqo/b1
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Participant Layout"
+msgstr "Výchozí rozvržení účastníka hovoru"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
@@ -4703,8 +5167,8 @@ msgid "Default Workspace Member Layout"
 msgstr "Výchozí rozvržení člena pracovního prostoru"
 
 #. js-lingui-id: cnGeoo
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
 msgstr "Smazat"
 
@@ -4719,6 +5183,11 @@ msgstr "Smazat"
 msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "Smazat {objectLabel}"
+
+#. js-lingui-id: mEiksW
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Delete the indexes on this formula before computing it on read"
+msgstr "Před výpočtem tohoto vzorce při načtení odstraňte jeho indexy"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -4745,7 +5214,9 @@ msgstr "Smazáno dne"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4842,6 +5313,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Destroy"
 msgstr "Trvale smazat"
 
+#. js-lingui-id: JykNB7
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Developers"
+msgstr "Vývojáři"
+
 #. js-lingui-id: oh1JzR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -4860,6 +5337,7 @@ msgid "Direct upload is not supported for this file type."
 msgstr "Přímé nahrání není pro tento typ souboru podporováno."
 
 #. js-lingui-id: yg6ThG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Direction"
@@ -4910,6 +5388,7 @@ msgstr "Před změnou jeho adresy URL odpojte server MCP."
 
 #. js-lingui-id: N4sZ6H
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Display Name"
@@ -4917,6 +5396,7 @@ msgstr "Zobrazovaný název"
 
 #. js-lingui-id: G58vIN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Display Name"
@@ -4942,6 +5422,12 @@ msgstr "Doména je již zaregistrována jako veřejná doména."
 msgctxt "fieldMetadata.label"
 msgid "Domain Name"
 msgstr "Název domény"
+
+#. js-lingui-id: kPXusq
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Domains"
+msgstr "Domény"
 
 #. js-lingui-id: Vhbzaf
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5346,6 +5832,7 @@ msgstr "Ukončeno v"
 #. js-lingui-id: BECIbc
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Ended At"
 msgstr "Ukončeno v"
@@ -5512,6 +5999,31 @@ msgctxt "fieldMetadata.label"
 msgid "Event ID"
 msgstr "ID události"
 
+#. js-lingui-id: zccZhJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event label is required"
+msgstr "Štítek události je vyžadován"
+
+#. js-lingui-id: WZZzB6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event name is required"
+msgstr "Název události je vyžadován"
+
+#. js-lingui-id: ElR3MZ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event not found"
+msgstr "Událost nenalezena"
+
+#. js-lingui-id: ed1R08
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Event not found."
+msgstr "Událost nenalezena."
+
 #. js-lingui-id: irEsRo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -5523,6 +6035,11 @@ msgstr "Účastníci události"
 msgctxt "fieldMetadata.label"
 msgid "Event Participants"
 msgstr "Účastníci události"
+
+#. js-lingui-id: h6h6j+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event property \"{propertyName}\" references object \"{objectUniversalIdentifier}\", which was not found"
+msgstr "Vlastnost události \"{propertyName}\" odkazuje na objekt \"{objectUniversalIdentifier}\", který nebyl nalezen"
 
 #. js-lingui-id: lr7Nsq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5544,6 +6061,11 @@ msgstr "Cíl události"
 msgctxt "fieldMetadata.label"
 msgid "Event type"
 msgstr "Typ události"
+
+#. js-lingui-id: zIUq08
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event with name {name} already exists for this application"
+msgstr "Událost s názvem {name} již pro tuto aplikaci existuje"
 
 #. js-lingui-id: NZy2VR
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5584,10 +6106,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "Události spojené s členem pracovního prostoru"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "Každé pondělí připravte následný e-mail pro každý obchod, který se uzavře v následujících 30 dnech."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "Každé pondělí v 9 hodin připravte návrh následného e-mailu pro každý obchod, který bude uzavřen v následujících 30 dnech."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -5616,6 +6138,12 @@ msgstr "Provedl(a)"
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "Expected the same constraint fields to be used consistently across all operations for {connectFieldName}."
 msgstr "Očekává se, že stejná omezení polí budou použita konzistentně ve všech operacích pro {connectFieldName}."
+
+#. js-lingui-id: Lb5ElN
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Experience"
+msgstr "Zkušenosti"
 
 #. js-lingui-id: Xu8Qin
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5653,6 +6181,12 @@ msgctxt "fieldMetadata.label"
 msgid "External Bot ID"
 msgstr "Externí ID bota"
 
+#. js-lingui-id: ArXZGt
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "External ID"
+msgstr "Externí ID"
+
 #. js-lingui-id: UUFPvo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -5666,6 +6200,7 @@ msgstr "Další sloupce zde nejsou podporovány"
 
 #. js-lingui-id: K9t/v4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6069,7 +6604,9 @@ msgstr "Pole použité pro fulltextové vyhledávání"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -6102,6 +6639,11 @@ msgstr "Pole použité pro fulltextové vyhledávání"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "Field value is required"
 msgstr "Hodnota pole je vyžadována"
+
+#. js-lingui-id: yy0EP5
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
+msgid "Field widgets require a record page for the selected object."
+msgstr "Widgety polí vyžadují stránku záznamu pro vybraný objekt."
 
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
@@ -6163,6 +6705,12 @@ msgstr "Widget polí nemá přiřazené zobrazení"
 msgid "Fields widget not found"
 msgstr "Widget polí nenalezen"
 
+#. js-lingui-id: Qwtik8
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+msgid "Fields widgets require a record page for the selected object."
+msgstr "Widgety polí vyžadují stránku záznamu pro vybraný objekt."
+
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6174,6 +6722,11 @@ msgstr "Soubor"
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "File {fileId} is already associated with a permanent files field. Please re-upload the file."
 msgstr "Soubor {fileId} je již přiřazen k trvalému poli souborů. Prosím, nahrajte soubor znovu."
+
+#. js-lingui-id: SsAfxz
+#: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
+msgid "File {fileId} is listed more than once. Please re-upload the file."
+msgstr "Soubor {fileId} je uveden více než jednou. Nahrajte soubor znovu."
 
 #. js-lingui-id: xiXoMW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
@@ -6267,10 +6820,27 @@ msgctxt "fieldMetadata.description"
 msgid "Files attached to the message"
 msgstr "Soubory připojené ke zprávě"
 
+#. js-lingui-id: QpuAxj
+#: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
+#: src/engine/core-modules/file/files-field/services/files-field.service.ts
+msgid "Files cannot be uploaded to this field."
+msgstr "Soubory nelze do tohoto pole nahrát."
+
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
 msgid "Files field is not supported for unique fields"
 msgstr "Pole Files není podporováno pro unikátní pole."
+
+#. js-lingui-id: dI5BVJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "Filter binding not found"
+msgstr "Vazba filtru nebyla nalezena"
+
+#. js-lingui-id: rhr0z0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filter label is required"
+msgstr "Popisek filtru je vyžadován"
 
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
@@ -6279,6 +6849,7 @@ msgid "Filter on \"{0}\" uses option(s) {invalidValuesText} that do not exist. A
 msgstr "Filtr na „{0}“ používá volby {invalidValuesText}, které neexistují. Povolené hodnoty: {allowedValuesText}."
 
 #. js-lingui-id: MkIaen
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr "Operand filtru není pro tento typ pole podporován"
@@ -6303,15 +6874,15 @@ msgstr "Hodnota filtru není pro tento operátor platná"
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Filtrování nebo řazení přes tuto relaci není podporováno."
 
+#. js-lingui-id: cImqt9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filters can only be added to dashboards and standalone pages"
+msgstr "Filtry lze přidat pouze na dashboardy a samostatné stránky"
+
 #. js-lingui-id: KujtjC
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Najít"
-
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Najít propojené účty"
 
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -6384,10 +6955,15 @@ msgstr "Akce formuláře musí mít alespoň jedno pole"
 msgid "Former member"
 msgstr "Bývalý člen"
 
-#. js-lingui-id: Ngac6o
+#. js-lingui-id: 9g4Ru/
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
+msgstr "Pole vzorce {fieldName} nelze vypočítat při načtení, pokud je indexováno pomocí: {indexNamesText}"
+
+#. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "Pole se vzorci nejsou pro tento pracovní prostor povolena"
+msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
+msgstr "Vzorce vypočítávané při uložení čtou tento vzorec, proto musí zůstat vypočítáván při uložení: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -6410,6 +6986,7 @@ msgid "Friday"
 msgstr "Pátek"
 
 #. js-lingui-id: BuFYaR
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "From"
@@ -6589,6 +7166,12 @@ msgstr "Funkce nelze spustit, když je pracovní prostor pozastaven."
 msgid "General"
 msgstr "Obecné"
 
+#. js-lingui-id: Dsrf/m
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "General"
+msgstr "Obecné"
+
 #. js-lingui-id: xCHHEH
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -6600,7 +7183,9 @@ msgstr "Obecné"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-recording-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -6632,121 +7217,13 @@ msgstr "GIN indexy fungují na sloupcích typu multi-select, pole (array), JSON 
 msgid "GitHub authentication failed. Try connecting your GitHub account again."
 msgstr "GitHub autentizace selhala. Zkuste znovu připojit svůj GitHub účet."
 
-#. js-lingui-id: crn/PJ
-#: src/engine/metadata-modules/flat-command-menu-item/utils/build-object-navigation-universal-flat-command-menu-item.util.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to {objectLabelPlural}"
-msgstr "Přejít na {objectLabelPlural}"
-
-#. js-lingui-id: RQG1+p
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Admin Panel"
-msgstr "Přejít do administračního panelu"
-
-#. js-lingui-id: zPVvLp
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Agents"
-msgstr "Přejít na agenty"
-
-#. js-lingui-id: EiL/A6
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to AI"
-msgstr "Přejít do AI"
-
-#. js-lingui-id: OVO+nS
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Apps"
-msgstr "Přejít do aplikací"
-
-#. js-lingui-id: TndVqR
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Apps preferences"
-msgstr "Přejít do předvoleb aplikací"
-
-#. js-lingui-id: zsFm1q
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Billing"
-msgstr "Přejít na fakturaci"
-
-#. js-lingui-id: xk8nZG
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Community"
-msgstr "Přejít na Komunitu"
-
-#. js-lingui-id: TMv4vU
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Data Model"
-msgstr "Přejít na Datový model"
-
-#. js-lingui-id: nvVoDQ
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Developers"
-msgstr "Přejít na Vývojáře"
-
-#. js-lingui-id: YTMzOA
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Domains"
-msgstr "Přejít na Domény"
-
-#. js-lingui-id: 8V43iD
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Experience"
-msgstr "Přejít na Zkušenosti"
-
-#. js-lingui-id: YA1mxo
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to General"
-msgstr "Přejít na Obecné"
-
-#. js-lingui-id: bSctn/
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Members"
-msgstr "Přejít na Členy"
-
-#. js-lingui-id: F15zBM
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Roles"
-msgstr "Přejít na Role"
-
-#. js-lingui-id: R1fbZB
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Security"
-msgstr "Přejít na Zabezpečení"
-
-#. js-lingui-id: Rrvufq
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Settings"
-msgstr "Přejít do nastavení"
-
-#. js-lingui-id: 7rUSjX
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Workflows"
-msgstr "Přejít na pracovní postupy"
-
 #. js-lingui-id: cvJ2e6
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Google API authentication is disabled."
 msgstr "Ověřování přes Google API je zakázáno."
 
 #. js-lingui-id: L8fEEm
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Group"
 msgstr "Skupina"
 
@@ -6759,6 +7236,12 @@ msgstr "Pole pro seskupení je vyžadováno pro výsečový graf"
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-pie-chart-configuration.util.ts
 msgid "Group by field is required for pie chart widget \"{widgetTitle}\""
 msgstr "Pole pro seskupení je vyžadováno pro widget výsečového grafu \"{widgetTitle}\""
+
+#. js-lingui-id: PhIuKA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+msgid "Group by field must belong to the view object"
+msgstr "Pole pro seskupení musí patřit objektu zobrazení"
 
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -6783,6 +7266,7 @@ msgstr "Identifikátor"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6853,6 +7337,12 @@ msgctxt "commandMenuItem.label"
 msgid "Hide deleted {objectLabelPlural}"
 msgstr "Skrýt smazané {objectLabelPlural}"
 
+#. js-lingui-id: d2kfIC
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
+msgctxt "navigationMenuItem.name"
+msgid "Home"
+msgstr "Domů"
+
 #. js-lingui-id: 52iQDS
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-page-layout-tabs.template.ts
@@ -6892,7 +7382,9 @@ msgstr "Identifikátor iCal"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
@@ -6935,7 +7427,9 @@ msgstr "ID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
@@ -7013,10 +7507,17 @@ msgid "Import your data"
 msgstr "Importujte svá data"
 
 #. js-lingui-id: QPcp0k
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "In progress"
 msgstr "Rozpracováno"
+
+#. js-lingui-id: TEdL7Q
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Inbound"
+msgstr "Příchozí"
 
 #. js-lingui-id: V5c2LO
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -7129,6 +7630,12 @@ msgctxt "fieldMetadata.description"
 msgid "Installed source app that manages or ingested this recording"
 msgstr "Nainstalovaná zdrojová aplikace, která tuto nahrávku spravuje nebo importovala"
 
+#. js-lingui-id: OieT0S
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Installed source app that wrote this call"
+msgstr "Nainstalovaná zdrojová aplikace, která zapsala tento hovor"
+
 #. js-lingui-id: 9sx+WQ
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "Insufficient permissions for email domain."
@@ -7143,6 +7650,12 @@ msgstr "Nedostatečná oprávnění pro přístup ke kalendáři."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Insufficient permissions."
 msgstr "Nedostatečná oprávnění."
+
+#. js-lingui-id: EAWOe3
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Interested"
+msgstr "Má zájem"
 
 #. js-lingui-id: dE2rg+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -7208,6 +7721,11 @@ msgstr "Neplatné e-mailové adresy účastníků: {invalidAttendeeList}"
 msgid "Invalid avatar color"
 msgstr "Neplatná barva avataru"
 
+#. js-lingui-id: ZxVcPX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
+msgid "Invalid avatar face"
+msgstr "Neplatný obličej avatara"
+
 #. js-lingui-id: yXFZvO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar shape"
@@ -7248,18 +7766,23 @@ msgstr "Neplatný požadavek na klasifikaci."
 msgid "Invalid command menu item input."
 msgstr "Neplatný vstup položky příkazové nabídky."
 
+#. js-lingui-id: +HUkpT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Invalid command menu item rule: {untranslatedErrorMessage}"
+msgstr "Neplatné pravidlo položky příkazové nabídky: {untranslatedErrorMessage}"
+
 #. js-lingui-id: 5OY08H
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Invalid component draft input."
 msgstr "Neplatný vstup konceptu komponenty."
 
 #. js-lingui-id: wJMQQx
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget"
 msgstr "Neplatný typ konfigurace pro widget polí"
 
 #. js-lingui-id: luyinP
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget \"{widgetTitle}\". Expected FIELDS, got {actualString}"
 msgstr "Neplatný typ konfigurace pro widget polí \"{widgetTitle}\". Očekáván FIELDS, obdržen {actualString}"
 
@@ -7366,6 +7889,16 @@ msgstr "Neplatné e-mailové adresy: {invalidEmailList}"
 msgid "Invalid email or domain."
 msgstr "Neplatný e-mail nebo doména."
 
+#. js-lingui-id: q96eTT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Invalid event definition"
+msgstr "Neplatná definice události"
+
+#. js-lingui-id: VAifIo
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Invalid event definition."
+msgstr "Neplatná definice události."
+
 #. js-lingui-id: 8knMLv
 #: src/engine/core-modules/event-logs/emit/event-log-emitter.exception.ts
 msgid "Invalid event input."
@@ -7416,6 +7949,11 @@ msgstr "Neplatná složka pro soubory."
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "Invalid file ID."
 msgstr "Neplatné ID souboru."
+
+#. js-lingui-id: bjhDrR
+#: src/engine/core-modules/file-storage/interfaces/file-storage-exception.ts
+msgid "Invalid file path."
+msgstr "Neplatná cesta k souboru."
 
 #. js-lingui-id: +ECOke
 #: src/engine/api/common/common-args-processors/filter-arg-processor/filter-arg-processor.service.ts
@@ -7506,7 +8044,7 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "Neplatný filtr: Pro filtrování podle tohoto relačního pole použijte \"{joinColumnName}\""
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "Neplatný vzorec: {errorMessage}"
 
@@ -7656,12 +8194,12 @@ msgid "Invalid navigation menu item input."
 msgstr "Neplatný vstup položky navigační nabídky."
 
 #. js-lingui-id: pQNAUc
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget"
 msgstr "Neplatné newFieldDefaultVisibility pro widget polí"
 
 #. js-lingui-id: 1FhQYt
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget \"{widgetTitle}\". Expected a boolean"
 msgstr "Neplatné newFieldDefaultVisibility pro widget polí \"{widgetTitle}\". Očekávána hodnota typu boolean"
 
@@ -7700,6 +8238,11 @@ msgstr "Neplatný klíč organizace."
 #: src/engine/metadata-modules/page-layout/exceptions/page-layout.exception.ts
 msgid "Invalid page layout data."
 msgstr "Neplatná data rozložení stránky."
+
+#. js-lingui-id: ubOy9D
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Invalid page layout filter data."
+msgstr "Neplatná data filtru rozložení stránky."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -8050,18 +8593,9 @@ msgstr "Neplatný ověřovací kód."
 msgid "Invalid verification code. Please try again."
 msgstr "Neplatný ověřovací kód. Zkuste to prosím znovu."
 
-#. js-lingui-id: UV7Pll
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget"
-msgstr "Neplatné viewUniversalIdentifier pro widget polí"
-
-#. js-lingui-id: Bj1WZ+
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expected a valid UUID"
-msgstr "Neplatné viewUniversalIdentifier pro widget polí \"{widgetTitle}\". Očekáváno platné UUID"
-
 #. js-lingui-id: PwvY87
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Invalid visibility restriction: {untranslatedErrorMessage}"
 msgstr "Neplatné omezení viditelnosti: {untranslatedErrorMessage}"
 
@@ -8147,6 +8681,11 @@ msgstr "Neplatná verze pracovního postupu."
 msgid "Invitation not found"
 msgstr "Pozvánka nenalezena"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Pozvánky může odesílat pouze člen pracovního prostoru."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -8208,6 +8747,11 @@ msgstr "Je organizátor"
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED je na vašem serveru nastaveno na hodnotu false. Přidejte prosím ENTERPRISE_KEY ručně do souboru .env."
+
+#. js-lingui-id: DE2In0
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "It can only be shared with another member or a role of this workspace."
+msgstr "Lze jej sdílet pouze s jiným členem nebo rolí tohoto pracovního prostoru."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -8299,21 +8843,17 @@ msgstr "Červen"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field metadata not found"
 msgstr "Metadata pole pro hlavní seskupení v Kanbanu nebyla nalezena"
 
 #. js-lingui-id: Ce++y2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a select or a many-to-one relation field"
 msgstr "Pole pro hlavní seskupení v Kanbanu musí být výběrové pole nebo relace typu many-to-one"
 
 #. js-lingui-id: 9SKooF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a SELECT or a many-to-one relation field"
 msgstr "Pole pro hlavní seskupení v Kanbanu musí být pole typu SELECT nebo relace typu many-to-one"
@@ -8465,7 +9005,9 @@ msgstr "Poslední změna odkazu"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -8498,7 +9040,9 @@ msgstr "Poslední změna záznamu"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -8550,6 +9094,12 @@ msgstr "Limity vymezené pod pracovním prostorem vyžadují tarif Organization.
 msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "Pozice odkazu"
+
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "Odkaz na záznam"
 
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -8635,6 +9185,11 @@ msgstr "Seznam"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Seznam"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Vypsat propojené účty"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -8870,7 +9425,7 @@ msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "Odesílání marketingu je pozastaveno, dokud nebude ověřena doména pro odhlášení z odběru."
 
 #. js-lingui-id: CK1KXz
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Max"
 msgstr "Maximum"
 
@@ -8933,6 +9488,12 @@ msgctxt "fieldMetadata.label"
 msgid "Meeting"
 msgstr "Schůzka"
 
+#. js-lingui-id: Q1WTgK
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Meeting booked"
+msgstr "Schůzka domluvena"
+
 #. js-lingui-id: 1+VlC9
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.label"
@@ -8950,6 +9511,12 @@ msgstr "Název schůzky z události kalendáře"
 msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "Hodnoty polí členů"
+
+#. js-lingui-id: ShvN1D
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Members"
+msgstr "Členové"
 
 #. js-lingui-id: sMsvyG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9001,7 +9568,7 @@ msgid "Mentions up to this time are resolved for the member"
 msgstr "Zmínky do tohoto času jsou pro člena vyřešeny"
 
 #. js-lingui-id: UODtG8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Merge"
 msgstr "Sloučit"
 
@@ -9413,6 +9980,12 @@ msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "Zprávy"
 
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "Zprávy doručené členovi od jeho posledního přečtení vlákna"
+
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
@@ -9510,7 +10083,7 @@ msgid "Migration execution failed."
 msgstr "Spuštění migrace selhalo."
 
 #. js-lingui-id: eTUF28
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Min"
 msgstr "Minimum"
 
@@ -9577,6 +10150,12 @@ msgstr "Pole relace morph musí mít ID morph"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "Před odstraněním tohoto kanálu přesuňte jeho chaty do jiného kanálu."
+
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "Přesunout do kanálu"
 
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
@@ -9750,6 +10329,11 @@ msgctxt "view.name"
 msgid "Needs input"
 msgstr "Vyžaduje vstup"
 
+#. js-lingui-id: 1OU+O9
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Needs your input"
+msgstr "Vyžaduje váš vstup"
+
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -9803,6 +10387,12 @@ msgstr "Ne"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "No AI model meets this workspace's privacy settings."
 msgstr "Žádný model AI nesplňuje nastavení soukromí tohoto pracovního prostoru."
+
+#. js-lingui-id: a6igHk
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "No answer"
+msgstr "Bez odpovědi"
 
 #. js-lingui-id: EFohyC
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -9958,9 +10548,21 @@ msgid "Not authorized to access this OAuth provider."
 msgstr "Nejste oprávněni přistupovat k tomuto poskytovateli OAuth."
 
 #. js-lingui-id: KPx1UV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service.ts
 #: src/utils/__test__/custom-exception.spec.ts
 msgid "Not found"
 msgstr "Nenalezeno"
+
+#. js-lingui-id: 5x1WfW
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "Not found."
+msgstr "Nenalezeno."
+
+#. js-lingui-id: qdUpgM
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Not interested"
+msgstr "Nemá zájem"
 
 #. js-lingui-id: WunOam
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -10446,6 +11048,11 @@ msgstr "Zrušit lze pouze naplánovanou nebo odesílanou kampaň."
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "Obnovovací kódy pro tohoto člena může spravovat pouze správce serveru."
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr "Primární může být pouze ověřená vlastní doména."
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -10506,6 +11113,11 @@ msgstr "Pouze nekanonická pole zobrazení mohou zobrazit pole souvisejícího z
 msgid "Only one full-height widget is allowed per tab"
 msgstr "Na každé kartě je povolen pouze jeden widget s plnou výškou"
 
+#. js-lingui-id: 6Uqlvg
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "Only private items can be shared."
+msgstr "Sdílet lze pouze soukromé položky."
+
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
@@ -10542,6 +11154,11 @@ msgstr "Pouze pracovní prostor může aplikacím přiřazovat role"
 msgid "Only the workspace custom application can assign roles to applications"
 msgstr "Pouze vlastní aplikace pracovního prostoru může aplikacím přiřazovat role"
 
+#. js-lingui-id: MD1/gU
+#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+msgid "Only the workspace member who created this workflow can delete it"
+msgstr "Pouze člen pracovního prostoru, který tento pracovní postup vytvořil, jej může odstranit"
+
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
 msgctxt "view.name"
@@ -10571,6 +11188,11 @@ msgstr "Míra otevření"
 msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Otevřít záznamy v"
+
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "Operand \"{operand}\" není podporován ve filtrech rozvržení stránky typu {type}. Podporované operandy: {supportedOperandList}."
 
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -10820,10 +11442,27 @@ msgstr "Jiný"
 msgid "Other error"
 msgstr "Jiná chyba"
 
+#. js-lingui-id: JbkGnr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
+msgstr "Tento vzorec čtou jiné vzorce, proto musí zůstat uložený: {readingFormulaFieldNamesText}"
+
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
 msgid "Other workspaces rely on this app's server route, which is served from this workspace. Transfer the app ownership to another workspace where it is installed, or uninstall it from all other workspaces, before uninstalling it here."
 msgstr "Ostatní pracovní prostory závisí na serverové trase této aplikace, která je obsluhována z tohoto pracovního prostoru. Před odinstalováním aplikace zde převeďte vlastnictví aplikace do jiného pracovního prostoru, kde je nainstalována, nebo ji odinstalujte ze všech ostatních pracovních prostorů."
+
+#. js-lingui-id: SXsapw
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Outbound"
+msgstr "Odchozí"
+
+#. js-lingui-id: WScZTF
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Outcome"
+msgstr "Výsledek"
 
 #. js-lingui-id: CN5Up3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -10891,6 +11530,40 @@ msgctxt "fieldMetadata.description"
 msgid "Owner, sharing rule or application that granted the access"
 msgstr "Vlastník, pravidlo sdílení nebo aplikace, která přístup udělila"
 
+#. js-lingui-id: WS2BHO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter label is required"
+msgstr "Popisek filtru rozložení stránky je vyžadován"
+
+#. js-lingui-id: UpZAoJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter not found"
+msgstr "Filtr rozložení stránky nebyl nalezen"
+
+#. js-lingui-id: gTF2ou
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Page layout filter not found."
+msgstr "Filtr rozložení stránky nebyl nalezen."
+
+#. js-lingui-id: Lexeir
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter page layout cannot be changed after creation"
+msgstr "Rozložení stránky filtru rozložení stránky nelze po vytvoření změnit"
+
+#. js-lingui-id: /fVFyn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter type cannot be changed after creation"
+msgstr "Typ filtru rozvržení stránky nelze po vytvoření změnit"
+
+#. js-lingui-id: fMwiEQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
+msgstr "Filtry rozložení stránky nejsou podporovány v rozloženích stránky typu {pageLayoutType}"
+
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10898,6 +11571,8 @@ msgid "Page Layout ID"
 msgstr "ID rozvržení stránky"
 
 #. js-lingui-id: ZKtamk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
@@ -11004,6 +11679,12 @@ msgstr "Nadřazená položka navigační nabídky nenalezena"
 msgid "Parent row level permission predicate group not found"
 msgstr "Nadřazená skupina predikátů oprávnění na úrovni řádku nebyla nalezena"
 
+#. js-lingui-id: kaTZeE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "Parent view filter group must belong to the same view"
+msgstr "Nadřazená skupina filtrů zobrazení musí patřit do stejného zobrazení"
+
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -11025,12 +11706,14 @@ msgstr "Účastníci"
 
 #. js-lingui-id: vTA2Ms
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Participants"
 msgstr "Účastníci"
 
 #. js-lingui-id: Yp8zt3
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Participants"
 msgstr "Účastníci"
@@ -11051,6 +11734,11 @@ msgstr "Části"
 msgctxt "fieldMetadata.label"
 msgid "Parts"
 msgstr "Části"
+
+#. js-lingui-id: x5aPy7
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Pass either the event name or its universal identifier."
+msgstr "Zadejte buď název události, nebo její univerzální identifikátor."
 
 #. js-lingui-id: /GJDxy
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -11137,14 +11825,19 @@ msgid "Per-step observability payload (token usage, tool calls, log entries)"
 msgstr "Data pozorovatelnosti pro jednotlivé kroky (využití tokenů, volání nástrojů, záznamy v logu)"
 
 #. js-lingui-id: yIK1GU
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent empty"
 msgstr "Procento prázdných"
 
 #. js-lingui-id: PWLd4c
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "Procento neprázdných"
+
+#. js-lingui-id: 0Lbaux
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Permanently delete"
+msgstr "Trvale smazat"
 
 #. js-lingui-id: 2TPvIG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -11265,6 +11958,7 @@ msgstr "Oprávnění nenalezeno."
 
 #. js-lingui-id: 7Ud2p0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Person"
@@ -11274,6 +11968,7 @@ msgstr "Osoba"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-list-member-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -11304,6 +11999,12 @@ msgstr "ID osoby"
 msgctxt "fieldMetadata.description"
 msgid "Person record Position"
 msgstr "Pozice osoby v záznamu"
+
+#. js-lingui-id: acYWeX
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Phone number"
+msgstr "Telefonní číslo"
 
 #. js-lingui-id: JrteyL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -11426,7 +12127,9 @@ msgstr "Kontaktní osoba"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -12231,6 +12934,7 @@ msgstr "Vztahy"
 
 #. js-lingui-id: 9ur990
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-note-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
@@ -12263,6 +12967,11 @@ msgstr "Vzdálené objekty nejsou zatím podporovány"
 msgctxt "commandMenuItem.label"
 msgid "Remove from Favorites"
 msgstr "Odebrat z oblíbených"
+
+#. js-lingui-id: UEx3Vw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "Remove the filters before changing this page to a type that does not support them"
+msgstr "Před změnou této stránky na typ, který je nepodporuje, filtry odeberte"
 
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts
@@ -12427,6 +13136,11 @@ msgctxt "fieldMetadata.label"
 msgid "Response Status"
 msgstr "Stav odpovědi"
 
+#. js-lingui-id: yKu/3Y
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Restore"
+msgstr "Obnovit"
+
 #. js-lingui-id: Zdd8u/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -12463,8 +13177,15 @@ msgctxt "pageLayoutWidget.title"
 msgid "Revenue Timeline"
 msgstr "Časová osa tržeb"
 
+#. js-lingui-id: js3h1J
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Ringing"
+msgstr "Vyzvánění"
+
 #. js-lingui-id: DBEHo4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Role"
@@ -12472,6 +13193,7 @@ msgstr "Role"
 
 #. js-lingui-id: YHMiZJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -12655,6 +13377,12 @@ msgstr "Cíl role s tímto univerzálním identifikátorem již existuje"
 msgctxt "fieldMetadata.description"
 msgid "Role whose members can belong to the group"
 msgstr "Role, jejíž členové mohou patřit do skupiny"
+
+#. js-lingui-id: t3i0/I
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Roles"
+msgstr "Role"
 
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -12896,7 +13624,7 @@ msgid "SDK client archive not found. The SDK client may not have been generated 
 msgstr "Archiv klienta SDK nebyl nalezen. Klient SDK pro tuto aplikaci možná nebyl vygenerován."
 
 #. js-lingui-id: A1taO8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Search"
 msgstr "Hledat"
 
@@ -12960,7 +13688,9 @@ msgstr "Vyhledávací vektor"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -13011,6 +13741,12 @@ msgstr "ID druhého člena přímé zprávy"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "Secret application variable cannot have a default value"
 msgstr "Tajná proměnná aplikace nemůže mít výchozí hodnotu"
+
+#. js-lingui-id: AXabtH
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Security"
+msgstr "Bezpečnost"
 
 #. js-lingui-id: 0Hcw3b
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13246,6 +13982,12 @@ msgstr "Než se začnete vydávat za uživatele v jiném pracovním prostoru, na
 msgid "Set up two-factor authentication on your own account before generating a recovery code."
 msgstr "Před vygenerováním obnovovacího kódu nastavte ve svém účtu dvoufaktorové ověření."
 
+#. js-lingui-id: vJq85m
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Settings"
+msgstr "Nastavení"
+
 #. js-lingui-id: vGWuPM
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13347,11 +14089,6 @@ msgctxt "fieldMetadata.description"
 msgid "Share of delivered recipients who opened the email, excluding Apple Mail privacy opens"
 msgstr "Podíl doručených příjemců, kteří otevřeli e-mail, s výjimkou otevření v Apple Mail kvůli ochraně soukromí"
 
-#. js-lingui-id: FiE0YS
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Share Record"
-msgstr "Sdílet záznam"
-
 #. js-lingui-id: mPgP26
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13417,6 +14154,16 @@ msgstr "Registrace je zakázána."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Single sign-on authentication failed."
 msgstr "Ověření pomocí jednotného přihlášení selhalo."
+
+#. js-lingui-id: wMTmi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-format.util.ts
+msgid "Skill name \"{name}\" must be lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr "Název dovednosti „{name}“ musí obsahovat malá písmena, číslice a jednotlivé spojovníky a mít maximálně {SKILL_NAME_MAX_LENGTH} znaků"
+
+#. js-lingui-id: Kbl2Eg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-format.util.ts
+msgid "Skill name must be lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr "Název dovednosti musí obsahovat malá písmena, číslice a jednotlivé spojovníky a mít maximálně {SKILL_NAME_MAX_LENGTH} znaků"
 
 #. js-lingui-id: OhD7+a
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-skill-validator.service.ts
@@ -13541,6 +14288,12 @@ msgstr "Zdroj"
 msgctxt "fieldMetadata.description"
 msgid "Source app bot/session id, when the source supports bots"
 msgstr "ID bota/relace ve zdrojové aplikaci, pokud zdroj podporuje boty"
+
+#. js-lingui-id: 8Abqd4
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Source app call id"
+msgstr "ID hovoru zdrojové aplikace"
 
 #. js-lingui-id: xkRCzV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -13729,6 +14482,11 @@ msgstr "Standardní příznaky oprávnění nelze upravovat."
 msgid "Standard skills cannot be modified."
 msgstr "Standardní dovednosti nelze upravovat."
 
+#. js-lingui-id: w3TWxe
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "Start conversation logic function \"{startConversationLogicFunctionUniversalIdentifier}\" was not found in this application"
+msgstr "Funkce logiky zahájení konverzace \"{startConversationLogicFunctionUniversalIdentifier}\" nebyla v této aplikaci nalezena"
+
 #. js-lingui-id: ndAwoq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -13761,6 +14519,7 @@ msgstr "Zahájeno v"
 #. js-lingui-id: tCbiO2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Started At"
 msgstr "Zahájeno v"
@@ -13813,6 +14572,7 @@ msgstr "Stav"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -13914,7 +14674,7 @@ msgid "Subscription phase not found."
 msgstr "Fáze předplatného nenalezena."
 
 #. js-lingui-id: AxQiPW
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Sum"
 msgstr "Součet"
 
@@ -13971,6 +14731,8 @@ msgstr "Systém"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -14374,6 +15136,11 @@ msgstr "Manifest aplikace uvádí neplatný požadavek na verzi serveru."
 msgid "The app source channel does not match the expected type."
 msgstr "Zdrojový kanál aplikace neodpovídá očekávanému typu."
 
+#. js-lingui-id: oEUbkC
+#: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
+msgid "The app that owns this filter binding must change its field."
+msgstr "Aplikace, která vlastní tuto vazbu filtru, musí změnit své pole."
+
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The application key-value entry could not be saved. Please try again."
@@ -14517,7 +15284,9 @@ msgstr "Tvůrce odkazu"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -14583,6 +15352,11 @@ msgstr "Doména neodpovídá vaší e-mailové doméně."
 msgid "The email content is invalid."
 msgstr "Obsah e-mailu je neplatný."
 
+#. js-lingui-id: JmTVCB
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "The event properties do not match its definition."
+msgstr "Vlastnosti události neodpovídají její definici."
+
 #. js-lingui-id: hY1mx5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -14596,7 +15370,7 @@ msgid "The export failed. Please try again or export fewer records."
 msgstr "Export selhal. Zkuste to prosím znovu nebo exportujte méně záznamů."
 
 #. js-lingui-id: 6jK2nv
-#: src/engine/core-modules/record-export/jobs/generate-record-export.job.ts
+#: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "The export file is too large. Please export fewer records."
 msgstr "Soubor exportu je příliš velký. Exportujte prosím méně záznamů."
 
@@ -14604,6 +15378,31 @@ msgstr "Soubor exportu je příliš velký. Exportujte prosím méně záznamů.
 #: src/engine/core-modules/workspace-data-export/workspace-data-export.exception.ts
 msgid "The export is missing data and could not be completed."
 msgstr "V exportu chybí data a nebylo možné jej dokončit."
+
+#. js-lingui-id: clF7Au
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query cannot use fragments or directives."
+msgstr "Exportní dotaz nemůže používat fragmenty ani direktivy."
+
+#. js-lingui-id: /7mI9/
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgstr "Exportní dotaz musí být jediný dotaz findMany, například { companies { edges { node { name } } } }."
+
+#. js-lingui-id: iyjId3
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query needs a value for {missingVariableName}."
+msgstr "Exportní dotaz vyžaduje hodnotu pro {missingVariableName}."
+
+#. js-lingui-id: vNCkSv
+#: src/engine/core-modules/record-export/services/record-export-query.service.ts
+msgid "The export query selects fields that cannot be exported."
+msgstr "Exportovací dotaz vybírá pole, která nelze exportovat."
+
+#. js-lingui-id: KMJqy5
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query uses {undeclaredVariableName} without declaring it."
+msgstr "Exportní dotaz používá {undeclaredVariableName}, aniž by ji deklaroval."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -14628,7 +15427,7 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr "Pole \"{field}\" nelze aktualizovat. Kontaktujte prosím svého správce pracovního prostoru."
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr "Pole nakonfigurované pro tento widget nebylo nalezeno."
 
@@ -14727,6 +15526,11 @@ msgctxt "fieldMetadata.description"
 msgid "The list this campaign was sent to"
 msgstr "Seznam, na který byla tato kampaň odeslána"
 
+#. js-lingui-id: YCdyu+
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "The logic function that checks the connection was not found."
+msgstr "Logická funkce, která kontroluje připojení, nebyla nalezena."
+
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that completes the connection was not found."
@@ -14751,6 +15555,11 @@ msgstr "Funkce logiky, kterou tento poskytovatel zpráv označuje vlákna jako p
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "The logic function this messaging provider sends with was not found in its application."
 msgstr "Logická funkce, kterou tento poskytovatel zpráv odesílá, nebyla v jeho aplikaci nalezena."
+
+#. js-lingui-id: 3Auz53
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "The logic function this messaging provider starts conversations with was not found in its application."
+msgstr "Funkce logiky, kterou tento poskytovatel zpráv zahajuje konverzace, nebyla v jeho aplikaci nalezena."
 
 #. js-lingui-id: zIwdvk
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -14796,7 +15605,7 @@ msgid "The members who wrote in the thread"
 msgstr "Členové, kteří psali ve vlákně"
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr "Vnořené relační pole nakonfigurované pro tento widget nebylo nalezeno."
 
@@ -14918,6 +15727,11 @@ msgstr "Poskytovatel je dočasně nedostupný. Zkuste to prosím znovu později.
 #: src/modules/messaging/message-import-manager/drivers/inbound-email/sources/resend-inbound-email-message-source.service.ts
 msgid "The received email content is no longer available."
 msgstr "Obsah přijatého e‑mailu již není k dispozici."
+
+#. js-lingui-id: b84VDO
+#: src/engine/api/common/common-query-runners/common-create-one-query-runner.service.ts
+msgid "The record was created, but you do not have permission to see it."
+msgstr "Záznam byl vytvořen, ale nemáte oprávnění k jeho zobrazení."
 
 #. js-lingui-id: dXHirT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -15166,7 +15980,9 @@ msgstr "Závislosti aplikace Workspace se během sestavení změnily. Zkuste kom
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -15302,6 +16118,11 @@ msgstr "Tento klíč API vypršel. Vytvořte si nový."
 msgid "This API key has no role assigned."
 msgstr "Tomuto klíči API není přiřazena žádná role."
 
+#. js-lingui-id: 6ap+Sw
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app has no pending permissions to approve."
+msgstr "Tato aplikace nemá žádná čekající oprávnění ke schválení."
+
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -15312,6 +16133,11 @@ msgstr "Tato aplikace vyžaduje novější verzi serveru Twenty. Aktualizujte pr
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This app requires a newer version than this workspace has finished upgrading to. Please try again once the workspace upgrade completes."
 msgstr "Tato aplikace vyžaduje novější verzi, než na jakou má tento pracovní prostor dokončenou aktualizaci. Zkuste to prosím znovu po dokončení aktualizace pracovního prostoru."
+
+#. js-lingui-id: 4GLXWa
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
+msgstr "Tato aplikace byla od doby, kdy jste zkontrolovali její oprávnění, aktualizována. Před schválením je znovu zkontrolujte."
 
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts
@@ -15435,6 +16261,11 @@ msgstr "Tato změna by poškodila pracovní postup, proto nebyla uložena"
 msgid "This channel access no longer exists."
 msgstr "Tento přístup ke kanálu již neexistuje."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "Tento kanál je součástí aplikace. Chcete-li jej odstranit, odeberte ho z aplikace nebo aplikaci odinstalujte."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."
@@ -15505,6 +16336,11 @@ msgstr "Tento rozhovor je pro model příliš dlouhý. Pokračujte spuštěním 
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
 msgstr "Tato konverzace čeká na dřívější požadavek. Odešlete zprávu, až bude zodpovězen nebo dokončen."
 
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
+msgstr "Tento režim zobrazení není pro vybrané pole k dispozici."
+
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
 msgid "This domain has already been validated."
@@ -15533,7 +16369,7 @@ msgstr "Tato doména je již obsazená."
 #. js-lingui-id: IBjn2S
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "This domain is used by Twenty itself and cannot be a public domain."
-msgstr ""
+msgstr "Tato doména je používána samotným Twenty a nemůže být veřejnou doménou."
 
 #. js-lingui-id: Ukfndw
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -15732,10 +16568,10 @@ msgstr "Tento filtr protokolu není platný."
 msgid "This log table is not valid."
 msgstr "Tato tabulka protokolu není platná."
 
-#. js-lingui-id: TgO+QD
-#: src/engine/api/mcp/exceptions/mcp.exception.ts
-msgid "This MCP method is not supported."
-msgstr "Tato metoda MCP není podporována."
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "Tato schránka je již připojena jiným členem pracovního prostoru."
 
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
@@ -15766,6 +16602,11 @@ msgstr "Tento člen nenastavil dvoufaktorové ověření, takže není co obnovo
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
 msgstr "Tento kanál zpráv nemůže odesílat zprávy."
+
+#. js-lingui-id: yXQyf9
+#: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
+msgid "This message channel cannot start new conversations."
+msgstr "Tento kanál zpráv nemůže zahajovat nové konverzace."
 
 #. js-lingui-id: Rt42MP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -16107,10 +16948,15 @@ msgstr "Tato verze není vyšší než aktuálně nasazená verze. Před další
 msgid "This version of the application is already installed in this workspace."
 msgstr "Tato verze aplikace je již v tomto pracovním prostoru nainstalována."
 
-#. js-lingui-id: lJw5/K
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
-msgid "This view type is not available on this object"
-msgstr "Tento typ zobrazení není u tohoto objektu dostupný"
+#. js-lingui-id: QjHLXv
+#: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
+msgid "This view was not found."
+msgstr "Toto zobrazení nebylo nalezeno."
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "Tento widget lze přidat pouze na stránky záznamů objektů, na které se vztahuje."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -16454,6 +17300,7 @@ msgstr "Název"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-note-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
@@ -16462,6 +17309,7 @@ msgid "Title"
 msgstr "Název"
 
 #. js-lingui-id: n+KDCN
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "To"
@@ -16819,15 +17667,15 @@ msgstr "Univerzální identifikátor je vyhrazen pro systémem spravovaná metad
 msgid "Unknown"
 msgstr "Neznámý"
 
-#. js-lingui-id: jR10dh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown availabilityCoreObjectName {availabilityCoreObjectName}"
-msgstr "Neznámý availabilityCoreObjectName {availabilityCoreObjectName}"
+#. js-lingui-id: 7c/TaP
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
+msgstr "Neznámý availabilityCoreObjectName. Je zastaralý, použijte availabilityNativePageKey."
 
-#. js-lingui-id: U1gpBt
+#. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown core object for this command menu item"
-msgstr "Neznámý základní objekt pro tuto položku nabídky příkazů"
+msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
+msgstr "Neznámý availabilityNativePageKey {availabilityNativePageKey}"
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -16838,6 +17686,16 @@ msgstr "Neznámá akce oprávnění zakázaného pole"
 #: src/engine/metadata-modules/flat-object-metadata/validators/utils/validate-flat-object-metadata-disabled-object-permission-actions.util.ts
 msgid "Unknown disabled object permission action"
 msgstr "Neznámá zakázaná akce oprávnění objektu"
+
+#. js-lingui-id: RREDdT
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr "Neznámé vyhodnocení vzorce: použijte QUERY_TIME, WRITE_TIME nebo STORED"
+
+#. js-lingui-id: PvE7Ak
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Unknown native page for this command menu item"
+msgstr "Neznámá nativní stránka pro tuto položku menu příkazů"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -16872,6 +17730,12 @@ msgstr "odpojil(a) související poznámku"
 msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "odpojil(a) související úkol"
+
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "Počet nepřečtených zpráv"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -16958,8 +17822,8 @@ msgid "Untitled Rich Text"
 msgstr "Nepojmenovaný formátovaný text"
 
 #. js-lingui-id: EkH9pt
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Update"
 msgstr "Aktualizovat"
 
@@ -17046,7 +17910,9 @@ msgstr "Aktualizováno dne"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17078,7 +17944,7 @@ msgid "Updated field name is not synced with label"
 msgstr "Název aktualizovaného pole není synchronizován se štítkem"
 
 #. js-lingui-id: waPPpZ
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
 msgstr "Upsert"
 
@@ -17107,6 +17973,11 @@ msgstr "Údaje o využití se nepodařilo načíst. Zkuste to prosím později."
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Usage quota exhausted for this period."
 msgstr "Kvóta využití pro toto období byla vyčerpána."
+
+#. js-lingui-id: GwNPuY
+#: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
+msgid "Use a company domain. Public email providers cannot be verified for sending."
+msgstr "Použijte firemní doménu. Veřejné poskytovatele e-mailu nelze pro odesílání ověřit."
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -17173,11 +18044,11 @@ msgctxt "skill.description"
 msgid "Use when the user asks to research or enrich a company or a person, fill in what the CRM does not know about them, or find out what a company actually does"
 msgstr "Použijte, když uživatel požádá o průzkum nebo obohacení údajů o společnosti či osobě, doplnění toho, co o nich CRM neví, nebo zjištění, čím se společnost skutečně zabývá"
 
-#. js-lingui-id: WXgRGD
+#. js-lingui-id: zo71Db
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
-msgid "Use when the user asks who can see or change what: creating a role, editing permissions, or assigning a role to someone"
-msgstr "Použijte, když se uživatel ptá, kdo může co vidět nebo měnit: při vytváření role, úpravě oprávnění nebo přiřazení role někomu"
+msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
+msgstr "Použijte, když se uživatel ptá, kdo může co zobrazit nebo změnit: role, oprávnění na úrovni objektu, pole a řádku, příznaky oprávnění, sdílení záznamů nebo přiřazení role někomu"
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
@@ -17457,6 +18328,18 @@ msgstr "Zobrazovací pole již existuje."
 msgid "View field group already exists"
 msgstr "Skupina polí zobrazení již existuje"
 
+#. js-lingui-id: fim/Dg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+msgid "View field group cannot move to another view while it has view fields on its current view"
+msgstr "Skupinu polí zobrazení nelze přesunout do jiného zobrazení, dokud obsahuje pole zobrazení ve svém aktuálním zobrazení"
+
+#. js-lingui-id: Ar2PA/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+msgid "View field group must belong to the same view"
+msgstr "Skupina polí zobrazení musí patřit ke stejnému zobrazení"
+
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -17559,11 +18442,25 @@ msgstr "Skupina filtrů zobrazení již existuje"
 msgid "View filter group cannot be its own parent"
 msgstr "Skupina filtrů zobrazení nemůže být sama sobě nadřazenou skupinou"
 
+#. js-lingui-id: 2p4If6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
+msgstr "Skupinu filtrů zobrazení nelze přesunout do jiného zobrazení, dokud obsahuje filtry nebo podřízené skupiny ve svém aktuálním zobrazení"
+
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "Hierarchie skupin filtrů zobrazení překračuje maximální hloubku {VIEW_FILTER_GROUP_MAX_DEPTH}"
+
+#. js-lingui-id: LDRmbx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter group must belong to the same view"
+msgstr "Skupina filtrů zobrazení musí patřit ke stejnému zobrazení"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17676,6 +18573,7 @@ msgid "View not found after upsert"
 msgstr "Zobrazení nenalezeno po upsertu"
 
 #. js-lingui-id: RAcTQ1
+#: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "View not found for widget"
 msgstr "Zobrazení nenalezeno pro widget"
@@ -17745,11 +18643,6 @@ msgstr "Zobrazení ke zničení nebylo nalezeno"
 msgid "View to update not found"
 msgstr "Zobrazení pro aktualizaci nebylo nalezeno"
 
-#. js-lingui-id: OZdSbV
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
-msgid "View type is not available on the view object"
-msgstr "Typ zobrazení není u objektu zobrazení dostupný"
-
 #. js-lingui-id: RvdHYC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 msgid "View with same universal identifier already exists"
@@ -17781,14 +18674,50 @@ msgid "ViewId is required to create a view sort."
 msgstr "ViewId je vyžadován k vytvoření třídění zobrazení."
 
 #. js-lingui-id: 6TF7+T
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "Omezení viditelnosti nelze přečíst"
 
+#. js-lingui-id: E4dLi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
+msgstr "K poli omezení viditelnosti „{fieldUniversalIdentifier}“ nelze přistoupit prostřednictvím relace „{relationFieldUniversalIdentifier}“"
+
+#. js-lingui-id: Ds+/mk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
+msgstr "Pole omezení viditelnosti „{rootFieldUniversalIdentifier}“ nebylo v objektu rozložení stránky nalezeno"
+
+#. js-lingui-id: N4v+bf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the page layout's object"
+msgstr "Pole omezení viditelnosti nebylo v objektu rozložení stránky nalezeno"
+
+#. js-lingui-id: v7PC6m
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the related object"
+msgstr "Pole omezení viditelnosti nebylo v souvisejícím objektu nalezeno"
+
 #. js-lingui-id: N6vpsk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction has too many conditions"
 msgstr "Omezení viditelnosti má příliš mnoho podmínek"
+
+#. js-lingui-id: pQzRq7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
+msgid "Visibility restrictions are not supported here"
+msgstr "Omezení viditelnosti zde nejsou podporována"
+
+#. js-lingui-id: fJdSQd
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
+msgid "Visibility restrictions are only supported on view fields of a fields widget"
+msgstr "Omezení viditelnosti jsou podporována pouze u polí zobrazení widgetu polí"
+
+#. js-lingui-id: EAMgLB
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Voicemail"
+msgstr "Hlasová schránka"
 
 #. js-lingui-id: 4KUXUa
 #: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
@@ -17964,6 +18893,18 @@ msgstr "Středa"
 msgid "Welcome to Twenty: Please Confirm Your Email"
 msgstr "Vítejte v Twenty: Prosím potvrďte svůj e-mail"
 
+#. js-lingui-id: muQJPg
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "What happened on the line"
+msgstr "Co se stalo během hovoru"
+
+#. js-lingui-id: rYtxP3
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "What the call achieved"
+msgstr "Čeho hovor dosáhl"
+
 #. js-lingui-id: lKboI8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -17987,6 +18928,24 @@ msgstr "Kdy se odložené vlákno vrátí do doručené pošty"
 msgctxt "fieldMetadata.description"
 msgid "When a thread snoozed in its channel comes back to it"
 msgstr "Když se vlákno odložené v kanálu do něj vrátí"
+
+#. js-lingui-id: wAQ3mG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "When the call ended"
+msgstr "Kdy hovor skončil"
+
+#. js-lingui-id: TvMGyD
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "When the call started"
+msgstr "Kdy hovor začal"
+
+#. js-lingui-id: EacvXj
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "When the call was picked up"
+msgstr "Kdy byl hovor přijat"
 
 #. js-lingui-id: ofdfh5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18054,6 +19013,12 @@ msgctxt "fieldMetadata.description"
 msgid "Whether the assistant participates in this conversation"
 msgstr "Zda se asistent účastní této konverzace"
 
+#. js-lingui-id: giig5T
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the call was received or placed"
+msgstr "Zda byl hovor přijat nebo uskutečněn"
+
 #. js-lingui-id: shMrkl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -18090,11 +19055,6 @@ msgctxt "fieldMetadata.description"
 msgid "Why the access was granted"
 msgstr "Proč byl přístup udělen"
 
-#. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
-msgid "Widget configuration is required."
-msgstr "Je vyžadována konfigurace widgetu."
-
 #. js-lingui-id: OHlJ1X
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid height"
@@ -18105,6 +19065,11 @@ msgstr "Widget přesahuje výšku mřížky"
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid width"
 msgstr "Widget přesahuje šířku mřížky"
+
+#. js-lingui-id: E8H/HK
+#: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
+msgid "Widget group by field must be a select field"
+msgstr "Pole pro seskupení widgetů musí být výběrové pole"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -18408,6 +19373,12 @@ msgctxt "fieldMetadata.label"
 msgid "WorkflowRun"
 msgstr "WorkflowRun"
 
+#. js-lingui-id: 22QoJD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflows"
+msgstr "Pracovní postupy"
+
 #. js-lingui-id: RWPUPQ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -18511,6 +19482,7 @@ msgstr "Člen pracovního prostoru"
 
 #. js-lingui-id: pwKAVz
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace Member"
 msgstr "Člen pracovního prostoru"
@@ -18520,6 +19492,7 @@ msgstr "Člen pracovního prostoru"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -18761,6 +19734,12 @@ msgstr "Autoři"
 msgid "Wrong extension for file."
 msgstr "Nesprávná přípona souboru."
 
+#. js-lingui-id: ljBPAh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Wrong number"
+msgstr "Nesprávné číslo"
+
 #. js-lingui-id: RksBK0
 #: src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util.ts
 msgid "Wrong password."
@@ -18811,6 +19790,11 @@ msgstr "Můžete povolit až {MAX_ALLOWED_IFRAME_ORIGINS} původů."
 #: src/engine/metadata-modules/index-metadata/services/index-metadata.service.ts
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Na jeden objekt můžete mít nejvýše {MAX_CUSTOM_INDEXES_PER_OBJECT} vlastních indexů. Před vytvořením nového jeden smažte."
+
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Pracovní prostor můžete opustit ve svém vlastním nastavení, nikoli pomocí nástroje."
 
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
@@ -18879,11 +19863,6 @@ msgstr "Tento záznam nemůžete v tomto formuláři vybrat."
 msgid "You cannot send from this address."
 msgstr "Z této adresy nemůžete odesílat."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Nemůžete nastavit oprávnění na systémové objekty, protože jsou spravovány platformou."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -18910,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "Nemáte přístup k této složce zpráv."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Nemáte oprávnění k přístupu k této funkci. Kontaktujte prosím svého správce pracovního prostoru pro přístup."
@@ -18936,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Nemáte oprávnění vytvářet položky navigační nabídky na úrovni pracovního prostoru. Kontaktujte prosím svého správce pracovního prostoru pro přístup."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Nemáte oprávnění odstranit tohoto uživatele z pracovního prostoru. Kontaktujte prosím svého správce pracovního prostoru pro přístup."
 
@@ -19026,6 +20004,11 @@ msgstr "Nemáte oprávnění k vytváření zobrazení na úrovni pracovního pr
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
 msgid "You don't have permission to modify this view."
 msgstr "Nemáte oprávnění k úpravě tohoto zobrazení."
+
+#. js-lingui-id: 8xBNwo
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "You have been mentioned"
+msgstr "Byli jste zmíněni"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

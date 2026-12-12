@@ -11,6 +11,7 @@ import { configurableViewFilterOperands } from '@/object-record/object-filter-dr
 import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
 import { FormBooleanFieldInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldInput';
 import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiSelectFieldInput';
+import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
 import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-types/components/FormRelativeDatePicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { FormWorkspaceMemberFilterValueInput } from '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput';
@@ -20,6 +21,7 @@ import {
   type FieldSelectMetadata,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
+import { filterSelectableFieldOptions } from '@/object-record/record-field/ui/utils/filterSelectableFieldOptions';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -33,7 +35,11 @@ import {
   StandardObjectNameSingular,
   FieldMetadataType,
 } from 'twenty-shared/types';
-import { isDefined, type RelativeDateFilter } from 'twenty-shared/utils';
+import {
+  arrayOfStringsOrVariablesSchema,
+  isDefined,
+  type RelativeDateFilter,
+} from 'twenty-shared/utils';
 import { parseBooleanFromStringValue } from 'twenty-shared/workflow';
 import { type JsonValue } from 'type-fest';
 
@@ -154,6 +160,19 @@ export const AdvancedFilterSidePanelValueFormInput = ({
     );
   }
 
+  if (
+    isFilterableByDateValue &&
+    recordFilter.operand === RecordFilterOperand.IS_BETWEEN
+  ) {
+    return (
+      <FormDateRangePicker
+        defaultValue={recordFilter.value}
+        onChange={handleChange}
+        readonly={readonly}
+      />
+    );
+  }
+
   if (isFilterableByTextValue) {
     return (
       <FormTextFieldInput
@@ -188,7 +207,12 @@ export const AdvancedFilterSidePanelValueFormInput = ({
         onChange={handleChange}
         readonly={readonly}
         VariablePicker={VariablePicker}
-        options={metadata?.options ?? []}
+        options={filterSelectableFieldOptions({
+          options: metadata?.options ?? [],
+          selectedValues:
+            arrayOfStringsOrVariablesSchema.safeParse(recordFilter.value)
+              .data ?? [],
+        })}
       />
     );
   }

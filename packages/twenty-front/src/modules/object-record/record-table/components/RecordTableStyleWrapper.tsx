@@ -61,8 +61,7 @@ const StyledTable = styled.div<{
   isDragging?: boolean;
 }>`
   & > * {
-    pointer-events: ${({ isDragging }) =>
-      isDragging === true ? 'none' : 'auto'};
+    pointer-events: ${({ isDragging }) => (isDragging ? 'none' : 'auto')};
   }
 
   display: flex;

@@ -12,9 +12,9 @@ describe('application dependency defaults', () => {
       directory: WORKSPACE_CUSTOM_APPLICATION_DEPENDENCIES_DIRECTORY_NAME,
     });
     expect(standard.packageJsonChecksum).toBe(
-      'cef9d3a2aa5f384ee5caf3159fbc59bd',
+      '10e6a919e8f88a9392e97c99b5e18f20',
     );
-    expect(standard.yarnLockChecksum).toBe('65b55d08182fbd64306b2ea1907eaaa4');
+    expect(standard.yarnLockChecksum).toBe('3a641a2486016005102e8b8b25606005');
     const standardPackage = JSON.parse(standard.packageJsonContent);
     const customPackage = JSON.parse(custom.packageJsonContent);
     expect(standardPackage.devDependencies).toBeUndefined();

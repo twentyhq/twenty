@@ -22,7 +22,7 @@ import { styled } from '@linaria/react';
 import { CustomError, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { IconPencil, IconPlus } from 'twenty-ui/icon';
-import { IconButton } from 'twenty-ui/components/input';
+import { LightIconButton } from 'twenty-ui/components/input';
 import { RelationType } from '~/generated-metadata/graphql';
 import { useLingui } from '@lingui/react/macro';
 
@@ -94,9 +94,14 @@ export const FieldWidgetRelationEditAction = ({
   const triggerLabel = isEditAction ? t`Edit relation` : t`Add relation`;
 
   const dropdownTriggerClickableComponent = (
-    <IconButton variant="ghost" size="sm" aria-label={triggerLabel}>
+    <LightIconButton
+      emphasis="subtle"
+      size="sm"
+      aria-label={triggerLabel}
+      title={triggerLabel}
+    >
       <TriggerIcon />
-    </IconButton>
+    </LightIconButton>
   );
 
   return (

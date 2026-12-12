@@ -117,18 +117,16 @@ export class UpdateRecordService {
       return {
         success: true,
         message: `Record updated successfully in ${objectName}`,
-        result: params.slimResponse ? { id: objectRecordId } : updatedRecord,
-        recordReferences: [
-          {
-            objectNameSingular: objectName,
-            recordId: objectRecordId,
-            displayName: getRecordDisplayName(
-              updatedRecord,
-              flatObjectMetadata,
-              flatFieldMetadataMaps,
-            ),
-          },
-        ],
+        result: params.slimResponse
+          ? {
+              id: objectRecordId,
+              displayName: getRecordDisplayName(
+                updatedRecord,
+                flatObjectMetadata,
+                flatFieldMetadataMaps,
+              ),
+            }
+          : updatedRecord,
       };
     } catch (error) {
       if (error instanceof RecordCrudException) {

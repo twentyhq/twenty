@@ -1,9 +1,9 @@
-import { type DynamicToolUIPart, type ToolUIPart } from 'ai';
+import { type DynamicToolUIPart, getToolName, type ToolUIPart } from 'ai';
 
 import { AiChatToolFrontComponent } from '@/ai-chat/tool-calls/components/AiChatToolFrontComponent';
 import { ThinkingToolStepRow } from '@/ai-chat/thinking-steps/components/ThinkingToolStepRow';
 import { isThinkingStepPartActive } from '@/ai-chat/thinking-steps/utils/isThinkingStepPartActive';
-import { unwrapToolPartInput } from '@/ai/utils/tool-display/unwrapToolPartInput';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
 type AiChatToolWidgetProps = {
   toolPart: ToolUIPart | DynamicToolUIPart;
@@ -16,7 +16,10 @@ export const AiChatToolWidget = ({
   frontComponentId,
   isStreaming,
 }: AiChatToolWidgetProps) => {
-  const { toolName, toolInput } = unwrapToolPartInput(toolPart);
+  const { toolName, toolInput } = unwrapToolInput({
+    input: toolPart.input,
+    toolName: getToolName(toolPart),
+  });
 
   const toolCall = {
     toolCallId: toolPart.toolCallId,

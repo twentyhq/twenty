@@ -8,13 +8,16 @@ export const getWhatsappSyncProgress = ({
 }: Pick<
   WhatsappHistoryImportState,
   'processedConversationCount' | 'totalConversationCount'
->): number | undefined => {
+>): number => {
   if (!isDefined(totalConversationCount) || totalConversationCount <= 0) {
-    return undefined;
+    return 1;
   }
 
   return Math.min(
     99,
-    Math.floor((processedConversationCount / totalConversationCount) * 100),
+    Math.max(
+      1,
+      Math.floor((processedConversationCount / totalConversationCount) * 100),
+    ),
   );
 };

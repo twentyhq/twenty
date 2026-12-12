@@ -6,7 +6,7 @@ import {
 } from 'src/engine/core-modules/auth/auth.exception';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolAuthContextDependencies } from 'src/engine/core-modules/tool-provider/types/tool-auth-context-dependencies.type';
 import { fromUserEntityToFlat } from 'src/engine/core-modules/user/utils/from-user-entity-to-flat.util';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
@@ -16,7 +16,7 @@ export const buildRequiredToolAuthContext = async ({
   userRepository,
   workspaceCacheService,
 }: {
-  context: ToolProviderContext;
+  context: ToolContext;
 } & ToolAuthContextDependencies): Promise<WorkspaceAuthContext> => {
   if (!isDefined(context.userId) || !isDefined(context.userWorkspaceId)) {
     throw new AuthException(

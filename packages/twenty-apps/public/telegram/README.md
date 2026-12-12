@@ -25,22 +25,24 @@ One Telegram bot serves the whole Twenty server. A member connects their own
 Telegram account from Twenty, and the bot then knows which workspace and which
 member a direct message comes from.
 
-1. In Twenty, run **Connect Telegram** from the command menu to get a one-time
-   link. Admins can also start from the Telegram app settings.
-2. The link opens the bot in Telegram. Pressing **Start** completes the
-   connection. On a computer without the Telegram app, scan the QR code shown
-   under the link with your phone, or send the `/start` command shown there to
-   the bot.
-3. Sending `/disconnect` to the bot, blocking the bot, or disconnecting from the
+1. In Twenty, open Settings, then the Telegram app, and choose **Connect with
+   Telegram**.
+2. Telegram's sign-in page opens. Confirm there, and the bot sends a welcome
+   message in Telegram.
+3. If the bot stays silent, open its chat in Telegram and press **Start**.
+4. Sending `/disconnect` to the bot, blocking the bot, or disconnecting from the
    app settings removes it. Members with the roles permission can disconnect
    any account there.
 
-A connection link works once and expires after 10 minutes.
+A Telegram account connects to one member at a time: to move it to another
+member, send `/disconnect` first.
 
 ## Heads up
 
 - **Direct messages only.** The bot ignores groups and channels.
-- **Text only.** Photos, files and voice messages are not read yet.
+- **Photos and PDFs.** The bot reads one photo or PDF per message, up to
+  10 MB, with or without a caption. Other files and voice messages are not
+  read.
 - **Recent context only.** The bot remembers the last 10 questions of a chat.
 - **Slow answers arrive late.** After about three and a half minutes the bot
   says it is still working, then sends the answer when the run ends, for up to

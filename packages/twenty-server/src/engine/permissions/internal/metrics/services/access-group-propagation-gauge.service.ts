@@ -40,9 +40,7 @@ export class AccessGroupPropagationGaugeService implements OnModuleInit {
           {
             measure: 'remaining_records',
             value: computeAccessGroupPropagationRecordCounts(
-              unfinishedOperations.flatMap(
-                ({ payload }) => payload.objectComputes,
-              ),
+              unfinishedOperations.flatMap(({ payload }) => payload.steps),
             ).remainingRecordCount,
           },
           {

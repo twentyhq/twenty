@@ -3,13 +3,13 @@ import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { TimelineActivityContext } from '@/activities/timeline-activities/contexts/TimelineActivityContext';
-import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { RecordShowCommandMenu } from '@/command-menu-item/components/RecordShowCommandMenu';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { PageLayoutRecordPageRenderer } from '@/object-record/record-show/components/PageLayoutRecordPageRenderer';
 import { RecordShowPageResourceEffect } from '@/object-record/record-show/components/RecordShowPageResourceEffect';
+import { SecondPaneCloseButton } from '@/pane-page/components/SecondPaneCloseButton';
 import { RecordShowPageSSESubscribeEffect } from '@/object-record/record-show/components/RecordShowPageSSESubscribeEffect';
 import { computeRecordShowComponentInstanceId } from '@/object-record/record-show/utils/computeRecordShowComponentInstanceId';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
@@ -21,6 +21,8 @@ import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { RecordShowPageHeader } from '@/object-record/record-show/components/RecordShowPageHeader';
 import { RecordShowPageTitle } from '@/object-record/record-show/components/RecordShowPageTitle';
+import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 type RecordShowPageShellProps = {
   objectNameSingular: string;
@@ -54,10 +56,14 @@ export const RecordShowPageShell = ({
     isLayoutCustomizationModeEnabledState,
   );
 
-  const recordShowComponentInstanceId =
+  const workspaceSurfaceRecordShowComponentInstanceId =
     useWorkspaceSurfaceScopedComponentInstanceId(
       computeRecordShowComponentInstanceId(objectRecordId),
     );
+
+  const recordShowComponentInstanceId = usePanePageScopedId(
+    workspaceSurfaceRecordShowComponentInstanceId,
+  );
 
   const resourceEffect = (
     <RecordShowPageResourceEffect
@@ -71,7 +77,7 @@ export const RecordShowPageShell = ({
     return (
       <>
         {resourceEffect}
-        <WorkspaceRouteUnavailable />
+        <PanePageUnavailable />
       </>
     );
   }
@@ -102,6 +108,7 @@ export const RecordShowPageShell = ({
                 <>
                   <RecordShowCommandMenu />
                   {headerActions}
+                  <SecondPaneCloseButton />
                   {!isLayoutCustomizationModeEnabled && (
                     <SidePanelToggleButton />
                   )}

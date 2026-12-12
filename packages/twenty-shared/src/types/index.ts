@@ -37,8 +37,6 @@ export type {
   CommandMenuCurrentView,
   CommandMenuContextApi,
 } from './CommandMenuContextApi';
-export type { CommandMenuCoreObjectName } from './CommandMenuCoreObjectName';
-export { COMMAND_MENU_CORE_OBJECT_NAMES } from './CommandMenuCoreObjectName';
 export { CommandMenuItemAvailabilityType } from './CommandMenuItemAvailabilityType';
 export { CommandMenuItemViewType } from './CommandMenuItemViewType';
 export type { ActorMetadata } from './composite-types/actor.composite-type';
@@ -82,6 +80,7 @@ export type { ConnectedAccountEmailFields } from './ConnectedAccountEmailFields'
 export { ConnectedAccountProvider } from './ConnectedAccountProvider';
 export { ContextStorePageType } from './ContextStorePageType';
 export { CrudOperationType } from './CrudOperationType';
+export { DEPRECATED_COMMAND_MENU_CORE_OBJECT_NAME_ALIAS } from './DeprecatedCommandMenuCoreObjectNameAlias';
 export type { EmailAttachment } from './EmailAttachment';
 export type { EmailConnectionParameters } from './EmailConnectionParameters';
 export { EmailOperation } from './EmailOperation';
@@ -93,16 +92,24 @@ export type {
 export type { EnumFieldMetadataType } from './EnumFieldMetadataType';
 export { EventLogTable } from './EventLogTable';
 export type { ExcludeFunctions } from './ExcludeFunctions';
+export type { ExpressionBindings } from './ExpressionBindings';
+export type { ExpressionCompilationResult } from './ExpressionCompilationResult';
 export type { ExpressionDate } from './ExpressionDate';
 export type { ExpressionDatePart } from './ExpressionDatePart';
 export type { ExpressionDateUnit } from './ExpressionDateUnit';
+export type { ExpressionErrorCode } from './ExpressionErrorCode';
+export type { ExpressionErrorParams } from './ExpressionErrorParams';
 export type { ExpressionEvaluationResult } from './ExpressionEvaluationResult';
+export type { ExpressionFieldDescriptor } from './ExpressionFieldDescriptor';
+export type { ExpressionFunctionName } from './ExpressionFunctionName';
 export type { ExpressionSyntaxError } from './ExpressionSyntaxError';
 export type { ExpressionSyntaxErrorCode } from './ExpressionSyntaxErrorCode';
+export type { ExpressionToken } from './ExpressionToken';
 export type { ExtractPropertiesThatEndsWithId } from './ExtractPropertiesThatEndsWithId';
 export type { ExtractPropertiesThatEndsWithIds } from './ExtractPropertiesThatEndsWithIds';
 export type { ExtractSerializedRelationProperties } from './ExtractSerializedRelationProperties';
 export { FeatureFlagKey } from './FeatureFlagKey';
+export { FieldDisplayMode } from './FieldDisplayMode';
 export type {
   FieldMetadataDefaultValueFunctionNames,
   FieldMetadataDefaultValueUuidFunction,
@@ -277,8 +284,10 @@ export type {
 } from './page-layout/PageLayoutWidgetPosition';
 export type { PageLayoutWidgetUniversalConfiguration } from './page-layout/PageLayoutWidgetUniversalConfiguration';
 export { PageLayoutWidgetVerticalListHeightBehavior } from './page-layout/PageLayoutWidgetVerticalListHeightBehavior';
+export { PageLayoutWidth } from './page-layout/PageLayoutWidth';
 export type { RatioAggregateConfig } from './page-layout/RatioAggregateConfig';
 export { WidgetType } from './page-layout/WidgetType';
+export type { PageLayoutFilterType } from './PageLayoutFilterType';
 export type { PartialFieldMetadataItem } from './PartialFieldMetadataItem';
 export type { PartialFieldMetadataItemOption } from './PartialFieldMetadataOption';
 export type { QueryCursorDirection } from './QueryCursorDirection';
@@ -365,14 +374,9 @@ export type { TagColor } from './TagColor';
 export { TwoFactorAuthenticationStrategy } from './TwoFactorAuthenticationStrategy';
 export { UpgradeHealthEnum } from './UpgradeHealthEnum';
 export type { ValidationRuleBindings } from './ValidationRuleBindings';
-export type { ValidationRuleCompilationResult } from './ValidationRuleCompilationResult';
 export type { ValidationRuleDatabaseEventAction } from './ValidationRuleDatabaseEventAction';
-export type { ValidationRuleErrorCode } from './ValidationRuleErrorCode';
-export type { ValidationRuleErrorParams } from './ValidationRuleErrorParams';
 export type { ValidationRuleEvaluationResult } from './ValidationRuleEvaluationResult';
-export type { ValidationRuleExpressionToken } from './ValidationRuleExpressionToken';
 export type { ValidationRuleFieldDescriptor } from './ValidationRuleFieldDescriptor';
-export type { ValidationRuleFunctionName } from './ValidationRuleFunctionName';
 export { IsValidGraphQLEnumName } from './validators/is-valid-graphql-enum-name.validator';
 export { ViewCalendarLayout } from './ViewCalendarLayout';
 export type {

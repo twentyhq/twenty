@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatErrorCode } from '@/ai-chat/utils/aiChatErrorCode';
-import { findToolPartOutput } from '@/ai-chat/tool-calls/utils/findToolPartOutput';
+import { findToolPart } from '@/ai-chat/tool-calls/utils/findToolPart';
 import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
 import { aiChatThreadReplyStatusFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyStatusFamilyState';
 import { endAiChatReplyStatus } from '@/ai-chat/utils/endAiChatReplyStatus';
@@ -13,6 +13,7 @@ import { getAiChatModelIdForRequest } from '@/ai-chat/utils/getAiChatModelIdForR
 import { getAiChatReplyStatusUnlessStreaming } from '@/ai-chat/utils/getAiChatReplyStatusUnlessStreaming';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { isAiChatCreditsExhaustedError } from '@/ai-chat/usage/utils/isAiChatCreditsExhaustedError';
+import { markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted } from '@/ai-chat/usage/utils/markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted';
 import { toAiChatError } from '@/ai-chat/utils/toAiChatError';
 import { updateToolPartOutput } from '@/ai-chat/tool-calls/utils/updateToolPartOutput';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -55,10 +56,10 @@ export const useAnswerAiChatToolCall = () => {
         threadId,
       });
 
-      const previousToolOutput = findToolPartOutput({
+      const previousToolOutput = findToolPart({
         messages: store.get(messagesAtom),
         toolCallId,
-      });
+      })?.output;
 
       if (isDefined(optimisticToolOutput)) {
         store.set(messagesAtom, (messages) =>
@@ -70,6 +71,7 @@ export const useAnswerAiChatToolCall = () => {
         );
       }
 
+      store.set(errorAtom, null);
       store.set(
         replyStatusAtom,
         getAiChatReplyStatusUnlessStreaming('awaiting-first-chunk'),
@@ -94,6 +96,11 @@ export const useAnswerAiChatToolCall = () => {
             replyStatusAtom,
             endAiChatReplyStatus('awaiting-first-chunk'),
           );
+        } else {
+          markWorkspaceCreditsAvailableUnlessAiChatCreditsExhausted({
+            store,
+            threadId,
+          });
         }
 
         refetchAiChatThreadMessages(threadId);

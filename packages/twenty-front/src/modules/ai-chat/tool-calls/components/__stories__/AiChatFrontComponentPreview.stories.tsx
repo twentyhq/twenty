@@ -155,15 +155,6 @@ export const RuntimeError: Story = {
   },
 };
 
-export const Disabled: Story = {
-  beforeEach: () => seedFrontComponentPreviewWorkspace(false),
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).queryByText('Sample data'),
-    ).not.toBeInTheDocument();
-  },
-};
-
 export const RetryDraftLoad: Story = {
   beforeEach: () => {
     getWorker().use(
@@ -179,7 +170,7 @@ export const RetryDraftLoad: Story = {
     await expect(await canvas.findByRole('alert')).toHaveTextContent(
       'Could not load preview.',
     );
-    replaceStoryThreadFetchedMessages();
+    await userEvent.click(canvas.getByRole('button', { name: 'Retry' }));
     await expect(
       await canvas.findByRole(
         'button',

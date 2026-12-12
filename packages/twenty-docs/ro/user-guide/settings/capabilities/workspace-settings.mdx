@@ -1,22 +1,29 @@
 ---
 title: Setări Spațiu de Lucru
-description: Personalizați numele spațiului de lucru și branding în Setări → General.
+description: Personalizează numele spațiului de lucru, identitatea vizuală, culoarea de accent și scala implicită a interfeței în Setări → General.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Imaginea Spațiului de Lucru
+## Imaginea Spațiului de Lucru {#workspace-picture}
 
 * **Încarcă Logo**: Adaugă un logo personalizat pentru spațiul de lucru
 * **Formate suportate**: Fișiere PNG, JPEG și GIF sub 10MB
 * **Eliminare**: Șterge logo-ul curent al spațiului de lucru
 
-## Nume Spațiu de lucru
+## Nume Spațiu de lucru {#workspace-name}
 
 * **Nume**: Schimbă numele afișat al spațiului de lucru
 * Acest nume apare tuturor membrilor spațiului de lucru
 
-## Zonă de Pericol
+## Interfață {#interface}
+
+Setează valorile implicite pentru modul în care arată spațiul de lucru pentru toți cei din el:
+
+* **Culoare de accent**: Culoarea acțiunilor principale, a focalizării și a selecției. Valoarea implicită este albastru.
+* **Scală**: Dimensiunea interfeței (**Mai mică**, **Normală**, **Mare** sau **Mai mare**) pentru membrii care nu și-au ales propria opțiune. Valoarea implicită este **Normală**.
+
+## Zonă de Pericol {#danger-zone}
 
 <Warning>
 Ștergerea spațiului tău de lucru elimină definitiv toate datele și revocă imediat accesul tuturor membrilor - această acțiune nu poate fi anulată.
@@ -25,8 +32,8 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 Pentru a șterge spațiul de lucru:
 
 1. Faceți clic pe butonul **Șterge spațiul de lucru**
-2. Confirmă ștergerea când ești solicitat
+2. Tastați e-mailul pentru a confirma, apoi faceți clic pe **Ștergeți spațiul de lucru**
 
-**Notă**: Numai administratorii spațiului de lucru pot șterge spațiile de lucru.
+**Notă**: Numai membrii al căror rol are permisiunea **Spațiului de lucru** pot șterge spațiul de lucru.
 
 <PageBanner illustration="settings" />

@@ -5,7 +5,6 @@ import { type StepDebitResult } from 'src/engine/metadata-modules/ai/ai-billing/
 export type AgentExecutionResult = {
   result: object;
   usage: LanguageModelUsage;
-  cacheCreationTokens: number;
   nativeWebSearchCallCount: number;
   stopReason: StepDebitResult['stopReason'];
   isPaused: boolean;

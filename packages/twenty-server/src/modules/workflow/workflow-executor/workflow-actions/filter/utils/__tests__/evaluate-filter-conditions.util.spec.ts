@@ -1250,6 +1250,62 @@ describe('evaluateFilterConditions', () => {
         );
       });
 
+      it('should include both days of an IsBetween range', () => {
+        const dateRange = '{"start":"2023-01-10","end":"2023-01-15"}';
+
+        expect(
+          evaluateFilterConditions({
+            filters: [
+              createFilter(
+                ViewFilterOperand.IS_BETWEEN,
+                new Date('2023-01-10T00:00:00.000Z'),
+                dateRange,
+                'DATE_TIME',
+              ),
+            ],
+          }),
+        ).toBe(true);
+        expect(
+          evaluateFilterConditions({
+            filters: [
+              createFilter(
+                ViewFilterOperand.IS_BETWEEN,
+                '2023-01-15',
+                dateRange,
+                'DATE',
+              ),
+            ],
+          }),
+        ).toBe(true);
+        expect(
+          evaluateFilterConditions({
+            filters: [
+              createFilter(
+                ViewFilterOperand.IS_BETWEEN,
+                '2023-01-16',
+                dateRange,
+                'DATE',
+              ),
+            ],
+          }),
+        ).toBe(false);
+      });
+
+      it('should not match an IsBetween filter whose value is not a date range', () => {
+        expect(
+          evaluateFilterConditions({
+            filters: [
+              createFilter(
+                ViewFilterOperand.IS_BETWEEN,
+                '2023-01-12',
+                '2023-01-10',
+                'DATE',
+              ),
+            ],
+          }),
+        ).toBe(false);
+      });
+
       it('should handle IsAfter operand correctly', () => {
         const filter = createFilter(
           ViewFilterOperand.IS_AFTER,

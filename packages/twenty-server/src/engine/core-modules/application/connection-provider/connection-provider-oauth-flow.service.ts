@@ -77,7 +77,7 @@ export class ConnectionProviderOAuthFlowService {
     });
     const codeVerifier = client.shouldUsePkce ? generatePkceVerifier() : null;
 
-    const state = await this.authorizationStateService.sign({
+    const signedState = await this.authorizationStateService.sign({
       ...authorizationArgs,
       flowSecrets: {
         codeVerifier,
@@ -88,6 +88,8 @@ export class ConnectionProviderOAuthFlowService {
       },
       expiresIn: STATE_JWT_EXPIRES_IN,
     });
+    const state =
+      await this.authorizationStateService.createStateReference(signedState);
 
     const authorizationUrl = new URL(client.authorizationEndpoint);
 
@@ -177,6 +179,7 @@ export class ConnectionProviderOAuthFlowService {
         provider,
         workspaceId: statePayload.workspaceId,
         accessToken: tokenResponse.accessToken,
+        idToken: tokenResponse.idToken,
       });
 
     const handle =

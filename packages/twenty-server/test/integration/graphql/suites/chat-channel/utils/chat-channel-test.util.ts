@@ -45,7 +45,7 @@ export const CREATE_CHANNEL = parse(
   `mutation CreateChannel($input: CreateAgentChatChannelInput!) { createAgentChatChannel(input: $input) { id name icon color roleIds applicationId } }`,
 );
 
-const UPDATE_CHANNEL = parse(
+export const UPDATE_CHANNEL = parse(
   `mutation UpdateChannel($channelId: UUID!, $input: UpdateAgentChatChannelInput!) { updateAgentChatChannel(channelId: $channelId, input: $input) { id name roleIds } }`,
 );
 
@@ -89,11 +89,11 @@ export const CHANNEL_THREAD_IDS = parse(
 );
 
 const CHANNEL_SUMMARIES = parse(
-  `query Summaries { agentChatChannelSummaries { channelId openCount assignedToMeCount snoozedCount doneCount hasUnreadOpen hasUnreadAssignedToMe } }`,
+  `query Summaries { agentChatChannelSummaries { channelId openCount assignedToMeCount snoozedCount doneCount } }`,
 );
 
-const OPEN_THREADS_SUMMARY = parse(
-  `query Summary { agentChatOpenThreadsSummary { openThreadCount hasUnreadOpenThread } }`,
+const TRIAGE_OPEN_COUNT = parse(
+  `query TriageOpenCount { inboxAttention { triageCounts { openCount } } }`,
 );
 
 // Outlasts any test, yet within the delay the test queue fast-forwards
@@ -164,13 +164,13 @@ export const getOpenThreadCount = async (
   token: string = APPLE_JANE_ADMIN_ACCESS_TOKEN,
 ): Promise<number> => {
   const response = await makeMetadataApiRequest(
-    { query: OPEN_THREADS_SUMMARY },
+    { query: TRIAGE_OPEN_COUNT },
     token,
   );
 
   assertGraphQLSuccessfulResponse(response);
 
-  return response.body.data.agentChatOpenThreadsSummary.openThreadCount;
+  return response.body.data.inboxAttention.triageCounts.openCount;
 };
 
 export const readMemberCopy = async (
@@ -183,7 +183,7 @@ export const readMemberCopy = async (
     snoozedUntil: Date | null;
   }[] = await global.testDataSource.query(
     `SELECT "isSubscribed", "archivedAt", "snoozedUntil"
-     FROM ${SCHEMA}."agentChatThreadParticipant"
+     FROM ${SCHEMA}."inboxThreadParticipant"
      WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
     [threadId, workspaceMemberId],
   );
@@ -198,7 +198,7 @@ export const readChannelState = async (threadId: string) => {
     channelSnoozedUntil: Date | null;
   }[] = await global.testDataSource.query(
     `SELECT "channelId", "channelArchivedAt", "channelSnoozedUntil"
-     FROM ${SCHEMA}."agentChatThread" WHERE id = $1`,
+     FROM ${SCHEMA}."inboxThread" WHERE id = $1`,
     [threadId],
   );
 
@@ -305,7 +305,7 @@ export const countThreadsInChannel = async (
   channelId: string,
 ): Promise<number> => {
   const [{ count }]: { count: number }[] = await global.testDataSource.query(
-    `SELECT count(*)::int AS count FROM ${SCHEMA}."agentChatThread" WHERE "channelId" = $1`,
+    `SELECT count(*)::int AS count FROM ${SCHEMA}."inboxThread" WHERE "channelId" = $1`,
     [channelId],
   );
 
@@ -316,7 +316,7 @@ const countThreadsInDeletedChannels = async (
   channelIds: string[],
 ): Promise<number> => {
   const [{ count }]: { count: number }[] = await global.testDataSource.query(
-    `SELECT count(*)::int AS count FROM ${SCHEMA}."agentChatThread" thread
+    `SELECT count(*)::int AS count FROM ${SCHEMA}."inboxThread" thread
      WHERE thread."channelId" = ANY($1::uuid[])
        AND NOT EXISTS (
          SELECT 1 FROM core."inboxChannel" channel
@@ -337,7 +337,7 @@ export const watchThreadEvents = () => {
   const findEmittedThreadEvent = (threadId: string) =>
     eventSpy.mock.calls
       .flatMap(([batchEvent]) =>
-        batchEvent?.objectMetadataNameSingular === 'agentChatThread'
+        batchEvent?.objectMetadataNameSingular === 'inboxThread'
           ? batchEvent.events
           : [],
       )
@@ -363,15 +363,13 @@ export const deleteChannelBehindStaleCache = async (channelId: string) => {
       variables: { channelId },
     }),
   );
+  await waitForChannelGrantRewrites();
 
   const channelAccessService =
     getAppProviderByClassName<AgentChatChannelAccessService>(
       'AgentChatChannelAccessService',
     );
 
-  jest
-    .spyOn(channelAccessService, 'assertChannelAccess')
-    .mockResolvedValue(staleChannel);
   jest
     .spyOn(channelAccessService, 'assertCallerChannelAccessOrThrow')
     .mockResolvedValue(staleChannel);
@@ -405,7 +403,7 @@ export const insertChannelGrant = ({
 
 export const simulateNewMessageActivity = (threadId: string) =>
   global.testDataSource.query(
-    `UPDATE ${SCHEMA}."agentChatThread" SET "lastActivityAt" = clock_timestamp() WHERE id = $1`,
+    `UPDATE ${SCHEMA}."inboxThread" SET "lastActivityAt" = clock_timestamp() WHERE id = $1`,
     [threadId],
   );
 
@@ -544,7 +542,7 @@ export const setUpChatChannelTests = () => {
       ],
     );
     await queryRunner.query(
-      `UPDATE ${SCHEMA}."agentChatThread" SET "channelId" = $1 WHERE id = $2`,
+      `UPDATE ${SCHEMA}."inboxThread" SET "channelId" = $1 WHERE id = $2`,
       [channelId, threadId],
     );
 

@@ -5,7 +5,7 @@ description: Collega gli assistenti AI al tuo spazio di lavoro di Twenty utilizz
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Twenty espone un server [MCP](https://modelcontextprotocol.io/) affinché gli assistenti AI — Claude Desktop, Claude Code, Cursor, ChatGPT e altri — possano leggere e scrivere i dati del tuo CRM in linguaggio naturale.
 
@@ -18,11 +18,11 @@ Usa l'**URL dello spazio di lavoro** (l'URL che usi per accedere a Twenty) come 
 
 L'endpoint utilizza il protocollo MCP `2026-07-28` e le revisioni precedenti fino a `2024-11-05` tramite Streamable HTTP. I client su `2026-07-28` chiamano `server/discover` e inviano ogni richiesta separatamente; i client meno recenti iniziano con `initialize` come prima.
 
-## Metodi di autenticazione
+## Metodi di autenticazione {#authentication-methods}
 
 Hai due modi per autenticare il tuo client MCP: **OAuth** (consigliato) o **API Key**.
 
-### Opzione A — OAuth (Consigliato)
+### Opzione A — OAuth (Consigliato) {#option-a-—-oauth-recommended}
 
 Con OAuth, il tuo client MCP apre una finestra del browser per effettuare l'accesso. Nessun segreto viene archiviato nei file di configurazione e i token si rinnovano automaticamente.
 
@@ -52,7 +52,7 @@ Aggiungi questo alla configurazione del tuo client MCP, sostituendo `{your-works
 
 Le connessioni successive riutilizzano i token memorizzati e li rinnovano automaticamente.
 
-### Opzione B — Chiave API
+### Opzione B — Chiave API {#option-b-—-api-key}
 
 Se il tuo client MCP non supporta OAuth, o preferisci credenziali statiche, passa una chiave API nell'header `Authorization`:
 
@@ -74,11 +74,11 @@ Se il tuo client MCP non supporta OAuth, o preferisci credenziali statiche, pass
 La tua chiave API concede l'accesso ai dati dello spazio di lavoro. Mantienila fuori dal controllo versione e dai dotfile condivisi.
 </Warning>
 
-Per creare una chiave API, vai su **Impostazioni → Sviluppatori → API → + Crea chiave**. Vedi [API](/it/developers/extend/api#create-an-api-key) per i dettagli.
+Per creare una chiave API, vai su **Impostazioni → Sviluppatori → API → Crea chiave API**. Vedi [API](/it/developers/extend/api#create-an-api-key) per i dettagli.
 
-## Avvio rapido
+## Avvio rapido {#quick-start}
 
-### 1. Copia la configurazione
+### 1. Copia la configurazione {#1-copy-the-config}
 
 Vai su **Impostazioni → AI → MCP** in Twenty. Scegli il metodo di autenticazione (OAuth o Chiave API), copia lo snippet JSON (userà già l'URL del tuo spazio di lavoro) e incollalo nel file di configurazione del tuo client MCP.
 
@@ -89,11 +89,11 @@ Vai su **Impostazioni → AI → MCP** in Twenty. Scegli il metodo di autenticaz
 | **Cursor**         | `.cursor/mcp.json` nel tuo progetto, oppure `~/.cursor/mcp.json` globalmente                                                                                                            |
 | **ChatGPT**        | Attiva la Modalità sviluppatore in **Impostazioni → App e Connettori → Impostazioni avanzate**, quindi usa **Crea** in **Impostazioni → App e Connettori** per aggiungere il server MCP |
 
-### 2. Connetti
+### 2. Connetti {#2-connect}
 
 Riavvia il tuo client MCP (o ricarica la configurazione). Se usi OAuth verrai reindirizzato a Twenty per autorizzare l'accesso. Se usi una chiave API la connessione è immediata.
 
-### 3. Inizia a usarlo
+### 3. Inizia a usarlo {#3-start-using-it}
 
 Chiedi al tuo assistente AI di interagire con il tuo CRM:
 
@@ -101,13 +101,13 @@ Chiedi al tuo assistente AI di interagire con il tuo CRM:
 * *"Crea una nuova persona di nome Jane Doe presso Acme Corp"*
 * *"Trova tutte le opportunità aperte di valore superiore a $10k"*
 
-## Strumenti disponibili
+## Strumenti disponibili {#available-tools}
 
 Una volta connesso, il server MCP elenca gli stessi strumenti in ogni area di lavoro:
 
-* Gli **strumenti per i record** accettano l'oggetto come argomento: `find_records`, `group_records`, `create_records`, `update_record`, `update_records`, `upsert_records`, `delete_records` e `merge_records`. Ad esempio, `find_records({ objectName: "company", select: ["name"] })`.
-* Gli **strumenti di individuazione** indicano all'assistente cosa contiene la tua area di lavoro: `list_object_metadata_names` per gli oggetti e `get_field_metadata` per i campi di un oggetto.
-* **Strumenti per i metadati** per leggere e modificare il modello di dati, come `get_object_metadata` o `create_field_metadata`.
+* Gli **strumenti per i record** accettano l'oggetto come argomento: `find_records`, `group_records`, `create_records`, `update_record`, `update_records`, `upsert_records`, `delete_records`, `restore_records`, `destroy_records` e `merge_records`. `delete_records` sposta i record nel cestino, `restore_records` li ripristina e `destroy_records` elimina definitivamente i record. Ad esempio, `find_records({ objectName: "company", select: ["name"] })`. Per trovare un record per nome, `search_records` cerca contemporaneamente in tutti gli oggetti che puoi leggere, come fa la barra di ricerca: `search_records({ query: "acme" })`.
+* Gli **strumenti di individuazione** indicano all'assistente cosa contiene il tuo spazio di lavoro: `get_workspace_schema` descrive tutti gli oggetti che puoi leggere, con i relativi campi, relazioni e valori di selezione, in un'unica chiamata. `list_fields` fornisce la configurazione completa dei campi di un oggetto.
+* **Strumenti per i metadati** per leggere e modificare il modello dati, come `list_objects` o `create_fields`.
 * **Tutti gli altri strumenti integrati**, ciascuno elencato con il proprio schema di input: workflow, dashboard, viste, navigazione, webhook, ruoli, agenti, componenti front-end e strumenti per email, calendario e file.
 * **Competenze e assistenza**: `list_skills`, `load_skills` e `search_help_center`.
 
@@ -117,31 +117,39 @@ Le funzioni delle app installate e gli strumenti dei server MCP che hai connesso
 
 L'elenco contiene circa un centinaio di definizioni di strumenti. I client che caricano gli strumenti su richiesta, come fanno per impostazione predefinita Claude, Claude Code, Codex e ChatGPT, lo gestiscono bene. Un client che carica anticipatamente tutte le definizioni degli strumenti può utilizzare gran parte del proprio contesto: collegalo invece alla modalità meta.
 
-### Modalità diretta
+### Modalità diretta {#direct-mode}
 
 Connettiti a `/mcp?mode=direct` per elencare invece uno strumento per oggetto e operazione, ciascuno con lo schema di input esatto di quell'oggetto: `find_many_companies`, `create_one_person` e diverse centinaia di altri. La modalità diretta elenca anche gli altri strumenti integrati, le funzioni delle app installate e gli strumenti dei server MCP connessi. Gli strumenti per gli oggetti creati mentre sei connesso vengono visualizzati dopo la riconnessione.
 
 Ciò richiede un client che carichi gli strumenti su richiesta, come fanno per impostazione predefinita Claude, Claude Code, Codex e OpenCode. Un client che carica in anticipo ogni definizione di strumento, incluso Claude Code con la ricerca degli strumenti disattivata, può esaurire il contesto.
 
-### Modalità meta
+### Modalità meta {#meta-mode}
 
 Connettiti a `/mcp?mode=meta` per elencare solo alcuni meta-strumenti, che raggiungono ogni strumento, incluse le funzioni delle app e i server MCP connessi:
 
 1. **`learn_tools`** — ottenere lo schema di input per strumenti specifici
 2. **`execute_tool`** — eseguire uno strumento
 
+La modalità Meta elenca direttamente anche `get_workspace_schema`, `search_records` e gli strumenti per le competenze e l'assistenza.
+
 I nomi delle operazioni sui record seguono una grammatica, quindi un assistente può crearli senza una chiamata di individuazione: `find_many_companies`, `find_one_person`, `update_one_opportunity`. Se un nome non è corretto, `learn_tools` lo segnala in `notFound` insieme ai nomi corrispondenti più simili.
 
 Per qualsiasi altra cosa, `get_tool_catalog` esplora gli strumenti rimanenti una categoria alla volta. È un ripiego: una chiamata non filtrata restituisce centinaia di operazioni e la maggior parte degli assistenti troncherà la risposta.
 
-## Permessi
+### Abilità {#skills}
+
+Il server MCP supporta anche l'[estensione MCP Skills](https://modelcontextprotocol.io/seps/2640-skills-extension). I client che la supportano, come Claude e Claude Code, caricano direttamente le skill attive del tuo spazio di lavoro, ciascuna come file `skill://\<name>/SKILL.md`. Il server elenca inoltre questi file come risorse MCP, quindi altri client possono allegare una skill come risorsa. `list_skills` e `load_skills` continuano a funzionare in ogni client.
+
+L'estensione accetta solo nomi di skill composti da lettere minuscole, cifre e trattini singoli, fino a 64 caratteri, come `meeting-prep`. Il server omette un'abilità con qualsiasi altro nome, ma `load_skills` la carica comunque.
+
+## Permessi {#permissions}
 
 Le connessioni MCP ereditano le autorizzazioni dell'utente autenticato (OAuth) o il ruolo assegnato alla chiave API. Per limitare ciò che il server MCP può fare:
 
 * **OAuth**: si applica il ruolo dell'utente nello spazio di lavoro.
 * **Chiave API**: assegna un ruolo alla chiave API in **Impostazioni → Membri → Ruoli**. Vedi [Autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions).
 
-## Configurazione self-hosted
+## Configurazione self-hosted {#self-hosted-configuration}
 
 Per le istanze self-hosted, sostituisci `{your-workspace-url}` con l'URL del tuo server. Assicurati che `SERVER_URL` nel tuo ambiente corrisponda all'URL pubblico della tua istanza Twenty — viene utilizzato per generare i metadati di discovery OAuth.
 
@@ -151,7 +159,7 @@ SERVER_URL=https://twenty.yourcompany.com
 
 L'endpoint MCP, gli endpoint OAuth e i metadati di discovery derivano tutti da questo valore.
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 **Errori "Unauthorized" o 401**
 

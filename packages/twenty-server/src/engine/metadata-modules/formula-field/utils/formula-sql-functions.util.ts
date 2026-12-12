@@ -2,10 +2,11 @@ import {
   EXPRESSION_DATE_PARTS,
   EXPRESSION_DATE_UNITS,
 } from 'twenty-shared/constants';
-import { type ValidationRuleFunctionName } from 'twenty-shared/types';
+import { type ExpressionFunctionName } from 'twenty-shared/types';
 import {
-  isValidationRuleFunctionName,
+  isExpressionFunctionName,
   relativeDateFilterDirectionSchema,
+  type RelativeDateFilterUnit,
   relativeDateFilterUnitSchema,
 } from 'twenty-shared/utils';
 
@@ -145,7 +146,7 @@ const compileRelativeDateRange = ({
   date: FormulaSqlValue;
   direction: string;
   amountSql: string;
-  unit: string;
+  unit: RelativeDateFilterUnit;
 }): string => {
   const timestamp = toUtcTimestamp(date);
   const periodStart = buildFormulaSqlPeriodStart({
@@ -194,7 +195,7 @@ const buildNumberListFunction = (
 });
 
 const FORMULA_SQL_FUNCTIONS: Record<
-  ValidationRuleFunctionName,
+  ExpressionFunctionName,
   FormulaSqlFunction
 > = {
   isDefined: {
@@ -423,7 +424,7 @@ export const compileFormulaSqlFunctionOrThrow = ({
   name: string;
   formulaSqlValues: FormulaSqlValue[];
 }): FormulaSqlValue => {
-  if (!isValidationRuleFunctionName(name)) {
+  if (!isExpressionFunctionName(name)) {
     throw new FormulaSqlCompilationException({
       message: `Unknown function "${name}"`,
     });

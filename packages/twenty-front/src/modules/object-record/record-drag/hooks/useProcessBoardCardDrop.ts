@@ -5,6 +5,7 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { RecordBoardContext } from '@/object-record/record-board/contexts/RecordBoardContext';
+import { useTriggerRecordBoardInitialQuery } from '@/object-record/record-board/hooks/useTriggerRecordBoardInitialQuery';
 import { isRecordBoardDropProcessingComponentState } from '@/object-record/record-board/states/isRecordBoardDropProcessingComponentState';
 import { useUpdateDroppedRecordOnBoard } from '@/object-record/record-drag/hooks/useUpdateDroppedRecordOnBoard';
 import { draggedRecordIdsComponentState } from '@/object-record/record-drag/states/draggedRecordIdsComponentState';
@@ -25,6 +26,8 @@ export const useProcessBoardCardDrop = () => {
   const { recordIndexId } = useRecordIndexContextOrThrow();
   const { openDialog } = useDialog();
   const { updateDroppedRecordOnBoard } = useUpdateDroppedRecordOnBoard();
+  const { triggerRecordBoardInitialQuery } =
+    useTriggerRecordBoardInitialQuery();
 
   const recordIdsByGroupCallbackState =
     useAtomComponentFamilyStateCallbackState(
@@ -93,12 +96,27 @@ export const useProcessBoardCardDrop = () => {
           store,
         });
 
-        for (const { id, position } of updatedRecords) {
+        const droppedRecordUpdates = updatedRecords.map(({ id, position }) =>
           updateDroppedRecordOnBoard(
             { recordId: id, position: hasRecordSorts ? undefined : position },
             destinationRecordGroup.value,
+          ),
+        );
+
+        return Promise.allSettled(droppedRecordUpdates).then((results) => {
+          const failedUpdate = results.find(
+            (result): result is PromiseRejectedResult =>
+              result.status === 'rejected',
           );
-        }
+
+          if (!isDefined(failedUpdate)) {
+            return;
+          }
+
+          triggerRecordBoardInitialQuery({ shouldResetScroll: false });
+
+          throw failedUpdate.reason;
+        });
       } finally {
         debouncedUpdateDropProcessing(false);
       }
@@ -109,6 +127,7 @@ export const useProcessBoardCardDrop = () => {
       recordIndexId,
       openDialog,
       updateDroppedRecordOnBoard,
+      triggerRecordBoardInitialQuery,
       debouncedUpdateDropProcessing,
       recordIdsByGroupCallbackState,
       draggedRecordIdsCallbackState,

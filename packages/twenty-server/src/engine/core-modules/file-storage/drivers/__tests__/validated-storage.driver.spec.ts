@@ -11,6 +11,7 @@ const createMockDriver = (): jest.Mocked<StorageDriver> => ({
   writeFile: jest.fn().mockResolvedValue(undefined),
   writeFileStream: jest.fn().mockResolvedValue(undefined),
   getFileMetadata: jest.fn().mockResolvedValue(null),
+  getContentSha256: jest.fn().mockResolvedValue(null),
   getPresignedUploadUrl: jest.fn().mockResolvedValue(null),
   downloadFile: jest.fn().mockResolvedValue(undefined),
   delete: jest.fn().mockResolvedValue(undefined),
@@ -19,6 +20,7 @@ const createMockDriver = (): jest.Mocked<StorageDriver> => ({
   checkFileExists: jest.fn().mockResolvedValue(true),
   checkFolderExists: jest.fn().mockResolvedValue(true),
   getPresignedUrl: jest.fn().mockResolvedValue(null),
+  getPresignedUrlHostname: jest.fn().mockResolvedValue(null),
 });
 
 describe('ValidatedStorageDriver', () => {

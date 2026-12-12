@@ -18,7 +18,11 @@ export const saveTelegramAssistantFeedback = async ({
     updateTelegramAssistantRequests: {
       __args: {
         data: { feedback },
-        filter: { id: { eq: id }, telegramUserId: { eq: telegramUserId } },
+        filter: {
+          id: { eq: id },
+          telegramUserId: { eq: telegramUserId },
+          deletedAt: { is: 'NULL' },
+        },
       },
       id: true,
     },

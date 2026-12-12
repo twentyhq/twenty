@@ -110,12 +110,17 @@ export const AiChatRecordApprovalReview = ({
             return { value: null };
           }
 
+          const proposedRecordId =
+            proposal.template === 'recordCreate'
+              ? undefined
+              : proposal.recordId;
+
           if (columnId === RECORD_COLUMN_ID) {
             return {
-              value: isDefined(proposal.recordId) ? (
+              value: isDefined(proposedRecordId) ? (
                 <AiChatToolCallApprovalRecord
                   objectNameSingular={objectNameSingular}
-                  recordId={proposal.recordId}
+                  recordId={proposedRecordId}
                 />
               ) : null,
             };
@@ -151,14 +156,14 @@ export const AiChatRecordApprovalReview = ({
             ) : (
               <StyledRawValue>{t`Empty`}</StyledRawValue>
             ),
-            previousValue: isDefined(proposal.recordId) ? (
+            previousValue: isDefined(proposedRecordId) ? (
               <AiChatToolCallApprovalFieldDisplay
                 objectNameSingular={objectNameSingular}
-                recordId={proposal.recordId}
+                recordId={proposedRecordId}
                 fieldDefinition={fieldDefinition}
               />
             ) : undefined,
-            isChanged: isDefined(proposal.recordId),
+            isChanged: isDefined(proposedRecordId),
           };
         }}
       />

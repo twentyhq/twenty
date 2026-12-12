@@ -7,6 +7,7 @@ type CallRecordingForInbox = {
   id: string;
   calendarEventId: string | undefined;
   summaryMarkdown: string | undefined;
+  followUpPlan: unknown;
   createdBy: { source: string | undefined; name: string | undefined };
 };
 
@@ -28,6 +29,7 @@ export const findCallRecordingForInbox = async ({
           id: true,
           calendarEventId: true,
           summary: { markdown: true },
+          followUpPlan: true,
           createdBy: { source: true, name: true },
         },
       },
@@ -44,6 +46,7 @@ export const findCallRecordingForInbox = async ({
     id: node.id,
     calendarEventId: getString(node.calendarEventId),
     summaryMarkdown: getString(node.summary?.markdown),
+    followUpPlan: node.followUpPlan,
     createdBy: {
       source: getString(node.createdBy?.source),
       name: getString(node.createdBy?.name),

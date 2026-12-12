@@ -1,12 +1,15 @@
+import { t } from '@lingui/core/macro';
 import { isNumber } from '@sniptt/guards';
 import {
   AggregateOperations,
+  FieldDisplayMode,
   ObjectRecordGroupByDateGranularity,
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,
   ViewFilterOperand,
   WidgetType,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { AxisNameDisplay } from 'src/engine/metadata-modules/page-layout-widget/enums/axis-name-display.enum';
@@ -109,13 +112,13 @@ const chartRecordFilterSchema = z.object({
   operand: z
     .enum(FILTER_OPERAND_OPTIONS)
     .describe(
-      'Filter operator. Valid operators per field type — TEXT: CONTAINS, DOES_NOT_CONTAIN, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. EMAILS/FULL_NAME/ARRAY/PHONES: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. NUMBER/CURRENCY/RATING: GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. DATE/DATE_TIME: IS, IS_RELATIVE, IS_IN_PAST, IS_IN_FUTURE, IS_TODAY, IS_BEFORE, IS_AFTER, IS_EMPTY, IS_NOT_EMPTY. SELECT: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. MULTI_SELECT: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. RELATION: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. BOOLEAN: IS.',
+      'Filter operator. Valid operators per field type — TEXT: CONTAINS, DOES_NOT_CONTAIN, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. EMAILS/FULL_NAME/ARRAY/PHONES: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. NUMBER/CURRENCY/RATING: GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. DATE/DATE_TIME: IS, IS_RELATIVE, IS_IN_PAST, IS_IN_FUTURE, IS_TODAY, IS_BEFORE, IS_AFTER, IS_BETWEEN, IS_EMPTY, IS_NOT_EMPTY. SELECT: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. MULTI_SELECT: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. RELATION: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. BOOLEAN: IS.',
     ),
   value: z
     .string()
     .optional()
     .describe(
-      'Filter value as a string. TEXT: plain string. NUMBER/CURRENCY: numeric string (CURRENCY value is the major unit, e.g. "1000"). BOOLEAN: "true" or "false". SELECT/MULTI_SELECT/RELATION: JSON array string of option values or record UUIDs, e.g. \'["OPTION_1","OPTION_2"]\'. Relative dates (operand IS_RELATIVE): "DIRECTION_AMOUNT_UNIT" where DIRECTION is PAST|THIS|NEXT and UNIT is DAY|WEEK|MONTH|QUARTER|YEAR — e.g. "PAST_7_DAY", "THIS_1_MONTH", "NEXT_3_WEEK" (use THIS_1_<UNIT> for the current period). Absolute dates (IS/IS_BEFORE/IS_AFTER): ISO date string. Omit for IS_EMPTY/IS_NOT_EMPTY/IS_TODAY/IS_IN_PAST/IS_IN_FUTURE.',
+      'Filter value as a string. TEXT: plain string. NUMBER/CURRENCY: numeric string (CURRENCY value is the major unit, e.g. "1000"). BOOLEAN: "true" or "false". SELECT/MULTI_SELECT/RELATION: JSON array string of option values or record UUIDs, e.g. \'["OPTION_1","OPTION_2"]\'. Relative dates (operand IS_RELATIVE): "DIRECTION_AMOUNT_UNIT" where DIRECTION is PAST|THIS|NEXT and UNIT is DAY|WEEK|MONTH|QUARTER|YEAR — e.g. "PAST_7_DAY", "THIS_1_MONTH", "NEXT_3_WEEK" (use THIS_1_<UNIT> for the current period). Absolute dates (IS/IS_BEFORE/IS_AFTER): ISO date string. Date ranges (IS_BETWEEN): JSON string with both days included, e.g. \'{"start":"2026-01-01","end":"2026-03-31"}\'. Omit for IS_EMPTY/IS_NOT_EMPTY/IS_TODAY/IS_IN_PAST/IS_IN_FUTURE.',
     ),
   subFieldName: z
     .string()
@@ -168,6 +171,7 @@ export const chartFilterSchema = z
 
 const displayDataLabelSchema = z.boolean().optional();
 const displayLegendSchema = z.boolean().optional();
+const displayCategoryLabelSchema = z.boolean().optional();
 const chartNumberFormatSchema = z
   .enum(CHART_NUMBER_FORMAT_OPTIONS)
   .optional()
@@ -307,6 +311,7 @@ export const widgetTypeSchema = z.enum([
   WidgetType.STANDALONE_RICH_TEXT,
   WidgetType.RECORD_TABLE,
   WidgetType.FRONT_COMPONENT,
+  WidgetType.TASKS,
 ]);
 
 const aggregateChartConfigSchemaBase = z.object({
@@ -561,6 +566,7 @@ const pieChartConfigSchemaCore = z.object({
   color: z.enum(CHART_COLORS).optional().describe('Chart color theme'),
   displayDataLabel: displayDataLabelSchema,
   displayLegend: displayLegendSchema,
+  displayCategoryLabel: displayCategoryLabelSchema,
   numberFormat: chartNumberFormatSchema,
   showCenterMetric: showCenterMetricSchema,
   hideEmptyCategory: hideEmptyCategorySchema,
@@ -575,6 +581,7 @@ const pieChartConfigSchema = withManualSortRefinement(
   pieChartConfigSchemaCore.extend({
     displayDataLabel: displayDataLabelSchema.default(true),
     displayLegend: displayLegendSchema.default(true),
+    displayCategoryLabel: displayCategoryLabelSchema.default(false),
     showCenterMetric: showCenterMetricSchema.default(true),
     hideEmptyCategory: hideEmptyCategorySchema.default(false),
   }),
@@ -605,6 +612,10 @@ const frontComponentConfigSchema = z.object({
   frontComponentId: z
     .uuid()
     .describe('UUID of an existing registered frontend component'),
+});
+
+const tasksConfigSchema = z.object({
+  configurationType: z.literal(WidgetConfigurationType.TASKS),
 });
 
 const richTextConfigSchema = z.object({
@@ -654,9 +665,43 @@ export const widgetConfigurationSchema = z
     richTextConfigSchema,
     recordTableConfigSchema,
     frontComponentConfigSchema,
+    tasksConfigSchema,
   ])
   .optional()
   .describe('Widget configuration - structure depends on widget type');
+
+export const createWidgetConfigurationSchema = z.discriminatedUnion(
+  'configurationType',
+  [
+    ...widgetConfigurationSchema.unwrap().options,
+    z
+      .object({
+        configurationType: z.literal(WidgetConfigurationType.FIELD),
+        fieldName: z.string().optional(),
+        fieldMetadataId: z.uuid().optional(),
+        fieldDisplayMode: z.enum(FieldDisplayMode).exclude(['VIEW']),
+        nestedRelationFieldMetadataId: z.uuid().optional(),
+      })
+      .refine(
+        ({ fieldDisplayMode, nestedRelationFieldMetadataId }) =>
+          fieldDisplayMode !== FieldDisplayMode.TABLE ||
+          isDefined(nestedRelationFieldMetadataId),
+        {
+          path: ['fieldDisplayMode'],
+          error: () =>
+            t`Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE.`,
+        },
+      ),
+    z.object({
+      configurationType: z.literal(WidgetConfigurationType.FIELDS),
+      viewId: z
+        .uuid()
+        .describe(
+          'ID of a shared FIELDS_WIDGET view created for this widget on the record page object.',
+        ),
+    }),
+  ],
+);
 
 export const widgetConfigurationSchemaWithoutDefaults = z
   .discriminatedUnion('configurationType', [
@@ -668,6 +713,7 @@ export const widgetConfigurationSchemaWithoutDefaults = z
     richTextConfigSchema,
     recordTableConfigSchema,
     frontComponentConfigSchema,
+    tasksConfigSchema,
   ])
   .optional()
   .describe('Widget configuration - structure depends on widget type');

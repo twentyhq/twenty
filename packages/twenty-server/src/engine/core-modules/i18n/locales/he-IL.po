@@ -37,13 +37,18 @@ msgstr "\"{0}\" אינו שדה מרוכב — הסר את בחירת תת-הש�
 msgid "\"{0}\" is not a valid sub-field of \"{1}\"."
 msgstr "\"{0}\" אינו תת-שדה תקין של \"{1}\"."
 
+#. js-lingui-id: e5zKcy
+#: src/engine/core-modules/user/utils/assert-workspace-member-record-update-uses-editable-fields-only-or-throw.util.ts
+msgid "\"{blockedFieldName}\" cannot be updated on a workspace member."
+msgstr "לא ניתן לעדכן את \"{blockedFieldName}\" עבור חבר במרחב עבודה."
+
 #. js-lingui-id: gKGO2f
 #: src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util.ts
 msgid "\"{fieldName}\" received an invalid value."
 msgstr "\"{fieldName}\" קיבל ערך לא תקין."
 
 #. js-lingui-id: fx2IXJ
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "\"{name}\" cannot be used in this visibility restriction"
 msgstr "לא ניתן להשתמש ב-\"{name}\" בהגבלת נראות זו"
 
@@ -55,27 +60,33 @@ msgstr "\"{payloadKey}\" אינו שדה תקין של חבר במרחב העב�
 #. js-lingui-id: ddGPbK
 #. placeholder {0}: nestedField.label
 #. placeholder {1}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to the object {1} points to."
 msgstr "{0} אינו שייך לאובייקט שאליו {1} מצביע."
 
 #. js-lingui-id: bSLhyc
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} does not belong to this widget's object."
 msgstr "{0} אינו שייך לאובייקט של הווידג'ט הזה."
 
 #. js-lingui-id: MTdK9i
 #. placeholder {0}: sourceField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many or many-to-one relation field."
 msgstr "{0} חייב להיות שדה קשר מסוג אחד-לרבים או רבים-לאחד."
 
 #. js-lingui-id: EIb+ss
 #. placeholder {0}: nestedField.label
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "{0} must be a one-to-many relation field."
 msgstr "{0} חייב להיות שדה קשר מסוג אחד-לרבים."
+
+#. js-lingui-id: eGJhle
+#. placeholder {0}: targetObject.labelPlural
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "{0} Table"
+msgstr "טבלת {0}"
 
 #. js-lingui-id: Z9bcKa
 #. placeholder {0}: flatFieldPermission.fieldMetadataUniversalIdentifier
@@ -88,6 +99,11 @@ msgstr "{action} מושבת בשדה {0}"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-object-permission-grants-no-disabled-action.util.ts
 msgid "{action} is disabled on object {0}"
 msgstr "{action} מושבת באובייקט {0}"
+
+#. js-lingui-id: RFIIO5
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "{assignerName} assigned you"
+msgstr "{assignerName} הקצה לך"
 
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
@@ -110,14 +126,19 @@ msgstr "לא ניתן לשדות {fieldType} לקבל ערך ברירת מחדל
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} כבר מחובר על ידי {ownerName}. בקשו מהם לחבר אותו מחדש דרך הגדרות > חשבונות."
+
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
 msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
 msgstr "נמצאו {hostnameCount} שמות מתחם עבור הדומיין \"{domainName}\". צפוי 1."
 
 #. js-lingui-id: GLGs1+
-#: src/modules/dashboard/chart-data/utils/__tests__/get-aggregate-value-label.util.spec.ts
-#: src/modules/dashboard/chart-data/utils/get-aggregate-value-label.util.ts
+#: src/engine/utils/__tests__/get-aggregate-value-label.util.spec.ts
+#: src/engine/utils/get-aggregate-value-label.util.ts
 msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{operationLabel} של {aggregateFieldLabel}"
 
@@ -149,6 +170,12 @@ msgstr "לא ניתן למקם פריט תפריט ניווט מסוג {type} ב
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
 msgid "A {type} navigation menu item cannot be placed inside a built-in section"
 msgstr "לא ניתן למקם פריט תפריט ניווט מסוג {type} בתוך מקטע מובנה"
+
+#. js-lingui-id: JGUR10
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-hierarchy.util.ts
+msgid "A {type} navigation menu item cannot be placed inside the Home tab"
+msgstr "לא ניתן למקם פריט תפריט ניווט מסוג {type} בתוך לשונית הבית"
 
 #. js-lingui-id: OUcoW0
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
@@ -188,6 +215,12 @@ msgctxt "objectMetadata.description"
 msgid "A calendar event target"
 msgstr "יעד אירוע בלוח שנה"
 
+#. js-lingui-id: p5U4nj
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A call target"
+msgstr "יעד שיחה"
+
 #. js-lingui-id: K4qBJM
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "A campaign is still sending. Wait for it to finish or cancel it before removing this sender."
@@ -224,11 +257,11 @@ msgstr "למסנן התרשים של הווידג׳ט \"{widgetTitle}\" אין �
 msgid "A column name cannot be empty"
 msgstr "שם עמודה לא יכול להיות ריק"
 
-#. js-lingui-id: aFbjy7
+#. js-lingui-id: GVg2y4
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "A command menu item cannot target both an object and a core object"
-msgstr "פריט בתפריט פקודות אינו יכול להפנות גם לאובייקט וגם לאובייקט ליבה"
+msgid "A command menu item cannot target both an object and a native page"
+msgstr "פריט בתפריט פקודות אינו יכול למקד גם אובייקט וגם דף מקורי"
 
 #. js-lingui-id: OaxxOp
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -268,6 +301,11 @@ msgstr "לוח בקרה"
 msgid "A database event trigger in this application is invalid."
 msgstr "מפעיל אירועי מסד נתונים ביישום זה אינו תקין."
 
+#. js-lingui-id: ePuBKW
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A date filter cannot have a source field"
+msgstr "למסנן תאריכים לא יכול להיות שדה מקור"
+
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -294,10 +332,30 @@ msgstr "אירעה שגיאה במנהל ה-DNS."
 msgid "A field with this name already exists."
 msgstr "שדה בשם זה כבר קיים."
 
+#. js-lingui-id: wsGP6b
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "A filter binding cannot be moved to another filter or widget"
+msgstr "לא ניתן להעביר קישור מסנן למסנן או לווידג'ט אחר"
+
+#. js-lingui-id: FEJqdp
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter cannot be moved to another page layout"
+msgstr "לא ניתן להעביר מסנן לפריסת עמוד אחרת"
+
+#. js-lingui-id: EEGOlW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's type cannot be changed"
+msgstr "לא ניתן לשנות את סוג המסנן"
+
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "A formula cannot read its own value, directly or through other formulas"
 msgstr "נוסחה אינה יכולה לקרוא את הערך של עצמה, ישירות או באמצעות נוסחאות אחרות"
+
+#. js-lingui-id: +dWILy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "A formula computed on read cannot be indexed. Compute it on save or in the background first."
+msgstr "לא ניתן להוסיף לאינדקס נוסחה שמחושבת בעת קריאה. תחילה חשבו אותה בעת השמירה או ברקע."
 
 #. js-lingui-id: 01ujS8
 #: src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service.ts
@@ -438,7 +496,7 @@ msgid "A navigation item cannot carry both a path and a navigation target object
 msgstr "פריט ניווט אינו יכול להכיל גם נתיב וגם אובייקט יעד ניווט"
 
 #. js-lingui-id: 9er1TA
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "A nested relation widget must use the table layout."
 msgstr "ווידג׳ט קשר מקונן חייב להשתמש בפריסת טבלה."
 
@@ -491,6 +549,11 @@ msgstr "קשר של אחד-לרבים תומך רק באופרנדים IS_EMPTY 
 msgid "A page layout navigation menu item can only point to a standalone page"
 msgstr "פריט תפריט ניווט של פריסת עמוד יכול להצביע רק על עמוד עצמאי"
 
+#. js-lingui-id: VNDAe8
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "A page layout with filters cannot become a {pageLayoutType} page layout"
+msgstr "פריסת עמוד עם מסננים אינה יכולה להפוך לפריסת עמוד מסוג {pageLayoutType}"
+
 #. js-lingui-id: RMpFrA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "A path or a navigation target object is required for navigation items"
@@ -523,6 +586,12 @@ msgstr "אדם"
 msgctxt "objectMetadata.description"
 msgid "A person's membership in a list"
 msgstr "החברות של אדם ברשימה"
+
+#. js-lingui-id: 0keAOg
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "A phone call"
+msgstr "שיחת טלפון"
 
 #. js-lingui-id: T6Bc2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception.ts
@@ -605,6 +674,16 @@ msgstr "תפקיד עם תווית זו כבר קיים."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
 msgstr "למשתנה סודי לא יכול להיות ערך ברירת מחדל."
+
+#. js-lingui-id: WxWrf2
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter requires an active source field"
+msgstr "מסנן בחירה דורש שדה מקור פעיל"
+
+#. js-lingui-id: fIzvau
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter source field must be a select or multi-select field"
+msgstr "שדה המקור של מסנן בחירה חייב להיות שדה בחירה או בחירה מרובה"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -1016,6 +1095,11 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Add Block"
 msgstr "הוסף בלוק"
 
+#. js-lingui-id: h82HzE
+#: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
+msgid "Add the relation field in CARD mode, then use update_page_layout_widget to switch it to TABLE."
+msgstr "הוסף את שדה הקשר במצב CARD, ולאחר מכן השתמש ב-update_page_layout_widget כדי להחליף אותו ל-TABLE."
+
 #. js-lingui-id: mwzvkz
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
@@ -1063,6 +1147,12 @@ msgctxt "fieldMetadata.description"
 msgid "Address of the company"
 msgstr "כתובת של החברה"
 
+#. js-lingui-id: OlifU4
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Admin Panel"
+msgstr "לוח ניהול"
+
 #. js-lingui-id: /fcRNd
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1083,6 +1173,11 @@ msgstr "הסוכן \"{label}\" מאוחסן בארכיון או שייך לשל�
 #: src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service.ts
 msgid "Agent \"{label}\" is archived."
 msgstr "הסוכן \"{label}\" מאורכב."
+
+#. js-lingui-id: 53k9lg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers.util.ts
+msgid "Agent app event trigger eventUniversalIdentifier must be a UUID"
+msgstr "מזהה האירוע eventUniversalIdentifier של מפעיל אירועי האפליקציה חייב להיות UUID"
 
 #. js-lingui-id: xPBilO
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -1245,6 +1340,12 @@ msgstr "תורי סוכן"
 msgid "Agent with name \"{name}\" already exists"
 msgstr "סוכן בשם \"{name}\" כבר קיים"
 
+#. js-lingui-id: At8z/i
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Agents"
+msgstr "סוכנים"
+
 #. js-lingui-id: 6KWIu6
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1277,6 +1378,12 @@ msgctxt "objectMetadata.description"
 msgid "Aggregated / filtered event to be displayed on the timeline"
 msgstr "אירוע מצטבר / מסונן שיוצג בציר הזמן"
 
+#. js-lingui-id: mMu0QB
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "AI"
+msgstr "בינה מלאכותית (AI)"
+
 #. js-lingui-id: 9cFndZ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -1300,11 +1407,6 @@ msgstr "שרשורי צ'אט של בינה מלאכותית שהוקצו לחב�
 msgctxt "fieldMetadata.description"
 msgid "AI chat threads owned by the workspace member"
 msgstr "שרשורי צ'אט של בינה מלאכותית שבבעלות חבר סביבת העבודה"
-
-#. js-lingui-id: 1ahMBt
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "AI component builder is disabled."
-msgstr "בונה רכיבי AI מושבת."
 
 #. js-lingui-id: eObJ3x
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -1374,6 +1476,11 @@ msgstr "סוכן בשם זה כבר קיים"
 msgid "An agent with this name already exists."
 msgstr "סוכן בשם זה כבר קיים."
 
+#. js-lingui-id: 6KvzX5
+#: src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util.ts
+msgid "An application can declare up to {MAX_ALLOWED_OUTBOUND_HOSTS} allowed outbound hosts"
+msgstr "יישום יכול להצהיר על עד {MAX_ALLOWED_OUTBOUND_HOSTS} מארחים יוצאים מורשים"
+
 #. js-lingui-id: uU52TI
 #: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
 msgid "An application can only start its own workflows."
@@ -1422,6 +1529,21 @@ msgstr "אירעה שגיאה בנתוני האימות הדו-שלבי."
 #: src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service.ts
 msgid "An error occurred."
 msgstr "אירעה שגיאה."
+
+#. js-lingui-id: tu7jLy
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event property references an object that does not exist"
+msgstr "מאפיין אירוע מפנה לאובייקט שאינו קיים"
+
+#. js-lingui-id: o/4JpS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "An event with this name already exists for this application"
+msgstr "אירוע בשם זה כבר קיים עבור יישום זה"
+
+#. js-lingui-id: pb8I0K
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "An event with this name already exists for this application."
+msgstr "אירוע בשם זה כבר קיים עבור יישום זה."
 
 #. js-lingui-id: CKXJCD
 #: src/engine/core-modules/record-export/__tests__/record-export-exception-filter.spec.ts
@@ -1598,6 +1720,18 @@ msgstr "פריט אחר בתפריט ההגדרות של יישום זה כבר 
 msgid "Another timeline activity type already handles this action, object, and target relation"
 msgstr "סוג פעילות ציר זמן אחר כבר מטפל בפעולה, באובייקט ובקשר היעד האלה."
 
+#. js-lingui-id: SmSZhy
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Answered"
+msgstr "עם מענה"
+
+#. js-lingui-id: DCABhP
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Answered At"
+msgstr "נענתה ב-"
+
 #. js-lingui-id: fRWsMD
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "API key is not configured."
@@ -1658,6 +1792,7 @@ msgstr "ניקוי היישום עדיין מתבצע. נא לנסות שוב."
 
 #. js-lingui-id: 8O6Zab
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Application ID"
 msgstr "מזהה יישום"
@@ -1808,11 +1943,23 @@ msgstr "הדומיין שאושר כבר אומת."
 msgid "Approved access domain not found."
 msgstr "דומיין גישה מאושר לא נמצא."
 
+#. js-lingui-id: sTEeZ6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Apps"
+msgstr "אפליקציות"
+
 #. js-lingui-id: zMMTZj
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
 msgid "Apps"
 msgstr "אפליקציות"
+
+#. js-lingui-id: 7B2LmF
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Apps preferences"
+msgstr "העדפות אפליקציות"
 
 #. js-lingui-id: 8tmqLx
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -1895,6 +2042,11 @@ msgstr "מוקצה לי"
 msgctxt "view.name"
 msgid "Assigned to Me"
 msgstr "מוקצה לי"
+
+#. js-lingui-id: 7RNUhk
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Assigned to you"
+msgstr "מוקצה לך"
 
 #. js-lingui-id: EqqZEp
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -2115,6 +2267,11 @@ msgctxt "navigationMenuItem.name"
 msgid "Automations"
 msgstr "אוטומציות"
 
+#. js-lingui-id: GdiwLS
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "availabilityNativePageKey and availabilityCoreObjectName must match. availabilityCoreObjectName is deprecated, use availabilityNativePageKey."
+msgstr "הערכים availabilityNativePageKey ו־availabilityCoreObjectName חייבים להתאים. השדה availabilityCoreObjectName הוצא משימוש, יש להשתמש ב־availabilityNativePageKey."
+
 #. js-lingui-id: bhFnpx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -2125,6 +2282,11 @@ msgstr "אווטאר"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "צבע האווטאר חייב להיות אחד מהבאים: {allowedColors}"
+
+#. js-lingui-id: 76APLT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
+msgid "Avatar face must be one of: {allowedFaces}"
+msgstr "פני הדמות חייבים להיות אחד מהבאים: {allowedFaces}"
 
 #. js-lingui-id: KEsv0p
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -2144,7 +2306,7 @@ msgid "Avatar URL"
 msgstr "כתובת אתר של אווטאר"
 
 #. js-lingui-id: 3uQmjD
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Average"
 msgstr "ממוצע"
 
@@ -2158,6 +2320,12 @@ msgstr "מצב אצווה של מפעיל אירוע מסד נתונים חיי�
 msgctxt "fieldMetadata.label"
 msgid "Bcc"
 msgstr "עותק סמוי"
+
+#. js-lingui-id: pL4ADK
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Billing"
+msgstr "חיוב"
 
 #. js-lingui-id: 8mCUlb
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2356,6 +2524,12 @@ msgstr "עסקי"
 msgctxt "viewFieldGroup.name"
 msgid "Business"
 msgstr "עסקי"
+
+#. js-lingui-id: qyXUiN
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Busy"
+msgstr "תפוס"
 
 #. js-lingui-id: Q6cUtT
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-opportunity-views.util.ts
@@ -2689,6 +2863,77 @@ msgstr "לתצוגת לוח שנה חייב להיות שדה לוח שנה"
 msgid "Calendar view must have a calendar layout"
 msgstr "לתצוגת לוח שנה חייבת להיות פריסת לוח שנה"
 
+#. js-lingui-id: KlH4SG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call"
+msgstr "שיחה"
+
+#. js-lingui-id: ixk8Zn
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Call"
+msgstr "שיחה"
+
+#. js-lingui-id: JINXib
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Call"
+msgstr "שיחה"
+
+#. js-lingui-id: RrCWgd
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Call participant"
+msgstr "משתתף בשיחה"
+
+#. js-lingui-id: QrhDjs
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call participant record position"
+msgstr "מיקום רשומת משתתף בשיחה"
+
+#. js-lingui-id: 1tneUz
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call participants"
+msgstr "משתתפי שיחה"
+
+#. js-lingui-id: LKeSb1
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.description"
+msgid "Call participants"
+msgstr "משתתפי שיחה"
+
+#. js-lingui-id: V8YUjV
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Call participants"
+msgstr "משתתפי שיחה"
+
+#. js-lingui-id: WRvaE8
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call Participants"
+msgstr "משתתפי שיחה"
+
+#. js-lingui-id: +yrJ3v
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Call Participants"
+msgstr "משתתפי שיחה"
+
+#. js-lingui-id: 944vjB
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call record position"
+msgstr "מיקום רשומת שיחה"
+
 #. js-lingui-id: WwTvrh
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.labelSingular"
@@ -2709,12 +2954,14 @@ msgstr "מיקום רשומת הקלטת שיחה"
 
 #. js-lingui-id: tv4sza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Call Recordings"
 msgstr "הקלטות שיחה"
 
 #. js-lingui-id: 3Xznjo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Call Recordings"
 msgstr "הקלטות שיחה"
@@ -2727,6 +2974,7 @@ msgstr "הקלטות שיחה"
 
 #. js-lingui-id: rqQpQX
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Call Recordings"
 msgstr "הקלטות שיחה"
@@ -2735,6 +2983,74 @@ msgstr "הקלטות שיחה"
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Call requested"
 msgstr "בקשה לשיחה התקבלה"
+
+#. js-lingui-id: hCAg8s
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelSingular"
+msgid "Call Target"
+msgstr "יעד שיחה"
+
+#. js-lingui-id: +opq6B
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-target-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call target call"
+msgstr "שיחת יעד השיחה"
+
+#. js-lingui-id: 7SFwlW
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call targets"
+msgstr "יעדי שיחה"
+
+#. js-lingui-id: jkOFh6
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Call Targets"
+msgstr "יעדי שיחה"
+
+#. js-lingui-id: 8ismp2
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Call title"
+msgstr "כותרת השיחה"
+
+#. js-lingui-id: ISpAPQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Callback requested"
+msgstr "התבקש לחזור"
+
+#. js-lingui-id: tG+ioN
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Calls"
+msgstr "שיחות"
+
+#. js-lingui-id: QnM0PE
+#: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
+msgctxt "objectMetadata.labelPlural"
+msgid "Calls"
+msgstr "שיחות"
+
+#. js-lingui-id: 2eZ+0S
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Calls tied to the company"
+msgstr "שיחות שקשורות לחברה"
+
+#. js-lingui-id: jzO1P+
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Calls tied to the contact"
+msgstr "שיחות שקשורות לאיש קשר"
+
+#. js-lingui-id: vqe7bB
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Calls tied to the opportunity"
+msgstr "שיחות שקשורות להזדמנות"
 
 #. js-lingui-id: swt/ln
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2856,11 +3172,6 @@ msgstr "בוטל"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "לא ניתן להפעיל גרסה שאינה טיוטה או אינה הגרסה האחרונה שפורסמה."
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "לא ניתן להוסיף הרשאות שדה על אובייקטי מערכת."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -2870,6 +3181,11 @@ msgstr "לא ניתן להוסיף הרשאות על אובייקטי מערכת
 #: src/engine/api/graphql/workspace-query-runner/workspace-query-runner.exception.ts
 msgid "Cannot complete operation due to related records."
 msgstr "לא ניתן להשלים את הפעולה בשל רשומות קשורות."
+
+#. js-lingui-id: RITFxu
+#: src/engine/metadata-modules/page-layout-widget/utils/build-related-records-widget-view-or-throw.util.ts
+msgid "Cannot create a related-records view for this field. Choose a Table layout in Edit Layout."
+msgstr "לא ניתן ליצור תצוגת רשומות קשורות עבור שדה זה. בחרו בפריסת טבלה בעריכת הפריסה."
 
 #. js-lingui-id: VPXcr5
 #: src/engine/core-modules/user/services/user.service.ts
@@ -2924,6 +3240,11 @@ msgstr "לא ניתן לתת הרשאת כתיבה ללא הרשאת קריאה.
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Cannot have more than one active workflow version"
 msgstr "לא ניתן להחזיק ביותר מגרסת תהליך עבודה פעילה אחת"
+
+#. js-lingui-id: JsRMVQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
+msgid "Cannot index formula field {fieldName}: it is computed on read, so it has no stored value"
+msgstr "לא ניתן להוסיף לאינדקס את שדה הנוסחה {fieldName}: הוא מחושב בעת קריאה, ולכן אין לו ערך מאוחסן"
 
 #. js-lingui-id: 9hWalM
 #: src/modules/blocklist/blocklist-validation-manager/services/blocklist-validation.service.ts
@@ -3249,20 +3570,94 @@ msgctxt "fieldMetadata.description"
 msgid "Chats tied to the opportunity"
 msgstr "שיחות שקשורות להזדמנות"
 
+#. js-lingui-id: DV0ojP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a chart or record table."
+msgstr "בחר תרשים או טבלת רשומות."
+
+#. js-lingui-id: NvuLLS
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a date or date-time field."
+msgstr "בחר שדה תאריך או תאריך ושעה."
+
+#. js-lingui-id: nVYJ32
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose a select or multi-select field"
+msgstr "בחר שדה בחירה או בחירה מרובה"
+
+#. js-lingui-id: 3aqje3
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a select or multi-select field."
+msgstr "בחר שדה בחירה או בחירה מרובה."
+
+#. js-lingui-id: ExPuWC
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service.ts
+msgid "Choose a shared Fields widget view on the record page object."
+msgstr "בחר תצוגת וידג'ט Fields משותפת באובייקט דף הרשומה."
+
+#. js-lingui-id: lCaBzt
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a valid part of the field."
+msgstr "בחר חלק חוקי של השדה."
+
+#. js-lingui-id: LSi09r
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active field from the widget's object."
+msgstr "בחר שדה פעיל מהאובייקט של הווידג'ט."
+
+#. js-lingui-id: it28xQ
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active field on the related record."
+msgstr "בחר שדה פעיל ברשומה המקושרת."
+
+#. js-lingui-id: pBTyRI
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+msgid "Choose an active filter on this layout."
+msgstr "בחר מסנן פעיל בפריסה זו."
+
 #. js-lingui-id: ZgijCO
 #: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
 msgid "Choose an active tab and a widget position matching its layout mode."
 msgstr "בחרו כרטיסייה פעילה ומיקום לווידג'ט התואם למצב הפריסה שלה."
+
+#. js-lingui-id: 4fbUaG
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose an active widget on this layout."
+msgstr "בחר וידג'ט פעיל בפריסה זו."
 
 #. js-lingui-id: 8kN7d7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose an existing timeline activity type to override"
 msgstr "בחר סוג פעילות ציר זמן קיים להחלפה."
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "בחר בין {minimum} ל-{maximum} קרדיטים."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "בחר אדם אחד או תפקיד אחד לשיתוף."
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "בחרו את החשבון שהאירועים שלו מפעילים את תהליך העבודה"
+
+#. js-lingui-id: Jofmpw
+#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+msgid "Choose the app event that starts the workflow"
+msgstr "בחרו את אירוע האפליקציה שמתחיל את זרימת העבודה"
+
+#. js-lingui-id: 3amuX+
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the date field on each widget binding"
+msgstr "בחרו את שדה התאריך בכל קישור של ווידג'ט"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3288,6 +3683,16 @@ msgstr "בחרו את הקשר של חבר סביבת העבודה לסינון"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the relation used by this timeline activity type"
 msgstr "בחר את הקשר המשמש סוג פעילות ציר זמן זה."
+
+#. js-lingui-id: JMiOwv
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the select field the filter's options come from"
+msgstr "בחר את שדה הבחירה שממנו מגיעות אפשרויות המסנן"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "בחירת התפקיד בהזמנה מחייבת את ההרשאה תפקידים."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -3407,6 +3812,11 @@ msgstr "פריט בתפריט הפקודות לא נמצא"
 msgid "Command menu item not found."
 msgstr "פריט בתפריט הפקודות לא נמצא."
 
+#. js-lingui-id: gWH1l9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Command menu item rule cannot be read"
+msgstr "לא ניתן לקרוא את כלל פריט תפריט הפקודות"
+
 #. js-lingui-id: xO/lDZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
 msgid "Command menu item with same universal identifier already exists"
@@ -3417,6 +3827,12 @@ msgstr "פריט תפריט פקודות עם אותו מזהה אוניברסל
 msgctxt "fieldMetadata.label"
 msgid "Commas and dot"
 msgstr "פסיקים ונקודה"
+
+#. js-lingui-id: 9Alb5j
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Community"
+msgstr "קהילה"
 
 #. js-lingui-id: snetsR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -3550,12 +3966,12 @@ msgid "Conference Solution"
 msgstr "פתרון שיחות ועידה"
 
 #. js-lingui-id: yU57/s
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget"
 msgstr "נדרשת תצורה עבור וידג'ט שדות"
 
 #. js-lingui-id: tj1Qu0
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Configuration is required for fields widget \"{widgetTitle}\""
 msgstr "נדרשת תצורה עבור וידג'ט שדות \"{widgetTitle}\""
 
@@ -3985,43 +4401,43 @@ msgid "Could not resolve the existing object to reconcile its record-page label 
 msgstr "לא ניתן היה לאתר את האובייקט הקיים כדי ליישב את שדה התצוגה של מזהה התווית בעמוד הרשומה שלו"
 
 #. js-lingui-id: wBMjJ2
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count"
 msgstr "ספור"
 
 #. js-lingui-id: EkZfen
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count all"
 msgstr "ספור הכל"
 
 #. js-lingui-id: vQJINq
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count empty"
 msgstr "ספור ריקים"
 
 #. js-lingui-id: sLDQbp
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count false"
 msgstr "ספירת ערכי false"
 
 #. js-lingui-id: DzRsDJ
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count not empty"
 msgstr "ספור לא ריקים"
 
 #. js-lingui-id: ft6dHY
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count true"
 msgstr "ספור אמת"
 
 #. js-lingui-id: 9FZBbf
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Count unique values"
 msgstr "ספור ערכים ייחודיים"
 
 #. js-lingui-id: hYgDIe
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Create"
 msgstr "צור"
 
@@ -4121,7 +4537,9 @@ msgstr "נוצר על ידי"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4164,7 +4582,9 @@ msgstr "יצירת רשומה של אובייקט פרטי מחייבת את ה�
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4199,7 +4619,9 @@ msgstr "תאריך יצירה"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4258,6 +4680,11 @@ msgstr "הזיכוי חייב לפוג לאחר שהוא נכנס לתוקף."
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "הזיכוי לא נמצא."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "ניתן לרכוש קרדיטים רק במסגרת מנוי פעיל בדולר ארה\"ב המחויב לאמצעי תשלום שמור."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -4355,6 +4782,11 @@ msgctxt "skill.label"
 msgid "Dashboard Building"
 msgstr "בניית לוח בקרה"
 
+#. js-lingui-id: ezd8I3
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Dashboard filters are disabled for this workspace."
+msgstr "מסנני לוח המחוונים מושבתים עבור סביבת עבודה זו."
+
 #. js-lingui-id: jlbLNx
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Dashboard not found."
@@ -4395,6 +4827,12 @@ msgctxt "skill.label"
 msgid "Data Manipulation"
 msgstr "עיבוד נתונים"
 
+#. js-lingui-id: VrnA2t
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Data Model"
+msgstr "מודל נתונים"
+
 #. js-lingui-id: zU5mL2
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -4431,7 +4869,9 @@ msgstr "תבנית תאריך"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4468,11 +4908,23 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Deactivate"
 msgstr "השבת"
 
-#. js-lingui-id: lPFYWf
+#. js-lingui-id: OWJ8xw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Deactivate Workflow"
-msgstr "השבת זרימת עבודה"
+msgid "Deactivate Active Version"
+msgstr "השבתת הגרסה הפעילה"
+
+#. js-lingui-id: /3lRlI
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Deactivate Active Version"
+msgstr "השבתת הגרסה הפעילה"
+
+#. js-lingui-id: 1Elnw6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Deactivate Version"
+msgstr "השבתת גרסה"
 
 #. js-lingui-id: 3jX0AP
 #: src/engine/metadata-modules/view-field-group/constants/standard-view-field-group-names.ts
@@ -4554,6 +5006,18 @@ msgstr "פריסת אירוע יומן ברירת מחדל"
 msgctxt "pageLayout.name"
 msgid "Default Calendar Event Participant Layout"
 msgstr "פריסת משתתף אירוע יומן ברירת מחדל"
+
+#. js-lingui-id: VX9Ofy
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Layout"
+msgstr "פריסת שיחה ברירת מחדל"
+
+#. js-lingui-id: Yqo/b1
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-participant-page-layout.config.ts
+msgctxt "pageLayout.name"
+msgid "Default Call Participant Layout"
+msgstr "פריסת משתתפי שיחה ברירת מחדל"
 
 #. js-lingui-id: UKFDwW
 #: src/engine/metadata-modules/page-layout/constants/standard-page-layout-names.ts
@@ -4703,8 +5167,8 @@ msgid "Default Workspace Member Layout"
 msgstr "פריסת חבר ברירת המחדל של סביבת העבודה"
 
 #. js-lingui-id: cnGeoo
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Delete"
 msgstr "מחק"
 
@@ -4719,6 +5183,11 @@ msgstr "מחק"
 msgctxt "commandMenuItem.label"
 msgid "Delete {objectLabel}"
 msgstr "מחיקת {objectLabel}"
+
+#. js-lingui-id: mEiksW
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Delete the indexes on this formula before computing it on read"
+msgstr "מחקו את האינדקסים של נוסחה זו לפני חישובה בעת קריאה"
 
 #. js-lingui-id: GKRkPC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -4745,7 +5214,9 @@ msgstr "תאריך מחיקה"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -4842,6 +5313,12 @@ msgctxt "commandMenuItem.shortLabel"
 msgid "Destroy"
 msgstr "הרוס"
 
+#. js-lingui-id: JykNB7
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Developers"
+msgstr "מפתחים"
+
 #. js-lingui-id: oh1JzR
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -4860,6 +5337,7 @@ msgid "Direct upload is not supported for this file type."
 msgstr "העלאה ישירה אינה נתמכת עבור סוג קובץ זה."
 
 #. js-lingui-id: yg6ThG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Direction"
@@ -4910,6 +5388,7 @@ msgstr "נתק את שרת ה-MCP לפני שינוי כתובת ה-URL שלו."
 
 #. js-lingui-id: N4sZ6H
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Display Name"
@@ -4917,6 +5396,7 @@ msgstr "שם תצוגה"
 
 #. js-lingui-id: G58vIN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Display Name"
@@ -4942,6 +5422,12 @@ msgstr "הדומיין כבר רשום כדומיין ציבורי."
 msgctxt "fieldMetadata.label"
 msgid "Domain Name"
 msgstr "שם דומיין"
+
+#. js-lingui-id: kPXusq
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Domains"
+msgstr "תחומים"
 
 #. js-lingui-id: Vhbzaf
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5346,6 +5832,7 @@ msgstr "הסתיים ב-"
 #. js-lingui-id: BECIbc
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Ended At"
 msgstr "הסתיים ב-"
@@ -5512,6 +5999,31 @@ msgctxt "fieldMetadata.label"
 msgid "Event ID"
 msgstr "מזהה אירוע"
 
+#. js-lingui-id: zccZhJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event label is required"
+msgstr "נדרשת תווית אירוע"
+
+#. js-lingui-id: WZZzB6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event name is required"
+msgstr "שם האירוע נדרש"
+
+#. js-lingui-id: ElR3MZ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event not found"
+msgstr "אירוע לא נמצא"
+
+#. js-lingui-id: ed1R08
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Event not found."
+msgstr "אירוע לא נמצא."
+
 #. js-lingui-id: irEsRo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -5523,6 +6035,11 @@ msgstr "משתתפי אירוע"
 msgctxt "fieldMetadata.label"
 msgid "Event Participants"
 msgstr "משתתפי אירוע"
+
+#. js-lingui-id: h6h6j+
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event property \"{propertyName}\" references object \"{objectUniversalIdentifier}\", which was not found"
+msgstr "מאפיין האירוע \"{propertyName}\" מפנה לאובייקט \"{objectUniversalIdentifier}\", שלא נמצא"
 
 #. js-lingui-id: lr7Nsq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5544,6 +6061,11 @@ msgstr "יעד האירוע"
 msgctxt "fieldMetadata.label"
 msgid "Event type"
 msgstr "סוג אירוע"
+
+#. js-lingui-id: zIUq08
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Event with name {name} already exists for this application"
+msgstr "אירוע בשם {name} כבר קיים עבור יישום זה"
 
 #. js-lingui-id: NZy2VR
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5584,10 +6106,10 @@ msgctxt "fieldMetadata.description"
 msgid "Events linked to the workspace member"
 msgstr "אירועים הקשורים לחבר בסביבת עבודה"
 
-#. js-lingui-id: idSfue
+#. js-lingui-id: rNq+Bs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
-msgid "Every Monday, draft a follow-up email for each deal closing in the next 30 days."
-msgstr "בכל יום שני, נסח אימייל המשך לכל עסקה שנסגרת ב-30 הימים הקרובים."
+msgid "Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days."
+msgstr "בכל יום שני בשעה 9 בבוקר, נסח/י אימייל המשך עבור כל עסקה שנסגרת ב-30 הימים הקרובים."
 
 #. js-lingui-id: fVkHAH
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
@@ -5616,6 +6138,12 @@ msgstr "בוצע על ידי"
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "Expected the same constraint fields to be used consistently across all operations for {connectFieldName}."
 msgstr "נדרש שאותם שדות אילוץ ישמשו באופן עקבי בכל הפעולות עבור {connectFieldName}."
+
+#. js-lingui-id: Lb5ElN
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Experience"
+msgstr "חוויה"
 
 #. js-lingui-id: Xu8Qin
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5653,6 +6181,12 @@ msgctxt "fieldMetadata.label"
 msgid "External Bot ID"
 msgstr "מזהה בוט חיצוני"
 
+#. js-lingui-id: ArXZGt
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "External ID"
+msgstr "מזהה חיצוני"
+
 #. js-lingui-id: UUFPvo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -5666,6 +6200,7 @@ msgstr "עמודות נוספות אינן נתמכות כאן"
 
 #. js-lingui-id: K9t/v4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6069,7 +6604,9 @@ msgstr "שדה המשמש לחיפוש טקסט מלא"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -6102,6 +6639,11 @@ msgstr "שדה המשמש לחיפוש טקסט מלא"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "Field value is required"
 msgstr "ערך השדה נדרש"
+
+#. js-lingui-id: yy0EP5
+#: src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool.ts
+msgid "Field widgets require a record page for the selected object."
+msgstr "יישומוני שדות דורשים דף רשומה עבור האובייקט שנבחר."
 
 #. js-lingui-id: Sof2+k
 #: src/engine/metadata-modules/view-field/exceptions/view-field.exception.ts
@@ -6163,6 +6705,12 @@ msgstr ""
 msgid "Fields widget not found"
 msgstr ""
 
+#. js-lingui-id: Qwtik8
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
+msgid "Fields widgets require a record page for the selected object."
+msgstr "יישומוני שדות דורשים דף רשומה עבור האובייקט שנבחר."
+
 #. js-lingui-id: NELxnm
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6174,6 +6722,11 @@ msgstr "קובץ"
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
 msgid "File {fileId} is already associated with a permanent files field. Please re-upload the file."
 msgstr "הקובץ {fileId} כבר משויך לשדה קבצים קבוע. נא להעלות את הקובץ מחדש."
+
+#. js-lingui-id: SsAfxz
+#: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
+msgid "File {fileId} is listed more than once. Please re-upload the file."
+msgstr "הקובץ {fileId} מופיע יותר מפעם אחת. נא להעלות את הקובץ מחדש."
 
 #. js-lingui-id: xiXoMW
 #: src/engine/twenty-orm/field-operations/files-field-sync/files-field-sync.ts
@@ -6267,10 +6820,27 @@ msgctxt "fieldMetadata.description"
 msgid "Files attached to the message"
 msgstr "קבצים מצורפים להודעה"
 
+#. js-lingui-id: QpuAxj
+#: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
+#: src/engine/core-modules/file/files-field/services/files-field.service.ts
+msgid "Files cannot be uploaded to this field."
+msgstr "לא ניתן להעלות קבצים לשדה זה."
+
 #. js-lingui-id: psMxtB
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-files-flat-field-metadata.util.ts
 msgid "Files field is not supported for unique fields"
 msgstr "שדה Files אינו נתמך עבור שדות ייחודיים"
+
+#. js-lingui-id: dI5BVJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/page-layout-filter-binding/workspace-migration-page-layout-filter-binding-actions-builder.service.ts
+msgid "Filter binding not found"
+msgstr "קישור המסנן לא נמצא"
+
+#. js-lingui-id: rhr0z0
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filter label is required"
+msgstr "תווית מסנן נדרשת"
 
 #. js-lingui-id: PR/KbU
 #. placeholder {0}: referencedFieldMetadata.label
@@ -6279,6 +6849,7 @@ msgid "Filter on \"{0}\" uses option(s) {invalidValuesText} that do not exist. A
 msgstr "המסנן על \"{0}\" משתמש באפשרות/ות {invalidValuesText} שאינן קיימות. ערכים מותרים: {allowedValuesText}."
 
 #. js-lingui-id: MkIaen
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr "אופרטור הסינון אינו נתמך עבור סוג שדה זה"
@@ -6303,15 +6874,15 @@ msgstr "ערך הסינון אינו תקף עבור אופרנד זה"
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "סינון או מיון דרך קשר זה אינו נתמך."
 
+#. js-lingui-id: cImqt9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Filters can only be added to dashboards and standalone pages"
+msgstr "ניתן להוסיף מסננים רק ללוחות מחוונים ולעמודים עצמאיים"
+
 #. js-lingui-id: KujtjC
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "חפש"
-
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "איתור חשבונות מחוברים"
 
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -6384,10 +6955,15 @@ msgstr "פעולת הטופס חייבת לכלול לפחות שדה אחד."
 msgid "Former member"
 msgstr "חבר לשעבר"
 
-#. js-lingui-id: Ngac6o
+#. js-lingui-id: 9g4Ru/
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-computed-on-read-not-indexed-cross-entity.util.ts
+msgid "Formula field {fieldName} cannot be computed on read while indexed by: {indexNamesText}"
+msgstr "לא ניתן לחשב את שדה הנוסחה {fieldName} בעת קריאה כאשר הוא נמצא באינדקסים הבאים: {indexNamesText}"
+
+#. js-lingui-id: OXW0/Q
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
-msgid "Formula fields are not enabled for this workspace"
-msgstr "שדות נוסחה אינם מופעלים בסביבת עבודה זו"
+msgid "Formulas computed on save read this one, so it must stay computed on save: {readingFormulaFieldNamesText}"
+msgstr "נוסחאות המחושבות בעת השמירה קוראות את השדה הזה, לכן עליו להישאר מחושב בעת השמירה: {readingFormulaFieldNamesText}"
 
 #. js-lingui-id: JRr+QW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util.ts
@@ -6410,6 +6986,7 @@ msgid "Friday"
 msgstr "יום שישי"
 
 #. js-lingui-id: BuFYaR
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "From"
@@ -6589,6 +7166,12 @@ msgstr "לא ניתן להפעיל פונקציות כאשר סביבת העבו
 msgid "General"
 msgstr "כללי"
 
+#. js-lingui-id: Dsrf/m
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "General"
+msgstr "כללי"
+
 #. js-lingui-id: xCHHEH
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -6600,7 +7183,9 @@ msgstr "כללי"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-recording-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -6632,121 +7217,13 @@ msgstr "אינדקסי GIN עובדים על עמודות מסוג בחירה-ר
 msgid "GitHub authentication failed. Try connecting your GitHub account again."
 msgstr "האימות של GitHub נכשל. נסה/י לחבר מחדש את חשבון ה-GitHub שלך."
 
-#. js-lingui-id: crn/PJ
-#: src/engine/metadata-modules/flat-command-menu-item/utils/build-object-navigation-universal-flat-command-menu-item.util.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to {objectLabelPlural}"
-msgstr "עבור אל {objectLabelPlural}"
-
-#. js-lingui-id: RQG1+p
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Admin Panel"
-msgstr "עבור ללוח הניהול"
-
-#. js-lingui-id: zPVvLp
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Agents"
-msgstr "עבור לסוכנים"
-
-#. js-lingui-id: EiL/A6
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to AI"
-msgstr "עבור ל-AI"
-
-#. js-lingui-id: OVO+nS
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Apps"
-msgstr "עבור לאפליקציות"
-
-#. js-lingui-id: TndVqR
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Apps preferences"
-msgstr "עבור אל העדפות אפליקציות"
-
-#. js-lingui-id: zsFm1q
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Billing"
-msgstr "עבור לחיוב"
-
-#. js-lingui-id: xk8nZG
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Community"
-msgstr "עבור לקהילה"
-
-#. js-lingui-id: TMv4vU
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Data Model"
-msgstr "עבור למודל נתונים"
-
-#. js-lingui-id: nvVoDQ
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Developers"
-msgstr "עבור למפתחים"
-
-#. js-lingui-id: YTMzOA
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Domains"
-msgstr "עבור לדומיינים"
-
-#. js-lingui-id: 8V43iD
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Experience"
-msgstr "עבור לחוויה"
-
-#. js-lingui-id: YA1mxo
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to General"
-msgstr "עבור לכללי"
-
-#. js-lingui-id: bSctn/
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Members"
-msgstr "עבור לחברים"
-
-#. js-lingui-id: F15zBM
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Roles"
-msgstr "עבור לתפקידים"
-
-#. js-lingui-id: R1fbZB
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Security"
-msgstr "עבור לאבטחה"
-
-#. js-lingui-id: Rrvufq
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Settings"
-msgstr "עבור להגדרות"
-
-#. js-lingui-id: 7rUSjX
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Go to Workflows"
-msgstr "עבור לתהליכי עבודה"
-
 #. js-lingui-id: cvJ2e6
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Google API authentication is disabled."
 msgstr "אימות ל-Google API מושבת."
 
 #. js-lingui-id: L8fEEm
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Group"
 msgstr "קבוצה"
 
@@ -6759,6 +7236,12 @@ msgstr "נדרש שדה קיבוץ לפי עבור תרשים עוגה"
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-pie-chart-configuration.util.ts
 msgid "Group by field is required for pie chart widget \"{widgetTitle}\""
 msgstr "נדרש שדה קיבוץ לפי עבור וידג'ט תרשים עוגה \"{widgetTitle}\""
+
+#. js-lingui-id: PhIuKA
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
+msgid "Group by field must belong to the view object"
+msgstr "שדה קיבוץ לפי חייב להשתייך לאובייקט התצוגה"
 
 #. js-lingui-id: tZ4I1x
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -6783,6 +7266,7 @@ msgstr "מזהה"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -6853,6 +7337,12 @@ msgctxt "commandMenuItem.label"
 msgid "Hide deleted {objectLabelPlural}"
 msgstr "הסתר {objectLabelPlural} שנמחקו"
 
+#. js-lingui-id: d2kfIC
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant.ts
+msgctxt "navigationMenuItem.name"
+msgid "Home"
+msgstr "בית"
+
 #. js-lingui-id: 52iQDS
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-page-layout-tabs.template.ts
@@ -6892,7 +7382,9 @@ msgstr "מזהה iCal"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
@@ -6935,7 +7427,9 @@ msgstr "מזהה"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
@@ -7013,10 +7507,17 @@ msgid "Import your data"
 msgstr "ייבוא הנתונים שלך"
 
 #. js-lingui-id: QPcp0k
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "In progress"
 msgstr "בתהליך"
+
+#. js-lingui-id: TEdL7Q
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Inbound"
+msgstr "נכנסת"
 
 #. js-lingui-id: V5c2LO
 #: src/engine/core-modules/workspace/services/workspace-assistant-profile.service.ts
@@ -7129,6 +7630,12 @@ msgctxt "fieldMetadata.description"
 msgid "Installed source app that manages or ingested this recording"
 msgstr "אפליקציית המקור המותקנת שמנהלת או שקלטה את ההקלטה הזו"
 
+#. js-lingui-id: OieT0S
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Installed source app that wrote this call"
+msgstr "אפליקציית המקור המותקנת שיצרה שיחה זו"
+
 #. js-lingui-id: 9sx+WQ
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "Insufficient permissions for email domain."
@@ -7143,6 +7650,12 @@ msgstr "אין הרשאות מספיקות לגשת ללוח השנה."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Insufficient permissions."
 msgstr "אין הרשאות מספיקות."
+
+#. js-lingui-id: EAWOe3
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Interested"
+msgstr "מעוניין"
 
 #. js-lingui-id: dE2rg+
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -7208,6 +7721,11 @@ msgstr "כתובות אימייל לא תקינות של משתתפים: {invali
 msgid "Invalid avatar color"
 msgstr "צבע אווטאר לא תקין"
 
+#. js-lingui-id: ZxVcPX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
+msgid "Invalid avatar face"
+msgstr "פני דמות לא תקינים"
+
 #. js-lingui-id: yXFZvO
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar shape"
@@ -7248,18 +7766,23 @@ msgstr "בקשת סיווג לא תקינה."
 msgid "Invalid command menu item input."
 msgstr "קלט לא תקין עבור פריט בתפריט הפקודות."
 
+#. js-lingui-id: +HUkpT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Invalid command menu item rule: {untranslatedErrorMessage}"
+msgstr "כלל פריט תפריט פקודות לא תקין: {untranslatedErrorMessage}"
+
 #. js-lingui-id: 5OY08H
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Invalid component draft input."
 msgstr "קלט טיוטת רכיב לא תקין."
 
 #. js-lingui-id: wJMQQx
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget"
 msgstr "סוג תצורה לא תקין לווידג'ט שדות"
 
 #. js-lingui-id: luyinP
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid configuration type for fields widget \"{widgetTitle}\". Expected FIELDS, got {actualString}"
 msgstr ""
 
@@ -7366,6 +7889,16 @@ msgstr "כתובות אימייל לא תקינות: {invalidEmailList}"
 msgid "Invalid email or domain."
 msgstr "דוא\"ל או דומיין לא חוקי."
 
+#. js-lingui-id: q96eTT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service.ts
+msgid "Invalid event definition"
+msgstr "הגדרת אירוע לא תקינה"
+
+#. js-lingui-id: VAifIo
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Invalid event definition."
+msgstr "הגדרת אירוע לא תקינה."
+
 #. js-lingui-id: 8knMLv
 #: src/engine/core-modules/event-logs/emit/event-log-emitter.exception.ts
 msgid "Invalid event input."
@@ -7416,6 +7949,11 @@ msgstr "תיקיית קבצים לא תקינה."
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "Invalid file ID."
 msgstr "מזהה קובץ לא תקין."
+
+#. js-lingui-id: bjhDrR
+#: src/engine/core-modules/file-storage/interfaces/file-storage-exception.ts
+msgid "Invalid file path."
+msgstr "נתיב קובץ לא תקין."
 
 #. js-lingui-id: +ECOke
 #: src/engine/api/common/common-args-processors/filter-arg-processor/filter-arg-processor.service.ts
@@ -7506,7 +8044,7 @@ msgid "Invalid filter: use \"{joinColumnName}\" to filter by this relation field
 msgstr "מסנן לא חוקי: יש להשתמש ב-\"{joinColumnName}\" כדי לסנן לפי שדה קשר זה"
 
 #. js-lingui-id: QgIcr0
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+#: src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util.ts
 msgid "Invalid formula: {errorMessage}"
 msgstr "נוסחה לא תקינה: {errorMessage}"
 
@@ -7656,12 +8194,12 @@ msgid "Invalid navigation menu item input."
 msgstr "קלט לא תקין עבור פריט בתפריט הניווט."
 
 #. js-lingui-id: pQNAUc
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget"
 msgstr "newFieldDefaultVisibility לא תקין לווידג'ט שדות"
 
 #. js-lingui-id: 1FhQYt
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
+#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 msgid "Invalid newFieldDefaultVisibility for fields widget \"{widgetTitle}\". Expected a boolean"
 msgstr "newFieldDefaultVisibility לא תקין לווידג'ט שדות \"{widgetTitle}\". נדרש ערך בוליאני"
 
@@ -7700,6 +8238,11 @@ msgstr "מפתח ארגון לא תקין."
 #: src/engine/metadata-modules/page-layout/exceptions/page-layout.exception.ts
 msgid "Invalid page layout data."
 msgstr "נתוני פריסת עמוד לא תקינים."
+
+#. js-lingui-id: ubOy9D
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Invalid page layout filter data."
+msgstr "נתוני מסנן של פריסת עמוד לא תקינים."
 
 #. js-lingui-id: 5qj/ud
 #: src/engine/metadata-modules/page-layout-tab/exceptions/page-layout-tab.exception.ts
@@ -8050,18 +8593,9 @@ msgstr "קוד אימות לא תקין."
 msgid "Invalid verification code. Please try again."
 msgstr "קוד אימות לא תקין. נא לנסות שוב."
 
-#. js-lingui-id: UV7Pll
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget"
-msgstr "viewUniversalIdentifier לא תקין לווידג'ט שדות"
-
-#. js-lingui-id: Bj1WZ+
-#: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget-for-creation.util.ts
-msgid "Invalid viewUniversalIdentifier for fields widget \"{widgetTitle}\". Expected a valid UUID"
-msgstr "viewUniversalIdentifier לא תקין לווידג'ט שדות \"{widgetTitle}\". נדרש UUID תקף"
-
 #. js-lingui-id: PwvY87
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
 msgid "Invalid visibility restriction: {untranslatedErrorMessage}"
 msgstr "הגבלת נראות לא חוקית: {untranslatedErrorMessage}"
 
@@ -8147,6 +8681,11 @@ msgstr "גרסת זרימת עבודה לא תקינה."
 msgid "Invitation not found"
 msgstr "ההזמנה לא נמצאה"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "ניתן לשלוח הזמנות רק על ידי חבר במרחב העבודה."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -8208,6 +8747,11 @@ msgstr "מארגן האירוע"
 #: src/engine/core-modules/enterprise/enterprise.exception.ts
 msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENTERPRISE_KEY to your .env file manually."
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED הוא false בשרת שלך. נא להוסיף את ENTERPRISE_KEY לקובץ .env באופן ידני."
+
+#. js-lingui-id: DE2In0
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "It can only be shared with another member or a role of this workspace."
+msgstr "ניתן לשתף אותו רק עם חבר אחר או עם תפקיד בסביבת עבודה זו."
 
 #. js-lingui-id: rjyWPb
 #: src/engine/api/common/common-query-runners/group-by/utils/format-result-with-group-by-dimension-values.util.ts
@@ -8299,21 +8843,17 @@ msgstr "יוני"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field metadata not found"
 msgstr "מטא־נתוני שדה הקיבוץ הראשי בקנבן לא נמצאו"
 
 #. js-lingui-id: Ce++y2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a select or a many-to-one relation field"
 msgstr "שדה הקיבוץ הראשי בקנבן חייב להיות שדה מסוג בחירה או שדה קשר many-to-one"
 
 #. js-lingui-id: 9SKooF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-update.util.ts
 msgid "Kanban main group by field must be a SELECT or a many-to-one relation field"
 msgstr "שדה הקיבוץ הראשי בקנבן חייב להיות שדה מסוג SELECT או שדה קשר many-to-one"
@@ -8465,7 +9005,9 @@ msgstr "הפעם האחרונה שהקישור שונה"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -8498,7 +9040,9 @@ msgstr "הפעם האחרונה שהרשומה שונתה"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -8550,6 +9094,12 @@ msgstr "מגבלות המוגדרות מתחת למרחב העבודה דורש�
 msgctxt "fieldMetadata.description"
 msgid "Link position"
 msgstr "מיקום הקישור"
+
+#. js-lingui-id: R/RFcj
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Link to record"
+msgstr "קישור לרשומה"
 
 #. js-lingui-id: sAG9OB
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -8635,6 +9185,11 @@ msgstr "רשימה"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "רשימה"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "הצגת חשבונות מחוברים"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -8870,7 +9425,7 @@ msgid "Marketing sending is on hold until the unsubscribe domain is verified."
 msgstr "שליחת דיוור שיווקי מושהית עד שדומיין ביטול הרישום יאומת."
 
 #. js-lingui-id: CK1KXz
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Max"
 msgstr "מקס"
 
@@ -8933,6 +9488,12 @@ msgctxt "fieldMetadata.label"
 msgid "Meeting"
 msgstr "פגישה"
 
+#. js-lingui-id: Q1WTgK
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Meeting booked"
+msgstr "נקבעה פגישה"
+
 #. js-lingui-id: 1+VlC9
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.label"
@@ -8950,6 +9511,12 @@ msgstr "כותרת הפגישה מאירוע היומן"
 msgctxt "fieldMetadata.label"
 msgid "Member field values"
 msgstr "ערכי שדות החבר"
+
+#. js-lingui-id: ShvN1D
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Members"
+msgstr "חברים"
 
 #. js-lingui-id: sMsvyG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9001,7 +9568,7 @@ msgid "Mentions up to this time are resolved for the member"
 msgstr "אזכורים עד למועד זה טופלו עבור החבר"
 
 #. js-lingui-id: UODtG8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Merge"
 msgstr "מזג"
 
@@ -9413,6 +9980,12 @@ msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "הודעות"
 
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "הודעות שנמסרו לחבר מאז שקרא לאחרונה את השרשור"
+
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
@@ -9510,7 +10083,7 @@ msgid "Migration execution failed."
 msgstr "הרצת ההגירה נכשלה."
 
 #. js-lingui-id: eTUF28
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Min"
 msgstr "מינ'"
 
@@ -9577,6 +10150,12 @@ msgstr "שדה יחס Morph חייב לכלול מזהה Morph"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Move this channel's chats to another channel before deleting it."
 msgstr "יש להעביר את הצ'אטים של ערוץ זה לערוץ אחר לפני מחיקתו."
+
+#. js-lingui-id: jlx4jc
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Move to channel"
+msgstr "העבר לערוץ"
 
 #. js-lingui-id: Wu/pkS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-enum-flat-field-metadata.util.ts
@@ -9750,6 +10329,11 @@ msgctxt "view.name"
 msgid "Needs input"
 msgstr "נדרש קלט"
 
+#. js-lingui-id: 1OU+O9
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "Needs your input"
+msgstr "זקוק לקלט שלך"
+
 #. js-lingui-id: 1NsPsQ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -9803,6 +10387,12 @@ msgstr "לא"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "No AI model meets this workspace's privacy settings."
 msgstr "אף מודל AI אינו עומד בהגדרות הפרטיות של סביבת עבודה זו."
+
+#. js-lingui-id: a6igHk
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "No answer"
+msgstr "אין מענה"
 
 #. js-lingui-id: EFohyC
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -9958,9 +10548,21 @@ msgid "Not authorized to access this OAuth provider."
 msgstr "אין הרשאה לגשת לספק OAuth זה."
 
 #. js-lingui-id: KPx1UV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/services/workspace-entity-migration-builder.service.ts
 #: src/utils/__test__/custom-exception.spec.ts
 msgid "Not found"
 msgstr "לא נמצא"
+
+#. js-lingui-id: 5x1WfW
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "Not found."
+msgstr "לא נמצא."
+
+#. js-lingui-id: qdUpgM
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Not interested"
+msgstr "לא מעוניין"
 
 #. js-lingui-id: WunOam
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -10446,6 +11048,11 @@ msgstr "ניתן לבטל רק קמפיין מתוזמן או קמפיין שנ�
 msgid "Only a server administrator can manage recovery codes for this member."
 msgstr "רק מנהל שרת יכול לנהל קודי שחזור עבור חבר זה."
 
+#. js-lingui-id: IaMNjk
+#: src/engine/core-modules/public-domain/public-domain.exception.ts
+msgid "Only a validated custom domain can be primary."
+msgstr "רק דומיין מותאם אישית מאומת יכול להיות ראשי."
+
 #. js-lingui-id: VBcVkv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "Only added columns can filter, sort or limit related records"
@@ -10506,6 +11113,11 @@ msgstr "רק שדות תצוגה שאינם קנוניים יכולים להצי
 msgid "Only one full-height widget is allowed per tab"
 msgstr "מותר וידג'ט אחד בלבד בגובה מלא בכל לשונית"
 
+#. js-lingui-id: 6Uqlvg
+#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+msgid "Only private items can be shared."
+msgstr "ניתן לשתף רק פריטים פרטיים."
+
 #. js-lingui-id: gJqtB1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-triggers-caller-application.util.ts
@@ -10542,6 +11154,11 @@ msgstr "רק סביבת העבודה יכולה להקצות תפקידים לי
 msgid "Only the workspace custom application can assign roles to applications"
 msgstr "רק היישום המותאם אישית של סביבת העבודה יכול להקצות תפקידים ליישומים"
 
+#. js-lingui-id: MD1/gU
+#: src/engine/core-modules/workflow/services/core-workflow-access.service.ts
+msgid "Only the workspace member who created this workflow can delete it"
+msgstr "רק חבר סביבת העבודה שיצר את תהליך העבודה הזה יכול למחוק אותו"
+
 #. js-lingui-id: /Ybnwz
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
 msgctxt "view.name"
@@ -10571,6 +11188,11 @@ msgstr "שיעור פתיחות"
 msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "פתח רשומות ב"
+
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "האופרנד \"{operand}\" אינו נתמך במסנני פריסת הדף מסוג {type}. אופרנדים נתמכים: {supportedOperandList}."
 
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -10820,10 +11442,27 @@ msgstr "אחר"
 msgid "Other error"
 msgstr "שגיאה אחרת"
 
+#. js-lingui-id: JbkGnr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Other formulas read this one, so it must stay stored: {readingFormulaFieldNamesText}"
+msgstr "נוסחאות אחרות קוראות את הנוסחה הזו, לכן היא חייבת להישאר מאוחסנת: {readingFormulaFieldNamesText}"
+
 #. js-lingui-id: qxvgIJ
 #: src/engine/core-modules/application/application.service.ts
 msgid "Other workspaces rely on this app's server route, which is served from this workspace. Transfer the app ownership to another workspace where it is installed, or uninstall it from all other workspaces, before uninstalling it here."
 msgstr "מרחבי עבודה אחרים מסתמכים על נתיב השרת של יישום זה, המסופק ממרחב עבודה זה. העבר את הבעלות על היישום למרחב עבודה אחר שבו הוא מותקן, או הסר אותו מכל מרחבי העבודה האחרים, לפני הסרתו כאן."
+
+#. js-lingui-id: SXsapw
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Outbound"
+msgstr "יוצאת"
+
+#. js-lingui-id: WScZTF
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Outcome"
+msgstr "תוצאה"
 
 #. js-lingui-id: CN5Up3
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -10891,6 +11530,40 @@ msgctxt "fieldMetadata.description"
 msgid "Owner, sharing rule or application that granted the access"
 msgstr "בעלים, כלל שיתוף או יישום שהעניקו את הגישה"
 
+#. js-lingui-id: WS2BHO
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter label is required"
+msgstr "תווית מסנן של פריסת עמוד נדרשת"
+
+#. js-lingui-id: UpZAoJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter not found"
+msgstr "מסנן פריסת עמוד לא נמצא"
+
+#. js-lingui-id: gTF2ou
+#: src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception.ts
+msgid "Page layout filter not found."
+msgstr "מסנן פריסת עמוד לא נמצא."
+
+#. js-lingui-id: Lexeir
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter page layout cannot be changed after creation"
+msgstr "לא ניתן לשנות את פריסת העמוד של מסנן פריסת העמוד לאחר היצירה"
+
+#. js-lingui-id: /fVFyn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter type cannot be changed after creation"
+msgstr "לא ניתן לשנות את סוג מסנן פריסת העמוד לאחר היצירה"
+
+#. js-lingui-id: fMwiEQ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filters are not supported on {pageLayoutType} page layouts"
+msgstr "מסנני פריסת עמוד אינם נתמכים בפריסות עמוד מסוג {pageLayoutType}"
+
 #. js-lingui-id: s3wAxw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -10898,6 +11571,8 @@ msgid "Page Layout ID"
 msgstr "מזהה פריסת עמוד"
 
 #. js-lingui-id: ZKtamk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-validator.service.ts
@@ -11004,6 +11679,12 @@ msgstr "פריט האב בתפריט הניווט לא נמצא"
 msgid "Parent row level permission predicate group not found"
 msgstr "קבוצת האב של תנאי הרשאה ברמת השורה לא נמצאה"
 
+#. js-lingui-id: kaTZeE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "Parent view filter group must belong to the same view"
+msgstr "קבוצת מסנני תצוגת האב חייבת להשתייך לאותה תצוגה"
+
 #. js-lingui-id: 6OzP7Y
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -11025,12 +11706,14 @@ msgstr "משתתפים"
 
 #. js-lingui-id: vTA2Ms
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Participants"
 msgstr "משתתפים"
 
 #. js-lingui-id: Yp8zt3
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Participants"
 msgstr "משתתפים"
@@ -11051,6 +11734,11 @@ msgstr "חלקים"
 msgctxt "fieldMetadata.label"
 msgid "Parts"
 msgstr "חלקים"
+
+#. js-lingui-id: x5aPy7
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "Pass either the event name or its universal identifier."
+msgstr "העבר את שם האירוע או את המזהה האוניברסלי שלו."
 
 #. js-lingui-id: /GJDxy
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -11137,14 +11825,19 @@ msgid "Per-step observability payload (token usage, tool calls, log entries)"
 msgstr "מטען תצפיתיות לכל שלב (שימוש באסימונים, קריאות לכלים, רישומי יומן)"
 
 #. js-lingui-id: yIK1GU
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent empty"
 msgstr "אחוז ריק"
 
 #. js-lingui-id: PWLd4c
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Percent not empty"
 msgstr "אחוז שאינו ריק"
+
+#. js-lingui-id: 0Lbaux
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Permanently delete"
+msgstr "מחק לצמיתות"
 
 #. js-lingui-id: 2TPvIG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -11265,6 +11958,7 @@ msgstr "הרשאה לא נמצאה."
 
 #. js-lingui-id: 7Ud2p0
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Person"
@@ -11274,6 +11968,7 @@ msgstr "אדם"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-list-member-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -11304,6 +11999,12 @@ msgstr "מזהה אדם"
 msgctxt "fieldMetadata.description"
 msgid "Person record Position"
 msgstr "מיקום רשומת אדם"
+
+#. js-lingui-id: acYWeX
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Phone number"
+msgstr "מספר טלפון"
 
 #. js-lingui-id: JrteyL
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
@@ -11426,7 +12127,9 @@ msgstr "איש קשר"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -12231,6 +12934,7 @@ msgstr "יחסים"
 
 #. js-lingui-id: 9ur990
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-note-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
@@ -12263,6 +12967,11 @@ msgstr "אובייקטים מרוחקים אינם נתמכים עדיין"
 msgctxt "commandMenuItem.label"
 msgid "Remove from Favorites"
 msgstr "הסר מהמועדפים"
+
+#. js-lingui-id: UEx3Vw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-page-layout-type-cross-entity.util.ts
+msgid "Remove the filters before changing this page to a type that does not support them"
+msgstr "הסירו את המסננים לפני שינוי עמוד זה לסוג שאינו תומך בהם"
 
 #. js-lingui-id: 60CVOK
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-field-metadata-not-used-by-row-level-permission-predicate-cross-entity.util.ts
@@ -12427,6 +13136,11 @@ msgctxt "fieldMetadata.label"
 msgid "Response Status"
 msgstr "מצב תגובה"
 
+#. js-lingui-id: yKu/3Y
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+msgid "Restore"
+msgstr "שחזור"
+
 #. js-lingui-id: Zdd8u/
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -12463,8 +13177,15 @@ msgctxt "pageLayoutWidget.title"
 msgid "Revenue Timeline"
 msgstr "ציר זמן ההכנסות"
 
+#. js-lingui-id: js3h1J
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Ringing"
+msgstr "מצלצל"
+
 #. js-lingui-id: DBEHo4
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Role"
@@ -12472,6 +13193,7 @@ msgstr "תפקיד"
 
 #. js-lingui-id: YHMiZJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -12655,6 +13377,12 @@ msgstr "יעד תפקיד עם מזהה אוניברסלי זה כבר קיים"
 msgctxt "fieldMetadata.description"
 msgid "Role whose members can belong to the group"
 msgstr "תפקיד שחבריו יכולים להשתייך לקבוצה"
+
+#. js-lingui-id: t3i0/I
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Roles"
+msgstr ""
 
 #. js-lingui-id: EeAlta
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -12896,7 +13624,7 @@ msgid "SDK client archive not found. The SDK client may not have been generated 
 msgstr "ארכיון לקוח ה-SDK לא נמצא. ייתכן שלקוח ה-SDK לא נוצר עבור יישום זה."
 
 #. js-lingui-id: A1taO8
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Search"
 msgstr "חיפוש"
 
@@ -12960,7 +13688,9 @@ msgstr "וקטור חיפוש"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -13011,6 +13741,12 @@ msgstr "מזהה חבר שני בהודעה ישירה"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "Secret application variable cannot have a default value"
 msgstr "למשתנה יישום סודי לא יכול להיות ערך ברירת מחדל"
+
+#. js-lingui-id: AXabtH
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Security"
+msgstr "אבטחה"
 
 #. js-lingui-id: 0Hcw3b
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -13246,6 +13982,12 @@ msgstr "הגדר אימות דו-שלבי לפני התחזות למשתמשים
 msgid "Set up two-factor authentication on your own account before generating a recovery code."
 msgstr "הגדר אימות דו-שלבי בחשבון שלך לפני יצירת קוד שחזור."
 
+#. js-lingui-id: vJq85m
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Settings"
+msgstr "הגדרות"
+
 #. js-lingui-id: vGWuPM
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13347,11 +14089,6 @@ msgctxt "fieldMetadata.description"
 msgid "Share of delivered recipients who opened the email, excluding Apple Mail privacy opens"
 msgstr "שיעור הנמענים שקיבלו את ההודעה ופתחו את האימייל, לא כולל פתיחות פרטיות של Apple Mail"
 
-#. js-lingui-id: FiE0YS
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Share Record"
-msgstr "שתף רשומה"
-
 #. js-lingui-id: mPgP26
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -13417,6 +14154,16 @@ msgstr "הרשמה מושבתת."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "Single sign-on authentication failed."
 msgstr "אימות כניסה יחידה (SSO) נכשל."
+
+#. js-lingui-id: wMTmi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-format.util.ts
+msgid "Skill name \"{name}\" must be lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr "שם המיומנות \"{name}\" חייב לכלול אותיות קטנות, ספרות ומקפים בודדים, ועד {SKILL_NAME_MAX_LENGTH} תווים"
+
+#. js-lingui-id: Kbl2Eg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-skill-name-format.util.ts
+msgid "Skill name must be lowercase letters, digits and single hyphens, up to {SKILL_NAME_MAX_LENGTH} characters"
+msgstr "שם המיומנות חייב לכלול אותיות קטנות, ספרות ומקפים בודדים, ועד {SKILL_NAME_MAX_LENGTH} תווים"
 
 #. js-lingui-id: OhD7+a
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-skill-validator.service.ts
@@ -13541,6 +14288,12 @@ msgstr "מקור"
 msgctxt "fieldMetadata.description"
 msgid "Source app bot/session id, when the source supports bots"
 msgstr "מזהה בוט/סשן של אפליקציית המקור, כאשר המקור תומך בבוטים"
+
+#. js-lingui-id: 8Abqd4
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Source app call id"
+msgstr "מזהה שיחה באפליקציית המקור"
 
 #. js-lingui-id: xkRCzV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -13729,6 +14482,11 @@ msgstr "לא ניתן לשנות דגלי הרשאה סטנדרטיים."
 msgid "Standard skills cannot be modified."
 msgstr "לא ניתן לשנות מיומנויות סטנדרטיות."
 
+#. js-lingui-id: w3TWxe
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "Start conversation logic function \"{startConversationLogicFunctionUniversalIdentifier}\" was not found in this application"
+msgstr "פונקציית לוגיקת התחלת השיחה \"{startConversationLogicFunctionUniversalIdentifier}\" לא נמצאה ביישום זה"
+
 #. js-lingui-id: ndAwoq
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -13761,6 +14519,7 @@ msgstr "התחיל ב-"
 #. js-lingui-id: tCbiO2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Started At"
 msgstr "התחיל ב-"
@@ -13813,6 +14572,7 @@ msgstr "מצב"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -13914,7 +14674,7 @@ msgid "Subscription phase not found."
 msgstr "שלב מנוי לא נמצא."
 
 #. js-lingui-id: AxQiPW
-#: src/modules/dashboard/chart-data/utils/get-aggregate-operation-label.util.ts
+#: src/engine/utils/get-aggregate-operation-label.util.ts
 msgid "Sum"
 msgstr "סכום"
 
@@ -13971,6 +14731,8 @@ msgstr "מערכת"
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-channel-event-association-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-participant-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-calendar-event-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-participant-view-field-groups.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-call-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-company-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-message-folder-view-field-groups.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view-field-group/compute-standard-message-channel-message-association-view-field-groups.util.ts
@@ -14374,6 +15136,11 @@ msgstr "מניפסט האפליקציה מציין דרישת גרסת שרת ל
 msgid "The app source channel does not match the expected type."
 msgstr "ערוץ המקור של היישום אינו תואם לסוג הצפוי."
 
+#. js-lingui-id: oEUbkC
+#: src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service.ts
+msgid "The app that owns this filter binding must change its field."
+msgstr "היישום שבבעלותו קישור מסנן זה חייב לשנות את השדה שלו."
+
 #. js-lingui-id: QyGlqv
 #: src/engine/core-modules/application/application.exception.ts
 msgid "The application key-value entry could not be saved. Please try again."
@@ -14517,7 +15284,9 @@ msgstr "יוצר הקישור"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -14583,6 +15352,11 @@ msgstr "הדומיין אינו תואם לדומיין הדוא\"ל שלך."
 msgid "The email content is invalid."
 msgstr "תוכן האימייל אינו תקין."
 
+#. js-lingui-id: JmTVCB
+#: src/engine/metadata-modules/event-metadata/event-metadata.exception.ts
+msgid "The event properties do not match its definition."
+msgstr "מאפייני האירוע אינם תואמים להגדרתו."
+
 #. js-lingui-id: hY1mx5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -14596,7 +15370,7 @@ msgid "The export failed. Please try again or export fewer records."
 msgstr "הייצוא נכשל. נא לנסות שוב או לייצא פחות רשומות."
 
 #. js-lingui-id: 6jK2nv
-#: src/engine/core-modules/record-export/jobs/generate-record-export.job.ts
+#: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 msgid "The export file is too large. Please export fewer records."
 msgstr "קובץ הייצוא גדול מדי. נא לייצא פחות רשומות."
 
@@ -14604,6 +15378,31 @@ msgstr "קובץ הייצוא גדול מדי. נא לייצא פחות רשומ
 #: src/engine/core-modules/workspace-data-export/workspace-data-export.exception.ts
 msgid "The export is missing data and could not be completed."
 msgstr "בייצוא חסרים נתונים ולא ניתן היה להשלים אותו."
+
+#. js-lingui-id: clF7Au
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query cannot use fragments or directives."
+msgstr "שאילתת הייצוא אינה יכולה להשתמש במקטעים או בהנחיות."
+
+#. js-lingui-id: /7mI9/
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query must be a single findMany query, such as { companies { edges { node { name } } } }."
+msgstr "שאילתת הייצוא חייבת להיות שאילתת findMany יחידה, כגון { companies { edges { node { name } } } }."
+
+#. js-lingui-id: iyjId3
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query needs a value for {missingVariableName}."
+msgstr "שאילתת הייצוא זקוקה לערך עבור {missingVariableName}."
+
+#. js-lingui-id: vNCkSv
+#: src/engine/core-modules/record-export/services/record-export-query.service.ts
+msgid "The export query selects fields that cannot be exported."
+msgstr "שאילתת הייצוא בוחרת שדות שלא ניתן לייצא."
+
+#. js-lingui-id: KMJqy5
+#: src/engine/core-modules/record-export/utils/parse-record-export-query-or-throw.util.ts
+msgid "The export query uses {undeclaredVariableName} without declaring it."
+msgstr "שאילתת הייצוא משתמשת ב-{undeclaredVariableName} מבלי להצהיר עליו."
 
 #. js-lingui-id: RKP94c
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -14628,7 +15427,7 @@ msgid "The field \"{field}\" cannot be updated. Please contact your workspace ad
 msgstr "לא ניתן לעדכן את השדה \"{field}\". אנא פנה למנהל המרחב שלך."
 
 #. js-lingui-id: xM30Ha
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The field configured for this widget could not be found."
 msgstr "השדה שהוגדר עבור ווידג׳ט זה לא נמצא."
 
@@ -14727,6 +15526,11 @@ msgctxt "fieldMetadata.description"
 msgid "The list this campaign was sent to"
 msgstr "הרשימה שאליה נשלח הקמפיין הזה"
 
+#. js-lingui-id: YCdyu+
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "The logic function that checks the connection was not found."
+msgstr "פונקציית הלוגיקה שבודקת את החיבור לא נמצאה."
+
 #. js-lingui-id: pSAncm
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "The logic function that completes the connection was not found."
@@ -14751,6 +15555,11 @@ msgstr "פונקציית הלוגיקה שבה ספק הודעות זה מסמן
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
 msgid "The logic function this messaging provider sends with was not found in its application."
 msgstr "פונקציית הלוגיקה שבאמצעותה ספק העברת ההודעות שולח לא נמצאה ביישום שלו."
+
+#. js-lingui-id: 3Auz53
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
+msgid "The logic function this messaging provider starts conversations with was not found in its application."
+msgstr "פונקציית הלוגיקה שספק הודעות זה מתחיל באמצעותה שיחות לא נמצאה ביישום שלו."
 
 #. js-lingui-id: zIwdvk
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -14796,7 +15605,7 @@ msgid "The members who wrote in the thread"
 msgstr "החברים שכתבו בשרשור"
 
 #. js-lingui-id: fIq00W
-#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration-nested-relation.util.ts
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
 msgid "The nested relation field configured for this widget could not be found."
 msgstr "שדה הקשר המקונן שהוגדר עבור ווידג׳ט זה לא נמצא."
 
@@ -14918,6 +15727,11 @@ msgstr "הספק אינו זמין זמנית. נא לנסות שוב מאוחר
 #: src/modules/messaging/message-import-manager/drivers/inbound-email/sources/resend-inbound-email-message-source.service.ts
 msgid "The received email content is no longer available."
 msgstr "תוכן האימייל שהתקבל אינו זמין עוד."
+
+#. js-lingui-id: b84VDO
+#: src/engine/api/common/common-query-runners/common-create-one-query-runner.service.ts
+msgid "The record was created, but you do not have permission to see it."
+msgstr "הרשומה נוצרה, אך אין לך הרשאה לראות אותה."
 
 #. js-lingui-id: dXHirT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
@@ -15166,7 +15980,9 @@ msgstr "יחסי התלות של אפליקציית סביבת העבודה הש
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -15302,6 +16118,11 @@ msgstr "מפתח ה-API הזה פג תוקף. אנא צור אחד חדש."
 msgid "This API key has no role assigned."
 msgstr "למפתח API זה לא הוקצה תפקיד."
 
+#. js-lingui-id: 6ap+Sw
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app has no pending permissions to approve."
+msgstr "לאפליקציה זו אין הרשאות ממתינות לאישור."
+
 #. js-lingui-id: zISk4k
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 #: src/engine/core-modules/application/application.exception.ts
@@ -15312,6 +16133,11 @@ msgstr "אפליקציה זו דורשת גרסה חדשה יותר של שרת 
 #: src/engine/core-modules/application/application.exception.ts
 msgid "This app requires a newer version than this workspace has finished upgrading to. Please try again once the workspace upgrade completes."
 msgstr "אפליקציה זו דורשת גרסה חדשה יותר מזו שמרחב עבודה זה השלים את השדרוג אליה. אנא נסה שוב לאחר שהשדרוג של מרחב העבודה יושלם."
+
+#. js-lingui-id: 4GLXWa
+#: src/engine/core-modules/application/application-grant-role/services/application-grant-role.service.ts
+msgid "This app was upgraded since you reviewed its permissions. Review them again before approving."
+msgstr "אפליקציה זו שודרגה מאז שבדקת את ההרשאות שלה. בדוק אותן שוב לפני האישור."
 
 #. js-lingui-id: MZz+Ud
 #: src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util.ts
@@ -15435,6 +16261,11 @@ msgstr "שינוי זה ישבש את זרימת העבודה, והוא לא נ�
 msgid "This channel access no longer exists."
 msgstr "גישה זו לערוץ אינה קיימת עוד."
 
+#. js-lingui-id: +GxX/F
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "This channel comes with an app. Remove it from the app, or uninstall the app, to delete it."
+msgstr "ערוץ זה מגיע עם יישום. כדי למחוק אותו, הסירו אותו מהיישום או הסירו את התקנת היישום."
+
 #. js-lingui-id: ++E+5T
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This channel is being changed. Try again in a moment."
@@ -15505,6 +16336,11 @@ msgstr "השיחה הזו ארוכה מדי עבור המודל. פתח שרשו
 msgid "This conversation is waiting on an earlier request. Send your message once it is answered or done."
 msgstr "שיחה זו ממתינה לבקשה קודמת. שלח את ההודעה שלך לאחר שתיענה או תושלם."
 
+#. js-lingui-id: CjHu9x
+#: src/engine/metadata-modules/page-layout-widget/utils/validate-field-configuration.util.ts
+msgid "This display mode is unavailable for the selected field."
+msgstr "מצב תצוגה זה אינו זמין עבור השדה שנבחר."
+
 #. js-lingui-id: z7bcpf
 #: src/engine/core-modules/approved-access-domain/approved-access-domain.exception.ts
 msgid "This domain has already been validated."
@@ -15533,7 +16369,7 @@ msgstr "דומיין זה כבר תפוס."
 #. js-lingui-id: IBjn2S
 #: src/engine/core-modules/public-domain/public-domain.exception.ts
 msgid "This domain is used by Twenty itself and cannot be a public domain."
-msgstr ""
+msgstr "דומיין זה משמש את Twenty עצמה ואינו יכול להיות דומיין ציבורי."
 
 #. js-lingui-id: Ukfndw
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -15732,10 +16568,10 @@ msgstr "מסנן יומן זה אינו חוקי."
 msgid "This log table is not valid."
 msgstr "טבלת יומן זו אינה חוקית."
 
-#. js-lingui-id: TgO+QD
-#: src/engine/api/mcp/exceptions/mcp.exception.ts
-msgid "This MCP method is not supported."
-msgstr "שיטת MCP זו אינה נתמכת."
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "תיבת דואר זו כבר מחוברת על ידי חבר אחר בסביבת העבודה."
 
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
@@ -15766,6 +16602,11 @@ msgstr "חבר זה לא הגדיר אימות דו-שלבי, ולכן אין מ
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "This message channel cannot send messages."
 msgstr "ערוץ הודעות זה אינו יכול לשלוח הודעות."
+
+#. js-lingui-id: yXQyf9
+#: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
+msgid "This message channel cannot start new conversations."
+msgstr "ערוץ הודעות זה אינו יכול להתחיל שיחות חדשות."
 
 #. js-lingui-id: Rt42MP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -16107,10 +16948,15 @@ msgstr "גרסה זו אינה חדשה יותר מהגרסה שפרוסה כר�
 msgid "This version of the application is already installed in this workspace."
 msgstr "גרסה זו של היישום כבר מותקנת במרחב עבודה זה."
 
-#. js-lingui-id: lJw5/K
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
-msgid "This view type is not available on this object"
-msgstr "סוג תצוגה זה אינו זמין באובייקט זה"
+#. js-lingui-id: QjHLXv
+#: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
+msgid "This view was not found."
+msgstr "תצוגה זו לא נמצאה."
+
+#. js-lingui-id: 354vst
+#: src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service.ts
+msgid "This widget can only be added to record pages of objects it applies to."
+msgstr "ניתן להוסיף את הווידג'ט הזה רק לדפי רשומות של אובייקטים שעליהם הוא חל."
 
 #. js-lingui-id: 2s7ieZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-workflow-validator.service.ts
@@ -16454,6 +17300,7 @@ msgstr "כותרת"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-note-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
@@ -16462,6 +17309,7 @@ msgid "Title"
 msgstr "כותרת"
 
 #. js-lingui-id: n+KDCN
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "To"
@@ -16819,15 +17667,15 @@ msgstr "המזהה האוניברסלי שמור למטא-נתונים המנו�
 msgid "Unknown"
 msgstr "לא ידוע"
 
-#. js-lingui-id: jR10dh
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown availabilityCoreObjectName {availabilityCoreObjectName}"
-msgstr "שם אובייקט ליבה לא מוכר של זמינות {availabilityCoreObjectName}"
+#. js-lingui-id: 7c/TaP
+#: src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util.ts
+msgid "Unknown availabilityCoreObjectName. It is deprecated, use availabilityNativePageKey."
+msgstr "availabilityCoreObjectName לא ידוע. הוא הוצא משימוש, יש להשתמש ב־availabilityNativePageKey."
 
-#. js-lingui-id: U1gpBt
+#. js-lingui-id: HQmwJN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
-msgid "Unknown core object for this command menu item"
-msgstr "אובייקט ליבה לא מוכר עבור פריט זה בתפריט פקודות"
+msgid "Unknown availabilityNativePageKey {availabilityNativePageKey}"
+msgstr "availabilityNativePageKey לא ידוע {availabilityNativePageKey}"
 
 #. js-lingui-id: aHCw//
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-disabled-field-permission-actions.util.ts
@@ -16838,6 +17686,16 @@ msgstr "פעולת הרשאה לא ידועה של שדה מושבת"
 #: src/engine/metadata-modules/flat-object-metadata/validators/utils/validate-flat-object-metadata-disabled-object-permission-actions.util.ts
 msgid "Unknown disabled object permission action"
 msgstr "פעולת הרשאת אובייקט מושבתת לא מוכרת"
+
+#. js-lingui-id: RREDdT
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
+msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
+msgstr "הערכת נוסחה לא מוכרת: יש להשתמש ב-QUERY_TIME, WRITE_TIME או STORED"
+
+#. js-lingui-id: PvE7Ak
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
+msgid "Unknown native page for this command menu item"
+msgstr "דף מובנה לא מוכר עבור פריט תפריט פקודות זה"
 
 #. js-lingui-id: of4ZuG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -16872,6 +17730,12 @@ msgstr "ניתק קישור של הערה קשורה"
 msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "ניתק קישור של משימה קשורה"
+
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "מספר ההודעות שלא נקראו"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -16958,8 +17822,8 @@ msgid "Untitled Rich Text"
 msgstr "טקסט עשיר ללא כותרת"
 
 #. js-lingui-id: EkH9pt
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Update"
 msgstr "עדכן"
 
@@ -17046,7 +17910,9 @@ msgstr "תאריך עדכון"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-channel-event-association-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17078,7 +17944,7 @@ msgid "Updated field name is not synced with label"
 msgstr "השם המעודכן של השדה אינו מסונכרן עם התווית"
 
 #. js-lingui-id: waPPpZ
-#: src/engine/core-modules/tool-provider/utils/get-crud-tool-label.util.ts
+#: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Upsert"
 msgstr "הוספה או עדכון"
 
@@ -17107,6 +17973,11 @@ msgstr "לא ניתן היה לקרוא את נתוני השימוש. נא לנ�
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
 msgid "Usage quota exhausted for this period."
 msgstr "מכסת השימוש לתקופה זו מוצתה."
+
+#. js-lingui-id: GwNPuY
+#: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
+msgid "Use a company domain. Public email providers cannot be verified for sending."
+msgstr "השתמשו בדומיין של חברה. לא ניתן לאמת ספקי דוא\"ל ציבוריים לצורך שליחה."
 
 #. js-lingui-id: on4haJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -17173,11 +18044,11 @@ msgctxt "skill.description"
 msgid "Use when the user asks to research or enrich a company or a person, fill in what the CRM does not know about them, or find out what a company actually does"
 msgstr "השתמש כאשר המשתמש מבקש לחקור או להעשיר חברה או אדם, למלא את מה שה-CRM אינו יודע עליהם, או לברר במה חברה עוסקת בפועל"
 
-#. js-lingui-id: WXgRGD
+#. js-lingui-id: zo71Db
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
 msgctxt "skill.description"
-msgid "Use when the user asks who can see or change what: creating a role, editing permissions, or assigning a role to someone"
-msgstr "השתמש כאשר המשתמש שואל מי יכול לראות או לשנות מה: יצירת תפקיד, עריכת הרשאות או הקצאת תפקיד למישהו"
+msgid "Use when the user asks who can see or change what: roles, object, field and row-level permissions, permission flags, record sharing, or assigning a role to someone"
+msgstr "יש להשתמש כאשר המשתמש שואל מי יכול לראות או לשנות מה: תפקידים, הרשאות ברמת האובייקט, השדה והשורה, דגלי הרשאה, שיתוף רשומות או הקצאת תפקיד למישהו"
 
 #. js-lingui-id: 3TOTWi
 #: src/engine/metadata-modules/skill/__tests__/skill.resolver.spec.ts
@@ -17457,6 +18328,18 @@ msgstr "שדה התצוגה כבר קיים."
 msgid "View field group already exists"
 msgstr "קבוצת שדות תצוגה כבר קיימת"
 
+#. js-lingui-id: fim/Dg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
+msgid "View field group cannot move to another view while it has view fields on its current view"
+msgstr "קבוצת שדות תצוגה אינה יכולה לעבור לתצוגה אחרת כל עוד יש לה שדות תצוגה בתצוגה הנוכחית שלה"
+
+#. js-lingui-id: Ar2PA/
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-group-belongs-to-view.util.ts
+msgid "View field group must belong to the same view"
+msgstr "קבוצת שדות תצוגה חייבת להשתייך לאותה תצוגה"
+
 #. js-lingui-id: rej7zQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-group-validator.service.ts
@@ -17559,11 +18442,25 @@ msgstr "קבוצת סינון תצוגה כבר קיימת"
 msgid "View filter group cannot be its own parent"
 msgstr "קבוצת סינון תצוגה לא יכולה להיות האב של עצמה"
 
+#. js-lingui-id: 2p4If6
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group cannot move to another view while it has filters or child groups on its current view"
+msgstr "קבוצת מסנני תצוגה אינה יכולה לעבור לתצוגה אחרת כל עוד יש לה מסננים או קבוצות משנה בתצוגה הנוכחית שלה"
+
 #. js-lingui-id: tir/7Q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "ההיררכיה של קבוצת סינון התצוגה חורגת מהעומק המרבי של {VIEW_FILTER_GROUP_MAX_DEPTH}"
+
+#. js-lingui-id: LDRmbx
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter group must belong to the same view"
+msgstr "קבוצת מסנני תצוגה חייבת להשתייך לאותה תצוגה"
 
 #. js-lingui-id: eUPMYZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
@@ -17676,6 +18573,7 @@ msgid "View not found after upsert"
 msgstr "התצוגה לא נמצאה לאחר הוספה/עדכון"
 
 #. js-lingui-id: RAcTQ1
+#: src/engine/metadata-modules/view-field-group/services/fields-widget-upsert.service.ts
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "View not found for widget"
 msgstr "התצוגה לא נמצאה עבור הווידג׳ט"
@@ -17745,11 +18643,6 @@ msgstr "לא נמצאה תצוגה להשמדה"
 msgid "View to update not found"
 msgstr "לא נמצאה תצוגה לעדכון"
 
-#. js-lingui-id: OZdSbV
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-type-object.util.ts
-msgid "View type is not available on the view object"
-msgstr "סוג התצוגה אינו זמין באובייקט התצוגה"
-
 #. js-lingui-id: RvdHYC
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
 msgid "View with same universal identifier already exists"
@@ -17781,14 +18674,50 @@ msgid "ViewId is required to create a view sort."
 msgstr "ViewId נדרש ליצירת מיון תצוגה."
 
 #. js-lingui-id: 6TF7+T
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction cannot be read"
 msgstr "לא ניתן לקרוא את הגבלת הנראות"
 
+#. js-lingui-id: E4dLi3
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{fieldUniversalIdentifier}\" cannot be reached through relation \"{relationFieldUniversalIdentifier}\""
+msgstr "לא ניתן לגשת לשדה הגבלת הנראות \"{fieldUniversalIdentifier}\" דרך הקשר \"{relationFieldUniversalIdentifier}\""
+
+#. js-lingui-id: Ds+/mk
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field \"{rootFieldUniversalIdentifier}\" was not found on the page layout's object"
+msgstr "שדה הגבלת הנראות \"{rootFieldUniversalIdentifier}\" לא נמצא באובייקט של פריסת העמוד"
+
+#. js-lingui-id: N4v+bf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the page layout's object"
+msgstr "שדה הגבלת הנראות לא נמצא באובייקט של פריסת העמוד"
+
+#. js-lingui-id: v7PC6m
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-conditional-availability.util.ts
+msgid "Visibility restriction field was not found on the related object"
+msgstr "שדה הגבלת הנראות לא נמצא באובייקט הקשור"
+
 #. js-lingui-id: N6vpsk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-page-layout-widget-conditional-availability.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-conditional-availability-user-friendly-message.util.ts
 msgid "Visibility restriction has too many conditions"
 msgstr "להגבלת הנראות יש יותר מדי תנאים"
+
+#. js-lingui-id: pQzRq7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
+msgid "Visibility restrictions are not supported here"
+msgstr "הגבלות נראות אינן נתמכות כאן"
+
+#. js-lingui-id: fJdSQd
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-field-validator.service.ts
+msgid "Visibility restrictions are only supported on view fields of a fields widget"
+msgstr "הגבלות נראות נתמכות רק בשדות תצוגה של וידג'ט שדות"
+
+#. js-lingui-id: EAMgLB
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Voicemail"
+msgstr "תא קולי"
 
 #. js-lingui-id: 4KUXUa
 #: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
@@ -17964,6 +18893,18 @@ msgstr "יום רביעי"
 msgid "Welcome to Twenty: Please Confirm Your Email"
 msgstr "ברוך הבא ל-Twenty: נא לאשר את האימייל שלך"
 
+#. js-lingui-id: muQJPg
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "What happened on the line"
+msgstr "מה קרה בקו"
+
+#. js-lingui-id: rYtxP3
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "What the call achieved"
+msgstr "מה השיגה השיחה"
+
 #. js-lingui-id: lKboI8
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -17987,6 +18928,24 @@ msgstr "כאשר שרשור מושהה חוזר לתיבת הדואר הנכנס
 msgctxt "fieldMetadata.description"
 msgid "When a thread snoozed in its channel comes back to it"
 msgstr "כאשר שרשור שהושתק בערוץ שלו חוזר אליו"
+
+#. js-lingui-id: wAQ3mG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "When the call ended"
+msgstr "מתי הסתיימה השיחה"
+
+#. js-lingui-id: TvMGyD
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "When the call started"
+msgstr "מתי התחילה השיחה"
+
+#. js-lingui-id: EacvXj
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "When the call was picked up"
+msgstr "מתי נענתה השיחה"
 
 #. js-lingui-id: ofdfh5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18054,6 +19013,12 @@ msgctxt "fieldMetadata.description"
 msgid "Whether the assistant participates in this conversation"
 msgstr "האם העוזר משתתף בשיחה זו"
 
+#. js-lingui-id: giig5T
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the call was received or placed"
+msgstr "האם השיחה התקבלה או בוצעה"
+
 #. js-lingui-id: shMrkl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -18090,11 +19055,6 @@ msgctxt "fieldMetadata.description"
 msgid "Why the access was granted"
 msgstr "מדוע הוענקה הגישה"
 
-#. js-lingui-id: ciRAJR
-#: src/engine/metadata-modules/page-layout/tools/add-page-layout-widget.tool.ts
-msgid "Widget configuration is required."
-msgstr "נדרשת תצורת וידג'ט."
-
 #. js-lingui-id: OHlJ1X
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid height"
@@ -18105,6 +19065,11 @@ msgstr "הווידג'ט חורג מגובה הרשת"
 #: src/engine/metadata-modules/page-layout-widget/utils/validate-page-layout-widget-grid-position.util.ts
 msgid "Widget extends beyond grid width"
 msgstr "הווידג'ט חורג מרוחב הרשת"
+
+#. js-lingui-id: E8H/HK
+#: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
+msgid "Widget group by field must be a select field"
+msgstr "שדה קיבוץ הווידג'ט חייב להיות שדה מסוג בחירה"
 
 #. js-lingui-id: GE0fWY
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-front-component-header-command-menu-items.util.ts
@@ -18408,6 +19373,12 @@ msgctxt "fieldMetadata.label"
 msgid "WorkflowRun"
 msgstr "WorkflowRun"
 
+#. js-lingui-id: 22QoJD
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Workflows"
+msgstr "זרימות עבודה"
+
 #. js-lingui-id: RWPUPQ
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.shortLabel"
@@ -18511,6 +19482,7 @@ msgstr "חבר סביבת עבודה"
 
 #. js-lingui-id: pwKAVz
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace Member"
 msgstr "חבר סביבת עבודה"
@@ -18520,6 +19492,7 @@ msgstr "חבר סביבת עבודה"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -18761,6 +19734,12 @@ msgstr "כותבים"
 msgid "Wrong extension for file."
 msgstr "סיומת קובץ שגויה."
 
+#. js-lingui-id: ljBPAh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Wrong number"
+msgstr "מספר שגוי"
+
 #. js-lingui-id: RksBK0
 #: src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util.ts
 msgid "Wrong password."
@@ -18811,6 +19790,11 @@ msgstr "ניתן לאפשר עד {MAX_ALLOWED_IFRAME_ORIGINS} מקורות."
 #: src/engine/metadata-modules/index-metadata/services/index-metadata.service.ts
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "ניתן להגדיר לכל היותר {MAX_CUSTOM_INDEXES_PER_OBJECT} אינדקסים מותאמים אישית לכל אובייקט. מחק אחד לפני יצירת אינדקס חדש."
+
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "ניתן לעזוב מרחב עבודה דרך ההגדרות האישיות שלך, ולא באמצעות כלי."
 
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
@@ -18879,11 +19863,6 @@ msgstr "אין באפשרותך לבחור רשומה זו בטופס זה."
 msgid "You cannot send from this address."
 msgstr "אין אפשרות לשלוח מכתובת זו."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "לא ניתן להגדיר הרשאות שדה על אובייקטי מערכת מאחר שהם מנוהלים על ידי הפלטפורמה."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -18910,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "אין לך גישה לתיקיית הודעות זו."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "אין לך הרשאה לגשת לתכונה זו. אנא פנה למנהל המרחב שלך לקבלת גישה."
@@ -18936,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "אין לך הרשאה ליצור פריטים בתפריט הניווט ברמת מרחב העבודה. נא לפנות למנהל המרחב שלך לקבלת גישה."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "אין לך הרשאה למחוק משתמש זה ממרחב העבודה. נא לפנות למנהל המרחב שלך לקבלת גישה."
 
@@ -19026,6 +20004,11 @@ msgstr "אין לך הרשאה ליצור תצוגות ברמת המרחב."
 #: src/engine/metadata-modules/view/exceptions/view.exception.ts
 msgid "You don't have permission to modify this view."
 msgstr "אין לך הרשאה לשנות תצוגה זו."
+
+#. js-lingui-id: 8xBNwo
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+msgid "You have been mentioned"
+msgstr "הוזכרת"
 
 #. js-lingui-id: FKZs7e
 #: src/engine/core-modules/enterprise/enterprise.exception.ts

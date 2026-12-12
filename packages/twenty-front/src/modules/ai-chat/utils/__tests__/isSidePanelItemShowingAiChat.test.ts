@@ -25,7 +25,7 @@ describe('isSidePanelItemShowingAiChat', () => {
     expect(
       isSidePanelItemShowingAiChat(
         buildRoutedPage(
-          '/object/agentChatThread/20202020-0000-4000-8000-0000000000aa',
+          '/object/inboxThread/20202020-0000-4000-8000-0000000000aa',
         ),
       ),
     ).toBe(true);

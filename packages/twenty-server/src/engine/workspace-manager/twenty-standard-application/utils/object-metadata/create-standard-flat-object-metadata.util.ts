@@ -27,8 +27,9 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
       context: {
         universalIdentifier:
           STANDARD_OBJECTS.agentChatThread.universalIdentifier,
-        nameSingular: 'agentChatThread',
-        namePlural: 'agentChatThreads',
+        nameSingular: 'inboxThread',
+        openRecordIn: ObjectOpenRecordIn.SPLIT_VIEW,
+        namePlural: 'inboxThreads',
         labelSingular: i18nLabel(
           msg({
             message: 'Chat',
@@ -68,8 +69,8 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
       context: {
         universalIdentifier:
           STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier,
-        nameSingular: 'agentChatThreadTarget',
-        namePlural: 'agentChatThreadTargets',
+        nameSingular: 'inboxThreadTarget',
+        namePlural: 'inboxThreadTargets',
         labelSingular: i18nLabel(
           msg({
             message: 'Agent chat thread target',
@@ -146,8 +147,8 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
       objectName: 'agentMessage',
       context: {
         universalIdentifier: STANDARD_OBJECTS.agentMessage.universalIdentifier,
-        nameSingular: 'agentMessage',
-        namePlural: 'agentMessages',
+        nameSingular: 'inboxMessage',
+        namePlural: 'inboxMessages',
         labelSingular: i18nLabel(
           msg({
             message: 'Agent message',
@@ -189,8 +190,8 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
       context: {
         universalIdentifier:
           STANDARD_OBJECTS.agentMessagePart.universalIdentifier,
-        nameSingular: 'agentMessagePart',
-        namePlural: 'agentMessageParts',
+        nameSingular: 'inboxMessagePart',
+        namePlural: 'inboxMessageParts',
         labelSingular: i18nLabel(
           msg({
             message: 'Agent message part',
@@ -232,8 +233,8 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
       context: {
         universalIdentifier:
           STANDARD_OBJECTS.agentMessageReaction.universalIdentifier,
-        nameSingular: 'agentMessageReaction',
-        namePlural: 'agentMessageReactions',
+        nameSingular: 'inboxMessageReaction',
+        namePlural: 'inboxMessageReactions',
         labelSingular: i18nLabel(
           msg({
             message: 'Chat message reaction',
@@ -277,8 +278,8 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
       context: {
         universalIdentifier:
           STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
-        nameSingular: 'agentChatThreadParticipant',
-        namePlural: 'agentChatThreadParticipants',
+        nameSingular: 'inboxThreadParticipant',
+        namePlural: 'inboxThreadParticipants',
         labelSingular: i18nLabel(
           msg({
             message: 'Chat thread participant',
@@ -655,6 +656,139 @@ export const STANDARD_FLAT_OBJECT_METADATA_BUILDERS_BY_OBJECT_NAME = {
           }),
         ),
         icon: 'IconCalendar',
+        isSystem: true,
+        isAuditLogged: false,
+        isUICreatable: false,
+        labelIdentifierFieldMetadataName: 'id',
+      },
+      workspaceId,
+      standardObjectMetadataRelatedEntityIds,
+      twentyStandardApplicationId,
+      now,
+    }),
+  call: ({
+    now,
+    workspaceId,
+    standardObjectMetadataRelatedEntityIds,
+    twentyStandardApplicationId,
+    dependencyFlatEntityMaps,
+  }: Omit<CreateStandardObjectArgs<'call'>, 'context' | 'objectName'>) =>
+    createStandardObjectFlatMetadata({
+      objectName: 'call',
+      dependencyFlatEntityMaps,
+      context: {
+        universalIdentifier: STANDARD_OBJECTS.call.universalIdentifier,
+        nameSingular: 'call',
+        namePlural: 'calls',
+        labelSingular: i18nLabel(
+          msg({
+            message: `Call`,
+            context: 'objectMetadata.labelSingular',
+          }),
+        ),
+        labelPlural: i18nLabel(
+          msg({
+            message: `Calls`,
+            context: 'objectMetadata.labelPlural',
+          }),
+        ),
+        description: i18nLabel(
+          msg({
+            message: `A phone call`,
+            context: 'objectMetadata.description',
+          }),
+        ),
+        icon: 'IconPhone',
+        isSystem: true,
+        isAuditLogged: false,
+        isUICreatable: false,
+        labelIdentifierFieldMetadataName: 'title',
+      },
+      workspaceId,
+      standardObjectMetadataRelatedEntityIds,
+      twentyStandardApplicationId,
+      now,
+    }),
+  callParticipant: ({
+    now,
+    workspaceId,
+    standardObjectMetadataRelatedEntityIds,
+    twentyStandardApplicationId,
+    dependencyFlatEntityMaps,
+  }: Omit<
+    CreateStandardObjectArgs<'callParticipant'>,
+    'context' | 'objectName'
+  >) =>
+    createStandardObjectFlatMetadata({
+      objectName: 'callParticipant',
+      dependencyFlatEntityMaps,
+      context: {
+        universalIdentifier:
+          STANDARD_OBJECTS.callParticipant.universalIdentifier,
+        nameSingular: 'callParticipant',
+        namePlural: 'callParticipants',
+        labelSingular: i18nLabel(
+          msg({
+            message: `Call participant`,
+            context: 'objectMetadata.labelSingular',
+          }),
+        ),
+        labelPlural: i18nLabel(
+          msg({
+            message: `Call participants`,
+            context: 'objectMetadata.labelPlural',
+          }),
+        ),
+        description: i18nLabel(
+          msg({
+            message: `Call participants`,
+            context: 'objectMetadata.description',
+          }),
+        ),
+        icon: 'IconPhone',
+        isSystem: true,
+        isAuditLogged: false,
+        isUICreatable: false,
+        labelIdentifierFieldMetadataName: 'handle',
+      },
+      workspaceId,
+      standardObjectMetadataRelatedEntityIds,
+      twentyStandardApplicationId,
+      now,
+    }),
+  callTarget: ({
+    now,
+    workspaceId,
+    standardObjectMetadataRelatedEntityIds,
+    twentyStandardApplicationId,
+    dependencyFlatEntityMaps,
+  }: Omit<CreateStandardObjectArgs<'callTarget'>, 'context' | 'objectName'>) =>
+    createStandardObjectFlatMetadata({
+      objectName: 'callTarget',
+      dependencyFlatEntityMaps,
+      context: {
+        universalIdentifier: STANDARD_OBJECTS.callTarget.universalIdentifier,
+        nameSingular: 'callTarget',
+        namePlural: 'callTargets',
+        labelSingular: i18nLabel(
+          msg({
+            message: `Call Target`,
+            context: 'objectMetadata.labelSingular',
+          }),
+        ),
+        labelPlural: i18nLabel(
+          msg({
+            message: `Call Targets`,
+            context: 'objectMetadata.labelPlural',
+          }),
+        ),
+        description: i18nLabel(
+          msg({
+            message: `A call target`,
+            context: 'objectMetadata.description',
+          }),
+        ),
+        icon: 'IconPhone',
         isSystem: true,
         isAuditLogged: false,
         isUICreatable: false,

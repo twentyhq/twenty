@@ -2,21 +2,23 @@ import { Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
 import {
+  fastDeepEqual,
   isDefined,
   isFieldMetadataEligibleForFieldsWidget,
 } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { isFlatPageLayoutWidgetConfigurationOfType } from 'src/engine/metadata-modules/flat-page-layout-widget/utils/is-flat-page-layout-widget-configuration-of-type.util';
 import { type FlatViewFieldGroupMaps } from 'src/engine/metadata-modules/flat-view-field-group/types/flat-view-field-group-maps.type';
 import { type FlatViewFieldGroup } from 'src/engine/metadata-modules/flat-view-field-group/types/flat-view-field-group.type';
@@ -54,9 +56,11 @@ export class FieldsWidgetUpsertService {
   async upsertFieldsWidget({
     input,
     workspaceId,
+    authContext,
   }: {
     input: UpsertFieldsWidgetInput;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<ViewEntity> {
     const hasGroups = isDefined(input.groups);
     const hasFields = isDefined(input.fields);
@@ -124,18 +128,19 @@ export class FieldsWidgetUpsertService {
       );
     }
 
-    const flatView = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: viewId,
-      flatEntityMaps: flatViewMaps,
-    });
+    const flatView = findFlatViewVisibleToCaller({ viewId, flatViewMaps });
 
-    const objectMetadata = isDefined(flatView)
-      ? findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: flatView.objectMetadataId,
-          flatEntityMaps:
-            flatObjectMetadataMaps as FlatEntityMaps<FlatObjectMetadata>,
-        })
-      : undefined;
+    if (!isDefined(flatView)) {
+      throw new ViewFieldGroupException(
+        t`View not found for widget`,
+        ViewFieldGroupExceptionCode.VIEW_NOT_FOUND,
+      );
+    }
+
+    const objectMetadata = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: flatView.objectMetadataId,
+      flatEntityMaps: flatObjectMetadataMaps,
+    });
 
     const labelIdentifierFieldMetadataId =
       objectMetadata?.labelIdentifierFieldMetadataId ?? null;
@@ -180,6 +185,7 @@ export class FieldsWidgetUpsertService {
         flatFieldMetadataMaps,
         flatViewMaps,
         flatViewFieldGroupMaps,
+        authContext,
       });
     } else {
       await this.upsertFieldsWidgetWithFields({
@@ -194,6 +200,7 @@ export class FieldsWidgetUpsertService {
         labelIdentifierFieldMetadataId,
         flatFieldMetadataMaps,
         flatViewMaps,
+        authContext,
       });
     }
 
@@ -223,6 +230,7 @@ export class FieldsWidgetUpsertService {
     flatFieldMetadataMaps,
     flatViewMaps,
     flatViewFieldGroupMaps,
+    authContext,
   }: {
     inputGroups: UpsertFieldsWidgetGroupInput[];
     existingGroups: FlatViewFieldGroup[];
@@ -235,6 +243,7 @@ export class FieldsWidgetUpsertService {
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     flatViewMaps: FlatViewMaps;
     flatViewFieldGroupMaps: FlatViewFieldGroupMaps;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<void> {
     const now = new Date().toISOString();
     const inputGroupIds = new Set(inputGroups.map((g) => g.id));
@@ -276,6 +285,9 @@ export class FieldsWidgetUpsertService {
               name: inputGroup.name,
               position: inputGroup.position,
               isVisible: inputGroup.isVisible,
+              ...(isDefined(inputGroup.isCollapsedByDefault)
+                ? { isCollapsedByDefault: inputGroup.isCollapsedByDefault }
+                : {}),
             },
             shouldOverride,
             callerApplicationUniversalIdentifier:
@@ -338,7 +350,11 @@ export class FieldsWidgetUpsertService {
       const hasChanged =
         effectiveExistingField.isVisible !== inputField.isVisible ||
         effectiveExistingField.position !== inputField.position ||
-        effectiveExistingField.viewFieldGroupId !== newViewFieldGroupId;
+        effectiveExistingField.viewFieldGroupId !== newViewFieldGroupId ||
+        this.hasConditionalAvailabilityChanged({
+          effectiveExistingField,
+          inputField,
+        });
 
       if (!hasChanged) {
         return [];
@@ -373,6 +389,9 @@ export class FieldsWidgetUpsertService {
             isVisible: inputField.isVisible,
             position: inputField.position,
             viewFieldGroupId: newViewFieldGroupId,
+            ...(inputField.conditionalAvailability !== undefined && {
+              conditionalAvailability: inputField.conditionalAvailability,
+            }),
           },
           shouldOverride,
           callerApplicationUniversalIdentifier: applicationUniversalIdentifier,
@@ -463,6 +482,9 @@ export class FieldsWidgetUpsertService {
                 isVisible: inputField.isVisible,
                 position: inputField.position,
                 viewFieldGroupId: inputGroup.id,
+                ...(inputField.conditionalAvailability !== undefined && {
+                  conditionalAvailability: inputField.conditionalAvailability,
+                }),
               },
               shouldOverride,
               callerApplicationUniversalIdentifier:
@@ -554,6 +576,7 @@ export class FieldsWidgetUpsertService {
           relationTargetFieldMetadataUniversalIdentifier: null,
           universalRelationScope: null,
           label: null,
+          conditionalAvailability: inputField.conditionalAvailability ?? null,
           overrides: null,
           universalOverrides: null,
           isActive: true,
@@ -597,6 +620,7 @@ export class FieldsWidgetUpsertService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier,
         },
       );
@@ -620,6 +644,7 @@ export class FieldsWidgetUpsertService {
     labelIdentifierFieldMetadataId,
     flatFieldMetadataMaps,
     flatViewMaps,
+    authContext,
   }: {
     inputFields: UpsertFieldsWidgetFieldInput[];
     existingGroups: FlatViewFieldGroup[];
@@ -631,6 +656,7 @@ export class FieldsWidgetUpsertService {
     labelIdentifierFieldMetadataId: string | null;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     flatViewMaps: FlatViewMaps;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<void> {
     const now = new Date().toISOString();
 
@@ -653,7 +679,11 @@ export class FieldsWidgetUpsertService {
       const hasChanged =
         effectiveExistingField.isVisible !== inputField.isVisible ||
         effectiveExistingField.position !== inputField.position ||
-        effectiveExistingField.viewFieldGroupId !== null;
+        effectiveExistingField.viewFieldGroupId !== null ||
+        this.hasConditionalAvailabilityChanged({
+          effectiveExistingField,
+          inputField,
+        });
 
       if (!hasChanged) {
         return [];
@@ -676,6 +706,9 @@ export class FieldsWidgetUpsertService {
             isVisible: inputField.isVisible,
             position: inputField.position,
             viewFieldGroupId: null as string | null,
+            ...(inputField.conditionalAvailability !== undefined && {
+              conditionalAvailability: inputField.conditionalAvailability,
+            }),
           },
           shouldOverride,
           callerApplicationUniversalIdentifier: applicationUniversalIdentifier,
@@ -739,6 +772,9 @@ export class FieldsWidgetUpsertService {
               isVisible: inputField.isVisible,
               position: inputField.position,
               viewFieldGroupId: null,
+              ...(inputField.conditionalAvailability !== undefined && {
+                conditionalAvailability: inputField.conditionalAvailability,
+              }),
             },
             shouldOverride,
             callerApplicationUniversalIdentifier:
@@ -823,6 +859,7 @@ export class FieldsWidgetUpsertService {
         relationTargetFieldMetadataUniversalIdentifier: null,
         universalRelationScope: null,
         label: null,
+        conditionalAvailability: inputField.conditionalAvailability ?? null,
         overrides: null,
         universalOverrides: null,
         isActive: true,
@@ -862,6 +899,7 @@ export class FieldsWidgetUpsertService {
           },
           workspaceId,
           isSystemBuild: false,
+          authContext,
           applicationUniversalIdentifier,
         },
       );
@@ -907,6 +945,7 @@ export class FieldsWidgetUpsertService {
       name: inputGroup.name,
       position: inputGroup.position,
       isVisible: inputGroup.isVisible,
+      isCollapsedByDefault: inputGroup.isCollapsedByDefault ?? false,
       viewId,
       viewUniversalIdentifier,
       isActive: true,
@@ -918,6 +957,22 @@ export class FieldsWidgetUpsertService {
       viewFieldIds: [],
       viewFieldUniversalIdentifiers: [],
     };
+  }
+
+  private hasConditionalAvailabilityChanged({
+    effectiveExistingField,
+    inputField,
+  }: {
+    effectiveExistingField: Pick<FlatViewField, 'conditionalAvailability'>;
+    inputField: Pick<UpsertFieldsWidgetFieldInput, 'conditionalAvailability'>;
+  }): boolean {
+    return (
+      inputField.conditionalAvailability !== undefined &&
+      !fastDeepEqual(
+        effectiveExistingField.conditionalAvailability,
+        inputField.conditionalAvailability,
+      )
+    );
   }
 
   private hasGroupChanged(
@@ -932,7 +987,9 @@ export class FieldsWidgetUpsertService {
     return (
       effectiveExisting.name !== input.name ||
       effectiveExisting.position !== input.position ||
-      effectiveExisting.isVisible !== input.isVisible
+      effectiveExisting.isVisible !== input.isVisible ||
+      (isDefined(input.isCollapsedByDefault) &&
+        effectiveExisting.isCollapsedByDefault !== input.isCollapsedByDefault)
     );
   }
 }

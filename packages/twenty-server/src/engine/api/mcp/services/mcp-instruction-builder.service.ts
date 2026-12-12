@@ -9,7 +9,7 @@ import { buildMcpGenericModeInstructions } from 'src/engine/api/mcp/utils/build-
 import { buildMcpServerInstructions } from 'src/engine/api/mcp/utils/build-mcp-server-instructions.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
-import { getDatabaseCrudToolFlatObjects } from 'src/engine/metadata-modules/ai/ai-agent/utils/get-database-crud-tool-flat-objects.util';
+import { getDatabaseCrudToolFlatObjects } from 'src/engine/core-modules/tool-provider/utils/get-database-crud-tool-flat-objects.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 
@@ -41,10 +41,14 @@ export class McpInstructionBuilderService {
           flatMapsKeys: ['flatObjectMetadataMaps'],
         }),
         this.skillService.findAllFlatSkills(workspaceId),
-        this.toolRegistry.buildToolIndex(workspaceId, {
-          authContext,
-          categories: [ToolCategory.ACTION],
-        }),
+        this.toolRegistry.getCatalog(
+          {
+            workspaceId,
+            authContext,
+            excludedToolNames: MCP_EXCLUDED_TOOL_NAMES,
+          },
+          { categories: [ToolCategory.ACTION] },
+        ),
       ]);
 
     const objectNames = getDatabaseCrudToolFlatObjects(
@@ -54,9 +58,7 @@ export class McpInstructionBuilderService {
       .sort()
       .join(', ');
 
-    const actionToolNames = actionToolCatalog
-      .map((entry) => entry.name)
-      .filter((name) => !MCP_EXCLUDED_TOOL_NAMES.has(name));
+    const actionToolNames = actionToolCatalog.map((entry) => entry.name);
 
     const skillNames =
       allSkills.length > 0

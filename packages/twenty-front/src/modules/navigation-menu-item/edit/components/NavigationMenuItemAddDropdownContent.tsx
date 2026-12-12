@@ -5,11 +5,12 @@ import { useNavigationMenuItemAddOptions } from '@/navigation-menu-item/edit/hoo
 import { type NavigationMenuItemAddStep } from '@/navigation-menu-item/edit/types/NavigationMenuItemAddStep';
 import { getNavigationMenuItemTabId } from '@/navigation-menu-item/common/utils/getNavigationMenuItemTabId';
 import { getNavigationMenuItemContainerId } from '@/navigation-menu-item/common/utils/getNavigationMenuItemContainerId';
-import { useWorkspaceSidebarRootContainerId } from '@/navigation-menu-item/display/hooks/useWorkspaceSidebarRootContainerId';
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
-import { NavigationMenuAddSectionHiddenItems } from '@/navigation-menu-item/edit/components/NavigationMenuAddSectionHiddenItems';
+import { NavigationMenuItemAgentSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemAgentSelectableItem';
 import { NavigationMenuItemSelectableItem } from '@/navigation-menu-item/edit/components/NavigationMenuItemSelectableItem';
 import { type NavigationMenuItemOption } from '@/navigation-menu-item/edit/types/NavigationMenuItemOption';
+import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { selectedNavigationMenuItemIdInEditModeState } from '@/navigation-menu-item/common/states/selectedNavigationMenuItemIdInEditModeState';
 import { Fragment, useState } from 'react';
@@ -33,15 +34,12 @@ const STEP_BY_PAGE: Partial<Record<string, Step>> = {
   [VIEW_OBJECT_PAGE]: 'view',
   record: 'record',
   page: 'page',
-  nativePage: 'nativePage',
   automation: 'automation',
 };
 
 type NavigationMenuItemAddDropdownContentProps = {
   dropdownId: string;
   section: NavigationMenuItemSection;
-  // TODO(@thomtrp): remove once IS_CUSTOMIZABLE_SIDEBAR_ENABLED is on for every workspace
-  shouldShowHiddenItems?: boolean;
   parentId?: string;
   position?: number;
   onClose: () => void;
@@ -50,7 +48,6 @@ type NavigationMenuItemAddDropdownContentProps = {
 export const NavigationMenuItemAddDropdownContent = ({
   dropdownId,
   section,
-  shouldShowHiddenItems = false,
   parentId,
   position,
   onClose,
@@ -62,6 +59,10 @@ export const NavigationMenuItemAddDropdownContent = ({
   const setNavigationMenuItemIdToRename = useSetAtomState(
     navigationMenuItemIdToRenameState,
   );
+  const isDropdownOpen = useAtomComponentStateValue(
+    isDropdownOpenComponentState,
+    dropdownId,
+  );
   const { page = 'root', goToPage } = useDropdownPage();
   const step = STEP_BY_PAGE[page] ?? 'main';
   const [search, setSearch] = useState('');
@@ -70,7 +71,6 @@ export const NavigationMenuItemAddDropdownContent = ({
   const [objectId, setObjectId] = useState<string | null>(null);
   const { currentItems, createItem } =
     useNavigationMenuItemEditController(section);
-  const workspaceSidebarRootContainerId = useWorkspaceSidebarRootContainerId();
   const insertionIndex =
     position ??
     currentItems.filter(
@@ -88,14 +88,13 @@ export const NavigationMenuItemAddDropdownContent = ({
         items: currentItems,
       }) === targetTabId,
   );
-  const targetContainerId =
-    getNavigationMenuItemContainerId({
-      item: { parentId },
-      items: currentItems,
-    }) ?? workspaceSidebarRootContainerId;
+  const targetContainerId = getNavigationMenuItemContainerId({
+    item: { parentId },
+    items: currentItems,
+  });
   const isInTargetContainer = (item: (typeof currentItems)[number]) =>
-    (getNavigationMenuItemContainerId({ item, items: currentItems }) ??
-      workspaceSidebarRootContainerId) === targetContainerId;
+    getNavigationMenuItemContainerId({ item, items: currentItems }) ===
+    targetContainerId;
 
   const navigate = (next: Step) => {
     goToPage(next);
@@ -108,14 +107,19 @@ export const NavigationMenuItemAddDropdownContent = ({
       targetIndex: position,
     });
     onClose();
-    setSelectedNavigationMenuItemIdInEditMode(itemId);
+    if (
+      input.type === NavigationMenuItemType.FOLDER ||
+      input.type === NavigationMenuItemType.LINK
+    ) {
+      setSelectedNavigationMenuItemIdInEditMode(itemId);
+    }
     if (input.type === NavigationMenuItemType.FOLDER) {
       setNavigationMenuItemIdToRename(itemId);
     }
   };
   const {
     getItems,
-    automationItemGroups,
+    automationStepItemGroups,
     automationLoading,
     standalonePagesLoading,
     standalonePagesError,
@@ -144,7 +148,6 @@ export const NavigationMenuItemAddDropdownContent = ({
     view: t`View`,
     record: t`Record`,
     page: t`Page`,
-    nativePage: t`Native page`,
     automation: t`Automations`,
   };
 
@@ -159,10 +162,6 @@ export const NavigationMenuItemAddDropdownContent = ({
         { label: t`Objects`, items: getItems('object').filter(matchesSearch) },
         { label: t`Views`, items: getItems('view').filter(matchesSearch) },
         { label: t`Pages`, items: getItems('page').filter(matchesSearch) },
-        {
-          label: t`Native pages`,
-          items: getItems('nativePage').filter(matchesSearch),
-        },
         {
           label: t`Automations`,
           items: getItems('automation').filter(matchesSearch),
@@ -183,7 +182,7 @@ export const NavigationMenuItemAddDropdownContent = ({
     }
 
     if (step === 'automation') {
-      return automationItemGroups.map((group) => ({
+      return automationStepItemGroups.map((group) => ({
         label: group.label,
         items: group.items.filter(matchesSearch),
       }));
@@ -225,17 +224,18 @@ export const NavigationMenuItemAddDropdownContent = ({
   };
 
   const emptyMessage = getEmptyMessage();
-  const isItemTypeList =
-    step === 'main' && !isSearchingAllItems && !shouldShowHiddenItems;
+  const isItemTypeList = step === 'main' && !isSearchingAllItems;
 
   return (
     <>
-      <NavigationMenuItemInsertionPreviewEffect
-        dropdownId={dropdownId}
-        section={section}
-        parentId={parentId ?? null}
-        index={insertionIndex}
-      />
+      {isDropdownOpen && (
+        <NavigationMenuItemInsertionPreviewEffect
+          dropdownId={dropdownId}
+          section={section}
+          parentId={parentId ?? null}
+          index={insertionIndex}
+        />
+      )}
       <Dropdown.Page id={page} type="picker">
         {step === 'main' ? (
           <Dropdown.Header>
@@ -273,21 +273,23 @@ export const NavigationMenuItemAddDropdownContent = ({
                     isNonEmptyString(group.label) ? group.label : undefined
                   }
                 >
-                  {group.items.map((item) => (
-                    <NavigationMenuItemSelectableItem
-                      key={item.id}
-                      item={item}
-                    />
-                  ))}
+                  {group.items.map((item) =>
+                    isDefined(item.agentAvatar) ? (
+                      <NavigationMenuItemAgentSelectableItem
+                        key={item.id}
+                        item={item}
+                        agentAvatar={item.agentAvatar}
+                      />
+                    ) : (
+                      <NavigationMenuItemSelectableItem
+                        key={item.id}
+                        item={item}
+                      />
+                    ),
+                  )}
                 </Dropdown.Section>
               </Fragment>
             ))}
-          {shouldShowHiddenItems && step === 'main' && !isSearchingAllItems && (
-            <NavigationMenuAddSectionHiddenItems
-              containerId={targetTabId}
-              dropdownId={dropdownId}
-            />
-          )}
           {!isNonEmptyArray(items) && (
             <Dropdown.Empty>{emptyMessage}</Dropdown.Empty>
           )}

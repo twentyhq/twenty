@@ -7,9 +7,9 @@ import { DEPENDENCY_LAYER_FIXTURE } from 'test/integration/logic-function-lambda
 import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
 import { isDefined } from 'twenty-shared/utils';
 
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { getLambdaWorkspaceCustomSharedDepsLayerName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-workspace-custom-shared-deps-layer-name.util';
 import { createZipFile } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/create-zip-file';
-import { LogicFunctionRuntime } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 
 export const publishDependencyLayerFixture = async ({
   lambdaClient,
@@ -57,7 +57,7 @@ export const publishDependencyLayerFixture = async ({
         namespace: resourceNamespace,
       }),
       Content: { ZipFile: await fs.readFile(zipPath) },
-      CompatibleRuntimes: [LogicFunctionRuntime.NODE22],
+      CompatibleRuntimes: [LOGIC_FUNCTION_RUNTIME],
     });
   } finally {
     await fs.rm(buildDirectory, { recursive: true, force: true });

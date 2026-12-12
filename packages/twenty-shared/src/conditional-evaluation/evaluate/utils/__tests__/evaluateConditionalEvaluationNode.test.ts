@@ -1,6 +1,9 @@
+import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
 import { evaluateConditionalEvaluationExpression } from '@/conditional-evaluation/evaluate/utils/evaluateConditionalEvaluationExpression';
 import { evaluateConditionalEvaluationNode } from '@/conditional-evaluation/evaluate/utils/evaluateConditionalEvaluationNode';
 import { parseConditionalEvaluationExpression } from '@/conditional-evaluation/expression-to-nodes/utils/parseConditionalEvaluationExpression';
+import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 
 const EXPRESSIONS = [
   'true',
@@ -116,6 +119,291 @@ describe('evaluateConditionalEvaluationNode', () => {
         context: {},
       }),
     ).toBe(false);
+  });
+
+  describe('record fields', () => {
+    const FIELDS: ExpressionFieldDescriptor[] = [
+      {
+        name: 'stage',
+        type: FieldMetadataType.SELECT,
+        universalIdentifier: 'stage-universal-identifier',
+      },
+      {
+        name: 'amount',
+        type: FieldMetadataType.CURRENCY,
+        universalIdentifier: 'amount-universal-identifier',
+      },
+      {
+        name: 'accountOwner',
+        type: FieldMetadataType.RELATION,
+        universalIdentifier: 'account-owner-universal-identifier',
+        relationTargetFields: [
+          {
+            name: 'id',
+            type: FieldMetadataType.UUID,
+            universalIdentifier: 'workspace-member-id-universal-identifier',
+          },
+        ],
+      },
+    ];
+
+    const RECORD = {
+      stage: 'WON',
+      amount: { amountMicros: 5_000_000, currencyCode: 'USD' },
+      accountOwner: { id: 'workspace-member-1' },
+    };
+
+    const STAGE_IS_WON: ConditionalEvaluationNode = {
+      type: 'COMPARISON',
+      operator: 'EQUAL',
+      left: {
+        type: 'FIELD',
+        record: 'currentRecord',
+        fieldUniversalIdentifier: 'stage-universal-identifier',
+      },
+      right: { type: 'LITERAL', value: 'WON' },
+    };
+
+    it('should compare a field of the current record', () => {
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: STAGE_IS_WON,
+          context: { currentRecord: RECORD },
+          fields: FIELDS,
+        }),
+      ).toBe(true);
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: STAGE_IS_WON,
+          context: { currentRecord: { ...RECORD, stage: 'LOST' } },
+          fields: FIELDS,
+        }),
+      ).toBe(false);
+    });
+
+    it('should read the field from the record the node names', () => {
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: {
+            type: 'COMPARISON',
+            operator: 'EQUAL',
+            left: {
+              type: 'FIELD',
+              record: 'selectedRecord',
+              fieldUniversalIdentifier: 'stage-universal-identifier',
+            },
+            right: { type: 'LITERAL', value: 'WON' },
+          },
+          context: {
+            currentRecord: { ...RECORD, stage: 'LOST' },
+            selectedRecord: RECORD,
+          },
+          fields: FIELDS,
+        }),
+      ).toBe(true);
+    });
+
+    it('should compare a sub field of the record', () => {
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: {
+            type: 'COMPARISON',
+            operator: 'GREATER_THAN_OR_EQUAL',
+            left: {
+              type: 'FIELD',
+              record: 'currentRecord',
+              fieldUniversalIdentifier: 'amount-universal-identifier',
+              subFieldName: 'amountMicros',
+            },
+            right: { type: 'LITERAL', value: 1_000_000 },
+          },
+          context: { currentRecord: RECORD },
+          fields: FIELDS,
+        }),
+      ).toBe(true);
+    });
+
+    it('should compare a field read through a relation with a variable', () => {
+      const node: ConditionalEvaluationNode = {
+        type: 'COMPARISON',
+        operator: 'EQUAL',
+        left: {
+          type: 'FIELD',
+          record: 'currentRecord',
+          relationFieldUniversalIdentifier:
+            'account-owner-universal-identifier',
+          fieldUniversalIdentifier: 'workspace-member-id-universal-identifier',
+        },
+        right: { type: 'VARIABLE', path: 'currentWorkspaceMember.id' },
+      };
+
+      expect(
+        evaluateConditionalEvaluationNode({
+          node,
+          context: {
+            currentRecord: RECORD,
+            currentWorkspaceMember: { id: 'workspace-member-1' },
+          },
+          fields: FIELDS,
+        }),
+      ).toBe(true);
+      expect(
+        evaluateConditionalEvaluationNode({
+          node,
+          context: {
+            currentRecord: RECORD,
+            currentWorkspaceMember: { id: 'workspace-member-2' },
+          },
+          fields: FIELDS,
+        }),
+      ).toBe(false);
+    });
+
+    it('should read an empty value through an empty relation', () => {
+      const ownerIsMe = (
+        operator: 'EQUAL' | 'NOT_EQUAL',
+      ): ConditionalEvaluationNode => ({
+        type: 'COMPARISON',
+        operator,
+        left: {
+          type: 'FIELD',
+          record: 'currentRecord',
+          relationFieldUniversalIdentifier:
+            'account-owner-universal-identifier',
+          fieldUniversalIdentifier: 'workspace-member-id-universal-identifier',
+        },
+        right: { type: 'VARIABLE', path: 'currentWorkspaceMember.id' },
+      });
+      const context = {
+        currentRecord: { ...RECORD, accountOwner: null },
+        currentWorkspaceMember: { id: 'workspace-member-1' },
+      };
+
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: ownerIsMe('NOT_EQUAL'),
+          context,
+          fields: FIELDS,
+        }),
+      ).toBe(true);
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: ownerIsMe('EQUAL'),
+          context,
+          fields: FIELDS,
+        }),
+      ).toBe(false);
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: ownerIsMe('NOT_EQUAL'),
+          context,
+          fields: [],
+        }),
+      ).toBe(false);
+    });
+
+    it.each([
+      { relation: 'empty', accountOwner: null },
+      { relation: 'filled', accountOwner: { id: 'workspace-member-2' } },
+    ])(
+      'should hide the item when the field read through a $relation relation no longer exists',
+      ({ accountOwner }) => {
+        expect(
+          evaluateConditionalEvaluationNode({
+            node: {
+              type: 'COMPARISON',
+              operator: 'NOT_EQUAL',
+              left: {
+                type: 'FIELD',
+                record: 'currentRecord',
+                relationFieldUniversalIdentifier:
+                  'account-owner-universal-identifier',
+                fieldUniversalIdentifier: 'deleted-field-universal-identifier',
+              },
+              right: { type: 'VARIABLE', path: 'currentWorkspaceMember.id' },
+            },
+            context: {
+              currentRecord: { ...RECORD, accountOwner },
+              currentWorkspaceMember: { id: 'workspace-member-1' },
+            },
+            fields: FIELDS,
+          }),
+        ).toBe(false);
+      },
+    );
+
+    it.each([
+      { operator: 'LESS_THAN', value: 1 },
+      { operator: 'LESS_THAN_OR_EQUAL', value: 0 },
+      { operator: 'GREATER_THAN', value: -1 },
+      { operator: 'GREATER_THAN_OR_EQUAL', value: 0 },
+    ] as const)(
+      'should not match $operator $value on an empty value',
+      ({ operator, value }) => {
+        expect(
+          evaluateConditionalEvaluationNode({
+            node: {
+              type: 'COMPARISON',
+              operator,
+              left: {
+                type: 'FIELD',
+                record: 'currentRecord',
+                fieldUniversalIdentifier: 'amount-universal-identifier',
+                subFieldName: 'amountMicros',
+              },
+              right: { type: 'LITERAL', value },
+            },
+            context: {
+              currentRecord: { ...RECORD, amount: { amountMicros: null } },
+            },
+            fields: FIELDS,
+          }),
+        ).toBe(false);
+      },
+    );
+
+    it('should hide the item when there is no record', () => {
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: STAGE_IS_WON,
+          context: {},
+          fields: FIELDS,
+        }),
+      ).toBe(false);
+    });
+
+    it('should hide the item when the field no longer exists', () => {
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: {
+            type: 'NOT',
+            child: STAGE_IS_WON,
+          },
+          context: { currentRecord: RECORD },
+          fields: [],
+        }),
+      ).toBe(false);
+    });
+
+    it('should not read a sub field through a prototype', () => {
+      expect(
+        evaluateConditionalEvaluationNode({
+          node: {
+            type: 'COMPARISON',
+            operator: 'NOT_EQUAL',
+            left: {
+              type: 'FIELD',
+              record: 'currentRecord',
+              fieldUniversalIdentifier: 'stage-universal-identifier',
+              subFieldName: 'constructor',
+            },
+            right: { type: 'LITERAL', value: 'x' },
+          },
+          context: { currentRecord: RECORD },
+          fields: FIELDS,
+        }),
+      ).toBe(false);
+    });
   });
 
   it.each(EXPRESSIONS)(

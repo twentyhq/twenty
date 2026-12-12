@@ -136,7 +136,7 @@ export const ObjectOptionsDropdownLayoutContent = () => {
       ? ['CalendarView', 'CalendarDateField']
       : []),
     ...(isListView ? ['ListPinnedField'] : []),
-    ...(hasViewTypeSettings && !isListView
+    ...(hasViewTypeSettings
       ? // Selectable list ids must match their stable item ids.
         [doNotTranslate('Compact view')]
       : []),
@@ -353,29 +353,27 @@ export const ObjectOptionsDropdownLayoutContent = () => {
                     >{t`Pinned field`}</ListItemButton>
                   </SelectableListItem>
                 )}
-                {!isListView && (
-                  <SelectableListItem
-                    itemId="Compact view"
-                    onEnter={() => {
+                <SelectableListItem
+                  itemId="Compact view"
+                  onEnter={() => {
+                    setAndPersistIsCompactModeActive(
+                      !isCompactModeActive,
+                      currentView,
+                    );
+                  }}
+                >
+                  <SettingsRow
+                    focused={selectedItemId === 'Compact view'}
+                    startElement={<IconBaselineDensitySmall />}
+                    onCheckedChange={() =>
                       setAndPersistIsCompactModeActive(
                         !isCompactModeActive,
                         currentView,
-                      );
-                    }}
-                  >
-                    <SettingsRow
-                      focused={selectedItemId === 'Compact view'}
-                      startElement={<IconBaselineDensitySmall />}
-                      onCheckedChange={() =>
-                        setAndPersistIsCompactModeActive(
-                          !isCompactModeActive,
-                          currentView,
-                        )
-                      }
-                      checked={isCompactModeActive}
-                    >{t`Compact view`}</SettingsRow>
-                  </SelectableListItem>
-                )}
+                      )
+                    }
+                    checked={isCompactModeActive}
+                  >{t`Compact view`}</SettingsRow>
+                </SelectableListItem>
               </DropdownMenuItemsContainer>
             </>
           )}

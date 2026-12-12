@@ -31,20 +31,23 @@ type ComputedLookup = {
 
 const renderComputedColumn = ({
   computedColumnShape: { columnName, sqlType, expression, dependencies },
+  declaredLookupAliases,
   lookups,
   recordReadRestrictions,
   permissions,
 }: {
   computedColumnShape: WorkspaceComputedColumnShape;
+  declaredLookupAliases: ReadonlySet<string>;
   lookups: ComputedLookup[];
   recordReadRestrictions: RecordReadRestrictions;
   permissions: ComputedTableSourcePermissions | undefined;
 }): { sql: string; lookupAliases: string[] } => {
+  // An aggregate reads its records in its own subquery, so only a lookup alias needs a join
   const lookupAliases = [
     ...new Set(
       dependencies
         .map(({ alias }) => alias)
-        .filter((alias) => alias !== COMPUTED_COLUMN_RECORD_ALIAS),
+        .filter((alias) => declaredLookupAliases.has(alias)),
     ),
   ];
   const isUnreadable =
@@ -125,9 +128,13 @@ export const buildComputedTableSource = ({
         : [];
     },
   );
+  const declaredLookupAliases = new Set(
+    (tableShape.computedLookupShapes ?? []).map(({ alias }) => alias),
+  );
   const computedColumns = computedColumnShapes.map((computedColumnShape) =>
     renderComputedColumn({
       computedColumnShape,
+      declaredLookupAliases,
       lookups,
       recordReadRestrictions,
       permissions,

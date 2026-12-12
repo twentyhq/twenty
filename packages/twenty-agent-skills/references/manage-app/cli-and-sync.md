@@ -131,6 +131,8 @@ For sync issues:
 - Prefer `twenty app apply --json` to get a bounded failure.
 - Check generated type or schema errors before editing app entities.
 - If the app depends on a changed data model, use `develop-app` to fix the entity definitions.
+- `twenty app apply` waits up to two minutes for the deferred operations its sync started (indexes, foreign keys, computed values). A `TIMEOUT` there means the app is applied and those operations are still running; `twenty app dev` does not wait.
+- `DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS` means a background data model operation is still running in the workspace; wait for it, then run the command again.
 
 ## Build, Deploy, Logs, And Exec
 
@@ -170,6 +172,8 @@ Uninstall only after confirmation:
 twenty app uninstall
 twenty app uninstall --yes
 ```
+
+While a background data model operation is still running in the workspace, uninstall is refused before anything runs or is deleted (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`); run it again once the operation finishes.
 
 Integration tests install and uninstall the app on their target server, so run them against the isolated test instance (`twenty local start --test`, port `2021`) rather than the dev instance — see `../develop-app/tests.md`.
 

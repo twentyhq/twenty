@@ -3,21 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { parseLinkedinSettingsUpdate } from 'src/logic-functions/utils/parse-linkedin-settings-update.util';
 
 describe('parseLinkedinSettingsUpdate', () => {
-  it.each([true, false])(
-    'keeps areChatsMarkedAsRead set to %s',
-    (areChatsMarkedAsRead) => {
-      expect(parseLinkedinSettingsUpdate({ areChatsMarkedAsRead })).toEqual({
-        areChatsMarkedAsRead,
-      });
-    },
-  );
-
-  it('drops an areChatsMarkedAsRead that is not a boolean', () => {
-    expect(
-      parseLinkedinSettingsUpdate({ areChatsMarkedAsRead: 'yes' }),
-    ).toEqual({});
-  });
-
   it('keeps the conversations the member selected with their name, each once', () => {
     expect(
       parseLinkedinSettingsUpdate({

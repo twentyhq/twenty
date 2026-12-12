@@ -1,10 +1,11 @@
 import { type ApolloClient } from '@apollo/client';
-import { isToolUIPart } from 'ai';
+import { getToolName, isToolUIPart } from 'ai';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { getEffectiveToolName } from '@/ai-chat/tool-calls/utils/getEffectiveToolName';
 import { invalidateToolIndex } from '@/ai/utils/invalidateToolIndex';
+import { isGenericRecordToolName } from '@/ai/utils/tool-display/isGenericRecordToolName';
+import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 import { GetToolIndexDocument } from '~/generated-metadata/graphql';
 
 const requestedUnknownToolNamesByClient = new WeakMap<
@@ -41,7 +42,13 @@ export const refetchToolIndexOnUnknownTools = ({
       messages
         .flatMap(({ parts }) => parts)
         .filter(isToolUIPart)
-        .map(getEffectiveToolName),
+        // the index lists per-object record tools, never the generic ones
+        .filter((part) => !isGenericRecordToolName(getToolName(part)))
+        .map(
+          (part) =>
+            unwrapToolInput({ input: part.input, toolName: getToolName(part) })
+              .toolName,
+        ),
     ),
   ].filter(
     (toolName) =>

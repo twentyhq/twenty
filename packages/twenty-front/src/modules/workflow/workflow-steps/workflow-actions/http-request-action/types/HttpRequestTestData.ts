@@ -1,5 +1,5 @@
 export type HttpRequestTestData = {
-  variableValues: { [variablePath: string]: any };
+  variableValues: { [variablePath: string]: string };
   output: {
     data?: string;
     status?: number;

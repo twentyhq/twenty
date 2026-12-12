@@ -9,3 +9,8 @@ export type RecordExportParameters = {
   filter?: ObjectRecordFilter;
   orderBy?: ObjectRecordOrderBy;
 };
+
+export type RecordExportQueryParameters = {
+  query: string;
+  variables?: Record<string, unknown>;
+};

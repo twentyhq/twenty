@@ -1,7 +1,7 @@
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getJoinColumnNameForRelationField } from 'src/engine/metadata-modules/field-metadata/utils/get-join-column-name-for-relation-field.util';
+import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { isFieldMetadataSettingsOfType } from 'src/engine/metadata-modules/field-metadata/utils/is-field-metadata-settings-of-type.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -67,9 +67,10 @@ export const buildJunctionTargetShape = ({
     return undefined;
   }
 
-  const junctionSourceJoinColumnName = getJoinColumnNameForRelationField(
-    junctionSourceFlatFieldMetadata,
-  );
+  const junctionSourceJoinColumnName =
+    computeMorphOrRelationFieldJoinColumnName({
+      name: junctionSourceFlatFieldMetadata.name,
+    });
 
   const junctionTargetFlatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
     flatEntityId: junctionTargetFieldId,

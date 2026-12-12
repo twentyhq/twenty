@@ -12,7 +12,6 @@ import {
 
 describe('buildJsonRpcError', () => {
   it.each([
-    [McpExceptionCode.METHOD_NOT_FOUND, -32601],
     [McpExceptionCode.INVALID_PARAMS, -32602],
     [McpExceptionCode.FORBIDDEN, -32000],
   ])('should map the %s MCP exception to code %p', (code, jsonRpcCode) => {

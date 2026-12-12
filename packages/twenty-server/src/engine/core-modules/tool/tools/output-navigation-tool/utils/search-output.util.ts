@@ -1,15 +1,17 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
+import { MAX_SEARCH_OUTPUT_CONTEXT_CHARS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-context-chars.constant';
+import { MAX_SEARCH_OUTPUT_MATCHES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-matches.constant';
 import { SEARCH_OUTPUT_MAX_MATCH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/search-output-max-match-length.constant';
 import { isDefined } from 'twenty-shared/utils';
 
-export type SearchMatch = {
+type SearchMatch = {
   charOffset: number;
   match: string;
   context: string;
 };
 
-export type SearchOutputResult = {
+type SearchOutputResult = {
   matches: SearchMatch[];
   totalMatches: number;
   hasMore: boolean;
@@ -74,6 +76,11 @@ export const searchOutput = ({
   }
 
   const regex = compilePattern(pattern);
+  const cappedMaxMatches = Math.min(maxMatches, MAX_SEARCH_OUTPUT_MATCHES);
+  const cappedContextChars = Math.min(
+    contextChars,
+    MAX_SEARCH_OUTPUT_CONTEXT_CHARS,
+  );
 
   const matches: SearchMatch[] = [];
   let totalMatches = 0;
@@ -84,7 +91,7 @@ export const searchOutput = ({
     const index = execResult.index;
     const matched = execResult[0];
 
-    if (totalMatches >= offset && matches.length < maxMatches) {
+    if (totalMatches >= offset && matches.length < cappedMaxMatches) {
       matches.push({
         charOffset: index,
         match: truncateMatch(matched),
@@ -92,7 +99,7 @@ export const searchOutput = ({
           content,
           index,
           length: matched.length,
-          contextChars,
+          contextChars: cappedContextChars,
         }),
       });
     }

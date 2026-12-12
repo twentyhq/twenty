@@ -1,6 +1,7 @@
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   CommandMenuItemAvailabilityType,
-  type CommandMenuCoreObjectName,
+  type NativePageKey,
   type SerializedRelation,
 } from 'twenty-shared/types';
 import {
@@ -21,13 +22,18 @@ import { ADD_COMMAND_MENU_ITEM_TARGET_OBJECT_METADATA_UPGRADE_COMMAND_NAME } fro
 import { ADD_COMMAND_MENU_ITEM_CONDITIONAL_PINNED_EXPRESSION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-39/add-command-menu-item-conditional-pinned-expression-upgrade-command-name.constant';
 import { ADD_CORE_VERSION_POINTERS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-41/add-core-version-pointers-upgrade-command-name.constant';
 import { ADD_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-56/add-command-menu-item-availability-core-object-name-upgrade-command-name.constant';
+import { ADD_COMMAND_MENU_ITEM_AVAILABILITY_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-67/add-command-menu-item-availability-native-page-key-upgrade-command-name.constant';
+import { ADD_CONDITIONAL_RULES_TO_COMMAND_MENU_ITEM_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-conditional-rules-to-command-menu-item-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
+import { type WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
+import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-renamed-in-upgrade.decorator';
 import { type PathCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/dtos/types/path-command-menu-item-payload.type';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { FrontComponentEntity } from 'src/engine/metadata-modules/front-component/entities/front-component.entity';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { PageLayoutEntity } from 'src/engine/metadata-modules/page-layout/entities/page-layout.entity';
 import { OverridableEntity } from 'src/engine/workspace-manager/types/overridable-entity.type';
+import { type JsonbProperty } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/jsonb-property.type';
 
 export type CommandMenuItemOverrides = {
   isActive?: boolean;
@@ -39,7 +45,7 @@ export type CommandMenuItemOverrides = {
   hotKeys?: string[] | null;
   availabilityType?: CommandMenuItemAvailabilityType;
   availabilityObjectMetadataId?: SerializedRelation | null;
-  availabilityCoreObjectName?: CommandMenuCoreObjectName | null;
+  availabilityNativePageKey?: NativePageKey | null;
   engineComponentKey?: EngineComponentKey;
   pageLayoutId?: SerializedRelation | null;
 };
@@ -126,6 +132,7 @@ export class CommandMenuItemEntity
   @Column({ type: 'text', array: true, nullable: true })
   hotKeys: string[] | null;
 
+  // TODO(@FelixMalfait): conditionalAvailabilityExpression and conditionalPinnedExpression are replaced by conditionalAvailability and conditionalPinned; unused one release after stored rules are converted to trees, dropped the release after
   @Column({ nullable: true, type: 'varchar' })
   conditionalAvailabilityExpression: string | null;
 
@@ -135,6 +142,20 @@ export class CommandMenuItemEntity
   })
   @Column({ nullable: true, type: 'varchar' })
   conditionalPinnedExpression: string | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_CONDITIONAL_RULES_TO_COMMAND_MENU_ITEM_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ type: 'jsonb', nullable: true })
+  conditionalAvailability: JsonbProperty<ConditionalEvaluationNode | null>;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_CONDITIONAL_RULES_TO_COMMAND_MENU_ITEM_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ type: 'jsonb', nullable: true })
+  conditionalPinned: JsonbProperty<ConditionalEvaluationNode | null>;
 
   @Column({ nullable: true, type: 'uuid' })
   availabilityObjectMetadataId: string | null;
@@ -150,8 +171,27 @@ export class CommandMenuItemEntity
     upgradeCommandName:
       ADD_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_UPGRADE_COMMAND_NAME,
   })
+  @WasRenamedInUpgrade([
+    {
+      previousName: 'availabilityCoreObjectName',
+      upgradeCommandName:
+        ADD_COMMAND_MENU_ITEM_AVAILABILITY_NATIVE_PAGE_KEY_UPGRADE_COMMAND_NAME,
+    },
+  ])
   @Column({ nullable: true, type: 'varchar' })
-  availabilityCoreObjectName: CommandMenuCoreObjectName | null;
+  availabilityNativePageKey: NativePageKey | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_COMMAND_MENU_ITEM_AVAILABILITY_CORE_OBJECT_NAME_UPGRADE_COMMAND_NAME,
+  })
+  @Column({
+    nullable: true,
+    type: 'varchar',
+    insert: false,
+    update: false,
+  })
+  availabilityCoreObjectName: WasRemovedInUpgrade<string | null>;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:

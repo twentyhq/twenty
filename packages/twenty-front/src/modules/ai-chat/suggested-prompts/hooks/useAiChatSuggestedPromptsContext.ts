@@ -1,13 +1,13 @@
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AiChatSuggestedPromptsContext } from '@/ai-chat/suggested-prompts/types/AiChatSuggestedPromptsContext';
 import { getAiChatBrowsingContextType } from '@/ai-chat/utils/getAiChatBrowsingContextType';
 import { getAiChatContextStoreInstanceId } from '@/ai-chat/utils/getAiChatContextStoreInstanceId';
-import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
+import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
@@ -17,9 +17,6 @@ import { isCurrentPathAiChatPage } from '~/utils/isCurrentPathAiChatPage';
 
 export const useAiChatSuggestedPromptsContext =
   (): AiChatSuggestedPromptsContext | null => {
-    const inboxNamesByLegacyName = useAtomStateValue(
-      inboxNamesByLegacyNameSelector,
-    );
     const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
     const sidePanelNavigationStack = useAtomStateValue(
       sidePanelNavigationStackState,
@@ -44,8 +41,8 @@ export const useAiChatSuggestedPromptsContext =
       contextStoreInstanceId,
     );
 
-    const contextStoreCurrentCoreObjectName = useAtomComponentStateValue(
-      contextStoreCurrentCoreObjectNameComponentState,
+    const contextStoreCurrentNativePageKey = useAtomComponentStateValue(
+      contextStoreCurrentNativePageKeyComponentState,
       contextStoreInstanceId,
     );
 
@@ -61,19 +58,20 @@ export const useAiChatSuggestedPromptsContext =
     });
 
     if (
-      isDefined(contextStoreCurrentCoreObjectName) &&
+      contextStoreCurrentNativePageKey === 'workflows' &&
       isDefined(browsingContextType)
     ) {
       return {
         browsingContextType,
-        objectNameSingular: contextStoreCurrentCoreObjectName,
+        objectNameSingular: 'workflow',
       };
     }
 
     if (
       !isDefined(objectMetadataItem) ||
       !isDefined(browsingContextType) ||
-      objectMetadataItem.nameSingular === inboxNamesByLegacyName.agentChatThread
+      objectMetadataItem.nameSingular ===
+        StandardObjectNameSingular.AgentChatThread
     ) {
       return null;
     }

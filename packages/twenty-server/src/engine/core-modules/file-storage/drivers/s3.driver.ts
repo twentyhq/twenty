@@ -7,6 +7,7 @@ import { pipeline } from 'stream/promises';
 
 import {
   CopyObjectCommand,
+  type CopyObjectCommandInput,
   type CreateBucketCommandInput,
   DeleteObjectCommand,
   DeleteObjectsCommand,
@@ -21,7 +22,7 @@ import {
 } from '@aws-sdk/client-s3';
 import { Upload } from '@aws-sdk/lib-storage';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
   FILE_STORAGE_S3_CONNECTION_TIMEOUT_MS,
@@ -40,6 +41,7 @@ import {
   FileStorageExceptionCode,
 } from 'src/engine/core-modules/file-storage/interfaces/file-storage-exception';
 import { type ByteRange } from 'src/engine/core-modules/file-storage/types/byte-range.type';
+import { addS3ContentMd5Middleware } from 'src/engine/core-modules/file-storage/utils/add-s3-content-md5-middleware.util';
 import { buildAwsRequestHandlerOptions } from 'src/utils/aws-request-handler.util';
 import { propagateDestroyToSource } from 'src/utils/propagate-destroy-to-source.util';
 
@@ -55,9 +57,11 @@ export class S3Driver implements StorageDriver {
   private s3Client: S3;
   private metadataClient: S3;
   private presignClient: S3 | undefined;
+  private presignEndpoint: string | undefined;
   private bucketName: string;
   private readonly logger = new Logger(S3Driver.name);
   private supportsConditionalCopy = true;
+  private supportsCopyChecksum = true;
 
   constructor(options: S3DriverOptions) {
     const {
@@ -80,6 +84,7 @@ export class S3Driver implements StorageDriver {
     });
 
     this.s3Client = new S3({ ...s3Options, region, endpoint, requestHandler });
+    addS3ContentMd5Middleware(this.s3Client);
 
     this.metadataClient = new S3({
       ...s3Options,
@@ -96,6 +101,7 @@ export class S3Driver implements StorageDriver {
     this.bucketName = bucketName;
 
     if (presignEnabled) {
+      this.presignEndpoint = presignEndpoint ?? endpoint;
       this.presignClient = presignEndpoint
         ? new S3({
             ...s3Options,
@@ -238,6 +244,35 @@ export class S3Driver implements StorageDriver {
           );
 
           return { size: head.ContentLength ?? 0, checksum: head.ETag };
+        } catch (error) {
+          if (error instanceof NotFound) {
+            return null;
+          }
+
+          throw error;
+        }
+      },
+    );
+  }
+
+  async getContentSha256(params: { filePath: string }): Promise<string | null> {
+    return this.measureRequest(
+      { operation: 'HeadObject', key: params.filePath },
+      async () => {
+        try {
+          const head = await this.metadataClient.send(
+            new HeadObjectCommand({
+              Bucket: this.bucketName,
+              Key: params.filePath,
+              ChecksumMode: 'ENABLED',
+            }),
+          );
+
+          // A composite checksum is one of part checksums, not of the content.
+          return isDefined(head.ChecksumSHA256) &&
+            head.ChecksumType !== 'COMPOSITE'
+            ? Buffer.from(head.ChecksumSHA256, 'base64').toString('hex')
+            : null;
         } catch (error) {
           if (error instanceof NotFound) {
             return null;
@@ -392,18 +427,18 @@ export class S3Driver implements StorageDriver {
     toKey: string;
     ifMatchChecksum?: string;
   }): Promise<void> {
-    const copySource = `${this.bucketName}/${fromKey}`;
+    const copyInput = {
+      CopySource: `${this.bucketName}/${fromKey}`,
+      Bucket: this.bucketName,
+      Key: toKey,
+    };
 
     if (isDefined(ifMatchChecksum) && this.supportsConditionalCopy) {
       try {
-        await this.s3Client.send(
-          new CopyObjectCommand({
-            CopySource: copySource,
-            CopySourceIfMatch: ifMatchChecksum,
-            Bucket: this.bucketName,
-            Key: toKey,
-          }),
-        );
+        await this.copyObjectWithContentSha256({
+          ...copyInput,
+          CopySourceIfMatch: ifMatchChecksum,
+        });
 
         return;
       } catch (error) {
@@ -422,13 +457,38 @@ export class S3Driver implements StorageDriver {
       }
     }
 
-    await this.s3Client.send(
-      new CopyObjectCommand({
-        CopySource: copySource,
-        Bucket: this.bucketName,
-        Key: toKey,
-      }),
-    );
+    await this.copyObjectWithContentSha256(copyInput);
+  }
+
+  // S3 only keeps a SHA-256 of the copy when asked to. A backend that refuses the option gets a plain copy from then on.
+  private async copyObjectWithContentSha256(
+    copyInput: CopyObjectCommandInput,
+  ): Promise<void> {
+    if (!this.supportsCopyChecksum) {
+      await this.s3Client.send(new CopyObjectCommand(copyInput));
+
+      return;
+    }
+
+    try {
+      await this.s3Client.send(
+        new CopyObjectCommand({ ...copyInput, ChecksumAlgorithm: 'SHA256' }),
+      );
+    } catch (error) {
+      const statusCode = error.$metadata?.httpStatusCode;
+
+      if (statusCode !== 400 && statusCode !== 501) {
+        throw error;
+      }
+
+      // Thrown again when the option was not what the backend refused.
+      await this.s3Client.send(new CopyObjectCommand(copyInput));
+
+      this.supportsCopyChecksum = false;
+      this.logger.warn(
+        'S3 backend does not support a checksum algorithm on CopyObject, copying without it',
+      );
+    }
   }
 
   async copy(params: {
@@ -594,6 +654,28 @@ export class S3Driver implements StorageDriver {
     });
   }
 
+  async getPresignedUrlHostname(): Promise<string | null> {
+    if (!isDefined(this.presignClient)) {
+      return null;
+    }
+
+    if (isDefined(this.presignEndpoint)) {
+      return new URL(this.presignEndpoint).hostname;
+    }
+
+    // The SDK's own rules, so partitions, FIPS and dual-stack match the URLs it signs.
+    const { config } = this.presignClient;
+    const { url } = config.endpointProvider({
+      Bucket: this.bucketName,
+      Region: await config.region(),
+      ForcePathStyle: config.forcePathStyle,
+      UseFIPS: await config.useFipsEndpoint(),
+      UseDualStack: await config.useDualstackEndpoint(),
+    });
+
+    return url.hostname;
+  }
+
   async checkBucketExists(args: HeadBucketCommandInput) {
     try {
       await this.s3Client.headBucket(args);
@@ -653,7 +735,17 @@ export class S3Driver implements StorageDriver {
 
     const deleteObjectCommand = new DeleteObjectsCommand(deleteParams);
 
-    await this.s3Client.send(deleteObjectCommand);
+    const { Errors: deleteErrors } =
+      await this.s3Client.send(deleteObjectCommand);
+
+    // DeleteObjects reports per-key failures in a 200 response.
+    if (isNonEmptyArray(deleteErrors)) {
+      const [firstError] = deleteErrors;
+
+      throw new Error(
+        `Failed to delete ${deleteErrors.length} object(s) in ${folderPath}: ${firstError.Code} ${firstError.Message} (${firstError.Key})`,
+      );
+    }
 
     if (listedObjects.IsTruncated) {
       await this.emptyS3Directory(folderPath);

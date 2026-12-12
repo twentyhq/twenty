@@ -20,7 +20,8 @@ import { centerCameraTileItem } from 'src/logic-functions/domain/center-camera-t
 import { renderCameraTileLogo } from 'src/logic-functions/domain/render-camera-tile-logo.util';
 import { renderCameraTileSvgLayer } from 'src/logic-functions/domain/render-camera-tile-svg-layer.util';
 import { type CameraTileTextRenderer } from 'src/logic-functions/types/camera-tile-text-renderer.type';
-import { canRenderWithCameraTileFont } from 'src/logic-functions/utils/can-render-with-camera-tile-font.util';
+import { type CodePointRange } from 'src/logic-functions/types/code-point-range.type';
+import { canRenderTextWithCodePointRanges } from 'src/logic-functions/utils/can-render-text-with-code-point-ranges.util';
 import { type SharpFactory } from 'src/logic-functions/utils/load-sharp.util';
 
 const renderInitial = async ({
@@ -52,15 +53,20 @@ const renderPoweredBy = (renderText: CameraTileTextRenderer) =>
 export const buildCameraTileWorkspaceComposites = async ({
   sharp,
   renderText,
+  fontCodePointRanges,
   branding,
 }: {
   sharp: SharpFactory;
   renderText: CameraTileTextRenderer;
+  fontCodePointRanges: CodePointRange[];
   branding: WorkspaceBranding | undefined;
 }): Promise<OverlayOptions[] | undefined> => {
   const displayName =
     isDefined(branding?.displayName) &&
-    canRenderWithCameraTileFont(branding.displayName)
+    canRenderTextWithCodePointRanges({
+      text: branding.displayName,
+      codePointRanges: fontCodePointRanges,
+    })
       ? branding.displayName
       : undefined;
 

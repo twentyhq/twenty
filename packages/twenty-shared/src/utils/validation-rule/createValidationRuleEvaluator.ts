@@ -1,5 +1,5 @@
 import { type ValidationRuleEvaluationResult } from '@/types/ValidationRuleEvaluationResult';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { createExpressionEvaluator } from '@/utils/expression/createExpressionEvaluator';
 
 type ValidationRuleEvaluator = (params: {
@@ -13,7 +13,7 @@ export const createValidationRuleEvaluator = ({
   fields,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): ValidationRuleEvaluator => {
   const evaluateExpression = createExpressionEvaluator({ expression, fields });
 

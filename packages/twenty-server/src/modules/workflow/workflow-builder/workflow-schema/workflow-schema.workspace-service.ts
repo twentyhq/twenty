@@ -5,11 +5,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { isString } from '@sniptt/guards';
 import {
   getOutputSchemaFromValue,
-  inputSchemaToOutputSchema,
+  getDeclaredOutputSchema,
 } from 'twenty-shared/logic-function';
 import { isDefined, isValidVariable } from 'twenty-shared/utils';
 import {
   BaseOutputSchemaV2,
+  buildAppEventTriggerOutputSchema,
   buildManualTriggerMetadataNode,
   BulkRecordsAvailability,
   extractRawVariableNamePart,
@@ -32,6 +33,7 @@ import { checkStringIsDatabaseEventAction } from 'src/engine/workspace-event-emi
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { generateFakeValue } from 'src/engine/utils/generate-fake-value';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { DEFAULT_ITERATOR_CURRENT_ITEM } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/default-iterator-current-item.const';
@@ -99,6 +101,12 @@ export class WorkflowSchemaWorkspaceService {
       }
       case WorkflowTriggerType.CRON: {
         return {};
+      }
+      case WorkflowTriggerType.APP_EVENT: {
+        return this.computeAppEventTriggerOutputSchema({
+          eventUniversalIdentifier: step.settings.eventUniversalIdentifier,
+          workspaceId,
+        });
       }
       case WorkflowActionType.SEND_EMAIL: {
         return this.computeSendEmailActionOutputSchema();
@@ -192,6 +200,22 @@ export class WorkflowSchemaWorkspaceService {
     workspaceId: string;
     workflowVersionContent?: WorkflowVersionContent;
   }): Promise<WorkflowAction> {
+    if (step.type === WorkflowActionType.LOGIC_FUNCTION) {
+      const declaredOutputSchema =
+        await this.getLogicFunctionDeclaredOutputSchema({
+          logicFunctionId: step.settings.input.logicFunctionId,
+          workspaceId,
+        });
+
+      // Without a declaration, outputSchema comes from test runs and must be kept
+      return isDefined(declaredOutputSchema)
+        ? {
+            ...step,
+            settings: { ...step.settings, outputSchema: declaredOutputSchema },
+          }
+        : step;
+    }
+
     const BACKEND_ENRICHED_TYPES = [
       WorkflowActionType.ITERATOR,
       WorkflowActionType.AI_AGENT,
@@ -294,6 +318,33 @@ export class WorkflowSchemaWorkspaceService {
     return this.computeOutputSchemaFromExpectedSample(expectedOutputSchema);
   }
 
+  private async computeAppEventTriggerOutputSchema({
+    eventUniversalIdentifier,
+    workspaceId,
+  }: {
+    eventUniversalIdentifier: string;
+    workspaceId: string;
+  }): Promise<OutputSchema> {
+    const { flatEventMetadataMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatEventMetadataMaps'],
+        },
+      );
+
+    const flatEventMetadata = findFlatEntityByUniversalIdentifier({
+      flatEntityMaps: flatEventMetadataMaps,
+      universalIdentifier: eventUniversalIdentifier,
+    });
+
+    if (!isDefined(flatEventMetadata)) {
+      return {};
+    }
+
+    return buildAppEventTriggerOutputSchema(flatEventMetadata);
+  }
+
   private async getLogicFunctionDeclaredOutputSchema({
     logicFunctionId,
     workspaceId,
@@ -318,20 +369,9 @@ export class WorkflowSchemaWorkspaceService {
       flatEntityMaps: flatLogicFunctionMaps,
     });
 
-    const declaredInputSchema =
-      flatLogicFunction?.workflowActionTriggerSettings?.outputSchema;
-
-    if (!isDefined(declaredInputSchema)) {
-      return undefined;
-    }
-
-    const declaredOutputSchema = inputSchemaToOutputSchema(declaredInputSchema);
-
-    if (Object.keys(declaredOutputSchema).length === 0) {
-      return undefined;
-    }
-
-    return declaredOutputSchema;
+    return getDeclaredOutputSchema(
+      flatLogicFunction?.workflowActionTriggerSettings?.outputSchema,
+    );
   }
 
   private async computeDatabaseEventTriggerOutputSchema({

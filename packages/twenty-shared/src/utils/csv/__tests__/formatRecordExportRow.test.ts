@@ -1,8 +1,10 @@
+import { AggregateOperations } from '@/types/AggregateOperations';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 
 import { type RecordExportColumn } from '@/types/RecordExportColumn';
 import { buildRecordExportColumns } from '@/utils/csv/buildRecordExportColumns';
 import { formatRecordExportRow } from '@/utils/csv/formatRecordExportRow';
+import { isDefined } from '@/utils/validation/isDefined';
 
 describe('formatRecordExportRow', () => {
   const column = ({
@@ -192,5 +194,168 @@ describe('formatRecordExportRow', () => {
         },
       }),
     ).toBe('2026-01-02T03:04:05.000Z,2000-01-02,2000-01-02\n');
+  });
+
+  it('reads a field of the related record and leaves the cell empty without one', () => {
+    const columns: RecordExportColumn[] = [
+      {
+        fieldName: 'name',
+        label: 'Company › Name',
+        type: FieldMetadataType.TEXT,
+        relationFieldName: 'company',
+      },
+      {
+        fieldName: 'address',
+        label: 'Company › Address / City',
+        type: FieldMetadataType.ADDRESS,
+        subFieldName: 'addressCity',
+        relationFieldName: 'company',
+      },
+    ];
+
+    expect(
+      formatRecordExportRow({
+        columns,
+        record: {
+          company: { name: 'Acme', address: { addressCity: 'Paris' } },
+        },
+      }),
+    ).toBe('Acme,Paris\n');
+    expect(formatRecordExportRow({ columns, record: { company: null } })).toBe(
+      ',\n',
+    );
+  });
+
+  const dealsList = {
+    relationFieldName: 'deals',
+    isRelatedRecordList: true,
+  } as const;
+  const toConnection = (
+    nodes: Record<string, unknown>[],
+    totalCount?: number,
+  ) => ({
+    edges: nodes.map((node) => ({ node })),
+    ...(isDefined(totalCount) && { totalCount }),
+  });
+  const dealNameColumn: RecordExportColumn = {
+    fieldName: 'name',
+    label: 'Deals › Name',
+    type: FieldMetadataType.TEXT,
+    ...dealsList,
+  };
+  const dealAmountColumn: RecordExportColumn = {
+    fieldName: 'amount',
+    label: 'Deals › Amount / Amount',
+    type: FieldMetadataType.CURRENCY,
+    subFieldName: 'amountMicros',
+    ...dealsList,
+  };
+
+  it('joins the values of related records and counts the ones the server left out', () => {
+    expect(
+      formatRecordExportRow({
+        columns: [dealNameColumn, dealAmountColumn],
+        record: {
+          deals: toConnection(
+            [
+              { name: 'Acme, renewal', amount: { amountMicros: 1500000 } },
+              { name: '', amount: { amountMicros: null } },
+              { name: 'Globex', amount: { amountMicros: 2000000 } },
+            ],
+            5,
+          ),
+        },
+      }),
+    ).toBe('"Acme, renewal; Globex; +2",1.5; 2; +2\n');
+  });
+
+  it('keeps each related record at the same position in every cell of its list', () => {
+    expect(
+      formatRecordExportRow({
+        columns: [dealNameColumn, dealAmountColumn],
+        record: {
+          deals: toConnection(
+            [
+              { name: 'Acme', amount: { amountMicros: 1500000 } },
+              { name: '', amount: { amountMicros: 3000000 } },
+              { name: 'Globex', amount: { amountMicros: null } },
+            ],
+            3,
+          ),
+        },
+      }),
+    ).toBe('Acme; ; Globex,1.5; 3; \n');
+  });
+
+  it('leaves an empty array blank in a list cell', () => {
+    expect(
+      formatRecordExportRow({
+        columns: [
+          dealNameColumn,
+          {
+            fieldName: 'tags',
+            label: 'Deals › Tags',
+            type: FieldMetadataType.MULTI_SELECT,
+            ...dealsList,
+          },
+        ],
+        record: {
+          deals: toConnection([
+            { name: 'Acme', tags: [] },
+            { name: 'Globex', tags: ['NEW'] },
+          ]),
+        },
+      }),
+    ).toBe('Acme; Globex,"; [""NEW""]"\n');
+  });
+
+  it('exports summary values raw, with currency sums in amounts rather than micros', () => {
+    const summaryColumns: RecordExportColumn[] = [
+      {
+        fieldName: 'sumAmountAmountMicros',
+        label: 'Deals › Sum of Amount',
+        type: FieldMetadataType.CURRENCY,
+        relationFieldName: 'deals',
+        aggregateOperation: AggregateOperations.SUM,
+      },
+      {
+        fieldName: 'totalCount',
+        label: 'Deals › Count all',
+        type: FieldMetadataType.NUMBER,
+        relationFieldName: 'deals',
+        aggregateOperation: AggregateOperations.COUNT,
+      },
+      {
+        fieldName: 'countEmptyAmount',
+        label: 'Deals › Count empty of Amount',
+        type: FieldMetadataType.CURRENCY,
+        relationFieldName: 'deals',
+        aggregateOperation: AggregateOperations.COUNT_EMPTY,
+      },
+      {
+        fieldName: 'percentageEmptyName',
+        label: 'Deals › Percent empty of Name',
+        type: FieldMetadataType.TEXT,
+        relationFieldName: 'deals',
+        aggregateOperation: AggregateOperations.PERCENTAGE_EMPTY,
+      },
+    ];
+
+    expect(
+      formatRecordExportRow({
+        columns: summaryColumns,
+        record: {
+          deals: {
+            sumAmountAmountMicros: '12500000000',
+            totalCount: 3,
+            countEmptyAmount: 2,
+            percentageEmptyName: 0.25,
+          },
+        },
+      }),
+    ).toBe('12500,3,2,0.25\n');
+    expect(formatRecordExportRow({ columns: summaryColumns, record: {} })).toBe(
+      ',0,0,\n',
+    );
   });
 });

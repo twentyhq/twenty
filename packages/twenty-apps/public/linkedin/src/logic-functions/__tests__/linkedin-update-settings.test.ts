@@ -53,6 +53,9 @@ describe('linkedinUpdateSettingsHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.kvStore.clear();
+    mocks.kvStore.set('linkedin-settings:connection-id', {
+      importPolicy: 'ALL',
+    });
     mocks.listConnections.mockResolvedValue([
       {
         id: 'other-connection-id',
@@ -90,7 +93,6 @@ describe('linkedinUpdateSettingsHandler', () => {
           selectedChats: [],
           contactAutoCreationPolicy: 'NONE',
           isNameMatchingEnabled: true,
-          areChatsMarkedAsRead: false,
           visibility: 'METADATA',
         },
       }),
@@ -121,11 +123,11 @@ describe('linkedinUpdateSettingsHandler', () => {
 
     const view = await updateSettings({
       connectedAccountId: 'connection-id',
-      areChatsMarkedAsRead: true,
+      isNameMatchingEnabled: false,
     });
 
     expect(mocks.kvStore.get('linkedin-settings:connection-id')).toEqual(
-      expect.objectContaining({ areChatsMarkedAsRead: true }),
+      expect.objectContaining({ isNameMatchingEnabled: false }),
     );
     expect(mocks.kvStore.has('linkedin-settings:company-connection-id')).toBe(
       false,
@@ -150,19 +152,6 @@ describe('linkedinUpdateSettingsHandler', () => {
     ).rejects.toThrow('Connect your LinkedIn account first.');
     expect(mocks.kvStore.has('linkedin-settings:other-connection-id')).toBe(
       false,
-    );
-  });
-
-  it('saves whether chats opened in Twenty are marked as read on LinkedIn', async () => {
-    const view = await updateSettings({ areChatsMarkedAsRead: true });
-
-    expect(view).toEqual(
-      expect.objectContaining({
-        settings: expect.objectContaining({ areChatsMarkedAsRead: true }),
-      }),
-    );
-    expect(mocks.kvStore.get('linkedin-settings:connection-id')).toEqual(
-      expect.objectContaining({ areChatsMarkedAsRead: true }),
     );
   });
 
@@ -198,18 +187,17 @@ describe('linkedinUpdateSettingsHandler', () => {
     );
   });
 
-  it.each([
-    [{ importPolicy: 'ALL' }],
-    [{ visibility: 'SHARE_EVERYTHING' }],
-    [{ areChatsMarkedAsRead: true }],
-  ])('leaves the past conversations alone when saving %o', async (update) => {
-    await updateSettings(update);
+  it.each([[{ importPolicy: 'ALL' }], [{ visibility: 'SHARE_EVERYTHING' }]])(
+    'leaves the past conversations alone when saving %o',
+    async (update) => {
+      await updateSettings(update);
 
-    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
-    expect(mocks.kvStore.get(HISTORY_KEY)).toEqual(
-      expect.objectContaining({ runId: 'run-1', status: 'COMPLETED' }),
-    );
-  });
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+      expect(mocks.kvStore.get(HISTORY_KEY)).toEqual(
+        expect.objectContaining({ runId: 'run-1', status: 'COMPLETED' }),
+      );
+    },
+  );
 
   it('replaces a running import and drops what it had listed', async () => {
     setHistoryImport('IMPORTING');

@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 ## Prerequisites
 
 Before you can send emails from workflows:
-1. Connect an email account under **Settings → Accounts**
+1. Connect an email account under **Settings → Apps preferences**
 2. Ensure the account has sending permissions enabled
 
 ## Basic Email Workflow
@@ -19,7 +19,7 @@ Before you can send emails from workflows:
 
 **Setup**:
 
-1. **Create workflow**: Go to **Settings → Workflows** and click **+ New Workflow**
+1. **Create workflow**: Go to **Workflows** in the sidebar and click **New Workflow**
 
 2. **Add trigger**: Select **Record is Created** → **People**
 
@@ -34,7 +34,7 @@ Before you can send emails from workflows:
 | **Subject** | `Welcome to {{Your Company Name}}` |
 | **Body** | `Hi {{trigger.properties.after.name.firstName}}, ...` |
 
-4. **Test and activate**: Test with a sample record, then activate
+4. **Activate and test**: Activate the workflow, then create a test person to check the email (the **Test** button is not available for record triggers)
 
 ## Using Variables in Emails
 

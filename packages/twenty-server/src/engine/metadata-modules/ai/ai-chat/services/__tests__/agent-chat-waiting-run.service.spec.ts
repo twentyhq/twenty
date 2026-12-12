@@ -15,7 +15,6 @@ const buildService = (payload: object) => {
     { claim: jest.fn().mockResolvedValue({ payload }) } as never,
     {} as never,
     messageQueueService as never,
-    {} as never,
   );
 
   return { service, messageQueueService };

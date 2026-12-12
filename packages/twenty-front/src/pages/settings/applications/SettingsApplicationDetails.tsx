@@ -60,6 +60,7 @@ import { SettingsApplicationDetailGeneralTab } from '~/pages/settings/applicatio
 import { SettingsApplicationDetailVariablesTab } from '@/settings/applications/components/SettingsApplicationDetailVariablesTab';
 import { SettingsApplicationDetailPageLayout } from '@/settings/applications/components/SettingsApplicationDetailPageLayout';
 import { SettingsApplicationStoppedBanner } from '@/settings/applications/components/SettingsApplicationStoppedBanner';
+import { SETTINGS_APPLICATIONS_TABS } from '@/settings/applications/constants/SettingsApplicationsTabs';
 import { useApplicationOverview } from '@/settings/applications/hooks/useApplicationOverview';
 import { getApplicationLookupStatus } from '~/pages/settings/applications/utils/getApplicationLookupStatus';
 import { hasApplicationUpdate } from '@/settings/applications/utils/hasApplicationUpdate';
@@ -262,6 +263,17 @@ export const SettingsApplicationDetails = () => {
     ? () => redirect(configurationTabLocation)
     : undefined;
 
+  const healthCheckBanner =
+    isDefined(application) && !hasMissingRequiredVariables ? (
+      <SettingsApplicationHealthCheckBanner
+        applicationId={applicationId}
+        healthCheckFamilyState={
+          WORKSPACE_APPLICATION_HEALTH_CHECK_RUNNER.healthCheckFamilyState
+        }
+        fallbackLocation={configurationTabLocation}
+      />
+    ) : null;
+
   const renderActiveTabContent = () => {
     if (isUnavailable) {
       return (
@@ -279,7 +291,7 @@ export const SettingsApplicationDetails = () => {
             SettingsPath.Applications,
             undefined,
             undefined,
-            'installed',
+            SETTINGS_APPLICATIONS_TABS.TABS_IDS.INSTALLED,
           )}
           linkLabel={t`See installed applications`}
           LinkIcon={IconApps}
@@ -299,6 +311,7 @@ export const SettingsApplicationDetails = () => {
             displayName={displayName}
             description={description}
             coverImageUrl={coverImageUrl}
+            healthCheckBanner={healthCheckBanner}
             marketplaceUniversalIdentifier={detail?.universalIdentifier}
             isMarketplaceApplication={isMarketplaceApplication}
             hasUpdate={hasUpdate}
@@ -399,21 +412,13 @@ export const SettingsApplicationDetails = () => {
             />
           )}
         {isDefined(application) && !hasMissingRequiredVariables && (
-          <>
-            <SettingsApplicationHealthCheckEffect
-              key={`${applicationId}-${application.healthCheckLogicFunctionId}`}
-              applicationId={applicationId}
-              runner={WORKSPACE_APPLICATION_HEALTH_CHECK_RUNNER}
-            />
-            <SettingsApplicationHealthCheckBanner
-              applicationId={applicationId}
-              healthCheckFamilyState={
-                WORKSPACE_APPLICATION_HEALTH_CHECK_RUNNER.healthCheckFamilyState
-              }
-              fallbackLocation={configurationTabLocation}
-            />
-          </>
+          <SettingsApplicationHealthCheckEffect
+            key={`${applicationId}-${application.healthCheckLogicFunctionId}`}
+            applicationId={applicationId}
+            runner={WORKSPACE_APPLICATION_HEALTH_CHECK_RUNNER}
+          />
         )}
+        {activeTabId !== SETTINGS_GENERAL_TAB_ID && healthCheckBanner}
         <SettingsApplicationStoppedBanner
           applicationUniversalIdentifier={application?.universalIdentifier}
         />

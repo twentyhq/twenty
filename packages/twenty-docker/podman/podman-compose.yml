@@ -13,7 +13,7 @@ services:
 
   redis:
     container_name: twenty-redis
-    image: redis:latest
+    image: redis:8
     command: ["--maxmemory-policy", "noeviction"]
     volumes:
       - twenty-redis-data:/data:Z

@@ -64,7 +64,9 @@ const RECORD_DELETIONS = [FIRST_PERSON, SECOND_PERSON].map(
   }),
 );
 
-const seedPendingProposals = (proposals: ProposedToolCall[]) => {
+const seedProposals = (
+  proposals: { proposal: ProposedToolCall; status: 'pending' | 'queued' }[],
+) => {
   const messagesAtom = aiChatThreadDisplayedMessagesFamilyState.atomFamily({
     threadId: THREAD_ID,
   });
@@ -74,13 +76,15 @@ const seedPendingProposals = (proposals: ProposedToolCall[]) => {
     {
       id: 'pending-record-approvals',
       role: 'assistant',
-      parts: proposals.map((proposal, index): ExtendedUIMessagePart => ({
-        type: `tool-${PROPOSE_TOOL_CALL_TOOL_NAME}`,
-        toolCallId: `record-approval-${index}`,
-        state: 'output-available',
-        input: {},
-        output: { success: true, result: { status: 'pending', proposal } },
-      })),
+      parts: proposals.map(
+        ({ proposal, status }, index): ExtendedUIMessagePart => ({
+          type: `tool-${PROPOSE_TOOL_CALL_TOOL_NAME}`,
+          toolCallId: `record-approval-${index}`,
+          state: 'output-available',
+          input: {},
+          output: { success: true, result: { status, proposal } },
+        }),
+      ),
     },
   ]);
 
@@ -88,6 +92,11 @@ const seedPendingProposals = (proposals: ProposedToolCall[]) => {
     jotaiStore.set(messagesAtom, previousMessages);
   };
 };
+
+const seedPendingProposals = (proposals: ProposedToolCall[]) =>
+  seedProposals(
+    proposals.map((proposal) => ({ proposal, status: 'pending' as const })),
+  );
 
 const RECORD_CREATIONS = [
   buildRecordCreation({
@@ -160,7 +169,7 @@ export const Default: Story = {
     await expect(await canvas.findByText('Create 3 People')).toBeVisible();
     await expect(await canvas.findByText('Sundar Pichai')).toBeVisible();
     await expect(
-      canvas.getByRole('button', { name: 'Approve all 2' }),
+      canvas.getByRole('button', { name: 'Create all 5' }),
     ).toBeEnabled();
   },
 };
@@ -239,5 +248,35 @@ export const UpdateClearingField: Story = {
     await expect(await canvas.findByText('Manager')).toBeVisible();
     await expect(canvas.getAllByText('Empty')).toHaveLength(1);
     await expect(await canvas.findByText(FIRST_PERSON.city)).toBeVisible();
+  },
+};
+
+export const AnsweredRequestInStack: Story = {
+  beforeEach: () =>
+    seedProposals([
+      { proposal: RECORD_UPDATES[0], status: 'queued' },
+      { proposal: RECORD_UPDATES[1], status: 'pending' },
+    ]),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText('2/2')).toBeVisible();
+
+    await userEvent.hover(canvas.getByRole('group', { name: 'Requests' }));
+
+    await expect(
+      await within(canvasElement.ownerDocument.body).findByText(
+        'Approved requests run once this one is answered',
+      ),
+    ).toBeVisible();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Previous request' }),
+    );
+
+    await expect(await canvas.findByText('1/2')).toBeVisible();
+    await expect(
+      canvas.getByText('Approved, runs once every request is answered'),
+    ).toBeVisible();
   },
 };

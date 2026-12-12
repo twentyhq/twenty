@@ -38,7 +38,7 @@ const assertIsNotReservedFieldNameOrThrow = (fieldName: string) => {
   }
 };
 
-const findSelectionsOfField = ({
+export const findSelectionsOfField = ({
   fieldSelections,
   fieldName,
 }: {

@@ -1,8 +1,8 @@
 import { FieldMetadataType } from '@/types/FieldMetadataType';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { evaluateValidationRuleExpression } from '@/utils/validation-rule/evaluateValidationRuleExpression';
 
-const FIELDS: ValidationRuleFieldDescriptor[] = [
+const FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'name',
     type: FieldMetadataType.TEXT,

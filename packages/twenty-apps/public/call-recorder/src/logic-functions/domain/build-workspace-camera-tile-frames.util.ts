@@ -2,7 +2,7 @@ import { isUndefined } from '@sniptt/guards';
 
 import { CAMERA_TILE_WORKSPACE_BACKGROUND_ASSET_PATH } from 'src/logic-functions/constants/camera-tile-asset-paths';
 import { fetchPublicAssetOrThrow } from 'src/logic-functions/data/fetch-public-asset-or-throw.util';
-import { getCameraTileFontFilePathOrThrow } from 'src/logic-functions/data/get-camera-tile-font-file-path-or-throw.util';
+import { getCameraTileFontOrThrow } from 'src/logic-functions/data/get-camera-tile-font-or-throw.util';
 import { getWorkspaceBranding } from 'src/logic-functions/data/get-workspace-branding.util';
 import { buildBotImage } from 'src/logic-functions/domain/build-bot-image.util';
 import { buildCameraTileRecordingComposites } from 'src/logic-functions/domain/build-camera-tile-recording-composites.util';
@@ -17,17 +17,18 @@ export const buildWorkspaceCameraTileFrames = async (): Promise<
 > => {
   const sharp = await loadSharp();
 
-  const [fontFilePath, branding] = await Promise.all([
-    getCameraTileFontFilePathOrThrow(),
+  const [font, branding] = await Promise.all([
+    getCameraTileFontOrThrow(),
     getWorkspaceBranding(),
   ]);
 
   const renderText: CameraTileTextRenderer = (options) =>
-    renderCameraTileText({ sharp, fontFilePath, ...options });
+    renderCameraTileText({ sharp, fontFilePath: font.filePath, ...options });
 
   const composites = await buildCameraTileWorkspaceComposites({
     sharp,
     renderText,
+    fontCodePointRanges: font.codePointRanges,
     branding,
   });
 

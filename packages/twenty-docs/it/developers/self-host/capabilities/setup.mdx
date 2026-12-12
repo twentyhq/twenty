@@ -5,7 +5,7 @@ description: Configura Venti dal pannello di amministrazione o con variabili di 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 <Warning>
 **Prima volta che installi?** Segui la [guida all'installazione di Docker Compose](/it/developers/self-host/capabilities/docker-compose) per far funzionare Twenty, quindi torna qui per la configurazione.
@@ -15,7 +15,7 @@ Twenty offre **due modalità di configurazione** per soddisfare diverse esigenze
 
 **Accesso al pannello di amministrazione:** Solo gli utenti con privilegi di amministrazione (`canAccessFullAdminPanel: true`) possono accedere all'interfaccia di configurazione.
 
-## 1. Configurazione del Pannello di Amministrazione (Predefinito)
+## 1. Configurazione del Pannello di Amministrazione (Predefinito) {#1-admin-panel-configuration-default}
 
 ```bash
 IS_CONFIG_VARIABLES_IN_DB_ENABLED=true  # default
@@ -24,7 +24,7 @@ IS_CONFIG_VARIABLES_IN_DB_ENABLED=true  # default
 **La maggior parte della configurazione avviene tramite l'interfaccia utente** dopo l'installazione:
 
 1. Accedi alla tua istanza Twenty (solitamente `http://localhost:3000`)
-2. Vai a **Impostazioni / Pannello di Amministrazione / Variabili di Configurazione**
+2. Vai a **Impostazioni → Pannello di amministrazione → Configura**
 3. Configura integrazioni, email, storage e altro
 4. Le modifiche hanno effetto immediato (entro 15 secondi per distribuzioni multi-container)
 
@@ -44,13 +44,13 @@ IS_CONFIG_VARIABLES_IN_DB_ENABLED=true  # default
 ![Variabili di Configurazione del Pannello di Amministrazione](/images/user-guide/setup/admin-panel-config-variables.png)
 
 <Warning>
-Ogni variabile è documentata con descrizioni nel tuo pannello di amministrazione in **Impostazioni → Pannello di Amministrazione → Variabili di Configurazione**.
+Ogni variabile è documentata con descrizioni nel pannello di amministrazione a **Impostazioni → Pannello di amministrazione → Configura**.
 Alcune impostazioni infrastrutturali come connessioni al database (`PG_DATABASE_URL`), URL del server (`SERVER_URL`) e segreti (`ENCRYPTION_KEY`, `FALLBACK_ENCRYPTION_KEY`) possono essere configurate solo tramite file `.env`.
 
 [Riferimento tecnico completo →](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/twenty-config/config-variables.ts)
 </Warning>
 
-## Chiavi di crittografia
+## Chiavi di crittografia {#encryption-keys}
 
 Twenty utilizza due chiavi di crittografia disponibili solo tramite variabili d'ambiente:
 
@@ -65,7 +65,7 @@ Genera i valori con `openssl rand -base64 32` e conservali in un luogo sicuro (u
 
 Per ruotare `ENCRYPTION_KEY` senza tempi di inattività, consulta la [guida alla rotazione delle chiavi](/it/developers/self-host/capabilities/key-rotation).
 
-## 2. Configurazione Solo-Ambiente
+## 2. Configurazione Solo-Ambiente {#2-environment-only-configuration}
 
 ```bash
 IS_CONFIG_VARIABLES_IN_DB_ENABLED=false
@@ -78,11 +78,11 @@ IS_CONFIG_VARIABLES_IN_DB_ENABLED=false
 3. Riavvia i container per applicare le modifiche
 4. Il pannello di amministrazione mostrerà i valori attuali ma non potrà modificarli
 
-## Modalità multi-workspace
+## Modalità multi-workspace {#multi-workspace-mode}
 
 Per impostazione predefinita, Twenty viene eseguito in **modalità a workspace singolo** — ideale per la maggior parte delle distribuzioni self-hosted in cui è necessaria un'istanza di CRM per la tua organizzazione.
 
-### Modalità a workspace singolo (predefinita)
+### Modalità a workspace singolo (predefinita) {#single-workspace-mode-default}
 
 ```bash
 IS_MULTIWORKSPACE_ENABLED=false  # default
@@ -93,7 +93,7 @@ IS_MULTIWORKSPACE_ENABLED=false  # default
 * Le nuove registrazioni sono disabilitate dopo la creazione del primo workspace
 * Struttura URL semplice: `https://your-domain.com`
 
-### Abilitare la modalità multi-workspace
+### Abilitare la modalità multi-workspace {#enabling-multi-workspace-mode}
 
 ```bash
 IS_MULTIWORKSPACE_ENABLED=true
@@ -107,14 +107,14 @@ Abilita la modalità multi-workspace per distribuzioni in stile SaaS in cui più
 * È possibile creare più workspace sulla stessa istanza
 * Ogni workspace ottiene il proprio sottodominio (ad es., `sales.your-domain.com`, `marketing.your-domain.com`)
 * Gli utenti si registrano e accedono su `{DEFAULT_SUBDOMAIN}.your-domain.com` (ad es., `app.your-domain.com`)
-* Nessun privilegio amministrativo automatico — il primo utente in ogni workspace è un utente normale
+* Solo il primo utente dell'istanza ottiene i privilegi di amministratore del server; il primo utente di ogni workspace successivo è un utente normale
 * Le impostazioni specifiche del workspace, come sottodominio e dominio personalizzato, diventano disponibili nelle impostazioni del workspace
 
 <Warning>
 **Impostazione solo per l'ambiente:** `IS_MULTIWORKSPACE_ENABLED` può essere configurata solo tramite il file `.env` e richiede un riavvio. Non può essere modificata tramite il pannello di amministrazione.
 </Warning>
 
-### Configurazione DNS per la modalità multi-workspace
+### Configurazione DNS per la modalità multi-workspace {#dns-configuration-for-multi-workspace}
 
 Quando si utilizza la modalità multi-workspace, configura il DNS con un record wildcard per consentire la creazione dinamica dei sottodomini:
 
@@ -124,19 +124,21 @@ Quando si utilizza la modalità multi-workspace, configura il DNS con un record 
 
 Ciò abilita l'instradamento automatico dei sottodomini per i nuovi workspace senza configurazione DNS manuale.
 
-### Limitare la creazione di workspace
+### Limitare la creazione di workspace {#restricting-workspace-creation}
 
-In modalità multi-workspace, potresti voler limitare chi può creare nuovi workspace:
+In modalità multi-workspace la creazione di workspace è limitata agli amministratori del server per impostazione predefinita:
 
 ```bash
-IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS=true
+IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS=true  # default
 ```
 
-Quando è abilitata, solo gli utenti con `canAccessFullAdminPanel` possono creare workspace aggiuntivi. Gli utenti possono comunque creare il loro primo workspace durante la registrazione iniziale.
+Se abilitato, solo gli utenti con `canAccessFullAdminPanel` possono creare ulteriori spazi di lavoro e registrarsi senza un invito in sospeso o un dominio di accesso approvato viene rifiutato. Impostalo su `false` per permettere a chiunque di iscriversi e creare uno spazio di lavoro.
+
+Senza una chiave enterprise valida (`ENTERPRISE_KEY`), un'istanza può contenere al massimo 5 workspace.
 
 ## Integrazione Gmail & Google Calendar
 
-### Crea Progetto nel Google Cloud
+### Crea Progetto nel Google Cloud {#create-google-cloud-project}
 
 1. Vai a [Google Cloud Console](https://console.cloud.google.com/)
 2. Crea un nuovo progetto o seleziona uno esistente
@@ -146,7 +148,7 @@ Quando è abilitata, solo gli utenti con `canAccessFullAdminPanel` possono crear
 * [API Google Calendar](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com)
 * [API People](https://console.cloud.google.com/apis/library/people.googleapis.com)
 
-### Configura OAuth
+### Configura OAuth {#configure-oauth}
 
 1. Vai a [Credenziali](https://console.cloud.google.com/apis/credentials)
 2. Crea ID client OAuth 2.0
@@ -154,13 +156,14 @@ Quando è abilitata, solo gli utenti con `canAccessFullAdminPanel` possono crear
    * `https://{your-domain}/auth/google/redirect` (per SSO)
    * `https://{your-domain}/auth/google-apis/get-access-token` (per integrazioni)
 
-### Configura in Twenty
+### Configura in Twenty {#configure-in-twenty}
 
-1. Vai a **Impostazioni → Pannello di Amministrazione → Variabili di Configurazione**
-2. Trova la sezione **Google Auth**
+1. Vai a **Impostazioni → Pannello di amministrazione → Configura**
+2. Trova la sezione **GOOGLE_AUTH**
 3. Imposta queste variabili:
    * `MESSAGING_PROVIDER_GMAIL_ENABLED=true`
    * `CALENDAR_PROVIDER_GOOGLE_ENABLED=true`
+   * `AUTH_GOOGLE_ENABLED=true` (per SSO)
    * `AUTH_GOOGLE_CLIENT_ID={client-id}`
    * `AUTH_GOOGLE_CLIENT_SECRET={client-secret}`
    * `AUTH_GOOGLE_CALLBACK_URL=https://{your-domain}/auth/google/redirect`
@@ -170,29 +173,33 @@ Quando è abilitata, solo gli utenti con `canAccessFullAdminPanel` possono crear
 **Modalità solo ambiente:** Se imposti `IS_CONFIG_VARIABLES_IN_DB_ENABLED=false`, aggiungi queste variabili al tuo file `.env` invece.
 </Warning>
 
-**Scope richiesti** (configurati automaticamente): [Vedi il codice sorgente pertinente](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/auth/utils/get-google-apis-oauth-scopes.ts#L4-L10)
+**Scope richiesti** (configurati automaticamente): [Vedi il codice sorgente pertinente](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/auth/utils/get-google-apis-oauth-scopes.ts#L2-L12)
 
-* `https://www.googleapis.com/auth/calendar.events`
+* `email`
+* `profilo`
 * `https://www.googleapis.com/auth/gmail.readonly`
+* `https://www.googleapis.com/auth/calendar.events`
 * `https://www.googleapis.com/auth/profile.emails.read`
+* `https://www.googleapis.com/auth/gmail.send`
+* `https://www.googleapis.com/auth/gmail.compose`
 
-### Se la tua app è in modalità di test
+### Se la tua app è in modalità di test {#if-your-app-is-in-test-mode}
 
 Se la tua app è in modalità di test, dovrai aggiungere utenti di prova al tuo progetto.
 
 Sotto [Schermo di Consenso OAuth](https://console.cloud.google.com/apis/credentials/consent), aggiungi i tuoi utenti di prova nella sezione "Utenti di Prova".
 
-## Integrazione Microsoft 365
+## Integrazione Microsoft 365 {#microsoft-365-integration}
 
 <Warning>
 Gli utenti devono avere una [Licenza Microsoft 365](https://admin.microsoft.com/Adminportal/Home) per poter utilizzare l'API Calendario e Messaggi. Non potranno sincronizzare il loro account su Twenty senza una.
 </Warning>
 
-### Crea un progetto in Microsoft Azure
+### Crea un progetto in Microsoft Azure {#create-a-project-in-microsoft-azure}
 
 Avrai bisogno di creare un progetto in [Microsoft Azure](https://portal.azure.com/#view/Microsoft_AAD_IAM/AppGalleryBladeV2) e ottenere le credenziali.
 
-### Abilita API
+### Abilita API {#enable-apis}
 
 Nel Microsoft Azure Console abilita le seguenti API in "Permessi":
 
@@ -213,17 +220,17 @@ Tutte queste autorizzazioni sono necessarie, anche se vuoi solo sincronizzare le
 Se il tuo tenant non consente agli utenti regolari di acconsentire a queste autorizzazioni, visualizzeranno l'errore AADSTS90094 quando collegano il proprio account. Un amministratore può risolvere il problema facendo clic su "Concedi il consenso dell'amministratore per {your-tenant}" nella pagina "Autorizzazioni API" della registrazione dell'app.
 </Note>
 
-### URI di Riindirizzamento Autorizzati
+### URI di Riindirizzamento Autorizzati {#authorized-redirect-uris}
 
 Devi aggiungere i seguenti URI di reindirizzamento al tuo progetto:
 
 * `https://{your-domain}/auth/microsoft/redirect` se vuoi usare Microsoft SSO
 * `https://{your-domain}/auth/microsoft-apis/get-access-token`
 
-### Configura in Twenty
+### Configura in Twenty {#configure-in-twenty-2}
 
-1. Vai a **Impostazioni → Pannello di Amministrazione → Variabili di Configurazione**
-2. Trova la sezione **Microsoft Auth**
+1. Vai a **Impostazioni → Pannello di amministrazione → Configura**
+2. Trova la sezione **MICROSOFT_AUTH**
 3. Imposta queste variabili:
    * `MESSAGING_PROVIDER_MICROSOFT_ENABLED=true`
    * `CALENDAR_PROVIDER_MICROSOFT_ENABLED=true`
@@ -237,7 +244,7 @@ Devi aggiungere i seguenti URI di reindirizzamento al tuo progetto:
 **Modalità solo ambiente:** Se imposti `IS_CONFIG_VARIABLES_IN_DB_ENABLED=false`, aggiungi queste variabili al tuo file `.env` invece.
 </Warning>
 
-### Configura scope
+### Configura scope {#configure-scopes}
 
 [Vedi il codice sorgente pertinente](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/auth/utils/get-microsoft-apis-oauth-scopes.ts#L2-L11)
 
@@ -250,7 +257,7 @@ Devi aggiungere i seguenti URI di reindirizzamento al tuo progetto:
 * 'Calendars.ReadWrite'
 * 'User.Read'
 
-### Se la tua app è in modalità di test
+### Se la tua app è in modalità di test {#if-your-app-is-in-test-mode-2}
 
 Se la tua app è in modalità di test, dovrai aggiungere utenti di prova al tuo progetto.
 
@@ -258,22 +265,16 @@ Aggiungi i tuoi utenti di prova nella sezione "Utenti e gruppi".
 
 ## Lavori in Background per Calendario & Messaggistica
 
-Dopo aver configurato le integrazioni di Gmail, Google Calendar o Microsoft 365, devi avviare i lavori in background che sincronizzano i dati.
+I lavori in background che sincronizzano i dati per Gmail, Google Calendar, e Microsoft 365 sono registrati automaticamente all'avvio del contenitore del server, a meno che `DISABLE_CRON_JOBS_REGISTRATION=true` non sia impostata su di esso.
 
-Registrare i seguenti lavori ricorrenti nel tuo container worker:
+Se hai disabilitato la registrazione automatica, registra manualmente tutti i lavori ricorrenti:
 
 ```bash
-# from your worker container
-yarn command:prod cron:messaging:messages-import
-yarn command:prod cron:messaging:message-list-fetch
-yarn command:prod cron:calendar:calendar-event-list-fetch
-yarn command:prod cron:calendar:calendar-events-import
-yarn command:prod cron:messaging:ongoing-stale
-yarn command:prod cron:calendar:ongoing-stale
-yarn command:prod cron:workflow:automated-cron-trigger
+# from your server or worker container
+yarn command:prod cron:register:all
 ```
 
-## Limiti di memoria della coda di job
+## Limiti di memoria della coda di job {#job-queue-memory-limits}
 
 Redis della coda viene eseguito con `noeviction`: una volta pieno, ogni accodamento non riesce per ogni workspace. Per evitare che un workspace o un'applicazione la riempia, ciascuno può utilizzare una quota della memoria che gli altri lasciano libera e la dimensione di ciascun job è limitata.
 
@@ -288,7 +289,7 @@ Il limite della quota richiede l'impostazione di `maxmemory` su Redis della coda
 
 Un job viene addebitato finché non viene completato o non fallisce definitivamente e gli addebiti non scadono. Un job rimosso da una coda al di fuori del worker (eliminazione dal pannello di amministrazione, pulizia della coda) mantiene il proprio addebito finché non esegui `yarn command:prod job-memory:reconcile`. Il comando rilascia l'addebito di ogni job che non c'è più o che è terminato, controllando due volte a distanza di alcuni secondi (`--grace-seconds`, predefinito 10) affinché un job in fase di accodamento non venga rilasciato per errore.
 
-## Connessioni in uscita verso host interni
+## Connessioni in uscita verso host interni {#outbound-connections-to-internal-hosts}
 
 Per impostazione predefinita, Twenty rifiuta le connessioni in uscita verso indirizzi IP privati/interni (protezione SSRF). Ciò copre le azioni dei flussi di lavoro HTTP, i webhook, i provider di identità SSO e le connessioni IMAP/SMTP/CalDAV. Se il provider di identità, il server di posta o il server di calendario viene eseguito su una rete privata, elencane il nome host o il letterale IP:
 
@@ -302,10 +303,10 @@ Le voci vengono confrontate solo in base al nome host, senza caratteri jolly: pe
 
 Questo elenco non include gli allegati di file IA: immagini e PDF raggiungono il modello come link creati da `SERVER_URL`, recuperati dal provider di IA o dall'AI SDK nel worker, che rifiuta gli indirizzi privati. Affinché gli allegati funzionino, `SERVER_URL` deve essere pubblico; con un `SERVER_URL` localhost o privato, le chat e gli agenti IA funzionano solo con il testo.
 
-## Configurazione Email
+## Configurazione Email {#email-configuration}
 
-1. Vai a **Impostazioni → Pannello di Amministrazione → Variabili di Configurazione**
-2. Trova la sezione **Email**
+1. Vai a **Impostazioni → Pannello di amministrazione → Configura**
+2. Trova la sezione **EMAIL_SETTINGS**
 3. Configura le impostazioni SMTP:
 
 <Tabs>
@@ -350,7 +351,7 @@ Questo elenco non include gli allegati di file IA: immagini e PDF raggiungono il
 **Modalità solo ambiente:** Se imposti `IS_CONFIG_VARIABLES_IN_DB_ENABLED=false`, aggiungi queste variabili al tuo file `.env` invece.
 </Warning>
 
-## Archiviazione S3
+## Archiviazione S3 {#s3-storage}
 
 <Warning>
 Per impostazione predefinita, Twenty archivia i file caricati nel file system locale. Per le distribuzioni in produzione, usa S3 o un servizio compatibile con S3 (MinIO, DigitalOcean Spaces, ecc.). per garantire che i file persistano tra i riavvii dei container e per poter scalare su più istanze server.
@@ -383,7 +384,7 @@ STORAGE_S3_SECRET_ACCESS_KEY=...
 Il file Docker Compose inoltra `STORAGE_TYPE`, `STORAGE_S3_REGION`, `STORAGE_S3_NAME`, `STORAGE_S3_ENDPOINT` e le due variabili delle credenziali da `.env`. Impostare le variabili degli URL prefirmati nel pannello di amministrazione oppure aggiungerle al blocco `environment` dei servizi `server` e `worker`.
 </Note>
 
-### Credenziali
+### Credenziali {#credentials}
 
 Quando `STORAGE_S3_ACCESS_KEY_ID` non è impostato, il server risolve le credenziali tramite la catena predefinita dell'SDK AWS: le variabili d'ambiente `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY`, un file di credenziali condiviso, un ruolo di attività ECS, un ruolo di account di servizio EKS (IRSA) o un profilo di istanza EC2.
 
@@ -397,7 +398,7 @@ aws ec2 modify-instance-metadata-options --instance-id i-0123456789abcdef0 --htt
 
 Quando non è possibile trovare credenziali, il server registra `CredentialsProviderError: Could not load credentials from any providers` al primo caricamento, mentre l'interfaccia utente mostra solo un errore generico.
 
-### Autorizzazioni del bucket
+### Autorizzazioni del bucket {#bucket-permissions}
 
 Un caricamento viene prima scritto in un percorso in attesa, convalidato, quindi copiato nel percorso finale e l'oggetto in attesa viene eliminato. La policy necessita quindi di più di `s3:PutObject`:
 
@@ -426,7 +427,7 @@ Un caricamento viene prima scritto in un percorso in attesa, convalidato, quindi
 
 `s3:ListBucket` viene usato per eliminare cartelle, ad esempio quando viene eliminato uno spazio di lavoro. Senza di esso, S3 risponde alle richieste di oggetti mancanti con accesso negato anziché oggetto non trovato, quindi il server non può distinguere un file mancante da un problema di autorizzazioni.
 
-### Endpoint e indirizzamento
+### Endpoint e indirizzamento {#endpoint-and-addressing}
 
 Twenty utilizza sempre l'indirizzamento in stile percorso, pertanto le richieste vanno a `https://endpoint/bucket/key`. Per S3 AWS nativo, lasciare `STORAGE_S3_ENDPOINT` non impostato: l'SDK costruisce `https://s3.{region}.amazonaws.com` da `STORAGE_S3_REGION`, motivo per cui una regione digitata erroneamente si manifesta come errore DNS anziché come errore S3. Impostare l'endpoint solo per i servizi compatibili con S3 oppure quando il server raggiunge S3 tramite un endpoint di interfaccia VPC.
 
@@ -447,7 +448,7 @@ Quando `STORAGE_S3_PRESIGNED_URL_ENABLED` è `true`, i browser comunicano dirett
 
 Senza URL prefirmati, tutto il traffico dei file passa attraverso il server e il bucket non necessita di alcuna configurazione CORS.
 
-### Risoluzione dei problemi
+### Risoluzione dei problemi {#troubleshooting}
 
 Gli errori di caricamento raggiungono l'interfaccia utente come errore generico. L'errore S3 sottostante si trova nei log del server (`docker compose logs server`) e nella risposta GraphQL visibile nella scheda di rete del browser.
 
@@ -455,7 +456,7 @@ Gli errori di caricamento raggiungono l'interfaccia utente come errore generico.
 
 Twenty supporta le funzioni logiche per i workflow e l'interprete del codice per l'analisi dei dati con IA. Entrambi eseguono codice fornito dall'utente e richiedono una configurazione esplicita per motivi di sicurezza.
 
-### Impostazioni di sicurezza predefinite
+### Impostazioni di sicurezza predefinite {#security-defaults}
 
 **In produzione (NODE_ENV=production):** Sia le funzioni logiche sia l'interprete del codice hanno come impostazione predefinita **Disabilitato**. È necessario abilitarli esplicitamente con `LOGIC_FUNCTION_TYPE` e `CODE_INTERPRETER_TYPE` se queste funzionalità sono necessarie.
 
@@ -465,7 +466,7 @@ Twenty supporta le funzioni logiche per i workflow e l'interprete del codice per
 **Avviso di sicurezza:** Il driver locale (`LOGIC_FUNCTION_TYPE=LOCAL` o `CODE_INTERPRETER_TYPE=LOCAL`) esegue il codice direttamente sull'host in un processo Node.js senza sandboxing. Dovrebbe essere utilizzato solo per codice attendibile in fase di sviluppo. Per le distribuzioni in produzione che gestiscono codice non affidabile, usa `LOGIC_FUNCTION_TYPE=LAMBDA` o `CODE_INTERPRETER_TYPE=E2B` (con sandboxing), oppure lasciali disabilitati.
 </Warning>
 
-### Funzioni logiche - Driver disponibili
+### Funzioni logiche - Driver disponibili {#logic-functions-available-drivers}
 
 | Driver       | Variabile di ambiente          | Caso d'uso                                   | Livello di sicurezza                 |
 | ------------ | ------------------------------ | -------------------------------------------- | ------------------------------------ |
@@ -473,13 +474,18 @@ Twenty supporta le funzioni logiche per i workflow e l'interprete del codice per
 | Locale       | `LOGIC_FUNCTION_TYPE=LOCAL`    | Ambienti di sviluppo e attendibili           | Basso (nessuna sandbox)              |
 | Lambda       | `LOGIC_FUNCTION_TYPE=LAMBDA`   | Produzione con codice non attendibile        | Alto (isolamento a livello hardware) |
 
-### Funzioni logiche - Configurazione consigliata
+### Funzioni logiche - Configurazione consigliata {#logic-functions-recommended-configuration}
 
 **Per lo sviluppo:**
 
 ```bash
 LOGIC_FUNCTION_TYPE=LOCAL  # default when NODE_ENV=development
 ```
+
+Il driver locale esegue ogni esecuzione nel proprio processo figlio Node.js sull'host. Due variabili d'ambiente, lette all'avvio, limitano ciò che utilizzano:
+
+* `LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS` (predefinito `5`): processi figlio in esecuzione contemporaneamente in ciascun processo server o worker. Le ulteriori esecuzioni attendono uno slot libero. Anche le build dei componenti front-end utilizzano questi slot. Un processo figlio inattivo occupa circa 50 MB; dimensiona la memoria per il caso peggiore di slot × `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB`, più l'overhead del processo.
+* `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB` (predefinito `512`): limite dell'heap di ciascun processo figlio della funzione logica. Le build dei componenti front-end non sono soggette a questo limite dell'heap.
 
 **Per la produzione (AWS):**
 
@@ -500,7 +506,7 @@ Il driver Lambda carica il livello delle dipendenze di ciascuna app in `LOGIC_FU
 LOGIC_FUNCTION_TYPE=DISABLED  # default when NODE_ENV=production
 ```
 
-### Interprete del codice - Driver disponibili
+### Interprete del codice - Driver disponibili {#code-interpreter-available-drivers}
 
 | Driver       | Variabile di ambiente            | Caso d'uso                            | Livello di sicurezza    |
 | ------------ | -------------------------------- | ------------------------------------- | ----------------------- |
@@ -508,11 +514,13 @@ LOGIC_FUNCTION_TYPE=DISABLED  # default when NODE_ENV=production
 | Locale       | `CODE_INTERPRETER_TYPE=LOCAL`    | Solo per lo sviluppo                  | Basso (nessuna sandbox) |
 | E2B          | `CODE_INTERPRETER_TYPE=E_2_B`    | Produzione con esecuzione in sandbox  | Alta (sandbox isolata)  |
 
+Il driver E2B richiede `E2B_API_KEY`.
+
 <Note>
 Quando si utilizza `LOGIC_FUNCTION_TYPE=DISABLED` o `CODE_INTERPRETER_TYPE=DISABLED`, qualsiasi tentativo di esecuzione restituirà un errore. Ciò è utile se si desidera eseguire Twenty senza queste funzionalità.
 </Note>
 
-## API e front-end su host separati
+## API e front-end su host separati {#api-and-front-end-on-separate-hosts}
 
 Rilevante solo se il back-end non serve il front-end. Le distribuzioni con la stessa origine
 non richiedono nulla qui.

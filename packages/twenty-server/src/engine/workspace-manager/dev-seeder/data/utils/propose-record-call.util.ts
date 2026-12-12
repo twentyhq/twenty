@@ -8,7 +8,7 @@ import { type SeededToolCall } from 'src/engine/workspace-manager/dev-seeder/dat
 
 // mirrors what resolveProposedToolCall builds, so the cards render as they would for a live agent
 export const proposeRecordCall = (
-  proposal: Omit<ProposedToolCall, 'alternativeToolNames'>,
+  proposal: ProposedToolCall,
 ): SeededToolCall => ({
   toolName: PROPOSE_TOOL_CALL_TOOL_NAME,
   input: {

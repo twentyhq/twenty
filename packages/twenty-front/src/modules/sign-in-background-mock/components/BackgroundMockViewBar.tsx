@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { TopBar } from '@/ui/layout/top-bar/components/TopBar';
-import { TintedIconTile } from 'twenty-ui/components/data-display';
+import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { IconBuildingSkyscraper, IconChevronDown } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
@@ -37,10 +37,7 @@ export const BackgroundMockViewBar = () => {
     <TopBar
       leftComponent={
         <StyledViewPicker>
-          <TintedIconTile
-            icon={<IconBuildingSkyscraper size={theme.icon.size.md} />}
-            color="blue"
-          />
+          <ColoredIcon Icon={IconBuildingSkyscraper} color="blue" />
           <span>{t`All Companies`}</span>
           <StyledViewPickerCount>· 599</StyledViewPickerCount>
           <IconChevronDown

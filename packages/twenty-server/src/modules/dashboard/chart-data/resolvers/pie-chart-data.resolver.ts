@@ -41,6 +41,8 @@ export class PieChartDataResolver {
     return this.pieChartDataService.getPieChartData({
       objectMetadataId: input.objectMetadataId,
       configuration: input.configuration,
+      widgetId: input.widgetId,
+      pageFilterValues: input.pageFilterValues,
       workspaceId: authContext.workspace.id,
       authContext,
     });

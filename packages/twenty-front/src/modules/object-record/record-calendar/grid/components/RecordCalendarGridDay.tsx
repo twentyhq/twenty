@@ -59,11 +59,11 @@ const StyledDayHeaderDayContainer = styled.div`
 const StyledDayHeaderDay = styled.span<{ isToday: boolean }>`
   align-items: center;
   background: ${({ isToday }) =>
-    isToday ? themeCssVariables.color.blue : 'transparent'};
+    isToday ? themeCssVariables.accent.accent9 : 'transparent'};
   border-radius: ${({ isToday }) => (isToday ? '4px' : '0')};
   color: ${({ isToday }) =>
     isToday
-      ? themeCssVariables.font.color.inverted
+      ? themeCssVariables.font.color.onAccent
       : themeCssVariables.font.color.primary};
   display: flex;
   font-size: ${themeCssVariables.font.size.sm};

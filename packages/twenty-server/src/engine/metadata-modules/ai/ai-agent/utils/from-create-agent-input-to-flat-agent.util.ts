@@ -15,7 +15,6 @@ import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-targe
 
 export type FromCreateAgentInputToFlatAgentArgs = {
   createAgentInput: CreateAgentInput;
-  isSystem: boolean;
   workspaceId: string;
   userWorkspaceId: string | undefined;
   flatApplication: FlatApplication;
@@ -24,7 +23,6 @@ export type FromCreateAgentInputToFlatAgentArgs = {
 
 export const fromCreateAgentInputToFlatAgent = ({
   createAgentInput: rawCreateAgentInput,
-  isSystem,
   workspaceId,
   userWorkspaceId,
   flatApplication,
@@ -53,12 +51,13 @@ export const fromCreateAgentInputToFlatAgent = ({
     icon: createAgentInput.icon ?? null,
     avatarColor: createAgentInput.avatarColor ?? null,
     avatarShape: createAgentInput.avatarShape ?? null,
+    avatarFace: createAgentInput.avatarFace ?? null,
     description: createAgentInput.description ?? null,
     prompt: createAgentInput.prompt,
     modelId: createAgentInput.modelId,
     responseFormat: createAgentInput.responseFormat ?? { type: 'text' },
     workspaceId,
-    isSystem,
+    isSystem: false,
     isActive: true,
     overrides: null,
     universalIdentifier: v4(),

@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { getWhatsappAccountPhoneHandle } from 'src/logic-functions/utils/get-whatsapp-account-phone-handle.util';
 import { getWhatsappPhoneHandle } from 'src/logic-functions/utils/get-whatsapp-phone-handle.util';
 import { getWhatsappUserName } from 'src/logic-functions/utils/get-whatsapp-user-name.util';
+import { toWhatsappName } from 'src/logic-functions/utils/to-whatsapp-name.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 
@@ -17,7 +18,7 @@ export const getWhatsappChannelIdentityOrThrow = async (
   if (isDefined(accountHandle)) {
     return {
       handle: accountHandle,
-      displayName: /\p{L}/u.test(account.name ?? '') ? account.name : undefined,
+      displayName: toWhatsappName(account.name),
     };
   }
 
@@ -36,6 +37,6 @@ export const getWhatsappChannelIdentityOrThrow = async (
 
   return {
     handle: profileHandle,
-    displayName: getWhatsappUserName(profile) || undefined,
+    displayName: toWhatsappName(getWhatsappUserName(profile)),
   };
 };

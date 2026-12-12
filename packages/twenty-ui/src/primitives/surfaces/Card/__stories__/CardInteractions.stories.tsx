@@ -1,5 +1,11 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { type ComponentProps, createRef, useId, useState } from 'react';
+import {
+  type ComponentProps,
+  type CSSProperties,
+  createRef,
+  useId,
+  useState,
+} from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { Button } from '@ui/primitives/input/Button/Button';
@@ -568,5 +574,40 @@ export const StretchedControlLabel: Story = {
       canvas.getByRole('button', { name: 'After setting' }),
     ).toHaveFocus();
     await expect(canvas.getAllByRole('button')).toHaveLength(2);
+  },
+};
+
+const DOCKED_HOST_STYLE: CSSProperties &
+  Record<`--dock-bottom-${string}`, string> = {
+  '--dock-bottom-border-width': '0',
+  '--dock-bottom-radius': '0',
+};
+
+export const DockedEdges: Story = {
+  render: () => (
+    <div style={DOCKED_HOST_STYLE}>
+      <Card.Root fullWidth role="region" aria-label="Docked card">
+        <Card.Content>
+          <Card.Root role="region" aria-label="Nested card">
+            <Card.Content>Nested</Card.Content>
+          </Card.Root>
+        </Card.Content>
+      </Card.Root>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const dockedStyle = getComputedStyle(
+      canvas.getByRole('region', { name: 'Docked card' }),
+    );
+    const nestedStyle = getComputedStyle(
+      canvas.getByRole('region', { name: 'Nested card' }),
+    );
+
+    await expect(dockedStyle.borderBottomWidth).toBe('0px');
+    await expect(dockedStyle.borderBottomLeftRadius).toBe('0px');
+    await expect(dockedStyle.borderBottomRightRadius).toBe('0px');
+    await expect(nestedStyle.borderBottomWidth).toBe('1px');
+    await expect(nestedStyle.borderBottomLeftRadius).not.toBe('0px');
   },
 };

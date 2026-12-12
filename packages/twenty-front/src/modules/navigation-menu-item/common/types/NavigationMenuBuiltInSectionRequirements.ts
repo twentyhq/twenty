@@ -6,5 +6,5 @@ import {
 export type NavigationMenuBuiltInSectionRequirements = {
   key: string;
   requiredPermissionFlag?: PermissionFlagType;
-  requiredFeatureFlag?: FeatureFlagKey;
+  requiredFeatureFlags?: readonly FeatureFlagKey[];
 };

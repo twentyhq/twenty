@@ -5,9 +5,14 @@ import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/servic
 import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
+import { randomUUID } from 'node:crypto';
+
 import { writeChatMemberMessage } from 'test/integration/ai/utils/write-chat-member-message.util';
+import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
 import { type AgentChatAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-assistant-reply-context.type';
@@ -15,6 +20,7 @@ import { AgentChatReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/e
 import { AgentChatMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-member-message-placement.enum';
 import { buildAskQuestionPendingOutput } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/ask-question.pausing-tool';
 import { type AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
+import { type AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-status.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -39,12 +45,14 @@ describe('Assistant reply selection with stored conversation participants', () =
     isAssistantMentioned = false,
     shouldAssistantReply = true,
     isAiChatInboxEnabled = true,
-    text = 'Can Ada help with the latest task?',
+    mentionedWorkspaceMemberIds = [],
+    text = 'Can Marcel help with the latest task?',
   }: {
     threadId: string;
     isAssistantMentioned?: boolean | null;
     shouldAssistantReply?: boolean;
     isAiChatInboxEnabled?: boolean;
+    mentionedWorkspaceMemberIds?: string[];
     text?: string;
   }) => {
     const isAssistantMentionedInMessage = isAssistantMentioned ?? false;
@@ -61,6 +69,7 @@ describe('Assistant reply selection with stored conversation participants', () =
           workspaceMemberId: context.workspaceMemberId,
           isAssistantMentioned: isAssistantMentionedInMessage,
           isReplyRequested: shouldAssistantReply,
+          mentionedWorkspaceMemberIds,
         },
       );
 
@@ -76,8 +85,9 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     return context.replyPolicyService.shouldReply({
       decision,
-      threadId,
-      pendingQuestionMessageId: thread.pendingQuestionMessageId,
+      thread,
+      senderWorkspaceMemberId: context.workspaceMemberId,
+      addressedWorkspaceMemberIds: mentionedWorkspaceMemberIds,
       workspaceId: context.workspaceId,
       userWorkspaceId: context.userWorkspaceId,
       text,
@@ -97,6 +107,63 @@ describe('Assistant reply selection with stored conversation participants', () =
     await addJonyAsParticipant(threadId);
 
     return threadId;
+  };
+  const createChannelThreadWithAda = async () => {
+    const threadId = await context.createChannelThread();
+
+    await context.setStoredAssistantParticipation({
+      threadId,
+      isAssistantParticipant: true,
+    });
+
+    return threadId;
+  };
+  const requireEuDataResidency = async () => {
+    const workspaceRepository =
+      getCoreRepository<WorkspaceEntity>(WorkspaceEntity);
+    const coreEntityCacheService =
+      getAppProviderByClassName<CoreEntityCacheService>(
+        'CoreEntityCacheService',
+      );
+    const { aiDataPolicy } = await workspaceRepository.findOneByOrFail({
+      id: context.workspaceId,
+    });
+    const wasAiDataPolicyEnabled =
+      await context.featureFlagService.isFeatureEnabled(
+        FeatureFlagKey.IS_AI_DATA_POLICY_ENABLED,
+        context.workspaceId,
+      );
+    const applyAiDataPolicy = async ({
+      nextAiDataPolicy,
+      isAiDataPolicyEnabled,
+    }: {
+      nextAiDataPolicy: WorkspaceEntity['aiDataPolicy'];
+      isAiDataPolicyEnabled: boolean;
+    }) => {
+      await context.featureFlagService.upsertWorkspaceFeatureFlag({
+        workspaceId: context.workspaceId,
+        featureFlag: FeatureFlagKey.IS_AI_DATA_POLICY_ENABLED,
+        value: isAiDataPolicyEnabled,
+      });
+      await workspaceRepository.update(context.workspaceId, {
+        aiDataPolicy: nextAiDataPolicy,
+      });
+      await coreEntityCacheService.invalidate(
+        'workspaceEntity',
+        context.workspaceId,
+      );
+    };
+
+    await applyAiDataPolicy({
+      nextAiDataPolicy: { ...aiDataPolicy, requiredDataResidencyRegion: 'eu' },
+      isAiDataPolicyEnabled: true,
+    });
+
+    return () =>
+      applyAiDataPolicy({
+        nextAiDataPolicy: aiDataPolicy,
+        isAiDataPolicyEnabled: wasAiDataPolicyEnabled,
+      });
   };
   const createDirectMessage = async () =>
     context.registerThread(
@@ -133,12 +200,90 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     return { messageId: savedMessage.id };
   };
+  const addAssistantMessage = async ({
+    threadId,
+    isBuiltInAssistant,
+    agentId = null,
+    senderApplicationId = null,
+  }: {
+    threadId: string;
+    isBuiltInAssistant: boolean;
+    agentId?: string | null;
+    senderApplicationId?: string | null;
+  }) => {
+    const conversationWriterService =
+      getAppProviderByClassName<AgentConversationWriterService>(
+        'AgentConversationWriterService',
+      );
+    const turnRecorderService =
+      getAppProviderByClassName<AgentTurnRecorderService>(
+        'AgentTurnRecorderService',
+      );
+    const turnId = await conversationWriterService.insertTurn({
+      workspaceId: context.workspaceId,
+      threadId,
+      agentId,
+      status: AgentTurnStatus.RUNNING,
+    });
+
+    await turnRecorderService.markRunning({
+      workspaceId: context.workspaceId,
+      turnId,
+      isBuiltInAssistant,
+    });
+    await turnRecorderService.finish({
+      workspaceId: context.workspaceId,
+      turnId,
+      status: AgentTurnStatus.COMPLETED,
+    });
+
+    return conversationWriterService.insertMessage({
+      workspaceId: context.workspaceId,
+      threadId,
+      turnId,
+      role: AgentMessageRole.ASSISTANT,
+      agentId,
+      senderWorkspaceMemberId: null,
+      senderApplicationId,
+      parts: [{ type: 'text', text: 'Three deals are at risk.' }],
+    });
+  };
+  const addAdaMessage = (threadId: string) =>
+    addAssistantMessage({ threadId, isBuiltInAssistant: true });
+  const sendReply = async ({
+    threadId,
+    quotedMessageId,
+  }: {
+    threadId: string;
+    quotedMessageId: string;
+  }) => {
+    const response = await sendChatParticipationMessage({
+      threadId,
+      quotedMessageId,
+      text: '> **Ada:** Three deals are at risk.\n\nWhich ones?',
+    });
+
+    expect(response.body.errors).toBeUndefined();
+
+    const isAssistantReplying = isDefined(
+      response.body.data.sendChatMessage.streamId,
+    );
+
+    if (isAssistantReplying) {
+      await waitForAllJobsToFinish();
+    }
+
+    return {
+      isAssistantReplying,
+      messageId: response.body.data.sendChatMessage.messageId,
+    };
+  };
   const shouldExecute = ({
     threadId,
     messageId,
   }: {
     threadId: string;
-    messageId: string;
+    messageId?: string;
   }) =>
     context.replyExecutionPolicyService.shouldExecute({
       threadId,
@@ -163,7 +308,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -180,7 +324,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('does not invoke the evaluator while Ada is absent', async () => {
+  it('does not invoke the evaluator while Marcel is absent', async () => {
     models.enableEvaluation();
     const threadId = await createGroup(false);
 
@@ -206,7 +350,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('answers an Ada-only chat despite workspace Never modes and client opt-outs', async () => {
+  it('answers a Marcel-only chat despite workspace Never modes and client opt-outs', async () => {
     models.enableEvaluation();
     await context.setAssistantModes({
       aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
@@ -220,7 +364,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('stays silent on a mention or an automatic DM while the client cannot run Ada', async () => {
+  it('stays silent on a mention or an automatic DM while the client cannot run Marcel', async () => {
     models.enableEvaluation();
     await context.setAssistantModes({
       aiChatDirectMessageAssistantMode: AiChatAssistantMode.AUTOMATIC,
@@ -322,6 +466,57 @@ describe('Assistant reply selection with stored conversation participants', () =
     },
   );
 
+  it('answers a member alone with Ada in a channel thread without JEV', async () => {
+    const threadId = await createChannelThreadWithAda();
+
+    await expect(shouldReply({ threadId })).resolves.toBe(true);
+
+    await addJonyAsParticipant(threadId);
+
+    await expect(shouldReply({ threadId })).resolves.toBe(false);
+    expect(models.evaluate).not.toHaveBeenCalled();
+  });
+
+  it('stays silent without JEV on a message that mentions someone else', async () => {
+    const threadId = await createChannelThreadWithAda();
+
+    await expect(
+      shouldReply({
+        threadId,
+        mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      }),
+    ).resolves.toBe(false);
+  });
+
+  it('stays silent on an unmentioned automatic DM without JEV', async () => {
+    const threadId = await createDirectMessage();
+
+    await context.setAssistantModes({
+      aiChatDirectMessageAssistantMode: AiChatAssistantMode.AUTOMATIC,
+    });
+
+    await expect(shouldReply({ threadId })).resolves.toBe(false);
+  });
+
+  it('skips JEV when the workspace data policy excludes it', async () => {
+    models.enableEvaluation();
+    const channelThreadId = await createChannelThreadWithAda();
+    const groupThreadId = await createGroup();
+    const restoreAiDataPolicy = await requireEuDataResidency();
+
+    try {
+      await expect(shouldReply({ threadId: channelThreadId })).resolves.toBe(
+        true,
+      );
+      await expect(shouldReply({ threadId: groupThreadId })).resolves.toBe(
+        false,
+      );
+      expect(models.evaluate).not.toHaveBeenCalled();
+    } finally {
+      await restoreAiDataPolicy();
+    }
+  });
+
   it.each([
     { probability: 0.49, shouldAnswer: false },
     { probability: 0.5, shouldAnswer: true },
@@ -365,9 +560,14 @@ describe('Assistant reply selection with stored conversation participants', () =
       expect(models.evaluate).toHaveBeenCalledTimes(1);
       expect(models.evaluate).toHaveBeenCalledWith(
         expect.objectContaining({
-          state: expect.objectContaining({
-            assistant: { displayName: 'Scout "CRM"' },
-          }),
+          state: [
+            {
+              type: 'json',
+              value: expect.objectContaining({
+                assistant: { displayName: 'Scout "CRM"' },
+              }),
+            },
+          ],
         }),
       );
     } finally {
@@ -394,12 +594,111 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { mode: AiChatAssistantMode.AUTOMATIC, isEvaluatorAvailable: false },
+    { mode: AiChatAssistantMode.AUTOMATIC, isEvaluatorAvailable: true },
+    { mode: AiChatAssistantMode.MENTION_ONLY, isEvaluatorAvailable: true },
+  ])(
+    'answers a reply to Ada in $mode mode without the evaluator (evaluator available: $isEvaluatorAvailable)',
+    async ({ mode, isEvaluatorAvailable }) => {
+      if (isEvaluatorAvailable) {
+        models.enableEvaluation();
+        models.setReplyProbability(0);
+      }
+      const threadId = await createGroup();
+      const adaMessageId = await addAdaMessage(threadId);
+
+      await context.setAssistantModes({ aiChatInboxAssistantMode: mode });
+
+      const { isAssistantReplying, messageId } = await sendReply({
+        threadId,
+        quotedMessageId: adaMessageId,
+      });
+
+      expect(isAssistantReplying).toBe(true);
+      expect(models.evaluate).not.toHaveBeenCalled();
+
+      await context.setAssistantModes({
+        aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
+      });
+      await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
+    },
+  );
+
+  it('blocks a reply to Ada when the inbox mode is Never', async () => {
+    models.enableEvaluation();
+    const threadId = await createGroup();
+    const adaMessageId = await addAdaMessage(threadId);
+
+    await context.setAssistantModes({
+      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
+    });
+
+    await expect(
+      sendReply({ threadId, quotedMessageId: adaMessageId }),
+    ).resolves.toMatchObject({ isAssistantReplying: false });
+    expect(models.evaluate).not.toHaveBeenCalled();
+  });
+
+  it('ignores a quoted message that is not an Ada message of the chat', async () => {
+    const threadId = await createGroup();
+    const otherThreadAdaMessageId = await addAdaMessage(await createGroup());
+    const appMessageId = await addAssistantMessage({
+      threadId,
+      isBuiltInAssistant: false,
+      senderApplicationId: randomUUID(),
+    });
+    const otherAgentMessageId = await addAssistantMessage({
+      threadId,
+      isBuiltInAssistant: false,
+      agentId: randomUUID(),
+    });
+    const memberMessage = await context.chatService.addMessage({
+      threadId,
+      workspaceId: context.workspaceId,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      turnStatus: AgentTurnStatus.COMPLETED,
+      uiMessage: {
+        role: AgentMessageRole.USER,
+        parts: [{ type: 'text', text: 'Three deals are at risk.' }],
+      },
+    });
+
+    await context.setAssistantModes({
+      aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
+    });
+
+    for (const quotedMessageId of [
+      otherThreadAdaMessageId,
+      appMessageId,
+      otherAgentMessageId,
+      memberMessage.id,
+      randomUUID(),
+    ]) {
+      const { isAssistantReplying, messageId } = await sendReply({
+        threadId,
+        quotedMessageId,
+      });
+
+      expect(isAssistantReplying).toBe(false);
+      await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
+    }
+  });
+
   it('stays silent on an unmentioned group message after an evaluation failure', async () => {
     models.enableEvaluation();
     models.evaluate.mockRejectedValue(new Error('Evaluation transport failed'));
     const threadId = await createGroup();
 
     await expect(shouldReply({ threadId })).resolves.toBe(false);
+  });
+
+  it('answers a member alone with Ada after an evaluation failure', async () => {
+    models.enableEvaluation();
+    models.evaluate.mockRejectedValue(new Error('Evaluation transport failed'));
+    const threadId = await createChannelThreadWithAda();
+
+    await expect(shouldReply({ threadId })).resolves.toBe(true);
   });
 
   it('continues a pending question without relying on the evaluator', async () => {
@@ -467,7 +766,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -493,7 +791,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: false,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -513,7 +810,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -525,23 +821,18 @@ describe('Assistant reply selection with stored conversation participants', () =
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
-  it('executes a persisted structured answer under mention-only mode', async () => {
+  it('executes a turn without a member message, such as an answer resuming the agent, unless the mode is Never', async () => {
     models.enableEvaluation();
     const threadId = await createGroup();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: false,
-        isDirectAssistantChat: false,
-        isStructuredRequestContinuation: true,
-      },
-    });
 
     await context.setAssistantModes({
       aiChatInboxAssistantMode: AiChatAssistantMode.MENTION_ONLY,
     });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
+    await expect(shouldExecute({ threadId })).resolves.toBe(true);
+    await context.setAssistantModes({
+      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
+    });
+    await expect(shouldExecute({ threadId })).resolves.toBe(false);
     expect(models.evaluate).not.toHaveBeenCalled();
   });
 
@@ -566,7 +857,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: false,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -594,7 +884,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -608,34 +897,13 @@ describe('Assistant reply selection with stored conversation participants', () =
     await expect(shouldExecute({ threadId, messageId })).resolves.toBe(false);
   });
 
-  it('executes an Ada-only message under both Never settings', async () => {
+  it('executes a Marcel-only message under both Never settings', async () => {
     const threadId = await context.createThread(false);
     const { messageId } = await saveMessageWithReplyContext({
       threadId,
       assistantReplyContext: {
         isAssistantMentioned: false,
         isDirectAssistantChat: true,
-        isStructuredRequestContinuation: false,
-      },
-    });
-
-    await context.setAssistantModes({
-      aiChatDirectMessageAssistantMode: AiChatAssistantMode.NEVER,
-      aiChatInboxAssistantMode: AiChatAssistantMode.NEVER,
-    });
-
-    await expect(shouldExecute({ threadId, messageId })).resolves.toBe(true);
-    expect(models.evaluate).not.toHaveBeenCalled();
-  });
-
-  it('executes a structured answer in an Ada-only chat under both Never settings', async () => {
-    const threadId = await context.createThread();
-    const { messageId } = await saveMessageWithReplyContext({
-      threadId,
-      assistantReplyContext: {
-        isAssistantMentioned: false,
-        isDirectAssistantChat: false,
-        isStructuredRequestContinuation: true,
       },
     });
 
@@ -655,7 +923,6 @@ describe('Assistant reply selection with stored conversation participants', () =
       assistantReplyContext: {
         isAssistantMentioned: true,
         isDirectAssistantChat: false,
-        isStructuredRequestContinuation: false,
       },
     });
 
@@ -698,7 +965,7 @@ describe('Assistant reply selection with stored conversation participants', () =
     }
 
     await global.testDataSource.query(
-      `UPDATE "${context.schema}"."agentMessage" message
+      `UPDATE "${context.schema}"."inboxMessage" message
        SET "processedAt" = $2::timestamptz + source.ordinality * interval '1 second',
            "createdAt" = $2::timestamptz + source.ordinality * interval '1 second'
        FROM unnest($1::uuid[]) WITH ORDINALITY AS source(id, ordinality)
@@ -727,7 +994,7 @@ describe('Assistant reply selection with stored conversation participants', () =
       },
     });
     await global.testDataSource.query(
-      `UPDATE "${context.schema}"."agentMessage"
+      `UPDATE "${context.schema}"."inboxMessage"
        SET status = $2, "processedAt" = NULL WHERE id = $1`,
       [queuedMessage.id, AgentMessageStatus.QUEUED],
     );
@@ -735,16 +1002,21 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     expect(models.evaluate).toHaveBeenCalledWith(
       expect.objectContaining({
-        state: {
-          assistant: { displayName: expect.any(String) },
-          conversation: texts
-            .slice(-20)
-            .map((text) => ({ role: 'user', text })),
-          message: {
-            text: 'Can Ada help with the latest task?',
-            isAssistantMentioned: false,
+        state: [
+          {
+            type: 'json',
+            value: {
+              assistant: { displayName: expect.any(String) },
+              conversation: texts
+                .slice(-20)
+                .map((text) => ({ role: 'user', text })),
+              message: {
+                text: 'Can Marcel help with the latest task?',
+                isAssistantMentioned: false,
+              },
+            },
           },
-        },
+        ],
       }),
     );
   });
@@ -794,19 +1066,24 @@ describe('Assistant reply selection with stored conversation participants', () =
 
     expect(models.evaluate).toHaveBeenCalledWith(
       expect.objectContaining({
-        state: {
-          assistant: { displayName: expect.any(String) },
-          conversation: [
-            {
-              role: 'assistant',
-              text: 'I will check the latest status.\n\nThe task is complete.',
+        state: [
+          {
+            type: 'json',
+            value: {
+              assistant: { displayName: expect.any(String) },
+              conversation: [
+                {
+                  role: 'assistant',
+                  text: 'I will check the latest status.\n\nThe task is complete.',
+                },
+              ],
+              message: {
+                text: 'Can Marcel help with the latest task?',
+                isAssistantMentioned: false,
+              },
             },
-          ],
-          message: {
-            text: 'Can Ada help with the latest task?',
-            isAssistantMentioned: false,
           },
-        },
+        ],
       }),
     );
   });

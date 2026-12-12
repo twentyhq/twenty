@@ -1,11 +1,17 @@
+import { SETTINGS_GENERAL_TAB_ID } from 'twenty-shared/application';
 import { SettingsAccountsCalendarChannelDetails } from '@/settings/accounts/components/SettingsAccountsCalendarChannelDetails';
+import { SettingsMyApplicationVariablesSaveButton } from '@/settings/app-preferences/components/SettingsMyApplicationVariablesSaveButton';
+import { SettingsMyApplicationVariablesTab } from '@/settings/app-preferences/components/SettingsMyApplicationVariablesTab';
+import { MY_APPLICATION_HEALTH_CHECK_RUNNER } from '@/settings/app-preferences/constants/MyApplicationHealthCheckRunner';
 import { SETTINGS_APP_PREFERENCES_TAB_IDS } from '@/settings/app-preferences/constants/SettingsAppPreferencesTabIds';
-import { SettingsConnectedAccountIcon } from '@/settings/accounts/components/SettingsConnectedAccountIcon';
+import { SettingsConnectedAccountName } from '@/settings/accounts/components/SettingsConnectedAccountName';
 import { SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID } from '@/settings/app-preferences/constants/SettingsAccountGroupTabListComponentId';
+import { SETTINGS_APP_PREFERENCES_PAGE } from '@/settings/app-preferences/constants/SettingsAppPreferencesPage';
 import { useAccountGroupApplicationSettingsTabs } from '@/settings/app-preferences/hooks/useAccountGroupApplicationSettingsTabs';
 import { useMyAccountGroups } from '@/settings/app-preferences/hooks/useMyAccountGroups';
 import { getConnectedAccountSettingsChannels } from '@/settings/app-preferences/utils/getConnectedAccountSettingsChannels';
 import { SettingsApplicationCustomSettingsSection } from '@/settings/applications/components/SettingsApplicationCustomSettingsSection';
+import { SettingsApplicationHealthCheckBanner } from '@/settings/applications/components/SettingsApplicationHealthCheckBanner';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsSectionSkeletonLoader } from '@/settings/components/SettingsSectionSkeletonLoader';
 import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
@@ -17,12 +23,10 @@ import { Navigate, useParams } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { IconCalendarEvent, IconMail } from 'twenty-ui/icon';
-import { useTheme } from 'twenty-ui/theme';
 import { SettingsAppPreferencesSelectedMessageChannelDetails } from '~/pages/settings/accounts/SettingsAppPreferencesSelectedMessageChannelDetails';
 
 export const SettingsAccountDetail = () => {
   const { t } = useLingui();
-  const theme = useTheme();
   const { connectedAccountId } = useParams<{ connectedAccountId: string }>();
   const { groups, loading } = useMyAccountGroups();
   const tabListComponentInstanceId = `${SETTINGS_ACCOUNT_GROUP_TAB_LIST_COMPONENT_ID}-${connectedAccountId}`;
@@ -62,10 +66,6 @@ export const SettingsAccountDetail = () => {
     return <SettingsSkeletonLoader />;
   }
 
-  const ProviderIcon = SettingsConnectedAccountIcon({
-    account: group.builtInAccount ?? group.appAccounts[0],
-  });
-
   const renderContent = () => {
     if (activeTabId === 'emails' && isDefined(messageChannel)) {
       return (
@@ -83,7 +83,7 @@ export const SettingsAccountDetail = () => {
       );
     }
 
-    if (isDefined(activeApplicationSettingsTab)) {
+    if (activeApplicationSettingsTab?.kind === 'customSettings') {
       return (
         <SettingsApplicationCustomSettingsSection
           frontComponentId={activeApplicationSettingsTab.frontComponentId}
@@ -91,20 +91,68 @@ export const SettingsAccountDetail = () => {
       );
     }
 
+    if (activeApplicationSettingsTab?.kind === 'variables') {
+      const { application, variables } =
+        activeApplicationSettingsTab.applicationWithPreferences;
+      const applicationId = application.id;
+
+      return (
+        <>
+          <SettingsApplicationHealthCheckBanner
+            applicationId={applicationId}
+            healthCheckFamilyState={
+              MY_APPLICATION_HEALTH_CHECK_RUNNER.healthCheckFamilyState
+            }
+            fallbackLocation={getSettingsPath(
+              SettingsPath.AppPreferencesApp,
+              { applicationId },
+              undefined,
+              SETTINGS_GENERAL_TAB_ID,
+            )}
+          />
+          <SettingsMyApplicationVariablesTab
+            application={application}
+            variables={variables}
+          />
+        </>
+      );
+    }
+
     return <SettingsSectionSkeletonLoader />;
+  };
+
+  const renderActionButton = () => {
+    if (activeApplicationSettingsTab?.kind !== 'variables') {
+      return undefined;
+    }
+
+    const { application, variables } =
+      activeApplicationSettingsTab.applicationWithPreferences;
+
+    return (
+      <SettingsMyApplicationVariablesSaveButton
+        application={application}
+        variables={variables}
+      />
+    );
   };
 
   return (
     <SettingsPageLayout
-      title={group.handle}
-      icon={<ProviderIcon size={theme.icon.size.md} />}
+      title={
+        <SettingsConnectedAccountName
+          connectedAccount={
+            group.builtInAccount ?? group.appAccounts[0] ?? group
+          }
+        />
+      }
       links={[
         {
           children: t`User`,
           href: getSettingsPath(SettingsPath.ProfilePage),
         },
         {
-          children: t`Apps preferences`,
+          children: t(SETTINGS_APP_PREFERENCES_PAGE.label),
           href: getSettingsPath(
             SettingsPath.AppPreferences,
             undefined,
@@ -114,6 +162,7 @@ export const SettingsAccountDetail = () => {
         },
         { children: group.handle },
       ]}
+      actionButton={renderActionButton()}
       secondaryBar={
         tabs.length > 0 ? (
           <SettingsTabBar

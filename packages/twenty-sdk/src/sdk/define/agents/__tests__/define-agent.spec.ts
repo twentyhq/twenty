@@ -94,19 +94,22 @@ describe('defineAgent', () => {
     ]);
   });
 
-  it('should error on an unknown avatar color or shape', () => {
+  it('should error on an unknown avatar color, shape or face', () => {
     const result = defineAgent({
       ...VALID_AGENT_CONFIG,
       // @ts-expect-error apps written in JavaScript can pass any shape
       avatarColor: 'teal',
       // @ts-expect-error apps written in JavaScript can pass any shape
       avatarShape: 'star',
+      // @ts-expect-error apps written in JavaScript can pass any face
+      avatarFace: 'grumpy',
     });
 
     expect(result.success).toBe(false);
     expect(result.errors).toEqual([
       `Agent 'sales-assistant' avatarColor must be one of: blue, sky, turquoise, green, yellow, orange, red, pink, purple, gray`,
       `Agent 'sales-assistant' avatarShape must be one of: circle, cookie, cloud, clover, flower, burst, pill, arch, gem, hexagon`,
+      `Agent 'sales-assistant' avatarFace must be one of: default, happy, wink, surprised, curious, playful, love`,
     ]);
   });
 
@@ -260,6 +263,43 @@ describe('defineAgent', () => {
     expect(result.success).toBe(false);
     expect(result.errors).toEqual([
       `Agent 'sales-assistant' trigger watchedFieldUniversalIdentifiers only apply to the updated and upserted actions`,
+    ]);
+  });
+
+  it('should accept a well-formed app event trigger', () => {
+    const result = defineAgent({
+      ...VALID_AGENT_CONFIG,
+      triggers: [
+        {
+          universalIdentifier: '4e8c1d2a-9b7f-4c3e-8a5d-6f1b2c3d4e5f',
+          type: 'EVENT',
+          settings: {
+            on: 'appEvent',
+            eventUniversalIdentifier: '7a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5e',
+          },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.errors).toEqual([]);
+  });
+
+  it('should error when an app event trigger does not name an event', () => {
+    const result = defineAgent({
+      ...VALID_AGENT_CONFIG,
+      triggers: [
+        {
+          universalIdentifier: '4e8c1d2a-9b7f-4c3e-8a5d-6f1b2c3d4e5f',
+          type: 'EVENT',
+          settings: { on: 'appEvent', eventUniversalIdentifier: 'message' },
+        },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toEqual([
+      "Agent 'sales-assistant' trigger eventUniversalIdentifier must be a valid UUID",
     ]);
   });
 

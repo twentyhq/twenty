@@ -7,7 +7,11 @@ import {
   MessageParticipantRole,
 } from 'twenty-shared/types';
 import { isNonEmptyString } from '@sniptt/guards';
-import { escapeForIlike, isDefined } from 'twenty-shared/utils';
+import {
+  escapeForIlike,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { In, IsNull, type Repository } from 'typeorm';
 
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -19,6 +23,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { type TimelineThreadChannelFilterInput } from 'src/engine/core-modules/messaging/dtos/timeline-thread-channel-filter.input';
 import { type TimelineThreadChannelDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread-channel.dto';
 import { type TimelineThreadDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread.dto';
+import { buildVisibleMessageCondition } from 'src/engine/core-modules/messaging/utils/build-visible-message-condition.util';
 import { getEffectiveMessageChannelVisibility } from 'src/engine/core-modules/messaging/utils/get-effective-message-channel-visibility.util';
 import { type TargetFilter } from 'src/engine/core-modules/target/utils/get-target-field-name-for-object-record.util';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -28,6 +33,7 @@ import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-bu
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
+import { type MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
 import { type MessageThreadWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-thread.workspace-entity';
 
 type TimelineMessageThread = Omit<
@@ -60,6 +66,7 @@ export class TimelineMessagingService {
     pageSize,
     targetFilter,
     messageChannelIds,
+    hiddenMessageChannelIds = [],
   }: {
     personIds: string[];
     workspaceId: string;
@@ -67,6 +74,7 @@ export class TimelineMessagingService {
     pageSize: number;
     targetFilter?: TargetFilter;
     messageChannelIds?: string[];
+    hiddenMessageChannelIds?: string[];
   }): Promise<{
     messageThreads: TimelineMessageThread[];
     totalNumberOfThreads: number;
@@ -106,6 +114,11 @@ export class TimelineMessagingService {
             messageChannelIds,
           });
         }
+
+        this.applyVisibleMessageFilter(queryBuilder, {
+          workspaceId,
+          hiddenMessageChannelIds,
+        });
       }
 
       const totalNumberOfThreads = await totalQueryBuilder.getCount();
@@ -116,7 +129,11 @@ export class TimelineMessagingService {
       const messageThreadIds = threadIdsQuery.map((thread) => thread.id);
 
       return {
-        messageThreads: await this.findMessageThreadsByIds(messageThreadIds),
+        messageThreads: await this.findMessageThreadsByIds({
+          messageThreadIds,
+          workspaceId,
+          hiddenMessageChannelIds,
+        }),
         totalNumberOfThreads,
       };
     }, authContext);
@@ -128,10 +145,12 @@ export class TimelineMessagingService {
     messageChannelIds,
     recordFilter,
     excludedMessageThreadIds = [],
+    hiddenMessageChannelIds = [],
   }: {
     workspaceId: string;
     searchInput: string;
     messageChannelIds: string[];
+    hiddenMessageChannelIds?: string[];
     recordFilter?: { targetFilter?: TargetFilter; personIds: string[] };
     excludedMessageThreadIds?: string[];
   }): Promise<TimelineMessageThread[]> {
@@ -197,12 +216,15 @@ export class TimelineMessagingService {
         .limit(TIMELINE_THREADS_DEFAULT_PAGE_SIZE)
         .getRawMany<{ id: string }>();
 
-      return this.findMessageThreadsByIds(
-        threadIdsQuery.map((thread) => thread.id),
-      );
+      return this.findMessageThreadsByIds({
+        messageThreadIds: threadIdsQuery.map((thread) => thread.id),
+        workspaceId,
+        hiddenMessageChannelIds,
+      });
     }, buildSystemAuthContext(workspaceId));
   }
 
+  // TODO(@charlesBochet): read with the viewer's auth context so record-level permissions apply, then drop the hand-written channel visibility
   public async getSearchableMessageChannelIds({
     userWorkspaceId,
     workspaceId,
@@ -212,6 +234,7 @@ export class TimelineMessagingService {
   }): Promise<{
     ownedMessageChannelIds: string[];
     subjectVisibleMessageChannelIds: string[];
+    hiddenMessageChannelIds: string[];
   }> {
     const [ownedConnectedAccounts, messageChannels] = await Promise.all([
       this.connectedAccountRepository.find({
@@ -230,6 +253,7 @@ export class TimelineMessagingService {
 
     const ownedMessageChannelIds: string[] = [];
     const subjectVisibleMessageChannelIds: string[] = [];
+    const hiddenMessageChannelIds: string[] = [];
 
     for (const messageChannel of messageChannels) {
       const isOwnedByCurrentUser = ownedConnectedAccountIds.has(
@@ -250,9 +274,17 @@ export class TimelineMessagingService {
       ) {
         subjectVisibleMessageChannelIds.push(messageChannel.id);
       }
+
+      if (visibility === MessageChannelVisibility.NONE) {
+        hiddenMessageChannelIds.push(messageChannel.id);
+      }
     }
 
-    return { ownedMessageChannelIds, subjectVisibleMessageChannelIds };
+    return {
+      ownedMessageChannelIds,
+      subjectVisibleMessageChannelIds,
+      hiddenMessageChannelIds,
+    };
   }
 
   public async findMessageChannelIdsMatchingChannel({
@@ -403,6 +435,26 @@ export class TimelineMessagingService {
     );
   }
 
+  // TODO(@charlesBochet): remove once timeline reads go through record-level permissions
+  private applyVisibleMessageFilter(
+    queryBuilder: WorkspaceSelectQueryBuilder,
+    {
+      workspaceId,
+      hiddenMessageChannelIds,
+    }: { workspaceId: string; hiddenMessageChannelIds: string[] },
+  ): void {
+    if (!isNonEmptyArray(hiddenMessageChannelIds)) {
+      return;
+    }
+
+    const schemaName = getWorkspaceSchemaName(workspaceId);
+
+    queryBuilder.andWhere(
+      buildVisibleMessageCondition({ schemaName, messageAlias: 'messages' }),
+      { hiddenMessageChannelIds },
+    );
+  }
+
   private applyRecordFilter(
     queryBuilder: WorkspaceSelectQueryBuilder,
     {
@@ -428,12 +480,24 @@ export class TimelineMessagingService {
       });
   }
 
-  private async findMessageThreadsByIds(
-    messageThreadIds: string[],
-  ): Promise<TimelineMessageThread[]> {
+  private async findMessageThreadsByIds({
+    messageThreadIds,
+    workspaceId,
+    hiddenMessageChannelIds,
+  }: {
+    messageThreadIds: string[];
+    workspaceId: string;
+    hiddenMessageChannelIds: string[];
+  }): Promise<TimelineMessageThread[]> {
     if (messageThreadIds.length === 0) {
       return [];
     }
+
+    const hiddenMessageIds = await this.findHiddenMessageIds({
+      messageThreadIds,
+      workspaceId,
+      hiddenMessageChannelIds,
+    });
 
     const messageThreadRepository =
       this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<MessageThreadWorkspaceEntity>(
@@ -460,6 +524,13 @@ export class TimelineMessagingService {
     );
 
     return messageThreads
+      .map((messageThread) => ({
+        ...messageThread,
+        messages: messageThread.messages.filter(
+          (message) => !hiddenMessageIds.has(message.id),
+        ),
+      }))
+      .filter((messageThread) => messageThread.messages.length > 0)
       .sort(
         (a, b) =>
           (messageThreadPositionById.get(a.id) ?? 0) -
@@ -481,10 +552,48 @@ export class TimelineMessagingService {
       });
   }
 
-  public async getThreadParticipantsByThreadId(
-    messageThreadIds: string[],
-    workspaceId: string,
-  ): Promise<{
+  // TODO(@charlesBochet): remove once timeline reads go through record-level permissions
+  private async findHiddenMessageIds({
+    messageThreadIds,
+    workspaceId,
+    hiddenMessageChannelIds,
+  }: {
+    messageThreadIds: string[];
+    workspaceId: string;
+    hiddenMessageChannelIds: string[];
+  }): Promise<Set<string>> {
+    if (!isNonEmptyArray(hiddenMessageChannelIds)) {
+      return new Set();
+    }
+
+    const hiddenMessages = await this.workspaceOrmManager
+      .getRepositoryWithoutPermissionChecks<MessageWorkspaceEntity>('message')
+      .createQueryBuilder('message')
+      .select('message.id', 'id')
+      .where('message.messageThreadId IN (:...messageThreadIds)', {
+        messageThreadIds,
+      })
+      .andWhere(
+        `NOT ${buildVisibleMessageCondition({
+          schemaName: getWorkspaceSchemaName(workspaceId),
+          messageAlias: 'message',
+        })}`,
+        { hiddenMessageChannelIds },
+      )
+      .getRawMany<{ id: string }>();
+
+    return new Set(hiddenMessages.map(({ id }) => id));
+  }
+
+  public async getThreadParticipantsByThreadId({
+    messageThreadIds,
+    workspaceId,
+    hiddenMessageChannelIds,
+  }: {
+    messageThreadIds: string[];
+    workspaceId: string;
+    hiddenMessageChannelIds: string[];
+  }): Promise<{
     [key: string]: MessageParticipantWorkspaceEntity[];
   }> {
     const authContext = buildSystemAuthContext(workspaceId);
@@ -495,7 +604,7 @@ export class TimelineMessagingService {
           'messageParticipant',
         );
 
-      const threadParticipants = await messageParticipantRepository
+      const threadParticipantsQueryBuilder = messageParticipantRepository
         .createQueryBuilder()
         .select('messageParticipant')
         .addSelect('message.messageThreadId')
@@ -513,8 +622,21 @@ export class TimelineMessagingService {
           role: MessageParticipantRole.FROM,
         })
         .orderBy('message.messageThreadId')
-        .distinctOn(['message.messageThreadId', 'messageParticipant.handle'])
-        .getMany<MessageParticipantWorkspaceEntity>();
+        .distinctOn(['message.messageThreadId', 'messageParticipant.handle']);
+
+      // TODO(@charlesBochet): remove once timeline reads go through record-level permissions
+      if (isNonEmptyArray(hiddenMessageChannelIds)) {
+        threadParticipantsQueryBuilder.andWhere(
+          buildVisibleMessageCondition({
+            schemaName: getWorkspaceSchemaName(workspaceId),
+            messageAlias: 'message',
+          }),
+          { hiddenMessageChannelIds },
+        );
+      }
+
+      const threadParticipants =
+        await threadParticipantsQueryBuilder.getMany<MessageParticipantWorkspaceEntity>();
 
       const orderedThreadParticipants = threadParticipants.sort(
         (a, b) =>
@@ -859,6 +981,13 @@ export class TimelineMessagingService {
           continue;
         }
 
+        const channelVisibility = channelVisibilityMap.get(messageChannelId);
+
+        // TODO(@charlesBochet): remove once timeline reads go through record-level permissions
+        if (channelVisibility === MessageChannelVisibility.NONE) {
+          continue;
+        }
+
         const channel = channelById.get(messageChannelId);
 
         if (
@@ -867,8 +996,6 @@ export class TimelineMessagingService {
         ) {
           threadChannelByThreadId[threadId] = channel;
         }
-
-        const channelVisibility = channelVisibilityMap.get(messageChannelId);
 
         if (!channelVisibility) {
           continue;

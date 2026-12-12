@@ -35,6 +35,7 @@ const HOME_BUILT_IN_SECTION_NAMES = [
 const CHATS_TAB_SECTION_NAMES = [
   'chatsTabFavoriteChats',
   'chatsTabChannels',
+  'chatsTabDirectMessages',
   'chatsTabRecentChats',
 ] as const;
 
@@ -106,6 +107,26 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
   for (const sectionName of HOME_BUILT_IN_SECTION_NAMES) {
     addBuiltInSection({ sectionName });
   }
+
+  const homeTabDefinition = STANDARD_NAVIGATION_MENU_ITEMS.homeTab;
+
+  addFlatNavigationMenuItemToMapsAndUpdateIndex({
+    flatNavigationMenuItem: {
+      ...createStandardNavigationMenuItemFolderFlatMetadata({
+        universalIdentifier: homeTabDefinition.universalIdentifier,
+        name: homeTabDefinition.name,
+        icon: homeTabDefinition.icon,
+        color: null,
+        position: homeTabDefinition.position,
+        navigationMenuItemId: v4(),
+        workspaceId,
+        twentyStandardApplicationId,
+        now,
+      }),
+      type: NavigationMenuItemType.TAB,
+    },
+    flatNavigationMenuItemMaps,
+  });
 
   const chatsTabDefinition = STANDARD_NAVIGATION_MENU_ITEMS.chatsTab;
   const chatsTab: FlatNavigationMenuItem = {

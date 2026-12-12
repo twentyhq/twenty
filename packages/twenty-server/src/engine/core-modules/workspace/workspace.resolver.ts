@@ -13,6 +13,10 @@ import assert from 'assert';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import {
+  type WorkspaceAccentColor,
+  type WorkspaceUiScale,
+} from 'twenty-shared/workspace';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -23,6 +27,7 @@ import { fromFlatApplicationToApplicationDto } from 'src/engine/core-modules/app
 import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { BillingEntitlementDTO } from 'src/engine/core-modules/billing/dtos/billing-entitlement.dto';
 import { BillingCustomerEntity } from 'src/engine/core-modules/billing/entities/billing-customer.entity';
@@ -59,6 +64,7 @@ import { getAuthBypassProvidersByWorkspace } from 'src/engine/core-modules/works
 import { getAuthProvidersByWorkspace } from 'src/engine/core-modules/workspace/utils/get-auth-providers-by-workspace.util';
 import { workspaceGraphqlApiExceptionHandler } from 'src/engine/core-modules/workspace/utils/workspace-graphql-api-exception-handler.util';
 import { resolveIsInternalImportEnabled } from 'src/engine/core-modules/workspace/utils/resolve-is-internal-import-enabled.util';
+import { resolveWorkspaceAppearance } from 'src/engine/core-modules/workspace/utils/resolve-workspace-appearance.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
   WorkspaceException,
@@ -66,6 +72,7 @@ import {
   WorkspaceNotFoundDefaultError,
 } from 'src/engine/core-modules/workspace/workspace.exception';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
@@ -202,6 +209,9 @@ export class WorkspaceResolver {
           ...(isString(data.displayName)
             ? { displayName: data.displayName.trim() }
             : {}),
+          ...(isString(data.customDomain)
+            ? { customDomain: data.customDomain.trim().toLowerCase() }
+            : {}),
           id: workspace.id,
         },
         userWorkspaceId,
@@ -313,6 +323,18 @@ export class WorkspaceResolver {
     return this.workspaceAiDataPolicyService.findStoredAiDataPolicy(workspace);
   }
 
+  @ResolveField(() => String)
+  @UseGuards(NoPermissionGuard)
+  accentColor(@Parent() workspace: WorkspaceEntity): WorkspaceAccentColor {
+    return resolveWorkspaceAppearance(workspace).accentColor;
+  }
+
+  @ResolveField(() => String)
+  @UseGuards(NoPermissionGuard)
+  uiScale(@Parent() workspace: WorkspaceEntity): WorkspaceUiScale {
+    return resolveWorkspaceAppearance(workspace).uiScale;
+  }
+
   @Mutation(() => WorkspaceEntity)
   @UseGuards(
     AccessPolicyGuard({
@@ -399,6 +421,7 @@ export class WorkspaceResolver {
   @UseGuards(NoPermissionGuard)
   async workspaceCustomApplication(
     @Parent() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationDTO | null> {
     try {
       const { workspaceCustomFlatApplication } =
@@ -407,6 +430,15 @@ export class WorkspaceResolver {
             workspace,
           },
         );
+
+      if (
+        !(await this.applicationService.isApplicationVisibleToCaller({
+          authContext,
+          applicationId: workspaceCustomFlatApplication.id,
+        }))
+      ) {
+        return null;
+      }
 
       return fromFlatApplicationToApplicationDto(
         workspaceCustomFlatApplication,
@@ -420,11 +452,11 @@ export class WorkspaceResolver {
   @ResolveField(() => [ApplicationDTO])
   @UseGuards(NoPermissionGuard)
   async installedApplications(
-    @Parent() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationDTO[]> {
     const flatApplications =
-      await this.applicationService.findManyInstalledFlatApplications(
-        workspace.id,
+      await this.applicationService.findManyInstalledFlatApplicationsVisibleToCaller(
+        authContext,
       );
 
     return flatApplications.map(fromFlatApplicationToApplicationDto);
@@ -609,10 +641,14 @@ export class WorkspaceResolver {
         });
       }
 
+      const { accentColor, uiScale } = resolveWorkspaceAppearance(workspace);
+
       return {
         id: workspace.id,
         logo: workspaceLogoWithToken,
         displayName: workspace.displayName,
+        accentColor,
+        uiScale,
         workspaceUrls: this.workspaceDomainsService.getWorkspaceUrls(workspace),
         authProviders: getAuthProvidersByWorkspace({
           workspace,

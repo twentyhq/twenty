@@ -42,7 +42,7 @@ const meta: Meta<PageDecoratorArgs> = {
                 applicationId: APPLICATION_ID,
                 name: 'Logic Function Name',
                 description: '',
-                runtime: 'nodejs22.x',
+                runtime: 'nodejs26.x',
                 updatedAt: '2024-02-24T10:23:10.673Z',
                 createdAt: '2024-02-24T10:23:10.673Z',
               },

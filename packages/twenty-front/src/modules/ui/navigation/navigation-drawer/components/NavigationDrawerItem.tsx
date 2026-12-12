@@ -60,7 +60,7 @@ const StyledItem = styled.button<StyledItemProps>`
       : 'transparent'};
   border: ${({ isSelectedInEditMode }) =>
     isSelectedInEditMode
-      ? `1px solid ${themeCssVariables.color.blue}`
+      ? `1px solid ${themeCssVariables.accent.accent9}`
       : '1px solid transparent'};
   border-radius: ${themeCssVariables.border.radius.md};
   box-sizing: border-box;
@@ -98,7 +98,7 @@ const StyledItem = styled.button<StyledItemProps>`
       : `calc(${themeCssVariables.spacing[2]} - 1px)`};
   padding-right: ${({ hasRightOptions, isNavigationDrawerExpanded }) =>
     hasRightOptions && isNavigationDrawerExpanded
-      ? themeCssVariables.spacing['0.5']
+      ? `calc(${themeCssVariables.spacing['0.5']} - 1px)`
       : themeCssVariables.spacing[1]};
   padding-top: ${themeCssVariables.spacing[1]};
   pointer-events: ${({ isSoon, variant }) =>
@@ -119,7 +119,7 @@ const StyledItem = styled.button<StyledItemProps>`
   }
 
   &:has(.navigation-drawer-item-label:focus-visible) {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: -2px;
   }
 
@@ -208,7 +208,7 @@ const StyledRightOptionsVisbility = styled.div`
 
   &[data-visible='true'],
   .navigation-drawer-item:hover &,
-  .navigation-drawer-item:focus-within & {
+  .navigation-drawer-item:has(:focus-visible) & {
     clip-path: unset;
     display: flex;
     height: unset;
@@ -226,6 +226,7 @@ export const NavigationDrawerItem = ({
   accessibleSecondaryLabel,
   indentationLevel = DEFAULT_INDENTATION_LEVEL,
   Icon,
+  iconAccessory,
   trailingIcon,
   'aria-expanded': ariaExpanded,
   'aria-controls': ariaControls,
@@ -384,9 +385,10 @@ export const NavigationDrawerItem = ({
                         : 'currentColor'
                     }
                   />
-                  {isUnread && !isExpanded && (
-                    <StyledNavigationDrawerUnreadDot />
-                  )}
+                  {iconAccessory ??
+                    (isUnread && !isExpanded && (
+                      <StyledNavigationDrawerUnreadDot />
+                    ))}
                 </StyledIcon>
               )
             )}

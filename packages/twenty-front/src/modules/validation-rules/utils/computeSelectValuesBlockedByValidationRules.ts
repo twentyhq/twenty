@@ -2,10 +2,10 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { isRecordFieldValueLoaded } from '@/object-record/record-form/utils/isRecordFieldValueLoaded';
 import { type ValidationRule } from '@/validation-rules/types/ValidationRule';
 import { computeDraftValidationRuleViolations } from '@/validation-rules/utils/computeDraftValidationRuleViolations';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
-  getValidationRulePreviousValueFieldPath,
+  getExpressionPreviousValueFieldPath,
 } from 'twenty-shared/utils';
 
 export const computeSelectValuesBlockedByValidationRules = ({
@@ -21,7 +21,7 @@ export const computeSelectValuesBlockedByValidationRules = ({
   record: Record<string, unknown>;
   fieldMetadataItem: Pick<FieldMetadataItem, 'id' | 'name'>;
   optionValues: string[];
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   fieldMetadataItems: Pick<
     FieldMetadataItem,
     'name' | 'isSystem' | 'defaultValue'
@@ -50,8 +50,7 @@ export const computeSelectValuesBlockedByValidationRules = ({
             isRecordFieldValueLoaded({
               record,
               fieldPath:
-                getValidationRulePreviousValueFieldPath(bindingPath) ??
-                bindingPath,
+                getExpressionPreviousValueFieldPath(bindingPath) ?? bindingPath,
             }),
         )
       );

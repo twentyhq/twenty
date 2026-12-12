@@ -60,6 +60,29 @@ describe('cancelPendingAiChatToolCallApprovals', () => {
     });
   });
 
+  it('marks a queued approval as cancelled, since its batch never ran', () => {
+    const messages: ExtendedUIMessage[] = [
+      {
+        id: 'assistant-1',
+        role: 'assistant',
+        parts: [buildApprovalPart({ toolCallId: 'call-1', status: 'queued' })],
+      },
+    ];
+
+    const [message] = cancelPendingAiChatToolCallApprovals({
+      messages,
+      toolCallIds: ['call-1'],
+    });
+
+    expect(message.parts[0]).toMatchObject({
+      toolCallId: 'call-1',
+      output: {
+        success: true,
+        result: { status: 'skipped', proposal: PROPOSAL },
+      },
+    });
+  });
+
   it('leaves answered approvals and pending questions as they are', () => {
     const messages: ExtendedUIMessage[] = [
       {

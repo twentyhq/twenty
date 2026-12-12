@@ -1,23 +1,14 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
+import { type StoredFormulaSourceRecordChange } from 'src/engine/core-modules/stored-formula-field/types/stored-formula-source-record-change.type';
 import { type StoredFormulaRecordWatchPlan } from 'src/engine/core-modules/stored-formula-field/types/stored-formula-watch-plans.type';
 
-type RecordSnapshot = Record<string, unknown>;
-
-type StoredFormulaSourceRecordEvent = {
-  properties: {
-    before?: RecordSnapshot;
-    after?: RecordSnapshot;
-    updatedFields?: string[];
-  };
-};
-
 export const findStaleStoredFormulaRecordIdsByObjectMetadataId = ({
-  events,
+  recordChanges,
   watchPlans,
   isRecordUpdate,
 }: {
-  events: StoredFormulaSourceRecordEvent[];
+  recordChanges: Pick<StoredFormulaSourceRecordChange, 'properties'>[];
   watchPlans: StoredFormulaRecordWatchPlan[];
   isRecordUpdate: boolean;
 }): Record<string, string[]> => {
@@ -28,7 +19,7 @@ export const findStaleStoredFormulaRecordIdsByObjectMetadataId = ({
     joinColumnName,
     watchedFieldNames,
   } of watchPlans) {
-    for (const { properties } of events) {
+    for (const { properties } of recordChanges) {
       const { before, after, updatedFields } = properties;
 
       if (

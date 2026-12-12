@@ -1,11 +1,10 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { IconArrowRight } from 'twenty-ui/icon';
-import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { AiChatApprovalChangedValue } from '@/ai-chat/tool-calls/components/AiChatApprovalChangedValue';
 import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
 import { type AiChatApprovalReviewCell } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCell';
 import { type AiChatApprovalReviewColumn } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewColumn';
@@ -13,13 +12,10 @@ import { type AiChatApprovalReviewRecord } from '@/ai-chat/tool-calls/types/AiCh
 
 const APPROVAL_REVIEW_ROW_HEIGHT = 32;
 const APPROVAL_REVIEW_STATUS_COLUMN_WIDTH = 140;
-const APPROVAL_REVIEW_CHANGE_ICON_SIZE = 14;
 const APPROVAL_REVIEW_SELECTION_WIDTH = 16;
 
 const StyledTableViewport = styled.div`
-  background: ${themeCssVariables.background.secondary};
-  border: 1px solid ${themeCssVariables.border.color.light};
-  border-radius: ${themeCssVariables.border.radius.sm};
+  margin: calc(-1 * ${themeCssVariables.spacing[2]});
   min-width: 0;
   overflow-x: auto;
 `;
@@ -58,7 +54,7 @@ const StyledRecordRow = styled.tr`
 
 const StyledCell = styled.td<{ isChanged?: boolean }>`
   background: ${({ isChanged }) =>
-    isChanged ? themeCssVariables.background.transparent.blue : 'transparent'};
+    isChanged ? themeCssVariables.accent.transparent : 'transparent'};
   padding: 0;
 
   &:not(:last-child) {
@@ -99,17 +95,6 @@ const StyledValue = styled.div`
   gap: ${themeCssVariables.spacing[1]};
   justify-content: inherit;
   min-width: 0;
-`;
-
-const StyledPreviousValue = styled.del`
-  color: ${themeCssVariables.font.color.tertiary};
-  flex-shrink: 0;
-`;
-
-const StyledChangeIcon = styled.span`
-  color: ${themeCssVariables.font.color.tertiary};
-  display: inline-flex;
-  flex-shrink: 0;
 `;
 
 const StyledEmptyCell = styled.td`
@@ -255,21 +240,12 @@ export const AiChatApprovalRecordReview = ({
                         </StyledSelectionControl>
                       )}
                       <StyledValue>
-                        {hasPreviousValue && (
-                          <>
-                            <VisuallyHidden>{t`Previous value:`}</VisuallyHidden>
-                            <StyledPreviousValue>
-                              {cell.previousValue}
-                            </StyledPreviousValue>
-                            <StyledChangeIcon aria-hidden="true">
-                              <IconArrowRight
-                                size={APPROVAL_REVIEW_CHANGE_ICON_SIZE}
-                              />
-                            </StyledChangeIcon>
-                            <VisuallyHidden>{t`Proposed value:`}</VisuallyHidden>
-                          </>
-                        )}
-                        {cell.value}
+                        <AiChatApprovalChangedValue
+                          previousValue={
+                            hasPreviousValue ? cell.previousValue : undefined
+                          }
+                          value={cell.value}
+                        />
                       </StyledValue>
                     </StyledCellContent>
                   </StyledCell>

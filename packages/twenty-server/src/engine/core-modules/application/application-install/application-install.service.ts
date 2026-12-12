@@ -54,6 +54,7 @@ import { buildApplicationLifecycleLockKey } from 'src/engine/core-modules/applic
 import { buildApplicationLifecycleLogEntry } from 'src/engine/core-modules/application/application-install/utils/build-application-lifecycle-log-entry.util';
 import { createApplicationLifecycleProgressReporter } from 'src/engine/core-modules/application/application-install/utils/create-application-lifecycle-progress-reporter.util';
 import { getApplicationErrorCode } from 'src/engine/core-modules/application/application-install/utils/get-application-error-code.util';
+import { getManifestOAuthClientSecretVariableNames } from 'src/engine/core-modules/application/application-install/utils/get-manifest-oauth-client-secret-variable-names.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
@@ -537,7 +538,7 @@ export class ApplicationInstallService {
 
       await progressReporter.reportStepCompleted('PRE_INSTALL_HOOK');
 
-      const { workspaceMigration } =
+      const { workspaceMigration, hasPendingPermissions } =
         await this.applicationManifestApplyService.applyManifestToWorkspace({
           workspaceId: params.workspaceId,
           manifest: resolvedPackage.manifest,
@@ -575,6 +576,7 @@ export class ApplicationInstallService {
         previousVersion,
         newVersion,
         isVersionUpgrade,
+        hasPendingPermissions,
         applicationUniversalIdentifier: application.universalIdentifier,
       });
 
@@ -700,6 +702,9 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      // This version's connection providers are not synced yet when its pre-install hook runs.
+      withheldServerVariableNames:
+        getManifestOAuthClientSecretVariableNames(manifest),
     });
 
     if (!isDefined(result)) {
@@ -799,6 +804,7 @@ export class ApplicationInstallService {
     previousVersion?: string;
     newVersion: string;
     isVersionUpgrade: boolean;
+    hasPendingPermissions: boolean;
     applicationUniversalIdentifier: string;
   }): Promise<void> {
     const {
@@ -807,6 +813,7 @@ export class ApplicationInstallService {
       previousVersion,
       newVersion,
       isVersionUpgrade,
+      hasPendingPermissions,
       applicationUniversalIdentifier,
     } = params;
 
@@ -845,7 +852,7 @@ export class ApplicationInstallService {
       );
     }
 
-    const payload = { previousVersion, newVersion };
+    const payload = { previousVersion, newVersion, hasPendingPermissions };
 
     this.logger.log(
       `Enqueuing post-install hook for app ${applicationUniversalIdentifier} with payload:`,

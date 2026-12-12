@@ -1,25 +1,15 @@
-import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 
+import { CAMERA_TILE_FONT_FILE_PATH } from 'src/__tests__/camera-tile-font-file-path';
 import { renderCameraTileText } from 'src/logic-functions/domain/render-camera-tile-text.util';
 
-const FONT_FILE_PATH = join(
-  __dirname,
-  '..',
-  '..',
-  '..',
-  '..',
-  'public',
-  'fonts',
-  'Inter-SemiBold.ttf',
-);
 const MAX_WIDTH = 400;
 
 const render = ({ text, maxWidth }: { text: string; maxWidth?: number }) =>
   renderCameraTileText({
     sharp,
-    fontFilePath: FONT_FILE_PATH,
+    fontFilePath: CAMERA_TILE_FONT_FILE_PATH,
     text,
     fontSize: 44,
     maxWidth,

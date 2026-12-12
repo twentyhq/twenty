@@ -1,0 +1,37 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Application primary public domain should fail when the public domain belongs to another application 1`] = `
+{
+  "extensions": {
+    "code": "NOT_FOUND",
+    "subCode": "PUBLIC_DOMAIN_NOT_FOUND",
+    "userFriendlyMessage": "Public domain not found.",
+  },
+  "message": "Public domain not found for this application",
+  "name": "NotFoundError",
+}
+`;
+
+exports[`Application primary public domain should fail when the public domain does not exist 1`] = `
+{
+  "extensions": {
+    "code": "NOT_FOUND",
+    "subCode": "PUBLIC_DOMAIN_NOT_FOUND",
+    "userFriendlyMessage": "Public domain not found.",
+  },
+  "message": "Public domain not found for this application",
+  "name": "NotFoundError",
+}
+`;
+
+exports[`Application primary public domain should fail when the public domain is not validated and Cloudflare is configured 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "PUBLIC_DOMAIN_NOT_VALIDATED",
+    "userFriendlyMessage": "Only a validated custom domain can be primary.",
+  },
+  "message": "Public domain is not validated",
+  "name": "UserInputError",
+}
+`;

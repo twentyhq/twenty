@@ -1,4 +1,4 @@
-import { isDefined, isValidationRuleReservedName } from 'twenty-shared/utils';
+import { isDefined, isExpressionReservedName } from 'twenty-shared/utils';
 
 import { ValidationRuleExpressionText } from '@/validation-rules/components/ValidationRuleExpressionText';
 import { SettingsValidationRuleFieldChip } from '@/validation-rules/components/SettingsValidationRuleFieldChip';
@@ -22,7 +22,7 @@ export const SettingsValidationRuleExampleExpression = ({
   const segments = computeValidationRuleEditorSegments({
     expression,
     isFieldPath: (path) =>
-      !isValidationRuleReservedName({ name: path, isMember: false }) &&
+      !isExpressionReservedName({ name: path, isMember: false }) &&
       isDefined(findEditorField(path)),
     cursorOffset: null,
     fieldRanges: [],

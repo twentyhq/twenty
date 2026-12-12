@@ -68,6 +68,7 @@ export const DOCUMENTATION_PATHS = {
   DEVELOPERS_EXTEND_APPS_LOGIC_CONNECTIONS:
     '/developers/extend/apps/logic/connections',
   DEVELOPERS_EXTEND_APPS_LOGIC_CREDITS: '/developers/extend/apps/logic/credits',
+  DEVELOPERS_EXTEND_APPS_LOGIC_EVENTS: '/developers/extend/apps/logic/events',
   DEVELOPERS_EXTEND_APPS_LOGIC_INBOX: '/developers/extend/apps/logic/inbox',
   DEVELOPERS_EXTEND_APPS_LOGIC_KEY_VALUE_STORE:
     '/developers/extend/apps/logic/key-value-store',
@@ -116,6 +117,8 @@ export const DOCUMENTATION_PATHS = {
   DEVELOPERS_INTRODUCTION: '/developers/introduction',
   DEVELOPERS_SELF_HOST_CAPABILITIES_DOCKER_COMPOSE:
     '/developers/self-host/capabilities/docker-compose',
+  DEVELOPERS_SELF_HOST_CAPABILITIES_KEY_ROTATION:
+    '/developers/self-host/capabilities/key-rotation',
   DEVELOPERS_SELF_HOST_CAPABILITIES_SECURITY:
     '/developers/self-host/capabilities/security',
   DEVELOPERS_SELF_HOST_CAPABILITIES_SETUP:
@@ -141,12 +144,20 @@ export const DOCUMENTATION_PATHS = {
   GETTING_STARTED_KEY_FEATURES: '/getting-started/key-features',
   GETTING_STARTED_QUICKSTART: '/getting-started/quickstart',
   UI_ACCESSIBILITY: '/ui/accessibility',
+  UI_COMPONENTS_ASSISTANT_AVATAR_ASSISTANT_AVATAR:
+    '/ui/components/assistant-avatar/assistant-avatar',
+  UI_COMPONENTS_CHARTS_BAR_CHART: '/ui/components/charts/bar-chart',
+  UI_COMPONENTS_CHARTS_LINE_CHART: '/ui/components/charts/line-chart',
+  UI_COMPONENTS_CHARTS_PIE_CHART: '/ui/components/charts/pie-chart',
   UI_COMPONENTS_CODE_EDITOR_CODE_EDITOR:
     '/ui/components/code-editor/code-editor',
-  UI_COMPONENTS_DATA_DISPLAY_ASSISTANT_AVATAR:
-    '/ui/components/data-display/assistant-avatar',
+  UI_COMPONENTS_DATA_DISPLAY_AUTO_LINK_TEXT:
+    '/ui/components/data-display/auto-link-text',
   UI_COMPONENTS_DATA_DISPLAY_AVATAR_GROUP:
     '/ui/components/data-display/avatar-group',
+  UI_COMPONENTS_DATA_DISPLAY_BOOLEAN_VALUE:
+    '/ui/components/data-display/boolean-value',
+  UI_COMPONENTS_DATA_DISPLAY_CHIP_LINK: '/ui/components/data-display/chip-link',
   UI_COMPONENTS_DATA_DISPLAY_COMMAND_BLOCK:
     '/ui/components/data-display/command-block',
   UI_COMPONENTS_DATA_DISPLAY_DETAILS_ROW:
@@ -156,8 +167,10 @@ export const DOCUMENTATION_PATHS = {
     '/ui/components/data-display/metric-row',
   UI_COMPONENTS_DATA_DISPLAY_STACK_ICON:
     '/ui/components/data-display/stack-icon',
+  UI_COMPONENTS_DATA_DISPLAY_TEXT_LINK: '/ui/components/data-display/text-link',
   UI_COMPONENTS_DATA_DISPLAY_TINTED_ICON_TILE:
     '/ui/components/data-display/tinted-icon-tile',
+  UI_COMPONENTS_FEEDBACK_APPROVAL_CARD: '/ui/components/feedback/approval-card',
   UI_COMPONENTS_FEEDBACK_CALLOUT: '/ui/components/feedback/callout',
   UI_COMPONENTS_FEEDBACK_INLINE_BANNER: '/ui/components/feedback/inline-banner',
   UI_COMPONENTS_FEEDBACK_TOAST: '/ui/components/feedback/toast',
@@ -209,6 +222,7 @@ export const DOCUMENTATION_PATHS = {
   UI_PRIMITIVES_INPUT_BUTTON: '/ui/primitives/input/button',
   UI_PRIMITIVES_INPUT_BUTTON_GROUP: '/ui/primitives/input/button-group',
   UI_PRIMITIVES_INPUT_CHECKBOX: '/ui/primitives/input/checkbox',
+  UI_PRIMITIVES_INPUT_CHIPS_COMBOBOX: '/ui/primitives/input/chips-combobox',
   UI_PRIMITIVES_INPUT_FIELD: '/ui/primitives/input/field',
   UI_PRIMITIVES_INPUT_INPUT: '/ui/primitives/input/input',
   UI_PRIMITIVES_INPUT_INPUT_GROUP: '/ui/primitives/input/input-group',
@@ -245,11 +259,14 @@ export const DOCUMENTATION_PATHS = {
   USER_GUIDE_AI_CAPABILITIES_AI_AGENTS: '/user-guide/ai/capabilities/ai-agents',
   USER_GUIDE_AI_CAPABILITIES_AI_CHATBOT:
     '/user-guide/ai/capabilities/ai-chatbot',
+  USER_GUIDE_AI_CAPABILITIES_MCP: '/user-guide/ai/capabilities/mcp',
   USER_GUIDE_AI_CAPABILITIES_PERMISSIONS_ACCESS_CONTROL:
     '/user-guide/ai/capabilities/permissions-access-control',
   USER_GUIDE_AI_HOW_TOS_AI_FAQ: '/user-guide/ai/how-tos/ai-faq',
   USER_GUIDE_AI_HOW_TOS_INBOX_NOTIFICATIONS:
     '/user-guide/ai/how-tos/inbox-notifications',
+  USER_GUIDE_AI_HOW_TOS_USE_TWENTY_IN_SLACK:
+    '/user-guide/ai/how-tos/use-twenty-in-slack',
   USER_GUIDE_AI_OVERVIEW: '/user-guide/ai/overview',
   USER_GUIDE_BILLING_CAPABILITIES_CREDITS:
     '/user-guide/billing/capabilities/credits',
@@ -306,6 +323,8 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/data-migration/capabilities/import-relations',
   USER_GUIDE_DATA_MIGRATION_CAPABILITIES_UNIQUENESS_CONSTRAINTS:
     '/user-guide/data-migration/capabilities/uniqueness-constraints',
+  USER_GUIDE_DATA_MIGRATION_HOW_TOS_EXPORT_FAQ:
+    '/user-guide/data-migration/how-tos/export-faq',
   USER_GUIDE_DATA_MIGRATION_HOW_TOS_EXPORT_YOUR_DATA:
     '/user-guide/data-migration/how-tos/export-your-data',
   USER_GUIDE_DATA_MIGRATION_HOW_TOS_FIX_IMPORT_ERRORS:
@@ -364,6 +383,8 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/layout/capabilities/navigation',
   USER_GUIDE_LAYOUT_CAPABILITIES_RECORD_PAGES:
     '/user-guide/layout/capabilities/record-pages',
+  USER_GUIDE_LAYOUT_HOW_TOS_RECORDS_FAQ:
+    '/user-guide/layout/how-tos/records-faq',
   USER_GUIDE_LAYOUT_OVERVIEW: '/user-guide/layout/overview',
   USER_GUIDE_LEGAL_HOW_TOS_LEGAL_FAQ: '/user-guide/legal/how-tos/legal-faq',
   USER_GUIDE_LEGAL_OVERVIEW: '/user-guide/legal/overview',
@@ -416,6 +437,7 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline',
   USER_GUIDE_VIEWS_PIPELINES_HOW_TOS_TRACK_TIME_IN_STAGE:
     '/user-guide/views-pipelines/how-tos/track-time-in-stage',
+  USER_GUIDE_VIEWS_PIPELINES_OVERVIEW: '/user-guide/views-pipelines/overview',
   USER_GUIDE_WORKFLOWS_CAPABILITIES_SEND_EMAILS_FROM_WORKFLOWS:
     '/user-guide/workflows/capabilities/send-emails-from-workflows',
   USER_GUIDE_WORKFLOWS_CAPABILITIES_USE_BRANCHES_IN_WORKFLOWS:

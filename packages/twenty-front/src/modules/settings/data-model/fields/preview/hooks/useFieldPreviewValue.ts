@@ -34,7 +34,7 @@ export const useFieldPreviewValue = ({
       !isDefined(relationObjectNameSingular),
   });
 
-  if (skip === true) {
+  if (skip) {
     return null;
   }
 

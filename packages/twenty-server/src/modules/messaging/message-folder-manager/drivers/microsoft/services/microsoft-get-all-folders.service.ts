@@ -116,13 +116,13 @@ export class MicrosoftGetAllFoldersService implements MessageFolderDriver {
       }
 
       this.logger.debug(
-        `Found ${folderInfos.length} folders for Microsoft account ${connectedAccount.handle}`,
+        `Found ${folderInfos.length} folders for Microsoft connected account ${connectedAccount.id}`,
       );
 
       return folderInfos;
     } catch (error) {
       this.logger.error(
-        `Failed to get Microsoft folders for account ${connectedAccount.handle}:`,
+        `Failed to get Microsoft folders for connected account ${connectedAccount.id}:`,
         error,
       );
 

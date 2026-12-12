@@ -1,5 +1,5 @@
 import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
-import { isDefined, printValidationRuleExpression } from 'twenty-shared/utils';
+import { isDefined, printStoredExpressionTree } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -22,7 +22,7 @@ export const printDatabaseEventTriggerSettings = ({
     return printedSettings;
   }
 
-  const condition = printValidationRuleExpression({
+  const condition = printStoredExpressionTree({
     tree: conditionTree,
     fields:
       buildDatabaseEventTriggerConditionFields({

@@ -1,7 +1,9 @@
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { TabSettingsPlacementSection } from '@/side-panel/pages/page-layout/components/TabSettingsPlacementSection';
+import { WidgetVisibilitySettingItem } from '@/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem';
 import { TAB_SETTINGS_SELECTABLE_ITEM_IDS } from '@/side-panel/pages/page-layout/constants/settings/TabSettingsSelectableItemIds';
 import { getTabSettingsPlacementItems } from '@/side-panel/pages/page-layout/utils/getTabSettingsPlacementItems';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -17,6 +19,7 @@ const RESET_TAB_TO_DEFAULT_MENU_ITEM_ID =
   'reset-regular-tab-to-default-menu-item';
 
 type RegularTabSettingsContentProps = {
+  tabConditionalAvailability: PageLayoutTab['conditionalAvailability'];
   canSetAsPinned: boolean;
   canUnpin: boolean;
   canMoveLeft: boolean;
@@ -33,6 +36,7 @@ type RegularTabSettingsContentProps = {
 };
 
 export const RegularTabSettingsContent = ({
+  tabConditionalAvailability,
   canSetAsPinned,
   canUnpin,
   canMoveLeft,
@@ -70,6 +74,7 @@ export const RegularTabSettingsContent = ({
 
   const selectableItemIds = [
     ...placementItems.map((item) => item.id),
+    TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION,
     TAB_SETTINGS_SELECTABLE_ITEM_IDS.DUPLICATE,
     TAB_SETTINGS_SELECTABLE_ITEM_IDS.RESET_TO_DEFAULT,
     ...(canDelete ? [TAB_SETTINGS_SELECTABLE_ITEM_IDS.DELETE] : []),
@@ -80,6 +85,10 @@ export const RegularTabSettingsContent = ({
       <SidePanelList selectableItemIds={selectableItemIds}>
         <TabSettingsPlacementSection items={placementItems} />
         <SidePanelGroup heading={t`Manage`}>
+          <WidgetVisibilitySettingItem
+            itemId={TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
+            conditionalAvailability={tabConditionalAvailability}
+          />
           <SelectableListItem
             itemId={TAB_SETTINGS_SELECTABLE_ITEM_IDS.DUPLICATE}
             onEnter={onDuplicate}

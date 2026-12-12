@@ -12,7 +12,7 @@ describe('findStaleStoredFormulaRecordIdsByObjectMetadataId', () => {
   it('should mark the parent of a created record', () => {
     expect(
       findStaleStoredFormulaRecordIdsByObjectMetadataId({
-        events: [{ properties: { after: { projectId: 'project-1' } } }],
+        recordChanges: [{ properties: { after: { projectId: 'project-1' } } }],
         watchPlans: WATCH_PLANS,
         isRecordUpdate: false,
       }),
@@ -22,7 +22,7 @@ describe('findStaleStoredFormulaRecordIdsByObjectMetadataId', () => {
   it('should mark the parent of a deleted record even though only deletedAt changed', () => {
     expect(
       findStaleStoredFormulaRecordIdsByObjectMetadataId({
-        events: [
+        recordChanges: [
           {
             properties: {
               before: { projectId: 'project-1' },
@@ -40,7 +40,7 @@ describe('findStaleStoredFormulaRecordIdsByObjectMetadataId', () => {
   it('should mark both parents when a record moves to another parent', () => {
     expect(
       findStaleStoredFormulaRecordIdsByObjectMetadataId({
-        events: [
+        recordChanges: [
           {
             properties: {
               before: { projectId: 'project-1' },
@@ -58,7 +58,7 @@ describe('findStaleStoredFormulaRecordIdsByObjectMetadataId', () => {
   it('should mark the parent when the aggregated or a filter field is updated', () => {
     expect(
       findStaleStoredFormulaRecordIdsByObjectMetadataId({
-        events: [
+        recordChanges: [
           {
             properties: {
               before: { projectId: 'project-1' },
@@ -76,7 +76,7 @@ describe('findStaleStoredFormulaRecordIdsByObjectMetadataId', () => {
   it('should ignore an update that touches no watched field', () => {
     expect(
       findStaleStoredFormulaRecordIdsByObjectMetadataId({
-        events: [
+        recordChanges: [
           {
             properties: {
               before: { projectId: 'project-1' },
@@ -94,7 +94,7 @@ describe('findStaleStoredFormulaRecordIdsByObjectMetadataId', () => {
   it('should ignore a record without a parent and deduplicate parents', () => {
     expect(
       findStaleStoredFormulaRecordIdsByObjectMetadataId({
-        events: [
+        recordChanges: [
           { properties: { after: { projectId: null } } },
           { properties: { after: { projectId: 'project-1' } } },
           { properties: { after: { projectId: 'project-1' } } },

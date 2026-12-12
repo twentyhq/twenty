@@ -18,7 +18,7 @@ import { RequestLocale } from 'src/engine/decorators/locale/request-locale.decor
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
 @ObjectType('ToolIndexEntry')
-export class ToolIndexEntryDTO {
+class ToolIndexEntryDTO {
   @Field()
   name: string;
 
@@ -35,15 +35,25 @@ export class ToolIndexEntryDTO {
   objectName?: string;
 
   @Field({ nullable: true })
-  icon?: string;
+  operation?: string;
 
   @Field({ nullable: true })
+  icon?: string;
+
+  @Field({
+    nullable: true,
+    deprecationReason:
+      'No longer set: a tool call renders with its frontComponentId, if any.',
+  })
   widgetName?: string;
 
   @Field({ nullable: true })
   frontComponentId?: string;
 
-  @Field(() => graphqlTypeJson, { nullable: true })
+  @Field(() => graphqlTypeJson, {
+    nullable: true,
+    deprecationReason: 'Use getToolInputSchema instead.',
+  })
   inputSchema?: object;
 }
 
@@ -71,12 +81,14 @@ export class ToolIndexResolver {
   async getToolIndex(
     @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
     @AuthApplication({ allowUndefined: true })
     application: FlatApplication | undefined,
     @RequestLocale() locale: keyof typeof APP_LOCALES | undefined,
   ): Promise<ToolIndexEntryDTO[]> {
-    return this.toolRegistryService.buildToolIndex(workspace.id, {
+    return this.toolRegistryService.getCatalog({
+      workspaceId: workspace.id,
       userId: user?.id,
       userWorkspaceId,
       locale,
@@ -91,7 +103,8 @@ export class ToolIndexResolver {
     @Args('toolName') toolName: string,
     @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
     @AuthApplication({ allowUndefined: true })
     application: FlatApplication | undefined,
   ): Promise<object | null> {

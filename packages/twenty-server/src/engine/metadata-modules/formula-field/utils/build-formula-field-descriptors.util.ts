@@ -2,9 +2,10 @@ import {
   type FieldMetadataFormula,
   type FieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
+  getFieldMetadataFormulaEvaluation,
   isDefined,
   isQueryTimeFormulaFieldMetadata,
 } from 'twenty-shared/utils';
@@ -31,11 +32,17 @@ const toScalarFieldDescriptor = ({
   name,
   type,
   universalIdentifier,
-}: FormulaFieldDescriptorSource): ValidationRuleFieldDescriptor => ({
-  name,
-  type,
-  universalIdentifier,
-});
+  formula,
+}: FormulaFieldDescriptorSource): ExpressionFieldDescriptor => {
+  const formulaEvaluation = getFieldMetadataFormulaEvaluation({ formula });
+
+  return {
+    name,
+    type,
+    universalIdentifier,
+    ...(isDefined(formulaEvaluation) ? { formulaEvaluation } : {}),
+  };
+};
 
 // A formula reads stored values only, so query-time formulas are left out on both sides of a relation
 export const buildFormulaFieldDescriptors = <
@@ -46,7 +53,7 @@ export const buildFormulaFieldDescriptors = <
   findRelationTargetFlatFieldMetadatas,
 }: {
   flatFieldMetadatas: TFlatFieldMetadata[];
-} & FormulaFieldDescriptorSourceReader<TFlatFieldMetadata>): ValidationRuleFieldDescriptor[] => {
+} & FormulaFieldDescriptorSourceReader<TFlatFieldMetadata>): ExpressionFieldDescriptor[] => {
   const isStored = (flatFieldMetadata: TFlatFieldMetadata) =>
     !isQueryTimeFormulaFieldMetadata(flatFieldMetadata);
 

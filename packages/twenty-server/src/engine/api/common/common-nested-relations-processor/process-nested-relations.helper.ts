@@ -9,7 +9,7 @@ import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfa
 import {
   type ConcurrencyLimiter,
   createConcurrencyLimiter,
-} from 'src/engine/api/common/common-nested-relations-processor/utils/create-concurrency-limiter.util';
+} from 'src/utils/create-concurrency-limiter.util';
 import { assignManyToOneRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-many-to-one-relation-records.util';
 import { assignOneToManyRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-one-to-many-relation-records.util';
 import { getUniqueRelationIds } from 'src/engine/api/common/common-nested-relations-processor/utils/get-unique-relation-ids.util';
@@ -302,7 +302,7 @@ export class ProcessNestedRelationsHelper {
           flatObjectMetadataMaps,
           flatFieldMetadataMaps,
           parentObjectMetadataItem: targetObjectMetadata,
-          parentObjectRecords: relationResults as ObjectRecord[],
+          parentObjectRecords: relationResults,
           selection: relationSelection.selection,
           limit,
           authContext,
@@ -439,8 +439,7 @@ export class ProcessNestedRelationsHelper {
     referenceQueryBuilder: WorkspaceSelectQueryBuilder;
     targetObjectRepository: WorkspaceRepository;
     column: string;
-    // oxlint-disable-next-line typescript/no-explicit-any
-    ids: any[];
+    ids: string[];
     relationType: RelationType;
     perParentLimit: number;
     parentRecordsCount: number;
@@ -451,8 +450,7 @@ export class ProcessNestedRelationsHelper {
     >;
     relationQueryParser: CommonQueryParser;
   }): Promise<{
-    // oxlint-disable-next-line typescript/no-explicit-any
-    relationResults: any[];
+    relationResults: ObjectRecord[];
     valuesByParentRecordId: CommonRelationAggregatedValues['valuesByParentRecordId'];
   }> {
     if (ids.length === 0) {
@@ -510,7 +508,7 @@ export class ProcessNestedRelationsHelper {
         .setFindOptions(findOptionsWithJoinColumn)
         .where(`${qualifiedColumn} IN (:...ids)`, { ids })
         .take(perParentLimit * parentRecordsCount)
-        .getMany();
+        .getMany<ObjectRecord>();
 
       return { relationResults: result, valuesByParentRecordId };
     }
@@ -553,7 +551,7 @@ export class ProcessNestedRelationsHelper {
       });
     }
 
-    const result = await hydrationQueryBuilder.getMany();
+    const result = await hydrationQueryBuilder.getMany<ObjectRecord>();
 
     return { relationResults: result, valuesByParentRecordId };
   }
@@ -660,8 +658,7 @@ export class ProcessNestedRelationsHelper {
     selectedColumns,
   }: {
     parentRecords: ObjectRecord[];
-    // oxlint-disable-next-line typescript/no-explicit-any
-    relationResults: any[];
+    relationResults: ObjectRecord[];
     key: string;
     relatedRecordJoinColumnName: string;
     parentRecordJoinColumnName: string;

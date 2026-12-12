@@ -1,6 +1,6 @@
 import {
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -23,7 +23,7 @@ export const buildFormulaSqlReferenceResolverFromDescriptors = ({
   getLookupAlias = () => LOOKUP_ALIAS,
   onFieldRead,
 }: {
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   getLookupAlias?: (relationFieldName: string) => string;
   onFieldRead?: (fieldRead: FormulaSqlFieldRead) => void;
 }): FormulaSqlReferenceResolver => {

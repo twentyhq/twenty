@@ -6,11 +6,13 @@ import { type AgentManifest } from './agentManifestType';
 import { type ApplicationManifest } from './applicationType';
 import { type AssetManifest } from './assetManifestType';
 import { type ConnectionProviderManifest } from './connectionProviderManifestType';
+import { type EventManifest } from './eventManifestType';
 import { type FieldManifest } from './fieldManifestType';
 import {
   type CommandMenuItemManifest,
   type FrontComponentManifest,
 } from './frontComponentManifestType';
+import { type InboxChannelManifest } from './inboxChannelManifestType';
 import { type IndexManifest } from './indexManifestType';
 import { type LogicFunctionManifest } from './logicFunctionManifestType';
 import { type McpServerManifest } from './mcpServerManifestType';
@@ -50,6 +52,7 @@ export type Manifest = {
   roles: LegacyCompliantRoleManifest[];
   skills: SkillManifest[];
   agents: AgentManifest[];
+  events?: EventManifest[];
   connectionProviders?: ConnectionProviderManifest[];
   messagingProviders?: MessagingProviderManifest[];
   mcpServers?: McpServerManifest[];
@@ -66,5 +69,6 @@ export type Manifest = {
   settingsMenuItems: SettingsMenuItemManifest[];
   validationRules?: ValidationRuleManifest[];
   relatedRecordPaths?: RelatedRecordPathManifest[];
+  inboxChannels?: InboxChannelManifest[];
   translations?: TranslationsManifest;
 };

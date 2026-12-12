@@ -1,13 +1,7 @@
-import { styled } from '@linaria/react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { type ReactNode } from 'react';
-import { useTheme } from 'twenty-ui/theme';
+import { type ReactNode, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
-const StyledContainer = styled.div`
-  overflow: hidden;
-`;
-
-const AnimatedContainer = motion.create(StyledContainer);
+import { NavigationMenuItemEntranceEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemEntranceEffect';
 
 type NavigationMenuItemEntranceProps = {
   children: ReactNode;
@@ -16,18 +10,15 @@ type NavigationMenuItemEntranceProps = {
 export const NavigationMenuItemEntrance = ({
   children,
 }: NavigationMenuItemEntranceProps) => {
-  const theme = useTheme();
-  const shouldReduceMotion = useReducedMotion();
+  const [containerElement, setContainerElement] =
+    useState<HTMLDivElement | null>(null);
 
   return (
-    <AnimatedContainer
-      initial={shouldReduceMotion ? false : { height: 0, opacity: 0 }}
-      animate={{ height: 'auto', opacity: 1 }}
-      transition={{
-        duration: shouldReduceMotion ? 0 : theme.animation.duration.normal,
-      }}
-    >
+    <div ref={setContainerElement}>
       {children}
-    </AnimatedContainer>
+      {isDefined(containerElement) && (
+        <NavigationMenuItemEntranceEffect containerElement={containerElement} />
+      )}
+    </div>
   );
 };

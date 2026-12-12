@@ -4,5 +4,4 @@ export type NavigationMenuItemAddStep =
   | 'view'
   | 'record'
   | 'page'
-  | 'nativePage'
   | 'automation';

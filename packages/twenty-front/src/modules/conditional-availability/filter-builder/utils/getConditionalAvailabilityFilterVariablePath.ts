@@ -13,6 +13,8 @@ export const getConditionalAvailabilityFilterVariablePath = ({
       return 'currentWorkspaceMember.id';
     case 'device':
       return 'device';
+    case 'currentRecord':
+      return 'currentRecord';
     default:
       return assertUnreachable(variable);
   }

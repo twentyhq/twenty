@@ -99,7 +99,7 @@ export const SettingsAdminChatAskQuestionsQuestion = ({
             {question.header}
           </Tag>
         )}
-        {question.allowMultiSelect === true && (
+        {question.allowMultiSelect && (
           <StyledMultiSelectHint>{t`Multiple answers`}</StyledMultiSelectHint>
         )}
       </StyledHeaderRow>
@@ -113,9 +113,11 @@ export const SettingsAdminChatAskQuestionsQuestion = ({
           return (
             <StyledOptionRow key={optionIndex} isSelected={isSelected}>
               <StyledOptionLabelRow>
-                {isSelected && <IconCheck size={14} color={theme.color.blue} />}
+                {isSelected && (
+                  <IconCheck size={14} color={theme.accent.accent9} />
+                )}
                 <TextWithChatReferences text={option.label} />
-                {option.isRecommended === true && (
+                {option.isRecommended && (
                   <StyledRecommended>· {t`Recommended`}</StyledRecommended>
                 )}
               </StyledOptionLabelRow>
@@ -130,7 +132,7 @@ export const SettingsAdminChatAskQuestionsQuestion = ({
         {isNonEmptyString(freeText) && (
           <StyledOptionRow isSelected>
             <StyledOptionLabelRow>
-              <IconCheck size={14} color={theme.color.blue} />
+              <IconCheck size={14} color={theme.accent.accent9} />
               {t`Other`}
             </StyledOptionLabelRow>
             <StyledOptionDescription>

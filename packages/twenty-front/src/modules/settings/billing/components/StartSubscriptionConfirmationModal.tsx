@@ -1,5 +1,6 @@
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useLingui } from '@lingui/react/macro';
+import { isDefined } from 'twenty-shared/utils';
 
 type StartSubscriptionConfirmationModalProps = {
   modalInstanceId: string;
@@ -15,7 +16,7 @@ export const StartSubscriptionConfirmationModal = ({
   loading,
 }: StartSubscriptionConfirmationModalProps) => {
   const { t } = useLingui();
-  const needsCreditCard = hasPaymentMethod === false;
+  const needsCreditCard = isDefined(hasPaymentMethod) && !hasPaymentMethod;
 
   return (
     <ConfirmationDialog

@@ -42,12 +42,31 @@ const buildRecordCreation = (
 
 const RECORD_CREATIONS = ['Ada', 'Grace', 'Joan'].map(buildRecordCreation);
 
-const renderDeck = (store = createStore()) =>
+const RECORD_UPDATE: AiChatPendingRecordApproval = {
+  toolCallId: 'update-ada',
+  proposal: {
+    toolName: 'update_person',
+    toolLabel: 'Update person',
+    summary: 'Ada',
+    arguments: { city: 'London' },
+    template: 'recordUpdate',
+    objectNameSingular: 'person',
+    recordId: 'ada-id',
+  },
+};
+
+const renderDeck = ({
+  store = createStore(),
+  recordApprovals = RECORD_CREATIONS,
+}: {
+  store?: ReturnType<typeof createStore>;
+  recordApprovals?: AiChatPendingRecordApproval[];
+} = {}) =>
   render(
     <I18nProvider i18n={i18n}>
       <Provider store={store}>
         <AiChatTestInstance>
-          <AiChatRecordApprovalDeck recordApprovals={RECORD_CREATIONS} />
+          <AiChatRecordApprovalDeck recordApprovals={recordApprovals} />
         </AiChatTestInstance>
       </Provider>
     </I18nProvider>,
@@ -58,6 +77,24 @@ const getAnswers = () =>
     toolCallId,
     response.decision,
   ]);
+
+jest.mock(
+  '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord',
+  () => ({
+    AiChatToolCallApprovalRecord: () => null,
+  }),
+);
+
+jest.mock(
+  '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChanges',
+  () => ({
+    AiChatToolCallApprovalRecordChanges: ({
+      onChange,
+    }: {
+      onChange: (fieldName: string, value: unknown) => void;
+    }) => <button onClick={() => onChange('city', 'Paris')}>Edit city</button>,
+  }),
+);
 
 describe('AiChatRecordApprovalDeck', () => {
   beforeEach(() => {
@@ -86,7 +123,7 @@ describe('AiChatRecordApprovalDeck', () => {
 
     renderDeck();
 
-    await user.click(screen.getByRole('button', { name: 'Deny' }));
+    await user.click(screen.getByRole('button', { name: 'Skip' }));
 
     await waitFor(() =>
       expect(getAnswers()).toEqual([
@@ -95,6 +132,32 @@ describe('AiChatRecordApprovalDeck', () => {
         ['Joan', 'reject'],
       ]),
     );
+  });
+
+  it('sends the values edited on a single record update', async () => {
+    const user = userEvent.setup();
+
+    renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
+
+    await user.click(screen.getByRole('button', { name: 'Edit city' }));
+    await user.click(screen.getByRole('button', { name: 'Update person' }));
+
+    await waitFor(() =>
+      expect(answerAiChatToolCall).toHaveBeenCalledWith(
+        expect.objectContaining({
+          toolCallId: 'update-ada',
+          response: { decision: 'approve', arguments: { city: 'Paris' } },
+        }),
+      ),
+    );
+  });
+
+  it('counts records, not cards, in the approve all label', () => {
+    renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
+
+    expect(
+      screen.getByRole('button', { name: 'Approve all 4' }),
+    ).toBeInTheDocument();
   });
 
   it('lets the person answer again when an answer fails', async () => {
@@ -121,7 +184,7 @@ describe('AiChatRecordApprovalDeck', () => {
       return true;
     });
 
-    renderDeck(store);
+    renderDeck({ store });
 
     await user.click(screen.getByRole('button', { name: 'Create 3' }));
 

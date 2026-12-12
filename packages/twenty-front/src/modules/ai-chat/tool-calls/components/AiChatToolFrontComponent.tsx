@@ -1,15 +1,11 @@
+import { LazyFrontComponentRenderer } from '@/front-components/components/LazyFrontComponentRenderer';
 import { styled } from '@linaria/react';
-import { type ReactNode, Suspense, lazy } from 'react';
+import { type ReactNode, Suspense } from 'react';
 import { type FrontComponentToolCall } from 'twenty-sdk/front-component';
+import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FrontComponentSkeletonLoader } from '@/front-components/components/FrontComponentSkeletonLoader';
-
-const FrontComponentRenderer = lazy(() =>
-  import('@/front-components/components/FrontComponentRenderer').then(
-    (module) => ({ default: module.FrontComponentRenderer }),
-  ),
-);
 
 const StyledContainer = styled.div`
   background: ${themeCssVariables.background.secondary};
@@ -21,28 +17,37 @@ const StyledContainer = styled.div`
 type AiChatToolFrontComponentProps = {
   frontComponentId: string;
   toolCall: FrontComponentToolCall;
-  onToolCallArgumentsChange?: (toolArguments: Record<string, unknown>) => void;
+  onToolCallApprovalAnswer?: (response: ToolCallApprovalResponse) => void;
   unavailableFallback: ReactNode;
   errorFallback?: ReactNode;
+  isBoxed?: boolean;
 };
 
 export const AiChatToolFrontComponent = ({
   frontComponentId,
   toolCall,
-  onToolCallArgumentsChange,
+  onToolCallApprovalAnswer,
   unavailableFallback,
   errorFallback,
-}: AiChatToolFrontComponentProps) => (
-  <StyledContainer>
+  isBoxed = true,
+}: AiChatToolFrontComponentProps) => {
+  const frontComponent = (
     <Suspense fallback={<FrontComponentSkeletonLoader />}>
-      <FrontComponentRenderer
+      <LazyFrontComponentRenderer
+        hostInstanceId={`ai-chat-tool-call-${toolCall.toolCallId}`}
         frontComponentId={frontComponentId}
         toolCall={toolCall}
-        onToolCallArgumentsChange={onToolCallArgumentsChange}
+        onToolCallApprovalAnswer={onToolCallApprovalAnswer}
         loadingFallback={<FrontComponentSkeletonLoader />}
         unavailableFallback={unavailableFallback}
         errorFallback={errorFallback}
       />
     </Suspense>
-  </StyledContainer>
-);
+  );
+
+  return isBoxed ? (
+    <StyledContainer>{frontComponent}</StyledContainer>
+  ) : (
+    frontComponent
+  );
+};

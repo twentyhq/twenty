@@ -8,6 +8,7 @@ import { type UpgradeCommandRegistryService } from 'src/engine/core-modules/upgr
 import { CommandMenuItemEntity } from 'src/engine/metadata-modules/command-menu-item/entities/command-menu-item.entity';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 
@@ -72,13 +73,40 @@ describe('2-45 workspace command 1790876759146 - OpenShareRecordToEveryObjectCom
       direction
     ]({ workspaceId, options: {}, index: 0, total: 1 });
 
+  const setChatShare = async ({
+    isPinned,
+    conditionalAvailabilityExpression,
+  }: Pick<
+    CommandMenuItemEntity,
+    'isPinned' | 'conditionalAvailabilityExpression'
+  >) => {
+    await getCoreRepository<CommandMenuItemEntity>(
+      CommandMenuItemEntity,
+    ).update(
+      { universalIdentifier: SHARE_RECORD_UNIVERSAL_IDENTIFIER, workspaceId },
+      { isPinned, conditionalAvailabilityExpression },
+    );
+    await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).invalidateAndRecompute(workspaceId, ['flatCommandMenuItemMaps']);
+  };
+
+  let seededChatShare: CommandMenuItemEntity;
+
   beforeAll(async () => {
+    seededChatShare = (await findShareItems()).shareRecord;
+    await setChatShare({
+      isPinned: false,
+      conditionalAvailabilityExpression:
+        'numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")',
+    });
     await unpinChatShare('down');
   });
 
   afterAll(async () => {
     await run('up');
     await unpinChatShare('up');
+    await setChatShare(seededChatShare);
   });
 
   it('is registered in the 2.45 bundle', () => {

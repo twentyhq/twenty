@@ -2,10 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { type AgentRunSummary } from 'twenty-shared/ai';
 import { type PendingWakeUpCondition } from 'twenty-shared/pending-wake-up';
-import { isDefined } from 'twenty-shared/utils';
-import { IsNull, Not, Raw } from 'typeorm';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { In, IsNull, Not, Raw } from 'typeorm';
 
-import { formatErrorWithCause } from 'src/engine/metadata-modules/ai/ai-chat/utils/format-error-with-cause.util';
+import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type QueueJobScope } from 'src/engine/core-modules/message-queue/drivers/interfaces/job-options.interface';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -33,6 +33,7 @@ import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+import { buildToolCallStatusCondition } from 'src/engine/metadata-modules/ai/ai-history/utils/build-tool-call-status-condition.util';
 import {
   AiException,
   AiExceptionCode,
@@ -215,6 +216,30 @@ export class AgentRunSuspensionService {
     });
   }
 
+  // a record of the run, not its outcome, so a failure to show it must not fail the run
+  async showSuspension({
+    workspaceId,
+    caller,
+    threadId,
+    summary,
+  }: {
+    workspaceId: string;
+    caller: AgentRunCaller;
+    threadId: string;
+    summary: AgentRunSummary;
+  }): Promise<void> {
+    try {
+      await this.callerHandlerRegistry
+        .getHandlerOrThrow(caller.type)
+        .onSuspended?.({ workspaceId, caller, threadId, summary });
+    } catch (error) {
+      this.logger.error(
+        `Failed to show the caller of thread ${threadId} where its run waits`,
+        error instanceof Error ? error.stack : error,
+      );
+    }
+  }
+
   // a workflow step is marked pending only after its executor returns, so an outcome that comes sooner is delivered later
   async deliverOutcome(delivery: AgentRunOutcomeDelivery): Promise<void> {
     const { workspaceId, caller, attempt = 0 } = delivery;
@@ -344,26 +369,39 @@ export class AgentRunSuspensionService {
     threadId: string;
     outcome: Parameters<typeof buildWaitOutcomeToolOutput>[0];
   }): Promise<void> {
-    const waitMessages = await this.messagePartRepository.query(
+    const pendingWaitParts = await this.messagePartRepository.find(
       workspaceId,
-      ({ manager, table }) =>
-        manager.query<{ messageId: string }[]>(
-          `WITH closed_wait AS (
-             UPDATE ${table('agentMessagePart')} part SET "toolOutput" = $2::jsonb, "updatedAt" = now()
-             FROM ${table('agentMessage')} message
-             WHERE message.id = part."messageId" AND message."threadId" = $1
-               AND part."toolName" = ANY($3) AND part."toolOutput"->'result'->>'status' = 'pending'
-             RETURNING part."messageId"
-           ) SELECT DISTINCT "messageId" FROM closed_wait`,
-          [
-            threadId,
-            JSON.stringify(buildWaitOutcomeToolOutput(outcome)),
-            AGENT_WAIT_TOOL_NAMES,
-          ],
-        ),
+      {
+        where: {
+          message: { threadId },
+          toolName: In(AGENT_WAIT_TOOL_NAMES),
+          toolOutput: buildToolCallStatusCondition('pending'),
+        },
+        select: ['id', 'messageId'],
+      },
     );
 
-    for (const { messageId } of waitMessages) {
+    if (!isNonEmptyArray(pendingWaitParts)) {
+      return;
+    }
+
+    const { generatedMaps: closedWaitParts } =
+      await this.messagePartRepository.update(
+        workspaceId,
+        {
+          id: In(pendingWaitParts.map(({ id }) => id)),
+          toolOutput: buildToolCallStatusCondition('pending'),
+        },
+        { toolOutput: buildWaitOutcomeToolOutput(outcome) },
+      );
+    const closedWaitPartIds = new Set(closedWaitParts.map(({ id }) => id));
+    const closedWaitMessageIds = new Set(
+      pendingWaitParts
+        .filter(({ id }) => closedWaitPartIds.has(id))
+        .map(({ messageId }) => messageId),
+    );
+
+    for (const messageId of closedWaitMessageIds) {
       // the turn only shows what happened, so failing to end it must not fail the run or its release
       await this.turnRecorderService
         .endWaitingTurn({

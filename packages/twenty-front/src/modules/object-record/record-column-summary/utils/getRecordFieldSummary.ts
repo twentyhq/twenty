@@ -1,4 +1,4 @@
-import { TOTAL_COUNT_GQL_FIELD_NAME } from '@/object-record/constants/TotalCountGqlFieldName';
+import { TOTAL_COUNT_GQL_FIELD_NAME } from 'twenty-shared/constants';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type RecordFieldSummary } from '@/object-record/record-column-summary/types/RecordFieldSummary';
 import { AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';

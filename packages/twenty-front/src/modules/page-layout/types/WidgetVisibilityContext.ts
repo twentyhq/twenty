@@ -4,5 +4,6 @@ import { type ConditionalEvaluationDevice } from 'twenty-shared/conditional-eval
 export type WidgetVisibilityContext =
   ConditionalAvailabilityCurrentUserContext & {
     device: ConditionalEvaluationDevice;
+    currentRecord?: Record<string, unknown>;
     selectedRecords: Record<string, unknown>[];
   };

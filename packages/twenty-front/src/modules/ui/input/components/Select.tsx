@@ -5,10 +5,12 @@ import { type SelectProps } from '@/ui/input/types/SelectProps';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
+import { useSelectTriggerFocus } from '@/ui/input/hooks/useSelectTriggerFocus';
 import { hasFullFormFieldBorder } from '@/ui/input/utils/hasFullFormFieldBorder';
 import { styled } from '@linaria/react';
 import { useMemo, useRef, useState } from 'react';
 import { Dropdown } from 'twenty-ui/components/navigation';
+import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Tag } from 'twenty-ui/primitives/data-display';
 
 import { type SelectValue } from '@/ui/input/components/internal/select/types';
@@ -53,6 +55,7 @@ export const Select = <TValue extends SelectValue>({
   emptyOption,
   fullWidth,
   label,
+  ariaLabel,
   description,
   onChange,
   onBlur,
@@ -70,10 +73,12 @@ export const Select = <TValue extends SelectValue>({
   renderAsTag = false,
 }: SelectProps<TValue>) => {
   const { t } = useLingui();
+  const accessibleName = [ariaLabel, label].find(isNonEmptyString);
   const dropdownContentRef = useRef<HTMLDivElement>(null);
 
   const [searchInputValue, setSearchInputValue] = useState('');
-  const [isTriggerFocused, setIsTriggerFocused] = useState(false);
+  const { isTriggerFocused, handleTriggerFocus, handleTriggerBlur } =
+    useSelectTriggerFocus();
 
   const selectedOption = useMemo(() => {
     if (isDefined(pinnedOption) && pinnedOption.value === value) {
@@ -198,14 +203,12 @@ export const Select = <TValue extends SelectValue>({
               />
             }
             nativeButton={false}
-            onFocus={(event) =>
-              setIsTriggerFocused(
-                event.target === event.currentTarget &&
-                  event.currentTarget.matches(':focus-visible'),
-              )
-            }
-            onBlur={() => setIsTriggerFocused(false)}
+            onFocus={handleTriggerFocus}
+            onBlur={handleTriggerBlur}
           >
+            {isNonEmptyString(ariaLabel) && (
+              <VisuallyHidden>{ariaLabel}</VisuallyHidden>
+            )}
             <SelectControl
               renderAsTag={renderAsTag}
               selectedOption={controlSelectedOption}
@@ -222,7 +225,7 @@ export const Select = <TValue extends SelectValue>({
             width={dropdownWidthAuto ? 'var(--anchor-width)' : dropdownWidth}
             align="start"
             sideOffset={dropdownSideOffset}
-            aria-label={isNonEmptyString(label) ? label : undefined}
+            aria-label={accessibleName}
           >
             {withSearchInput === true && (
               <Dropdown.Search
@@ -236,7 +239,7 @@ export const Select = <TValue extends SelectValue>({
               <Dropdown.Separator />
             )}
             <Dropdown.SelectionGroup
-              aria-label={isNonEmptyString(label) ? label : t`Options`}
+              aria-label={accessibleName ?? t`Options`}
               value={
                 isControlOptionSelected
                   ? getSelectOptionIdentifier(controlSelectedOption.value)
@@ -296,6 +299,8 @@ export const Select = <TValue extends SelectValue>({
                           <Dropdown.OptionItem
                             value={getSelectOptionIdentifier(option.value)}
                             disabled={option.disabled}
+                            // React drops mouse events on natively disabled buttons, which blocks the tooltip
+                            focusableWhenDisabled
                             indicator={
                               isColoredTag || needIconCheck ? 'check' : 'none'
                             }

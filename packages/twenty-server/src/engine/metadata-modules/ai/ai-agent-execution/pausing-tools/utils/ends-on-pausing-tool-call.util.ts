@@ -1,6 +1,3 @@
-import { isDefined } from 'twenty-shared/utils';
-
-import { findAwaitingPausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/find-awaiting-pausing-tool.util';
 import { isAwaitingPausingToolOutput } from 'src/engine/metadata-modules/ai/ai-history/utils/is-awaiting-pausing-tool-output.util';
 
 // not the SDK's hasToolCall, whose stop condition may be async: this is also read synchronously after the run
@@ -13,11 +10,10 @@ export const endsOnPausingToolCall = ({
   steps: {
     toolResults: { toolName: string; output: unknown }[];
   }[];
-  offeredToolNames?: string[];
+  offeredToolNames: string[];
 }): boolean =>
-  steps[steps.length - 1]?.toolResults.some(({ toolName, output }) =>
-    isDefined(offeredToolNames)
-      ? offeredToolNames.includes(toolName) &&
-        isAwaitingPausingToolOutput(output)
-      : isDefined(findAwaitingPausingTool({ toolName, toolOutput: output })),
+  steps[steps.length - 1]?.toolResults.some(
+    ({ toolName, output }) =>
+      offeredToolNames.includes(toolName) &&
+      isAwaitingPausingToolOutput(output),
   ) ?? false;

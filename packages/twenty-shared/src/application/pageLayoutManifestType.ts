@@ -1,7 +1,9 @@
 import { type SyncableEntityOptions } from '@/application/syncableEntityOptionsType';
+import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
 import {
   type PageLayoutTabLayoutMode,
   type PageLayoutType,
+  type PageLayoutWidth,
   type PageLayoutWidgetConditionalDisplay,
   type PageLayoutWidgetPosition,
   type PageLayoutWidgetUniversalConfiguration,
@@ -13,6 +15,7 @@ export type PageLayoutWidgetManifest = SyncableEntityOptions & {
   title: string;
   type: WidgetType;
   objectUniversalIdentifier?: string;
+  conditionalAvailability?: ConditionalEvaluationNode;
   conditionalDisplay?: PageLayoutWidgetConditionalDisplay;
   position?: PageLayoutWidgetPosition;
   heightBehavior?: PageLayoutWidgetVerticalListHeightBehavior;
@@ -29,6 +32,7 @@ export type PageLayoutTabManifest = SyncableEntityOptions & {
   position: number;
   icon?: string;
   layoutMode?: PageLayoutTabLayoutMode;
+  conditionalAvailability?: ConditionalEvaluationNode;
   widgets?: PageLayoutWidgetManifest[];
   pageLayoutUniversalIdentifier?: string;
 };
@@ -39,5 +43,6 @@ export type PageLayoutManifest = SyncableEntityOptions & {
   objectUniversalIdentifier?: string;
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier?: string;
   isFirstTabPinned?: boolean;
+  width?: PageLayoutWidth;
   tabs?: PageLayoutTabManifest[];
 };

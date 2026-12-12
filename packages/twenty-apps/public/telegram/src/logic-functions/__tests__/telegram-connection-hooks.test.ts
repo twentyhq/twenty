@@ -1,0 +1,228 @@
+import { isDefined } from 'twenty-sdk/utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
+import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
+import { stubTelegramApi } from 'src/__tests__/utils/stub-telegram-api';
+import { TELEGRAM_CONNECTED_TEXT } from 'src/logic-functions/constants/telegram-connected-text';
+import { telegramOnConnectHandler } from 'src/logic-functions/telegram-on-connect';
+import { telegramOnDisconnectHandler } from 'src/logic-functions/telegram-on-disconnect';
+
+type Connection = {
+  id: string;
+  name: string;
+  handle: string;
+  externalAccountId: string | null;
+  workspaceMemberId: string | null;
+};
+
+const { holder } = vi.hoisted(() => ({
+  holder: {
+    kv: undefined as ReturnType<typeof createKvFake>['kv'] | undefined,
+    client: undefined as
+      | ReturnType<typeof createCoreClientFake>['client']
+      | undefined,
+    connections: [] as Connection[],
+    authFailures: [] as { connectionId: string; reason?: string }[],
+  },
+}));
+
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  get kv() {
+    return holder.kv;
+  },
+  getConnection: async (id: string) => {
+    const connection = holder.connections.find((item) => item.id === id);
+
+    if (!isDefined(connection)) {
+      throw new Error('connection not found');
+    }
+
+    return connection;
+  },
+  listConnections: async () => holder.connections,
+  reportConnectionAuthFailure: async (failure: {
+    connectionId: string;
+    reason?: string;
+  }) => {
+    holder.authFailures.push(failure);
+  },
+}));
+
+vi.mock('twenty-client-sdk/core', () => ({
+  CoreApiClient: vi.fn(function () {
+    return holder.client;
+  }),
+}));
+
+const HOOK_PAYLOAD = {
+  connectionProviderId: 'provider-id',
+  connectionProviderName: 'telegram',
+};
+const JANE_CONNECTION = {
+  id: 'connection-jane',
+  name: 'Jane Doe',
+  handle: '@jane',
+  externalAccountId: '42',
+  workspaceMemberId: 'member-jane',
+};
+const CONTEXT = { workspaceId: 'workspace-1' };
+
+describe('connecting Telegram through Log in with Telegram', () => {
+  let kvFake: ReturnType<typeof createKvFake>;
+  let coreFake: ReturnType<typeof createCoreClientFake>;
+  let telegramCalls: ReturnType<typeof stubTelegramApi>;
+
+  const connect = (connection: Connection = JANE_CONNECTION) =>
+    telegramOnConnectHandler(
+      { ...HOOK_PAYLOAD, connectedAccountId: connection.id },
+      CONTEXT,
+    );
+
+  const disconnect = (connection: Connection = JANE_CONNECTION) =>
+    telegramOnDisconnectHandler({
+      ...HOOK_PAYLOAD,
+      connectedAccountId: connection.id,
+    });
+
+  beforeEach(() => {
+    vi.stubEnv('TELEGRAM_BOT_TOKEN', '123:bot-token');
+    vi.stubEnv('TELEGRAM_WEBHOOK_SECRET', 'webhook-secret');
+    vi.stubEnv(
+      'TWENTY_SERVER_ROUTES_URL',
+      'https://twenty.example/webhooks/server/registration',
+    );
+    kvFake = createKvFake();
+    coreFake = createCoreClientFake();
+    holder.kv = kvFake.kv;
+    holder.client = coreFake.client;
+    holder.connections = [JANE_CONNECTION];
+    holder.authFailures = [];
+    telegramCalls = stubTelegramApi();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('registers the webhook, links the account to the member and welcomes them', async () => {
+    await expect(connect()).resolves.toEqual({ outcome: 'LINKED' });
+
+    expect(coreFake.state.links).toMatchObject([
+      {
+        telegramUserId: '42',
+        workspaceMemberId: 'member-jane',
+        name: 'Jane Doe',
+        telegramUsername: 'jane',
+      },
+    ]);
+    expect(telegramCalls).toEqual([
+      expect.objectContaining({ method: 'setWebhook' }),
+      {
+        method: 'sendMessage',
+        params: { chat_id: 42, text: TELEGRAM_CONNECTED_TEXT },
+      },
+    ]);
+  });
+
+  it('asks for a retry and links nothing when the webhook cannot be registered', async () => {
+    vi.unstubAllGlobals();
+    stubTelegramApi({
+      failures: {
+        setWebhook: [{ error_code: 429, description: 'Too Many Requests' }],
+      },
+    });
+
+    await expect(connect()).rejects.toMatchObject({
+      name: 'RetryableLogicFunctionError',
+      message: expect.stringContaining('Too Many Requests'),
+    });
+    expect(coreFake.state.links).toEqual([]);
+    expect(kvFake.serverClaims.size).toBe(0);
+  });
+
+  it('keeps the link when the bot is not allowed to message the member', async () => {
+    vi.unstubAllGlobals();
+    stubTelegramApi({
+      failures: {
+        sendMessage: [
+          {
+            error_code: 403,
+            description: "Forbidden: bot can't initiate conversation",
+          },
+        ],
+      },
+    });
+
+    await expect(connect()).resolves.toEqual({ outcome: 'LINKED' });
+    expect(coreFake.state.links).toHaveLength(1);
+  });
+
+  it('flags the connection when the account belongs to another workspace', async () => {
+    kvFake.actAsWorkspace('workspace-2');
+    await kvFake.kv.set('telegram-user:42', null, { scope: 'SERVER' });
+    kvFake.actAsWorkspace('workspace-1');
+
+    await expect(connect()).resolves.toEqual({ outcome: 'LINK_CONFLICT' });
+
+    expect(holder.authFailures).toEqual([
+      expect.objectContaining({ connectionId: 'connection-jane' }),
+    ]);
+    expect(coreFake.state.links).toEqual([]);
+    expect(telegramCalls.map((call) => call.method)).toEqual(['setWebhook']);
+
+    await disconnect();
+
+    expect(kvFake.serverClaims.get('telegram-user:42')).toBe('workspace-2');
+  });
+
+  it('flags the connection when another member already holds the account', async () => {
+    const johnConnection = {
+      ...JANE_CONNECTION,
+      id: 'connection-john',
+      workspaceMemberId: 'member-john',
+    };
+
+    holder.connections = [JANE_CONNECTION, johnConnection];
+    await connect();
+
+    await expect(connect(johnConnection)).resolves.toEqual({
+      outcome: 'LINKED_TO_ANOTHER_MEMBER',
+    });
+    expect(holder.authFailures).toEqual([
+      expect.objectContaining({ connectionId: 'connection-john' }),
+    ]);
+
+    await disconnect(johnConnection);
+
+    expect(coreFake.state.links).toMatchObject([
+      { workspaceMemberId: 'member-jane' },
+    ]);
+    expect(kvFake.serverClaims.size).toBe(1);
+  });
+
+  it('removes the link and frees the account when the connection is removed', async () => {
+    await connect();
+
+    await expect(disconnect()).resolves.toEqual({ success: true });
+
+    expect(coreFake.state.links).toEqual([]);
+    expect(kvFake.serverClaims.size).toBe(0);
+  });
+
+  it('keeps the link while the member has another connection to the same account', async () => {
+    const secondConnection = { ...JANE_CONNECTION, id: 'connection-jane-2' };
+
+    holder.connections = [JANE_CONNECTION, secondConnection];
+    await connect();
+
+    await disconnect(secondConnection);
+
+    expect(coreFake.state.links).toMatchObject([
+      { workspaceMemberId: 'member-jane' },
+    ]);
+    expect(kvFake.serverClaims.size).toBe(1);
+  });
+});

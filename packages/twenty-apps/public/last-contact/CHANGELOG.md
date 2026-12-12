@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.14.0
+
+All installs of the app share one API rate limit, 500 calls per minute across every workspace. This version stops two bursts that could use it up.
+
+- Pace email, message and meeting updates with a limiter. A mailbox or calendar sync emits its participant batches all at once, and each one ran right away at up to 5 API calls. The event handlers now enqueue each batch as an `apply-interactions` job with `limiter: { max: 20, durationMs: 60_000 }`, so a workspace applies one batch every 3 seconds, about 100 calls per minute, the same rate as the backfill. Messages and meetings go to the same function, so they share that one schedule. A batch that arrives while nothing is queued still runs right away; during a large sync, last contact catches up as the queue drains.
+- Replace the meeting horizon job chain with a daily cron spread with `spreadMs`. Every workspace with a meeting more than 6 days out ran its horizon job at the same instant, every 3 days. The cron runs once a day in each workspace, at a stable minute of the day spread across the day; several workspaces can share a minute. It now runs in every workspace, at one call when there is no upcoming meeting. A horizon job already enqueued by an earlier version still runs once.
+- Require Twenty 2.64.0 or later, which adds `limiter` and `spreadMs`, and use twenty-sdk and twenty-client-sdk 2.65.0.
+
+## 1.13.0
+
+- Count messages from any channel, not only email. Messages synced by an app channel such as LinkedIn or WhatsApp now set Last contact, Last outbound, Last inbound, Last contact by and Last contact item on people, and Last contact on their companies and opportunities. Last email still only points to emails.
+- Listen to `messageParticipant.created` too. App channels can create a participant already linked to a person, which never fired the `personId` update the app relied on, so those messages were missed.
+- Take a message's direction and team member from its channel when no participant is a team member, which is how app channel messages are stored.
+- Read message channel associations, which the app role can now read.
+- Require Twenty 2.63.0 or later, which adds the account owner to message channel associations.
+- Run the backfill once on an upgrade to 1.13.0, so messages already synced from LinkedIn, WhatsApp and other app channels are counted.
+
 ## 1.12.0
 
 - Add an "Add columns" button to the app settings. It opens Ask AI with a prefilled prompt to show the last-contact columns on the All People, All Companies and All Opportunities views, skipping any of those views that do not exist. Companies and Opportunities get Last contact and Last contact item; People get Last contact, Last outbound, Last inbound, Last contact by, Last email and Last meeting.

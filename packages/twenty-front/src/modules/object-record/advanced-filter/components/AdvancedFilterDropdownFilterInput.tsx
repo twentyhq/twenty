@@ -10,6 +10,7 @@ import { AdvancedFilterDropdownTextInput } from '@/object-record/advanced-filter
 import { ObjectFilterDropdownBooleanSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect';
 import { ObjectFilterDropdownCountrySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect';
 import { ObjectFilterDropdownCurrencySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect';
+import { ObjectFilterDropdownDateRangeInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateRangeInput';
 import { ObjectFilterDropdownDateInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateInput';
 import { ObjectFilterDropdownDateTimeInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownDateTimeInput';
 import { ObjectFilterDropdownTextInput } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownTextInput';
@@ -20,7 +21,7 @@ import { type RecordFilter } from '@/object-record/record-filter/types/RecordFil
 import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { FieldMetadataType } from 'twenty-shared/types';
+import { FieldMetadataType, RecordFilterOperand } from 'twenty-shared/types';
 import { isExpectedSubFieldName } from 'twenty-shared/utils';
 
 type AdvancedFilterDropdownFilterInputProps = {
@@ -45,6 +46,10 @@ export const AdvancedFilterDropdownFilterInput = ({
   const isActorWorkspaceMemberCompositeFilter =
     isFilterOnActorWorkspaceMemberSubField(subFieldNameUsedInDropdown);
 
+  const isDateRangeFilter =
+    (filterType === 'DATE' || filterType === 'DATE_TIME') &&
+    recordFilter.operand === RecordFilterOperand.IS_BETWEEN;
+
   return (
     <>
       {filterType === 'ADDRESS' &&
@@ -54,8 +59,13 @@ export const AdvancedFilterDropdownFilterInput = ({
           <AdvancedFilterDropdownTextInput recordFilter={recordFilter} />
         ))}
       {filterType === 'RATING' && <ObjectFilterDropdownRatingInput />}
-      {filterType === 'DATE_TIME' && <ObjectFilterDropdownDateTimeInput />}
-      {filterType === 'DATE' && <ObjectFilterDropdownDateInput />}
+      {isDateRangeFilter && <ObjectFilterDropdownDateRangeInput />}
+      {filterType === 'DATE_TIME' && !isDateRangeFilter && (
+        <ObjectFilterDropdownDateTimeInput />
+      )}
+      {filterType === 'DATE' && !isDateRangeFilter && (
+        <ObjectFilterDropdownDateInput />
+      )}
       {filterType === 'RELATION' && (
         <LegacyDropdownContent
           widthInPixels={GenericDropdownContentWidth.ExtraLarge}

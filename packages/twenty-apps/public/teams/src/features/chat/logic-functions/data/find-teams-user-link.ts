@@ -23,7 +23,13 @@ export const findTeamsUserLink = async ({
         first: 1,
       },
       edges: {
-        node: { id: true, workspaceMemberId: true, source: true },
+        node: {
+          id: true,
+          workspaceMemberId: true,
+          source: true,
+          personalServiceUrl: true,
+          personalConversationId: true,
+        },
       },
     },
   });
@@ -40,5 +46,11 @@ export const findTeamsUserLink = async ({
       ? node.workspaceMemberId
       : undefined,
     source: isTeamsUserLinkSource(node.source) ? node.source : undefined,
+    personalServiceUrl: isNonEmptyString(node.personalServiceUrl)
+      ? node.personalServiceUrl
+      : undefined,
+    personalConversationId: isNonEmptyString(node.personalConversationId)
+      ? node.personalConversationId
+      : undefined,
   };
 };

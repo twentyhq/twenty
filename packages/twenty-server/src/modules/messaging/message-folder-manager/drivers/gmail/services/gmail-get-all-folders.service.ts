@@ -97,13 +97,13 @@ export class GmailGetAllFoldersService implements MessageFolderDriver {
       }
 
       this.logger.debug(
-        `Found ${folders.length} folders for Gmail account ${connectedAccount.handle}`,
+        `Found ${folders.length} folders for Gmail connected account ${connectedAccount.id}`,
       );
 
       return folders;
     } catch (error) {
       this.logger.error(
-        `Failed to get Gmail folders for account ${connectedAccount.handle}:`,
+        `Failed to get Gmail folders for connected account ${connectedAccount.id}:`,
         error,
       );
 

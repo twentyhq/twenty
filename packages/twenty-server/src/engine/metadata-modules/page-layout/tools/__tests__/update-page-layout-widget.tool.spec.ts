@@ -10,6 +10,8 @@ import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/t
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { UpdatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool';
+import { EMPTY_ORCHESTRATOR_FAILURE_REPORT } from 'src/engine/workspace-manager/workspace-migration/constant/empty-orchestrator-failure-report.constant';
+import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 
 const WORKSPACE_ID = '20202020-aaaa-4d02-bf25-6aeccf7ea419';
 const WIDGET_ID = '20202020-ffff-4d02-bf25-6aeccf7ea419';
@@ -37,7 +39,10 @@ const buildDeps = () => ({
     })),
   },
   pageLayoutToolService: {
-    assertFrontComponentWidgetAvailableOnPageLayoutOrThrow: jest.fn(),
+    assertWidgetAvailableOnPageLayoutOrThrow: jest.fn(),
+    getWidgetConfigurationForToolOutput: jest
+      .fn()
+      .mockImplementation(({ configuration }) => configuration),
     computePageLayoutIdentifierMaps: jest.fn().mockResolvedValue({
       objectIdByName: {
         opportunity: OPPORTUNITY_OBJECT_ID,
@@ -74,7 +79,7 @@ describe('update_page_layout_widget tool', () => {
     const result = await tool.execute({
       context: { workspaceId: WORKSPACE_ID },
       input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
+        id: WIDGET_ID,
         configuration: {
           configurationType: WidgetConfigurationType.AGGREGATE_CHART,
           aggregateFieldName: 'amount',
@@ -126,7 +131,7 @@ describe('update_page_layout_widget tool', () => {
     const result = await tool.execute({
       context: { workspaceId: WORKSPACE_ID },
       input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
+        id: WIDGET_ID,
         objectName: 'opportunities',
         configuration: {
           configurationType: WidgetConfigurationType.AGGREGATE_CHART,
@@ -161,7 +166,7 @@ describe('update_page_layout_widget tool', () => {
     const result = await tool.execute({
       context: { workspaceId: WORKSPACE_ID },
       input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
+        id: WIDGET_ID,
         title: 'Renamed widget',
       }),
     });
@@ -176,5 +181,50 @@ describe('update_page_layout_widget tool', () => {
       .updateData as Record<string, unknown>;
 
     expect(updateData).toEqual({ title: 'Renamed widget' });
+  });
+
+  it('returns the validation errors when the widget update is refused', async () => {
+    const deps = buildDeps();
+
+    deps.pageLayoutWidgetService.update.mockRejectedValue(
+      new WorkspaceMigrationBuilderException({
+        status: 'fail',
+        report: {
+          ...EMPTY_ORCHESTRATOR_FAILURE_REPORT(),
+          pageLayoutWidget: [
+            {
+              type: 'update',
+              metadataName: 'pageLayoutWidget',
+              errors: [{ code: 'INVALID_INPUT', message: 'Title is required' }],
+              flatEntityMinimalInformation: {},
+            },
+          ],
+        },
+      }),
+    );
+
+    const tool = await createTool(deps);
+
+    const result = await tool.execute({
+      context: { workspaceId: WORKSPACE_ID },
+      input: tool.inputSchema.parse({
+        id: WIDGET_ID,
+        title: 'Renamed widget',
+      }),
+    });
+
+    expect(deps.pageLayoutWidgetService.update).toHaveBeenCalledTimes(1);
+    expect(deps.pageLayoutWidgetService.update).toHaveBeenCalledWith({
+      id: WIDGET_ID,
+      workspaceId: WORKSPACE_ID,
+      updateData: { title: 'Renamed widget' },
+      shouldCreateRelatedRecordsView: false,
+    });
+    expect(result).toEqual({
+      success: false,
+      message:
+        'Failed to update widget: Validation errors:\n[pageLayoutWidget] Title is required',
+      error: 'Validation errors:\n[pageLayoutWidget] Title is required',
+    });
   });
 });

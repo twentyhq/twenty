@@ -36,6 +36,18 @@ export const computeAutomatedTriggerFromWorkflowVersion = ({
         type: AutomatedTriggerType.CRON,
         settings: { pattern: computeCronPatternFromSchedule(trigger) },
       };
+    case WorkflowTriggerType.APP_EVENT:
+      return {
+        workflowId: workflowVersion.coreWorkflowId,
+        applicationId: workflowVersion.applicationId,
+        coreWorkflowVersionId: workflowVersion.id,
+        type: AutomatedTriggerType.APP_EVENT,
+        settings: {
+          eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
+          connectedAccountId: trigger.settings.connectedAccountId,
+          filter: trigger.settings.filter,
+        },
+      };
     case WorkflowTriggerType.MANUAL:
     case WorkflowTriggerType.WEBHOOK:
       return null;

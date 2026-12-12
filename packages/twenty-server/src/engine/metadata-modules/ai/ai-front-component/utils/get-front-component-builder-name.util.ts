@@ -9,6 +9,7 @@ import {
   YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS,
   LAMBDA_EPHEMERAL_STORAGE_MB,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
 import { type FrontComponentBuilderRequest } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-builder-request.type';
 import { getFrontComponentBuilderFiles } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-builder-files.util';
@@ -41,6 +42,7 @@ export const getFrontComponentBuilderName = async ({
       workspaceId,
       ...Object.values(builderFiles),
       ...yarnEngineFiles,
+      LOGIC_FUNCTION_RUNTIME,
       String(
         isDependenciesBuild
           ? YARN_INSTALL_LAMBDA_MEMORY_MB

@@ -1,5 +1,6 @@
 import { type ConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilter';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
+import { convertConditionalAvailabilityFilterValueToNode } from '@/conditional-availability/filter-builder/filters-to-nodes/utils/convertConditionalAvailabilityFilterValueToNode';
 import { getConditionalAvailabilityFilterComparisonOperator } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterComparisonOperator';
 import { getConditionalAvailabilityFilterVariablePath } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariablePath';
 import {
@@ -33,15 +34,20 @@ export const convertConditionalAvailabilityFilterOrGroupToNode = ({
       : null;
   }
 
-  const { variable, operator, values } = filterOrGroup;
-
-  if (!isNonEmptyArray(values)) {
-    return null;
-  }
+  const { variable, field, operator, values } = filterOrGroup;
 
   const variablePath = getConditionalAvailabilityFilterVariablePath({
     variable,
   });
+  const variableOrFieldNode: ConditionalEvaluationNode | undefined =
+    variable === 'currentRecord'
+      ? field
+      : { type: 'VARIABLE', path: variablePath };
+
+  if (!isNonEmptyArray(values) || !isDefined(variableOrFieldNode)) {
+    return null;
+  }
+
   const comparisonOperator = getConditionalAvailabilityFilterComparisonOperator(
     { operator },
   );
@@ -50,8 +56,8 @@ export const convertConditionalAvailabilityFilterOrGroupToNode = ({
     nodes: values.map((value) => ({
       type: 'COMPARISON',
       operator: comparisonOperator,
-      left: { type: 'VARIABLE', path: variablePath },
-      right: { type: 'LITERAL', value },
+      left: variableOrFieldNode,
+      right: convertConditionalAvailabilityFilterValueToNode({ field, value }),
     })),
     logicalOperator:
       comparisonOperator === 'EQUAL'

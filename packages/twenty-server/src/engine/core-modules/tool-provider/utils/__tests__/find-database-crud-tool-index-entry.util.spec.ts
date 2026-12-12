@@ -1,6 +1,5 @@
-import { ToolCategory } from 'twenty-shared/ai';
+import { type DatabaseCrudOperation, ToolCategory } from 'twenty-shared/ai';
 
-import { type DatabaseCrudOperation } from 'src/engine/core-modules/tool-provider/constants/database-crud-operation.const';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
 

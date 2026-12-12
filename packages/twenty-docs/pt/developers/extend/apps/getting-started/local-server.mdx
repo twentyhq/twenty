@@ -3,7 +3,7 @@ title: Servidor Local
 description: Gerencie o servidor Docker local do Twenty — iniciar, parar, atualizar, executar uma instância de teste paralela e configurar manualmente o SDK.
 ---
 
-## Gerenciando o servidor local
+## Gerenciando o servidor local {#start-twenty-locally}
 
 Use `yarn twenty docker:*` para controlar o contêiner Twenty local:
 
@@ -21,7 +21,7 @@ Use `yarn twenty docker:*` para controlar o contêiner Twenty local:
 
 Os dados são persistidos entre reinicializações em dois volumes do Docker (`twenty-app-dev-data` para PostgreSQL, `twenty-app-dev-storage` para arquivos). Use `reset` para apagar tudo.
 
-## Fixando a versão do servidor
+## Fixando a versão do servidor {#upgrade-or-reset}
 
 Quando nenhuma versão é passada, `docker:start` resolve a versão a partir do intervalo `engines.twenty` do seu app em `package.json` — o mesmo intervalo que o servidor valida quando o seu app é instalado. Ele inicia a imagem mais recente publicada de `twenty-app-dev` que satisfaz o intervalo, recorrendo a `latest` quando o campo está ausente ou nenhuma versão publicada corresponde:
 
@@ -35,7 +35,7 @@ Quando nenhuma versão é passada, `docker:start` resolve a versão a partir do 
 
 Passe uma versão explicitamente para substituir o intervalo em uma única execução: `yarn twenty docker:start 2.3.0`. Se já existir um contêiner em uma versão diferente, `docker:start` faz o upgrade dele no lugar (recriando o contêiner enquanto preserva seus volumes de dados).
 
-## Atualizando a imagem do servidor
+## Atualizando a imagem do servidor {#integration-tests}
 
 `yarn twenty docker:upgrade` baixa a imagem mais recente, compara os digests e só recria o contêiner se algo realmente tiver mudado. Os volumes são preservados — apenas o contêiner é substituído. Se uma nova imagem foi baixada e o contêiner estava em execução, a atualização inicia automaticamente um novo contêiner; execute `yarn twenty docker:start` depois para aguardar até que ele fique saudável.
 
@@ -46,7 +46,7 @@ yarn twenty docker:upgrade 2.2.0      # Specific version
 
 Verifique a versão em execução com `yarn twenty docker:status` (ele mostra o `APP_VERSION` incorporado ao contêiner).
 
-## Executando uma instância de teste paralela
+## Executando uma instância de teste paralela {#other-local-setups}
 
 Passe `--test` para qualquer comando `docker:*` para gerenciar uma segunda instância totalmente isolada — útil para testes de integração ou para experimentar sem tocar nos seus dados principais de desenvolvimento:
 
@@ -61,7 +61,7 @@ Passe `--test` para qualquer comando `docker:*` para gerenciar uma segunda inst�
 
 A instância de teste tem seu próprio contêiner (`twenty-app-dev-test`), volumes (`twenty-app-dev-test-data`, `twenty-app-dev-test-storage`) e configuração — ela é executada junto com sua instância principal sem conflitos. Combine `--test` com `--port` para substituir 2021.
 
-## Configuração manual (sem o gerador)
+## Configuração manual (sem o gerador) {#project-dependencies}
 
 Ignore o gerador se você estiver adicionando o SDK a um projeto existente:
 

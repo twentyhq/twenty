@@ -6,7 +6,7 @@ export function PrivacyPolicyDocument() {
     <>
       <p>
         <strong>Effective Date:</strong>
-        {' October 13, 2025'}
+        {' December 3, 2026'}
       </p>
 
       <h2>Introduction</h2>
@@ -386,6 +386,24 @@ export function PrivacyPolicyDocument() {
         personal information with third parties for their own direct marketing
         use. If we ever need to share your data in a materially different way,
         we will update this Privacy Policy and notify you as required.
+      </p>
+
+      <h2>Google User Data</h2>
+
+      <p>
+        {
+          'Information that Twenty receives from Google APIs is governed by our '
+        }
+        <LocalizedLink href="/privacy-policy/google-user-data">
+          Google User Data
+        </LocalizedLink>
+        {
+          ' page, which prevails over this Privacy Policy for that information. Twenty’s use and transfer of information received from Google APIs to any other app will adhere to the '
+        }
+        <ExternalLink href="https://developers.google.com/terms/api-services-user-data-policy">
+          Google API Services User Data Policy
+        </ExternalLink>
+        , including the Limited Use requirements.
       </p>
 
       <h2>Cookies and Tracking Technologies</h2>

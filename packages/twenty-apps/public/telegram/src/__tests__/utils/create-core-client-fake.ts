@@ -21,6 +21,7 @@ type RequestRecord = {
   responseText?: { markdown: string | null };
   errorMessage?: string;
   feedback?: string;
+  deletedAt?: string;
 };
 
 type EqualityFilter = Record<string, { eq: string }>;
@@ -48,7 +49,7 @@ const REQUEST_FILTER_FIELDS = ['id', 'status', 'telegramUserId'] as const;
 
 type RequestFieldsFilter = Partial<
   Record<(typeof REQUEST_FILTER_FIELDS)[number], { eq: string }>
->;
+> & { deletedAt?: { is: 'NULL' } };
 
 const LINK_FILTER_FIELDS: (keyof LinkRecord)[] = [
   'id',
@@ -61,7 +62,6 @@ type FakeQuery = {
     __args: { filter: RequestFilter; first: number };
   };
   telegramUserLinks?: { __args: { filter: EqualityFilter } };
-  workspaceMembers?: { __args: { filter?: EqualityFilter } };
 };
 
 type FakeMutation = {
@@ -91,10 +91,8 @@ const toConnection = <TNode>(nodes: TNode[]) => ({
 
 export const createCoreClientFake = ({
   links = [],
-  workspaceMemberIds = [],
 }: {
   links?: LinkRecord[];
-  workspaceMemberIds?: string[];
 } = {}) => {
   const requests: RequestRecord[] = [];
   const state = { links: [...links], createdCount: 0, requests };
@@ -103,18 +101,6 @@ export const createCoreClientFake = ({
     state,
     client: {
       query: async (query: FakeQuery) => {
-        if (isDefined(query.workspaceMembers)) {
-          const id = query.workspaceMembers.__args.filter?.id;
-
-          return {
-            workspaceMembers: toConnection(
-              workspaceMemberIds
-                .filter((memberId) => !isDefined(id) || memberId === id.eq)
-                .map((memberId) => ({ id: memberId })),
-            ),
-          };
-        }
-
         if (isDefined(query.telegramAssistantRequests)) {
           const { filter, first } = query.telegramAssistantRequests.__args;
 
@@ -213,10 +199,14 @@ export const createCoreClientFake = ({
             mutation.updateTelegramAssistantRequests.__args;
           const claimed = state.requests.filter((request) => {
             if (!('and' in filter)) {
-              return REQUEST_FILTER_FIELDS.every(
-                (field) =>
-                  !isDefined(filter[field]) ||
-                  request[field] === filter[field].eq,
+              return (
+                (!isDefined(filter.deletedAt) ||
+                  !isDefined(request.deletedAt)) &&
+                REQUEST_FILTER_FIELDS.every(
+                  (field) =>
+                    !isDefined(filter[field]) ||
+                    request[field] === filter[field].eq,
+                )
               );
             }
 

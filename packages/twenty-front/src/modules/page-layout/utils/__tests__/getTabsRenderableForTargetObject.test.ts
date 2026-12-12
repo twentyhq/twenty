@@ -132,7 +132,7 @@ describe('getTabsRenderableForTargetObject', () => {
     expect(
       getTabsRenderableForTargetObject({
         tabs,
-        targetObjectFields: [createRelationField('agentChatThreadTargets')],
+        targetObjectFields: [createRelationField('inboxThreadTargets')],
       }).map((tab) => tab.id),
     ).toEqual(['chats-tab']);
   });

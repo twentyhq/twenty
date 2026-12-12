@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AvatarGroupReference from '/snippets/ui/generated/components/data-display/avatar-group.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `AvatarGroup` recibe avatares renderizados y calcula el recuento oculto. `maxVisible` cuenta los avatares reales; el indicador de desbordamiento es adicional. Ocho avatares proporcionados con `maxVisible={3}` muestran tres avatares y `+5`.
 
 <StoryEmbed storyId="ui-data-display-avatargroup--display" title="Ocho avatares con tres visibles" height={100} />
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { AvatarGroup } from 'twenty-ui/components/data-display';
@@ -49,13 +49,13 @@ export const TeamAvatars = () => (
 
 Proporcione claves estables para mantener montados los avatares que permanecen cuando cambie el límite, el total o el orden de visualización. Los avatares son decorativos de forma predeterminada. Cuando el grupo sea la única representación de sus miembros, proporciona el nombre de cada miembro mediante `imageProps.alt` para etiquetar la imagen y el recurso alternativo predeterminado. Mantén los avatares decorativos cuando el texto visible o una etiqueta de propietario ya proporcione esa identidad.
 
-## Opciones visuales
+## Opciones visuales {#visual-options}
 
 Compara avatares circulares y cuadrados en cada tamaño. El grupo mantiene tres miembros visibles en esta comparación.
 
 <StoryEmbed storyId="ui-data-display-avatargroup--catalog" title="Compara formas y tamaños de avatar" height={850} />
 
-## Colecciones cargadas parcialmente
+## Colecciones cargadas parcialmente {#partially-loaded-collections}
 
 Use `total` para el tamaño completo de la colección cuando solo se hayan cargado algunos avatares. Tres avatares proporcionados y visibles con `total={20}` muestran `+17`. Pase todos los avatares cargados y deje que el grupo aplique `maxVisible`.
 
@@ -80,7 +80,7 @@ export const LoadedTeamAvatars = () => (
 
 <StoryEmbed storyId="ui-data-display-avatargroup--partially-loaded" title="Tres miembros cargados de un equipo de veinte" height={100} />
 
-## Desbordamiento personalizado
+## Desbordamiento personalizado {#custom-overflow}
 
 `renderOverflow` recibe el mismo recuento derivado de elementos ocultos que el indicador predeterminado `+N`. Solo se ejecuta cuando ese recuento es positivo. Devuelva `null` para ocultar el indicador sin cambiar qué avatares son visibles.
 
@@ -117,11 +117,11 @@ export const TeamAvatarsWithAction = ({
 
 <StoryEmbed storyId="ui-data-display-avatargroup--custom-overflow" title="Botón de desbordamiento personalizado" height={100} />
 
-## Apariencia
+## Apariencia {#appearance}
 
 Los avatares posteriores siempre se renderizan encima de los anteriores. `overlap` elige el margen físico, `left` o `right`, que lleva el desplazamiento negativo. `overlapOffset` establece ese desplazamiento como una longitud CSS. `overflowShape` establece la forma del indicador numérico predeterminado.
 
-## Personalización de la raíz
+## Personalización de la raíz {#root-customization}
 
 Los atributos nativos, los controladores de eventos, `className` y `style` llegan a la raíz. Su elemento predeterminado es un `div`, incluso cuando se proporciona `onClick`. Use elementos interactivos nativos para las acciones, como el botón de desbordamiento anterior.
 

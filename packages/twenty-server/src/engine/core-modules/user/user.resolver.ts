@@ -77,7 +77,6 @@ import { UserWorkspacePermissionsReadService } from 'src/engine/permissions/user
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { fromUserWorkspacePermissionsToUserWorkspacePermissionsDto } from 'src/engine/metadata-modules/role/utils/fromUserWorkspacePermissionsToUserWorkspacePermissionsDto';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { AccountsToReconnectKeys } from 'src/modules/connected-account/types/accounts-to-reconnect-key-value.type';
 import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
@@ -482,58 +481,20 @@ export class UserResolver {
       );
     }
 
-    const authContext = buildSystemAuthContext(workspace.id);
-
-    const workspaceMemberToDelete =
-      await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-        const workspaceMemberRepository =
-          this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
-            'workspaceMember',
-          );
-
-        return workspaceMemberRepository.findOne({
-          where: {
-            id: workspaceMemberIdToDelete,
-          },
-        });
-      }, authContext);
-
-    if (!isDefined(workspaceMemberToDelete)) {
-      throw new BadRequestException(
-        'Workspace member to delete not found in workspace',
-      );
-    }
-
-    const workspaceMemberToDeleteIsAuthenticatedUser =
-      workspaceMemberToDelete.userId === userId;
-
-    // Removing oneself may delete the account, so only the person can do it, not an application.
-    if (workspaceMemberToDeleteIsAuthenticatedUser && !isUserSession) {
-      throw buildUserSessionRequiredError();
-    }
-
-    const canDeleteUserFromWorkspace =
-      workspaceMemberToDeleteIsAuthenticatedUser ||
-      (await this.settingPermissionsService.hasPermissionFlag({
+    const { removedUserWorkspace } =
+      await this.userService.removeWorkspaceMember({
+        workspaceId: workspace.id,
+        workspaceMemberId: workspaceMemberIdToDelete,
+        actingUserId: userId,
+        actingUserWorkspaceId: userWorkspaceId,
         authContext: workspaceAuthContextStorage.getStore(),
-        permissionFlag: PermissionFlagType.WORKSPACE_MEMBERS,
-      }));
+        // removing oneself may delete the account, so only the person can do it, not an application
+        selfRemoval: isUserSession
+          ? { isAllowed: true }
+          : { isAllowed: false, refusal: buildUserSessionRequiredError() },
+      });
 
-    if (!canDeleteUserFromWorkspace) {
-      throw new PermissionsException(
-        PermissionsExceptionMessage.PERMISSION_DENIED,
-        PermissionsExceptionCode.PERMISSION_DENIED,
-        {
-          userFriendlyMessage: msg`You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access.`,
-        },
-      );
-    }
-
-    return this.userService.deleteUserWorkspaceAndPotentiallyDeleteUser({
-      userId: workspaceMemberToDelete.userId,
-      workspaceId: workspace.id,
-      actingUserWorkspaceId: userWorkspaceId,
-    });
+    return removedUserWorkspace;
   }
 
   @Mutation(() => Boolean)
@@ -782,7 +743,7 @@ export class UserResolver {
       authPrincipals: {
         userSession: {
           standard: true,
-          impersonated: { server: true, workspace: false },
+          impersonated: false,
           playground: false,
           workspaceAgnostic: false,
         },

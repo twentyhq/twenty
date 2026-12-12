@@ -4,6 +4,7 @@ import {
   IconDoorEnter,
   IconHourglassHigh,
   IconLanguage,
+  IconListCheck,
   IconMessage,
   IconPlayerStop,
   IconSparkles,
@@ -13,6 +14,7 @@ import {
 import { CALL_RECORDER_ADDITIONAL_SUMMARY_PROMPT_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-additional-summary-prompt-env-var-name';
 import { CALL_RECORDER_CALENDAR_BOT_SCHEDULING_ENABLED_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-calendar-bot-scheduling-enabled-env-var-name';
 import { CALL_RECORDER_EVERYONE_LEFT_TIMEOUT_SECONDS_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-everyone-left-timeout-seconds-env-var-name';
+import { CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-follow-up-actions-enabled-env-var-name';
 import { CALL_RECORDER_JOIN_EARLY_MINUTES_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-join-early-minutes-env-var-name';
 import { CALL_RECORDER_NAME_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-name-env-var-name';
 import { CALL_RECORDER_NOONE_JOINED_TIMEOUT_SECONDS_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-noone-joined-timeout-seconds-env-var-name';
@@ -95,6 +97,14 @@ export const CALL_RECORDER_SUMMARY_ENABLED_ROW = {
   Icon: IconSparkles,
 };
 
+export const CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW = {
+  variableKey: CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ENV_VAR_NAME,
+  title: 'Follow-up actions',
+  description:
+    'End inbox recaps on follow-up actions to approve. Uses AI credits.',
+  Icon: IconListCheck,
+};
+
 export const CALL_RECORDER_STYLE_FIELD = {
   variableKey: CALL_RECORDER_STYLE_ENV_VAR_NAME,
   label: 'Style',
@@ -133,6 +143,7 @@ export const CALL_RECORDER_MAPPED_VARIABLE_KEYS: string[] = [
   ...CALL_RECORDER_TIMING_ROWS.map((row) => row.variableKey),
   CALL_RECORDER_TRANSCRIPT_PROVIDER_ROW.variableKey,
   CALL_RECORDER_SUMMARY_ENABLED_ROW.variableKey,
+  CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.variableKey,
   CALL_RECORDER_SUMMARY_PROMPT_FIELD.variableKey,
   CALL_RECORDER_STYLE_FIELD.variableKey,
 ];

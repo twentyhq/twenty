@@ -1,3 +1,4 @@
+import { INBOX_ATTENTION_LEVEL } from 'twenty-shared/ai';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -8,11 +9,16 @@ import { isDefined } from 'twenty-shared/utils';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useActiveNavigationMenuTab';
 import { useGetNavigationMenuTabAttentionLabel } from '@/navigation-menu-item/display/hooks/useGetNavigationMenuTabAttentionLabel';
+import { useIsHomeNavigationMenuTabHidden } from '@/navigation-menu-item/display/hooks/useIsHomeNavigationMenuTabHidden';
 import { useNavigationMenuChatAttention } from '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
-import { NAVIGATION_MENU_TAB_MAX_COUNT } from '@/navigation-menu-item/common/constants/NavigationMenuTabMaxCount';
 import { MainNavigationDrawerAddTabButton } from '@/navigation/components/MainNavigationDrawerAddTabButton';
+import { MainNavigationDrawerHomeTabMenu } from '@/navigation/components/MainNavigationDrawerHomeTabMenu';
+import { MainNavigationDrawerMoreTabsButton } from '@/navigation/components/MainNavigationDrawerMoreTabsButton';
 import { MainNavigationDrawerSidebarTab } from '@/navigation/components/MainNavigationDrawerSidebarTab';
+import { MainNavigationDrawerSortableTab } from '@/navigation/components/MainNavigationDrawerSortableTab';
+import { MainNavigationDrawerTabReflowEffect } from '@/navigation/animation/components/MainNavigationDrawerTabReflowEffect';
+import { MainNavigationDrawerTabReorder } from '@/navigation/components/MainNavigationDrawerTabReorder';
 import { MainNavigationDrawerTab } from '@/navigation/components/MainNavigationDrawerTab';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { MainNavigationDrawerTabDropTarget } from '@/navigation/components/MainNavigationDrawerTabDropTarget';
@@ -20,16 +26,16 @@ import { useActiveNavigationDrawerTab } from '@/navigation/hooks/useActiveNaviga
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useNavigationDrawerTabs } from '@/navigation/hooks/useNavigationDrawerTabs';
 import { useSwitchNavigationDrawerTab } from '@/navigation/hooks/useSwitchNavigationDrawerTab';
-import {
-  type NavigationDrawerActiveTab,
-  NAVIGATION_DRAWER_TABS,
-} from '@/ui/navigation/states/navigationDrawerTabs';
+import { useNavigationDrawerTabOverflow } from '@/navigation/hooks/useNavigationDrawerTabOverflow';
+import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
+import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { INBOX_ATTENTION_LEVEL_BADGE_COLORS } from '@/inbox/constants/InboxAttentionLevelBadgeColors';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { useIsMobile } from 'twenty-ui/utilities';
 
-const MAX_DISPLAYED_UNREAD_COUNT = 99;
+const MAX_DISPLAYED_ATTENTION_COUNT = 99;
 
 // Expanded, the row matches the page card header so their borders read as one line.
 const StyledSwitcher = styled.div<{
@@ -43,6 +49,8 @@ const StyledSwitcher = styled.div<{
       : 'none'};
   box-sizing: border-box;
   display: flex;
+  flex: ${({ isExpanded, isPinnedToBottom }) =>
+    isExpanded && isPinnedToBottom ? '1 1 0' : '0 1 auto'};
   flex-direction: ${({ isExpanded }) => (isExpanded ? 'row' : 'column')};
   gap: ${({ isExpanded }) =>
     isExpanded
@@ -53,7 +61,7 @@ const StyledSwitcher = styled.div<{
   min-width: 0;
 `;
 
-const StyledUnreadBadge = styled.span`
+const StyledAttentionBadge = styled.span`
   pointer-events: none;
   position: absolute;
   right: calc(-1 * ${themeCssVariables.spacing['1.5']});
@@ -81,27 +89,36 @@ export const MainNavigationDrawerTabSwitcher = ({
     type: NavigationMenuItemType.TAB,
     containerId: null,
   });
-  const tabCountIncludingHome = navigationMenuTabs.length + 1;
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
-  const { getTabChatAttention, unreadOpenThreadCount } =
+  const isHomeNavigationMenuTabHidden = useIsHomeNavigationMenuTabHidden();
+  const { getTabChatAttentionLevel, inboxAttention } =
     useNavigationMenuChatAttention();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
+  const {
+    switcherRef,
+    handleSwitcherDimensionChange,
+    visibleNavigationMenuTabs,
+    hiddenNavigationMenuTabs,
+    displayedDrawerTabs,
+    isSettingsTabInMoreMenu,
+    isAddTabButtonVisible,
+    isAddTabInMoreMenu,
+  } = useNavigationDrawerTabOverflow({
+    drawerTabs,
+    navigationMenuTabs,
+    isPinnedToBottom,
+    isExpanded,
+    isLayoutCustomizationModeEnabled,
+    isHomeNavigationMenuTabHidden,
+  });
 
-  const getDisabledDrawerTabTooltip = (
-    drawerTab: NavigationDrawerActiveTab,
-  ) => {
-    if (drawerTab === NAVIGATION_DRAWER_TABS.SETTINGS) {
-      return t`Finish editing the layout to open Settings`;
-    }
-
-    return isAiChatInboxEnabled
-      ? t`Finish editing the layout to open Inbox`
-      : t`Finish editing the layout to open AI`;
-  };
+  const disabledAiTabTooltip = isAiChatInboxEnabled
+    ? t`Finish editing the layout to open Inbox`
+    : t`Finish editing the layout to open AI`;
 
   const isOnlyOneTabVisible =
     drawerTabs.length + navigationMenuTabs.length <= 1;
@@ -120,12 +137,21 @@ export const MainNavigationDrawerTabSwitcher = ({
 
   return (
     <StyledSwitcher
+      ref={switcherRef}
       isExpanded={isExpanded}
       isPinnedToBottom={isPinnedToBottom}
       role="group"
       aria-label={t`Navigation modes`}
     >
-      {drawerTabs.map(({ Icon, label, tab: drawerTab }) => {
+      <MainNavigationDrawerTabReorder />
+      <MainNavigationDrawerTabReflowEffect switcherRef={switcherRef} />
+      {isPinnedToBottom && (
+        <NodeDimensionEffect
+          elementRef={switcherRef}
+          onDimensionChange={handleSwitcherDimensionChange}
+        />
+      )}
+      {displayedDrawerTabs.map(({ Icon, label, tab: drawerTab }) => {
         const isActive =
           drawerTab === activeNavigationDrawerTab &&
           !(
@@ -133,61 +159,76 @@ export const MainNavigationDrawerTabSwitcher = ({
             isDefined(activeNavigationMenuTab)
           );
         // Inside the inbox, its Open item already shows what is unread
-        const isUnread =
+        const hasInboxAttentionBadge =
           isAiChatInboxEnabled &&
           drawerTab === NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY &&
-          unreadOpenThreadCount > 0 &&
+          inboxAttention.count > 0 &&
           !isActive;
         const isDisabled =
-          drawerTab !== NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
+          drawerTab === NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY &&
           isLayoutCustomizationModeEnabled;
-        const homeChatAttention =
+        const homeChatAttentionLevel =
           drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
           !isTabContentShown(isActive)
-            ? getTabChatAttention(null)
-            : null;
+            ? getTabChatAttentionLevel(null)
+            : INBOX_ATTENTION_LEVEL.NONE;
+
+        const isHomeTabInEditMode =
+          drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
+          isLayoutCustomizationModeEnabled;
+        const getDrawerTabTooltip = () => {
+          if (isDisabled) {
+            return disabledAiTabTooltip;
+          }
+
+          return isHomeTabInEditMode ? t`Standard tab` : label;
+        };
 
         const drawerTabButton = (
           <MainNavigationDrawerTab
             key={drawerTab}
+            data-navigation-drawer-tab-key={drawerTab}
             Icon={Icon}
             label={label}
             isActive={isActive}
             isExpanded={isExpanded}
             isDisabled={isDisabled}
-            tooltip={
-              isDisabled ? getDisabledDrawerTabTooltip(drawerTab) : label
+            tooltip={getDrawerTabTooltip()}
+            tooltipDescription={
+              isHomeTabInEditMode
+                ? t`Customizable, but can't be deleted or reordered`
+                : undefined
             }
-            shouldShowTooltip={shouldShowTooltips}
+            shouldShowTooltip={shouldShowTooltips || isHomeTabInEditMode}
             isLabelHidden={isPinnedToBottom}
-            ariaLabel={
-              isUnread
-                ? t`${label}, ${unreadOpenThreadCount} unread`
-                : getNavigationMenuTabAttentionLabel({
-                    tabName: label,
-                    attention: homeChatAttention,
-                  })
-            }
+            ariaLabel={getNavigationMenuTabAttentionLabel({
+              tabName: label,
+              attentionLevel: hasInboxAttentionBadge
+                ? inboxAttention.level
+                : homeChatAttentionLevel,
+            })}
             onClick={() => switchNavigationDrawerTab(drawerTab)}
             iconAccessory={
               <>
-                {isDefined(homeChatAttention) && (
+                {homeChatAttentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
                   <StyledNavigationDrawerAttentionDot
-                    data-attention={homeChatAttention}
+                    data-attention-level={homeChatAttentionLevel}
                     aria-hidden="true"
                   />
                 )}
-                {isUnread && (
+                {hasInboxAttentionBadge && (
                   <Badge
-                    render={<StyledUnreadBadge />}
+                    render={<StyledAttentionBadge />}
                     aria-hidden="true"
                     size="xs"
-                    color="red"
-                    shape={unreadOpenThreadCount < 10 ? 'circle' : 'pill'}
+                    color={
+                      INBOX_ATTENTION_LEVEL_BADGE_COLORS[inboxAttention.level]
+                    }
+                    shape={inboxAttention.count < 10 ? 'circle' : 'pill'}
                   >
-                    {unreadOpenThreadCount > MAX_DISPLAYED_UNREAD_COUNT
-                      ? `${MAX_DISPLAYED_UNREAD_COUNT}+`
-                      : unreadOpenThreadCount}
+                    {inboxAttention.count > MAX_DISPLAYED_ATTENTION_COUNT
+                      ? `${MAX_DISPLAYED_ATTENTION_COUNT}+`
+                      : inboxAttention.count}
                   </Badge>
                 )}
               </>
@@ -199,32 +240,69 @@ export const MainNavigationDrawerTabSwitcher = ({
           return drawerTabButton;
         }
 
-        return [
+        const homeTabButton = !isHomeNavigationMenuTabHidden && (
           <MainNavigationDrawerTabDropTarget key={drawerTab} tabId={null}>
-            {drawerTabButton}
-          </MainNavigationDrawerTabDropTarget>,
-          ...navigationMenuTabs.map((tab) => {
+            <MainNavigationDrawerHomeTabMenu
+              tabButton={drawerTabButton}
+              isActive={isActive}
+              onSelect={() => switchNavigationDrawerTab(drawerTab)}
+            />
+          </MainNavigationDrawerTabDropTarget>
+        );
+
+        return [
+          homeTabButton,
+          ...visibleNavigationMenuTabs.map((tab, index) => {
             const isTabActive = activeNavigationMenuTab?.id === tab.id;
 
             return (
-              <MainNavigationDrawerTabDropTarget key={tab.id} tabId={tab.id}>
-                <MainNavigationDrawerSidebarTab
-                  tab={tab}
-                  isActive={isTabActive}
+              <MainNavigationDrawerSortableTab
+                key={tab.id}
+                tabId={tab.id}
+                index={index}
+                isLastInGroup={index === visibleNavigationMenuTabs.length - 1}
+                isInMoreMenu={false}
+              >
+                <MainNavigationDrawerTabDropTarget tabId={tab.id}>
+                  <MainNavigationDrawerSidebarTab
+                    tab={tab}
+                    isActive={isTabActive}
+                    isExpanded={isExpanded}
+                    shouldShowTooltip={shouldShowTooltips}
+                    isLabelHidden={isPinnedToBottom}
+                    attentionLevel={
+                      isTabContentShown(isTabActive)
+                        ? INBOX_ATTENTION_LEVEL.NONE
+                        : getTabChatAttentionLevel(tab.id)
+                    }
+                  />
+                </MainNavigationDrawerTabDropTarget>
+              </MainNavigationDrawerSortableTab>
+            );
+          }),
+          ...(hiddenNavigationMenuTabs.length > 0 ||
+          isSettingsTabInMoreMenu ||
+          isAddTabInMoreMenu
+            ? [
+                <MainNavigationDrawerMoreTabsButton
+                  key="more-tabs"
+                  hiddenTabs={hiddenNavigationMenuTabs}
+                  firstHiddenTabIndex={visibleNavigationMenuTabs.length}
+                  activeTabId={activeNavigationMenuTab?.id ?? null}
+                  isSettingsInMenu={isSettingsTabInMoreMenu}
+                  isAddTabInMenu={isAddTabInMoreMenu}
+                  isSettingsActive={
+                    activeNavigationDrawerTab ===
+                    NAVIGATION_DRAWER_TABS.SETTINGS
+                  }
                   isExpanded={isExpanded}
                   shouldShowTooltip={shouldShowTooltips}
                   isLabelHidden={isPinnedToBottom}
-                  attention={
-                    isTabContentShown(isTabActive)
-                      ? null
-                      : getTabChatAttention(tab.id)
-                  }
-                />
-              </MainNavigationDrawerTabDropTarget>
-            );
-          }),
-          ...(isLayoutCustomizationModeEnabled &&
-          tabCountIncludingHome < NAVIGATION_MENU_TAB_MAX_COUNT
+                  getTabAttentionLevel={getTabChatAttentionLevel}
+                />,
+              ]
+            : []),
+          ...(isAddTabButtonVisible
             ? [
                 <MainNavigationDrawerAddTabButton
                   key="add-tab"

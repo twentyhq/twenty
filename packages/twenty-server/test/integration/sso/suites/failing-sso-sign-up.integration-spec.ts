@@ -5,12 +5,14 @@ import { setWorkspaceActivationStatus } from 'test/integration/graphql/utils/set
 import { updateWorkspace } from 'test/integration/graphql/utils/update-workspace.util';
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
 import { deleteOneSsoIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/delete-one-sso-identity-provider.util';
-import { SSO_TEST_PROTOCOLS } from 'test/integration/sso/constants/sso-test-protocols.constant';
+import { generateSelfSignedSamlCredentials } from 'test/integration/saml-callback/utils/generate-self-signed-saml-credentials.util';
+import { buildLocalSsoTestProtocols } from 'test/integration/sso/utils/build-local-sso-test-protocols.util';
 import { deleteSsoUser } from 'test/integration/sso/utils/delete-sso-user.util';
 import { exchangeLoginToken } from 'test/integration/sso/utils/exchange-login-token.util';
 import { expectSsoErrorRedirect } from 'test/integration/sso/utils/expect-sso-error-redirect.util';
-import { getSsoTestIdentityProvider } from 'test/integration/sso/utils/get-sso-test-identity-provider.util';
 import { getYcombinatorAdminAccessToken } from 'test/integration/sso/utils/get-ycombinator-admin-access-token.util';
+import { openLocalOidcIssuer } from 'test/integration/sso/utils/open-local-oidc-issuer.util';
+import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
@@ -18,19 +20,29 @@ import { SEED_YCOMBINATOR_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-
 
 const APPLE_SUBDOMAIN = 'apple';
 const YCOMBINATOR_SUBDOMAIN = 'yc';
+const NEWCOMER_EMAIL = 'sso-newcomer@example.com';
 
 describe('SSO sign-up should fail', () => {
-  const testIdentityProvider = getSsoTestIdentityProvider();
-  const newcomerEmail = testIdentityProvider.newcomer.username;
   let ycombinatorAdminAccessToken: string;
+  let localOidcIssuer: LocalOidcIssuer;
+
+  const localSsoTestProtocols = buildLocalSsoTestProtocols({
+    getLocalOidcIssuer: () => localOidcIssuer,
+    samlCredentials: generateSelfSignedSamlCredentials(),
+  });
 
   beforeAll(async () => {
+    localOidcIssuer = await openLocalOidcIssuer();
     ycombinatorAdminAccessToken = await getYcombinatorAdminAccessToken();
   });
 
-  describe.each(SSO_TEST_PROTOCOLS)(
+  afterAll(async () => {
+    await localOidcIssuer.close();
+  });
+
+  describe.each(localSsoTestProtocols)(
     '$protocol',
-    ({ createTestIdentityProvider, signIn }) => {
+    ({ createIdentityProvider, signIn }) => {
       let appleIdentityProviderId: string | undefined;
       let ycombinatorIdentityProviderId: string | undefined;
       let isYcombinatorSuspended = false;
@@ -47,8 +59,7 @@ describe('SSO sign-up should fail', () => {
         redirectUrl = await signIn({
           identityProviderId,
           workspaceInviteHash,
-          username: testIdentityProvider.newcomer.username,
-          password: testIdentityProvider.newcomer.password,
+          email: NEWCOMER_EMAIL,
         });
 
         return redirectUrl;
@@ -88,10 +99,10 @@ describe('SSO sign-up should fail', () => {
           isPublicInviteLinkDisabled = false;
         }
 
-        await clearInvitationSendingThrottle({ email: newcomerEmail });
+        await clearInvitationSendingThrottle({ email: NEWCOMER_EMAIL });
 
         await deleteWorkspaceInvitationsByEmail({
-          email: newcomerEmail,
+          email: NEWCOMER_EMAIL,
           workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
         });
 
@@ -108,7 +119,7 @@ describe('SSO sign-up should fail', () => {
       });
 
       it('when the newcomer has no invitation', async () => {
-        appleIdentityProviderId = await createTestIdentityProvider();
+        appleIdentityProviderId = await createIdentityProvider();
 
         expectSsoErrorRedirect({
           redirectUrl: await signUpAsNewcomer({
@@ -120,7 +131,7 @@ describe('SSO sign-up should fail', () => {
       });
 
       it('when the public invite link is disabled', async () => {
-        appleIdentityProviderId = await createTestIdentityProvider();
+        appleIdentityProviderId = await createIdentityProvider();
 
         const { data } = await findCurrentWorkspaceInviteHash({});
         const inviteHash = data.currentWorkspace.inviteHash;
@@ -144,12 +155,12 @@ describe('SSO sign-up should fail', () => {
       });
 
       it('when the workspace is suspended, even with a personal invitation', async () => {
-        ycombinatorIdentityProviderId = await createTestIdentityProvider({
+        ycombinatorIdentityProviderId = await createIdentityProvider({
           token: ycombinatorAdminAccessToken,
         });
 
         await sendInvitations({
-          input: { emails: [newcomerEmail] },
+          input: { emails: [NEWCOMER_EMAIL] },
           expectToFail: false,
           token: ycombinatorAdminAccessToken,
         });

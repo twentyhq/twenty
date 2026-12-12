@@ -181,4 +181,17 @@ describe('getTriggerDefaultLabel', () => {
       );
     });
   });
+
+  it('returns "App event" for an app event trigger', () => {
+    const trigger: WorkflowTrigger = {
+      type: 'APP_EVENT',
+      name: 'Message added',
+      settings: {
+        eventUniversalIdentifier: '3c1d2a4b-5e6f-4a7b-8c9d-0e1f2a3b4c5d',
+        outputSchema: {},
+      },
+    };
+
+    expect(getTriggerDefaultLabel(trigger)).toBe('App event');
+  });
 });

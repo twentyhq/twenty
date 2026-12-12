@@ -3,21 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { parseWhatsappSettingsUpdate } from 'src/logic-functions/utils/parse-whatsapp-settings-update.util';
 
 describe('parseWhatsappSettingsUpdate', () => {
-  it.each([true, false])(
-    'keeps areChatsMarkedAsRead set to %s',
-    (areChatsMarkedAsRead) => {
-      expect(parseWhatsappSettingsUpdate({ areChatsMarkedAsRead })).toEqual({
-        areChatsMarkedAsRead,
-      });
-    },
-  );
-
-  it('drops an areChatsMarkedAsRead that is not a boolean', () => {
-    expect(
-      parseWhatsappSettingsUpdate({ areChatsMarkedAsRead: 'yes' }),
-    ).toEqual({});
-  });
-
   it('keeps the conversations the member selected with their name, each once', () => {
     expect(
       parseWhatsappSettingsUpdate({

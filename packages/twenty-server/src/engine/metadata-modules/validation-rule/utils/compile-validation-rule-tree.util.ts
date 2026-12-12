@@ -1,7 +1,7 @@
 /* @license Enterprise */
 
 import { type ExpressionNode } from 'twenty-shared/expression';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
   parseExpressionNode,
@@ -14,7 +14,7 @@ export const compileValidationRuleTree = ({
   isParseOnly = false,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   isParseOnly?: boolean;
 }):
   | { isValid: true; tree: ExpressionNode }

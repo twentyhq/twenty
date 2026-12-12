@@ -39,11 +39,22 @@ describe('getWhatsappSyncProgress', () => {
     ).toBe(99);
   });
 
-  it('is unknown when WhatsApp gave no total', () => {
+  it('starts at 1% while conversations are still being collected', () => {
     expect(
       getWhatsappSyncProgress(
         buildHistoryImport({ processedConversationCount: 40 }),
       ),
-    ).toBeUndefined();
+    ).toBe(1);
+  });
+
+  it('stays at 1% until the first conversations are processed', () => {
+    expect(
+      getWhatsappSyncProgress(
+        buildHistoryImport({
+          processedConversationCount: 0,
+          totalConversationCount: 510,
+        }),
+      ),
+    ).toBe(1);
   });
 });

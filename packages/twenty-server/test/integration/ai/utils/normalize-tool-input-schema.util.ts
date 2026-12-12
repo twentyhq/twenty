@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
-const RECORD_FILTER_REFERENCE = 'RecordFilter';
+const RECORD_FILTER_NAME = 'RecordFilter';
 
 const isRecordFilterJsonSchema = (schema: unknown) =>
   isPlainObject(schema) &&
@@ -38,10 +38,12 @@ const inlineReferences = ({
     return inlinedKeywords;
   }
 
-  const definition = definitions[$ref.replace('#/$defs/', '')];
+  const definitionName = $ref.replace('#/$defs/', '');
+  const definition = definitions[definitionName];
 
+  // Record filters reference themselves, so inlining them would never end
   if (isRecordFilterJsonSchema(definition)) {
-    return { ...inlinedKeywords, $ref: RECORD_FILTER_REFERENCE };
+    return { ...inlinedKeywords, $ref: definitionName };
   }
 
   const inlinedDefinition = inlineReferences({
@@ -69,7 +71,7 @@ export const normalizeToolInputSchema = ({
   return {
     inputSchema: inlineReferences({ schema: inputSchema, definitions }),
     recordFilter: inlineReferences({
-      schema: Object.values(definitions).find(isRecordFilterJsonSchema),
+      schema: definitions[RECORD_FILTER_NAME],
       definitions,
     }),
   };

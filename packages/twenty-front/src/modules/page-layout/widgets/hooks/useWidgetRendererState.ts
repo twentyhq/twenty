@@ -1,4 +1,5 @@
 import { usePageLayoutContentContext } from '@/page-layout/contexts/PageLayoutContentContext';
+import { isWidgetHighlightedByDashboardFilterComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/isWidgetHighlightedByDashboardFilterComponentFamilySelector';
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { useDeletePageLayoutWidget } from '@/page-layout/hooks/useDeletePageLayoutWidget';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
@@ -12,13 +13,22 @@ import { widgetCardHoveredComponentFamilyState } from '@/page-layout/widgets/sta
 import { getWidgetCardVariant } from '@/page-layout/widgets/utils/getWidgetCardVariant';
 import { getWidgetHeaderActionDefinition } from '@/page-layout/widgets/utils/getWidgetHeaderActionDefinition';
 import { useOpenWidgetSettingsInSidePanel } from '@/side-panel/hooks/useOpenWidgetSettingsInSidePanel';
+import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 import { type MouseEvent } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { WidgetType } from '~/generated-metadata/graphql';
 
-export const useWidgetRendererState = (widget: PageLayoutWidget) => {
+type UseWidgetRendererStateParams = {
+  widget: PageLayoutWidget;
+  hasSectionedContent: boolean;
+};
+
+export const useWidgetRendererState = ({
+  widget,
+  hasSectionedContent,
+}: UseWidgetRendererStateParams) => {
   const { deletePageLayoutWidget } = useDeletePageLayoutWidget();
   const { openWidgetSettingsInSidePanel } = useOpenWidgetSettingsInSidePanel();
 
@@ -36,9 +46,16 @@ export const useWidgetRendererState = (widget: PageLayoutWidget) => {
     pageLayoutEditingWidgetIdComponentState,
   );
 
+  const isHighlightedByDashboardFilter = useAtomComponentFamilySelectorValue(
+    isWidgetHighlightedByDashboardFilterComponentFamilySelector,
+    widget.id,
+  );
+
   const isEditing = pageLayoutEditingWidgetId === widget.id;
   const isDragging = pageLayoutDraggingWidgetId === widget.id;
   const isResizing = pageLayoutResizingWidgetId === widget.id;
+  const isHighlighted =
+    isPageLayoutInEditMode && isHighlightedByDashboardFilter;
 
   const { hasAccess, restriction } = useWidgetPermissions(widget);
 
@@ -56,7 +73,8 @@ export const useWidgetRendererState = (widget: PageLayoutWidget) => {
     widget.type === WidgetType.WORKFLOW ||
     widget.type === WidgetType.WORKFLOW_VERSION ||
     widget.type === WidgetType.WORKFLOW_RUN ||
-    widget.type === WidgetType.CHAT;
+    widget.type === WidgetType.CHAT ||
+    hasSectionedContent;
   const hideHeaderInViewMode =
     isHeaderHiddenInViewMode && !isPageLayoutInEditMode;
 
@@ -101,6 +119,7 @@ export const useWidgetRendererState = (widget: PageLayoutWidget) => {
     isEditing,
     isDragging,
     isResizing,
+    isHighlighted,
     hasAccess,
     restriction,
     showHeader,

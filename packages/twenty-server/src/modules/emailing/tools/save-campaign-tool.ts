@@ -58,13 +58,6 @@ export class SaveCampaignTool implements Tool {
           ? `Draft campaign "${result.campaignName}" created`
           : `Campaign "${result.campaignName}" updated`,
         result,
-        recordReferences: [
-          {
-            objectNameSingular: 'messageCampaign',
-            recordId: result.campaignId,
-            displayName: result.campaignName,
-          },
-        ],
       };
     } catch (error) {
       if (error instanceof EmailingDomainException) {

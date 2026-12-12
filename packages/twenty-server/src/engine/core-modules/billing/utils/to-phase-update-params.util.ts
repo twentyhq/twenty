@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import type Stripe from 'stripe';
 
-import { normalizePriceRef } from 'src/engine/core-modules/billing/utils/normalize-price-ref.utils';
+import { normalizePriceRef } from 'src/engine/core-modules/billing/utils/normalize-price-ref.util';
 
 export const toPhaseUpdateParams = (
   phase: Stripe.SubscriptionSchedule.Phase,

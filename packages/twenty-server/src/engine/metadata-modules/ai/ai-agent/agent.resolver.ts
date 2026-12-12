@@ -188,10 +188,12 @@ export class AgentResolver {
     })
     { id }: AgentIdInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<AgentDTO> {
     const deletedFlatAgent = await this.agentService.deleteOneAgent({
       id,
       workspaceId,
+      authContext,
     });
 
     return this.agentService.toAgentDto({

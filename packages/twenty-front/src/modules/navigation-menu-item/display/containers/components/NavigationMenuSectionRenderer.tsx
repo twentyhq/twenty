@@ -4,6 +4,7 @@ import { NavigationMenuBuiltInSection } from '@/navigation-menu-item/display/bui
 import { NavigationMenuEditableBuiltInSection } from '@/navigation-menu-item/display/built-in-sections/components/NavigationMenuEditableBuiltInSection';
 import { NavigationMenuEditableSection } from '@/navigation-menu-item/display/containers/components/NavigationMenuEditableSection';
 import { NavigationMenuSection } from '@/navigation-menu-item/display/containers/components/NavigationMenuSection';
+import { NavigationMenuSectionModeTransition } from '@/navigation-menu-item/display/containers/components/NavigationMenuSectionModeTransition';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
@@ -19,17 +20,25 @@ export const NavigationMenuSectionRenderer = ({
   );
   const namedSection = { ...section, name: section.name ?? '' };
 
-  if (isNavigationMenuItemBuiltInSection(section)) {
-    return isLayoutCustomizationModeEnabled ? (
-      <NavigationMenuEditableBuiltInSection section={namedSection} />
-    ) : (
-      <NavigationMenuBuiltInSection section={namedSection} />
-    );
-  }
+  const renderSection = () => {
+    if (isNavigationMenuItemBuiltInSection(section)) {
+      return isLayoutCustomizationModeEnabled ? (
+        <NavigationMenuEditableBuiltInSection section={namedSection} />
+      ) : (
+        <NavigationMenuBuiltInSection section={namedSection} />
+      );
+    }
 
-  return isLayoutCustomizationModeEnabled ? (
-    <NavigationMenuEditableSection section={namedSection} />
-  ) : (
-    <NavigationMenuSection section={namedSection} />
+    return isLayoutCustomizationModeEnabled ? (
+      <NavigationMenuEditableSection section={namedSection} />
+    ) : (
+      <NavigationMenuSection section={namedSection} />
+    );
+  };
+
+  return (
+    <NavigationMenuSectionModeTransition sectionId={section.id}>
+      {renderSection()}
+    </NavigationMenuSectionModeTransition>
   );
 };

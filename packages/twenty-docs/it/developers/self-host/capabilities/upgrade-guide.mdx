@@ -4,7 +4,7 @@ title: Guida per l'aggiornamento
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Linee guida generali
+## Linee guida generali {#general-guidelines}
 
 **Esegui sempre un backup del database prima di iniziare la procedura di aggiornamento** eseguendo:
 
@@ -26,7 +26,7 @@ Se utilizzi Docker Compose, segui questi passaggi:
 
 All'avvio, il server esegue automaticamente tutte le migrazioni di aggiornamento necessarie. Non è necessario alcun comando manuale.
 
-### Prefisso della cache Redis
+### Prefisso della cache Redis {#redis-cache-prefix}
 
 `REDIS_CACHE_PREFIX` è facoltativo e per impostazione predefinita è una stringa vuota. Lasciarlo vuoto preserva esattamente i nomi delle chiavi della cache esistenti, senza due punti aggiuntivi né migrazione delle chiavi.
 
@@ -36,17 +36,17 @@ Ad esempio, `engine:workspace:flatObjectMetadataMaps:123:hash` diventa `{twenty-
 
 La modifica del prefisso passa a uno spazio dei nomi della cache separato. Arresta tutti i server e i worker di Twenty prima di modificarlo, quindi riavviali con lo stesso valore. Le voci esistenti con il prefisso precedente rimangono inalterate. Se riutilizzi un prefisso usato in precedenza, esegui `yarn command:prod cache:flush` con tale valore prima del riavvio per rimuovere le voci obsolete. Le distribuzioni rolling con valori di prefisso diversi non sono supportate.
 
-## Aggiornamento alla v2.34+ — PostgreSQL 15 minimo
+## Aggiornamento alla v2.34+ — PostgreSQL 15 minimo {#upgrading-to-v2-34+-—-postgresql-15-minimum}
 
 Twenty v2.34 richiede PostgreSQL 15 o una versione successiva. La configurazione ufficiale di Docker Compose utilizza PostgreSQL 16. Se la tua istanza si connette a un database gestito esternamente, aggiornalo prima di avviare il server v2.34.
 
-## Aggiornamenti tra versioni (v1.23+)
+## Aggiornamenti tra versioni (v1.23+) {#cross-version-upgrades-v1-23+}
 
 A partire da **v1.23**, Twenty supporta gli aggiornamenti tra versioni. Puoi passare direttamente da qualsiasi versione supportata all'ultima versione senza dover attraversare ogni versione intermedia.
 
 Ad esempio, l'aggiornamento da v1.23 direttamente a v2.0 è pienamente supportato.
 
-## Aggiornamento alla v2.5+ — envelope di crittografia dei dati a riposo
+## Aggiornamento alla v2.5+ — envelope di crittografia dei dati a riposo {#upgrading-to-v2-5+-—-at-rest-encryption-envelope}
 
 A partire dalla **v2.5**, Twenty memorizza i segreti a riposo (token OAuth, variabili dell'applicazione, chiavi private di firma, valori di configurazione sensibili, segreti TOTP) all'interno di un envelope versionato `enc:v2:` crittografato con `ENCRYPTION_KEY` (o `APP_SECRET` se `ENCRYPTION_KEY` non è impostata).
 
@@ -54,11 +54,11 @@ Il primo avvio su v2.5 esegue comandi di aggiornamento lenti che popolano retroa
 
 Dovresti impostare un `ENCRYPTION_KEY` dedicato **prima** dell'aggiornamento a v2.5, in modo che il popolamento retroattivo scriva fin dall'inizio le righe sotto tale chiave. Cambiare chiave dopo il popolamento retroattivo richiede una [rotazione](/it/developers/self-host/capabilities/key-rotation).
 
-## Rotazione di segreti e chiavi di firma
+## Rotazione di segreti e chiavi di firma {#rotating-secrets-and-signing-keys}
 
 Per le attività operative quotidiane come ruotare `ENCRYPTION_KEY`, ruotare la chiave di firma JWT o revocare una chiave di firma compromessa, vedi la [Guida alla rotazione delle chiavi](/it/developers/self-host/capabilities/key-rotation) dedicata.
 
-## Verifica dello stato dell'aggiornamento
+## Verifica dello stato dell'aggiornamento {#checking-upgrade-status}
 
 Il comando `upgrade:status` consente di ispezionare lo stato corrente della tua istanza e delle migrazioni degli spazi di lavoro. È utile per eseguire il debug di problemi di aggiornamento o quando si apre una richiesta di assistenza.
 
@@ -93,7 +93,7 @@ Summary
     Workspaces: 1 up to date, 0 behind, 0 failed (1 total)
 ```
 
-### Opzioni
+### Opzioni {#options}
 
 | Opzione                   | Descrizione                                                                                                                                                                                                                              |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -101,7 +101,7 @@ Summary
 | `-f, --failed-only`       | Nasconde gli spazi di lavoro aggiornati; mostra solo quelli arretrati e quelli non riusciti.                                                                                                                                             |
 | `--show-full-identifiers` | Visualizza i nomi completi e gli ID degli spazi di lavoro. Per impostazione predefinita, vengono visualizzati solo i primi tre caratteri di ciascun nome dello spazio di lavoro e la prima sezione di ciascun ID dello spazio di lavoro. |
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 Se l'aggiornamento non riesce su alcuni spazi di lavoro, il server non proseguirà oltre il passaggio in cui si è verificato l'errore. Riavviando il server (`docker compose up -d`), l'aggiornamento verrà riprovato dal punto in cui era stato interrotto.
 
@@ -113,7 +113,7 @@ docker exec -it {server_container_name_or_id} yarn command:prod upgrade:status -
 
 Mostra solo gli spazi di lavoro arretrati o non riusciti, insieme al messaggio di errore per ciascun errore.
 
-## Prima della v1.23
+## Prima della v1.23 {#before-v1-23}
 
 Se la tua istanza è precedente alla v1.23, devi eseguire l'aggiornamento in modo incrementale attraverso ogni versione maggiore contrassegnata (da v1.6 a v1.7, poi da v1.7 a v1.8 e così via) fino a raggiungere la v1.23. Da lì, puoi passare direttamente all'ultima versione.
 

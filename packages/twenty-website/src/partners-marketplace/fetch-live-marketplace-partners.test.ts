@@ -31,7 +31,7 @@ describe('fetchLiveMarketplacePartners', () => {
           skills: null,
           city: null,
           country: null,
-          partnerTier: 'ADVANCED',
+          directoryPriority: 16,
           serviceCount: 2,
           approvedCaseStudyCount: 3,
           approvedCaseStudyWithCoverCount: 2,
@@ -65,7 +65,7 @@ describe('fetchLiveMarketplacePartners', () => {
         portfolio: [],
         clients: [],
         superPartner: false,
-        partnerTier: 'ADVANCED',
+        directoryPriority: 16,
         serviceCount: 2,
         approvedCaseStudyCount: 3,
         approvedCaseStudyWithCoverCount: 2,
@@ -90,7 +90,7 @@ describe('fetchLiveMarketplacePartners', () => {
     skills: null,
     city: null,
     country: null,
-    partnerTier: 'ADVANCED',
+    directoryPriority: 16,
     serviceCount: 2,
     approvedCaseStudyCount: 3,
     approvedCaseStudyWithCoverCount: 2,
@@ -160,15 +160,14 @@ describe('fetchLiveMarketplacePartners', () => {
     },
   );
 
-  it('reads an unknown partner tier as unranked', async () => {
-    mockedFetch.mockResolvedValue({
-      ok: true,
-      partners: [{ ...rankablePartner, partnerTier: 'EXPERT' }],
-    });
+  it('ranks a partner as 0 when the API sends no directory priority', async () => {
+    const { directoryPriority: _directoryPriority, ...withoutPriority } =
+      rankablePartner;
+    mockedFetch.mockResolvedValue({ ok: true, partners: [withoutPriority] });
 
     const [partner] = await fetchLiveMarketplacePartners();
 
-    expect(partner.partnerTier).toBeNull();
+    expect(partner.directoryPriority).toBe(0);
   });
 
   it('degrades to [] when the fetch throws', async () => {

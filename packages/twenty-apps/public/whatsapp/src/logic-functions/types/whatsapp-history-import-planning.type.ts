@@ -1,10 +1,8 @@
 import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-import-state.type';
 
 export type WhatsappHistoryImportPlanning = {
-  plannedChunkCount: number;
-  plannedConversationCount: number;
-  reportedConversationCount?: number;
-  chunkCount?: number;
+  chatIds?: string[];
+  listingStartedAt?: string;
   planJobId?: string;
   resumeAt?: string;
   error?: WhatsappHistoryImportState['error'];

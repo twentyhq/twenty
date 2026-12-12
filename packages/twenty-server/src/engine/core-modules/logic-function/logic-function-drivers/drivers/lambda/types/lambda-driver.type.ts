@@ -50,6 +50,10 @@ export type LambdaDriverOptions = LambdaConnectionOptions & {
   cacheStorageService: CacheStorageService;
   workspaceCacheService: WorkspaceCacheService;
   coreEntityCacheService: CoreEntityCacheService;
+  egressProxyConfig?: {
+    url: string;
+    tokenPrivateKey: string;
+  };
 };
 
 export type LambdaConnectionOptions = LambdaClientConfig & {

@@ -1,7 +1,7 @@
 /* @license Enterprise */
 
 import { isString } from '@sniptt/guards';
-import { VALIDATION_RULE_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from 'twenty-shared/constants';
 import {
   type ExpressionFieldNode,
   type ExpressionNode,
@@ -105,9 +105,7 @@ export const isSavedValidationRuleTreeRenamedFromManifest = ({
   }) => {
     const segments = path.split('.');
     const savedSegments: SavedPathSegment[] = [
-      isPreviousValue
-        ? { name: VALIDATION_RULE_PREVIOUS_VARIABLE_NAME }
-        : undefined,
+      isPreviousValue ? { name: EXPRESSION_PREVIOUS_VARIABLE_NAME } : undefined,
       isDefined(relationFieldUniversalIdentifier)
         ? { fieldUniversalIdentifier: relationFieldUniversalIdentifier }
         : undefined,

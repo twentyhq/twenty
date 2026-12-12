@@ -522,6 +522,7 @@ export const buildPersonStandardFlatFieldMetadatas = ({
       type: FieldMetadataType.RELATION,
       morphId: null,
       fieldName: 'agentChatThreadTargets',
+      name: 'inboxThreadTargets',
       isSystemSideEffect: true,
       label: i18nLabel(
         STANDARD_RELATION_FIELD_PROPERTIES_BY_RELATION_OBJECT
@@ -569,6 +570,35 @@ export const buildPersonStandardFlatFieldMetadatas = ({
       isUIEditable: false,
       isNullable: true,
       targetObjectName: 'calendarEventTarget',
+      targetFieldName: 'targetPerson',
+      settings: { relationType: RelationType.ONE_TO_MANY },
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  callTargets: createStandardRelationFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      type: FieldMetadataType.RELATION,
+      morphId: null,
+      fieldName: 'callTargets',
+      isSystemSideEffect: true,
+      label: i18nLabel(
+        msg({ message: `Calls`, context: 'fieldMetadata.label' }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Calls tied to the contact`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconPhone',
+      isUIEditable: false,
+      isNullable: true,
+      targetObjectName: 'callTarget',
       targetFieldName: 'targetPerson',
       settings: { relationType: RelationType.ONE_TO_MANY },
     },
@@ -691,6 +721,38 @@ export const buildPersonStandardFlatFieldMetadatas = ({
       icon: 'IconCalendar',
       isNullable: true,
       targetObjectName: 'calendarEventParticipant',
+      targetFieldName: 'person',
+      settings: {
+        relationType: RelationType.ONE_TO_MANY,
+      },
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
+  callParticipants: createStandardRelationFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      type: FieldMetadataType.RELATION,
+      morphId: null,
+      fieldName: 'callParticipants',
+      label: i18nLabel(
+        msg({
+          message: `Call Participants`,
+          context: 'fieldMetadata.label',
+        }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Call Participants`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconPhone',
+      isNullable: true,
+      targetObjectName: 'callParticipant',
       targetFieldName: 'person',
       settings: {
         relationType: RelationType.ONE_TO_MANY,

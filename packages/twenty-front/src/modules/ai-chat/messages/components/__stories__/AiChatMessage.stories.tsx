@@ -344,6 +344,77 @@ const mockAnsweredForm: ExtendedUIMessage = {
   },
 };
 
+const ONBOARDING_OWNER_QUESTION = {
+  question: 'Who should own the Linear onboarding?',
+  options: [
+    { label: 'Jony', description: 'Designs the rollout with their team' },
+    { label: 'Phil', description: 'Runs the technical setup' },
+  ],
+};
+
+const mockAnsweredQuestion: ExtendedUIMessage = {
+  id: 'msg-answered-question',
+  role: 'assistant',
+  parts: [
+    {
+      type: 'tool-ask_question',
+      toolCallId: 'tool-ask-question',
+      input: ONBOARDING_OWNER_QUESTION,
+      output: {
+        success: true,
+        result: {
+          question: ONBOARDING_OWNER_QUESTION,
+          status: 'answered',
+          answer: { selectedOptionIndices: [1] },
+        },
+      },
+      state: 'output-available',
+    },
+  ],
+  metadata: {
+    createdAt: MOCKED_DATE,
+  },
+};
+
+const ONBOARDING_WEBHOOK_PROPOSAL = {
+  toolName: 'http_request',
+  toolLabel: 'HTTP Request',
+  summary: 'Tell the onboarding tool that Linear signed',
+  template: 'generic' as const,
+  arguments: {
+    url: 'https://hooks.example.com/onboarding',
+    method: 'POST',
+  },
+};
+
+const mockApprovedToolCall: ExtendedUIMessage = {
+  id: 'msg-approved-tool-call',
+  role: 'assistant',
+  parts: [
+    {
+      type: 'tool-propose_tool_call',
+      toolCallId: 'tool-propose-tool-call',
+      input: {
+        toolName: ONBOARDING_WEBHOOK_PROPOSAL.toolName,
+        arguments: ONBOARDING_WEBHOOK_PROPOSAL.arguments,
+        summary: ONBOARDING_WEBHOOK_PROPOSAL.summary,
+      },
+      output: {
+        success: true,
+        result: {
+          status: 'approved',
+          proposal: ONBOARDING_WEBHOOK_PROPOSAL,
+          output: { status: 202 },
+        },
+      },
+      state: 'output-available',
+    },
+  ],
+  metadata: {
+    createdAt: MOCKED_DATE,
+  },
+};
+
 const mockTeammate = {
   ...mockedWorkspaceMemberData,
   id: 'teammate-marco',
@@ -358,6 +429,47 @@ const mockTeammateMessage: ExtendedUIMessage = {
   metadata: {
     createdAt: getMockedDateWithOffset({ minutes: -1 }),
     senderWorkspaceMemberId: mockTeammate.id,
+  },
+};
+
+const mockRequestsAnsweredByTeammate: ExtendedUIMessage = {
+  id: 'msg-requests-answered-by-teammate',
+  role: 'assistant',
+  parts: [
+    {
+      type: 'tool-ask_question',
+      toolCallId: 'tool-ask-question-teammate',
+      input: ONBOARDING_OWNER_QUESTION,
+      output: {
+        success: true,
+        result: {
+          question: ONBOARDING_OWNER_QUESTION,
+          status: 'answered',
+          answer: { selectedOptionIndices: [1] },
+          decidedByWorkspaceMemberId: mockTeammate.id,
+        },
+      },
+      state: 'output-available',
+    },
+    {
+      type: 'tool-request_form',
+      toolCallId: 'tool-request-form-teammate',
+      input: {
+        fields: [{ name: 'summary', label: 'Summary', type: 'TEXT' }],
+      },
+      output: {
+        success: true,
+        result: {
+          status: 'answered',
+          values: { summary: 'Pipeline import first, SSO the week after.' },
+          decidedByWorkspaceMemberId: mockTeammate.id,
+        },
+      },
+      state: 'output-available',
+    },
+  ],
+  metadata: {
+    createdAt: MOCKED_DATE,
   },
 };
 
@@ -466,7 +578,7 @@ const MOCK_CONFIGURED_ASSISTANT_PROFILE: AiChatAssistantProfile = {
 };
 
 const ASSISTANT_MENTION =
-  '[[record:agentChatAssistant:agentChatAssistant:Ada]]';
+  '[[record:agentChatAssistant:agentChatAssistant:Marcel]]';
 const RENAMED_ASSISTANT_MENTION =
   '[[record:agentChatAssistant:agentChatAssistant:Scout Bot: [support] 100%]]';
 
@@ -515,6 +627,9 @@ const allMockMessages = [
   mockThinkingStepsStreaming,
   mockThinkingStepsDone,
   mockAnsweredForm,
+  mockAnsweredQuestion,
+  mockApprovedToolCall,
+  mockRequestsAnsweredByTeammate,
   mockTeammateMessage,
   mockFormerMemberMessage,
   mockUnknownSenderMessage,
@@ -562,6 +677,7 @@ const AiChatMessagesSetterEffect = ({
       ...mockCurrentWorkspace,
       aiChatAssistantProfile: assistantProfile,
       featureFlags: [
+        ...mockCurrentWorkspace.featureFlags,
         { key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED, value: isInboxEnabled },
       ],
     });
@@ -847,6 +963,83 @@ export const ThinkingStepsDoneExpanded: Story = {
 
 export const AnsweredForm: Story = {
   render: () => <AiChatMessage messageId={mockAnsweredForm.id} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByRole('button', { name: 'Request form' }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    await expect(canvas.queryByText('Summary')).not.toBeInTheDocument();
+  },
+};
+
+export const AnsweredFormExpanded: Story = {
+  render: () => <AiChatMessage messageId={mockAnsweredForm.id} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Request form' }),
+    );
+
+    await expect(await canvas.findByText('Summary')).toBeVisible();
+    await expect(
+      await canvas.findByText('Pipeline import first, SSO the week after.'),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Submit' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const AnsweredQuestionExpanded: Story = {
+  render: () => <AiChatMessage messageId={mockAnsweredQuestion.id} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = await canvas.findByRole('button', {
+      name: 'Question answered: Who should own the Linear onboarding?',
+    });
+
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(row);
+
+    await expect(await canvas.findByText('Jony')).toBeVisible();
+    await expect(canvas.getByLabelText('Selected')).toBeVisible();
+  },
+};
+
+export const RequestsAnsweredByTeammate: Story = {
+  render: () => <AiChatMessage messageId={mockRequestsAnsweredByTeammate.id} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByRole('button', {
+        name: 'Question answered by Marco Rossi: Who should own the Linear onboarding?',
+      }),
+    ).toBeVisible();
+    await expect(
+      canvas.getByRole('button', { name: 'Form filled in by Marco Rossi' }),
+    ).toBeVisible();
+  },
+};
+
+export const ApprovedToolCallExpanded: Story = {
+  render: () => <AiChatMessage messageId={mockApprovedToolCall.id} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = await canvas.findByRole('button', {
+      name: 'Tell the onboarding tool that Linear signed',
+    });
+
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(row);
+
+    await expect(await canvas.findByText('HTTP Request')).toBeVisible();
+    await expect(
+      canvas.queryByRole('button', { name: 'Approve' }),
+    ).not.toBeInTheDocument();
+  },
 };
 
 export const ToolsOnlyTurn: Story = {
@@ -866,9 +1059,62 @@ export const ToolsOnlyTurn: Story = {
     await expect(
       await canvas.findByRole('button', { name: /worked for 9s/i }),
     ).toBeVisible();
-    await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Marcel')).not.toBeInTheDocument();
     await expect(
       canvas.queryByRole('separator', { name: 'New' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+const mockApplicationPromptMessage: ExtendedUIMessage = {
+  id: 'msg-application-prompt',
+  role: 'user',
+  parts: [
+    {
+      type: 'text',
+      text: 'You were started by the "company.updated" event on 1 company record(s).',
+      providerMetadata: {
+        twenty: {
+          agentTrigger: {
+            agentId: 'agent-id',
+            instructions: 'Keep the company name in sync with its domain.',
+            type: 'DATABASE_EVENT',
+            eventName: 'company.updated',
+            objectNameSingular: 'company',
+            records: [
+              {
+                objectNameSingular: 'company',
+                recordId: '20202020-3ec3-4fe3-8997-b76aa0bfa408',
+                displayName: 'Acme',
+              },
+            ],
+          },
+        },
+      },
+    },
+  ],
+  metadata: { createdAt: MOCKED_DATE, senderApplicationId: 'application' },
+};
+
+export const ApplicationPrompt: Story = {
+  decorators: [MemoryRouterDecorator],
+  parameters: {
+    isInboxEnabled: true,
+    messages: [mockApplicationPromptMessage, mockNamedAssistantMessage],
+  },
+  render: () => (
+    <StyledConversationContainer>
+      <AiChatMessage messageId={mockApplicationPromptMessage.id} />
+      <AiChatMessage messageId={mockNamedAssistantMessage.id} />
+    </StyledConversationContainer>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText('Acme')).toBeVisible();
+    await expect(canvas.getByText(/was updated/)).toBeVisible();
+    await expect(
+      canvas.queryByText(/You were started by/),
     ).not.toBeInTheDocument();
   },
 };
@@ -889,7 +1135,7 @@ export const MultiplayerConversation: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByText('Marco Rossi')).toBeVisible();
-    await expect(await canvas.findByText('Ada')).toBeVisible();
+    await expect(await canvas.findByText('Marcel')).toBeVisible();
     const unreadSeparator = canvas.getByRole('separator', { name: 'New' });
     await expect(unreadSeparator).toBeVisible();
     await expect(unreadSeparator).toHaveAttribute(
@@ -1087,7 +1333,7 @@ export const SenderFallbacks: Story = {
     await expect(await canvas.findByText('Former member')).toBeVisible();
     await expect(canvas.getByText('Unknown sender')).toBeVisible();
     await expect(canvas.getByText('Marco Rossi')).toBeVisible();
-    await expect(canvas.queryByText('Ada')).not.toBeInTheDocument();
+    await expect(canvas.queryByText('Marcel')).not.toBeInTheDocument();
   },
 };
 
@@ -1146,6 +1392,9 @@ export const ConfiguredAssistantIdentity: Story = {
                 __typename: 'Agent',
                 id: CUSTOM_AGENT_ID,
                 label: 'Sales assistant',
+                avatarShape: 'gem',
+                avatarColor: 'turquoise',
+                avatarFace: null,
               },
             },
           });
@@ -1295,7 +1544,7 @@ export const UserMessageWithImage: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      await canvas.findByRole('img', { name: 'dashboard.png' }),
+      await canvas.findByRole('button', { name: 'dashboard.png' }),
     ).toBeVisible();
     await expect(canvas.getByText('brief.pdf')).toBeVisible();
   },
@@ -1359,15 +1608,13 @@ export const UserMessageWithManyImages: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(
-      await canvas.findByRole('button', { name: 'Show 3 more images' }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole('button', { name: 'photo-3.png' }),
-    ).toBeVisible();
-    await expect(
-      canvas.queryByRole('button', { name: 'photo-5.png' }),
-    ).not.toBeInTheDocument();
+    for (const photoNumber of [1, 2, 3, 4, 5, 6]) {
+      await expect(
+        await canvas.findByRole('button', {
+          name: `photo-${photoNumber}.png`,
+        }),
+      ).toBeVisible();
+    }
   },
 };
 
@@ -1464,13 +1711,15 @@ export const MessagesWithImages: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    for (const [text, lastImageName] of [
-      ['Portrait screenshot from the mobile app', 'portrait.png'],
-      ['Landscape', 'landscape.png'],
-      ['Small logo for the company record', 'small.png'],
-      ['Two', 'second.png'],
+    for (const [text, lastImageName, lastImageRole] of [
+      ['Portrait screenshot from the mobile app', 'portrait.png', 'img'],
+      ['Landscape', 'landscape.png', 'img'],
+      ['Small logo for the company record', 'small.png', 'img'],
+      ['Two', 'second.png', 'button'],
     ]) {
-      const image = await canvas.findByRole('img', { name: lastImageName });
+      const image = await canvas.findByRole(lastImageRole, {
+        name: lastImageName,
+      });
 
       await expect(image).toBeVisible();
 

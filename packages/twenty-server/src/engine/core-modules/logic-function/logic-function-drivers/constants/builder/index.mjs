@@ -65,7 +65,7 @@ export const handler = async (event) => {
     throw new Error(`Unknown action: ${action}`);
   }
 
-  if (targetRuntime !== 'nodejs18.x' && targetRuntime !== 'nodejs22.x') {
+  if (targetRuntime !== 'nodejs26.x') {
     throw new Error(`Unsupported target runtime: ${targetRuntime}`);
   }
 

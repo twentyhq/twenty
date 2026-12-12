@@ -12,13 +12,23 @@ export type { ServerRouteDispatchResult } from 'twenty-shared/application';
 export type {
   InstallHandler,
   InstallPayload,
+  PostInstallHandler,
+  PostInstallPayload,
 } from '@/sdk/define/logic-functions/install-payload-type';
+
+export type {
+  ApprovedPermissions,
+  ApprovedRecordsPermissions,
+  PermissionsApprovalHandler,
+  PermissionsApprovalPayload,
+} from '@/sdk/define/logic-functions/permissions-approval-payload-type';
 
 export type {
   UninstallHandler,
   UninstallPayload,
 } from '@/sdk/define/logic-functions/uninstall-payload-type';
 
+export type { AppEventPayload } from '@/sdk/define/logic-functions/triggers/app-event-payload-type';
 export type { CronPayload } from '@/sdk/define/logic-functions/triggers/cron-payload-type';
 
 export type {
@@ -54,6 +64,8 @@ export type { AppConnection } from '@/sdk/logic-function/connections/types/app-c
 export type {
   AuthorizeConnectionPayload,
   AuthorizeConnectionResult,
+  CheckConnectionPayload,
+  CheckConnectionResult,
   ConnectionCallbackPayload,
   ConnectionCallbackResult,
   IdentifyAccountPayload,
@@ -63,6 +75,10 @@ export type {
   SendAppMessagePayload,
   SendAppMessageRecipient,
   SendAppMessageResult,
+  StartAppConversationPayload,
+  StartAppConversationRecipient,
+  StartAppConversationResult,
+  StartAppConversationResultRecipient,
 } from 'twenty-shared/application';
 
 export { createMessageChannel } from '@/sdk/logic-function/messaging/create-message-channel';
@@ -103,6 +119,12 @@ export { isAgentChatTurnEndEvent } from 'twenty-shared/ai';
 export { ai, type GenerateInput } from '@/sdk/logic-function/ai/ai';
 export type { GenerateResult } from 'twenty-shared/application';
 export type { AiRunScope } from 'twenty-shared/ai';
+
+export { emitEvent } from '@/sdk/logic-function/events/emit-event';
+export type {
+  EmitEventInput,
+  EmitEventResult,
+} from 'twenty-shared/application';
 
 export { sendInboxMessage } from '@/sdk/inbox/send-inbox-message';
 export { inboxMention } from '@/sdk/inbox/mentions/inbox-mention';

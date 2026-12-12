@@ -4,9 +4,11 @@ import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { FileFolder, type IframeMediaPermission } from 'twenty-shared/types';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
   type DataSource,
+  type FindOptionsWhere,
   IsNull,
   Not,
   type QueryRunner,
@@ -52,6 +54,11 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
+import { type ReachableApplications } from 'src/engine/core-modules/application/types/reachable-applications.type';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
+import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 @Injectable()
 export class ApplicationService {
@@ -85,25 +92,8 @@ export class ApplicationService {
     private readonly workspaceEventBroadcaster: WorkspaceEventBroadcaster,
     private readonly applicationLookupService: ApplicationLookupService,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
-
-  async findApplicationRoleId(
-    applicationId: string,
-    workspaceId: string,
-  ): Promise<string> {
-    const application = await this.applicationRepository.findOne(workspaceId, {
-      where: { id: applicationId },
-    });
-
-    if (!isDefined(application) || !isDefined(application.requestedRoleId)) {
-      throw new ApplicationException(
-        `Could not find application ${applicationId}`,
-        ApplicationExceptionCode.APPLICATION_NOT_FOUND,
-      );
-    }
-
-    return application.requestedRoleId;
-  }
 
   async findWorkspaceTwentyStandardAndCustomApplicationOrThrow({
     workspace: workspaceInput,
@@ -215,6 +205,60 @@ export class ApplicationService {
     }
 
     return flatApplication;
+  }
+
+  async findManyInstalledFlatApplicationsVisibleToCaller(
+    authContext: WorkspaceAuthContext,
+  ): Promise<FlatApplication[]> {
+    const [flatApplications, visibleApplications] = await Promise.all([
+      this.findManyInstalledFlatApplications(authContext.workspace.id),
+      this.getApplicationsVisibleToCaller(authContext),
+    ]);
+
+    return flatApplications.filter(
+      ({ id }) =>
+        visibleApplications.type === 'all' ||
+        visibleApplications.applicationId === id,
+    );
+  }
+
+  async isApplicationVisibleToCaller({
+    authContext,
+    applicationId,
+  }: {
+    authContext: WorkspaceAuthContext;
+    applicationId: string;
+  }): Promise<boolean> {
+    const visibleApplications =
+      await this.getApplicationsVisibleToCaller(authContext);
+
+    return (
+      visibleApplications.type === 'all' ||
+      visibleApplications.applicationId === applicationId
+    );
+  }
+
+  private async getApplicationsVisibleToCaller(
+    authContext: WorkspaceAuthContext,
+  ): Promise<ReachableApplications> {
+    const reachableApplications = getReachableApplications({
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
+      operation: 'read',
+      workspaceCustomApplicationId:
+        authContext.workspace.workspaceCustomApplicationId,
+    });
+
+    if (
+      reachableApplications.type === 'all' ||
+      (await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.APPLICATIONS,
+      }))
+    ) {
+      return { type: 'all' };
+    }
+
+    return reachableApplications;
   }
 
   async findReadableInstalledFlatApplication({
@@ -905,8 +949,20 @@ export class ApplicationService {
     data: QueryDeepPartialEntity<ApplicationEntity> & {
       workspaceId: string;
     },
+    where: FindOptionsWhere<ApplicationEntity> = {},
   ): Promise<ApplicationEntity> {
-    await this.applicationRepository.update(data.workspaceId, { id }, data);
+    const { affected } = await this.applicationRepository.update(
+      data.workspaceId,
+      { ...where, id },
+      data,
+    );
+
+    if (affected === 0) {
+      return this.findOneApplicationOrThrow({
+        id,
+        workspaceId: data.workspaceId,
+      });
+    }
 
     await this.workspaceCacheService.invalidateAndRecompute(data.workspaceId, [
       'flatApplicationMaps',

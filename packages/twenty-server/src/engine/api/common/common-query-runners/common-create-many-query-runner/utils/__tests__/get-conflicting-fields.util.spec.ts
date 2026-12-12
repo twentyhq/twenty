@@ -210,12 +210,18 @@ describe('getConflictingFields', () => {
       expect.arrayContaining([
         {
           baseFields: ['id'],
-          conflictingProperties: [{ fullPath: 'id', column: 'id' }],
+          conflictingProperties: [
+            { fullPath: 'id', column: 'id', fieldType: FieldMetadataType.UUID },
+          ],
         },
         {
           baseFields: ['uniqueText'],
           conflictingProperties: [
-            { fullPath: 'uniqueText', column: 'uniqueText' },
+            {
+              fullPath: 'uniqueText',
+              column: 'uniqueText',
+              fieldType: FieldMetadataType.TEXT,
+            },
           ],
         },
       ]),
@@ -244,7 +250,9 @@ describe('getConflictingFields', () => {
       expect.arrayContaining([
         {
           baseFields: ['id'],
-          conflictingProperties: [{ fullPath: 'id', column: 'id' }],
+          conflictingProperties: [
+            { fullPath: 'id', column: 'id', fieldType: FieldMetadataType.UUID },
+          ],
         },
         {
           baseFields: ['emailsField'],
@@ -252,6 +260,7 @@ describe('getConflictingFields', () => {
             {
               fullPath: 'emailsField.primaryEmail',
               column: 'emailsFieldPrimaryEmail',
+              fieldType: FieldMetadataType.EMAILS,
             },
           ],
         },
@@ -280,7 +289,9 @@ describe('getConflictingFields', () => {
     expect(result).toEqual([
       {
         baseFields: ['id'],
-        conflictingProperties: [{ fullPath: 'id', column: 'id' }],
+        conflictingProperties: [
+          { fullPath: 'id', column: 'id', fieldType: FieldMetadataType.UUID },
+        ],
       },
       {
         baseFields: ['phonesField'],
@@ -288,14 +299,17 @@ describe('getConflictingFields', () => {
           {
             fullPath: 'phonesField.primaryPhoneNumber',
             column: 'phonesFieldPrimaryPhoneNumber',
+            fieldType: FieldMetadataType.PHONES,
           },
           {
             fullPath: 'phonesField.primaryPhoneCountryCode',
             column: 'phonesFieldPrimaryPhoneCountryCode',
+            fieldType: FieldMetadataType.PHONES,
           },
           {
             fullPath: 'phonesField.primaryPhoneCallingCode',
             column: 'phonesFieldPrimaryPhoneCallingCode',
+            fieldType: FieldMetadataType.PHONES,
           },
         ],
       },
@@ -323,7 +337,9 @@ describe('getConflictingFields', () => {
     expect(result).toEqual([
       {
         baseFields: ['id'],
-        conflictingProperties: [{ fullPath: 'id', column: 'id' }],
+        conflictingProperties: [
+          { fullPath: 'id', column: 'id', fieldType: FieldMetadataType.UUID },
+        ],
       },
     ]);
   });
@@ -349,7 +365,9 @@ describe('getConflictingFields', () => {
     expect(result).toEqual([
       {
         baseFields: ['id'],
-        conflictingProperties: [{ fullPath: 'id', column: 'id' }],
+        conflictingProperties: [
+          { fullPath: 'id', column: 'id', fieldType: FieldMetadataType.UUID },
+        ],
       },
     ]);
   });
@@ -380,8 +398,16 @@ describe('getConflictingFields', () => {
         {
           baseFields: ['uniqueText', 'otherText'],
           conflictingProperties: [
-            { fullPath: 'uniqueText', column: 'uniqueText' },
-            { fullPath: 'otherText', column: 'otherText' },
+            {
+              fullPath: 'uniqueText',
+              column: 'uniqueText',
+              fieldType: FieldMetadataType.TEXT,
+            },
+            {
+              fullPath: 'otherText',
+              column: 'otherText',
+              fieldType: FieldMetadataType.TEXT,
+            },
           ],
         },
       ]),
@@ -414,8 +440,16 @@ describe('getConflictingFields', () => {
         {
           baseFields: ['company', 'uniqueText'],
           conflictingProperties: [
-            { fullPath: 'companyId', column: 'companyId' },
-            { fullPath: 'uniqueText', column: 'uniqueText' },
+            {
+              fullPath: 'companyId',
+              column: 'companyId',
+              fieldType: FieldMetadataType.RELATION,
+            },
+            {
+              fullPath: 'uniqueText',
+              column: 'uniqueText',
+              fieldType: FieldMetadataType.TEXT,
+            },
           ],
         },
       ]),

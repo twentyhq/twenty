@@ -10,6 +10,7 @@ import { type GetAiProvidersResult } from '@/settings/admin-panel/ai/types/GetAi
 import { type RawAiProviderConfig } from '@/settings/admin-panel/ai/types/RawAiProviderConfig';
 import { getProviderIcon } from '@/ai/utils/getProviderIcon';
 import { useApolloAdminClient } from '@/settings/admin-panel/apollo/hooks/useApolloAdminClient';
+import { SETTINGS_ADMIN_PAGE } from '@/settings/admin-panel/constants/SettingsAdminPage';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
@@ -291,7 +292,7 @@ export const SettingsAdminNewAiProvider = () => {
         title={t`New AI Provider`}
         links={[
           {
-            children: <Trans>Admin Panel</Trans>,
+            children: t(SETTINGS_ADMIN_PAGE.label),
             href: getSettingsPath(SettingsPath.AdminPanel),
           },
           { children: <Trans>New AI Provider</Trans> },

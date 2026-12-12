@@ -177,6 +177,42 @@ An object can declare several rules. A record is reachable for an operation as s
 granting that operation matches it, so one rule can let a partner read the accounts of its region
 while another lets it update only the accounts it owns.
 
+### Reading member values through a relation
+
+By default, `workspaceMemberFieldUniversalIdentifier` names a field of the current workspace member.
+To compare against records related to the member instead, add
+`workspaceMemberRelationFieldUniversalIdentifier`: a one-to-many relation field of the
+workspaceMember object. `workspaceMemberFieldUniversalIdentifier` then names a field of the related
+records, and the predicate matches when the record's field equals the value of any of them.
+
+To keep only some of the related records, add `workspaceMemberRelationFilterFieldUniversalIdentifier`,
+a select, text or boolean field of the related records, together with
+`workspaceMemberRelationFilterValues`, the values to keep.
+
+This predicate lets a member reach the companies of the account relationships it holds, counting
+only the confirmed ones:
+
+```ts
+{
+  universalIdentifier: 'a7b6c5d4-3e2f-4a1b-8c9d-777777777777',
+  fieldUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.fields.id.universalIdentifier,
+  operand: RowLevelPermissionPredicateOperand.IS,
+  workspaceMemberRelationFieldUniversalIdentifier:
+    MEMBER_ACCOUNT_RELATIONSHIPS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_COMPANY_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterFieldUniversalIdentifier:
+    ACCOUNT_RELATIONSHIP_REVIEW_STATUS_FIELD_UNIVERSAL_IDENTIFIER,
+  workspaceMemberRelationFilterValues: ['CONFIRMED'],
+}
+```
+
+<Note>
+  Servers older than Twenty 2.68 ignore these three properties in a manifest: declare
+  `engines.twenty` as `>=2.68.0` in `package.json` when your app relies on them.
+</Note>
+
 ### Combining predicates with groups
 
 The predicates of a rule are combined with `AND`. To combine some of them with `OR` (or to nest
@@ -282,7 +318,7 @@ Notes:
 
 When you scaffold a new app, the CLI creates a default role file declared with `defineApplicationRole()`:
 
-```ts src/roles/default-role.ts
+```ts src/default-role.ts
 import { defineApplicationRole } from 'twenty-sdk/define';
 
 export const DEFAULT_ROLE_UNIVERSAL_IDENTIFIER =
@@ -298,8 +334,8 @@ export default defineApplicationRole({
   canBeAssignedToApiKeys: false,
   recordsPermissions: {
     canReadAllRecords: true,
-    canUpdateAllRecords: false,
-    canSoftDeleteAllRecords: false,
+    canUpdateAllRecords: true,
+    canSoftDeleteAllRecords: true,
     canDestroyAllRecords: false,
   },
   permissionFlagUniversalIdentifiers: [],
@@ -318,9 +354,76 @@ Notes:
 
 The application role is what a workspace reviews when it installs your app, so it must cover everything the app itself can do. Any role you assign to an agent through `roleUniversalIdentifier` on `defineAgent()` must not grant more than the application role: no object action, field access, permission flag or row-level scope the application role lacks. If it does, the build fails with an error listing the excess grants. Roles the workspace Custom application ships for workspace members or API keys are not held to this rule, since the app never runs with them. The check needs the application role in your app's source, so it is skipped when the default role is defined elsewhere.
 
+## Permission changes on upgrade
+
+When a workspace upgrades an app installed from the marketplace, the new version does not get everything its [default function role](#the-default-function-role) asks for right away:
+
+- Narrower permissions, and access to the objects the app defines itself, apply at once.
+- Anything wider waits until a workspace member with both the **Workspace Apps** and **Roles** permissions approves it: access to other objects, an "all records" grant, a setting such as `canAccessAllTools`, or a new permission flag.
+
+The upgrade itself is never blocked, auto-upgrades included, and nothing is approved automatically. Until someone approves, the app keeps running with the access it already had. A first install, and an app synced with `twenty app dev`, get what their role asks for.
+
+### Checking before you use new access
+
+An app reads what is still waiting with its own token, through `findOneApplication`. `pendingPermissions` has the shape of a role, where `true` marks what an approval would add, and is `null` once everything the role asks for is granted:
+
+- `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: grants on every object.
+- `recordsPermissions.objects`: grants on one object, keyed by `objectUniversalIdentifier`, with the same `can…AllRecords` fields.
+- `canUpdateAllSettings`, `canAccessAllTools` and `canAccessAllAgentChatChannels`.
+- `permissionFlagUniversalIdentifiers`: permission flags.
+
+Check it before a feature uses what a new version asks for, and keep the feature off until it is approved:
+
+```ts src/utils/is-opportunity-access-pending.ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
+
+const APPLICATION_UNIVERSAL_IDENTIFIER = '39783023-bcac-41e3-b0d2-ff1944d8465d';
+
+export const isOpportunityAccessPending = async (): Promise<boolean> => {
+  const { findOneApplication } = await new MetadataApiClient().query({
+    findOneApplication: {
+      __args: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
+      pendingPermissions: {
+        recordsPermissions: {
+          canReadAllRecords: true,
+          canUpdateAllRecords: true,
+          objects: {
+            objectUniversalIdentifier: true,
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+          },
+        },
+      },
+    },
+  });
+
+  const recordsPermissions =
+    findOneApplication.pendingPermissions?.recordsPermissions;
+
+  return (
+    recordsPermissions?.canReadAllRecords === true ||
+    recordsPermissions?.canUpdateAllRecords === true ||
+    (recordsPermissions?.objects ?? []).some(
+      (objectRecordsPermissions) =>
+        objectRecordsPermissions.objectUniversalIdentifier ===
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier &&
+        (objectRecordsPermissions.canReadAllRecords ||
+          objectRecordsPermissions.canUpdateAllRecords),
+    )
+  );
+};
+```
+
+When it returns `true`, skip the feature and tell the user that a workspace admin must approve the app's new permissions. A call that needs access the app has not been granted yet fails with a `FORBIDDEN` error: handle it the same way.
+
+### Install hooks
+
+On an upgrade, a [post-install hook](/developers/extend/apps/config/install-hooks) that sets `shouldRunOnVersionUpgrade: true` runs before anyone can approve. It must not rely on access the new version asks for: move that work to a later run, once `pendingPermissions` is `null`.
+
 ## Best practices
 
-- Start from the scaffolded role, then progressively restrict it — the default grants broad read access, which is rarely what you want in production.
+- Start from the scaffolded role, then progressively restrict it — the default grants read, update and soft-delete access on every object, which is rarely what you want in production.
 - List in `recordsPermissions.objects` only the objects your functions actually need.
 - `permissionFlagUniversalIdentifiers` control access to platform-level capabilities. Keep them minimal.
 - A permission flag your app declares with `definePermissionFlag()` carries a `permissionType`: `'tool'` (the default) for a capability an agent or a user can be granted, `'settings'` for a flag that unlocks a settings area.

@@ -17,12 +17,20 @@ const StyledContent = styled.div`
 
 export const SettingsApplicationFunctionDomainSection = ({
   applicationId,
+  applicationFunctionsBaseUrl,
+  primaryPublicDomainId,
 }: {
   applicationId: string;
+  applicationFunctionsBaseUrl?: string | null;
+  primaryPublicDomainId?: string | null;
 }) => {
   const { t } = useLingui();
   const { copyToClipboard } = useCopyToClipboard();
-  const { functionsBaseUrl } = useGetLogicFunctionHttpUrl();
+  const { functionsBaseUrl: workspaceFunctionsBaseUrl } =
+    useGetLogicFunctionHttpUrl();
+
+  const functionsBaseUrl =
+    applicationFunctionsBaseUrl ?? workspaceFunctionsBaseUrl;
 
   return (
     <Section.Root>
@@ -42,7 +50,10 @@ export const SettingsApplicationFunctionDomainSection = ({
             copyToClipboard(functionsBaseUrl, t`URL copied to clipboard`)
           }
         />
-        <SettingsPublicDomainsListCard applicationId={applicationId} />
+        <SettingsPublicDomainsListCard
+          applicationId={applicationId}
+          primaryPublicDomainId={primaryPublicDomainId}
+        />
       </StyledContent>
     </Section.Root>
   );

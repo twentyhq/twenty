@@ -45,6 +45,7 @@ export const RecordListRowField = ({
           recordId,
           maxWidth,
           isLabelIdentifier: false,
+          displayedMaxRows: 1,
           isRecordFieldReadOnly: true,
           fieldDefinition,
           isDisplayModeFixHeight: true,

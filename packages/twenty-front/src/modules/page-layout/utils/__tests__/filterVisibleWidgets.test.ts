@@ -1,9 +1,12 @@
 import { EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT } from '@/conditional-availability/conditional-availability-user-context/constants/EmptyConditionalAvailabilityCurrentUserContext';
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { filterVisibleWidgets } from '@/page-layout/utils/filterVisibleWidgets';
-import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
-  FeatureFlagKey,
+  buildDeviceConditionalEvaluationNode,
+  type ConditionalEvaluationNode,
+} from 'twenty-shared/conditional-evaluation';
+import { FieldMetadataType } from 'twenty-shared/types';
+import {
   PageLayoutTabLayoutMode,
   WidgetConfigurationType,
   WidgetType,
@@ -12,7 +15,7 @@ import {
 describe('filterVisibleWidgets', () => {
   const createMockWidget = (
     id: string,
-    conditionalDisplay?: any,
+    conditionalAvailability?: ConditionalEvaluationNode,
   ): PageLayoutTab['widgets'][0] => ({
     isSystemSideEffect: false,
     universalIdentifier: 'universal-identifier-mock',
@@ -40,10 +43,10 @@ describe('filterVisibleWidgets', () => {
     createdAt: '2024-01-01T00:00:00.000Z',
     updatedAt: '2024-01-01T00:00:00.000Z',
     deletedAt: null,
-    conditionalDisplay,
+    conditionalAvailability,
   });
 
-  it('should return all widgets when no conditionalDisplay is set', () => {
+  it('should return all widgets when no rule is set', () => {
     const widgets = [
       createMockWidget('widget-1'),
       createMockWidget('widget-2'),
@@ -66,12 +69,14 @@ describe('filterVisibleWidgets', () => {
   it('should filter out widgets that should be hidden on MOBILE', () => {
     const widgets = [
       createMockWidget('widget-1'),
-      createMockWidget('widget-2', {
-        and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-      }),
-      createMockWidget('widget-3', {
-        and: [{ '===': [{ var: 'device' }, 'DESKTOP'] }],
-      }),
+      createMockWidget(
+        'widget-2',
+        buildDeviceConditionalEvaluationNode('MOBILE'),
+      ),
+      createMockWidget(
+        'widget-3',
+        buildDeviceConditionalEvaluationNode('DESKTOP'),
+      ),
     ];
 
     const result = filterVisibleWidgets({
@@ -90,12 +95,14 @@ describe('filterVisibleWidgets', () => {
   it('should filter out widgets that should be hidden on DESKTOP', () => {
     const widgets = [
       createMockWidget('widget-1'),
-      createMockWidget('widget-2', {
-        and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-      }),
-      createMockWidget('widget-3', {
-        and: [{ '===': [{ var: 'device' }, 'DESKTOP'] }],
-      }),
+      createMockWidget(
+        'widget-2',
+        buildDeviceConditionalEvaluationNode('MOBILE'),
+      ),
+      createMockWidget(
+        'widget-3',
+        buildDeviceConditionalEvaluationNode('DESKTOP'),
+      ),
     ];
 
     const result = filterVisibleWidgets({
@@ -128,9 +135,10 @@ describe('filterVisibleWidgets', () => {
   it('should not mutate the original widgets array', () => {
     const widgets = [
       createMockWidget('widget-1'),
-      createMockWidget('widget-2', {
-        and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-      }),
+      createMockWidget(
+        'widget-2',
+        buildDeviceConditionalEvaluationNode('MOBILE'),
+      ),
     ];
     const originalLength = widgets.length;
 
@@ -146,14 +154,11 @@ describe('filterVisibleWidgets', () => {
     expect(widgets).toHaveLength(originalLength);
   });
 
-  describe('when the workspace reads the conditional availability tree only', () => {
+  describe('with rules beyond the device', () => {
     const context = {
       ...EMPTY_CONDITIONAL_AVAILABILITY_CURRENT_USER_CONTEXT,
       device: 'DESKTOP' as const,
       selectedRecords: [],
-      featureFlags: {
-        [FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED]: true,
-      },
     };
 
     it('should hide a widget whose tree does not match', () => {
@@ -171,11 +176,51 @@ describe('filterVisibleWidgets', () => {
       expect(result.map((widget) => widget.id)).toEqual(['widget-1']);
     });
 
+    it('should apply a rule on a field of the record of the page', () => {
+      const buildWidgetForStage = ({
+        id,
+        stage,
+      }: {
+        id: string;
+        stage: string;
+      }) => ({
+        ...createMockWidget(id),
+        conditionalAvailability: {
+          type: 'COMPARISON' as const,
+          operator: 'EQUAL' as const,
+          left: {
+            type: 'FIELD' as const,
+            record: 'currentRecord',
+            fieldUniversalIdentifier: 'stage-universal-identifier',
+          },
+          right: { type: 'LITERAL' as const, value: stage },
+        },
+      });
+
+      const result = filterVisibleWidgets({
+        widgets: [
+          buildWidgetForStage({ id: 'widget-1', stage: 'WON' }),
+          buildWidgetForStage({ id: 'widget-2', stage: 'LOST' }),
+        ],
+        context: { ...context, currentRecord: { stage: 'WON' } },
+        fields: [
+          {
+            name: 'stage',
+            type: FieldMetadataType.SELECT,
+            universalIdentifier: 'stage-universal-identifier',
+          },
+        ],
+      });
+
+      expect(result.map((widget) => widget.id)).toEqual(['widget-1']);
+    });
+
     it('should ignore the legacy rules of a widget', () => {
       const widgets = [
-        createMockWidget('widget-1', {
-          and: [{ '===': [{ var: 'device' }, 'MOBILE'] }],
-        }),
+        {
+          ...createMockWidget('widget-1'),
+          conditionalDisplay: { '===': [{ var: 'device' }, 'MOBILE'] },
+        },
         {
           ...createMockWidget('widget-2'),
           conditionalAvailabilityExpression: 'device == "MOBILE"',
@@ -224,6 +269,7 @@ describe('filterVisibleWidgets', () => {
         context: {
           ...context,
           currentRole: {
+            ...context.currentRole,
             universalIdentifier: 'sales-role-universal-identifier',
           },
         },

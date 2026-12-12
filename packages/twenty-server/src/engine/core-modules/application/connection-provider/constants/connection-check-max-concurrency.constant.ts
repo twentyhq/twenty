@@ -1,0 +1,1 @@
+export const CONNECTION_CHECK_MAX_CONCURRENCY = 4;

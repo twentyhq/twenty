@@ -64,6 +64,7 @@ export class CalendarEventImportErrorHandlerService {
           syncStep,
           calendarChannel,
           workspaceId,
+          exception,
         );
         break;
       case CalendarEventImportDriverExceptionCode.INSUFFICIENT_PERMISSIONS:
@@ -110,6 +111,7 @@ export class CalendarEventImportErrorHandlerService {
     syncStep: CalendarEventImportSyncStep,
     calendarChannel: Pick<CalendarChannelEntity, 'id' | 'throttleFailureCount'>,
     workspaceId: string,
+    exception: { message: string },
   ): Promise<void> {
     if (
       calendarChannel.throttleFailureCount >= CALENDAR_THROTTLE_MAX_ATTEMPTS
@@ -120,7 +122,7 @@ export class CalendarEventImportErrorHandlerService {
       );
 
       const calendarEventImportException = new CalendarEventImportException(
-        `Temporary error occurred ${CALENDAR_THROTTLE_MAX_ATTEMPTS} times while importing calendar events for calendar channel ${calendarChannel.id} in workspace ${workspaceId} with throttleFailureCount ${calendarChannel.throttleFailureCount}`,
+        `Temporary error occurred ${CALENDAR_THROTTLE_MAX_ATTEMPTS} times while importing calendar events for calendar channel ${calendarChannel.id} in workspace ${workspaceId} with throttleFailureCount ${calendarChannel.throttleFailureCount}: ${exception.message}`,
         CalendarEventImportExceptionCode.UNKNOWN,
       );
 
@@ -131,6 +133,7 @@ export class CalendarEventImportErrorHandlerService {
             calendarChannelId: calendarChannel.id,
             syncStep,
             throttleFailureCount: calendarChannel.throttleFailureCount,
+            exceptionMessage: exception.message,
           },
           workspace: {
             id: workspaceId,

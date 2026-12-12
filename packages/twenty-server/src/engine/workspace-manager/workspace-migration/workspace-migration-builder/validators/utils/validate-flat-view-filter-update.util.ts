@@ -131,6 +131,17 @@ export const validateFlatViewFilterUpdate = ({
         message: t`View filter group not found`,
         userFriendlyMessage: msg`View filter group not found`,
       });
+    } else if (
+      ('viewFilterGroupUniversalIdentifier' in flatEntityUpdate ||
+        'viewUniversalIdentifier' in flatEntityUpdate) &&
+      referencedViewFilterGroup.viewUniversalIdentifier !==
+        updatedFlatViewFilter.viewUniversalIdentifier
+    ) {
+      validationResult.errors.push({
+        code: ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
+        message: t`View filter group must belong to the same view`,
+        userFriendlyMessage: msg`View filter group must belong to the same view`,
+      });
     }
   }
 

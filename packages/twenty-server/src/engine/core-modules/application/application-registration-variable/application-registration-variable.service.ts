@@ -18,9 +18,15 @@ import {
   ApplicationRegistrationExceptionCode,
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
 import { type UpdateApplicationRegistrationVariableInput } from 'src/engine/core-modules/application/application-registration-variable/dtos/update-application-registration-variable.input';
+import { getApplicationRegistrationVariableChanges } from 'src/engine/core-modules/application/application-registration-variable/utils/get-application-registration-variable-changes.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { canCallerReachApplicationRegistrationOrThrow } from 'src/engine/core-modules/application/utils/can-caller-reach-application-registration-or-throw.util';
 import { isReservedEnvVariableName } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/is-reserved-env-variable-name.util';
+import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
+import {
+  APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT,
+  type ApplicationRegistrationVariableUpdatedTrackEvent,
+} from 'src/engine/core-modules/event-logs/emit/events/workspace-event/application-registration-variable/application-registration-variable-updated';
 import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 import { SecretEncryptionService } from 'src/engine/core-modules/secret-encryption/secret-encryption.service';
 import { ApplicationRegistrationVariableDTO } from 'src/engine/core-modules/application/application-registration-variable/dtos/application-registration-variable.dto';
@@ -39,6 +45,7 @@ export class ApplicationRegistrationVariableService {
     private readonly applicationRepository: Repository<ApplicationEntity>,
     private readonly encryptionService: SecretEncryptionService,
     private readonly applicationRegistrationLookupService: ApplicationRegistrationLookupService,
+    private readonly eventLogEmitterService: EventLogEmitterService,
   ) {}
 
   async findVariablesWithObfuscatedValues({
@@ -69,13 +76,16 @@ export class ApplicationRegistrationVariableService {
     return variables.map((variable) => this.toObfuscatedDTO(variable));
   }
 
-  async getServerEnvVariables({
+  async getServerEnvVariablesWithSecretKeys({
     applicationRegistrationId,
   }: {
     applicationRegistrationId: string | null;
-  }): Promise<Record<string, string>> {
+  }): Promise<{
+    envVariables: Record<string, string>;
+    secretKeys: string[];
+  }> {
     if (!isDefined(applicationRegistrationId)) {
-      return {};
+      return { envVariables: {}, secretKeys: [] };
     }
 
     const variables = await this.variableRepository.find({
@@ -83,6 +93,7 @@ export class ApplicationRegistrationVariableService {
     });
 
     const envVariables: Record<string, string> = {};
+    const secretKeys: string[] = [];
 
     for (const variable of variables) {
       if (isReservedEnvVariableName(variable.key)) {
@@ -91,21 +102,29 @@ export class ApplicationRegistrationVariableService {
 
       const plaintextValue = this.decryptValue(variable);
 
-      if (isNonEmptyString(plaintextValue)) {
-        envVariables[variable.key] = plaintextValue;
+      if (!isNonEmptyString(plaintextValue)) {
+        continue;
+      }
+
+      envVariables[variable.key] = plaintextValue;
+
+      if (variable.isSecret) {
+        secretKeys.push(variable.key);
       }
     }
 
-    return envVariables;
+    return { envVariables, secretKeys };
   }
 
   async updateVariable({
     input,
     workspaceId,
+    userId,
     callingApplication,
   }: {
     input: UpdateApplicationRegistrationVariableInput;
     workspaceId: string;
+    userId: string | undefined;
     callingApplication: FlatApplication | undefined;
   }): Promise<ApplicationRegistrationVariableDTO> {
     const variable = await this.findVariableOrThrow(input.id);
@@ -120,17 +139,97 @@ export class ApplicationRegistrationVariableService {
       applicationRegistrationId: variable.applicationRegistrationId,
     });
 
-    return this.toObfuscatedDTO(await this.applyVariableUpdate(input));
+    const updatedVariable = await this.applyVariableUpdate(input);
+
+    await this.recordVariableUpdated({
+      previousVariable: variable,
+      updatedVariable,
+      workspaceId,
+      userId,
+      source: isDefined(callingApplication) ? 'application' : 'workspace',
+      callingApplicationId: callingApplication?.id,
+    });
+
+    return this.toObfuscatedDTO(updatedVariable);
   }
 
-  async updateVariableGlobal(
-    input: UpdateApplicationRegistrationVariableInput,
-  ): Promise<ApplicationRegistrationVariableDTO> {
-    await this.findVariableOrThrow(input.id);
+  async updateVariableGlobal({
+    input,
+    workspaceId,
+    userId,
+  }: {
+    input: UpdateApplicationRegistrationVariableInput;
+    workspaceId: string;
+    userId: string;
+  }): Promise<ApplicationRegistrationVariableDTO> {
+    const previousVariable = await this.findVariableOrThrow(input.id);
 
-    const entity = await this.applyVariableUpdate(input);
+    const updatedVariable = await this.applyVariableUpdate(input);
 
-    return this.toObfuscatedDTO(entity);
+    await this.recordVariableUpdated({
+      previousVariable,
+      updatedVariable,
+      workspaceId,
+      userId,
+      source: 'adminPanel',
+    });
+
+    return this.toObfuscatedDTO(updatedVariable);
+  }
+
+  private async recordVariableUpdated({
+    previousVariable,
+    updatedVariable,
+    workspaceId,
+    userId,
+    source,
+    callingApplicationId,
+  }: {
+    previousVariable: Pick<
+      ApplicationRegistrationVariableEntity,
+      'encryptedValue' | 'description'
+    >;
+    updatedVariable: Pick<
+      ApplicationRegistrationVariableEntity,
+      | 'id'
+      | 'key'
+      | 'isSecret'
+      | 'applicationRegistrationId'
+      | 'encryptedValue'
+      | 'description'
+    >;
+    workspaceId: string;
+    userId: string | undefined;
+    source: ApplicationRegistrationVariableUpdatedTrackEvent['properties']['source'];
+    callingApplicationId?: string;
+  }): Promise<void> {
+    // Values are compared in memory only; the event never carries them.
+    const changes = getApplicationRegistrationVariableChanges({
+      before: {
+        value: this.decryptValue(previousVariable),
+        description: previousVariable.description,
+      },
+      after: {
+        value: this.decryptValue(updatedVariable),
+        description: updatedVariable.description,
+      },
+    });
+
+    if (changes.length === 0) {
+      return;
+    }
+
+    await this.eventLogEmitterService
+      .createContext({ workspaceId, userId })
+      .insertWorkspaceEvent(APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT, {
+        applicationRegistrationId: updatedVariable.applicationRegistrationId,
+        variableId: updatedVariable.id,
+        key: updatedVariable.key,
+        isSecret: updatedVariable.isSecret,
+        changes,
+        source,
+        ...(isDefined(callingApplicationId) && { callingApplicationId }),
+      });
   }
 
   async syncVariableSchemas(
@@ -372,7 +471,7 @@ export class ApplicationRegistrationVariableService {
   }
 
   private decryptValue(
-    variable: ApplicationRegistrationVariableEntity,
+    variable: Pick<ApplicationRegistrationVariableEntity, 'encryptedValue'>,
   ): string {
     return this.encryptionService.decryptVersionedOrThrow(
       variable.encryptedValue,

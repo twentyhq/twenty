@@ -1,7 +1,7 @@
 import {
   compositeTypeDefinitions,
   type FieldMetadataType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
   isDefined,
@@ -38,7 +38,7 @@ export const compileFormulaFieldColumns = ({
   resolveAggregationSource,
 }: {
   flatFieldMetadata: Pick<OrmFlatFieldMetadata, 'name' | 'type' | 'formula'>;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   schemaName: string;
   tableName: string;
   resolveReference: FormulaSqlReferenceResolver;

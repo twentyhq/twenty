@@ -1,11 +1,23 @@
+import { styled } from '@linaria/react';
+
 import { SettingsEditableTitle } from '@/settings/components/SettingsEditableTitle';
 import { SettingsSecondaryBar } from '@/settings/components/layout/SettingsSecondaryBar';
 import { SidePanelPageTitleSyncEffect } from '@/side-panel/components/SidePanelPageTitleSyncEffect';
+import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { type BreadcrumbProps } from '@/ui/navigation/bread-crumb/types/BreadcrumbProps';
 import { useId, type JSX, type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+
+const StyledFloatingContentAnchor = styled.div`
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+`;
 
 type SettingsPageLayoutProps = {
   links: BreadcrumbProps['links'];
@@ -14,6 +26,7 @@ type SettingsPageLayoutProps = {
   icon?: ReactNode;
   actionButton?: ReactNode;
   secondaryBar?: ReactNode;
+  floatingContent?: ReactNode;
   children: ReactNode;
   tag?: JSX.Element;
   titleColor?: string;
@@ -26,11 +39,14 @@ export const SettingsPageLayout = ({
   icon,
   actionButton,
   secondaryBar,
+  floatingContent,
   children,
   tag,
   titleColor,
 }: SettingsPageLayoutProps) => {
   const titleInstanceId = useId();
+  const workspaceSurface = useWorkspaceSurface();
+  const shouldShowHeaderCommands = workspaceSurface.type === 'main';
 
   const sidePanelPageTitle =
     pageTitle ??
@@ -67,7 +83,16 @@ export const SettingsPageLayout = ({
             title={formattedTitle}
             icon={icon}
             tag={tag}
-            actionButton={actionButton}
+            actionButton={
+              shouldShowHeaderCommands ? (
+                <>
+                  {actionButton}
+                  <SidePanelToggleButton />
+                </>
+              ) : (
+                actionButton
+              )
+            }
             centerTitle
             titleColor={titleColor}
           />
@@ -78,7 +103,14 @@ export const SettingsPageLayout = ({
           ) : undefined
         }
       >
-        {children}
+        {isDefined(floatingContent) ? (
+          <StyledFloatingContentAnchor>
+            {children}
+            {floatingContent}
+          </StyledFloatingContentAnchor>
+        ) : (
+          children
+        )}
       </PageCardLayout>
     </>
   );

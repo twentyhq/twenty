@@ -1,14 +1,14 @@
 import { type ExpressionNode } from '@/expression/types/ExpressionNode';
-import { type ValidationRuleErrorCode } from '@/types/ValidationRuleErrorCode';
-import { type ValidationRuleErrorParams } from '@/types/ValidationRuleErrorParams';
+import { type ExpressionErrorCode } from '@/types/ExpressionErrorCode';
+import { type ExpressionErrorParams } from '@/types/ExpressionErrorParams';
 import { getExpressionNodeChildren } from '@/expression/utils/internal/getExpressionNodeChildren';
 import { getFormulaAggregateCall } from '@/utils/formula/getFormulaAggregateCall';
 import { isDefined } from '@/utils/validation/isDefined';
 
 type ExpressionAggregationError = {
   errorMessage: string;
-  errorCode: ValidationRuleErrorCode;
-  errorParams: ValidationRuleErrorParams;
+  errorCode: ExpressionErrorCode;
+  errorParams: ExpressionErrorParams;
 };
 
 type ExpressionReads = {
@@ -141,7 +141,7 @@ export const findExpressionAggregationError = ({
     }
 
     return {
-      errorMessage: `"${toManyRelationName}" has many records: read it inside count(), sum(), avg(), min() or max()`,
+      errorMessage: `"${toManyRelationName}" has many records: read it inside an aggregate, such as count() or sum()`,
       errorCode: 'TO_MANY_RELATION_OUTSIDE_AGGREGATE',
       errorParams: { fieldName: toManyRelationName },
     };

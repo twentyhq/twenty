@@ -91,6 +91,7 @@ const listMcpTools = async (
   {
     name: string;
     title?: string;
+    description?: string;
     inputSchema: { type?: string };
     annotations?: {
       title?: string;
@@ -109,14 +110,51 @@ const listMcpTools = async (
   return response.body.result.tools;
 };
 
+const MENTIONED_TOOL_NAME_PATTERN =
+  /\b(?:find|get|list|search|create|update|delete|upsert|merge|restore|destroy|duplicate|load|learn|execute|run|send|draft|place|preview|publish|inspect|validate|compute|activate|deactivate|share|assign|complete|save|sync|propose)_[a-z0-9_]*[a-z0-9]\b/g;
+
+// Per-object record tools are reachable by name in every mode, even when not listed
+const PER_OBJECT_RECORD_TOOL_NAME_PATTERN =
+  /^(find_many|find_one|group_by|create_one|create_many|update_one|update_many|upsert_many|delete_one|delete_many|merge_many|restore_many|destroy_many)_/;
+
+// Named on purpose although unlisted: the meta-tools (to steer away from them) and the chat-only approval tool
+const UNLISTED_TOOL_NAMES_ALLOWED_IN_TEXT = [
+  'learn_tools',
+  'execute_tool',
+  'get_tool_catalog',
+  'propose_tool_call',
+];
+
+const findUnlistedToolNames = ({
+  texts,
+  listedToolNames,
+}: {
+  texts: string[];
+  listedToolNames: string[];
+}): string[] => {
+  const mentionedToolNames = new Set(
+    texts.flatMap((text) => text.match(MENTIONED_TOOL_NAME_PATTERN) ?? []),
+  );
+
+  return [...mentionedToolNames]
+    .filter(
+      (toolName) =>
+        !listedToolNames.includes(toolName) &&
+        !PER_OBJECT_RECORD_TOOL_NAME_PATTERN.test(toolName) &&
+        !UNLISTED_TOOL_NAMES_ALLOWED_IN_TEXT.includes(toolName),
+    )
+    .sort();
+};
+
 const META_MODE_TOOL_NAMES = [
   'execute_tool',
   'get_tool_catalog',
+  'get_workspace_schema',
   'learn_tools',
-  'list_object_metadata_names',
   'list_skills',
   'load_skills',
   'search_help_center',
+  'search_records',
 ];
 
 const createApiKeyToken = async (roleId: string): Promise<string> => {
@@ -322,12 +360,13 @@ describe('MCP tool catalog (integration)', () => {
           'upsert_records',
           'delete_records',
           'merge_records',
-          'get_field_metadata',
-          'list_object_metadata_names',
+          'search_records',
+          'list_fields',
+          'get_workspace_schema',
           'list_workflows',
           'create_complete_workflow',
           'create_complete_dashboard',
-          'get_views',
+          'list_views',
           'list_webhooks',
         ]),
       );
@@ -344,7 +383,7 @@ describe('MCP tool catalog (integration)', () => {
       }
     });
 
-    it('should flag the tools that overwrite or delete as destructive', async () => {
+    it('should flag the tools that overwrite, delete or send as destructive', async () => {
       const destructiveHintByToolName = Object.fromEntries(
         (await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)).map(
           (tool) => [tool.name, tool.annotations?.destructiveHint],
@@ -358,15 +397,32 @@ describe('MCP tool catalog (integration)', () => {
         upsert_records: true,
         delete_records: true,
         merge_records: true,
-        create_object_metadata: false,
-        update_object_metadata: true,
-        delete_object_metadata: true,
+        create_objects: false,
+        update_objects: true,
+        delete_object: true,
         create_complete_workflow: false,
         delete_workflow: true,
         create_draft_from_workflow_version: true,
         save_campaign: true,
-        send_email: false,
-        get_views: false,
+        send_email: true,
+        send_campaign_test: true,
+        list_views: false,
+      });
+    });
+
+    it('should flag only the tools that reach outside the workspace as open world', async () => {
+      const openWorldHintByToolName = Object.fromEntries(
+        (await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH)).map(
+          (tool) => [tool.name, tool.annotations?.openWorldHint],
+        ),
+      );
+
+      expect(openWorldHintByToolName).toMatchObject({
+        send_email: true,
+        find_records: false,
+        create_records: false,
+        delete_records: false,
+        create_objects: false,
       });
     });
 
@@ -380,13 +436,14 @@ describe('MCP tool catalog (integration)', () => {
       expect(readOnlyHintByToolName).toMatchObject({
         find_records: true,
         create_records: false,
-        get_object_metadata: true,
-        get_field_metadata: true,
-        get_views: true,
+        list_objects: true,
+        list_fields: true,
+        list_views: true,
         list_workflows: true,
         search_help_center: true,
-        create_object_metadata: false,
-        update_object_metadata: false,
+        search_records: true,
+        create_objects: false,
+        update_objects: false,
         run_workflow_version: false,
       });
     });
@@ -402,7 +459,7 @@ describe('MCP tool catalog (integration)', () => {
         Object.fromEntries(tools.map((tool) => [tool.name, tool.title])),
       ).toMatchObject({
         find_records: 'Find Records',
-        get_object_metadata: 'Get Object Metadata',
+        list_objects: 'List Objects',
         search_help_center: 'Search Help Center',
       });
     });
@@ -474,15 +531,68 @@ describe('MCP tool catalog (integration)', () => {
       );
     });
 
-    it('should keep running per-object names that a client listed earlier', async () => {
+    it('should run a per-object name as the generic record tool bound to its object', async () => {
       const result = await callMcpTool(
         adminApiKeyToken,
         'find_many_companies',
-        { limit: 1, select: ['id'] },
+        { limit: 1, select: ['id'], filter: { name: { ilike: '%' } } },
         GENERIC_MODE_PATH,
       );
 
       expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text).result.records).toHaveLength(1);
+
+      const invalidResult = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(invalidResult.isError).toBe(true);
+      expect(JSON.parse(invalidResult.content[0].text).message).toBe(
+        'Invalid arguments for find_records',
+      );
+
+      const flatFilterResult = await callMcpTool(
+        adminApiKeyToken,
+        'find_many_companies',
+        { select: ['id'], name: { ilike: '%' } },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(flatFilterResult.isError).toBe(true);
+      expect(JSON.parse(flatFilterResult.content[0].text).error).toContain(
+        'Unrecognized key: "name"',
+      );
+    });
+
+    it('should keep running a renamed tool under its old name', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_views',
+        { objectName: 'company', limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        success: true,
+      });
+    });
+
+    it('should keep running a renamed tool under its old name', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_views',
+        { objectName: 'company', limit: 1 },
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBe(false);
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        success: true,
+      });
     });
 
     it('should keep execute_tool callable for clients that listed it earlier', async () => {
@@ -494,6 +604,22 @@ describe('MCP tool catalog (integration)', () => {
       );
 
       expect(isDispatchFailure(result)).toBe(false);
+    });
+
+    it('should describe the workspace schema in one call', async () => {
+      const result = await callMcpTool(
+        adminApiKeyToken,
+        'get_workspace_schema',
+        {},
+        GENERIC_MODE_PATH,
+      );
+
+      expect(result.isError).toBeFalsy();
+
+      const { schema } = JSON.parse(result.content[0].text);
+
+      expect(schema).toContain('## Workspace Schema');
+      expect(schema).toMatch(/^- company \(Companies[^)]*\): .*name TEXT/m);
     });
 
     it('should not name workspace objects in the instructions', async () => {
@@ -513,9 +639,42 @@ describe('MCP tool catalog (integration)', () => {
       ).expect(200);
 
       expect(response.body.result.instructions).toContain('find_records');
+      expect(response.body.result.instructions).toContain(
+        'get_workspace_schema()',
+      );
       expect(response.body.result.instructions).not.toContain(
         'Available objects:',
       );
+    });
+
+    it('should only name tools that are listed, in the instructions and in tool descriptions', async () => {
+      const tools = await listMcpTools(adminApiKeyToken, GENERIC_MODE_PATH);
+
+      const initializeResponse = await postMcp(
+        {
+          jsonrpc: '2.0',
+          method: 'initialize',
+          id: '1',
+          params: {
+            protocolVersion: '2025-06-18',
+            capabilities: {},
+            clientInfo: { name: 'integration-test', version: '1.0.0' },
+          },
+        },
+        adminApiKeyToken,
+        GENERIC_MODE_PATH,
+      ).expect(200);
+
+      expect(
+        findUnlistedToolNames({
+          texts: [
+            initializeResponse.body.result.instructions,
+            ...tools.map((tool) => tool.description ?? ''),
+            ...tools.map((tool) => JSON.stringify(tool.inputSchema)),
+          ],
+          listedToolNames: tools.map((tool) => tool.name),
+        }),
+      ).toEqual([]);
     });
   });
 
@@ -591,12 +750,12 @@ describe('MCP tool catalog (integration)', () => {
       });
       expect(annotationsByToolName.create_one_person).toMatchObject({
         readOnlyHint: false,
-        openWorldHint: true,
+        openWorldHint: false,
         destructiveHint: false,
       });
       expect(annotationsByToolName.update_one_person).toMatchObject({
         readOnlyHint: false,
-        openWorldHint: true,
+        openWorldHint: false,
         destructiveHint: true,
       });
     });

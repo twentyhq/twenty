@@ -62,7 +62,7 @@ export const generateDocumentHandler = async (
   const { documentTemplates } = await client.query({
     documentTemplates: {
       __args: { filter: { id: { eq: input.templateId } }, first: 1 },
-      edges: { node: { id: true, name: true, body: true, target: true } },
+      edges: { node: { id: true, name: true, body: { markdown: true }, target: true } },
     },
   });
   const documentTemplate = documentTemplates?.edges?.[0]?.node;
@@ -71,7 +71,8 @@ export const generateDocumentHandler = async (
   const record = await loadRecordValues(client, documentTemplate.target, input.recordId);
   if (!record.found) return { success: false, status: 404, message: 'Record not found.' };
 
-  const { content, missingTokens } = renderTemplate(documentTemplate.body ?? '', record.values);
+  // RICH_TEXT stores { blocknote, markdown }; the Markdown feeds the placeholders.
+  const { content, missingTokens } = renderTemplate(documentTemplate.body?.markdown ?? '', record.values);
 
   const { createDocument } = await client.mutation({
     createDocument: {
@@ -200,8 +201,7 @@ the returned `id` is what you save:
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { generateDocumentPdf } from 'src/logic-functions/utils/generate-document-pdf';
 
-const documentName = `${documentTemplate.name} — ${record.displayName}`;
-const bytes = await generateDocumentPdf(documentName, content);
+const bytes = await generateDocumentPdf(content);
 const fileName = 'proposal.pdf';
 
 const uploaded = await new MetadataApiClient().uploadFile({

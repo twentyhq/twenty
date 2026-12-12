@@ -821,6 +821,39 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
+  callParticipants: createStandardRelationFieldFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      type: FieldMetadataType.RELATION,
+      morphId: null,
+      fieldName: 'callParticipants',
+      label: i18nLabel(
+        msg({
+          message: `Call Participants`,
+          context: 'fieldMetadata.label',
+        }),
+      ),
+      description: i18nLabel(
+        msg({
+          message: `Call Participants`,
+          context: 'fieldMetadata.description',
+        }),
+      ),
+      icon: 'IconPhone',
+      isNullable: false,
+      isUIEditable: false,
+      targetObjectName: 'callParticipant',
+      targetFieldName: 'workspaceMember',
+      settings: {
+        relationType: RelationType.ONE_TO_MANY,
+      },
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
   accountOwnerForCalendarChannelEventAssociations:
     createStandardRelationFieldFlatMetadata({
       objectName,
@@ -926,6 +959,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       type: FieldMetadataType.RELATION,
       morphId: null,
       fieldName: 'agentMessages',
+      name: 'inboxMessages',
       label: i18nLabel(
         msg({ message: `Chat messages`, context: 'fieldMetadata.label' }),
       ),
@@ -956,6 +990,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       type: FieldMetadataType.RELATION,
       morphId: null,
       fieldName: 'agentChatThreads',
+      name: 'inboxThreads',
       label: i18nLabel(
         msg({ message: `Chat threads`, context: 'fieldMetadata.label' }),
       ),
@@ -986,6 +1021,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       type: FieldMetadataType.RELATION,
       morphId: null,
       fieldName: 'agentChatThreadParticipants',
+      name: 'inboxThreadParticipants',
       label: i18nLabel(
         msg({
           message: `Chat thread participations`,
@@ -1019,6 +1055,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       type: FieldMetadataType.RELATION,
       morphId: null,
       fieldName: 'agentMessageReactions',
+      name: 'inboxMessageReactions',
       label: i18nLabel(
         msg({
           message: `Chat message reactions`,
@@ -1052,6 +1089,7 @@ export const buildWorkspaceMemberStandardFlatFieldMetadatas = ({
       type: FieldMetadataType.RELATION,
       morphId: null,
       fieldName: 'assignedAgentChatThreads',
+      name: 'assignedInboxThreads',
       label: i18nLabel(
         msg({
           message: `Assigned chat threads`,

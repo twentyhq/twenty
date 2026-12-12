@@ -111,10 +111,10 @@ const compileObjectFormulaFields = ({
 
       return {
         flatFieldMetadata,
-        isStored:
+        evaluation:
           getFieldMetadataFormulaEvaluation({
             formula: flatFieldMetadata.formula,
-          }) === 'STORED',
+          }) ?? 'QUERY_TIME',
         columns,
         dependencies: [...dependencyByKey.values()],
       };

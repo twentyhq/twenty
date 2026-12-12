@@ -1,3 +1,4 @@
+import { type EventOccurrence } from 'twenty-shared/application';
 import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 
 export type AgentTriggerPayload =
@@ -10,4 +11,8 @@ export type AgentTriggerPayload =
   | {
       type: 'CRON';
       firedAt: string;
+    }
+  | {
+      type: 'APP_EVENT';
+      occurrence: EventOccurrence;
     };

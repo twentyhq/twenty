@@ -342,6 +342,7 @@ export const ListPinnedFieldSelectionAction: Story = {
       await canvas.findByRole('option', { name: 'List' }),
     ).toBeInTheDocument();
     expect(canvas.getByText('None')).toBeInTheDocument();
+    expect(canvas.getByText('Compact view')).toBeInTheDocument();
   },
 };
 

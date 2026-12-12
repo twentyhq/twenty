@@ -18,6 +18,7 @@ import {
   FONT_WEIGHT,
   fontFamily,
   fontSize,
+  mediaUp,
   radius,
   semanticColor,
   spacing,
@@ -27,7 +28,9 @@ import {
 import { LocaleSwitcherDismissEffect } from './LocaleSwitcherDismissEffect';
 
 const Wrapper = styled.div`
-  position: relative;
+  ${mediaUp('md')} {
+    position: relative;
+  }
 `;
 
 const TriggerButton = styled.button`

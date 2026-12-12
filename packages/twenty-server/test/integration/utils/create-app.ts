@@ -60,6 +60,7 @@ export const createApp = async (
 
   const app = moduleFixture.createNestApplication<NestExpressApplication>({
     rawBody: true,
+    forceCloseConnections: true,
   });
 
   app.useBodyParser('json', { limit: settings.maxRequestBodySize });

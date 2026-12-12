@@ -23,15 +23,15 @@ const WORKSPACE_SETUP_DESCRIPTION =
   'Do NOT use it for information you could look up with another tool. The user can always ' +
   `type a free-form answer instead of picking an option. ${SEVERAL_QUESTIONS_GUIDANCE}`;
 
-export const createAskQuestionTool = ({
-  isWorkspaceSetupThread,
-}: {
-  isWorkspaceSetupThread: boolean;
-}) => ({
-  description: isWorkspaceSetupThread
-    ? WORKSPACE_SETUP_DESCRIPTION
-    : STANDARD_DESCRIPTION,
+const buildAskQuestionTool = (description: string) => ({
+  description,
   inputSchema: askQuestionInputSchema,
   execute: async (input: AskQuestionToolInput) =>
     buildAskQuestionPendingOutput(input),
 });
+
+export const createAskQuestionTool = () =>
+  buildAskQuestionTool(STANDARD_DESCRIPTION);
+
+export const createWorkspaceSetupAskQuestionTool = () =>
+  buildAskQuestionTool(WORKSPACE_SETUP_DESCRIPTION);

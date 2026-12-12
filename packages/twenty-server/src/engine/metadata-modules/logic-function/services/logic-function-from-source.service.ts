@@ -2,11 +2,13 @@ import { msg } from '@lingui/core/macro';
 import { Injectable } from '@nestjs/common';
 import crypto from 'crypto';
 import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { type InputSchema } from 'twenty-shared/workflow';
 import { v4 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { LogicFunctionFilesInputService } from 'src/engine/core-modules/logic-function/logic-function-files-input/services/logic-function-files-input.service';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -15,7 +17,10 @@ import { CreateLogicFunctionFromSourceInput } from 'src/engine/metadata-modules/
 import { LogicFunctionExecutionResultDTO } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { LogicFunctionDTO } from 'src/engine/metadata-modules/logic-function/dtos/logic-function.dto';
 import { type UpdateLogicFunctionFromSourceInput } from 'src/engine/metadata-modules/logic-function/dtos/update-logic-function-from-source.input';
-import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import {
+  LogicFunctionExecutionMode,
+  LOGIC_FUNCTION_RUNTIME,
+} from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -34,6 +39,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 export class LogicFunctionFromSourceService {
   constructor(
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
+    private readonly logicFunctionFilesInputService: LogicFunctionFilesInputService,
     private readonly logicFunctionResourceService: LogicFunctionResourceService,
     private readonly applicationService: ApplicationService,
     private readonly helperService: LogicFunctionFromSourceHelperService,
@@ -364,7 +370,7 @@ export class LogicFunctionFromSourceService {
     }
 
     const { builtCode } = await this.logicFunctionExecutorService.transpile({
-      targetRuntime: flatLogicFunction.runtime,
+      targetRuntime: LOGIC_FUNCTION_RUNTIME,
       sourceCode,
       sourceFileName: flatLogicFunction.sourceHandlerPath,
       builtFileName: flatLogicFunction.builtHandlerPath,
@@ -414,13 +420,18 @@ export class LogicFunctionFromSourceService {
       await this.buildOneFromSource({ workspaceId, id });
     }
 
+    const resolvedPayload = await this.resolvePayloadFilesInputs({
+      payload,
+      inputSchema: flatLogicFunction.workflowActionTriggerSettings?.inputSchema,
+      workspaceId,
+    });
+
     const result = await this.logicFunctionExecutorService.execute({
       logicFunctionId: id,
       workspaceId,
-      payload,
+      payload: resolvedPayload,
       userId,
       userWorkspaceId,
-      executionMode: LogicFunctionExecutionMode.LIVE,
     });
 
     return fromLogicFunctionExecuteResultToDTO(result);
@@ -516,6 +527,26 @@ export class LogicFunctionFromSourceService {
           },
         );
       },
+    });
+  }
+
+  private async resolvePayloadFilesInputs({
+    payload,
+    inputSchema,
+    workspaceId,
+  }: {
+    payload: object;
+    inputSchema: InputSchema | undefined;
+    workspaceId: string;
+  }): Promise<object> {
+    if (!isPlainObject(payload)) {
+      return payload;
+    }
+
+    return this.logicFunctionFilesInputService.resolveFilesInputs({
+      input: payload,
+      inputSchema,
+      workspaceId,
     });
   }
 }

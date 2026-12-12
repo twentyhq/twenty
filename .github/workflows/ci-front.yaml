@@ -2,6 +2,7 @@ name: CI Front
 
 on:
   pull_request:
+    branches: [main, 'v[0-9]+.[0-9]+']
   merge_group:
   workflow_call:
 
@@ -34,6 +35,7 @@ jobs:
         packages/twenty-sdk/**
         !packages/twenty-sdk/package.json
   pick-runner:
+    if: github.event_name != 'merge_group'
     permissions:
       actions: read
     uses: ./.github/workflows/ci-pick-runner.yaml
@@ -216,7 +218,7 @@ jobs:
   ci-front-status-check:
     if: always() && !cancelled()
     timeout-minutes: 5
-    runs-on: ubuntu-latest-2-cores
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest-2-cores' || 'ubuntu-latest' }}
     needs:
       [
         changed-files-check,

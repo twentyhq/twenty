@@ -1,11 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
 import { FieldMetadataType } from 'twenty-shared/types';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { enrichRecordTableSchemaWithIsPrivate } from 'src/engine/permissions/private-record/utils/enrich-record-table-schema-with-is-private.util';
+import { getDeferrableRecordPermissionIndexDefinitions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-deferrable-record-permission-index-definitions.util';
 import { enrichAccessGroupTableSchema } from 'src/engine/permissions/access-group/utils/enrich-access-group-table-schema.util';
 import { enrichRecordTableSchemaWithAccessGroupIds } from 'src/engine/permissions/access-group/utils/enrich-record-table-schema-with-access-group-ids.util';
 import { ALL_METADATA_ENTITY_BY_METADATA_NAME } from 'src/engine/metadata-modules/flat-entity/constant/all-metadata-entity-by-metadata-name.constant';
@@ -49,7 +51,11 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     context: WorkspaceMigrationActionRunnerArgs<UniversalCreateObjectAction>,
   ): Promise<FlatCreateObjectAction> {
     const { action, allFlatEntityMaps } = context;
-    const { fieldIdByUniversalIdentifier, id: providedObjectId } = action;
+    const {
+      fieldIdByUniversalIdentifier,
+      createdEntityIdByUniversalIdentifier,
+      flatEntities: [universalFlatObjectMetadata],
+    } = action;
 
     const allFieldIdToBeCreatedInActionByUniversalIdentifierMap = new Map<
       string,
@@ -73,8 +79,11 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
         allFieldIdToBeCreatedInActionByUniversalIdentifierMap,
         allFlatEntityMaps,
         context,
-        generatedId: providedObjectId ?? v4(),
-        universalFlatObjectMetadata: action.flatEntity,
+        generatedId:
+          createdEntityIdByUniversalIdentifier?.[
+            universalFlatObjectMetadata.universalIdentifier
+          ] ?? v4(),
+        universalFlatObjectMetadata,
       });
 
     const flatFieldMetadatas = action.universalFlatFieldMetadatas.map(
@@ -91,7 +100,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     return {
       type: action.type,
       metadataName: action.metadataName,
-      flatEntity: flatObjectMetadata,
+      flatEntities: [flatObjectMetadata],
       flatFieldMetadatas,
     };
   }
@@ -100,7 +109,10 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     context: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>,
   ): Promise<void> {
     const { queryRunner, flatAction } = context;
-    const { flatEntity: flatObjectMetadata, flatFieldMetadatas } = flatAction;
+    const {
+      flatEntities: [flatObjectMetadata],
+      flatFieldMetadatas,
+    } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
@@ -131,7 +143,7 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       allFlatEntityMaps,
       getSearchFieldMetadatasByTsVectorFieldId,
     } = context;
-    const { flatEntity: flatObjectMetadata } = flatAction;
+    const [flatObjectMetadata] = flatAction.flatEntities;
     const flatFieldMetadatas = flatAction.flatFieldMetadatas.map(
       (flatFieldMetadata) =>
         applyFieldMetadataOptionRowsToCreatedFlatFieldMetadata({
@@ -204,6 +216,10 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
     });
 
     for (const index of tableSchema.indexDefinitions) {
+      if (!index.isUnique) {
+        continue;
+      }
+
       await this.workspaceSchemaManagerService.indexManager.createIndex({
         queryRunner,
         schemaName,
@@ -211,5 +227,28 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
         index,
       });
     }
+  }
+
+  protected override getDeferredOperations({
+    flatAction: {
+      flatEntities: [flatObjectMetadata],
+    },
+  }: WorkspaceMigrationActionRunnerContext<FlatCreateObjectAction>) {
+    if (
+      !isNonEmptyArray(
+        getDeferrableRecordPermissionIndexDefinitions({
+          objectMetadata: flatObjectMetadata,
+        }),
+      )
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        name: 'build_recordPermissionIndexes' as const,
+        payload: { objectMetadataId: flatObjectMetadata.id },
+      },
+    ];
   }
 }

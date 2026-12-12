@@ -9,7 +9,7 @@ import {
 import {
   FieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
   buildExpressionFieldPrinter,
@@ -145,7 +145,7 @@ const computeFieldsAfterSync = ({
 
 const toScalarFieldDescriptor = (
   field: UniversalFlatFieldMetadata,
-): ValidationRuleFieldDescriptor => ({
+): ExpressionFieldDescriptor => ({
   name: field.name,
   type: field.type,
   universalIdentifier: field.universalIdentifier,
@@ -160,7 +160,7 @@ const buildFieldDescriptors = ({
     string,
     UniversalFlatFieldMetadata[]
   >;
-}): ValidationRuleFieldDescriptor[] =>
+}): ExpressionFieldDescriptor[] =>
   (
     activeFieldsByObjectUniversalIdentifier.get(objectUniversalIdentifier) ?? []
   ).map((field) => {
@@ -240,7 +240,7 @@ const buildTree = ({
   fields,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): ExpressionNode | null => {
   const parsing = parseExpressionNode(expression);
 

@@ -1,8 +1,10 @@
+import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Temporal } from 'temporal-polyfill';
 
 import { useGetFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useGetFieldMetadataItemById';
 import { useGetDateFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateFilterDisplayValue';
+import { useGetDateRangeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateRangeFilterDisplayValue';
 import { useGetDateTimeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateTimeFilterDisplayValue';
 import { getActorSourceFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue';
 import { getActorSourceMultiSelectOptions } from '@/object-record/object-filter-dropdown/utils/getActorSourceMultiSelectOptions';
@@ -32,10 +34,13 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 
 // TODO: finish the implementation of this hook to obtain filter display value and remove deprecated display value property
 export const useGetRecordFilterDisplayValue = () => {
+  const { t } = useLingui();
   const { isSystemTimezone, userTimezone } = useUserTimezone();
 
   const { getDateTimeFilterDisplayValue } = useGetDateTimeFilterDisplayValue();
   const { getDateFilterDisplayValue } = useGetDateFilterDisplayValue();
+  const { getDateRangeFilterDisplayValue } =
+    useGetDateRangeFilterDisplayValue();
 
   const { getFieldMetadataItemByIdOrThrow } =
     useGetFieldMetadataItemByIdOrThrow();
@@ -83,6 +88,8 @@ export const useGetRecordFilterDisplayValue = () => {
 
           return `${displayValue}`;
         }
+        case RecordFilterOperand.IS_BETWEEN:
+          return getDateRangeFilterDisplayValue(recordFilter.value);
         case RecordFilterOperand.IS_RELATIVE: {
           const relativeDateFilter =
             relativeDateFilterStringifiedSchema.safeParse(recordFilter.value);
@@ -141,6 +148,8 @@ export const useGetRecordFilterDisplayValue = () => {
 
           return `${displayValue}`;
         }
+        case RecordFilterOperand.IS_BETWEEN:
+          return getDateRangeFilterDisplayValue(recordFilter.value);
         case RecordFilterOperand.IS_RELATIVE: {
           const relativeDateFilter =
             relativeDateFilterStringifiedSchema.safeParse(recordFilter.value);
@@ -183,10 +192,11 @@ export const useGetRecordFilterDisplayValue = () => {
 
       const fieldMetadataItemOptions = fieldMetadataItem.options;
 
-      const optionLabels = valueArray.map(
-        (value) =>
-          fieldMetadataItemOptions?.find((option) => option.value === value)
-            ?.label,
+      const optionLabels = valueArray.map((value) =>
+        value === ''
+          ? t`No value`
+          : fieldMetadataItemOptions?.find((option) => option.value === value)
+              ?.label,
       );
 
       return `${optionLabels.join(', ')}`;

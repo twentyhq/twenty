@@ -6,6 +6,7 @@ import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-us
 import { updateTelegramUserLink } from 'src/logic-functions/data/update-telegram-user-link';
 import { type TelegramUser } from 'src/logic-functions/types/telegram-user.type';
 import { formatTelegramUserName } from 'src/logic-functions/utils/format-telegram-user-name';
+import { isDuplicateRecordError } from 'src/logic-functions/utils/is-duplicate-record-error';
 
 export const persistTelegramUserLink = async ({
   client,
@@ -15,7 +16,7 @@ export const persistTelegramUserLink = async ({
   client: Pick<CoreApiClient, 'query' | 'mutation'>;
   user: TelegramUser;
   workspaceMemberId: string;
-}): Promise<void> => {
+}): Promise<'LINKED' | 'LINKED_TO_ANOTHER_MEMBER'> => {
   const telegramUserId = `${user.id}`;
   const fields = {
     name: formatTelegramUserName(user),
@@ -23,16 +24,44 @@ export const persistTelegramUserLink = async ({
     workspaceMemberId,
   };
 
-  const [existingLink] = await findTelegramUserLinks({
-    client,
-    filter: { telegramUserId },
-  });
+  const findExistingLink = async () =>
+    (await findTelegramUserLinks({ client, filter: { telegramUserId } }))[0];
 
-  if (isDefined(existingLink)) {
-    await updateTelegramUserLink({ client, id: existingLink.id, ...fields });
+  const createLinkOrFindConcurrentLink = async () => {
+    try {
+      await createTelegramUserLink({ client, telegramUserId, ...fields });
 
-    return;
+      return undefined;
+    } catch (error) {
+      if (!isDuplicateRecordError(error)) {
+        throw error;
+      }
+
+      const concurrentLink = await findExistingLink();
+
+      if (!isDefined(concurrentLink)) {
+        throw error;
+      }
+
+      return concurrentLink;
+    }
+  };
+
+  const existingLink =
+    (await findExistingLink()) ?? (await createLinkOrFindConcurrentLink());
+
+  if (!isDefined(existingLink)) {
+    return 'LINKED';
   }
 
-  await createTelegramUserLink({ client, telegramUserId, ...fields });
+  if (
+    isDefined(existingLink.workspaceMemberId) &&
+    existingLink.workspaceMemberId !== workspaceMemberId
+  ) {
+    return 'LINKED_TO_ANOTHER_MEMBER';
+  }
+
+  await updateTelegramUserLink({ client, id: existingLink.id, ...fields });
+
+  return 'LINKED';
 };

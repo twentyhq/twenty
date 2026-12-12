@@ -14,6 +14,7 @@ import { findCoreObjectFilterField } from '@/object-core/filters/utils/findCoreO
 import { FormBooleanFieldInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldInput';
 import { FormDateTimeFieldInput } from '@/object-record/record-field/ui/form-types/components/FormDateTimeFieldInput';
 import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiSelectFieldInput';
+import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
 import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-types/components/FormRelativeDatePicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/stringifyRelativeDateFilter';
@@ -105,6 +106,16 @@ export const CoreObjectFilterValueInput = ({
           }
           readonly={readonly}
           isDateTimeField
+        />
+      );
+    }
+
+    if (stepFilter.operand === ViewFilterOperand.IS_BETWEEN) {
+      return (
+        <FormDateRangePicker
+          defaultValue={stepFilter.value}
+          onChange={persistValue}
+          readonly={readonly}
         />
       );
     }

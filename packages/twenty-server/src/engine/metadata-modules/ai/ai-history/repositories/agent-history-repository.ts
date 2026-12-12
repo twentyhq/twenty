@@ -8,6 +8,7 @@ import { AgentHistoryStorageException } from 'src/engine/metadata-modules/ai/ai-
 import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
 import { type FindOptionsWhere } from 'typeorm';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -43,13 +44,13 @@ export class AgentHistoryRepository<TRecord extends { id: string }> {
       context: AgentHistoryStorageContext,
     ) => Promise<TResult>,
   ): Promise<TResult> {
-    const context = await this.storageService.getContext(workspaceId);
+    const context = this.storageService.getContext(workspaceId);
 
     return this.workspaceOrmManager.executeInWorkspaceContext(
       () =>
         work(
           this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<TRecord>(
-            context.inboxObjectNamesByLegacyName[this.name],
+            INBOX_OBJECT_NAMES_BY_LEGACY_NAME[this.name],
             {
               shouldSkipEventEmission: true,
             },

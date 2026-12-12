@@ -12,20 +12,25 @@ export const computeRecordListDisplayedFields = ({
   rowWidth,
   populatedFieldCount,
   hasPinnedField = false,
+  isCompact,
 }: {
   rowWidth: number;
   populatedFieldCount: number;
   hasPinnedField?: boolean;
+  isCompact: boolean;
 }): RecordListDisplayedFields => {
   const widthReservedForPinnedField = hasPinnedField
     ? RECORD_LIST_ROW_FIELD_MAX_WIDTH + ROW_ITEM_GAP_WIDTH
     : 0;
 
+  const widthReservedForLabelIdentifierOnFieldsLine = isCompact
+    ? RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH + ROW_ITEM_GAP_WIDTH
+    : 0;
+
   const widthAvailableWithoutOverflowChip =
     rowWidth -
     ROW_HORIZONTAL_PADDING_WIDTH -
-    RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH -
-    ROW_ITEM_GAP_WIDTH -
+    widthReservedForLabelIdentifierOnFieldsLine -
     widthReservedForPinnedField;
 
   const widthNeededToDisplayAllFields =

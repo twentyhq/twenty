@@ -1,10 +1,12 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type RelatedRecordsWidgetSource } from '@/page-layout/widgets/field/types/RelatedRecordsWidgetSource';
-import { getFieldWidgetAvailableDisplayModes } from '@/page-layout/widgets/field/utils/getFieldWidgetDisplayModeConfig';
 import { getFieldWidgetRelationTraversal } from '@/page-layout/widgets/field/utils/getFieldWidgetRelationTraversal';
 import { getRecordTableWidgetLayoutDefaultFields } from '@/page-layout/widgets/record-table/utils/getRecordTableWidgetLayoutDefaultFields';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  getFieldWidgetDisplayModeConfig,
+  isDefined,
+} from 'twenty-shared/utils';
 import { FieldDisplayMode } from '~/generated-metadata/graphql';
 
 // System objects (attachments, note targets) come last so a new widget defaults to a business relation.
@@ -23,10 +25,10 @@ export const getRelatedRecordsWidgetSources = ({
   );
 
   const sources = fieldMetadataItems.flatMap((fieldMetadataItem) => {
-    const isEmbeddedViewSupported = getFieldWidgetAvailableDisplayModes(
-      fieldMetadataItem.type,
-      fieldMetadataItem.relation?.type,
-    ).includes(FieldDisplayMode.TABLE);
+    const isEmbeddedViewSupported = getFieldWidgetDisplayModeConfig({
+      fieldType: fieldMetadataItem.type,
+      relationType: fieldMetadataItem.relation?.type,
+    }).availableDisplayModes.includes(FieldDisplayMode.TABLE);
 
     if (!isEmbeddedViewSupported) {
       return [];

@@ -2,11 +2,11 @@ import { getValidationRuleErrorMessage } from '@/validation-rules/utils/getValid
 import {
   FieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import { compileValidationRuleExpression } from 'twenty-shared/utils';
 
-const OPPORTUNITY_FIELDS: ValidationRuleFieldDescriptor[] = [
+const OPPORTUNITY_FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'stage',
     type: FieldMetadataType.SELECT,

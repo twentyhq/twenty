@@ -1,12 +1,12 @@
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
-import { type ValidationRuleFieldDescriptor } from '@/types/ValidationRuleFieldDescriptor';
+import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { buildExpressionFieldPrinter } from '@/utils/expression/buildExpressionFieldPrinter';
 import { parseExpressionNode } from '@/utils/expression/parseExpressionNode';
 import { printExpressionNode } from '@/expression/utils/printExpressionNode';
 import { resolveExpressionFieldReferences } from '@/utils/expression/resolveExpressionFieldReferences';
 
-const FIELDS: ValidationRuleFieldDescriptor[] = [
+const FIELDS: ExpressionFieldDescriptor[] = [
   {
     name: 'price',
     type: FieldMetadataType.NUMBER,
@@ -42,7 +42,7 @@ const resolve = (expression: string, fields = FIELDS) => {
   return resolveExpressionFieldReferences({ node: parsing.node, fields });
 };
 
-const print = (expression: string, fields: ValidationRuleFieldDescriptor[]) =>
+const print = (expression: string, fields: ExpressionFieldDescriptor[]) =>
   printExpressionNode({
     node: resolve(expression),
     printField: buildExpressionFieldPrinter({ fields }),

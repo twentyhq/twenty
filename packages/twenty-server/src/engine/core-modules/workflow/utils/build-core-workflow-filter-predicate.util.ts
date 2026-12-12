@@ -1,6 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { Temporal } from 'temporal-polyfill';
 import {
+  dateRangeFilterValueSchema,
   getNextPeriodStart,
   getPeriodStart,
   isDefined,
@@ -207,6 +208,37 @@ const getUpdatedAtTime = ({
 }: Pick<CoreWorkflowFilterCandidate, 'updatedAt'>): number =>
   Date.parse(updatedAt);
 
+const parseDateRange = (
+  rule: CoreWorkflowFilterRuleInput,
+): CoreWorkflowUpdatedAtRange => {
+  const dateRange = dateRangeFilterValueSchema.safeParse(
+    requireTextValue(rule),
+  );
+
+  if (!dateRange.success) {
+    throw new UserInputError(
+      `Operand ${rule.operand} on field ${rule.fieldKey} requires a date range value`,
+    );
+  }
+
+  const timeZone = rule.timezone ?? 'UTC';
+
+  try {
+    return {
+      start: dateRange.data.start.toZonedDateTime(timeZone).toInstant()
+        .epochMilliseconds,
+      end: dateRange.data.end
+        .add({ days: 1 })
+        .toZonedDateTime(timeZone)
+        .toInstant().epochMilliseconds,
+    };
+  } catch {
+    throw new UserInputError(
+      `Operand ${rule.operand} on field ${rule.fieldKey} carries an invalid timezone`,
+    );
+  }
+};
+
 const buildUpdatedAtRangePredicate =
   ({ start, end }: CoreWorkflowUpdatedAtRange): CoreWorkflowFilterPredicate =>
   (candidate) => {
@@ -267,6 +299,7 @@ const PREDICATE_BUILDER_BY_OPERAND_BY_FIELD_KEY: Record<
       !isNameEmpty(candidate),
     [CoreWorkflowFilterOperand.IS_BEFORE]: null,
     [CoreWorkflowFilterOperand.IS_AFTER]: null,
+    [CoreWorkflowFilterOperand.IS_BETWEEN]: null,
     [CoreWorkflowFilterOperand.IS_IN_PAST]: null,
     [CoreWorkflowFilterOperand.IS_IN_FUTURE]: null,
     [CoreWorkflowFilterOperand.IS_TODAY]: null,
@@ -294,6 +327,7 @@ const PREDICATE_BUILDER_BY_OPERAND_BY_FIELD_KEY: Record<
     [CoreWorkflowFilterOperand.IS_NOT]: null,
     [CoreWorkflowFilterOperand.IS_BEFORE]: null,
     [CoreWorkflowFilterOperand.IS_AFTER]: null,
+    [CoreWorkflowFilterOperand.IS_BETWEEN]: null,
     [CoreWorkflowFilterOperand.IS_IN_PAST]: null,
     [CoreWorkflowFilterOperand.IS_IN_FUTURE]: null,
     [CoreWorkflowFilterOperand.IS_TODAY]: null,
@@ -316,6 +350,8 @@ const PREDICATE_BUILDER_BY_OPERAND_BY_FIELD_KEY: Record<
 
       return (candidate) => getUpdatedAtTime(candidate) >= referenceTime;
     },
+    [CoreWorkflowFilterOperand.IS_BETWEEN]: (rule) =>
+      buildUpdatedAtRangePredicate(parseDateRange(rule)),
     [CoreWorkflowFilterOperand.IS_IN_PAST]: () => {
       const now = Date.now();
 
@@ -351,6 +387,7 @@ const PREDICATE_BUILDER_BY_OPERAND_BY_FIELD_KEY: Record<
     [CoreWorkflowFilterOperand.IS_NOT_EMPTY]: null,
     [CoreWorkflowFilterOperand.IS_BEFORE]: null,
     [CoreWorkflowFilterOperand.IS_AFTER]: null,
+    [CoreWorkflowFilterOperand.IS_BETWEEN]: null,
     [CoreWorkflowFilterOperand.IS_IN_PAST]: null,
     [CoreWorkflowFilterOperand.IS_IN_FUTURE]: null,
     [CoreWorkflowFilterOperand.IS_TODAY]: null,

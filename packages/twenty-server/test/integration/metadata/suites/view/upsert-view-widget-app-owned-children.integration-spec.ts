@@ -1,0 +1,253 @@
+import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
+import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { upsertViewWidget } from 'test/integration/metadata/suites/view/utils/upsert-view-widget.util';
+import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
+import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
+import { isNonEmptyString } from '@sniptt/guards';
+import { type Manifest } from 'twenty-shared/application';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import {
+  PageLayoutTabLayoutMode,
+  PageLayoutType,
+  ViewFilterGroupLogicalOperator,
+  ViewFilterOperand,
+  ViewSortDirection,
+  ViewType,
+  WidgetType,
+} from 'twenty-shared/types';
+import { v4 as uuidv4 } from 'uuid';
+
+const TEST_APP_ID = uuidv4();
+const TEST_ROLE_ID = uuidv4();
+const TEST_VIEW_ID = uuidv4();
+const TEST_VIEW_SORT_ID = uuidv4();
+const TEST_VIEW_FILTER_ID = uuidv4();
+const TEST_VIEW_FILTER_GROUP_ID = uuidv4();
+const TEST_LAYOUT_ID = uuidv4();
+const TEST_TAB_ID = uuidv4();
+const TEST_WIDGET_ID = uuidv4();
+
+const PERSON = STANDARD_OBJECTS.person;
+
+const buildManifest = (): Manifest =>
+  buildBaseManifest({
+    appId: TEST_APP_ID,
+    roleId: TEST_ROLE_ID,
+    overrides: {
+      views: [
+        {
+          universalIdentifier: TEST_VIEW_ID,
+          name: 'App owned widget view',
+          objectUniversalIdentifier: PERSON.universalIdentifier,
+          type: ViewType.TABLE,
+          icon: 'IconList',
+          position: 0,
+          sorts: [
+            {
+              universalIdentifier: TEST_VIEW_SORT_ID,
+              fieldMetadataUniversalIdentifier:
+                PERSON.fields.jobTitle.universalIdentifier,
+              direction: ViewSortDirection.DESC,
+            },
+          ],
+          filterGroups: [
+            {
+              universalIdentifier: TEST_VIEW_FILTER_GROUP_ID,
+              logicalOperator: ViewFilterGroupLogicalOperator.AND,
+            },
+          ],
+          filters: [
+            {
+              universalIdentifier: TEST_VIEW_FILTER_ID,
+              fieldMetadataUniversalIdentifier:
+                PERSON.fields.jobTitle.universalIdentifier,
+              operand: ViewFilterOperand.CONTAINS,
+              value: 'engineer',
+              viewFilterGroupUniversalIdentifier: TEST_VIEW_FILTER_GROUP_ID,
+              positionInViewFilterGroup: 0,
+            },
+          ],
+        },
+      ],
+      pageLayouts: [
+        {
+          universalIdentifier: TEST_LAYOUT_ID,
+          name: 'App owned widget dashboard',
+          type: PageLayoutType.DASHBOARD,
+          tabs: [
+            {
+              universalIdentifier: TEST_TAB_ID,
+              title: 'Tables',
+              position: 0,
+              layoutMode: PageLayoutTabLayoutMode.GRID,
+              widgets: [
+                {
+                  universalIdentifier: TEST_WIDGET_ID,
+                  title: 'App owned table',
+                  type: WidgetType.RECORD_TABLE,
+                  objectUniversalIdentifier: PERSON.universalIdentifier,
+                  position: {
+                    layoutMode: PageLayoutTabLayoutMode.GRID,
+                    row: 0,
+                    column: 0,
+                    rowSpan: 4,
+                    columnSpan: 6,
+                  },
+                  configuration: {
+                    configurationType: 'RECORD_TABLE',
+                    viewUniversalIdentifier: TEST_VIEW_ID,
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  });
+
+const findIdByUniversalIdentifierOrThrow = async ({
+  table,
+  universalIdentifier,
+}: {
+  table: string;
+  universalIdentifier: string;
+}): Promise<string> => {
+  const [row] = await globalThis.testDataSource.query(
+    `SELECT id FROM core."${table}" WHERE "universalIdentifier" = $1`,
+    [universalIdentifier],
+  );
+
+  if (!isNonEmptyString(row?.id)) {
+    throw new Error(`No ${table} found for ${universalIdentifier}`);
+  }
+
+  return row.id;
+};
+
+const countViewChildren = async (viewId: string) => {
+  const [row] = await globalThis.testDataSource.query(
+    `SELECT
+      (SELECT count(*)::int FROM core."viewSort" WHERE "viewId" = $1) AS sorts,
+      (SELECT count(*)::int FROM core."viewFilter" WHERE "viewId" = $1) AS filters,
+      (SELECT count(*)::int FROM core."viewFilterGroup" WHERE "viewId" = $1) AS "filterGroups"`,
+    [viewId],
+  );
+
+  return row;
+};
+
+describe('upsertViewWidget on a view owned by an installed app', () => {
+  let widgetId: string;
+  let viewId: string;
+
+  beforeEach(async () => {
+    await setupApplicationForSync({
+      applicationUniversalIdentifier: TEST_APP_ID,
+      name: 'App owned widget view app',
+      description: 'App shipping a widget view with sorts and filters',
+      sourcePath: 'test-upsert-view-widget-app-owned-children',
+    });
+
+    await syncApplication({ manifest: buildManifest(), expectToFail: false });
+
+    widgetId = await findIdByUniversalIdentifierOrThrow({
+      table: 'pageLayoutWidget',
+      universalIdentifier: TEST_WIDGET_ID,
+    });
+    viewId = await findIdByUniversalIdentifierOrThrow({
+      table: 'view',
+      universalIdentifier: TEST_VIEW_ID,
+    });
+  }, 60000);
+
+  afterEach(async () => {
+    await cleanupApplicationAndAppRegistration({
+      applicationUniversalIdentifier: TEST_APP_ID,
+    });
+  });
+
+  it.each([
+    [ViewType.KANBAN_WIDGET, 'Kanban view must have a main group by field'],
+    [ViewType.CALENDAR_WIDGET, 'Calendar view must have a calendar field'],
+  ] as const)(
+    'rejects a workspace override switching to %s without its required field',
+    async (type, message) => {
+      const { errors } = await upsertViewWidget({
+        expectToFail: true,
+        input: { widgetId, view: { type } },
+      });
+
+      expect(JSON.stringify(errors)).toContain(message);
+    },
+  );
+
+  it('rejects grouping a Person view by Opportunity stage through a workspace override', async () => {
+    const stageFieldMetadataId = await findFieldMetadataIdByName({
+      objectMetadataId: await findObjectMetadataIdByName('opportunity'),
+      fieldName: 'stage',
+    });
+
+    const { errors } = await upsertViewWidget({
+      expectToFail: true,
+      input: {
+        widgetId,
+        view: { mainGroupByFieldMetadataId: stageFieldMetadataId },
+      },
+    });
+
+    expect(JSON.stringify(errors)).toContain(
+      'Group by field must belong to the view object',
+    );
+  });
+
+  it('deletes the app-owned sorts, filters and filter groups left out of the input', async () => {
+    expect(await countViewChildren(viewId)).toEqual({
+      sorts: 1,
+      filters: 1,
+      filterGroups: 1,
+    });
+
+    const { errors } = await upsertViewWidget({
+      expectToFail: false,
+      input: {
+        widgetId,
+        viewSorts: [],
+        viewFilters: [],
+        viewFilterGroups: [],
+      },
+    });
+
+    expect(errors).toBeUndefined();
+    expect(await countViewChildren(viewId)).toEqual({
+      sorts: 0,
+      filters: 0,
+      filterGroups: 0,
+    });
+  }, 60000);
+
+  it('deletes an app-owned filter while keeping its app-owned group', async () => {
+    const viewFilterGroupId = await findIdByUniversalIdentifierOrThrow({
+      table: 'viewFilterGroup',
+      universalIdentifier: TEST_VIEW_FILTER_GROUP_ID,
+    });
+
+    const { errors } = await upsertViewWidget({
+      expectToFail: false,
+      input: {
+        widgetId,
+        viewFilterGroups: [{ id: viewFilterGroupId }],
+        viewFilters: [],
+      },
+    });
+
+    expect(errors).toBeUndefined();
+    expect(await countViewChildren(viewId)).toEqual({
+      sorts: 1,
+      filters: 0,
+      filterGroups: 1,
+    });
+  }, 60000);
+});

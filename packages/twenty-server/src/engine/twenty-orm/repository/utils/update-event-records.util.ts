@@ -18,6 +18,15 @@ export const getMutationEventColumnsToReturn = ({
     ? [...new Set([...columnsToReturn, 'id', 'updatedAt'])]
     : [...new Set([...columnsToReturn, 'id'])];
 
+export const mergeReturnedUpdateTimestamp = ({
+  eventRecord,
+  updatedAt,
+}: {
+  eventRecord: ObjectRecord;
+  updatedAt?: string | Date | null;
+}): ObjectRecord =>
+  isDefined(updatedAt) ? { ...eventRecord, updatedAt } : eventRecord;
+
 export const mergeReturnedUpdateTimestamps = (
   eventRecords: ObjectRecord[],
   returnedRecords: ObjectRecord[],
@@ -32,10 +41,9 @@ export const mergeReturnedUpdateTimestamps = (
     const returnedRecord = isNonEmptyString(eventRecord.id)
       ? returnedRecordsById.get(eventRecord.id)
       : undefined;
-    const returnedUpdatedAt = returnedRecord?.updatedAt;
-
-    return isDefined(returnedUpdatedAt)
-      ? { ...eventRecord, updatedAt: returnedUpdatedAt }
-      : eventRecord;
+    return mergeReturnedUpdateTimestamp({
+      eventRecord,
+      updatedAt: returnedRecord?.updatedAt,
+    });
   });
 };

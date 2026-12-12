@@ -1,12 +1,13 @@
+import { type ExpressionNode } from 'twenty-shared/expression';
 import {
   type FieldMetadataFormula,
-  type ValidationRuleBindings,
+  type FieldMetadataFormulaEvaluation,
 } from 'twenty-shared/types';
 import {
   compileFormulaExpression,
+  getFieldMetadataFormulaEvaluation,
   getFieldMetadataFormulaCurrencyCodeExpression,
   getFieldMetadataFormulaExpression,
-  getFormulaEvaluationFromBindings,
   isDefined,
   isFormulaFieldMetadata,
   parseExpressionNode,
@@ -14,21 +15,24 @@ import {
   resolveExpressionFieldReferences,
 } from 'twenty-shared/utils';
 
+import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
+import { type FieldInputTranspilationResult } from 'src/engine/metadata-modules/flat-field-metadata/types/field-input-transpilation-result.type';
+import { buildInvalidFormulaError } from 'src/engine/metadata-modules/formula-field/utils/build-invalid-formula-error.util';
 import {
   buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps,
   type FormulaSourceUniversalFlatFieldMetadata,
   type FormulaSourceUniversalFlatObjectMetadata,
 } from 'src/engine/metadata-modules/formula-field/utils/build-formula-field-descriptors-from-universal-flat-entity-maps.util';
+import { isFieldMetadataFormulaEvaluationValid } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-evaluation-valid.util';
 import { keepStoredFormulaEvaluation } from 'src/engine/metadata-modules/formula-field/utils/keep-stored-formula-evaluation.util';
 
-// Text that does not compile is left as it is, for the validator to report
 export const setFormulaFieldTrees = <
   TUniversalFlatFieldMetadata extends FormulaSourceUniversalFlatFieldMetadata,
 >({
   universalFlatFieldMetadata,
   universalFlatObjectMetadataMaps,
   universalFlatFieldMetadataMaps,
-  pendingUniversalFlatFieldMetadatas = [],
+  existingFormula,
 }: {
   universalFlatFieldMetadata: TUniversalFlatFieldMetadata;
   universalFlatObjectMetadataMaps: {
@@ -41,13 +45,9 @@ export const setFormulaFieldTrees = <
       Record<string, FormulaSourceUniversalFlatFieldMetadata>
     >;
   };
-  pendingUniversalFlatFieldMetadatas?: FormulaSourceUniversalFlatFieldMetadata[];
-}): TUniversalFlatFieldMetadata => {
-  const {
-    formula: writtenFormula,
-    universalIdentifier,
-    name,
-  } = universalFlatFieldMetadata;
+  existingFormula?: FieldMetadataFormula | null;
+}): FieldInputTranspilationResult<TUniversalFlatFieldMetadata> => {
+  const { formula: writtenFormula, name } = universalFlatFieldMetadata;
   const universalFlatObjectMetadata =
     universalFlatObjectMetadataMaps.byUniversalIdentifier[
       universalFlatFieldMetadata.objectMetadataUniversalIdentifier
@@ -55,21 +55,16 @@ export const setFormulaFieldTrees = <
 
   if (
     !isDefined(universalFlatObjectMetadata) ||
-    !isFormulaFieldMetadata({ formula: writtenFormula })
+    !isFormulaFieldMetadata({ formula: writtenFormula }) ||
+    !isFieldMetadataFormulaEvaluationValid(writtenFormula?.evaluation)
   ) {
-    return universalFlatFieldMetadata;
+    return { status: 'success', result: universalFlatFieldMetadata };
   }
 
   const fields = buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps({
     universalFlatObjectMetadata,
     universalFlatObjectMetadataMaps,
     universalFlatFieldMetadataMaps,
-    pendingUniversalFlatFieldMetadatas:
-      pendingUniversalFlatFieldMetadatas.filter(
-        (pendingUniversalFlatFieldMetadata) =>
-          pendingUniversalFlatFieldMetadata.universalIdentifier !==
-          universalIdentifier,
-      ),
   }).filter((formulaFieldDescriptor) => formulaFieldDescriptor.name !== name);
   const { expression, currencyCodeExpression } = isDefined(
     getFieldMetadataFormulaExpression({ formula: writtenFormula }),
@@ -85,53 +80,57 @@ export const setFormulaFieldTrees = <
     : printFieldMetadataFormula({ formula: writtenFormula, fields });
 
   if (!isDefined(expression)) {
-    return universalFlatFieldMetadata;
+    return { status: 'success', result: universalFlatFieldMetadata };
   }
 
-  const compileToTree = (formulaExpression: string) => {
+  const evaluation: FieldMetadataFormulaEvaluation =
+    writtenFormula?.evaluation ??
+    getFieldMetadataFormulaEvaluation({ formula: existingFormula }) ??
+    'QUERY_TIME';
+  const errors: FlatFieldMetadataValidationError[] = [];
+  const compileToTree = (
+    formulaExpression: string,
+  ): ExpressionNode | undefined => {
     const compilation = compileFormulaExpression({
       expression: formulaExpression,
       fields,
+      evaluation,
     });
-    const parsing = parseExpressionNode(formulaExpression);
+    const parsing = compilation.isValid
+      ? parseExpressionNode(formulaExpression)
+      : compilation;
 
-    return compilation.isValid && parsing.isValid
-      ? {
-          bindings: compilation.bindings,
-          tree: resolveExpressionFieldReferences({
-            node: parsing.node,
-            fields,
-          }),
-        }
-      : undefined;
+    if (!parsing.isValid) {
+      errors.push(
+        buildInvalidFormulaError({
+          errorMessage: parsing.errorMessage,
+          value: formulaExpression,
+        }),
+      );
+
+      return undefined;
+    }
+
+    return resolveExpressionFieldReferences({ node: parsing.node, fields });
   };
 
-  const compiledExpression = compileToTree(expression);
-  const compiledCurrencyCodeExpression = isDefined(currencyCodeExpression)
+  const tree = compileToTree(expression);
+  const currencyCodeTree = isDefined(currencyCodeExpression)
     ? compileToTree(currencyCodeExpression)
     : undefined;
 
-  if (
-    !isDefined(compiledExpression) ||
-    (isDefined(currencyCodeExpression) &&
-      !isDefined(compiledCurrencyCodeExpression))
-  ) {
-    return universalFlatFieldMetadata;
+  if (!isDefined(tree) || errors.length > 0) {
+    return { status: 'fail', errors };
   }
 
-  const bindings: ValidationRuleBindings = {
-    ...compiledExpression.bindings,
-    ...compiledCurrencyCodeExpression?.bindings,
-  };
   const formula: FieldMetadataFormula = {
-    tree: compiledExpression.tree,
-    ...(isDefined(compiledCurrencyCodeExpression)
-      ? { currencyCodeTree: compiledCurrencyCodeExpression.tree }
-      : {}),
-    ...keepStoredFormulaEvaluation(
-      getFormulaEvaluationFromBindings({ bindings, fields }),
-    ),
+    tree,
+    ...(isDefined(currencyCodeTree) ? { currencyCodeTree } : {}),
+    ...keepStoredFormulaEvaluation(evaluation),
   };
 
-  return { ...universalFlatFieldMetadata, formula };
+  return {
+    status: 'success',
+    result: { ...universalFlatFieldMetadata, formula },
+  };
 };

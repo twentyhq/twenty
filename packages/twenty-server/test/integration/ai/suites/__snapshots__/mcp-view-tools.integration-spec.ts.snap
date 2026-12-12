@@ -11,17 +11,17 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
           "description": "Maximum views to return.",
           "type": "integer",
         },
-        "objectNameSingular": {
-          "description": "Filter views by object name (e.g., "task", "person", "company"). If omitted, returns all views.",
+        "objectName": {
+          "description": "Only list the views of this object, singular or plural (e.g. "task" or "tasks"). Omit to list all views.",
           "type": "string",
         },
       },
       "type": "object",
     },
-    "name": "get_views",
+    "name": "list_views",
   },
   {
-    "description": "Get filter and sort parameters from a view. Use these parameters with find_* tools to query records matching the view.",
+    "description": "Get the filter and sort of a view, to query the records it shows: pass objectNameSingular as objectName, with filter and orderBy, to find_records (or find_many_<objects>).",
     "inputSchema": {
       "properties": {
         "viewId": {
@@ -38,11 +38,11 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
     "name": "get_view_query_parameters",
   },
   {
-    "description": "List the columns (fields) displayed in a specific view. A view field controls which columns appear in a table or kanban view, their visibility, width, position, and aggregate operation. Use get_views first to find the view ID, then call this to inspect its column configuration.",
+    "description": "List the columns (fields) displayed in a specific view. A view field controls which columns appear in a table or kanban view, their visibility, width, position, and aggregate operation. Use list_views first to find the view ID, then call this to inspect its column configuration.",
     "inputSchema": {
       "properties": {
         "viewId": {
-          "description": "The ID of the view to list fields for. Obtain this from get_views.",
+          "description": "The ID of the view to list fields for. Obtain this from list_views.",
           "format": "uuid",
           "type": "string",
         },
@@ -52,14 +52,14 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
       ],
       "type": "object",
     },
-    "name": "get_view_fields",
+    "name": "list_view_fields",
   },
   {
     "description": "List all filters applied to a view. Each filter defines a condition that records must match to appear in the view.",
     "inputSchema": {
       "properties": {
         "viewId": {
-          "description": "ID of the view to list filters for. Obtain this from get_views.",
+          "description": "ID of the view to list filters for. Obtain this from list_views.",
           "format": "uuid",
           "type": "string",
         },
@@ -69,14 +69,14 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
       ],
       "type": "object",
     },
-    "name": "get_view_filters",
+    "name": "list_view_filters",
   },
   {
     "description": "List all sorts applied to a view. Each sort defines a field and direction that determines the order records appear in the view.",
     "inputSchema": {
       "properties": {
         "viewId": {
-          "description": "ID of the view to list sorts for. Obtain this from get_views.",
+          "description": "ID of the view to list sorts for. Obtain this from list_views.",
           "format": "uuid",
           "type": "string",
         },
@@ -86,20 +86,20 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
       ],
       "type": "object",
     },
-    "name": "get_view_sorts",
+    "name": "list_view_sorts",
   },
   {
     "description": "Create or update a complete view — the view plus its fields (columns), filters, and sorts — in a single call.
 
-IDENTITY: Omit "id" to CREATE a new view (requires objectNameSingular). Provide "id" to UPDATE an existing view.
+IDENTITY: Omit "id" to CREATE a new view (requires objectName). Provide "id" to UPDATE an existing view.
 
-FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need get_field_metadata first. UUID wins when both are given.
+FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need list_fields first. UUID wins when both are given.
 
 DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each describe the FULL desired set.
 - A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).
 - An empty array [] CLEARS all entries of that kind.
 - Omitting the key leaves existing entries untouched.
-This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filter, update_view_sort, etc.) remain available.
+This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filters, update_view_sort, etc.) remain available.
 
 VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).",
     "inputSchema": {
@@ -150,7 +150,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "array",
         },
         "filters": {
-          "description": "Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched.",
+          "description": "Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched. On a widget view, filters on the open record are kept.",
           "items": {
             "properties": {
               "fieldMetadataId": {
@@ -172,6 +172,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                   "GREATER_THAN_OR_EQUAL",
                   "IS_BEFORE",
                   "IS_AFTER",
+                  "IS_BETWEEN",
                   "CONTAINS",
                   "DOES_NOT_CONTAIN",
                   "IS_EMPTY",
@@ -267,8 +268,8 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "description": "View name",
           "type": "string",
         },
-        "objectNameSingular": {
-          "description": "Object name this view is for (e.g. "opportunity"). Required when creating (no id); ignored when id is given.",
+        "objectName": {
+          "description": "Object this view is for, singular or plural (e.g. "opportunity"). Required when creating (no id); ignored when id is given.",
           "type": "string",
         },
         "sorts": {
@@ -305,6 +306,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
             "LIST",
             "KANBAN",
             "CALENDAR",
+            "FIELDS_WIDGET",
             "TABLE_WIDGET",
             "KANBAN_WIDGET",
             "LIST_WIDGET",
@@ -339,7 +341,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "fieldNames": {
-          "description": "Field names to display in the view as columns (for TABLE) or cards (for KANBAN/CALENDAR). Fields are displayed in the order provided. Use get_field_metadata to find available field names.",
+          "description": "Field names to display in the view as columns (for TABLE) or cards (for KANBAN/CALENDAR). Fields are displayed in the order provided. Use list_fields to find available field names.",
           "items": {
             "type": "string",
           },
@@ -385,18 +387,19 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "description": "View name",
           "type": "string",
         },
-        "objectNameSingular": {
-          "description": "Object name this view is for (e.g., "task", "person", "company")",
+        "objectName": {
+          "description": "Object this view is for, singular or plural (e.g. "task" or "tasks")",
           "type": "string",
         },
         "type": {
           "default": "TABLE",
-          "description": "View type. Use the *_WIDGET variants (TABLE_WIDGET, KANBAN_WIDGET, LIST_WIDGET, CALENDAR_WIDGET) for views backing a dashboard widget so they stay out of record index view pickers.",
+          "description": "View type. Use FIELDS_WIDGET for a Fields group on a record page. Use the other *_WIDGET types for embedded record views.",
           "enum": [
             "TABLE",
             "LIST",
             "KANBAN",
             "CALENDAR",
+            "FIELDS_WIDGET",
             "TABLE_WIDGET",
             "KANBAN_WIDGET",
             "LIST_WIDGET",
@@ -407,7 +410,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
       },
       "required": [
         "name",
-        "objectNameSingular",
+        "objectName",
       ],
       "type": "object",
     },
@@ -456,515 +459,11 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "delete_view",
   },
   {
-    "description": "Add a new column to a view. View fields define which columns are shown in table or kanban views. First call get_field_metadata to find the fieldMetadataId of the column to add, and get_views to find the target viewId.",
-    "inputSchema": {
-      "properties": {
-        "aggregateOperation": {
-          "description": "Aggregate operation for this field (e.g., "SUM", "AVG", "COUNT").",
-          "enum": [
-            "MIN",
-            "MAX",
-            "AVG",
-            "SUM",
-            "COUNT",
-            "COUNT_UNIQUE_VALUES",
-            "COUNT_EMPTY",
-            "COUNT_NOT_EMPTY",
-            "COUNT_TRUE",
-            "COUNT_FALSE",
-            "PERCENTAGE_EMPTY",
-            "PERCENTAGE_NOT_EMPTY",
-          ],
-          "type": "string",
-        },
-        "fieldMetadataId": {
-          "description": "The ID of the field metadata to add. Use get_field_metadata to find available fields.",
-          "format": "uuid",
-          "type": "string",
-        },
-        "isCanonical": {
-          "default": true,
-          "description": "False adds an extra column for a field the view already shows, e.g. to show a field of a related record.",
-          "type": "boolean",
-        },
-        "isVisible": {
-          "default": true,
-          "description": "Whether the field is visible in the view.",
-          "type": "boolean",
-        },
-        "label": {
-          "description": "Column header shown instead of the default one. Leave it out to show the default header.",
-          "type": "string",
-        },
-        "position": {
-          "default": 0,
-          "description": "Position of the field in the view (0-based).",
-          "type": "number",
-        },
-        "relationScope": {
-          "description": "On an extra (non-canonical) column of a one-to-many relation field, the filters, sorts and limit applied to the related records, in the view filter and view sort shape, e.g. open tasks sorted by due date, first 1.",
-          "properties": {
-            "aggregateOperation": {
-              "anyOf": [
-                {
-                  "enum": [
-                    "MIN",
-                    "MAX",
-                    "AVG",
-                    "SUM",
-                    "COUNT",
-                    "COUNT_UNIQUE_VALUES",
-                    "COUNT_EMPTY",
-                    "COUNT_NOT_EMPTY",
-                    "COUNT_TRUE",
-                    "COUNT_FALSE",
-                    "PERCENTAGE_EMPTY",
-                    "PERCENTAGE_NOT_EMPTY",
-                  ],
-                  "type": "string",
-                },
-                {
-                  "type": "null",
-                },
-              ],
-              "description": "Show per row an aggregate of the related records the filters keep instead of the records, with no sorts and no limit. COUNT takes no relationTargetFieldMetadataId; SUM, AVG, MIN and MAX need relationTargetFieldMetadataId set to a related object field that supports the operation.",
-            },
-            "filterGroups": {
-              "default": [],
-              "items": {
-                "properties": {
-                  "id": {
-                    "format": "uuid",
-                    "type": "string",
-                  },
-                  "logicalOperator": {
-                    "enum": [
-                      "AND",
-                      "OR",
-                      "NOT",
-                    ],
-                    "type": "string",
-                  },
-                  "parentFilterGroupId": {
-                    "format": "uuid",
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "id",
-                  "logicalOperator",
-                ],
-                "type": "object",
-              },
-              "type": "array",
-            },
-            "filters": {
-              "default": [],
-              "items": {
-                "properties": {
-                  "fieldMetadataId": {
-                    "description": "A field of the related object.",
-                    "format": "uuid",
-                    "type": "string",
-                  },
-                  "filterGroupId": {
-                    "format": "uuid",
-                    "type": "string",
-                  },
-                  "id": {
-                    "description": "Local id, used to place the filter in a group.",
-                    "format": "uuid",
-                    "type": "string",
-                  },
-                  "operand": {
-                    "enum": [
-                      "IS",
-                      "IS_NOT_NULL",
-                      "IS_NOT",
-                      "LESS_THAN_OR_EQUAL",
-                      "GREATER_THAN_OR_EQUAL",
-                      "IS_BEFORE",
-                      "IS_AFTER",
-                      "CONTAINS",
-                      "DOES_NOT_CONTAIN",
-                      "IS_EMPTY",
-                      "IS_NOT_EMPTY",
-                      "IS_RELATIVE",
-                      "IS_IN_PAST",
-                      "IS_IN_FUTURE",
-                      "IS_TODAY",
-                      "VECTOR_SEARCH",
-                    ],
-                    "type": "string",
-                  },
-                  "relationTargetFieldMetadataId": {
-                    "description": "When fieldMetadataId is a many-to-one relation of the related object, use this field of the record it points to, e.g. task > status on taskTargets.",
-                    "format": "uuid",
-                    "type": "string",
-                  },
-                  "subFieldName": {
-                    "type": "string",
-                  },
-                  "value": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                      },
-                      {
-                        "items": {
-                          "type": "string",
-                        },
-                        "type": "array",
-                      },
-                      {
-                        "type": "boolean",
-                      },
-                      {
-                        "type": "number",
-                      },
-                      {
-                        "additionalProperties": {},
-                        "propertyNames": {
-                          "type": "string",
-                        },
-                        "type": "object",
-                      },
-                    ],
-                  },
-                },
-                "required": [
-                  "id",
-                  "fieldMetadataId",
-                  "operand",
-                  "value",
-                ],
-                "type": "object",
-              },
-              "type": "array",
-            },
-            "limit": {
-              "type": "integer",
-            },
-            "sorts": {
-              "default": [],
-              "items": {
-                "properties": {
-                  "direction": {
-                    "enum": [
-                      "ASC",
-                      "DESC",
-                    ],
-                    "type": "string",
-                  },
-                  "fieldMetadataId": {
-                    "description": "A field of the related object.",
-                    "format": "uuid",
-                    "type": "string",
-                  },
-                  "relationTargetFieldMetadataId": {
-                    "description": "When fieldMetadataId is a many-to-one relation of the related object, use this field of the record it points to, e.g. task > status on taskTargets.",
-                    "format": "uuid",
-                    "type": "string",
-                  },
-                  "subFieldName": {
-                    "type": "string",
-                  },
-                },
-                "required": [
-                  "fieldMetadataId",
-                  "direction",
-                ],
-                "type": "object",
-              },
-              "type": "array",
-            },
-          },
-          "type": "object",
-        },
-        "relationTargetFieldMetadataId": {
-          "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Must be a non-relation field of the related object.",
-          "format": "uuid",
-          "type": "string",
-        },
-        "size": {
-          "default": 150,
-          "description": "Column width in pixels.",
-          "type": "integer",
-        },
-        "viewId": {
-          "description": "The ID of the view to add the field to.",
-          "format": "uuid",
-          "type": "string",
-        },
-      },
-      "required": [
-        "viewId",
-        "fieldMetadataId",
-      ],
-      "type": "object",
-    },
-    "name": "create_view_field",
-  },
-  {
-    "description": "Update properties of a column in a view. You can change its visibility, width (size in pixels), display position, or aggregate operation. Use get_view_fields to find the view field ID. Constraints: position must not be -1, must not precede the label identifier field, and must not conflict with another field's position.",
-    "inputSchema": {
-      "properties": {
-        "aggregateOperation": {
-          "description": "Aggregate operation for this field.",
-          "enum": [
-            "MIN",
-            "MAX",
-            "AVG",
-            "SUM",
-            "COUNT",
-            "COUNT_UNIQUE_VALUES",
-            "COUNT_EMPTY",
-            "COUNT_NOT_EMPTY",
-            "COUNT_TRUE",
-            "COUNT_FALSE",
-            "PERCENTAGE_EMPTY",
-            "PERCENTAGE_NOT_EMPTY",
-          ],
-          "type": "string",
-        },
-        "id": {
-          "description": "The ID of the view field to update. Obtain this from get_view_fields.",
-          "format": "uuid",
-          "type": "string",
-        },
-        "isVisible": {
-          "description": "Whether the field is visible.",
-          "type": "boolean",
-        },
-        "label": {
-          "description": "Column header shown instead of the default one. Null or an empty string shows the default header again.",
-          "type": [
-            "string",
-            "null",
-          ],
-        },
-        "position": {
-          "description": "Position of the field.",
-          "type": "number",
-        },
-        "relationScope": {
-          "anyOf": [
-            {
-              "description": "On an extra (non-canonical) column of a one-to-many relation field, the filters, sorts and limit applied to the related records, in the view filter and view sort shape, e.g. open tasks sorted by due date, first 1.",
-              "properties": {
-                "aggregateOperation": {
-                  "anyOf": [
-                    {
-                      "enum": [
-                        "MIN",
-                        "MAX",
-                        "AVG",
-                        "SUM",
-                        "COUNT",
-                        "COUNT_UNIQUE_VALUES",
-                        "COUNT_EMPTY",
-                        "COUNT_NOT_EMPTY",
-                        "COUNT_TRUE",
-                        "COUNT_FALSE",
-                        "PERCENTAGE_EMPTY",
-                        "PERCENTAGE_NOT_EMPTY",
-                      ],
-                      "type": "string",
-                    },
-                    {
-                      "type": "null",
-                    },
-                  ],
-                  "description": "Show per row an aggregate of the related records the filters keep instead of the records, with no sorts and no limit. COUNT takes no relationTargetFieldMetadataId; SUM, AVG, MIN and MAX need relationTargetFieldMetadataId set to a related object field that supports the operation.",
-                },
-                "filterGroups": {
-                  "default": [],
-                  "items": {
-                    "properties": {
-                      "id": {
-                        "format": "uuid",
-                        "type": "string",
-                      },
-                      "logicalOperator": {
-                        "enum": [
-                          "AND",
-                          "OR",
-                          "NOT",
-                        ],
-                        "type": "string",
-                      },
-                      "parentFilterGroupId": {
-                        "format": "uuid",
-                        "type": "string",
-                      },
-                    },
-                    "required": [
-                      "id",
-                      "logicalOperator",
-                    ],
-                    "type": "object",
-                  },
-                  "type": "array",
-                },
-                "filters": {
-                  "default": [],
-                  "items": {
-                    "properties": {
-                      "fieldMetadataId": {
-                        "description": "A field of the related object.",
-                        "format": "uuid",
-                        "type": "string",
-                      },
-                      "filterGroupId": {
-                        "format": "uuid",
-                        "type": "string",
-                      },
-                      "id": {
-                        "description": "Local id, used to place the filter in a group.",
-                        "format": "uuid",
-                        "type": "string",
-                      },
-                      "operand": {
-                        "enum": [
-                          "IS",
-                          "IS_NOT_NULL",
-                          "IS_NOT",
-                          "LESS_THAN_OR_EQUAL",
-                          "GREATER_THAN_OR_EQUAL",
-                          "IS_BEFORE",
-                          "IS_AFTER",
-                          "CONTAINS",
-                          "DOES_NOT_CONTAIN",
-                          "IS_EMPTY",
-                          "IS_NOT_EMPTY",
-                          "IS_RELATIVE",
-                          "IS_IN_PAST",
-                          "IS_IN_FUTURE",
-                          "IS_TODAY",
-                          "VECTOR_SEARCH",
-                        ],
-                        "type": "string",
-                      },
-                      "relationTargetFieldMetadataId": {
-                        "description": "When fieldMetadataId is a many-to-one relation of the related object, use this field of the record it points to, e.g. task > status on taskTargets.",
-                        "format": "uuid",
-                        "type": "string",
-                      },
-                      "subFieldName": {
-                        "type": "string",
-                      },
-                      "value": {
-                        "anyOf": [
-                          {
-                            "type": "string",
-                          },
-                          {
-                            "items": {
-                              "type": "string",
-                            },
-                            "type": "array",
-                          },
-                          {
-                            "type": "boolean",
-                          },
-                          {
-                            "type": "number",
-                          },
-                          {
-                            "additionalProperties": {},
-                            "propertyNames": {
-                              "type": "string",
-                            },
-                            "type": "object",
-                          },
-                        ],
-                      },
-                    },
-                    "required": [
-                      "id",
-                      "fieldMetadataId",
-                      "operand",
-                      "value",
-                    ],
-                    "type": "object",
-                  },
-                  "type": "array",
-                },
-                "limit": {
-                  "type": "integer",
-                },
-                "sorts": {
-                  "default": [],
-                  "items": {
-                    "properties": {
-                      "direction": {
-                        "enum": [
-                          "ASC",
-                          "DESC",
-                        ],
-                        "type": "string",
-                      },
-                      "fieldMetadataId": {
-                        "description": "A field of the related object.",
-                        "format": "uuid",
-                        "type": "string",
-                      },
-                      "relationTargetFieldMetadataId": {
-                        "description": "When fieldMetadataId is a many-to-one relation of the related object, use this field of the record it points to, e.g. task > status on taskTargets.",
-                        "format": "uuid",
-                        "type": "string",
-                      },
-                      "subFieldName": {
-                        "type": "string",
-                      },
-                    },
-                    "required": [
-                      "fieldMetadataId",
-                      "direction",
-                    ],
-                    "type": "object",
-                  },
-                  "type": "array",
-                },
-              },
-              "type": "object",
-            },
-            {
-              "type": "null",
-            },
-          ],
-          "description": "Null shows every related record again.",
-        },
-        "relationTargetFieldMetadataId": {
-          "anyOf": [
-            {
-              "format": "uuid",
-              "type": "string",
-            },
-            {
-              "type": "null",
-            },
-          ],
-          "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Null shows the related records again.",
-        },
-        "size": {
-          "description": "Column width in pixels.",
-          "type": "integer",
-        },
-      },
-      "required": [
-        "id",
-      ],
-      "type": "object",
-    },
-    "name": "update_view_field",
-  },
-  {
-    "description": "Remove a column from a view. This removes the field from the view's displayed columns. Use get_view_fields to find the view field ID to delete.",
+    "description": "Remove a column from a view. This removes the field from the view's displayed columns. Use list_view_fields to find the view field ID to delete.",
     "inputSchema": {
       "properties": {
         "id": {
-          "description": "The ID of the view field to delete. Obtain this from get_view_fields.",
+          "description": "The ID of the view field to delete. Obtain this from list_view_fields.",
           "format": "uuid",
           "type": "string",
         },
@@ -977,11 +476,11 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "delete_view_field",
   },
   {
-    "description": "Add multiple columns to a view at once. More efficient than calling create_view_field multiple times. Each item follows the same schema as create_view_field. All view fields can target the same or different views.",
+    "description": "Add columns to views, each by field name (e.g. "amount"). Use list_views to find the viewId. All are created in one migration: if one is invalid, none is created.",
     "inputSchema": {
       "properties": {
         "viewFields": {
-          "description": "Array of view fields to create (1-50 items).",
+          "description": "Columns to add (1-50); they can target different views.",
           "items": {
             "properties": {
               "aggregateOperation": {
@@ -1003,8 +502,12 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 "type": "string",
               },
               "fieldMetadataId": {
-                "description": "The ID of the field metadata to add. Use get_field_metadata to find available fields.",
+                "description": "Id of the field, instead of fieldName",
                 "format": "uuid",
+                "type": "string",
+              },
+              "fieldName": {
+                "description": "Field to show (e.g. "name"). list_fields lists the fields of the view's object.",
                 "type": "string",
               },
               "isCanonical": {
@@ -1110,6 +613,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                             "GREATER_THAN_OR_EQUAL",
                             "IS_BEFORE",
                             "IS_AFTER",
+                            "IS_BETWEEN",
                             "CONTAINS",
                             "DOES_NOT_CONTAIN",
                             "IS_EMPTY",
@@ -1207,8 +711,12 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 "type": "object",
               },
               "relationTargetFieldMetadataId": {
-                "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Must be a non-relation field of the related object.",
+                "description": "Id of the field, instead of relationTargetFieldName",
                 "format": "uuid",
+                "type": "string",
+              },
+              "relationTargetFieldName": {
+                "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Must be a non-relation field of the related object.",
                 "type": "string",
               },
               "size": {
@@ -1224,7 +732,6 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
             },
             "required": [
               "viewId",
-              "fieldMetadataId",
             ],
             "type": "object",
           },
@@ -1238,14 +745,14 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
       ],
       "type": "object",
     },
-    "name": "create_many_view_fields",
+    "name": "create_view_fields",
   },
   {
-    "description": "Update multiple columns in a view at once. More efficient than calling update_view_field multiple times. Each item must include the view field ID and properties to update. Same constraints as update_view_field apply to each item.",
+    "description": "Update columns of views: visibility, width (size in pixels), position, aggregate operation or label. Use list_view_fields to find the view field ids. A position must not be -1, precede the label identifier field or conflict with another column's. Columns are updated in turn; if one fails, the ones before it stay updated and the error names the failing one.",
     "inputSchema": {
       "properties": {
         "viewFields": {
-          "description": "Array of view field updates to apply (1-50 items).",
+          "description": "Column updates (1-50), each with the view field id and the properties to change.",
           "items": {
             "properties": {
               "aggregateOperation": {
@@ -1267,7 +774,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 "type": "string",
               },
               "id": {
-                "description": "The ID of the view field to update. Obtain this from get_view_fields.",
+                "description": "The ID of the view field to update. Obtain this from list_view_fields.",
                 "format": "uuid",
                 "type": "string",
               },
@@ -1372,6 +879,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                                 "GREATER_THAN_OR_EQUAL",
                                 "IS_BEFORE",
                                 "IS_AFTER",
+                                "IS_BETWEEN",
                                 "CONTAINS",
                                 "DOES_NOT_CONTAIN",
                                 "IS_EMPTY",
@@ -1484,7 +992,11 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                     "type": "null",
                   },
                 ],
-                "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records. Null shows the related records again.",
+                "description": "Id of the field, instead of relationTargetFieldName. Null shows the related records again.",
+              },
+              "relationTargetFieldName": {
+                "description": "On an extra (non-canonical) column of a many-to-one relation field, or of a one-to-many relation field with a relationScope, show this field of the related records instead of the records.",
+                "type": "string",
               },
               "size": {
                 "description": "Column width in pixels.",
@@ -1506,101 +1018,27 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
       ],
       "type": "object",
     },
-    "name": "update_many_view_fields",
+    "name": "update_view_fields",
   },
   {
-    "description": "Add a filter to a view. Use get_field_metadata to get fieldMetadataId values.",
+    "description": "Add filters to views, each on a field by name. Filters are created in turn; if one fails, the ones before it stay created and the error names the failing one.",
     "inputSchema": {
       "properties": {
-        "fieldMetadataId": {
-          "description": "ID of the field to filter on. Use get_field_metadata to find field IDs.",
-          "format": "uuid",
-          "type": "string",
-        },
-        "operand": {
-          "description": "Filter operator. Valid operators per field type — TEXT: CONTAINS, DOES_NOT_CONTAIN, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. EMAILS/FULL_NAME: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. NUMBER/NUMERIC: IS, IS_NOT, GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL, IS_EMPTY, IS_NOT_EMPTY. CURRENCY: GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL, IS_EMPTY, IS_NOT_EMPTY. DATE/DATE_TIME: IS, IS_RELATIVE, IS_IN_PAST, IS_IN_FUTURE, IS_TODAY, IS_BEFORE, IS_AFTER, IS_EMPTY, IS_NOT_EMPTY. SELECT: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. MULTI_SELECT/ARRAY: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. RELATION: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. BOOLEAN: IS.",
-          "enum": [
-            "IS",
-            "IS_NOT_NULL",
-            "IS_NOT",
-            "LESS_THAN_OR_EQUAL",
-            "GREATER_THAN_OR_EQUAL",
-            "IS_BEFORE",
-            "IS_AFTER",
-            "CONTAINS",
-            "DOES_NOT_CONTAIN",
-            "IS_EMPTY",
-            "IS_NOT_EMPTY",
-            "IS_RELATIVE",
-            "IS_IN_PAST",
-            "IS_IN_FUTURE",
-            "IS_TODAY",
-            "VECTOR_SEARCH",
-          ],
-          "type": "string",
-        },
-        "subFieldName": {
-          "description": "Required for composite fields — e.g. "amountMicros" for CURRENCY, "addressCity" for ADDRESS, "firstName" or "lastName" for FULL_NAME.",
-          "type": "string",
-        },
-        "value": {
-          "anyOf": [
-            {
-              "type": "string",
-            },
-            {
-              "type": "number",
-            },
-            {
-              "type": "boolean",
-            },
-            {
-              "items": {
-                "type": "string",
-              },
-              "type": "array",
-            },
-            {
-              "additionalProperties": {},
-              "propertyNames": {
-                "type": "string",
-              },
-              "type": "object",
-            },
-          ],
-          "description": "Filter value. Format depends on operand and field type: string for TEXT, array of option values for SELECT/MULTI_SELECT (e.g. ["OPTION_1", "OPTION_2"]), number for NUMBER/CURRENCY, empty string "" for IS_EMPTY/IS_NOT_EMPTY operators.",
-        },
-        "viewId": {
-          "description": "ID of the view to add the filter to",
-          "format": "uuid",
-          "type": "string",
-        },
-      },
-      "required": [
-        "viewId",
-        "fieldMetadataId",
-        "operand",
-        "value",
-      ],
-      "type": "object",
-    },
-    "name": "create_view_filter",
-  },
-  {
-    "description": "Add multiple filters to a view in one call. Use get_field_metadata to get fieldMetadataId values.",
-    "inputSchema": {
-      "properties": {
-        "filters": {
-          "description": "Array of filters to create (1-20 items)",
+        "viewFilters": {
+          "description": "Filters to add (1-20); they can target different views.",
           "items": {
             "properties": {
               "fieldMetadataId": {
-                "description": "ID of the field to filter on. Use get_field_metadata to find field IDs.",
+                "description": "Id of the field, instead of fieldName",
                 "format": "uuid",
                 "type": "string",
               },
+              "fieldName": {
+                "description": "Field to filter on (e.g. "name"). list_fields lists the fields of the view's object.",
+                "type": "string",
+              },
               "operand": {
-                "description": "Filter operator. Valid operators per field type — TEXT: CONTAINS, DOES_NOT_CONTAIN, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. EMAILS/FULL_NAME: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. NUMBER/NUMERIC: IS, IS_NOT, GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL, IS_EMPTY, IS_NOT_EMPTY. CURRENCY: GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL, IS_EMPTY, IS_NOT_EMPTY. DATE/DATE_TIME: IS, IS_RELATIVE, IS_IN_PAST, IS_IN_FUTURE, IS_TODAY, IS_BEFORE, IS_AFTER, IS_EMPTY, IS_NOT_EMPTY. SELECT: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. MULTI_SELECT/ARRAY: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. RELATION: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. BOOLEAN: IS.",
+                "description": "Filter operator. Valid operators per field type — TEXT: CONTAINS, DOES_NOT_CONTAIN, IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. EMAILS/FULL_NAME: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. NUMBER/NUMERIC: IS, IS_NOT, GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL, IS_EMPTY, IS_NOT_EMPTY. CURRENCY: GREATER_THAN_OR_EQUAL, LESS_THAN_OR_EQUAL, IS_EMPTY, IS_NOT_EMPTY. DATE/DATE_TIME: IS, IS_RELATIVE, IS_IN_PAST, IS_IN_FUTURE, IS_TODAY, IS_BEFORE, IS_AFTER, IS_BETWEEN, IS_EMPTY, IS_NOT_EMPTY. SELECT: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. MULTI_SELECT/ARRAY: CONTAINS, DOES_NOT_CONTAIN, IS_EMPTY, IS_NOT_EMPTY. RELATION: IS, IS_NOT, IS_EMPTY, IS_NOT_EMPTY. BOOLEAN: IS.",
                 "enum": [
                   "IS",
                   "IS_NOT_NULL",
@@ -1609,6 +1047,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                   "GREATER_THAN_OR_EQUAL",
                   "IS_BEFORE",
                   "IS_AFTER",
+                  "IS_BETWEEN",
                   "CONTAINS",
                   "DOES_NOT_CONTAIN",
                   "IS_EMPTY",
@@ -1660,7 +1099,6 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
             },
             "required": [
               "viewId",
-              "fieldMetadataId",
               "operand",
               "value",
             ],
@@ -1672,14 +1110,14 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
         },
       },
       "required": [
-        "filters",
+        "viewFilters",
       ],
       "type": "object",
     },
-    "name": "create_many_view_filters",
+    "name": "create_view_filters",
   },
   {
-    "description": "Update a filter on a view. Use get_view_filters to find the filter ID.",
+    "description": "Update a filter on a view. Use list_view_filters to find the filter ID.",
     "inputSchema": {
       "properties": {
         "id": {
@@ -1697,6 +1135,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
             "GREATER_THAN_OR_EQUAL",
             "IS_BEFORE",
             "IS_AFTER",
+            "IS_BETWEEN",
             "CONTAINS",
             "DOES_NOT_CONTAIN",
             "IS_EMPTY",
@@ -1749,7 +1188,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "update_view_filter",
   },
   {
-    "description": "Remove a filter from a view. Use get_view_filters to find the filter ID.",
+    "description": "Remove a filter from a view. Use list_view_filters to find the filter ID.",
     "inputSchema": {
       "properties": {
         "id": {
@@ -1766,43 +1205,11 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "delete_view_filter",
   },
   {
-    "description": "Add a sort to a view. Use get_field_metadata to get fieldMetadataId values.",
+    "description": "Add sorts to views, each on a field by name. Sorts are created in turn; if one fails, the ones before it stay created and the error names the failing one.",
     "inputSchema": {
       "properties": {
-        "direction": {
-          "default": "ASC",
-          "description": "Sort direction: ASC (ascending) or DESC (descending)",
-          "enum": [
-            "ASC",
-            "DESC",
-          ],
-          "type": "string",
-        },
-        "fieldMetadataId": {
-          "description": "ID of the field to sort by. Use get_field_metadata to find field IDs.",
-          "format": "uuid",
-          "type": "string",
-        },
-        "viewId": {
-          "description": "ID of the view to add the sort to",
-          "format": "uuid",
-          "type": "string",
-        },
-      },
-      "required": [
-        "viewId",
-        "fieldMetadataId",
-      ],
-      "type": "object",
-    },
-    "name": "create_view_sort",
-  },
-  {
-    "description": "Add multiple sorts to a view in one call. Use get_field_metadata to get fieldMetadataId values.",
-    "inputSchema": {
-      "properties": {
-        "sorts": {
-          "description": "Array of sorts to create (1-10 items)",
+        "viewSorts": {
+          "description": "Sorts to add (1-10); they can target different views.",
           "items": {
             "properties": {
               "direction": {
@@ -1815,8 +1222,12 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 "type": "string",
               },
               "fieldMetadataId": {
-                "description": "ID of the field to sort by. Use get_field_metadata to find field IDs.",
+                "description": "Id of the field, instead of fieldName",
                 "format": "uuid",
+                "type": "string",
+              },
+              "fieldName": {
+                "description": "Field to sort by (e.g. "createdAt"). list_fields lists the fields of the view's object.",
                 "type": "string",
               },
               "viewId": {
@@ -1827,7 +1238,6 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
             },
             "required": [
               "viewId",
-              "fieldMetadataId",
             ],
             "type": "object",
           },
@@ -1837,14 +1247,14 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
         },
       },
       "required": [
-        "sorts",
+        "viewSorts",
       ],
       "type": "object",
     },
-    "name": "create_many_view_sorts",
+    "name": "create_view_sorts",
   },
   {
-    "description": "Update a sort on a view. Use get_view_sorts to find the sort ID.",
+    "description": "Update a sort on a view. Use list_view_sorts to find the sort ID.",
     "inputSchema": {
       "properties": {
         "direction": {
@@ -1869,7 +1279,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
     "name": "update_view_sort",
   },
   {
-    "description": "Remove a sort from a view. Use get_view_sorts to find the sort ID.",
+    "description": "Remove a sort from a view. Use list_view_sorts to find the sort ID.",
     "inputSchema": {
       "properties": {
         "id": {

@@ -21,7 +21,7 @@ npx nx run twenty-server:worker    # Background worker
 
 ```bash
 npx nx database:reset twenty-server                          # Reset and seed database
-npx nx run twenty-server:database:migrate:prod               # Run migrations
+npx nx run twenty-server:database:migrate                    # Run migrations
 npx nx run twenty-server:database:migrate:generate --name <name> --type <fast|slow>  # Generate a migration
 ```
 
@@ -49,7 +49,7 @@ npx nx storybook:build twenty-front               # Build Storybook
 npx nx storybook:test twenty-front                # Storybook tests
 
 # Backend
-npx nx run twenty-server:test:unit                # Unit tests
+npx nx test twenty-server                         # Unit tests
 npx nx run twenty-server:test:integration         # Integration tests
 npx nx run twenty-server:test:integration:with-db-reset  # Integration with DB reset
 

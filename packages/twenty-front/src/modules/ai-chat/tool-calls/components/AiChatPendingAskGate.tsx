@@ -16,14 +16,18 @@ const StyledBlockingToolInset = styled.div`
   width: 100%;
 
   &[data-docked] {
+    --dock-bottom-border-width: 0;
+    --dock-bottom-radius: 0;
     padding: 0 ${themeCssVariables.spacing[2]};
   }
+`;
 
-  &[data-docked] [data-blocking-tool-card] {
-    border-bottom: 0;
-    border-radius: ${themeCssVariables.border.radius.sm}
-      ${themeCssVariables.border.radius.sm} 0 0;
-  }
+const StyledBlockingToolScroller = styled.div`
+  --shadow-room: ${themeCssVariables.spacing[6]};
+  margin: calc(-1 * var(--shadow-room)) calc(-1 * var(--shadow-room)) 0;
+  max-height: calc(50dvh / var(--t-zoom, 1));
+  overflow-y: auto;
+  padding: var(--shadow-room) var(--shadow-room) 0;
 `;
 
 type AiChatPendingAskGateProps = {
@@ -45,7 +49,9 @@ export const AiChatPendingAskGate = ({
     <StyledInputStack>
       {hasPendingToolCalls && (
         <StyledBlockingToolInset data-docked={isComposerShown || undefined}>
-          <AiChatPendingToolCallRequests pendingToolCalls={pendingToolCalls} />
+          <StyledBlockingToolScroller>
+            <AiChatPendingToolCallRequests />
+          </StyledBlockingToolScroller>
         </StyledBlockingToolInset>
       )}
       {isComposerShown && children}

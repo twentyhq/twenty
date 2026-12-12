@@ -1,8 +1,11 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 import {
   TwentyOrmException,
   TwentyOrmExceptionCode,
 } from 'src/engine/twenty-orm/exceptions/twenty-orm.exception';
+import { MUTATION_RECORD_VALUES_ALIAS } from 'src/engine/twenty-orm/sql/constants/mutation-record-values-alias.constant';
 import { buildColumnResultAlias } from 'src/engine/twenty-orm/sql/utils/build-column-result-alias.util';
 import {
   quoteColumn,
@@ -18,6 +21,11 @@ export type SetClause = {
   valueExpression: string;
 };
 
+export type MutationRecordValuesSource = {
+  columnNames: string[];
+  parameterRows: string[][];
+};
+
 export type MutationStatementState = {
   alias: string;
   tableShape: WorkspaceTableShape;
@@ -27,6 +35,7 @@ export type MutationStatementState = {
   rowAccessConditions: string[];
   includeDeleted: boolean;
   returningColumns: string[];
+  recordValues?: MutationRecordValuesSource;
 };
 
 const buildReturningClause = (state: MutationStatementState): string => {
@@ -44,10 +53,39 @@ const buildReturningClause = (state: MutationStatementState): string => {
   return `RETURNING ${expressions.join(', ')}`;
 };
 
+const buildQuotedTableName = ({
+  tableShape,
+}: Pick<MutationStatementState, 'tableShape'>): string =>
+  `${escapeIdentifier(tableShape.schemaName)}.${escapeIdentifier(
+    tableShape.tableName,
+  )}`;
+
 const buildTableReference = (state: MutationStatementState): string =>
-  `${escapeIdentifier(state.tableShape.schemaName)}.${escapeIdentifier(
-    state.tableShape.tableName,
-  )} AS ${escapeIdentifier(state.alias)}`;
+  `${buildQuotedTableName(state)} AS ${escapeIdentifier(state.alias)}`;
+
+const buildRecordValuesSource = ({
+  tableShape,
+  recordValues: { columnNames, parameterRows },
+}: {
+  tableShape: WorkspaceTableShape;
+  recordValues: MutationRecordValuesSource;
+}): string => {
+  const columnIdentifiers = columnNames.map(escapeIdentifier);
+  const tableName = buildQuotedTableName({ tableShape });
+
+  // One typed row makes PostgreSQL infer every bound value's physical column type.
+  const rows = parameterRows.map((parameterNames, rowIndex) => {
+    const values = parameterNames.map((parameterName, columnIndex) =>
+      rowIndex === 0
+        ? `COALESCE(:${parameterName}, (NULL::${tableName}).${columnIdentifiers[columnIndex]})`
+        : `:${parameterName}`,
+    );
+
+    return `(${values.join(', ')})`;
+  });
+
+  return `FROM (VALUES ${rows.join(', ')}) AS ${escapeIdentifier(MUTATION_RECORD_VALUES_ALIAS)} (${columnIdentifiers.join(', ')})`;
+};
 
 const buildSetClause = (state: MutationStatementState): string =>
   `SET ${state.setClauses
@@ -78,13 +116,45 @@ const buildWhereExpression = (state: MutationStatementState): string => {
     : liveRowPredicate;
 };
 
-export const buildMutationStatement = (
+const buildUpdateFromAndWhereClauses = (
   state: MutationStatementState,
 ): string => {
   const whereExpression = buildWhereExpression(state);
+  const whereClause =
+    whereExpression.length > 0 ? `WHERE ${whereExpression}` : '';
+
+  if (!isDefined(state.recordValues)) {
+    return whereClause;
+  }
+
+  const targetId = quoteColumn(state.alias, 'id');
+  const recordValuesAlias = escapeIdentifier(MUTATION_RECORD_VALUES_ALIAS);
+  const matchById = `${targetId} = ${quoteColumn(MUTATION_RECORD_VALUES_ALIAS, 'id')}`;
+
+  // Overlapping batches must acquire target row locks in the same order.
+  return [
+    `FROM (SELECT ${recordValuesAlias}.*`,
+    buildRecordValuesSource({
+      tableShape: state.tableShape,
+      recordValues: state.recordValues,
+    }),
+    `JOIN ${buildTableReference(state)} ON ${matchById}`,
+    whereClause,
+    `ORDER BY ${targetId} FOR NO KEY UPDATE OF ${escapeIdentifier(state.alias)}) AS ${recordValuesAlias}`,
+    `WHERE ${matchById}`,
+  ]
+    .filter((part) => part.length > 0)
+    .join(' ');
+};
+
+export const buildMutationStatement = (
+  state: MutationStatementState,
+): string => {
   const returningClause = buildReturningClause(state);
 
   if (state.kind === 'delete') {
+    const whereExpression = buildWhereExpression(state);
+
     return [
       `DELETE FROM ${buildTableReference(state)}`,
       whereExpression.length > 0 ? `WHERE ${whereExpression}` : '',
@@ -104,7 +174,7 @@ export const buildMutationStatement = (
   return [
     `UPDATE ${buildTableReference(state)}`,
     buildSetClause(state),
-    whereExpression.length > 0 ? `WHERE ${whereExpression}` : '',
+    buildUpdateFromAndWhereClauses(state),
     returningClause,
   ]
     .filter((part) => part.length > 0)

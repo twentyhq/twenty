@@ -18,8 +18,6 @@ import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/ut
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -29,13 +27,9 @@ import {
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
 
-import { AgentEntity } from './entities/agent.entity';
-
 @Injectable()
 export class AgentService {
   constructor(
-    @InjectWorkspaceScopedRepository(AgentEntity)
-    private readonly agentRepository: WorkspaceScopedRepository<AgentEntity>,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
@@ -135,11 +129,11 @@ export class AgentService {
   }
 
   async createOneAgent({
-    input: { isSystem = false, ...input },
+    input,
     workspaceId,
     authContext,
   }: {
-    input: CreateAgentInput & { isSystem?: boolean };
+    input: CreateAgentInput;
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
@@ -181,7 +175,6 @@ export class AgentService {
           ...input,
           ...(isDefined(triggers) && { triggers }),
         },
-        isSystem,
         workspaceId,
         userWorkspaceId: getUserWorkspaceIdFromAuthContext(authContext),
         flatApplication: resolvedFlatApplication,
@@ -353,22 +346,20 @@ export class AgentService {
   async deleteOneAgent({
     id,
     workspaceId,
+    authContext,
   }: {
     id: string;
     workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
   }): Promise<FlatAgentWithRoleId> {
-    await this.findOneAgentById({ id, workspaceId });
-
     const deletedAgents = await this.deleteManyAgents({
       ids: [id],
       workspaceId,
+      authContext,
     });
 
     if (deletedAgents.length !== 1) {
-      throw new AiException(
-        'Could not retrieve deleted agent',
-        AiExceptionCode.AGENT_NOT_FOUND,
-      );
+      throw new AiException(`Agent not found`, AiExceptionCode.AGENT_NOT_FOUND);
     }
 
     const [deletedAgent] = deletedAgents;
@@ -380,10 +371,12 @@ export class AgentService {
     ids,
     workspaceId,
     isSystemBuild = false,
+    authContext,
   }: {
     ids: string[];
     workspaceId: string;
     isSystemBuild?: boolean;
+    authContext?: WorkspaceAuthContext;
   }): Promise<FlatAgentWithRoleId[]> {
     if (ids.length === 0) {
       return [];
@@ -452,6 +445,7 @@ export class AgentService {
           },
           workspaceId,
           isSystemBuild,
+          authContext,
           applicationUniversalIdentifier:
             workspaceCustomFlatApplication.universalIdentifier,
         },

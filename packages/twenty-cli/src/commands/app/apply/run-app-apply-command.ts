@@ -51,6 +51,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
         inferDeletionFromMissingEntities,
         isCreationApproved: readBooleanOption(context.options, 'create'),
         isDeletionApproved: readBooleanOption(context.options, 'yes'),
+        shouldWaitForDeferredOperations: true,
       });
     },
   });
@@ -154,6 +155,7 @@ export const runAppApplyCommand: CommandRun<TargetCommandContext> = async (
       upload: {
         fileCount: applyResult.upload.fileCount,
         byteCount: applyResult.upload.byteCount,
+        unchangedFileCount: applyResult.upload.unchangedFileCount,
       },
       clientGeneration,
       pullBase,

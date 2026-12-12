@@ -1,5 +1,5 @@
 import {
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
   type RecordGqlFields,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -9,7 +9,7 @@ export const buildValidationRulePreviewRelationGqlFields = ({
   fields,
 }: {
   bindingPaths: string[];
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): RecordGqlFields =>
   bindingPaths.reduce<RecordGqlFields>((relationGqlFields, bindingPath) => {
     const [relationFieldName, targetFieldName] = bindingPath.split('.');

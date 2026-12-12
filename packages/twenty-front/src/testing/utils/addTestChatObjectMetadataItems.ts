@@ -11,7 +11,7 @@ const CHAT_OBJECT_DEFINITIONS = [
   {
     id: TEST_CHAT_OBJECT_METADATA_ID,
     nameSingular: StandardObjectNameSingular.AgentChatThread,
-    namePlural: 'agentChatThreads',
+    namePlural: 'inboxThreads',
     labelSingular: 'Chat',
     labelPlural: 'Chats',
     labelFieldName: 'title',
@@ -20,7 +20,7 @@ const CHAT_OBJECT_DEFINITIONS = [
   {
     id: '20202020-0000-4000-8000-0000000000dd',
     nameSingular: StandardObjectNameSingular.AgentChatThreadTarget,
-    namePlural: 'agentChatThreadTargets',
+    namePlural: 'inboxThreadTargets',
     labelSingular: 'Chat target',
     labelPlural: 'Chat targets',
     labelFieldName: 'id',

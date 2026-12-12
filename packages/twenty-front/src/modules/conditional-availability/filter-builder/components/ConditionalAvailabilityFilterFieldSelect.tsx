@@ -3,6 +3,7 @@ import { useUpdateConditionalAvailabilityFilterSettings } from '@/conditional-av
 import { type ConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilter';
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { createEmptyConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/createEmptyConditionalAvailabilityFilter';
+import { findConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/utils/findConditionalAvailabilityFilterField';
 import { updateConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/updateConditionalAvailabilityFilter';
 import { DEFAULT_ADVANCED_FILTER_DROPDOWN_SIDE_OFFSET } from '@/object-record/advanced-filter/constants/DefaultAdvancedFilterDropdownSideOffset';
 import { SelectControl } from '@/ui/input/components/SelectControl';
@@ -10,8 +11,8 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { Fragment, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -31,13 +32,16 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
     useUpdateConditionalAvailabilityFilterSettings();
   const [searchInput, setSearchInput] = useState('');
 
-  const selectedField = filterFields.find(({ key }) => key === filter.variable);
+  const selectedField = findConditionalAvailabilityFilterField({
+    filterFields,
+    filter,
+  });
 
   const control = (
     <SelectControl
       selectedOption={{
         value: filter.variable,
-        label: isDefined(selectedField) ? t(selectedField.label) : '',
+        label: selectedField?.label ?? t`Unknown field`,
         Icon: selectedField?.Icon,
       }}
       isDisabled={readonly}
@@ -48,17 +52,14 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
     return control;
   }
 
-  const doesFieldMatchSearch = (field: ConditionalAvailabilityFilterField) =>
-    t(field.label)
+  const matchingFields = filterFields.filter((field) =>
+    field.label
       .toLocaleLowerCase()
-      .includes(searchInput.trim().toLocaleLowerCase());
-
-  const currentUserFields = filterFields.filter(
-    (field) => field.key !== 'device' && doesFieldMatchSearch(field),
+      .includes(searchInput.trim().toLocaleLowerCase()),
   );
-  const deviceFields = filterFields.filter(
-    (field) => field.key === 'device' && doesFieldMatchSearch(field),
-  );
+  const sectionLabels = [
+    ...new Set(matchingFields.map(({ sectionLabel }) => sectionLabel)),
+  ];
 
   const handleFieldChange = (fieldKey: string | null) => {
     const field = filterFields.find(({ key }) => key === fieldKey);
@@ -74,23 +75,14 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
           filterId: filter.id,
           update: (filterToUpdate) => ({
             ...createEmptyConditionalAvailabilityFilter({
-              variable: field.key,
+              variable: field.variable,
+              field: field.field,
             }),
             id: filterToUpdate.id,
           }),
         }),
     );
   };
-
-  const renderFieldOption = (field: ConditionalAvailabilityFilterField) => (
-    <Dropdown.OptionItem
-      key={field.key}
-      value={field.key}
-      startIcon={<field.Icon size={theme.icon.size.md} />}
-    >
-      {t(field.label)}
-    </Dropdown.OptionItem>
-  );
 
   return (
     <DropdownRoot
@@ -119,22 +111,28 @@ export const ConditionalAvailabilityFilterFieldSelect = ({
         <Dropdown.Separator />
         <Dropdown.SelectionGroup
           aria-label={t`Field`}
-          value={filter.variable}
+          value={selectedField?.key ?? null}
           onValueChange={handleFieldChange}
         >
           <Dropdown.Section scrollable>
-            {isNonEmptyArray(currentUserFields) && (
-              <Dropdown.Section label={t`Current user`}>
-                {currentUserFields.map(renderFieldOption)}
-              </Dropdown.Section>
-            )}
-            {isNonEmptyArray(currentUserFields) &&
-              isNonEmptyArray(deviceFields) && <Dropdown.Separator />}
-            {isNonEmptyArray(deviceFields) && (
-              <Dropdown.Section label={t`Device`}>
-                {deviceFields.map(renderFieldOption)}
-              </Dropdown.Section>
-            )}
+            {sectionLabels.map((sectionLabel, sectionIndex) => (
+              <Fragment key={sectionLabel}>
+                {sectionIndex > 0 && <Dropdown.Separator />}
+                <Dropdown.Section label={sectionLabel}>
+                  {matchingFields
+                    .filter((field) => field.sectionLabel === sectionLabel)
+                    .map((field) => (
+                      <Dropdown.OptionItem
+                        key={field.key}
+                        value={field.key}
+                        startIcon={<field.Icon size={theme.icon.size.md} />}
+                      >
+                        {field.label}
+                      </Dropdown.OptionItem>
+                    ))}
+                </Dropdown.Section>
+              </Fragment>
+            ))}
           </Dropdown.Section>
         </Dropdown.SelectionGroup>
       </DropdownContent>

@@ -28,6 +28,7 @@ const PREDICATE_OPERAND_TO_VIEW_FILTER_OPERAND: Record<
     ViewFilterOperand.GREATER_THAN_OR_EQUAL,
   [RowLevelPermissionPredicateOperand.IS]: ViewFilterOperand.IS,
   [RowLevelPermissionPredicateOperand.IS_AFTER]: ViewFilterOperand.IS_AFTER,
+  [RowLevelPermissionPredicateOperand.IS_BETWEEN]: ViewFilterOperand.IS_BETWEEN,
   [RowLevelPermissionPredicateOperand.IS_BEFORE]: ViewFilterOperand.IS_BEFORE,
   [RowLevelPermissionPredicateOperand.IS_EMPTY]: ViewFilterOperand.IS_EMPTY,
   [RowLevelPermissionPredicateOperand.IS_IN_FUTURE]:
@@ -58,6 +59,7 @@ const VIEW_FILTER_OPERAND_TO_PREDICATE_OPERAND: Record<
     RowLevelPermissionPredicateOperand.GREATER_THAN_OR_EQUAL,
   [ViewFilterOperand.IS]: RowLevelPermissionPredicateOperand.IS,
   [ViewFilterOperand.IS_AFTER]: RowLevelPermissionPredicateOperand.IS_AFTER,
+  [ViewFilterOperand.IS_BETWEEN]: RowLevelPermissionPredicateOperand.IS_BETWEEN,
   [ViewFilterOperand.IS_BEFORE]: RowLevelPermissionPredicateOperand.IS_BEFORE,
   [ViewFilterOperand.IS_EMPTY]: RowLevelPermissionPredicateOperand.IS_EMPTY,
   [ViewFilterOperand.IS_IN_FUTURE]:
@@ -116,6 +118,12 @@ export const convertPredicateToRecordFilter = (
             predicate.workspaceMemberFieldMetadataId,
           workspaceMemberSubFieldName:
             predicate.workspaceMemberSubFieldName ?? null,
+          workspaceMemberRelationFieldMetadataId:
+            predicate.workspaceMemberRelationFieldMetadataId ?? null,
+          workspaceMemberRelationFilterFieldMetadataId:
+            predicate.workspaceMemberRelationFilterFieldMetadataId ?? null,
+          workspaceMemberRelationFilterValues:
+            predicate.workspaceMemberRelationFilterValues ?? null,
         }
       : null,
   };
@@ -144,6 +152,13 @@ export const convertRecordFilterToPredicate = (
         filter.rlsDynamicValue.workspaceMemberFieldMetadataId,
       workspaceMemberSubFieldName:
         filter.rlsDynamicValue.workspaceMemberSubFieldName ?? null,
+      workspaceMemberRelationFieldMetadataId:
+        filter.rlsDynamicValue.workspaceMemberRelationFieldMetadataId ?? null,
+      workspaceMemberRelationFilterFieldMetadataId:
+        filter.rlsDynamicValue.workspaceMemberRelationFilterFieldMetadataId ??
+        null,
+      workspaceMemberRelationFilterValues:
+        filter.rlsDynamicValue.workspaceMemberRelationFilterValues ?? null,
     };
   }
 
@@ -162,6 +177,9 @@ export const convertRecordFilterToPredicate = (
     roleId,
     workspaceMemberFieldMetadataId: null,
     workspaceMemberSubFieldName: null,
+    workspaceMemberRelationFieldMetadataId: null,
+    workspaceMemberRelationFilterFieldMetadataId: null,
+    workspaceMemberRelationFilterValues: null,
   };
 };
 

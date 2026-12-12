@@ -24,7 +24,8 @@ import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
   FeatureFlagKey,
-  GetAgentChatOpenThreadsSummaryDocument,
+  GetInboxAttentionDocument,
+  InboxAttentionLevel,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
@@ -78,22 +79,33 @@ const meta = {
       <MockedProvider
         mocks={[
           {
-            request: { query: GetAgentChatOpenThreadsSummaryDocument },
+            request: { query: GetInboxAttentionDocument },
             delay: 0,
             result: {
               data: {
-                agentChatOpenThreadsSummary: {
-                  __typename: 'AgentChatOpenThreadsSummary',
-                  openThreadCount: 8,
-                  unreadOpenThreadCount: 1,
-                  needsInputThreadCount: 4,
-                  mentionThreadCount: 2,
-                  assignedToMeThreadCount: 1,
-                  assignedThreadCount: 3,
-                  unassignedThreadCount: 5,
-                  hasUnreadOpenThread: true,
-                  hasUnreadMentionThread: true,
-                  hasUnreadAssignedThread: false,
+                inboxAttention: {
+                  __typename: 'InboxAttention',
+                  total: {
+                    __typename: 'InboxAttentionCount',
+                    count: 0,
+                    level: InboxAttentionLevel.NONE,
+                  },
+                  triage: {
+                    __typename: 'InboxAttentionCount',
+                    count: 0,
+                    level: InboxAttentionLevel.NONE,
+                  },
+                  channels: [],
+                  directMessages: [],
+                  triageCounts: {
+                    __typename: 'InboxTriageCounts',
+                    openCount: 8,
+                    needsInputCount: 4,
+                    mentionedCount: 2,
+                    assignedToMeCount: 1,
+                    assignedCount: 3,
+                    unassignedCount: 5,
+                  },
                 },
               },
             },
@@ -122,6 +134,7 @@ const meta = {
     jotaiStore.set(currentWorkspaceState.atom, {
       ...mockCurrentWorkspace,
       featureFlags: [
+        ...mockCurrentWorkspace.featureFlags,
         { key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED, value: true },
       ],
     });

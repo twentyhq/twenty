@@ -1,4 +1,3 @@
-import { type PROPOSED_TOOL_CALL_TEMPLATES } from '@/ai/constants/proposed-tool-call-templates.const';
+import { type ProposedToolCall } from '@/ai/types/ProposedToolCall';
 
-export type ProposedToolCallTemplate =
-  (typeof PROPOSED_TOOL_CALL_TEMPLATES)[number];
+export type ProposedToolCallTemplate = ProposedToolCall['template'];

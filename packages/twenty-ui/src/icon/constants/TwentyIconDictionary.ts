@@ -49,6 +49,16 @@ export const TWENTY_ICON_DICTIONARY = [
     avoidWhen: 'Representing a record instance or the complete data model.',
   },
   {
+    key: 'all-objects',
+    label: 'All Objects',
+    category: 'data-model',
+    iconName: 'IconDatabase',
+    tablerName: 'database',
+    keywords: ['all objects', 'every object', 'object defaults'],
+    useWhen: 'Representing a setting that applies to every object at once.',
+    avoidWhen: 'Representing one object or the data model schema.',
+  },
+  {
     key: 'field',
     label: 'Field',
     category: 'data-model',
@@ -239,6 +249,17 @@ export const TWENTY_ICON_DICTIONARY = [
       'Representing a side panel that shows contextual content alongside a page.',
     avoidWhen:
       'Representing the main navigation sidebar, a modal, or an open or close panel action.',
+  },
+  {
+    key: 'split-view',
+    label: 'Split View',
+    category: 'layouts',
+    iconName: 'IconLayoutColumns',
+    tablerName: 'layout-columns',
+    keywords: ['split view', 'list and record', 'two panes', 'master detail'],
+    useWhen:
+      'Representing a split view that keeps a list beside the open record.',
+    avoidWhen: 'Representing table columns, a side panel, or a dashboard grid.',
   },
   {
     key: 'command-menu-item',

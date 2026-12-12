@@ -1,0 +1,1 @@
+export const EXPRESSION_MAX_LENGTH = 2000;

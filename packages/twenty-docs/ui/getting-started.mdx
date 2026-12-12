@@ -51,7 +51,7 @@ The component stylesheet includes a global reset. Review its effect when adding 
 
 ## Override styles
 
-Twenty UI puts component styles and the reset in the `twenty-ui` cascade layer. Styles you write outside a layer, such as a `className`, a CSS module, or a CSS-in-JS rule, override those layered rules regardless of selector specificity or import order. Theme stylesheets and the optional editor's global Monaco rules remain unlayered.
+Twenty UI puts component styles and the reset in the `twenty-ui` cascade layer. Styles you write outside a layer, such as a `className`, a CSS module, or a CSS-in-JS rule, override those layered rules regardless of selector specificity or import order. Theme stylesheets declare their variables in the same `twenty-ui` layer. The optional editor's global Monaco rules remain unlayered.
 
 Global element resets in your application are unlayered too, so they would override Twenty UI components. Declare a layer for them before Twenty UI's stylesheet loads:
 
@@ -96,7 +96,7 @@ and utilities. Assets, testing helpers, and the optional code editor have separa
 | ------------------------------------ | ------------------------------------------------------------------- |
 | `twenty-ui/assets`                   | Logos and static assets                                             |
 | `twenty-ui/components`               | All shared component families except the optional editor            |
-| `twenty-ui/components/data-display`  | Avatar groups, command blocks, JSON trees, metrics, and icon tiles  |
+| `twenty-ui/components/data-display`  | Avatars, command blocks, JSON trees, links, metrics, and values     |
 | `twenty-ui/components/feedback`      | Callouts, inline banners, and notifications                         |
 | `twenty-ui/components/input`         | Button presets, specialized inputs, pickers, and segmented controls |
 | `twenty-ui/components/layout`        | Sections, overflowing lists, and icon transitions                   |

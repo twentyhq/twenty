@@ -1,8 +1,8 @@
+import isEqual from 'lodash.isequal';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { type AllMetadataName } from 'twenty-shared/metadata';
-import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { DataSource } from 'typeorm';
 
@@ -27,6 +27,7 @@ import {
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception';
 import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 import { SCHEMA_AFFECTING_WORKSPACE_MIGRATION_METADATA_NAMES } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/schema-affecting-workspace-migration-metadata-names.constant';
+import { hasRolesPermissionsChangedInWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/has-roles-permissions-changed-in-workspace-migration.util';
 import { isSchemaAffectingWorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/is-schema-affecting-workspace-migration.util';
 import { WorkspaceMigrationRunnerActionHandlerRegistryService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/registry/workspace-migration-runner-action-handler-registry.service';
 import { DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
@@ -65,7 +66,6 @@ export class WorkspaceMigrationRunnerService {
           getMetadataFlatEntityMapsKey(metadataName),
         ),
     ),
-    hasMorphRelationFieldChanged = false,
     hasRolesPermissionsChanged = getDerivedCacheTriggers(allFlatEntityMapsKeys)
       .hasRolesPermissionsChanged,
     hasWorkflowVersionsChanged = getDerivedCacheTriggers(allFlatEntityMapsKeys)
@@ -77,7 +77,6 @@ export class WorkspaceMigrationRunnerService {
     allFlatEntityMapsKeys: (keyof AllFlatEntityMaps)[];
     workspaceId: string;
     hasSchemaMetadataChanged?: boolean;
-    hasMorphRelationFieldChanged?: boolean;
     hasRolesPermissionsChanged?: boolean;
     hasWorkflowVersionsChanged?: boolean;
     hasApplicationVariablesChanged?: boolean;
@@ -90,11 +89,11 @@ export class WorkspaceMigrationRunnerService {
     const cacheKeyNamesToInvalidate: WorkspaceCacheKeyName[] = [
       ...new Set([
         ...withDerivedFieldMetadataMaps(allFlatEntityMapsKeys),
-        ...(hasRolesPermissionsChanged || hasMorphRelationFieldChanged
-          ? [
-              'rolesPermissions' as const,
-              'rlsWorkspaceMemberRelationValueMaps' as const,
-            ]
+        ...(hasRolesPermissionsChanged ? ['rolesPermissions' as const] : []),
+        // A field change can rewrite the record values this cache holds
+        ...(hasRolesPermissionsChanged ||
+        allFlatEntityMapsKeys.includes('flatFieldMetadataMaps')
+          ? ['rlsWorkspaceMemberRelationValueMaps' as const]
           : []),
         ...(hasWorkflowVersionsChanged
           ? ['workflowAutomatedTriggerMaps' as const]
@@ -114,6 +113,9 @@ export class WorkspaceMigrationRunnerService {
       await this.workspaceMetadataVersionService.incrementMetadataVersion(
         workspaceId,
       );
+      await this.workspaceCacheService.flush(workspaceId, [
+        'flatWorkspaceMemberMaps',
+      ]);
     }
 
     this.logger.perfTimeEnd(
@@ -297,11 +299,8 @@ export class WorkspaceMigrationRunnerService {
     const flatEntityMapsKeysToInvalidate =
       getFlatEntityMapsKeysToInvalidateForWorkspaceMigration(actions);
 
-    const {
-      hasRolesPermissionsChanged,
-      hasWorkflowVersionsChanged,
-      hasApplicationVariablesChanged,
-    } = getDerivedCacheTriggers(allFlatEntityMapsKeys);
+    const { hasWorkflowVersionsChanged, hasApplicationVariablesChanged } =
+      getDerivedCacheTriggers(allFlatEntityMapsKeys);
 
     const cachedAllFlatEntityMaps =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps<
@@ -313,15 +312,11 @@ export class WorkspaceMigrationRunnerService {
 
     this.logger.perfTimeEnd('Runner', 'Initial cache retrieval');
 
-    const hasMorphRelationFieldChanged = actions.some(
-      (action) =>
-        action.metadataName === 'fieldMetadata' &&
-        (action.type === 'create'
-          ? action.flatEntity
-          : cachedAllFlatEntityMaps.flatFieldMetadataMaps
-              ?.byUniversalIdentifier[action.universalIdentifier]
-        )?.type === FieldMetadataType.MORPH_RELATION,
-    );
+    const hasRolesPermissionsChanged =
+      hasRolesPermissionsChangedInWorkspaceMigration({
+        actions,
+        flatFieldMetadataMaps: cachedAllFlatEntityMaps.flatFieldMetadataMaps,
+      });
 
     const initialCacheRetrievalMs =
       performance.now() - initialCacheRetrievalStart;
@@ -460,8 +455,18 @@ export class WorkspaceMigrationRunnerService {
           searchFieldMetadatasByTsVectorFieldIdAccessor.invalidate();
         }
 
-        allMetadataEvents.push(...metadataEvents);
-        allDeferredOperations.push(...deferredOperations);
+        for (const metadataEvent of metadataEvents) {
+          allMetadataEvents.push(metadataEvent);
+        }
+        // Several actions can ask for the same operation, such as two formulas of one object: it runs once
+        allDeferredOperations.push(
+          ...deferredOperations.filter(
+            (deferredOperation) =>
+              !allDeferredOperations.some((collectedDeferredOperation) =>
+                isEqual(collectedDeferredOperation, deferredOperation),
+              ),
+          ),
+        );
       }
 
       if (shouldDeferActions) {
@@ -553,7 +558,6 @@ export class WorkspaceMigrationRunnerService {
           allFlatEntityMapsKeys: flatEntityMapsKeysToInvalidate,
           workspaceId,
           hasSchemaMetadataChanged,
-          hasMorphRelationFieldChanged,
           hasRolesPermissionsChanged,
           hasWorkflowVersionsChanged,
           hasApplicationVariablesChanged,
@@ -587,7 +591,6 @@ export class WorkspaceMigrationRunnerService {
         allFlatEntityMapsKeys: flatEntityMapsKeysToInvalidate,
         workspaceId,
         hasSchemaMetadataChanged,
-        hasMorphRelationFieldChanged,
         hasRolesPermissionsChanged,
         hasWorkflowVersionsChanged,
         hasApplicationVariablesChanged,

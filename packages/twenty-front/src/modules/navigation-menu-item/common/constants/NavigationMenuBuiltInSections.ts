@@ -5,10 +5,13 @@ import {
   IconHistory,
   IconInbox,
   IconLego,
+  IconMessageCircle,
   IconMessageHeart,
 } from 'twenty-ui/icon';
 
 import { INBOX_CHANNELS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxChannelsNavigationSectionId';
+import { INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT } from '@/inbox/constants/InboxDirectMessagesCollapsedMaxCount';
+import { INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxDirectMessagesNavigationSectionId';
 import { INBOX_FAVORITES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxFavoritesNavigationSectionId';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
 import { INBOX_TRIAGE_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxTriageNavigationSectionId';
@@ -36,7 +39,7 @@ export const NAVIGATION_MENU_BUILT_IN_SECTIONS = [
     color: 'blue',
     isAi: true,
     requiredPermissionFlag: PermissionFlagType.AI,
-    requiredFeatureFlag: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
   },
   {
     key: 'aiChatFavorites',
@@ -55,7 +58,21 @@ export const NAVIGATION_MENU_BUILT_IN_SECTIONS = [
     color: 'green',
     isAi: true,
     requiredPermissionFlag: PermissionFlagType.AI,
-    requiredFeatureFlag: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
+  },
+  {
+    key: 'aiChatDirectMessages',
+    navigationSectionId: INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID,
+    label: msg`Direct messages`,
+    Icon: IconMessageCircle,
+    color: 'turquoise',
+    isAi: true,
+    requiredPermissionFlag: PermissionFlagType.AI,
+    requiredFeatureFlags: [
+      FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+      FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
+    ],
+    defaultVisibleItemLimit: INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT,
   },
   {
     key: 'aiChatRecents',

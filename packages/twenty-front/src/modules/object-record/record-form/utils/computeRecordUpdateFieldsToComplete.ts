@@ -5,7 +5,7 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type ValidationRule } from '@/validation-rules/types/ValidationRule';
 import { type ValidationRuleViolation } from '@/validation-rules/types/ValidationRuleViolation';
 import { computeDraftValidationRuleViolations } from '@/validation-rules/utils/computeDraftValidationRuleViolations';
-import { type ValidationRuleFieldDescriptor } from 'twenty-shared/types';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
   computeRelationGqlFieldJoinColumnName,
   isDefined,
@@ -25,7 +25,7 @@ export const computeRecordUpdateFieldsToComplete = ({
   currentRecord: Partial<ObjectRecord>;
   previousRecord?: Partial<ObjectRecord>;
   updateInput: Partial<ObjectRecord>;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   fieldMetadataItems: Pick<
     FieldMetadataItem,
     | 'id'

@@ -1,6 +1,10 @@
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { WORKSPACE_DISPLAY_NAME_MAX_LENGTH } from 'twenty-shared/constants';
+import {
+  WORKSPACE_ACCENT_COLORS,
+  WORKSPACE_UI_SCALES,
+} from 'twenty-shared/workspace';
 
 import { UpdateWorkspaceInput } from 'src/engine/core-modules/workspace/dtos/update-workspace-input';
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
@@ -80,5 +84,54 @@ describe('workspace display name', () => {
         'a'.repeat(WORKSPACE_DISPLAY_NAME_MAX_LENGTH + 1),
       ),
     ).toEqual([expect.objectContaining({ property: 'displayName' })]);
+  });
+});
+
+describe('workspace appearance inputs', () => {
+  it('accepts every allowed accent color and scale', async () => {
+    for (const accentColor of WORKSPACE_ACCENT_COLORS) {
+      for (const uiScale of WORKSPACE_UI_SCALES) {
+        const input = Object.assign(new UpdateWorkspaceInput(), {
+          accentColor,
+          uiScale,
+        });
+
+        expect(await validate(input)).toEqual([]);
+      }
+    }
+  });
+
+  it.each(['accentColor', 'uiScale'] as const)(
+    'rejects an explicitly null or unknown %s',
+    async (field) => {
+      for (const value of [null, 'Huge']) {
+        const input = Object.assign(new UpdateWorkspaceInput(), {
+          [field]: value,
+        });
+
+        expect(await validate(input)).toEqual([
+          expect.objectContaining({ property: field }),
+        ]);
+      }
+    },
+  );
+});
+
+describe('workspace custom domain', () => {
+  it('accepts a padded, mixed-case domain', async () => {
+    expect(
+      await validate(
+        plainToInstance(UpdateWorkspaceInput, {
+          customDomain: ' Crm.Example.COM ',
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('keeps null so the custom domain can be removed', () => {
+    expect(
+      plainToInstance(UpdateWorkspaceInput, { customDomain: null })
+        .customDomain,
+    ).toBeNull();
   });
 });

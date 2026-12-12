@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
@@ -13,6 +13,9 @@ import { RECOMPUTE_DIRTY_STORED_FORMULA_RECORDS_JOB_NAME } from 'src/engine/core
 import { STORED_FORMULA_FIELD_RECOMPUTE_RUN_TTL_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-run-ttl-ms.constant';
 import { STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS } from 'src/engine/core-modules/stored-formula-field/constants/stored-formula-field-recompute-debounce-ms.constant';
 import { type RecomputeDirtyStoredFormulaRecordsJobData } from 'src/engine/core-modules/stored-formula-field/types/recompute-dirty-stored-formula-records-job-data.type';
+import { type StaleParentRecordKeys } from 'src/engine/core-modules/stored-formula-field/types/stale-parent-record-keys.type';
+
+const PARENT_KEY_SEPARATOR = ':';
 
 @Injectable()
 export class StoredFormulaFieldDirtyRecordService {
@@ -34,6 +37,139 @@ export class StoredFormulaFieldDirtyRecordService {
       return;
     }
 
+    await this.addDirtyRecordIds({ workspaceId, objectMetadataId, recordIds });
+    await this.scheduleRecompute({ workspaceId, objectMetadataId });
+  }
+
+  // The records pointing to these parents are resolved by the job, so a widely read parent costs its write one set entry
+  async markParentRecordsStale({
+    workspaceId,
+    objectMetadataId,
+    joinColumnName,
+    parentRecordIds,
+  }: RecomputeDirtyStoredFormulaRecordsJobData & {
+    joinColumnName: string;
+    parentRecordIds: string[];
+  }): Promise<void> {
+    if (!isNonEmptyArray(parentRecordIds)) {
+      return;
+    }
+
+    await this.cacheStorageService.setAdd(
+      this.getKey({
+        prefix: 'stale-parent-keys',
+        workspaceId,
+        objectMetadataId,
+      }),
+      parentRecordIds.map(
+        (parentRecordId) =>
+          `${joinColumnName}${PARENT_KEY_SEPARATOR}${parentRecordId}`,
+      ),
+    );
+
+    await this.scheduleRecompute({ workspaceId, objectMetadataId });
+  }
+
+  // A parent marked again while draining waits in the stale set, so its records are resolved again from the start
+  async takeDrainingParentRecordKeys({
+    workspaceId,
+    objectMetadataId,
+    size,
+  }: RecomputeDirtyStoredFormulaRecordsJobData & {
+    size: number;
+  }): Promise<StaleParentRecordKeys> {
+    const drainingParentKeysKey = this.getKey({
+      prefix: 'draining-parent-keys',
+      workspaceId,
+      objectMetadataId,
+    });
+    const drainingCursorKey = this.getKey({
+      prefix: 'draining-parent-cursor',
+      workspaceId,
+      objectMetadataId,
+    });
+    let parentKeys = await this.cacheStorageService.setMembers(
+      drainingParentKeysKey,
+    );
+    let afterRecordId: string | undefined;
+
+    if (isNonEmptyArray(parentKeys)) {
+      afterRecordId =
+        await this.cacheStorageService.get<string>(drainingCursorKey);
+    } else {
+      await this.cacheStorageService.del(drainingCursorKey);
+      parentKeys = await this.cacheStorageService.runScript<string[]>({
+        script: POP_DIRTY_RECORDS_INTO_PROCESSING_SCRIPT,
+        keys: [
+          this.getKey({
+            prefix: 'stale-parent-keys',
+            workspaceId,
+            objectMetadataId,
+          }),
+          drainingParentKeysKey,
+        ],
+        args: [String(size)],
+      });
+    }
+
+    const parentRecordIdsByJoinColumnName: Record<string, string[]> = {};
+
+    for (const parentKey of parentKeys) {
+      const separatorIndex = parentKey.indexOf(PARENT_KEY_SEPARATOR);
+
+      (parentRecordIdsByJoinColumnName[parentKey.slice(0, separatorIndex)] ??=
+        []).push(parentKey.slice(separatorIndex + 1));
+    }
+
+    return { parentRecordIdsByJoinColumnName, afterRecordId };
+  }
+
+  async advanceDrainingParentRecords({
+    workspaceId,
+    objectMetadataId,
+    afterRecordId,
+  }: RecomputeDirtyStoredFormulaRecordsJobData & {
+    afterRecordId: string | null;
+  }): Promise<boolean> {
+    const drainingCursorKey = this.getKey({
+      prefix: 'draining-parent-cursor',
+      workspaceId,
+      objectMetadataId,
+    });
+
+    if (isDefined(afterRecordId)) {
+      await this.cacheStorageService.set(drainingCursorKey, afterRecordId);
+
+      return true;
+    }
+
+    await this.cacheStorageService.del(
+      this.getKey({
+        prefix: 'draining-parent-keys',
+        workspaceId,
+        objectMetadataId,
+      }),
+    );
+    await this.cacheStorageService.del(drainingCursorKey);
+
+    return (
+      (await this.cacheStorageService.getSetLength(
+        this.getKey({
+          prefix: 'stale-parent-keys',
+          workspaceId,
+          objectMetadataId,
+        }),
+      )) > 0
+    );
+  }
+
+  async addDirtyRecordIds({
+    workspaceId,
+    objectMetadataId,
+    recordIds,
+  }: RecomputeDirtyStoredFormulaRecordsJobData & {
+    recordIds: string[];
+  }): Promise<void> {
     await this.cacheStorageService.setAdd(
       this.getKey({
         prefix: 'dirty-record-ids',
@@ -42,8 +178,25 @@ export class StoredFormulaFieldDirtyRecordService {
       }),
       recordIds,
     );
+  }
 
-    await this.scheduleRecompute({ workspaceId, objectMetadataId });
+  async markProcessingRecordsDirty({
+    workspaceId,
+    objectMetadataId,
+  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<void> {
+    const processingRecordIds = await this.cacheStorageService.setMembers(
+      this.getKey({
+        prefix: 'processing-record-ids',
+        workspaceId,
+        objectMetadataId,
+      }),
+    );
+
+    await this.markRecordsDirty({
+      workspaceId,
+      objectMetadataId,
+      recordIds: processingRecordIds,
+    });
   }
 
   async popDirtyRecordIds({
@@ -107,40 +260,52 @@ export class StoredFormulaFieldDirtyRecordService {
   async acquireRecomputeRun({
     workspaceId,
     objectMetadataId,
-  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<boolean> {
-    return this.cacheStorageService.setIfAbsent(
-      this.getKey({
+  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<string | undefined> {
+    const runToken = await this.cacheStorageService.acquireLock({
+      key: this.getKey({
         prefix: 'recompute-running',
         workspaceId,
         objectMetadataId,
       }),
-      true,
-      STORED_FORMULA_FIELD_RECOMPUTE_RUN_TTL_MS,
-    );
+      ttl: STORED_FORMULA_FIELD_RECOMPUTE_RUN_TTL_MS,
+    });
+
+    return isDefined(runToken) ? runToken : undefined;
   }
 
   async releaseRecomputeRun({
     workspaceId,
     objectMetadataId,
-  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<void> {
-    await this.cacheStorageService.del(
-      this.getKey({
+    runToken,
+  }: Pick<
+    RecomputeDirtyStoredFormulaRecordsJobData,
+    'workspaceId' | 'objectMetadataId'
+  > & {
+    runToken: string;
+  }): Promise<void> {
+    await this.cacheStorageService.releaseLock({
+      key: this.getKey({
         prefix: 'recompute-running',
         workspaceId,
         objectMetadataId,
       }),
-    );
+      ownerToken: runToken,
+    });
   }
 
+  // The debounce gathers the writes of a burst; a run continuing a drain has nothing to wait for
   async scheduleRecompute({
     workspaceId,
     objectMetadataId,
-  }: RecomputeDirtyStoredFormulaRecordsJobData): Promise<void> {
+    shouldRunAtOnce = false,
+  }: RecomputeDirtyStoredFormulaRecordsJobData & {
+    shouldRunAtOnce?: boolean;
+  }): Promise<void> {
     await this.messageQueueService.add<RecomputeDirtyStoredFormulaRecordsJobData>(
       RECOMPUTE_DIRTY_STORED_FORMULA_RECORDS_JOB_NAME,
       { workspaceId, objectMetadataId },
       {
-        delay: STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS,
+        delay: shouldRunAtOnce ? 0 : STORED_FORMULA_FIELD_RECOMPUTE_DEBOUNCE_MS,
         deduplication: {
           id: `stored-formula-field-recompute:${workspaceId}:${objectMetadataId}`,
           keepLastIfActive: true,
@@ -156,7 +321,13 @@ export class StoredFormulaFieldDirtyRecordService {
     workspaceId,
     objectMetadataId,
   }: RecomputeDirtyStoredFormulaRecordsJobData & {
-    prefix: 'dirty-record-ids' | 'processing-record-ids' | 'recompute-running';
+    prefix:
+      | 'dirty-record-ids'
+      | 'processing-record-ids'
+      | 'recompute-running'
+      | 'stale-parent-keys'
+      | 'draining-parent-keys'
+      | 'draining-parent-cursor';
   }): string {
     return `${prefix}:${workspaceId}:${objectMetadataId}`;
   }

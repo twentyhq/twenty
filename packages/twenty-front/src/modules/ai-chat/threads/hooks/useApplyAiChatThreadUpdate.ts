@@ -1,8 +1,9 @@
 import { useCallback } from 'react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 
-import { aiChatThreadRecordUpdateCountState } from '@/ai-chat/threads/states/aiChatThreadRecordUpdateCountState';
+import { aiChatThreadAttentionInputUpdateCountState } from '@/ai-chat/threads/states/aiChatThreadAttentionInputUpdateCountState';
 import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpdate';
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
+import { isAiChatThreadAttentionInputUpdate } from '@/ai-chat/threads/utils/isAiChatThreadAttentionInputUpdate';
 import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { useStore } from 'jotai';
@@ -17,16 +18,19 @@ export const useApplyAiChatThreadUpdate = () => {
         partialRecords: [
           {
             __typename: getObjectTypename(
-              store.get(inboxNamesByLegacyNameSelector.atom).agentChatThread,
+              StandardObjectNameSingular.AgentChatThread,
             ),
             ...update,
           },
         ],
       });
-      store.set(
-        aiChatThreadRecordUpdateCountState.atom,
-        (updateCount) => updateCount + 1,
-      );
+
+      if (isAiChatThreadAttentionInputUpdate(update)) {
+        store.set(
+          aiChatThreadAttentionInputUpdateCountState.atom,
+          (updateCount) => updateCount + 1,
+        );
+      }
     },
     [store, upsertRecordsInStore],
   );

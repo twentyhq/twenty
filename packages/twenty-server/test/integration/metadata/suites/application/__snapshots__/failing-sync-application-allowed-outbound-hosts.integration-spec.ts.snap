@@ -1,0 +1,169 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a URL 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: https://api.example.com",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a bare wildcard 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: *.",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a host list that is not an array 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "allowedOutboundHosts must be an array of hostnames",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a host with a path 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: api.example.com/v1",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a host with a port 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: api.example.com:443",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a host without a dot 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: intranet",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a non-string entry 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: 42",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a null entry 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: null",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a wildcard inside the host 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: api.*.example.com",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring a wildcard without its dot 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: *example.com",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring an IP address 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: 203.0.113.10",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring an uppercase host 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: API.example.com",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring localhost 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "Invalid input provided.",
+  },
+  "message": "Invalid allowed outbound host: localhost",
+  "name": "UserInputError",
+}
+`;
+
+exports[`Sync application should fail on invalid allowed outbound hosts should refuse a manifest declaring more hosts than the limit 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "An application can declare up to 50 allowed outbound hosts",
+  },
+  "message": "Too many allowed outbound hosts",
+  "name": "UserInputError",
+}
+`;

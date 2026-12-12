@@ -1,46 +1,41 @@
 import uniqBy from 'lodash.uniqby';
 import { useCallback, useMemo } from 'react';
-import { type RecordGqlFields } from 'twenty-shared/types';
+import {
+  StandardObjectNameSingular,
+  type RecordGqlFields,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useAttachAiChatThreadToRecord } from '@/ai-chat/threads/hooks/useAttachAiChatThreadToRecord';
 import { useDetachAiChatThreadFromRecord } from '@/ai-chat/threads/hooks/useDetachAiChatThreadFromRecord';
-import { aiChatThreadPermissionsFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadPermissionsFamilySelector';
 import { useListenToObjectRecordOperationBrowserEvent } from '@/browser-event/hooks/useListenToObjectRecordOperationBrowserEvent';
-import { inboxNamesByLegacyNameSelector } from '@/ai-chat/states/selectors/inboxNamesByLegacyNameSelector';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { generateJunctionRelationGqlFields } from '@/object-record/graphql/record-gql-fields/utils/generateJunctionRelationGqlFields';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { useObjectMorphJunctionConfig } from '@/object-record/record-field/ui/hooks/useObjectMorphJunctionConfig';
-import { useOpenJunctionRelationPicker } from '@/object-record/record-field/ui/hooks/useOpenJunctionRelationPicker';
 import { findTargetFieldInfo } from '@/object-record/record-field/ui/utils/junction/findTargetFieldInfo';
 import { getRelatedRecordIdFromJunction } from '@/object-record/record-field/ui/utils/junction/getRelatedRecordIdFromJunction';
+import { getSearchableObjectMetadataItems } from '@/object-record/record-field/ui/utils/junction/getSearchableObjectMetadataItems';
 import { isUsableJunctionConfig } from '@/object-record/record-field/ui/utils/junction/isUsableJunctionConfig';
-import { type RecordPickerPickableMorphItem } from '@/object-record/record-picker/types/RecordPickerPickableMorphItem';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useFieldWidgetJunctionRelationRecords } from '@/page-layout/widgets/field/hooks/useFieldWidgetJunctionRelationRecords';
 import { useListenToEventsForQuery } from '@/sse-db-event/hooks/useListenToEventsForQuery';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useAiChatThreadRecordTargets = ({
   threadId,
-  recordPickerInstanceId,
+  instanceId,
 }: {
   threadId: string;
-  recordPickerInstanceId: string;
+  instanceId: string;
 }) => {
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const inboxNamesByLegacyName = useAtomStateValue(
-    inboxNamesByLegacyNameSelector,
-  );
   const { objectMetadataItems } = useObjectMetadataItems();
   const objectMorphJunctionConfig = useObjectMorphJunctionConfig({
-    objectNameSingular: inboxNamesByLegacyName.agentChatThread,
+    objectNameSingular: StandardObjectNameSingular.AgentChatThread,
   });
   const junctionConfig = isUsableJunctionConfig(objectMorphJunctionConfig)
     ? objectMorphJunctionConfig
@@ -66,7 +61,7 @@ export const useAiChatThreadRecordTargets = ({
     !isAiChatInboxEnabled || !isDefined(junctionConfig);
 
   const { record: thread, refetch } = useFindOneRecord({
-    objectNameSingular: inboxNamesByLegacyName.agentChatThread,
+    objectNameSingular: StandardObjectNameSingular.AgentChatThread,
     objectRecordId: threadId,
     recordGqlFields,
     skip: isThreadQuerySkipped,
@@ -74,14 +69,14 @@ export const useAiChatThreadRecordTargets = ({
 
   const linksOperationSignature = useMemo(
     () => ({
-      objectNameSingular: inboxNamesByLegacyName.agentChatThreadTarget,
+      objectNameSingular: StandardObjectNameSingular.AgentChatThreadTarget,
       variables: { filter: { threadId: { eq: threadId } } },
     }),
-    [inboxNamesByLegacyName.agentChatThreadTarget, threadId],
+    [threadId],
   );
 
   useListenToEventsForQuery({
-    queryId: `${recordPickerInstanceId}-record-targets`,
+    queryId: `${instanceId}-record-targets`,
     operationSignature: linksOperationSignature,
     skip: isThreadQuerySkipped,
   });
@@ -109,42 +104,30 @@ export const useAiChatThreadRecordTargets = ({
     ({ record, objectNameSingular }) => `${objectNameSingular}-${record.id}`,
   );
 
-  const permissions = useAtomFamilySelectorValue(
-    aiChatThreadPermissionsFamilySelector,
-    threadId,
-  );
   const { attachChatThreadToRecord } = useAttachAiChatThreadToRecord();
   const { detachChatThreadFromRecord } = useDetachAiChatThreadFromRecord();
-  const { openJunctionRelationPicker } = useOpenJunctionRelationPicker();
-
-  const openRecordPicker = () => {
-    if (!isDefined(junctionConfig)) {
-      return;
-    }
-
-    openJunctionRelationPicker({
-      recordPickerInstanceId,
-      junctionRecords,
-      junctionConfig,
-    });
-  };
-
-  const handleRecordPickerChange = (
-    morphItem: RecordPickerPickableMorphItem,
-  ) => {
+  const toggleRecordTarget = ({
+    recordId,
+    objectNameSingular,
+    isLinked,
+  }: {
+    recordId: string;
+    objectNameSingular: string;
+    isLinked: boolean;
+  }) => {
     const objectMetadataItem = objectMetadataItems.find(
-      ({ id }) => id === morphItem.objectMetadataId,
+      ({ nameSingular }) => nameSingular === objectNameSingular,
     );
 
     if (!isDefined(objectMetadataItem) || !isDefined(junctionConfig)) {
       return;
     }
 
-    if (morphItem.isSelected) {
+    if (!isLinked) {
       void attachChatThreadToRecord({
         threadId,
-        objectNameSingular: objectMetadataItem.nameSingular,
-        recordId: morphItem.recordId,
+        objectNameSingular,
+        recordId,
       });
 
       return;
@@ -152,7 +135,7 @@ export const useAiChatThreadRecordTargets = ({
 
     const targetFieldInfo = findTargetFieldInfo(
       junctionConfig.targetFields,
-      morphItem.objectMetadataId,
+      objectMetadataItem.id,
       objectMetadataItems,
     );
     const targetJoinColumnName = targetFieldInfo?.joinColumnName;
@@ -168,18 +151,24 @@ export const useAiChatThreadRecordTargets = ({
             junctionRecord,
             relationFieldName: targetFieldInfo.fieldName,
             joinColumnName: targetJoinColumnName,
-          }) === morphItem.recordId,
+          }) === recordId,
       )
       .map(({ id }) => id);
 
     void detachChatThreadFromRecord(linkIdsToRecord);
   };
 
+  const searchableObjectNameSingulars = isDefined(junctionConfig)
+    ? getSearchableObjectMetadataItems({
+        junctionConfig,
+        objectMetadataItems,
+      }).map(({ nameSingular }) => nameSingular)
+    : [];
+
   return {
     isAvailable: !isThreadQuerySkipped && isDefined(thread),
     targetRecords,
-    canEditRecordTargets: permissions?.canUpdate ?? false,
-    openRecordPicker,
-    handleRecordPickerChange,
+    searchableObjectNameSingulars,
+    toggleRecordTarget,
   };
 };

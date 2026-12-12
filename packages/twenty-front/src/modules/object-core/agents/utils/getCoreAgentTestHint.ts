@@ -37,6 +37,13 @@ export const getCoreAgentTestHint = ({
     };
   }
 
+  if (trigger.type === 'APP_EVENT') {
+    return {
+      placeholder: t`Describe the event and its properties`,
+      description: t`This agent normally starts when its app emits an event, with that event. Describe one to see how it handles it.`,
+    };
+  }
+
   const { label } = getCoreAgentTriggerTypeLabelAndIcon(trigger);
   const { objectType } = splitWorkflowTriggerEventName(
     trigger.settings.eventName,

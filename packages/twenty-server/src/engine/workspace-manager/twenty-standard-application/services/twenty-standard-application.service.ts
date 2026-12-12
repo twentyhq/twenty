@@ -30,8 +30,10 @@ export class TwentyStandardApplicationService {
 
   async synchronizeTwentyStandardApplicationOrThrow({
     workspaceId,
+    shouldDeferActions,
   }: {
     workspaceId: string;
+    shouldDeferActions: boolean;
   }) {
     const { twentyStandardFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -93,8 +95,7 @@ export class TwentyStandardApplicationService {
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigrationFromTo(
         {
-          // Workspace creation and seeding chain migrations right after this sync.
-          shouldDeferActions: false,
+          shouldDeferActions,
           buildOptions: {
             isSystemBuild: true,
             inferDeletionFromMissingEntities: true,

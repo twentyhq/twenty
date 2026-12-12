@@ -37,6 +37,12 @@ export const getWorkflowDiagramTriggerNode = ({
 
       break;
     }
+    case 'APP_EVENT': {
+      triggerDefaultLabel = doNotTranslate('App event');
+      triggerIcon = getTriggerIcon(trigger);
+
+      break;
+    }
     case 'DATABASE_EVENT': {
       const triggerEvent = splitWorkflowTriggerEventName(
         trigger.settings.eventName,
@@ -68,6 +74,11 @@ export const getWorkflowDiagramTriggerNode = ({
         type: trigger.type,
       }),
       icon: triggerIcon,
+      ...(trigger.type === 'APP_EVENT'
+        ? {
+            eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
+          }
+        : {}),
       stepId: 'trigger',
       hasNextStepIds:
         isDefined(trigger.nextStepIds) && trigger.nextStepIds.length > 0,

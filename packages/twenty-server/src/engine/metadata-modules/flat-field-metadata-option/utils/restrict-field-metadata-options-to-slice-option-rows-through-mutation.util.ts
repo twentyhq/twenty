@@ -37,14 +37,19 @@ export const restrictFieldMetadataOptionsToSliceOptionRowsThroughMutation = ({
       continue;
     }
 
+    const fieldMetadataOptionRows =
+      optionRowsByFieldMetadataUniversalIdentifier.get(
+        flatFieldMetadataOption.fieldMetadataUniversalIdentifier,
+      );
+
+    if (isDefined(fieldMetadataOptionRows)) {
+      fieldMetadataOptionRows.push(flatFieldMetadataOption);
+      continue;
+    }
+
     optionRowsByFieldMetadataUniversalIdentifier.set(
       flatFieldMetadataOption.fieldMetadataUniversalIdentifier,
-      [
-        ...(optionRowsByFieldMetadataUniversalIdentifier.get(
-          flatFieldMetadataOption.fieldMetadataUniversalIdentifier,
-        ) ?? []),
-        flatFieldMetadataOption,
-      ],
+      [flatFieldMetadataOption],
     );
   }
 

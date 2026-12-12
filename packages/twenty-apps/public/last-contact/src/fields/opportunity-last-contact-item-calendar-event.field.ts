@@ -21,7 +21,7 @@ export default defineField({
   name: 'lastContactItemCalendarEvent',
   label: 'Last contact item',
   description:
-    'The email or meeting that was the most recent contact with a person related to this opportunity.',
+    'The email, message or meeting that was the most recent contact with a person related to this opportunity.',
   icon: 'IconCalendarEvent',
   isNullable: true,
   morphId: OPPORTUNITY_LAST_CONTACT_ITEM_MORPH_ID,

@@ -16,6 +16,7 @@ import { fromViewFieldManifestToUniversalFlatViewField } from 'src/engine/core-m
 import { type EncryptedString } from 'src/engine/core-modules/secret-encryption/branded-strings/encrypted-string.type';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { buildUniversalFlatLogicFunctionToCreate } from 'src/engine/metadata-modules/logic-function/utils/build-universal-flat-logic-function-to-create.util';
 import { compareTwoFlatEntity } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/compare-two-universal-flat-entity.util';
 
 const NOW = '2026-01-01T00:00:00.000Z';
@@ -208,6 +209,26 @@ describe('compareTwoFlatEntity', () => {
         update: { title: 'Renamed' },
         nonUpdatablePropertyDivergences: [],
       });
+    });
+
+    it('should ignore a logic function runtime recorded by an older server', () => {
+      const logicFunction = buildUniversalFlatLogicFunctionToCreate({
+        universalIdentifier: 'logic-function-universal-identifier',
+        name: 'Sync recordings',
+        handlerName: 'main',
+        sourceHandlerPath: 'src/index.ts',
+        builtHandlerPath: 'src/index.mjs',
+        isBuildUpToDate: true,
+        applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+      });
+
+      expect(
+        compareTwoFlatEntity({
+          fromUniversalFlatEntity: { ...logicFunction, runtime: 'nodejs22.x' },
+          toUniversalFlatEntity: logicFunction,
+          metadataName: 'logicFunction',
+        }),
+      ).toBeUndefined();
     });
 
     it('should ignore the isSystemSideEffect flag of an engine-provisioned entity', () => {

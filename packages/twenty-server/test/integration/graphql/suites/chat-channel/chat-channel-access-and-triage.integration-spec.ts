@@ -6,7 +6,8 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { listChatThreadIds } from 'test/integration/utils/list-chat-thread-ids.util';
+import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
+import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { type AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
@@ -159,7 +160,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
     expect(await readChannelGrantRoleIds(threadId)).toEqual(
       expect.arrayContaining([adminRoleId, memberRoleId]),
     );
-    expect(await listChatThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
+    expect(await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
       threadId,
     );
     expect(
@@ -188,7 +189,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
     const threadId = await createThreadInChannel(channelId);
 
     expect(
-      await listChatThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).not.toContain(threadId);
     expect(
       (await listChannels(APPLE_JONY_MEMBER_ACCESS_TOKEN)).map(({ id }) => id),
@@ -215,7 +216,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
     expect(
       [...openResponse.body.data.updateAgentChatChannel.roleIds].sort(),
     ).toEqual([adminRoleId, memberRoleId].sort());
-    expect(await listChatThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
+    expect(await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
       threadId,
     );
     expect(
@@ -228,8 +229,6 @@ describe('Chat channel access and triage through the authenticated API', () => {
       assignedToMeCount: 0,
       snoozedCount: 0,
       doneCount: 0,
-      hasUnreadOpen: true,
-      hasUnreadAssignedToMe: false,
     });
 
     assertGraphQLSuccessfulResponse(
@@ -237,7 +236,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
     );
 
     expect(
-      await listChatThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).not.toContain(threadId);
     expect(
       (await getChannelSummaries(APPLE_JONY_MEMBER_ACCESS_TOKEN)).map(
@@ -253,16 +252,16 @@ describe('Chat channel access and triage through the authenticated API', () => {
 
     await expectEventually(async () =>
       expect(
-        await listChatThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+        await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
       ).not.toContain(threadId),
     );
 
     await setRoleAllChannelsAccess(memberRoleId, true);
 
     await expectEventually(async () =>
-      expect(await listChatThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
-        threadId,
-      ),
+      expect(
+        await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      ).toContain(threadId),
     );
     expect(
       (await listChannels(APPLE_JONY_MEMBER_ACCESS_TOKEN)).find(
@@ -274,7 +273,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
 
     await expectEventually(async () =>
       expect(
-        await listChatThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+        await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
       ).not.toContain(threadId),
     );
   });
@@ -289,7 +288,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
     });
 
     await queryRunner.query(
-      `UPDATE ${SCHEMA}."agentChatThread" SET "channelId" = $1 WHERE id = $2`,
+      `UPDATE ${SCHEMA}."inboxThread" SET "channelId" = $1 WHERE id = $2`,
       [channelId, threadId],
     );
     await insertChannelGrant({
@@ -416,7 +415,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
     });
 
     await queryRunner.query(
-      `UPDATE ${SCHEMA}."agentChatThread" SET "channelId" = $1 WHERE id = $2`,
+      `UPDATE ${SCHEMA}."inboxThread" SET "channelId" = $1 WHERE id = $2`,
       [channelId, threadId],
     );
     await insertChannelGrant({
@@ -528,6 +527,10 @@ describe('Chat channel access and triage through the authenticated API', () => {
     createdThreadIds.splice(createdThreadIds.indexOf(threadId), 1);
     await destroyAgentChatThread({ threadId });
 
+    const callerAuthContext = await resolveWorkspaceMemberAuthContext({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      workspaceMemberId: JANE,
+    });
     const queryRunner = await holdChannelGrantLock({
       channelId,
       mode: 'exclusive',
@@ -540,6 +543,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
       workspaceMemberId: JANE,
       threadId,
       channelId,
+      callerAuthContext,
     });
 
     await waitForBlockedChannelGrantLock(channelId);
@@ -581,6 +585,10 @@ describe('Chat channel access and triage through the authenticated API', () => {
         workspaceMemberId: JANE,
         threadId,
         channelId: recreatedChannelId,
+        callerAuthContext: await resolveWorkspaceMemberAuthContext({
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+          workspaceMemberId: JANE,
+        }),
       });
       createdThreadIds.push(threadId);
 
@@ -809,7 +817,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
     const snoozedUntil = new Date(Date.now() - 1000);
 
     await global.testDataSource.query(
-      `UPDATE ${SCHEMA}."agentChatThread" SET "channelSnoozedUntil" = $2 WHERE id = $1`,
+      `UPDATE ${SCHEMA}."inboxThread" SET "channelSnoozedUntil" = $2 WHERE id = $1`,
       [threadId, snoozedUntil],
     );
 
@@ -883,7 +891,7 @@ describe('Chat channel access and triage through the authenticated API', () => {
       { principalType: 'ROLE', sourceId: destinationChannelId },
     ]);
     expect(
-      await listChatThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).not.toContain(threadId);
 
     assertGraphQLSuccessfulResponse(

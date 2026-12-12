@@ -5,10 +5,12 @@ import { FormArrayFieldInput } from '@/object-record/record-field/ui/form-types/
 import { FormBooleanFieldInput } from '@/object-record/record-field/ui/form-types/components/FormBooleanFieldInput';
 import { FormMultiSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiSelectFieldInput';
 import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types/components/FormNumberFieldInput';
+import { FormDateRangePicker } from '@/object-record/record-field/ui/form-types/components/FormDateRangePicker';
 import { FormRelativeDatePicker } from '@/object-record/record-field/ui/form-types/components/FormRelativeDatePicker';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { FormTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormTextFieldInput';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { filterSelectableFieldOptions } from '@/object-record/record-field/ui/utils/filterSelectableFieldOptions';
 import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/stringifyRelativeDateFilter';
 import { WORKFLOW_TIMEZONE } from '@/workflow/constants/WorkflowTimeZone';
 
@@ -25,6 +27,7 @@ import {
   type StepFilter,
 } from 'twenty-shared/types';
 import {
+  arrayOfStringsOrVariablesSchema,
   isDefined,
   parseJson,
   safeParseRelativeDateFilterJsonStringified,
@@ -205,7 +208,23 @@ export const WorkflowStepFilterValueInput = ({
         onChange={handleValueChange}
         readonly={readonly}
         VariablePicker={WorkflowVariablePicker}
-        options={selectedFieldMetadataItem?.options ?? []}
+        options={filterSelectableFieldOptions({
+          options: selectedFieldMetadataItem?.options ?? [],
+          selectedValues:
+            arrayOfStringsOrVariablesSchema.safeParse(stepFilter.value).data ??
+            [],
+        })}
+      />
+    );
+  }
+
+  if (isDateField && stepFilter.operand === ViewFilterOperand.IS_BETWEEN) {
+    return (
+      <FormDateRangePicker
+        defaultValue={stepFilter.value}
+        onChange={handleValueChange}
+        readonly={readonly}
+        timeZone={WORKFLOW_TIMEZONE}
       />
     );
   }

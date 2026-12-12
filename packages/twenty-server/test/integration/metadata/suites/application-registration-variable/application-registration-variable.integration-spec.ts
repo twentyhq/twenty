@@ -5,6 +5,12 @@ import {
   updateApplicationRegistrationVariable,
 } from 'test/integration/metadata/suites/application-registration-variable/utils/application-registration-variable-api.util';
 import { insertApplicationRegistrationVariable } from 'test/integration/metadata/suites/application-registration-variable/utils/insert-application-registration-variable.util';
+import { findWorkspaceEvents } from 'test/integration/utils/find-workspace-events.util';
+
+import {
+  APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT,
+  type ApplicationRegistrationVariableUpdatedTrackEvent,
+} from 'src/engine/core-modules/event-logs/emit/events/workspace-event/application-registration-variable/application-registration-variable-updated';
 
 const TEST_WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 
@@ -114,6 +120,34 @@ describe('ApplicationRegistrationVariable (integration)', () => {
 
       expect(variable).toBeDefined();
       expect(variable.description).toBe('Updated API key description');
+    });
+
+    it('should record who changed which key and how, without the value', async () => {
+      const events = await findWorkspaceEvents<
+        ApplicationRegistrationVariableUpdatedTrackEvent['properties']
+      >({ event: APPLICATION_REGISTRATION_VARIABLE_UPDATED_EVENT });
+
+      const variableEvents = events.filter(
+        ({ properties }) => properties.variableId === secretVariableId,
+      );
+
+      expect(
+        variableEvents.map(({ properties }) => properties.changes),
+      ).toEqual(expect.arrayContaining([['valueSet'], ['description']]));
+      expect(variableEvents).toHaveLength(2);
+
+      for (const variableEvent of variableEvents) {
+        expect(variableEvent.workspaceId).toBe(TEST_WORKSPACE_ID);
+        expect(variableEvent.userId).not.toBe('');
+        expect(variableEvent.properties).toMatchObject({
+          applicationRegistrationId: registrationId,
+          key: 'API_KEY',
+          isSecret: true,
+          source: 'workspace',
+        });
+      }
+
+      expect(JSON.stringify(events)).not.toContain('new-secret-value-456');
     });
   });
 

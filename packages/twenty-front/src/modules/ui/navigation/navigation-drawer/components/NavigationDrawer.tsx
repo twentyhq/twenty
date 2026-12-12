@@ -50,6 +50,10 @@ const StyledAnimatedContainer = styled.div<{
     width: ${({ isExpanded }) =>
       isExpanded ? 'calc(100vw / var(--t-zoom, 1))' : '0'};
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 `;
 
 const StyledContainer = styled.div<{
@@ -67,16 +71,20 @@ const StyledContainer = styled.div<{
   }
 `;
 
-const StyledContent = styled.div`
+const StyledContent = styled.div<{ isExpanded: boolean }>`
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[2]};
   min-height: 0;
-  padding-left: ${themeCssVariables.spacing[2]};
+  padding-left: ${({ isExpanded }) =>
+    isExpanded
+      ? themeCssVariables.spacing['1.5']
+      : themeCssVariables.spacing[2]};
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
     gap: ${themeCssVariables.spacing[4]};
+    padding-left: ${themeCssVariables.spacing[2]};
     padding-right: ${themeCssVariables.spacing[2]};
   }
 `;
@@ -156,7 +164,7 @@ export const NavigationDrawer = ({
       >
         <StyledContainer isExpanded={isExpanded}>
           {header}
-          <StyledContent>{children}</StyledContent>
+          <StyledContent isExpanded={isExpanded}>{children}</StyledContent>
         </StyledContainer>
 
         {isNavigationDrawerExpanded && !isMobile && (

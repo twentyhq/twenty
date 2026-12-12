@@ -60,7 +60,7 @@ Type chooses the variant:
 - PAGE_LAYOUT: pins a standalone page layout (name required — no auto-derivation). The referenced page layout must be of type STANDALONE_PAGE; dashboards and record/index page layouts are not reachable this way.
 - NATIVE_PAGE: pins a built-in page, Workflows or Agents (label auto-derived; only pass 'name' for a custom label).
 
-Note: creating a new custom object via create_object_metadata already auto-creates an OBJECT navigation menu item — do not double-create.",
+Note: creating a new custom object via create_objects already auto-creates an OBJECT navigation menu item — do not double-create.",
     "inputSchema": {
       "anyOf": [
         {
@@ -110,12 +110,13 @@ Note: creating a new custom object via create_object_metadata already auto-creat
         {
           "properties": {
             "builtInSectionKey": {
-              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatRecents (Recent chats) or aiAgents (Agents).",
+              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatDirectMessages (Direct messages), aiChatRecents (Recent chats) or aiAgents (Agents).",
               "enum": [
                 "favorites",
                 "aiChatInbox",
                 "aiChatFavorites",
                 "aiChatChannels",
+                "aiChatDirectMessages",
                 "aiChatRecents",
                 "aiAgents",
               ],
@@ -289,8 +290,12 @@ Note: creating a new custom object via create_object_metadata already auto-creat
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Id of the object to pin",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
+              "type": "string",
+            },
+            "targetObjectName": {
+              "description": "Object to pin, singular or plural (e.g. "company")",
               "type": "string",
             },
             "type": {
@@ -301,7 +306,6 @@ Note: creating a new custom object via create_object_metadata already auto-creat
           "required": [
             "type",
             "scope",
-            "targetObjectMetadataId",
           ],
           "type": "object",
         },
@@ -387,8 +391,12 @@ Note: creating a new custom object via create_object_metadata already auto-creat
               "type": "string",
             },
             "targetObjectMetadataId": {
-              "description": "Id of the record's object metadata",
+              "description": "Id of the object, instead of targetObjectName",
               "format": "uuid",
+              "type": "string",
+            },
+            "targetObjectName": {
+              "description": "The record's object, singular or plural (e.g. "company")",
               "type": "string",
             },
             "targetRecordId": {
@@ -405,7 +413,6 @@ Note: creating a new custom object via create_object_metadata already auto-creat
             "type",
             "scope",
             "targetRecordId",
-            "targetObjectMetadataId",
           ],
           "type": "object",
         },

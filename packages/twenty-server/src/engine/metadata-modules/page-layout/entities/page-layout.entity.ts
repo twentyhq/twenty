@@ -17,10 +17,14 @@ import {
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { ADD_IS_SYSTEM_SIDE_EFFECT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-15/is-system-side-effect-upgrade-command-name.constant';
 import { ADD_PAGE_LAYOUT_IS_FIRST_TAB_PINNED_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-38/add-page-layout-is-first-tab-pinned-upgrade-command-name.constant';
+import { ADD_PAGE_LAYOUT_IS_FULL_WIDTH_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-page-layout-is-full-width-upgrade-command-name.constant';
+import { ADD_PAGE_LAYOUT_WIDTH_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-page-layout-width-upgrade-command-name.constant';
+import { type WasRemovedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-removed-in-upgrade.decorator';
 import { NavigationMenuItemEntity } from 'src/engine/metadata-modules/navigation-menu-item/entities/navigation-menu-item.entity';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
+import { PageLayoutFilterEntity } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
 import { PageLayoutTabEntity } from 'src/engine/metadata-modules/page-layout-tab/entities/page-layout-tab.entity';
-import { PageLayoutType } from 'twenty-shared/types';
+import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
 import { SyncableEntity } from 'src/engine/workspace-manager/types/syncable-entity.interface';
 
 @Entity({ name: 'pageLayout', schema: 'core' })
@@ -69,6 +73,11 @@ export class PageLayoutEntity
   })
   tabs: Relation<PageLayoutTabEntity[]>;
 
+  @OneToMany(() => PageLayoutFilterEntity, (filter) => filter.pageLayout, {
+    cascade: true,
+  })
+  filters: Relation<PageLayoutFilterEntity[]>;
+
   @OneToMany(
     () => NavigationMenuItemEntity,
     (navigationMenuItem) => navigationMenuItem.pageLayout,
@@ -99,6 +108,30 @@ export class PageLayoutEntity
   })
   @Column({ nullable: false, default: true, type: 'boolean' })
   isFirstTabPinned: boolean;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_PAGE_LAYOUT_IS_FULL_WIDTH_UPGRADE_COMMAND_NAME,
+  })
+  @Column({
+    nullable: false,
+    default: true,
+    type: 'boolean',
+    select: false,
+    insert: false,
+    update: false,
+  })
+  isFullWidth: WasRemovedInUpgrade<boolean>;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_PAGE_LAYOUT_WIDTH_UPGRADE_COMMAND_NAME,
+  })
+  @Column({
+    type: 'enum',
+    enum: Object.values(PageLayoutWidth),
+    nullable: false,
+    default: PageLayoutWidth.WIDE,
+  })
+  width: PageLayoutWidth;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

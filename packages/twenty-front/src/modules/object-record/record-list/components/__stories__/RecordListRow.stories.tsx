@@ -2,11 +2,30 @@ import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
+import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
+import { getAiChatThreadParticipantFromRecord } from '@/ai-chat/threads/utils/getAiChatThreadParticipantFromRecord';
+import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
+import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
+import {
+  RecordIndexContextProvider,
+  useRecordIndexContextOrThrow,
+} from '@/object-record/record-index/contexts/RecordIndexContext';
+import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { RecordList } from '@/object-record/record-list/components/RecordList';
+import { RecordListRow } from '@/object-record/record-list/components/RecordListRow';
+import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { ComponentDecorator } from 'twenty-ui/testing';
+import { EngineComponentKey } from '~/generated-metadata/graphql';
+import { ChatObjectMetadataDecorator } from '~/testing/decorators/ChatObjectMetadataDecorator';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
 import { FileUploadDecorator } from '~/testing/decorators/FileUploadDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
@@ -14,11 +33,48 @@ import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadat
 import { RecordTableDecorator } from '~/testing/decorators/RecordTableDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedCommandMenuItems } from '~/testing/mock-data/generated/metadata/command-menu-items/mock-command-menu-items-data';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
 import { mockedViews } from '~/testing/mock-data/generated/metadata/views/mock-views-data';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
 const RecordListRowStory = () => <RecordList />;
+
+const companyObjectMetadataItem = getTestEnrichedObjectMetadataItemsMock().find(
+  (objectMetadataItem) => objectMetadataItem.nameSingular === 'company',
+)!;
+
+const companyRecordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
+  companyObjectMetadataItem.namePlural,
+  mockedViews.find((view) => view.name === 'All Companies')!.id,
+);
+
+const TWO_LINE_ROW_HEIGHT = 65;
+
+const measureFirstRow = (canvasElement: HTMLElement) => {
+  const [firstRow] = within(canvasElement).getAllByRole('button', {
+    name: 'Open record',
+  });
+
+  return {
+    height: firstRow.getBoundingClientRect().height,
+    titleBottom: within(firstRow)
+      .getByText(mockedCompanyRecords[0].name)
+      .getBoundingClientRect().bottom,
+    firstFieldTop: within(firstRow)
+      .getByText(mockedCompanyRecords[0].domainName.primaryLinkUrl)
+      .getBoundingClientRect().top,
+  };
+};
+
+const setRecordListIsCompact = (isCompact: boolean) =>
+  jotaiStore.set(
+    recordIndexIsCompactComponentState.atomFamily({
+      instanceId: companyRecordIndexId,
+    }),
+    isCompact,
+  );
 
 const meta: Meta<typeof RecordListRowStory> = {
   title: 'Modules/ObjectRecord/RecordList/RecordListRow',
@@ -53,6 +109,14 @@ export const ResponsiveFields: Story = {
       { timeout: 3000 },
     );
     await expect(getComputedStyle(recordIdentifier).fontWeight).toBe('500');
+
+    setRecordListIsCompact(true);
+
+    await waitFor(() =>
+      expect(measureFirstRow(canvasElement).height).toBeLessThan(
+        TWO_LINE_ROW_HEIGHT,
+      ),
+    );
 
     const overflowChips = await canvas.findAllByRole('link', {
       name: /^\+\d+$/,
@@ -94,6 +158,144 @@ export const SelectsRecordsWithModifierClicks: Story = {
   },
 };
 
+const expectRowCheckboxToToggleSelectionWithoutMovingTitle = async (
+  canvasElement: HTMLElement,
+) => {
+  const [firstRow] = within(canvasElement).getAllByRole('button', {
+    name: 'Open record',
+  });
+  const checkbox = within(firstRow).getByRole('checkbox', {
+    name: 'Select row',
+  });
+  const getTitleLeft = () =>
+    within(firstRow)
+      .getByText(mockedCompanyRecords[0].name)
+      .getBoundingClientRect().left;
+  const titleLeftWithAvatar = getTitleLeft();
+
+  await expect(checkbox).not.toBeVisible();
+
+  fireEvent.click(checkbox);
+
+  await waitFor(() =>
+    expect(firstRow).toHaveAttribute('data-selected', 'true'),
+  );
+  await expect(checkbox).toBeVisible();
+  await expect(checkbox).toBeChecked();
+  await expect(getTitleLeft()).toBe(titleLeftWithAvatar);
+
+  fireEvent.click(checkbox);
+
+  await waitFor(() =>
+    expect(firstRow).toHaveAttribute('data-selected', 'false'),
+  );
+  await expect(checkbox).not.toBeVisible();
+};
+
+export const SelectsRecordWithRowCheckbox: Story = {
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    await expectRowCheckboxToToggleSelectionWithoutMovingTitle(canvasElement);
+
+    setRecordListIsCompact(true);
+
+    const [firstRow] = within(canvasElement).getAllByRole('button', {
+      name: 'Open record',
+    });
+
+    await waitFor(() =>
+      expect(firstRow.getBoundingClientRect().height).toBeLessThan(
+        TWO_LINE_ROW_HEIGHT,
+      ),
+    );
+
+    await expectRowCheckboxToToggleSelectionWithoutMovingTitle(canvasElement);
+  },
+};
+
+const companyPinnedCommandMenuItem = {
+  ...mockedCommandMenuItems.find(
+    (commandMenuItem) => commandMenuItem.shortLabel === 'Send Email',
+  )!,
+  label: 'Mark as done',
+  shortLabel: 'Done',
+  engineComponentKey: EngineComponentKey.MARK_AI_CHAT_AS_DONE,
+  availabilityObjectMetadataId: companyObjectMetadataItem.id,
+  conditionalAvailabilityExpression: null,
+};
+
+export const RunsPinnedCommandOnHoveredRow: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    const commandMenuItemsAtom =
+      metadataStoreState.atomFamily('commandMenuItems');
+    const initialCommandMenuItems = jotaiStore.get(commandMenuItemsAtom);
+
+    jotaiStore.set(commandMenuItemsAtom, {
+      current: [companyPinnedCommandMenuItem],
+      draft: [],
+      status: 'up-to-date',
+    });
+
+    try {
+      const [hoveredRow, otherRow] = canvas.getAllByRole('button', {
+        name: 'Open record',
+      });
+
+      const pinnedCommandButton = await waitFor(() => {
+        fireEvent.mouseOver(hoveredRow);
+
+        return within(hoveredRow).getByRole('button', {
+          name: companyPinnedCommandMenuItem.label,
+        });
+      });
+
+      await expect(
+        within(otherRow).queryByRole('button', {
+          name: companyPinnedCommandMenuItem.label,
+        }),
+      ).not.toBeInTheDocument();
+
+      await userEvent.click(pinnedCommandButton);
+
+      await waitFor(() =>
+        expect(
+          jotaiStore
+            .get(headlessCommandContextApisState.atom)
+            .get(companyPinnedCommandMenuItem.id)
+            ?.selectedRecords.map((selectedRecord) => selectedRecord.id),
+        ).toEqual([mockedCompanyRecords[0].id]),
+      );
+      await expect(hoveredRow).toHaveAttribute('data-selected', 'false');
+
+      fireEvent.mouseOut(hoveredRow);
+
+      await waitFor(() =>
+        expect(
+          within(hoveredRow).queryByRole('button', {
+            name: companyPinnedCommandMenuItem.label,
+          }),
+        ).not.toBeInTheDocument(),
+      );
+    } finally {
+      jotaiStore.set(commandMenuItemsAtom, initialCommandMenuItems);
+      jotaiStore.set(headlessCommandContextApisState.atom, new Map());
+    }
+  },
+};
+
 const RELATIVE_DATE_TEXT = /^in | ago$/;
 const ROW_ENDING_WITH_OVERFLOW_CHIP = /\+\d+$/;
 const ROW_ENDING_WITH_RELATIVE_DATE_AFTER_OVERFLOW_CHIP =
@@ -120,23 +322,17 @@ export const PinnedField: Story = {
       { timeout: 3000 },
     );
 
+    setRecordListIsCompact(true);
+
     const rows = canvas.getAllByRole('button', { name: 'Open record' });
 
     await waitFor(() =>
       expect(rows[0]).toHaveTextContent(ROW_ENDING_WITH_OVERFLOW_CHIP),
     );
 
-    const companyObjectMetadataItem =
-      getTestEnrichedObjectMetadataItemsMock().find(
-        (objectMetadataItem) => objectMetadataItem.nameSingular === 'company',
-      )!;
-
     jotaiStore.set(
       recordIndexListPinnedFieldMetadataIdComponentState.atomFamily({
-        instanceId: getRecordIndexIdFromObjectNamePluralAndViewId(
-          companyObjectMetadataItem.namePlural,
-          mockedViews.find((view) => view.name === 'All Companies')!.id,
-        ),
+        instanceId: companyRecordIndexId,
       }),
       companyObjectMetadataItem.fields.find(
         (fieldMetadataItem) => fieldMetadataItem.name === 'createdAt',
@@ -154,5 +350,211 @@ export const PinnedField: Story = {
         1,
       );
     }
+  },
+};
+
+export const CompactView: Story = {
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText(
+      mockedCompanyRecords[0].name,
+      {},
+      { timeout: 3000 },
+    );
+
+    setRecordListIsCompact(false);
+
+    await waitFor(() =>
+      expect(measureFirstRow(canvasElement).height).toBe(TWO_LINE_ROW_HEIGHT),
+    );
+
+    const twoLineRow = measureFirstRow(canvasElement);
+
+    await expect(twoLineRow.firstFieldTop).toBeGreaterThanOrEqual(
+      twoLineRow.titleBottom,
+    );
+
+    setRecordListIsCompact(true);
+
+    await waitFor(() =>
+      expect(measureFirstRow(canvasElement).height).toBeLessThan(
+        TWO_LINE_ROW_HEIGHT,
+      ),
+    );
+
+    const compactRow = measureFirstRow(canvasElement);
+
+    await expect(compactRow.firstFieldTop).toBeLessThan(compactRow.titleBottom);
+  },
+};
+
+const INBOX_THREAD_LAST_ACTIVITY_AT = '2024-03-10T10:00:00.000Z';
+
+const INBOX_THREAD_CREATOR = { ...mockedWorkspaceMemberData, avatarUrl: null };
+
+const INBOX_THREAD_SECOND_WRITER = {
+  ...mockedWorkspaceMemberData,
+  id: '20202020-0000-4000-8000-000000000021',
+  avatarUrl: null,
+  name: { firstName: 'Jane', lastName: 'Doe' },
+};
+
+const READ_INBOX_THREAD_RECORD = {
+  __typename: 'InboxThread',
+  id: '20202020-0000-4000-8000-000000000022',
+  title: 'Read thread with one member',
+  deletedAt: null,
+  lastActivityAt: INBOX_THREAD_LAST_ACTIVITY_AT,
+  workspaceMemberId: INBOX_THREAD_CREATOR.id,
+  writerWorkspaceMemberIds: [INBOX_THREAD_CREATOR.id],
+};
+
+const UNREAD_INBOX_THREAD_RECORD = {
+  __typename: 'InboxThread',
+  id: '20202020-0000-4000-8000-000000000023',
+  title: 'Unread thread with two members',
+  deletedAt: null,
+  lastActivityAt: INBOX_THREAD_LAST_ACTIVITY_AT,
+  workspaceMemberId: INBOX_THREAD_CREATOR.id,
+  writerWorkspaceMemberIds: [
+    INBOX_THREAD_CREATOR.id,
+    INBOX_THREAD_SECOND_WRITER.id,
+  ],
+};
+
+const INBOX_THREAD_RECORDS = [
+  READ_INBOX_THREAD_RECORD,
+  UNREAD_INBOX_THREAD_RECORD,
+];
+
+const InboxThreadRecordListRowsStory = () => {
+  const recordIndexContextValue = useRecordIndexContextOrThrow();
+  const objectMetadataItem = useAtomFamilySelectorValue(
+    objectMetadataItemFamilySelector,
+    {
+      objectName: StandardObjectNameSingular.AgentChatThread,
+      objectNameType: 'singular',
+    },
+  );
+
+  if (!isDefined(objectMetadataItem)) {
+    return null;
+  }
+
+  return (
+    <RecordIndexContextProvider
+      value={{
+        ...recordIndexContextValue,
+        objectNameSingular: objectMetadataItem.nameSingular,
+        objectNamePlural: objectMetadataItem.namePlural,
+        objectMetadataItem,
+        labelIdentifierFieldMetadataItem:
+          getLabelIdentifierFieldMetadataItem(objectMetadataItem),
+        recordFieldByFieldMetadataItemId: {},
+        fieldDefinitionByFieldMetadataItemId: {},
+        fieldMetadataItemByFieldMetadataItemId: {},
+      }}
+    >
+      <StyledWideListContainer>
+        {INBOX_THREAD_RECORDS.map((inboxThreadRecord) => (
+          <RecordListRow
+            key={inboxThreadRecord.id}
+            recordId={inboxThreadRecord.id}
+          />
+        ))}
+      </StyledWideListContainer>
+    </RecordIndexContextProvider>
+  );
+};
+
+const expectInboxThreadRowsToShowMembersAndReadState = async (
+  canvasElement: HTMLElement,
+) => {
+  const canvas = within(canvasElement);
+  const [readInboxThreadRow, unreadInboxThreadRow] = canvas.getAllByRole(
+    'button',
+    { name: 'Open record' },
+  );
+
+  await expect(
+    getComputedStyle(canvas.getByText(READ_INBOX_THREAD_RECORD.title))
+      .fontWeight,
+  ).toBe('400');
+  await expect(
+    getComputedStyle(canvas.getByText(UNREAD_INBOX_THREAD_RECORD.title))
+      .fontWeight,
+  ).toBe('500');
+
+  await expect(within(readInboxThreadRow).getAllByRole('img')).toHaveLength(1);
+  await expect(
+    within(unreadInboxThreadRow).getByRole('img', { name: 'Charles Test' }),
+  ).toBeVisible();
+  await expect(
+    within(unreadInboxThreadRow).getByRole('img', { name: 'Jane Doe' }),
+  ).toBeVisible();
+};
+
+export const InboxThreadRows: Story = {
+  decorators: [ChatObjectMetadataDecorator],
+  render: () => <InboxThreadRecordListRowsStory />,
+  beforeEach: () => {
+    jotaiStore.set(currentWorkspaceMembersState.atom, [
+      INBOX_THREAD_CREATOR,
+      INBOX_THREAD_SECOND_WRITER,
+    ]);
+    jotaiStore.set(aiChatThreadParticipantsState.atom, {
+      isLoaded: true,
+      rowsByThreadId: {
+        [READ_INBOX_THREAD_RECORD.id]: getAiChatThreadParticipantFromRecord({
+          __typename: 'InboxThreadParticipant',
+          id: '20202020-0000-4000-8000-000000000024',
+          threadId: READ_INBOX_THREAD_RECORD.id,
+          lastReadAt: INBOX_THREAD_LAST_ACTIVITY_AT,
+          updatedAt: INBOX_THREAD_LAST_ACTIVITY_AT,
+        }),
+        [UNREAD_INBOX_THREAD_RECORD.id]: getAiChatThreadParticipantFromRecord({
+          __typename: 'InboxThreadParticipant',
+          id: '20202020-0000-4000-8000-000000000025',
+          threadId: UNREAD_INBOX_THREAD_RECORD.id,
+          lastReadAt: null,
+          updatedAt: INBOX_THREAD_LAST_ACTIVITY_AT,
+        }),
+      },
+    });
+
+    for (const inboxThreadRecord of INBOX_THREAD_RECORDS) {
+      jotaiStore.set(
+        recordStoreFamilyState.atomFamily(inboxThreadRecord.id),
+        inboxThreadRecord,
+      );
+    }
+  },
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText(
+      UNREAD_INBOX_THREAD_RECORD.title,
+      {},
+      { timeout: 3000 },
+    );
+
+    setRecordListIsCompact(false);
+
+    const [firstRow] = within(canvasElement).getAllByRole('button', {
+      name: 'Open record',
+    });
+
+    await waitFor(() =>
+      expect(firstRow.getBoundingClientRect().height).toBe(TWO_LINE_ROW_HEIGHT),
+    );
+
+    await expectInboxThreadRowsToShowMembersAndReadState(canvasElement);
+
+    setRecordListIsCompact(true);
+
+    await waitFor(() =>
+      expect(firstRow.getBoundingClientRect().height).toBeLessThan(
+        TWO_LINE_ROW_HEIGHT,
+      ),
+    );
+
+    await expectInboxThreadRowsToShowMembersAndReadState(canvasElement);
   },
 };

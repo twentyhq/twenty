@@ -24,7 +24,7 @@ IS_CONFIG_VARIABLES_IN_DB_ENABLED=true  # default
 **Most configuration happens through the UI** after installation:
 
 1. Access your Twenty instance (usually `http://localhost:3000`)
-2. Go to **Settings / Admin Panel / Configuration Variables**
+2. Go to **Settings → Admin Panel → Config**
 3. Configure integrations, email, storage, and more
 4. Changes take effect immediately (within 15 seconds for multi-container deployments)
 
@@ -43,7 +43,7 @@ IS_CONFIG_VARIABLES_IN_DB_ENABLED=true  # default
 ![Admin Panel Configuration Variables](/images/user-guide/setup/admin-panel-config-variables.png)
 
 <Warning>
-Each variable is documented with descriptions in your admin panel at **Settings → Admin Panel → Configuration Variables**.
+Each variable is documented with descriptions in your admin panel at **Settings → Admin Panel → Config**.
 Some infrastructure settings like database connections (`PG_DATABASE_URL`), server URLs (`SERVER_URL`), and secrets (`ENCRYPTION_KEY`, `FALLBACK_ENCRYPTION_KEY`) can only be configured via `.env` file.
 
 [Complete technical reference →](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/twenty-config/config-variables.ts)
@@ -105,7 +105,7 @@ Enable multi-workspace mode for SaaS-like deployments where multiple independent
 - Multiple workspaces can be created on the same instance
 - Each workspace gets its own subdomain (e.g., `sales.your-domain.com`, `marketing.your-domain.com`)
 - Users sign up and log in at `{DEFAULT_SUBDOMAIN}.your-domain.com` (e.g., `app.your-domain.com`)
-- No automatic admin privileges — first user in each workspace is a regular user
+- Only the first user of the instance gets server admin privileges; the first user of each later workspace is a regular user
 - Workspace-specific settings like subdomain and custom domain become available in workspace settings
 
 <Warning>
@@ -124,13 +124,15 @@ This enables automatic subdomain routing for new workspaces without manual DNS c
 
 ### Restricting Workspace Creation
 
-In multi-workspace mode, you may want to limit who can create new workspaces:
+In multi-workspace mode, workspace creation is limited to server admins by default:
 
 ```bash
-IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS=true
+IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS=true  # default
 ```
 
-When enabled, only users with `canAccessFullAdminPanel` can create additional workspaces. Users can still create their first workspace during initial signup.
+When enabled, only users with `canAccessFullAdminPanel` can create additional workspaces, and signing up without a pending invitation or an approved access domain is refused. Set it to `false` to let anyone sign up and create a workspace.
+
+Without a valid enterprise key (`ENTERPRISE_KEY`), an instance can hold at most 5 workspaces.
 
 ## Gmail & Google Calendar Integration
 
@@ -153,11 +155,12 @@ When enabled, only users with `canAccessFullAdminPanel` can create additional wo
 
 ### Configure in Twenty
 
-1. Go to **Settings → Admin Panel → Configuration Variables**
-2. Find the **Google Auth** section
+1. Go to **Settings → Admin Panel → Config**
+2. Find the **GOOGLE_AUTH** section
 3. Set these variables:
    - `MESSAGING_PROVIDER_GMAIL_ENABLED=true`
    - `CALENDAR_PROVIDER_GOOGLE_ENABLED=true`
+   - `AUTH_GOOGLE_ENABLED=true` (for SSO)
    - `AUTH_GOOGLE_CLIENT_ID={client-id}`
    - `AUTH_GOOGLE_CLIENT_SECRET={client-secret}`
    - `AUTH_GOOGLE_CALLBACK_URL=https://{your-domain}/auth/google/redirect`
@@ -168,10 +171,14 @@ When enabled, only users with `canAccessFullAdminPanel` can create additional wo
 </Warning>
 
 **Required scopes** (automatically configured):
-[See relevant source code](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/auth/utils/get-google-apis-oauth-scopes.ts#L4-L10)
-- `https://www.googleapis.com/auth/calendar.events`
+[See relevant source code](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/auth/utils/get-google-apis-oauth-scopes.ts#L2-L12)
+- `email`
+- `profile`
 - `https://www.googleapis.com/auth/gmail.readonly`
+- `https://www.googleapis.com/auth/calendar.events`
 - `https://www.googleapis.com/auth/profile.emails.read`
+- `https://www.googleapis.com/auth/gmail.send`
+- `https://www.googleapis.com/auth/gmail.compose`
 
 ### If your app is in test mode
 
@@ -218,8 +225,8 @@ You need to add the following redirect URIs to your project:
 
 ### Configure in Twenty
 
-1. Go to **Settings → Admin Panel → Configuration Variables**
-2. Find the **Microsoft Auth** section
+1. Go to **Settings → Admin Panel → Config**
+2. Find the **MICROSOFT_AUTH** section
 3. Set these variables:
    - `MESSAGING_PROVIDER_MICROSOFT_ENABLED=true`
    - `CALENDAR_PROVIDER_MICROSOFT_ENABLED=true`
@@ -252,18 +259,12 @@ Add your test users to the "Users and groups" section.
 
 ## Background Jobs for Calendar & Messaging
 
-After configuring Gmail, Google Calendar, or Microsoft 365 integrations, you need to start the background jobs that sync data.
+The background jobs that sync data for Gmail, Google Calendar, and Microsoft 365 are registered automatically when the server container starts, unless `DISABLE_CRON_JOBS_REGISTRATION=true` is set on it.
 
-Register the following recurring jobs in your worker container:
+If you disabled automatic registration, register all recurring jobs manually:
 ```bash
-# from your worker container
-yarn command:prod cron:messaging:messages-import
-yarn command:prod cron:messaging:message-list-fetch
-yarn command:prod cron:calendar:calendar-event-list-fetch
-yarn command:prod cron:calendar:calendar-events-import
-yarn command:prod cron:messaging:ongoing-stale
-yarn command:prod cron:calendar:ongoing-stale
-yarn command:prod cron:workflow:automated-cron-trigger
+# from your server or worker container
+yarn command:prod cron:register:all
 ```
 
 ## Job Queue Memory Limits
@@ -297,8 +298,8 @@ This list does not cover AI file attachments: images and PDFs reach the model as
 
 ## Email Configuration
 
-1. Go to **Settings → Admin Panel → Configuration Variables**
-2. Find the **Email** section
+1. Go to **Settings → Admin Panel → Config**
+2. Find the **EMAIL_SETTINGS** section
 3. Configure your SMTP settings:
 
 <Tabs>
@@ -473,6 +474,11 @@ Twenty supports logic functions for workflows and the code interpreter for AI da
 LOGIC_FUNCTION_TYPE=LOCAL  # default when NODE_ENV=development
 ```
 
+The local driver runs each execution in its own Node.js child process on the host. Two environment variables, read at startup, bound what they use:
+
+- `LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS` (default `5`): child processes running at once in each server or worker process. Further executions wait for a free slot. Front component builds use these slots too. An idle child takes about 50 MB; size memory for the worst case of slots × `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB`, plus process overhead.
+- `LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB` (default `512`): heap limit of each logic function child process. Front component builds are not subject to this heap limit.
+
 **For production (AWS):**
 ```bash
 LOGIC_FUNCTION_TYPE=LAMBDA
@@ -497,6 +503,8 @@ LOGIC_FUNCTION_TYPE=DISABLED  # default when NODE_ENV=production
 | Disabled | `CODE_INTERPRETER_TYPE=DISABLED` | Disable AI code execution | N/A |
 | Local | `CODE_INTERPRETER_TYPE=LOCAL` | Development only | Low (no sandboxing) |
 | E2B | `CODE_INTERPRETER_TYPE=E_2_B` | Production with sandboxed execution | High (isolated sandbox) |
+
+The E2B driver requires `E2B_API_KEY`.
 
 <Note>
 When using `LOGIC_FUNCTION_TYPE=DISABLED` or `CODE_INTERPRETER_TYPE=DISABLED`, any attempt to execute will return an error. This is useful if you want to run Twenty without these capabilities.
