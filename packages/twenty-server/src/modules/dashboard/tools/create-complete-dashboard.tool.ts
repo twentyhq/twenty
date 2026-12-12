@@ -160,8 +160,8 @@ export class CreateCompleteDashboardTool extends BaseTool<
     };
 
     try {
-      const tabs = parameters.tabs ?? [{ title: 'Main', widgets: [] }];
-      const hasWidgets = tabs.some((tab) => (tab.widgets ?? []).length > 0);
+      const { tabs } = parameters;
+      const hasWidgets = tabs.some((tab) => tab.widgets.length > 0);
       const identifierMaps = hasWidgets
         ? await this.pageLayoutToolService.computePageLayoutIdentifierMaps(
             context,
@@ -191,7 +191,7 @@ export class CreateCompleteDashboardTool extends BaseTool<
 
         const createdWidgets = [];
 
-        for (const widget of tab.widgets ?? []) {
+        for (const widget of tab.widgets) {
           try {
             await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
               {
