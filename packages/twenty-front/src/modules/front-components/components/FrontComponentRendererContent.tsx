@@ -15,7 +15,12 @@ import { useThemeColorScheme } from 'twenty-ui/theme';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 import { type FrontComponentSourcesPreload } from '@/front-components/types/FrontComponentSourcesPreload';
 import { type ResolvedFrontComponent } from '@/front-components/types/ResolvedFrontComponent';
-import { FrontComponentRenderer as SharedFrontComponentRenderer } from 'twenty-front-component-renderer';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import {
+  FrontComponentIframeRenderer,
+  FrontComponentRenderer as SharedFrontComponentRenderer,
+} from 'twenty-front-component-renderer';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type FrontComponentRendererContentProps = {
   frontComponent: ResolvedFrontComponent;
@@ -58,6 +63,9 @@ export const FrontComponentRendererContent = ({
   } = sourcesPreload;
 
   const colorScheme = useThemeColorScheme();
+  const isIframeRendererEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED,
+  );
   const { enqueueToast } = useToast();
   const { functionsBaseUrl } = useGetLogicFunctionHttpUrl();
 
@@ -139,33 +147,61 @@ export const FrontComponentRendererContent = ({
           frontComponent.applicationGrantedIframeMediaPermissions ?? []
         }
       >
-        <SharedFrontComponentRenderer
-          colorScheme={colorScheme}
-          componentUrl={componentUrl}
-          applicationAccessToken={applicationAccessToken}
-          apiUrl={REACT_APP_SERVER_BASE_URL}
-          functionsBaseUrl={
-            frontComponent.applicationFunctionsBaseUrl ?? functionsBaseUrl
-          }
-          sdkClientUrls={sdkClientUrls}
-          sharedDependenciesUrl={sharedDependenciesUrl}
-          shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
-          shouldPrefetchSharedDependenciesSource={
-            shouldPrefetchSharedDependenciesSource
-          }
-          preloadedSourcesPromise={sourcesPromise}
-          executionContext={executionContext}
-          frontComponentHostCommunicationApi={
-            frontComponentHostCommunicationApi
-          }
-          mediaSessionHost={mediaSessionHost}
-          applicationVariables={initialApplicationVariables}
-          storageNamespace={storageNamespace}
-          onError={handleError}
-          loadingFallback={loadingFallback}
-          errorFallback={errorFallback}
-          shouldPreventPageZoom={shouldPreventPageZoom}
-        />
+        {isIframeRendererEnabled ? (
+          <FrontComponentIframeRenderer
+            colorScheme={colorScheme}
+            componentUrl={componentUrl}
+            applicationAccessToken={applicationAccessToken}
+            apiUrl={REACT_APP_SERVER_BASE_URL}
+            functionsBaseUrl={
+              frontComponent.applicationFunctionsBaseUrl ?? functionsBaseUrl
+            }
+            sdkClientUrls={sdkClientUrls}
+            sharedDependenciesUrl={sharedDependenciesUrl}
+            shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
+            shouldPrefetchSharedDependenciesSource={
+              shouldPrefetchSharedDependenciesSource
+            }
+            preloadedSourcesPromise={sourcesPromise}
+            executionContext={executionContext}
+            frontComponentHostCommunicationApi={
+              frontComponentHostCommunicationApi
+            }
+            applicationVariables={initialApplicationVariables}
+            storageNamespace={storageNamespace}
+            onError={handleError}
+            loadingFallback={loadingFallback}
+            errorFallback={errorFallback}
+          />
+        ) : (
+          <SharedFrontComponentRenderer
+            colorScheme={colorScheme}
+            componentUrl={componentUrl}
+            applicationAccessToken={applicationAccessToken}
+            apiUrl={REACT_APP_SERVER_BASE_URL}
+            functionsBaseUrl={
+              frontComponent.applicationFunctionsBaseUrl ?? functionsBaseUrl
+            }
+            sdkClientUrls={sdkClientUrls}
+            sharedDependenciesUrl={sharedDependenciesUrl}
+            shouldPrefetchSdkClientSources={shouldPrefetchSdkClientSources}
+            shouldPrefetchSharedDependenciesSource={
+              shouldPrefetchSharedDependenciesSource
+            }
+            preloadedSourcesPromise={sourcesPromise}
+            executionContext={executionContext}
+            frontComponentHostCommunicationApi={
+              frontComponentHostCommunicationApi
+            }
+            mediaSessionHost={mediaSessionHost}
+            applicationVariables={initialApplicationVariables}
+            storageNamespace={storageNamespace}
+            onError={handleError}
+            loadingFallback={loadingFallback}
+            errorFallback={errorFallback}
+            shouldPreventPageZoom={shouldPreventPageZoom}
+          />
+        )}
       </FrontComponentRendererProvider>
     </>
   );

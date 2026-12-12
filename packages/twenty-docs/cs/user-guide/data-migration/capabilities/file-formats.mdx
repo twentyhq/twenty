@@ -5,7 +5,7 @@ description: Formáty souborů podporované pro import dat v Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Podporované formáty
+## Podporované formáty {#supported-formats}
 
 Twenty podporuje pro import tři formáty souborů:
 
@@ -15,7 +15,7 @@ Twenty podporuje pro import tři formáty souborů:
 | **Excel**          | .xlsx   | Moderní formát Excelu          |
 | **Excel (starší)** | .xls    | Starší formát Excelu           |
 
-## Požadavky na soubory
+## Požadavky na soubory {#file-requirements}
 
 | Požadavek         | Hodnota                                    |
 | ----------------- | ------------------------------------------ |
@@ -24,14 +24,14 @@ Twenty podporuje pro import tři formáty souborů:
 | **Struktura**     | První řádek musí obsahovat záhlaví sloupců |
 | **Obsah**         | V každém souboru pouze jeden typ objektu   |
 
-## Osvědčené postupy pro CSV
+## Osvědčené postupy pro CSV {#csv-best-practices}
 
 * **Oddělovač**: Použijte čárku (`,`) nebo středník (`;`)
 * **Textový kvalifikátor**: Použijte dvojité uvozovky (`"`) pro text obsahující čárky
 * **Konce řádků**: Windows (CRLF) nebo Unix (LF), obojí je podporováno
 * **Prázdné hodnoty**: Nechte buňky prázdné, nepoužívejte "NULL" ani "N/A"
 
-## Osvědčené postupy pro Excel
+## Osvědčené postupy pro Excel {#excel-best-practices}
 
 Při exportu z Excelu:
 
@@ -40,7 +40,7 @@ Při exportu z Excelu:
 * Zajistěte, aby nebyly sloučené buňky
 * Použijte pouze první list
 
-## Velké datové sady
+## Velké datové sady {#large-datasets}
 
 Pro datové sady větší než 10,000 záznamů:
 

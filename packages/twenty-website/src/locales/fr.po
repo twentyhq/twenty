@@ -8,7 +8,7 @@ msgstr ""
 "Language: fr\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-03 14:17\n"
+"PO-Revision-Date: 2026-12-11 16:15\n"
 "Last-Translator: \n"
 "Language-Team: French\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
@@ -46,21 +46,47 @@ msgstr "{0} — Partenaire Twenty"
 msgid "{0} case study"
 msgstr "Étude de cas {0}"
 
-#. js-lingui-id: tYTgTe
-#. placeholder {0}: app.name
-#: src/apps-marketplace/AppDetail.tsx
-msgid "{0} screenshot"
-msgstr "Capture d’écran de {0}"
+#. js-lingui-id: nfO2B4
+#. placeholder {0}: visibleApps.length
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "{0} of {total} apps"
+msgstr "{0} sur {total} applications"
 
 #. js-lingui-id: jC5JCB
 #: src/sections/case-study-promo/CaseStudyPromo.tsx
 msgid "{count} Case Studies"
 msgstr "{count} études de cas"
 
+#. js-lingui-id: pi/BS3
+#: src/apps-marketplace/AppDetail.tsx
+msgid "{fieldCount, plural, one {# field} other {# fields}}"
+msgstr "{fieldCount, plural, one {# champ} other {# champs}}"
+
+#. js-lingui-id: G6Jt0o
+#: src/apps-marketplace/AppDetail.tsx
+msgid "{functionCount, plural, one {# function} other {# functions}}"
+msgstr "{functionCount, plural, one {# fonction} other {# fonctions}}"
+
 #. js-lingui-id: NSO/FI
 #: src/partners-marketplace/PartnerRatesPanel.tsx
 msgid "{hourly}/hr"
 msgstr "{hourly}/h"
+
+#. js-lingui-id: j/7jra
+#: src/apps-marketplace/AppDetail.tsx
+msgid "{installCount, plural, one {Installed by {installs} workspace} other {Installed by {installs} workspaces}}"
+msgstr "{installCount, plural, one {Installée par {installs} espace de travail} other {Installée par {installs} espaces de travail}}"
+
+#. js-lingui-id: 6cIOfZ
+#: src/ui/FilterDropdown.tsx
+msgid "{label} filter"
+msgstr "Filtre {label}"
+
+#. js-lingui-id: ji1lLg
+#. placeholder {0}: selected.size
+#: src/ui/FilterDropdown.tsx
+msgid "{label} filter, {0} selected"
+msgstr "Filtre {label}, {0} sélectionnés"
 
 #. js-lingui-id: rAP+km
 #: src/partners-marketplace/FilterDropdown.tsx
@@ -72,6 +98,11 @@ msgstr "Filtre {labelText}"
 #: src/partners-marketplace/FilterDropdown.tsx
 msgid "{labelText} filter, {0} selected"
 msgstr "Filtre {labelText}, {0} sélectionné"
+
+#. js-lingui-id: x6M5kb
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "{total, plural, one {# app} other {# apps}}"
+msgstr "{total, plural, one {# application} other {# applications}}"
 
 #. js-lingui-id: WWLSqV
 #: src/partners-marketplace/FilterBar.tsx
@@ -136,6 +167,12 @@ msgstr "← Partenaires Twenty"
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "+ Client briefs"
 msgstr "+ Briefs clients"
+
+#. js-lingui-id: RuXuwk
+#. placeholder {0}: lines.length - SHOWN_NAMES
+#: src/apps-marketplace/AppDetail.tsx
+msgid "+{0} more"
+msgstr "+{0} de plus"
 
 #. js-lingui-id: foGG8A
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -956,6 +993,11 @@ msgstr "AC&T est passé à une instance Twenty auto-hébergée : aucun risque fo
 msgid "AC&T replaced a shuttered vendor CRM with self-hosted Twenty and cut CRM costs by more than 90%."
 msgstr "AC&T a remplacé un CRM propriétaire abandonné par Twenty auto-hébergé et réduit ses coûts CRM de plus de 90 %."
 
+#. js-lingui-id: LuXP9q
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Access"
+msgstr "Accès"
+
 #. js-lingui-id: Ex+PbS
 #: src/sections/pricing-plans/plans-data.ts
 msgid "Access follows your directory"
@@ -1008,6 +1050,7 @@ msgid "Active automations"
 msgstr "Automatisations actives"
 
 #. js-lingui-id: Yyn/dP
+#: src/ui/FilterBar.tsx
 #: src/partners-marketplace/ActiveFilterPills.tsx
 msgid "Active filters"
 msgstr "Filtres actifs"
@@ -1042,6 +1085,12 @@ msgstr "Ajoutez des filtres entre les étapes du workflow avec des conditions et
 #: src/sections/product-stepper/data/product-stepper-data.ts
 msgid "Add objects and fields"
 msgstr "Ajouter des objets et des champs"
+
+#. js-lingui-id: T4x4ej
+#: src/apps-marketplace/AppDetail.tsx
+#: src/app/[locale]/(site)/apps/page.tsx
+msgid "Add objects, logic and interface to Twenty, then publish it for every workspace."
+msgstr "Ajoutez des objets, de la logique et une interface à Twenty, puis publiez-les pour chaque espace de travail."
 
 #. js-lingui-id: jRsHwI
 #: src/platform/releases/ReleaseNotes.tsx
@@ -1335,10 +1384,10 @@ msgstr "Albanie 🇦🇱"
 msgid "Algeria 🇩🇿"
 msgstr "Algérie 🇩🇿"
 
-#. js-lingui-id: N40H+G
-#: src/apps-marketplace/AppsMarketplaceClient.tsx
-msgid "All"
-msgstr "Tous"
+#. js-lingui-id: 01+9hA
+#: src/apps-marketplace/AppDetail.tsx
+msgid "All apps"
+msgstr "Toutes les applications"
 
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
@@ -1525,10 +1574,19 @@ msgstr ""
 msgid "Apps"
 msgstr "Applications"
 
-#. js-lingui-id: lAg+Wy
-#: src/apps-marketplace/AppsMarketplaceHeader.tsx
-msgid "Apps for *Twenty*"
-msgstr "Apps pour *Twenty*"
+#. js-lingui-id: A5K5jX
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Apps can't be loaded right now"
+msgstr "Les applications ne peuvent pas être chargées pour le moment"
+
+#. js-lingui-id: /Zzc5x
+#: src/apps-marketplace/AppsHero.tsx
+msgid ""
+"Apps for\n"
+"*Twenty*"
+msgstr ""
+"Applications pour\n"
+"*Twenty*"
 
 #. js-lingui-id: 1AsfMD
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
@@ -1651,6 +1709,11 @@ msgstr "Automatisez les tâches répétitives"
 #: src/sections/product-stepper/data/product-stepper-data.ts
 msgid "Automation"
 msgstr "Automatisation"
+
+#. js-lingui-id: AoMIl7
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Automation and AI"
+msgstr "Automatisation et IA"
 
 #. js-lingui-id: SJ7WSP
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -1923,11 +1986,21 @@ msgstr "Apportez vos clients"
 msgid "Bring your own AI models"
 msgstr "Apportez vos propres modèles d'IA"
 
+#. js-lingui-id: HuzHnc
+#: src/apps-marketplace/AppsHero.tsx
+msgid "Browse apps"
+msgstr "Parcourir les applications"
+
 #. js-lingui-id: hKAV/O
 #: src/sections/pricing-engagement-band/PricingEngagementBand.tsx
 #: src/sections/partner-hero/BrowseDirectoryButton.tsx
 msgid "Browse partners"
 msgstr "Parcourir les partenaires"
+
+#. js-lingui-id: fTat3A
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Browse the *apps*"
+msgstr "Parcourir les *applications*"
 
 #. js-lingui-id: jkVxe+
 #: src/sections/partner-lead/PartnerDirectory.tsx
@@ -1961,6 +2034,7 @@ msgstr "Créez un tableau de pipeline regroupé par étape"
 
 #. js-lingui-id: 3+uH0v
 #: src/platform/releases/ReleaseNotes.tsx
+#: src/apps-marketplace/AppsHero.tsx
 msgid "Build an app"
 msgstr "Créer une application"
 
@@ -1994,6 +2068,12 @@ msgstr "Construisez avec vos outils préférés"
 msgid "Build your Enterprise CRM *at AI Speed*"
 msgstr "Construisez votre CRM d'entreprise *à la vitesse de l'IA*"
 
+#. js-lingui-id: UKcSQQ
+#: src/apps-marketplace/AppDetail.tsx
+#: src/app/[locale]/(site)/apps/page.tsx
+msgid "Build your own *app*"
+msgstr "Créez votre propre *application*"
+
 #. js-lingui-id: SoAKmY
 #: src/sections/three-cards/product-three-cards-data.ts
 msgid "Built for speed"
@@ -2023,6 +2103,12 @@ msgstr "Échaudée par le verrouillage fournisseur, AC&T a construit un CRM qu�
 #: src/partner-application/data/partner-country-options.ts
 msgid "Burundi 🇧🇮"
 msgstr "Burundi 🇧🇮"
+
+#. js-lingui-id: aavdrC
+#. placeholder {0}: app.author
+#: src/apps-marketplace/AppDetail.tsx
+msgid "By {0}"
+msgstr "Par {0}"
 
 #. js-lingui-id: L40Ae7
 #: src/partner-application/partner-application-copy.ts
@@ -2126,8 +2212,13 @@ msgstr "Étude de cas"
 msgid "Catalan"
 msgstr "Catalan"
 
+#. js-lingui-id: z6eNxx
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Catalog"
+msgstr "Catalogue"
+
 #. js-lingui-id: K7tIrx
-#: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppsCatalogue.tsx
 msgid "Category"
 msgstr "Catégorie"
 
@@ -2150,6 +2241,11 @@ msgstr "Tchad 🇹🇩"
 #: src/sections/footer/LocaleSwitcher.tsx
 msgid "Change language"
 msgstr "Changer de langue"
+
+#. js-lingui-id: z4QPtj
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Check back soon."
+msgstr "Revenez bientôt."
 
 #. js-lingui-id: 2D9CbR
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -2231,6 +2327,12 @@ msgstr "Le classique ne meurt jamais. Il est simplement étendu une fois de plus
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Classify records in workflows"
 msgstr "Classer les enregistrements dans les workflows"
+
+#. js-lingui-id: yYxB17
+#: src/ui/FilterEmptyState.tsx
+#: src/ui/FilterBar.tsx
+msgid "Clear all"
+msgstr "Tout effacer"
 
 #. js-lingui-id: u8JHrO
 #: src/partners-marketplace/FilterBar.tsx
@@ -2488,6 +2590,11 @@ msgstr "Connecté via API"
 #: src/sections/compare/compare-data.ts
 msgid "Connecting the rest of your stack"
 msgstr "Connecter le reste de votre stack"
+
+#. js-lingui-id: UCITjL
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Connects to {provider}"
+msgstr "Se connecte à {provider}"
 
 #. js-lingui-id: 7eLE71
 #: src/affiliate-application/data/affiliate-partner-type-options.ts
@@ -3083,6 +3190,11 @@ msgstr "Tableaux de bord"
 msgid "Dashboards in Labs (Beta)"
 msgstr "Tableaux de bord dans Labs (bêta)"
 
+#. js-lingui-id: HKH+W+
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Data"
+msgstr "Données"
+
 #. js-lingui-id: V0kvgB
 #: src/sections/product-feature/data/feature-tiles.ts
 msgid "Data import"
@@ -3644,6 +3756,12 @@ msgstr "Réponses aux e-mails"
 msgid "Email sharing"
 msgstr "Partage des e-mails"
 
+#. js-lingui-id: jvneza
+#: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Email support"
+msgstr "Assistance par e-mail"
+
 #. js-lingui-id: 7o9obN
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Email thread widgets and an inline reply composer make it easier to work directly from messaging records."
@@ -3847,6 +3965,11 @@ msgstr "Europe"
 msgid "Even the training material is a feature worth celebrating."
 msgstr "Même le matériel de formation est une fonctionnalité à célébrer."
 
+#. js-lingui-id: Qd7zsX
+#: src/apps-marketplace/AppsHero.tsx
+msgid "Every app is reviewed by our team for security and quality. Install one in a click, it's live in your workspace."
+msgstr "Chaque application est examinée par notre équipe pour garantir sa sécurité et sa qualité. Installez-en une en un clic, elle est disponible dans votre espace de travail."
+
 #. js-lingui-id: sQP1sF
 #: src/platform/routing/static-website-routes.ts
 msgid "Every new release of Twenty, the #1 Open Source CRM, with changelogs, demos, and the highlights teams care about most."
@@ -3944,11 +4067,6 @@ msgstr "Étendez Twenty avec des applications — enregistrement d’appels, enr
 #: src/sections/menu/data/menu.ts
 msgid "Extend your CRM"
 msgstr "Étendez votre CRM"
-
-#. js-lingui-id: NJnspH
-#: src/apps-marketplace/AppsMarketplaceHeader.tsx
-msgid "Extend your CRM with apps from Twenty and its community. Every app here is reviewed by our team for security and quality — install one in a click and it's live in your workspace."
-msgstr "Étendez votre CRM avec des applications de Twenty et de sa communauté. Chaque application ici est vérifiée par notre équipe pour sa sécurité et sa qualité — installez-en une en un clic et elle sera active dans votre espace de travail."
 
 #. js-lingui-id: weFouS
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -4105,10 +4223,10 @@ msgstr "Fichiers dans les enregistrements"
 msgid "Filter"
 msgstr "Filtre"
 
-#. js-lingui-id: tr2ZvJ
-#: src/apps-marketplace/AppsMarketplaceClient.tsx
-msgid "Filter apps by category"
-msgstr "Filtrer les applications par catégorie"
+#. js-lingui-id: lLRg5D
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Filter apps"
+msgstr "Filtrer les applications"
 
 #. js-lingui-id: 1t0xRH
 #: src/platform/releases/ReleaseNotes.tsx
@@ -5175,26 +5293,25 @@ msgstr "Insérez des actions dans des branches existantes et faites glisser les 
 msgid "Inspect AI calls, code output, HTTP requests, and emails for every step of a workflow run."
 msgstr "Inspectez les appels IA, les sorties de code, les requêtes HTTP et les e-mails pour chaque étape de l’exécution d’un workflow."
 
-#. js-lingui-id: TKQ7K+
+#. js-lingui-id: gR90Vf
 #: src/apps-marketplace/AppDetail.tsx
-#: src/apps-marketplace/AppCard.tsx
-msgid "Install"
-msgstr "Installer"
+msgid "Install app"
+msgstr "Installer l'application"
 
 #. js-lingui-id: f0Q+8L
 #: src/sections/menu/data/menu.ts
 msgid "Install call recording, enrichment, Slack, Linear and more — every app reviewed by Twenty."
 msgstr "Installez l’enregistrement d’appels, l’enrichissement, Slack, Linear et plus encore — chaque application est vérifiée par Twenty."
 
-#. js-lingui-id: R6HbUq
-#: src/apps-marketplace/AppDetail.tsx
-msgid "Install on Twenty"
-msgstr "Installer sur Twenty"
-
 #. js-lingui-id: K8iwJx
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Install shared tarball app"
 msgstr "Installer l’application tarball partagée"
+
+#. js-lingui-id: EmdNYS
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Installed by"
+msgstr "Installée par"
 
 #. js-lingui-id: AHWM9N
 #: src/sections/compare/compare-data.ts
@@ -5216,6 +5333,11 @@ msgstr "Enregistrements d'appels interactifs"
 #: src/platform/routing/static-website-routes.ts
 msgid "Interactive halftone generator exported from Twenty."
 msgstr "Générateur de trames interactif exporté depuis Twenty."
+
+#. js-lingui-id: GfnKOF
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Interface"
+msgstr "Interface"
 
 #. js-lingui-id: MAqMna
 #: src/platform/releases/ReleaseNotes.tsx
@@ -5529,17 +5651,6 @@ msgstr "Intégrateur principal"
 msgid "Learn how to use Twenty"
 msgstr "Apprenez à utiliser Twenty"
 
-#. js-lingui-id: zwWKhA
-#: src/apps-marketplace/AppCard.tsx
-msgid "Learn more"
-msgstr "En savoir plus"
-
-#. js-lingui-id: Pd/m1Q
-#. placeholder {0}: app.name
-#: src/apps-marketplace/AppCard.tsx
-msgid "Learn more about {0}"
-msgstr "En savoir plus sur {0}"
-
 #. js-lingui-id: uiVldn
 #: src/sections/partner-lead/PartnerBecomeStrip.tsx
 msgid "Learn more about the integrator program"
@@ -5847,11 +5958,6 @@ msgstr "Vue carte"
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
 msgid "Mar"
 msgstr "Mars"
-
-#. js-lingui-id: Zt5PUS
-#: src/apps-marketplace/AppsMarketplaceHeader.tsx
-msgid "Marketplace"
-msgstr "Place de marché"
 
 #. js-lingui-id: 2jVbnO
 #: src/partner-application/data/partner-country-options.ts
@@ -6311,10 +6417,15 @@ msgstr "Nine Dots Ventures"
 msgid "No"
 msgstr "Non"
 
-#. js-lingui-id: UVo4Xv
-#: src/apps-marketplace/AppsMarketplaceClient.tsx
-msgid "No apps are available right now. Check back soon."
-msgstr "Aucune application n’est disponible pour le moment. Revenez bientôt."
+#. js-lingui-id: AwcqTC
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "No apps are available right now"
+msgstr "Aucune application n’est disponible pour le moment"
+
+#. js-lingui-id: ZXROTh
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "No apps match your filters"
+msgstr "Aucune application ne correspond à vos filtres"
 
 #. js-lingui-id: 6tRXQ4
 #: src/partner-application/partner-application-copy.ts
@@ -6583,6 +6694,11 @@ msgstr "Ouvrez un objet désactivé depuis Paramètres et modifiez-le, au lieu d
 msgid "Open a meeting from its recording"
 msgstr "Ouvrir une réunion depuis son enregistrement"
 
+#. js-lingui-id: ki3OX6
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Open an app to see what it adds, then install it in a click."
+msgstr "Ouvrez une application pour voir ce qu'elle ajoute, puis installez-la en un clic."
+
 #. js-lingui-id: VWC0s5
 #. placeholder {0}: caseStudy.title
 #: src/partners-marketplace/PartnerSelectedWork.tsx
@@ -6711,11 +6827,6 @@ msgstr "Propriété"
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
 msgid "Owning your stack remains mysteriously out of stock."
 msgstr "Posséder votre stack reste mystérieusement en rupture de stock."
-
-#. js-lingui-id: mGYa19
-#: src/apps-marketplace/AppDetail.tsx
-msgid "Package"
-msgstr "Package"
 
 #. js-lingui-id: h/oMMb
 #: src/platform/routing/static-website-routes.ts
@@ -7281,6 +7392,12 @@ msgstr "Lire l’étude de cas"
 msgid "Read the case"
 msgstr "Lire le cas client"
 
+#. js-lingui-id: NtcqDr
+#: src/apps-marketplace/AppDetail.tsx
+#: src/app/[locale]/(site)/apps/page.tsx
+msgid "Read the docs"
+msgstr "Lire la documentation"
+
 #. js-lingui-id: EqCbT9
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Read/Edit/Delete permissions"
@@ -7441,7 +7558,9 @@ msgid "Reliable AI data imports"
 msgstr "Importations de données IA fiables"
 
 #. js-lingui-id: BkBq/5
+#. placeholder {0}: option.label
 #. placeholder {0}: pill.text
+#: src/ui/FilterBar.tsx
 #: src/partners-marketplace/ActiveFilterPills.tsx
 msgid "Remove {0} filter"
 msgstr "Supprimer le filtre {0}"
@@ -7465,6 +7584,12 @@ msgstr "Renommer, télécharger et supprimer des pièces jointes"
 #: src/platform/releases/ReleaseNotes.tsx
 msgid "Reorder kanban columns"
 msgstr "Réorganiser les colonnes kanban"
+
+#. js-lingui-id: Q3LOVJ
+#: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Report an issue"
+msgstr "Signaler un problème"
 
 #. js-lingui-id: t9yxlZ
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -7508,6 +7633,7 @@ msgstr "Redimensionner la barre de navigation et le panneau latéral"
 
 #. js-lingui-id: s+MGs7
 #: src/sections/menu/data/menu.ts
+#: src/apps-marketplace/AppDetail.tsx
 msgid "Resources"
 msgstr "Ressources"
 
@@ -8793,6 +8919,12 @@ msgstr "Dites-nous ce dont vous avez besoin et nous vous mettrons en relation av
 msgid "Terminal mode"
 msgstr "Mode terminal"
 
+#. js-lingui-id: 4Y5H+g
+#: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppDetail.tsx
+msgid "Terms"
+msgstr "Conditions"
+
 #. js-lingui-id: mvP/25
 #: src/sections/footer/footer.data.ts
 msgid "Terms and Conditions"
@@ -9315,6 +9447,16 @@ msgstr "ils nous font confiance"
 #: src/sections/trusted-by/TrustedBy.tsx
 msgid "Trusted by leading organizations"
 msgstr "Des organisations de premier plan nous font confiance"
+
+#. js-lingui-id: wA/Vki
+#: src/apps-marketplace/AppsCatalogue.tsx
+msgid "Try again in a few minutes."
+msgstr "Réessayez dans quelques minutes."
+
+#. js-lingui-id: z2jAqN
+#: src/ui/FilterEmptyState.tsx
+msgid "Try removing a filter."
+msgstr "Essayez de supprimer un filtre."
 
 #. js-lingui-id: qhmtws
 #: src/partners-marketplace/EmptyState.tsx
@@ -9947,6 +10089,7 @@ msgstr "Filtrage multi-objets pour les webhooks"
 
 #. js-lingui-id: On0aF2
 #: src/apps-marketplace/AppDetail.tsx
+#: src/apps-marketplace/AppDetail.tsx
 msgid "Website"
 msgstr "Site web"
 
@@ -10553,6 +10696,11 @@ msgstr "Vous implémentez Twenty *pour vos clients ?*"
 #: src/sections/partner-programs/partner-levels.data.ts
 msgid "You implement Twenty for clients you bring yourself."
 msgstr "Vous mettez en œuvre Twenty pour des clients que vous apportez vous-même."
+
+#. js-lingui-id: gx8V5j
+#: src/apps-marketplace/AppDetail.tsx
+msgid "You might also like"
+msgstr "Vous pourriez aussi aimer"
 
 #. js-lingui-id: AUzqeZ
 #: src/platform/releases/ReleaseNotes.tsx

@@ -182,9 +182,6 @@ describe('app connection OAuth discovery flow', () => {
     return state;
   };
 
-  const decodeStatePayload = (state: string): Record<string, unknown> =>
-    JSON.parse(Buffer.from(state.split('.')[1], 'base64url').toString());
-
   const callback = async ({
     state,
     code,
@@ -279,7 +276,6 @@ describe('app connection OAuth discovery flow', () => {
 
   it('discovers the authorization server, registers a client and redirects with PKCE and a resource indicator', async () => {
     const authorizationUrl = await authorize();
-    const statePayload = decodeStatePayload(getState(authorizationUrl));
     const storedClients = await readStoredClients();
 
     expect(authorizationUrl.origin).toBe(AUTHORIZATION_SERVER_URL);
@@ -294,8 +290,7 @@ describe('app connection OAuth discovery flow', () => {
     expect(authorizationUrl.searchParams.get('redirect_uri')).toBe(
       `${getServerUrl()}/auth/apps/callback`,
     );
-    expect(statePayload.flowSecretId).toEqual(expect.any(String));
-    expect(statePayload).not.toHaveProperty('codeVerifier');
+    expect(getState(authorizationUrl)).toMatch(/^[A-Za-z0-9_-]+$/);
     expect(registrationCount).toBe(1);
     expect(storedClients).toHaveLength(1);
     expect(storedClients[0]).toMatchObject({

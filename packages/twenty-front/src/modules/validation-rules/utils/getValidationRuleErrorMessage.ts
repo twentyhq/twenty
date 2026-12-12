@@ -79,7 +79,7 @@ export const getValidationRuleErrorMessage = ({
     case 'AGGREGATE_IN_LIVE_FORMULA':
       return t`A formula that aggregates related records must be stored`;
     case 'TO_MANY_RELATION_OUTSIDE_AGGREGATE':
-      return t`"${fieldName}" has many records: read it inside count(), sum(), avg(), min() or max()`;
+      return t`"${fieldName}" has many records: read it inside an aggregate, such as count() or sum()`;
     case 'COMPOSITE_FIELD_WITHOUT_PART':
       return t`"${path}" has several parts: read one of them, such as ${path}.${subfieldName}`;
     case 'NON_BOOLEAN_RESULT':

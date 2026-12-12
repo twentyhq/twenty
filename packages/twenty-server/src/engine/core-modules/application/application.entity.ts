@@ -201,6 +201,13 @@ export class ApplicationEntity extends WorkspaceRelatedEntity {
 
   @Column({ nullable: true, type: 'uuid' })
   @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      '2.70.0_AddPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand_1796645936619',
+  })
+  permissionsApprovalLogicFunctionId: string | null;
+
+  @Column({ nullable: true, type: 'uuid' })
+  @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_HEALTH_CHECK_TO_APPLICATION_UPGRADE_COMMAND_NAME,
   })
   healthCheckLogicFunctionId: string | null;

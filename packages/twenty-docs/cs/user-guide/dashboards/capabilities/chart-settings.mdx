@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { ChartIcon } from '/snippets/chart-icon.mdx';
 
-## Přístup k nastavení grafu
+## Přístup k nastavení grafu {#accessing-chart-settings}
 
 1. Klikněte na tlačítko **Upravit** v pravém horním rohu svého řídicího panelu
 
@@ -30,9 +30,9 @@ Některá nastavení se zobrazí pouze tehdy, když jsou nakonfigurována jiná.
 
 ---
 
-## Nastavení dat
+## Nastavení dat {#data-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Zdroj </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="database" />Zdroj </span> {#source}
 
 Vyberte objekt, ze kterého chcete načítat data.
 
@@ -43,7 +43,7 @@ K dispozici jsou všechny vaše standardní a vlastní objekty. Změna zdroje re
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-source.png" alt="Zdroj" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Filtr </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filter" />Filtr </span> {#filter}
 
 Omezte, které záznamy jsou zahrnuty do grafu.
 
@@ -69,11 +69,11 @@ Jsou podporovány pokročilé filtry—přidejte více pravidel filtru a kombinu
 
 ---
 
-## Nastavení osy X
+## Nastavení osy X {#x-axis-settings}
 
 Tato nastavení řídí vodorovnou osu sloupcových a čárových grafů—obvykle způsob, jakým jsou data seskupena do kategorií.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Zobrazená data </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-x" />Zobrazená data </span> {#data-on-display}
 
 Vyberte pole, podle kterého chcete data seskupit. To určuje kategorie zobrazené na ose X.
 
@@ -81,7 +81,7 @@ Vyberte pole, podle kterého chcete data seskupit. To určuje kategorie zobrazen
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-x-data-on-display.png" alt="Zobrazená data" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularita data </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularita data </span> {#date-granularity}
 
 Při seskupování podle datumového pole zvolte časové období pro seskupení.
 
@@ -98,7 +98,7 @@ Při seskupování podle datumového pole zvolte časové období pro seskupení
 
 Možnosti "v týdnu/roku" agregují napříč celým časovým obdobím. Použijte **Den v týdnu**, abyste zjistili, který den v týdnu obvykle přináší nejvíce obchodů. Použijte **Měsíc** k zobrazení trendů měsíc po měsíci.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Řadit podle </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Řadit podle </span> {#sort-by}
 
 Ovládejte pořadí kategorií na ose X.
 
@@ -119,7 +119,7 @@ Zobrazené možnosti závisí na typu pole. Pole typu Select mají všechny mož
 Při řazení **Ručně** přetáhněte kategorie a vytvořte vlastní pořadí—ideální pro zvýraznění konkrétních segmentů nebo vyprávění příběhu pomocí dat.
 </Tip>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Vynechat nulové hodnoty </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="eye-off" />Vynechat nulové hodnoty </span> {#omit-zero-values}
 
 Skryjte kategorie, které mají nulová data nebo žádná data.
 
@@ -130,11 +130,11 @@ Použijte to k vyčištění grafů s řídkými daty.
 
 ---
 
-## Nastavení osy Y
+## Nastavení osy Y {#y-axis-settings}
 
 Tato nastavení určují, co měříte a jak se to zobrazuje.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Zobrazená data </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="axis-y" />Zobrazená data </span> {#data-on-display-2}
 
 Vyberte pole a operaci pro výpočet své metriky.
 
@@ -152,7 +152,7 @@ Booleanová pole přidávají počet true/false. Agregační grafy s datumovými
 Zobrazené možnosti závisí na vašem poli a typu grafu. Pokud nevidíte očekávanou operaci, zkontrolujte typ pole.
 </Note>
 
-### Poměr
+### Poměr {#ratio}
 
 Pro pole typu Select, Multi-select nebo Boolean můžete spočítat procento konkrétní hodnoty.
 
@@ -162,7 +162,7 @@ Pro pole typu Select, Multi-select nebo Boolean můžete spočítat procento kon
 
 **Příklad**: Zobrazte obchody "Won" jako procento všech příležitostí. Pokud máte 10 "Won" z celkových 50, graf zobrazí 20 %.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Seskupit podle </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="filters" />Seskupit podle </span> {#group-by}
 
 Přidejte druhou dimenzi pro vytvoření více řad (více sloupců nebo čar).
 
@@ -176,17 +176,17 @@ Přidejte druhou dimenzi pro vytvoření více řad (více sloupců nebo čar).
 
 Když je nastaveno Seskupit podle, uvidíte v grafu více barev a zobrazí se legenda.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularita data </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="calendar" />Granularita data </span> {#date-granularity-2}
 
 Když je Seskupit podle nastaveno na datumové pole, zvolte časové období (stejné možnosti jako u osy X).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Řadit podle </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="arrows-sort" />Řadit podle </span> {#sort-by-2}
 
 Když je nastaveno **Seskupit podle**, určete pořadí seskupených řad (např. který sloupec vlastníka se v rámci každé kategorie zobrazí jako první).
 
 Stejné možnosti jako u řazení osy X—Pozice, Abecedně a Ručně—s výjimkou toho, že **řazení podle hodnoty není** pro sekundární seskupení k dispozici.
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Kumulativní </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="chart-bar-popular" />Kumulativní </span> {#cumulative}
 
 Zobrazit průběžné součty místo jednotlivých hodnot.
 
@@ -202,7 +202,7 @@ Použijte kumulativní zobrazení ke sledování postupu k cíli v čase.
 
 <img src="/images/user-guide/dashboard/dashboard-chart-settings-y-cumulative.png" alt="Kumulativní" />
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Min. rozsah / <ChartIcon icon="math-max" />Max. rozsah </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="math-min" />Min. rozsah / <ChartIcon icon="math-max" />Max. rozsah </span> {#min-range-/-max-range}
 
 Nastavte pevné minimální a maximální hodnoty osy Y.
 
@@ -217,9 +217,9 @@ Nastavte pevné minimální a maximální hodnoty osy Y.
 
 ---
 
-## Nastavení stylu
+## Nastavení stylu {#style-settings}
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Barvy </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="color-swatch" />Barvy </span> {#colors}
 
 Nastavte pro svůj graf barevné schéma. Vyberte si z řady barevných palet.
 
@@ -227,11 +227,11 @@ Nastavte pro svůj graf barevné schéma. Vyberte si z řady barevných palet.
 Při seskupení podle pole typu Select graf automaticky použije barvy definované pro každou možnost v nastavení vašeho pole.
 </Note>
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Název osy </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="gizmo" />Název osy </span> {#axis-name}
 
 Zvolte, které popisky os chcete zobrazit: **Žádné**, **Osa X**, **Osa Y** nebo **Obě** (pouze pro sloupcové a čárové grafy).
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Skládané sloupce / Skládané čáry </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="stack-2" />Skládané sloupce / Skládané čáry </span> {#stacked-bars-/-stacked-lines}
 
 Když je nastaveno Seskupit podle, zvolte, jak budou více řad zobrazeny.
 
@@ -243,14 +243,14 @@ Když je nastaveno Seskupit podle, zvolte, jak budou více řad zobrazeny.
 * Seskupené: Uvidíte přesná čísla jednotlivých vlastníků vedle sebe
 * Skládané: Uvidíte celkový počet obchodů na fázi, s příspěvkem každého vlastníka naskládaným
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Popisky dat </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="badge-2k" />Popisky dat </span> {#data-labels}
 
 Zobrazit hodnoty přímo na prvcích grafu (sloupce, body, výseče).
 
 * **Zapnuto**: Hodnoty se zobrazí v grafu
 * **Vypnuto**: Nezobrazují se žádné hodnoty (čistší vzhled)
 
-### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Legenda </span>
+### <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}> <ChartIcon icon="text-caption" />Legenda </span> {#legend}
 
 Zobrazit nebo skrýt legendu (objeví se pouze při nastavení Seskupit podle).
 
@@ -263,15 +263,15 @@ Zobrazit nebo skrýt legendu (objeví se pouze při nastavení Seskupit podle).
 
 ---
 
-## Poznámky specifické pro grafy
+## Poznámky specifické pro grafy {#chart-specific-notes}
 
-### Koláčové grafy
+### Koláčové grafy {#pie-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="chart-pie" size={16} /></span> **Každý výsek představuje** – Definujte, jak jsou výseče seskupeny
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="eye-off" size={16} /></span> **Skrýt prázdnou kategorii** – Odebrat výseče s nulovou hodnotou
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="number-123" size={16} /></span> **Zobrazit hodnotu uprostřed** – Zobrazit agregační hodnotu (součet, průměr, počet atd.)
 
-### Agregační grafy
+### Agregační grafy {#aggregate-charts}
 
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-left" size={16} /></span> **Prefix** – Přidat text před číslo (např. `$`)
 * <span style={{ display: 'inline-flex', verticalAlign: 'middle' }}><ChartIcon icon="caret-right" size={16} /></span> **Suffix** – Přidat text za číslo (např. `%`)

@@ -5,7 +5,7 @@ description: "레코드에 PDF(예: 견적서)를 생성해 첨부하는 워크�
 
 Twenty에서 PDF를 자동으로 생성하거나 가져와 레코드에 첨부합니다. 이는 Company, Opportunity 또는 기타 객체에 연결된 견적서, 송장, 보고서를 생성할 때 흔히 사용됩니다.
 
-## 개요
+## 개요 {#overview}
 
 이 워크플로우는 **수동 트리거**를 사용하므로 사용자가 선택한 레코드에 대해 필요할 때 PDF를 생성할 수 있습니다. **로직 함수**가 다음을 처리합니다:
 
@@ -13,16 +13,16 @@ Twenty에서 PDF를 자동으로 생성하거나 가져와 레코드에 첨부�
 2. 파일을 Twenty에 업로드
 3. 레코드에 연결된 첨부 파일 생성
 
-## 사전 준비
+## 사전 준비 {#prerequisites}
 
 워크플로우를 설정하기 전에:
 
 1. **API 키 생성**: **Settings → APIs**로 이동하여 새 API 키를 만드세요. 이 토큰은 로직 함수에 필요합니다.
 2. **PDF 생성 서비스 설정**(선택 사항): PDF를 동적으로 생성하려면(예: 견적서) Carbone, PDFMonkey, DocuSeal 같은 서비스를 사용해 PDF를 만들고 다운로드 URL을 받으세요.
 
-## 단계별 설정
+## 단계별 설정 {#step-by-step-setup}
 
-### 1단계: 트리거 구성
+### 1단계: 트리거 구성 {#step-1-configure-the-trigger}
 
 1. **워크플로우**로 이동해 새 워크플로우를 생성합니다
 2. **수동 트리거**를 선택합니다
@@ -32,13 +32,13 @@ Twenty에서 PDF를 자동으로 생성하거나 가져와 레코드에 첨부�
 수동 트리거를 사용하면 사용자가 레코드를 선택한 후 우측 상단에 표시되는 버튼으로 이 워크플로우를 실행해 PDF를 생성하고 첨부할 수 있습니다.
 </Tip>
 
-### 2단계: 로직 함수 추가
+### 2단계: 로직 함수 추가 {#step-2-add-a-logic-function}
 
 1. **Code** 액션(로직 함수)을 추가합니다
 2. 아래 코드로 새 함수를 만드세요
 3. 입력 매개변수를 구성하세요
 
-#### 입력 매개변수
+#### 입력 매개변수 {#input-parameters}
 
 | 매개변수        | 값                       |
 | ----------- | ----------------------- |
@@ -48,7 +48,7 @@ Twenty에서 PDF를 자동으로 생성하거나 가져와 레코드에 첨부�
 다른 객체(Person, Opportunity 등)에 첨부하는 경우 해당 매개변수 이름을 바꾸고(예: `personId`, `opportunityId`) 로직 함수를 업데이트하세요.
 </Note>
 
-#### 로직 함수 코드
+#### 로직 함수 코드 {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -187,9 +187,9 @@ export const main = async (
 };
 ```
 
-### 3단계: 사용 사례에 맞게 사용자 지정
+### 3단계: 사용 사례에 맞게 사용자 지정 {#step-3-customize-for-your-use-case}
 
-#### 다른 객체에 첨부하려면
+#### 다른 객체에 첨부하려면 {#to-attach-to-a-different-object}
 
 `targetCompanyId`를 해당 필드로 바꾸세요:
 
@@ -202,7 +202,7 @@ export const main = async (
 
 함수 매개변수와 첨부 생성 mutation의 `variables.data` 객체를 모두 업데이트하세요.
 
-#### 동적 PDF URL을 사용하려면
+#### 동적 PDF URL을 사용하려면 {#to-use-a-dynamic-pdf-url}
 
 PDF 생성 서비스를 사용하는 경우 다음을 수행할 수 있습니다:
 
@@ -218,7 +218,7 @@ export const main = async (
 };
 ```
 
-### 4단계: 테스트 및 활성화
+### 4단계: 테스트 및 활성화 {#step-4-test-and-activate}
 
 1. 워크플로우를 저장합니다
 2. Company 레코드로 이동합니다
@@ -226,11 +226,11 @@ export const main = async (
 4. 레코드의 **Attachments** 섹션에서 PDF가 첨부되었는지 확인합니다
 5. 워크플로우를 활성화합니다
 
-## PDF 생성 서비스와 결합하기
+## PDF 생성 서비스와 결합하기 {#combining-with-pdf-generation-services}
 
 동적 견적서나 송장을 생성하려면:
 
-### 예시: 견적서 생성 → PDF 첨부
+### 예시: 견적서 생성 → PDF 첨부 {#example-generate-quote-→-attach-pdf}
 
 | 단계 | 작업              | 목적                              |
 | -- | --------------- | ------------------------------- |
@@ -239,7 +239,7 @@ export const main = async (
 | 3  | HTTP 요청         | 레코드 데이터를 사용해 PDF 생성 API 호출      |
 | 4  | 로직 함수           | 생성된 PDF를 다운로드해 첨부               |
 
-### 널리 사용되는 PDF 생성 서비스
+### 널리 사용되는 PDF 생성 서비스 {#popular-pdf-generation-services}
 
 * **Carbone** - 템플릿 기반 문서 생성
 * **PDFMonkey** - 템플릿 기반 동적 PDF 생성
@@ -248,7 +248,7 @@ export const main = async (
 
 각 서비스는 PDF URL을 반환하는 API를 제공하며, 이 URL을 로직 함수에 전달할 수 있습니다.
 
-## 문제 해결
+## 문제 해결 {#troubleshooting}
 
 | 문제            | 해결책                                     |
 | ------------- | --------------------------------------- |
@@ -256,7 +256,7 @@ export const main = async (
 | "업로드 실패"      | API 키가 유효하고 쓰기 권한이 있는지 확인하세요            |
 | "첨부 파일 생성 실패" | 객체 ID 필드 이름이 대상 객체와 일치하는지 확인하세요         |
 
-## 관련 항목
+## 관련 항목 {#related}
 
 * [워크플로우 트리거](/ko/user-guide/workflows/capabilities/workflow-triggers)
 * [로직 함수](/ko/user-guide/workflows/capabilities/workflow-actions#code)

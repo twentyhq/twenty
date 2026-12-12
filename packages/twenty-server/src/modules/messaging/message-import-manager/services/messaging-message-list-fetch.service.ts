@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { isNonEmptyString } from '@sniptt/guards';
 import chunk from 'lodash.chunk';
 import { isDefined } from 'twenty-shared/utils';
 import { In, MoreThanOrEqual, Repository } from 'typeorm';
@@ -9,6 +8,7 @@ import { In, MoreThanOrEqual, Repository } from 'typeorm';
 import {
   MessageChannelPendingGroupEmailsAction,
   MessageChannelSyncStage,
+  MessageFolderImportPolicy,
   MessageFolderPendingSyncAction,
 } from 'twenty-shared/types';
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
@@ -34,6 +34,7 @@ import {
 import { MessagingProcessGroupEmailActionsService } from 'src/modules/messaging/message-import-manager/services/messaging-process-group-email-actions.service';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { filterMessageExternalIdsToDelete } from 'src/modules/messaging/message-import-manager/utils/filter-message-external-ids-to-delete.util';
+import { isMessageListFullSync } from 'src/modules/messaging/message-import-manager/utils/is-message-list-full-sync.util';
 
 const ONE_WEEK_IN_MILLISECONDS = 7 * 24 * 60 * 60 * 1000;
 
@@ -138,11 +139,10 @@ export class MessagingMessageListFetchService {
             (messageList) => messageList.messageExternalIdsToDelete,
           );
 
-          const isFullSync =
-            messageLists.every(
-              (messageList) =>
-                !isNonEmptyString(messageList.previousSyncCursor),
-            ) && !isNonEmptyString(freshMessageChannel.syncCursor);
+          const isFullSync = isMessageListFullSync({
+            messageChannel: freshMessageChannel,
+            messageLists,
+          });
 
           let totalMessagesToImportCount = 0;
 
@@ -213,12 +213,19 @@ export class MessagingMessageListFetchService {
             );
           }
 
-          const fullSyncMessageChannelMessageAssociationsToDelete = isFullSync
-            ? await this.computeFullSyncMessageChannelMessageAssociationsToDelete(
-                freshMessageChannel,
-                messageExternalIds,
-              )
-            : [];
+          // Under SELECTED_FOLDERS the list misses messages still in the mailbox, e.g. archived in Gmail
+          const shouldDeleteMessagesMissingFromList =
+            isFullSync &&
+            freshMessageChannel.messageFolderImportPolicy ===
+              MessageFolderImportPolicy.ALL_FOLDERS;
+
+          const fullSyncMessageChannelMessageAssociationsToDelete =
+            shouldDeleteMessagesMissingFromList
+              ? await this.computeFullSyncMessageChannelMessageAssociationsToDelete(
+                  freshMessageChannel,
+                  messageExternalIds,
+                )
+              : [];
 
           const allMessageExternalIdsToDelete =
             filterMessageExternalIdsToDelete({

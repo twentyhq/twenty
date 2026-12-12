@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ListItemButtonReference from '/snippets/ui/generated/components/navigation/list-item-button.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Usa `ListItemButton` per le righe di azione e i pulsanti di selezione autonomi. Combina il layout di [ListItem](/it/ui/primitives/navigation/list-item) con un pulsante nativo, incluse l'attivazione con Invio e Spazio, la gestione dello stato attivo e del comportamento disabilitato. Il valore predefinito è `type="button"`.
 
 <StoryEmbed storyId="ui-components-listitembutton--display" title="Esempio di ListItemButton" height={110} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { ListItemButton } from 'twenty-ui/components/navigation';
@@ -35,7 +35,7 @@ export const DuplicateAction = ({
 );
 ```
 
-## Azioni e stato disabilitato
+## Azioni e stato disabilitato {#actions-and-disabled-state}
 
 Passa direttamente `onClick` e `disabled`. I pulsanti disabilitati usano l'aspetto della riga corrispondente, impediscono l'attivazione e rimangono nell'ordine di tabulazione.
 
@@ -67,7 +67,7 @@ export const DuplicateAction = ({
 
 Imposta `focusableWhenDisabled` per mantenere attivabile lo stato attivo di un pulsante disabilitato. Usa `aria-disabled` e continua a bloccare l'attivazione. Gli attributi, gli eventi, gli stili, i nomi delle classi e un riferimento `HTMLButtonElement` del pulsante nativo raggiungono il pulsante. Gli eventi si propagano normalmente; i chiamanti forniscono qualsiasi criterio per `stopPropagation()` o `preventDefault()`.
 
-## Selezione e slot visivi
+## Selezione e slot visivi {#selection-and-visual-slots}
 
 L'applicazione gestisce gli stati indipendenti `active`, `selected` e `focused`. Usa `active` per la riga aperta o corrente. Abbina `selected` allo stato accessibile appropriato, ad esempio `aria-pressed` per un pulsante di attivazione/disattivazione. `focused` evidenzia la riga senza spostare lo stato attivo del DOM. Gli indicatori e i suggerimenti per le scorciatoie sono decorativi; la tua applicazione registra le scorciatoie e gestisce la navigazione.
 
@@ -95,7 +95,7 @@ export const ShowArchivedToggle = () => {
 
 Usa `startIcon`, `endIcon`, `description` e `descriptionPlacement` per i contenuti di supporto. `color="danger"` contrassegna un'azione distruttiva. `shortcutJoinLabel` controlla il testo tra scorciatoie sequenziali e `hasSubmenu` visualizza un indicatore di sottomenu.
 
-## Contenuto di supporto su più righe
+## Contenuto di supporto su più righe {#multiline-supporting-content}
 
 Imposta `descriptionPlacement="below"` per disporre il testo di supporto sotto l'etichetta. L'etichetta mantiene il proprio comportamento di troncamento. Passa [Text](/it/ui/primitives/typography/text) con `truncate` o `lineClamp` come `description` quando hai bisogno di un'anteprima più breve. I posizionamenti `inline` e `end` mantengono il loro aspetto esistente.
 
@@ -129,7 +129,7 @@ export const PlanningAction = ({
 
 `active` applica lo sfondo della riga corrente. Imposta `selectionAppearance="accent"` per un riempimento accentato sulle righe selezionate con qualsiasi posizionamento della descrizione; il valore predefinito mantiene lo stile di selezione esistente basato sull'indicatore. `focused` applica lo sfondo evidenziato condiviso; il contorno focus-visible segue lo stato attivo effettivo della tastiera. Queste prop non aggiungono uno stato accessibile né spostano lo stato attivo. L'attivazione nativa dei pulsanti e il comportamento disabilitato rimangono invariati.
 
-## Controlli indipendenti
+## Controlli indipendenti {#independent-controls}
 
 Mantieni pulsanti e caselle di controllo indipendenti accanto a `ListItemButton`, affinché ciascuno mantenga il proprio stato attivo e la propria attivazione. Non annidarli nei relativi slot di contenuto o icona. Il componente non dispone di uno slot `actions`. Usa un `ListItem` con la relativa radice `div` predefinita per [una riga con controlli indipendenti](/it/ui/primitives/navigation/list-item#independent-controls) e fornisci il comportamento disabilitato e la propagazione degli eventi per ciascun controllo.
 

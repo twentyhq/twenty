@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CheckboxReference from '/snippets/ui/generated/input/checkbox.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați `Checkbox` atunci când fiecare opțiune poate fi selectată independent. Pentru o alegere reciproc exclusivă, utilizați [RadioGroup](/ro/ui/primitives/input/radio-group).
 
 <StoryEmbed storyId="ui-input-checkbox-checkbox--display" title="Exemplu de casetă de selectare" height={100} />
 
-## Utilizare
+## Utilizare {#usage}
 
-### Stare necontrolată
+### Stare necontrolată {#uncontrolled-state}
 
 Utilizați `defaultChecked` pentru a seta starea inițială de bifare. Caseta de bifare gestionează modificările ulterioare.
 
@@ -42,7 +42,7 @@ export const EmailPreference = () => {
 
 O casetă de selectare bifată și denumită contribuie cu valoarea sa la un formular. Setați `uncheckedValue` dacă formularul trebuie să trimită și o valoare atunci când aceasta nu este bifată.
 
-## Aspect și interacțiune
+## Aspect și interacțiune {#appearance-and-interaction}
 
 Comparați stările bifată, nedeterminată și dezactivată, apoi alegeți independent culoarea, dimensiunea, forma și varianta. Exemplele activate pot fi comutate.
 
@@ -57,7 +57,7 @@ Comparați stările bifată, nedeterminată și dezactivată, apoi alegeți inde
 
 Tasta Tab focalizează caseta de selectare, iar bara de spațiu îi schimbă starea. Selectarea etichetei sale îi schimbă, de asemenea, starea. Utilizați `disabled` pentru a împiedica interacțiunea sau `readOnly` atunci când valoarea trebuie să rămână neschimbată, iar controlul trebuie să rămână focalizabil. Păstrați semnificația în etichetă, în loc să o comunicați doar prin culoare.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Transmiteți `checked` și actualizați-l cu `onCheckedChange` pentru a gestiona aceeași preferință în starea React. Funcția callback primește următoarea valoare booleană și detaliile evenimentului.
 
@@ -88,7 +88,7 @@ export const EmailPreference = () => {
 };
 ```
 
-## Stare nedeterminată
+## Stare nedeterminată {#indeterminate-state}
 
 O casetă de bifare nedeterminată reprezintă o selecție parțială. Derivați-o din opțiunile secundare, independent de starea de bifare a casetei de bifare.
 
@@ -127,7 +127,7 @@ export const ColumnSelection = () => {
 };
 ```
 
-## Părți și conținut personalizat
+## Părți și conținut personalizat {#parts-and-custom-content}
 
 `Checkbox` asamblează rădăcina stilizată și pictogramele sale implicite de bifare și stare nedeterminată. Utilizați `Checkbox.Root` cu `Checkbox.Indicator` pentru a controla conținutul indicatorului. Root controlează starea și aspectul casetei; Indicator redă conținutul pe care îl furnizați.
 
@@ -154,7 +154,7 @@ Asamblarea apelabilă și tipul său `CheckboxProps` rămân acceptate. Înlocui
 
 Pentru resetarea controlată a formularului, gestionați `onReset` al formularului și restaurați `checked` la valoarea inițială. Base UI 1.8 nu restabilește starea componentelor necontrolate la resetarea nativă a formularului. `required`, `form`, `value` și `uncheckedValue` păstrează comportamentul intrării native din amonte.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile publice ale componentei. Atributele native, inclusiv numele accesibile și gestionarii de evenimente, sunt acceptate și pe părțile care redau elemente.
 

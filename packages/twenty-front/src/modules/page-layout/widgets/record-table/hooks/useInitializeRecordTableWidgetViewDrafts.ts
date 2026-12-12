@@ -1,10 +1,14 @@
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { type FlatView } from '@/metadata-store/types/FlatView';
+import { areMetadataItemRelationsFullyLoaded } from '@/metadata-store/utils/areMetadataItemRelationsFullyLoaded';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
 import { recordTableWidgetViewPersistedComponentState } from '@/page-layout/states/recordTableWidgetViewPersistedComponentState';
 import { buildMissingRecordTableWidgetViewDraftSnapshots } from '@/page-layout/widgets/record-table/utils/buildMissingRecordTableWidgetViewDraftSnapshots';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useStore } from 'jotai';
@@ -20,6 +24,8 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
   );
 
   const views = useAtomStateValue(viewsSelector);
+  const flatViews = useAtomFamilyStateValue(metadataStoreState, 'views')
+    .current as FlatView[];
 
   const recordTableWidgetViewDraftState = useAtomComponentStateCallbackState(
     recordTableWidgetViewDraftComponentState,
@@ -41,7 +47,18 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
       buildMissingRecordTableWidgetViewDraftSnapshots({
         widgets: pageLayoutDraft.tabs.flatMap((tab) => tab.widgets),
         existingSnapshotsByWidgetId: store.get(recordTableWidgetViewDraftState),
-        views,
+        views: views.filter((view) =>
+          flatViews.some(
+            (flatView) =>
+              flatView.id === view.id &&
+              areMetadataItemRelationsFullyLoaded({
+                metadataEntityKey: 'views',
+                item: flatView,
+                getMetadataStoreEntry: (metadataEntityKey) =>
+                  store.get(metadataStoreState.atomFamily(metadataEntityKey)),
+              }),
+          ),
+        ),
       });
 
     if (Object.keys(missingSnapshotsByWidgetId).length === 0) {
@@ -61,6 +78,7 @@ export const useInitializeRecordTableWidgetViewDrafts = () => {
     isPageLayoutInEditMode,
     pageLayoutDraft,
     views,
+    flatViews,
     recordTableWidgetViewDraftState,
     recordTableWidgetViewPersistedState,
     store,

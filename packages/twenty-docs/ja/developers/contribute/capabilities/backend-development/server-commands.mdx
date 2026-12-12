@@ -2,7 +2,7 @@
 title: バックエンドコマンド
 ---
 
-## 便利なコマンド
+## 便利なコマンド {#useful-commands}
 
 これらのコマンドは packages/twenty-server フォルダから実行してください。
 これらのコマンドは packages/twenty-server フォルダから実行してください。
@@ -12,13 +12,13 @@ title: バックエンドコマンド
 これらのコマンドは packages/twenty-server フォルダから実行してください。
 From any other folder you can run `npx nx {command} twenty-server` (or `npx nx run twenty-server:{command}`).
 
-### 初期設定
+### 初期設定 {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### サーバーの起動
+### サーバーの起動 {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
@@ -30,7 +30,7 @@ npx nx run twenty-server:start
 npx nx run twenty-server:lint # pass --fix to fix lint errors
 ```
 
-### テスト
+### テスト {#test}
 
 ```
 npx nx run twenty-server:test:unit          # run unit tests
@@ -39,7 +39,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 注: 統合テストを実行する前にデータベースをリセットする必要がある場合、 `npx nx run twenty-server:test:integration:with-db-reset` を実行できます。
 
-### データベースのリセット
+### データベースのリセット {#resetting-the-database}
 
 データベースをリセットおよびシードしたい場合は、次のコマンドを実行してください:
 
@@ -47,15 +47,15 @@ npx nx run twenty-server:test:integration   # run integration tests
 npx nx run twenty-server:database:reset
 ```
 
-### マイグレーション
+### マイグレーション {#migrations}
 
-#### Core/Metadata スキーマ (TypeORM) のオブジェクトに対して
+#### Core/Metadata スキーマ (TypeORM) のオブジェクトに対して {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## 技術スタック
+## 技術スタック {#tech-stack}
 
 Twenty は主にバックエンドに NestJS を使用しています。
 

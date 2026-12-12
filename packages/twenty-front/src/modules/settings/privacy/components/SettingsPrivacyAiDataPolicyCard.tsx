@@ -10,6 +10,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsCard } from '@/settings/components/SettingsCard';
 import { useIsAiDataPolicyConfigurable } from '@/settings/privacy/hooks/useIsAiDataPolicyConfigurable';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { SETTINGS_GENERAL_TABS } from '@/settings/workspace/constants/SettingsGeneralTabs';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
@@ -54,7 +55,12 @@ export const SettingsPrivacyAiDataPolicyCard = () => {
       <SettingsCard
         to={
           hasSecurityPermission
-            ? `${getSettingsPath(SettingsPath.General)}#privacy`
+            ? getSettingsPath(
+                SettingsPath.General,
+                undefined,
+                undefined,
+                SETTINGS_GENERAL_TABS.TABS_IDS.PRIVACY,
+              )
             : undefined
         }
         Icon={<IconShield size={theme.icon.size.md} />}

@@ -8,7 +8,9 @@ export type WorkspaceMigrationBuilderOptions = {
   applicationUniversalIdentifier: string;
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
+  excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   authContext?: WorkspaceAuthContext;
+  cascadeDeletionParentByUniversalIdentifier?: Record<string, string>;
 };
 
 // The migration runner resolves the workspace Custom application and the application maps for every build.

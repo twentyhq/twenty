@@ -10,12 +10,15 @@ import { type PageLayout } from '@/page-layout/types/PageLayout';
 import { convertPageLayoutDraftToUpdateInput } from '@/page-layout/utils/convertPageLayoutDraftToUpdateInput';
 import { convertPageLayoutToTabLayouts } from '@/page-layout/utils/convertPageLayoutToTabLayouts';
 import { sanitizeChartFiltersInPageLayoutDraft } from '@/page-layout/utils/sanitizeChartFiltersInPageLayoutDraft';
+import { sanitizeDashboardFiltersInPageLayoutDraft } from '@/page-layout/utils/sanitizeDashboardFiltersInPageLayoutDraft';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
 import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
   const pageLayoutId = useAvailableComponentInstanceIdOrThrow(
@@ -49,6 +52,9 @@ export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
     useCreatePendingRecordTableWidgetViews();
 
   const { objectMetadataItems } = useObjectMetadataItems();
+  const isDashboardFiltersEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
+  );
 
   const store = useStore();
 
@@ -58,19 +64,27 @@ export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
 
     const pageLayoutDraft = store.get(pageLayoutDraftCallbackState);
 
-    const sanitizedPageLayoutDraft = sanitizeChartFiltersInPageLayoutDraft({
-      pageLayoutDraft,
-      fieldMetadataItemsByObjectMetadataId: new Map(
-        objectMetadataItems.map((objectMetadataItem) => [
-          objectMetadataItem.id,
-          objectMetadataItem.fields,
-        ]),
-      ),
+    const fieldMetadataItemsByObjectMetadataId = new Map(
+      objectMetadataItems.map((objectMetadataItem) => [
+        objectMetadataItem.id,
+        objectMetadataItem.fields,
+      ]),
+    );
+
+    const sanitizedPageLayoutDraft = sanitizeDashboardFiltersInPageLayoutDraft({
+      pageLayoutDraft: sanitizeChartFiltersInPageLayoutDraft({
+        pageLayoutDraft,
+        fieldMetadataItemsByObjectMetadataId,
+      }),
+      persistedFilters:
+        store.get(pageLayoutPersistedCallbackState)?.filters ?? [],
+      fieldMetadataItemsByObjectMetadataId,
     });
 
-    const updateInput = convertPageLayoutDraftToUpdateInput(
-      sanitizedPageLayoutDraft,
-    );
+    const updateInput = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: sanitizedPageLayoutDraft,
+      isDashboardFiltersEnabled,
+    });
 
     const result = await updatePageLayoutWithTabsAndWidgets(
       pageLayoutId,
@@ -97,6 +111,7 @@ export const useSavePageLayout = (pageLayoutIdFromProps: string) => {
   }, [
     createPendingFieldsWidgetViews,
     createPendingRecordTableWidgetViews,
+    isDashboardFiltersEnabled,
     objectMetadataItems,
     pageLayoutCurrentLayoutsCallbackState,
     pageLayoutDraftCallbackState,

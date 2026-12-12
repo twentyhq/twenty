@@ -5,7 +5,7 @@ import { type DatabaseConfigDriverInterface } from 'src/engine/core-modules/twen
 
 import { ConfigCacheService } from 'src/engine/core-modules/twenty-config/cache/config-cache.service';
 import { ConfigVariables } from 'src/engine/core-modules/twenty-config/config-variables';
-import { CONFIG_VARIABLES_REFRESH_CRON_INTERVAL } from 'src/engine/core-modules/twenty-config/constants/config-variables-refresh-cron-interval.constants';
+import { CONFIG_VARIABLES_REFRESH_CRON_INTERVAL } from 'src/engine/core-modules/twenty-config/constants/config-variables-refresh-cron-interval.constant';
 import { ConfigStorageService } from 'src/engine/core-modules/twenty-config/storage/config-storage.service';
 import { isEnvOnlyConfigVar } from 'src/engine/core-modules/twenty-config/utils/is-env-only-config-var.util';
 
@@ -84,7 +84,6 @@ export class DatabaseConfigDriver
 
   getCacheInfo(): {
     foundConfigValues: number;
-    knownMissingKeys: number;
     cacheKeys: string[];
   } {
     return this.configCache.getCacheInfo();
@@ -99,7 +98,7 @@ export class DatabaseConfigDriver
 
     for (const key of this.allPossibleConfigKeys) {
       if (!configVars.has(key)) {
-        this.configCache.markKeyAsMissing(key);
+        this.configCache.clear(key);
       }
     }
 
@@ -113,7 +112,7 @@ export class DatabaseConfigDriver
       );
     }
     await this.configStorage.delete(key);
-    this.configCache.markKeyAsMissing(key);
+    this.configCache.clear(key);
   }
 
   @Cron(CONFIG_VARIABLES_REFRESH_CRON_INTERVAL)
@@ -129,7 +128,7 @@ export class DatabaseConfigDriver
 
       for (const key of this.allPossibleConfigKeys) {
         if (!dbValues.has(key)) {
-          this.configCache.markKeyAsMissing(key);
+          this.configCache.clear(key);
         }
       }
     } catch (error) {

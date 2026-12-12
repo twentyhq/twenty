@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import FormFieldRowReference from '/snippets/ui/generated/components/input/form-field-row.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `FormFieldRow` dispone un'etichetta di campo, un'icona decorativa facoltativa, il contenuto del campo e i controlli finali. Usalo per i campi del compositore o altri gruppi di campi allineati. L'applicazione gestisce i valori dei campi, la convalida, le autorizzazioni e la persistenza.
 
 <StoryEmbed storyId="ui-input-formfieldrow--display" title="Riga del campo del modulo" height={110} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -45,7 +45,7 @@ export const SubjectField = () => {
 };
 ```
 
-## Layout ed etichette
+## Layout ed etichette {#layout-and-labels}
 
 `labelWidth` è impostato per impostazione predefinita su 80 pixel e accetta una larghezza CSS. Utilizza lo stesso valore nelle righe affiancate per allinearne le etichette. La colonna dell'etichetta è limitata al 40% della riga e il contenuto può andare a capo nei layout stretti. `startIcon` è decorativo; il chiamante ne fornisce le dimensioni. Imposta `hasDivider={false}` su una riga finale quando la superficie circostante fornisce il relativo bordo.
 
@@ -55,7 +55,7 @@ La radice è un gruppo denominato da `label`. Fornisci `aria-label` o `aria-labe
 
 <StoryEmbed storyId="ui-input-formfieldrow--without-label" title="Riga dei destinatari senza un'etichetta visibile" height={110} />
 
-## Eventi e personalizzazione
+## Eventi e personalizzazione {#events-and-customization}
 
 Gli attributi nativi, i gestori di eventi, `className`, `style`, `ref` e `render` si applicano alla radice del gruppo. Inoltra le props e il ref forniti quando sostituisci la radice tramite `render`. Un gestore `onClick` mostra un cursore a forma di puntatore. Il chiamante gestisce il comportamento di messa a fuoco al clic e, se necessario, protegge gli eventi dai controlli annidati o dai portali. `isHoverable` abilita in modo indipendente uno sfondo neutro al passaggio del mouse.
 

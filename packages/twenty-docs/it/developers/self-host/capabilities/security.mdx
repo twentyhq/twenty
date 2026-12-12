@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Il tuo CRM contiene i tuoi clienti, le tue trattative, le tue e-mail e il tuo calendario. Quando una correzione di sicurezza viene distribuita in una release di Twenty, la correzione stessa indica agli aggressori dove cercare e ogni istanza che non è ancora stata aggiornata è un bersaglio.
 
@@ -15,7 +15,7 @@ L'aggiornamento rapido è la vera soluzione, ma la maggior parte delle istanze s
 
 Questa pagina mostra come farlo con Tailscale, Cloudflare o il tuo reverse proxy.
 
-## Privata per impostazione predefinita
+## Privata per impostazione predefinita {#private-by-default}
 
 Suddividi la tua istanza in tre zone:
 
@@ -31,7 +31,7 @@ Ogni percorso copre tutto ciò che si trova al suo interno. Apri le zone pubblic
 **A cosa rinunci:** gli strumenti di automazione ospitati che chiamano l'API di Twenty dal proprio cloud (Zapier, Make, n8n Cloud) non possono raggiungere un'istanza privata. Eseguili invece all'interno della tua rete (n8n self-hosted funziona bene) oppure utilizza i [workflow di Twenty](/it/user-guide/workflows/overview). Non rendere pubblici `/graphql` o `/rest` per aggirare il problema: l'app stessa viene eseguita su questi endpoint, quindi esporli espone tutto.
 </Note>
 
-## Scegli una configurazione
+## Scegli una configurazione {#choose-a-setup}
 
 <CardGroup cols={3} className="documentation-card-group">
   <Card href="#option-1-tailscale" img="/images/user-guide/halftone/community-tailscale.svg">
@@ -56,7 +56,7 @@ Ogni percorso copre tutto ciò che si trova al suo interno. Apri le zone pubblic
 | Client AI locali (Claude Code, Codex)    | Sì                                   | Sì                                                      | Sì                                        |
 | Connettori AI cloud (Claude.ai, ChatGPT) | No                                   | Sì                                                      | Sì                                        |
 
-## Opzione 1: Tailscale
+## Opzione 1: Tailscale {#option-1-tailscale}
 
 [Tailscale](https://tailscale.com) inserisce il tuo server e i dispositivi del tuo team in una rete privata. Twenty ottiene un indirizzo HTTPS che funziona solo per le persone in quella rete.
 
@@ -102,7 +102,7 @@ Il collegamento di account Google o Microsoft continua a funzionare: il reindiri
 Tailscale Funnel pubblica un'intera porta su Internet, non singoli percorsi. Non puoi usarlo per rendere pubblico `/webhooks` mantenendo privata l'app. Se hai bisogno di percorsi pubblici o connettori AI, usa l'opzione 2 o 3.
 </Warning>
 
-## Opzione 2: Cloudflare Tunnel e Access
+## Opzione 2: Cloudflare Tunnel e Access {#option-2-cloudflare-tunnel-and-access}
 
 Un [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) collega il tuo server a Cloudflare con una connessione in uscita, quindi nessuna porta è aperta sul server. [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/) chiede quindi al tuo team di accedere con il tuo provider di identità prima che qualsiasi richiesta raggiunga Twenty.
 
@@ -151,7 +151,7 @@ Un [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connecti
 
 Se usi il WAF o la protezione bot di Cloudflare, salta le verifiche sui percorsi MCP e OAuth. Claude e ChatGPT non possono risolvere una pagina di verifica.
 
-## Opzione 3: Il tuo proxy inverso
+## Opzione 3: Il tuo proxy inverso {#option-3-your-own-reverse-proxy}
 
 Se esegui già un proxy inverso, inserisci nella allowlist gli indirizzi IP del tuo ufficio o VPN per l'app e apri solo i percorsi pubblici. Associa prima Twenty a localhost, come nell'[opzione 1](#option-1-tailscale), in modo che nulla aggiri il proxy.
 
@@ -226,7 +226,7 @@ Se esegui già un proxy inverso, inserisci nella allowlist gli indirizzi IP del 
 
 Sostituisci `203.0.113.0/24` con gli indirizzi del tuo ufficio o VPN. `CHATGPT_CONNECTOR_IPS` contiene gli intervalli di OpenAI; consulta [client AI](#ai-clients-mcp). Lascialo vuoto se non usi ChatGPT. Se il tuo proxy si trova dietro un bilanciatore di carico, esegui la corrispondenza sull'IP client che inoltra (`client_ip` con `trusted_proxies` in Caddy, `set_real_ip_from` in Nginx), non sull'indirizzo del bilanciatore di carico.
 
-## Percorsi pubblici
+## Percorsi pubblici {#public-paths}
 
 Questi sono i percorsi chiamati dai servizi esterni alla tua rete. Apri solo quelli di cui hai bisogno.
 
@@ -248,11 +248,11 @@ Come viene protetto ogni percorso pubblico:
 * **I webhook di Google, Microsoft, SES e Resend** vengono verificati da Twenty, usando la firma o il token del provider.
 * **I link email** possono registrare solo un'apertura, un clic o un annullamento dell'iscrizione per il destinatario a cui sono stati inviati.
 
-## Client AI (MCP)
+## Client AI (MCP) {#ai-clients-mcp}
 
 Gli assistenti AI sono uno dei modi principali in cui il tuo team utilizzerà Twenty, tramite il suo [server MCP](/it/user-guide/ai/capabilities/mcp). Ciò che devi aprire dipende da dove viene eseguito l'assistente, non da quale assistente sia.
 
-### Client locali: nulla da aprire
+### Client locali: nulla da aprire {#local-clients-nothing-to-open}
 
 Claude Code, Codex CLI, Cursor e altri strumenti eseguiti sul tuo computer si connettono a Twenty da quel computer. Se si trova nella tua tailnet o VPN, raggiungono `/mcp` nello stesso modo in cui il browser raggiunge l'app. Questa è la configurazione più sicura, quindi preferiscila quando possibile.
 
@@ -272,7 +272,7 @@ Claude Desktop è l'eccezione: i connettori aggiunti in **Impostazioni → Conne
 }
 ```
 
-### Connettori cloud: apri con cautela
+### Connettori cloud: apri con cautela {#cloud-connectors-open-with-care}
 
 Claude (web, mobile e connettori nell'app desktop) e ChatGPT chiamano il tuo server dall'infrastruttura di Anthropic e OpenAI, non dal tuo dispositivo. Non possono raggiungere un'istanza privata, quindi devi aprire `/mcp`, `/oauth` e `/.well-known` ai loro intervalli IP.
 
@@ -296,7 +296,7 @@ Se usi connettori cloud:
     ```
 * Aggiorna rapidamente quando le note di rilascio menzionano correzioni MCP o OAuth.
 
-## Funzioni logiche
+## Funzioni logiche {#logic-functions}
 
 Le funzioni di logica chiamano l'API di Twenty tramite `SERVER_URL`, quindi un'istanza privata le blocca come qualsiasi altro chiamante esterno alla tua rete. Imposta `SERVER_INTERNAL_URL` su un indirizzo privato del server affinché aggirino il proxy. Con Docker Compose, utilizza il nome del servizio del server e impostalo su entrambi i servizi `server` e `worker`:
 
@@ -316,7 +316,7 @@ Questo funziona solo con il driver locale per le funzioni di logica. Lascialo no
 
 Alcuni URL utilizzati dalle funzioni puntano ancora a `SERVER_URL` e rimangono bloccati: gli URL per il caricamento di file quando gli URL S3 prefirmati sono disattivati, gli URL per il download di file e `getPublicAssetUrl`.
 
-## Verifica la configurazione
+## Verifica la configurazione {#verify-your-setup}
 
 Esegui test da entrambi i lati della rete dopo ogni modifica:
 
@@ -335,7 +335,7 @@ curl -si -X POST https://crm.example.com/mcp | grep -i www-authenticate
 
 L'intestazione dovrebbe puntare a `https://crm.example.com/.well-known/...`. Se mostra `http://` o `127.0.0.1`, il tuo proxy non inoltra le intestazioni `Host` e `X-Forwarded-Proto`.
 
-## Checklist di base
+## Checklist di base {#baseline-checklist}
 
 <Check>Postgres e Redis non sono pubblicati. Il file `docker-compose.yml` predefinito non li pubblica; mantienilo così se lo modifichi.</Check>
 <Check>Niente aggira il tuo proxy o tunnel. Con un proxy sull'host, la porta di Twenty è associata a `127.0.0.1`. Con cloudflared in Docker, il servizio `server` non pubblica alcuna porta. Docker scrive le proprie regole firewall, quindi le porte che pubblica ignorano `ufw` e firewall host simili.</Check>
@@ -344,7 +344,7 @@ L'intestazione dovrebbe puntare a `https://crm.example.com/.well-known/...`. Se 
 <Check>Il database viene sottoposto a backup secondo una pianificazione e hai testato un ripristino.</Check>
 <Check>`TAG` è fissato a una versione e aggiorni intenzionalmente.</Check>
 
-## Resta aggiornato
+## Resta aggiornato {#stay-up-to-date}
 
 Niente di quanto sopra sostituisce gli aggiornamenti. Ti fa guadagnare tempo.
 

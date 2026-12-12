@@ -36,7 +36,7 @@ export const computeSearchVectorRebuildTargetUniversalIdentifiers = ({
     [
       ...searchFieldMetadataActions.create.map(
         (createAction) =>
-          createAction.flatEntity.tsVectorFieldMetadataUniversalIdentifier,
+          createAction.flatEntities[0].tsVectorFieldMetadataUniversalIdentifier,
       ),
       ...searchFieldMetadataActions.update.map(
         (updateAction) =>
@@ -66,7 +66,8 @@ export const computeSearchVectorRebuildTargetUniversalIdentifiers = ({
 
   const fieldUniversalIdentifiersBeingCreatedOrDeleted = new Set<string>([
     ...orchestratorActionsReport.fieldMetadata.create.map(
-      (createFieldAction) => createFieldAction.flatEntity.universalIdentifier,
+      (createFieldAction) =>
+        createFieldAction.flatEntities[0].universalIdentifier,
     ),
     ...orchestratorActionsReport.objectMetadata.create.flatMap(
       (createObjectAction) =>

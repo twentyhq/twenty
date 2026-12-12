@@ -15,6 +15,8 @@ import { ConnectionProviderEntity } from 'src/engine/core-modules/application/co
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { type AppConnectionDto } from 'src/engine/core-modules/application/connection-provider/connections/dtos/app-connection.dto';
 import { isConnectionHiddenFromRequestUser } from 'src/engine/core-modules/application/connection-provider/connections/utils/is-connection-hidden-from-request-user.util';
+import { buildPublicAssetLogoUrl } from 'src/engine/core-modules/application/utils/build-public-asset-logo-url.util';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import {
   ConnectedAccountEntity,
   type ConnectedAccountScope,
@@ -55,6 +57,7 @@ export class ApplicationConnectionsListService {
     private readonly refreshTokensService: ConnectedAccountRefreshTokensService,
     private readonly connectedAccountTokenEncryptionService: ConnectedAccountTokenEncryptionService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly twentyConfigService: TwentyConfigService,
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
     @InjectWorkspaceScopedRepository(ConnectionProviderEntity)
@@ -255,6 +258,12 @@ export class ApplicationConnectionsListService {
         name: account.name ?? account.handle,
         handle: account.handle,
         externalAccountId: account.externalAccountId,
+        logoUrl: buildPublicAssetLogoUrl({
+          logo: provider.logo,
+          serverUrl: this.twentyConfigService.get('SERVER_URL'),
+          workspaceId,
+          applicationId: provider.applicationId,
+        }),
         scope: account.scope,
         visibility: LEGACY_CONNECTION_VISIBILITY_BY_SCOPE[account.scope],
         userWorkspaceId: account.userWorkspaceId,

@@ -60,10 +60,7 @@ describe('DatabaseConfigDriver', () => {
             set: jest.fn(),
             clear: jest.fn(),
             clearAll: jest.fn(),
-            isKeyKnownMissing: jest.fn(),
-            markKeyAsMissing: jest.fn(),
             getCacheInfo: jest.fn(),
-            getAllKeys: jest.fn(),
           },
         },
         {
@@ -104,7 +101,7 @@ describe('DatabaseConfigDriver', () => {
       );
     });
 
-    it('should initialize successfully with DB values and mark missing keys', async () => {
+    it('should initialize successfully with DB values and clear missing keys', async () => {
       const configVars = new Map();
 
       configVars.set(CONFIG_PASSWORD_KEY, true);
@@ -117,13 +114,9 @@ describe('DatabaseConfigDriver', () => {
 
       expect(configCache.set).toHaveBeenCalledWith(CONFIG_PASSWORD_KEY, true);
 
-      expect(configCache.markKeyAsMissing).toHaveBeenCalledWith(
-        CONFIG_EMAIL_KEY,
-      );
+      expect(configCache.clear).toHaveBeenCalledWith(CONFIG_EMAIL_KEY);
 
-      expect(configCache.markKeyAsMissing).not.toHaveBeenCalledWith(
-        CONFIG_ENV_ONLY_KEY,
-      );
+      expect(configCache.clear).not.toHaveBeenCalledWith(CONFIG_ENV_ONLY_KEY);
     });
 
     it('should handle initialization failure gracefully', async () => {
@@ -214,7 +207,6 @@ describe('DatabaseConfigDriver', () => {
     it('should return cache info', () => {
       const cacheInfo = {
         foundConfigValues: 2,
-        knownMissingKeys: 1,
         cacheKeys: [CONFIG_PASSWORD_KEY, CONFIG_EMAIL_KEY],
       };
 
@@ -263,21 +255,15 @@ describe('DatabaseConfigDriver', () => {
       );
     });
 
-    it('should mark keys as missing when not found in DB', async () => {
+    it('should clear keys not found in DB', async () => {
       jest.spyOn(configStorage, 'loadAll').mockResolvedValue(new Map());
 
       await driver.refreshAllCache();
 
-      expect(configCache.markKeyAsMissing).toHaveBeenCalledWith(
-        CONFIG_PASSWORD_KEY,
-      );
-      expect(configCache.markKeyAsMissing).toHaveBeenCalledWith(
-        CONFIG_EMAIL_KEY,
-      );
+      expect(configCache.clear).toHaveBeenCalledWith(CONFIG_PASSWORD_KEY);
+      expect(configCache.clear).toHaveBeenCalledWith(CONFIG_EMAIL_KEY);
 
-      expect(configCache.markKeyAsMissing).not.toHaveBeenCalledWith(
-        CONFIG_ENV_ONLY_KEY,
-      );
+      expect(configCache.clear).not.toHaveBeenCalledWith(CONFIG_ENV_ONLY_KEY);
     });
 
     it('should properly handle mix of found and missing keys', async () => {
@@ -291,9 +277,7 @@ describe('DatabaseConfigDriver', () => {
 
       expect(configCache.set).toHaveBeenCalledWith(CONFIG_PASSWORD_KEY, true);
 
-      expect(configCache.markKeyAsMissing).toHaveBeenCalledWith(
-        CONFIG_EMAIL_KEY,
-      );
+      expect(configCache.clear).toHaveBeenCalledWith(CONFIG_EMAIL_KEY);
     });
 
     it('should handle errors gracefully and verify cache remains unchanged', async () => {
@@ -306,9 +290,6 @@ describe('DatabaseConfigDriver', () => {
 
       mockCacheState.set(CONFIG_PASSWORD_KEY, false);
       jest
-        .spyOn(configCache, 'getAllKeys')
-        .mockReturnValue([CONFIG_PASSWORD_KEY]);
-      jest
         .spyOn(configCache, 'get')
         .mockImplementation((key) => mockCacheState.get(key));
 
@@ -318,7 +299,6 @@ describe('DatabaseConfigDriver', () => {
       expect(configStorage.loadAll).toHaveBeenCalled();
 
       expect(configCache.set).not.toHaveBeenCalled();
-      expect(configCache.markKeyAsMissing).not.toHaveBeenCalled();
       expect(configCache.clear).not.toHaveBeenCalled();
       expect(configCache.clearAll).not.toHaveBeenCalled();
     });

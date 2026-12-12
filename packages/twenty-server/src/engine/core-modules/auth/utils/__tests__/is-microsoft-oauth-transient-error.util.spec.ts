@@ -16,4 +16,10 @@ describe('isMicrosoftOAuthTransientError', () => {
     expect(isMicrosoftOAuthTransientError('AADSTS650051')).toBe(false);
     expect(isMicrosoftOAuthTransientError(null)).toBe(false);
   });
+
+  it('should reject an OAuth error returned without a description', () => {
+    const error = Object.assign(new Error(), { message: undefined });
+
+    expect(isMicrosoftOAuthTransientError(error)).toBe(false);
+  });
 });

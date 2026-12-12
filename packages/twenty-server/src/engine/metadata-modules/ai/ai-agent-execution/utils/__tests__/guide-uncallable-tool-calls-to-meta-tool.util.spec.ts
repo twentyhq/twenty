@@ -60,7 +60,7 @@ describe('guideUncallableToolCallsToMetaTool', () => {
     });
 
     expect(errorTextOf(part)).toContain(
-      'Record tools take the object as an argument: call find_records, group_records, create_records, update_record, update_records, upsert_records, delete_records, merge_records directly with objectName.',
+      'Record tools take the object as an argument: call find_records, group_records, create_records, update_record, update_records, upsert_records, delete_records, restore_records, destroy_records, merge_records directly with objectName.',
     );
     expect(errorTextOf(part)).not.toContain('learn_tools');
   });
@@ -69,16 +69,15 @@ describe('guideUncallableToolCallsToMetaTool', () => {
     const [part] = guideUncallableToolCallsToMetaTool({
       parts: [
         buildToolPart({
-          type: 'tool-create_many_object_metadata',
-          errorText:
-            "Model tried to call unavailable tool 'create_many_object_metadata'.",
+          type: 'tool-create_objects',
+          errorText: "Model tried to call unavailable tool 'create_objects'.",
         }),
       ],
       ...WITH_GENERIC_TOOLS,
     });
 
     expect(errorTextOf(part)).toContain(
-      'learn_tools({ toolNames: ["create_many_object_metadata"] })',
+      'learn_tools({ toolNames: ["create_objects"] })',
     );
   });
 
