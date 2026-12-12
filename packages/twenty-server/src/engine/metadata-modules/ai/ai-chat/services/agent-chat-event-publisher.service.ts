@@ -7,6 +7,11 @@ import { SubscriptionService } from 'src/engine/subscriptions/subscription.servi
 
 const STREAM_CHUNKS_TTL_SECONDS = 3600;
 
+type AgentChatStreamStateKeyInput = {
+  workspaceId: string;
+  threadId: string;
+};
+
 const RESET_OWNED_STREAM_STATE_SCRIPT = `
 if redis.call('GET', KEYS[2]) == ARGV[1] then
   redis.call('DEL', KEYS[1], KEYS[2])
@@ -19,12 +24,18 @@ export class AgentChatEventPublisherService {
     private readonly redisClientService: RedisClientService,
   ) {}
 
-  private getStreamChunksKey(threadId: string): string {
-    return `agent-chat-stream-chunks:${threadId}`;
+  private getStreamChunksKey({
+    workspaceId,
+    threadId,
+  }: AgentChatStreamStateKeyInput): string {
+    return `agent-chat-stream-chunks:${workspaceId}:${threadId}`;
   }
 
-  private getStreamOwnerKey(threadId: string): string {
-    return `agent-chat-stream-owner:${threadId}`;
+  private getStreamOwnerKey({
+    workspaceId,
+    threadId,
+  }: AgentChatStreamStateKeyInput): string {
+    return `agent-chat-stream-owner:${workspaceId}:${threadId}`;
   }
 
   async publish({
@@ -40,7 +51,7 @@ export class AgentChatEventPublisherService {
     shouldKeepCatchup?: boolean;
   }): Promise<void> {
     const publishedEvent = shouldKeepCatchup
-      ? await this.keepCatchup({ threadId, event })
+      ? await this.keepCatchup({ threadId, workspaceId, event })
       : event;
 
     await this.subscriptionService.publishToAgentChat({
@@ -57,13 +68,13 @@ export class AgentChatEventPublisherService {
 
   private async keepCatchup({
     threadId,
+    workspaceId,
     event,
-  }: {
-    threadId: string;
+  }: AgentChatStreamStateKeyInput & {
     event: AgentChatSubscriptionEvent;
   }): Promise<AgentChatSubscriptionEvent> {
     const redis = this.redisClientService.getClient();
-    const key = this.getStreamChunksKey(threadId);
+    const key = this.getStreamChunksKey({ workspaceId, threadId });
 
     if (event.type === 'stream-chunk') {
       // Sent together on one connection, Redis still runs them in order.
@@ -71,7 +82,7 @@ export class AgentChatEventPublisherService {
         redis.rpush(key, JSON.stringify(event.chunk)),
         redis.expire(key, STREAM_CHUNKS_TTL_SECONDS),
         redis.expire(
-          this.getStreamOwnerKey(threadId),
+          this.getStreamOwnerKey({ workspaceId, threadId }),
           STREAM_CHUNKS_TTL_SECONDS,
         ),
       ]);
@@ -90,25 +101,25 @@ export class AgentChatEventPublisherService {
     return event;
   }
 
-  async resetStreamState(threadId: string): Promise<void> {
+  async resetStreamState(key: AgentChatStreamStateKeyInput): Promise<void> {
     const redis = this.redisClientService.getClient();
 
-    await redis.del(this.getStreamChunksKey(threadId));
+    await redis.del(this.getStreamChunksKey(key));
   }
 
   async startStreamState({
     threadId,
+    workspaceId,
     streamId,
-  }: {
-    threadId: string;
+  }: AgentChatStreamStateKeyInput & {
     streamId: string;
   }): Promise<void> {
     await this.redisClientService
       .getClient()
       .multi()
-      .del(this.getStreamChunksKey(threadId))
+      .del(this.getStreamChunksKey({ workspaceId, threadId }))
       .set(
-        this.getStreamOwnerKey(threadId),
+        this.getStreamOwnerKey({ workspaceId, threadId }),
         streamId,
         'EX',
         STREAM_CHUNKS_TTL_SECONDS,
@@ -119,9 +130,9 @@ export class AgentChatEventPublisherService {
   // a stale release of a dead stream must not delete the chunks of the stream that started after it
   async resetOwnedStreamState({
     threadId,
+    workspaceId,
     streamId,
-  }: {
-    threadId: string;
+  }: AgentChatStreamStateKeyInput & {
     streamId: string;
   }): Promise<void> {
     await this.redisClientService
@@ -129,22 +140,18 @@ export class AgentChatEventPublisherService {
       .eval(
         RESET_OWNED_STREAM_STATE_SCRIPT,
         2,
-        this.getStreamChunksKey(threadId),
-        this.getStreamOwnerKey(threadId),
+        this.getStreamChunksKey({ workspaceId, threadId }),
+        this.getStreamOwnerKey({ workspaceId, threadId }),
         streamId,
       );
   }
 
-  async getAccumulatedChunks(threadId: string): Promise<{
+  async getAccumulatedChunks(key: AgentChatStreamStateKeyInput): Promise<{
     chunks: Record<string, unknown>[];
     maxSeq: number;
   }> {
     const redis = this.redisClientService.getClient();
-    const rawChunks = await redis.lrange(
-      this.getStreamChunksKey(threadId),
-      0,
-      -1,
-    );
+    const rawChunks = await redis.lrange(this.getStreamChunksKey(key), 0, -1);
 
     return {
       chunks: rawChunks.map((raw) => JSON.parse(raw)),

@@ -12,13 +12,15 @@ describe('Agent chat stream state', () => {
   const publishChunk = ({
     threadId,
     text,
+    chunkWorkspaceId = workspaceId,
   }: {
     threadId: string;
     text: string;
+    chunkWorkspaceId?: string;
   }) =>
     eventPublisherService.publish({
       threadId,
-      workspaceId,
+      workspaceId: chunkWorkspaceId,
       event: { type: 'stream-chunk', chunk: { type: 'text-delta', text } },
     });
 
@@ -33,13 +35,23 @@ describe('Agent chat stream state', () => {
     const threadId = v4();
     const streamId = v4();
 
-    await eventPublisherService.startStreamState({ threadId, streamId });
+    await eventPublisherService.startStreamState({
+      threadId,
+      workspaceId,
+      streamId,
+    });
     await publishChunk({ threadId, text: 'partial' });
 
-    await eventPublisherService.resetOwnedStreamState({ threadId, streamId });
+    await eventPublisherService.resetOwnedStreamState({
+      threadId,
+      workspaceId,
+      streamId,
+    });
 
-    const { chunks } =
-      await eventPublisherService.getAccumulatedChunks(threadId);
+    const { chunks } = await eventPublisherService.getAccumulatedChunks({
+      workspaceId,
+      threadId,
+    });
 
     expect(chunks).toEqual([]);
   });
@@ -51,29 +63,75 @@ describe('Agent chat stream state', () => {
 
     await eventPublisherService.startStreamState({
       threadId,
+      workspaceId,
       streamId: deadStreamId,
     });
     await publishChunk({ threadId, text: 'dead' });
     await eventPublisherService.resetOwnedStreamState({
       threadId,
+      workspaceId,
       streamId: deadStreamId,
     });
 
     await eventPublisherService.startStreamState({
       threadId,
+      workspaceId,
       streamId: nextStreamId,
     });
     await publishChunk({ threadId, text: 'next' });
 
     await eventPublisherService.resetOwnedStreamState({
       threadId,
+      workspaceId,
       streamId: deadStreamId,
     });
 
-    const { chunks, maxSeq } =
-      await eventPublisherService.getAccumulatedChunks(threadId);
+    const { chunks, maxSeq } = await eventPublisherService.getAccumulatedChunks(
+      {
+        workspaceId,
+        threadId,
+      },
+    );
 
     expect(chunks).toEqual([{ type: 'text-delta', text: 'next' }]);
     expect(maxSeq).toBe(1);
+  });
+
+  it('isolates the stream state of the same thread id across workspaces', async () => {
+    const threadId = v4();
+    const otherWorkspaceId = v4();
+    const streamId = v4();
+
+    await eventPublisherService.startStreamState({
+      threadId,
+      workspaceId,
+      streamId,
+    });
+    await publishChunk({ threadId, text: 'private' });
+
+    const otherWorkspaceCatchup =
+      await eventPublisherService.getAccumulatedChunks({
+        workspaceId: otherWorkspaceId,
+        threadId,
+      });
+
+    expect(otherWorkspaceCatchup).toEqual({ chunks: [], maxSeq: 0 });
+
+    await eventPublisherService.resetStreamState({
+      workspaceId: otherWorkspaceId,
+      threadId,
+    });
+    await eventPublisherService.resetOwnedStreamState({
+      threadId,
+      workspaceId: otherWorkspaceId,
+      streamId,
+    });
+
+    const { chunks } = await eventPublisherService.getAccumulatedChunks({
+      workspaceId,
+      threadId,
+    });
+
+    expect(chunks).toEqual([{ type: 'text-delta', text: 'private' }]);
   });
 });

@@ -226,7 +226,7 @@ export class AgentTurnStreamService {
     jobAbortSignal?: AbortSignal;
     work: (abortSignal: AbortSignal) => Promise<TResult>;
   }): Promise<TResult> {
-    const { threadId, streamId } = claim;
+    const { threadId, workspaceId, streamId } = claim;
     const abortController = new AbortController();
     const cancelChannel = getCancelChannel(threadId, streamId);
     let stopHeartbeat: (() => void) | undefined;
@@ -237,6 +237,7 @@ export class AgentTurnStreamService {
     try {
       await this.eventPublisherService.startStreamState({
         threadId,
+        workspaceId,
         streamId,
       });
       stopHeartbeat = this.streamHeartbeatService.startRunning(streamId);
