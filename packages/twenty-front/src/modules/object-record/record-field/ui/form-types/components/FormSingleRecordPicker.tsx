@@ -29,6 +29,7 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { IconChevronDown, IconForbid } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 const StyledFormSelectContainerWrapper = styled.div<{
   readonly?: boolean;
@@ -201,19 +202,19 @@ export const FormSingleRecordPicker = ({
     closeDropdown(dropdownId);
   };
 
-  const handleVariableTagInsert = (
-    variable: string,
-    recordObjectMetadataId?: string,
-  ) => {
+  const handleVariableTagInsert = ({
+    rawVariableName,
+    recordObjectMetadataId,
+  }: VariableSelection) => {
     if (isDefined(onMorphItemSelected) && isDefined(recordObjectMetadataId)) {
       onMorphItemSelected({
         objectMetadataId: recordObjectMetadataId,
-        recordId: variable,
+        recordId: rawVariableName,
       });
       return;
     }
 
-    onChange?.(variable);
+    onChange?.(rawVariableName);
   };
 
   const handleUnlinkVariable = (event?: React.MouseEvent<HTMLDivElement>) => {

@@ -9,6 +9,7 @@ import { isStandaloneVariableString } from 'twenty-shared/workflow';
 import { useId, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useLingui } from '@lingui/react/macro';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 type FormUuidFieldInputProps = {
   label?: string;
@@ -77,13 +78,13 @@ export const FormUuidFieldInput = ({
     onChange(null);
   };
 
-  const handleVariableTagInsert = (variableName: string) => {
+  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
     setDraftValue({
       type: 'variable',
-      value: variableName,
+      value: rawVariableName,
     });
 
-    onChange(variableName);
+    onChange(rawVariableName);
   };
 
   return (

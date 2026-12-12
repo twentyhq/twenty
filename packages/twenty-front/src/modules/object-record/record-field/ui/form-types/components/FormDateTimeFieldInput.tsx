@@ -30,6 +30,7 @@ import { Key } from 'ts-key-enum';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { type Nullable } from 'twenty-shared/types';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 const FORM_DATE_TIME_FIELD_PICKER_CLICK_OUTSIDE_ID =
   'form-date-time-field-picker-floating';
@@ -209,13 +210,13 @@ export const FormDateTimeFieldInput = ({
     persistDate(newDate);
   };
 
-  const handleVariableTagInsert = (variableName: string) => {
+  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
     setDraftValue({
       type: 'variable',
-      value: variableName,
+      value: rawVariableName,
     });
 
-    onChange(variableName);
+    onChange(rawVariableName);
   };
 
   const handleUnlinkVariable = () => {

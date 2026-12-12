@@ -1,13 +1,11 @@
 import { type FC } from 'react';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 export type VariablePickerComponent = FC<{
   instanceId: string;
   disabled?: boolean;
   multiline?: boolean;
-  onVariableSelect: (
-    variableName: string,
-    recordObjectMetadataId?: string,
-  ) => void;
+  onVariableSelect: (variableSelection: VariableSelection) => void;
   shouldDisplayRecordObjects?: boolean;
   shouldDisplayRecordFields?: boolean;
   objectNameSingularsToSelect?: string[];

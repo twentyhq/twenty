@@ -30,7 +30,9 @@ export const Default: Story = {
     await userEvent.click(await body.findByText('Full name'));
 
     await waitFor(() => {
-      expect(args.onVariableSelect).toHaveBeenCalledWith('{{fullName}}');
+      expect(args.onVariableSelect).toHaveBeenCalledWith({
+        rawVariableName: '{{fullName}}',
+      });
     });
   },
 };

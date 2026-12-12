@@ -13,6 +13,7 @@ import { useId, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { IconCheck, IconCircleOff, IconX } from 'twenty-ui/icon';
 import { useTheme } from 'twenty-ui/theme';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 type FormBooleanFieldInputProps = {
   label?: string;
@@ -96,13 +97,13 @@ export const FormBooleanFieldInput = ({
     onChange(optionAsBoolean);
   };
 
-  const handleVariableTagInsert = (variableName: string) => {
+  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
     setDraftValue({
       type: 'variable',
-      value: variableName,
+      value: rawVariableName,
     });
 
-    onChange(variableName);
+    onChange(rawVariableName);
   };
 
   const handleUnlinkVariable = () => {

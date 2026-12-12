@@ -16,6 +16,7 @@ import { WorkspaceDecorator } from '~/testing/decorators/WorkspaceDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 import { getWorkflowNodeIdMock } from '~/testing/mock-data/workflow';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 const STORY_FORM_EDITOR_PROFILE = {
   chrome: 'field',
@@ -28,9 +29,13 @@ const STORY_FORM_EDITOR_PROFILE = {
 const StoryVariablePicker = ({
   onVariableSelect,
 }: {
-  onVariableSelect: (variableName: string) => void;
+  onVariableSelect: (variableSelection: VariableSelection) => void;
 }) => (
-  <button onClick={() => onVariableSelect('{{firstName}}')}>Variable</button>
+  <button
+    onClick={() => onVariableSelect({ rawVariableName: '{{firstName}}' })}
+  >
+    Variable
+  </button>
 );
 
 const DEFAULT_PROPS = {

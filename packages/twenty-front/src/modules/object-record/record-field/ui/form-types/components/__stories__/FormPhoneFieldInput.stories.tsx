@@ -95,7 +95,9 @@ export const SelectingVariables: Story = {
       return (
         <button
           onClick={() => {
-            onVariableSelect(`{{${MOCKED_STEP_ID}.amount.amountMicros}}`);
+            onVariableSelect({
+              rawVariableName: `{{${MOCKED_STEP_ID}.amount.amountMicros}}`,
+            });
           }}
         >
           Add variable

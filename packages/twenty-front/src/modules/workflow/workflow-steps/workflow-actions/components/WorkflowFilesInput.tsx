@@ -13,6 +13,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type WorkflowEmailFiles } from 'twenty-shared/workflow';
 import { IconUpload } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 type WorkflowFilesInputProps = {
   files: WorkflowEmailFiles;
@@ -115,8 +116,8 @@ export const WorkflowFilesInput = ({
     });
   };
 
-  const handleAddVariable = (variableName: string) => {
-    onChange([...files, variableName]);
+  const handleAddVariable = ({ rawVariableName }: VariableSelection) => {
+    onChange([...files, rawVariableName]);
   };
 
   const handleRemoveItem = (indexToRemove: number) => {

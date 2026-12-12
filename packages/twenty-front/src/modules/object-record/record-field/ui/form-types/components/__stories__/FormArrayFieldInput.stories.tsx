@@ -333,7 +333,7 @@ export const SetVariable: Story = {
       return (
         <button
           onClick={() => {
-            onVariableSelect(`{{${MOCKED_STEP_ID}.name}}`);
+            onVariableSelect({ rawVariableName: `{{${MOCKED_STEP_ID}.name}}` });
           }}
         >
           Add variable
@@ -369,7 +369,7 @@ export const ReplaceItemsWithVariable: Story = {
       return (
         <button
           onClick={() => {
-            onVariableSelect(`{{${MOCKED_STEP_ID}.name}}`);
+            onVariableSelect({ rawVariableName: `{{${MOCKED_STEP_ID}.name}}` });
           }}
         >
           Add variable
@@ -405,7 +405,7 @@ export const ReplaceVariableWithItems: Story = {
       return (
         <button
           onClick={() => {
-            onVariableSelect(`{{${MOCKED_STEP_ID}.name}}`);
+            onVariableSelect({ rawVariableName: `{{${MOCKED_STEP_ID}.name}}` });
           }}
         >
           Add variable

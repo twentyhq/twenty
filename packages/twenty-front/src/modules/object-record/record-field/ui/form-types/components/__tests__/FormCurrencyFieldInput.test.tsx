@@ -154,7 +154,9 @@ it('passes selected workflow variables through without converting them', async (
       defaultValue=""
       onChange={onChange}
       VariablePicker={({ onVariableSelect }) => (
-        <button onClick={() => onVariableSelect(reference)}>
+        <button
+          onClick={() => onVariableSelect({ rawVariableName: reference })}
+        >
           Choose variable
         </button>
       )}

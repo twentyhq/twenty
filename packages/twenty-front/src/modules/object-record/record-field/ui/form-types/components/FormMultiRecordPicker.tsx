@@ -30,6 +30,7 @@ import { Field } from 'twenty-ui/primitives/input';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { mapArrayToObject } from '~/utils/array/mapArrayToObject';
 import { useLingui } from '@lingui/react/macro';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 const StyledFormSelectContainerWrapper = styled.div<{ readonly?: boolean }>`
   cursor: ${({ readonly }) => (readonly ? 'default' : 'pointer')};
@@ -156,9 +157,9 @@ export const FormMultiRecordPicker = ({
     onChange(updatedValue);
   };
 
-  const handleVariableTagInsert = (variableName: string) => {
-    setDraftValue({ type: 'variable', value: variableName });
-    onChange(variableName);
+  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
+    setDraftValue({ type: 'variable', value: rawVariableName });
+    onChange(rawVariableName);
   };
 
   const handleUnlinkVariable = () => {

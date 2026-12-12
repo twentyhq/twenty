@@ -18,6 +18,7 @@ import { IconCircleOff } from 'twenty-ui/icon';
 import { Field, type SelectOption } from 'twenty-ui/primitives/input';
 import { useTheme } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 type FormSelectFieldInputProps = {
   label?: string;
@@ -129,13 +130,13 @@ export const FormSelectFieldInput = ({
     onChange(null);
   };
 
-  const handleVariableTagInsert = (variableName: string) => {
+  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
     setDraftValue({
       type: 'variable',
-      value: variableName,
+      value: rawVariableName,
     });
 
-    onChange(variableName);
+    onChange(rawVariableName);
   };
 
   useHotkeysOnFocusedElement({

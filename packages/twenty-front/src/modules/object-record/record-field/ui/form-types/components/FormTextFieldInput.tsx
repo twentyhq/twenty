@@ -10,6 +10,7 @@ import { useId } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useLingui } from '@lingui/react/macro';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 type FormTextFieldInputProps = {
   label?: string;
@@ -60,7 +61,7 @@ export const FormTextFieldInput = ({
     },
   });
 
-  const handleVariableTagInsert = (variableName: string) => {
+  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
     if (!isDefined(editor)) {
       throw new Error(
         doNotTranslate(
@@ -69,7 +70,7 @@ export const FormTextFieldInput = ({
       );
     }
 
-    editor.chain().focus().insertVariableTag(variableName).run();
+    editor.chain().focus().insertVariableTag(rawVariableName).run();
   };
 
   if (!isDefined(editor)) {

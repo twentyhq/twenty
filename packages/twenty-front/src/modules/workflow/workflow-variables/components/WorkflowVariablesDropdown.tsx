@@ -26,10 +26,7 @@ type WorkflowVariablesDropdownProps = {
   disabled?: boolean;
   fieldTypesToExclude?: InputSchemaPropertyType[];
   instanceId: string;
-  onVariableSelect: (
-    variableName: string,
-    recordObjectMetadataId?: string,
-  ) => void;
+  onVariableSelect: (variableSelection: WorkflowVariableSelection) => void;
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
   objectNameSingularsToSelect?: string[];
@@ -76,12 +73,6 @@ export const WorkflowVariablesDropdown = ({
       availableVariablesInWorkflowStep.find((step) => step.id === stepId),
     );
   };
-
-  const handleVariableSelect = ({
-    rawVariableName,
-    recordObjectMetadataId,
-  }: WorkflowVariableSelection) =>
-    onVariableSelect(rawVariableName, recordObjectMetadataId);
 
   const handleBack = () => {
     setSelectedStep(undefined);
@@ -137,7 +128,7 @@ export const WorkflowVariablesDropdown = ({
           <WorkflowVariablesDropdownSteps
             steps={availableVariablesInWorkflowStep}
             onSelect={handleStepSelect}
-            onVariableSelect={handleVariableSelect}
+            onVariableSelect={onVariableSelect}
             shouldDisplayRecordObjects={shouldDisplayRecordObjects}
             objectNameSingularsToSelect={objectNameSingularsToSelect}
           />
@@ -145,7 +136,7 @@ export const WorkflowVariablesDropdown = ({
           <WorkflowVariablesDropdownStepItems
             step={selectedStep}
             initialPath={selectedPath}
-            onSelect={handleVariableSelect}
+            onSelect={onVariableSelect}
             onBack={handleBack}
             shouldDisplayRecordObjects={shouldDisplayRecordObjects}
             objectNameSingularsToSelect={objectNameSingularsToSelect}

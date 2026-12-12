@@ -28,6 +28,7 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { isStandaloneVariableString } from 'twenty-shared/workflow';
 import { useLingui } from '@lingui/react/macro';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 const StyledFormSelectContainerWrapper = styled.div<{ readonly?: boolean }>`
   cursor: ${({ readonly }) => (readonly ? 'default' : 'pointer')};
@@ -139,8 +140,8 @@ export const FormWorkspaceMemberFilterValueInput = ({
   );
 
   const handleVariableTagInsert = useCallback(
-    (variable: string) => {
-      onChange(variable);
+    ({ rawVariableName }: VariableSelection) => {
+      onChange(rawVariableName);
     },
     [onChange],
   );

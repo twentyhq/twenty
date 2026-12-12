@@ -24,6 +24,7 @@ import { preventDropdownDismissOnInputElement } from '@/ui/layout/dropdown/utils
 import { IconChevronDown } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
+import { type VariableSelection } from '@/ui/input/types/VariableSelection';
 
 type FormMultiSelectFieldInputProps = {
   label?: string;
@@ -131,13 +132,13 @@ export const FormMultiSelectFieldInput = ({
     onChange(value);
   };
 
-  const handleVariableTagInsert = (variableName: string) => {
+  const handleVariableTagInsert = ({ rawVariableName }: VariableSelection) => {
     setDraftValue({
       type: 'variable',
-      value: variableName,
+      value: rawVariableName,
     });
 
-    onChange(variableName);
+    onChange(rawVariableName);
   };
 
   const handleUnlinkVariable = () => {
