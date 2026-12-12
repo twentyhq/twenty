@@ -705,6 +705,153 @@ describe('MCP view tools (integration)', () => {
     });
   });
 
+  it("should keep a widget view's current-record filter when a filter on the same field is added", async () => {
+    const currentRecordFilter = {
+      fieldName: 'company',
+      operand: 'IS',
+      value: { isCurrentRecordSelected: true, selectedRecordIds: [] },
+    };
+    const notEmptyFilter = {
+      fieldName: 'company',
+      operand: 'IS_NOT_EMPTY',
+      value: '',
+    };
+    const view = await runViewTool<{ id: string }>({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} widget scope`,
+        objectName: 'opportunity',
+        type: 'TABLE_WIDGET',
+        filters: [currentRecordFilter],
+      },
+    });
+
+    jestExpectToBeDefined(view);
+
+    const readFilters = async () =>
+      (
+        await runViewTool<{ filters: Record<string, unknown>[] }>({
+          toolName: 'get_view',
+          toolArguments: { id: view.id },
+        })
+      )?.filters;
+
+    await runViewTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: { id: view.id, filters: [notEmptyFilter] },
+    });
+
+    expect(await readFilters()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining(currentRecordFilter),
+        expect.objectContaining({
+          fieldName: 'company',
+          operand: 'IS_NOT_EMPTY',
+        }),
+      ]),
+    );
+
+    await runViewTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        id: view.id,
+        filters: [currentRecordFilter, notEmptyFilter],
+      },
+    });
+
+    expect(await readFilters()).toHaveLength(2);
+  });
+
+  it('should refuse to reorder existing sorts, which keep their priority', async () => {
+    const view = await runViewTool<{ id: string }>({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} sort priority`,
+        objectName: 'company',
+        sorts: [
+          { fieldName: 'name', direction: 'ASC' },
+          { fieldName: 'employees', direction: 'DESC' },
+        ],
+      },
+    });
+
+    jestExpectToBeDefined(view);
+
+    expect(
+      await runFailingViewTool({
+        toolName: 'upsert_complete_view',
+        toolArguments: {
+          id: view.id,
+          sorts: [
+            { fieldName: 'employees', direction: 'DESC' },
+            { fieldName: 'name', direction: 'ASC' },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining('Existing sorts keep their priority'),
+    });
+
+    await runViewTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        id: view.id,
+        sorts: [
+          { fieldName: 'name', direction: 'DESC' },
+          { fieldName: 'createdAt', direction: 'ASC' },
+        ],
+      },
+    });
+
+    const updatedView = await runViewTool<{ sorts: Record<string, unknown>[] }>(
+      {
+        toolName: 'get_view',
+        toolArguments: { id: view.id },
+      },
+    );
+
+    expect(updatedView?.sorts).toEqual([
+      { fieldName: 'name', direction: 'DESC' },
+      { fieldName: 'createdAt', direction: 'ASC' },
+    ]);
+  });
+
+  it('should refuse two filter groups without a parent', async () => {
+    expect(
+      await runFailingViewTool({
+        toolName: 'upsert_complete_view',
+        toolArguments: {
+          name: `${VIEW_NAME_PREFIX} two root groups`,
+          objectName: 'company',
+          filterGroups: [
+            { id: 'first', logicalOperator: 'OR' },
+            { id: 'second', logicalOperator: 'OR' },
+          ],
+          filters: [
+            {
+              fieldName: 'name',
+              operand: 'CONTAINS',
+              value: 'a',
+              filterGroupId: 'first',
+            },
+            {
+              fieldName: 'name',
+              operand: 'CONTAINS',
+              value: 'b',
+              filterGroupId: 'second',
+            },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining(
+        'only one group without parentFilterGroupId',
+      ),
+    });
+  });
+
   it('should create no view when a field name is unknown', async () => {
     const viewName = `${VIEW_NAME_PREFIX} companies with an unknown field`;
 

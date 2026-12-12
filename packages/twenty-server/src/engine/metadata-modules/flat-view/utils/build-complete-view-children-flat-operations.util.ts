@@ -122,8 +122,7 @@ const findViewChildren = <TFlatEntity extends { viewId: string }>(
     .filter(isDefined)
     .filter((flatEntity) => flatEntity.viewId === viewId);
 
-// Takes the first unmatched existing entity the predicate accepts, so a
-// declarative list updates rows in place instead of recreating them
+// Consumes the first matching existing row so a declarative list updates rows in place
 const takeFirstMatch = <TFlatEntity>(
   candidates: TFlatEntity[],
   isMatch: (candidate: TFlatEntity) => boolean,
@@ -238,6 +237,18 @@ const sortFilterGroupsParentFirst = (
   filterGroups: CompleteViewFilterGroupSpec[],
 ): CompleteViewFilterGroupSpec[] => {
   const filterGroupIds = new Set(filterGroups.map(({ id }) => id));
+  const rootFilterGroups = filterGroups.filter(
+    ({ parentFilterGroupId }) => !isDefined(parentFilterGroupId),
+  );
+
+  // Record queries read only one top-level group
+  if (rootFilterGroups.length > 1) {
+    throw new ViewException(
+      t`filterGroups can have only one group without parentFilterGroupId; nest the others under it`,
+      ViewExceptionCode.INVALID_VIEW_DATA,
+    );
+  }
+
   const sortedFilterGroups: CompleteViewFilterGroupSpec[] = [];
   const placedFilterGroupIds = new Set<string>();
   let remainingFilterGroups = filterGroups;
@@ -396,11 +407,23 @@ const buildViewFilterAndFilterGroupOperations = ({
     ...existingFlatViewFilterGroupById.values(),
   ].filter(({ id }) => !keptFilterGroupIds.has(id));
 
+  const flatView = findFlatEntityByIdInFlatEntityMaps({
+    flatEntityId: viewId,
+    flatEntityMaps: flatViewMaps,
+  });
+  const isWidgetView =
+    isDefined(flatView) && isRecordTableWidgetViewType(flatView.type);
   const existingFlatViewFilters = findViewChildren<FlatViewFilter>(
     flatViewFilterMaps,
     viewId,
   );
-  const unmatchedFlatViewFilters = [...existingFlatViewFilters];
+  // A widget's current-record filter only ever matches itself, so no ordinary filter can overwrite it
+  const unmatchedScopeFlatViewFilters = isWidgetView
+    ? existingFlatViewFilters.filter(isCurrentRecordScopeFilter)
+    : [];
+  const unmatchedFlatViewFilters = existingFlatViewFilters.filter(
+    (flatViewFilter) => !unmatchedScopeFlatViewFilters.includes(flatViewFilter),
+  );
 
   const viewFilter: FlatEntityToCreateDeleteUpdate<'viewFilter'> = {
     flatEntityToCreate: [],
@@ -414,7 +437,9 @@ const buildViewFilterAndFilterGroupOperations = ({
       ? takeNextPosition(viewFilterGroupId)
       : null;
     const existingFlatViewFilter = takeFirstMatch(
-      unmatchedFlatViewFilters,
+      isWidgetView && isCurrentRecordScopeFilter(filter)
+        ? unmatchedScopeFlatViewFilters
+        : unmatchedFlatViewFilters,
       ({ fieldMetadataId, subFieldName }) =>
         fieldMetadataId === filter.fieldMetadataId &&
         (subFieldName ?? undefined) === filter.subFieldName,
@@ -460,17 +485,8 @@ const buildViewFilterAndFilterGroupOperations = ({
     );
   }
 
-  const flatView = findFlatEntityByIdInFlatEntityMaps({
-    flatEntityId: viewId,
-    flatEntityMaps: flatViewMaps,
-  });
   // A widget view keeps the filter scoping it to the open record
-  const keptFlatViewFilters =
-    isDefined(flatView) && isRecordTableWidgetViewType(flatView.type)
-      ? unmatchedFlatViewFilters.filter(isCurrentRecordScopeFilter)
-      : [];
-
-  keptFlatViewFilters
+  unmatchedScopeFlatViewFilters
     .filter(
       ({ viewFilterGroupId }) =>
         isDefined(viewFilterGroupId) &&
@@ -493,9 +509,7 @@ const buildViewFilterAndFilterGroupOperations = ({
       ),
     );
 
-  viewFilter.flatEntityToDelete = unmatchedFlatViewFilters.filter(
-    (flatViewFilter) => !keptFlatViewFilters.includes(flatViewFilter),
-  );
+  viewFilter.flatEntityToDelete = unmatchedFlatViewFilters;
 
   return { viewFilter, viewFilterGroup };
 };
@@ -513,6 +527,13 @@ const buildViewSortOperations = ({
   sorts: CompleteViewSortSpec[];
 } & CompleteViewChildrenMaps): FlatEntityToCreateDeleteUpdate<'viewSort'> => {
   const unmatchedFlatViewSorts = findViewChildren(flatViewSortMaps, viewId);
+  // The view cache lists sorts by creation, which is their priority
+  const existingFlatViewSortIds =
+    findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: viewId,
+      flatEntityMaps: flatViewMaps,
+    })?.viewSortIds ?? [];
+  let lastMatchedExistingSortIndex = -1;
 
   const operations: FlatEntityToCreateDeleteUpdate<'viewSort'> = {
     flatEntityToCreate: [],
@@ -525,6 +546,21 @@ const buildViewSortOperations = ({
       unmatchedFlatViewSorts,
       ({ fieldMetadataId }) => fieldMetadataId === sort.fieldMetadataId,
     );
+
+    const existingSortIndex = isDefined(existingFlatViewSort)
+      ? existingFlatViewSortIds.indexOf(existingFlatViewSort.id)
+      : -1;
+
+    if (
+      existingSortIndex !== -1 &&
+      (operations.flatEntityToCreate.length > 0 ||
+        existingSortIndex < lastMatchedExistingSortIndex)
+    ) {
+      throw new ViewException(
+        t`Existing sorts keep their priority and new sorts come after them. To reorder, first send sorts without the ones to move down, then send the full list.`,
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
 
     if (!isDefined(existingFlatViewSort)) {
       operations.flatEntityToCreate.push(
@@ -544,6 +580,7 @@ const buildViewSortOperations = ({
       continue;
     }
 
+    lastMatchedExistingSortIndex = existingSortIndex;
     operations.flatEntityToUpdate.push(
       fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow({
         updateViewSortInput: {
@@ -618,7 +655,13 @@ const buildViewGroupOperations = ({
   }
 
   const listedFieldValues = viewGroups.map(({ fieldValue }) => fieldValue);
-  const getNextState = (fieldValue: string, currentPosition: number) => {
+  const getNextState = ({
+    fieldValue,
+    currentPosition,
+  }: {
+    fieldValue: string;
+    currentPosition: number;
+  }) => {
     const listedIndex = listedFieldValues.indexOf(fieldValue);
 
     return listedIndex === -1
@@ -632,7 +675,10 @@ const buildViewGroupOperations = ({
   return {
     flatEntityToCreate: createdFlatViewGroups.map((flatViewGroup) => ({
       ...flatViewGroup,
-      ...getNextState(flatViewGroup.fieldValue, flatViewGroup.position),
+      ...getNextState({
+        fieldValue: flatViewGroup.fieldValue,
+        currentPosition: flatViewGroup.position,
+      }),
     })),
     flatEntityToUpdate: [
       ...viewGroupOperations.flatEntityToUpdate,
@@ -640,10 +686,10 @@ const buildViewGroupOperations = ({
         fromUpdateViewGroupInputToFlatViewGroupToUpdateOrThrow({
           updateViewGroupInput: {
             id: flatViewGroup.id,
-            update: getNextState(
-              flatViewGroup.fieldValue,
-              flatViewGroup.position,
-            ),
+            update: getNextState({
+              fieldValue: flatViewGroup.fieldValue,
+              currentPosition: flatViewGroup.position,
+            }),
           },
           flatViewGroupMaps,
         }),
