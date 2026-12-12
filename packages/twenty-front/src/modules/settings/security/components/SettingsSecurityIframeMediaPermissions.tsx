@@ -9,6 +9,8 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { iframeMediaApprovalsState } from '@/media-access/states/iframeMediaApprovalsState';
+import { removeIframeMediaApprovalsForOrigin } from '@/media-access/utils/removeIframeMediaApprovalsForOrigin';
 import { SettingsSecurityIframeMediaPermissionForm } from '@/settings/security/components/SettingsSecurityIframeMediaPermissionForm';
 import { SettingsSecurityIframeMediaPermissionsTable } from '@/settings/security/components/SettingsSecurityIframeMediaPermissionsTable';
 import { SettingsSecurityIframeMediaPermissionsProvider } from '@/settings/security/contexts/SettingsSecurityIframeMediaPermissionsContext';
@@ -16,6 +18,7 @@ import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGe
 import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
 import { SETTINGS_GENERAL_TABS } from '@/settings/workspace/constants/SettingsGeneralTabs';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
+import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { UpdateWorkspaceIframeMediaPermissionsDocument } from '~/generated-metadata/graphql';
 
 const StyledContent = styled.div`
@@ -35,6 +38,7 @@ export const SettingsSecurityIframeMediaPermissions = () => {
   const [currentWorkspace, setCurrentWorkspace] = useAtomState(
     currentWorkspaceState,
   );
+  const setIframeMediaApprovals = useSetAtomState(iframeMediaApprovalsState);
   const [updatePermissions, { loading: isSaving }] = useMutation(
     UpdateWorkspaceIframeMediaPermissionsDocument,
   );
@@ -61,6 +65,12 @@ export const SettingsSecurityIframeMediaPermissions = () => {
         isDefined(previousWorkspace)
           ? { ...previousWorkspace, iframeMediaPermissions }
           : previousWorkspace,
+      );
+      setIframeMediaApprovals((approvals) =>
+        removeIframeMediaApprovalsForOrigin({
+          approvals,
+          origin: permission.origin,
+        }),
       );
       return true;
     } catch (error) {

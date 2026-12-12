@@ -1,10 +1,15 @@
 import { ManagedIframeEnableButton } from '@/media-access/components/ManagedIframeEnableButton';
 import { ManagedIframeMediaAccessSessionEffect } from '@/media-access/components/ManagedIframeMediaAccessSessionEffect';
+import { ManagedIframeRevokedApprovalEffect } from '@/media-access/components/ManagedIframeRevokedApprovalEffect';
+import { iframeMediaApprovalsState } from '@/media-access/states/iframeMediaApprovalsState';
 import { type ManagedIframeElementProps } from '@/media-access/types/ManagedIframeElementProps';
 import { getDelegatedIframeMediaPermission } from '@/media-access/utils/getDelegatedIframeMediaPermission';
+import { getIframeMediaApprovalKey } from '@/media-access/utils/getIframeMediaApprovalKey';
 import { isIframeMediaPermissionCovered } from '@/media-access/utils/isIframeMediaPermissionCovered';
+import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import omit from 'lodash.omit';
 import { Fragment, useCallback, useId, useState } from 'react';
 import { type IframeMediaPermission } from 'twenty-shared/types';
 import { getIframeMediaAllow, isDefined } from 'twenty-shared/utils';
@@ -12,6 +17,7 @@ import { getIframeMediaAllow, isDefined } from 'twenty-shared/utils';
 type ManagedIframeSessionProps = ManagedIframeElementProps & {
   ownerId: string;
   ownerName: string;
+  grantedPermission: IframeMediaPermission | null;
   permission: IframeMediaPermission | null;
 };
 
@@ -46,15 +52,20 @@ export const ManagedIframeSession = ({
   enableButtonClassName,
   ownerId,
   ownerName,
+  grantedPermission,
   permission,
 }: ManagedIframeSessionProps) => {
   const mediaAccessSessionId = useId();
   const [nativeIframeElement, setNativeIframeElement] =
     useState<HTMLIFrameElement | null>(null);
-  const [activatedPermission, setActivatedPermission] =
-    useState<IframeMediaPermission | null>(null);
+  const [iframeMediaApprovals, setIframeMediaApprovals] = useAtomState(
+    iframeMediaApprovalsState,
+  );
+  const approvalKey = getIframeMediaApprovalKey({ ownerId, src });
+  const activatedPermission = iframeMediaApprovals[approvalKey] ?? null;
   const delegatedPermission = getDelegatedIframeMediaPermission({
     activatedPermission,
+    grantedPermission,
     permission,
   });
   const isActivated = isDefined(delegatedPermission);
@@ -64,15 +75,17 @@ export const ManagedIframeSession = ({
       permission,
       coveringPermission: delegatedPermission,
     });
-
-  if (isDefined(activatedPermission) && !isActivated) {
-    setActivatedPermission(null);
-  }
+  const isApprovalRevoked =
+    isDefined(activatedPermission) &&
+    !isIframeMediaPermissionCovered({
+      permission: activatedPermission,
+      coveringPermission: grantedPermission,
+    });
 
   const anchorElement = iframeElement ?? nativeIframeElement;
   const handleDeactivate = useCallback(() => {
-    setActivatedPermission(null);
-  }, []);
+    setIframeMediaApprovals((approvals) => omit(approvals, approvalKey));
+  }, [approvalKey, setIframeMediaApprovals]);
   const handleEnable = () => {
     if (!isDefined(permission)) {
       return;
@@ -90,7 +103,17 @@ export const ManagedIframeSession = ({
       return;
     }
 
-    setActivatedPermission(permission);
+    const previousApproval = isApprovalRevoked ? null : activatedPermission;
+
+    setIframeMediaApprovals((approvals) => ({
+      ...approvals,
+      [approvalKey]: {
+        origin: permission.origin,
+        microphone:
+          permission.microphone || (previousApproval?.microphone ?? false),
+        camera: permission.camera || (previousApproval?.camera ?? false),
+      },
+    }));
   };
   const iframeAllow = getIframeMediaAllow({
     allow,
@@ -108,6 +131,9 @@ export const ManagedIframeSession = ({
 
   return (
     <>
+      {isApprovalRevoked && (
+        <ManagedIframeRevokedApprovalEffect onRevoked={handleDeactivate} />
+      )}
       {isDefined(delegatedPermission) && (
         <ManagedIframeMediaAccessSessionEffect
           id={mediaAccessSessionId}

@@ -68,6 +68,7 @@ const ManagedIframePreview = ({
   iframeContainerStyle?: CSSProperties;
 }) => {
   const [isHidden, setIsHidden] = useState(false);
+  const [recordIndex, setRecordIndex] = useState(0);
   const [isGranted, setIsGranted] = useState(true);
   const [permission, setPermission] = useState(initialPermission);
   const [store] = useState(() => {
@@ -100,7 +101,13 @@ const ManagedIframePreview = ({
       >
         {permission.camera ? 'Revoke camera' : 'Grant camera'}
       </Button>
-      <div style={{ width: 500, height: 250, ...iframeContainerStyle }}>
+      <Button onClick={() => setRecordIndex(recordIndex + 1)}>
+        Open next record
+      </Button>
+      <div
+        key={recordIndex}
+        style={{ width: 500, height: 250, ...iframeContainerStyle }}
+      >
         <ManagedIframe
           owner={{ type: ownerType, id: 'phone', name: 'Aircall' }}
           iframeMediaPermissions={isGranted ? [permission] : []}
@@ -230,6 +237,100 @@ export const ConfirmsOutsideAppControlledContent: StoryObj<
     } finally {
       confirm.mockReset().mockReturnValue(true);
     }
+  },
+};
+
+export const RemembersApprovalAcrossRemounts: StoryObj<typeof ManagedIframe> = {
+  render: () => <ManagedIframePreview ownerType="application" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const confirm = mocked(window.confirm);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Enable microphone' }),
+    );
+
+    const enabledFrame = canvas.getByTitle('Aircall phone');
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Open next record' }),
+    );
+
+    const remountedFrame = canvas.getByTitle('Aircall phone');
+
+    await expect(remountedFrame).not.toBe(enabledFrame);
+    await expect(remountedFrame).toHaveAttribute(
+      'allow',
+      "microphone https://example.com; camera 'none'; encrypted-media",
+    );
+    await expect(
+      canvas.queryByRole('button', { name: 'Enable microphone' }),
+    ).not.toBeInTheDocument();
+    await expect(confirm).toHaveBeenCalledTimes(1);
+  },
+};
+
+const SiblingIframesPreview = () => {
+  const [store] = useState(() => createStore());
+  const owner = { type: 'application' as const, id: 'phone', name: 'Aircall' };
+
+  return (
+    <Provider store={store}>
+      <div style={{ width: 500, height: 250 }}>
+        <ManagedIframe
+          owner={owner}
+          iframeMediaPermissions={[{ ...MICROPHONE_PERMISSION, camera: true }]}
+          requestedMediaCapabilities={['microphone', 'camera']}
+          src="https://example.com"
+          title="Aircall video"
+          width="100%"
+          height="100%"
+          allow="microphone *; camera *"
+        />
+      </div>
+      <div style={{ width: 500, height: 250 }}>
+        <ManagedIframe
+          owner={owner}
+          iframeMediaPermissions={[{ ...MICROPHONE_PERMISSION, camera: true }]}
+          requestedMediaCapabilities={['microphone']}
+          src="https://example.com"
+          title="Aircall phone"
+          width="100%"
+          height="100%"
+          allow="microphone *"
+        />
+      </div>
+    </Provider>
+  );
+};
+
+export const SiblingIframesShareApproval: StoryObj<typeof ManagedIframe> = {
+  render: () => <SiblingIframesPreview />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', {
+        name: 'Enable microphone and camera',
+      }),
+    );
+
+    const videoFrame = canvas.getByTitle('Aircall video');
+
+    await waitFor(() =>
+      expect(canvas.getByTitle('Aircall phone')).toHaveAttribute(
+        'allow',
+        "microphone https://example.com; camera 'none'",
+      ),
+    );
+    await expect(canvas.getByTitle('Aircall video')).toBe(videoFrame);
+    await expect(videoFrame).toHaveAttribute(
+      'allow',
+      'microphone https://example.com; camera https://example.com',
+    );
+    await expect(
+      canvas.queryByRole('button', { name: /^Enable/ }),
+    ).not.toBeInTheDocument();
   },
 };
 
