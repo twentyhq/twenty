@@ -12,7 +12,7 @@ import {
   WorkspaceInvitationExceptionCode,
 } from 'src/engine/core-modules/workspace-invitation/workspace-invitation.exception';
 
-const revokeWorkspaceInvitationInputSchema = z.object({
+const revokeWorkspaceInvitationInputSchema = z.strictObject({
   id: z.uuid().describe('Invitation ID, from list_workspace_invitations'),
 });
 
