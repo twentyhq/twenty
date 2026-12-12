@@ -171,7 +171,7 @@ describe('MCP role tools (integration)', () => {
 
     expect(
       await executeToolThroughMcp({
-        toolName: 'upsert_object_permissions',
+        toolName: 'set_object_permissions',
         toolArguments: { roleId, objectPermissions: [] },
       }),
     ).toMatchObject({
