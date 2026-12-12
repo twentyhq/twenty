@@ -39493,10 +39493,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postal-mime@npm:^2.6.1":
-  version: 2.7.4
-  resolution: "postal-mime@npm:2.7.4"
-  checksum: 10c0/836220ef876b8e3ae7236341a4fbff5b8bf6618952a1208966a4e3040c9f51c14572fa695b1863bd445e8d7894536d2eb4e5001f50795c3f7fbfe39c8946ba09
+"postal-mime@npm:^4.2.1":
+  version: 4.2.1
+  resolution: "postal-mime@npm:4.2.1"
+  checksum: 10c0/1e4cfaafb1d1bc5a3719dd1c83b1e3013cd41bba98af33f7a1b82a011075e51d95043ace06d517e5a2e78b932ec6d781f0f35853a47a8b17c1447ac20fff2ef9
   languageName: node
   linkType: hard
 
@@ -45890,7 +45890,7 @@ __metadata:
     path-to-regexp: "npm:^8.4.0"
     pg: "npm:8.12.0"
     pluralize: "npm:8.0.0"
-    postal-mime: "npm:^2.6.1"
+    postal-mime: "npm:^4.2.1"
     prettier: "npm:^3.1.1"
     psl: "npm:^1.9.0"
     react: "npm:^19.2.0"
