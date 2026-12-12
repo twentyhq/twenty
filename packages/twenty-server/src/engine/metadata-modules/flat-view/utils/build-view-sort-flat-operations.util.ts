@@ -33,6 +33,8 @@ export const buildViewSortFlatOperations = ({
     })?.viewSortIds ?? [];
   let lastKeptExistingSortIndex = -1;
   let isRecreatingRemainingSorts = false;
+  // Priority follows createdAt, so sorts created together get distinct, ordered timestamps
+  const creationTime = Date.now();
 
   const operations: FlatEntityToCreateDeleteUpdate<'viewSort'> = {
     flatEntityToCreate: [],
@@ -81,8 +83,12 @@ export const buildViewSortFlatOperations = ({
     }
     isRecreatingRemainingSorts = true;
 
-    operations.flatEntityToCreate.push(
-      fromCreateViewSortInputToFlatViewSortToCreate({
+    const createdAt = new Date(
+      creationTime + operations.flatEntityToCreate.length,
+    ).toISOString();
+
+    operations.flatEntityToCreate.push({
+      ...fromCreateViewSortInputToFlatViewSortToCreate({
         createViewSortInput: {
           viewId,
           fieldMetadataId: sort.fieldMetadataId,
@@ -94,7 +100,9 @@ export const buildViewSortFlatOperations = ({
         flatFieldMetadataMaps,
         flatViewMaps,
       }),
-    );
+      createdAt,
+      updatedAt: createdAt,
+    });
   }
 
   operations.flatEntityToDelete = unmatchedFlatViewSorts;

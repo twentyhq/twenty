@@ -643,6 +643,10 @@ describe('MCP view tools (integration)', () => {
     });
 
     jestExpectToBeDefined(view);
+    expect((await getView(view.id)).sorts).toEqual([
+      { fieldName: 'name', direction: 'ASC' },
+      { fieldName: 'employees', direction: 'DESC' },
+    ]);
 
     const sortIdsBefore = await listViewSortIds(view.id);
 
