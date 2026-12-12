@@ -24,10 +24,6 @@ import { type UniversalFlatFieldPermission } from 'src/engine/workspace-manager/
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 
-const APPLICATION_BASE_ACCESS_ROLE_LABEL_PREFIX = `${PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX}${getBaseAccessRolePrincipalName(
-  { type: 'application', applicationId: '' },
-)}`;
-
 const BASE_ACCESS_ROLE_DESCRIPTIONS: Record<
   PrincipalBaseAccessRole['principal']['type'],
   string
@@ -182,23 +178,18 @@ export const buildPrincipalBaseAccessRolesFromToFlatEntityMaps = ({
   workspaceCustomApplicationUniversalIdentifier: string;
   now: string;
 }): FromToAllUniversalFlatEntityMaps => {
-  const keptRoleUniversalIdentifiers = new Set(
-    principalBaseAccessRoles.map(({ principal }) =>
-      getPrincipalBaseAccessRoleUniversalIdentifier({ principal }),
-    ),
-  );
   const existingFlatRoles = Object.values(
     flatEntityMaps.flatRoleMaps.byUniversalIdentifier,
   )
     .filter(isDefined)
-    .filter(isPrincipalBaseAccessRole)
-    .filter(
-      ({ label, universalIdentifier }) =>
-        keptRoleUniversalIdentifiers.has(universalIdentifier) ||
-        !label.startsWith(APPLICATION_BASE_ACCESS_ROLE_LABEL_PREFIX),
-    );
+    .filter(isPrincipalBaseAccessRole);
   const existingRoleUniversalIdentifiers = new Set(
     existingFlatRoles.map(({ universalIdentifier }) => universalIdentifier),
+  );
+  const keptRoleUniversalIdentifiers = new Set(
+    principalBaseAccessRoles.map(({ principal }) =>
+      getPrincipalBaseAccessRoleUniversalIdentifier({ principal }),
+    ),
   );
   const findExistingEntities = <
     TFlatEntity extends {
