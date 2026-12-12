@@ -21,6 +21,24 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
     "name": "list_views",
   },
   {
+    "description": "Get a view with its columns, filters, filter groups, sorts and kanban groups, in the shape upsert_complete_view takes. To edit a view, change the result and send it back to upsert_complete_view.",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "ID of the view, from list_views.",
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "id",
+      ],
+      "type": "object",
+    },
+    "name": "get_view",
+  },
+  {
     "description": "Get the filter and sort of a view, to query the records it shows: pass objectNameSingular as objectName, with filter and orderBy, to find_records (or find_many_<objects>).",
     "inputSchema": {
       "properties": {
@@ -89,20 +107,22 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
     "name": "list_view_sorts",
   },
   {
-    "description": "Create or update a complete view — the view plus its fields (columns), filters, and sorts — in a single call.
+    "description": "Create or update a complete view — the view plus its fields (columns), filters, filter groups, sorts and kanban groups — in a single call.
 
 IDENTITY: Omit "id" to CREATE a new view (requires objectName). Provide "id" to UPDATE an existing view.
 
 FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need list_fields first. UUID wins when both are given.
 
-DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each describe the FULL desired set.
-- A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).
-- An empty array [] CLEARS all entries of that kind.
-- Omitting the key leaves existing entries untouched.
-This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filters, update_view_sort, etc.) remain available.
+DECLARATIVE CHILDREN: fields, filters (with filterGroups), sorts and viewGroups each describe the FULL desired set.
+- Entries matching an existing one (same field; for viewGroups, same fieldValue) are updated in place, so column aggregates, labels and groups survive; the rest are created. Unlisted entries are removed (unlisted viewGroups are hidden).
+- An empty array [] clears that kind. Omitting the key leaves it untouched.
+To edit a view, call get_view, change what you need and send it back.
 
-VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).",
+FILTER GROUPS: for "A OR B", add a filterGroups entry { id: "or-1", logicalOperator: "OR" } and set filterGroupId: "or-1" on both filters.
+
+VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout). Type, grouping and calendar settings can be changed on update too.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "calendarEndFieldName": {
           "description": "Optional end date field name for the calendar. It must match the type of calendarFieldName.",
@@ -122,9 +142,35 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "fields": {
-          "description": "Declarative list of columns, in display order. Provided array REPLACES all existing fields; [] clears them; omit to leave untouched.",
+          "description": "All the columns, in display order. Listed columns are updated in place, unlisted ones removed; [] clears them; omit to leave them untouched.",
           "items": {
+            "additionalProperties": false,
             "properties": {
+              "aggregateOperation": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "MIN",
+                      "MAX",
+                      "AVG",
+                      "SUM",
+                      "COUNT",
+                      "COUNT_UNIQUE_VALUES",
+                      "COUNT_EMPTY",
+                      "COUNT_NOT_EMPTY",
+                      "COUNT_TRUE",
+                      "COUNT_FALSE",
+                      "PERCENTAGE_EMPTY",
+                      "PERCENTAGE_NOT_EMPTY",
+                    ],
+                    "type": "string",
+                  },
+                  {
+                    "type": "null",
+                  },
+                ],
+                "description": "Aggregate shown in the column footer (e.g. "SUM"); null removes it, omit to keep it.",
+              },
               "fieldMetadataId": {
                 "description": "Field UUID. Alternative to fieldName; takes precedence when both are given.",
                 "format": "uuid",
@@ -135,13 +181,18 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
                 "type": "string",
               },
               "isVisible": {
-                "default": true,
-                "description": "Whether the column is visible. Defaults to true.",
+                "description": "Whether the column is visible. Defaults to true for a new column; omit to keep an existing column as is.",
                 "type": "boolean",
               },
+              "label": {
+                "description": "Column header shown instead of the field label; null removes it, omit to keep it.",
+                "type": [
+                  "string",
+                  "null",
+                ],
+              },
               "size": {
-                "default": 150,
-                "description": "Column width. Defaults to 150.",
+                "description": "Column width in pixels. Defaults to 180 for a new column; omit to keep an existing column as is.",
                 "type": "integer",
               },
             },
@@ -149,9 +200,41 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           },
           "type": "array",
         },
-        "filters": {
-          "description": "Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched. On a widget view, filters on the open record are kept.",
+        "filterGroups": {
+          "description": "AND/OR/NOT groups the filters belong to, for conditions like "A OR B". Send together with filters; unlisted groups are removed.",
           "items": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "description": "An existing filter group id (from get_view) to keep it, or any new key (e.g. "or-1") to create a group.",
+                "type": "string",
+              },
+              "logicalOperator": {
+                "description": "How the filters and sub-groups inside combine: AND, OR or NOT.",
+                "enum": [
+                  "AND",
+                  "OR",
+                  "NOT",
+                ],
+                "type": "string",
+              },
+              "parentFilterGroupId": {
+                "description": "id of the group this one is nested in. Omit for the top-level group.",
+                "type": "string",
+              },
+            },
+            "required": [
+              "id",
+              "logicalOperator",
+            ],
+            "type": "object",
+          },
+          "type": "array",
+        },
+        "filters": {
+          "description": "All the filters. Listed filters are updated in place, unlisted ones removed; [] clears them; omit to leave filters and filter groups untouched. Sending filters without filterGroups removes the groups. On a widget view, filters on the open record are kept.",
+          "items": {
+            "additionalProperties": false,
             "properties": {
               "fieldMetadataId": {
                 "description": "Field UUID. Alternative to fieldName; takes precedence when both are given.",
@@ -160,6 +243,10 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
               },
               "fieldName": {
                 "description": "Field name (e.g. "amount", "stage"). Resolved to a UUID server-side. Provide this or fieldMetadataId.",
+                "type": "string",
+              },
+              "filterGroupId": {
+                "description": "id of the filterGroups entry this filter belongs to. Omit for a filter ANDed with the others.",
                 "type": "string",
               },
               "operand": {
@@ -235,7 +322,7 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "isPrivate": {
-          "description": "Whether the view is private to its creator. Defaults to false on create, which is almost always the best fit: the view is visible to everyone, as REQUIRED for any view backing a dashboard widget. Only set true for a personal view a specific user explicitly asked for, AND only when a user identity is available. A private view created without a creator is invisible to everyone (its dashboard widget renders blank), so never make widget-backing views private.",
+          "description": "Whether the view is private to its creator. Set only when creating; on update it must match the current value. Defaults to false on create, which is almost always the best fit: the view is visible to everyone, as REQUIRED for any view backing a dashboard widget. Only set true for a personal view a specific user explicitly asked for, AND only when a user identity is available. A private view created without a creator is invisible to everyone (its dashboard widget renders blank), so never make widget-backing views private.",
           "type": "boolean",
         },
         "kanbanAggregateOperation": {
@@ -273,8 +360,9 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
           "type": "string",
         },
         "sorts": {
-          "description": "Declarative list of sorts. Provided array REPLACES all existing sorts; [] clears them; omit to leave untouched.",
+          "description": "All the sorts, in priority order. Listed sorts are updated in place, unlisted ones removed; [] clears them; omit to leave them untouched.",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "direction": {
                 "default": "ASC",
@@ -292,6 +380,10 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
               },
               "fieldName": {
                 "description": "Field name (e.g. "amount", "stage"). Resolved to a UUID server-side. Provide this or fieldMetadataId.",
+                "type": "string",
+              },
+              "subFieldName": {
+                "description": "Sub-field to sort a composite field by (e.g. "amountMicros").",
                 "type": "string",
               },
             },
@@ -313,6 +405,28 @@ VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELE
             "CALENDAR_WIDGET",
           ],
           "type": "string",
+        },
+        "viewGroups": {
+          "description": "Kanban columns (or table groups) of a grouped view, in display order. Groups not listed are hidden after the listed ones; omit to leave them untouched.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "fieldValue": {
+                "description": "Option value of the group-by field this group shows (e.g. "WON"); "" is the group of records with no value.",
+                "type": "string",
+              },
+              "isVisible": {
+                "default": true,
+                "description": "Whether the group is shown. Defaults to true.",
+                "type": "boolean",
+              },
+            },
+            "required": [
+              "fieldValue",
+            ],
+            "type": "object",
+          },
+          "type": "array",
         },
       },
       "type": "object",

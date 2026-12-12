@@ -6,6 +6,8 @@ import {
   FieldMetadataType,
   OrderByDirection,
   ViewCalendarLayout,
+  ViewFilterGroupLogicalOperator,
+  ViewFilterOperand,
   ViewSortDirection,
   ViewType,
 } from 'twenty-shared/types';
@@ -24,6 +26,7 @@ import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/service
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { CreateViewTool } from 'src/engine/metadata-modules/view/tools/create-view.tool';
 import { DeleteViewTool } from 'src/engine/metadata-modules/view/tools/delete-view.tool';
+import { GetViewTool } from 'src/engine/metadata-modules/view/tools/get-view.tool';
 import { GetViewQueryParametersTool } from 'src/engine/metadata-modules/view/tools/get-view-query-parameters.tool';
 import { ListViewsTool } from 'src/engine/metadata-modules/view/tools/list-views.tool';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
@@ -86,6 +89,12 @@ describe('View tools', () => {
         universalIdentifier: 'stage-field-universal-id',
       },
     },
+    universalIdentifierById: {
+      [mockCalendarFieldMetadataId]: 'field-universal-id',
+      [mockCalendarEndFieldMetadataId]: 'end-field-universal-id',
+      [mockNameFieldMetadataId]: 'name-field-universal-id',
+      [mockStageFieldMetadataId]: 'stage-field-universal-id',
+    },
   };
 
   const mockFlatViewSortMaps = {
@@ -134,6 +143,7 @@ describe('View tools', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ListViewsTool,
+        GetViewTool,
         GetViewQueryParametersTool,
         UpsertCompleteViewTool,
         CreateViewTool,
@@ -155,6 +165,7 @@ describe('View tools', () => {
             findByObjectMetadataId: jest.fn(),
             findById: jest.fn(),
             findByIdWithRelations: jest.fn(),
+            findByIdWithRelationsVisibleToCallerOrThrow: jest.fn(),
             createOne: jest.fn(),
             updateOne: jest.fn(),
             deleteOne: jest.fn(),
@@ -267,6 +278,10 @@ describe('View tools', () => {
         tool: testingModule.get(ListViewsTool),
         context,
       }),
+      get_view: toToolExecutor({
+        tool: testingModule.get(GetViewTool),
+        context,
+      }),
       get_view_query_parameters: toToolExecutor({
         tool: testingModule.get(GetViewQueryParametersTool),
         context,
@@ -370,6 +385,119 @@ describe('View tools', () => {
         });
 
         expect(result).toHaveProperty('views.length', 2);
+      });
+    });
+
+    describe('get_view tool', () => {
+      it('should return the view in the shape upsert_complete_view takes', async () => {
+        viewService.findByIdWithRelationsVisibleToCallerOrThrow.mockResolvedValue(
+          {
+            ...mockView,
+            type: ViewType.KANBAN,
+            mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+            calendarLayout: null,
+            viewFields: [
+              {
+                fieldMetadataId: mockStageFieldMetadataId,
+                isVisible: true,
+                size: 120,
+                position: 1,
+                isCanonical: true,
+                aggregateOperation: null,
+                label: null,
+              },
+              {
+                fieldMetadataId: mockNameFieldMetadataId,
+                isVisible: true,
+                size: 200,
+                position: 0,
+                isCanonical: true,
+                aggregateOperation: 'COUNT',
+                label: 'Company',
+              },
+              {
+                fieldMetadataId: mockNameFieldMetadataId,
+                isVisible: true,
+                size: 100,
+                position: 2,
+                isCanonical: false,
+              },
+            ],
+            viewFilterGroups: [
+              {
+                id: 'filter-group-id',
+                logicalOperator: ViewFilterGroupLogicalOperator.OR,
+                parentViewFilterGroupId: null,
+              },
+            ],
+            viewFilters: [
+              {
+                fieldMetadataId: mockNameFieldMetadataId,
+                operand: ViewFilterOperand.CONTAINS,
+                value: 'acme',
+                subFieldName: null,
+                viewFilterGroupId: 'filter-group-id',
+              },
+            ],
+            viewSorts: [
+              {
+                fieldMetadataId: mockNameFieldMetadataId,
+                direction: ViewSortDirection.DESC,
+                subFieldName: null,
+              },
+            ],
+            viewGroups: [
+              { fieldValue: 'WON', isVisible: false, position: 1 },
+              { fieldValue: 'NEW', isVisible: true, position: 0 },
+            ],
+          } as any,
+        );
+
+        const tools = buildViewTools({
+          workspaceId: mockWorkspaceId,
+          userWorkspaceId: mockUserWorkspaceId,
+        });
+
+        const { result } = await tools.get_view.execute({ id: mockViewId });
+
+        expect(result).toEqual({
+          id: mockViewId,
+          objectName: mockObjectNameSingular,
+          name: 'All Companies',
+          icon: 'IconBuilding',
+          type: ViewType.KANBAN,
+          isPrivate: false,
+          mainGroupByFieldName: 'stage',
+          fields: [
+            {
+              fieldName: 'name',
+              isVisible: true,
+              size: 200,
+              aggregateOperation: 'COUNT',
+              label: 'Company',
+            },
+            { fieldName: 'stage', isVisible: true, size: 120 },
+          ],
+          filterGroups: [{ id: 'filter-group-id', logicalOperator: 'OR' }],
+          filters: [
+            {
+              fieldName: 'name',
+              operand: 'CONTAINS',
+              value: 'acme',
+              filterGroupId: 'filter-group-id',
+            },
+          ],
+          sorts: [{ fieldName: 'name', direction: 'DESC' }],
+          viewGroups: [
+            { fieldValue: 'NEW', isVisible: true },
+            { fieldValue: 'WON', isVisible: false },
+          ],
+        });
+        expect(
+          testingModule
+            .get(UpsertCompleteViewTool)
+            .inputSchema.safeParse(result).success,
+        ).toBe(true);
       });
     });
 
@@ -903,16 +1031,8 @@ describe('View tools', () => {
             name: 'Pipeline',
             type: ViewType.TABLE,
             fields: [
-              {
-                fieldMetadataId: mockNameFieldMetadataId,
-                isVisible: true,
-                size: 150,
-              },
-              {
-                fieldMetadataId: mockStageFieldMetadataId,
-                isVisible: true,
-                size: 150,
-              },
+              { fieldMetadataId: mockNameFieldMetadataId },
+              { fieldMetadataId: mockStageFieldMetadataId },
             ],
             filters: [
               {
@@ -936,7 +1056,9 @@ describe('View tools', () => {
           isPrivate: false,
           fieldCount: 2,
           filterCount: 1,
+          filterGroupCount: 0,
           sortCount: 1,
+          visibleViewGroupCount: 0,
         });
       });
 
@@ -966,13 +1088,7 @@ describe('View tools', () => {
           completeViewUpsertService.upsertCompleteView,
         ).toHaveBeenCalledWith(
           expect.objectContaining({
-            fields: [
-              {
-                fieldMetadataId: mockStageFieldMetadataId,
-                isVisible: true,
-                size: 150,
-              },
-            ],
+            fields: [{ fieldMetadataId: mockStageFieldMetadataId }],
           }),
         );
       });
@@ -1096,6 +1212,72 @@ describe('View tools', () => {
             sorts: [],
           }),
         );
+      });
+
+      it('should resolve type and grouping changes on an existing view', async () => {
+        viewService.findById.mockResolvedValue(mockView as any);
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue({
+          ...mockView,
+          type: ViewType.KANBAN,
+        } as any);
+
+        const tools = buildViewTools({
+          workspaceId: mockWorkspaceId,
+          userWorkspaceId: mockUserWorkspaceId,
+        });
+
+        await tools.upsert_complete_view.execute({
+          id: mockViewId,
+          type: ViewType.KANBAN,
+          mainGroupByFieldName: 'stage',
+          filterGroups: [{ id: 'or-1', logicalOperator: 'OR' }],
+          filters: [
+            {
+              fieldName: 'name',
+              operand: 'CONTAINS',
+              value: 'acme',
+              filterGroupId: 'or-1',
+            },
+          ],
+          viewGroups: [{ fieldValue: 'WON' }],
+        });
+
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            existingViewId: mockViewId,
+            type: ViewType.KANBAN,
+            mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+            filterGroups: [{ id: 'or-1', logicalOperator: 'OR' }],
+            filters: [
+              expect.objectContaining({
+                fieldMetadataId: mockNameFieldMetadataId,
+                filterGroupId: 'or-1',
+              }),
+            ],
+            viewGroups: [{ fieldValue: 'WON', isVisible: true }],
+          }),
+        );
+      });
+
+      it('should refuse to change isPrivate on an existing view', async () => {
+        viewService.findById.mockResolvedValue(mockView as any);
+
+        const tools = buildViewTools({
+          workspaceId: mockWorkspaceId,
+          userWorkspaceId: mockUserWorkspaceId,
+        });
+
+        await expect(
+          tools.upsert_complete_view.execute({
+            id: mockViewId,
+            isPrivate: true,
+          }),
+        ).rejects.toThrow('isPrivate can only be set when creating a view.');
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).not.toHaveBeenCalled();
       });
 
       it('should reject creating a workspace view without the Views permission', async () => {

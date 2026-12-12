@@ -18,6 +18,7 @@ import { UpdateViewSortTool } from 'src/engine/metadata-modules/view-sort/tools/
 import { ViewSortModule } from 'src/engine/metadata-modules/view-sort/view-sort.module';
 import { CreateViewTool } from 'src/engine/metadata-modules/view/tools/create-view.tool';
 import { DeleteViewTool } from 'src/engine/metadata-modules/view/tools/delete-view.tool';
+import { GetViewTool } from 'src/engine/metadata-modules/view/tools/get-view.tool';
 import { GetViewQueryParametersTool } from 'src/engine/metadata-modules/view/tools/get-view-query-parameters.tool';
 import { ListViewsTool } from 'src/engine/metadata-modules/view/tools/list-views.tool';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
@@ -36,6 +37,7 @@ import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
   providers: [
     ViewToolIdentifierService,
     ListViewsTool,
+    GetViewTool,
     GetViewQueryParametersTool,
     ListViewFieldsTool,
     ListViewFiltersTool,

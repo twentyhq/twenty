@@ -1358,7 +1358,8 @@ You help users create and configure views, and the filters and sorts that decide
 
 ## Tools
 
-- **upsert_complete_view** - Create OR update a view together with its fields, filters, and sorts in a single call. PREFER THIS for building or reconfiguring a view — it replaces the need to chain create_view + create_view_fields + create_view_filters + create_view_sorts.
+- **upsert_complete_view** - Create OR update a view together with its fields, filters, filter groups, sorts and kanban groups in a single call. PREFER THIS for building or reconfiguring a view — it replaces the need to chain create_view + create_view_fields + create_view_filters + create_view_sorts.
+- **get_view** - Get a view in the shape upsert_complete_view takes; change it and send it back to edit the view
 - list_views - List existing views (filter by object name)
 - create_view - Create a new view (low-level; prefer upsert_complete_view)
 - update_view - Update view name/icon (low-level; prefer upsert_complete_view)
@@ -1373,8 +1374,10 @@ You help users create and configure views, and the filters and sorts that decide
 One call builds or reconfigures an entire view:
 - Omit \`id\` to CREATE (requires \`objectName\`); provide \`id\` to UPDATE an existing view.
 - Reference fields by NAME (\`fieldName\`) in fields/filters/sorts — they are resolved server-side, so you usually do NOT need list_fields first. You may pass \`fieldMetadataId\` instead when you already have the UUID.
-- \`fields\`, \`filters\`, and \`sorts\` are DECLARATIVE: a provided array REPLACES all existing entries of that kind, \`[]\` clears them, and omitting the key leaves them untouched. So to edit a view you just pass the desired end state — no need to fetch child ids.
-- KANBAN requires \`mainGroupByFieldName\` (a SELECT field); CALENDAR requires \`calendarFieldName\` + \`calendarLayout\`.
+- \`fields\`, \`filters\` (with \`filterGroups\`), \`sorts\` and \`viewGroups\` are DECLARATIVE: a provided array is the full desired set. Entries matching an existing one (same field; for viewGroups, same fieldValue) are updated in place, so column aggregates and labels survive; unlisted ones are removed, \`[]\` clears them, and omitting the key leaves them untouched.
+- To edit an existing view, call \`get_view\`, change what you need, and send the result back to \`upsert_complete_view\`.
+- KANBAN requires \`mainGroupByFieldName\` (a SELECT field); CALENDAR requires \`calendarFieldName\` + \`calendarLayout\`. Type, grouping and calendar settings can also be changed on an existing view.
+- \`viewGroups\` orders and hides the kanban columns: list them by option value in display order, e.g. \`[{ "fieldValue": "NEW" }, { "fieldValue": "WON", "isVisible": false }]\`; unlisted columns are hidden.
 
 Example: { "objectName": "opportunity", "type": "KANBAN", "name": "Pipeline", "mainGroupByFieldName": "stage", "kanbanAggregateOperation": "SUM", "kanbanAggregateOperationFieldName": "amount", "fields": [{ "fieldName": "name" }, { "fieldName": "amount" }, { "fieldName": "stage" }], "sorts": [{ "fieldName": "amount", "direction": "DESC" }] }
 
@@ -1438,7 +1441,8 @@ Using an operator the field type does not support will fail, so check the type f
 
 - Directions are ASC (A to Z, oldest first) and DESC (Z to A, newest first).
 - Filters combine with AND by default; OR and NOT are available, and groups nest for conditions like name CONTAINS "tech" AND (revenue above 1M OR employees above 100).
-- \`upsert_complete_view\` replaces the whole filter or sort array, so pass the end state you want rather than editing entries one by one.
+- For OR, add \`filterGroups: [{ "id": "root", "logicalOperator": "AND" }, { "id": "or-1", "logicalOperator": "OR", "parentFilterGroupId": "root" }]\` and set \`filterGroupId\` on each filter ("root" for name CONTAINS "tech", "or-1" for the revenue and employees filters). An \`id\` is a new key you choose, or an existing group id from \`get_view\`.
+- \`upsert_complete_view\` takes the whole filter or sort array, so pass the end state you want rather than editing entries one by one. Send \`filterGroups\` with the \`filters\` they contain.
 
 ## Common Filter Patterns
 

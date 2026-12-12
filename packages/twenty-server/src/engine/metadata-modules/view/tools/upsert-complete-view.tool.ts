@@ -2,6 +2,7 @@ import { ToolCategory } from 'twenty-shared/ai';
 import {
   AggregateOperations,
   ViewCalendarLayout,
+  ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
   ViewSortDirection,
 } from 'twenty-shared/types';
@@ -14,6 +15,10 @@ import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/type
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-write-by-visibility-access-policy.constant';
 import { CREATABLE_VIEW_TYPES } from 'src/engine/metadata-modules/view/tools/constants/creatable-view-types.constant';
+import {
+  ViewException,
+  ViewExceptionCode,
+} from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
@@ -33,22 +38,55 @@ const fieldReferenceShape = {
     ),
 };
 
-const upsertCompleteViewFieldSchema = z.object({
+const upsertCompleteViewFieldSchema = z.strictObject({
   ...fieldReferenceShape,
   isVisible: z
     .boolean()
     .optional()
-    .default(true)
-    .describe('Whether the column is visible. Defaults to true.'),
+    .describe(
+      'Whether the column is visible. Defaults to true for a new column; omit to keep an existing column as is.',
+    ),
   size: z
     .number()
     .int()
     .optional()
-    .default(150)
-    .describe('Column width. Defaults to 150.'),
+    .describe(
+      'Column width in pixels. Defaults to 180 for a new column; omit to keep an existing column as is.',
+    ),
+  aggregateOperation: z
+    .enum(AggregateOperations)
+    .nullable()
+    .optional()
+    .describe(
+      'Aggregate shown in the column footer (e.g. "SUM"); null removes it, omit to keep it.',
+    ),
+  label: z
+    .string()
+    .nullable()
+    .optional()
+    .describe(
+      'Column header shown instead of the field label; null removes it, omit to keep it.',
+    ),
 });
 
-const upsertCompleteViewFilterSchema = z.object({
+const upsertCompleteViewFilterGroupSchema = z.strictObject({
+  id: z
+    .string()
+    .describe(
+      'An existing filter group id (from get_view) to keep it, or any new key (e.g. "or-1") to create a group.',
+    ),
+  logicalOperator: z
+    .enum(ViewFilterGroupLogicalOperator)
+    .describe('How the filters and sub-groups inside combine: AND, OR or NOT.'),
+  parentFilterGroupId: z
+    .string()
+    .optional()
+    .describe(
+      'id of the group this one is nested in. Omit for the top-level group.',
+    ),
+});
+
+const upsertCompleteViewFilterSchema = z.strictObject({
   ...fieldReferenceShape,
   operand: z
     .enum(ViewFilterOperand)
@@ -72,18 +110,41 @@ const upsertCompleteViewFilterSchema = z.object({
     .describe(
       'Required for composite fields (e.g. "amountMicros" for CURRENCY, "addressCity" for ADDRESS, "firstName" for FULL_NAME).',
     ),
+  filterGroupId: z
+    .string()
+    .optional()
+    .describe(
+      'id of the filterGroups entry this filter belongs to. Omit for a filter ANDed with the others.',
+    ),
 });
 
-const upsertCompleteViewSortSchema = z.object({
+const upsertCompleteViewSortSchema = z.strictObject({
   ...fieldReferenceShape,
   direction: z
     .enum(ViewSortDirection)
     .optional()
     .default(ViewSortDirection.ASC)
     .describe('Sort direction: ASC or DESC. Defaults to ASC.'),
+  subFieldName: z
+    .string()
+    .optional()
+    .describe('Sub-field to sort a composite field by (e.g. "amountMicros").'),
 });
 
-const upsertCompleteViewInputSchema = z.object({
+const upsertCompleteViewGroupSchema = z.strictObject({
+  fieldValue: z
+    .string()
+    .describe(
+      'Option value of the group-by field this group shows (e.g. "WON"); "" is the group of records with no value.',
+    ),
+  isVisible: z
+    .boolean()
+    .optional()
+    .default(true)
+    .describe('Whether the group is shown. Defaults to true.'),
+});
+
+const upsertCompleteViewInputSchema = z.strictObject({
   id: z
     .uuid()
     .optional()
@@ -106,7 +167,7 @@ const upsertCompleteViewInputSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      'Whether the view is private to its creator. Defaults to false on create, which is almost always the best fit: the view is visible to everyone, as REQUIRED for any view backing a dashboard widget. Only set true for a personal view a specific user explicitly asked for, AND only when a user identity is available. A private view created without a creator is invisible to everyone (its dashboard widget renders blank), so never make widget-backing views private.',
+      'Whether the view is private to its creator. Set only when creating; on update it must match the current value. Defaults to false on create, which is almost always the best fit: the view is visible to everyone, as REQUIRED for any view backing a dashboard widget. Only set true for a personal view a specific user explicitly asked for, AND only when a user identity is available. A private view created without a creator is invisible to everyone (its dashboard widget renders blank), so never make widget-backing views private.',
     ),
   mainGroupByFieldName: z
     .string()
@@ -146,19 +207,31 @@ const upsertCompleteViewInputSchema = z.object({
     .array(upsertCompleteViewFieldSchema)
     .optional()
     .describe(
-      'Declarative list of columns, in display order. Provided array REPLACES all existing fields; [] clears them; omit to leave untouched.',
+      'All the columns, in display order. Listed columns are updated in place, unlisted ones removed; [] clears them; omit to leave them untouched.',
+    ),
+  filterGroups: z
+    .array(upsertCompleteViewFilterGroupSchema)
+    .optional()
+    .describe(
+      'AND/OR/NOT groups the filters belong to, for conditions like "A OR B". Send together with filters; unlisted groups are removed.',
     ),
   filters: z
     .array(upsertCompleteViewFilterSchema)
     .optional()
     .describe(
-      'Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched. On a widget view, filters on the open record are kept.',
+      'All the filters. Listed filters are updated in place, unlisted ones removed; [] clears them; omit to leave filters and filter groups untouched. Sending filters without filterGroups removes the groups. On a widget view, filters on the open record are kept.',
     ),
   sorts: z
     .array(upsertCompleteViewSortSchema)
     .optional()
     .describe(
-      'Declarative list of sorts. Provided array REPLACES all existing sorts; [] clears them; omit to leave untouched.',
+      'All the sorts, in priority order. Listed sorts are updated in place, unlisted ones removed; [] clears them; omit to leave them untouched.',
+    ),
+  viewGroups: z
+    .array(upsertCompleteViewGroupSchema)
+    .optional()
+    .describe(
+      'Kanban columns (or table groups) of a grouped view, in display order. Groups not listed are hidden after the listed ones; omit to leave them untouched.',
     ),
 });
 
@@ -167,19 +240,20 @@ const upsertCompleteViewInputSchema = z.object({
   isDestructive: true,
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY,
-  description: `Create or update a complete view — the view plus its fields (columns), filters, and sorts — in a single call.
+  description: `Create or update a complete view — the view plus its fields (columns), filters, filter groups, sorts and kanban groups — in a single call.
 
 IDENTITY: Omit "id" to CREATE a new view (requires objectName). Provide "id" to UPDATE an existing view.
 
 FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need list_fields first. UUID wins when both are given.
 
-DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each describe the FULL desired set.
-- A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).
-- An empty array [] CLEARS all entries of that kind.
-- Omitting the key leaves existing entries untouched.
-This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filters, update_view_sort, etc.) remain available.
+DECLARATIVE CHILDREN: fields, filters (with filterGroups), sorts and viewGroups each describe the FULL desired set.
+- Entries matching an existing one (same field; for viewGroups, same fieldValue) are updated in place, so column aggregates, labels and groups survive; the rest are created. Unlisted entries are removed (unlisted viewGroups are hidden).
+- An empty array [] clears that kind. Omitting the key leaves it untouched.
+To edit a view, call get_view, change what you need and send it back.
 
-VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).`,
+FILTER GROUPS: for "A OR B", add a filterGroups entry { id: "or-1", logicalOperator: "OR" } and set filterGroupId: "or-1" on both filters.
+
+VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout). Type, grouping and calendar settings can be changed on update too.`,
 })
 export class UpsertCompleteViewTool extends BaseTool<
   typeof upsertCompleteViewInputSchema
@@ -206,6 +280,17 @@ export class UpsertCompleteViewTool extends BaseTool<
           authContext,
         })
       : undefined;
+
+    if (
+      isDefined(existingView) &&
+      isDefined(input.isPrivate) &&
+      input.isPrivate !== existingView.isPrivate
+    ) {
+      throw new ViewException(
+        'isPrivate can only be set when creating a view.',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
 
     if (!isDefined(existingView)) {
       await this.viewAccessService.canUserCreateView({
@@ -237,6 +322,8 @@ export class UpsertCompleteViewTool extends BaseTool<
               }),
             isVisible: field.isVisible,
             size: field.size,
+            aggregateOperation: field.aggregateOperation,
+            label: field.label,
           })),
         )
       : undefined;
@@ -253,6 +340,7 @@ export class UpsertCompleteViewTool extends BaseTool<
             operand: filter.operand,
             value: filter.value,
             subFieldName: filter.subFieldName,
+            filterGroupId: filter.filterGroupId,
           })),
         )
       : undefined;
@@ -267,6 +355,7 @@ export class UpsertCompleteViewTool extends BaseTool<
                 reference: sort,
               }),
             direction: sort.direction,
+            subFieldName: sort.subFieldName,
           })),
         )
       : undefined;
@@ -287,8 +376,10 @@ export class UpsertCompleteViewTool extends BaseTool<
       calendarFieldMetadataId,
       calendarEndFieldMetadataId,
       fields,
+      filterGroups: input.filterGroups,
       filters,
       sorts,
+      viewGroups: input.viewGroups,
     });
 
     return {
@@ -303,7 +394,10 @@ export class UpsertCompleteViewTool extends BaseTool<
         isPrivate: view.isPrivate,
         fieldCount: view.viewFields?.length ?? 0,
         filterCount: view.viewFilters?.length ?? 0,
+        filterGroupCount: view.viewFilterGroups?.length ?? 0,
         sortCount: view.viewSorts?.length ?? 0,
+        visibleViewGroupCount:
+          view.viewGroups?.filter(({ isVisible }) => isVisible).length ?? 0,
       },
     };
   }

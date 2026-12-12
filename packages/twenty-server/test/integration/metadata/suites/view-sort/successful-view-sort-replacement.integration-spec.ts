@@ -28,10 +28,8 @@ const upsertCompleteViewThroughMcp = async (
   return output.result;
 };
 
-// upsert_complete_view replaces sorts wholesale, so re-saving a sort on the
-// same field deletes the old row and creates a new one in a single migration,
-// which must not trip the (fieldMetadataId, viewId) unique index or the
-// duplicate-sort validation.
+// Re-saving a sort on the same field must update it in place, not trip the
+// (fieldMetadataId, viewId) unique index or the duplicate-sort validation
 describe('View Sort replacement should succeed', () => {
   let createdViewId: string | undefined;
 
