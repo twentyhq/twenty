@@ -23,7 +23,7 @@ const INDEX_BY_NAME: ToolDisplayContext['indexByName'] = new Map([
     },
   ],
   [
-    'create_complete_workflow',
+    'save_workflow',
     { category: ToolCategory.WORKFLOW, icon: 'IconSettingsAutomation' },
   ],
   ['app_custom_tool', { category: ToolCategory.LOGIC_FUNCTION, icon: 'IconX' }],
@@ -72,7 +72,7 @@ describe('getToolIcon', () => {
     expect(
       getToolIcon({
         input: {},
-        toolName: 'create_complete_workflow',
+        toolName: 'save_workflow',
         indexByName: INDEX_BY_NAME,
         icons: ICONS,
       }),

@@ -87,26 +87,26 @@ For CRON triggers, settings.type must be one of these exact values:
 
 ## CODE Steps
 
-Create the step using \`create_workflow_version_step\` (stepType: "CODE") or \`create_complete_workflow\`. This returns a step with a \`logicFunctionId\` in settings.input — the step starts with a default function, not the user's desired code.
+Write a new CODE step's TypeScript source in settings.input.code (exporting \`main\`) and save it with \`save_workflow\`. Do not set settings.input.logicFunctionId. Send existing CODE steps back as \`get_workflow\` returned them.
 
 ## LOGIC_FUNCTION Steps
 
 LOGIC_FUNCTION steps execute logic functions provided by installed applications. To add one:
 
 1. Call \`list_workflow_logic_functions\` to discover available logic functions with their IDs.
-2. Use \`create_workflow_version_step\` with stepType "LOGIC_FUNCTION" and pass the logicFunctionId in defaultSettings:
-   { "stepType": "LOGIC_FUNCTION", "coreWorkflowVersionId": "<core-version-id>", "defaultSettings": { "input": { "logicFunctionId": "<logic-function-id>" } } }
-3. Or when using \`create_complete_workflow\`, include a step with type "LOGIC_FUNCTION" and settings.input.logicFunctionId.
+2. In \`save_workflow\`, include a step with type "LOGIC_FUNCTION" and settings.input.logicFunctionId.
 
-## Listing Workflows
+## Reading and Editing Workflows
 
-To discover existing workflows in the workspace, use \`list_workflows\`. Use this before modifying a workflow when the user refers to it by name rather than id — resolve the \`coreWorkflowId\` here first, then call \`get_workflow_current_version\` with it.
+To discover existing workflows in the workspace, use \`list_workflows\`. Use this before modifying a workflow when the user refers to it by name rather than id — resolve the \`coreWorkflowId\` here first.
+
+- \`get_workflow\` returns a workflow's current version (the draft if there is one, else the published one) with its trigger, steps and validation issues, plus every version with its \`coreWorkflowVersionId\` and status (DRAFT, ACTIVE, DEACTIVATED, ARCHIVED). Pass \`coreWorkflowVersionId\` to read another version.
+- \`save_workflow\` creates a workflow from its whole graph (\`name\`, \`trigger\`, \`steps\`, optional \`edges\`), or with \`coreWorkflowId\` replaces its draft with the graph you send. To edit, read the graph with \`get_workflow\`, change it and send it back whole: steps left out are removed. A workflow without a draft gets a new one, and its published version keeps running until the draft is activated.
 
 ## Renaming, Duplicating and Versions
 
-- \`update_workflow\` renames a workflow (\`name\`) or changes whether only its creator sees it (\`isPrivate\`).
+- \`update_workflow\` renames a workflow (\`name\`), changes whether only its creator sees it (\`isPrivate\`), or activates or deactivates it (\`status\`: ACTIVE activates the draft, else the last published version; pass \`coreWorkflowVersionId\` to pick another version).
 - \`duplicate_workflow\` copies one version of a workflow (\`coreWorkflowId\` and \`coreWorkflowVersionId\`) into a new, inactive workflow named "<name> (Duplicate)".
-- \`list_workflow_versions\` lists every version of a workflow with its \`coreWorkflowVersionId\` and status (DRAFT, ACTIVE, DEACTIVATED, ARCHIVED).
 - \`discard_workflow_draft\` deletes the DRAFT version and its unpublished changes, so the workflow goes back to its last published version. Confirm with the user first.
 
 ## Deleting Workflows
@@ -115,7 +115,7 @@ To delete a workflow entirely, use \`delete_workflow\` with its \`coreWorkflowId
 
 - If the user refers to the workflow by name, resolve its \`coreWorkflowId\` with \`list_workflows\` first.
 - IMPORTANT : Always confirm with the user before deleting, and make sure you are deleting the correct workflow.
-- To simply stop a workflow from running without removing it, prefer \`deactivate_workflow_version\` instead of deleting.
+- To simply stop a workflow from running without removing it, prefer \`update_workflow\` with \`status\` DEACTIVATED instead of deleting.
 
 ## Troubleshooting Workflow Runs
 
@@ -133,13 +133,16 @@ For requests like "fix my latest failed workflow" where no run or workflow id is
 1. Identify the run via \`list_workflow_runs\` (use \`limit\` 5 when no \`coreWorkflowId\` so you can detect multiple failing workflows).
 2. If results span multiple \`coreWorkflowId\`s, disambiguate by name with the user before editing anything.
 3. Call \`get_workflow_run\` on the chosen run id to read the failed step(s) and their error/logs.
-4. Map back to the workflow definition via \`get_workflow_current_version(coreWorkflowId)\`, then propose or apply a fix.
+4. Map back to the workflow definition via \`get_workflow(coreWorkflowId)\`, then propose or apply a fix.
 
 ### Acting on a run
 
-- \`stop_workflow_run\` stops an ENQUEUED or RUNNING run. Steps already done are not undone.
-- \`retry_workflow_run\` re-runs a FAILED run from its failed steps, on the version it started from. After fixing the workflow, start a new run with \`run_workflow_version\` instead.
-- \`submit_workflow_form_step\` answers the FORM step a run waits on (\`workflowRunId\`, the step \`id\` from \`get_workflow_run\`, and \`response\` keyed by field name), then resumes the run.
+\`update_workflow_run\` acts on a run (\`workflowRunId\`) with \`action\`:
+- STOP stops an ENQUEUED or RUNNING run. Steps already done are not undone.
+- RETRY re-runs a FAILED run from its failed steps, on the version it started from. After fixing the workflow, start a new run with \`run_workflow\` instead.
+- SUBMIT_FORM answers the FORM step a run waits on (\`stepId\`, the step \`id\` from \`get_workflow_run\`, and \`response\` keyed by field name), then resumes the run.
+
+\`run_workflow\` runs a workflow's current version (the draft if there is one, which is how a workflow is tested before activating it); pass \`coreWorkflowVersionId\` to run a specific version.
 
 Retrying and submitting a form run the next steps with real side effects: confirm with the user first.
 
@@ -170,7 +173,7 @@ Per question:
   - **score** — grades an ordered rubric. criteria are the levels, lowest first, at least two. Read it with {{<id>.answers.<name>.score}}, a number from 0 to the number of levels minus one.
   - **boolean** — estimates the probability that a statement holds. criteria are unused, so leave the array empty. Read it with {{<id>.answers.<name>.probability}}, from 0 to 1. Only an evaluation model can answer this one, so a workspace with none configured will fail the run — prefer a two-option choice question unless the user needs a probability.
 
-A step created with create_workflow_version_step arrives with one empty choice question, so fill in state, the question's instructions and its options before validating.
+Fill in state, each question's instructions and its options.
 
 ## Critical Notes
 
@@ -183,7 +186,7 @@ Always rely on tool schema definitions:
 
 Build steps fully configured up front so the workflow is correct on the first try. Malformed content (a bare string in a rich text field, a step targeting an object that does not exist, a broken graph) is rejected at write time: the mutation tool fails with the error and nothing is saved, so fix the payload and retry.
 
-Do NOT call \`validate_workflow\` after every change. Call it exactly ONCE at the end, before activating: it runs the exact check activation runs and, when the version is not ready, fails with the list of issues (code, message, stepId). Fix them and call it again until it succeeds, then activate.
+Every \`save_workflow\` call runs the exact check activation runs and returns the list of issues (code, message, stepId) with each step's output schema; \`dryRun: true\` runs the same checks without saving. Fix the issues and save again until there are none, then activate with \`activate: true\` or \`update_workflow\`.
 
 
 ## Approach

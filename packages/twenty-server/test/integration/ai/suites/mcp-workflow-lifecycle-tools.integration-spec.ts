@@ -53,7 +53,7 @@ const createWorkflow = async (name: string) => {
     coreWorkflowId: string;
     coreWorkflowVersionId: string;
   }>({
-    toolName: 'create_complete_workflow',
+    toolName: 'save_workflow',
     args: {
       name,
       trigger: {
@@ -205,26 +205,26 @@ describe('MCP workflow lifecycle tools (integration)', () => {
     });
 
     it('should list the versions of a workflow', async () => {
-      const listed = await callTool<{
-        workflowVersions: { coreWorkflowVersionId: string; status: string }[];
-      }>({ toolName: 'list_workflow_versions', args: { coreWorkflowId } });
+      const read = await callTool<{
+        versions: { coreWorkflowVersionId: string; status: string }[];
+      }>({ toolName: 'get_workflow', args: { coreWorkflowId } });
 
-      expect(listed.success).toBe(true);
-      expect(listed.result.workflowVersions).toEqual([
+      expect(read.success).toBe(true);
+      expect(read.result.versions).toEqual([
         expect.objectContaining({ coreWorkflowVersionId, status: 'DRAFT' }),
       ]);
     });
 
-    it('should report a missing workflow when listing versions', async () => {
-      const listed = await callTool({
-        toolName: 'list_workflow_versions',
+    it('should report a missing workflow', async () => {
+      const read = await callTool({
+        toolName: 'get_workflow',
         args: {
           coreWorkflowId: randomUUID(),
         },
       });
 
-      expect(listed.success).toBe(false);
-      expect(listed.error).toBe('Workflow not found');
+      expect(read.success).toBe(false);
+      expect(read.error).toBe('Workflow not found');
     });
 
     it('should not discard the only version of a workflow', async () => {
@@ -239,51 +239,51 @@ describe('MCP workflow lifecycle tools (integration)', () => {
     });
 
     it('should discard a draft created from the active version', async () => {
-      const activated = await callTool({
-        toolName: 'activate_workflow_version',
-        args: {
-          coreWorkflowVersionId,
-        },
+      const activated = await callTool<{ status: string }>({
+        toolName: 'update_workflow',
+        args: { coreWorkflowId, status: 'ACTIVE' },
       });
 
       expect(activated.error).toBeUndefined();
       expect(activated.success).toBe(true);
+      expect(activated.result.status).toBe('ACTIVE');
 
-      const drafted = await callTool<{ id: string }>({
-        toolName: 'create_draft_from_workflow_version',
+      const { result: active } = await callTool<{
+        version: { trigger: unknown; steps: unknown[] };
+      }>({ toolName: 'get_workflow', args: { coreWorkflowId } });
+
+      const drafted = await callTool<{
+        coreWorkflowVersionId: string;
+        status: string;
+      }>({
+        toolName: 'save_workflow',
         args: {
           coreWorkflowId,
-          coreWorkflowVersionIdToCopy: coreWorkflowVersionId,
+          trigger: active.version.trigger,
+          steps: active.version.steps,
         },
       });
 
       expect(drafted.error).toBeUndefined();
       expect(drafted.success).toBe(true);
-
-      const { result: before } = await callTool<{
-        workflowVersions: { coreWorkflowVersionId: string; status: string }[];
-      }>({ toolName: 'list_workflow_versions', args: { coreWorkflowId } });
-      const draftVersion = before.workflowVersions.find(
-        ({ status }) => status === 'DRAFT',
+      expect(drafted.result.status).toBe('DRAFT');
+      expect(drafted.result.coreWorkflowVersionId).not.toBe(
+        coreWorkflowVersionId,
       );
-
-      expect(draftVersion).toBeDefined();
 
       const discarded = await callTool<{ coreWorkflowId: string }>({
         toolName: 'discard_workflow_draft',
-        args: { coreWorkflowVersionId: draftVersion?.coreWorkflowVersionId },
+        args: { coreWorkflowVersionId: drafted.result.coreWorkflowVersionId },
       });
 
       expect(discarded.success).toBe(true);
       expect(discarded.result.coreWorkflowId).toBe(coreWorkflowId);
 
       const { result: after } = await callTool<{
-        workflowVersions: { status: string }[];
-      }>({ toolName: 'list_workflow_versions', args: { coreWorkflowId } });
+        versions: { status: string }[];
+      }>({ toolName: 'get_workflow', args: { coreWorkflowId } });
 
-      expect(after.workflowVersions.map(({ status }) => status)).toEqual([
-        'ACTIVE',
-      ]);
+      expect(after.versions.map(({ status }) => status)).toEqual(['ACTIVE']);
     });
 
     it('should duplicate a workflow from one of its versions', async () => {
@@ -302,17 +302,15 @@ describe('MCP workflow lifecycle tools (integration)', () => {
       expect(duplicated.result.name).toMatch(/\(Duplicate\)$/);
 
       const { result } = await callTool<{
-        workflowVersions: { status: string }[];
+        versions: { status: string }[];
       }>({
-        toolName: 'list_workflow_versions',
+        toolName: 'get_workflow',
         args: {
           coreWorkflowId: duplicated.result.coreWorkflowId,
         },
       });
 
-      expect(result.workflowVersions.map(({ status }) => status)).toEqual([
-        'DRAFT',
-      ]);
+      expect(result.versions.map(({ status }) => status)).toEqual(['DRAFT']);
     });
   });
 
@@ -327,9 +325,10 @@ describe('MCP workflow lifecycle tools (integration)', () => {
       workflowRunIdsToDelete.push(workflowRunId);
 
       const stopped = await callTool<{ status: string }>({
-        toolName: 'stop_workflow_run',
+        toolName: 'update_workflow_run',
         args: {
           workflowRunId,
+          action: 'STOP',
         },
       });
 
@@ -348,12 +347,12 @@ describe('MCP workflow lifecycle tools (integration)', () => {
       workflowRunIdsToDelete.push(workflowRunId);
 
       const stopped = await callTool({
-        toolName: 'stop_workflow_run',
-        args: { workflowRunId },
+        toolName: 'update_workflow_run',
+        args: { workflowRunId, action: 'STOP' },
       });
       const retried = await callTool({
-        toolName: 'retry_workflow_run',
-        args: { workflowRunId },
+        toolName: 'update_workflow_run',
+        args: { workflowRunId, action: 'RETRY' },
       });
 
       expect(stopped.success).toBe(false);
@@ -373,8 +372,8 @@ describe('MCP workflow lifecycle tools (integration)', () => {
       workflowRunIdsToDelete.push(workflowRunId);
 
       const retried = await callTool({
-        toolName: 'retry_workflow_run',
-        args: { workflowRunId },
+        toolName: 'update_workflow_run',
+        args: { workflowRunId, action: 'RETRY' },
       });
 
       expect(retried.success).toBe(false);
@@ -384,8 +383,11 @@ describe('MCP workflow lifecycle tools (integration)', () => {
     it('should report a missing run', async () => {
       const workflowRunId = randomUUID();
 
-      for (const toolName of ['stop_workflow_run', 'retry_workflow_run']) {
-        const result = await callTool({ toolName, args: { workflowRunId } });
+      for (const action of ['STOP', 'RETRY']) {
+        const result = await callTool({
+          toolName: 'update_workflow_run',
+          args: { workflowRunId, action },
+        });
 
         expect(result.success).toBe(false);
         expect(result.error).toBe('Workflow run not found');
@@ -397,6 +399,7 @@ describe('MCP workflow lifecycle tools (integration)', () => {
 
       const buildFormAnswer = () => ({
         workflowRunId,
+        action: 'SUBMIT_FORM',
         stepId: randomUUID(),
         response: { name: 'Acme' },
       });
@@ -413,17 +416,17 @@ describe('MCP workflow lifecycle tools (integration)', () => {
 
       it('should not let an API key answer a form', async () => {
         const submitted = await callTool({
-          toolName: 'submit_workflow_form_step',
+          toolName: 'update_workflow_run',
           args: buildFormAnswer(),
         });
 
         expect(submitted.success).toBe(false);
-        expect(submitted.error).toContain('not found');
+        expect(submitted.error).toContain('acting for a workspace member');
       });
 
       it('should refuse a form answer for a step that is not a form of the run', async () => {
         const submitted = await callTool({
-          toolName: 'submit_workflow_form_step',
+          toolName: 'update_workflow_run',
           args: buildFormAnswer(),
           token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
         });

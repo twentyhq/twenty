@@ -1,14 +1,13 @@
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
-import { RetryWorkflowRunTool } from 'src/modules/workflow/workflow-tools/tools/retry-workflow-run.tool';
-import { StopWorkflowRunTool } from 'src/modules/workflow/workflow-tools/tools/stop-workflow-run.tool';
-import { SubmitWorkflowFormStepTool } from 'src/modules/workflow/workflow-tools/tools/submit-workflow-form-step.tool';
+import { UpdateWorkflowRunTool } from 'src/modules/workflow/workflow-tools/tools/update-workflow-run.tool';
 import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
 
 const WORKFLOW_RUN_ID = 'b3b8a4f0-0000-4000-8000-000000000002';
 const STEP_ID = 'b3b8a4f0-0000-4000-8000-000000000003';
 const AUTH_CONTEXT = {
   type: 'user',
+  userSessionVariant: 'standard',
   workspace: { id: 'workspace-id' },
 } as WorkspaceAuthContext;
 const CONTEXT = { workspaceId: 'workspace-id', authContext: AUTH_CONTEXT };
@@ -33,14 +32,14 @@ const buildServices = (status: WorkflowRunStatus) => ({
   },
 });
 
-describe('StopWorkflowRunTool', () => {
+describe('UpdateWorkflowRunTool STOP', () => {
   const buildTool = () => {
     const services = buildServices(WorkflowRunStatus.RUNNING);
 
     return {
       ...services,
       tool: buildWorkflowToolExecutor({
-        tool: new StopWorkflowRunTool(
+        tool: new UpdateWorkflowRunTool(
           services.workflowRunWorkspaceService as never,
           services.workflowRunnerWorkspaceService as never,
         ),
@@ -56,7 +55,10 @@ describe('StopWorkflowRunTool', () => {
       workflowRunnerWorkspaceService,
     } = buildTool();
 
-    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+    const result = await tool.execute({
+      workflowRunId: WORKFLOW_RUN_ID,
+      action: 'STOP',
+    });
 
     expect(
       workflowRunWorkspaceService.isWorkflowRunReadableByRequester,
@@ -92,7 +94,10 @@ describe('StopWorkflowRunTool', () => {
       false,
     );
 
-    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+    const result = await tool.execute({
+      workflowRunId: WORKFLOW_RUN_ID,
+      action: 'STOP',
+    });
 
     expect(
       workflowRunnerWorkspaceService.stopWorkflowRun,
@@ -113,7 +118,10 @@ describe('StopWorkflowRunTool', () => {
       status: WorkflowRunStatus.STOPPED,
     });
 
-    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+    const result = await tool.execute({
+      workflowRunId: WORKFLOW_RUN_ID,
+      action: 'STOP',
+    });
 
     expect(
       workflowRunnerWorkspaceService.stopWorkflowRun,
@@ -130,21 +138,24 @@ describe('StopWorkflowRunTool', () => {
       status: WorkflowRunStatus.COMPLETED,
     });
 
-    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+    const result = await tool.execute({
+      workflowRunId: WORKFLOW_RUN_ID,
+      action: 'STOP',
+    });
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('COMPLETED');
   });
 });
 
-describe('RetryWorkflowRunTool', () => {
+describe('UpdateWorkflowRunTool RETRY', () => {
   const buildTool = () => {
     const services = buildServices(WorkflowRunStatus.FAILED);
 
     return {
       ...services,
       tool: buildWorkflowToolExecutor({
-        tool: new RetryWorkflowRunTool(
+        tool: new UpdateWorkflowRunTool(
           services.workflowRunWorkspaceService as never,
           services.workflowRunnerWorkspaceService as never,
         ),
@@ -156,7 +167,10 @@ describe('RetryWorkflowRunTool', () => {
   it('should retry a failed run', async () => {
     const { tool, workflowRunnerWorkspaceService } = buildTool();
 
-    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+    const result = await tool.execute({
+      workflowRunId: WORKFLOW_RUN_ID,
+      action: 'RETRY',
+    });
 
     expect(
       workflowRunnerWorkspaceService.retryWorkflowRun,
@@ -179,7 +193,10 @@ describe('RetryWorkflowRunTool', () => {
       status: WorkflowRunStatus.RUNNING,
     });
 
-    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+    const result = await tool.execute({
+      workflowRunId: WORKFLOW_RUN_ID,
+      action: 'RETRY',
+    });
 
     expect(
       workflowRunnerWorkspaceService.retryWorkflowRun,
@@ -196,21 +213,24 @@ describe('RetryWorkflowRunTool', () => {
       status: WorkflowRunStatus.FAILED,
     });
 
-    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+    const result = await tool.execute({
+      workflowRunId: WORKFLOW_RUN_ID,
+      action: 'RETRY',
+    });
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('only a FAILED run');
   });
 });
 
-describe('SubmitWorkflowFormStepTool', () => {
+describe('UpdateWorkflowRunTool SUBMIT_FORM', () => {
   const buildTool = () => {
     const services = buildServices(WorkflowRunStatus.RUNNING);
 
     return {
       ...services,
       tool: buildWorkflowToolExecutor({
-        tool: new SubmitWorkflowFormStepTool(
+        tool: new UpdateWorkflowRunTool(
           services.workflowRunWorkspaceService as never,
           services.workflowRunnerWorkspaceService as never,
         ),
@@ -224,11 +244,12 @@ describe('SubmitWorkflowFormStepTool', () => {
     stepId: STEP_ID,
     response: { email: 'jane@acme.com' },
   };
+  const formInput = { ...input, action: 'SUBMIT_FORM' };
 
   it('should submit the form response', async () => {
     const { tool, workflowRunnerWorkspaceService } = buildTool();
 
-    const result = await tool.execute(input);
+    const result = await tool.execute(formInput);
 
     expect(workflowRunnerWorkspaceService.submitFormStep).toHaveBeenCalledTimes(
       1,
@@ -247,9 +268,33 @@ describe('SubmitWorkflowFormStepTool', () => {
       new Error('Form step is no longer waiting for an answer'),
     );
 
-    const result = await tool.execute(input);
+    const result = await tool.execute(formInput);
 
     expect(result.success).toBe(false);
     expect(result.error).toBe('Form step is no longer waiting for an answer');
+  });
+
+  it('should refuse a form answered by an API key', async () => {
+    const services = buildServices(WorkflowRunStatus.RUNNING);
+    const tool = buildWorkflowToolExecutor({
+      tool: new UpdateWorkflowRunTool(
+        services.workflowRunWorkspaceService as never,
+        services.workflowRunnerWorkspaceService as never,
+      ),
+      context: {
+        workspaceId: 'workspace-id',
+        authContext: {
+          type: 'apiKey',
+          workspace: { id: 'workspace-id' },
+        } as WorkspaceAuthContext,
+      },
+    });
+
+    const result = await tool.execute(formInput);
+
+    expect(
+      services.workflowRunnerWorkspaceService.submitFormStep,
+    ).not.toHaveBeenCalled();
+    expect(result.success).toBe(false);
   });
 });

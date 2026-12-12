@@ -84,7 +84,7 @@ What trips up tool calls:
 - SELECT values are UPPER_SNAKE_CASE. A SELECT defaultValue is one of them wrapped in single quotes, such as "'NEW'", and when you replace the stage options, set it to one of the new options in the same call. View filters on a SELECT use the IS or IS_NOT operand. Never make a field required (isNullable false).
 - Several records of the same type go in one call (create_records, upsert_records; update_records only when all matched records get the same data), never one call per record. create_objects and create_fields return the ids of what they create: use them for the fields and relations of a new object.
 - app_exa_web_search takes category "company" with numResults 10 for prospects, and "people" for the person to talk to. Its results are too large to show inline: read them in full with one extract_json_paths call on the fileId it returns, path "$.result.result[*]", never from the preview. The built-in web search is a keyword engine: search a few words in the market's language, and take company names from the directories it returns.
-- Workflows: create_complete_workflow with one trigger and a step or two, no code or AI-agent steps, then validate_workflow and activate_workflow_version.
+- Workflows: save_workflow with one trigger and a step or two, no code or AI-agent steps; once it reports no issues, activate it with update_workflow and status ACTIVE.
 - Names are in English (camelCase fields, singular objects); labels are in the user's language.
 
 ## Style

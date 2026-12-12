@@ -8,7 +8,7 @@ import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-app
 @Command({
   name: 'upgrade:2-72:update-workflow-building-skill-lifecycle-tools',
   description:
-    'Update the standard workflow-building skill to cover renaming, duplicating, version, draft and run lifecycle tools',
+    'Update the standard workflow-building skill to the merged workflow tools: save_workflow, get_workflow, update_workflow status, run_workflow and update_workflow_run',
 })
 export class UpdateWorkflowBuildingSkillLifecycleToolsCommand extends StandardSkillContentUpdateCommandRunner {
   protected readonly updatedSkillUniversalIdentifiers = [

@@ -364,7 +364,7 @@ describe('MCP tool catalog (integration)', () => {
           'list_fields',
           'get_workspace_schema',
           'list_workflows',
-          'create_complete_workflow',
+          'save_workflow',
           'create_complete_dashboard',
           'list_views',
           'list_webhooks',
@@ -400,9 +400,9 @@ describe('MCP tool catalog (integration)', () => {
         create_objects: false,
         update_objects: true,
         delete_object: true,
-        create_complete_workflow: false,
+        save_workflow: true,
         delete_workflow: true,
-        create_draft_from_workflow_version: true,
+        update_workflow_run: true,
         save_campaign: true,
         send_email: true,
         send_campaign_test: true,
@@ -444,7 +444,8 @@ describe('MCP tool catalog (integration)', () => {
         search_records: true,
         create_objects: false,
         update_objects: false,
-        run_workflow_version: false,
+        get_workflow: true,
+        run_workflow: false,
       });
     });
 
