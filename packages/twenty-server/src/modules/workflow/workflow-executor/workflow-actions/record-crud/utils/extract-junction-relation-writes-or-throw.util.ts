@@ -20,21 +20,21 @@ type JunctionTarget = {
   sourceJoinColumnName: string;
 };
 
-const findJunctionTarget = ({
+const isJunctionRelationFlatField = (
+  fieldMetadata: FlatFieldMetadata | undefined,
+): fieldMetadata is FlatFieldMetadata<FieldMetadataType.RELATION> =>
+  isDefined(fieldMetadata) &&
+  isFlatFieldMetadataOfType(fieldMetadata, FieldMetadataType.RELATION) &&
+  fieldMetadata.settings.relationType === RelationType.ONE_TO_MANY &&
+  isDefined(fieldMetadata.settings.junctionTargetFieldId);
+
+const findJunctionTargetOrThrow = ({
   fieldMetadata,
   objectMetadataInfo,
 }: {
-  fieldMetadata: FlatFieldMetadata;
+  fieldMetadata: FlatFieldMetadata<FieldMetadataType.RELATION>;
   objectMetadataInfo: ObjectMetadataInfo;
-}): JunctionTarget | undefined => {
-  if (
-    !isFlatFieldMetadataOfType(fieldMetadata, FieldMetadataType.RELATION) ||
-    fieldMetadata.settings.relationType !== RelationType.ONE_TO_MANY ||
-    !isDefined(fieldMetadata.settings.junctionTargetFieldId)
-  ) {
-    return undefined;
-  }
-
+}): JunctionTarget => {
   const junctionFlatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
     flatEntityId: fieldMetadata.relationTargetObjectMetadataId,
     flatEntityMaps: objectMetadataInfo.flatObjectMetadataMaps,
@@ -49,7 +49,10 @@ const findJunctionTarget = ({
     !isDefined(junctionFlatObjectMetadata) ||
     !isDefined(junctionSourceFlatFieldMetadata)
   ) {
-    return undefined;
+    throw new WorkflowStepExecutorException(
+      `Junction metadata of field "${fieldMetadata.name}" not found`,
+      WorkflowStepExecutorExceptionCode.INTERNAL_ERROR,
+    );
   }
 
   return {
@@ -137,29 +140,20 @@ export const extractJunctionRelationWritesOrThrow = ({
   recordWithoutJunctionRelations: Record<string, unknown>;
   junctionRelationWrites: JunctionRelationWrite[];
 } => {
-  const junctionTargetByFieldName = new Map<string, JunctionTarget>();
-
-  for (const fieldMetadata of getFlatFieldsFromFlatObjectMetadata(
-    objectMetadataInfo.flatObjectMetadata,
-    objectMetadataInfo.flatFieldMetadataMaps,
-  )) {
-    const junctionTarget = findJunctionTarget({
-      fieldMetadata,
-      objectMetadataInfo,
-    });
-
-    if (isDefined(junctionTarget)) {
-      junctionTargetByFieldName.set(fieldMetadata.name, junctionTarget);
-    }
-  }
+  const flatFieldMetadataByName = new Map(
+    getFlatFieldsFromFlatObjectMetadata(
+      objectMetadataInfo.flatObjectMetadata,
+      objectMetadataInfo.flatFieldMetadataMaps,
+    ).map((fieldMetadata) => [fieldMetadata.name, fieldMetadata]),
+  );
 
   const recordWithoutJunctionRelations: Record<string, unknown> = {};
   const junctionRelationWrites: JunctionRelationWrite[] = [];
 
   for (const [fieldName, value] of Object.entries(record)) {
-    const junction = junctionTargetByFieldName.get(fieldName);
+    const fieldMetadata = flatFieldMetadataByName.get(fieldName);
 
-    if (!isDefined(junction)) {
+    if (!isJunctionRelationFlatField(fieldMetadata)) {
       recordWithoutJunctionRelations[fieldName] = value;
       continue;
     }
@@ -177,6 +171,11 @@ export const extractJunctionRelationWritesOrThrow = ({
         WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
       );
     }
+
+    const junction = findJunctionTargetOrThrow({
+      fieldMetadata,
+      objectMetadataInfo,
+    });
 
     junctionRelationWrites.push({
       fieldName,

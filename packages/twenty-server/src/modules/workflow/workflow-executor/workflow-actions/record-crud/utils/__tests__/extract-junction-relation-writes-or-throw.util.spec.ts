@@ -253,4 +253,19 @@ describe('extractJunctionRelationWritesOrThrow', () => {
       WorkflowStepExecutorException,
     );
   });
+
+  it('fails instead of dropping a write whose junction object is missing', () => {
+    expect(() =>
+      extractJunctionRelationWritesOrThrow({
+        record: { noteTargets: [{ target: { id: PERSON_ID } }] },
+        objectMetadataInfo: {
+          ...objectMetadataInfo,
+          flatObjectMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+            flatEntities: [noteObject, personObject, companyObject],
+            flatEntityMaps: createEmptyFlatEntityMaps(),
+          }),
+        },
+      }),
+    ).toThrow(WorkflowStepExecutorException);
+  });
 });
