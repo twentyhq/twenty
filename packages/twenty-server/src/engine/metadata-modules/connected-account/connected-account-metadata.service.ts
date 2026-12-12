@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { ChannelVisibilityRuleSyncSchedulerService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-rule-sync-scheduler.service';
+import { type ConnectedAccountToolCapability } from 'src/engine/metadata-modules/connected-account/types/connected-account-tool-capability.type';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { isNonEmptyString } from '@sniptt/guards';
 import { In, IsNull, Repository } from 'typeorm';
@@ -118,7 +119,7 @@ export class ConnectedAccountMetadataService {
     workspaceId: string;
     userWorkspaceId?: string;
     connectedAccountId?: string;
-    capability: EmailOperation | 'CREATE_CALENDAR_EVENT';
+    capability: ConnectedAccountToolCapability;
   }): Promise<string | undefined> {
     if (isNonEmptyString(connectedAccountId)) {
       if (!isValidUuid(connectedAccountId)) {

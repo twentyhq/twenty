@@ -43,12 +43,13 @@ import { SearchHelpCenterTool } from 'src/engine/core-modules/tool/tools/search-
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { type ConnectedAccountToolCapability } from 'src/engine/metadata-modules/connected-account/types/connected-account-tool-capability.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { SaveCampaignTool } from 'src/modules/emailing/tools/save-campaign-tool';
 
 const CONNECTED_ACCOUNT_CAPABILITY_BY_TOOL_NAME: Record<
   string,
-  EmailOperation | 'CREATE_CALENDAR_EVENT'
+  ConnectedAccountToolCapability
 > = {
   send_email: EmailOperation.SEND,
   draft_email: EmailOperation.DRAFT,
@@ -312,17 +313,25 @@ export class ActionToolProvider implements ToolProvider {
         };
       }
 
-      return this.executeTool(tool, { ...args, connectedAccountId }, context);
+      return this.executeTool({
+        tool,
+        args: { ...args, connectedAccountId },
+        context,
+      });
     }
 
-    return this.executeTool(tool, args, context);
+    return this.executeTool({ tool, args, context });
   }
 
-  private executeTool(
-    tool: Tool,
-    args: Record<string, unknown>,
-    context: ToolContext,
-  ): Promise<ToolOutput> {
+  private executeTool({
+    tool,
+    args,
+    context,
+  }: {
+    tool: Tool;
+    args: Record<string, unknown>;
+    context: ToolContext;
+  }): Promise<ToolOutput> {
     return tool.execute(args, {
       workspaceId: context.workspaceId,
       actorMetadata: context.actorMetadata,
