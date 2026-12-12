@@ -7,10 +7,10 @@ import {
   ApplicationBillingPriceUnit,
 } from '~/generated-metadata/graphql';
 
-type BillingPrice = Pick<
-  ApplicationBillingPrice,
-  'amountCents' | 'currency' | 'per'
->;
+type BillingPrice = Pick<ApplicationBillingPrice, 'amountCents'> & {
+  currency: `${ApplicationBillingPrice['currency']}`;
+  per?: `${ApplicationBillingPriceUnit}` | null;
+};
 
 const getPriceLabel = ({
   price,

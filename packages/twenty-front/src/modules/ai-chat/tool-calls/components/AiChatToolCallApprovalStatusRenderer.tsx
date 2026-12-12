@@ -7,7 +7,12 @@ import {
   type ProposeToolCallToolStatus,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { IconAlertTriangle, IconMail, IconTool } from 'twenty-ui/icon';
+import {
+  IconAlertTriangle,
+  IconApps,
+  IconMail,
+  IconTool,
+} from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -156,7 +161,13 @@ export const AiChatToolCallApprovalStatusRenderer = ({
 
   return (
     <AiChatAskStatusRow
-      Icon={proposal.template === 'email' ? IconMail : IconTool}
+      Icon={
+        proposal.template === 'email'
+          ? IconMail
+          : proposal.template === 'application'
+            ? IconApps
+            : IconTool
+      }
       message={t`Waiting for your approval`}
       isShimmering={isStreaming}
     >

@@ -181,6 +181,7 @@ export class McpProtocolService {
       agentId: options?.agentId,
       actorMetadata,
       excludedToolNames: MCP_EXCLUDED_TOOL_NAMES,
+      isMcpClientCall: true,
     };
 
     const preloadedTools = await this.annotateRegistryTools({
