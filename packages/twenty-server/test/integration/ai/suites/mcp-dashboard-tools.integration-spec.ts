@@ -282,12 +282,31 @@ describe('MCP dashboard tools (integration)', () => {
       expect(output.result?.data).toEqual({ markdown: '## Weekly summary' });
     });
 
+    it('should report a dashboard to rename or delete that does not exist', async () => {
+      const missingDashboardId = '20202020-ffff-4d02-bf25-6aeccf7ea419';
+
+      for (const { toolName, toolArguments } of [
+        {
+          toolName: 'update_dashboard',
+          toolArguments: { id: missingDashboardId, title: 'Missing' },
+        },
+        {
+          toolName: 'delete_dashboard',
+          toolArguments: { id: missingDashboardId },
+        },
+      ]) {
+        expect(
+          await executeToolThroughMcp({ toolName, toolArguments }),
+        ).toMatchObject({ success: false, error: 'DASHBOARD_NOT_FOUND' });
+      }
+    });
+
     it('should rename and delete the dashboard', async () => {
       const renamed = await executeToolThroughMcp({
         toolName: 'update_dashboard',
         toolArguments: {
           id: dashboard.dashboardId,
-          title: 'MCP widget data (renamed)',
+          title: ' MCP widget data (renamed) ',
         },
       });
 
