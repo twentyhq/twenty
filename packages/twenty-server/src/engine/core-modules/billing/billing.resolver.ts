@@ -13,6 +13,7 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { BillingApplicationConnectedAccountOwnerDTO } from 'src/engine/core-modules/billing/dtos/billing-application-connected-account-owner.dto';
+import { BillingCreditOneTimeTopUpDTO } from 'src/engine/core-modules/billing/dtos/billing-credit-one-time-top-up.dto';
 import { BillingEndTrialPeriodDTO } from 'src/engine/core-modules/billing/dtos/billing-end-trial-period.dto';
 import { BillingResourceCreditUsageDTO } from 'src/engine/core-modules/billing/dtos/billing-resource-credit-usage.dto';
 import { BillingPlanDTO } from 'src/engine/core-modules/billing/dtos/billing-plan.dto';
@@ -21,12 +22,14 @@ import { BillingPaymentIntentDTO } from 'src/engine/core-modules/billing/dtos/bi
 import { BillingSessionDTO } from 'src/engine/core-modules/billing/dtos/billing-session.dto';
 import { BillingUpdateDTO } from 'src/engine/core-modules/billing/dtos/billing-update.dto';
 import { BillingCheckoutSessionInput } from 'src/engine/core-modules/billing/dtos/inputs/billing-checkout-session.input';
+import { BillingPurchaseCreditOneTimeTopUpInput } from 'src/engine/core-modules/billing/dtos/inputs/billing-purchase-credit-one-time-top-up.input';
 import { BillingSetPartnerCodeInput } from 'src/engine/core-modules/billing/dtos/inputs/billing-set-partner-code.input';
 import { BillingSessionInput } from 'src/engine/core-modules/billing/dtos/inputs/billing-session.input';
 import { BillingSwitchPlanInput } from 'src/engine/core-modules/billing/dtos/inputs/billing-switch-plan.input';
 import { BillingUpdateUserCreditsFallbackInput } from 'src/engine/core-modules/billing/dtos/inputs/billing-update-user-credits-fallback.input';
 import { BillingUpdateSubscriptionItemPriceInput } from 'src/engine/core-modules/billing/dtos/inputs/billing-update-subscription-item-price.input';
 import { BillingCustomerEntity } from 'src/engine/core-modules/billing/entities/billing-customer.entity';
+import { BillingCreditOneTimeTopUpService } from 'src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service';
 import { BillingPartnerCodeService } from 'src/engine/core-modules/billing/services/billing-partner-code.service';
 import { BillingPlanService } from 'src/engine/core-modules/billing/services/billing-plan.service';
 import { BillingPortalWorkspaceService } from 'src/engine/core-modules/billing/services/billing-portal.workspace-service';
@@ -132,6 +135,7 @@ export class BillingResolver {
     private readonly billingUsageService: BillingUsageService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly billingApplicationProductService: BillingApplicationProductService,
+    private readonly billingCreditOneTimeTopUpService: BillingCreditOneTimeTopUpService,
   ) {}
 
   @Query(() => BillingSessionDTO)
@@ -556,6 +560,39 @@ export class BillingResolver {
           { workspaceId: workspace.id },
         ),
     };
+  }
+
+  @Mutation(() => BillingCreditOneTimeTopUpDTO)
+  @UseGuards(
+    AccessPolicyGuard({
+      authPrincipals: {
+        userSession: {
+          standard: true,
+          impersonated: false,
+          playground: false,
+          workspaceAgnostic: false,
+        },
+        apiKey: false,
+        oauthClient: false,
+        application: false,
+      },
+      requiredPermissionFlags: [PermissionFlagType.BILLING],
+    }),
+  )
+  async purchaseCreditOneTimeTopUp(
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthUser() user: AuthContextUser,
+    @Args() {
+      creditAmount,
+      idempotencyKey,
+    }: BillingPurchaseCreditOneTimeTopUpInput,
+  ): Promise<BillingCreditOneTimeTopUpDTO> {
+    return this.billingCreditOneTimeTopUpService.purchase({
+      workspaceId: workspace.id,
+      userId: user.id,
+      creditAmount,
+      idempotencyKey,
+    });
   }
 
   private async validateCanCheckoutSessionPermissionOrThrow({

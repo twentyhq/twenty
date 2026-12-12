@@ -1144,6 +1144,21 @@ type BillingApplicationConnectedAccountOwner {
   userWorkspaceId: UUID!
 }
 
+type BillingCreditOneTimeTopUp {
+  """
+  Stripe page where the customer completes a payment that needs their action
+  """
+  hostedInvoiceUrl: String
+  status: BillingCreditOneTimeTopUpStatus!
+}
+
+"""Where a one-time credit top-up stands"""
+enum BillingCreditOneTimeTopUpStatus {
+  PAID
+  PROCESSING
+  REQUIRES_ACTION
+}
+
 type BillingCustomer {
   hasPaymentMethod: Boolean
   id: UUID!
@@ -1375,6 +1390,7 @@ enum CalendarChannelSyncStatus {
 
 enum CalendarChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
 }
 
@@ -2657,11 +2673,9 @@ enum FeatureFlagKey {
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
-  IS_FORMULA_FIELD_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
   IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
-  IS_LOOKUP_COLUMNS_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
   IS_METADATA_SHARING_ENABLED
@@ -2670,8 +2684,6 @@ enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_SETTINGS_FORM_AI_ENABLED
-  IS_SETTINGS_SEARCH_ENABLED
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
 }
 
 type Field {
@@ -3611,6 +3623,7 @@ enum MessageChannelType {
 
 enum MessageChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
   SUBJECT
 }
@@ -3941,6 +3954,7 @@ type Mutation {
   moveAgentChatThreadToChannel(channelId: UUID, threadId: UUID!): Boolean!
   openDirectMessage(workspaceMemberId: UUID!): UUID!
   prepareGettingStartedWorkflow(stepActionKey: GettingStartedStepActionKey!): GettingStartedWorkflow!
+  purchaseCreditOneTimeTopUp(creditAmount: Int!, idempotencyKey: UUID!): BillingCreditOneTimeTopUp!
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
   removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
@@ -4385,7 +4399,6 @@ type PageLayout {
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
-  isFullWidth: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4393,11 +4406,13 @@ type PageLayout {
   type: PageLayoutType!
   universalIdentifier: UUID!
   updatedAt: DateTime!
+  width: PageLayoutWidth!
 }
 
 type PageLayoutFilter {
   bindings: [PageLayoutFilterBinding!]!
   defaultValue: PageLayoutFilterDefaultValue
+  fieldMetadataId: UUID
   icon: String
   id: UUID!
   label: String!
@@ -4423,6 +4438,7 @@ input PageLayoutFilterDefaultValueInput {
 
 enum PageLayoutFilterType {
   DATE
+  SELECT
 }
 
 type PageLayoutTab {
@@ -4505,6 +4521,12 @@ type PageLayoutWidgetVerticalListPosition {
   heightBehavior: PageLayoutWidgetVerticalListHeightBehavior
   index: Int!
   layoutMode: PageLayoutTabLayoutMode!
+}
+
+enum PageLayoutWidth {
+  FULL
+  NARROW
+  WIDE
 }
 
 type PathCommandMenuItemPayload {
@@ -6035,6 +6057,7 @@ input UpdatePageLayoutFilterBindingInput {
 input UpdatePageLayoutFilterInput {
   bindings: [UpdatePageLayoutFilterBindingInput!]
   defaultValue: PageLayoutFilterDefaultValueInput
+  fieldMetadataId: UUID
   icon: String
   id: UUID!
   label: String!
@@ -6068,8 +6091,6 @@ input UpdatePageLayoutTabWithWidgetsInput {
 
 input UpdatePageLayoutWidgetInput {
   conditionalAvailability: JSON
-  conditionalAvailabilityExpression: String
-  conditionalDisplay: JSON
   configuration: JSON
   isActive: Boolean
   objectMetadataId: UUID
@@ -6081,8 +6102,6 @@ input UpdatePageLayoutWidgetInput {
 
 input UpdatePageLayoutWidgetWithIdInput {
   conditionalAvailability: JSON
-  conditionalAvailabilityExpression: String
-  conditionalDisplay: JSON
   configuration: JSON
   id: UUID!
   objectMetadataId: UUID
@@ -6582,6 +6601,7 @@ enum UsageOperationType {
   CODE_EXECUTION
   EMAIL_SEND
   MESSAGE_CAMPAIGN_SEND
+  MESSAGE_CAMPAIGN_TEST_SEND
   RECORD_WRITE
   STORAGE_FILE
   SUBSCRIPTION
@@ -7258,6 +7278,7 @@ enum WorkspaceActivationStatus {
   INACTIVE
   ONGOING_CREATION
   PENDING_CREATION
+  PRE_CREATED
   SUSPENDED
 }
 

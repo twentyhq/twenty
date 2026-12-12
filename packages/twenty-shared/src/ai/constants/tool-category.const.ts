@@ -15,4 +15,5 @@ export enum ToolCategory {
   SKILL = 'SKILL',
   MCP = 'MCP',
   MCP_SERVER = 'MCP_SERVER',
+  WORKSPACE_MEMBER = 'WORKSPACE_MEMBER',
 }

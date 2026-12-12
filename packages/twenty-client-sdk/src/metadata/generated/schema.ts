@@ -1005,6 +1005,17 @@ export interface BillingApplicationConnectedAccountOwner {
     __typename: 'BillingApplicationConnectedAccountOwner'
 }
 
+export interface BillingCreditOneTimeTopUp {
+    /** Stripe page where the customer completes a payment that needs their action */
+    hostedInvoiceUrl?: Scalars['String']
+    status: BillingCreditOneTimeTopUpStatus
+    __typename: 'BillingCreditOneTimeTopUp'
+}
+
+
+/** Where a one-time credit top-up stands */
+export type BillingCreditOneTimeTopUpStatus = 'PAID' | 'PROCESSING' | 'REQUIRES_ACTION'
+
 export interface BillingCustomer {
     hasPaymentMethod?: Scalars['Boolean']
     id: Scalars['UUID']
@@ -1202,7 +1213,7 @@ export type CalendarChannelSyncStage = 'CALENDAR_EVENTS_IMPORT_ONGOING' | 'CALEN
 
 export type CalendarChannelSyncStatus = 'ACTIVE' | 'FAILED_INSUFFICIENT_PERMISSIONS' | 'FAILED_UNKNOWN' | 'NOT_SYNCED' | 'ONGOING'
 
-export type CalendarChannelVisibility = 'METADATA' | 'SHARE_EVERYTHING'
+export type CalendarChannelVisibility = 'METADATA' | 'NONE' | 'SHARE_EVERYTHING'
 
 export interface CalendarConfiguration {
     configurationType: WidgetConfigurationType
@@ -1753,7 +1764,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FORMULA_FIELD_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED' | 'IS_LOOKUP_COLUMNS_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_FORM_AI_ENABLED' | 'IS_SETTINGS_SEARCH_ENABLED' | 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' | 'IS_AGENT_CHAT_RULE_ACCESS_ENABLED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_FORM_AI_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2498,7 +2509,7 @@ export type MessageChannelSyncStatus = 'ACTIVE' | 'FAILED_INSUFFICIENT_PERMISSIO
 
 export type MessageChannelType = 'APP' | 'EMAIL' | 'EMAIL_GROUP' | 'SMS'
 
-export type MessageChannelVisibility = 'METADATA' | 'SHARE_EVERYTHING' | 'SUBJECT'
+export type MessageChannelVisibility = 'METADATA' | 'NONE' | 'SHARE_EVERYTHING' | 'SUBJECT'
 
 export interface MessageFolder {
     createdAt: Scalars['DateTime']
@@ -2791,6 +2802,7 @@ export interface Mutation {
     moveAgentChatThreadToChannel: Scalars['Boolean']
     openDirectMessage: Scalars['UUID']
     prepareGettingStartedWorkflow: GettingStartedWorkflow
+    purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp
     refreshEnterpriseValidityToken: Scalars['Boolean']
     releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO
     removeAgentChatMessageReaction: AgentMessageReactionSummary[]
@@ -3181,7 +3193,6 @@ export interface PageLayout {
     filters: PageLayoutFilter[]
     id: Scalars['UUID']
     isFirstTabPinned: Scalars['Boolean']
-    isFullWidth: Scalars['Boolean']
     isSystemSideEffect: Scalars['Boolean']
     name: Scalars['String']
     objectMetadataId?: Scalars['UUID']
@@ -3189,12 +3200,14 @@ export interface PageLayout {
     type: PageLayoutType
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
+    width: PageLayoutWidth
     __typename: 'PageLayout'
 }
 
 export interface PageLayoutFilter {
     bindings: PageLayoutFilterBinding[]
     defaultValue?: PageLayoutFilterDefaultValue
+    fieldMetadataId?: Scalars['UUID']
     icon?: Scalars['String']
     id: Scalars['UUID']
     label: Scalars['String']
@@ -3216,7 +3229,7 @@ export interface PageLayoutFilterDefaultValue {
     __typename: 'PageLayoutFilterDefaultValue'
 }
 
-export type PageLayoutFilterType = 'DATE'
+export type PageLayoutFilterType = 'DATE' | 'SELECT'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -3296,6 +3309,8 @@ export interface PageLayoutWidgetVerticalListPosition {
     layoutMode: PageLayoutTabLayoutMode
     __typename: 'PageLayoutWidgetVerticalListPosition'
 }
+
+export type PageLayoutWidth = 'FULL' | 'NARROW' | 'WIDE'
 
 export interface PathCommandMenuItemPayload {
     path: Scalars['String']
@@ -4273,7 +4288,7 @@ export interface UsageLimitOperationDefinition {
     __typename: 'UsageLimitOperationDefinition'
 }
 
-export type UsageOperationType = 'AI_CHAT_TOKEN' | 'AI_WORKFLOW_TOKEN' | 'AI_WORKFLOW_WEB_SEARCH' | 'ALL' | 'API_REQUEST' | 'APP_OPERATION' | 'CALL_RECORDING' | 'CODE_EXECUTION' | 'EMAIL_SEND' | 'MESSAGE_CAMPAIGN_SEND' | 'RECORD_WRITE' | 'STORAGE_FILE' | 'SUBSCRIPTION' | 'WEBHOOK_CALL' | 'WEB_SEARCH' | 'WORKFLOW_EXECUTION'
+export type UsageOperationType = 'AI_CHAT_TOKEN' | 'AI_WORKFLOW_TOKEN' | 'AI_WORKFLOW_WEB_SEARCH' | 'ALL' | 'API_REQUEST' | 'APP_OPERATION' | 'CALL_RECORDING' | 'CODE_EXECUTION' | 'EMAIL_SEND' | 'MESSAGE_CAMPAIGN_SEND' | 'MESSAGE_CAMPAIGN_TEST_SEND' | 'RECORD_WRITE' | 'STORAGE_FILE' | 'SUBSCRIPTION' | 'WEBHOOK_CALL' | 'WEB_SEARCH' | 'WORKFLOW_EXECUTION'
 
 export interface UsageQuotaDefinition {
     allowedOperations: UsageLimitOperationDefinition[]
@@ -4773,7 +4788,7 @@ export interface Workspace {
     __typename: 'Workspace'
 }
 
-export type WorkspaceActivationStatus = 'ACTIVE' | 'CREATED' | 'INACTIVE' | 'ONGOING_CREATION' | 'PENDING_CREATION' | 'SUSPENDED'
+export type WorkspaceActivationStatus = 'ACTIVE' | 'CREATED' | 'INACTIVE' | 'ONGOING_CREATION' | 'PENDING_CREATION' | 'PRE_CREATED' | 'SUSPENDED'
 
 export interface WorkspaceAiStats {
     conversationsCount: Scalars['Int']
@@ -5938,6 +5953,14 @@ export interface BillingApplicationConnectedAccountOwnerGenqlSelection{
     billingSubscriptionItemId?: boolean | number
     connectedAccountCount?: boolean | number
     userWorkspaceId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface BillingCreditOneTimeTopUpGenqlSelection{
+    /** Stripe page where the customer completes a payment that needs their action */
+    hostedInvoiceUrl?: boolean | number
+    status?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8001,6 +8024,7 @@ export interface MutationGenqlSelection{
     moveAgentChatThreadToChannel?: { __args: {channelId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
     openDirectMessage?: { __args: {workspaceMemberId: Scalars['UUID']} }
     prepareGettingStartedWorkflow?: (GettingStartedWorkflowGenqlSelection & { __args: {stepActionKey: GettingStartedStepActionKey} })
+    purchaseCreditOneTimeTopUp?: (BillingCreditOneTimeTopUpGenqlSelection & { __args: {creditAmount: Scalars['Int'], idempotencyKey: Scalars['UUID']} })
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
@@ -8410,7 +8434,6 @@ export interface PageLayoutGenqlSelection{
     filters?: PageLayoutFilterGenqlSelection
     id?: boolean | number
     isFirstTabPinned?: boolean | number
-    isFullWidth?: boolean | number
     isSystemSideEffect?: boolean | number
     name?: boolean | number
     objectMetadataId?: boolean | number
@@ -8418,6 +8441,7 @@ export interface PageLayoutGenqlSelection{
     type?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
+    width?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8425,6 +8449,7 @@ export interface PageLayoutGenqlSelection{
 export interface PageLayoutFilterGenqlSelection{
     bindings?: PageLayoutFilterBindingGenqlSelection
     defaultValue?: PageLayoutFilterDefaultValueGenqlSelection
+    fieldMetadataId?: boolean | number
     icon?: boolean | number
     id?: boolean | number
     label?: boolean | number
@@ -9685,7 +9710,7 @@ id: Scalars['UUID'],update: UpdateObjectPayload}
 
 export interface UpdatePageLayoutFilterBindingInput {fieldMetadataId: Scalars['UUID'],pageLayoutWidgetId: Scalars['UUID']}
 
-export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
+export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),fieldMetadataId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],type: PageLayoutFilterType}
 
 export interface UpdatePageLayoutInput {name?: (Scalars['String'] | null),objectMetadataId?: (Scalars['UUID'] | null),type?: (PageLayoutType | null)}
 
@@ -9693,9 +9718,9 @@ export interface UpdatePageLayoutTabInput {conditionalAvailability?: (Scalars['J
 
 export interface UpdatePageLayoutTabWithWidgetsInput {conditionalAvailability?: (Scalars['JSON'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],layoutMode?: (PageLayoutTabLayoutMode | null),position: Scalars['Float'],title: Scalars['String'],widgets: UpdatePageLayoutWidgetWithIdInput[]}
 
-export interface UpdatePageLayoutWidgetInput {conditionalAvailability?: (Scalars['JSON'] | null),conditionalAvailabilityExpression?: (Scalars['String'] | null),conditionalDisplay?: (Scalars['JSON'] | null),configuration?: (Scalars['JSON'] | null),isActive?: (Scalars['Boolean'] | null),objectMetadataId?: (Scalars['UUID'] | null),pageLayoutTabId?: (Scalars['UUID'] | null),position?: (Scalars['JSON'] | null),title?: (Scalars['String'] | null),type?: (WidgetType | null)}
+export interface UpdatePageLayoutWidgetInput {conditionalAvailability?: (Scalars['JSON'] | null),configuration?: (Scalars['JSON'] | null),isActive?: (Scalars['Boolean'] | null),objectMetadataId?: (Scalars['UUID'] | null),pageLayoutTabId?: (Scalars['UUID'] | null),position?: (Scalars['JSON'] | null),title?: (Scalars['String'] | null),type?: (WidgetType | null)}
 
-export interface UpdatePageLayoutWidgetWithIdInput {conditionalAvailability?: (Scalars['JSON'] | null),conditionalAvailabilityExpression?: (Scalars['String'] | null),conditionalDisplay?: (Scalars['JSON'] | null),configuration?: (Scalars['JSON'] | null),id: Scalars['UUID'],objectMetadataId?: (Scalars['UUID'] | null),pageLayoutTabId: Scalars['UUID'],position?: (Scalars['JSON'] | null),title: Scalars['String'],type: WidgetType}
+export interface UpdatePageLayoutWidgetWithIdInput {conditionalAvailability?: (Scalars['JSON'] | null),configuration?: (Scalars['JSON'] | null),id: Scalars['UUID'],objectMetadataId?: (Scalars['UUID'] | null),pageLayoutTabId: Scalars['UUID'],position?: (Scalars['JSON'] | null),title: Scalars['String'],type: WidgetType}
 
 export interface UpdatePageLayoutWithTabsInput {filters?: (UpdatePageLayoutFilterInput[] | null),isFirstTabPinned?: (Scalars['Boolean'] | null),name: Scalars['String'],objectMetadataId?: (Scalars['UUID'] | null),tabs: UpdatePageLayoutTabWithWidgetsInput[],type: PageLayoutType}
 
@@ -11228,6 +11253,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isBillingApplicationConnectedAccountOwner = (obj?: { __typename?: any } | null): obj is BillingApplicationConnectedAccountOwner => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isBillingApplicationConnectedAccountOwner"')
       return BillingApplicationConnectedAccountOwner_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const BillingCreditOneTimeTopUp_possibleTypes: string[] = ['BillingCreditOneTimeTopUp']
+    export const isBillingCreditOneTimeTopUp = (obj?: { __typename?: any } | null): obj is BillingCreditOneTimeTopUp => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isBillingCreditOneTimeTopUp"')
+      return BillingCreditOneTimeTopUp_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -13957,6 +13990,12 @@ export const enumBarChartLayout = {
    VERTICAL: 'VERTICAL' as const
 }
 
+export const enumBillingCreditOneTimeTopUpStatus = {
+   PAID: 'PAID' as const,
+   PROCESSING: 'PROCESSING' as const,
+   REQUIRES_ACTION: 'REQUIRES_ACTION' as const
+}
+
 export const enumBillingEntitlementKey = {
    AUDIT_LOGS: 'AUDIT_LOGS' as const,
    CUSTOM_DOMAIN: 'CUSTOM_DOMAIN' as const,
@@ -14014,6 +14053,7 @@ export const enumCalendarChannelSyncStatus = {
 
 export const enumCalendarChannelVisibility = {
    METADATA: 'METADATA' as const,
+   NONE: 'NONE' as const,
    SHARE_EVERYTHING: 'SHARE_EVERYTHING' as const
 }
 
@@ -14203,11 +14243,9 @@ export const enumFeatureFlagKey = {
    IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
    IS_DASHBOARD_FILTERS_ENABLED: 'IS_DASHBOARD_FILTERS_ENABLED' as const,
-   IS_FORMULA_FIELD_ENABLED: 'IS_FORMULA_FIELD_ENABLED' as const,
    IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED: 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' as const,
    IS_INTERNAL_IMPORT_COLUMN_ENABLED: 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' as const,
    IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED: 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED' as const,
-   IS_LOOKUP_COLUMNS_ENABLED: 'IS_LOOKUP_COLUMNS_ENABLED' as const,
    IS_MCP_APPS_ENABLED: 'IS_MCP_APPS_ENABLED' as const,
    IS_MCP_SERVERS_ENABLED: 'IS_MCP_SERVERS_ENABLED' as const,
    IS_METADATA_SHARING_ENABLED: 'IS_METADATA_SHARING_ENABLED' as const,
@@ -14215,9 +14253,7 @@ export const enumFeatureFlagKey = {
    IS_RECORD_GROUP_TABS_ENABLED: 'IS_RECORD_GROUP_TABS_ENABLED' as const,
    IS_RECORD_LEVEL_SHARING_ENABLED: 'IS_RECORD_LEVEL_SHARING_ENABLED' as const,
    IS_REST_METADATA_API_NEW_FORMAT_DIRECT: 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' as const,
-   IS_SETTINGS_FORM_AI_ENABLED: 'IS_SETTINGS_FORM_AI_ENABLED' as const,
-   IS_SETTINGS_SEARCH_ENABLED: 'IS_SETTINGS_SEARCH_ENABLED' as const,
-   IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED' as const
+   IS_SETTINGS_FORM_AI_ENABLED: 'IS_SETTINGS_FORM_AI_ENABLED' as const
 }
 
 export const enumFieldDisplayMode = {
@@ -14387,6 +14423,7 @@ export const enumMessageChannelType = {
 
 export const enumMessageChannelVisibility = {
    METADATA: 'METADATA' as const,
+   NONE: 'NONE' as const,
    SHARE_EVERYTHING: 'SHARE_EVERYTHING' as const,
    SUBJECT: 'SUBJECT' as const
 }
@@ -14492,7 +14529,8 @@ export const enumOpenRecordIn = {
 }
 
 export const enumPageLayoutFilterType = {
-   DATE: 'DATE' as const
+   DATE: 'DATE' as const,
+   SELECT: 'SELECT' as const
 }
 
 export const enumPageLayoutTabLayoutMode = {
@@ -14512,6 +14550,12 @@ export const enumPageLayoutType = {
 export const enumPageLayoutWidgetVerticalListHeightBehavior = {
    FIT_CONTENT: 'FIT_CONTENT' as const,
    TAB_VIEWPORT: 'TAB_VIEWPORT' as const
+}
+
+export const enumPageLayoutWidth = {
+   FULL: 'FULL' as const,
+   NARROW: 'NARROW' as const,
+   WIDE: 'WIDE' as const
 }
 
 export const enumPermissionFlagType = {
@@ -14666,6 +14710,7 @@ export const enumUsageOperationType = {
    CODE_EXECUTION: 'CODE_EXECUTION' as const,
    EMAIL_SEND: 'EMAIL_SEND' as const,
    MESSAGE_CAMPAIGN_SEND: 'MESSAGE_CAMPAIGN_SEND' as const,
+   MESSAGE_CAMPAIGN_TEST_SEND: 'MESSAGE_CAMPAIGN_TEST_SEND' as const,
    RECORD_WRITE: 'RECORD_WRITE' as const,
    STORAGE_FILE: 'STORAGE_FILE' as const,
    SUBSCRIPTION: 'SUBSCRIPTION' as const,
@@ -14868,6 +14913,7 @@ export const enumWorkspaceActivationStatus = {
    INACTIVE: 'INACTIVE' as const,
    ONGOING_CREATION: 'ONGOING_CREATION' as const,
    PENDING_CREATION: 'PENDING_CREATION' as const,
+   PRE_CREATED: 'PRE_CREATED' as const,
    SUSPENDED: 'SUSPENDED' as const
 }
 

@@ -114,7 +114,7 @@ export const resolveProposedToolCall = async ({
       }
 
       const toolOutput = await executeTool({
-        toolName: 'inspect_front_component',
+        toolName: 'get_front_component_draft',
         args: { draftId },
       });
 

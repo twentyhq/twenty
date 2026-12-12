@@ -171,13 +171,13 @@ const upsertCompleteViewInputSchema = z.object({
 
 IDENTITY: Omit "id" to CREATE a new view (requires objectName). Provide "id" to UPDATE an existing view.
 
-FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need get_field_metadata first. UUID wins when both are given.
+FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need list_fields first. UUID wins when both are given.
 
 DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each describe the FULL desired set.
 - A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).
 - An empty array [] CLEARS all entries of that kind.
 - Omitting the key leaves existing entries untouched.
-This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filter, update_view_sort, etc.) remain available.
+This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filters, update_view_sort, etc.) remain available.
 
 VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).`,
 })

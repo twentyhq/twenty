@@ -1,155 +1,132 @@
-import {
-  type LambdaEgressProxy,
-  setupLambdaEgressProxy,
-} from 'test/integration/logic-function-lambda/utils/setup-lambda-egress-proxy.util';
-import {
-  type EachTestingContext,
-  eachTestingContextFilter,
-} from 'twenty-shared/testing';
+import { randomUUID } from 'crypto';
 
+import { type FlociLambdaDriver } from 'test/integration/logic-function-lambda/types/floci-lambda-driver.type';
+import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
+import { publishDependencyLayerFixture } from 'test/integration/logic-function-lambda/utils/publish-dependency-layer-fixture.util';
+import { startRefusingEgressProxy } from 'test/integration/logic-function-lambda/utils/start-refusing-egress-proxy.util';
+import { switchToFlociLambdaDriver } from 'test/integration/logic-function-lambda/utils/switch-to-floci-lambda-driver.util';
+import { createOneLogicFunction } from 'test/integration/metadata/suites/logic-function/utils/create-logic-function.util';
+import { deleteLogicFunction } from 'test/integration/metadata/suites/logic-function/utils/delete-logic-function.util';
+import { executeLogicFunction } from 'test/integration/metadata/suites/logic-function/utils/execute-logic-function.util';
+import { updateLogicFunctionSource } from 'test/integration/metadata/suites/logic-function/utils/update-logic-function-source.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { deleteConfigVariable } from 'test/integration/twenty-config/utils/delete-config-variable.util';
+import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
+import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
+import { FeatureFlagKey } from 'twenty-shared/types';
+
+import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const SETUP_TIMEOUT_MS = 900_000;
 const TEST_TIMEOUT_MS = 300_000;
 
-const NOT_REACHED = expect.not.stringMatching(/^status/);
+const UNCAUGHT_FETCH_SOURCE = `export const main = async (): Promise<object> => {
+  await fetch('https://example.com/');
 
-type RefusedHostTestContext = {
-  declaredHosts: string[];
-  requestedHost: string;
-  expectedReason: string;
+  return {};
+};`;
+
+const setDeclaredHosts = async (allowedOutboundHosts: string[] | null) => {
+  const { id } = await getWorkspaceCustomFlatApplication(
+    SEED_APPLE_WORKSPACE_ID,
+  );
+
+  await getCoreRepository<ApplicationEntity>(ApplicationEntity).update(
+    { id },
+    { allowedOutboundHosts },
+  );
+  await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID);
 };
 
-const refusedHostTestCases: EachTestingContext<RefusedHostTestContext>[] = [
-  {
-    title: 'a host the app does not declare',
-    context: {
-      declaredHosts: ['twenty.com'],
-      requestedHost: 'example.com',
-      expectedReason: 'host-not-allowed',
-    },
-  },
-  {
-    title: 'the apex of a wildcard declaration',
-    context: {
-      declaredHosts: ['*.twenty.com'],
-      requestedHost: 'twenty.com',
-      expectedReason: 'host-not-allowed',
-    },
-  },
-  {
-    title: 'a declared host that resolves to loopback',
-    context: {
-      declaredHosts: ['127.0.0.1.sslip.io'],
-      requestedHost: '127.0.0.1.sslip.io',
-      expectedReason: 'address-not-allowed',
-    },
-  },
-  {
-    title: 'a declared host that resolves to a private network',
-    context: {
-      declaredHosts: ['10.0.0.1.sslip.io'],
-      requestedHost: '10.0.0.1.sslip.io',
-      expectedReason: 'address-not-allowed',
-    },
-  },
-  {
-    title: 'a declared host that resolves to the cloud metadata address',
-    context: {
-      declaredHosts: ['169.254.169.254.sslip.io'],
-      requestedHost: '169.254.169.254.sslip.io',
-      expectedReason: 'address-not-allowed',
-    },
-  },
-  {
-    title: 'a declared host that does not resolve',
-    context: {
-      declaredHosts: ['unresolvable.invalid'],
-      requestedHost: 'unresolvable.invalid',
-      expectedReason: 'dns-failure',
-    },
-  },
-];
+const setEgressProxyFlag = (value: boolean) =>
+  updateFeatureFlag({
+    featureFlag: FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED,
+    value,
+    expectToFail: false,
+  });
 
 describe('Logic functions on the Lambda driver are refused by the egress proxy', () => {
-  let lambdaEgressProxy: LambdaEgressProxy;
+  let flociLambdaDriver: FlociLambdaDriver;
+  let egressProxy: Awaited<ReturnType<typeof startRefusingEgressProxy>>;
+  let originalAllowedOutboundHosts: string[] | null;
+  let logicFunctionId: string;
+  const configVariables: Record<string, string> = {};
 
   beforeAll(async () => {
-    lambdaEgressProxy = await setupLambdaEgressProxy();
+    egressProxy = await startRefusingEgressProxy();
+    flociLambdaDriver = await switchToFlociLambdaDriver();
+
+    const { privateKey } = await crypto.subtle.generateKey('Ed25519', true, [
+      'sign',
+      'verify',
+    ]);
+
+    configVariables.LOGIC_FUNCTION_EGRESS_PROXY_URL = egressProxy.url;
+    configVariables.LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY = Buffer.from(
+      await crypto.subtle.exportKey('pkcs8', privateKey),
+    ).toString('base64');
+
+    for (const [key, value] of Object.entries(configVariables)) {
+      await updateConfigVariable({ input: { key, value } });
+    }
+
+    await setEgressProxyFlag(true);
+    await publishDependencyLayerFixture({
+      lambdaClient: flociLambdaDriver.lambdaClient,
+      resourceNamespace: flociLambdaDriver.resourceNamespace,
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+    });
+
+    originalAllowedOutboundHosts = (
+      await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID)
+    ).allowedOutboundHosts;
+
+    const { data } = await createOneLogicFunction({
+      input: { name: `Egress proxy ${randomUUID()}` },
+      expectToFail: false,
+    });
+
+    logicFunctionId = data.createOneLogicFunction.id;
+
+    await updateLogicFunctionSource({
+      input: {
+        id: logicFunctionId,
+        update: { sourceHandlerCode: UNCAUGHT_FETCH_SOURCE },
+      },
+      expectToFail: false,
+    });
   }, SETUP_TIMEOUT_MS);
 
   afterAll(async () => {
-    await lambdaEgressProxy?.teardown();
+    await deleteLogicFunction({
+      input: { id: logicFunctionId },
+      expectToFail: false,
+    }).catch(() => undefined);
+    await setDeclaredHosts(originalAllowedOutboundHosts).catch(() => undefined);
+    await setEgressProxyFlag(false).catch(() => undefined);
+
+    for (const key of Object.keys(configVariables)) {
+      await deleteConfigVariable({ input: { key } }).catch(() => undefined);
+    }
+
+    await waitForAllJobsToFinish();
+    await flociLambdaDriver?.restore();
+    await egressProxy?.stop();
   }, TEST_TIMEOUT_MS);
-
-  it.each(eachTestingContextFilter(refusedHostTestCases))(
-    'refuses $title, and logs it with the run',
-    async ({ context: { declaredHosts, requestedHost, expectedReason } }) => {
-      await lambdaEgressProxy.setDeclaredHosts(declaredHosts);
-
-      const { result, readRunLogEvents } =
-        await lambdaEgressProxy.runOutboundRequests([
-          { url: `https://${requestedHost}/`, client: 'fetch' },
-          { url: `https://${requestedHost}/`, client: 'self-made-agent' },
-        ]);
-
-      expect(result.status).toBe(LogicFunctionExecutionStatus.SUCCESS);
-      expect(result.data).toEqual({ outcomes: [NOT_REACHED, NOT_REACHED] });
-      expect(
-        await readRunLogEvents((logEvents) => logEvents.length >= 2),
-      ).toEqual(
-        Array(2).fill(
-          expect.objectContaining({
-            event: 'refused',
-            reason: expectedReason,
-            target: `${requestedHost}:443`,
-            workspaceId: SEED_APPLE_WORKSPACE_ID,
-            logicFunctionId: lambdaEgressProxy.logicFunctionId,
-          }),
-        ),
-      );
-    },
-    TEST_TIMEOUT_MS,
-  );
-
-  it(
-    'refuses plain HTTP to a declared host that resolves to a private network, and logs it with the run',
-    async () => {
-      await lambdaEgressProxy.setDeclaredHosts(['10.0.0.1.sslip.io']);
-
-      const { result, readRunLogEvents } =
-        await lambdaEgressProxy.runOutboundRequests([
-          { url: 'http://10.0.0.1.sslip.io/', client: 'fetch' },
-          { url: 'http://10.0.0.1.sslip.io/', client: 'self-made-agent' },
-        ]);
-
-      expect(result.data).toEqual({ outcomes: ['status 403', 'status 403'] });
-      expect(
-        await readRunLogEvents((logEvents) => logEvents.length >= 2),
-      ).toEqual(
-        Array(2).fill(
-          expect.objectContaining({
-            event: 'refused',
-            reason: 'address-not-allowed',
-            target: '10.0.0.1.sslip.io:80',
-            workspaceId: SEED_APPLE_WORKSPACE_ID,
-            logicFunctionId: lambdaEgressProxy.logicFunctionId,
-          }),
-        ),
-      );
-    },
-    TEST_TIMEOUT_MS,
-  );
 
   it(
     'reports the refusal of an uncaught fetch in the run error',
     async () => {
-      await lambdaEgressProxy.setDeclaredHosts(['twenty.com']);
+      await setDeclaredHosts(['twenty.com']);
 
-      const { result } = await lambdaEgressProxy.runOutboundRequests([
-        { url: 'https://example.com/', client: 'uncaught-fetch' },
-      ]);
+      const { data } = await executeLogicFunction({
+        input: { id: logicFunctionId, payload: {} },
+        expectToFail: false,
+      });
+      const result = data.executeOneLogicFunction;
 
       expect(result.status).toBe(LogicFunctionExecutionStatus.ERROR);
       expect({

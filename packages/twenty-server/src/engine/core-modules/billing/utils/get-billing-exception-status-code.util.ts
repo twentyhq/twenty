@@ -33,6 +33,7 @@ export const getBillingExceptionStatusCode = (
     case BillingExceptionCode.BILLING_ARRANGEMENT_OVERLAP:
     case BillingExceptionCode.BILLING_ARRANGEMENT_NOT_MANAGEABLE:
     case BillingExceptionCode.BILLING_ARRANGEMENT_SEAT_CAP_BELOW_MEMBERS:
+    case BillingExceptionCode.BILLING_CREDIT_ONE_TIME_TOP_UP_NOT_ALLOWED:
       return 400;
     case BillingExceptionCode.BILLING_SUBSCRIPTION_INACTIVE:
     case BillingExceptionCode.BILLING_UPGRADE_INVOICE_PAYMENT_FAILED:
