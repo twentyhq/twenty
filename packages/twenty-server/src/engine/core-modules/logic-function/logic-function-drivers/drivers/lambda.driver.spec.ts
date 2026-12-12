@@ -2,6 +2,7 @@ import { PageLayoutType } from 'twenty-shared/types';
 import { FRONT_COMPONENT_BUILDER_MAX_PAYLOAD_BYTES } from 'src/engine/metadata-modules/ai/ai-front-component/constants/front-component-builder-max-payload-bytes.constant';
 import {
   Lambda,
+  ResourceNotReadyException,
   type State,
   waitUntilFunctionActiveV2,
 } from '@aws-sdk/client-lambda';
@@ -12,9 +13,14 @@ import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.
 import { LambdaDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
 import { type LogicFunctionTranspileParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
+import { LambdaExecutorManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-manager.service';
 import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
-import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
+import {
+  LOGIC_FUNCTION_RUNTIME,
+  LogicFunctionExecutionMode,
+} from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -56,6 +62,13 @@ const buildRateLimitedError = () =>
     'Lambda rate limited InvokeCommand',
     LogicFunctionExceptionCode.LOGIC_FUNCTION_RATE_LIMITED,
   );
+
+const buildResourceNotReadyError = () =>
+  new ResourceNotReadyException({
+    message:
+      'The function is inactive and its VPC connection is no longer available.',
+    $metadata: {},
+  });
 
 const buildInvokePayload = (body: string) =>
   Object.assign(Buffer.from(body), { transformToString: () => body });
@@ -379,6 +392,74 @@ describe('LambdaDriver', () => {
     expect(commands).not.toContain('UpdateFunctionConfigurationCommand');
     expect(payloads).toHaveLength(0);
   });
+  describe('execute', () => {
+    const execute = () =>
+      driver.execute({
+        flatLogicFunction: {
+          id: 'logic-function-id',
+          workspaceId: 'workspace-id',
+          executionMode: LogicFunctionExecutionMode.LIVE,
+          handlerName: 'main',
+          builtHandlerPath: 'main.mjs',
+        } as never,
+        flatApplication: {
+          universalIdentifier: 'application-universal-identifier',
+        } as never,
+        payload: {},
+        context: {
+          retryCount: 0,
+          maxRetries: 0,
+          workspaceId: 'workspace-id',
+          userWorkspaceId: null,
+          workspaceMemberId: null,
+        },
+        timeoutMs: 10_000,
+      });
+
+    beforeEach(() => {
+      state = 'Active';
+      egressInvokeOutput = { Payload: buildInvokePayload('{"version":1}') };
+      jest
+        .spyOn(LambdaExecutorManagerService.prototype, 'ensureExecutorUpToDate')
+        .mockResolvedValue();
+    });
+
+    it('runs an Inactive function once Lambda has restored it', async () => {
+      let isInactive = true;
+
+      client.middlewareStack.add(
+        (next, context) => async (args) => {
+          if (context.commandName === 'InvokeCommand' && isInactive) {
+            isInactive = false;
+            state = 'Pending';
+            throw buildResourceNotReadyError();
+          }
+
+          return next(args);
+        },
+        { step: 'initialize', priority: 'high' },
+      );
+
+      await expect(execute()).resolves.toMatchObject({
+        status: LogicFunctionExecutionStatus.SUCCESS,
+        data: { version: 1 },
+      });
+      expect(payloads).toHaveLength(1);
+    });
+
+    it('fails a function still not ready after one retry', async () => {
+      egressInvokeErrors = [
+        buildResourceNotReadyError(),
+        buildResourceNotReadyError(),
+      ];
+
+      await expect(execute()).rejects.toMatchObject({
+        code: LogicFunctionExceptionCode.LOGIC_FUNCTION_PLATFORM_EXECUTION_ERROR,
+      });
+      expect(payloads).toHaveLength(2);
+    });
+  });
+
   describe('executeHttpRequest', () => {
     beforeEach(() => {
       state = 'Active';

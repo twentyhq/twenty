@@ -76,4 +76,5 @@ export enum LambdaExecutionPhase {
   BUILD = 'build',
   FETCH_CODE = 'fetch-code',
   INVOKE = 'invoke',
+  REACTIVATE = 'reactivate',
 }
