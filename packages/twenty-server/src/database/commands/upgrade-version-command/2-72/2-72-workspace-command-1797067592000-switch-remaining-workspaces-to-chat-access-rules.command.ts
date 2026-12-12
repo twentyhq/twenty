@@ -1,5 +1,6 @@
 import { Command } from 'nest-commander';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -53,12 +54,22 @@ export class SwitchRemainingWorkspacesToChatAccessRulesCommand extends Provision
   }: RunOnWorkspaceArgs): Promise<void> {
     await this.hideShareCommand({ workspaceId, isDryRun });
 
-    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['featureFlagsMap'],
+    const { featureFlagsMap, flatObjectMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'featureFlagsMap',
+        'flatObjectMetadataMaps',
+      ]);
+    const hasChatAccessObjects = [
+      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+    ].every((universalIdentifier) =>
+      isDefined(flatObjectMetadataMaps.byUniversalIdentifier[universalIdentifier]),
     );
 
-    if (featureFlagsMap[RULE_ACCESS_FEATURE_FLAG_KEY] === true) {
+    if (
+      featureFlagsMap[RULE_ACCESS_FEATURE_FLAG_KEY] === true ||
+      !hasChatAccessObjects
+    ) {
       return;
     }
 
