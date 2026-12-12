@@ -82,11 +82,13 @@ export class UpdateApplicationVariableTool extends BaseTool<
       };
     }
 
+    const settingsPage = `${application.name}'s settings page${isDefined(application.settingsUrl) ? `: ${application.settingsUrl}` : ''}`;
+
     if (variable.isSecret) {
       return {
         success: false,
         message: `${variable.label} is a secret, so the AI cannot set it`,
-        error: `Ask the user to paste it on ${application.name}'s settings page${isDefined(application.settingsUrl) ? `: ${application.settingsUrl}` : ''}. Never ask them to send it in the chat.`,
+        error: `Ask the user to paste it on ${settingsPage}. Never ask them to send it in the chat.`,
       };
     }
 
@@ -94,7 +96,7 @@ export class UpdateApplicationVariableTool extends BaseTool<
       return {
         success: false,
         message: `${variable.label} is a personal setting: each member sets their own`,
-        error: `Point the user to ${application.name}'s settings page${isDefined(application.settingsUrl) ? `: ${application.settingsUrl}` : ''}.`,
+        error: `Point the user to ${settingsPage}.`,
       };
     }
 

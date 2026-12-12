@@ -84,7 +84,7 @@ export class UninstallApplicationTool extends BaseTool<
 
     if (
       !approval.isApprovedInTwenty &&
-      (await this.applicationToolsService.doesApplicationHoldData({
+      (await this.applicationToolsService.hasApplicationAddedFields({
         workspaceId,
         applicationId: application.id,
       }))

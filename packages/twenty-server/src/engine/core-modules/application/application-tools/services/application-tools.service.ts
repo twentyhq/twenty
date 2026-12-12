@@ -183,8 +183,7 @@ export class ApplicationToolsService {
     });
   }
 
-  // Fields include those of the app's own objects and those it adds to existing ones
-  async doesApplicationHoldData({
+  async hasApplicationAddedFields({
     workspaceId,
     applicationId,
   }: {
