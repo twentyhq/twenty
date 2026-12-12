@@ -542,7 +542,12 @@ export class McpProtocolService {
 
     const { toolSet, toolContext } = await this.resolveMcpToolSet({
       context,
-      approvedToolName: getMcpApprovedToolName({ toolName, toolArguments }),
+      approvedToolName: getMcpApprovedToolName(
+        resolveToolCallAlias({
+          toolName: requestedToolName,
+          toolArguments: requestedToolArguments ?? {},
+        }),
+      ),
     });
 
     const { toolName, toolArguments } = isDefined(toolSet[requestedToolName])
