@@ -61,6 +61,7 @@ const buildService = ({
         getOrRecomputeManyOrAllFlatEntityMaps: jest.fn().mockResolvedValue({
           flatObjectMetadataMaps: EMPTY_FLAT_ENTITY_MAPS,
           flatFieldMetadataMaps: EMPTY_FLAT_ENTITY_MAPS,
+          flatSearchFieldMetadataMaps: EMPTY_FLAT_ENTITY_MAPS,
         }),
       } as never,
     ),

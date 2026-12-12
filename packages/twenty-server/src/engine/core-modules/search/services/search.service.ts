@@ -56,6 +56,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatSearchFieldMetadataMaps } from 'src/engine/metadata-modules/flat-search-field-metadata/types/flat-search-field-metadata-maps.type';
 import { getEffectiveImageIdentifierFieldMetadataId } from 'src/engine/metadata-modules/object-metadata/utils/get-effective-image-identifier-field-metadata-id.util';
+import { SEARCH_VECTOR_FIELD } from 'src/engine/metadata-modules/search-field-metadata/constants/search-vector-field.constants';
 import { resolveEffectiveEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-entity-property.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
@@ -458,17 +459,23 @@ export class SearchService {
       .addSelect(tsRankExpr, 'tsRank');
 
     if (isNonEmptyString(searchTerms)) {
-      queryBuilder.andWhere(
-        new Brackets((qb) => {
-          qb.where(
-            `(${searchVectorExpression}) @@ to_tsquery('simple', public.unaccent_immutable(:searchTerms))`,
-            { searchTerms },
-          ).orWhere(
-            `(${searchVectorExpression}) @@ to_tsquery('simple', public.unaccent_immutable(:searchTermsOr))`,
-            { searchTermsOr },
-          );
-        }),
-      );
+      const matchingVectorExpressions = [
+        ...new Set([`"${SEARCH_VECTOR_FIELD.name}"`, searchVectorExpression]),
+      ];
+
+      for (const vectorExpression of matchingVectorExpressions) {
+        queryBuilder.andWhere(
+          new Brackets((qb) => {
+            qb.where(
+              `(${vectorExpression}) @@ to_tsquery('simple', public.unaccent_immutable(:searchTerms))`,
+              { searchTerms },
+            ).orWhere(
+              `(${vectorExpression}) @@ to_tsquery('simple', public.unaccent_immutable(:searchTermsOr))`,
+              { searchTermsOr },
+            );
+          }),
+        );
+      }
     } else {
       queryBuilder.andWhere(
         new Brackets((qb) => {
