@@ -1,3 +1,4 @@
+import { useIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/hooks/useIdentifierGqlFields';
 import { PreComputedChipGeneratorsContext } from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
 import { useFieldMetadataItemById } from '@/object-metadata/hooks/useFieldMetadataItemById';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
@@ -55,9 +56,14 @@ export const useRecordShowPageGroupByBreadcrumbInfo = ({
   const shouldFetchRelationRecord =
     isDefined(relationObjectNameSingular) && isDefined(relationRecordId);
 
+  const relationIdentifierGqlFields = useIdentifierGqlFields({
+    objectNameSingular: relationObjectNameSingular ?? objectNameSingular,
+  });
+
   const { record: relationRecord, loading: isLoadingRelationRecord } =
     useFindOneRecord({
       objectNameSingular: relationObjectNameSingular ?? objectNameSingular,
+      recordGqlFields: relationIdentifierGqlFields,
       objectRecordId: relationRecordId ?? '',
       skip: !shouldFetchRelationRecord,
       withSoftDeleted: true,
