@@ -89,10 +89,9 @@ describe('Campaign management tools through MCP (integration)', () => {
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
 
-      expect(output.success).toBe(true);
-      expect(output.result).toMatchObject({
-        name: 'Spring newsletter (Copy)',
-        status: 'DRAFT',
+      expect(output).toMatchObject({
+        success: true,
+        result: { name: 'Spring newsletter (Copy)', status: 'DRAFT' },
       });
 
       const duplicatedCampaignId = output.result?.id as string;
@@ -161,10 +160,9 @@ describe('Campaign management tools through MCP (integration)', () => {
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
 
-      expect(output.success).toBe(true);
-      expect(output.result).toMatchObject({
-        name: 'Management list (Copy)',
-        memberCount: 1,
+      expect(output).toMatchObject({
+        success: true,
+        result: { name: 'Management list (Copy)', memberCount: 1 },
       });
 
       recordIdsToDestroy.push({
@@ -186,9 +184,10 @@ describe('Campaign management tools through MCP (integration)', () => {
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
 
-      expect(output.success).toBe(true);
-      expect(output.result?.messageListId).toBe(listId);
-      expect(output.result?.jobId).toEqual(expect.any(String));
+      expect(output).toMatchObject({
+        success: true,
+        result: { messageListId: listId, jobId: expect.any(String) },
+      });
     });
 
     it('should ask for exactly one source of people', async () => {

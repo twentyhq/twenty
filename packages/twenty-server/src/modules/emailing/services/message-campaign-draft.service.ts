@@ -48,16 +48,6 @@ export type DuplicatedCampaign = {
 
 const DEFAULT_CAMPAIGN_NAME = 'Untitled campaign';
 
-// A role-scoped read validates every selected column, so reading the whole row would refuse over fields never copied
-const DUPLICATED_CAMPAIGN_COLUMNS: (keyof MessageCampaignWorkspaceEntity)[] = [
-  'name',
-  'subject',
-  'bodyTemplate',
-  'fromAddress',
-  'listId',
-  'unsubscribeTopicId',
-];
-
 @Injectable()
 export class MessageCampaignDraftService {
   constructor(
@@ -81,7 +71,6 @@ export class MessageCampaignDraftService {
 
       const campaign = await campaignRepository.findOne({
         where: { id: campaignId },
-        select: DUPLICATED_CAMPAIGN_COLUMNS,
       });
 
       if (!isDefined(campaign)) {
