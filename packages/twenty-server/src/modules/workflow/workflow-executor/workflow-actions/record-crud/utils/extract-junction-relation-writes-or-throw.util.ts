@@ -93,6 +93,13 @@ const formatJunctionRecordOrThrow = ({
   return junctionRecord;
 };
 
+type RecordListTarget = Record<string, unknown> & { id: unknown[] };
+
+const isRecordListTargetEntry = (
+  entry: [string, unknown],
+): entry is [string, RecordListTarget] =>
+  isPlainObject(entry[1]) && Array.isArray(entry[1].id);
+
 // A target whose id resolved to a list (e.g. a Search Records output) links every item
 const expandRecordListTarget = (junctionRecordInput: unknown): unknown[] => {
   if (!isPlainObject(junctionRecordInput)) {
@@ -100,17 +107,14 @@ const expandRecordListTarget = (junctionRecordInput: unknown): unknown[] => {
   }
 
   const listTargetEntry = Object.entries(junctionRecordInput).find(
-    ([, target]) => isPlainObject(target) && Array.isArray(target.id),
+    isRecordListTargetEntry,
   );
 
   if (!isDefined(listTargetEntry)) {
     return [junctionRecordInput];
   }
 
-  const [targetFieldName, listTarget] = listTargetEntry as [
-    string,
-    { id: unknown[] },
-  ];
+  const [targetFieldName, listTarget] = listTargetEntry;
 
   return listTarget.id.map((item) => ({
     ...junctionRecordInput,
