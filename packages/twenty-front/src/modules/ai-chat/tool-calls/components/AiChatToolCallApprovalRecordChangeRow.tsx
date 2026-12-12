@@ -1,43 +1,35 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isString } from '@sniptt/guards';
-import { useId, useState } from 'react';
-import { doNotTranslate } from 'twenty-shared/i18n';
+import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { LightIconButton } from 'twenty-ui/components/input';
-import { IconCheck, IconPencil } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 
-import { AiChatApprovalChangedValue } from '@/ai-chat/tool-calls/components/AiChatApprovalChangedValue';
+import { AiChatApprovalEditableValueButton } from '@/ai-chat/tool-calls/components/AiChatApprovalEditableValueButton';
+import { AiChatApprovalEmptyValue } from '@/ai-chat/tool-calls/components/AiChatApprovalEmptyValue';
+import { AiChatApprovalInlinePreviousValue } from '@/ai-chat/tool-calls/components/AiChatApprovalInlinePreviousValue';
+import { AiChatApprovalPreviousValuePopover } from '@/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover';
+import { AiChatApprovalRecordChangeFormEditor } from '@/ai-chat/tool-calls/components/AiChatApprovalRecordChangeFormEditor';
 import { AiChatToolCallApprovalFieldDisplay } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFieldDisplay';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
-import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
-import { RecordFormFieldInput } from '@/object-record/record-form/components/RecordFormFieldInput';
-import { getRecordFormFieldInputInstanceId } from '@/object-record/record-form/utils/getRecordFormFieldInputInstanceId';
+import { getFieldButtonIcon } from '@/object-record/record-field/ui/utils/getFieldButtonIcon';
+import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
 
 const FIELD_LABEL_WIDTH = '90px';
 
-const StyledRow = styled.div<{ isEditable: boolean }>`
+const StyledRow = styled.div`
   align-items: center;
-  border-radius: ${themeCssVariables.border.radius.sm};
   box-sizing: border-box;
-  cursor: ${({ isEditable }) => (isEditable ? 'pointer' : 'default')};
   display: grid;
   gap: ${themeCssVariables.spacing[2]};
   grid-template-columns: ${FIELD_LABEL_WIDTH} minmax(0, 1fr) auto;
   min-height: ${themeCssVariables.spacing[8]};
   padding: 0 ${themeCssVariables.spacing[1]};
-
-  &:hover {
-    background: ${({ isEditable }) =>
-      isEditable ? themeCssVariables.background.transparent.light : 'none'};
-  }
 `;
 
 const StyledLabel = styled.span`
@@ -61,28 +53,13 @@ const StyledValue = styled.span`
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
+`;
+
+const StyledStaticValue = styled.span`
+  display: inline-flex;
+  min-width: 0;
   pointer-events: none;
 `;
-
-const StyledEditAction = styled.span`
-  display: inline-flex;
-`;
-
-const StyledEditor = styled.div`
-  min-width: 0;
-  padding: ${themeCssVariables.spacing[1]} 0;
-`;
-
-const StyledPlaceholder = styled.span`
-  color: ${themeCssVariables.font.color.light};
-`;
-
-const FOCUSABLE_ELEMENT_SELECTOR = doNotTranslate(
-  'input, textarea, [contenteditable], button, [tabindex="0"]',
-);
-
-const focusFirstFocusableElement = (container: HTMLElement | null) =>
-  container?.querySelector<HTMLElement>(FOCUSABLE_ELEMENT_SELECTOR)?.focus();
 
 type AiChatToolCallApprovalRecordChangeRowProps = {
   toolCallId: string;
@@ -93,7 +70,7 @@ type AiChatToolCallApprovalRecordChangeRowProps = {
   previousRecordId?: string;
   previousValue?: unknown;
   readonly: boolean;
-  onChange?: (fieldName: string, value: JsonValue) => void;
+  onChange?: (fieldName: string, value: unknown) => void;
 };
 
 export const AiChatToolCallApprovalRecordChangeRow = ({
@@ -109,15 +86,12 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
 }: AiChatToolCallApprovalRecordChangeRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
+  const [isFormEditing, setIsFormEditing] = useState(false);
   const { getIcon } = useIcons();
-  const [editingState, setEditingState] = useState<
-    'idle' | 'editing' | 'edited'
-  >('idle');
-  const labelId = useId();
 
   if (!isDefined(fieldDefinition)) {
     return (
-      <StyledRow isEditable={false}>
+      <StyledRow>
         <StyledLabel>
           <StyledLabelText>{fieldName}</StyledLabelText>
         </StyledLabel>
@@ -130,23 +104,20 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
   const fieldLabel = fieldDefinition.label;
   const isEditable = !readonly && isDefined(onChange);
 
-  const startEditing = () => {
-    if (isEditable) {
-      setEditingState('editing');
-    }
-  };
-
-  const stopEditing = () => setEditingState('edited');
-
   const renderFieldValue = ({
     fieldValue,
     valueRecordId,
+    isStoredValue = false,
   }: {
     fieldValue: unknown;
     valueRecordId: string;
+    isStoredValue?: boolean;
   }) => {
-    if (!isDefined(fieldValue)) {
-      return <StyledPlaceholder>{t`Empty`}</StyledPlaceholder>;
+    if (
+      !isDefined(fieldValue) ||
+      (isStoredValue && isFieldValueEmpty({ fieldDefinition, fieldValue }))
+    ) {
+      return <AiChatApprovalEmptyValue />;
     }
 
     if (isFieldRelationManyToOne(fieldDefinition) && isString(fieldValue)) {
@@ -172,92 +143,85 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
   const label = (
     <StyledLabel>
       <FieldIcon size={theme.icon.size.md} stroke={theme.icon.stroke.sm} />
-      <StyledLabelText id={labelId}>{fieldLabel}</StyledLabelText>
+      <StyledLabelText>{fieldLabel}</StyledLabelText>
     </StyledLabel>
   );
 
-  if (editingState === 'editing' && isDefined(onChange)) {
+  const proposedValue = renderFieldValue({
+    fieldValue: value,
+    valueRecordId: toolCallId,
+  });
+
+  const editLabel = t`Edit ${fieldLabel}`;
+  const EditIcon = getFieldButtonIcon(fieldDefinition);
+
+  if (isFormEditing && isEditable) {
     return (
-      <StyledRow isEditable={false}>
+      <StyledRow>
         {label}
-        <StyledEditor
-          role="group"
-          aria-labelledby={labelId}
-          ref={focusFirstFocusableElement}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              stopEditing();
-            }
-          }}
-        >
-          <RecordFieldComponentInstanceContext.Provider
-            value={{
-              instanceId: getRecordFormFieldInputInstanceId({
-                formInstanceId: toolCallId,
-                fieldMetadataId: fieldDefinition.fieldMetadataId,
-              }),
-            }}
-          >
-            <Field.Root>
-              <RecordFormFieldInput
-                field={{ ...fieldDefinition, label: '' }}
-                defaultValue={value as JsonValue}
-                readonly={readonly}
-                onChange={(updatedValue) => onChange(fieldName, updatedValue)}
-                onClear={() => onChange(fieldName, null)}
-              />
-            </Field.Root>
-          </RecordFieldComponentInstanceContext.Provider>
-        </StyledEditor>
-        <LightIconButton
-          size="sm"
-          emphasis="subtle"
-          aria-label={t`Done editing ${fieldLabel}`}
-          tooltip={t`Done`}
-          onClick={stopEditing}
-        >
-          <IconCheck />
-        </LightIconButton>
+        <AiChatApprovalRecordChangeFormEditor
+          formInstanceId={toolCallId}
+          fieldDefinition={fieldDefinition}
+          defaultValue={value as JsonValue}
+          onChange={(newValue) => onChange(fieldName, newValue)}
+          onDone={() => setIsFormEditing(false)}
+        />
       </StyledRow>
     );
   }
 
+  const renderEditableValue = () => {
+    if (!isEditable) {
+      return <StyledStaticValue>{proposedValue}</StyledStaticValue>;
+    }
+
+    return (
+      <AiChatApprovalEditableValueButton
+        ariaLabel={editLabel}
+        EditIcon={EditIcon}
+        onClick={() => setIsFormEditing(true)}
+      >
+        {proposedValue}
+      </AiChatApprovalEditableValueButton>
+    );
+  };
+
+  const editableValue = renderEditableValue();
+
+  if (!isDefined(previousRecordId)) {
+    return (
+      <StyledRow>
+        {label}
+        <StyledValue>{editableValue}</StyledValue>
+      </StyledRow>
+    );
+  }
+
+  const isPreviousValueEmpty =
+    !isDefined(previousValue) ||
+    isFieldValueEmpty({ fieldDefinition, fieldValue: previousValue });
+  const previousValueDisplay = renderFieldValue({
+    fieldValue: previousValue,
+    valueRecordId: previousRecordId,
+    isStoredValue: true,
+  });
+
   return (
-    <StyledRow isEditable={isEditable} onClick={startEditing}>
+    <StyledRow>
       {label}
       <StyledValue>
-        <AiChatApprovalChangedValue
-          previousValue={
-            isDefined(previousRecordId)
-              ? renderFieldValue({
-                  fieldValue: previousValue,
-                  valueRecordId: previousRecordId,
-                })
-              : undefined
-          }
-          value={renderFieldValue({
-            fieldValue: value,
-            valueRecordId: toolCallId,
-          })}
-        />
-      </StyledValue>
-      {isEditable && (
-        <StyledEditAction
-          ref={
-            editingState === 'edited' ? focusFirstFocusableElement : undefined
-          }
+        <AiChatApprovalPreviousValuePopover
+          previousValue={previousValueDisplay}
+          isPreviousValueEmpty={isPreviousValueEmpty}
         >
-          <LightIconButton
-            size="sm"
-            emphasis="subtle"
-            aria-label={t`Edit ${fieldLabel}`}
-            tooltip={t`Edit`}
-            onClick={startEditing}
-          >
-            <IconPencil />
-          </LightIconButton>
-        </StyledEditAction>
-      )}
+          {!isPreviousValueEmpty && (
+            <AiChatApprovalInlinePreviousValue>
+              {previousValueDisplay}
+            </AiChatApprovalInlinePreviousValue>
+          )}
+          {editableValue}
+        </AiChatApprovalPreviousValuePopover>
+      </StyledValue>
     </StyledRow>
   );
 };

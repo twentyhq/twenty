@@ -1,7 +1,6 @@
 import { styled } from '@linaria/react';
 import { capitalize, isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { type JsonValue } from 'type-fest';
 
 import { AiChatToolCallApprovalRecordChangeRow } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecordChangeRow';
 import { useToolCallApprovalFieldDefinitions } from '@/ai-chat/tool-calls/hooks/useToolCallApprovalFieldDefinitions';
@@ -21,7 +20,7 @@ type AiChatToolCallApprovalRecordChangesProps = {
   values: Record<string, unknown>;
   currentValues?: Record<string, unknown>;
   readonly: boolean;
-  onChange?: (fieldName: string, value: JsonValue) => void;
+  onChange?: (fieldName: string, value: unknown) => void;
 };
 
 export const AiChatToolCallApprovalRecordChanges = ({
