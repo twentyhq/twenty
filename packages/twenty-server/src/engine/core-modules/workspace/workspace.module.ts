@@ -45,6 +45,7 @@ import { WorkspaceManagerModule } from 'src/engine/workspace-manager/workspace-m
 import { EmailingDomainModule } from 'src/engine/core-modules/emailing-domain/emailing-domain.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { StandardObjectsPrefillModule } from 'src/engine/workspace-manager/standard-objects-prefill-data/standard-objects-prefill.module';
+import { AgentChatThreadAccessModule } from 'src/engine/permissions/agent-chat-thread-access/agent-chat-thread-access.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 
 @Module({
@@ -64,6 +65,7 @@ import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibili
     UserWorkspaceModule,
     WorkspaceManagerModule,
     ChannelVisibilityModule,
+    AgentChatThreadAccessModule,
     FeatureFlagModule,
     WorkspaceDataSourceModule,
     PermissionsModule,

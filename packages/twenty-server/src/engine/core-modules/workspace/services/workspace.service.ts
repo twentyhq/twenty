@@ -137,6 +137,7 @@ import { prefillWorkflows } from 'src/engine/workspace-manager/standard-objects-
 import { WorkspaceManagerService } from 'src/engine/workspace-manager/workspace-manager.service';
 import { DEFAULT_FEATURE_FLAGS } from 'src/engine/workspace-manager/workspace-migration/constant/default-feature-flags';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { AgentChatRoleWideAccessService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-role-wide-access.service';
 import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
 
 // far longer than a real activation, so an older ONGOING_CREATION is a crashed attempt that may be reclaimed
@@ -188,6 +189,7 @@ export class WorkspaceService {
 
   constructor(
     private readonly channelVisibilityRoleWideAccessRevokeService: ChannelVisibilityRoleWideAccessRevokeService,
+    private readonly agentChatRoleWideAccessService: AgentChatRoleWideAccessService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly eventEmitter: EventEmitter2,
@@ -764,6 +766,10 @@ export class WorkspaceService {
       await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
         { workspaceId: workspace.id },
       );
+      await this.agentChatRoleWideAccessService.revokeOrThrow({
+        workspaceId: workspace.id,
+        isDryRun: false,
+      });
 
       await this.activateAndInitializeUpgradeState({
         workspaceId: workspace.id,

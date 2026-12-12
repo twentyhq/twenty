@@ -61,11 +61,9 @@ export class EnableDirectMessagePairIdentityCommand extends ProvisionedWorkspace
       return;
     }
 
-    await this.featureFlagService.upsertWorkspaceFeatureFlag({
+    await this.featureFlagService.enableFeatureFlags(
+      ['IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' as FeatureFlagKey],
       workspaceId,
-      featureFlag:
-        'IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED' as FeatureFlagKey,
-      value: true,
-    });
+    );
   }
 }
