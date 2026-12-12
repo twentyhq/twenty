@@ -6,6 +6,7 @@ import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util
 import { ToolCategory } from 'twenty-shared/ai';
 
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { type ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/services/view-tool-output.service';
 
 const VIEW_TOOL_NAMES = [
   'delete_view',
@@ -19,11 +20,7 @@ const VIEW_NAME_PREFIX = 'MCP view tools';
 const MISSING_VIEW_ID = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
 
 type ViewSummary = { id: string; name: string };
-type SavedView = ViewSummary & {
-  fields: Record<string, unknown>[];
-  filters: Record<string, unknown>[];
-  sorts: Record<string, unknown>[];
-};
+type SavedView = Awaited<ReturnType<ViewToolOutputService['toSaveViewShape']>>;
 
 const callViewTool = ({
   toolName,
@@ -328,7 +325,7 @@ describe('MCP view tools (integration)', () => {
 
     jestExpectToBeDefined(viewId);
 
-    const view = await runViewTool<Record<string, unknown>>({
+    const view = await runViewTool<SavedView>({
       toolName: 'get_view',
       toolArguments: { id: viewId },
     });
@@ -350,11 +347,7 @@ describe('MCP view tools (integration)', () => {
       sorts: [{ fieldName: 'employees', direction: 'DESC' }],
     });
 
-    const filterGroups = view.filterGroups as {
-      id: string;
-      logicalOperator: string;
-      parentFilterGroupId?: string;
-    }[];
+    const { filterGroups } = view;
     const rootFilterGroup = filterGroups.find(
       ({ logicalOperator }) => logicalOperator === 'AND',
     );
@@ -506,7 +499,7 @@ describe('MCP view tools (integration)', () => {
       toolArguments: { id: viewId, type: 'TABLE', mainGroupByFieldName: null },
     });
 
-    const tableView = await runViewTool<Record<string, unknown>>({
+    const tableView = await runViewTool<SavedView>({
       toolName: 'get_view',
       toolArguments: { id: viewId },
     });

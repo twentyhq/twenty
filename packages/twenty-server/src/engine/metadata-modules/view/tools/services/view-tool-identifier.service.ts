@@ -41,10 +41,13 @@ type SaveViewIdentifiers = {
 };
 
 // null clears a setting and undefined keeps it, so only a name is resolved
-const resolveNullableName = async (
-  name: string | null | undefined,
-  resolve: (name: string) => Promise<string>,
-): Promise<string | null | undefined> =>
+const resolveNullableName = async ({
+  name,
+  resolve,
+}: {
+  name: string | null | undefined;
+  resolve: (name: string) => Promise<string>;
+}): Promise<string | null | undefined> =>
   isDefined(name) ? resolve(name) : name;
 
 @Injectable()
@@ -438,25 +441,25 @@ export class ViewToolIdentifierService {
       );
     }
 
-    const mainGroupByFieldMetadataId = await resolveNullableName(
-      input.mainGroupByFieldName,
-      (fieldName) =>
+    const mainGroupByFieldMetadataId = await resolveNullableName({
+      name: input.mainGroupByFieldName,
+      resolve: (fieldName) =>
         this.resolveGroupByFieldMetadataIdOrThrow({
           workspaceId,
           objectMetadataId,
           fieldName,
         }),
-    );
+    });
 
-    const kanbanAggregateOperationFieldMetadataId = await resolveNullableName(
-      input.kanbanAggregateOperationFieldName,
-      (fieldName) =>
+    const kanbanAggregateOperationFieldMetadataId = await resolveNullableName({
+      name: input.kanbanAggregateOperationFieldName,
+      resolve: (fieldName) =>
         this.resolveFieldMetadataIdOrThrow({
           workspaceId,
           objectMetadataId,
           fieldName,
         }),
-    );
+    });
 
     const calendarFieldMetadataId = isDefined(input.calendarFieldName)
       ? await this.resolveCalendarFieldMetadataIdOrThrow({
@@ -466,15 +469,15 @@ export class ViewToolIdentifierService {
         })
       : undefined;
 
-    const calendarEndFieldMetadataId = await resolveNullableName(
-      input.calendarEndFieldName,
-      (fieldName) =>
+    const calendarEndFieldMetadataId = await resolveNullableName({
+      name: input.calendarEndFieldName,
+      resolve: (fieldName) =>
         this.resolveCalendarFieldMetadataIdOrThrow({
           workspaceId,
           objectMetadataId,
           fieldName,
         }),
-    );
+    });
 
     return {
       existingViewId: existingView?.id,

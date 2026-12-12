@@ -52,8 +52,7 @@ type ViewUpsertRootOperations = Pick<
   viewUniversalIdentifier?: string;
 };
 
-// Backs the AI `save_view` tool: upserts a view and its children in
-// one workspace migration, updating existing children in place
+// One migration for the view and its children, which are updated in place
 @Injectable()
 export class CompleteViewUpsertService {
   constructor(

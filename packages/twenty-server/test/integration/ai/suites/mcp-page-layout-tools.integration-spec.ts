@@ -31,6 +31,8 @@ import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout
 import { type CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
 import { type GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
 import { type ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
+import { type SaveViewInput } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
+import { type ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/services/view-tool-output.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const NAME_PREFIX = 'MCP page layout tools';
@@ -38,6 +40,8 @@ const NAME_PREFIX = 'MCP page layout tools';
 type GetPageLayoutWidgetResult = NonNullable<
   Awaited<ReturnType<GetPageLayoutWidgetTool['execute']>>['result']
 >;
+
+type SavedView = Awaited<ReturnType<ViewToolOutputService['toSaveViewShape']>>;
 
 type ListRecordPageLayoutsResult = NonNullable<
   Awaited<ReturnType<ListRecordPageLayoutsTool['execute']>>['result']
@@ -525,10 +529,7 @@ describe('MCP page layout tools (integration)', () => {
           toolArguments: { id: widgetId },
         });
       const readView = () =>
-        runPageLayoutTool<{
-          fields: Record<string, unknown>[];
-          filters: Record<string, unknown>[];
-        }>({
+        runPageLayoutTool<SavedView>({
           toolName: 'get_view',
           toolArguments: { id: pipelineViewId },
         });
@@ -546,7 +547,7 @@ describe('MCP page layout tools (integration)', () => {
         { operand: ViewFilterOperand.IS, value: currentRecord },
       ]);
 
-      const updateView = (settings: Record<string, unknown>) =>
+      const updateView = (settings: Omit<SaveViewInput, 'id'>) =>
         runPageLayoutTool({
           toolName: 'save_view',
           toolArguments: { id: pipelineViewId, ...settings },
@@ -825,10 +826,7 @@ describe('MCP page layout tools (integration)', () => {
           createdViewId,
         );
 
-        const createdView = await runPageLayoutTool<{
-          fields: { fieldName: string }[];
-          filters: Record<string, unknown>[];
-        }>({
+        const createdView = await runPageLayoutTool<SavedView>({
           toolName: 'get_view',
           toolArguments: { id: createdViewId },
         });
@@ -961,9 +959,7 @@ describe('MCP page layout tools (integration)', () => {
         type: ViewType.TABLE_WIDGET,
         objectMetadataId: await findObjectMetadataIdByName('attachment'),
       });
-      const { fields } = await runPageLayoutTool<{
-        fields: { isVisible: boolean }[];
-      }>({
+      const { fields } = await runPageLayoutTool<SavedView>({
         toolName: 'get_view',
         toolArguments: { id: view.id },
       });
