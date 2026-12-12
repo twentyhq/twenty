@@ -17,8 +17,7 @@ import {
 } from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
 import { type ChannelContentViewer } from 'src/engine/permissions/record-read-custom-permissions/types/channel-content-viewer.type';
 import { buildChannelContentViewerFromAuthContext } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-auth-context.util';
-import { buildChannelContentViewerFromPrincipals } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-principals.util';
-import { redactRecordEventSnapshots } from 'src/engine/permissions/record-read-custom-permissions/utils/redact-record-event-snapshots.util';
+import { redactChannelContentInEvents } from 'src/engine/permissions/record-read-custom-permissions/utils/redact-channel-content-in-events.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { isChannelVisibilityEnforcedByPrincipalBaseAccessRole } from 'src/engine/permissions/channel-visibility/utils/is-channel-visibility-enforced-by-principal-base-access-role.util';
@@ -58,19 +57,10 @@ export class CalendarEventReadCustomPermissionHandlerService implements RecordRe
     events,
     permissionsPrincipals,
   }: RecordReadCustomPermissionEventsInput<TEvent>): Promise<TEvent[]> {
-    if (permissionsPrincipals.mainPrincipal.type === 'workspaceMember') {
-      return events;
-    }
-
-    return redactRecordEventSnapshots({
+    return redactChannelContentInEvents({
       events,
-      redactRecords: (records) =>
-        this.redactRecords({
-          records,
-          viewer: buildChannelContentViewerFromPrincipals(
-            permissionsPrincipals,
-          ),
-        }),
+      permissionsPrincipals,
+      redactRecords: (args) => this.redactRecords(args),
     });
   }
 

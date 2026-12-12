@@ -4,10 +4,21 @@ import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissio
 export const buildChannelContentViewerFromPrincipals = ({
   workspaceId,
   mainPrincipal,
-}: PermissionsPrincipalsWithRolesContext): ChannelContentViewer => ({
-  workspaceId,
-  applicationId:
-    mainPrincipal.type === 'application'
-      ? mainPrincipal.applicationId
-      : undefined,
-});
+  applicationPrincipal,
+}: Pick<
+  PermissionsPrincipalsWithRolesContext,
+  'workspaceId' | 'mainPrincipal' | 'applicationPrincipal'
+>): ChannelContentViewer => {
+  if (mainPrincipal.type === 'application') {
+    return { workspaceId, applicationId: mainPrincipal.applicationId };
+  }
+
+  if (
+    mainPrincipal.type === 'agent' &&
+    applicationPrincipal.type === 'application'
+  ) {
+    return { workspaceId, applicationId: applicationPrincipal.applicationId };
+  }
+
+  return { workspaceId };
+};

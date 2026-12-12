@@ -5,7 +5,7 @@ import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { In, IsNull, Not } from 'typeorm';
+import { In } from 'typeorm';
 
 import { RecordReadCustomPermissionHandler } from 'src/engine/permissions/record-read-custom-permissions/decorators/record-read-custom-permission-handler.decorator';
 import {
@@ -14,8 +14,7 @@ import {
 } from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
 import { type ChannelContentViewer } from 'src/engine/permissions/record-read-custom-permissions/types/channel-content-viewer.type';
 import { buildChannelContentViewerFromAuthContext } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-auth-context.util';
-import { buildChannelContentViewerFromPrincipals } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-principals.util';
-import { redactRecordEventSnapshots } from 'src/engine/permissions/record-read-custom-permissions/utils/redact-record-event-snapshots.util';
+import { redactChannelContentInEvents } from 'src/engine/permissions/record-read-custom-permissions/utils/redact-channel-content-in-events.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { isChannelVisibilityEnforcedByPrincipalBaseAccessRole } from 'src/engine/permissions/channel-visibility/utils/is-channel-visibility-enforced-by-principal-base-access-role.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -57,18 +56,13 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
     events,
     permissionsPrincipals,
   }: RecordReadCustomPermissionEventsInput<TEvent>): Promise<TEvent[]> {
-    if (permissionsPrincipals.mainPrincipal.type === 'workspaceMember') {
-      return events;
-    }
-
-    return redactRecordEventSnapshots({
+    return redactChannelContentInEvents({
       events,
-      redactRecords: (records) =>
+      permissionsPrincipals,
+      redactRecords: (args) =>
         this.redactRecords({
-          records,
-          viewer: buildChannelContentViewerFromPrincipals(
-            permissionsPrincipals,
-          ),
+          ...args,
+          shouldRedactUnresolvedAttachments: true,
         }),
     });
   }
@@ -76,9 +70,11 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
   private async redactRecords({
     records,
     viewer,
+    shouldRedactUnresolvedAttachments = false,
   }: {
     records: ObjectRecord[];
     viewer: ChannelContentViewer;
+    shouldRedactUnresolvedAttachments?: boolean;
   }): Promise<void> {
     const restrictableAttachments = records.filter((attachment) =>
       RESTRICTED_ATTACHMENT_FIELD_NAMES.some(
@@ -106,30 +102,30 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
       return;
     }
 
-    const targetMessageIdByAttachmentId = await this.findTargetMessageIds({
-      attachments: restrictableAttachments,
-      workspaceId: viewer.workspaceId,
-    });
-
-    if (targetMessageIdByAttachmentId.size === 0) {
-      return;
-    }
+    const { targetMessageIdByAttachmentId, unresolvedAttachmentIds } =
+      await this.findTargetMessageIds({
+        attachments: restrictableAttachments,
+        workspaceId: viewer.workspaceId,
+      });
 
     const { fullyVisibleMessageIds } =
-      await this.messageReadCustomPermissionHandlerService.findVisibleMessageIds(
-        {
-          messageIds: [...targetMessageIdByAttachmentId.values()],
-          viewer,
-        },
-      );
+      targetMessageIdByAttachmentId.size > 0
+        ? await this.messageReadCustomPermissionHandlerService.findVisibleMessageIds(
+            {
+              messageIds: [...targetMessageIdByAttachmentId.values()],
+              viewer,
+            },
+          )
+        : { fullyVisibleMessageIds: new Set<string>() };
 
     for (const attachment of restrictableAttachments) {
       const targetMessageId = targetMessageIdByAttachmentId.get(attachment.id);
+      const isRestricted = isDefined(targetMessageId)
+        ? !fullyVisibleMessageIds.has(targetMessageId)
+        : shouldRedactUnresolvedAttachments &&
+          unresolvedAttachmentIds.has(attachment.id);
 
-      if (
-        !isDefined(targetMessageId) ||
-        fullyVisibleMessageIds.has(targetMessageId)
-      ) {
+      if (!isRestricted) {
         continue;
       }
 
@@ -153,7 +149,10 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
   }: {
     attachments: ObjectRecord[];
     workspaceId: string;
-  }): Promise<Map<string, string>> {
+  }): Promise<{
+    targetMessageIdByAttachmentId: Map<string, string>;
+    unresolvedAttachmentIds: Set<string>;
+  }> {
     const targetMessageIdByAttachmentId = new Map<string, string>();
     const attachmentIdsToLookUp: string[] = [];
 
@@ -169,7 +168,10 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
     }
 
     if (attachmentIdsToLookUp.length === 0) {
-      return targetMessageIdByAttachmentId;
+      return {
+        targetMessageIdByAttachmentId,
+        unresolvedAttachmentIds: new Set(),
+      };
     }
 
     const storedAttachments =
@@ -180,10 +182,7 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
               'attachment',
             )
             .find({
-              where: {
-                id: In(attachmentIdsToLookUp),
-                targetMessageId: Not(IsNull()),
-              },
+              where: { id: In(attachmentIdsToLookUp) },
               select: { id: true, targetMessageId: true },
               withDeleted: true,
             }),
@@ -197,6 +196,13 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
       }
     }
 
-    return targetMessageIdByAttachmentId;
+    const storedAttachmentIds = new Set(storedAttachments.map(({ id }) => id));
+
+    return {
+      targetMessageIdByAttachmentId,
+      unresolvedAttachmentIds: new Set(
+        attachmentIdsToLookUp.filter((id) => !storedAttachmentIds.has(id)),
+      ),
+    };
   }
 }

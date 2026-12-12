@@ -2,7 +2,7 @@ import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { type ObjectRecord } from 'twenty-shared/types';
 import { isPlainObject } from 'twenty-shared/utils';
 
-type RecordDiff = Record<string, { before: unknown; after: unknown }>;
+const DIFF_SIDES = ['before', 'after'] as const;
 
 export const redactRecordEventSnapshots = async <
   TEvent extends ObjectRecordEvent,
@@ -15,50 +15,51 @@ export const redactRecordEventSnapshots = async <
 }): Promise<TEvent[]> => {
   const redactedEvents = structuredClone(events);
   const records: ObjectRecord[] = [];
-  const writeDiffsBack: (() => void)[] = [];
-  const snapshotsWithoutId: Record<string, unknown>[] = [];
+  const writeBacks: (() => void)[] = [];
 
-  for (const event of redactedEvents) {
-    const properties = event.properties as Record<string, unknown>;
-
-    for (const snapshotKey of ['before', 'after']) {
-      const snapshot = properties[snapshotKey];
-
+  for (const { recordId, properties } of redactedEvents) {
+    for (const snapshot of [
+      'before' in properties ? properties.before : undefined,
+      'after' in properties ? properties.after : undefined,
+    ]) {
       if (!isPlainObject(snapshot)) {
         continue;
       }
 
-      if (!('id' in snapshot)) {
-        snapshot.id = event.recordId;
-        snapshotsWithoutId.push(snapshot);
-      }
+      const record: ObjectRecord = { ...snapshot, id: recordId };
 
-      records.push(snapshot as ObjectRecord);
+      records.push(record);
+      writeBacks.push(() => {
+        for (const fieldName of Object.keys(snapshot)) {
+          if (fieldName !== 'id') {
+            snapshot[fieldName] = record[fieldName];
+          }
+        }
+      });
     }
 
-    if (!isPlainObject(properties.diff)) {
+    const diff = 'diff' in properties ? properties.diff : undefined;
+
+    if (!isPlainObject(diff)) {
       continue;
     }
 
-    const diff = properties.diff as RecordDiff;
-    const diffSides = (['before', 'after'] as const).map((side) => ({
-      record: {
-        id: event.recordId,
-        ...Object.fromEntries(
-          Object.entries(diff).map(([fieldName, change]) => [
-            fieldName,
-            change[side],
-          ]),
-        ),
-      } as ObjectRecord,
+    const diffRecords = DIFF_SIDES.map((side): ObjectRecord => ({
+      ...Object.fromEntries(
+        Object.entries(diff).map(([fieldName, change]) => [
+          fieldName,
+          isPlainObject(change) ? change[side] : undefined,
+        ]),
+      ),
+      id: recordId,
     }));
 
-    records.push(...diffSides.map(({ record }) => record));
-    writeDiffsBack.push(() => {
+    records.push(...diffRecords);
+    writeBacks.push(() => {
       for (const fieldName of Object.keys(diff)) {
         diff[fieldName] = {
-          before: diffSides[0].record[fieldName],
-          after: diffSides[1].record[fieldName],
+          before: diffRecords[0][fieldName],
+          after: diffRecords[1][fieldName],
         };
       }
     });
@@ -68,8 +69,7 @@ export const redactRecordEventSnapshots = async <
     await redactRecords(records);
   }
 
-  writeDiffsBack.forEach((writeDiffBack) => writeDiffBack());
-  snapshotsWithoutId.forEach((snapshot) => delete snapshot.id);
+  writeBacks.forEach((writeBack) => writeBack());
 
   return redactedEvents;
 };
