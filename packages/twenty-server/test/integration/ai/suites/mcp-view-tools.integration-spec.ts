@@ -627,6 +627,23 @@ describe('MCP view tools (integration)', () => {
       ],
     });
 
+    expect(
+      await runViewTool({
+        toolName: 'create_view_fields',
+        toolArguments: {
+          viewFields: [
+            { viewId, fieldName: 'address', position: lastPosition + 5 },
+            { viewId, fieldName: 'idealCustomerProfile' },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      viewFields: [
+        { viewId, position: lastPosition + 5 },
+        { viewId, position: lastPosition + 6 },
+      ],
+    });
+
     await runViewTool({
       toolName: 'delete_view',
       toolArguments: { id: viewId },

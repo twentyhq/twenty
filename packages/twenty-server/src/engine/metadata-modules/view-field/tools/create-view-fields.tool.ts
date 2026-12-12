@@ -68,6 +68,7 @@ export class CreateViewFieldsTool extends BaseTool<
       viewIds: input.viewFields
         .filter((viewField) => !isDefined(viewField.position))
         .map((viewField) => viewField.viewId),
+      requestedViewFields: input.viewFields,
     });
 
     const viewFields = await this.viewFieldService.createMany({
@@ -108,9 +109,11 @@ export class CreateViewFieldsTool extends BaseTool<
   private async getNextPositionByViewId({
     workspaceId,
     viewIds,
+    requestedViewFields,
   }: {
     workspaceId: string;
     viewIds: string[];
+    requestedViewFields: { viewId: string; position?: number }[];
   }): Promise<Map<string, number>> {
     const uniqueViewIds = [...new Set(viewIds)];
 
@@ -128,6 +131,9 @@ export class CreateViewFieldsTool extends BaseTool<
           ...existingViewFieldsByView[index].map(
             (viewField) => viewField.position,
           ),
+          ...requestedViewFields
+            .filter((viewField) => viewField.viewId === viewId)
+            .map((viewField) => viewField.position ?? -1),
         ) + 1,
       ]),
     );
