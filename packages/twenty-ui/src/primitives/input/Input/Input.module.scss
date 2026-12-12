@@ -1,5 +1,5 @@
 .input {
-  --tw-input-block-size: 32px;
+  --tw-input-block-size: var(--t-spacing-8);
   --tw-input-border-color: var(--t-border-color-medium);
 
   appearance: none;
@@ -78,9 +78,9 @@
 }
 
 .sm {
-  --tw-input-block-size: 24px;
+  --tw-input-block-size: var(--t-spacing-6);
 }
 
 .md {
-  --tw-input-block-size: 32px;
+  --tw-input-block-size: var(--t-spacing-8);
 }

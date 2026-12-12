@@ -1,5 +1,5 @@
 .root {
-  --tw-input-group-block-size: 32px;
+  --tw-input-group-block-size: var(--t-spacing-8);
   --tw-input-group-border-color: var(--t-border-color-medium);
 
   align-items: center;
@@ -34,11 +34,11 @@
 }
 
 .sm {
-  --tw-input-group-block-size: 24px;
+  --tw-input-group-block-size: var(--t-spacing-6);
 }
 
 .md {
-  --tw-input-group-block-size: 32px;
+  --tw-input-group-block-size: var(--t-spacing-8);
 }
 
 .startElement,
