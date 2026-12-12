@@ -164,10 +164,15 @@ describe('isPrivateIp', () => {
       expect(isPrivateIp('::ffff:0:a00:1')).toBe(true);
     });
 
+    it('should check every RFC 6052 layout of the local-use NAT64 prefix', () => {
+      expect(isPrivateIp('64:ff9b:1:a9fe:a9:fe00::')).toBe(true);
+      expect(isPrivateIp('64:ff9b:1:808:8:800::')).toBe(true);
+      expect(isPrivateIp('64:ff9b:1:808:808:808:808:808')).toBe(false);
+    });
+
     it('should allow addresses embedding a public IPv4 through', () => {
       expect(isPrivateIp('2002:0808:0808::')).toBe(false);
       expect(isPrivateIp('64:ff9b::808:808')).toBe(false);
-      expect(isPrivateIp('64:ff9b:1::808:808')).toBe(false);
       expect(isPrivateIp('::ffff:0:808:808')).toBe(false);
     });
   });
@@ -297,6 +302,7 @@ describe('isLinkLocalIp', () => {
     expect(isLinkLocalIp('64:ff9b::a9fe:a9fe')).toBe(true);
     expect(isLinkLocalIp('2002:a9fe:a9fe::')).toBe(true);
     expect(isLinkLocalIp('::a9fe:a9fe')).toBe(true);
+    expect(isLinkLocalIp('64:ff9b:1:a9fe:a9:fe00::')).toBe(true);
   });
 
   it('should not flag other private or loopback addresses', () => {

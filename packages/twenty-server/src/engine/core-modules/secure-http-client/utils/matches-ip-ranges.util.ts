@@ -57,8 +57,15 @@ const normalizeToLong = (addr: string): number => {
 
 const IPV6_DOTTED_TAIL_RE = /^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
 
-const expandIpv6ToHextets = (addr: string): number[] => {
-  const dottedTailMatch = addr.match(IPV6_DOTTED_TAIL_RE);
+const LOCAL_USE_NAT64_EMBEDDED_IPV4_BYTE_INDEXES = [
+  [6, 7, 9, 10],
+  [7, 9, 10, 11],
+  [9, 10, 11, 12],
+  [12, 13, 14, 15],
+];
+
+const expandIpv6ToBytes = (address: string): number[] => {
+  const dottedTailMatch = address.match(IPV6_DOTTED_TAIL_RE);
 
   const hexAddress = isDefined(dottedTailMatch)
     ? `${dottedTailMatch[1]}${(
@@ -68,76 +75,104 @@ const expandIpv6ToHextets = (addr: string): number[] => {
         (Number(dottedTailMatch[4]) << 8) |
         Number(dottedTailMatch[5])
       ).toString(16)}`
-    : addr;
+    : address;
 
   const [head, tail] = hexAddress.split('::');
   const headHextets = head === '' ? [] : head.split(':');
-
-  if (!isDefined(tail)) {
-    return headHextets.map((hextet) => parseInt(hextet, 16));
-  }
-
-  const tailHextets = tail === '' ? [] : tail.split(':');
+  const tailHextets = !isDefined(tail) || tail === '' ? [] : tail.split(':');
   const zeroHextets = Array<string>(
     8 - headHextets.length - tailHextets.length,
   ).fill('0');
 
-  return [...headHextets, ...zeroHextets, ...tailHextets].map((hextet) =>
-    parseInt(hextet, 16),
-  );
+  return [...headHextets, ...zeroHextets, ...tailHextets].flatMap((hextet) => {
+    const value = parseInt(hextet, 16);
+
+    return [value >> 8, value & 0xff];
+  });
 };
 
-const hextetsToIpv4 = (high: number, low: number): string =>
-  `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
+const bytesToIpv4 = ({
+  bytes,
+  byteIndexes,
+}: {
+  bytes: number[];
+  byteIndexes: number[];
+}): string => byteIndexes.map((byteIndex) => bytes[byteIndex]).join('.');
 
-const areAllZero = (hextets: number[]): boolean =>
-  hextets.every((hextet) => hextet === 0);
+const areAllZero = (bytes: number[]): boolean =>
+  bytes.every((byte) => byte === 0);
 
-const extractEmbeddedIpv4 = (addr: string): string | null => {
-  if (!isIPv6(addr)) {
-    return null;
+const extractEmbeddedIpv4Candidates = (address: string): string[] => {
+  if (!isIPv6(address)) {
+    return [];
   }
 
-  const hextets = expandIpv6ToHextets(addr);
-  const lastThirtyTwoBits = hextetsToIpv4(hextets[6], hextets[7]);
+  const bytes = expandIpv6ToBytes(address);
+  const lastThirtyTwoBits = bytesToIpv4({
+    bytes,
+    byteIndexes: [12, 13, 14, 15],
+  });
 
   const isIpv4CompatibleOrMapped =
-    areAllZero(hextets.slice(0, 5)) &&
-    (hextets[5] === 0 || hextets[5] === 0xffff);
+    areAllZero(bytes.slice(0, 10)) &&
+    ((bytes[10] === 0 && bytes[11] === 0) ||
+      (bytes[10] === 0xff && bytes[11] === 0xff));
 
   const isIpv4Translated =
-    areAllZero(hextets.slice(0, 4)) &&
-    hextets[4] === 0xffff &&
-    hextets[5] === 0;
+    areAllZero(bytes.slice(0, 8)) &&
+    bytes[8] === 0xff &&
+    bytes[9] === 0xff &&
+    areAllZero(bytes.slice(10, 12));
 
-  const isNat64 =
-    hextets[0] === 0x64 &&
-    hextets[1] === 0xff9b &&
-    (areAllZero(hextets.slice(2, 6)) || hextets[2] === 1);
+  const isWellKnownNat64 =
+    bytes[0] === 0 &&
+    bytes[1] === 0x64 &&
+    bytes[2] === 0xff &&
+    bytes[3] === 0x9b &&
+    areAllZero(bytes.slice(4, 12));
 
-  if (isIpv4CompatibleOrMapped || isIpv4Translated || isNat64) {
-    return lastThirtyTwoBits;
+  if (isIpv4CompatibleOrMapped || isIpv4Translated || isWellKnownNat64) {
+    return [lastThirtyTwoBits];
   }
 
-  if (hextets[0] === 0x2002) {
-    return hextetsToIpv4(hextets[1], hextets[2]);
+  const isLocalUseNat64 =
+    bytes[0] === 0 &&
+    bytes[1] === 0x64 &&
+    bytes[2] === 0xff &&
+    bytes[3] === 0x9b &&
+    bytes[4] === 0 &&
+    bytes[5] === 1;
+
+  if (isLocalUseNat64) {
+    return LOCAL_USE_NAT64_EMBEDDED_IPV4_BYTE_INDEXES.map((byteIndexes) =>
+      bytesToIpv4({ bytes, byteIndexes }),
+    );
   }
 
-  return null;
+  if (bytes[0] === 0x20 && bytes[1] === 0x02) {
+    return [bytesToIpv4({ bytes, byteIndexes: [2, 3, 4, 5] })];
+  }
+
+  return [];
 };
 
-export const matchesIpRanges = (ranges: BlockList, addr: string): boolean => {
-  if (addr.includes(':')) {
-    const embeddedIpv4 = extractEmbeddedIpv4(addr);
+export const matchesIpRanges = (
+  ranges: BlockList,
+  address: string,
+): boolean => {
+  if (address.includes(':')) {
+    const embeddedIpv4Candidates = extractEmbeddedIpv4Candidates(address);
 
-    if (embeddedIpv4 !== null && ranges.check(embeddedIpv4)) {
+    if (
+      embeddedIpv4Candidates.some((embeddedIpv4) => ranges.check(embeddedIpv4))
+    ) {
       return true;
     }
 
-    return ranges.check(addr, 'ipv6');
+    return ranges.check(address, 'ipv6');
   }
 
-  const ipl = normalizeToLong(addr);
+  const ipl = normalizeToLong(address);
 
   if (ipl < 0) {
     throw new Error('invalid ipv4 address');
