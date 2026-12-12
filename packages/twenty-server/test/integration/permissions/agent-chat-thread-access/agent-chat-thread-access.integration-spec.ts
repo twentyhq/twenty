@@ -37,6 +37,7 @@ const findSharesAndPrivateRows = (threadId: string) =>
 
 describe('Chats reached through access rules (integration)', () => {
   const threadIds: string[] = [];
+  const directMessageThreadIds: string[] = [];
 
   const createThread = async (): Promise<string> => {
     const response = await makeMetadataApiRequest({ query: CREATE_THREAD });
@@ -57,6 +58,12 @@ describe('Chats reached through access rules (integration)', () => {
         threadId,
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
+    }
+    for (const threadId of directMessageThreadIds) {
+      await global.testDataSource.query(
+        `DELETE FROM ${SCHEMA}."inboxThread" WHERE id = $1`,
+        [threadId],
+      );
     }
   });
 
@@ -95,7 +102,7 @@ describe('Chats reached through access rules (integration)', () => {
 
     const threadId = response.body.data.openDirectMessage;
 
-    threadIds.push(threadId);
+    directMessageThreadIds.push(threadId);
 
     assertGraphQLSuccessfulResponse(
       await makeMetadataApiRequest({
