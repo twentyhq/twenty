@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
+import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import {
   MessageChannelVisibility,
   type ObjectRecord,
@@ -10,9 +11,14 @@ import { isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { RecordReadCustomPermissionHandler } from 'src/engine/permissions/record-read-custom-permissions/decorators/record-read-custom-permission-handler.decorator';
-import { type RecordReadCustomPermissionHandlerService } from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
-import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import {
+  type RecordReadCustomPermissionEventsInput,
+  type RecordReadCustomPermissionHandlerService,
+} from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
+import { type ChannelContentViewer } from 'src/engine/permissions/record-read-custom-permissions/types/channel-content-viewer.type';
+import { buildChannelContentViewerFromAuthContext } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-auth-context.util';
+import { buildChannelContentViewerFromPrincipals } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-principals.util';
+import { redactRecordEventSnapshots } from 'src/engine/permissions/record-read-custom-permissions/utils/redact-record-event-snapshots.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { isChannelVisibilityEnforcedByPrincipalBaseAccessRole } from 'src/engine/permissions/channel-visibility/utils/is-channel-visibility-enforced-by-principal-base-access-role.util';
@@ -42,6 +48,39 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
       return;
     }
 
+    await this.redactRecords({
+      records,
+      viewer: buildChannelContentViewerFromAuthContext(authContext),
+    });
+  }
+
+  public async applyToEvents<TEvent extends ObjectRecordEvent>({
+    events,
+    permissionsPrincipals,
+  }: RecordReadCustomPermissionEventsInput<TEvent>): Promise<TEvent[]> {
+    if (permissionsPrincipals.mainPrincipal.type === 'workspaceMember') {
+      return events;
+    }
+
+    return redactRecordEventSnapshots({
+      events,
+      redactRecords: (records) =>
+        this.redactRecords({
+          records,
+          viewer: buildChannelContentViewerFromPrincipals(
+            permissionsPrincipals,
+          ),
+        }),
+    });
+  }
+
+  private async redactRecords({
+    records,
+    viewer,
+  }: {
+    records: ObjectRecord[];
+    viewer: ChannelContentViewer;
+  }): Promise<void> {
     const restrictableMessages = records.filter((message) =>
       RESTRICTED_MESSAGE_FIELD_NAMES.some((fieldName) => fieldName in message),
     );
@@ -53,7 +92,7 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
     const { fullyVisibleMessageIds, subjectVisibleMessageIds } =
       await this.findVisibleMessageIds({
         messageIds: restrictableMessages.map((message) => message.id),
-        authContext,
+        viewer,
       });
 
     for (const message of restrictableMessages) {
@@ -77,15 +116,15 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
 
   public async findVisibleMessageIds({
     messageIds: requestedMessageIds,
-    authContext,
+    viewer,
   }: {
     messageIds: string[];
-    authContext: WorkspaceAuthContext;
+    viewer: ChannelContentViewer;
   }): Promise<{
     fullyVisibleMessageIds: Set<string>;
     subjectVisibleMessageIds: Set<string>;
   }> {
-    const workspaceId = authContext.workspace.id;
+    const { workspaceId } = viewer;
     const fullyVisibleMessageIds = new Set<string>();
     const subjectVisibleMessageIds = new Set<string>();
 
@@ -154,7 +193,7 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
       if (
         messageChannel.visibility ===
           MessageChannelVisibility.SHARE_EVERYTHING ||
-        this.isMessageChannelOwnedByViewer({ messageChannel, authContext })
+        this.isMessageChannelOwnedByViewer({ messageChannel, viewer })
       ) {
         fullyVisibleMessageIds.add(association.messageId);
       } else if (
@@ -169,26 +208,18 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
 
   private isMessageChannelOwnedByViewer({
     messageChannel,
-    authContext,
+    viewer,
   }: {
     messageChannel: MessageChannelEntity;
-    authContext: WorkspaceAuthContext;
+    viewer: ChannelContentViewer;
   }): boolean {
-    if (isUserAuthContext(authContext)) {
-      return (
-        messageChannel.connectedAccount.userWorkspaceId ===
-        authContext.userWorkspaceId
-      );
-    }
-
     // Email connections carry no applicationId, so an application only sees through channels it created itself
-    if (isApplicationAuthContext(authContext)) {
-      return (
-        messageChannel.connectedAccount.applicationId ===
-        authContext.application.id
-      );
-    }
-
-    return false;
+    return (
+      (isDefined(viewer.userWorkspaceId) &&
+        messageChannel.connectedAccount.userWorkspaceId ===
+          viewer.userWorkspaceId) ||
+      (isDefined(viewer.applicationId) &&
+        messageChannel.connectedAccount.applicationId === viewer.applicationId)
+    );
   }
 }

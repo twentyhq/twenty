@@ -1,13 +1,21 @@
 import { Injectable } from '@nestjs/common';
 
 import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
+import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In, IsNull, Not } from 'typeorm';
 
 import { RecordReadCustomPermissionHandler } from 'src/engine/permissions/record-read-custom-permissions/decorators/record-read-custom-permission-handler.decorator';
-import { type RecordReadCustomPermissionHandlerService } from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
+import {
+  type RecordReadCustomPermissionEventsInput,
+  type RecordReadCustomPermissionHandlerService,
+} from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
+import { type ChannelContentViewer } from 'src/engine/permissions/record-read-custom-permissions/types/channel-content-viewer.type';
+import { buildChannelContentViewerFromAuthContext } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-auth-context.util';
+import { buildChannelContentViewerFromPrincipals } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-principals.util';
+import { redactRecordEventSnapshots } from 'src/engine/permissions/record-read-custom-permissions/utils/redact-record-event-snapshots.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { isChannelVisibilityEnforcedByPrincipalBaseAccessRole } from 'src/engine/permissions/channel-visibility/utils/is-channel-visibility-enforced-by-principal-base-access-role.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -39,6 +47,39 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
       return;
     }
 
+    await this.redactRecords({
+      records,
+      viewer: buildChannelContentViewerFromAuthContext(authContext),
+    });
+  }
+
+  public async applyToEvents<TEvent extends ObjectRecordEvent>({
+    events,
+    permissionsPrincipals,
+  }: RecordReadCustomPermissionEventsInput<TEvent>): Promise<TEvent[]> {
+    if (permissionsPrincipals.mainPrincipal.type === 'workspaceMember') {
+      return events;
+    }
+
+    return redactRecordEventSnapshots({
+      events,
+      redactRecords: (records) =>
+        this.redactRecords({
+          records,
+          viewer: buildChannelContentViewerFromPrincipals(
+            permissionsPrincipals,
+          ),
+        }),
+    });
+  }
+
+  private async redactRecords({
+    records,
+    viewer,
+  }: {
+    records: ObjectRecord[];
+    viewer: ChannelContentViewer;
+  }): Promise<void> {
     const restrictableAttachments = records.filter((attachment) =>
       RESTRICTED_ATTACHMENT_FIELD_NAMES.some(
         (fieldName) => fieldName in attachment,
@@ -51,10 +92,9 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
 
     // targetMessageId only exists once the workspace upgrade has run
     const { flatFieldMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(
-        authContext.workspace.id,
-        ['flatFieldMetadataMaps'],
-      );
+      await this.workspaceCacheService.getOrRecompute(viewer.workspaceId, [
+        'flatFieldMetadataMaps',
+      ]);
 
     if (
       !isDefined(
@@ -68,7 +108,7 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
 
     const targetMessageIdByAttachmentId = await this.findTargetMessageIds({
       attachments: restrictableAttachments,
-      workspaceId: authContext.workspace.id,
+      workspaceId: viewer.workspaceId,
     });
 
     if (targetMessageIdByAttachmentId.size === 0) {
@@ -79,7 +119,7 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
       await this.messageReadCustomPermissionHandlerService.findVisibleMessageIds(
         {
           messageIds: [...targetMessageIdByAttachmentId.values()],
-          authContext,
+          viewer,
         },
       );
 

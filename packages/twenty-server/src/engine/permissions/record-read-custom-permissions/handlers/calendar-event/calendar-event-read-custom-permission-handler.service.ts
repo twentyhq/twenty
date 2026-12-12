@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
+import { type ObjectRecordEvent } from 'twenty-shared/database-events';
 import {
   CalendarChannelVisibility,
   type ObjectRecord,
@@ -10,8 +11,14 @@ import { isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { RecordReadCustomPermissionHandler } from 'src/engine/permissions/record-read-custom-permissions/decorators/record-read-custom-permission-handler.decorator';
-import { type RecordReadCustomPermissionHandlerService } from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import {
+  type RecordReadCustomPermissionEventsInput,
+  type RecordReadCustomPermissionHandlerService,
+} from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
+import { type ChannelContentViewer } from 'src/engine/permissions/record-read-custom-permissions/types/channel-content-viewer.type';
+import { buildChannelContentViewerFromAuthContext } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-auth-context.util';
+import { buildChannelContentViewerFromPrincipals } from 'src/engine/permissions/record-read-custom-permissions/utils/build-channel-content-viewer-from-principals.util';
+import { redactRecordEventSnapshots } from 'src/engine/permissions/record-read-custom-permissions/utils/redact-record-event-snapshots.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { isChannelVisibilityEnforcedByPrincipalBaseAccessRole } from 'src/engine/permissions/channel-visibility/utils/is-channel-visibility-enforced-by-principal-base-access-role.util';
@@ -41,6 +48,39 @@ export class CalendarEventReadCustomPermissionHandlerService implements RecordRe
       return;
     }
 
+    await this.redactRecords({
+      records,
+      viewer: buildChannelContentViewerFromAuthContext(authContext),
+    });
+  }
+
+  public async applyToEvents<TEvent extends ObjectRecordEvent>({
+    events,
+    permissionsPrincipals,
+  }: RecordReadCustomPermissionEventsInput<TEvent>): Promise<TEvent[]> {
+    if (permissionsPrincipals.mainPrincipal.type === 'workspaceMember') {
+      return events;
+    }
+
+    return redactRecordEventSnapshots({
+      events,
+      redactRecords: (records) =>
+        this.redactRecords({
+          records,
+          viewer: buildChannelContentViewerFromPrincipals(
+            permissionsPrincipals,
+          ),
+        }),
+    });
+  }
+
+  private async redactRecords({
+    records,
+    viewer,
+  }: {
+    records: ObjectRecord[];
+    viewer: ChannelContentViewer;
+  }): Promise<void> {
     const restrictableCalendarEvents = records.filter((calendarEvent) =>
       RESTRICTED_CALENDAR_EVENT_FIELD_NAMES.some(
         (fieldName) => fieldName in calendarEvent,
@@ -53,7 +93,7 @@ export class CalendarEventReadCustomPermissionHandlerService implements RecordRe
 
     const visibleCalendarEventIds = await this.findVisibleCalendarEventIds({
       calendarEvents: restrictableCalendarEvents,
-      authContext,
+      viewer,
     });
 
     for (const calendarEvent of restrictableCalendarEvents) {
@@ -72,12 +112,12 @@ export class CalendarEventReadCustomPermissionHandlerService implements RecordRe
 
   private async findVisibleCalendarEventIds({
     calendarEvents,
-    authContext,
+    viewer,
   }: {
     calendarEvents: ObjectRecord[];
-    authContext: WorkspaceAuthContext;
+    viewer: ChannelContentViewer;
   }): Promise<Set<string>> {
-    const workspaceId = authContext.workspace.id;
+    const { workspaceId } = viewer;
 
     const calendarEventIds = [
       ...new Set(calendarEvents.map((calendarEvent) => calendarEvent.id)),
@@ -123,9 +163,7 @@ export class CalendarEventReadCustomPermissionHandlerService implements RecordRe
       relations: { connectedAccount: true },
     });
 
-    const viewerUserWorkspaceId = isUserAuthContext(authContext)
-      ? authContext.userWorkspaceId
-      : undefined;
+    const viewerUserWorkspaceId = viewer.userWorkspaceId;
 
     const visibleCalendarChannelIds = new Set(
       calendarChannels
