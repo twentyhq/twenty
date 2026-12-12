@@ -46,7 +46,7 @@ export class SaveCampaignTool implements Tool {
       const result = await this.messageCampaignDraftService.saveDraft({
         workspaceId: context.workspaceId,
         authContext: context.authContext,
-        campaignId: parameters.campaignId,
+        campaignId: parameters.id,
         name: parameters.name,
         subject: parameters.subject,
         body: parameters.body,

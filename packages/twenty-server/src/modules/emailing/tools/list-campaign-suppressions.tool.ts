@@ -10,7 +10,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { MESSAGE_CAMPAIGN_READ_ACCESS_POLICY } from 'src/modules/emailing/constants/message-campaign-read-access-policy.constant';
 import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
 
-const listCampaignSuppressionsInputSchema = z.object({
+const listCampaignSuppressionsInputSchema = z.strictObject({
   searchTerm: z
     .string()
     .optional()

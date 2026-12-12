@@ -10,8 +10,8 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { MESSAGE_CAMPAIGN_SEND_ACCESS_POLICY } from 'src/modules/emailing/constants/message-campaign-send-access-policy.constant';
 import { MessageCampaignService } from 'src/modules/emailing/services/message-campaign.service';
 
-const previewCampaignSendInputSchema = z.object({
-  campaignId: z.uuid().describe('The UUID of the messageCampaign record.'),
+const previewCampaignSendInputSchema = z.strictObject({
+  id: z.uuid().describe('The UUID of the messageCampaign record.'),
   scheduledAt: z
     .string()
     .datetime({ offset: true })
@@ -45,7 +45,7 @@ export class PreviewCampaignSendTool extends BaseTool<
   }
 
   async execute({
-    input: { campaignId, scheduledAt },
+    input: { id, scheduledAt },
     context: { workspaceId, userWorkspaceId, locale },
   }: ToolExecuteArgs<
     typeof previewCampaignSendInputSchema
@@ -63,7 +63,7 @@ export class PreviewCampaignSendTool extends BaseTool<
     const preview = await this.messageCampaignService.previewSend({
       workspaceId,
       userWorkspaceId,
-      campaignId,
+      campaignId: id,
       scheduledAt: isDefined(scheduledAt) ? new Date(scheduledAt) : undefined,
       locale,
     });

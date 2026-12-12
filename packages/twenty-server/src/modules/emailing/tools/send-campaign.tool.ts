@@ -12,8 +12,8 @@ import { MESSAGE_CAMPAIGN_SEND_ACCESS_POLICY } from 'src/modules/emailing/consta
 import { SEND_CAMPAIGN_TOOL_NAME } from 'src/modules/emailing/constants/send-campaign-tool-name.constant';
 import { MessageCampaignScheduleService } from 'src/modules/emailing/services/message-campaign-schedule.service';
 
-const sendCampaignInputSchema = z.object({
-  campaignId: z.uuid().describe('The UUID of the messageCampaign record.'),
+const sendCampaignInputSchema = z.strictObject({
+  id: z.uuid().describe('The UUID of the messageCampaign record.'),
   scheduledAt: z
     .string()
     .datetime({ offset: true })
@@ -53,7 +53,7 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
   }
 
   async execute({
-    input: { campaignId, scheduledAt, expectedRecipientCount },
+    input: { id, scheduledAt, expectedRecipientCount },
     context: { workspaceId, userWorkspaceId, application },
   }: ToolExecuteArgs<typeof sendCampaignInputSchema>): Promise<ToolOutput> {
     if (!isDefined(userWorkspaceId)) {
@@ -75,7 +75,7 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
         workspaceId,
         userWorkspaceId,
         applicationId: application?.id,
-        campaignId,
+        campaignId: id,
         scheduledAt: scheduledAtDate,
         expectedRecipientCount,
       });
@@ -86,7 +86,7 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
         ? `Campaign scheduled for ${scheduledAtDate.toISOString()} to ${queuedCount} recipient(s)`
         : `Campaign is sending to ${queuedCount} recipient(s)`,
       result: {
-        campaignId,
+        id,
         status: isDefined(scheduledAtDate)
           ? MessageCampaignStatus.SCHEDULED
           : MessageCampaignStatus.SENDING,

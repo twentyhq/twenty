@@ -1,8 +1,8 @@
 import { emailDocumentSchema, isValidUuid } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-export const SaveCampaignToolInputZodSchema = z.object({
-  campaignId: z
+export const SaveCampaignToolInputZodSchema = z.strictObject({
+  id: z
     .string()
     .refine((value) => isValidUuid(value))
     .optional()
