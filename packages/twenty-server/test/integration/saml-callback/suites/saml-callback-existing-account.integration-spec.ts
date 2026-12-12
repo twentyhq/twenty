@@ -2,6 +2,7 @@ import { clearInvitationSendingThrottle } from 'test/integration/graphql/utils/c
 import { createApprovedAccessDomain } from 'test/integration/graphql/utils/create-approved-access-domain.util';
 import { deleteApprovedAccessDomain } from 'test/integration/graphql/utils/delete-approved-access-domain.util';
 import { getAccessTokenForCredentials } from 'test/integration/graphql/utils/get-access-token-for-credentials.util';
+import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
 import { getCurrentUser } from 'test/integration/graphql/utils/get-current-user.util';
 import {
   deleteWorkspaceInvitationsByEmail,
@@ -452,6 +453,34 @@ describe('SAML callback sign-in', () => {
         id: USER_DATA_SEED_IDS.PHIL,
         currentWorkspace: { id: SEED_YCOMBINATOR_WORKSPACE_ID },
       });
+    });
+
+    it('refuses to delete an account that belongs to other workspaces from an SSO session', async () => {
+      identityProviderId = await registerSelfSignedSamlIdentityProvider({
+        workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
+        credentials: identityProviderCredentials,
+      });
+
+      const redirectUrl = await postSelfSignedSamlAssertion({
+        identityProviderId,
+        email: YC_MEMBER_EMAIL,
+        credentials: identityProviderCredentials,
+      });
+
+      const accessToken = await exchangeLoginToken(redirectUrl);
+
+      assertIsDefinedOrThrow(accessToken);
+
+      const { errors } = await deleteUser({ accessToken, expectToFail: true });
+
+      expect(errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+
+      const [user] = await globalThis.testDataSource.query(
+        `SELECT "deletedAt" FROM core."user" WHERE id = $1`,
+        [USER_DATA_SEED_IDS.PHIL],
+      );
+
+      expect(user.deletedAt).toBeNull();
     });
 
     it('signs a brand new invited user up through the identity provider', async () => {
