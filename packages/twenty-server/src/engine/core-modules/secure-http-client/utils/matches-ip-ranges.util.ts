@@ -124,24 +124,19 @@ const extractEmbeddedIpv4Candidates = (address: string): string[] => {
     bytes[9] === 0xff &&
     areAllZero(bytes.slice(10, 12));
 
-  const isWellKnownNat64 =
+  const hasNat64Prefix =
     bytes[0] === 0 &&
     bytes[1] === 0x64 &&
     bytes[2] === 0xff &&
-    bytes[3] === 0x9b &&
-    areAllZero(bytes.slice(4, 12));
+    bytes[3] === 0x9b;
+
+  const isWellKnownNat64 = hasNat64Prefix && areAllZero(bytes.slice(4, 12));
 
   if (isIpv4CompatibleOrMapped || isIpv4Translated || isWellKnownNat64) {
     return [lastThirtyTwoBits];
   }
 
-  const isLocalUseNat64 =
-    bytes[0] === 0 &&
-    bytes[1] === 0x64 &&
-    bytes[2] === 0xff &&
-    bytes[3] === 0x9b &&
-    bytes[4] === 0 &&
-    bytes[5] === 1;
+  const isLocalUseNat64 = hasNat64Prefix && bytes[4] === 0 && bytes[5] === 1;
 
   if (isLocalUseNat64) {
     return LOCAL_USE_NAT64_EMBEDDED_IPV4_BYTE_INDEXES.map((byteIndexes) =>
