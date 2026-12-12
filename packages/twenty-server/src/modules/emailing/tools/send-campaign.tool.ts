@@ -12,7 +12,7 @@ import { MESSAGE_CAMPAIGN_SEND_ACCESS_POLICY } from 'src/modules/emailing/consta
 import { SEND_CAMPAIGN_TOOL_NAME } from 'src/modules/emailing/constants/send-campaign-tool-name.constant';
 import { MessageCampaignScheduleService } from 'src/modules/emailing/services/message-campaign-schedule.service';
 
-const sendCampaignInputSchema = z.object({
+const sendCampaignInputSchema = z.strictObject({
   campaignId: z.uuid().describe('The UUID of the messageCampaign record.'),
   scheduledAt: z
     .string()

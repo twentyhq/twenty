@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
 import { viewFieldRelationScopeSchema } from 'src/engine/metadata-modules/view-field/tools/schemas/view-field-relation-scope.schema';
 
-export const updateViewFieldInputSchema = z.object({
+export const updateViewFieldInputSchema = z.strictObject({
   id: z
     .string()
     .uuid()

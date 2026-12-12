@@ -10,6 +10,7 @@ import { FIND_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-
 import { GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-default-limit.constant';
 import { GROUP_BY_RECORDS_TOOL_MAX_DIMENSIONS } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-max-dimensions.constant';
 import { WRITE_RECORDS_TOOL_MAX_RECORDS } from 'src/engine/core-modules/record-crud/constants/write-records-tool-max-records.constant';
+import { assertStrictToolInputSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/assert-strict-tool-input-schema-or-throw.util';
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
 import { type GenericRecordToolFactory } from 'src/engine/core-modules/tool-provider/types/generic-record-tool-factory.type';
 
@@ -101,9 +102,9 @@ const groupRecordsInputSchema = z.strictObject({
     .describe('Order groups by aggregate value. DESC (default) gives top N.'),
 });
 
-const createRecordsInputSchema = z.object({ objectName, records });
+const createRecordsInputSchema = z.strictObject({ objectName, records });
 
-const updateRecordInputSchema = z.object({
+const updateRecordInputSchema = z.strictObject({
   objectName,
   id: z.uuid().describe('The UUID of the record to update.'),
   data: record.describe(
@@ -111,7 +112,7 @@ const updateRecordInputSchema = z.object({
   ),
 });
 
-const updateRecordsInputSchema = z.object({
+const updateRecordsInputSchema = z.strictObject({
   objectName,
   filter: filter.describe(
     `Selects the records to update. A broad filter updates many records at once: verify its scope with find_records first. ${RECORD_FILTER_DESCRIPTION}`,
@@ -122,7 +123,7 @@ const updateRecordsInputSchema = z.object({
 });
 
 const buildFilteredRecordsInputSchema = (filterDescription: string) =>
-  z.object({
+  z.strictObject({
     objectName,
     filter: filter.describe(
       `${filterDescription} ${RECORD_FILTER_DESCRIPTION}`,
@@ -141,7 +142,7 @@ const destroyRecordsInputSchema = buildFilteredRecordsInputSchema(
   'Selects the records to permanently delete; use { id: { in: [...] } } to target ids.',
 );
 
-const mergeRecordsInputSchema = z.object({
+const mergeRecordsInputSchema = z.strictObject({
   objectName,
   ids: z
     .array(z.uuid())
@@ -176,31 +177,35 @@ const defineGenericRecordTool = <
   description: string;
   inputSchema: TSchema;
   toOperationArguments?: (input: z.infer<TSchema>) => Record<string, unknown>;
-}): GenericRecordToolFactory => ({
-  name,
-  description,
-  inputSchema,
-  parseCall: async (parameters) => {
-    const parsed = await inputSchema.safeParseAsync(parameters);
+}): GenericRecordToolFactory => {
+  assertStrictToolInputSchemaOrThrow({ toolName: name, inputSchema });
 
-    if (!parsed.success) {
+  return {
+    name,
+    description,
+    inputSchema,
+    parseCall: async (parameters) => {
+      const parsed = await inputSchema.safeParseAsync(parameters);
+
+      if (!parsed.success) {
+        return {
+          isValid: false,
+          output: buildInvalidToolArgumentsOutput({
+            toolName: name,
+            error: parsed.error,
+          }),
+        };
+      }
+
       return {
-        isValid: false,
-        output: buildInvalidToolArgumentsOutput({
-          toolName: name,
-          error: parsed.error,
-        }),
+        isValid: true,
+        objectName: parsed.data.objectName,
+        operation: GENERIC_RECORD_TOOL_OPERATION_BY_NAME[name],
+        args: toOperationArguments(parsed.data),
       };
-    }
-
-    return {
-      isValid: true,
-      objectName: parsed.data.objectName,
-      operation: GENERIC_RECORD_TOOL_OPERATION_BY_NAME[name],
-      args: toOperationArguments(parsed.data),
-    };
-  },
-});
+    },
+  };
+};
 
 // Same definitions in every workspace: the object is an argument, so clients that snapshot tools/list stay valid
 export const GENERIC_RECORD_TOOL_FACTORIES: GenericRecordToolFactory[] = [

@@ -9,7 +9,7 @@ import { AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY } from 'src/engine/metadata-m
 import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 import { toInboxChannelToolResult } from 'src/engine/metadata-modules/ai/ai-chat/utils/to-inbox-channel-tool-result.util';
 
-const createInboxChannelInputSchema = z.object({
+const createInboxChannelInputSchema = z.strictObject({
   name: z
     .string()
     .trim()

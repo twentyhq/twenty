@@ -7,7 +7,7 @@ import {
   fieldMetadataSettingsInputSchema,
 } from 'src/engine/metadata-modules/field-metadata/tools/schemas/field-metadata-configuration-input.schema';
 
-export const updateFieldMetadataInputSchema = z.object({
+export const updateFieldMetadataInputSchema = z.strictObject({
   id: z.string().uuid().describe('Field ID'),
   name: z.string().optional().describe('Field name'),
   label: z.string().optional().describe('Display label'),

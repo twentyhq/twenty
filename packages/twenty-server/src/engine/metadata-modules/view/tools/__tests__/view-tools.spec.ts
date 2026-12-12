@@ -823,6 +823,79 @@ describe('View tools', () => {
         expect(viewService.updateOne).not.toHaveBeenCalled();
       });
 
+      it('should apply type and grouping changes instead of dropping them', async () => {
+        const existingView = { ...mockView, isPrivate: false };
+
+        viewService.findById.mockResolvedValue(existingView as any);
+        viewService.updateOne.mockResolvedValue({
+          ...existingView,
+          type: ViewType.KANBAN,
+          mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+        } as any);
+
+        const tools = buildViewTools({
+          workspaceId: mockWorkspaceId,
+          userWorkspaceId: mockUserWorkspaceId,
+        });
+
+        const { result } = await tools.update_view.execute({
+          id: mockViewId,
+          type: ViewType.KANBAN,
+          mainGroupByFieldName: 'stage',
+        });
+
+        expect(viewService.updateOne).toHaveBeenCalledTimes(1);
+        expect(viewService.updateOne).toHaveBeenCalledWith(
+          expect.objectContaining({
+            updateViewInput: expect.objectContaining({
+              id: mockViewId,
+              type: ViewType.KANBAN,
+              mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+            }),
+          }),
+        );
+        expect(result).toMatchObject({
+          type: ViewType.KANBAN,
+          mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+        });
+      });
+
+      it('should refuse switching to KANBAN without a group-by field', async () => {
+        viewService.findById.mockResolvedValue({
+          ...mockView,
+          isPrivate: false,
+        } as any);
+
+        const tools = buildViewTools({
+          workspaceId: mockWorkspaceId,
+          userWorkspaceId: mockUserWorkspaceId,
+        });
+
+        await expect(
+          tools.update_view.execute({ id: mockViewId, type: ViewType.KANBAN }),
+        ).rejects.toThrow('KANBAN views require mainGroupByFieldName');
+        expect(viewService.updateOne).not.toHaveBeenCalled();
+      });
+
+      it('should require the Views permission to publish an own unlisted view', async () => {
+        settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
+        viewService.findById.mockResolvedValue({
+          ...mockView,
+          isPrivate: true,
+          createdByUserWorkspaceId: mockUserWorkspaceId,
+        } as any);
+
+        const tools = buildViewTools({
+          workspaceId: mockWorkspaceId,
+          userWorkspaceId: mockUserWorkspaceId,
+        });
+
+        await expect(
+          tools.update_view.execute({ id: mockViewId, isPrivate: false }),
+        ).rejects.toThrow('You do not have permission to modify this view');
+        expect(viewService.updateOne).not.toHaveBeenCalled();
+      });
+
       it('should treat another users unlisted view as missing without the Views permission', async () => {
         settingPermissionsService.hasPermissionFlag.mockResolvedValue(false);
 
@@ -900,8 +973,10 @@ describe('View tools', () => {
             authContext: expect.objectContaining({ type: 'user' }),
             existingViewId: undefined,
             objectMetadataId: mockObjectMetadataId,
-            name: 'Pipeline',
-            type: ViewType.TABLE,
+            settings: expect.objectContaining({
+              name: 'Pipeline',
+              type: ViewType.TABLE,
+            }),
             fields: [
               {
                 fieldMetadataId: mockNameFieldMetadataId,
@@ -1061,7 +1136,45 @@ describe('View tools', () => {
           expect.objectContaining({
             existingViewId: mockViewId,
             objectMetadataId: mockObjectMetadataId,
-            calendarEndFieldMetadataId: mockCalendarEndFieldMetadataId,
+            settings: expect.objectContaining({
+              calendarEndFieldMetadataId: mockCalendarEndFieldMetadataId,
+            }),
+          }),
+        );
+      });
+
+      it('should apply type and grouping changes to an existing view', async () => {
+        const existingView = { ...mockView, isPrivate: false };
+
+        viewService.findById.mockResolvedValue(existingView as any);
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue({
+          ...existingView,
+          type: ViewType.KANBAN,
+        } as any);
+
+        const tools = buildViewTools({
+          workspaceId: mockWorkspaceId,
+          userWorkspaceId: mockUserWorkspaceId,
+        });
+
+        await tools.upsert_complete_view.execute({
+          id: mockViewId,
+          type: ViewType.KANBAN,
+          mainGroupByFieldName: 'stage',
+        });
+
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledTimes(1);
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            existingViewId: mockViewId,
+            settings: expect.objectContaining({
+              type: ViewType.KANBAN,
+              mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+            }),
           }),
         );
       });

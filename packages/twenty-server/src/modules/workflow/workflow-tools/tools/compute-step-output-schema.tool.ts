@@ -16,7 +16,7 @@ import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/work
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
 import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
 
-const computeStepOutputSchemaSchema = z.object({
+const computeStepOutputSchemaSchema = z.strictObject({
   step: z
     .union([workflowTriggerSchema, workflowActionSchema])
     .describe('The workflow step configuration'),

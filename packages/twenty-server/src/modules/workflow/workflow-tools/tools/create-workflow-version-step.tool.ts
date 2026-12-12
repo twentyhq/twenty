@@ -41,7 +41,7 @@ const nonLogicFunctionStepTypes = Object.values(WorkflowActionType).filter(
 ) as [string, ...string[]];
 
 const createWorkflowVersionStepSchema = z.discriminatedUnion('stepType', [
-  z.object({
+  z.strictObject({
     ...baseStepFields,
     stepType: z.literal(WorkflowActionType.LOGIC_FUNCTION),
     defaultSettings: z
@@ -58,7 +58,7 @@ const createWorkflowVersionStepSchema = z.discriminatedUnion('stepType', [
         'Settings for the LOGIC_FUNCTION step. Must include input.logicFunctionId.',
       ),
   }),
-  z.object({
+  z.strictObject({
     ...baseStepFields,
     stepType: z.enum(nonLogicFunctionStepTypes),
     defaultSettings: z

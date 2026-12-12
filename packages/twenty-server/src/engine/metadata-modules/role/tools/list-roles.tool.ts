@@ -17,7 +17,7 @@ import { toRowLevelPermissionRuleTrees } from 'src/engine/metadata-modules/role/
 import { AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-const listRolesInputSchema = z.object({
+const listRolesInputSchema = z.strictObject({
   roleId: z
     .uuid()
     .optional()

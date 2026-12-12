@@ -186,7 +186,7 @@ const rowLevelPermissionRuleSchema = z.object({
     .describe('Groups of predicates, to combine conditions with AND or OR'),
 });
 
-const upsertRowLevelPermissionRulesInputSchema = z.object({
+const upsertRowLevelPermissionRulesInputSchema = z.strictObject({
   roleId: z.uuid().describe('Id of the role the rules apply to'),
   ...objectReferenceSchema({
     description: 'Object the rules restrict',

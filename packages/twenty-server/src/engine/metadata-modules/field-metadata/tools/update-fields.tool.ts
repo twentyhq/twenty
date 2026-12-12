@@ -12,7 +12,7 @@ import { FIELD_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/
 import { FieldMetadataService } from 'src/engine/metadata-modules/field-metadata/services/field-metadata.service';
 import { updateFieldMetadataInputSchema } from 'src/engine/metadata-modules/field-metadata/tools/schemas/update-field-metadata-input.schema';
 
-const updateFieldsInputSchema = z.object({
+const updateFieldsInputSchema = z.strictObject({
   fields: z
     .array(updateFieldMetadataInputSchema)
     .min(1)

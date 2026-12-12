@@ -32,7 +32,7 @@ import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/work
 import { assertIfElseStepsEndWithElseBranchOrThrow } from 'src/modules/workflow/workflow-tools/utils/assert-if-else-steps-end-with-else-branch-or-throw.util';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
-const createCompleteWorkflowSchema = z.object({
+const createCompleteWorkflowSchema = z.strictObject({
   name: z.string().describe('The name of the workflow'),
   description: z
     .string()

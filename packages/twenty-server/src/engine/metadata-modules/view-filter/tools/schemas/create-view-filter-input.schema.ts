@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
 
-export const createViewFilterInputSchema = z.object({
+export const createViewFilterInputSchema = z.strictObject({
   viewId: z.string().uuid().describe('ID of the view to add the filter to'),
   ...fieldReferenceSchema({
     description:

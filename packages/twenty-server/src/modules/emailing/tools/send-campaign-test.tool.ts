@@ -11,7 +11,7 @@ import { MESSAGE_CAMPAIGN_WRITE_ACCESS_POLICY } from 'src/modules/emailing/const
 import { SEND_CAMPAIGN_TEST_TOOL_NAME } from 'src/modules/emailing/constants/send-campaign-test-tool-name.constant';
 import { MessageCampaignService } from 'src/modules/emailing/services/message-campaign.service';
 
-const sendCampaignTestInputSchema = z.object({
+const sendCampaignTestInputSchema = z.strictObject({
   campaignId: z.uuid().describe('The UUID of the messageCampaign record.'),
   toAddress: z
     .email()

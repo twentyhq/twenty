@@ -10,7 +10,7 @@ import { VIEW_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/view/consta
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const listViewsInputSchema = z.object({
+const listViewsInputSchema = z.strictObject({
   objectName: z
     .string()
     .optional()

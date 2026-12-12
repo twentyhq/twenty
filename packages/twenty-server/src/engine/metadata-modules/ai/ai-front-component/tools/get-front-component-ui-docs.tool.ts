@@ -24,7 +24,7 @@ type UiDocumentation = {
 
 let documentation: Promise<UiDocumentation> | undefined;
 
-const getFrontComponentUiDocsInputSchema = z.object({
+const getFrontComponentUiDocsInputSchema = z.strictObject({
   names: z
     .array(z.string().min(1))
     .max(5)

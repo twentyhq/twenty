@@ -9,7 +9,7 @@ import { WORKSPACE_INVITATION_READ_ACCESS_POLICY } from 'src/engine/core-modules
 import { WorkspaceInvitationService } from 'src/engine/core-modules/workspace-invitation/services/workspace-invitation.service';
 import { toWorkspaceInvitationToolResult } from 'src/modules/workspace-member/tools/utils/to-workspace-invitation-tool-result.util';
 
-const listWorkspaceInvitationsInputSchema = z.object({});
+const listWorkspaceInvitationsInputSchema = z.strictObject({});
 
 @DefineTool({
   name: 'list_workspace_invitations',

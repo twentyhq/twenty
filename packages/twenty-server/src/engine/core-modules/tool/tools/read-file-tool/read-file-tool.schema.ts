@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ReadFileInputZodSchema = z.object({
+export const ReadFileInputZodSchema = z.strictObject({
   objectName: z
     .string()
     .describe(

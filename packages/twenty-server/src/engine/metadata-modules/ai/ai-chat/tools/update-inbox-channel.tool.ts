@@ -9,7 +9,7 @@ import { AGENT_CHAT_CHANNEL_SETTINGS_ACCESS_POLICY } from 'src/engine/metadata-m
 import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 import { toInboxChannelToolResult } from 'src/engine/metadata-modules/ai/ai-chat/utils/to-inbox-channel-tool-result.util';
 
-const updateInboxChannelInputSchema = z.object({
+const updateInboxChannelInputSchema = z.strictObject({
   id: z.uuid().describe('Id of the inbox channel to update'),
   name: z.string().trim().min(1).optional().describe('New channel name'),
   icon: z

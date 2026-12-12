@@ -10,7 +10,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { RolePermissionFlagService } from 'src/engine/metadata-modules/role-permission-flag/role-permission-flag.service';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
 
-const upsertPermissionFlagsInputSchema = z.object({
+const upsertPermissionFlagsInputSchema = z.strictObject({
   roleId: z.uuid().describe('Id of the role'),
   permissionFlagKeys: z
     .array(z.string())

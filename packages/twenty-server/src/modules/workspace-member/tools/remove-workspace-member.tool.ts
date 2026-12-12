@@ -13,7 +13,7 @@ import {
 } from 'src/engine/permissions/permissions.exception';
 import { WORKSPACE_MEMBER_REMOVAL_ACCESS_POLICY } from 'src/modules/workspace-member/constants/workspace-member-removal-access-policy.constant';
 
-const removeWorkspaceMemberInputSchema = z.object({
+const removeWorkspaceMemberInputSchema = z.strictObject({
   workspaceMemberId: z
     .uuid()
     .describe(

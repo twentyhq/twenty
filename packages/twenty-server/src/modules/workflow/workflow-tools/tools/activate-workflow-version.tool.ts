@@ -7,7 +7,7 @@ import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { CoreWorkflowLifecycleWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service';
 
-const activateWorkflowVersionSchema = z.object({
+const activateWorkflowVersionSchema = z.strictObject({
   coreWorkflowVersionId: z
     .string()
     .uuid()

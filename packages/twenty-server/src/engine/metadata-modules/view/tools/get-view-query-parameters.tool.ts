@@ -8,7 +8,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { VIEW_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/view/constants/view-read-access-policy.constant';
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 
-const getViewQueryParamsInputSchema = z.object({
+const getViewQueryParamsInputSchema = z.strictObject({
   viewId: z
     .string()
     .uuid()

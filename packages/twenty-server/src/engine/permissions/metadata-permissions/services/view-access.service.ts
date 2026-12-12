@@ -94,9 +94,11 @@ export class ViewAccessService {
   async findModifiableViewOrThrow({
     viewId,
     authContext,
+    nextIsPrivate,
   }: {
     viewId: string;
     authContext: WorkspaceAuthContext | undefined;
+    nextIsPrivate?: boolean;
   }): Promise<ViewDTO> {
     if (!isDefined(authContext)) {
       this.throwModifyPermissionDenied();
@@ -120,7 +122,11 @@ export class ViewAccessService {
       );
     }
 
-    await this.assertCanModifyViewOrThrow({ view, authContext });
+    await this.assertCanModifyViewOrThrow({
+      view,
+      authContext,
+      nextIsPrivate,
+    });
 
     return view;
   }

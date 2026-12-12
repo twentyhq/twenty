@@ -5,6 +5,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "List the objects of the data model, returned as { objects: [...] }. Filter to a single object by id or objectName (singular or plural). Set includeFields to also return each object's fields ({id, name, type, label}) — enough to build a dashboard or view without a separate list_fields call. System objects are otherwise returned as compact {id, nameSingular, namePlural}. Keep includeFullSystemObjects at its default (false); only set it true when you specifically need a system object's full configuration.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "Object ID. Returns one object if set.",
@@ -38,10 +39,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Create objects in the workspace data model. Each object is created in turn; if one fails, the ones before it stay created and the error names the failing one. Add their fields with create_fields.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "objects": {
           "description": "Objects to create (max 20).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "description": {
                 "description": "Description",
@@ -103,10 +106,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Update objects: give each its id and the properties to change. Set the record title field with labelIdentifierFieldName. The whole batch applies in one migration, so a rename (nameSingular or namePlural) or a label identifier change cannot share a batch with another object: send each of those alone.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "objects": {
           "description": "Objects to update (max 20).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "description": {
                 "description": "Description",
@@ -188,6 +193,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Delete an object with its fields and records. To hide it instead, set isActive to false with update_objects.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "Object ID",
@@ -205,6 +211,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "List the fields of the data model, returned as { fields: [...] }. Filter by objectName or objectMetadataId. System fields are returned as compact {id, name, type} — enough to know which fields exist and their types. Keep includeFullSystemFields at its default (false); only set it true when you specifically need a system field's full configuration (settings, defaultValue, relation targets). Internal fields (searchVector, position, updatedBy) are excluded.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "Field ID. Returns one field if set.",
@@ -238,10 +245,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Create fields on one or more objects, all in one migration: if one is invalid, none is created. A RELATION field needs relationCreationPayload, and its inverse field on the target object is created with it.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "fields": {
           "description": "Fields to create (max 20).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "defaultValue": {
                 "anyOf": [
@@ -517,10 +526,12 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Update fields: give each its id and the properties to change. Fields are updated in turn; if one fails, the ones before it stay updated and the error names the failing one.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "fields": {
           "description": "Fields to update (max 20).",
           "items": {
+            "additionalProperties": false,
             "properties": {
               "defaultValue": {
                 "anyOf": [
@@ -724,6 +735,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Delete a field and its values. To hide it instead, set isActive to false with update_fields.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "Field ID",
@@ -741,6 +753,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Check a formula field expression against an object without saving anything, with the same checks as create_fields. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, WRITE_TIME by the write of its record, STORED (any formula that aggregates related records) in the background; the last two read null until their backfill reaches each record.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "currencyCodeExpression": {
           "description": "Required for a CURRENCY formula, whose expression is the amount in micros: the currency code as text, e.g. "USD" or amount.currencyCode.",
@@ -794,6 +807,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "List the validation rules of an object: conditions a record must meet to be saved.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "objectName": {
           "description": "Object name, singular or plural (e.g. "company" or "companies").",
@@ -810,6 +824,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Check a validation rule expression against an object without saving anything. An invalid expression is rejected with the reason.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "expression": {
           "description": "Condition that must be true for a record to be saved. When it is false, the write is rejected and the message is shown. Reference fields by name, as returned by list_fields. Use dot access for a composite field part (amount.amountMicros, name.firstName) and for a field of a many-to-one related record (company.name), never brackets. Compare select and multi-select fields with option values, e.g. stage == 'CUSTOMER'. Currency amounts are in micros: amount.amountMicros > 1000000000 means more than 1000. Write text in single quotes. Operators: == != < <= > >= + - * / and or not, and value in [a, b]. now is the date and time of the write; true and false are booleans. Functions: isDefined(value) is true when the value is set, even to an empty text; isEmpty(value) is true when the value is not set, an empty text, an empty list, or a composite field with every part empty; isNonEmptyString(value); includes(listOrText, value) is true when a multi-select or array contains the value, or a text contains a text, case-sensitive; arrayLength(list); dateDiff(from, to, unit) is the number of whole units from one date to another, negative when to is earlier, e.g. dateDiff(createdAt, now, 'HOUR'); dateAdd(date, amount, unit) moves a date by whole units; dateTrunc(date, unit) is the start of the unit containing the date; datePart(date, part) is one part of the date as a number, with part 'YEAR', 'QUARTER', 'MONTH', 'WEEK', 'DAY', 'DAY_OF_WEEK' (1 is Monday), 'HOUR' or 'MINUTE'. Units are 'MINUTE', 'HOUR', 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', and dates are read in UTC; isInRelativeDateRange(date, direction, amount, unit) is true when the date falls in the period, with direction 'PAST', 'NEXT' or 'THIS' and unit 'DAY', 'WEEK', 'MONTH', 'QUARTER' or 'YEAR', e.g. isInRelativeDateRange(closeDate, 'PAST', 30, 'DAY'); if(condition, valueIfTrue, valueIfFalse) is the second value when the condition is true, otherwise the third; coalesce(value, ...fallbacks) is the first value that is set; concat(value, ...values) joins values as text, skipping the ones that are not set; lower(text) and upper(text) change letter case; min(number, ...numbers) and max(number, ...numbers) ignore values that are not numbers; roundTo(number, decimals) rounds to a number of decimals. a || b joins two values as text, skipping the ones that are not set. To require a field, use not isEmpty(field).",
@@ -831,6 +846,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Create a validation rule on an object. It blocks saves right away; pass isActive: false to save it as an inactive draft and activate it later with update_validation_rule. Check the expression first with validate_validation_rule_expression. An active rule rejects an invalid expression with the reason. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>, other than /validation-rules/new), they mean that rule: update it with update_validation_rule instead of creating another one.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "errorFieldMetadataId": {
           "description": "Id of the field, instead of errorFieldName",
@@ -875,6 +891,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Update a validation rule. Only the provided properties change. When the user is on a validation rule page (a settings path ending in /validation-rules/<id>, other than /validation-rules/new), requests about a rule are about that one. An active rule rejects an invalid expression with the reason; an inactive rule only checks its syntax until activated, so check it first with validate_validation_rule_expression. Keep the rule inactive unless the user asks to activate it.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "errorFieldMetadataId": {
           "anyOf": [
@@ -924,6 +941,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
   {
     "description": "Permanently delete a validation rule. To stop a rule from blocking saves but keep it, set isActive to false with update_validation_rule instead.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "Validation rule ID",

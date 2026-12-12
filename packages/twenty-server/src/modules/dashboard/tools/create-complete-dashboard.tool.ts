@@ -42,7 +42,7 @@ const widgetSchema = z.object({
   configuration: widgetConfigurationSchema,
 });
 
-const createCompleteDashboardSchema = z.object({
+const createCompleteDashboardSchema = z.strictObject({
   title: z.string().describe('Dashboard title'),
   tabTitle: z
     .string()

@@ -23,6 +23,7 @@ import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/hu
 
 import { type ToolApproval, ToolCategory } from 'twenty-shared/ai';
 import { toToolJsonSchema } from 'src/engine/core-modules/record-crud/utils/to-tool-json-schema.util';
+import { assertStrictToolInputSchemaOrThrow } from 'src/engine/core-modules/tool-provider/utils/assert-strict-tool-input-schema-or-throw.util';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { CodeInterpreterService } from 'src/engine/core-modules/code-interpreter/code-interpreter.service';
@@ -82,6 +83,13 @@ export class ActionToolProvider implements ToolProvider {
       ['save_campaign', this.saveCampaignTool],
       ['read_file', this.readFileTool],
     ]);
+
+    for (const [toolName, tool] of this.toolMap) {
+      assertStrictToolInputSchemaOrThrow({
+        toolName,
+        inputSchema: tool.inputSchema,
+      });
+    }
   }
 
   async isAvailable(_context: ToolContext): Promise<boolean> {
