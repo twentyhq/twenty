@@ -54,6 +54,12 @@ export type LambdaDriverOptions = LambdaConnectionOptions & {
     url: string;
     tokenPrivateKey: string;
   };
+  vpcConfig?: LambdaVpcConfig;
+};
+
+export type LambdaVpcConfig = {
+  subnetIds: string[];
+  securityGroupIds: string[];
 };
 
 export type LambdaConnectionOptions = LambdaClientConfig & {
@@ -70,4 +76,5 @@ export enum LambdaExecutionPhase {
   BUILD = 'build',
   FETCH_CODE = 'fetch-code',
   INVOKE = 'invoke',
+  REACTIVATE = 'reactivate',
 }

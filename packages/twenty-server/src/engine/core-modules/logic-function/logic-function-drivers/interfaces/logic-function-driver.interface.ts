@@ -84,7 +84,10 @@ export interface LogicFunctionDriver {
     params: BrowserDependenciesBuildParams,
   ): Promise<BrowserDependenciesBuildResult>;
   ensureExecutorUpToDate(
-    params: LogicFunctionEnsureExecutorUpToDateParams,
+    params: LogicFunctionEnsureExecutorUpToDateParams & {
+      isEgressProxyEnabled: boolean;
+      shouldCreateExecutor?: boolean;
+    },
   ): Promise<void>;
   warmUp(params: LogicFunctionWarmUpParams): Promise<void>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;

@@ -5,6 +5,7 @@ import { ApplicationPackageModule } from 'src/engine/core-modules/application/ap
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { LOGIC_FUNCTION_DRIVER_FACTORY_TOKEN } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-driver-factory.token';
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
+import { LogicFunctionEgressProxyVpcModule } from 'src/engine/core-modules/logic-function/logic-function-egress-proxy-vpc/logic-function-egress-proxy-vpc.module';
 import { LogicFunctionResourceModule } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.module';
 import { LogicFunctionTriggerModule } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger.module';
 import { LogicFunctionExecutorModule } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.module';
@@ -27,6 +28,7 @@ export class LogicFunctionModule {
         LogicFunctionResourceModule,
         LogicFunctionTriggerModule,
         LogicFunctionExecutorModule,
+        LogicFunctionEgressProxyVpcModule,
         SdkClientModule,
         SecureHttpClientModule,
         WorkspaceCacheModule,

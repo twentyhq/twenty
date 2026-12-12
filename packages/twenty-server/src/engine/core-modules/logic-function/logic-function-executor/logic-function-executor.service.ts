@@ -80,7 +80,10 @@ import {
 import { FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import {
+  WorkspaceCacheService,
+  type WorkspaceCacheReadOptions,
+} from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { cleanServerUrl } from 'src/utils/clean-server-url';
 import { CustomException } from 'src/utils/custom-exception';
 
@@ -239,7 +242,14 @@ export class LogicFunctionExecutorService {
       warmUpParams;
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
-    await driver.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+    await driver.ensureExecutorUpToDate({
+      flatLogicFunction,
+      flatApplication,
+      isEgressProxyEnabled: await this.isEgressProxyEnabled({
+        workspaceId,
+        flatApplication,
+      }),
+    });
 
     // Checked right before the invoke: ensuring the executor can take minutes.
     if (
@@ -251,6 +261,37 @@ export class LogicFunctionExecutorService {
     }
 
     await driver.warmUp({ flatLogicFunction, env, secretValues });
+  }
+
+  // Moves a deployed executor into or out of the egress proxy VPC before its next run needs it.
+  async moveExecutorForEgressProxy({
+    workspaceId,
+    logicFunctionId,
+  }: {
+    workspaceId: string;
+    logicFunctionId: string;
+  }): Promise<void> {
+    // A worker can hold a copy of the flag from before the change that enqueued this move.
+    const readOptions = { checkFreshness: true };
+    const { flatLogicFunction, flatApplication } =
+      await this.getFlatEntitiesOrThrow({
+        workspaceId,
+        logicFunctionId,
+        readOptions,
+      });
+
+    await this.logicFunctionDriverFactory
+      .getCurrentDriver()
+      .ensureExecutorUpToDate({
+        flatLogicFunction,
+        flatApplication,
+        isEgressProxyEnabled: await this.isEgressProxyEnabled({
+          workspaceId,
+          flatApplication,
+          readOptions,
+        }),
+        shouldCreateExecutor: false,
+      });
   }
 
   private async getWarmUpParams({
@@ -443,10 +484,10 @@ export class LogicFunctionExecutorService {
     });
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
-    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+    const isEgressProxyEnabled = await this.isEgressProxyEnabled({
       workspaceId,
-      ['featureFlagsMap'],
-    );
+      flatApplication,
+    });
 
     let resultLogicFunction: LogicFunctionExecuteResult;
 
@@ -459,9 +500,7 @@ export class LogicFunctionExecutorService {
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
         proxiedOutboundHosts:
-          featureFlagsMap[
-            FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
-          ] === true && isDefined(allowedOutboundHosts)
+          isEgressProxyEnabled && isDefined(allowedOutboundHosts)
             ? allowedOutboundHosts
             : undefined,
       });
@@ -589,19 +628,25 @@ export class LogicFunctionExecutorService {
   private async getFlatEntitiesOrThrow({
     workspaceId,
     logicFunctionId,
+    readOptions,
   }: {
     workspaceId: string;
     logicFunctionId: string;
+    readOptions?: WorkspaceCacheReadOptions;
   }) {
     const {
       flatLogicFunctionMaps,
       flatApplicationMaps,
       flatApplicationVariableMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatLogicFunctionMaps',
-      'flatApplicationMaps',
-      'flatApplicationVariableMaps',
-    ]);
+    } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      [
+        'flatLogicFunctionMaps',
+        'flatApplicationMaps',
+        'flatApplicationVariableMaps',
+      ],
+      readOptions,
+    );
 
     const flatLogicFunction = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: logicFunctionId,
@@ -666,6 +711,28 @@ export class LogicFunctionExecutorService {
       ]);
 
     return resolveWorkspaceMemberIdForUser({ userId, flatWorkspaceMemberMaps });
+  }
+
+  // Apps that declare no hosts keep direct internet access, so only declared hosts can go through the proxy.
+  async isEgressProxyEnabled({
+    workspaceId,
+    flatApplication,
+    readOptions,
+  }: {
+    workspaceId: string;
+    flatApplication: Pick<FlatApplication, 'allowedOutboundHosts'>;
+    readOptions?: WorkspaceCacheReadOptions;
+  }): Promise<boolean> {
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+      readOptions,
+    );
+
+    return (
+      featureFlagsMap[FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED] ===
+        true && isDefined(flatApplication.allowedOutboundHosts)
+    );
   }
 
   private async getExecutionEnvVariables({

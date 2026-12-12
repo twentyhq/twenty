@@ -223,6 +223,16 @@ export const MESSAGE_QUEUE_WORKER_CONFIG: Record<
       boundedShutdownDrain: false,
     },
   },
+  // Each move is an UpdateFunctionConfiguration and a TagResource, out of Lambda's 15 control plane requests per second.
+  [MessageQueue.lambdaVpcMoveQueue]: {
+    workerOptions: {
+      concurrency: 10,
+      globalLimiter: { max: 5, durationMs: 1_000 },
+      lockDuration: 60_000,
+      maxStalledCount: 1,
+      boundedShutdownDrain: false,
+    },
+  },
   [MessageQueue.applicationLifecycleHookQueue]: {
     workerOptions: {
       concurrency: 1,

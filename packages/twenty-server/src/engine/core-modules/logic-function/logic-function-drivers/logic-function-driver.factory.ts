@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 
 import {
   type LogicFunctionDriver,
@@ -91,6 +91,7 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           ...getLambdaConnectionOptions(this.twentyConfigService),
           sdkClientArchiveService: this.sdkClientArchiveService,
           egressProxyConfig: this.getEgressProxyConfig(),
+          vpcConfig: this.getLambdaVpcConfig(),
         });
       }
 
@@ -109,6 +110,19 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
 
     return isNonEmptyString(url) && isNonEmptyString(tokenPrivateKey)
       ? { url, tokenPrivateKey }
+      : undefined;
+  }
+
+  private getLambdaVpcConfig(): LambdaDriverOptions['vpcConfig'] {
+    const subnetIds = this.twentyConfigService.get(
+      'LOGIC_FUNCTION_LAMBDA_SUBNET_IDS',
+    );
+    const securityGroupIds = this.twentyConfigService.get(
+      'LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS',
+    );
+
+    return isNonEmptyArray(subnetIds) && isNonEmptyArray(securityGroupIds)
+      ? { subnetIds, securityGroupIds }
       : undefined;
   }
 }

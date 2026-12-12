@@ -171,6 +171,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
           provide: WorkspaceCacheService,
           useValue: {
             getOrRecompute: jest.fn().mockResolvedValue({
+              featureFlagsMap: {},
               flatLogicFunctionMaps: {
                 byUniversalIdentifier: {
                   'logic-function-universal-identifier': flatLogicFunction,
@@ -287,6 +288,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
     expect(driverEnsureExecutorUpToDate).toHaveBeenCalledWith({
       flatLogicFunction,
       flatApplication: FLAT_APPLICATION,
+      isEgressProxyEnabled: false,
     });
     expect(driverWarmUp).toHaveBeenCalledWith({
       flatLogicFunction,
