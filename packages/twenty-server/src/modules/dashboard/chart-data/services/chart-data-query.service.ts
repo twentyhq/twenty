@@ -21,6 +21,7 @@ import {
   generateChartDataExceptionMessage,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
 import { ChartPageFilterService } from 'src/modules/dashboard/chart-data/services/chart-page-filter.service';
+import { type AggregateChartValue } from 'src/modules/dashboard/chart-data/types/aggregate-chart-data.type';
 import { type ExecuteAggregateQueryParams } from 'src/modules/dashboard/chart-data/types/execute-aggregate-query-params.type';
 import { type ExecuteGroupByQueryParams } from 'src/modules/dashboard/chart-data/types/execute-group-by-query-params.type';
 import { GroupByRawResult } from 'src/modules/dashboard/chart-data/types/group-by-raw-result.type';
@@ -33,6 +34,7 @@ import {
 import { buildNonEmptyChartGroupFilter } from 'src/modules/dashboard/chart-data/utils/build-non-empty-chart-group-filter.util';
 import { getFieldMetadata } from 'src/modules/dashboard/chart-data/utils/get-field-metadata.util';
 import { getGroupByOrderBy } from 'src/modules/dashboard/chart-data/utils/get-group-by-order-by.util';
+import { isDateAggregate } from 'src/modules/dashboard/chart-data/utils/is-date-aggregate.util';
 import { isRelationNestedFieldDateKind } from 'src/modules/dashboard/chart-data/utils/is-relation-nested-field-date-kind.util';
 import { transformAggregateValue } from 'src/modules/dashboard/chart-data/utils/transform-aggregate-value.util';
 
@@ -306,7 +308,7 @@ export class ChartDataQueryService {
     widgetId,
     pageFilterValues,
     userTimezone,
-  }: ExecuteAggregateQueryParams): Promise<number> {
+  }: ExecuteAggregateQueryParams): Promise<AggregateChartValue> {
     const { gqlOperationFilter } = await this.buildGqlOperationFilter({
       flatObjectMetadata,
       flatFieldMetadataMaps,
@@ -351,8 +353,23 @@ export class ChartDataQueryService {
       },
     );
 
+    const rawValue = results[0]?.[aggregateFieldKey];
+
+    if (
+      isDateAggregate({
+        aggregateFieldType: aggregateField.type,
+        aggregateOperation,
+      })
+    ) {
+      if (!isDefined(rawValue)) {
+        return null;
+      }
+
+      return String(rawValue);
+    }
+
     return transformAggregateValue({
-      rawValue: results[0]?.[aggregateFieldKey],
+      rawValue,
       aggregateFieldType: aggregateField.type,
       aggregateOperation,
     });

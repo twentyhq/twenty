@@ -35,7 +35,7 @@ const getPageLayoutWidgetDataSchema = z.strictObject({
 @DefineTool({
   name: 'get_page_layout_widget_data',
   isReadOnly: true,
-  description: `Read what a widget shows, computed like the app does: a KPI's value, a bar or line chart's series, a pie chart's slices, a rich-text widget's markdown or an iframe's URL. Chart values respect the widget's filters and the caller's record permissions; currency values are in major units and percentages are 0-100. For record tables, it returns the view to read with get_view_query_parameters and find_records.`,
+  description: `Read what a widget shows, computed like the app does: a KPI's value, a bar or line chart's series, a pie chart's slices, a rich-text widget's markdown or an iframe's URL. Chart values respect the widget's filters and the caller's record permissions; currency values are in major units, percentages are 0-100, the earliest or latest date is an ISO date, and a pie chart's total covers all its records, also when slices are cut off. For record tables, it returns the view to read with get_view_query_parameters and find_records.`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_WIDGET_READ_ACCESS_POLICY,
   icon: 'IconChartBar',
@@ -183,18 +183,25 @@ export class GetPageLayoutWidgetDataTool extends BaseTool<
           };
         }
         case WidgetConfigurationType.PIE_CHART: {
-          const { data, centerMetricRawValue, hasTooManyGroups } =
-            await this.pieChartDataService.getPieChartData({
-              ...chartDataParams,
-              configuration,
-            });
+          // The slices can be cut off and AVG/MIN/MAX don't add up, so the total is its own query
+          const [{ data, hasTooManyGroups }, { value: total }] =
+            await Promise.all([
+              this.pieChartDataService.getPieChartData({
+                ...chartDataParams,
+                configuration,
+              }),
+              this.aggregateChartDataService.getAggregateChartData({
+                ...chartDataParams,
+                configuration,
+              }),
+            ]);
 
           return {
             success: true,
             message: `Widget "${widget.title}" shows ${data.length} slice(s)`,
             result: {
               widget: widgetSummary,
-              data: { data, total: centerMetricRawValue, hasTooManyGroups },
+              data: { data, total, hasTooManyGroups },
             },
           };
         }
