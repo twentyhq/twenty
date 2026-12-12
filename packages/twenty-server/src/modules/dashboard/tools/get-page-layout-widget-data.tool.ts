@@ -17,7 +17,6 @@ import { BarChartDataService } from 'src/modules/dashboard/chart-data/services/b
 import { LineChartDataService } from 'src/modules/dashboard/chart-data/services/line-chart-data.service';
 import { PieChartDataService } from 'src/modules/dashboard/chart-data/services/pie-chart-data.service';
 
-// Rendering settings and lookups the app uses to draw a chart, not its data
 const CHART_DISPLAY_SETTINGS = [
   'formattedToRawLookup',
   'showLegend',
