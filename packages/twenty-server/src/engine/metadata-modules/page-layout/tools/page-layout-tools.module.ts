@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { PlaceFrontComponentTool } from 'src/engine/metadata-modules/page-layout/tools/place-front-component.tool';
@@ -19,6 +20,7 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
 
 @Module({
   imports: [
+    CacheLockModule,
     WorkspaceCacheModule,
     PageLayoutModule,
     PageLayoutTabModule,

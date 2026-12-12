@@ -21,7 +21,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useNavigate } from 'react-router-dom';
-import { isDefined } from 'twenty-shared/utils';
+import { canMovePageLayoutTabToIndex, isDefined } from 'twenty-shared/utils';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 
 type SidePanelPageLayoutTabSettingsContentProps = {
@@ -91,12 +91,19 @@ export const SidePanelPageLayoutTabSettingsContent = ({
   }
   const tab = tabsSorted[currentIndex];
   const isRecordPage = pageLayoutDraft.type === PageLayoutType.RECORD_PAGE;
+  const isFirstTabPinned = getIsFirstTabPinned(pageLayoutDraft);
   const hasPinnedTab =
-    isRecordPage &&
-    tabsSorted.length > 1 &&
-    getIsFirstTabPinned(pageLayoutDraft);
-  const canMoveLeft = hasPinnedTab ? currentIndex > 1 : currentIndex > 0;
-  const canMoveRight = currentIndex < tabsSorted.length - 1;
+    isRecordPage && tabsSorted.length > 1 && isFirstTabPinned;
+  const canMoveToIndex = (targetIndex: number) =>
+    canMovePageLayoutTabToIndex({
+      pageLayoutType: pageLayoutDraft.type,
+      isFirstTabPinned,
+      activeTabCount: tabsSorted.length,
+      currentIndex,
+      targetIndex,
+    });
+  const canMoveLeft = canMoveToIndex(currentIndex - 1);
+  const canMoveRight = canMoveToIndex(currentIndex + 1);
   const canDelete = tabsSorted.length > 1;
   const isAlreadyPinned = hasPinnedTab && currentIndex === 0;
   const canSetAsPinned =
