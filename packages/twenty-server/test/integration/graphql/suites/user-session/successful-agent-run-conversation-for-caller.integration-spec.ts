@@ -26,6 +26,7 @@ import {
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
@@ -392,6 +393,27 @@ describe('Agent run conversation should be recorded for the caller', () => {
       });
     },
   );
+
+  it('should keep a new run thread from members it does not run for', async () => {
+    const { threadId: janeThreadId } = await runAgent({
+      token: globalTestContext.janeApplicationToken,
+    });
+    const { threadId: applicationThreadId } = await runAgent({
+      token: globalTestContext.applicationToken,
+    });
+
+    expect(await findThreadOwner(janeThreadId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    );
+    expect(await findThreadOwner(applicationThreadId)).toBeNull();
+
+    const jonyThreadIds = await listInboxThreadIds(
+      APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    );
+
+    expect(jonyThreadIds).not.toContain(janeThreadId);
+    expect(jonyThreadIds).not.toContain(applicationThreadId);
+  });
 
   it('should keep the full history for a member continuing their own thread', async () => {
     const threadKey = randomUUID();

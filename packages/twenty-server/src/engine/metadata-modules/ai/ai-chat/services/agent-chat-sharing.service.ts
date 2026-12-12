@@ -47,6 +47,7 @@ import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/a
 import { AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
+import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -583,6 +584,30 @@ export class AgentChatSharingService {
       buildSystemAuthContext(args.workspaceId),
       { lite: true },
     );
+  }
+
+  async makeUnownedThreadPrivate({
+    workspaceId,
+    threadId,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    transactionScope: RecordPermissionTransactionScope;
+  }): Promise<void> {
+    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
+      return;
+    }
+
+    const objectMetadata = await this.getThreadObjectMetadata(workspaceId);
+
+    await this.privateRecordSystemWriteService.setRecordsPrivacy({
+      workspaceId,
+      objectMetadataId: objectMetadata.id,
+      recordIds: [threadId],
+      isPrivate: true,
+      transactionScope,
+    });
   }
 
   // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules

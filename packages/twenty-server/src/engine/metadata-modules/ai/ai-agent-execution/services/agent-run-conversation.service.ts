@@ -17,6 +17,7 @@ import { type AgentRunStream } from 'src/engine/metadata-modules/ai/ai-agent-exe
 import { type ContinueAgentRunJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/continue-agent-run-job-data.type';
 import { type RunAgentJobData } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-job-data.type';
 import { type RunAgentMessageWithProviderMetadata } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/run-agent-message-with-provider-metadata.type';
+import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { AgentChatWaitingRunService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-waiting-run.service';
 import { AgentTurnStreamService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-turn-stream.service';
@@ -38,6 +39,7 @@ export class AgentRunConversationService {
     private readonly turnStreamService: AgentTurnStreamService,
     private readonly waitingRunService: AgentChatWaitingRunService,
     private readonly agentRunJobScopeService: AgentRunJobScopeService,
+    private readonly sharingService: AgentChatSharingService,
   ) {}
 
   async runClaimed<TResult>({
@@ -133,12 +135,22 @@ export class AgentRunConversationService {
       await this.conversationWriterService.runInTransaction({
         workspaceId,
         threadId,
-        work: (scope) =>
-          scope.upsert({
+        work: async (scope) => {
+          await scope.upsert({
             name: 'agentChatThread',
             values: { id: threadId, title },
             conflictPaths: ['id'],
-          }),
+          });
+          await this.sharingService.makeUnownedThreadPrivate({
+            workspaceId,
+            threadId,
+            transactionScope: {
+              workspaceId,
+              executeRawQuery: scope.executeRawQuery,
+              afterCommit: scope.afterCommit,
+            },
+          });
+        },
       });
     }
 
