@@ -61,11 +61,16 @@ export class GetMarketplaceApplicationTool extends BaseTool<
       };
     }
 
-    const installedApplication =
-      await this.applicationService.findOneApplication({
-        universalIdentifier,
-        workspaceId,
-      });
+    const canSeeInstalledApplications =
+      await this.applicationToolsService.canSeeInstalledApplications(
+        authContext,
+      );
+    const installedApplication = canSeeInstalledApplications
+      ? await this.applicationService.findOneApplication({
+          universalIdentifier,
+          workspaceId,
+        })
+      : null;
 
     const application =
       this.applicationToolsService.toMarketplaceApplicationSummary({
@@ -78,8 +83,12 @@ export class GetMarketplaceApplicationTool extends BaseTool<
       message: `${application.name}${isDefined(installedApplication) ? ' (installed)' : ''}`,
       result: {
         application,
-        isInstalled: isDefined(installedApplication),
-        installedVersion: installedApplication?.version ?? undefined,
+        ...(canSeeInstalledApplications
+          ? {
+              isInstalled: isDefined(installedApplication),
+              installedVersion: installedApplication?.version ?? undefined,
+            }
+          : {}),
       },
     };
   }

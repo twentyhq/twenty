@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { normalizeLegacyCompliantRoleManifest } from 'twenty-shared/application';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey, SettingsPath } from 'twenty-shared/types';
 import {
   getSettingsPath,
@@ -9,9 +11,9 @@ import {
 } from 'twenty-shared/utils';
 
 import { ApplicationBillingPriceService } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.service';
+import { type MarketplaceAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto';
 import { MarketplaceAppDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app.dto';
 import { MarketplaceQueryService } from 'src/engine/core-modules/application/application-marketplace/marketplace-query.service';
-import { type ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { type ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import {
@@ -23,15 +25,18 @@ import { ApplicationVariableEntityService } from 'src/engine/core-modules/applic
 import { buildApplicationLogoUrl } from 'src/engine/core-modules/application/utils/build-application-logo-url.util';
 import { doesApplicationBillCredits } from 'src/engine/core-modules/application/utils/does-application-bill-credits.util';
 import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
-import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
-import { toIframeMediaPermissions } from 'src/engine/core-modules/application/utils/to-iframe-media-permissions.util';
-import { toManifestBillingPriceDtos } from 'src/engine/core-modules/application/utils/to-manifest-billing-price-dtos.util';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
+
+type ReviewedMarketplaceApp = {
+  detail: MarketplaceAppDetailDTO;
+  hasMcpServers: boolean;
+};
 
 export type MarketplaceKind = 'application' | 'mcpServer' | 'all';
 
@@ -42,14 +47,14 @@ export class ApplicationToolsService {
     private readonly applicationService: ApplicationService,
     private readonly applicationVariableService: ApplicationVariableEntityService,
     private readonly applicationBillingPriceService: ApplicationBillingPriceService,
+    private readonly settingPermissionsService: SettingPermissionsService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly domainServerConfigService: DomainServerConfigService,
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
-  // Only apps Twenty reviewed and listed reach the AI: an unlisted package is
-  // whatever its author uploaded, and a prompt must never be enough to run it
+  // An unlisted package is whatever its author uploaded: it must never reach the AI
   async findReviewedMarketplaceApps({
     workspaceId,
     kind = 'all',
@@ -81,109 +86,98 @@ export class ApplicationToolsService {
   }: {
     workspaceId: string;
     universalIdentifier: string;
-  }): Promise<
-    | { app: MarketplaceAppDTO; registration: ApplicationRegistrationEntity }
-    | undefined
-  > {
+  }): Promise<ReviewedMarketplaceApp | undefined> {
+    const shouldIncludeMcpServerApplications =
+      await this.isMcpServersEnabled(workspaceId);
     const [app] = await this.marketplaceQueryService.findManyMarketplaceApps({
       universalIdentifiers: [universalIdentifier],
       isListed: true,
-      shouldIncludeMcpServerApplications:
-        await this.isMcpServersEnabled(workspaceId),
+      shouldIncludeMcpServerApplications,
     });
 
     if (!isDefined(app)) {
       return undefined;
     }
 
-    const registration =
-      await this.marketplaceQueryService.findRegistrationByUniversalIdentifier(
-        universalIdentifier,
-      );
+    const detail = await this.marketplaceQueryService.findMarketplaceAppDetail({
+      universalIdentifier,
+      shouldIncludeMcpServerApplications,
+      shouldIncludeBillingPrices:
+        this.applicationBillingPriceService.shouldShowApplicationPrices(),
+    });
 
-    return registration.isListed ? { app, registration } : undefined;
+    return detail.isListed
+      ? { detail, hasMcpServers: app.hasMcpServers }
+      : undefined;
   }
 
   toMarketplaceApplicationSummary({
-    app,
-    registration,
+    detail,
+    hasMcpServers,
     authContext,
-  }: {
-    app: MarketplaceAppDTO;
-    registration: ApplicationRegistrationEntity;
+  }: ReviewedMarketplaceApp & {
     authContext?: WorkspaceAuthContext;
   }): ApplicationToolSummary {
-    const manifest = registration.manifest;
-    const defaultRoleUniversalIdentifier =
-      manifest?.application?.defaultRoleUniversalIdentifier;
+    const { manifest, universalIdentifier } = detail;
     const defaultRole = manifest?.roles?.find(
-      (role) => role.universalIdentifier === defaultRoleUniversalIdentifier,
+      (role) =>
+        role.universalIdentifier === detail.defaultRoleUniversalIdentifier,
     );
-    const applicationVariables = manifest?.application?.applicationVariables;
 
     return {
-      universalIdentifier: registration.universalIdentifier,
-      name: app.name,
-      description: app.description || undefined,
-      author:
-        getApplicationAuthorDisplayName(
-          registration.author ?? manifest?.application?.author,
-        ) ?? undefined,
-      logoUrl: app.logoUrl,
-      version: registration.latestAvailableVersion ?? undefined,
-      isReviewedByTwenty: registration.isListed,
-      hasMcpServers: app.hasMcpServers,
+      universalIdentifier,
+      name: detail.name,
+      description: detail.description,
+      author: detail.author,
+      logoUrl: detail.logoUrl,
+      version: detail.latestAvailableVersion,
+      isReviewedByTwenty: detail.isListed,
+      hasMcpServers,
       role: isDefined(defaultRole)
         ? normalizeLegacyCompliantRoleManifest({
             role: defaultRole,
-            applicationUniversalIdentifier: registration.universalIdentifier,
+            applicationUniversalIdentifier: universalIdentifier,
           })
         : undefined,
-      objects: (manifest?.objects ?? []).map(
-        ({ universalIdentifier, labelPlural }) => ({
-          universalIdentifier,
-          labelPlural,
-        }),
+      objects: (detail.objects ?? []).map((object) => ({
+        universalIdentifier: object.universalIdentifier,
+        labelPlural: object.labelPlural,
+      })),
+      requestedCapabilities: detail.requestedCapabilities,
+      requestedIframeMediaPermissions: detail.requestedIframeMediaPermissions,
+      billsCredits: detail.billsCredits,
+      billingPrices: detail.billingPrices.map(
+        ({ amountCents, currency, per }) => ({ amountCents, currency, per }),
       ),
-      requestedCapabilities: toApplicationCapabilities(
-        manifest?.application?.requestedCapabilities,
-      ),
-      requestedIframeMediaPermissions: toIframeMediaPermissions(
-        manifest?.application?.requestedIframeMediaPermissions,
-      ),
-      billsCredits: doesApplicationBillCredits(manifest?.application?.billing),
-      billingPrices:
-        this.applicationBillingPriceService.shouldShowApplicationPrices()
-          ? toManifestBillingPriceDtos(manifest?.application?.billing).map(
-              ({ amountCents, currency, per }) => ({
-                amountCents,
-                currency,
-                per,
-              }),
-            )
-          : [],
-      pricingDescription:
-        registration.pricingDescription ??
-        manifest?.application?.billing?.description ??
-        undefined,
-      variablesToConfigure: Object.entries(applicationVariables ?? {})
+      pricingDescription: detail.pricingDescription,
+      variablesToConfigure: Object.entries(
+        manifest?.application?.applicationVariables ?? {},
+      )
         .filter(
-          ([, variable]) =>
-            variable.scope !== 'USER' && variable.isDeprecated !== true,
+          ([, variable]) => variable.scope !== 'USER' && !variable.isDeprecated,
         )
         .map(([key, variable]) => ({
           key,
           label: variable.label ?? key,
-          isSecret: variable.isSecret === true,
-          isRequired: variable.isRequired === true,
+          isSecret: variable.isSecret ?? false,
+          isRequired: variable.isRequired ?? false,
         })),
       settingsUrl: this.buildSettingsUrl({
         authContext,
         pathname: getSettingsPath(SettingsPath.AvailableApplicationDetail, {
-          availableApplicationId: registration.universalIdentifier,
+          availableApplicationId: universalIdentifier,
         }),
       }),
     };
+  }
+
+  canSeeInstalledApplications(
+    authContext: WorkspaceAuthContext | undefined,
+  ): Promise<boolean> {
+    return this.settingPermissionsService.hasPermissionFlag({
+      authContext,
+      permissionFlag: PermissionFlagType.APPLICATIONS,
+    });
   }
 
   async findInstalledApplications({
@@ -232,11 +226,11 @@ export class ApplicationToolsService {
 
     const variables: InstalledApplicationVariableSummary[] =
       flatApplicationVariables
-        .filter((variable) => variable.isDeprecated !== true)
+        .filter((variable) => !variable.isDeprecated)
         .map((variable) => {
           const displayValue =
             this.applicationVariableService.getDisplayValue(variable);
-          const isSet = displayValue !== '';
+          const isSet = isNonEmptyString(displayValue);
 
           return {
             key: variable.key,
