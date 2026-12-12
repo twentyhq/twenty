@@ -112,7 +112,7 @@ const buildTool = () => {
   };
   const coreWorkflowVersionListService = {
     findManyByCoreWorkflowId: jest
-      .fn<Promise<{ id: string }[]>, []>()
+      .fn<Promise<({ id: string } & Record<string, unknown>)[]>, []>()
       .mockResolvedValue([]),
     findOneByCoreWorkflowVersionId: jest.fn(),
   };
