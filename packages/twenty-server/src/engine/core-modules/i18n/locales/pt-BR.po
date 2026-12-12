@@ -3172,11 +3172,6 @@ msgstr "Cancelado"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Não é possível ativar versões que não sejam rascunhos ou não sejam a última publicada"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Não é possível adicionar permissões de campo em objetos do sistema."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "Escolha uma pessoa ou uma função com quem compartilhar."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Escolha a conta cujos eventos iniciam o workflow"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3693,6 +3688,11 @@ msgstr "Escolha a relação usada por este tipo de atividade da linha do tempo"
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Escolha o campo de seleção de onde vêm as opções do filtro"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "A escolha da função de um convite requer a permissão Funções."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6884,11 +6884,6 @@ msgstr "Filtros só podem ser adicionados a painéis e páginas independentes"
 msgid "Find"
 msgstr "Encontrar"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Encontrar Contas Conectadas"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8686,6 +8681,11 @@ msgstr "Versão do fluxo de trabalho inválida."
 msgid "Invitation not found"
 msgstr "Convite não encontrado"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Convites só podem ser enviados por um membro do espaço de trabalho."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9185,6 +9185,11 @@ msgstr "Lista"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Lista"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Listar Contas Conectadas"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -19786,6 +19791,11 @@ msgstr "Você pode permitir até {MAX_ALLOWED_IFRAME_ORIGINS} origens."
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Você pode ter no máximo {MAX_CUSTOM_INDEXES_PER_OBJECT} índices personalizados por objeto. Exclua um antes de criar um novo."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Você pode sair de um espaço de trabalho nas suas próprias configurações, não por meio de uma ferramenta."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19853,11 +19863,6 @@ msgstr "Você não pode selecionar este registro neste formulário."
 msgid "You cannot send from this address."
 msgstr "Você não pode enviar a partir deste endereço."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Você não pode definir permissões de campo em objetos do sistema, pois eles são geridos pela plataforma."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19884,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "Você não tem acesso a esta pasta de mensagens."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Você não tem permissão para acessar este recurso. Por favor, contate o administrador do seu espaço de trabalho para obter acesso."
@@ -19910,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Você não tem permissão para criar itens de menu de navegação no nível do espaço de trabalho. Por favor, contate o administrador do seu espaço de trabalho para obter acesso."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Você não tem permissão para excluir este usuário do espaço de trabalho. Por favor, contate o administrador do seu espaço de trabalho para obter acesso."
 

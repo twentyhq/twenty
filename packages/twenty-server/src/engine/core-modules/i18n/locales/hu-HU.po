@@ -3172,11 +3172,6 @@ msgstr "Lemondva"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Nem lehet aktiválni a nem-piszkozat vagy nem-utolsó publikált verziót"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Rendszerobjektumokhoz nem adhatók mezőengedélyek."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "Válasszon ki egy személyt vagy egy szerepkört a megosztáshoz."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Válassza ki azt a fiókot, amelynek eseményei elindítják a munkafolyamatot"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3693,6 +3688,11 @@ msgstr "Válassza ki az ezen idővonal-tevékenységtípus által használt kapc
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Válassza ki azt a választómezőt, amelyből a szűrő beállításai származnak"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Egy meghívó szerepkörének kiválasztásához szükség van a Szerepkörök engedélyre."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6884,11 +6884,6 @@ msgstr "Szűrők csak irányítópultokhoz és önálló oldalakhoz adhatók hoz
 msgid "Find"
 msgstr "Keresés"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Kapcsolódó fiókok keresése"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8686,6 +8681,11 @@ msgstr "Érvénytelen munkafolyamat-verzió."
 msgid "Invitation not found"
 msgstr "Meghívó nem található"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Meghívókat csak a munkaterület tagja küldhet."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9185,6 +9185,11 @@ msgstr "Lista"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Lista"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Csatlakoztatott fiókok listázása"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -19786,6 +19791,11 @@ msgstr "Legfeljebb {MAX_ALLOWED_IFRAME_ORIGINS} origót engedélyezhet."
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Objektumonként legfeljebb {MAX_CUSTOM_INDEXES_PER_OBJECT} egyéni indexe lehet. Töröljön egyet, mielőtt újat hoz létre."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "A munkaterületet a saját beállításaiban hagyhatja el, nem eszközön keresztül."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19853,11 +19863,6 @@ msgstr "Ezt a rekordot nem választhatja ki ebben az űrlapban."
 msgid "You cannot send from this address."
 msgstr "Nem küldhet erről a címről."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Nem állíthat be mező engedélyeket rendszerobjektumokra, mivel azokat a platform kezeli."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19884,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "Nincs hozzáférése ehhez az üzenetmappához."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Nincs engedélye a funkció eléréséhez. Kérjük, lépjen kapcsolatba munkaterületének adminisztrátorával a hozzáférés érdekében."
@@ -19910,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Nincs jogosultsága munkaterület-szintű navigációs menüelemek létrehozására. Kérjük, lépjen kapcsolatba a munkaterület adminisztrátorával a hozzáférés érdekében."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Nincs engedélye e felhasználó törlésére a munkaterületből. Kérjük, lépjen kapcsolatba a munkaterület adminisztrátorával a hozzáférés érdekében."
 

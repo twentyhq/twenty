@@ -1,6 +1,14 @@
-import { TOOL_NAME_ALIASES } from 'src/engine/core-modules/tool-provider/constants/tool-name-aliases.constant';
+import { isString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 
-const TOOL_NAME_ALIAS_MAP = new Map(Object.entries(TOOL_NAME_ALIASES));
+import { TOOL_NAME_ALIAS_MAP } from 'src/engine/core-modules/tool-provider/constants/tool-name-alias-map.constant';
 
-export const resolveToolNameAlias = (toolName: string): string =>
-  TOOL_NAME_ALIAS_MAP.get(toolName) ?? toolName;
+export const resolveToolNameAlias = (toolName: string): string => {
+  const alias = TOOL_NAME_ALIAS_MAP.get(toolName);
+
+  if (!isDefined(alias)) {
+    return toolName;
+  }
+
+  return isString(alias) ? alias : alias.toolName;
+};

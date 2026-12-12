@@ -3172,11 +3172,6 @@ msgstr "בוטל"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "לא ניתן להפעיל גרסה שאינה טיוטה או אינה הגרסה האחרונה שפורסמה."
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "לא ניתן להוסיף הרשאות שדה על אובייקטי מערכת."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "בחר אדם אחד או תפקיד אחד לשיתוף."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "בחרו את החשבון שהאירועים שלו מפעילים את תהליך העבודה"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3693,6 +3688,11 @@ msgstr "בחר את הקשר המשמש סוג פעילות ציר זמן זה."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "בחר את שדה הבחירה שממנו מגיעות אפשרויות המסנן"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "בחירת התפקיד בהזמנה מחייבת את ההרשאה תפקידים."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6884,11 +6884,6 @@ msgstr "ניתן להוסיף מסננים רק ללוחות מחוונים ול
 msgid "Find"
 msgstr "חפש"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "איתור חשבונות מחוברים"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8686,6 +8681,11 @@ msgstr "גרסת זרימת עבודה לא תקינה."
 msgid "Invitation not found"
 msgstr "ההזמנה לא נמצאה"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "ניתן לשלוח הזמנות רק על ידי חבר במרחב העבודה."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9185,6 +9185,11 @@ msgstr "רשימה"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "רשימה"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "הצגת חשבונות מחוברים"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -19786,6 +19791,11 @@ msgstr "ניתן לאפשר עד {MAX_ALLOWED_IFRAME_ORIGINS} מקורות."
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "ניתן להגדיר לכל היותר {MAX_CUSTOM_INDEXES_PER_OBJECT} אינדקסים מותאמים אישית לכל אובייקט. מחק אחד לפני יצירת אינדקס חדש."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "ניתן לעזוב מרחב עבודה דרך ההגדרות האישיות שלך, ולא באמצעות כלי."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19853,11 +19863,6 @@ msgstr "אין באפשרותך לבחור רשומה זו בטופס זה."
 msgid "You cannot send from this address."
 msgstr "אין אפשרות לשלוח מכתובת זו."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "לא ניתן להגדיר הרשאות שדה על אובייקטי מערכת מאחר שהם מנוהלים על ידי הפלטפורמה."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19884,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "אין לך גישה לתיקיית הודעות זו."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "אין לך הרשאה לגשת לתכונה זו. אנא פנה למנהל המרחב שלך לקבלת גישה."
@@ -19910,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "אין לך הרשאה ליצור פריטים בתפריט הניווט ברמת מרחב העבודה. נא לפנות למנהל המרחב שלך לקבלת גישה."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "אין לך הרשאה למחוק משתמש זה ממרחב העבודה. נא לפנות למנהל המרחב שלך לקבלת גישה."
 

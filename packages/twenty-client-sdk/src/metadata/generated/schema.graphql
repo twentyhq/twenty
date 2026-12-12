@@ -1390,6 +1390,7 @@ enum CalendarChannelSyncStatus {
 
 enum CalendarChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
 }
 
@@ -2683,7 +2684,6 @@ enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_SETTINGS_FORM_AI_ENABLED
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
 }
 
 type Field {
@@ -3623,6 +3623,7 @@ enum MessageChannelType {
 
 enum MessageChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
   SUBJECT
 }
@@ -6090,8 +6091,6 @@ input UpdatePageLayoutTabWithWidgetsInput {
 
 input UpdatePageLayoutWidgetInput {
   conditionalAvailability: JSON
-  conditionalAvailabilityExpression: String
-  conditionalDisplay: JSON
   configuration: JSON
   isActive: Boolean
   objectMetadataId: UUID
@@ -6103,8 +6102,6 @@ input UpdatePageLayoutWidgetInput {
 
 input UpdatePageLayoutWidgetWithIdInput {
   conditionalAvailability: JSON
-  conditionalAvailabilityExpression: String
-  conditionalDisplay: JSON
   configuration: JSON
   id: UUID!
   objectMetadataId: UUID
@@ -6604,6 +6601,7 @@ enum UsageOperationType {
   CODE_EXECUTION
   EMAIL_SEND
   MESSAGE_CAMPAIGN_SEND
+  MESSAGE_CAMPAIGN_TEST_SEND
   RECORD_WRITE
   STORAGE_FILE
   SUBSCRIPTION

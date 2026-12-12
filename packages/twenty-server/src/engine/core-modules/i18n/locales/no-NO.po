@@ -3172,11 +3172,6 @@ msgstr "Avbrutt"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Kan ikke aktivere ikke-kladd eller ikke-sist-publisert versjon"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Kan ikke legge til felttillatelser på systemobjekter."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "Velg én person eller én rolle å dele med."
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Velg kontoen hvis hendelser starter arbeidsflyten"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3693,6 +3688,11 @@ msgstr "Velg relasjonen som brukes av denne tidslinjeaktivitetstypen."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Velg enkeltvalgfeltet som filterets alternativer kommer fra"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Å velge rollen for en invitasjon krever tillatelsen Roller."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6884,11 +6884,6 @@ msgstr "Filtre kan bare legges til dashbord og frittstående sider"
 msgid "Find"
 msgstr "Finn"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Finn tilknyttede kontoer"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8686,6 +8681,11 @@ msgstr "Ugyldig arbeidsflytversjon."
 msgid "Invitation not found"
 msgstr "Invitasjon ikke funnet"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Invitasjoner kan bare sendes av et arbeidsområde-medlem."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9185,6 +9185,11 @@ msgstr "Liste"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Liste"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Vis tilknyttede kontoer"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -19786,6 +19791,11 @@ msgstr "Du kan tillate opptil {MAX_ALLOWED_IFRAME_ORIGINS} opprinnelser."
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Du kan ha maksimalt {MAX_CUSTOM_INDEXES_PER_OBJECT} tilpassede indekser per objekt. Slett én før du oppretter en ny."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Du kan forlate et arbeidsområde fra dine egne innstillinger, ikke gjennom et verktøy."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19853,11 +19863,6 @@ msgstr "Du kan ikke velge denne posten i dette skjemaet."
 msgid "You cannot send from this address."
 msgstr "Du kan ikke sende fra denne adressen."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Du kan ikke sette feltrettigheter på systemobjekter da de styres av plattformen."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19884,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "Du har ikke tilgang til denne meldingsmappen."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Du har ikke tillatelse til å få tilgang til denne funksjonen. Kontakt arbeidsplassadministratoren din for tilgang."
@@ -19910,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Du har ikke tillatelse til å opprette navigasjonsmenyelementer på arbeidsområdenivå. Kontakt arbeidsplassadministratoren din for tilgang."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Du har ikke tillatelse til å slette denne brukeren fra arbeidsområdet. Kontakt arbeidsplassadministratoren din for tilgang."
 

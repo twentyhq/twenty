@@ -55,11 +55,14 @@ Alegeți cel mai stabil identificator oferit de furnizor. Un handle care se modi
 
 `visibility` este **obligatoriu**, fără valoare implicită, deoarece decide cine din spațiul de lucru poate citi aceste conversații:
 
-| Valoare            | Alți membri văd                        |
-| ------------------ | -------------------------------------- |
-| `METADATA`         | doar participanții și datele           |
-| `SUBJECT`          | cele de mai sus, plus subiectul        |
-| `SHARE_EVERYTHING` | cele de mai sus, plus corpul mesajului |
+| Valoare            | Alți membri văd                                      |
+| ------------------ | ---------------------------------------------------- |
+| `NONE`             | nimic: conversațiile rămân private pentru proprietar |
+| `METADATA`         | doar participanții și datele                         |
+| `SUBJECT`          | cele de mai sus, plus subiectul                      |
+| `SHARE_EVERYTHING` | cele de mai sus, plus corpul mesajului               |
+
+Aplicațiile și cheile API cu acces la nivelul întregului rol pot vedea în continuare înregistrări redactate din canalele setate la `NONE`.
 
 Membrul care deține conexiunea de bază își poate citi întotdeauna integral propriile mesaje, indiferent de această setare.
 

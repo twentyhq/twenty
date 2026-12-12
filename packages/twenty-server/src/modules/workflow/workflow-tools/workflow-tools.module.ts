@@ -17,7 +17,7 @@ import { DeleteWorkflowVersionStepTool } from 'src/modules/workflow/workflow-too
 import { DeleteWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/delete-workflow.tool';
 import { GetWorkflowCurrentVersionTool } from 'src/modules/workflow/workflow-tools/tools/get-workflow-current-version.tool';
 import { GetWorkflowRunTool } from 'src/modules/workflow/workflow-tools/tools/get-workflow-run.tool';
-import { ListLogicFunctionToolsTool } from 'src/modules/workflow/workflow-tools/tools/list-logic-function-tools.tool';
+import { ListWorkflowLogicFunctionsTool } from 'src/modules/workflow/workflow-tools/tools/list-workflow-logic-functions.tool';
 import { ListWorkflowRunsTool } from 'src/modules/workflow/workflow-tools/tools/list-workflow-runs.tool';
 import { ListWorkflowsTool } from 'src/modules/workflow/workflow-tools/tools/list-workflows.tool';
 import { RunWorkflowVersionTool } from 'src/modules/workflow/workflow-tools/tools/run-workflow-version.tool';
@@ -46,7 +46,7 @@ import { ValidateWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/
     DeleteWorkflowTool,
     GetWorkflowCurrentVersionTool,
     GetWorkflowRunTool,
-    ListLogicFunctionToolsTool,
+    ListWorkflowLogicFunctionsTool,
     ListWorkflowRunsTool,
     ListWorkflowsTool,
     RunWorkflowVersionTool,

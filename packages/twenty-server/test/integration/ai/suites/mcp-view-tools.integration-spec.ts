@@ -18,17 +18,13 @@ const VIEW_WRITE_TOOL_NAMES = [
   'create_view',
   'update_view',
   'delete_view',
-  'create_view_field',
-  'update_view_field',
+  'create_view_fields',
+  'update_view_fields',
   'delete_view_field',
-  'create_many_view_fields',
-  'update_many_view_fields',
-  'create_view_filter',
-  'create_many_view_filters',
+  'create_view_filters',
   'update_view_filter',
   'delete_view_filter',
-  'create_view_sort',
-  'create_many_view_sorts',
+  'create_view_sorts',
   'update_view_sort',
   'delete_view_sort',
 ];
@@ -199,19 +195,26 @@ describe('MCP view tools (integration)', () => {
 
     expect(
       await runViewTool({
-        toolName: 'update_view_field',
-        toolArguments: { id: domainNameViewField.id, size: 220 },
-      }),
-    ).toMatchObject({ id: domainNameViewField.id, size: 220 });
-
-    expect(
-      await runViewTool({
-        toolName: 'update_many_view_fields',
+        toolName: 'update_view_fields',
         toolArguments: {
-          viewFields: [{ id: domainNameViewField.id, isVisible: false }],
+          viewFields: [
+            { id: domainNameViewField.id, size: 220, isVisible: false },
+          ],
         },
       }),
-    ).toBeUndefined();
+    ).toEqual({
+      viewFields: [
+        expect.objectContaining({
+          id: domainNameViewField.id,
+          isVisible: false,
+        }),
+      ],
+    });
+    expect(
+      (await listViewFields(viewId)).find(
+        ({ id }) => id === domainNameViewField.id,
+      ),
+    ).toMatchObject({ size: 220, isVisible: false });
 
     expect(
       await runViewTool({
@@ -222,7 +225,7 @@ describe('MCP view tools (integration)', () => {
 
     expect(
       await runViewTool({
-        toolName: 'create_many_view_fields',
+        toolName: 'create_view_fields',
         toolArguments: {
           viewFields: [
             {
@@ -233,50 +236,41 @@ describe('MCP view tools (integration)', () => {
           ],
         },
       }),
-    ).toBeUndefined();
-
-    const readdedViewField = (await listViewFields(viewId)).find(
-      ({ fieldName }) => fieldName === 'domainName',
-    );
-
-    jestExpectToBeDefined(readdedViewField);
-
-    await runViewTool({
-      toolName: 'delete_view_field',
-      toolArguments: { id: readdedViewField.id },
-    });
-
-    expect(
-      await runViewTool({
-        toolName: 'create_view_field',
-        toolArguments: {
+    ).toEqual({
+      viewFields: [
+        {
+          id: expect.any(String),
           viewId,
           fieldMetadataId: domainNameViewField.fieldMetadataId,
           position: 1,
+          isVisible: true,
         },
-      }),
-    ).toMatchObject({
-      viewId,
-      fieldMetadataId: domainNameViewField.fieldMetadataId,
-      position: 1,
+      ],
     });
 
-    const filter = await runViewTool<{ id: string }>({
-      toolName: 'create_view_filter',
+    const createdFilters = await runViewTool<{
+      viewFilters: { id: string }[];
+    }>({
+      toolName: 'create_view_filters',
       toolArguments: {
-        viewId,
-        fieldMetadataId: nameViewField.fieldMetadataId,
-        operand: 'CONTAINS',
-        value: 'acme',
+        viewFilters: [
+          {
+            viewId,
+            fieldMetadataId: nameViewField.fieldMetadataId,
+            operand: 'CONTAINS',
+            value: 'acme',
+          },
+        ],
       },
     });
+
+    const filter = createdFilters?.viewFilters[0];
 
     jestExpectToBeDefined(filter);
     expect(filter).toMatchObject({
       viewId,
       fieldMetadataId: nameViewField.fieldMetadataId,
       operand: 'CONTAINS',
-      value: 'acme',
     });
 
     expect(
@@ -288,9 +282,9 @@ describe('MCP view tools (integration)', () => {
 
     expect(
       await runViewTool({
-        toolName: 'create_many_view_filters',
+        toolName: 'create_view_filters',
         toolArguments: {
-          filters: [
+          viewFilters: [
             {
               viewId,
               fieldMetadataId: nameViewField.fieldMetadataId,
@@ -301,7 +295,7 @@ describe('MCP view tools (integration)', () => {
         },
       }),
     ).toMatchObject({
-      created: [{ viewId, operand: 'DOES_NOT_CONTAIN' }],
+      viewFilters: [{ viewId, operand: 'DOES_NOT_CONTAIN' }],
     });
 
     expect(
@@ -320,10 +314,16 @@ describe('MCP view tools (integration)', () => {
       }),
     ).toEqual({ id: filter.id, deleted: true });
 
-    const sort = await runViewTool<{ id: string }>({
-      toolName: 'create_view_sort',
-      toolArguments: { viewId, fieldMetadataId: nameViewField.fieldMetadataId },
-    });
+    const sort = (
+      await runViewTool<{ viewSorts: { id: string }[] }>({
+        toolName: 'create_view_sorts',
+        toolArguments: {
+          viewSorts: [
+            { viewId, fieldMetadataId: nameViewField.fieldMetadataId },
+          ],
+        },
+      })
+    )?.viewSorts[0];
 
     jestExpectToBeDefined(sort);
     expect(sort).toMatchObject({
@@ -357,9 +357,9 @@ describe('MCP view tools (integration)', () => {
 
     expect(
       await runViewTool({
-        toolName: 'create_many_view_sorts',
+        toolName: 'create_view_sorts',
         toolArguments: {
-          sorts: [
+          viewSorts: [
             {
               viewId,
               fieldMetadataId: nameViewField.fieldMetadataId,
@@ -368,7 +368,7 @@ describe('MCP view tools (integration)', () => {
           ],
         },
       }),
-    ).toMatchObject({ created: [{ viewId, direction: 'DESC' }] });
+    ).toMatchObject({ viewSorts: [{ viewId, direction: 'DESC' }] });
 
     expect(
       await runViewTool({
@@ -518,7 +518,7 @@ describe('MCP view tools (integration)', () => {
       success: false,
       message: 'Failed to execute create_view',
       error:
-        'Field "unknownField" not found on this object. Use get_field_metadata to list available fields.',
+        'Field "unknownField" not found on this object. Use list_fields to list available fields.',
     });
     expect(
       (await listViews({ objectName: 'company' })).map(({ name }) => name),
@@ -540,43 +540,93 @@ describe('MCP view tools (integration)', () => {
 
     expect(
       await runViewTool({
-        toolName: 'create_view_field',
-        toolArguments: { viewId, fieldName: 'amount', position: 1 },
+        toolName: 'create_view_fields',
+        toolArguments: {
+          viewFields: [{ viewId, fieldName: 'amount', position: 1 }],
+        },
       }),
-    ).toMatchObject({ viewId });
+    ).toMatchObject({ viewFields: [{ viewId }] });
     expect(
       (await listViewFields(viewId)).map(({ fieldName }) => fieldName).sort(),
     ).toEqual(['amount', 'name']);
 
     expect(
       await runViewTool({
-        toolName: 'create_view_filter',
+        toolName: 'create_view_filters',
         toolArguments: {
-          viewId,
-          fieldName: 'name',
-          operand: 'CONTAINS',
-          value: 'acme',
+          viewFilters: [
+            { viewId, fieldName: 'name', operand: 'CONTAINS', value: 'acme' },
+          ],
         },
       }),
-    ).toMatchObject({ viewId, operand: 'CONTAINS' });
+    ).toMatchObject({ viewFilters: [{ viewId, operand: 'CONTAINS' }] });
     expect(
       await runViewTool({
-        toolName: 'create_many_view_sorts',
+        toolName: 'create_view_sorts',
         toolArguments: {
-          sorts: [{ viewId, fieldName: 'closeDate', direction: 'DESC' }],
+          viewSorts: [{ viewId, fieldName: 'closeDate', direction: 'DESC' }],
         },
       }),
-    ).toMatchObject({ created: [{ viewId, direction: 'DESC' }] });
+    ).toMatchObject({ viewSorts: [{ viewId, direction: 'DESC' }] });
 
     expect(
       await runFailingViewTool({
-        toolName: 'create_view_sort',
-        toolArguments: { viewId, fieldName: 'unknownField' },
+        toolName: 'create_view_sorts',
+        toolArguments: {
+          viewSorts: [
+            { viewId, fieldName: 'name', direction: 'ASC' },
+            { viewId, fieldName: 'unknownField' },
+          ],
+        },
       }),
     ).toMatchObject({
       success: false,
+      message: 'Created 1 of 2 view sort(s); view sort 2 failed.',
       error: expect.stringContaining('"unknownField"'),
+      result: { viewSorts: [{ viewId, direction: 'ASC' }] },
     });
+
+    await runViewTool({
+      toolName: 'delete_view',
+      toolArguments: { id: viewId },
+    });
+  });
+
+  it('should accept the old single-item and many-item view tool names with their old arguments', async () => {
+    const createdView = await runViewTool<ViewSummary>({
+      toolName: 'create_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} opportunities through old tool names`,
+        objectName: 'opportunity',
+        fieldNames: ['name'],
+      },
+    });
+    const viewId = createdView?.id;
+
+    jestExpectToBeDefined(viewId);
+
+    expect(
+      await runViewTool({
+        toolName: 'create_view_field',
+        toolArguments: { viewId, fieldName: 'amount', position: 1 },
+      }),
+    ).toMatchObject({ viewFields: [{ viewId }] });
+    expect(
+      await runViewTool({
+        toolName: 'create_many_view_filters',
+        toolArguments: {
+          filters: [
+            { viewId, fieldName: 'name', operand: 'CONTAINS', value: 'acme' },
+          ],
+        },
+      }),
+    ).toMatchObject({ viewFilters: [{ viewId, operand: 'CONTAINS' }] });
+    expect(
+      await runViewTool({
+        toolName: 'create_view_sort',
+        toolArguments: { viewId, fieldName: 'closeDate', direction: 'DESC' },
+      }),
+    ).toMatchObject({ viewSorts: [{ viewId, direction: 'DESC' }] });
 
     await runViewTool({
       toolName: 'delete_view',
@@ -740,24 +790,36 @@ describe('MCP view tools (integration)', () => {
 
     jestExpectToBeDefined(nameViewField);
 
-    const filter = await runViewTool<{ id: string }>({
-      toolName: 'create_view_filter',
-      toolArguments: {
-        viewId: unlistedView.id,
-        fieldMetadataId: nameViewField.fieldMetadataId,
-        operand: 'CONTAINS',
-        value: 'acme',
-      },
-      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
-    });
-    const sort = await runViewTool<{ id: string }>({
-      toolName: 'create_view_sort',
-      toolArguments: {
-        viewId: unlistedView.id,
-        fieldMetadataId: nameViewField.fieldMetadataId,
-      },
-      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
-    });
+    const filter = (
+      await runViewTool<{ viewFilters: { id: string }[] }>({
+        toolName: 'create_view_filters',
+        toolArguments: {
+          viewFilters: [
+            {
+              viewId: unlistedView.id,
+              fieldMetadataId: nameViewField.fieldMetadataId,
+              operand: 'CONTAINS',
+              value: 'acme',
+            },
+          ],
+        },
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      })
+    )?.viewFilters[0];
+    const sort = (
+      await runViewTool<{ viewSorts: { id: string }[] }>({
+        toolName: 'create_view_sorts',
+        toolArguments: {
+          viewSorts: [
+            {
+              viewId: unlistedView.id,
+              fieldMetadataId: nameViewField.fieldMetadataId,
+            },
+          ],
+        },
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      })
+    )?.viewSorts[0];
 
     jestExpectToBeDefined(filter);
     jestExpectToBeDefined(sort);
@@ -848,11 +910,15 @@ describe('MCP view tools (integration)', () => {
           toolArguments: { id: workspaceViewId },
         },
         {
-          toolName: 'create_view_sort',
+          toolName: 'create_view_sorts',
           toolArguments: {
-            viewId: workspaceViewId,
-            fieldMetadataId: (await listViewFields(workspaceViewId))[0]
-              .fieldMetadataId,
+            viewSorts: [
+              {
+                viewId: workspaceViewId,
+                fieldMetadataId: (await listViewFields(workspaceViewId))[0]
+                  .fieldMetadataId,
+              },
+            ],
           },
         },
       ]) {

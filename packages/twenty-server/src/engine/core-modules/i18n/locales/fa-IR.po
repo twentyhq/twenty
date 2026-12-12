@@ -3172,11 +3172,6 @@ msgstr "لغوشده"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "نمی‌توان نسخه‌ای را که پیش‌نویس یا آخرین نسخه منتشرشده نیست فعال کرد"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "نمی‌توان مجوزهای فیلد را به اشیای سیستمی افزود."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3652,7 +3647,7 @@ msgstr "یک شخص یا یک نقش را برای اشتراک گذاری ان�
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "حسابی را انتخاب کنید که رویدادهای آن گردش کار را آغاز می‌کنند"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3693,6 +3688,11 @@ msgstr "رابطه استفاده‌شده توسط این نوع فعالیت �
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "فیلد انتخابی‌ای را که گزینه‌های فیلتر از آن می‌آیند انتخاب کنید"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "انتخاب نقش برای یک دعوت‌نامه به مجوز نقش‌ها نیاز دارد."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6884,11 +6884,6 @@ msgstr "فیلترها فقط می‌توانند به داشبوردها و ص�
 msgid "Find"
 msgstr "یافتن"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "یافتن حساب‌های متصل"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8686,6 +8681,11 @@ msgstr "نسخه گردش کار نامعتبر است."
 msgid "Invitation not found"
 msgstr "دعوت‌نامه یافت نشد"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "دعوت‌نامه‌ها فقط توسط یکی از اعضای فضای کاری قابل ارسال هستند."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9185,6 +9185,11 @@ msgstr "فهرست"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "فهرست"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "فهرست حساب‌های متصل"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -19786,6 +19791,11 @@ msgstr "می‌توانید حداکثر {MAX_ALLOWED_IFRAME_ORIGINS} مبدأ �
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "می‌توانید برای هر شیء حداکثر {MAX_CUSTOM_INDEXES_PER_OBJECT} ایندکس سفارشی داشته باشید. پیش از ایجاد ایندکس جدید، یکی را حذف کنید."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "می‌توانید از تنظیمات خودتان یک فضای کاری را ترک کنید، نه از طریق یک ابزار."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19853,11 +19863,6 @@ msgstr "نمی‌توانید این رکورد را در این فرم انتخ
 msgid "You cannot send from this address."
 msgstr "نمی‌توانید از این نشانی ارسال کنید."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "نمی‌توانید برای اشیای سیستمی مجوز فیلد تنظیم کنید، زیرا پلتفرم آن‌ها را مدیریت می‌کند."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19884,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "شما به این پوشه پیام دسترسی ندارید."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "شما مجوز دسترسی به این قابلیت را ندارید. لطفاً برای دسترسی با مدیر فضای کاری خود تماس بگیرید."
@@ -19910,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "شما اجازه ایجاد موارد منوی ناوبری در سطح فضای کاری را ندارید. لطفاً برای دریافت دسترسی با مدیر فضای کاری خود تماس بگیرید."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "شما مجوز حذف این کاربر از فضای کاری را ندارید. لطفاً برای دسترسی با مدیر فضای کاری خود تماس بگیرید."
 

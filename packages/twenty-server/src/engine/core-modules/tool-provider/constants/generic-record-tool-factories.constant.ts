@@ -14,13 +14,13 @@ import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/ut
 import { type GenericRecordToolFactory } from 'src/engine/core-modules/tool-provider/types/generic-record-tool-factory.type';
 
 const FIELD_NAMES_HINT =
-  'Call get_field_metadata({ objectName }) for the field names and types of an object.';
+  'Call list_fields({ objectName }) for the field names and types of an object.';
 
 const objectName = z
   .string()
   .min(1)
   .describe(
-    'Object to operate on, singular or plural (e.g. "company" or "companies"). list_object_metadata_names lists the objects of this workspace.',
+    'Object to operate on, singular or plural (e.g. "company" or "companies"). get_workspace_schema lists the objects of this workspace.',
   );
 
 const filter = z.record(z.string(), z.unknown());

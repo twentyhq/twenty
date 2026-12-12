@@ -193,22 +193,5 @@ describe('fromUpdatePageLayoutWidgetInputToFlatPageLayoutWidgetToUpdateOrThrow',
 
       expect(updatedWidget.conditionalAvailability).toBeNull();
     });
-
-    it('stores the expression and the tree when both are sent', () => {
-      const updatedWidget = updateWidget({
-        existingWidget: buildWorkspaceOwnedWidget({
-          conditionalAvailability: null,
-        }),
-        update: {
-          conditionalAvailabilityExpression: 'device == "MOBILE"',
-          conditionalAvailability: DEVICE_IS_MOBILE,
-        },
-      });
-
-      expect(updatedWidget.conditionalAvailabilityExpression).toBe(
-        'device == "MOBILE"',
-      );
-      expect(updatedWidget.conditionalAvailability).toEqual(DEVICE_IS_MOBILE);
-    });
   });
 });
