@@ -34,6 +34,10 @@ import {
   PASSWORD_REGEX,
   hashPassword,
 } from 'src/engine/core-modules/auth/auth.util';
+import {
+  PASSWORD_SIGN_IN_RATE_LIMIT_MAX,
+  PASSWORD_SIGN_IN_RATE_LIMIT_WINDOW_MS,
+} from 'src/engine/core-modules/auth/constants/password-sign-in-rate-limit.constant';
 import { type AuthTokens } from 'src/engine/core-modules/auth/dto/auth-tokens.dto';
 import { type AuthorizeAppDTO } from 'src/engine/core-modules/auth/dto/authorize-app.dto';
 import { type AuthorizeAppInput } from 'src/engine/core-modules/auth/dto/authorize-app.input';
@@ -57,6 +61,7 @@ import {
   type SignInUpNewUserPayload,
 } from 'src/engine/core-modules/auth/types/sign-in-up.type';
 import { assertUserPasswordIsValidOrThrow } from 'src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util';
+import { buildPasswordSignInRateLimitKey } from 'src/engine/core-modules/auth/utils/build-password-sign-in-rate-limit-key.util';
 import { isOAuthIssuerServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-issuer-served-by-origins.util';
 import { isOAuthResourceServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-resource-served-by-origins.util';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
@@ -69,6 +74,7 @@ import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/service
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { type ImpersonationLevel } from 'src/engine/core-modules/impersonation/types/impersonation-level.type';
+import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { UserSessionRevokedReason } from 'src/engine/core-modules/user-session/types/user-session-revoked-reason.type';
@@ -114,6 +120,7 @@ export class AuthService {
     private readonly featureFlagService: FeatureFlagService,
     private readonly createSsoConnectedAccountService: CreateSsoConnectedAccountService,
     private readonly userSessionService: UserSessionService,
+    private readonly throttlerService: ThrottlerService,
   ) {}
 
   private async findUserByEmailOrThrow(email: string) {
@@ -191,15 +198,58 @@ export class AuthService {
     await this.checkIsEmailVerified(user.isEmailVerified);
   }
 
+  private async throttlePasswordSignIn<TResult>({
+    email,
+    validateSignIn,
+  }: {
+    email: string;
+    validateSignIn: () => Promise<TResult>;
+  }): Promise<TResult> {
+    const rateLimitKey = buildPasswordSignInRateLimitKey(email);
+
+    await this.throttlerService.tokenBucketThrottleOrThrow(
+      rateLimitKey,
+      1,
+      PASSWORD_SIGN_IN_RATE_LIMIT_MAX,
+      PASSWORD_SIGN_IN_RATE_LIMIT_WINDOW_MS,
+    );
+
+    const result = await validateSignIn();
+
+    await this.throttlerService.tokenBucketRefund({
+      key: rateLimitKey,
+      tokensToRefund: 1,
+      maxTokens: PASSWORD_SIGN_IN_RATE_LIMIT_MAX,
+    });
+
+    return result;
+  }
+
   async validateLoginWithPassword(input: UserCredentialsInput) {
-    const user = await this.findUserByEmailOrThrow(input.email);
+    return this.throttlePasswordSignIn({
+      email: input.email,
+      validateSignIn: async () => {
+        const user = await this.findUserByEmailOrThrow(input.email);
 
-    await this.validatePasswordCredentialsOrThrow(user, input.password);
+        await this.validatePasswordCredentialsOrThrow(user, input.password);
 
-    return user;
+        return user;
+      },
+    });
   }
 
   async validateLoginWithPasswordAndJoinWorkspaceIfInvited(
+    input: UserCredentialsInput,
+    workspace: WorkspaceEntity,
+  ): Promise<UserEntity> {
+    return this.throttlePasswordSignIn({
+      email: input.email,
+      validateSignIn: () =>
+        this.validatePasswordAndJoinWorkspaceIfInvitedOrThrow(input, workspace),
+    });
+  }
+
+  private async validatePasswordAndJoinWorkspaceIfInvitedOrThrow(
     input: UserCredentialsInput,
     workspace: WorkspaceEntity,
   ): Promise<UserEntity> {
