@@ -10,6 +10,7 @@ import { findManyObjectMetadataWithIndexes } from 'test/integration/metadata/sui
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 const TEST_APP_ID = uuidv4();
@@ -39,7 +40,7 @@ const findAppFieldOnOpportunity = async () => {
     )
     ?.fieldsList.find((field) => field.universalIdentifier === TEST_FIELD_ID);
 
-  if (!appField) {
+  if (!isDefined(appField)) {
     throw new Error('App field not found on the standard Opportunity object');
   }
 
@@ -62,7 +63,13 @@ const getWorkspaceCustomApplicationSchema = async (): Promise<string> => {
   return response.body.data.applicationCoreGraphqlSchema;
 };
 
-const extractSchemaBlock = (schema: string, blockHeader: string): string => {
+const extractSchemaBlock = ({
+  schema,
+  blockHeader,
+}: {
+  schema: string;
+  blockHeader: string;
+}): string => {
   const blockStart = schema.indexOf(`${blockHeader} {`);
 
   if (blockStart === -1) {
@@ -122,12 +129,12 @@ describe('Workspace custom application schema with another application installed
   it('exposes the objects and fields of the other application', async () => {
     const schema = await getWorkspaceCustomApplicationSchema();
 
-    expect(extractSchemaBlock(schema, 'type AppContributedTicket')).toContain(
-      'id: UUID!',
-    );
-    expect(extractSchemaBlock(schema, 'type Opportunity')).toContain(
-      `${APP_FIELD_NAME}: String`,
-    );
+    expect(
+      extractSchemaBlock({ schema, blockHeader: 'type AppContributedTicket' }),
+    ).toContain('id: UUID!');
+    expect(
+      extractSchemaBlock({ schema, blockHeader: 'type Opportunity' }),
+    ).toContain(`${APP_FIELD_NAME}: String`);
   });
 
   it('lets a relation connect by the field once the workspace makes it unique', async () => {
@@ -147,7 +154,10 @@ describe('Workspace custom application schema with another application installed
     const schema = await getWorkspaceCustomApplicationSchema();
 
     expect(
-      extractSchemaBlock(schema, 'input OpportunityWhereUniqueInput'),
+      extractSchemaBlock({
+        schema,
+        blockHeader: 'input OpportunityWhereUniqueInput',
+      }),
     ).toContain(APP_FIELD_NAME);
   }, 60000);
 });

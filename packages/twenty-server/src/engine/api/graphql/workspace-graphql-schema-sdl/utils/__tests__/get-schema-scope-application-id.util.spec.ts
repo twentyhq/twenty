@@ -1,5 +1,6 @@
 import { getSchemaScopeApplicationId } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/utils/get-schema-scope-application-id.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { ApplicationExceptionCode } from 'src/engine/core-modules/application/application.exception';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 
@@ -32,13 +33,10 @@ const flatApplicationMaps: FlatApplicationCacheMaps = {
   idByUniversalIdentifier: {},
 };
 
-const getScope = (
-  applicationId: string | undefined,
-  maps: FlatApplicationCacheMaps | undefined = flatApplicationMaps,
-) =>
+const getScope = (applicationId: string | undefined) =>
   getSchemaScopeApplicationId({
     applicationId,
-    flatApplicationMaps: maps,
+    flatApplicationMaps,
     workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
   });
 
@@ -51,18 +49,6 @@ describe('getSchemaScopeApplicationId', () => {
     expect(getScope(WORKSPACE_CUSTOM_APPLICATION_ID)).toBeUndefined();
   });
 
-  it('should not scope the schema of the workspace custom application when it is missing from the maps', () => {
-    expect(
-      getScope(WORKSPACE_CUSTOM_APPLICATION_ID, undefined),
-    ).toBeUndefined();
-    expect(
-      getScope(WORKSPACE_CUSTOM_APPLICATION_ID, {
-        byId: {},
-        idByUniversalIdentifier: {},
-      }),
-    ).toBeUndefined();
-  });
-
   it('should not scope the schema of an OAuth-only application', () => {
     expect(getScope(OAUTH_ONLY_APPLICATION_ID)).toBeUndefined();
   });
@@ -71,7 +57,11 @@ describe('getSchemaScopeApplicationId', () => {
     expect(getScope(INSTALLED_APPLICATION_ID)).toBe(INSTALLED_APPLICATION_ID);
   });
 
-  it('should scope the schema of an unknown application to itself', () => {
-    expect(getScope(UNKNOWN_APPLICATION_ID)).toBe(UNKNOWN_APPLICATION_ID);
+  it('should throw for an application missing from the maps', () => {
+    expect(() => getScope(UNKNOWN_APPLICATION_ID)).toThrow(
+      expect.objectContaining({
+        code: ApplicationExceptionCode.APPLICATION_NOT_FOUND,
+      }),
+    );
   });
 });

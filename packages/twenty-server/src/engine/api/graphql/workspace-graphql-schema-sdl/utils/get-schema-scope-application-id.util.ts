@@ -1,8 +1,11 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import {
+  ApplicationException,
+  ApplicationExceptionCode,
+} from 'src/engine/core-modules/application/application.exception';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
-import { isWorkspaceCustomApplication } from 'src/engine/core-modules/application/utils/is-workspace-custom-application.util';
 
 export const getSchemaScopeApplicationId = ({
   applicationId,
@@ -20,12 +23,10 @@ export const getSchemaScopeApplicationId = ({
   const callingApplication = flatApplicationMaps?.byId[applicationId];
 
   if (!isDefined(callingApplication)) {
-    return isWorkspaceCustomApplication({
-      application: { id: applicationId },
-      workspaceCustomApplicationId,
-    })
-      ? undefined
-      : applicationId;
+    throw new ApplicationException(
+      `Application ${applicationId} not found`,
+      ApplicationExceptionCode.APPLICATION_NOT_FOUND,
+    );
   }
 
   const reachableApplications = getReachableApplications({
