@@ -666,7 +666,10 @@ export function evaluateFilterConditions({
     const groupIds = new Set(filterGroups.map((g) => g.id));
 
     if (groupIds.size !== filterGroups.length) {
-      throw new Error('Filter group ids must be unique');
+      throw new WorkflowStepExecutorException(
+        'Filter group ids must be unique',
+        WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
+      );
     }
 
     for (const filter of filters) {
