@@ -231,6 +231,7 @@ export class ApplicationSyncService {
       autoUpgrade: false,
       isSdkLayerStale: false,
       sdkClientCoreChecksum: null,
+      sdkClientMetadataVersion: null,
       frontComponentSharedDependenciesChecksum: null,
       frontComponentSharedDependenciesBuiltPath: null,
       applicationRegistrationId: null,
