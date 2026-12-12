@@ -2,4 +2,5 @@ import { type UnipileWebhookEvent } from 'src/unipile/types/unipile-webhook-even
 
 export type LinkedinWebhookEventJobPayload = UnipileWebhookEvent & {
   rateLimitRetryCount?: number;
+  messageReadRetryCount?: number;
 };

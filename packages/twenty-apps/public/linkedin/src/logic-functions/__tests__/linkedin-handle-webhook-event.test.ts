@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
+import { type UnipileMessageReceipt } from 'src/unipile/types/unipile-message-receipt.type';
+import { type UnipileUserRelation } from 'src/unipile/types/unipile-user-relation.type';
 import { type UnipileWebhookEvent } from 'src/unipile/types/unipile-webhook-event.type';
 
 const mocks = vi.hoisted(() => ({
@@ -10,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   ingestMessages: vi.fn(),
   uploadMessageAttachment: vi.fn(),
   reportConnectionAuthFailure: vi.fn(),
+  emitEvent: vi.fn(),
   kvGet: vi.fn(),
   kvSet: vi.fn(),
   getUnipileUser: vi.fn(),
@@ -33,6 +36,7 @@ vi.mock('twenty-sdk/logic-function', () => ({
   ingestMessages: mocks.ingestMessages,
   uploadMessageAttachment: mocks.uploadMessageAttachment,
   reportConnectionAuthFailure: mocks.reportConnectionAuthFailure,
+  emitEvent: mocks.emitEvent,
   kv: { get: mocks.kvGet, set: mocks.kvSet },
 }));
 
@@ -89,6 +93,50 @@ const buildMessageEvent = (
     ...payload,
   },
 });
+
+const EVENT_ENVELOPE = {
+  id: 'evt_1',
+  created_at: '2026-10-29T07:44:08.382Z',
+  account_id: 'acc_1',
+  account_provider: 'linkedin',
+} as const;
+
+const buildRelationEvent = (
+  payload: UnipileUserRelation,
+): UnipileWebhookEvent => ({
+  ...EVENT_ENVELOPE,
+  type: 'relation.new',
+  payload,
+});
+
+const buildReadEvent = (
+  payload: Partial<UnipileMessageReceipt> = {},
+): UnipileWebhookEvent => ({
+  ...EVENT_ENVELOPE,
+  type: 'message.receipt.read',
+  payload: {
+    chat_id: 'chat-1',
+    message_id: 'message-1',
+    user_id: DAPHNE.id,
+    timestamp: '2026-10-29T08:00:00.000Z',
+    ...payload,
+  },
+});
+
+const DAPHNE_PERSON = {
+  people: {
+    edges: [
+      {
+        node: {
+          id: 'person-id',
+          linkedinLink: {
+            primaryLinkUrl: 'https://www.linkedin.com/in/daphne-muller',
+          },
+        },
+      },
+    ],
+  },
+};
 
 describe('linkedinHandleWebhookEventHandler', () => {
   beforeEach(() => {
@@ -484,5 +532,279 @@ describe('linkedinHandleWebhookEventHandler', () => {
       ),
     ).resolves.toEqual({ handled: false, reason: 'Unknown LinkedIn account' });
     expect(mocks.ingestMessages).not.toHaveBeenCalled();
+  });
+
+  describe('new connection', () => {
+    it('emits a new connection event for the Person the profile links to', async () => {
+      mocks.query.mockResolvedValue(DAPHNE_PERSON);
+
+      await expect(
+        linkedinHandleWebhookEventHandler(
+          buildRelationEvent({
+            id: 'relation-1',
+            created_at: '2026-10-29T05:00:00.000Z',
+            user: {
+              ...DAPHNE,
+              public_identifier: 'daphne-muller',
+              first_name: 'Daphné',
+              last_name: 'Müller',
+            },
+          }),
+        ),
+      ).resolves.toEqual({ handled: true });
+
+      expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
+        eventUniversalIdentifier: expect.any(String),
+        id: expect.stringMatching(/^linkedin-new-connection\.[0-9a-f]{64}$/),
+        properties: {
+          connectedAccountId: 'connection-id',
+          accountProfileUrl: CHANNEL_HANDLE,
+          accountProfileHandle: 'martin-muller',
+          personId: 'person-id',
+          profileUrl: 'https://www.linkedin.com/in/daphne-muller',
+          handle: 'daphne-muller',
+          name: 'Daphné Müller',
+          firstName: 'Daphné',
+          lastName: 'Müller',
+          connectedAt: '2026-10-29T05:00:00.000Z',
+        },
+      });
+    });
+
+    it('looks up the public profile of a connection Unipile only knows by id, and leaves the Person out when none matches', async () => {
+      await linkedinHandleWebhookEventHandler(
+        buildRelationEvent({ id: 'relation-1', user: DAPHNE }),
+      );
+
+      expect(mocks.getUnipileUser).toHaveBeenCalledOnce();
+      expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          properties: expect.not.objectContaining({
+            personId: expect.anything(),
+          }),
+        }),
+      );
+      expect(mocks.emitEvent.mock.calls[0][0].properties).toMatchObject({
+        profileUrl: 'https://www.linkedin.com/in/daphne-muller',
+        connectedAt: EVENT_ENVELOPE.created_at,
+      });
+    });
+  });
+
+  describe('message read', () => {
+    const mockMessageAssociation = (direction: 'INCOMING' | 'OUTGOING') =>
+      mocks.query.mockImplementation(async (query: object) =>
+        'messageChannelMessageAssociations' in query
+          ? {
+              messageChannelMessageAssociations: {
+                edges: [
+                  {
+                    node: {
+                      direction,
+                      messageId: 'message-record-id',
+                      message: { messageThreadId: 'thread-record-id' },
+                    },
+                  },
+                ],
+              },
+            }
+          : DAPHNE_PERSON,
+      );
+
+    it('emits a message read event when a counterpart reads a message the account sent', async () => {
+      mockMessageAssociation('OUTGOING');
+
+      await expect(
+        linkedinHandleWebhookEventHandler(buildReadEvent()),
+      ).resolves.toEqual({ handled: true });
+
+      expect(mocks.query).toHaveBeenCalledWith(
+        expect.objectContaining({
+          messageChannelMessageAssociations: expect.objectContaining({
+            __args: {
+              filter: {
+                messageChannelId: { eq: 'channel-id' },
+                messageExternalId: { eq: 'message-1' },
+              },
+              first: 1,
+            },
+          }),
+        }),
+      );
+      expect(mocks.emitEvent).toHaveBeenCalledExactlyOnceWith({
+        eventUniversalIdentifier: expect.any(String),
+        id: expect.stringMatching(/^linkedin-message-read\.[0-9a-f]{64}$/),
+        properties: {
+          connectedAccountId: 'connection-id',
+          accountProfileUrl: CHANNEL_HANDLE,
+          accountProfileHandle: 'martin-muller',
+          messageId: 'message-record-id',
+          messageThreadId: 'thread-record-id',
+          readerPersonId: 'person-id',
+          readerProfileUrl: 'https://www.linkedin.com/in/daphne-muller',
+          readerHandle: 'daphne-muller',
+          readAt: '2026-10-29T08:00:00.000Z',
+        },
+      });
+    });
+
+    it('ignores the account reading a message it received', async () => {
+      mockMessageAssociation('INCOMING');
+
+      await expect(
+        linkedinHandleWebhookEventHandler(buildReadEvent()),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Message was not sent by the account',
+      });
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('retries a receipt that arrives before its message is imported', async () => {
+      mocks.query.mockResolvedValue({
+        messageChannelMessageAssociations: { edges: [] },
+      });
+      const event = buildReadEvent();
+
+      await expect(linkedinHandleWebhookEventHandler(event)).resolves.toEqual({
+        handled: false,
+        reason: 'Message is not in Twenty yet, retried in 60s',
+      });
+      expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith({
+        logicFunctionUniversalIdentifier: expect.any(String),
+        jobs: [
+          {
+            jobId: 'linkedin-webhook-event-evt_1-message-read-1',
+            payload: { ...event, messageReadRetryCount: 1 },
+          },
+        ],
+        delayMs: 60_000,
+      });
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+
+      mockMessageAssociation('OUTGOING');
+
+      await expect(
+        linkedinHandleWebhookEventHandler({
+          ...event,
+          messageReadRetryCount: 1,
+        }),
+      ).resolves.toEqual({ handled: true });
+      expect(mocks.emitEvent).toHaveBeenCalledOnce();
+    });
+
+    it('waits longer for each retry, to outlast a postponed import', async () => {
+      mocks.query.mockResolvedValue({
+        messageChannelMessageAssociations: { edges: [] },
+      });
+
+      await linkedinHandleWebhookEventHandler({
+        ...buildReadEvent(),
+        messageReadRetryCount: 3,
+      });
+
+      expect(mocks.enqueueJobs).toHaveBeenCalledWith(
+        expect.objectContaining({ delayMs: 2 * 60 * 60 * 1000 }),
+      );
+    });
+
+    it.each([
+      [
+        'retries',
+        'HTTP 503 Service Unavailable',
+        'RetryableLogicFunctionError',
+      ],
+      ['does not retry', 'HTTP 400 Bad Request', 'Error'],
+    ])(
+      '%s the job when the event fails to emit with %s',
+      async (_case, failure, errorName) => {
+        mockMessageAssociation('OUTGOING');
+        mocks.emitEvent.mockRejectedValueOnce(
+          new Error(`emitEvent() failed: ${failure}`),
+        );
+
+        await expect(
+          linkedinHandleWebhookEventHandler(buildReadEvent()),
+        ).rejects.toMatchObject({ name: errorName });
+      },
+    );
+
+    it('does not wait for a conversation that is not selected for import', async () => {
+      mocks.kvGet.mockImplementation(async (key: string) =>
+        key === 'linkedin-settings:connection-id'
+          ? { importPolicy: 'SELECTED', selectedChats: [] }
+          : null,
+      );
+
+      await expect(
+        linkedinHandleWebhookEventHandler(buildReadEvent()),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Conversation is not selected',
+      });
+      expect(mocks.query).not.toHaveBeenCalled();
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+    });
+
+    it('gives up on a message that never gets imported into Twenty', async () => {
+      mocks.query.mockResolvedValue({
+        messageChannelMessageAssociations: { edges: [] },
+      });
+
+      await expect(
+        linkedinHandleWebhookEventHandler({
+          ...buildReadEvent(),
+          messageReadRetryCount: 6,
+        }),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Message is not in Twenty',
+      });
+      expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+      expect(mocks.getUnipileChat).not.toHaveBeenCalled();
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
+
+    it('keeps the event id within 128 characters for real-length ids', async () => {
+      const longMemberId = 'ACoAAA' + 'x'.repeat(35);
+
+      mockMessageAssociation('OUTGOING');
+      mocks.kvGet.mockImplementation(async (key: string) =>
+        key.startsWith('linkedin-settings:') ? { importPolicy: 'ALL' } : null,
+      );
+      mocks.listConnections.mockResolvedValue([
+        {
+          id: '2f2b7f3e-5a0a-4c1b-9d1e-1c6c2a5f8e01',
+          externalAccountId: 'acc_1',
+        },
+      ]);
+      mocks.getUnipileChat.mockResolvedValue({
+        id: 'chat-1',
+        name: 'Daphné Müller',
+        is_group: false,
+        is_1to1: true,
+        user: { ...DAPHNE, id: longMemberId },
+      });
+
+      await linkedinHandleWebhookEventHandler(
+        buildReadEvent({ user_id: longMemberId }),
+      );
+
+      expect(mocks.emitEvent.mock.calls[0][0].id).toMatch(/^[\w.-]{1,128}$/);
+    });
+
+    it('ignores a reader who is not a counterpart of the conversation', async () => {
+      mockMessageAssociation('OUTGOING');
+
+      await expect(
+        linkedinHandleWebhookEventHandler(
+          buildReadEvent({ user_id: 'ACoSELF' }),
+        ),
+      ).resolves.toEqual({
+        handled: false,
+        reason: 'Reader is not in the conversation',
+      });
+      expect(mocks.emitEvent).not.toHaveBeenCalled();
+    });
   });
 });
