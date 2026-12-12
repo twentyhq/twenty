@@ -6,7 +6,7 @@ exports[`MCP role tools (integration) should describe the role tools to the mode
     "description": "List the roles of this workspace with their permissions.
 
 Returns for each role: global record permissions (canReadAllObjectRecords, ...), settings access (canUpdateAllSettings), per-object permission overrides, fields hidden or locked for the whole object, permission flags, and assignability (users, agents, API keys).
-With includeRowLevelPermissionRules: the row-level rules of each role, with their predicates and groups in the shape upsert_row_level_permission_rules takes, and the fields each rule hides or locks (fieldPermissions, written with upsert_field_permissions), plus accessGroupPropagation (record access is recomputed in the background after a permission change; isInProgress stays true until it is done).
+With includeRowLevelPermissionRules: the row-level rules of each role, with their predicates and groups in the shape set_row_level_permission_rules takes, and the fields each rule hides or locks (fieldPermissions, written with upsert_field_permissions), plus accessGroupPropagation (record access is recomputed in the background after a permission change; isInProgress stays true until it is done).
 With includeAssignments: who holds each role.
 Roles with isEditable=false (like Admin) are system-managed and cannot be changed.",
     "inputSchema": {
@@ -16,7 +16,7 @@ Roles with isEditable=false (like Admin) are system-managed and cannot be change
           "type": "boolean",
         },
         "includeRowLevelPermissionRules": {
-          "description": "When true, include each role's row-level permission rules, in the shape upsert_row_level_permission_rules takes, and the progress of the background recompute of record access (enterprise feature; empty when disabled).",
+          "description": "When true, include each role's row-level permission rules, in the shape set_row_level_permission_rules takes, and the progress of the background recompute of record access (enterprise feature; empty when disabled).",
           "type": "boolean",
         },
         "roleId": {
@@ -33,7 +33,7 @@ Roles with isEditable=false (like Admin) are system-managed and cannot be change
     "description": "Create a new role in this workspace.
 
 Global record permissions (canReadAllObjectRecords, canUpdateAllObjectRecords, ...) and settings access default to false; assignability to users, agents and API keys defaults to true.
-After creating the role, use upsert_object_permissions to set per-object overrides and upsert_row_level_permission_rules to restrict which records are visible.
+After creating the role, use set_object_permissions to set per-object overrides and set_row_level_permission_rules to restrict which records are visible.
 Granting write access on an object without read access is invalid.",
     "inputSchema": {
       "properties": {
@@ -213,6 +213,7 @@ IMPORTANT: this replaces the role's full override list. Include every override y
 Example read-only override: { objectName: "company", canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }.
 Granting write access without read access is rejected. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "objectPermissions": {
           "description": "The complete set of per-object overrides to keep on the role. Overrides for objects omitted from this list are removed and fall back to the role's global permissions; an empty list removes them all.",
@@ -260,14 +261,14 @@ Granting write access without read access is rejected. System-managed roles (lik
       ],
       "type": "object",
     },
-    "name": "upsert_object_permissions",
+    "name": "set_object_permissions",
   },
   {
     "description": "Hide or lock fields for members with a role, on every record of an object or only on the records a row-level rule matches.
 
 Only the listed fields change: set canReadFieldValue / canUpdateFieldValue to false to restrict, or both to null to lift the restriction. A hidden field is also locked.
 Restricting a relation field on the whole object also restricts its inverse field on the related object.
-On a rule, pass the rule's top-level predicate group as rowLevelPermissionPredicateGroupId: wrap the rule's conditions in one top-level group with upsert_row_level_permission_rules first if it has none. Required fields and morph relations cannot be restricted on a rule, and system objects cannot be restricted at all.
+On a rule, pass the rule's top-level predicate group as rowLevelPermissionPredicateGroupId: wrap the rule's conditions in one top-level group with set_row_level_permission_rules first if it has none. Required fields and morph relations cannot be restricted on a rule, and system objects cannot be restricted at all.
 Read the current restrictions with list_roles. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
       "properties": {
@@ -355,6 +356,7 @@ Read the current restrictions with list_roles. System-managed roles (like Admin)
 Flags only matter for what the role-wide switches leave closed: canUpdateAllSettings opens every settings flag and canAccessAllTools every tool flag (set those with update_role).
 IMPORTANT: this replaces the role's full flag set. Read the current flags with list_roles and include every flag to keep. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "permissionFlagKeys": {
           "description": "The complete set of permission flags to keep on the role. Flags omitted are removed; an empty list removes them all. Standard flags: API_KEYS_AND_WEBHOOKS, WORKSPACE, WORKSPACE_MEMBERS, ROLES, DATA_MODEL, SECURITY, WORKFLOWS, IMPERSONATE, SSO_BYPASS, APPLICATIONS, MARKETPLACE_APPS, LAYOUTS, BILLING, AI_SETTINGS, AI, VIEWS, UPLOAD_FILE, DOWNLOAD_FILE, SEND_EMAIL_TOOL, CREATE_CALENDAR_EVENT_TOOL, HTTP_REQUEST_TOOL, CODE_INTERPRETER_TOOL, IMPORT_CSV, EXPORT_CSV, CONNECTED_ACCOUNTS, PROFILE_INFORMATION, READ_PRIVATE_CHANNELS. Applications can add their own.",
@@ -375,7 +377,7 @@ IMPORTANT: this replaces the role's full flag set. Read the current flags with l
       ],
       "type": "object",
     },
-    "name": "upsert_permission_flags",
+    "name": "set_permission_flags",
   },
   {
     "description": "Set row-level permission rules restricting which records members with a role can see on a given object (enterprise feature).
@@ -389,6 +391,7 @@ Read the current rules with list_roles (includeRowLevelPermissionRules), which r
 An object-level permission granting all records on this object wins over the rules, so turn it off for the operations the rules should restrict.
 IMPORTANT: this replaces the full rule set for the role + object. Rules, groups or predicates omitted are deleted; an empty rules list clears them all. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "objectMetadataId": {
           "description": "Id of the object, instead of objectName",
@@ -1298,7 +1301,7 @@ IMPORTANT: this replaces the full rule set for the role + object. Rules, groups 
       ],
       "type": "object",
     },
-    "name": "upsert_row_level_permission_rules",
+    "name": "set_row_level_permission_rules",
   },
 ]
 `;

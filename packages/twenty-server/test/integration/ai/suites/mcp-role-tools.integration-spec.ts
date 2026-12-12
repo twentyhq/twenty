@@ -16,10 +16,10 @@ const ROLE_TOOL_NAMES = [
   'update_role',
   'delete_role',
   'assign_role_to_workspace_member',
-  'upsert_object_permissions',
+  'set_object_permissions',
   'upsert_field_permissions',
-  'upsert_permission_flags',
-  'upsert_row_level_permission_rules',
+  'set_permission_flags',
+  'set_row_level_permission_rules',
 ];
 
 const ROLE_LABEL = 'MCP role tools integration role';
@@ -110,7 +110,7 @@ describe('MCP role tools (integration)', () => {
     };
 
     const restricted = await executeToolThroughMcp({
-      toolName: 'upsert_object_permissions',
+      toolName: 'set_object_permissions',
       toolArguments: {
         roleId,
         objectPermissions: [{ objectName: 'company', ...readOnlyFlags }],
@@ -129,6 +129,16 @@ describe('MCP role tools (integration)', () => {
           },
         ],
       },
+    });
+
+    const flagsSetUnderOldName = await executeToolThroughMcp({
+      toolName: 'upsert_permission_flags',
+      toolArguments: { roleId, permissionFlagKeys: ['WORKFLOWS'] },
+    });
+
+    expect(flagsSetUnderOldName).toMatchObject({
+      success: true,
+      result: { roleId, permissionFlags: ['WORKFLOWS'] },
     });
 
     const fieldRestricted = await executeToolThroughMcp({
@@ -212,7 +222,7 @@ describe('MCP role tools (integration)', () => {
     jestExpectToBeDefined(nonEditableRole);
 
     const refused = await executeToolThroughMcp({
-      toolName: 'upsert_row_level_permission_rules',
+      toolName: 'set_row_level_permission_rules',
       toolArguments: {
         roleId: nonEditableRole.id,
         objectName: 'company',
