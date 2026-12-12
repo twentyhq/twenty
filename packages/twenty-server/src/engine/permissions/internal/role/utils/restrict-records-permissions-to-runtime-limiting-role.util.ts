@@ -22,7 +22,7 @@ export const restrictRecordsPermissionsToRuntimeLimitingRole = ({
         intersectedRecordsPermissions.objects[objectMetadataId],
       ]),
     ),
-    rlsPredicateFieldsNotWritableOnCreate: Object.fromEntries(
+    rowLevelPredicateFieldsNotWritableOnCreate: Object.fromEntries(
       Object.keys(recordsPermissions.objects).map((objectMetadataId) => [
         objectMetadataId,
         runtimeLimitingRole.recordsPermissions.objects[objectMetadataId]

@@ -90,8 +90,8 @@ export const validateOperationIsPermittedOrThrow = ({
       });
 
       if (updatedColumns.length > 0) {
-        const rlsPredicateFieldsNotWritableOnCreate =
-          recordsPermissions.rlsPredicateFieldsNotWritableOnCreate?.[
+        const rowLevelPredicateFieldsNotWritableOnCreate =
+          recordsPermissions.rowLevelPredicateFieldsNotWritableOnCreate?.[
             objectMetadataIdForEntity
           ] ?? [];
         const rlsFieldMetadataIds = new Set(
@@ -101,7 +101,7 @@ export const validateOperationIsPermittedOrThrow = ({
             )
             .filter(
               (fieldMetadataId) =>
-                !rlsPredicateFieldsNotWritableOnCreate.includes(
+                !rowLevelPredicateFieldsNotWritableOnCreate.includes(
                   fieldMetadataId,
                 ),
             ),
