@@ -1,0 +1,78 @@
+---
+title: Utilizează Twenty în Slack
+description: Conectează aplicația Slack, leagă conturile Slack de membrii spațiului de lucru și remediază mesajul „neconectat” de la bot.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+Cu aplicația Slack, poți menționa `@Twenty` într-un canal sau îi poți trimite un mesaj direct pentru a căuta, crea și actualiza înregistrări. Botul răspunde doar persoanelor al căror cont Slack este legat de un membru al spațiului tău de lucru Twenty și acționează cu permisiunile acelui membru.
+
+Totul de pe această pagină se configurează **în Twenty**, în **Setări → Aplicații → Slack**. Nu există nimic de configurat în Slack.
+
+<Note>
+  Utilizarea Twenty în panoul lateral Slack, lângă conversațiile dvs., necesită un plan Slack plătit. În planurile Slack gratuite, menționați `@Twenty` într-un canal sau trimiteți-i un mesaj direct.
+</Note>
+
+## Conectați Slack la spațiul dvs. de lucru {#connect-slack-to-your-workspace}
+
+1. În Twenty, accesați **Setări → Aplicații**, deschideți **Slack** în fila **Marketplace** și faceți clic pe **Instalare**.
+2. Deschideți aplicația Slack din fila **Instalate**. În fila **Prezentare generală**, faceți clic pe **Adăugare conexiune** și aprobați instalarea în Slack.
+3. În Slack, tastați `/invite @Twenty` într-un canal și menționați botul cu întrebarea dvs. sau trimiteți-i un mesaj direct.
+
+Într-o instanță auto-găzduită, un administrator de server creează mai întâi aplicația Slack și îi configurează datele de autentificare. Consultați [ghidul de configurare pentru auto-găzduire](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/slack/SETUP.md).
+
+## Cum sunt conectate conturile Slack {#how-slack-accounts-get-linked}
+
+### Automat, prin e-mail {#automatically-by-email}
+
+Un cont Slack este conectat automat atunci când e-mailul său este același cu e-mailul unui membru al spațiului dvs. de lucru Twenty. Acest lucru este verificat atunci când Slack este conectat și din nou de fiecare dată când cineva trimite un mesaj botului, astfel încât majoritatea persoanelor nu trebuie să facă nimic, inclusiv membrii invitați ulterior în Twenty.
+
+Potrivirea automată se aplică numai membrilor compleți ai spațiului de lucru Slack care a instalat aplicația, cu e-mail confirmat. Nu se aplică pentru:
+
+* Invitații Slack și utilizatorii Slack Connect din alt spațiu de lucru Slack
+* Persoanele al căror e-mail Slack diferă de e-mailul lor Twenty
+* Un e-mail partajat de doi membri ai spațiului de lucru Twenty
+
+### Manual, de către un administrator {#manually-by-an-admin}
+
+Pentru toți ceilalți, un membru cu permisiunea **Roluri** conectează contul manual:
+
+1. În Twenty, accesați **Setări → Aplicații**, deschideți **Slack** din fila **Instalate**, apoi deschideți fila sa **Setări**.
+2. Sub **Utilizatori Slack neconectați**, alegeți un membru al spațiului de lucru pe rândul utilizatorului Slack și faceți clic pe **Conectare**. Pentru a conecta dintr-o dată toate persoanele ale căror e-mailuri corespund, faceți clic pe **Conectare automată prin e-mail**.
+3. Dacă persoana nu este în listă, faceți clic pe **Conectează o persoană care nu este listată mai sus**. Invitații și utilizatorii Slack Connect pot fi conectați de acolo prin ID-ul lor Slack.
+
+Ce se întâmplă în continuare depinde de conexiune:
+
+* **Un membru Slack complet al cărui e-mail corespunde membrului Twenty**: conexiunea este activă imediat.
+* **Oricine altcineva din spațiul dvs. de lucru Slack**, inclusiv invitații: botul trimite persoanei un mesaj direct în Slack cu butoanele **Aprobă** și **Refuză**. Conexiunea apare ca **În așteptarea consimțământului** până când persoana aprobă.
+* **Un cont din afara spațiului dvs. de lucru Slack** (Slack Connect): conexiunea este activă imediat și apare ca **Setat de administrator**.
+
+Secțiunea **Conexiuni utilizatori Slack** din aceeași filă listează fiecare conexiune cu starea sa. De acolo puteți elimina o conexiune sau retrimite o solicitare de aprobare în așteptare.
+
+## Remediați mesajul „neconectat”
+
+Când botul răspunde că poate ajuta doar conturile Slack conectate la un membru al spațiului de lucru, nu a putut potrivi contul Slack cu un membru al spațiului dvs. de lucru Twenty.
+
+Verificați-le în această ordine:
+
+1. **Nu aveți un cont Twenty în acest spațiu de lucru.** Cereți unui administrator să vă invite folosind e-mailul pe care îl utilizați în Slack. Veți fi apoi conectat automat.
+2. **E-mailul dvs. Slack și e-mailul dvs. Twenty sunt diferite.** Cereți unui administrator să vă conecteze manual în **Setări → Aplicații → Slack → Setări**, apoi aprobați solicitarea pe care v-o trimite botul în Slack.
+3. **Sunteți un invitat sau un utilizator Slack Connect.** Nu sunteți niciodată potrivit prin e-mail. Cereți unui administrator să vă conecteze manual în același loc.
+4. **Un administrator v-a conectat deja, dar nu ați aprobat.** Căutați un mesaj direct de la bot în Slack și faceți clic pe **Aprobă**. Dacă nu îl găsiți, cereți administratorului să îl retrimită din fila **Setări**. Dacă ați refuzat, administratorul trebuie să elimine conexiunea și să o adauge din nou.
+
+Apoi trimiteți din nou mesajul dvs. botului.
+
+## Cine poate face ce {#who-can-do-what}
+
+| Acțiune                                                                                     | Cine                                                                      |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Instalați Slack, deschideți **Setări → Aplicații** și filele aplicației                     | Membrii al căror rol are permisiunea **Aplicații ale spațiului de lucru** |
+| Conectați, deconectați, conectați automat prin e-mail, retrimiteți o solicitare de aprobare | Membrii al căror rol are permisiunea **Roluri**                           |
+| Aprobați sau refuzați o conexiune manuală                                                   | Utilizatorul Slack conectat, din mesajul direct al botului                |
+| Adresați întrebări botului                                                                  | Oricine are un cont Slack conectat, cu permisiunile membrului său Twenty  |
+
+Un membru fără permisiunea **Roluri** poate examina conexiunile existente, dar nu le poate modifica, inclusiv pe a sa. Un membru cu permisiunea **Roluri** poate conecta orice cont, inclusiv propriul cont.
+
+Rolurile și permisiunile lor sunt gestionate în **Setări → Membri → Roluri**. Vezi [Permisiuni](/ro/user-guide/permissions-access/capabilities/permissions).
+
+<PageBanner illustration="card-page-messaging-channels" />

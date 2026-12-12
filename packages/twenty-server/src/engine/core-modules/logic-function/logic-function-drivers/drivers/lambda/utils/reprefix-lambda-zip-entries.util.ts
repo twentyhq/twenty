@@ -7,10 +7,10 @@ export const reprefixLambdaZipEntries = async ({
   prefix: string;
 }): Promise<Buffer> => {
   const { default: unzipper } = await import('unzipper');
-  const archiver = (await import('archiver')).default;
+  const { ZipArchive } = await import('archiver');
 
   const directory = await unzipper.Open.buffer(sourceBuffer);
-  const archive = archiver('zip', { zlib: { level: 9 } });
+  const archive = new ZipArchive({ zlib: { level: 9 } });
 
   const chunks: Buffer[] = [];
 

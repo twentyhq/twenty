@@ -1,3 +1,4 @@
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import {
   PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -20,6 +21,7 @@ import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
+import { setTestViewsInMetadataStore } from '~/testing/utils/setTestViewsInMetadataStore';
 
 const view = constructViewFromRecordTableWidgetViewSnapshot(
   buildRecordTableWidgetViewSnapshot(
@@ -77,6 +79,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     const store = createStore();
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    setTestViewsInMetadataStore(store, [view]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
@@ -102,6 +105,35 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     expect(draftSnapshots[WIDGET_ID]).toBeDefined();
     expect(draftSnapshots[WIDGET_ID].view.id).toBe(view.id);
     expect(persistedSnapshots[WIDGET_ID]).toBe(draftSnapshots[WIDGET_ID]);
+  });
+
+  it('should not seed a widget before its object views are loaded', () => {
+    const store = createStore();
+
+    store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    store.set(metadataStoreState.atomFamily('views'), {
+      current: [],
+      draft: [],
+      status: 'up-to-date',
+    });
+    store.set(
+      pageLayoutDraftComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+      }),
+      makeViewBackedDraftLayout(),
+    );
+
+    renderHook(() => useInitializeRecordTableWidgetViewDrafts(), {
+      wrapper: getWrapper(store),
+    });
+
+    const draftSnapshots = store.get(
+      recordTableWidgetViewDraftComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,
+      }),
+    );
+
+    expect(draftSnapshots[WIDGET_ID]).toBeUndefined();
   });
 
   it('should not seed anything outside edit mode', () => {
@@ -136,6 +168,7 @@ describe('useInitializeRecordTableWidgetViewDrafts', () => {
     );
 
     store.set(isLayoutCustomizationModeEnabledState.atom, true);
+    setTestViewsInMetadataStore(store, [view]);
     store.set(
       pageLayoutDraftComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_TEST_INSTANCE_ID,

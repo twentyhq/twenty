@@ -5,9 +5,9 @@ description: Probleme frecvente ale fluxurilor de lucru și cum să le rezolvaț
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Probleme comune și soluții
+## Probleme comune și soluții {#common-issues-and-solutions}
 
-### Flux de lucru care nu se declanșează
+### Flux de lucru care nu se declanșează {#workflow-not-triggering}
 
 **Simptome**: Fluxul de lucru nu rulează atunci când vă așteptați.
 
@@ -25,7 +25,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 * Revizuiți configurarea declanșatorului
 * Contactați administratorul dvs. despre permisiuni
 
-### Declanșarea fluxului de lucru prea devreme (câmpuri goale)
+### Declanșarea fluxului de lucru prea devreme (câmpuri goale) {#workflow-triggers-too-early-empty-fields}
 
 **Simptome**: Când creați manual o înregistrare în UI, fluxul de lucru se declanșează înainte de a avea timp să completați toate câmpurile. Fluxul de lucru rulează cu valori ale câmpurilor în mare parte goale.
 
@@ -46,7 +46,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 Dacă doriți ca fluxul de lucru să ruleze doar o singură dată per înregistrare, adăugați o acțiune Filter pentru a verifica un câmp precum `createdAt equals updatedAt` (prima salvare) sau folosiți un câmp checkbox personalizat pentru a urmări dacă fluxul de lucru a rulat deja.
 </Tip>
 
-### Acțiuni eșuate
+### Acțiuni eșuate {#actions-failing}
 
 **Simptome**: Fluxul de lucru rulează, dar unele acțiuni eșuează.
 
@@ -64,7 +64,7 @@ Dacă doriți ca fluxul de lucru să ruleze doar o singură dată per înregistr
 * Testați conexiunile API independent
 * Revizuiți permisiunile rolurilor
 
-### Erori ale cererilor HTTP
+### Erori ale cererilor HTTP {#http-request-errors}
 
 **Simptome**: Acțiunile HTTP Request eșuează sau returnează rezultate neașteptate.
 
@@ -84,7 +84,7 @@ Dacă doriți ca fluxul de lucru să ruleze doar o singură dată per înregistr
 * Testați mai întâi apelul API în afara Twenty
 * Adăugați tratare a erorilor în acțiunile Code
 
-### Erori în acțiunile Code
+### Erori în acțiunile Code {#code-action-errors}
 
 **Simptome**: Codul JavaScript nu reușește să se execute.
 
@@ -102,7 +102,7 @@ Dacă doriți ca fluxul de lucru să ruleze doar o singură dată per înregistr
 * Adăugați instrucțiuni console.log pentru depanare
 * Simplificați operațiunile complexe
 
-### Emailul nu se trimite
+### Emailul nu se trimite {#email-not-sending}
 
 **Simptome**: Acțiunea Send Email nu livrează emailuri.
 
@@ -120,9 +120,9 @@ Dacă doriți ca fluxul de lucru să ruleze doar o singură dată per înregistr
 * Verificați limitele furnizorului de email
 * Revizuiți conținutul emailului pentru posibile declanșatoare de spam
 
-## Depanarea fluxurilor de lucru
+## Depanarea fluxurilor de lucru {#debugging-workflows}
 
-### Utilizarea rulărilor fluxurilor de lucru
+### Utilizarea rulărilor fluxurilor de lucru {#using-workflow-runs}
 
 1. Deschide fluxul de lucru
 2. Deschide fila **Runs**
@@ -130,14 +130,14 @@ Dacă doriți ca fluxul de lucru să ruleze doar o singură dată per înregistr
 4. Faceți clic pentru a vedea detalii pas cu pas
 5. Revizuiți mesajele de eroare și datele de ieșire
 
-### Testarea pașilor individuali
+### Testarea pașilor individuali {#testing-individual-steps}
 
 1. Pentru acțiunile Code, folosiți butonul **Test**
 2. Pentru cererile HTTP, testați endpoint-ul separat
 3. Creați înregistrări de test pentru a declanșa fluxuri de lucru
 4. Folosiți declanșatoare manuale pentru testare controlată
 
-### Tipare comune de depanare
+### Tipare comune de depanare {#common-debugging-patterns}
 
 **Adăugați jurnalizare**:
 Folosiți acțiuni Code pentru a înregistra valori intermediare pentru depanare.
@@ -148,23 +148,23 @@ Testați fiecare pas independent pentru a identifica eșecurile.
 **Verificați fluxul de date**:
 Verificați că fiecare pas primește datele de intrare așteptate.
 
-## Cele mai bune practici pentru a evita problemele
+## Cele mai bune practici pentru a evita problemele {#best-practices-to-avoid-issues}
 
-### Înainte de activare
+### Înainte de activare {#before-activation}
 
 * Testați temeinic în modul draft
 * Validați toate conexiunile API
 * Revizuiți cu atenție condițiile declanșatorului
 * Documentați comportamentul așteptat
 
-### În timpul dezvoltării
+### În timpul dezvoltării {#during-development}
 
 * Folosiți nume descriptive pentru pași
 * Adăugați comentarii în acțiunile Code
 * Testați cu date realiste
 * Planificați pentru cazuri limită
 
-### După activare
+### După activare {#after-activation}
 
 * Monitorizați îndeaproape rulările inițiale
 * Configurați alerte pentru eșecuri

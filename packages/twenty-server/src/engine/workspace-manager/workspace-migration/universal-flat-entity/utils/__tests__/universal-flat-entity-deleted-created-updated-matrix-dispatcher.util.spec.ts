@@ -2,8 +2,13 @@ import {
   eachTestingContextFilter,
   type EachTestingContext,
 } from 'twenty-shared/testing';
-import { FieldMetadataType, type FromTo } from 'twenty-shared/types';
+import {
+  type FeatureFlagKey,
+  FieldMetadataType,
+  type FromTo,
+} from 'twenty-shared/types';
 
+import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { type MetadataFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity.type';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { flatEntityDeletedCreatedUpdatedMatrixDispatcher } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/universal-flat-entity-deleted-created-updated-matrix-dispatcher.util';
@@ -229,6 +234,10 @@ describe('flatEntityDeletedCreatedUpdatedMatrixDispatcher', () => {
         to: to as any,
         metadataName,
         buildOptions,
+        allUniversalFlatEntityMaps: createEmptyAllFlatEntityMaps(),
+        metadataShareCacheDataMaps: {
+          featureFlagsMap: {} as Record<FeatureFlagKey, boolean>,
+        },
       });
 
       expect(result).toMatchSnapshot();

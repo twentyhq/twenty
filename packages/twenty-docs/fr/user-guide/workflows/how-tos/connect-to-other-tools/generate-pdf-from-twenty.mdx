@@ -5,7 +5,7 @@ description: Créez un flux de travail pour générer et joindre un PDF (par exe
 
 Générez ou récupérez automatiquement un PDF et joignez-le à un enregistrement dans Twenty. Cette fonctionnalité est couramment utilisée pour créer des devis, des factures ou des rapports liés aux Entreprises, aux Opportunités ou à d'autres objets.
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Ce flux de travail utilise un **Déclencheur manuel** afin que les utilisateurs puissent générer un PDF à la demande pour tout enregistrement sélectionné. Une **fonction logique** gère :
 
@@ -13,16 +13,16 @@ Ce flux de travail utilise un **Déclencheur manuel** afin que les utilisateurs 
 2. Téléversement du fichier dans Twenty
 3. Création d'une pièce jointe liée à l'enregistrement
 
-## Prérequis
+## Prérequis {#prerequisites}
 
 Avant de configurer le flux de travail :
 
 1. **Créer une clé API** : Allez dans **Settings → APIs** et créez une nouvelle clé API. Vous aurez besoin de ce jeton pour la fonction logique.
 2. **Configurer un service de génération de PDF** (facultatif) : Si vous souhaitez générer des PDF dynamiquement (par exemple, des devis), utilisez un service comme Carbone, PDFMonkey ou DocuSeal pour créer le PDF et obtenir une URL de téléchargement.
 
-## Configuration pas à pas
+## Configuration pas à pas {#step-by-step-setup}
 
-### Étape 1 : Configurer le déclencheur
+### Étape 1 : Configurer le déclencheur {#step-1-configure-the-trigger}
 
 1. Allez dans **Flux de travail** et créez un nouveau flux de travail
 2. Sélectionnez **Déclencheur manuel**
@@ -32,13 +32,13 @@ Avant de configurer le flux de travail :
 Avec un déclencheur manuel, les utilisateurs peuvent exécuter ce workflow en utilisant un bouton qui apparaît en haut à droite une fois qu'un enregistrement est sélectionné — cela exécute le workflow pour générer et joindre un PDF.
 </Tip>
 
-### Étape 2 : Ajouter une fonction logique
+### Étape 2 : Ajouter une fonction logique {#step-2-add-a-logic-function}
 
 1. Ajoute une action **Code** (fonction logique)
 2. Créez une nouvelle fonction avec le code ci-dessous
 3. Configurez les paramètres d'entrée
 
-#### Paramètres d'entrée
+#### Paramètres d'entrée {#input-parameters}
 
 | Paramètre   | Valeur                  |
 | ----------- | ----------------------- |
@@ -48,7 +48,7 @@ Avec un déclencheur manuel, les utilisateurs peuvent exécuter ce workflow en u
 Si vous l'attachez à un objet différent (Personne, Opportunité, etc.), renommez le paramètre en conséquence (par exemple, `personId`, `opportunityId`) et mettez à jour la fonction logique.
 </Note>
 
-#### Code de la fonction logique
+#### Code de la fonction logique {#logic-function-code}
 
 ```typescript
 export const main = async (
@@ -187,9 +187,9 @@ export const main = async (
 };
 ```
 
-### Étape 3 : Personnaliser selon votre cas d'utilisation
+### Étape 3 : Personnaliser selon votre cas d'utilisation {#step-3-customize-for-your-use-case}
 
-#### Pour joindre à un objet différent
+#### Pour joindre à un objet différent {#to-attach-to-a-different-object}
 
 Remplacez `targetCompanyId` par le champ approprié :
 
@@ -202,7 +202,7 @@ Remplacez `targetCompanyId` par le champ approprié :
 
 Mettez à jour à la fois le paramètre de la fonction et l'objet `variables.data` dans la mutation de pièce jointe.
 
-#### Pour utiliser une URL de PDF dynamique
+#### Pour utiliser une URL de PDF dynamique {#to-use-a-dynamic-pdf-url}
 
 Si vous utilisez un service de génération de PDF, vous pouvez :
 
@@ -218,7 +218,7 @@ export const main = async (
 };
 ```
 
-### Étape 4 : Tester et activer
+### Étape 4 : Tester et activer {#step-4-test-and-activate}
 
 1. Enregistrez le flux de travail
 2. Accédez à un enregistrement d'Entreprise
@@ -226,11 +226,11 @@ export const main = async (
 4. Vérifiez la section **Pièces jointes** de l'enregistrement pour confirmer que le PDF a été joint
 5. Activez le flux de travail
 
-## Combiner avec des services de génération de PDF
+## Combiner avec des services de génération de PDF {#combining-with-pdf-generation-services}
 
 Pour créer des devis ou des factures dynamiques :
 
-### Exemple : Générer un devis → Joindre le PDF
+### Exemple : Générer un devis → Joindre le PDF {#example-generate-quote-→-attach-pdf}
 
 | Étape | Action                          | Objectif                                                                |
 | ----- | ------------------------------- | ----------------------------------------------------------------------- |
@@ -239,7 +239,7 @@ Pour créer des devis ou des factures dynamiques :
 | 3     | Requête HTTP                    | Appeler l'API de génération de PDF avec les données de l'enregistrement |
 | 4     | Fonction logique                | Télécharger et joindre le PDF généré                                    |
 
-### Services populaires de génération de PDF
+### Services populaires de génération de PDF {#popular-pdf-generation-services}
 
 * **Carbone** - Génération de documents basée sur des modèles
 * **PDFMonkey** - Création de PDF dynamiques à partir de modèles
@@ -248,7 +248,7 @@ Pour créer des devis ou des factures dynamiques :
 
 Chaque service fournit une API qui retourne une URL PDF, que vous pouvez ensuite passer à la fonction logique.
 
-## Résolution des problèmes
+## Résolution des problèmes {#troubleshooting}
 
 | Problème                                  | Solution                                                                      |
 | ----------------------------------------- | ----------------------------------------------------------------------------- |
@@ -256,7 +256,7 @@ Chaque service fournit une API qui retourne une URL PDF, que vous pouvez ensuite
 | "Échec du téléversement"                  | Vérifiez que votre clé API est valide et dispose des autorisations d'écriture |
 | "Échec de la création de la pièce jointe" | Assurez-vous que le nom du champ d'ID d'objet correspond à votre objet cible  |
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Déclencheurs de workflows](/fr/user-guide/workflows/capabilities/workflow-triggers)
 * [Fonctions logiques](/fr/user-guide/workflows/capabilities/workflow-actions#code)

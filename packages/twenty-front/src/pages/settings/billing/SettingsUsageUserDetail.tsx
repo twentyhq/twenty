@@ -8,6 +8,7 @@ import { UsageSectionSkeleton } from '@/settings/usage/components/UsageSectionSk
 import { useUsageAnalyticsData } from '@/settings/usage/hooks/useUsageAnalyticsData';
 import { useUsageValueFormatter } from '@/settings/usage/hooks/useUsageValueFormatter';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
+import { SETTINGS_BILLING_PAGE } from '@/settings/billing/constants/SettingsBillingPage';
 import { styled } from '@linaria/react';
 import { Trans, useLingui } from '@lingui/react/macro';
 
@@ -76,7 +77,7 @@ export const SettingsUsageUserDetail = () => {
       href: getSettingsPath(SettingsPath.General),
     },
     {
-      children: <Trans>Billing</Trans>,
+      children: t(SETTINGS_BILLING_PAGE.label),
       href: getSettingsPath(SettingsPath.Billing),
     },
     {

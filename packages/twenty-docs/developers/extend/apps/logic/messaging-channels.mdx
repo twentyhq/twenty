@@ -57,9 +57,12 @@ Pick the most stable identifier the provider offers. A handle that changes when 
 
 | Value | Other members see |
 |---|---|
+| `NONE` | nothing: the conversations stay private to the owner |
 | `METADATA` | participants and dates only |
 | `SUBJECT` | the above, plus the subject |
 | `SHARE_EVERYTHING` | the above, plus the message body |
+
+Apps and API keys with role-wide access can still see redacted records from channels set to `NONE`.
 
 The member who owns the underlying connection always reads their own messages in full, whatever this is set to.
 

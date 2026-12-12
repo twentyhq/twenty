@@ -52,7 +52,7 @@ const getFieldMetadataIdOrThrow = (
 
   if (!isDefined(fieldMetadataIdForName)) {
     throw new Error(
-      `Field "${fieldName}" not found on this object. Use get_object_metadata with includeFields (or get_field_metadata) to list available field names.`,
+      `Field "${fieldName}" not found on this object. Use list_objects with includeFields (or list_fields) to list available field names.`,
     );
   }
 
@@ -80,7 +80,7 @@ export const getObjectMetadataId = ({
 
   if (!isDefined(objectMetadataIdForName)) {
     throw new Error(
-      `Object "${objectName}" not found. Use get_object_metadata to list available objects.`,
+      `Object "${objectName}" not found. Use list_objects to list available objects.`,
     );
   }
 
@@ -179,6 +179,22 @@ export const resolveConfigurationFieldNamesToIds = (
   maps: PageLayoutIdentifierMaps,
 ): AllPageLayoutWidgetConfiguration => {
   switch (configuration.configurationType) {
+    case WidgetConfigurationType.FIELD: {
+      const { fieldName, fieldMetadataId, ...rest } = configuration;
+
+      return {
+        ...rest,
+        fieldMetadataId: getFieldMetadataIdOrThrow(
+          { fieldMetadataId, fieldName, objectMetadataId, maps },
+          'widget field',
+        ),
+      };
+    }
+    case WidgetConfigurationType.FIELDS:
+      return {
+        ...configuration,
+        newFieldDefaultVisibility: true,
+      };
     case WidgetConfigurationType.AGGREGATE_CHART: {
       const {
         aggregateFieldName,

@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import RadioReference from '/snippets/ui/generated/input/radio.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يمثل `Radio` خيارًا واحدًا ضمن [RadioGroup](/ar/ui/primitives/input/radio-group). امنح كل خيار `value` مميزًا وتسمية مرئية. تمتلك المجموعة القيمة المحددة.
 
 <StoryEmbed storyId="ui-input-radio--display" title="مثال على زر الاختيار" height={140} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Radio, RadioGroup } from 'twenty-ui/primitives/input';
@@ -36,13 +36,13 @@ export const ContactMethod = () => (
 
 تقبل الخاصية `size` القيمة `sm` أو `md`، وتكون `sm` افتراضيًا. استخدم الحجم نفسه للخيارات في مجموعة.
 
-## الخيارات المرئية
+## الخيارات المرئية {#visual-choices}
 
 قارن بين حالات المحدد والمعطل، والأحجام، والمظهرين الافتراضي والبطاقة. استخدم مجموعة خيارات معنونة لاتخاذ اختيار فعلي.
 
 <StoryEmbed storyId="ui-input-radio--catalog" title="الخيارات المرئية لزر الاختيار" height={380} />
 
-## الأجزاء الكاملة
+## الأجزاء الكاملة {#complete-parts}
 
 يكشف `Radio.Root` و`Radio.Indicator` عن أجزاء Base UI المثبتة دون التجميع المنسق. قم بتجميعها عندما تحتاج إلى محتوى مخصص أو موضع مخصص للمؤشر. يوفر `Radio` القابل للاستدعاء مظهر زر الاختيار والمؤشر الخاصين بـ Twenty للخيارات الشائعة.
 
@@ -64,7 +64,7 @@ export const StorageChoice = () => (
 
 تعرض أزرار الاختيار القياسية و`Radio.Root` عنصر span بدلالات زر اختيار وإدخالاً أصلياً مخفياً مجاوراً. تُعرِض أزرار الاختيار على هيئة بطاقة عنصر div. يستهدف `ref` الجذر المُعرَض؛ ويستهدف `inputRef` الإدخال. يُعرِض `Radio.Indicator` عنصر span، ويستهدف مرجعه ذلك العنصر. تحتفظ `render` و`className` و`style` المستندتان إلى الحالة والسمات الأصلية ومعالجات الأحداث بعقود المصدر الخاصة بها. تتضمن الأنواع العامة `RadioProps` و`RadioRootProps` و`RadioRootState` و`RadioIndicatorProps` و`RadioIndicatorState`.
 
-## خيارات البطاقة
+## خيارات البطاقة {#card-options}
 
 استخدم `variant="card"` للخيارات بعرض كامل مع مؤشر زر اختيار داخلي. تحتفظ أزرار الاختيار على هيئة بطاقة بجذر div افتراضياً. استخدم `render` لاختيار عنصر آخر صراحةً. عندما يكون ذلك العنصر زراً أصلياً، اضبط أيضاً `nativeButton`. أبقِ عناصر التحكم التفاعلية خارج محتوى البطاقة.
 
@@ -121,7 +121,7 @@ export const ViewChoice = () => (
 );
 ```
 
-## تركيب أصلي صريح
+## تركيب أصلي صريح {#explicit-native-composition}
 
 ```tsx
 import { Radio, RadioGroup } from 'twenty-ui/primitives/input';
@@ -150,7 +150,7 @@ export const BillingChoice = () => (
 
 يستهدف المرجع الزر المُركَّب. بالنسبة إلى الجذور المخصصة التي ليست أزراراً، اترك `nativeButton` بالقيمة false ومرّر خصائص العرض والمرجع المقدمين إلى العنصر الفعلي.
 
-## لوحة المفاتيح والتحديد
+## لوحة المفاتيح والتحديد {#keyboard-and-selection}
 
 يدخل مفتاح Tab إلى المجموعة أو يخرج منها. تتنقل مفاتيح الأسهم بين الخيارات الممكّنة وتحدد الخيار الذي عليه التركيز. يحدد مفتاح المسافة زر الاختيار الذي عليه التركيز. يلغي زر الاختيار Base UI المثبّت التحديد بمفتاح Enter لكلٍ من الجذور الافتراضية والأزرار الأصلية المُركَّبة. توجد معالجات التحديد والتغيير على `RadioGroup`؛ راجع [مثاله غير المتحكَّم به](/ar/ui/primitives/input/radio-group#uncontrolled-state) و[مثاله المتحكَّم به](/ar/ui/primitives/input/radio-group#controlled-state).
 
@@ -158,7 +158,7 @@ export const BillingChoice = () => (
 
 `Radio` و`Radio.Root` عامان بالنسبة إلى نوع القيمة. حافظ على اتساق هذا النوع مع مجموعته. يمكن للسمات الأصلية مثل `aria-describedby` ربط خيار بنص مساعدة إضافي.
 
-## الإزاحة
+## الإزاحة {#props}
 
 يتم إنشاء المرجع من أنواع المكونات العامة. تُقبل أيضًا السمات الأصلية، بما في ذلك الأسماء القابلة للوصول ومعالجات الأحداث، في الأجزاء التي تعرض عناصر.
 

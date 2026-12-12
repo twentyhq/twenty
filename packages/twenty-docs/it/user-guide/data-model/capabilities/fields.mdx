@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Informazioni sui Campi
+## Informazioni sui Campi {#about-fields}
 
 I campi sono come colonne in un foglio di calcolo. Memorizzano diversi tipi di dati come testo, numeri o date. I campi possono essere standard (di sistema) o personalizzati (quelli che crei tu).
 
-### Campi Standard
+### Campi Standard {#standard-fields}
 
 I campi standard sono integrati in Twenty per gestire esigenze aziendali comuni.
 
@@ -23,7 +23,7 @@ Puoi anche personalizzare le opzioni dei campi standard di tipo `SELECT`, ad ese
 
 <img src="/images/user-guide/fields/standard-fields.png" style={{width:'100%'}} />
 
-### Campi Personalizzati
+### Campi Personalizzati {#custom-fields}
 
 I campi personalizzati possono essere aggiunti a qualsiasi oggetto. Puoi memorizzare testo, numeri, date, selezioni a discesa e altro. Usa campi personalizzati per tracciare informazioni specifiche per la tua attività.
 
@@ -31,7 +31,7 @@ Ad esempio, un campo personalizzato per SpaceX potrebbe essere `Stato operativo 
 
 <img src="/images/user-guide/fields/custom-fields.png" style={{width:'100%'}} />
 
-## Tipi di campo
+## Tipi di campo {#field-types}
 
 Twenty supporta vari tipi di campo:
 
@@ -57,7 +57,7 @@ Twenty supporta vari tipi di campo:
 | Seleziona        | Scelta singola da un elenco predefinito                                  | Fase, Stato                    |
 | Testo            | Testo su una riga                                                        | Nome, Titolo                   |
 
-## Crea un campo personalizzato
+## Crea un campo personalizzato {#create-a-custom-field}
 
 Per aggiungere un campo personalizzato a qualsiasi oggetto, segui questi passaggi:
 
@@ -74,7 +74,7 @@ Il tuo nuovo campo è ora disponibile nei campi dell'applicazione. Per visualizz
 
 <img src="/images/user-guide/fields/quick-new-field.png" style={{width:'100%'}} />
 
-## Disattiva un campo
+## Disattiva un campo {#deactivate-a-field}
 
 Puoi disattivare un campo per nasconderlo dall'app senza perdere i tuoi dati. Pensalo come un nascondimento del campo invece di un'eliminazione.
 
@@ -94,33 +94,33 @@ Cosa succede quando disattivi un campo?
 
 Puoi riattivare i campi Standard e Personalizzati o avere l'opzione di eliminarli permanentemente.
 
-## Rendi Unici i Campi
+## Rendi Unici i Campi {#make-fields-unique}
 
 Rendi un campo unico per garantire che i record distinti non possano avere lo stesso valore. Ad esempio, gli indirizzi email sono unici per ogni persona.
 
 Se ottieni un errore impostando l'unicità, controlla i valori duplicati nei tuoi dati (inclusi i record eliminati).
 
-## Indici (Avanzato)
+## Indici (Avanzato) {#indexes-advanced}
 
 Gli indici del database sono gestiti automaticamente — aggiungerne di propri è raramente necessario ed è facile commettere errori. Nei casi in cui sai di averne bisogno, apri `Settings → Data Model → <object>`, vai alla scheda **Impostazioni** e fai clic su **Gestisci indici** nella sezione **Avanzate**.
 
-## Procedure Migliori per la Configurazione dei Campi
+## Procedure Migliori per la Configurazione dei Campi {#field-configuration-best-practices}
 
-### Convenzioni e Limitazioni sui Nomi
+### Convenzioni e Limitazioni sui Nomi {#naming-conventions-and-limitations}
 
 * **I nomi singolari e plurali devono essere distinti**: La nostra API GraphQL necessita di nomi distinti per le mutazioni
 * **Nomi di campi protetti**: alcuni nomi sono riservati per l'uso del sistema (ad es. `type`, `workflow`)
 
-### Campi Valuta e Telefono
+### Campi Valuta e Telefono {#currency-and-phone-fields}
 
 * **Valuta predefinita**: può essere configurata tramite il modello di dati
 * **Codici paesi predefiniti**: possono essere configurati per i campi telefono tramite il modello di dati
 
-### Campi Selezione
+### Campi Selezione {#select-fields}
 
 * **Può essere selezionata un'opzione predefinita** per ogni campo Selezione
 
-### Campi di Testo dei Record
+### Campi di Testo dei Record {#record-text-fields}
 
 * **Ogni oggetto ha un campo di visualizzazione principale**: Questo campo appare nella colonna più a sinistra e rappresenta il record quando collegato a altri oggetti. Deve essere un campo di testo o Nome completo. Ad esempio, Persone usa `Nome` come campo principale, quindi quando colleghi una persona a un'azienda, vedrai il loro nome nella vista dell'azienda.
 

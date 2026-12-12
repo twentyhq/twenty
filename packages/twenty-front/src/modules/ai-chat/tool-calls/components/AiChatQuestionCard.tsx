@@ -1,24 +1,26 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, useState, useContext } from 'react';
 import { type AskQuestionToolResult } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconHelpCircle } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { useTheme } from 'twenty-ui/theme';
 import { useIsTouchDevice } from 'twenty-ui/utilities';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { AiChatQuestionOptionItem } from '@/ai-chat/tool-calls/components/AiChatQuestionOptionItem';
 import { AiChatQuestionOtherOption } from '@/ai-chat/tool-calls/components/AiChatQuestionOtherOption';
+import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 
-const StyledQuestionText = styled.div`
-  line-height: ${themeCssVariables.spacing[6]};
+const StyledQuestionTitle = styled.span`
+  overflow-wrap: anywhere;
+  white-space: normal;
 `;
 
 type AiChatQuestionCardProps = {
@@ -32,6 +34,7 @@ export const AiChatQuestionCard = ({
 }: AiChatQuestionCardProps) => {
   const { t } = useLingui();
   const theme = useTheme();
+  const { pager } = useContext(AiChatToolCallRequestStackContext);
   const isTouchDevice = useIsTouchDevice();
   const { toolCallId, question } = pendingQuestion;
 
@@ -133,14 +136,15 @@ export const AiChatQuestionCard = ({
   return (
     <ApprovalCard
       title={
-        <StyledQuestionText>
+        <StyledQuestionTitle>
           <TextWithChatReferences text={question.question} />
-        </StyledQuestionText>
+        </StyledQuestionTitle>
       }
       icon={<IconHelpCircle size={theme.icon.size.md} />}
       contentVariant="list"
       actions={
         <>
+          {pager}
           {isDefined(onSkip) && (
             <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
               {t`Skip`}
@@ -175,7 +179,6 @@ export const AiChatQuestionCard = ({
         ))}
       </DropdownMenuItemsContainer>
       <AiChatQuestionOtherOption
-        isMultiSelect={isMultiSelect}
         isSelected={isOtherSelected}
         value={freeText}
         onChange={handleOtherTextChange}

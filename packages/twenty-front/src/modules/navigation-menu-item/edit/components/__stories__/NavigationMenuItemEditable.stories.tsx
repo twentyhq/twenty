@@ -31,6 +31,16 @@ import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadat
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
+const SECTION: NavigationMenuItem = {
+  id: 'section',
+  type: NavigationMenuItemType.SECTION,
+  name: 'Workspace',
+  position: 0,
+  isActive: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+};
+
 const ITEMS: NavigationMenuItem[] = ['Docs', 'Status'].map(
   (name, position) => ({
     id: name.toLowerCase(),
@@ -38,6 +48,7 @@ const ITEMS: NavigationMenuItem[] = ['Docs', 'Status'].map(
     name,
     link: 'https://example.com',
     position,
+    parentId: SECTION.id,
     isActive: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
@@ -45,7 +56,9 @@ const ITEMS: NavigationMenuItem[] = ['Docs', 'Status'].map(
 );
 
 const EditableNavigation = () => {
-  const items = useAtomStateValue(navigationMenuItemsDraftState) ?? [];
+  const items = (useAtomStateValue(navigationMenuItemsDraftState) ?? []).filter(
+    (item) => item.parentId === SECTION.id,
+  );
   return (
     <>
       {[...items]
@@ -53,7 +66,7 @@ const EditableNavigation = () => {
         .map((item, index) => (
           <Fragment key={item.id}>
             <NavigationItemDropTarget
-              parentId={null}
+              parentId={SECTION.id}
               index={index}
               sectionId={NavigationSections.WORKSPACE}
               compact
@@ -64,7 +77,7 @@ const EditableNavigation = () => {
           </Fragment>
         ))}
       <NavigationItemDropTarget
-        parentId={null}
+        parentId={SECTION.id}
         index={items.length}
         sectionId={NavigationSections.WORKSPACE}
         compact
@@ -88,7 +101,7 @@ const meta: Meta<typeof NavigationMenuItemEditable> = {
     jotaiStore.set(selectedNavigationMenuItemIdInEditModeState.atom, null);
     jotaiStore.set(navigationMenuItemIdToRenameState.atom, null);
     jotaiStore.set(isLayoutCustomizationModeEnabledState.atom, true);
-    jotaiStore.set(navigationMenuItemsDraftState.atom, ITEMS);
+    jotaiStore.set(navigationMenuItemsDraftState.atom, [SECTION, ...ITEMS]);
     jotaiStore.set(isNavigationDrawerExpandedState.atom, true);
     jotaiStore.set(objectColorsDraftState.atom, {});
   },
@@ -148,7 +161,7 @@ export const OrganizeFromBothMenus: Story = {
     await userEvent.pointer({ target: docs, keys: '[MouseRight]' });
     await expect(await body.findByText('Add item before')).toBeVisible();
     await expect(await body.findByText('Add item after')).toBeVisible();
-    await expect(await body.findByText('Move to folder')).toBeVisible();
+    await expect(await body.findByText('Move to')).toBeVisible();
     await userEvent.click(await body.findByText('Remove from sidebar'));
     await expect(canvas.queryByText('Docs')).not.toBeInTheDocument();
     await expect(await canvas.findByText('Status')).toBeVisible();
@@ -200,6 +213,7 @@ export const PreviewInsertion: Story = {
 export const EditFolderInPlace: Story = {
   beforeEach: () => {
     jotaiStore.set(navigationMenuItemsDraftState.atom, [
+      SECTION,
       {
         ...ITEMS[0],
         id: 'folder',
@@ -378,6 +392,7 @@ export const ObjectColorDraftReturnsToPersistedValue: Story = {
     }
 
     jotaiStore.set(navigationMenuItemsDraftState.atom, [
+      SECTION,
       {
         ...ITEMS[0],
         id: 'company',
@@ -414,7 +429,7 @@ export const ObjectColorDraftReturnsToPersistedValue: Story = {
     );
     await waitFor(() =>
       expect(
-        body.queryByPlaceholderText('Search colors...'),
+        body.queryByPlaceholderText('Search colors'),
       ).not.toBeInTheDocument(),
     );
     await userEvent.click(colorTrigger);

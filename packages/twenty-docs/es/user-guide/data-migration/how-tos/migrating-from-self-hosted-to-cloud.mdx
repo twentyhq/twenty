@@ -5,19 +5,19 @@ description: Guía paso a paso para migrar tu instancia autogestionada de Twenty
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Esta guía te acompaña en la migración de tus datos desde una instancia autogestionada de Twenty a Twenty Cloud. El proceso implica configurar tu espacio de trabajo en la nube, exportar tus datos y volver a importarlos.
 
 <Note>Las vistas, los flujos de trabajo y los roles deben recrearse manualmente después de la migración. Planifica tiempo para este trabajo de configuración.</Note>
 
-## Paso 1: Crea tu espacio de trabajo en la nube
+## Paso 1: Crea tu espacio de trabajo en la nube {#step-1-create-your-cloud-workspace}
 
 1. Ve a [app.twenty.com](https://app.twenty.com) y crea un nuevo espacio de trabajo
 2. Completa el asistente de configuración inicial
 3. Anota la URL de tu nuevo espacio de trabajo
 
-## Paso 2: Recrea tu modelo de datos
+## Paso 2: Recrea tu modelo de datos {#step-2-recreate-your-data-model}
 
 Antes de importar datos, recrea tus objetos y campos personalizados:
 
@@ -28,7 +28,7 @@ Antes de importar datos, recrea tus objetos y campos personalizados:
 
 <Note>Toma capturas de pantalla de tu modelo de datos autogestionado como referencia, o mantén ambas instancias abiertas en paralelo.</Note>
 
-## Paso 3: Invita a todos los usuarios
+## Paso 3: Invita a todos los usuarios {#step-3-invite-all-users}
 
 <Warning>
 **Importante: invita a los usuarios ANTES de importar datos.**
@@ -41,7 +41,7 @@ Los usuarios deben aceptar sus invitaciones antes de que importes cualquier regi
 3. **Espera a que todos acepten** su invitación
 4. Verifica que todos los usuarios aparezcan en tu lista de Miembros
 
-## Paso 4: Exporta datos desde la instancia autogestionada
+## Paso 4: Exporta datos desde la instancia autogestionada {#step-4-export-data-from-self-hosted}
 
 Exporta cada objeto desde tu instancia autogestionada:
 
@@ -58,7 +58,7 @@ Exporta cada objeto desde tu instancia autogestionada:
 4. Objetos personalizados (siguiendo sus dependencias)
 5. Tareas, Notas
 
-## Paso 5: Actualiza las referencias a miembros del espacio de trabajo
+## Paso 5: Actualiza las referencias a miembros del espacio de trabajo {#step-5-update-workspace-member-references}
 
 Los CSV exportados contienen IDs de usuario de tu instancia autogestionada. Estos ID no coincidirán con tu instancia en la nube, por lo que debes reemplazarlos por correos electrónicos.
 
@@ -87,7 +87,7 @@ Acme Corp,https://acme.com,john@yourcompany.com
 
 <Note>Usa las mismas direcciones de correo electrónico que los usuarios usaron para aceptar la invitación a su espacio de trabajo en la nube.</Note>
 
-## Paso 6: Planifica el orden de importación
+## Paso 6: Planifica el orden de importación {#step-6-plan-your-import-order}
 
 Importa los archivos en el orden correcto para mantener las relaciones:
 
@@ -99,7 +99,7 @@ Importa los archivos en el orden correcto para mantener las relaciones:
 
 Consulta [Cómo importar relaciones](/es/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) para obtener detalles sobre cómo mantener las relaciones.
 
-## Paso 7: Importa a la nube
+## Paso 7: Importa a la nube {#step-7-import-to-cloud}
 
 Para cada archivo CSV, en orden:
 
@@ -113,31 +113,31 @@ Para cada archivo CSV, en orden:
 6. Confirma la importación
 7. Verifica algunos registros antes de continuar con el siguiente archivo
 
-## Paso 8: Recrea la configuración
+## Paso 8: Recrea la configuración {#step-8-recreate-configuration}
 
 Después de importar los datos, recrea manualmente:
 
-### Vistas
+### Vistas {#views}
 
 * Recrea las vistas guardadas con filtros, ordenaciones y configuraciones de columnas
 * Configura cualquier vista de kanban o calendario
 
-### Flujos de trabajo
+### Flujos de trabajo {#workflows}
 
 * Recrea automatizaciones en **Ajustes → Flujos de trabajo**
 * Prueba cada flujo de trabajo antes de depender de él
 
-### Roles y permisos
+### Roles y permisos {#roles-and-permissions}
 
 * Configura los roles en **Configuración → Miembros → Roles**
 * Asigna a los usuarios a los roles adecuados
 
-### Integraciones
+### Integraciones {#integrations}
 
 * Vuelve a conectar la sincronización de correo y calendario para cada usuario
 * Reconfigura cualquier integración de API con nuevas claves de API
 
-## Lista de verificación post-migración
+## Lista de verificación post-migración {#post-migration-checklist}
 
 <Check>Todos los datos se importaron correctamente</Check>
 <Check>Las relaciones entre objetos funcionan correctamente</Check>
@@ -148,7 +148,7 @@ Después de importar los datos, recrea manualmente:
 <Check>Sincronización de correo/calendario reconectada</Check>
 <Check>Integraciones de API actualizadas con nuevas claves</Check>
 
-## Preguntas frecuentes
+## Preguntas frecuentes {#faq}
 
 <AccordionGroup>
   <Accordion title="¿Puedo migrar los flujos de trabajo automáticamente?">
@@ -168,7 +168,7 @@ Después de importar los datos, recrea manualmente:
   </Accordion>
 </AccordionGroup>
 
-## ¿Necesitas Ayuda?
+## ¿Necesitas Ayuda? {#need-help}
 
 <Tip>
   ¿Estás migrando un espacio de trabajo grande o complejo? [Encuentra un partner certificado de Twenty](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-migrate-cloud) para encargarse de la migración de principio a fin. *(O involucra a nuestro equipo: [contact@twenty.com](mailto:contact@twenty.com).)*

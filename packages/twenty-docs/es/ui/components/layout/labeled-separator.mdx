@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import LabeledSeparatorReference from '/snippets/ui/generated/components/layout/labeled-separator.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `LabeledSeparator` combina [Separador](/es/ui/primitives/layout/separator) y [Texto](/es/ui/primitives/typography/text) en un divisor horizontal con nombre. La aplicación proporciona la etiqueta y el espaciado circundante.
 
 <StoryEmbed storyId="ui-layout-labeledseparator--display" title="Separador etiquetado entre opciones de importación" height={180} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { LabeledSeparator } from 'twenty-ui/components/layout';
@@ -39,7 +39,7 @@ export const ImportOptions = () => (
 );
 ```
 
-## Ubicación y tono de la etiqueta
+## Ubicación y tono de la etiqueta {#label-placement-and-tone}
 
 `labelPosition` tiene como valor predeterminado `center`, con una línea a cada lado de la etiqueta. Use `end` para colocar la etiqueta después de la línea inicial. La etiqueta acepta una cadena proporcionada y localizada por la aplicación.
 
@@ -64,19 +64,19 @@ export const UnreadMarker = () => (
 );
 ```
 
-## Espaciado y estado de la aplicación
+## Espaciado y estado de la aplicación {#spacing-and-application-state}
 
 El componente llena su contenedor y no añade margen exterior. Use el espaciado del diseño principal o `style` y `className` nativos para los márgenes y la alineación. Mantenga los desplazamientos para avatares adyacentes o posiciones de calendario en la aplicación.
 
 El componente presenta la etiqueta proporcionada. La aplicación decide dónde corresponde un límite de no leído o un marcador de calendario y cuándo es visible.
 
-## Accesibilidad y composición
+## Accesibilidad y composición {#accessibility-and-composition}
 
 La raíz expone un separador horizontal con el nombre de su etiqueta. Los segmentos de línea y el marcador inicial opcional son decorativos, por lo que la tecnología de asistencia no anuncia separadores adicionales. Los atributos accesibles nativos pueden proporcionar un nombre o una descripción diferentes cuando sea necesario.
 
 Los atributos nativos, los estilos, los nombres de clase y `ref` se aplican al `div` exterior. Use `render` para componer otro elemento no interactivo mientras reenvía las props y la referencia proporcionadas. `LabeledSeparatorProps` se exporta desde `twenty-ui/components/layout`.
 
-## Migración
+## Migración {#migration}
 
 Reemplace el `LabeledDivider` del frontend por `LabeledSeparator`. Cambie el nombre de `textPosition` a `labelPosition` y use `tone="danger"` para la apariencia roja del marcador de no leído. Elimine `noMargin`, ya que los márgenes exteriores tienen un valor predeterminado de cero. Conserve el espaciado predeterminado anterior con `style={{ marginBlock: 'var(--t-spacing-3)' }}` donde sea necesario.
 

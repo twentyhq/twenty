@@ -1,6 +1,6 @@
 import { Command } from 'nest-commander';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { FeatureFlagKey } from 'twenty-shared/types';
+import { type FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
@@ -22,6 +22,9 @@ import { groupInboxRenameFlatEntitiesByApplication } from 'src/database/commands
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+const INBOX_OBJECT_NAMING_FEATURE_FLAG_KEY =
+  'IS_INBOX_OBJECT_NAMING_ENABLED' as FeatureFlagKey;
 
 type RenameStepArgs = {
   workspaceId: string;
@@ -251,12 +254,12 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
       ['featureFlagsMap'],
     );
 
-    if (featureFlagsMap[FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED]) {
+    if (featureFlagsMap[INBOX_OBJECT_NAMING_FEATURE_FLAG_KEY]) {
       return;
     }
 
     this.logger.log(
-      `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: enabling ${FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED}`,
+      `${isDryRun ? '[DRY RUN] ' : ''}Workspace ${workspaceId}: enabling ${INBOX_OBJECT_NAMING_FEATURE_FLAG_KEY}`,
     );
 
     if (isDryRun) {
@@ -264,7 +267,7 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
     }
 
     await this.featureFlagService.enableFeatureFlags(
-      [FeatureFlagKey.IS_INBOX_OBJECT_NAMING_ENABLED],
+      [INBOX_OBJECT_NAMING_FEATURE_FLAG_KEY],
       workspaceId,
     );
   }

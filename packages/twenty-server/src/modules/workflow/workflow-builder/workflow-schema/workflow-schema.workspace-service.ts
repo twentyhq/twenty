@@ -5,7 +5,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { isString } from '@sniptt/guards';
 import {
   getOutputSchemaFromValue,
-  inputSchemaToOutputSchema,
+  getDeclaredOutputSchema,
 } from 'twenty-shared/logic-function';
 import { isDefined, isValidVariable } from 'twenty-shared/utils';
 import {
@@ -200,6 +200,22 @@ export class WorkflowSchemaWorkspaceService {
     workspaceId: string;
     workflowVersionContent?: WorkflowVersionContent;
   }): Promise<WorkflowAction> {
+    if (step.type === WorkflowActionType.LOGIC_FUNCTION) {
+      const declaredOutputSchema =
+        await this.getLogicFunctionDeclaredOutputSchema({
+          logicFunctionId: step.settings.input.logicFunctionId,
+          workspaceId,
+        });
+
+      // Without a declaration, outputSchema comes from test runs and must be kept
+      return isDefined(declaredOutputSchema)
+        ? {
+            ...step,
+            settings: { ...step.settings, outputSchema: declaredOutputSchema },
+          }
+        : step;
+    }
+
     const BACKEND_ENRICHED_TYPES = [
       WorkflowActionType.ITERATOR,
       WorkflowActionType.AI_AGENT,
@@ -353,20 +369,9 @@ export class WorkflowSchemaWorkspaceService {
       flatEntityMaps: flatLogicFunctionMaps,
     });
 
-    const declaredInputSchema =
-      flatLogicFunction?.workflowActionTriggerSettings?.outputSchema;
-
-    if (!isDefined(declaredInputSchema)) {
-      return undefined;
-    }
-
-    const declaredOutputSchema = inputSchemaToOutputSchema(declaredInputSchema);
-
-    if (Object.keys(declaredOutputSchema).length === 0) {
-      return undefined;
-    }
-
-    return declaredOutputSchema;
+    return getDeclaredOutputSchema(
+      flatLogicFunction?.workflowActionTriggerSettings?.outputSchema,
+    );
   }
 
   private async computeDatabaseEventTriggerOutputSchema({

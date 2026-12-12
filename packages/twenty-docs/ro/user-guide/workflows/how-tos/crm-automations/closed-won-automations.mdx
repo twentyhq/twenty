@@ -5,7 +5,7 @@ description: Automatizați activitățile de după câștig atunci când oportun
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Problema
+## Problema {#the-problem}
 
 Atunci când o oportunitate trece la "Closed Won":
 
@@ -16,30 +16,30 @@ Atunci când o oportunitate trece la "Closed Won":
 
 Efectuarea manuală a acestor pași consumă timp și este predispusă la erori.
 
-## Soluția
+## Soluția {#the-solution}
 
 Creați un flux de lucru care gestionează automat toate activitățile de după câștig.
 
-## Configurare completă a fluxului de lucru
+## Configurare completă a fluxului de lucru {#complete-workflow-setup}
 
-### Pasul 1: Creați fluxul de lucru
+### Pasul 1: Creați fluxul de lucru {#step-1-create-the-workflow}
 
 1. Mergeți la **Fluxuri de lucru** în bara laterală
 2. Click **New Workflow**
 3. Denumiți-l "Deal Won - Post-Win Automation"
 
-### Pasul 2: Configurați declanșatorul
+### Pasul 2: Configurați declanșatorul {#step-2-configure-the-trigger}
 
 1. Selectați **Record is Updated**
 2. Alegeți **Oportunități**
 3. Sub **Câmpuri (Opțional)**, selectați **Scena**
 
-### Pasul 3: Adăugați filtrul de stadiu
+### Pasul 3: Adăugați filtrul de stadiu {#step-3-add-stage-filter}
 
 1. Adăugați acțiunea **Filter**
 2. Condiție: `{{trigger.properties.after.stage}}` este egal cu "Closed Won"
 
-### Pasul 4: Actualizați tipul companiei
+### Pasul 4: Actualizați tipul companiei {#step-4-update-company-type}
 
 1. Adăugați acțiunea **Update Record**
 2. Configurați:
@@ -54,7 +54,7 @@ Creați un flux de lucru care gestionează automat toate activitățile de după
 
 Denumiți acest pas „Actualizare companie”. Rezultatul său este compania actualizată, astfel încât pașii ulteriori să poată insera câmpurile acesteia din selectorul de variabile, afișat mai jos ca `{{Update Company.name}}`. Selectați-le din selector, în loc să le introduceți manual: variabilele indică ID-ul pasului, nu numele acestuia.
 
-### Pasul 5: Creați o sarcină de onboarding
+### Pasul 5: Creați o sarcină de onboarding {#step-5-create-onboarding-task}
 
 1. Adăugați acțiunea **Create Record**
 2. Configurați:
@@ -70,7 +70,7 @@ Denumiți acest pas „Actualizare companie”. Rezultatul său este compania ac
 | **Oportunitate asociată** | `{{trigger.properties.after.id}}`                        |
 | **Descriere**             | `Onboarding pentru noul client {{Update Company.name}}.` |
 
-### Pasul 6: Notificați echipa de Customer Success
+### Pasul 6: Notificați echipa de Customer Success {#step-6-notify-customer-success}
 
 1. Adăugați acțiunea **Send Email**
 2. Configurați:
@@ -97,7 +97,7 @@ An onboarding task has been created automatically.
 Let's give them a great start!
 ```
 
-### Pasul 7: Confirmare către reprezentantul de vânzări
+### Pasul 7: Confirmare către reprezentantul de vânzări {#step-7-confirm-to-sales-rep}
 
 1. Adăugați o acțiune **Căutare înregistrări** denumită „Găsire proprietar” pentru a obține reprezentantul de vânzări:
 
@@ -117,7 +117,7 @@ Let's give them a great start!
 
 Selectați valoarea **Către** din selectorul de variabile de sub pasul „Găsire proprietar”.
 
-### Pasul 8: Testați și activați
+### Pasul 8: Testați și activați {#step-8-test-and-activate}
 
 1. Testați mutând o oportunitate de test la "Closed Won"
 2. Verifică:
@@ -127,21 +127,21 @@ Selectați valoarea **Către** din selectorul de variabile de sub pasul „Găsi
    * Reprezentantul de vânzări a primit confirmarea
 3. Activați când sunteți gata
 
-## Gestionarea Closed Lost
+## Gestionarea Closed Lost {#handling-closed-lost}
 
 Creați un flux de lucru similar pentru tranzacțiile pierdute:
 
-### Declanșator
+### Declanșator {#trigger}
 
 * Record is Updated (Oportunități, Stage = "Closed Lost")
 
-### Acțiuni
+### Acțiuni {#actions}
 
 1. **Create Record**: Sarcină pentru "Lost Deal Analysis"
 2. **Update Record**: Adăugați motivul pierderii în înregistrarea companiei
 3. **Send Email**: Notificați managerul privind tranzacția pierdută
 
-## Avansat: Onboarding în mai mulți pași
+## Avansat: Onboarding în mai mulți pași {#advanced-multi-step-onboarding}
 
 Pentru onboarding complex, creați mai multe sarcini:
 
@@ -160,13 +160,13 @@ export const main = async (params) => {
 
 Utilizați **Iterator** pentru a crea fiecare sarcină din array.
 
-## Idei de personalizare
+## Idei de personalizare {#customization-ideas}
 
-### Mențineți celelalte instrumente actualizate
+### Mențineți celelalte instrumente actualizate {#keep-your-other-tools-up-to-date}
 
 * Creați un client în sistemul de facturare cu un **HTTP Request**
 
-### Acţiuni condiţionate
+### Acţiuni condiţionate {#conditional-actions}
 
 Utilizați acțiunile **Filter** pentru:
 
@@ -174,7 +174,7 @@ Utilizați acțiunile **Filter** pentru:
 * Responsabili diferiți în funcție de regiune
 * Omiteți notificările pentru tranzacții mici
 
-### Include detaliile tranzacției
+### Include detaliile tranzacției {#include-deal-details}
 
 Utilizați acțiunea **Code** pentru a formata:
 
@@ -182,7 +182,7 @@ Utilizați acțiunea **Code** pentru a formata:
 * Note de predare pentru echipa de Customer Success
 * Liste de verificare personalizate pentru onboarding
 
-## Conexe
+## Conexe {#related}
 
 * [Acțiuni ale fluxurilor de lucru](/ro/user-guide/workflows/capabilities/workflow-actions)
 * [Trimiteți e-mailuri din fluxuri de lucru](/ro/user-guide/workflows/capabilities/send-emails-from-workflows)

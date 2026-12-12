@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Jak funguje mapování polí
+## Jak funguje mapování polí {#how-field-mapping-works}
 
 Když nahrajete soubor, Twenty analyzuje vaše sloupce a pokusí se je spárovat s existujícími poli.
 
-### Automatické mapování
+### Automatické mapování {#automatic-mapping}
 
 Twenty se snaží spárovat sloupce na základě:
 
@@ -21,7 +21,7 @@ Twenty se snaží spárovat sloupce na základě:
 
 <Note>**Rychlý tip:** Exportujte několik řádků z objektu, který chcete importovat. Exportovaný soubor bude mít přesně takové názvy sloupců, jaké Twenty očekává, což při importu usnadní automatické mapování.</Note>
 
-### Možnosti ručního mapování
+### Možnosti ručního mapování {#manual-mapping-options}
 
 U každého sloupce můžete:
 
@@ -30,7 +30,7 @@ U každého sloupce můžete:
 
 <Note>**Pole musí existovat před importem.** Import vytváří záznamy, nikoli pole. Vytvořte vlastní pole v **Nastavení → Datový model** před importem.</Note>
 
-## Kompatibilita typů polí
+## Kompatibilita typů polí {#field-type-compatibility}
 
 Všechny typy polí dostupné v Datovém modelu jsou pro import podporovány.
 
@@ -38,11 +38,11 @@ Můžete také importovat hodnoty `id` a přiřadit konkrétní ID novým zázna
 
 <img src="/images/user-guide/fields/all-field-types.png" style={{width:'100%'}} />
 
-## Požadavky na formát dat
+## Požadavky na formát dat {#data-format-requirements}
 
 <Note>**Některá pole mají speciální syntaxi.** Před přípravou importu doporučujeme stáhnout ukázkový soubor, abyste viděli očekávanou syntaxi pro každý typ pole.</Note>
 
-### Adresová pole
+### Adresová pole {#address-fields}
 
 Adresa je vnořené pole s více sloupci. Některé lze ponechat prázdné.
 
@@ -53,7 +53,7 @@ Adresa je vnořené pole s více sloupci. Některé lze ponechat prázdné.
 * **Adresa / Země**: Název země
 * **Adresa / PSČ**: Poštovní směrovací číslo
 
-### Pole typu Array
+### Pole typu Array {#array-fields}
 
 Použijte následující formát:
 
@@ -61,18 +61,18 @@ Použijte následující formát:
 ["value1","value2"]
 ```
 
-### Booleovská pole
+### Booleovská pole {#boolean-fields}
 
 Použijte `TRUE` nebo `FALSE` (velkými písmeny) – ne `true` ani `false`
 
-### Měnová pole
+### Měnová pole {#currency-fields}
 
 Měna je vnořené pole se dvěma sloupci, které je nutné **vyplnit obě**:
 
 * **Částka / Částka**: Číselná hodnota (např. `1234.56`)
 * **Částka / Měna**: Kód měny (např. `USD`, `EUR`)
 
-### Datumová pole
+### Datumová pole {#date-fields}
 
 Podporované formáty:
 
@@ -81,14 +81,14 @@ Podporované formáty:
 * `DD/MM/YYYY`
 * Formát ISO 8601
 
-### Doménová pole
+### Doménová pole {#domain-fields}
 
 * Doporučujeme používat formát `https://domain.com`, abyste předešli vytváření duplicit, protože tento formát se používá u Společností vytvořených synchronizací poštovní schránky a kalendáře
 * Lze vyplnit `Domain Label` a `Domain URL`: osvědčený postup je zadat do popisku `domain.com` a do URL `https://domain.com`
 * Domény musí být v objektu Společnosti jedinečné
 * **Domény musí být jedinečné v rámci importovaného souboru**
 
-### E‑mailová pole
+### E‑mailová pole {#email-fields}
 
 * Musí mít platný formát e‑mailu
 * E‑maily musí být v objektu Osoby jedinečné
@@ -99,7 +99,7 @@ Podporované formáty:
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### ID polí
+### ID polí {#id-fields}
 
 Zadání `id` při importu je volitelné. Pokud není uvedeno, Twenty jej automaticky vygeneruje.
 
@@ -110,7 +110,7 @@ Příklady použití mapování sloupce `id`:
 
 <Note>Pokud zadáte `id`, musí být ve formátu UUID (např. `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-### Pole JSON
+### Pole JSON {#json-fields}
 
 Použijte platný formát JSON:
 
@@ -118,7 +118,7 @@ Použijte platný formát JSON:
 {"key":"value","key2":"value2"}
 ```
 
-### Pole odkazů
+### Pole odkazů {#links-fields}
 
 Podobně jako u doménových polí:
 
@@ -130,7 +130,7 @@ Podobně jako u doménových polí:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Pole s vícenásobným výběrem
+### Pole s vícenásobným výběrem {#multi-select-fields}
 
 Použijte **názvy API** (nikoli zobrazované popisky) v následujícím formátu:
 
@@ -148,13 +148,13 @@ Viz [zde](#finding-api-names-for-select-fields), kde najdete názvy API.
 Pokud má záznam již vybrány `VALUE2` a `VALUE3` a vy importujete `["VALUE1"]`, bude mít po importu pouze `VALUE1`. Předchozí výběry se nahrazují, neslučují.
 </Warning>
 
-### Číselná pole
+### Číselná pole {#number-fields}
 
 * Pouze čísla
 * Desetinná místa se oddělují tečkou: `1234.56`
 * Bez oddělovačů tisíců
 
-### Telefonní pole
+### Telefonní pole {#phone-fields}
 
 Telefon je vnořené pole s více sloupci, které je **nutné vyplnit**
 
@@ -162,15 +162,15 @@ Telefon je vnořené pole s více sloupci, které je **nutné vyplnit**
 * **Telefony / Kód země primárního telefonu**: Kód země (např. `US`)
 * **Telefony / Mezinárodní předvolba primárního telefonu**: Volací kód (např. `+1`)
 
-### Hodnoticí pole
+### Hodnoticí pole {#rating-fields}
 
 Použijte název API ve formátu: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4`, `RATING_5`
 
-### Relační pole
+### Relační pole {#relation-fields}
 
 Podívejte se prosím na náš samostatný článek: [Import relací mezi objekty](/cs/user-guide/data-migration/capabilities/import-relations)
 
-### Výběrová Pole
+### Výběrová Pole {#select-fields}
 
 Použijte **název API** možnosti (nikoli zobrazovaný popisek):
 
@@ -181,16 +181,16 @@ VALUE1
 Viz [zde](#finding-api-names-for-select-fields), kde najdete názvy API.
 <Note>Nové možnosti výběru nebudou importem vytvořeny automaticky. Před importem je musíte přidat v **Nastavení → Datový model**.</Note>
 
-### Textová pole
+### Textová pole {#text-fields}
 
 * Není potřeba žádné speciální formátování
 * Úvodní a koncové mezery jsou odstraněny
 
-## Hledání názvů API
+## Hledání názvů API {#finding-api-names}
 
 U polí typu Select, Multi-Select a Array s předdefinovanými možnostmi musíte použít **názvy API**, nikoli zobrazené štítky.
 
-### Jak najít názvy API
+### Jak najít názvy API {#how-to-find-api-names}
 
 1. Přejděte na **Nastavení → Datový model**
 2. Vyberte objekt a pole

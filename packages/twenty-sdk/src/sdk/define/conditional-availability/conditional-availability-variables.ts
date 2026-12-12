@@ -97,6 +97,10 @@ export const objectMetadataLabel = createExpressionOnlyPlaceholder(
   'objectMetadataLabel',
 ) as CommandMenuContextApi['objectMetadataLabel'];
 
+export const nativePageKey = createExpressionOnlyPlaceholder(
+  'nativePageKey',
+) as CommandMenuContextApi['nativePageKey'];
+
 export const currentView = createExpressionOnlyPlaceholder(
   'currentView',
 ) as CommandMenuContextApi['currentView'];

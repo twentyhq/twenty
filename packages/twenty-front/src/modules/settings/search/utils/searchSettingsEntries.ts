@@ -1,5 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { normalizeSearchText } from 'twenty-ui/utilities';
 
 import { type SettingsSearchEntry } from '@/settings/search/types/SettingsSearchEntry';
@@ -38,13 +38,19 @@ const getMatchTier = ({
   tokens,
   normalizedSearch,
 }: {
-  entry: Pick<SettingsSearchEntry, 'label' | 'keywords' | 'breadcrumb'>;
+  entry: Pick<
+    SettingsSearchEntry,
+    'label' | 'keywords' | 'breadcrumb' | 'objectLabels'
+  >;
   tokens: string[];
   normalizedSearch: string;
 }): number | undefined => {
   const label = normalizeSearchText(entry.label);
   const keywords = entry.keywords.map(normalizeSearchText);
-  const breadcrumb = normalizeSearchText(entry.breadcrumb.join(' '));
+  const objectLabels = (entry.objectLabels ?? []).map(normalizeSearchText);
+  const breadcrumb = normalizeSearchText(
+    [...entry.breadcrumb, ...objectLabels].join(' '),
+  );
   const ownTexts = [label, ...keywords];
 
   const isEveryTokenFound = tokens.every(
@@ -55,8 +61,13 @@ const getMatchTier = ({
   const isAnyTokenInOwnTexts = tokens.some((token) =>
     ownTexts.some((text) => text.includes(token)),
   );
+  const isObjectNamed =
+    !isNonEmptyArray(objectLabels) ||
+    tokens.some((token) =>
+      objectLabels.some((text) => isAtWordStart({ text, token })),
+    );
 
-  if (!isEveryTokenFound || !isAnyTokenInOwnTexts) {
+  if (!isEveryTokenFound || !isAnyTokenInOwnTexts || !isObjectNamed) {
     return undefined;
   }
 

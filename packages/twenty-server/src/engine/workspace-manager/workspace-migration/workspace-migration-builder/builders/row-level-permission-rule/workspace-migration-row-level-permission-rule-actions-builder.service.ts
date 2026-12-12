@@ -48,7 +48,7 @@ export class WorkspaceMigrationRowLevelPermissionRuleActionsBuilderService exten
       action: {
         type: 'create',
         metadataName: 'rowLevelPermissionRule',
-        flatEntity: flatEntityToValidate,
+        flatEntities: [flatEntityToValidate],
       },
     };
   }

@@ -375,6 +375,26 @@ import { AddConditionalAvailabilityToPageLayoutTabFastInstanceCommand } from 'sr
 import { AddPageLayoutFilterBindingFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-fast-1796296689874-add-page-layout-filter-binding';
 import { DropInboxViewTypeSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796305559042-drop-inbox-view-type';
 import { LowercaseWorkspaceCustomDomainSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-67/2-67-instance-command-slow-1796317041355-lowercase-workspace-custom-domain';
+import { AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-fast-1796568288781-add-conditional-availability-to-navigation-menu-item';
+import { BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-69/2-69-instance-command-slow-1796591594987-backfill-direct-messages-section-visible-item-limit';
+import { AddPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796645936619-add-permissions-approval-logic-function-id-to-application';
+import { CreateMetadataShareCoreTableFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-70/2-70-instance-command-fast-1796647921000-create-metadata-share-core-table';
+import { EmptyFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-fast-1796664962056-empty';
+import { AddConditionalAvailabilityToViewFieldFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-71/2-71-instance-command-fast-1796669781821-add-conditional-availability-to-view-field';
+import { MoveViewIsPrivateOverridesToColumnSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796688631978-move-view-is-private-overrides-to-column';
+import { AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796724692097-add-user-workspace-inbox-attention-preferences';
+import { AddRoleToMetadataShareFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796742656464-add-role-to-metadata-share';
+import { AddFaceToAgentFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796758829053-add-face-to-agent';
+import { ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758830053-replace-sleepy-assistant-avatar-face';
+import { SetMarcelAsDefaultAssistantProfileSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796758831053-set-marcel-as-default-assistant-profile';
+import { BackfillInboxPushPreferencesFromNotificationLevelSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796820217945-backfill-inbox-push-preferences-from-notification-level';
+import { AddPageLayoutIsFullWidthFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796827704000-add-page-layout-is-full-width';
+import { AddConditionalRulesToCommandMenuItemFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796904882949-add-conditional-rules-to-command-menu-item';
+import { AddSelectPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796921582783-add-select-page-layout-filter-type';
+import { AddPreCreatedWorkspaceActivationStatusSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796986891836-add-pre-created-workspace-activation-status';
+import { AddPageLayoutWidthFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796996058978-add-page-layout-width';
+import { BackfillPageLayoutWidthSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796996059978-backfill-page-layout-width';
+import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1797008996038-add-none-channel-visibility';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -752,4 +772,24 @@ export const INSTANCE_COMMANDS = [
   AddPageLayoutFilterBindingFastInstanceCommand,
   DropInboxViewTypeSlowInstanceCommand,
   LowercaseWorkspaceCustomDomainSlowInstanceCommand,
+  AddConditionalAvailabilityToNavigationMenuItemFastInstanceCommand,
+  BackfillDirectMessagesSectionVisibleItemLimitSlowInstanceCommand,
+  AddPermissionsApprovalLogicFunctionIdToApplicationFastInstanceCommand,
+  CreateMetadataShareCoreTableFastInstanceCommand,
+  EmptyFastInstanceCommand,
+  AddConditionalAvailabilityToViewFieldFastInstanceCommand,
+  MoveViewIsPrivateOverridesToColumnSlowInstanceCommand,
+  AddUserWorkspaceInboxAttentionPreferencesFastInstanceCommand,
+  AddRoleToMetadataShareFastInstanceCommand,
+  AddFaceToAgentFastInstanceCommand,
+  ReplaceSleepyAssistantAvatarFaceSlowInstanceCommand,
+  SetMarcelAsDefaultAssistantProfileSlowInstanceCommand,
+  BackfillInboxPushPreferencesFromNotificationLevelSlowInstanceCommand,
+  AddPageLayoutIsFullWidthFastInstanceCommand,
+  AddConditionalRulesToCommandMenuItemFastInstanceCommand,
+  AddSelectPageLayoutFilterTypeFastInstanceCommand,
+  AddPreCreatedWorkspaceActivationStatusSlowInstanceCommand,
+  AddPageLayoutWidthFastInstanceCommand,
+  BackfillPageLayoutWidthSlowInstanceCommand,
+  AddNoneChannelVisibilityFastInstanceCommand,
 ];
