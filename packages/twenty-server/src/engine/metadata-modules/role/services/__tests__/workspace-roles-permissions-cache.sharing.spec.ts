@@ -56,6 +56,7 @@ const compute = ({
       rowLevelPermissionPredicateGroup: { byRoleId: new Map() },
       rowLevelPermissionRule: { byRoleId: new Map() },
       fieldMetadata: [],
+      searchFieldMetadata: [],
     },
   } as never).role.objects.thread;
 };

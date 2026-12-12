@@ -117,6 +117,42 @@ export class RecordFieldPermissionsReadService {
     });
   }
 
+  async findFieldsUnreadableOnSomeRecords(
+    question: ObjectQuestion,
+  ): Promise<Set<string>> {
+    const { principals, objectMetadataId } = question;
+    const unreadableFieldMetadataIds =
+      await this.findUnreadableFields(question);
+
+    if (!isDefined(principals)) {
+      return unreadableFieldMetadataIds;
+    }
+
+    const { metadataMaps, flatObjectMetadata } =
+      await this.findObjectMetadataOrThrow({ principals, objectMetadataId });
+    const rlsRuleInaccessibleFields = findRlsRuleInaccessibleFields({
+      computedRecordPermissions:
+        await this.permissionsMetadataMapsService.loadRecordsPermissionsForPrincipals(
+          { principals },
+        ),
+      objectMetadataId,
+      inaccessibleFieldsKey: 'unreadableFields',
+    });
+    const unreadableNestedFields = findRelatedRecordPathUnreadableNestedFields({
+      principals,
+      metadataMaps,
+      flatObjectMetadata,
+    });
+
+    return new Set([
+      ...unreadableFieldMetadataIds,
+      ...rlsRuleInaccessibleFields.flatMap(
+        ({ fieldMetadataIds }) => fieldMetadataIds,
+      ),
+      ...unreadableNestedFields.map(({ fieldMetadataId }) => fieldMetadataId),
+    ]);
+  }
+
   async buildUnreadableFieldsSQLConditions({
     principals,
     objectMetadataId,

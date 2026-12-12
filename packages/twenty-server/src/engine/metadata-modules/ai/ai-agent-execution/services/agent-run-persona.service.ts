@@ -140,11 +140,19 @@ export class AgentRunPersonaService {
       return undefined;
     }
 
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+    const {
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      flatSearchFieldMetadataMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
+          flatMapsKeys: [
+            'flatObjectMetadataMaps',
+            'flatFieldMetadataMaps',
+            'flatSearchFieldMetadataMaps',
+          ],
         },
       );
 
@@ -152,6 +160,7 @@ export class AgentRunPersonaService {
       scope,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
+      flatSearchFieldMetadataMaps,
     });
   }
 
