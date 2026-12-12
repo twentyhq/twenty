@@ -30,7 +30,7 @@ const SHARE_COMMAND_EXPRESSIONS_TO_HIDE = [
   `${SHARE_COMMAND_EXPRESSION_BEFORE_RULES} and not featureFlags.${RULE_ACCESS_FEATURE_FLAG_KEY}`,
 ];
 
-@RegisteredWorkspaceCommand('2.72.0', 1797067592000)
+@RegisteredWorkspaceCommand('2.72.0', 1797087157000)
 @Command({
   name: 'upgrade:2-72:switch-remaining-workspaces-to-chat-access-rules',
   description:
