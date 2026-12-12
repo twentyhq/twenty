@@ -1,3 +1,4 @@
+import { type EncryptedString } from 'src/engine/core-modules/secret-encryption/branded-strings/encrypted-string.type';
 import { type FlatWebhookMaps } from 'src/engine/metadata-modules/flat-webhook/types/flat-webhook-maps.type';
 import { findWebhooksMatchingEventName } from 'src/engine/metadata-modules/webhook/utils/find-webhooks-matching-event-name.util';
 
@@ -15,7 +16,7 @@ const buildFlatWebhookMaps = (
         targetUrl: 'https://example.com/webhook',
         operations,
         description: null,
-        secret: 'secret',
+        secret: 'enc:v2:secret' as EncryptedString,
         workspaceId: 'workspace-id',
         applicationId: 'application-id',
         applicationUniversalIdentifier: 'application-universal-identifier',

@@ -14,10 +14,13 @@ import { type AllJsonbPropertiesWithSerializedPropertiesForMetadataName } from '
 import { type ExtractJsonbProperties } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/extract-jsonb-properties.type';
 import { type ToUniversalForeignKey } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/to-universal-foreign-key.type';
 
+// Branded strings intersect an object brand but are stored as plain strings
 type HasObjectInUnion<T> = T extends unknown
-  ? T extends object
-    ? true
-    : false
+  ? T extends string
+    ? false
+    : T extends object
+      ? true
+      : false
   : never;
 
 type UnusedMetadataColumnNameByMetadataName = {

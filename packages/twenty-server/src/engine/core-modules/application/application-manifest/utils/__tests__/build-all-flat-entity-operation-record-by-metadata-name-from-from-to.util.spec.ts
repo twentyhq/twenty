@@ -11,6 +11,7 @@ import {
   ROLE_TARGET,
   SHARED_AGENT,
 } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/application-manifest-flat-entities.test-util';
+import { type EncryptedString } from 'src/engine/core-modules/secret-encryption/branded-strings/encrypted-string.type';
 import { buildAllFlatEntityOperationRecordByMetadataNameFromFromTo } from 'src/engine/core-modules/application/application-manifest/utils/build-all-flat-entity-operation-record-by-metadata-name-from-from-to.util';
 import { EngineComponentKey } from 'src/engine/metadata-modules/command-menu-item/enums/engine-component-key.enum';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
@@ -59,7 +60,7 @@ const WEBHOOK: FlatWebhook = {
   targetUrl: 'https://example.com/hook',
   operations: ['*.*'],
   description: null,
-  secret: 'webhook-secret',
+  secret: 'enc:v2:webhook-secret' as EncryptedString,
   deletedAt: null,
 };
 

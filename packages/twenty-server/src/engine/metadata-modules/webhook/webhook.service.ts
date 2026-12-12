@@ -9,10 +9,13 @@ import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-m
 import { fromCreateWebhookInputToFlatWebhookToCreateOrThrow } from 'src/engine/metadata-modules/flat-webhook/utils/from-create-webhook-input-to-flat-webhook-to-create-or-throw.util';
 import { fromDeleteWebhookInputToFlatWebhookOrThrow } from 'src/engine/metadata-modules/flat-webhook/utils/from-delete-webhook-input-to-flat-webhook-or-throw.util';
 import { fromFlatWebhookToWebhookDto } from 'src/engine/metadata-modules/flat-webhook/utils/from-flat-webhook-to-webhook-dto.util';
+import { type FlatWebhook } from 'src/engine/metadata-modules/flat-webhook/types/flat-webhook.type';
 import { fromUpdateWebhookInputToFlatWebhookToUpdateOrThrow } from 'src/engine/metadata-modules/flat-webhook/utils/from-update-webhook-input-to-flat-webhook-to-update-or-throw.util';
 import { type CreateWebhookInput } from 'src/engine/metadata-modules/webhook/dtos/create-webhook.input';
 import { type UpdateWebhookInput } from 'src/engine/metadata-modules/webhook/dtos/update-webhook.input';
 import { type WebhookDTO } from 'src/engine/metadata-modules/webhook/dtos/webhook.dto';
+import { WebhookSecretEncryptionService } from 'src/engine/metadata-modules/webhook/services/webhook-secret-encryption.service';
+import { generateWebhookSecret } from 'src/engine/metadata-modules/webhook/utils/generate-webhook-secret.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { type RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { fromFlatRoleToRoleDto } from 'src/engine/metadata-modules/role/utils/fromFlatRoleToRoleDto.util';
@@ -27,7 +30,18 @@ export class WebhookService {
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly webhookSecretEncryptionService: WebhookSecretEncryptionService,
   ) {}
+
+  private toWebhookDto(flatWebhook: FlatWebhook): WebhookDTO {
+    return fromFlatWebhookToWebhookDto({
+      flatWebhook,
+      secret: this.webhookSecretEncryptionService.decryptOrThrow({
+        secret: flatWebhook.secret,
+        workspaceId: flatWebhook.workspaceId,
+      }),
+    });
+  }
 
   private normalizeTargetUrl(targetUrl: string): string {
     try {
@@ -51,7 +65,7 @@ export class WebhookService {
         (a, b) =>
           a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id),
       )
-      .map(fromFlatWebhookToWebhookDto);
+      .map((flatWebhook) => this.toWebhookDto(flatWebhook));
   }
 
   async findById(id: string, workspaceId: string): Promise<WebhookDTO | null> {
@@ -68,7 +82,7 @@ export class WebhookService {
       return null;
     }
 
-    return fromFlatWebhookToWebhookDto(webhook);
+    return this.toWebhookDto(webhook);
   }
 
   async findRoleByWebhookId({
@@ -133,6 +147,10 @@ export class WebhookService {
           ...input,
           targetUrl: this.normalizeTargetUrl(input.targetUrl),
         },
+        encryptedSecret: this.webhookSecretEncryptionService.encrypt({
+          secret: input.secret ?? generateWebhookSecret(),
+          workspaceId,
+        }),
         workspaceId,
         flatApplication: workspaceCustomFlatApplication,
         flatRoleTargetMaps,
@@ -177,7 +195,7 @@ export class WebhookService {
         },
       );
 
-    return fromFlatWebhookToWebhookDto(
+    return this.toWebhookDto(
       findFlatEntityByIdInFlatEntityMapsOrThrow({
         flatEntityId: flatWebhookToCreate.id,
         flatEntityMaps: recomputedFlatWebhookMaps,
@@ -226,6 +244,12 @@ export class WebhookService {
       flatRoleTargetsToDelete,
     } = fromUpdateWebhookInputToFlatWebhookToUpdateOrThrow({
       updateWebhookInput: normalizedInput,
+      encryptedSecret: isDefined(input.update.secret)
+        ? this.webhookSecretEncryptionService.encrypt({
+            secret: input.update.secret,
+            workspaceId,
+          })
+        : undefined,
       workspaceId,
       flatApplication: workspaceCustomFlatApplication,
       flatRoleTargetMaps,
@@ -270,7 +294,7 @@ export class WebhookService {
         },
       );
 
-    return fromFlatWebhookToWebhookDto(
+    return this.toWebhookDto(
       findFlatEntityByIdInFlatEntityMapsOrThrow({
         flatEntityId: input.id,
         flatEntityMaps: recomputedFlatWebhookMaps,
@@ -333,6 +357,6 @@ export class WebhookService {
       );
     }
 
-    return fromFlatWebhookToWebhookDto(flatWebhookToDelete);
+    return this.toWebhookDto(flatWebhookToDelete);
   }
 }

@@ -2,6 +2,7 @@
 
 import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
 import {
+  Check,
   Column,
   CreateDateColumn,
   Entity,
@@ -10,6 +11,7 @@ import {
 } from 'typeorm';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { type EncryptedString } from 'src/engine/core-modules/secret-encryption/branded-strings/encrypted-string.type';
 import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/workspace-related-entity.type';
 
 export enum IdentityProviderType {
@@ -40,6 +42,10 @@ registerEnumType(SsoIdentityProviderStatus, {
 });
 
 @Entity({ name: 'workspaceSSOIdentityProvider', schema: 'core' })
+@Check(
+  'CHK_workspaceSSOIdentityProvider_clientSecret_encrypted',
+  `"clientSecret" IS NULL OR "clientSecret" LIKE 'enc:v2:%'`,
+)
 @ObjectType('WorkspaceSSOIdentityProvider')
 export class WorkspaceSsoIdentityProviderEntity extends WorkspaceRelatedEntity {
   @Field(() => UUIDScalarType)
@@ -75,8 +81,8 @@ export class WorkspaceSsoIdentityProviderEntity extends WorkspaceRelatedEntity {
   @Column({ nullable: true })
   clientID?: string;
 
-  @Column({ nullable: true })
-  clientSecret?: string;
+  @Column({ type: 'varchar', nullable: true })
+  clientSecret?: EncryptedString;
 
   @Column({ nullable: true })
   ssoURL?: string;

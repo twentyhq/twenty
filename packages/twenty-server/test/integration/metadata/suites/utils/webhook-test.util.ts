@@ -86,6 +86,7 @@ export type WebhookInput = {
 export type WebhookReceiver = {
   server: http.Server;
   receivedPayloads: object[];
+  receivedRequests: { headers: http.IncomingHttpHeaders; body: string }[];
   close: () => Promise<void>;
 };
 
@@ -161,6 +162,7 @@ export const createWebhookReceiver = (
 ): Promise<WebhookReceiver> => {
   return new Promise((resolve) => {
     const receivedPayloads: object[] = [];
+    const receivedRequests: WebhookReceiver['receivedRequests'] = [];
 
     const server = http.createServer((req, res) => {
       let body = '';
@@ -169,6 +171,7 @@ export const createWebhookReceiver = (
         body += chunk;
       });
       req.on('end', () => {
+        receivedRequests.push({ headers: req.headers, body });
         try {
           receivedPayloads.push(JSON.parse(body));
         } catch {
@@ -183,6 +186,7 @@ export const createWebhookReceiver = (
       resolve({
         server,
         receivedPayloads,
+        receivedRequests,
         close: () =>
           new Promise<void>((resolveClose) =>
             server.close(() => resolveClose()),

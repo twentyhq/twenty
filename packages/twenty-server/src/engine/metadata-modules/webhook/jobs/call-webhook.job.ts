@@ -17,6 +17,7 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
+import { WebhookSecretEncryptionService } from 'src/engine/metadata-modules/webhook/services/webhook-secret-encryption.service';
 import { type WebhookJobData } from 'src/engine/metadata-modules/webhook/types/webhook-job-data.type';
 
 type WebhookResponse = {
@@ -33,6 +34,7 @@ export class CallWebhookJob {
     private readonly eventLogEmitterService: EventLogEmitterService,
     private readonly metricsService: MetricsService,
     private readonly secureHttpClientService: SecureHttpClientService,
+    private readonly webhookSecretEncryptionService: WebhookSecretEncryptionService,
   ) {}
 
   private generateSignature(
@@ -92,7 +94,10 @@ export class CallWebhookJob {
         headers['X-Twenty-Webhook-Timestamp'] = Date.now().toString();
         headers['X-Twenty-Webhook-Signature'] = this.generateSignature(
           payloadWithoutSecret,
-          secret,
+          this.webhookSecretEncryptionService.decryptOrThrow({
+            secret,
+            workspaceId: data.workspaceId,
+          }),
           headers['X-Twenty-Webhook-Timestamp'],
         );
         headers['X-Twenty-Webhook-Nonce'] = crypto

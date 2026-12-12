@@ -7,6 +7,7 @@ import { msg } from '@lingui/core/macro';
 import { v4 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type EncryptedString } from 'src/engine/core-modules/secret-encryption/branded-strings/encrypted-string.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -14,7 +15,6 @@ import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-targe
 import { type FlatWebhook } from 'src/engine/metadata-modules/flat-webhook/types/flat-webhook.type';
 import { type CreateWebhookInput } from 'src/engine/metadata-modules/webhook/dtos/create-webhook.input';
 import { computeWebhookRoleTargetOperationsOrThrow } from 'src/engine/metadata-modules/webhook/utils/compute-webhook-role-target-operations-or-throw.util';
-import { generateWebhookSecret } from 'src/engine/metadata-modules/webhook/utils/generate-webhook-secret.util';
 import {
   WebhookException,
   WebhookExceptionCode,
@@ -22,6 +22,7 @@ import {
 
 export const fromCreateWebhookInputToFlatWebhookToCreateOrThrow = ({
   createWebhookInput,
+  encryptedSecret,
   workspaceId,
   flatApplication,
   flatRoleTargetMaps,
@@ -30,6 +31,7 @@ export const fromCreateWebhookInputToFlatWebhookToCreateOrThrow = ({
   flatWebhookMaps,
 }: {
   createWebhookInput: CreateWebhookInput;
+  encryptedSecret: EncryptedString;
   workspaceId: string;
   flatApplication: FlatApplication;
 } & Pick<
@@ -56,14 +58,13 @@ export const fromCreateWebhookInputToFlatWebhookToCreateOrThrow = ({
     );
 
   const id = createWebhookInput.id ?? v4();
-  const secret = createWebhookInput.secret ?? generateWebhookSecret();
 
   const flatWebhookToCreate: FlatWebhook = {
     id,
     targetUrl,
     operations: createWebhookInput.operations,
     description: description ?? null,
-    secret,
+    secret: encryptedSecret,
     workspaceId,
     createdAt: now,
     updatedAt: now,

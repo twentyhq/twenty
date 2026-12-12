@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type EncryptedString } from 'src/engine/core-modules/secret-encryption/branded-strings/encrypted-string.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
@@ -16,6 +17,7 @@ import { mergeUpdateInExistingRecord } from 'src/utils/merge-update-in-existing-
 
 export const fromUpdateWebhookInputToFlatWebhookToUpdateOrThrow = ({
   updateWebhookInput,
+  encryptedSecret,
   workspaceId,
   flatApplication,
   flatRoleTargetMaps,
@@ -24,6 +26,7 @@ export const fromUpdateWebhookInputToFlatWebhookToUpdateOrThrow = ({
   flatWebhookMaps,
 }: {
   updateWebhookInput: UpdateWebhookInput;
+  encryptedSecret: EncryptedString | undefined;
   workspaceId: string;
   flatApplication: FlatApplication;
 } & Pick<
@@ -63,7 +66,7 @@ export const fromUpdateWebhookInputToFlatWebhookToUpdateOrThrow = ({
       ...mergeUpdateInExistingRecord({
         existing: existingFlatWebhook,
         properties: [...FLAT_WEBHOOK_EDITABLE_PROPERTIES],
-        update: updateWebhookInput.update,
+        update: { ...updateWebhookInput.update, secret: encryptedSecret },
       }),
       updatedAt: new Date().toISOString(),
     },

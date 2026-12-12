@@ -1,14 +1,18 @@
 import { type FlatWebhook } from 'src/engine/metadata-modules/flat-webhook/types/flat-webhook.type';
 import { type WebhookDTO } from 'src/engine/metadata-modules/webhook/dtos/webhook.dto';
 
-export const fromFlatWebhookToWebhookDto = (
-  flatWebhook: FlatWebhook,
-): WebhookDTO => ({
+export const fromFlatWebhookToWebhookDto = ({
+  flatWebhook,
+  secret,
+}: {
+  flatWebhook: FlatWebhook;
+  secret: string;
+}): WebhookDTO => ({
   id: flatWebhook.id,
   targetUrl: flatWebhook.targetUrl,
   operations: flatWebhook.operations,
   description: flatWebhook.description,
-  secret: flatWebhook.secret,
+  secret,
   workspaceId: flatWebhook.workspaceId,
   applicationId: flatWebhook.applicationId,
   createdAt: new Date(flatWebhook.createdAt),

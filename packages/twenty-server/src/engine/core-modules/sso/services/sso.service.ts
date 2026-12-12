@@ -21,6 +21,9 @@ import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decora
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
+import { isEncryptedString } from 'src/engine/core-modules/secret-encryption/branded-strings/is-encrypted-string.util';
+import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
+import { SecretEncryptionService } from 'src/engine/core-modules/secret-encryption/secret-encryption.service';
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
 import { CONSUMED_SAML_ASSERTION_CACHE_KEY_PREFIX } from 'src/engine/core-modules/sso/constants/consumed-saml-assertion-cache-key-prefix.constant';
 import {
@@ -52,6 +55,7 @@ export class SsoService {
     private readonly billingService: BillingService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly secureHttpClientService: SecureHttpClientService,
+    private readonly secretEncryptionService: SecretEncryptionService,
     @InjectCacheStorage(CacheStorageNamespace.EngineAuthSession)
     private readonly cacheStorage: CacheStorageService,
   ) {
@@ -90,8 +94,8 @@ export class SsoService {
   async createOidcIdentityProvider(
     data: Pick<
       WorkspaceSsoIdentityProviderEntity,
-      'issuer' | 'clientID' | 'clientSecret' | 'name'
-    >,
+      'issuer' | 'clientID' | 'name'
+    > & { clientSecret: string },
     workspaceId: string,
   ) {
     try {
@@ -103,7 +107,10 @@ export class SsoService {
         await this.workspaceSsoIdentityProviderRepository.save({
           type: IdentityProviderType.OIDC,
           clientID: data.clientID,
-          clientSecret: data.clientSecret,
+          clientSecret: this.secretEncryptionService.encryptVersioned(
+            data.clientSecret as PlaintextString,
+            { workspaceId },
+          ),
           issuer: issuer.metadata.issuer,
           name: data.name,
           workspaceId,
@@ -254,6 +261,21 @@ export class SsoService {
     return identityProvider.type === IdentityProviderType.SAML;
   }
 
+  // TODO(@FelixMalfait): drop the plaintext branch once 2.72 leaves the upgrade window; rows from before its backfill still hold plaintext
+  private decryptClientSecretOrThrow(
+    identityProvider: Pick<OidcConfiguration, 'clientSecret'> &
+      Pick<WorkspaceSsoIdentityProviderEntity, 'workspaceId'>,
+  ): string {
+    if (!isEncryptedString(identityProvider.clientSecret)) {
+      return identityProvider.clientSecret;
+    }
+
+    return this.secretEncryptionService.decryptVersionedOrThrow(
+      identityProvider.clientSecret,
+      { workspaceId: identityProvider.workspaceId },
+    );
+  }
+
   getOidcClient(
     identityProvider: WorkspaceSsoIdentityProviderEntity,
     issuer: Issuer,
@@ -273,7 +295,7 @@ export class SsoService {
 
     const client = new issuer.Client({
       client_id: identityProvider.clientID,
-      client_secret: identityProvider.clientSecret,
+      client_secret: this.decryptClientSecretOrThrow(identityProvider),
       redirect_uris: [this.buildCallbackUrl(identityProvider)],
       response_types: [OidcResponseType.CODE],
       ...(isDefined(idTokenSigningAlgorithm) && {

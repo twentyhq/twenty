@@ -1,3 +1,4 @@
+import { type EncryptedString } from 'src/engine/core-modules/secret-encryption/branded-strings/encrypted-string.type';
 import { type MetadataEvent } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/metadata-event.type';
 
 type WebhookJobBase = {
@@ -8,7 +9,7 @@ type WebhookJobBase = {
   eventDate: Date;
   userId?: string;
   apiKeyId?: string;
-  secret?: string;
+  secret?: EncryptedString;
 };
 
 export type CallWebhookJobData = WebhookJobBase & {

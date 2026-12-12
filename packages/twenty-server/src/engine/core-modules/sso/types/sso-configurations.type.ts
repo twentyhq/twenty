@@ -1,5 +1,6 @@
 /* @license Enterprise */
 
+import { type EncryptedString } from 'src/engine/core-modules/secret-encryption/branded-strings/encrypted-string.type';
 import {
   type IdentityProviderType,
   type SsoIdentityProviderStatus,
@@ -15,7 +16,7 @@ type CommonSsoConfiguration = {
 export type OidcConfiguration = {
   type: IdentityProviderType.OIDC;
   clientID: string;
-  clientSecret: string;
+  clientSecret: EncryptedString;
 } & CommonSsoConfiguration;
 
 export type SamlConfiguration = {

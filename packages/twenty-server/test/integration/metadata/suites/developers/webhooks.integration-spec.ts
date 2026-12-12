@@ -1,3 +1,5 @@
+import { createHmac } from 'crypto';
+
 import { gql } from 'graphql-tag';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import {
@@ -111,6 +113,13 @@ describe('webhooksResolver (e2e)', () => {
       expect(createdWebhookData.secret).toBe(webhookInput.secret);
 
       createdWebhookId = createdWebhookData.id;
+
+      const [storedWebhook] = await global.testDataSource.query(
+        'SELECT "secret" FROM core."webhook" WHERE id = $1',
+        [createdWebhookData.id],
+      );
+
+      expect(storedWebhook.secret).toMatch(/^enc:v2:/);
     });
 
     it('should fail to create webhook with invalid URL', async () => {
@@ -350,6 +359,15 @@ describe('webhooksResolver (e2e)', () => {
             });
           },
           { timeoutMs: 30_000, intervalMs: 100 },
+        );
+
+        const [{ headers, body }] = receiver.receivedRequests;
+        const timestamp = headers['x-twenty-webhook-timestamp'];
+
+        expect(headers['x-twenty-webhook-signature']).toBe(
+          createHmac('sha256', 'test-secret')
+            .update(`${timestamp}:${body}`)
+            .digest('hex'),
         );
       } finally {
         await receiver.close();
