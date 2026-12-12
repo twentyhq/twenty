@@ -7,6 +7,10 @@ const DEFAULT_HTTP_PORT = 80;
 
 const BAD_GATEWAY_RESPONSE =
   'HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n';
+const CONNECTION_ESTABLISHED_RESPONSE =
+  'HTTP/1.1 200 Connection Established\r\n\r\n';
+const PROXY_FULL_STATUS_CODE = 503;
+const MAX_PROXY_CONNECT_ATTEMPTS = 2;
 
 const PROXY_AUTHORIZATION_HEADER_NAMES = new Set(['proxy-authorization']);
 const HOP_BY_HOP_HEADER_NAMES = new Set([
@@ -65,74 +69,150 @@ const removeHopByHopHeaders = (rawHeaders) =>
     ]),
   );
 
-const relayConnect = ({ request, clientSocket, head, upstreamProxy }) => {
-  let upstreamSocket;
-  let isConnected = false;
+const buildConnectRequest = ({ request, upstreamProxy }) => {
+  const headers = removeHeaders(
+    request.rawHeaders,
+    PROXY_AUTHORIZATION_HEADER_NAMES,
+  );
+  const headerLines = [];
 
-  clientSocket.on('error', () => clientSocket.destroy());
-
-  try {
-    upstreamSocket = net.connect(upstreamProxy ?? parseAuthority(request.url));
-  } catch {
-    clientSocket.end(BAD_GATEWAY_RESPONSE);
-
-    return;
+  for (let index = 0; index < headers.length; index += 2) {
+    headerLines.push(`${headers[index]}: ${headers[index + 1]}`);
   }
 
-  upstreamSocket.on('error', () => {
-    if (isConnected) {
-      clientSocket.destroy();
-    } else {
-      clientSocket.end(BAD_GATEWAY_RESPONSE);
+  return [
+    `CONNECT ${request.url} HTTP/1.1`,
+    ...headerLines,
+    `Proxy-Authorization: ${upstreamProxy.authorization}`,
+    '',
+    '',
+  ].join('\r\n');
+};
+
+const getStatusCode = (responseHead) =>
+  Number(responseHead.toString('latin1').split(' ', 2)[1]);
+
+// Calls back with every byte received up to the end of the proxy's response head, or null if there is none.
+const readProxyResponseHead = (socket, onResponseHead) => {
+  let received = Buffer.alloc(0);
+
+  const finish = (responseHead) => {
+    socket.pause();
+    socket.off('data', onData);
+    socket.off('close', onClose);
+    onResponseHead(responseHead);
+  };
+  const onData = (chunk) => {
+    received = Buffer.concat([received, chunk]);
+
+    if (received.includes('\r\n\r\n')) {
+      finish(received);
+    } else if (received.length > MAX_HEADER_SIZE_BYTES) {
+      finish(null);
     }
-  });
-  upstreamSocket.on('close', (hadError) => {
-    if (!isConnected) {
+  };
+  const onClose = () => finish(null);
+
+  socket.on('data', onData);
+  socket.on('close', onClose);
+};
+
+const relayConnect = ({ request, clientSocket, head, upstreamProxy }) => {
+  let upstreamSocket;
+  let isEstablished = false;
+
+  clientSocket.on('error', () => clientSocket.destroy());
+  clientSocket.on('close', () => upstreamSocket?.destroy());
+
+  const isClientAnswered = () =>
+    clientSocket.destroyed || clientSocket.writableEnded;
+
+  const establish = (upstreamResponse) => {
+    isEstablished = true;
+
+    upstreamSocket.on('close', (hadError) => {
+      if (hadError) {
+        clientSocket.destroy();
+      } else {
+        clientSocket.end();
+      }
+    });
+    clientSocket.write(upstreamResponse);
+    clientSocket.pipe(upstreamSocket);
+    upstreamSocket.pipe(clientSocket);
+  };
+
+  const connect = (attempt) => {
+    let socket;
+
+    try {
+      socket = net.connect(upstreamProxy ?? parseAuthority(request.url));
+    } catch {
+      clientSocket.end(BAD_GATEWAY_RESPONSE);
+
       return;
     }
 
-    if (hadError) {
-      clientSocket.destroy();
-    } else {
-      clientSocket.end();
-    }
-  });
-  clientSocket.on('close', () => upstreamSocket.destroy());
+    upstreamSocket = socket;
 
-  upstreamSocket.on('connect', () => {
-    isConnected = true;
-
-    if (upstreamProxy) {
-      const headers = removeHeaders(
-        request.rawHeaders,
-        PROXY_AUTHORIZATION_HEADER_NAMES,
-      );
-      const headerLines = [];
-
-      for (let index = 0; index < headers.length; index += 2) {
-        headerLines.push(`${headers[index]}: ${headers[index + 1]}`);
+    socket.on('error', () => {
+      if (socket !== upstreamSocket || isClientAnswered()) {
+        return;
       }
 
-      upstreamSocket.write(
-        [
-          `CONNECT ${request.url} HTTP/1.1`,
-          ...headerLines,
-          `Proxy-Authorization: ${upstreamProxy.authorization}`,
-          '',
-          '',
-        ].join('\r\n'),
-      );
-    } else {
-      clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
-    }
+      if (isEstablished) {
+        clientSocket.destroy();
+      } else {
+        clientSocket.end(BAD_GATEWAY_RESPONSE);
+      }
+    });
 
-    if (head.length > 0) {
-      upstreamSocket.write(head);
-    }
+    socket.on('connect', () => {
+      if (!upstreamProxy) {
+        if (head.length > 0) {
+          socket.write(head);
+        }
 
-    clientSocket.pipe(upstreamSocket);
-    upstreamSocket.pipe(clientSocket);
-  });
+        establish(CONNECTION_ESTABLISHED_RESPONSE);
+
+        return;
+      }
+
+      socket.write(buildConnectRequest({ request, upstreamProxy }));
+
+      if (head.length > 0) {
+        socket.write(head);
+      }
+
+      readProxyResponseHead(socket, (upstreamResponse) => {
+        if (socket !== upstreamSocket || isClientAnswered()) {
+          return;
+        }
+
+        if (upstreamResponse === null) {
+          socket.destroy();
+          clientSocket.end(BAD_GATEWAY_RESPONSE);
+
+          return;
+        }
+
+        // A full proxy instance refuses with 503, and a new connection can land on one with room.
+        if (
+          getStatusCode(upstreamResponse) === PROXY_FULL_STATUS_CODE &&
+          attempt < MAX_PROXY_CONNECT_ATTEMPTS
+        ) {
+          socket.destroy();
+          connect(attempt + 1);
+
+          return;
+        }
+
+        establish(upstreamResponse);
+      });
+    });
+  };
+
+  connect(1);
 };
 
 const buildUpstreamRequestOptions = ({ request, targetUrl, upstreamProxy }) => {
