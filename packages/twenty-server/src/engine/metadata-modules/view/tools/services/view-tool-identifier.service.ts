@@ -334,37 +334,16 @@ export class ViewToolIdentifierService {
     existingView?: ViewDTO;
     workspaceId: string;
   }): Promise<UpsertCompleteViewIdentifiers> {
-    if (isDefined(existingView)) {
-      const calendarEndFieldMetadataId = isDefined(input.calendarEndFieldName)
-        ? await this.resolveCalendarFieldMetadataIdOrThrow({
-            workspaceId,
-            objectMetadataId: existingView.objectMetadataId,
-            fieldName: input.calendarEndFieldName,
-          })
-        : undefined;
-
-      return {
-        existingViewId: existingView.id,
-        objectMetadataId: existingView.objectMetadataId,
-        calendarEndFieldMetadataId,
-      };
-    }
-
-    if (!isDefined(input.objectName)) {
-      throw new ViewException(
-        'objectName is required when creating a view (no id provided).',
-        ViewExceptionCode.INVALID_VIEW_DATA,
-      );
-    }
-
-    const objectMetadataId = await this.resolveObjectMetadataIdOrThrow({
-      workspaceId,
-      objectName: input.objectName,
-    });
-
+    const objectMetadataId = isDefined(existingView)
+      ? existingView.objectMetadataId
+      : await this.resolveObjectMetadataIdOrThrow({
+          workspaceId,
+          objectName: this.getObjectNameForCreationOrThrow(input.objectName),
+        });
     if (
       input.type === ViewType.KANBAN &&
-      !isDefined(input.mainGroupByFieldName)
+      !isDefined(input.mainGroupByFieldName) &&
+      !isDefined(existingView?.mainGroupByFieldMetadataId)
     ) {
       throw new ViewException(
         'KANBAN views require mainGroupByFieldName. Provide a SELECT field name (e.g. "stage").',
@@ -374,7 +353,8 @@ export class ViewToolIdentifierService {
 
     if (
       input.type === ViewType.CALENDAR &&
-      !isDefined(input.calendarFieldName)
+      !isDefined(input.calendarFieldName) &&
+      !isDefined(existingView?.calendarFieldMetadataId)
     ) {
       throw new ViewException(
         'CALENDAR views require calendarFieldName (a DATE or DATE_TIME field name).',
@@ -382,7 +362,11 @@ export class ViewToolIdentifierService {
       );
     }
 
-    if (input.type === ViewType.CALENDAR && !isDefined(input.calendarLayout)) {
+    if (
+      input.type === ViewType.CALENDAR &&
+      !isDefined(input.calendarLayout) &&
+      !isDefined(existingView?.calendarLayout)
+    ) {
       throw new ViewException(
         'CALENDAR views require calendarLayout. Provide one of: "DAY", "WEEK", "MONTH".',
         ViewExceptionCode.INVALID_VIEW_DATA,
@@ -424,11 +408,23 @@ export class ViewToolIdentifierService {
       : undefined;
 
     return {
+      existingViewId: existingView?.id,
       objectMetadataId,
       mainGroupByFieldMetadataId,
       kanbanAggregateOperationFieldMetadataId,
       calendarFieldMetadataId,
       calendarEndFieldMetadataId,
     };
+  }
+
+  private getObjectNameForCreationOrThrow(objectName: string | undefined) {
+    if (!isDefined(objectName)) {
+      throw new ViewException(
+        'objectName is required when creating a view (no id provided).',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+
+    return objectName;
   }
 }

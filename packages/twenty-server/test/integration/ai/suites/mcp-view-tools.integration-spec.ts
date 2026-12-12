@@ -7,6 +7,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 
 const VIEW_READ_TOOL_NAMES = [
   'list_views',
+  'get_view',
   'get_view_query_parameters',
   'list_view_fields',
   'list_view_filters',
@@ -432,6 +433,208 @@ describe('MCP view tools (integration)', () => {
     });
   });
 
+  it('should keep columns and groups in place when a view read with get_view is sent back', async () => {
+    const createdView = await runViewTool<ViewSummary>({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} round trip`,
+        objectName: 'company',
+        fields: [
+          { fieldName: 'name' },
+          { fieldName: 'employees', aggregateOperation: 'SUM', label: 'Staff' },
+        ],
+        filterGroups: [
+          { id: 'root', logicalOperator: 'AND' },
+          { id: 'or-1', logicalOperator: 'OR', parentFilterGroupId: 'root' },
+        ],
+        filters: [
+          {
+            fieldName: 'name',
+            operand: 'CONTAINS',
+            value: 'tech',
+            filterGroupId: 'root',
+          },
+          {
+            fieldName: 'employees',
+            operand: 'GREATER_THAN_OR_EQUAL',
+            value: 100,
+            filterGroupId: 'or-1',
+          },
+          {
+            fieldName: 'employees',
+            operand: 'LESS_THAN_OR_EQUAL',
+            value: 5,
+            filterGroupId: 'or-1',
+          },
+        ],
+        sorts: [{ fieldName: 'employees', direction: 'DESC' }],
+      },
+    });
+
+    const viewId = createdView?.id;
+
+    jestExpectToBeDefined(viewId);
+
+    const view = await runViewTool<Record<string, unknown>>({
+      toolName: 'get_view',
+      toolArguments: { id: viewId },
+    });
+
+    jestExpectToBeDefined(view);
+    expect(view).toMatchObject({
+      id: viewId,
+      objectName: 'company',
+      type: 'TABLE',
+      fields: [
+        { fieldName: 'name', isVisible: true },
+        {
+          fieldName: 'employees',
+          isVisible: true,
+          aggregateOperation: 'SUM',
+          label: 'Staff',
+        },
+      ],
+      sorts: [{ fieldName: 'employees', direction: 'DESC' }],
+    });
+
+    const filterGroups = view.filterGroups as {
+      id: string;
+      logicalOperator: string;
+      parentFilterGroupId?: string;
+    }[];
+    const rootFilterGroup = filterGroups.find(
+      ({ logicalOperator }) => logicalOperator === 'AND',
+    );
+    const orFilterGroup = filterGroups.find(
+      ({ logicalOperator }) => logicalOperator === 'OR',
+    );
+
+    jestExpectToBeDefined(rootFilterGroup);
+    expect(orFilterGroup).toEqual({
+      id: expect.any(String),
+      logicalOperator: 'OR',
+      parentFilterGroupId: rootFilterGroup.id,
+    });
+    expect(view.filters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          fieldName: 'name',
+          filterGroupId: rootFilterGroup.id,
+        }),
+        expect.objectContaining({
+          operand: 'GREATER_THAN_OR_EQUAL',
+          filterGroupId: orFilterGroup?.id,
+        }),
+      ]),
+    );
+
+    const viewFieldIdsBefore = (await listViewFields(viewId)).map(
+      ({ id }) => id,
+    );
+    await runViewTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: { ...view, name: 'Renamed' },
+    });
+
+    expect(
+      await runViewTool({
+        toolName: 'get_view',
+        toolArguments: { id: viewId },
+      }),
+    ).toEqual({ ...view, name: 'Renamed' });
+    expect((await listViewFields(viewId)).map(({ id }) => id).sort()).toEqual(
+      viewFieldIdsBefore.sort(),
+    );
+
+    await runViewTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        id: viewId,
+        name: `${VIEW_NAME_PREFIX} round trip`,
+        filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+      },
+    });
+
+    expect(
+      await runViewTool({
+        toolName: 'get_view',
+        toolArguments: { id: viewId },
+      }),
+    ).toMatchObject({
+      filterGroups: [],
+      filters: [{ fieldName: 'name', operand: 'CONTAINS', value: 'acme' }],
+      fields: view.fields,
+    });
+
+    await runViewTool({
+      toolName: 'delete_view',
+      toolArguments: { id: viewId },
+    });
+  });
+
+  it('should order and hide kanban columns, and turn a table into a kanban', async () => {
+    const createdView = await runViewTool<ViewSummary>({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} pipeline columns`,
+        objectName: 'opportunity',
+        fields: [{ fieldName: 'name' }, { fieldName: 'amount' }],
+      },
+    });
+
+    const viewId = createdView?.id;
+
+    jestExpectToBeDefined(viewId);
+
+    await runViewTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        id: viewId,
+        type: 'KANBAN',
+        mainGroupByFieldName: 'stage',
+        viewGroups: [
+          { fieldValue: 'PROPOSAL' },
+          { fieldValue: 'NEW' },
+          { fieldValue: 'MEETING', isVisible: false },
+        ],
+      },
+    });
+
+    const view = await runViewTool<{
+      type: string;
+      mainGroupByFieldName: string;
+      viewGroups: { fieldValue: string; isVisible: boolean }[];
+    }>({ toolName: 'get_view', toolArguments: { id: viewId } });
+
+    expect(view).toMatchObject({
+      type: 'KANBAN',
+      mainGroupByFieldName: 'stage',
+    });
+    expect(view?.viewGroups.slice(0, 3)).toEqual([
+      { fieldValue: 'PROPOSAL', isVisible: true },
+      { fieldValue: 'NEW', isVisible: true },
+      { fieldValue: 'MEETING', isVisible: false },
+    ]);
+    expect(view?.viewGroups.slice(3).every(({ isVisible }) => !isVisible)).toBe(
+      true,
+    );
+
+    expect(
+      await runFailingViewTool({
+        toolName: 'upsert_complete_view',
+        toolArguments: { id: viewId, viewGroups: [{ fieldValue: 'LOST' }] },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining('View group "LOST" does not exist'),
+    });
+
+    await runViewTool({
+      toolName: 'delete_view',
+      toolArguments: { id: viewId },
+    });
+  });
+
   it.each([
     {
       title: 'a kanban grouped by a relation field',
@@ -499,6 +702,153 @@ describe('MCP view tools (integration)', () => {
       success: false,
       message: `Failed to execute ${toolName}`,
       error,
+    });
+  });
+
+  it("should keep a widget view's current-record filter when a filter on the same field is added", async () => {
+    const currentRecordFilter = {
+      fieldName: 'company',
+      operand: 'IS',
+      value: { isCurrentRecordSelected: true, selectedRecordIds: [] },
+    };
+    const notEmptyFilter = {
+      fieldName: 'company',
+      operand: 'IS_NOT_EMPTY',
+      value: '',
+    };
+    const view = await runViewTool<{ id: string }>({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} widget scope`,
+        objectName: 'opportunity',
+        type: 'TABLE_WIDGET',
+        filters: [currentRecordFilter],
+      },
+    });
+
+    jestExpectToBeDefined(view);
+
+    const readFilters = async () =>
+      (
+        await runViewTool<{ filters: Record<string, unknown>[] }>({
+          toolName: 'get_view',
+          toolArguments: { id: view.id },
+        })
+      )?.filters;
+
+    await runViewTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: { id: view.id, filters: [notEmptyFilter] },
+    });
+
+    expect(await readFilters()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining(currentRecordFilter),
+        expect.objectContaining({
+          fieldName: 'company',
+          operand: 'IS_NOT_EMPTY',
+        }),
+      ]),
+    );
+
+    await runViewTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        id: view.id,
+        filters: [currentRecordFilter, notEmptyFilter],
+      },
+    });
+
+    expect(await readFilters()).toHaveLength(2);
+  });
+
+  it('should refuse to reorder existing sorts, which keep their priority', async () => {
+    const view = await runViewTool<{ id: string }>({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} sort priority`,
+        objectName: 'company',
+        sorts: [
+          { fieldName: 'name', direction: 'ASC' },
+          { fieldName: 'employees', direction: 'DESC' },
+        ],
+      },
+    });
+
+    jestExpectToBeDefined(view);
+
+    expect(
+      await runFailingViewTool({
+        toolName: 'upsert_complete_view',
+        toolArguments: {
+          id: view.id,
+          sorts: [
+            { fieldName: 'employees', direction: 'DESC' },
+            { fieldName: 'name', direction: 'ASC' },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining('Existing sorts keep their priority'),
+    });
+
+    await runViewTool({
+      toolName: 'upsert_complete_view',
+      toolArguments: {
+        id: view.id,
+        sorts: [
+          { fieldName: 'name', direction: 'DESC' },
+          { fieldName: 'createdAt', direction: 'ASC' },
+        ],
+      },
+    });
+
+    const updatedView = await runViewTool<{ sorts: Record<string, unknown>[] }>(
+      {
+        toolName: 'get_view',
+        toolArguments: { id: view.id },
+      },
+    );
+
+    expect(updatedView?.sorts).toEqual([
+      { fieldName: 'name', direction: 'DESC' },
+      { fieldName: 'createdAt', direction: 'ASC' },
+    ]);
+  });
+
+  it('should refuse two filter groups without a parent', async () => {
+    expect(
+      await runFailingViewTool({
+        toolName: 'upsert_complete_view',
+        toolArguments: {
+          name: `${VIEW_NAME_PREFIX} two root groups`,
+          objectName: 'company',
+          filterGroups: [
+            { id: 'first', logicalOperator: 'OR' },
+            { id: 'second', logicalOperator: 'OR' },
+          ],
+          filters: [
+            {
+              fieldName: 'name',
+              operand: 'CONTAINS',
+              value: 'a',
+              filterGroupId: 'first',
+            },
+            {
+              fieldName: 'name',
+              operand: 'CONTAINS',
+              value: 'b',
+              filterGroupId: 'second',
+            },
+          ],
+        },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining(
+        'only one group without parentFilterGroupId',
+      ),
     });
   });
 
