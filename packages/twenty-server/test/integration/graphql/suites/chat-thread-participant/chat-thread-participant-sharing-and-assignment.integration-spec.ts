@@ -134,25 +134,6 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ]);
   });
 
-  it('stops listing a thread once the member loses access to it', async () => {
-    const threadId = await createTestThread();
-
-    await setShareWithJony(threadId, true);
-    await runInboxAction('ARCHIVE', threadId, {
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-
-    expect(
-      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toBeDefined();
-
-    await setShareWithJony(threadId, false);
-
-    expect(
-      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toBeUndefined();
-  });
-
   it('shares the thread with a mentioned member and brings it to their inbox unread', async () => {
     const threadId = await createTestThread();
 

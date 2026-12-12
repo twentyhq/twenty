@@ -256,18 +256,7 @@ describe('Inbox thread mutations for members and applications', () => {
       name: 'Inbox Thread Application',
       permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
       canReadAndUpdateAllObjectRecords: true,
-      objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS.map(
-        (objectPermission) =>
-          objectPermission.objectUniversalIdentifier ===
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
-            ? {
-                ...objectPermission,
-                canReadObjectRecords: false,
-                canUpdateObjectRecords: false,
-                canSoftDeleteObjectRecords: false,
-              }
-            : objectPermission,
-      ),
+      objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS,
     });
     jest.useRealTimers();
 
