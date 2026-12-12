@@ -14,6 +14,7 @@ import { LocalChildProcessRunnerService } from 'src/engine/core-modules/logic-fu
 import { LocalLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/services/local-layer-manager.service';
 import { LocalPrebuiltBundleService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/services/local-prebuilt-bundle.service';
 import { type LocalDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/types/local-driver.type';
+import { buildLocalChildProcessEnv } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-env.util';
 import {
   type LogicFunctionDriver,
   type LogicFunctionExecuteParams,
@@ -180,16 +181,14 @@ export class LocalDriver implements LogicFunctionDriver {
         builtFileAbsPath: join(directory, 'index.mjs'),
         handlerName: 'handler',
       });
-      const { NODE_OPTIONS: _nodeOptions, ...environment } = process.env;
       const result = await this.childProcessRunner.runChild({
         runnerPath,
         executionDirectory: directory,
-        env: {
-          ...environment,
-          TMPDIR: directory,
-          TMP: directory,
-          TEMP: directory,
-        },
+        env: buildLocalChildProcessEnv({
+          hostEnv: process.env,
+          functionEnv: { TMP: directory, TEMP: directory },
+          temporaryDirectory: directory,
+        }),
         payload: input,
         timeoutMs:
           (input.action === 'buildDependencies'

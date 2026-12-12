@@ -12,6 +12,17 @@ import { getAiFrontComponentSharedDependencies } from 'src/engine/metadata-modul
 
 const INSTALL_TIMEOUT_MS = 240_000;
 
+const INSTALL_PACKAGE_JSON_FIELD_NAMES = [
+  'name',
+  'dependencies',
+  'devDependencies',
+  'optionalDependencies',
+  'peerDependencies',
+  'dependenciesMeta',
+  'peerDependenciesMeta',
+  'resolutions',
+];
+
 export const installAndBuildFrontComponentSharedDependencies = async ({
   packageJson,
   yarnLock,
@@ -21,13 +32,16 @@ export const installAndBuildFrontComponentSharedDependencies = async ({
   yarnLock: string;
   yarnEngineDirectory: string;
 }) => {
+  const rawPackageJsonContent = z
+    .record(z.string(), z.unknown())
+    .parse(JSON.parse(packageJson));
   const packageJsonContent = z
     .object({
       frontComponentSharedDependencies: z.unknown().optional(),
       dependencies: z.record(z.string(), z.string()).optional(),
       devDependencies: z.record(z.string(), z.string()).optional(),
     })
-    .parse(JSON.parse(packageJson));
+    .parse(rawPackageJsonContent);
   const { dependencies, errors } = parseFrontComponentSharedDependencies(
     packageJsonContent.frontComponentSharedDependencies,
   );
@@ -43,13 +57,22 @@ export const installAndBuildFrontComponentSharedDependencies = async ({
 
   try {
     await Promise.all([
-      writeFile(join(directory, 'package.json'), packageJson),
+      writeFile(
+        join(directory, 'package.json'),
+        JSON.stringify(
+          Object.fromEntries(
+            Object.entries(rawPackageJsonContent).filter(([fieldName]) =>
+              INSTALL_PACKAGE_JSON_FIELD_NAMES.includes(fieldName),
+            ),
+          ),
+        ),
+      ),
       writeFile(join(directory, 'yarn.lock'), yarnLock),
     ]);
     await installYarnDependencies({
       directory,
       yarnEngineDirectory,
-      args: ['install', '--immutable'],
+      args: ['install', '--immutable', '--mode=skip-build'],
       env: {
         YARN_ENABLE_SCRIPTS: 'false',
         YARN_ENABLE_GLOBAL_CACHE: 'false',

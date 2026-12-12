@@ -31,4 +31,8 @@ export const LOCAL_CHILD_PROCESS_INHERITED_ENV_VARIABLE_NAMES = [
   'http_proxy',
   'https_proxy',
   'no_proxy',
+  'LD_LIBRARY_PATH',
+  'YARN_HTTP_PROXY',
+  'YARN_HTTPS_PROXY',
+  'YARN_HTTPS_CA_FILE_PATH',
 ] as const;

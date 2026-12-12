@@ -28,13 +28,18 @@ const install = jest.mocked<
   ) => Promise<{ stdout: string; stderr: string }>
 >(promisify(execFile));
 const build = jest.mocked(buildFrontComponentSharedDependencies);
-const packageJson = JSON.stringify({
-  private: true,
+const installedPackageJson = {
+  name: 'app',
   devDependencies: {
     react: '19.2.0',
     'react-dom': '19.2.0',
     'twenty-ui': '2.50.0',
   },
+};
+const packageJson = JSON.stringify({
+  ...installedPackageJson,
+  private: true,
+  scripts: { postinstall: 'node steal-secrets.js' },
 });
 const yarnLock = '# exact stored lock bytes\n';
 const vendor: Awaited<
@@ -72,7 +77,7 @@ describe('installAndBuildFrontComponentSharedDependencies', () => {
     jest.restoreAllMocks();
   });
 
-  it('installs the exact stored pair immutably, builds from the isolated directory, then removes it', async () => {
+  it('installs the stored lock immutably without scripts, builds from the isolated directory, then removes it', async () => {
     jest.replaceProperty(process, 'env', {
       ...process.env,
       NODE_OPTIONS: '--require=/runtime/instrumentation.js',
@@ -80,8 +85,10 @@ describe('installAndBuildFrontComponentSharedDependencies', () => {
     build.mockImplementationOnce(async ({ resolveDirectory }) => {
       expect(install).toHaveBeenCalledTimes(1);
       expect(
-        await readFile(join(resolveDirectory, 'package.json'), 'utf8'),
-      ).toBe(packageJson);
+        JSON.parse(
+          await readFile(join(resolveDirectory, 'package.json'), 'utf8'),
+        ),
+      ).toEqual(installedPackageJson);
       expect(await readFile(join(resolveDirectory, 'yarn.lock'), 'utf8')).toBe(
         yarnLock,
       );
@@ -107,6 +114,7 @@ describe('installAndBuildFrontComponentSharedDependencies', () => {
         join(directory, '.yarn/releases/yarn-4.9.2.cjs'),
         'install',
         '--immutable',
+        '--mode=skip-build',
       ],
       expect.objectContaining({
         cwd: directory,
