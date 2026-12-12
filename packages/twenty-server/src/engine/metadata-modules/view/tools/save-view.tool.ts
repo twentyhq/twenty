@@ -10,10 +10,10 @@ import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
-import { WIDGET_VIEW_LAYOUTS_EDITABLE_INPUT_KEYS } from 'src/engine/metadata-modules/view/tools/constants/widget-view-layouts-editable-input-keys.constant';
 import { saveViewInputSchema } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
+import { isSaveViewInputEditableWithLayouts } from 'src/engine/metadata-modules/view/tools/utils/is-save-view-input-editable-with-layouts.util';
 import { ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/services/view-tool-output.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 
@@ -52,11 +52,8 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
       ? await this.viewAccessService.findModifiableViewOrThrow({
           viewId: input.id,
           authContext,
-          isLayoutsPermissionEnoughForWidgetView: Object.entries(input).every(
-            ([key, value]) =>
-              value === undefined ||
-              WIDGET_VIEW_LAYOUTS_EDITABLE_INPUT_KEYS.has(key),
-          ),
+          isLayoutsPermissionEnoughForWidgetView:
+            isSaveViewInputEditableWithLayouts(input),
         })
       : undefined;
 
