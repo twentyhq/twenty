@@ -766,7 +766,7 @@ export class ApplicationRegistrationService {
         ownerWorkspaceId,
       });
 
-    await this.assertIsNotWorkspaceCustomApplicationRegistration(
+    await this.assertIsNotWorkspaceCustomApplicationRegistrationOrThrow(
       applicationRegistrationId,
     );
 
@@ -854,7 +854,7 @@ export class ApplicationRegistrationService {
       ownerWorkspaceId,
     });
 
-    await this.assertIsNotWorkspaceCustomApplicationRegistration(
+    await this.assertIsNotWorkspaceCustomApplicationRegistrationOrThrow(
       applicationRegistrationId,
     );
 
@@ -1575,7 +1575,7 @@ export class ApplicationRegistrationService {
         ownerWorkspaceId: params.currentOwnerWorkspaceId,
       });
 
-    await this.assertIsNotWorkspaceCustomApplicationRegistration(
+    await this.assertIsNotWorkspaceCustomApplicationRegistrationOrThrow(
       registration.id,
     );
 
@@ -1630,7 +1630,7 @@ export class ApplicationRegistrationService {
     });
   }
 
-  private async assertIsNotWorkspaceCustomApplicationRegistration(
+  private async assertIsNotWorkspaceCustomApplicationRegistrationOrThrow(
     applicationRegistrationId: string,
   ): Promise<void> {
     if (
