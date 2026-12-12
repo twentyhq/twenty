@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { msg } from '@lingui/core/macro';
+
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -367,6 +369,9 @@ export class PageLayoutTabService {
           PageLayoutTabExceptionMessageKey.LAST_ACTIVE_PAGE_LAYOUT_TAB,
         ),
         PageLayoutTabExceptionCode.INVALID_PAGE_LAYOUT_TAB_DATA,
+        {
+          userFriendlyMessage: msg`A page layout needs at least one tab. Add another tab before removing this one.`,
+        },
       );
     }
 
