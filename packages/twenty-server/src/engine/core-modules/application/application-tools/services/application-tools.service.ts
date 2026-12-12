@@ -183,6 +183,23 @@ export class ApplicationToolsService {
     });
   }
 
+  async hasApplicationAddedFields({
+    workspaceId,
+    applicationId,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+  }): Promise<boolean> {
+    const { flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldMetadataMaps',
+      ]);
+
+    return isNonEmptyArray(
+      flatFieldMetadataMaps.universalIdentifiersByApplicationId[applicationId],
+    );
+  }
+
   async findInstalledApplications({
     workspaceId,
     authContext,

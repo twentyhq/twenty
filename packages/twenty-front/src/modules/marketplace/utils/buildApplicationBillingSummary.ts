@@ -1,16 +1,14 @@
 import { t } from '@lingui/core/macro';
+import { type ApplicationProposal } from 'twenty-shared/ai';
 import { IconCreditCard, IconPlug } from 'twenty-ui/icon';
 
 import { type PermissionSummaryItem } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
-import {
-  type ApplicationBillingPrice,
-  ApplicationBillingPriceUnit,
-} from '~/generated-metadata/graphql';
+import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
 
-type BillingPrice = Pick<
-  ApplicationBillingPrice,
-  'amountCents' | 'currency' | 'per'
->;
+type ProposedBillingPrice = ApplicationProposal['billingPrices'][number];
+
+type BillingPrice = Omit<ProposedBillingPrice, 'per'> &
+  Partial<Pick<ProposedBillingPrice, 'per'>>;
 
 const getPriceLabel = ({
   price,

@@ -83,6 +83,7 @@ export { ToolCategory } from './constants/tool-category.const';
 export { agentRunSummarySchema } from './schemas/agent-run-summary-schema';
 export { agentTriggerPromptDetailsSchema } from './schemas/agent-trigger-prompt-details-schema';
 export { agentTriggerRecordValuesSchema } from './schemas/agent-trigger-record-values-schema';
+export { applicationProposalSchema } from './schemas/application-proposal-schema';
 export { getAiChatAssistantProfileSchema } from './schemas/get-ai-chat-assistant-profile-schema';
 export { getInboxPreferenceScopeSchema } from './schemas/get-inbox-preference-scope-schema';
 export { proposedToolCallSchema } from './schemas/proposed-tool-call-schema';
@@ -118,6 +119,7 @@ export type {
   AiRunScopeObjectPermission,
   AiRunScopeFieldPermission,
 } from './types/AiRunScope';
+export type { ApplicationProposal } from './types/ApplicationProposal';
 export type { AskQuestionAnswer } from './types/AskQuestionAnswer';
 export type { AskQuestionItem } from './types/AskQuestionItem';
 export type { AskQuestionOption } from './types/AskQuestionOption';

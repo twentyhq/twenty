@@ -1,4 +1,8 @@
-import { PUBLISH_FRONT_COMPONENT_TOOL_NAME } from 'twenty-shared/ai';
+import {
+  type ApplicationProposal,
+  PUBLISH_FRONT_COMPONENT_TOOL_NAME,
+} from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 
 import { PROPOSE_TOOL_CALL_PAUSING_TOOL } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/propose-tool-call.pausing-tool';
 
@@ -347,6 +351,225 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
       });
       expect(cancelledToolResult?.message).toContain('approved this call');
       expect(cancelledToolResult?.message).toContain('not run');
+    });
+  });
+
+  describe('an application change', () => {
+    const LISTING = {
+      universalIdentifier: RECORD_ID,
+      name: 'Slack',
+      version: '1.4.0',
+      isReviewedByTwenty: true,
+      hasMcpServers: false,
+      objects: [],
+      requestedCapabilities: [],
+      requestedIframeMediaPermissions: [],
+      billsCredits: false,
+      billingPrices: [],
+      variablesToConfigure: [],
+      settingsUrl: 'https://acme.twenty.com/settings/applications/app-id',
+    };
+
+    const INSTALL_INPUT = {
+      toolName: 'install_application',
+      arguments: { universalIdentifier: RECORD_ID },
+      summary: 'Install Slack',
+    };
+
+    const UPDATE_INPUT = {
+      toolName: 'update_application_variable',
+      arguments: {
+        universalIdentifier: RECORD_ID,
+        key: 'DEFAULT_CHANNEL',
+        value: '#revenue',
+      },
+      summary: 'Post to #revenue',
+    };
+
+    const parseApplicationCall = (
+      proposal: typeof INSTALL_INPUT & { application: ApplicationProposal },
+    ) => {
+      const call = PROPOSE_TOOL_CALL_PAUSING_TOOL.parseCall(proposal, {
+        success: true,
+        result: {
+          status: 'pending',
+          proposal: {
+            ...proposal,
+            toolLabel: 'Change application',
+            template: 'application',
+          },
+        },
+      });
+
+      if (!isDefined(call)) {
+        throw new Error('Expected the call to parse');
+      }
+
+      return call;
+    };
+
+    const buildInstallCall = () =>
+      parseApplicationCall({
+        ...INSTALL_INPUT,
+        application: { ...LISTING, action: 'install' },
+      });
+
+    const buildUpdateCall = () =>
+      parseApplicationCall({
+        ...UPDATE_INPUT,
+        application: {
+          ...LISTING,
+          action: 'updateVariable',
+          variable: {
+            key: 'DEFAULT_CHANNEL',
+            label: 'Default channel',
+            currentValue: '#sales',
+          },
+        },
+      });
+
+    const buildInstalledOutput = (value: string) => ({
+      success: true,
+      message: 'Found 1 application',
+      result: {
+        applications: [
+          {
+            ...LISTING,
+            version: '1.5.0',
+            canBeUninstalled: true,
+            variables: [
+              {
+                key: 'DEFAULT_CHANNEL',
+                label: 'Default channel',
+                isSecret: false,
+                isPerUser: false,
+                value,
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    it('installs the proposed app when its listing is unchanged, whatever the approval sends', async () => {
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce({
+          success: true,
+          message: 'Slack',
+          result: {
+            application: {
+              ...LISTING,
+              author: undefined,
+              settingsUrl: 'https://crm.acme.com/settings/applications/app-id',
+            },
+            isInstalled: false,
+          },
+        })
+        .mockResolvedValueOnce({ success: true, message: 'Installed Slack' });
+
+      const completion = await buildInstallCall().complete({
+        output: {
+          decision: 'approve',
+          arguments: { universalIdentifier: 'another-app' },
+        },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenCalledTimes(2);
+      expect(executeTool).toHaveBeenLastCalledWith({
+        toolName: 'install_application',
+        args: INSTALL_INPUT.arguments,
+      });
+      expect(completion.toolResult).toMatchObject({
+        success: true,
+        result: { status: 'approved' },
+      });
+    });
+
+    it.each([
+      ['a new version', { version: '1.5.0' }],
+      [
+        'a new charge',
+        { billingPrices: [{ amountCents: 1000, currency: 'USD', per: null }] },
+      ],
+      ['device access', { requestedCapabilities: ['microphone'] }],
+    ])(
+      'installs nothing when the listing gained %s since it was proposed',
+      async (_description, change) => {
+        const executeTool = jest.fn().mockResolvedValueOnce({
+          success: true,
+          message: 'Slack',
+          result: {
+            application: { ...LISTING, ...change },
+            isInstalled: false,
+          },
+        });
+
+        const completion = await buildInstallCall().complete({
+          output: { decision: 'approve' },
+          context: { executeTool },
+        });
+
+        expect(executeTool).toHaveBeenCalledTimes(1);
+        expect(completion.toolResult).toMatchObject({
+          success: false,
+          result: { status: 'conflict' },
+        });
+      },
+    );
+
+    it('installs nothing when the listing is no longer available', async () => {
+      const executeTool = jest.fn().mockResolvedValueOnce({
+        success: false,
+        message: 'No reviewed marketplace listing has this identifier',
+      });
+
+      const completion = await buildInstallCall().complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenCalledTimes(1);
+      expect(completion.toolResult).toMatchObject({
+        success: false,
+        result: { status: 'failed' },
+      });
+    });
+
+    it('keeps a setting someone else changed since the call was proposed', async () => {
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce(buildInstalledOutput('#support'));
+
+      const completion = await buildUpdateCall().complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenCalledTimes(1);
+      expect(completion.toolResult).toMatchObject({
+        success: false,
+        result: { status: 'conflict' },
+      });
+    });
+
+    it('changes a setting that kept its value, even if the app was upgraded', async () => {
+      const executeTool = jest
+        .fn()
+        .mockResolvedValueOnce(buildInstalledOutput('#sales'))
+        .mockResolvedValueOnce({ success: true, message: 'Updated' });
+
+      await buildUpdateCall().complete({
+        output: { decision: 'approve' },
+        context: { executeTool },
+      });
+
+      expect(executeTool).toHaveBeenCalledTimes(2);
+      expect(executeTool).toHaveBeenLastCalledWith({
+        toolName: 'update_application_variable',
+        args: UPDATE_INPUT.arguments,
+      });
     });
   });
 
