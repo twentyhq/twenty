@@ -3,7 +3,6 @@ import { type MessageCampaignStatus } from 'twenty-shared/types';
 
 export type PreparedCampaignSend = {
   roleIds: string[];
-  emailingDomainId: string;
   messageChannelId: string;
   sendableRecipients: CampaignAudienceResolution['sendableRecipients'];
   audience: CampaignAudienceResolution['audience'];

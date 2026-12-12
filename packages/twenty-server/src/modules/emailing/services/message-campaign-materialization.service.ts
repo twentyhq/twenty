@@ -74,7 +74,6 @@ export class MessageCampaignMaterializationService {
     workspaceId,
     campaignId,
     messageChannelId,
-    emailingDomainId,
     userWorkspaceId,
     recipients,
   }: MaterializeCampaignJobData): Promise<void> {
@@ -131,7 +130,6 @@ export class MessageCampaignMaterializationService {
         workspaceId,
         campaignId,
         messageChannelId,
-        emailingDomainId,
         userWorkspaceId,
         recipientsToCreate,
         recipientsStrandedByAnEarlierAttempt,
@@ -153,7 +151,6 @@ export class MessageCampaignMaterializationService {
     workspaceId,
     campaignId,
     messageChannelId,
-    emailingDomainId,
     userWorkspaceId,
     recipientsToCreate,
     recipientsStrandedByAnEarlierAttempt,
@@ -161,7 +158,6 @@ export class MessageCampaignMaterializationService {
     workspaceId: string;
     campaignId: string;
     messageChannelId: string;
-    emailingDomainId: string;
     userWorkspaceId: string;
     recipientsToCreate: CampaignMessageRecipient[];
     recipientsStrandedByAnEarlierAttempt: CampaignMessageRecipient[];
@@ -180,7 +176,6 @@ export class MessageCampaignMaterializationService {
       workspaceId,
       campaignId,
       messageChannelId,
-      emailingDomainId,
       userWorkspaceId,
       receivedAtIso,
       shouldCreateMessages,
@@ -208,7 +203,6 @@ export class MessageCampaignMaterializationService {
     workspaceId,
     campaignId,
     messageChannelId,
-    emailingDomainId,
     userWorkspaceId,
     receivedAtIso,
     shouldCreateMessages,
@@ -267,7 +261,6 @@ export class MessageCampaignMaterializationService {
       await this.enqueueSendJobs({
         workspaceId,
         campaignId,
-        emailingDomainId,
         userWorkspaceId,
         recipients,
       });
@@ -345,13 +338,11 @@ export class MessageCampaignMaterializationService {
   private async enqueueSendJobs({
     workspaceId,
     campaignId,
-    emailingDomainId,
     userWorkspaceId,
     recipients,
   }: {
     workspaceId: string;
     campaignId: string;
-    emailingDomainId: string;
     userWorkspaceId: string;
     recipients: CampaignMessageRecipient[];
   }): Promise<void> {
@@ -369,7 +360,6 @@ export class MessageCampaignMaterializationService {
         data: {
           workspaceId,
           campaignId,
-          emailingDomainId,
           userWorkspaceId,
           recipients: batch.map((recipient) => ({
             messageId: recipient.messageId,

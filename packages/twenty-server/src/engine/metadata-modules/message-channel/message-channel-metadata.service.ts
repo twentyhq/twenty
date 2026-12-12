@@ -364,7 +364,24 @@ export class MessageChannelMetadataService {
     return { messageChannel, forwardingAddress };
   }
 
-  async getOrCreateEmailGroupChannel({
+  async findCampaignChannel({
+    fromAddress,
+    workspaceId,
+  }: {
+    fromAddress: string;
+    workspaceId: string;
+  }): Promise<MessageChannelEntity | null> {
+    return this.repository.findOne({
+      where: {
+        workspaceId,
+        type: MessageChannelType.EMAIL_GROUP,
+        connectedAccount: { handle: fromAddress },
+      },
+      relations: { connectedAccount: true },
+    });
+  }
+
+  async getOrCreateCampaignChannel({
     fromAddress,
     userWorkspaceId,
     workspaceId,
@@ -373,12 +390,9 @@ export class MessageChannelMetadataService {
     userWorkspaceId: string;
     workspaceId: string;
   }): Promise<MessageChannelDTO> {
-    const existingChannel = await this.repository.findOne({
-      where: {
-        workspaceId,
-        type: MessageChannelType.EMAIL_GROUP,
-        connectedAccount: { handle: fromAddress },
-      },
+    const existingChannel = await this.findCampaignChannel({
+      fromAddress,
+      workspaceId,
     });
 
     if (existingChannel) {

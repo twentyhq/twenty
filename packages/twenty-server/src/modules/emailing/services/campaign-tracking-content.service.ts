@@ -13,10 +13,8 @@ import {
   type TemplateVariableWithFallback,
 } from 'twenty-shared/utils';
 
-import { buildLogDriverUnsubscribeBaseUrl } from 'src/engine/core-modules/emailing-domain/drivers/log/utils/build-log-driver-unsubscribe-base-url.util';
-import { EmailingDomainDriver } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-driver.type';
 import { type EmailingDomainEmailTemplate } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-email-template.type';
-import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
+import { RecipientLinksService } from 'src/engine/core-modules/emailing-domain/services/recipient-links.service';
 import { appendHtmlFooter } from 'src/engine/core-modules/emailing-domain/utils/append-html-footer.util';
 import { encodeCampaignOpenTrackingToken } from 'src/engine/core-modules/emailing-domain/utils/encode-campaign-open-tracking-token.util';
 import { encodeCampaignTrackingToken } from 'src/engine/core-modules/emailing-domain/utils/encode-campaign-tracking-token.util';
@@ -24,10 +22,7 @@ import { applyReplacementTags } from 'src/engine/core-modules/emailing-domain/ut
 import { escapeHtml } from 'src/engine/core-modules/emailing-domain/utils/escape-html.util';
 import { ShortLinkService } from 'src/engine/core-modules/short-link/services/short-link.service';
 import { hashShortLink } from 'src/engine/core-modules/short-link/utils/hash-short-link.util';
-import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { TRACKABLE_URL_PATTERN } from 'src/modules/emailing/constants/trackable-url-pattern.constant';
 import { CAMPAIGN_BATCH_VARIABLE_TAG_PATTERN } from 'src/modules/emailing/constants/campaign-batch-variable-tag-pattern.constant';
 import { CAMPAIGN_TRACKING_TAG_PREFIX_BY_MESSAGE_PART } from 'src/modules/emailing/constants/campaign-tracking-tag-prefix-by-message-part.constant';
@@ -55,7 +50,7 @@ type TrackingRecipient = {
 
 type PrepareBatchArgs = {
   workspaceId: string;
-  emailingDomainId: string;
+  fromAddress: string;
   template: EmailingDomainEmailTemplate;
   plainTextSourceHtml: string;
   campaignVariables: TemplateVariableWithFallback[];
@@ -65,19 +60,17 @@ type PrepareBatchArgs = {
 @Injectable()
 export class CampaignTrackingContentService {
   constructor(
-    @InjectWorkspaceScopedRepository(EmailingDomainEntity)
-    private readonly emailingDomainRepository: WorkspaceScopedRepository<EmailingDomainEntity>,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly shortLinkService: ShortLinkService,
-    private readonly twentyConfigService: TwentyConfigService,
+    private readonly recipientLinksService: RecipientLinksService,
     private readonly campaignEngagementEventService: CampaignEngagementEventService,
     private readonly messageSuppressionService: MessageSuppressionService,
   ) {}
 
   async prepareBatch({
     workspaceId,
-    emailingDomainId,
+    fromAddress,
     template,
     plainTextSourceHtml,
     campaignVariables,
@@ -120,14 +113,10 @@ export class CampaignTrackingContentService {
       return untracked;
     }
 
-    const baseUrl = await this.findTrackingBaseUrl({
-      workspace,
-      emailingDomainId,
+    const baseUrl = await this.recipientLinksService.getBaseUrl({
+      workspaceId,
+      fromAddress,
     });
-
-    if (!isDefined(baseUrl)) {
-      return untracked;
-    }
 
     const optedOutEmailAddresses =
       await this.messageSuppressionService.findTrackingOptedOutEmailAddresses({
@@ -393,42 +382,5 @@ export class CampaignTrackingContentService {
           : tag;
       },
     );
-  }
-
-  private async findTrackingBaseUrl({
-    workspace,
-    emailingDomainId,
-  }: {
-    workspace: WorkspaceEntity;
-    emailingDomainId: string;
-  }): Promise<string | undefined> {
-    if (
-      this.twentyConfigService.get('EMAILING_DOMAIN_DRIVER') ===
-      EmailingDomainDriver.LOG
-    ) {
-      if (!isNonEmptyString(workspace.subdomain)) {
-        return undefined;
-      }
-
-      return buildLogDriverUnsubscribeBaseUrl({
-        serverUrl: this.twentyConfigService.get('SERVER_URL'),
-        isMultiWorkspaceEnabled: this.twentyConfigService.get(
-          'IS_MULTIWORKSPACE_ENABLED',
-        ),
-        subdomain: workspace.subdomain,
-      });
-    }
-
-    const emailingDomain = await this.emailingDomainRepository.findOne(
-      workspace.id,
-      { where: { id: emailingDomainId } },
-    );
-    const unsubscribeHostname = emailingDomain?.unsubscribeHostname;
-
-    if (!isNonEmptyString(unsubscribeHostname)) {
-      return undefined;
-    }
-
-    return `https://${unsubscribeHostname}`;
   }
 }
