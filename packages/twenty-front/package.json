@@ -125,7 +125,7 @@
     "papaparse": "^5.7.1",
     "pdfjs-dist": "4.8.69",
     "pluralize": "^8.0.0",
-    "qs": "^6.15.2",
+    "qs": "^6.16.2",
     "react": "^19.2.0",
     "react-data-grid": "7.0.0-beta.59",
     "react-dom": "^19.2.0",
