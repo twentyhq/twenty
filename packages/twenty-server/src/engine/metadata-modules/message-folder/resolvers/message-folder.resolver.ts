@@ -15,24 +15,24 @@ import { MessageFolderGraphqlApiExceptionInterceptor } from 'src/engine/metadata
 import { MessageFolderMetadataService } from 'src/engine/metadata-modules/message-folder/message-folder-metadata.service';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { OWNED_CHANNEL_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/connected-account/constants/owned-channel-write-access-policy.constant';
+import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
-@UseGuards(
-  AccessPolicyGuard({
-    authPrincipals: {
-      userSession: {
-        standard: true,
-        impersonated: true,
-        playground: true,
-        workspaceAgnostic: false,
-      },
-      apiKey: true,
-      oauthClient: true,
-      application: true,
+const MESSAGE_FOLDER_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
     },
-    requiredPermissionFlags: [],
-  }),
-)
+    apiKey: true,
+    oauthClient: true,
+    application: true,
+  },
+  requiredPermissionFlags: [],
+};
+
 @UseInterceptors(MessageFolderGraphqlApiExceptionInterceptor)
 @MetadataResolver(() => MessageFolderDTO)
 @UseFilters(AuthGraphqlApiExceptionFilter)
@@ -42,6 +42,7 @@ export class MessageFolderResolver {
   ) {}
 
   @Query(() => [MessageFolderDTO])
+  @UseGuards(AccessPolicyGuard(MESSAGE_FOLDER_ACCESS_POLICY))
   async myMessageFolders(
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthUserWorkspaceId() userWorkspaceId: string,
