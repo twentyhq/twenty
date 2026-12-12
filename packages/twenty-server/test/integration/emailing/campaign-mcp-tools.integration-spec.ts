@@ -170,8 +170,8 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
     });
 
     expect(output.success).toBe(false);
-    expect(output.error).toContain('Unrecognized key: "campaignId"');
-    expect(output.error).toContain('→ at id');
+    expect(output.error).toContain('unknown argument(s) campaignId');
+    expect(output.error).toContain('Accepted arguments: id,');
     expect(await readCampaignStatus()).toBe('DRAFT');
   });
 

@@ -43,7 +43,9 @@ export const DuplicateMessageCampaignSingleRecordCommand = () => {
       },
     });
 
-    if (!isDefined(campaign)) {
+    const foundCampaign = campaign;
+
+    if (!isDefined(foundCampaign)) {
       return;
     }
 
@@ -51,11 +53,11 @@ export const DuplicateMessageCampaignSingleRecordCommand = () => {
 
     await createMessageCampaign({
       id: duplicatedCampaignId,
-      name: appendCopySuffix(campaign.name),
+      name: appendCopySuffix(foundCampaign.name),
       ...Object.fromEntries(
         MESSAGE_CAMPAIGN_DUPLICATED_FIELD_NAMES.map((fieldName) => [
           fieldName,
-          campaign[fieldName],
+          foundCampaign[fieldName],
         ]),
       ),
     });
