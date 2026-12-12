@@ -63,7 +63,7 @@ const getWidgetFieldName = ({
   );
 };
 
-const listRecordPageLayoutsSchema = z.object({
+const listRecordPageLayoutsSchema = z.strictObject({
   objectName: z.string().trim().min(1),
 });
 

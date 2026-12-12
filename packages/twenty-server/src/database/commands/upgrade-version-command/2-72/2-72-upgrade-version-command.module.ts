@@ -18,6 +18,7 @@ import { CopyRemainingPageLayoutWidgetRulesToConditionalAvailabilityCommand } fr
 import { UpdateWorkflowBuildingSkillToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797031747989-update-workflow-building-skill-tool-names.command';
 import { UpdateRolesSkillSetToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797072571586-update-roles-skill-set-tool-names.command';
 import { UpdateDashboardBuildingSkillWidgetDataAndTabsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797072998435-update-dashboard-building-skill-widget-data-and-tabs.command';
+import { UpdateDashboardBuildingSkillTabDeleteAndResetCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797073947978-update-dashboard-building-skill-tab-delete-and-reset.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -49,6 +50,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     UpdateWorkflowBuildingSkillToolNamesCommand,
     UpdateRolesSkillSetToolNamesCommand,
     UpdateDashboardBuildingSkillWidgetDataAndTabsCommand,
+    UpdateDashboardBuildingSkillTabDeleteAndResetCommand,
   ],
 })
 export class V2_72_UpgradeVersionCommandModule {}

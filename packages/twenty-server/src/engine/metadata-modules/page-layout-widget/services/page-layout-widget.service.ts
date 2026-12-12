@@ -5,6 +5,7 @@ import { PageLayoutTabLayoutMode, ViewType } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { type ApplicationCallerOperation } from 'src/engine/core-modules/application/types/application-caller-operation.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -673,5 +674,59 @@ export class PageLayoutWidgetService {
     });
 
     return true;
+  }
+
+  // Shipped widgets are deactivated, not destroyed, so app syncs keep them hidden
+  async remove({
+    id,
+    workspaceId,
+  }: {
+    id: string;
+    workspaceId: string;
+  }): Promise<{ isDeactivated: boolean }> {
+    const [
+      existingFlatPageLayoutWidgetMaps,
+      { workspaceCustomFlatApplication },
+    ] = await Promise.all([
+      this.getFlatPageLayoutWidgetMaps(workspaceId),
+      this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      ),
+    ]);
+
+    const flatPageLayoutWidgetToRemove =
+      fromDestroyPageLayoutWidgetInputToFlatPageLayoutWidgetOrThrow({
+        destroyPageLayoutWidgetInput: { id },
+        flatPageLayoutWidgetMaps: existingFlatPageLayoutWidgetMaps,
+      });
+
+    const { toHardDelete, toDeactivate } = splitEntitiesByRemovalStrategy({
+      metadataName: 'pageLayoutWidget',
+      entitiesToRemove: [flatPageLayoutWidgetToRemove],
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      now: new Date().toISOString(),
+    });
+
+    await this.validateAndRunWidgetMigration({
+      workspaceId,
+      allFlatEntityOperationByMetadataName: {
+        pageLayoutWidget: {
+          flatEntityToCreate: [],
+          flatEntityToUpdate: toDeactivate,
+          flatEntityToDelete: toHardDelete,
+        },
+      },
+      errorMessage:
+        'Multiple validation errors occurred while removing page layout widget',
+    });
+
+    await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByWidgetId({
+      widgetId: id,
+      workspaceId,
+      updatedAt: new Date(),
+    });
+
+    return { isDeactivated: toDeactivate.length > 0 };
   }
 }
