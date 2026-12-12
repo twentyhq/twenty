@@ -44,9 +44,10 @@ export const redactRecordEventSnapshots = async <
       continue;
     }
 
+    const diffEntries = Object.entries(diff);
     const diffRecords = DIFF_SIDES.map((side): ObjectRecord => ({
       ...Object.fromEntries(
-        Object.entries(diff).map(([fieldName, change]) => [
+        diffEntries.map(([fieldName, change]) => [
           fieldName,
           isPlainObject(change) ? change[side] : undefined,
         ]),
@@ -56,7 +57,7 @@ export const redactRecordEventSnapshots = async <
 
     records.push(...diffRecords);
     writeBacks.push(() => {
-      for (const fieldName of Object.keys(diff)) {
+      for (const [fieldName] of diffEntries) {
         diff[fieldName] = {
           before: diffRecords[0][fieldName],
           after: diffRecords[1][fieldName],
