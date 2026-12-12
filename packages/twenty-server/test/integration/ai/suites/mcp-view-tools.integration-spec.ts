@@ -633,7 +633,7 @@ describe('MCP view tools (integration)', () => {
         toolArguments: {
           viewFields: [
             { viewId, fieldName: 'address', position: lastPosition + 5 },
-            { viewId, fieldName: 'idealCustomerProfile' },
+            { viewId, fieldName: 'createdAt' },
           ],
         },
       }),
