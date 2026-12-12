@@ -239,27 +239,23 @@ export class ApplicationToolsService {
       flatApplicationVariables
         .filter((variable) => !variable.isDeprecated)
         .map((variable) => {
-          const summary = {
-            key: variable.key,
-            label: variable.label ?? variable.key,
-            description: variable.description || undefined,
-            isSecret: variable.isSecret,
-            isRequired: variable.isRequired,
-            isPerUser: variable.scope === 'USER',
-          };
-
-          if (summary.isPerUser) {
-            return summary;
-          }
-
+          const isPerUser = variable.scope === 'USER';
           const displayValue =
             this.applicationVariableService.getDisplayValue(variable);
           const isSet = isNonEmptyString(displayValue);
 
           return {
-            ...summary,
-            isSet,
-            ...(variable.isSecret || !isSet ? {} : { value: displayValue }),
+            key: variable.key,
+            label: variable.label ?? variable.key,
+            description: variable.description || undefined,
+            isSecret: variable.isSecret,
+            isRequired: variable.isRequired,
+            isPerUser,
+            isSet: isPerUser ? undefined : isSet,
+            value:
+              isPerUser || variable.isSecret || !isSet
+                ? undefined
+                : displayValue,
           };
         });
 
@@ -328,7 +324,7 @@ export class ApplicationToolsService {
     authContext,
     pathname,
   }: {
-    authContext?: WorkspaceAuthContext;
+    authContext?: Pick<WorkspaceAuthContext, 'workspace'>;
     pathname: string;
   }): string | undefined {
     if (!isDefined(authContext)) {
