@@ -275,7 +275,9 @@ export class PageLayoutDuplicationService {
         fromCreatePageLayoutTabInputToFlatPageLayoutTabToCreate({
           createPageLayoutTabInput: {
             title: originalTab.title,
+            icon: originalTab.icon,
             position: originalTab.position,
+            layoutMode: originalTab.layoutMode,
             pageLayoutId: newPageLayoutId,
             conditionalAvailability: originalTab.conditionalAvailability,
           },

@@ -8,8 +8,12 @@ import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-m
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
 import { type CreatePageLayoutTabInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/create-page-layout-tab.input';
 
+// icon is not on the GraphQL create input yet, but tools and duplication set it
+export type CreatePageLayoutTabInputWithIcon = CreatePageLayoutTabInput &
+  Partial<Pick<FlatPageLayoutTab, 'icon'>>;
+
 export type FromCreatePageLayoutTabInputToFlatPageLayoutTabToCreateArgs = {
-  createPageLayoutTabInput: CreatePageLayoutTabInput;
+  createPageLayoutTabInput: CreatePageLayoutTabInputWithIcon;
   workspaceId: string;
   flatApplication: FlatApplication;
 } & Pick<AllFlatEntityMaps, 'flatPageLayoutMaps'>;
@@ -57,7 +61,7 @@ export const fromCreatePageLayoutTabInputToFlatPageLayoutTabToCreate = ({
     applicationUniversalIdentifier: flatApplication.universalIdentifier,
     widgetIds: [],
     widgetUniversalIdentifiers: [],
-    icon: null,
+    icon: createPageLayoutTabInput.icon ?? null,
     layoutMode:
       createPageLayoutTabInput.layoutMode ?? PageLayoutTabLayoutMode.GRID,
     conditionalAvailability:
