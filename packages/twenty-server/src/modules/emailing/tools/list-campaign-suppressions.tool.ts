@@ -36,7 +36,7 @@ const listCampaignSuppressionsInputSchema = z.object({
   accessPolicy: MESSAGE_CAMPAIGN_READ_ACCESS_POLICY,
   description:
     'List the email addresses that campaigns skip: bounces, spam complaints, unsubscribes (global or per topic) and tracking opt-outs, newest first. ' +
-    'Use it to explain why someone is not receiving campaigns. Read only: suppressions can only be removed from the settings page.',
+    'Use it to explain why someone is not receiving campaigns. create_campaign_suppression and delete_campaign_suppression add and remove them.',
 })
 export class ListCampaignSuppressionsTool extends BaseTool<
   typeof listCampaignSuppressionsInputSchema

@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { MessageCampaignStatus } from 'twenty-shared/types';
 import {
+  appendCopySuffix,
   EMAIL_DOCUMENT_SCHEMA_VERSION,
   CANVAS_THEME_DEFAULTS,
   type EmailDocument,
@@ -10,6 +11,7 @@ import {
 } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { ActorFromAuthContextService } from 'src/engine/core-modules/actor/services/actor-from-auth-context.service';
 import {
   EmailingDomainException,
   EmailingDomainExceptionCode,
@@ -38,14 +40,84 @@ export type SaveDraftCampaignResult = {
   variablesUsed: string[];
 };
 
+export type DuplicatedCampaign = {
+  id: string;
+  name: string;
+  status: MessageCampaignStatus;
+};
+
 const DEFAULT_CAMPAIGN_NAME = 'Untitled campaign';
+
+// A role-scoped read validates every selected column, so reading the whole row would refuse over fields never copied
+const DUPLICATED_CAMPAIGN_COLUMNS: (keyof MessageCampaignWorkspaceEntity)[] = [
+  'name',
+  'subject',
+  'bodyTemplate',
+  'fromAddress',
+  'listId',
+  'unsubscribeTopicId',
+];
 
 @Injectable()
 export class MessageCampaignDraftService {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly campaignVariableService: CampaignVariableService,
+    private readonly actorFromAuthContextService: ActorFromAuthContextService,
   ) {}
+
+  // Statistics and schedule stay behind: the copy is a fresh draft of the same email
+  async duplicateAsDraft({
+    authContext,
+    campaignId,
+  }: {
+    authContext: WorkspaceAuthContext;
+    campaignId: string;
+  }): Promise<DuplicatedCampaign> {
+    return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+      const campaignRepository = this.workspaceOrmManager.getRepository(
+        MessageCampaignWorkspaceEntity,
+      );
+
+      const campaign = await campaignRepository.findOne({
+        where: { id: campaignId },
+        select: DUPLICATED_CAMPAIGN_COLUMNS,
+      });
+
+      if (!isDefined(campaign)) {
+        throw new EmailingDomainException(
+          `Campaign ${campaignId} not found`,
+          EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_FOUND,
+        );
+      }
+
+      const duplicatedCampaign: DuplicatedCampaign = {
+        id: v4(),
+        name: appendCopySuffix(campaign.name),
+        status: MessageCampaignStatus.DRAFT,
+      };
+
+      const [duplicatedCampaignWithActor] =
+        await this.actorFromAuthContextService.injectActorFieldsOnCreate({
+          records: [
+            {
+              ...duplicatedCampaign,
+              subject: campaign.subject,
+              bodyTemplate: campaign.bodyTemplate,
+              fromAddress: campaign.fromAddress,
+              listId: campaign.listId,
+              unsubscribeTopicId: campaign.unsubscribeTopicId,
+            },
+          ],
+          objectMetadataNameSingular: 'messageCampaign',
+          authContext,
+        });
+
+      await campaignRepository.insert(duplicatedCampaignWithActor);
+
+      return duplicatedCampaign;
+    }, authContext);
+  }
 
   async saveDraft({
     workspaceId,
