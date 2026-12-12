@@ -1,0 +1,68 @@
+---
+title: TextInput
+description: A text input with its label, help text and error message.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import TextInputReference from '/snippets/ui/generated/components/input/text-input.mdx';
+
+## Overview
+
+`TextInput` is a complete text field: a label, the input, and a line of help text or an error under it. It is built from [Field](/ui/primitives/input/field) and [Input](/ui/primitives/input/input). Import it from `twenty-ui/components/input`. Use `Input` alone when the field needs no label, or when you lay out the label yourself.
+
+<StoryEmbed
+  storyId="ui-input-textinput--display"
+  title="TextInput example"
+  height={110}
+/>
+
+## Usage
+
+```tsx
+import { useState } from 'react';
+import { TextInput } from 'twenty-ui/components/input';
+
+export const WorkEmailField = () => {
+  const [email, setEmail] = useState('');
+
+  return (
+    <TextInput
+      label="Work email"
+      description="We send account updates to this address."
+      placeholder="name@company.com"
+      value={email}
+      onValueChange={setEmail}
+    />
+  );
+};
+```
+
+## Errors
+
+Pass `error` to mark the field invalid. The message takes the place of `description` until `error` is empty again.
+
+<StoryEmbed
+  storyId="ui-input-textinput--with-error"
+  title="TextInput with an error"
+  height={110}
+/>
+
+## Without a visible label
+
+When the context already names the field, leave out `label` and give the input an `aria-label`.
+
+```tsx
+import { TextInput } from 'twenty-ui/components/input';
+
+export const FreeTextField = () => (
+  <TextInput placeholder="Type something" aria-label="Free text" />
+);
+```
+
+## Props
+
+<TextInputReference />
+
+<PageBanner illustration="page-cover-input" />

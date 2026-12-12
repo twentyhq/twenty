@@ -148,7 +148,8 @@
       "PhoneCountryPicker": "components/input/PhoneCountryPicker/PhoneCountryPicker",
       "ReactionButton": "components/input/ReactionButton/ReactionButton",
       "SearchInput": "components/input/SearchInput/SearchInput",
-      "SegmentedControl": "components/input/SegmentedControl/SegmentedControl"
+      "SegmentedControl": "components/input/SegmentedControl/SegmentedControl",
+      "TextInput": "components/input/TextInput/TextInput"
     },
     "types": {
       "CountryChoice": "components/input/CountrySelect/types/CountryChoice",
@@ -184,7 +185,8 @@
       "SegmentedControlOption": "components/input/SegmentedControl/types/SegmentedControlOption",
       "SegmentedControlProps": "components/input/SegmentedControl/types/SegmentedControlProps",
       "SegmentedControlSize": "components/input/SegmentedControl/types/SegmentedControlSize",
-      "SegmentedControlVariant": "components/input/SegmentedControl/types/SegmentedControlVariant"
+      "SegmentedControlVariant": "components/input/SegmentedControl/types/SegmentedControlVariant",
+      "TextInputProps": "components/input/TextInput/types/TextInputProps"
     }
   },
   "components/layout": {

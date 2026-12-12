@@ -89,6 +89,7 @@
     "SettingsRow",
     "StackIcon",
     "TabButton",
+    "TextInput",
     "TextLink",
     "TintedIconTile",
     "Toast",
