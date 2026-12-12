@@ -58,6 +58,13 @@ describe('AddPeopleToMessageListTool', () => {
       success: true,
       result: { messageListId, jobId: 'job-1' },
     });
+    expect(resolveViewToQueryParams).toHaveBeenCalledTimes(1);
+    expect(resolveViewToQueryParams).toHaveBeenCalledWith({
+      viewId,
+      workspaceId: 'workspace-1',
+      currentWorkspaceMemberId: undefined,
+    });
+    expect(triggerAddPeopleToMessageListJob).toHaveBeenCalledTimes(1);
     expect(triggerAddPeopleToMessageListJob).toHaveBeenCalledWith({
       messageListId,
       personFilter: { city: { eq: 'Paris' } },
@@ -80,6 +87,7 @@ describe('AddPeopleToMessageListTool', () => {
       success: false,
       error: `View ${viewId} does not show people`,
     });
+    expect(resolveViewToQueryParams).toHaveBeenCalledTimes(1);
     expect(triggerAddPeopleToMessageListJob).not.toHaveBeenCalled();
   });
 
@@ -94,5 +102,6 @@ describe('AddPeopleToMessageListTool', () => {
       error: 'Give exactly one of personFilter or viewId',
     });
     expect(resolveViewToQueryParams).not.toHaveBeenCalled();
+    expect(triggerAddPeopleToMessageListJob).not.toHaveBeenCalled();
   });
 });

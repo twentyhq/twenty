@@ -96,7 +96,7 @@ export class AddPeopleToMessageListTool extends BaseTool<
       await this.addPeopleToMessageListJobService.triggerAddPeopleToMessageListJob(
         {
           messageListId,
-          personFilter: resolvedPersonFilter as Partial<ObjectRecordFilter>,
+          personFilter: resolvedPersonFilter,
           authContext,
         },
       );
@@ -116,7 +116,7 @@ export class AddPeopleToMessageListTool extends BaseTool<
     viewId: string;
     workspaceId: string;
     currentWorkspaceMemberId?: string;
-  }): Promise<Record<string, unknown> | undefined> {
+  }): Promise<ObjectRecordFilter | undefined> {
     const { objectNameSingular, filter } =
       await this.viewQueryParamsService.resolveViewToQueryParams({
         viewId,

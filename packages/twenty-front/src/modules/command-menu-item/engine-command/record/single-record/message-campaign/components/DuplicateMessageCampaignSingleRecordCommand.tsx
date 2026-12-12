@@ -1,3 +1,4 @@
+import { MESSAGE_CAMPAIGN_DUPLICATED_FIELD_NAMES } from 'twenty-shared/constants';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { appendCopySuffix, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -51,11 +52,12 @@ export const DuplicateMessageCampaignSingleRecordCommand = () => {
     await createMessageCampaign({
       id: duplicatedCampaignId,
       name: appendCopySuffix(campaign.name),
-      subject: campaign.subject,
-      bodyTemplate: campaign.bodyTemplate,
-      fromAddress: campaign.fromAddress,
-      listId: campaign.listId,
-      unsubscribeTopicId: campaign.unsubscribeTopicId,
+      ...Object.fromEntries(
+        MESSAGE_CAMPAIGN_DUPLICATED_FIELD_NAMES.map((fieldName) => [
+          fieldName,
+          campaign[fieldName],
+        ]),
+      ),
     });
 
     navigateApp(AppPath.RecordShowPage, {

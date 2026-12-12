@@ -3,12 +3,16 @@ import { createOneOperation } from 'test/integration/graphql/utils/create-one-op
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import { v4 } from 'uuid';
 
-const createRecord = async (
-  objectMetadataSingularName: string,
-  input: Record<string, unknown>,
-) => {
+const createRecord = async ({
+  objectMetadataSingularName,
+  input,
+}: {
+  objectMetadataSingularName: string;
+  input: Record<string, unknown>;
+}) => {
   const { errors } = await createOneOperation({
     objectMetadataSingularName,
     input,
@@ -17,7 +21,13 @@ const createRecord = async (
   expect(errors).toBeUndefined();
 };
 
-const destroyRecord = (objectMetadataSingularName: string, recordId: string) =>
+const destroyRecord = ({
+  objectMetadataSingularName,
+  recordId,
+}: {
+  objectMetadataSingularName: string;
+  recordId: string;
+}) =>
   makeGraphqlApiRequest(
     destroyOneOperationFactory({
       objectMetadataSingularName,
@@ -42,39 +52,72 @@ describe('Campaign management tools through MCP (integration)', () => {
   const memberId = v4();
   const draftCampaignId = v4();
   const scheduledCampaignId = v4();
-  const recordIdsToDestroy: { objectName: string; id: string }[] = [];
+  const recordsToDestroy: {
+    objectMetadataSingularName: string;
+    recordId: string;
+  }[] = [];
 
   beforeAll(async () => {
-    await createRecord('messageList', { id: listId, name: 'Management list' });
-    await createRecord('person', {
-      id: personId,
-      emails: { primaryEmail: `mcp-management-${personId}@example.com` },
+    await createRecord({
+      objectMetadataSingularName: 'messageList',
+      input: { id: listId, name: 'Management list' },
     });
-    await createRecord('messageListMember', { id: memberId, listId, personId });
-    await createRecord('messageCampaign', {
-      id: draftCampaignId,
-      name: 'Spring newsletter',
-      subject: 'Spring is here',
-      listId,
+    await createRecord({
+      objectMetadataSingularName: 'person',
+      input: {
+        id: personId,
+        emails: { primaryEmail: `mcp-management-${personId}@example.com` },
+      },
     });
-    await createRecord('messageCampaign', {
-      id: scheduledCampaignId,
-      name: 'Scheduled newsletter',
-      status: 'SCHEDULED',
-      scheduledAt: new Date(Date.now() + 86_400_000).toISOString(),
-      listId,
+    await createRecord({
+      objectMetadataSingularName: 'messageListMember',
+      input: { id: memberId, listId, personId },
+    });
+    await createRecord({
+      objectMetadataSingularName: 'messageCampaign',
+      input: {
+        id: draftCampaignId,
+        name: 'Spring newsletter',
+        subject: 'Spring is here',
+        listId,
+      },
+    });
+    await createRecord({
+      objectMetadataSingularName: 'messageCampaign',
+      input: {
+        id: scheduledCampaignId,
+        name: 'Scheduled newsletter',
+        status: 'SCHEDULED',
+        scheduledAt: new Date(Date.now() + 86_400_000).toISOString(),
+        listId,
+      },
     });
   });
 
   afterAll(async () => {
-    for (const { objectName, id } of recordIdsToDestroy) {
-      await destroyRecord(objectName, id);
+    for (const recordToDestroy of recordsToDestroy) {
+      await destroyRecord(recordToDestroy);
     }
-    await destroyRecord('messageCampaign', scheduledCampaignId);
-    await destroyRecord('messageCampaign', draftCampaignId);
-    await destroyRecord('messageListMember', memberId);
-    await destroyRecord('person', personId);
-    await destroyRecord('messageList', listId);
+    await destroyRecord({
+      objectMetadataSingularName: 'messageCampaign',
+      recordId: scheduledCampaignId,
+    });
+    await destroyRecord({
+      objectMetadataSingularName: 'messageCampaign',
+      recordId: draftCampaignId,
+    });
+    await destroyRecord({
+      objectMetadataSingularName: 'messageListMember',
+      recordId: memberId,
+    });
+    await destroyRecord({
+      objectMetadataSingularName: 'person',
+      recordId: personId,
+    });
+    await destroyRecord({
+      objectMetadataSingularName: 'messageList',
+      recordId: listId,
+    });
   });
 
   describe('campaigns', () => {
@@ -94,11 +137,12 @@ describe('Campaign management tools through MCP (integration)', () => {
         result: { name: 'Spring newsletter (Copy)', status: 'DRAFT' },
       });
 
-      const duplicatedCampaignId = output.result?.id as string;
+      const duplicatedCampaignId = output.result?.id;
 
-      recordIdsToDestroy.push({
-        objectName: 'messageCampaign',
-        id: duplicatedCampaignId,
+      jestExpectToBeDefined(duplicatedCampaignId);
+      recordsToDestroy.push({
+        objectMetadataSingularName: 'messageCampaign',
+        recordId: duplicatedCampaignId,
       });
 
       expect(await readCampaign(duplicatedCampaignId)).toMatchObject({
@@ -165,9 +209,10 @@ describe('Campaign management tools through MCP (integration)', () => {
         result: { name: 'Management list (Copy)', memberCount: 1 },
       });
 
-      recordIdsToDestroy.push({
-        objectName: 'messageList',
-        id: output.result?.id as string,
+      jestExpectToBeDefined(output.result);
+      recordsToDestroy.push({
+        objectMetadataSingularName: 'messageList',
+        recordId: output.result.id,
       });
     });
 
@@ -217,7 +262,9 @@ describe('Campaign management tools through MCP (integration)', () => {
         result: { name: 'Product updates', visibility: 'PUBLIC' },
       });
 
-      const unsubscribeTopicId = created.result?.id as string;
+      const unsubscribeTopicId = created.result?.id;
+
+      jestExpectToBeDefined(unsubscribeTopicId);
 
       const updated = await executeToolThroughMcp({
         toolName: 'update_unsubscribe_topic',

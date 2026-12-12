@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_CAMPAIGN_DUPLICATED_FIELD_NAMES } from 'twenty-shared/constants';
 import { MessageCampaignStatus } from 'twenty-shared/types';
 import {
   appendCopySuffix,
@@ -56,7 +57,6 @@ export class MessageCampaignDraftService {
     private readonly actorFromAuthContextService: ActorFromAuthContextService,
   ) {}
 
-  // Statistics and schedule stay behind: the copy is a fresh draft of the same email
   async duplicateAsDraft({
     authContext,
     campaignId,
@@ -91,11 +91,12 @@ export class MessageCampaignDraftService {
           records: [
             {
               ...duplicatedCampaign,
-              subject: campaign.subject,
-              bodyTemplate: campaign.bodyTemplate,
-              fromAddress: campaign.fromAddress,
-              listId: campaign.listId,
-              unsubscribeTopicId: campaign.unsubscribeTopicId,
+              ...Object.fromEntries(
+                MESSAGE_CAMPAIGN_DUPLICATED_FIELD_NAMES.map((fieldName) => [
+                  fieldName,
+                  campaign[fieldName],
+                ]),
+              ),
             },
           ],
           objectMetadataNameSingular: 'messageCampaign',

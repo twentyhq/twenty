@@ -11,7 +11,7 @@ export const ADD_PEOPLE_TO_MESSAGE_LIST_ACCESS_POLICY: AccessPolicy = {
     },
     apiKey: false,
     oauthClient: { withUser: true, withoutUser: false },
-    application: false,
+    application: { withUser: true, withoutUser: false },
   },
   requiredPermissionFlags: [],
 };
