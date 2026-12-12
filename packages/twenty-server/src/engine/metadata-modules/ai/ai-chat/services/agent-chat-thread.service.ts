@@ -1,4 +1,6 @@
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
+import { type RecordInput } from 'src/engine/core-modules/actor/services/actor-from-auth-context.service';
+import { isString } from '@sniptt/guards';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
@@ -300,6 +302,54 @@ export class AgentChatThreadService {
   }
 
   // owned threads are skipped so an upsert cannot reassign them
+  async defaultCreatedThreadsOwnerToCreator({
+    authContext,
+    records,
+    isUpsert,
+  }: {
+    authContext: WorkspaceAuthContext;
+    records: RecordInput[];
+    isUpsert: boolean;
+  }): Promise<RecordInput[]> {
+    if (!isUserAuthContext(authContext)) {
+      return records;
+    }
+
+    const existingThreadIds = isUpsert
+      ? await this.findExistingThreadIds({
+          workspaceId: authContext.workspace.id,
+          threadIds: records.map(({ id }) => id).filter(isString),
+        })
+      : new Set<string>();
+
+    return records.map((record) =>
+      isDefined(record.workspaceMemberId) ||
+      (isString(record.id) && existingThreadIds.has(record.id))
+        ? record
+        : { ...record, workspaceMemberId: authContext.workspaceMemberId },
+    );
+  }
+
+  private async findExistingThreadIds({
+    workspaceId,
+    threadIds,
+  }: {
+    workspaceId: string;
+    threadIds: string[];
+  }): Promise<Set<string>> {
+    if (!isNonEmptyArray(threadIds)) {
+      return new Set();
+    }
+
+    const threads = await this.threadRepository.find(workspaceId, {
+      select: ['id'],
+      where: { id: In(threadIds) },
+      withDeleted: true,
+    });
+
+    return new Set(threads.map(({ id }) => id));
+  }
+
   async assignCreatedThreadsToCreator({
     authContext,
     threadIds,
