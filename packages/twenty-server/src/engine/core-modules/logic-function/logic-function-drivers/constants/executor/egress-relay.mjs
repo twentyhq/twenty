@@ -2,9 +2,16 @@ import { Buffer } from 'buffer';
 import http from 'http';
 import net from 'net';
 
+import { describeErrorWithCauses } from './error-causes.mjs';
+
 const MAX_HEADER_SIZE_BYTES = 64 * 1_024;
+const MAX_STATUS_LINE_LENGTH = 200;
 const DEFAULT_HTTP_PORT = 80;
 
+const OUTBOUND_HOST_NOT_ALLOWED_ERROR_CODE = 'ERR_OUTBOUND_HOST_NOT_ALLOWED';
+
+const FORBIDDEN_RESPONSE =
+  'HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n';
 const BAD_GATEWAY_RESPONSE =
   'HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n';
 
@@ -65,25 +72,78 @@ const removeHopByHopHeaders = (rawHeaders) =>
     ]),
   );
 
+const isRefusedByOutboundHostGuard = (error) =>
+  error?.code === OUTBOUND_HOST_NOT_ALLOWED_ERROR_CODE;
+
+// The client only gets a status code, so the reason goes to the run's logs. Never log the URL or headers.
+const logUnreachableTarget = ({ authority, isThroughEgressProxy, error }) =>
+  // oxlint-disable-next-line no-console
+  console.error(
+    `Egress relay could not reach ${isThroughEgressProxy ? `the egress proxy for ${authority}` : authority}: ${describeErrorWithCauses(error)}`,
+  );
+
+// The proxy's refusal carries no reason, and fetch reports its status without the host.
+const logProxyRefusal = ({ authority, upstreamSocket }) => {
+  let received = '';
+
+  const onData = (chunk) => {
+    received += chunk.toString('latin1');
+
+    const statusLineEnd = received.indexOf('\r\n');
+
+    if (statusLineEnd === -1 && received.length < MAX_STATUS_LINE_LENGTH) {
+      return;
+    }
+
+    upstreamSocket.off('data', onData);
+
+    const [, statusCode, ...reasonPhrase] = received
+      .slice(0, statusLineEnd === -1 ? MAX_STATUS_LINE_LENGTH : statusLineEnd)
+      .split(' ');
+
+    if (statusCode !== '200') {
+      // oxlint-disable-next-line no-console
+      console.error(
+        `Egress relay could not reach ${authority}: the egress proxy answered ${[statusCode, ...reasonPhrase].join(' ')}`,
+      );
+    }
+  };
+
+  upstreamSocket.on('data', onData);
+};
+
 const relayConnect = ({ request, clientSocket, head, upstreamProxy }) => {
   let upstreamSocket;
   let isConnected = false;
+
+  const refuse = (error) => {
+    logUnreachableTarget({
+      authority: request.url,
+      isThroughEgressProxy: upstreamProxy !== null,
+      error,
+    });
+    clientSocket.end(
+      isRefusedByOutboundHostGuard(error)
+        ? FORBIDDEN_RESPONSE
+        : BAD_GATEWAY_RESPONSE,
+    );
+  };
 
   clientSocket.on('error', () => clientSocket.destroy());
 
   try {
     upstreamSocket = net.connect(upstreamProxy ?? parseAuthority(request.url));
-  } catch {
-    clientSocket.end(BAD_GATEWAY_RESPONSE);
+  } catch (error) {
+    refuse(error);
 
     return;
   }
 
-  upstreamSocket.on('error', () => {
+  upstreamSocket.on('error', (error) => {
     if (isConnected) {
       clientSocket.destroy();
     } else {
-      clientSocket.end(BAD_GATEWAY_RESPONSE);
+      refuse(error);
     }
   });
   upstreamSocket.on('close', (hadError) => {
@@ -122,6 +182,7 @@ const relayConnect = ({ request, clientSocket, head, upstreamProxy }) => {
           '',
         ].join('\r\n'),
       );
+      logProxyRefusal({ authority: request.url, upstreamSocket });
     } else {
       clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
     }
@@ -185,11 +246,20 @@ const relayRequest = ({ request, response, upstreamProxy, upstreamAgent }) => {
     });
     upstreamResponse.pipe(response);
   });
-  upstreamRequest.on('error', () => {
+  upstreamRequest.on('error', (error) => {
     if (response.headersSent) {
       response.destroy();
     } else {
-      response.writeHead(502, { Connection: 'close' }).end();
+      logUnreachableTarget({
+        authority: `${targetUrl.hostname}:${targetUrl.port || DEFAULT_HTTP_PORT}`,
+        isThroughEgressProxy: upstreamProxy !== null,
+        error,
+      });
+      response
+        .writeHead(isRefusedByOutboundHostGuard(error) ? 403 : 502, {
+          Connection: 'close',
+        })
+        .end();
     }
   });
   response.on('close', () => upstreamRequest.destroy());

@@ -1,0 +1,8 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Logic functions on the Lambda driver are refused by the egress proxy reports the refusal of an uncaught fetch in the run error 1`] = `
+{
+  "errorMessage": "fetch failed; caused by Error: Request was cancelled.; caused by AbortError [UND_ERR_ABORTED]: Proxy response (403) !== 200 when HTTP Tunneling",
+  "errorType": "TypeError",
+}
+`;

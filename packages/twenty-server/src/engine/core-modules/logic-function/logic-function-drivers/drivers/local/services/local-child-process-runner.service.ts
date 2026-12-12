@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { ERROR_CAUSES_FILE_PATH } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/error-causes-file-path.constant';
 import { OUTBOUND_HOST_GUARD_FILE_PATH } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/outbound-host-guard-file-path.constant';
 import { LOGIC_FUNCTION_TIMEOUT_ERROR_TYPE } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-timeout-error-type.constant';
 import { buildLocalChildProcessEnv } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-env.util';
@@ -112,16 +113,22 @@ export class LocalChildProcessRunnerService {
     }
 
     const runnerPath = join(dir, '__runner.cjs');
-    // The child may only read its own directory, so the guard travels with the runner.
+    // The child may only read its own directory, so the executor modules travel with the runner.
     const outboundHostGuardPath = join(dir, '__outbound-host-guard.mjs');
+    const errorCausesPath = join(dir, '__error-causes.mjs');
 
     await fs.copyFile(OUTBOUND_HOST_GUARD_FILE_PATH, outboundHostGuardPath);
+    await fs.copyFile(ERROR_CAUSES_FILE_PATH, errorCausesPath);
     const handlerAccessor = `mod?.${handlerName.split('.').join('?.')}`;
     const code = `
       // Auto-generated. Do not edit.
       const { pathToFileURL } = require('node:url');
 
       (async () => {
+        const { appendCausesToErrorMessage } = await import(
+          pathToFileURL(${JSON.stringify(errorCausesPath)}).href
+        );
+
         try {
           if (process.env.TWENTY_ALLOWED_OUTBOUND_HOSTS) {
             const { claimOutboundHostGuardOrThrow } = await import(
@@ -153,6 +160,7 @@ export class LocalChildProcessRunnerService {
                   process.exit(0);
                 }
               } catch (error) {
+                appendCausesToErrorMessage(error);
                 if (process.send) {
                   process.send({
                     ok: false,
@@ -175,6 +183,7 @@ export class LocalChildProcessRunnerService {
             process.stdout.write(JSON.stringify({ ok: true, result: out }), () => process.exit(0));
           }
         } catch (error) {
+          appendCausesToErrorMessage(error);
           const errorMessage = String(error);
           if (process.send) {
             process.send({
