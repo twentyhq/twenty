@@ -23,6 +23,21 @@ export const sortCompleteViewFilterGroupsParentFirstOrThrow = (
     );
   }
 
+  const missingParentFilterGroupId = filterGroups
+    .map(({ parentFilterGroupId }) => parentFilterGroupId)
+    .find(
+      (parentFilterGroupId): parentFilterGroupId is string =>
+        isDefined(parentFilterGroupId) &&
+        !filterGroupIds.has(parentFilterGroupId),
+    );
+
+  if (isDefined(missingParentFilterGroupId)) {
+    throw new ViewException(
+      t`Filter group "${missingParentFilterGroupId}" is not in filterGroups`,
+      ViewExceptionCode.INVALID_VIEW_DATA,
+    );
+  }
+
   const sortedFilterGroups: CompleteViewFilterGroupSpec[] = [];
   const placedFilterGroupIds = new Set<string>();
   let remainingFilterGroups = filterGroups;
@@ -35,19 +50,6 @@ export const sortCompleteViewFilterGroupsParentFirstOrThrow = (
     );
 
     if (placeableFilterGroups.length === 0) {
-      const [{ id: filterGroupId, parentFilterGroupId }] =
-        remainingFilterGroups;
-
-      if (
-        isDefined(parentFilterGroupId) &&
-        !filterGroupIds.has(parentFilterGroupId)
-      ) {
-        throw new ViewException(
-          t`Filter group "${filterGroupId}" has parentFilterGroupId "${parentFilterGroupId}", which is not in filterGroups`,
-          ViewExceptionCode.INVALID_VIEW_DATA,
-        );
-      }
-
       throw new ViewException(
         t`Filter groups cannot contain each other`,
         ViewExceptionCode.INVALID_VIEW_DATA,
