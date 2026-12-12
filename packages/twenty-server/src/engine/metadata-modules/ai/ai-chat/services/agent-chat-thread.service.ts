@@ -322,12 +322,16 @@ export class AgentChatThreadService {
         })
       : new Set<string>();
 
-    return records.map((record) =>
-      isDefined(record.workspaceMemberId) ||
-      (isString(record.id) && existingThreadIds.has(record.id))
-        ? record
-        : { ...record, workspaceMemberId: authContext.workspaceMemberId },
-    );
+    return records.map((record) => {
+      const isUpdatingExistingThread =
+        isString(record.id) && existingThreadIds.has(record.id);
+
+      if (isDefined(record.workspaceMemberId) || isUpdatingExistingThread) {
+        return record;
+      }
+
+      return { ...record, workspaceMemberId: authContext.workspaceMemberId };
+    });
   }
 
   private async findExistingThreadIds({
