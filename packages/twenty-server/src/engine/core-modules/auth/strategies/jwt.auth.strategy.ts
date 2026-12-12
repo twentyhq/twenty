@@ -298,8 +298,10 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
 
     const authorizationResult =
       await this.impersonationAuthorizationService.checkImpersonationAuthorization(
-        impersonatorUserWorkspace,
-        impersonatedUserWorkspace,
+        {
+          impersonatorUserWorkspace,
+          targetUserWorkspace: impersonatedUserWorkspace,
+        },
       );
 
     if (!authorizationResult.allowed) {

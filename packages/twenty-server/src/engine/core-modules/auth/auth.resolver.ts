@@ -1141,8 +1141,10 @@ export class AuthResolver {
 
     const authorizationResult =
       await this.impersonationAuthorizationService.checkImpersonationAuthorization(
-        impersonatorUserWorkspace,
-        toImpersonateUserWorkspace,
+        {
+          impersonatorUserWorkspace,
+          targetUserWorkspace: toImpersonateUserWorkspace,
+        },
       );
 
     if (!authorizationResult.allowed) {

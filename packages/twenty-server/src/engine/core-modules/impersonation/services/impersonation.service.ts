@@ -38,12 +38,17 @@ export class ImpersonationService {
     private readonly userSessionCookieService: UserSessionCookieService,
   ) {}
 
-  async impersonate(
-    toImpersonateUserId: string,
-    workspaceId: string,
-    impersonatorUserWorkspaceId: string,
-    impersonatorAuthProvider: AuthProviderEnum | undefined,
-  ) {
+  async impersonate({
+    toImpersonateUserId,
+    workspaceId,
+    impersonatorUserWorkspaceId,
+    impersonatorAuthProvider,
+  }: {
+    toImpersonateUserId: string;
+    workspaceId: string;
+    impersonatorUserWorkspaceId: string;
+    impersonatorAuthProvider: AuthProviderEnum | undefined;
+  }) {
     const toImpersonateUserWorkspace =
       await this.userWorkspaceRepository.findOne({
         where: {
@@ -80,9 +85,11 @@ export class ImpersonationService {
 
     const authorizationResult =
       await this.impersonationAuthorizationService.checkImpersonationAuthorization(
-        impersonatorUserWorkspace,
-        toImpersonateUserWorkspace,
-        impersonatorAuthProvider,
+        {
+          impersonatorUserWorkspace,
+          targetUserWorkspace: toImpersonateUserWorkspace,
+          impersonatorAuthProvider,
+        },
       );
 
     if (!authorizationResult.allowed) {
