@@ -18912,7 +18912,7 @@ msgstr "已上架"
 #. js-lingui-id: b1ForY
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Listed connected accounts"
-msgstr ""
+msgstr "已列出连接账户"
 
 #. js-lingui-id: Xf6LIi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationGeneralSwitches.tsx
@@ -18933,7 +18933,7 @@ msgstr "列表"
 #. js-lingui-id: S7/wwv
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Listing connected accounts"
-msgstr ""
+msgstr "正在列出连接账户"
 
 #. js-lingui-id: DL2sg0
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
