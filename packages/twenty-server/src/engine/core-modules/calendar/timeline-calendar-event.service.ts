@@ -22,6 +22,9 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 import { type CalendarEventWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event.workspace-entity';
 import { type CallRecordingStatus } from 'src/modules/call-recording/common/enums/call-recording-status.enum';
 import { type CallRecordingWorkspaceEntity } from 'src/modules/call-recording/standard-objects/call-recording.workspace-entity';
+import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
+import { type PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
+import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 
 @Injectable()
 export class TimelineCalendarEventService {
@@ -79,6 +82,7 @@ export class TimelineCalendarEventService {
 
       const totalNumberOfCalendarEvents = await calendarEventRepository.count({
         where,
+        select: ['id'],
       });
 
       const calendarEventIds = await calendarEventRepository.find({
@@ -365,6 +369,21 @@ export class TimelineCalendarEventService {
         'callRecording',
       );
 
+    const calendarEventRepository =
+      this.workspaceOrmManager.getRepository<CalendarEventWorkspaceEntity>(
+        'calendarEvent',
+      );
+    const participantRepository =
+      this.workspaceOrmManager.getRepository<CalendarEventParticipantWorkspaceEntity>(
+        'calendarEventParticipant',
+      );
+    const personRepository =
+      this.workspaceOrmManager.getRepository<PersonWorkspaceEntity>('person');
+    const workspaceMemberRepository =
+      this.workspaceOrmManager.getRepository<WorkspaceMemberWorkspaceEntity>(
+        'workspaceMember',
+      );
+
     const [
       canReadParticipants,
       canReadPeople,
@@ -372,26 +391,61 @@ export class TimelineCalendarEventService {
       canReadCallRecordings,
     ] = await Promise.all(
       [
-        this.workspaceOrmManager.getRepository('calendarEventParticipant'),
-        this.workspaceOrmManager.getRepository('person'),
-        this.workspaceOrmManager.getRepository('workspaceMember'),
+        participantRepository,
+        personRepository,
+        workspaceMemberRepository,
         callRecordingRepository,
       ].map((repository) => repository.canReadSomeRecords()),
     );
 
-    const events = await this.workspaceOrmManager
-      .getRepository<CalendarEventWorkspaceEntity>('calendarEvent')
-      .find({
-        where: {
-          id: Any(ids),
-        },
-        relations: {
-          calendarEventParticipants: canReadParticipants && {
-            person: canReadPeople,
-            workspaceMember: canReadWorkspaceMembers,
+    const events = await calendarEventRepository.find({
+      select: await calendarEventRepository.findReadableColumnsSelect(),
+      where: {
+        id: Any(ids),
+      },
+    });
+
+    const participants = canReadParticipants
+      ? await participantRepository.find({
+          select: await participantRepository.findReadableColumnsSelect(),
+          where: {
+            calendarEventId: Any(ids),
           },
-        },
-      });
+        })
+      : [];
+
+    const [people, workspaceMembers] = await Promise.all([
+      canReadPeople
+        ? personRepository.find({
+            select: await personRepository.findReadableColumnsSelect(),
+            where: {
+              id: Any(
+                participants.map(({ personId }) => personId).filter(isDefined),
+              ),
+            },
+          })
+        : [],
+      canReadWorkspaceMembers
+        ? workspaceMemberRepository.find({
+            select: await workspaceMemberRepository.findReadableColumnsSelect(),
+            where: {
+              id: Any(
+                participants
+                  .map(({ workspaceMemberId }) => workspaceMemberId)
+                  .filter(isDefined),
+              ),
+            },
+          })
+        : [],
+    ]);
+
+    const personById = new Map(people.map((person) => [person.id, person]));
+    const workspaceMemberById = new Map(
+      workspaceMembers.map((workspaceMember) => [
+        workspaceMember.id,
+        workspaceMember,
+      ]),
+    );
 
     const callRecordings = canReadCallRecordings
       ? await callRecordingRepository.find({
@@ -438,8 +492,23 @@ export class TimelineCalendarEventService {
     );
 
     const timelineCalendarEventPromises = orderedEvents.map(async (event) => {
-      const participantPromises = (event.calendarEventParticipants ?? []).map(
-        async (participant) => {
+      const participantPromises = participants
+        .filter(({ calendarEventId }) => calendarEventId === event.id)
+        .map(async (calendarEventParticipant) => {
+          const participant = {
+            ...calendarEventParticipant,
+            person: isDefined(calendarEventParticipant.personId)
+              ? personById.get(calendarEventParticipant.personId)
+              : undefined,
+            workspaceMember: isDefined(
+              calendarEventParticipant.workspaceMemberId,
+            )
+              ? workspaceMemberById.get(
+                  calendarEventParticipant.workspaceMemberId,
+                )
+              : undefined,
+          };
+
           const personAvatarFileUrl =
             await this.fileUrlService.signFirstFilesFieldFileUrl({
               filesFieldValue: participant.person?.avatarFile,
@@ -473,10 +542,9 @@ export class TimelineCalendarEventService {
               '',
             handle: participant.handle ?? '',
           };
-        },
-      );
+        });
 
-      const participants = await Promise.all(participantPromises);
+      const timelineParticipants = await Promise.all(participantPromises);
 
       return {
         ...omit(event, ['calendarEventParticipants']),
@@ -484,7 +552,7 @@ export class TimelineCalendarEventService {
         description: event.description ?? '',
         startsAt: event.startsAt as unknown as Date,
         endsAt: event.endsAt as unknown as Date,
-        participants,
+        participants: timelineParticipants,
         callRecordings: callRecordingsByCalendarEventId.get(event.id) ?? [],
         visibility:
           event.title === FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED
