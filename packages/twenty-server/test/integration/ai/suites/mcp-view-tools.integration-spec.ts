@@ -895,6 +895,21 @@ describe('MCP view tools (integration)', () => {
   });
 
   it.each([
+    ['update_view_filter', 'send the edited lists back with save_view'],
+    ['update_page_layout_widget_view', "save_view with the widget's viewId"],
+  ])(
+    'should point the removed %s tool to its replacement',
+    async (toolName, replacementHint) => {
+      expect(await runFailingViewTool({ toolName, toolArguments: {} })).toEqual(
+        expect.objectContaining({
+          success: false,
+          error: expect.stringContaining(replacementHint),
+        }),
+      );
+    },
+  );
+
+  it.each([
     { toolName: 'get_view', toolArguments: {} },
     { toolName: 'save_view', toolArguments: { name: 'Renamed' } },
     { toolName: 'delete_view', toolArguments: {} },

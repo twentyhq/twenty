@@ -28,8 +28,7 @@ export const buildViewSortFlatOperations = ({
     flatEntityMaps: flatViewSortMaps,
     viewId,
   });
-  // Priority follows creation: the view cache lists sorts in that order, and
-  // sorts created together get distinct, ordered timestamps
+  // Priority is creation order, so sorts created together get ordered timestamps
   const existingFlatViewSortIds =
     findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: viewId,
