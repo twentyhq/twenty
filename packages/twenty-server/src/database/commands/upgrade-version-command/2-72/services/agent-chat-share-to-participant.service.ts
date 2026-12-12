@@ -7,7 +7,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
-import { findAgentChatRecordIdsByPrivacy } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-record-ids-by-privacy.util';
+import { findAgentChatRecordIdsByPrivacy } from 'src/database/commands/upgrade-version-command/2-72/utils/find-agent-chat-record-ids-by-privacy.util';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
@@ -41,7 +41,6 @@ const buildTables = (workspaceId: string) => {
   };
 };
 
-// TODO(@charlesBochet): remove with the agent-chat:switch-to-rules command once every workspace reaches chats through access rules
 @Injectable()
 export class AgentChatShareToParticipantService {
   constructor(
