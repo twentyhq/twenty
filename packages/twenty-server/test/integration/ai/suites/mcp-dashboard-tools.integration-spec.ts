@@ -282,6 +282,26 @@ describe('MCP dashboard tools (integration)', () => {
       expect(output.result?.data).toEqual({ markdown: '## Weekly summary' });
     });
 
+    it('should delete a tab but keep the last active one', async () => {
+      const [overviewTab, notesTab] = dashboard.tabs;
+
+      const deleted = await executeToolThroughMcp({
+        toolName: 'delete_page_layout_tab',
+        toolArguments: { id: notesTab.id },
+      });
+
+      expect(deleted.error).toBeUndefined();
+      expect(deleted.success).toBe(true);
+
+      const refused = await executeToolThroughMcp({
+        toolName: 'delete_page_layout_tab',
+        toolArguments: { id: overviewTab.id },
+      });
+
+      expect(refused.success).toBe(false);
+      expect(refused.error).toContain('at least one active tab');
+    });
+
     it('should rename and delete the dashboard', async () => {
       const renamed = await executeToolThroughMcp({
         toolName: 'update_dashboard',

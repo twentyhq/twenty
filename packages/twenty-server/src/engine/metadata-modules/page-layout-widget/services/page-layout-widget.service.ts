@@ -676,8 +676,7 @@ export class PageLayoutWidgetService {
     return true;
   }
 
-  // Like the layout editor: a custom widget is destroyed, one shipped by an app
-  // is deactivated so it stays hidden across app syncs
+  // Shipped widgets are deactivated, not destroyed, so app syncs keep them hidden
   async remove({
     id,
     workspaceId,

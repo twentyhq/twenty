@@ -42,6 +42,12 @@ describe('delete_page_layout_tab tool', () => {
       message: expect.stringContaining(expectedMessage),
       result: { id: TAB_ID, title: 'Timeline', isDeactivated },
     });
+    expect(pageLayoutTabService.findByIdOrThrow).toHaveBeenCalledTimes(1);
+    expect(pageLayoutTabService.findByIdOrThrow).toHaveBeenCalledWith({
+      id: TAB_ID,
+      workspaceId: WORKSPACE_ID,
+    });
+    expect(pageLayoutTabService.remove).toHaveBeenCalledTimes(1);
     expect(pageLayoutTabService.remove).toHaveBeenCalledWith({
       id: TAB_ID,
       workspaceId: WORKSPACE_ID,

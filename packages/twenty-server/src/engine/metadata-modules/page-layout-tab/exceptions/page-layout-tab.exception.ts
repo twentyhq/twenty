@@ -15,6 +15,7 @@ export enum PageLayoutTabExceptionMessageKey {
   PAGE_LAYOUT_ID_REQUIRED = 'PAGE_LAYOUT_ID_REQUIRED',
   PAGE_LAYOUT_NOT_FOUND = 'PAGE_LAYOUT_NOT_FOUND',
   PAGE_LAYOUT_TAB_NOT_DELETED = 'PAGE_LAYOUT_TAB_NOT_DELETED',
+  LAST_ACTIVE_PAGE_LAYOUT_TAB = 'LAST_ACTIVE_PAGE_LAYOUT_TAB',
 }
 
 const getPageLayoutTabExceptionUserFriendlyMessage = (
@@ -59,6 +60,8 @@ export const generatePageLayoutTabExceptionMessage = (
       return 'Page layout not found';
     case PageLayoutTabExceptionMessageKey.PAGE_LAYOUT_TAB_NOT_DELETED:
       return 'Page layout tab is not deleted and cannot be restored';
+    case PageLayoutTabExceptionMessageKey.LAST_ACTIVE_PAGE_LAYOUT_TAB:
+      return 'A page layout needs at least one active tab; add another tab before removing this one';
     default:
       assertUnreachable(key);
   }

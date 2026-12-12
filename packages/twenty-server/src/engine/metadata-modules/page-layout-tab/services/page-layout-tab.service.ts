@@ -340,8 +340,7 @@ export class PageLayoutTabService {
     return true;
   }
 
-  // Like the layout editor: a custom tab is destroyed, one shipped by an app
-  // is deactivated so it stays hidden across app syncs
+  // Shipped tabs are deactivated, not destroyed, so app syncs keep them hidden
   async remove({
     id,
     workspaceId,
@@ -366,6 +365,28 @@ export class PageLayoutTabService {
         destroyPageLayoutTabInput: { id },
         flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps,
       });
+
+    const otherActiveTabs = Object.values(
+      existingFlatPageLayoutTabMaps.byUniversalIdentifier,
+    ).filter(
+      (flatPageLayoutTab) =>
+        isDefined(flatPageLayoutTab) &&
+        flatPageLayoutTab.id !== flatPageLayoutTabToRemove.id &&
+        flatPageLayoutTab.pageLayoutId ===
+          flatPageLayoutTabToRemove.pageLayoutId &&
+        flatPageLayoutTab.isActive &&
+        !isDefined(flatPageLayoutTab.deletedAt),
+    );
+
+    // The layout editor needs an active tab to render its tab list
+    if (otherActiveTabs.length === 0) {
+      throw new PageLayoutTabException(
+        generatePageLayoutTabExceptionMessage(
+          PageLayoutTabExceptionMessageKey.LAST_ACTIVE_PAGE_LAYOUT_TAB,
+        ),
+        PageLayoutTabExceptionCode.INVALID_PAGE_LAYOUT_TAB_DATA,
+      );
+    }
 
     const { toHardDelete, toDeactivate } = splitEntitiesByRemovalStrategy({
       metadataName: 'pageLayoutTab',
