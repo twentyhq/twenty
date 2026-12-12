@@ -1,3 +1,4 @@
+import { useIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/hooks/useIdentifierGqlFields';
 import { getMissingCreateCalendarEventScopes } from '@/accounts/utils/hasMissingCreateCalendarEventScopes';
 import { useCalendarEventTargetObjectMetadataItems } from '@/activities/calendar/hooks/useCalendarEventTargetObjectMetadataItems';
 import { useCreateCalendarEvent } from '@/activities/calendar/hooks/useCreateCalendarEvent';
@@ -122,12 +123,19 @@ export const useCalendarEventComposer = ({
       nameSingular === initialValues?.contextRecord.objectNameSingular,
   );
 
+  // Fallback for records the junction can't target: the query is skipped but needs a resolvable object.
+  const contextObjectNameSingular =
+    contextObjectMetadataItem?.nameSingular ??
+    StandardObjectNameSingular.Person;
+
+  const contextRecordGqlFields = useIdentifierGqlFields({
+    objectNameSingular: contextObjectNameSingular,
+  });
+
   const { record: contextRecord, loading: isContextRecordLoading } =
     useFindOneRecord({
-      // Fallback for records the junction can't target: the query is skipped but needs a resolvable object.
-      objectNameSingular:
-        contextObjectMetadataItem?.nameSingular ??
-        StandardObjectNameSingular.Person,
+      objectNameSingular: contextObjectNameSingular,
+      recordGqlFields: contextRecordGqlFields,
       objectRecordId: initialValues?.contextRecord.recordId,
       skip: !isDefined(contextObjectMetadataItem),
     });
