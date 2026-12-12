@@ -14979,11 +14979,6 @@ msgstr "\"Bộ lọc\""
 msgid "Finding {objectLabel}"
 msgstr "Đang tìm {objectLabel}"
 
-#. js-lingui-id: DWUicC
-#: src/modules/ai/constants/ActionToolStatusLabels.ts
-msgid "Finding connected accounts"
-msgstr "Đang tìm tài khoản đã kết nối"
-
 #. js-lingui-id: JmZ/+d
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Finish"
@@ -15308,11 +15303,6 @@ msgstr "Đã tìm thấy {objectLabel}"
 #: src/modules/getting-started/components/step-preview/GettingStartedFollowUpPreview.tsx
 msgid "Found <0>4 deals</0> closing in the next 30 days"
 msgstr "Đã tìm thấy <0>4 giao dịch</0> sẽ chốt trong 30 ngày tới"
-
-#. js-lingui-id: 5Vg0Q7
-#: src/modules/ai/constants/ActionToolStatusLabels.ts
-msgid "Found connected accounts"
-msgstr "Đã tìm thấy tài khoản đã kết nối"
 
 #. js-lingui-id: Vc8HGN
 #: src/modules/getting-started/components/GettingStartedInviteAction.tsx
@@ -18919,6 +18909,11 @@ msgstr "Danh sách có hộp kiểm"
 msgid "Listed"
 msgstr "Đã niêm yết"
 
+#. js-lingui-id: b1ForY
+#: src/modules/ai/constants/ActionToolStatusLabels.ts
+msgid "Listed connected accounts"
+msgstr ""
+
 #. js-lingui-id: Xf6LIi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationGeneralSwitches.tsx
 msgid "Listed on the marketplace"
@@ -18934,6 +18929,11 @@ msgstr "Được liệt kê trên trang hủy đăng ký"
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 msgid "Listing"
 msgstr "Danh sách"
+
+#. js-lingui-id: S7/wwv
+#: src/modules/ai/constants/ActionToolStatusLabels.ts
+msgid "Listing connected accounts"
+msgstr ""
 
 #. js-lingui-id: DL2sg0
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
