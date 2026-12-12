@@ -50,7 +50,7 @@ const createWorkflowVersionStepSchema = z.discriminatedUnion('stepType', [
           logicFunctionId: z
             .string()
             .describe(
-              'The ID of the logic function. Use list_logic_function_tools to discover available IDs.',
+              'The ID of the logic function. Use list_workflow_logic_functions to discover available IDs.',
             ),
         }),
       })

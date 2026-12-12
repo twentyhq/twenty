@@ -3,8 +3,8 @@ import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { FindConnectedAccountsToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/find-connected-accounts-tool.schema';
-import { type FindConnectedAccountsToolInput } from 'src/engine/core-modules/tool/tools/email-tool/types/find-connected-accounts-tool-input.type';
+import { ListConnectedAccountsToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/list-connected-accounts-tool.schema';
+import { type ListConnectedAccountsToolInput } from 'src/engine/core-modules/tool/tools/email-tool/types/list-connected-accounts-tool-input.type';
 import { filterConnectedAccountsByHandle } from 'src/engine/core-modules/tool/tools/email-tool/utils/filter-connected-accounts-by-handle.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -12,10 +12,10 @@ import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 
 @Injectable()
-export class FindConnectedAccountsTool implements Tool {
+export class ListConnectedAccountsTool implements Tool {
   description =
     'List the mailboxes the caller can use with draft_email and send_email. Returns id, handle, provider, scope and aliases. Pass a returned id as connectedAccountId. If more than one is returned, ask the user which one to send from rather than guessing. Whether a given mailbox supports drafting also depends on its configuration, which draft_email reports if it does not.';
-  inputSchema = FindConnectedAccountsToolInputZodSchema;
+  inputSchema = ListConnectedAccountsToolInputZodSchema;
   isReadOnly = true;
 
   constructor(
@@ -23,7 +23,7 @@ export class FindConnectedAccountsTool implements Tool {
   ) {}
 
   async execute(
-    { handle }: FindConnectedAccountsToolInput,
+    { handle }: ListConnectedAccountsToolInput,
     { workspaceId, userWorkspaceId }: ToolExecutionContext,
   ): Promise<ToolOutput> {
     const mailboxAccounts =
