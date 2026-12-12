@@ -49,39 +49,16 @@ export class GoogleAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
         );
       }
 
-      const { userId, workspaceId } =
-        await this.transientTokenService.verifyTransientToken(
-          state.transientToken,
-        );
-
-      const workspace = await this.workspaceRepository.findOneBy({
-        id: workspaceId,
-      });
-
-      if (!isDefined(workspace)) {
-        throw new AuthException(
-          `Workspace ${workspaceId} not found`,
-          AuthExceptionCode.WORKSPACE_NOT_FOUND,
-        );
-      }
-
       const workspaceHostCallbackUrl =
-        await this.connectedAccountOAuthService.findWorkspaceHostCallbackUrl({
-          request,
-          userId,
-          workspace,
-        });
+        await this.connectedAccountOAuthService.bindCallbackToBrowserOrGetWorkspaceHostUrl(
+          { request, transientToken: state.transientToken },
+        );
 
       if (isDefined(workspaceHostCallbackUrl)) {
         context.switchToHttp().getResponse().redirect(workspaceHostCallbackUrl);
 
         return false;
       }
-
-      await this.connectedAccountOAuthService.verifyBrowserSignedInAsOrThrow({
-        request,
-        userId,
-      });
 
       new GoogleAPIsOauthExchangeCodeForTokenStrategy(this.twentyConfigService);
 

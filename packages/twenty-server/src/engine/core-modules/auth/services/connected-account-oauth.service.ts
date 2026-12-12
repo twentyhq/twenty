@@ -13,11 +13,12 @@ import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { TransientTokenService } from 'src/engine/core-modules/auth/token/services/transient-token.service';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserSessionBrowserBindingService } from 'src/engine/core-modules/user-session/services/user-session-browser-binding.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
-import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
@@ -32,7 +33,46 @@ export class ConnectedAccountOAuthService {
     private readonly userSessionBrowserBindingService: UserSessionBrowserBindingService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly transientTokenService: TransientTokenService,
+    @InjectRepository(WorkspaceEntity)
+    private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
+
+  async bindCallbackToBrowserOrGetWorkspaceHostUrl({
+    request,
+    transientToken,
+  }: {
+    request: Request;
+    transientToken: string;
+  }): Promise<string | null> {
+    const { userId, workspaceId } =
+      await this.transientTokenService.verifyTransientToken(transientToken);
+
+    const workspace = await this.workspaceRepository.findOneBy({
+      id: workspaceId,
+    });
+
+    if (!isDefined(workspace)) {
+      throw new AuthException(
+        `Workspace ${workspaceId} not found`,
+        AuthExceptionCode.WORKSPACE_NOT_FOUND,
+      );
+    }
+
+    const workspaceHostCallbackUrl = await this.findWorkspaceHostCallbackUrl({
+      request,
+      userId,
+      workspace,
+    });
+
+    if (isDefined(workspaceHostCallbackUrl)) {
+      return workspaceHostCallbackUrl;
+    }
+
+    await this.verifyBrowserSignedInAsOrThrow({ request, userId });
+
+    return null;
+  }
 
   async verifyBrowserSignedInAsOrThrow({
     request,
@@ -55,7 +95,7 @@ export class ConnectedAccountOAuthService {
     }
   }
 
-  async findWorkspaceHostCallbackUrl({
+  private async findWorkspaceHostCallbackUrl({
     request,
     userId,
     workspace,

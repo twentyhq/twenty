@@ -1,9 +1,7 @@
 import { type ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
-import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
-import { Repository } from 'typeorm';
 
 import {
   AuthException,
@@ -11,11 +9,9 @@ import {
 } from 'src/engine/core-modules/auth/auth.exception';
 import { ConnectedAccountOAuthService } from 'src/engine/core-modules/auth/services/connected-account-oauth.service';
 import { MicrosoftAPIsOauthExchangeCodeForTokenStrategy } from 'src/engine/core-modules/auth/strategies/microsoft-apis-oauth-exchange-code-for-token.auth.strategy';
-import { TransientTokenService } from 'src/engine/core-modules/auth/token/services/transient-token.service';
 import { setRequestExtraParams } from 'src/engine/core-modules/auth/utils/google-apis-set-request-extra-params.util';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
-import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 @Injectable()
 export class MicrosoftAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
@@ -24,10 +20,7 @@ export class MicrosoftAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
   constructor(
     private readonly guardRedirectService: GuardRedirectService,
     private readonly twentyConfigService: TwentyConfigService,
-    private readonly transientTokenService: TransientTokenService,
     private readonly connectedAccountOAuthService: ConnectedAccountOAuthService,
-    @InjectRepository(WorkspaceEntity)
-    private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {
     super();
   }
@@ -47,39 +40,16 @@ export class MicrosoftAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
         );
       }
 
-      const { userId, workspaceId } =
-        await this.transientTokenService.verifyTransientToken(
-          state.transientToken,
-        );
-
-      const workspace = await this.workspaceRepository.findOneBy({
-        id: workspaceId,
-      });
-
-      if (!isDefined(workspace)) {
-        throw new AuthException(
-          `Workspace ${workspaceId} not found`,
-          AuthExceptionCode.WORKSPACE_NOT_FOUND,
-        );
-      }
-
       const workspaceHostCallbackUrl =
-        await this.connectedAccountOAuthService.findWorkspaceHostCallbackUrl({
-          request,
-          userId,
-          workspace,
-        });
+        await this.connectedAccountOAuthService.bindCallbackToBrowserOrGetWorkspaceHostUrl(
+          { request, transientToken: state.transientToken },
+        );
 
       if (isDefined(workspaceHostCallbackUrl)) {
         context.switchToHttp().getResponse().redirect(workspaceHostCallbackUrl);
 
         return false;
       }
-
-      await this.connectedAccountOAuthService.verifyBrowserSignedInAsOrThrow({
-        request,
-        userId,
-      });
 
       new MicrosoftAPIsOauthExchangeCodeForTokenStrategy(
         this.twentyConfigService,

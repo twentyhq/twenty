@@ -95,10 +95,13 @@ describe.each([
       return new URL(response.headers.location);
     };
 
-    const completeAuthorization = async (
-      state: string,
-      { isSignedIn = true }: { isSignedIn?: boolean } = {},
-    ) => {
+    const completeAuthorization = async ({
+      state,
+      isSignedIn = true,
+    }: {
+      state: string;
+      isSignedIn?: boolean;
+    }) => {
       const { transientToken } = JSON.parse(state);
       const response = await client
         .get(`${path}/get-access-token`)
@@ -207,7 +210,7 @@ describe.each([
 
       assertIsDefinedOrThrow(state);
 
-      const redirect = await completeAuthorization(state);
+      const redirect = await completeAuthorization({ state });
       const connectedAccount = await findConnectedAccount();
 
       expect(redirect.searchParams.has('errorMessage')).toBe(false);
@@ -243,7 +246,8 @@ describe.each([
 
       assertIsDefinedOrThrow(state);
 
-      const redirect = await completeAuthorization(state, {
+      const redirect = await completeAuthorization({
+        state,
         isSignedIn: false,
       });
 
@@ -297,7 +301,7 @@ describe.each([
       assertIsDefinedOrThrow(state);
       await setAccountPermission(false);
 
-      const redirect = await completeAuthorization(state);
+      const redirect = await completeAuthorization({ state });
 
       expect(redirect.hostname).toBe(appleWorkspaceHostname);
       expect(redirect.searchParams.get('errorMessage')).toBe(
@@ -315,7 +319,7 @@ describe.each([
 
         assertIsDefinedOrThrow(state);
 
-        return completeAuthorization(state);
+        return completeAuthorization({ state });
       };
 
       let adminConnectedAccountId: string;

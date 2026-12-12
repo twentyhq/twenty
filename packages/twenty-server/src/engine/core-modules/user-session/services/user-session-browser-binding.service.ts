@@ -22,10 +22,18 @@ export class UserSessionBrowserBindingService {
   }): Promise<boolean> {
     const sessionToken =
       this.userSessionCookieService.extractSessionTokenFromRequest(request);
-    const session = isDefined(sessionToken)
-      ? await this.userSessionService.resolveSession(sessionToken)
-      : null;
 
-    return isDefined(userId) && session?.payload.userId === userId;
+    if (!isDefined(sessionToken)) {
+      return false;
+    }
+
+    try {
+      const session =
+        await this.userSessionService.resolveSession(sessionToken);
+
+      return session.payload.userId === userId;
+    } catch {
+      return false;
+    }
   }
 }
