@@ -3,6 +3,7 @@ import {
   StyledTableScrollContainer,
 } from '@/ai-chat/message-content/components/LazyMarkdownRendererStyledComponents';
 import { MarkdownCodeBlock } from '@/ai-chat/message-content/components/MarkdownCodeBlock';
+import { MarkdownImage } from '@/ai-chat/message-content/components/MarkdownImage';
 import { MarkdownLink } from '@/ai-chat/message-content/components/MarkdownLink';
 import { ChatReferenceSegments } from '@/ai-chat/message-content/components/ChatReferenceSegments';
 import { getProtectedChatReferenceSegments } from '@/ai-chat/message-content/utils/getProtectedChatReferenceSegments';
@@ -107,15 +108,7 @@ const MARKDOWN_COMPONENTS = {
   a: MarkdownAnchor,
   code: MarkdownCode,
   pre: MarkdownPre,
-  img: ({
-    src,
-    alt,
-    title,
-  }: {
-    src?: string;
-    alt?: string;
-    title?: string;
-  }) => <img className="markdown-image" src={src} alt={alt} title={title} />,
+  img: MarkdownImage,
 };
 
 const MARKDOWN_COMPONENTS_WITHOUT_IMAGES = {
