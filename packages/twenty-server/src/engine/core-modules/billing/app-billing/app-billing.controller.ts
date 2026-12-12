@@ -54,7 +54,7 @@ const CREDIT_UNAVAILABLE_REASON_BY_SUBSCRIPTION_INACTIVE_REASON: Record<
       userSession: false,
       apiKey: false,
       oauthClient: false,
-      application: true,
+      application: { withUser: false, withoutUser: true },
     },
     requiredPermissionFlags: [],
   }),

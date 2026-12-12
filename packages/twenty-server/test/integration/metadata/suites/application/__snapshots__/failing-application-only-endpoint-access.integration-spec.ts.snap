@@ -611,3 +611,147 @@ exports[`Application-only endpoints with a non-application caller should fail wi
   "message": "This endpoint is not available to this caller",
 }
 `;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse GET /app/billing/credits and leave state unchanged 1`] = `
+{
+  "body": {
+    "error": "Forbidden",
+    "message": "This endpoint is not available to this caller",
+    "statusCode": 403,
+  },
+  "status": 403,
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse POST /app/billing/charge and leave state unchanged 1`] = `
+{
+  "body": {
+    "error": "Forbidden",
+    "message": "This endpoint is not available to this caller",
+    "statusCode": 403,
+  },
+  "status": 403,
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse POST /apps/connections/get and leave state unchanged 1`] = `
+{
+  "body": {
+    "error": "Forbidden",
+    "message": "This endpoint is not available to this caller",
+    "statusCode": 403,
+  },
+  "status": 403,
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse POST /apps/connections/list and leave state unchanged 1`] = `
+{
+  "body": {
+    "error": "Forbidden",
+    "message": "This endpoint is not available to this caller",
+    "statusCode": 403,
+  },
+  "status": 403,
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse appConnection and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse appConnections and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse appMessageChannels and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse appMessageFolders and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse createAppMessageChannel and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse deleteAppMessageChannel and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse ingestAppMessages and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse reportAppConnectionAuthFailure and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse syncAppMessageFolders and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application-only endpoints with a non-application caller should fail with an application token bound to a member should refuse updateAppMessageChannel and leave state unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;

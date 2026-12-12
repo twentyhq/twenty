@@ -1,7 +1,7 @@
 import { gql } from 'graphql-tag';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
-import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
@@ -287,7 +287,6 @@ describe('app message channels API (e2e)', () => {
 
   let ownConnectionId: string;
   let otherAppConnectionId: string;
-  let foreignMemberConnectionId: string;
   let foreignWorkspaceConnectionId: string;
 
   const insertAppConnection = async ({
@@ -522,24 +521,18 @@ describe('app message channels API (e2e)', () => {
 
     adminUserWorkspaceId = userWorkspace.id;
 
-    // Carries the admin's userWorkspaceId: the shape of a member-triggered run rather than a cron.
-    const tokenPair = await generateAppleAdminApplicationTokenPair({
+    owningApplicationToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId: owningApplicationDbId,
     });
 
-    owningApplicationToken = tokenPair.applicationAccessToken.token;
-
-    const otherApplicationTokenPair =
-      await generateAppleAdminApplicationTokenPair({
-        applicationId: otherApplicationDbId,
-      });
-
-    otherApplicationToken =
-      otherApplicationTokenPair.applicationAccessToken.token;
+    otherApplicationToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId: otherApplicationDbId,
+    });
 
     ownConnectionId = uuidv4();
     otherAppConnectionId = uuidv4();
-    foreignMemberConnectionId = uuidv4();
     foreignWorkspaceConnectionId = uuidv4();
 
     await insertAppConnection({
@@ -556,14 +549,6 @@ describe('app message channels API (e2e)', () => {
       connectionProviderId: otherProviderDbId,
       scope: 'WORKSPACE',
       userWorkspaceId: adminUserWorkspaceId,
-    });
-
-    await insertAppConnection({
-      id: foreignMemberConnectionId,
-      applicationId: owningApplicationDbId,
-      connectionProviderId: owningProviderDbId,
-      scope: 'USER',
-      userWorkspaceId: uuidv4(),
     });
 
     await insertAppConnection({
@@ -630,14 +615,7 @@ describe('app message channels API (e2e)', () => {
 
     await globalThis.testDataSource.query(
       `DELETE FROM core."messageChannel" WHERE "connectedAccountId" = ANY($1)`,
-      [
-        [
-          ownConnectionId,
-          otherAppConnectionId,
-          foreignMemberConnectionId,
-          foreignWorkspaceConnectionId,
-        ],
-      ],
+      [[ownConnectionId, otherAppConnectionId, foreignWorkspaceConnectionId]],
     );
   });
 
@@ -680,14 +658,6 @@ describe('app message channels API (e2e)', () => {
     it('refuses a connection owned by another application', async () => {
       const response = await createChannel({
         connectedAccountId: otherAppConnectionId,
-      });
-
-      expect(response.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
-    });
-
-    it("refuses another member's private connection", async () => {
-      const response = await createChannel({
-        connectedAccountId: foreignMemberConnectionId,
       });
 
       expect(response.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');

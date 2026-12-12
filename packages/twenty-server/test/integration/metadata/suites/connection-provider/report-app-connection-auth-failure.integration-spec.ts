@@ -1,7 +1,7 @@
 import { gql } from 'graphql-tag';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
-import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
@@ -190,12 +190,10 @@ describe('reportAppConnectionAuthFailure resolver (e2e)', () => {
 
     adminUserWorkspaceId = userWorkspace.id;
 
-    // Carries the admin's userWorkspaceId alongside the owning applicationId.
-    const tokenPair = await generateAppleAdminApplicationTokenPair({
+    owningApplicationToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId: owningApplicationDbId,
     });
-
-    owningApplicationToken = tokenPair.applicationAccessToken.token;
   }, 180000);
 
   afterEach(async () => {
@@ -294,29 +292,6 @@ describe('reportAppConnectionAuthFailure resolver (e2e)', () => {
       connectionProviderId: otherProviderDbId,
       scope: 'WORKSPACE',
       userWorkspaceId: adminUserWorkspaceId,
-    });
-
-    const response = await reportAuthFailure({
-      id: connectedAccountId,
-      reason: 'Should never be written',
-    });
-
-    expect(response.body.errors).toBeDefined();
-    expect(await findAuthFailure(connectedAccountId)).toEqual({
-      authFailedAt: null,
-      authFailedReason: null,
-    });
-  });
-
-  it("refuses another user's USER-scoped connection", async () => {
-    const connectedAccountId = uuidv4();
-
-    await insertAppConnection({
-      id: connectedAccountId,
-      applicationId: owningApplicationDbId,
-      connectionProviderId: owningProviderDbId,
-      scope: 'USER',
-      userWorkspaceId: uuidv4(),
     });
 
     const response = await reportAuthFailure({
