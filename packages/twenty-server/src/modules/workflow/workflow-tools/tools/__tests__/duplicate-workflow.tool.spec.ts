@@ -33,6 +33,10 @@ describe('DuplicateWorkflowTool', () => {
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
     });
 
+    expect(coreWorkflowMutationService.duplicateWorkflow).toHaveBeenCalledTimes(
+      1,
+    );
+
     expect(coreWorkflowMutationService.duplicateWorkflow).toHaveBeenCalledWith({
       workspaceId: 'workspace-id',
       authContext: AUTH_CONTEXT,

@@ -14,13 +14,18 @@ type ToolResult<TResult = Record<string, unknown>> = {
 
 const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 
-const callTool = async <TResult = Record<string, unknown>>(
-  toolName: string,
-  args: Record<string, unknown>,
-): Promise<ToolResult<TResult>> => {
+const callTool = async <TResult = Record<string, unknown>>({
+  toolName,
+  args,
+  token = API_KEY_ACCESS_TOKEN,
+}: {
+  toolName: string;
+  args: Record<string, unknown>;
+  token?: string;
+}): Promise<ToolResult<TResult>> => {
   const response = await request(`http://localhost:${APP_PORT}`)
     .post('/mcp')
-    .set('Authorization', `Bearer ${API_KEY_ACCESS_TOKEN}`)
+    .set('Authorization', `Bearer ${token}`)
     .set('Content-Type', 'application/json')
     .set('Accept', 'application/json')
     .send(
@@ -47,36 +52,39 @@ const createWorkflow = async (name: string) => {
   const created = await callTool<{
     coreWorkflowId: string;
     coreWorkflowVersionId: string;
-  }>('create_complete_workflow', {
-    name,
-    trigger: {
-      name: 'Manual Trigger',
-      type: 'MANUAL',
-      settings: { outputSchema: {} },
-      nextStepIds: [],
-      position: { x: 0, y: 0 },
-    },
-    steps: [
-      {
-        id: stepId,
-        name: 'Create company',
-        type: 'CREATE_RECORD',
-        valid: true,
-        settings: {
-          input: {
-            objectName: 'company',
-            objectRecord: { name: `Lifecycle ${randomUUID()}` },
-          },
-          outputSchema: {},
-          errorHandlingOptions: {
-            retryOnFailure: { value: 0 },
-            continueOnFailure: { value: false },
-          },
-        },
+  }>({
+    toolName: 'create_complete_workflow',
+    args: {
+      name,
+      trigger: {
+        name: 'Manual Trigger',
+        type: 'MANUAL',
+        settings: { outputSchema: {} },
         nextStepIds: [],
+        position: { x: 0, y: 0 },
       },
-    ],
-    edges: [{ source: 'trigger', target: stepId }],
+      steps: [
+        {
+          id: stepId,
+          name: 'Create company',
+          type: 'CREATE_RECORD',
+          valid: true,
+          settings: {
+            input: {
+              objectName: 'company',
+              objectRecord: { name: `Lifecycle ${randomUUID()}` },
+            },
+            outputSchema: {},
+            errorHandlingOptions: {
+              retryOnFailure: { value: 0 },
+              continueOnFailure: { value: false },
+            },
+          },
+          nextStepIds: [],
+        },
+      ],
+      edges: [{ source: 'trigger', target: stepId }],
+    },
   });
 
   expect(created.success).toBe(true);
@@ -85,12 +93,12 @@ const createWorkflow = async (name: string) => {
 };
 
 const readCoreWorkflowName = async (coreWorkflowId: string) => {
-  const [row] = await global.testDataSource.query(
+  const [row] = await global.testDataSource.query<{ name: string }[]>(
     `SELECT name FROM core."workflow" WHERE id = $1`,
     [coreWorkflowId],
   );
 
-  return row?.name as string | undefined;
+  return row?.name;
 };
 
 const insertWorkflowRun = async ({
@@ -130,12 +138,12 @@ const insertWorkflowRun = async ({
 };
 
 const readWorkflowRunStatus = async (workflowRunId: string) => {
-  const [row] = await global.testDataSource.query(
+  const [row] = await global.testDataSource.query<{ status: string }[]>(
     `SELECT status FROM "${WORKSPACE_SCHEMA}"."workflowRun" WHERE id = $1`,
     [workflowRunId],
   );
 
-  return row?.status as string | undefined;
+  return row?.status;
 };
 
 describe('MCP workflow lifecycle tools (integration)', () => {
@@ -161,8 +169,11 @@ describe('MCP workflow lifecycle tools (integration)', () => {
     }
 
     for (const coreWorkflowIdToDelete of coreWorkflowIdsToDelete) {
-      await callTool('delete_workflow', {
-        coreWorkflowId: coreWorkflowIdToDelete,
+      await callTool({
+        toolName: 'delete_workflow',
+        args: {
+          coreWorkflowId: coreWorkflowIdToDelete,
+        },
       });
     }
   });
@@ -171,9 +182,12 @@ describe('MCP workflow lifecycle tools (integration)', () => {
     it('should rename a workflow', async () => {
       const name = `Renamed lifecycle workflow ${randomUUID()}`;
 
-      const updated = await callTool<{ name: string }>('update_workflow', {
-        coreWorkflowId,
-        name,
+      const updated = await callTool<{ name: string }>({
+        toolName: 'update_workflow',
+        args: {
+          coreWorkflowId,
+          name,
+        },
       });
 
       expect(updated.success).toBe(true);
@@ -182,7 +196,10 @@ describe('MCP workflow lifecycle tools (integration)', () => {
     });
 
     it('should refuse an update that changes nothing', async () => {
-      const updated = await callTool('update_workflow', { coreWorkflowId });
+      const updated = await callTool({
+        toolName: 'update_workflow',
+        args: { coreWorkflowId },
+      });
 
       expect(updated.success).toBe(false);
     });
@@ -190,7 +207,7 @@ describe('MCP workflow lifecycle tools (integration)', () => {
     it('should list the versions of a workflow', async () => {
       const listed = await callTool<{
         workflowVersions: { coreWorkflowVersionId: string; status: string }[];
-      }>('list_workflow_versions', { coreWorkflowId });
+      }>({ toolName: 'list_workflow_versions', args: { coreWorkflowId } });
 
       expect(listed.success).toBe(true);
       expect(listed.result.workflowVersions).toEqual([
@@ -199,8 +216,11 @@ describe('MCP workflow lifecycle tools (integration)', () => {
     });
 
     it('should report a missing workflow when listing versions', async () => {
-      const listed = await callTool('list_workflow_versions', {
-        coreWorkflowId: randomUUID(),
+      const listed = await callTool({
+        toolName: 'list_workflow_versions',
+        args: {
+          coreWorkflowId: randomUUID(),
+        },
       });
 
       expect(listed.success).toBe(false);
@@ -208,49 +228,58 @@ describe('MCP workflow lifecycle tools (integration)', () => {
     });
 
     it('should not discard the only version of a workflow', async () => {
-      const discarded = await callTool('discard_workflow_draft', {
-        coreWorkflowVersionId,
+      const discarded = await callTool({
+        toolName: 'discard_workflow_draft',
+        args: {
+          coreWorkflowVersionId,
+        },
       });
 
       expect(discarded.success).toBe(false);
     });
 
     it('should discard a draft created from the active version', async () => {
-      const activated = await callTool('activate_workflow_version', {
-        coreWorkflowVersionId,
+      const activated = await callTool({
+        toolName: 'activate_workflow_version',
+        args: {
+          coreWorkflowVersionId,
+        },
       });
 
       expect(activated.error).toBeUndefined();
       expect(activated.success).toBe(true);
 
-      const drafted = await callTool<{ id: string }>(
-        'create_draft_from_workflow_version',
-        { coreWorkflowId, coreWorkflowVersionIdToCopy: coreWorkflowVersionId },
-      );
+      const drafted = await callTool<{ id: string }>({
+        toolName: 'create_draft_from_workflow_version',
+        args: {
+          coreWorkflowId,
+          coreWorkflowVersionIdToCopy: coreWorkflowVersionId,
+        },
+      });
 
       expect(drafted.error).toBeUndefined();
       expect(drafted.success).toBe(true);
 
       const { result: before } = await callTool<{
         workflowVersions: { coreWorkflowVersionId: string; status: string }[];
-      }>('list_workflow_versions', { coreWorkflowId });
+      }>({ toolName: 'list_workflow_versions', args: { coreWorkflowId } });
       const draftVersion = before.workflowVersions.find(
         ({ status }) => status === 'DRAFT',
       );
 
       expect(draftVersion).toBeDefined();
 
-      const discarded = await callTool<{ coreWorkflowId: string }>(
-        'discard_workflow_draft',
-        { coreWorkflowVersionId: draftVersion?.coreWorkflowVersionId },
-      );
+      const discarded = await callTool<{ coreWorkflowId: string }>({
+        toolName: 'discard_workflow_draft',
+        args: { coreWorkflowVersionId: draftVersion?.coreWorkflowVersionId },
+      });
 
       expect(discarded.success).toBe(true);
       expect(discarded.result.coreWorkflowId).toBe(coreWorkflowId);
 
       const { result: after } = await callTool<{
         workflowVersions: { status: string }[];
-      }>('list_workflow_versions', { coreWorkflowId });
+      }>({ toolName: 'list_workflow_versions', args: { coreWorkflowId } });
 
       expect(after.workflowVersions.map(({ status }) => status)).toEqual([
         'ACTIVE',
@@ -261,7 +290,10 @@ describe('MCP workflow lifecycle tools (integration)', () => {
       const duplicated = await callTool<{
         coreWorkflowId: string;
         name: string;
-      }>('duplicate_workflow', { coreWorkflowId, coreWorkflowVersionId });
+      }>({
+        toolName: 'duplicate_workflow',
+        args: { coreWorkflowId, coreWorkflowVersionId },
+      });
 
       expect(duplicated.success).toBe(true);
       coreWorkflowIdsToDelete.push(duplicated.result.coreWorkflowId);
@@ -271,8 +303,11 @@ describe('MCP workflow lifecycle tools (integration)', () => {
 
       const { result } = await callTool<{
         workflowVersions: { status: string }[];
-      }>('list_workflow_versions', {
-        coreWorkflowId: duplicated.result.coreWorkflowId,
+      }>({
+        toolName: 'list_workflow_versions',
+        args: {
+          coreWorkflowId: duplicated.result.coreWorkflowId,
+        },
       });
 
       expect(result.workflowVersions.map(({ status }) => status)).toEqual([
@@ -291,8 +326,11 @@ describe('MCP workflow lifecycle tools (integration)', () => {
 
       workflowRunIdsToDelete.push(workflowRunId);
 
-      const stopped = await callTool<{ status: string }>('stop_workflow_run', {
-        workflowRunId,
+      const stopped = await callTool<{ status: string }>({
+        toolName: 'stop_workflow_run',
+        args: {
+          workflowRunId,
+        },
       });
 
       expect(stopped.success).toBe(true);
@@ -309,8 +347,14 @@ describe('MCP workflow lifecycle tools (integration)', () => {
 
       workflowRunIdsToDelete.push(workflowRunId);
 
-      const stopped = await callTool('stop_workflow_run', { workflowRunId });
-      const retried = await callTool('retry_workflow_run', { workflowRunId });
+      const stopped = await callTool({
+        toolName: 'stop_workflow_run',
+        args: { workflowRunId },
+      });
+      const retried = await callTool({
+        toolName: 'retry_workflow_run',
+        args: { workflowRunId },
+      });
 
       expect(stopped.success).toBe(false);
       expect(stopped.message).toContain('COMPLETED');
@@ -319,18 +363,7 @@ describe('MCP workflow lifecycle tools (integration)', () => {
       expect(await readWorkflowRunStatus(workflowRunId)).toBe('COMPLETED');
     });
 
-    it('should report a missing run', async () => {
-      const workflowRunId = randomUUID();
-
-      for (const toolName of ['stop_workflow_run', 'retry_workflow_run']) {
-        const result = await callTool(toolName, { workflowRunId });
-
-        expect(result.success).toBe(false);
-        expect(result.error).toBe('Workflow run not found');
-      }
-    });
-
-    it('should refuse a form answer for a step that is not a form of the run', async () => {
+    it('should not report a retry for a run that is already running', async () => {
       const workflowRunId = await insertWorkflowRun({
         coreWorkflowId,
         coreWorkflowVersionId,
@@ -339,14 +372,65 @@ describe('MCP workflow lifecycle tools (integration)', () => {
 
       workflowRunIdsToDelete.push(workflowRunId);
 
-      const submitted = await callTool('submit_workflow_form_step', {
+      const retried = await callTool({
+        toolName: 'retry_workflow_run',
+        args: { workflowRunId },
+      });
+
+      expect(retried.success).toBe(false);
+      expect(retried.message).toContain('it is RUNNING');
+    });
+
+    it('should report a missing run', async () => {
+      const workflowRunId = randomUUID();
+
+      for (const toolName of ['stop_workflow_run', 'retry_workflow_run']) {
+        const result = await callTool({ toolName, args: { workflowRunId } });
+
+        expect(result.success).toBe(false);
+        expect(result.error).toBe('Workflow run not found');
+      }
+    });
+
+    describe('form answers', () => {
+      let workflowRunId: string;
+
+      const buildFormAnswer = () => ({
         workflowRunId,
         stepId: randomUUID(),
         response: { name: 'Acme' },
       });
 
-      expect(submitted.success).toBe(false);
-      expect(submitted.error).toBe('Step is not a form step of this run');
+      beforeAll(async () => {
+        workflowRunId = await insertWorkflowRun({
+          coreWorkflowId,
+          coreWorkflowVersionId,
+          status: 'RUNNING',
+        });
+
+        workflowRunIdsToDelete.push(workflowRunId);
+      });
+
+      it('should not let an API key answer a form', async () => {
+        const submitted = await callTool({
+          toolName: 'submit_workflow_form_step',
+          args: buildFormAnswer(),
+        });
+
+        expect(submitted.success).toBe(false);
+        expect(submitted.error).toContain('not found');
+      });
+
+      it('should refuse a form answer for a step that is not a form of the run', async () => {
+        const submitted = await callTool({
+          toolName: 'submit_workflow_form_step',
+          args: buildFormAnswer(),
+          token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+        });
+
+        expect(submitted.success).toBe(false);
+        expect(submitted.error).toBe('Step is not a form step of this run');
+      });
     });
   });
 });

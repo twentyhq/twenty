@@ -4,9 +4,9 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WORKFLOW_VERSION_STEP_ACCESS_POLICY } from 'src/engine/core-modules/workflow/constants/workflow-version-step-access-policy.constant';
 import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 import { WorkflowRunnerWorkspaceService } from 'src/modules/workflow/workflow-runner/workspace-services/workflow-runner.workspace-service';
-import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { buildWorkflowRunNotFoundOutput } from 'src/modules/workflow/workflow-tools/utils/build-workflow-run-not-found-output.util';
 
@@ -29,7 +29,8 @@ const submitWorkflowFormStepSchema = z.strictObject({
 @DefineTool({
   name: 'submit_workflow_form_step',
   category: ToolCategory.WORKFLOW,
-  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  // a form is answered on behalf of a person, as in WorkflowVersionStepResolver.submitFormStep
+  accessPolicy: WORKFLOW_VERSION_STEP_ACCESS_POLICY,
   icon: 'IconSettingsAutomation',
   isDestructive: true,
   isOpenWorld: true,
@@ -60,8 +61,10 @@ export class SubmitWorkflowFormStepTool extends WorkflowBaseTool<
     try {
       if (
         !(await this.workflowRunWorkspaceService.isWorkflowRunReadableByRequester(
-          workflowRunId,
-          context.authContext,
+          {
+            workflowRunId,
+            authContext: context.authContext,
+          },
         ))
       ) {
         return buildWorkflowRunNotFoundOutput(workflowRunId);

@@ -42,6 +42,8 @@ describe('UpdateWorkflowTool', () => {
       name: 'Renamed',
     });
 
+    expect(coreWorkflowMutationService.updateWorkflow).toHaveBeenCalledTimes(1);
+
     expect(coreWorkflowMutationService.updateWorkflow).toHaveBeenCalledWith({
       workspaceId: 'workspace-id',
       authContext: AUTH_CONTEXT,

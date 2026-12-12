@@ -17,10 +17,27 @@ const stopWorkflowRunSchema = z.strictObject({
     .describe('The UUID of the workflow run to stop, from list_workflow_runs'),
 });
 
+const STOPPABLE_STATUSES: WorkflowRunStatus[] = [
+  WorkflowRunStatus.ENQUEUED,
+  WorkflowRunStatus.RUNNING,
+];
+
 const STOPPED_STATUSES: WorkflowRunStatus[] = [
   WorkflowRunStatus.STOPPING,
   WorkflowRunStatus.STOPPED,
 ];
+
+const buildRunNotStoppedOutput = ({
+  workflowRunId,
+  status,
+}: {
+  workflowRunId: string;
+  status: WorkflowRunStatus;
+}): ToolOutput => ({
+  success: false,
+  error: `Workflow run is ${status}`,
+  message: `Workflow run ${workflowRunId} was not stopped: it is ${status}, and only ENQUEUED or RUNNING runs can be stopped`,
+});
 
 @DefineTool({
   name: 'stop_workflow_run',
@@ -53,11 +70,27 @@ export class StopWorkflowRunTool extends WorkflowBaseTool<
     try {
       if (
         !(await this.workflowRunWorkspaceService.isWorkflowRunReadableByRequester(
-          workflowRunId,
-          context.authContext,
+          {
+            workflowRunId,
+            authContext: context.authContext,
+          },
         ))
       ) {
         return buildWorkflowRunNotFoundOutput(workflowRunId);
+      }
+
+      const workflowRun =
+        await this.workflowRunWorkspaceService.getWorkflowRunOrFail({
+          workflowRunId,
+          workspaceId: context.workspaceId,
+        });
+
+      // the runner answers a run that already ended with its unchanged status, which reads like a stop once STOPPED
+      if (!STOPPABLE_STATUSES.includes(workflowRun.status)) {
+        return buildRunNotStoppedOutput({
+          workflowRunId,
+          status: workflowRun.status,
+        });
       }
 
       const { status } =
@@ -66,12 +99,9 @@ export class StopWorkflowRunTool extends WorkflowBaseTool<
           workflowRunId,
         );
 
+      // the run can end between the read and the stop lock
       if (!STOPPED_STATUSES.includes(status)) {
-        return {
-          success: false,
-          error: `Workflow run is ${status}`,
-          message: `Workflow run ${workflowRunId} was not stopped: it is ${status}, and only ENQUEUED or RUNNING runs can be stopped`,
-        };
+        return buildRunNotStoppedOutput({ workflowRunId, status });
       }
 
       return {

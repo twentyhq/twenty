@@ -19,6 +19,18 @@ const retryWorkflowRunSchema = z.strictObject({
     ),
 });
 
+const buildRunNotRetriedOutput = ({
+  workflowRunId,
+  status,
+}: {
+  workflowRunId: string;
+  status: WorkflowRunStatus;
+}): ToolOutput => ({
+  success: false,
+  error: `Workflow run is ${status}`,
+  message: `Workflow run ${workflowRunId} was not retried: it is ${status}, and only a FAILED run with steps left to run can be retried`,
+});
+
 @DefineTool({
   name: 'retry_workflow_run',
   category: ToolCategory.WORKFLOW,
@@ -51,11 +63,27 @@ export class RetryWorkflowRunTool extends WorkflowBaseTool<
     try {
       if (
         !(await this.workflowRunWorkspaceService.isWorkflowRunReadableByRequester(
-          workflowRunId,
-          context.authContext,
+          {
+            workflowRunId,
+            authContext: context.authContext,
+          },
         ))
       ) {
         return buildWorkflowRunNotFoundOutput(workflowRunId);
+      }
+
+      const workflowRun =
+        await this.workflowRunWorkspaceService.getWorkflowRunOrFail({
+          workflowRunId,
+          workspaceId: context.workspaceId,
+        });
+
+      // the runner answers a run that is not FAILED with its unchanged status, which reads like a retry once RUNNING
+      if (workflowRun.status !== WorkflowRunStatus.FAILED) {
+        return buildRunNotRetriedOutput({
+          workflowRunId,
+          status: workflowRun.status,
+        });
       }
 
       const { status } =
@@ -65,11 +93,7 @@ export class RetryWorkflowRunTool extends WorkflowBaseTool<
         );
 
       if (status !== WorkflowRunStatus.RUNNING) {
-        return {
-          success: false,
-          error: `Workflow run is ${status}`,
-          message: `Workflow run ${workflowRunId} was not retried: it is ${status}, and only a FAILED run with steps left to run can be retried`,
-        };
+        return buildRunNotRetriedOutput({ workflowRunId, status });
       }
 
       return {

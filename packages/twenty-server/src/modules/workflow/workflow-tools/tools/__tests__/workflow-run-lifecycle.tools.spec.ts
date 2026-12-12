@@ -13,9 +13,12 @@ const AUTH_CONTEXT = {
 } as WorkspaceAuthContext;
 const CONTEXT = { workspaceId: 'workspace-id', authContext: AUTH_CONTEXT };
 
-const buildServices = () => ({
+const buildServices = (status: WorkflowRunStatus) => ({
   workflowRunWorkspaceService: {
     isWorkflowRunReadableByRequester: jest.fn().mockResolvedValue(true),
+    getWorkflowRunOrFail: jest
+      .fn()
+      .mockResolvedValue({ id: WORKFLOW_RUN_ID, status }),
   },
   workflowRunnerWorkspaceService: {
     stopWorkflowRun: jest.fn().mockResolvedValue({
@@ -32,7 +35,7 @@ const buildServices = () => ({
 
 describe('StopWorkflowRunTool', () => {
   const buildTool = () => {
-    const services = buildServices();
+    const services = buildServices(WorkflowRunStatus.RUNNING);
 
     return {
       ...services,
@@ -57,7 +60,16 @@ describe('StopWorkflowRunTool', () => {
 
     expect(
       workflowRunWorkspaceService.isWorkflowRunReadableByRequester,
-    ).toHaveBeenCalledWith(WORKFLOW_RUN_ID, AUTH_CONTEXT);
+    ).toHaveBeenCalledTimes(1);
+    expect(
+      workflowRunWorkspaceService.isWorkflowRunReadableByRequester,
+    ).toHaveBeenCalledWith({
+      workflowRunId: WORKFLOW_RUN_ID,
+      authContext: AUTH_CONTEXT,
+    });
+    expect(
+      workflowRunnerWorkspaceService.stopWorkflowRun,
+    ).toHaveBeenCalledTimes(1);
     expect(workflowRunnerWorkspaceService.stopWorkflowRun).toHaveBeenCalledWith(
       'workspace-id',
       WORKFLOW_RUN_ID,
@@ -89,7 +101,28 @@ describe('StopWorkflowRunTool', () => {
     expect(result.error).toBe('Workflow run not found');
   });
 
-  it('should fail when the run had already ended', async () => {
+  it('should not stop a run that had already stopped', async () => {
+    const {
+      tool,
+      workflowRunWorkspaceService,
+      workflowRunnerWorkspaceService,
+    } = buildTool();
+
+    workflowRunWorkspaceService.getWorkflowRunOrFail.mockResolvedValue({
+      id: WORKFLOW_RUN_ID,
+      status: WorkflowRunStatus.STOPPED,
+    });
+
+    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+
+    expect(
+      workflowRunnerWorkspaceService.stopWorkflowRun,
+    ).not.toHaveBeenCalled();
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('STOPPED');
+  });
+
+  it('should fail when the run ended before it could be stopped', async () => {
     const { tool, workflowRunnerWorkspaceService } = buildTool();
 
     workflowRunnerWorkspaceService.stopWorkflowRun.mockResolvedValue({
@@ -106,7 +139,7 @@ describe('StopWorkflowRunTool', () => {
 
 describe('RetryWorkflowRunTool', () => {
   const buildTool = () => {
-    const services = buildServices();
+    const services = buildServices(WorkflowRunStatus.FAILED);
 
     return {
       ...services,
@@ -127,16 +160,40 @@ describe('RetryWorkflowRunTool', () => {
 
     expect(
       workflowRunnerWorkspaceService.retryWorkflowRun,
+    ).toHaveBeenCalledTimes(1);
+    expect(
+      workflowRunnerWorkspaceService.retryWorkflowRun,
     ).toHaveBeenCalledWith('workspace-id', WORKFLOW_RUN_ID);
     expect(result.success).toBe(true);
   });
 
-  it('should fail when the run is not FAILED', async () => {
+  it('should not retry a run that is already running', async () => {
+    const {
+      tool,
+      workflowRunWorkspaceService,
+      workflowRunnerWorkspaceService,
+    } = buildTool();
+
+    workflowRunWorkspaceService.getWorkflowRunOrFail.mockResolvedValue({
+      id: WORKFLOW_RUN_ID,
+      status: WorkflowRunStatus.RUNNING,
+    });
+
+    const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
+
+    expect(
+      workflowRunnerWorkspaceService.retryWorkflowRun,
+    ).not.toHaveBeenCalled();
+    expect(result.success).toBe(false);
+    expect(result.message).toContain('it is RUNNING');
+  });
+
+  it('should fail when the failed run has no step left to retry', async () => {
     const { tool, workflowRunnerWorkspaceService } = buildTool();
 
     workflowRunnerWorkspaceService.retryWorkflowRun.mockResolvedValue({
       id: WORKFLOW_RUN_ID,
-      status: WorkflowRunStatus.COMPLETED,
+      status: WorkflowRunStatus.FAILED,
     });
 
     const result = await tool.execute({ workflowRunId: WORKFLOW_RUN_ID });
@@ -148,7 +205,7 @@ describe('RetryWorkflowRunTool', () => {
 
 describe('SubmitWorkflowFormStepTool', () => {
   const buildTool = () => {
-    const services = buildServices();
+    const services = buildServices(WorkflowRunStatus.RUNNING);
 
     return {
       ...services,
@@ -173,6 +230,9 @@ describe('SubmitWorkflowFormStepTool', () => {
 
     const result = await tool.execute(input);
 
+    expect(workflowRunnerWorkspaceService.submitFormStep).toHaveBeenCalledTimes(
+      1,
+    );
     expect(workflowRunnerWorkspaceService.submitFormStep).toHaveBeenCalledWith({
       workspaceId: 'workspace-id',
       ...input,

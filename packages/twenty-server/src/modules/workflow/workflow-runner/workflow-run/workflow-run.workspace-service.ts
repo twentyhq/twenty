@@ -531,10 +531,13 @@ export class WorkflowRunWorkspaceService {
   }
 
   // read with the requester's own permissions, which follow the visibility of the run's workflow
-  async isWorkflowRunReadableByRequester(
-    workflowRunId: string,
-    authContext?: WorkspaceAuthContext,
-  ): Promise<boolean> {
+  async isWorkflowRunReadableByRequester({
+    workflowRunId,
+    authContext,
+  }: {
+    workflowRunId: string;
+    authContext?: WorkspaceAuthContext;
+  }): Promise<boolean> {
     try {
       const workflowRun =
         await this.workspaceOrmManager.executeInWorkspaceContext(

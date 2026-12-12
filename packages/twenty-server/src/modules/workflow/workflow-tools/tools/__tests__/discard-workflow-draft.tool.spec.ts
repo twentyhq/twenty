@@ -31,6 +31,10 @@ describe('DiscardWorkflowDraftTool', () => {
 
     expect(
       coreWorkflowMutationService.discardDraftVersion,
+    ).toHaveBeenCalledTimes(1);
+
+    expect(
+      coreWorkflowMutationService.discardDraftVersion,
     ).toHaveBeenCalledWith({
       workspaceId: 'workspace-id',
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
