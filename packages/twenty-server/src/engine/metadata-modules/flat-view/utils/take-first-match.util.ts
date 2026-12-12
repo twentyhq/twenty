@@ -1,4 +1,4 @@
-// Consumes the first matching existing row so a declarative list updates rows in place
+// Each row matches once, so repeated entries update distinct rows
 export const takeFirstMatch = <TFlatEntity>({
   candidates,
   isMatch,

@@ -24,7 +24,6 @@ import {
 type BuildCompleteViewChildrenFlatOperationsOrThrowArgs = {
   viewId: string;
   flatApplication: FlatApplication;
-  // View groups the view update itself creates or deletes (group-by change)
   viewGroupOperations?: FlatEntityToCreateDeleteUpdate<'viewGroup'>;
   fields?: CompleteViewFieldSpec[];
   filterGroups?: CompleteViewFilterGroupSpec[];
