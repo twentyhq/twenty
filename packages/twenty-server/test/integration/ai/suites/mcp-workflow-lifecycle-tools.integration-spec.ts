@@ -42,6 +42,8 @@ const callTool = async <TResult = Record<string, unknown>>(
 };
 
 const createWorkflow = async (name: string) => {
+  const stepId = randomUUID();
+
   const created = await callTool<{
     coreWorkflowId: string;
     coreWorkflowVersionId: string;
@@ -56,7 +58,7 @@ const createWorkflow = async (name: string) => {
     },
     steps: [
       {
-        id: randomUUID(),
+        id: stepId,
         name: 'Create company',
         type: 'CREATE_RECORD',
         valid: true,
@@ -74,7 +76,7 @@ const createWorkflow = async (name: string) => {
         nextStepIds: [],
       },
     ],
-    edges: [],
+    edges: [{ source: 'trigger', target: stepId }],
   });
 
   expect(created.success).toBe(true);
@@ -218,6 +220,7 @@ describe('MCP workflow lifecycle tools (integration)', () => {
         coreWorkflowVersionId,
       });
 
+      expect(activated.error).toBeUndefined();
       expect(activated.success).toBe(true);
 
       const drafted = await callTool<{ id: string }>(
@@ -225,6 +228,7 @@ describe('MCP workflow lifecycle tools (integration)', () => {
         { coreWorkflowId, coreWorkflowVersionIdToCopy: coreWorkflowVersionId },
       );
 
+      expect(drafted.error).toBeUndefined();
       expect(drafted.success).toBe(true);
 
       const { result: before } = await callTool<{
