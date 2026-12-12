@@ -23,7 +23,7 @@ import {
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
-import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { isRedirectUriListedInClientIdMetadataDocument } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/utils/is-redirect-uri-listed-in-client-id-metadata-document.util';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
@@ -732,13 +732,12 @@ export class AuthService {
     workspace,
   }: {
     applicationRegistration: ApplicationRegistrationEntity | null;
-    user: AuthContextUser;
-    workspace: WorkspaceEntity;
+    user: Pick<AuthContextUser, 'id'>;
+    workspace: Pick<WorkspaceEntity, 'id'>;
   }): Promise<void> {
     if (
       !isDefined(applicationRegistration) ||
-      applicationRegistration.sourceType ===
-        ApplicationRegistrationSourceType.OAUTH_ONLY
+      isOAuthOnlyApplication(applicationRegistration)
     ) {
       return;
     }
