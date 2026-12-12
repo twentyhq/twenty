@@ -16,6 +16,7 @@ import { type GraphQLView } from '@/views/types/GraphQLView';
 import { ViewType } from '@/views/types/ViewType';
 import { isRecordFieldSupportedByViewType } from '@/object-record/record-field/utils/isRecordFieldSupportedByViewType';
 import { duplicateViewFiltersAndViewFilterGroups } from '@/views/utils/duplicateViewFiltersAndViewFilterGroups';
+import { getNewViewDefaultViewSorts } from '@/views/utils/getNewViewDefaultViewSorts';
 import { mapRecordFilterGroupToViewFilterGroup } from '@/views/utils/mapRecordFilterGroupToViewFilterGroup';
 import { mapRecordFilterToViewFilter } from '@/views/utils/mapRecordFilterToViewFilter';
 import { mapRecordSortToViewSort } from '@/views/utils/mapRecordSortToViewSort';
@@ -199,6 +200,17 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
 
       if (fieldResult.status === 'failed') {
         return undefined;
+      }
+
+      if (!shouldCopyFiltersAndSortsAndAggregate) {
+        await performViewSortApiCreate(
+          getNewViewDefaultViewSorts(objectMetadataItem).map((viewSort) =>
+            mapViewSortToCreateViewSortMutationVariables({
+              viewSort,
+              viewId: newViewId,
+            }),
+          ),
+        );
       }
 
       if (shouldCopyFiltersAndSortsAndAggregate === true) {

@@ -1,4 +1,4 @@
-import { PageLayoutType } from 'twenty-shared/types';
+import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
 import { fromPageLayoutManifestToUniversalFlatPageLayout } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-manifest-to-universal-flat-page-layout.util';
 
 describe('fromPageLayoutManifestToUniversalFlatPageLayout', () => {
@@ -28,7 +28,7 @@ describe('fromPageLayoutManifestToUniversalFlatPageLayout', () => {
     ).toBeNull();
     expect(result.tabUniversalIdentifiers).toEqual([]);
     expect(result.isFirstTabPinned).toBe(true);
-    expect(result.isFullWidth).toBe(true);
+    expect(result.width).toBe(PageLayoutWidth.WIDE);
   });
 
   it('should convert a record page layout manifest', () => {
@@ -77,13 +77,13 @@ describe('fromPageLayoutManifestToUniversalFlatPageLayout', () => {
         type: PageLayoutType.RECORD_PAGE,
         objectUniversalIdentifier: 'obj-uuid-1',
         isFirstTabPinned: false,
-        isFullWidth: false,
+        width: PageLayoutWidth.NARROW,
       },
       applicationUniversalIdentifier,
       now,
     });
 
     expect(result.isFirstTabPinned).toBe(false);
-    expect(result.isFullWidth).toBe(false);
+    expect(result.width).toBe(PageLayoutWidth.NARROW);
   });
 });

@@ -45,6 +45,18 @@ const inboxSettingsVisibilityOptions = [
       />
     ),
   },
+  {
+    title: msg`None`,
+    description: msg`Other workspace members won’t see messages from this mailbox.`,
+    value: MessageChannelVisibility.NONE,
+    cardMedia: (
+      <SettingsAccountsVisibilityIcon
+        metadata="inactive"
+        subject="inactive"
+        body="inactive"
+      />
+    ),
+  },
 ];
 
 export const SettingsAccountsMessageVisibilityCard = ({

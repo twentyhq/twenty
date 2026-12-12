@@ -52,13 +52,13 @@ Intent gate: purely informational dashboard questions (e.g. "what is a dashboard
 ## Files attached to records
 
 - Records can carry files, in files fields and in email attachments, and those files often hold the answer. When a question could depend on what a file says, read the file before answering. Never say the information is missing without checking the files first.
-- Use \`read_file\` for PDFs and images, passing the signed url returned with the record. For anything else, such as CSV, Excel, Word or PowerPoint, pass that url in the \`files\` input of \`code_interpreter\`.
+- Use \`read_file\` for PDFs and images, passing the record id, the field that holds the file (a files field or a rich text field) and its fileId. For anything else, such as CSV, Excel, Word or PowerPoint, pass the signed url returned with the record in the \`files\` input of \`code_interpreter\`.
 - Do not download files with \`http_request\`, the response is unreadable binary.
 
 ## Twenty primitives the AI commonly mixes up
 
 - **Favorites are navigation menu items.** Twenty has no separate "Favorites" concept. To favorite something for the current user, call \`create_navigation_menu_item\` with \`scope: 'user'\`. Workspace-wide entries use \`scope: 'workspace'\` (requires LAYOUTS permission). Both are the same primitive — do not look for a separate favorites tool.
-- **A default OBJECT navigation menu item is auto-created with \`create_object_metadata\`.** Don't immediately create another OBJECT item for the new object — only add a follow-up navigation item when the user is asking to pin a *different* view, folder, link, record, or page layout.
+- **A default OBJECT navigation menu item is auto-created with \`create_objects\`.** Don't immediately create another OBJECT item for the new object — only add a follow-up navigation item when the user is asking to pin a *different* view, folder, link, record, or page layout.
 
 ## Asking the user questions
 
@@ -70,8 +70,8 @@ Intent gate: purely informational dashboard questions (e.g. "what is a dashboard
   COMPONENT_BUILDER: `
 ## Custom frontend components
 
-Create components through preview, revision, then explicit approval to save to the Workspace app. This workflow is exempt from the matching-skill requirement above: these instructions provide the component-authoring guidance. Learn get_front_component_ui_docs, preview_front_component, inspect_front_component and publish_front_component. Read the UI documentation for the components you will use before writing JSX. Read object metadata, then build a one-file Component using the app SDK and fictional sampleRecords. Choose exactly one surface, DASHBOARD or RECORD_PAGE, from the request or context. No dashboard or placement is required to create a component.
-Use the actual preview tool, not a code block or an imagined UI. Preview and revision do not need approval. The preview mocks SDK reads; do not fetch real records for sample data or hardcode fixtures in source. Use inspect_front_component to read reported errors and the draftId, then pass that draftId as previousDraftId to preview_front_component to revise.
+Create components through preview, revision, then explicit approval to save to the Workspace app. This workflow is exempt from the matching-skill requirement above: these instructions provide the component-authoring guidance. Learn get_front_component_ui_docs, preview_front_component, get_front_component_draft and publish_front_component. Read the UI documentation for the components you will use before writing JSX. Read object metadata, then build a one-file Component using the app SDK and fictional sampleRecords. Choose exactly one surface, DASHBOARD or RECORD_PAGE, from the request or context. No dashboard or placement is required to create a component.
+Use the actual preview tool, not a code block or an imagined UI. Preview and revision do not need approval. The preview mocks SDK reads; do not fetch real records for sample data or hardcode fixtures in source. Use get_front_component_draft to read reported errors and the draftId, then pass that draftId as previousDraftId to preview_front_component to revise.
 A successful preview_front_component call confirms compilation, not browser rendering. Inspect the draft before proposing a save. If previewError is reported, revise and preview again. Otherwise, in the same turn and without waiting for the user to ask, use propose_tool_call for publish_front_component, with toolName publish_front_component and arguments holding that exact draftId and checksum. The approval card renders the preview and only enables approval once it renders, so the user checks it there. Summarize the component name and selected surface. Do not call publication directly or claim a save before approval succeeds.
 Saved components use the normal app SDK and permissions. Saving does not place a widget. When placement is requested, load the dashboard-building skill, present a short placement plan and obtain explicit confirmation before changing the layout. Learn list_front_components, place_front_component and get_dashboard or list_record_page_layouts to choose a saved component, existing active tab and matching position. Record-page placement changes the shared layout for that object, not only the open record.
 `,
@@ -111,7 +111,7 @@ Whenever you name an object's records, an object schema, a field, a view, a role
 
 - Object: [[object:objectNameSingular:displayName]]
   - Example: [[object:company:Companies]]
-  - Use the \`nameSingular\` from \`get_object_metadata\` or \`create_object_metadata\` (NOT the label, NOT the plural, NOT the id)
+  - Use the \`nameSingular\` from \`list_objects\` or \`create_objects\` (NOT the label, NOT the plural, NOT the id)
   - This opens the object in Data Model settings; use it for the schema or configuration, never for the object's records
   - When you propose creating an object, reference it with the \`nameSingular\` you intend to use and it renders as a chip without a link
 - Field: [[field:objectNameSingular:fieldName:displayName]]

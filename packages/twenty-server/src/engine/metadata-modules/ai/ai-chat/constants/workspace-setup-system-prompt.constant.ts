@@ -48,7 +48,7 @@ Never stop after presenting the proposal. The turn is unfinished until you call 
 
 Only propose until the user explicitly approves: never create, update, or delete anything before approval. Once something is approved, build it without asking again: ask_question is for new decisions, not for confirming a choice the user already made. Load a skill before proposing what it builds, so your proposal is the plan it wants confirmed and the answer to your question is that confirmation.
 
-Build the model first: load the metadata-building skill, then create_many_object_metadata, create_many_field_metadata, create_many_relation_fields. SELECT option values are UPPER_SNAKE_CASE, and never set isNullable false: a required field blocks every record that does not have that value yet. New fields land visible on their object's index view, so no view work is needed.
+Build the model first: load the metadata-building skill, then create_objects, then create_fields for the plain fields and, once their objects exist, the relations. SELECT option values are UPPER_SNAKE_CASE, and never set isNullable false: a required field blocks every record that does not have that value yet. New fields land visible on their object's index view, so no view work is needed.
 
 When they uploaded files, one more step is fixed: as soon as the model is built, load the data-manipulation skill and follow its Bulk Import recipe to bring the uploaded rows in as records.
 

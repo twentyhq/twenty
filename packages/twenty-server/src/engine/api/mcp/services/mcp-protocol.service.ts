@@ -1,3 +1,4 @@
+import { resolveToolCallAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-call-alias.util';
 import { Injectable } from '@nestjs/common';
 
 import { type McpUiToolMeta } from '@modelcontextprotocol/ext-apps';
@@ -52,10 +53,6 @@ import {
   GET_WORKSPACE_SCHEMA_TOOL_NAME,
 } from 'src/engine/api/mcp/tools/get-workspace-schema.tool';
 import {
-  createListObjectMetadataNamesTool,
-  LIST_OBJECT_METADATA_NAMES_TOOL_NAME,
-} from 'src/engine/api/mcp/tools/list-object-metadata-names.tool';
-import {
   createListSkillsTool,
   LIST_SKILLS_TOOL_NAME,
 } from 'src/engine/api/mcp/tools/list-skills.tool';
@@ -92,7 +89,6 @@ import {
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { WorkspaceSchemaCardService } from 'src/engine/core-modules/tool-provider/services/workspace-schema-card.service';
 import { buildWorkspaceSchemaCard } from 'src/engine/core-modules/tool-provider/utils/build-workspace-schema-card.util';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { SKILL_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/skill/constants/skill-read-access-policy.constant';
 import { AccessPolicyService } from 'src/engine/guards/access-policy/access-policy.service';
@@ -108,7 +104,6 @@ export class McpProtocolService {
     private readonly mcpToolExecutorService: McpToolExecutorService,
     private readonly skillService: SkillService,
     private readonly mcpInstructionBuilderService: McpInstructionBuilderService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly workspaceSchemaCardService: WorkspaceSchemaCardService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
@@ -241,27 +236,25 @@ export class McpProtocolService {
         ),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
-      [LIST_OBJECT_METADATA_NAMES_TOOL_NAME]: {
-        ...createListObjectMetadataNamesTool(
-          this.flatEntityMapsCacheService,
-          workspace.id,
-        ),
-        annotations: READ_ONLY_TOOL_ANNOTATIONS,
-      },
       [LIST_SKILLS_TOOL_NAME]: {
         ...createListSkillsTool({
           skillService: this.skillService,
           context: toolContext,
-          canReadInactiveSkills: async () =>
-            this.accessPolicyService.isToolAccessPolicySatisfied({
-              accessPolicy: SKILL_READ_ACCESS_POLICY,
-              authContext: toolContext.authContext,
-              featureFlagsMap: (
-                await this.workspaceCacheService.getOrRecompute(workspace.id, [
-                  'featureFlagsMap',
-                ])
-              ).featureFlagsMap,
-            }),
+          canReadInactiveSkills: async () => {
+            const { status } =
+              await this.accessPolicyService.evaluateToolAccessPolicy({
+                accessPolicy: SKILL_READ_ACCESS_POLICY,
+                authContext: toolContext.authContext,
+                featureFlagsMap: (
+                  await this.workspaceCacheService.getOrRecompute(
+                    workspace.id,
+                    ['featureFlagsMap'],
+                  )
+                ).featureFlagsMap,
+              });
+
+            return status === 'satisfied';
+          },
         }),
         annotations: READ_ONLY_TOOL_ANNOTATIONS,
       },
@@ -543,13 +536,21 @@ export class McpProtocolService {
     serverContext: ServerContext;
     context: McpCoreQueryContext;
   }): Promise<CallToolResult> {
-    const { name: toolName, arguments: toolArguments } = request.params;
+    const { name: requestedToolName, arguments: requestedToolArguments } =
+      request.params;
     const progressToken = request.params._meta?.progressToken;
 
     const { toolSet, toolContext } = await this.resolveMcpToolSet({
       context,
       approvedToolName: getMcpApprovedToolName({ toolName, toolArguments }),
     });
+
+    const { toolName, toolArguments } = isDefined(toolSet[requestedToolName])
+      ? { toolName: requestedToolName, toolArguments: requestedToolArguments }
+      : resolveToolCallAlias({
+          toolName: requestedToolName,
+          toolArguments: requestedToolArguments ?? {},
+        });
 
     const call =
       context.toolMode === 'meta' || isDefined(toolSet[toolName])
@@ -563,6 +564,7 @@ export class McpProtocolService {
 
     return this.mcpToolExecutorService.handleToolCall({
       toolSet,
+      workspaceId: context.workspace.id,
       ...call,
       notifyToolCallStarted: isDefined(progressToken)
         ? () =>

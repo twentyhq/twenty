@@ -126,6 +126,11 @@ msgstr "{fieldType} Felder dürfen keinen Standardwert haben."
 msgid "{fullMessage}"
 msgstr "{fullMessage}"
 
+#. js-lingui-id: O/Z2Ci
+#: src/engine/core-modules/auth/services/connected-account-oauth.service.ts
+msgid "{handle} is already connected by {ownerName}. Ask them to reconnect it from Settings > Accounts."
+msgstr "{handle} ist bereits durch {ownerName} verbunden. Bitte diese Person, die Verbindung unter Einstellungen > Konten erneut herzustellen."
+
 #. js-lingui-id: 7PhDJp
 #: src/engine/core-modules/dns-manager/services/dns-manager.service.ts
 msgid "{hostnameCount} hostnames found for domain \"{domainName}\". Expect 1"
@@ -297,8 +302,7 @@ msgid "A database event trigger in this application is invalid."
 msgstr "Ein Datenbankereignis-Trigger in dieser Anwendung ist ungültig."
 
 #. js-lingui-id: ePuBKW
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "A date filter cannot have a source field"
 msgstr "Ein Datumsfilter kann kein Quellfeld haben"
 
@@ -337,6 +341,11 @@ msgstr "Eine Filterbindung kann nicht in einen anderen Filter oder ein anderes W
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Ein Filter kann nicht in ein anderes Seitenlayout verschoben werden"
+
+#. js-lingui-id: EEGOlW
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's type cannot be changed"
+msgstr "Der Typ eines Filters kann nicht geändert werden"
 
 #. js-lingui-id: lDO6A7
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -665,6 +674,16 @@ msgstr "Eine Rolle mit diesem Label existiert bereits."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-default-value.util.ts
 msgid "A secret variable cannot have a default value."
 msgstr "Eine geheime Variable darf keinen Standardwert haben."
+
+#. js-lingui-id: WxWrf2
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter requires an active source field"
+msgstr "Ein Auswahlfilter erfordert ein aktives Quellfeld"
+
+#. js-lingui-id: fIzvau
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "A select filter source field must be a select or multi-select field"
+msgstr "Ein Quellfeld für einen Auswahlfilter muss ein Auswahl- oder Mehrfachauswahlfeld sein"
 
 #. js-lingui-id: KQFDmH
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
@@ -3153,11 +3172,6 @@ msgstr "Abgebrochen"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Nicht-Entwurfs- oder Nicht-zuletzt-veröffentlichte Version kann nicht aktiviert werden"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Für Systemobjekte können keine Feldberechtigungen hinzugefügt werden."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3566,6 +3580,16 @@ msgstr "Wählen Sie ein Diagramm oder eine Datensatztabelle aus."
 msgid "Choose a date or date-time field."
 msgstr "Wählen Sie ein Datums- oder Datums-/Uhrzeitfeld aus."
 
+#. js-lingui-id: nVYJ32
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose a select or multi-select field"
+msgstr "Wählen Sie ein Auswahl- oder Mehrfachauswahlfeld aus"
+
+#. js-lingui-id: 3aqje3
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a select or multi-select field."
+msgstr "Wählen Sie ein Auswahl- oder Mehrfachauswahlfeld aus."
+
 #. js-lingui-id: ExPuWC
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
 #: src/engine/metadata-modules/flat-page-layout-widget/validators/utils/validate-fields-flat-page-layout-widget.util.ts
@@ -3610,10 +3634,20 @@ msgstr "Wählen Sie ein aktives Widget in diesem Layout aus."
 msgid "Choose an existing timeline activity type to override"
 msgstr "Wählen Sie einen vorhandenen Timeline-Aktivitätstyp zum Überschreiben aus"
 
+#. js-lingui-id: vgHdih
+#: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
+msgid "Choose between {minimum} and {maximum} credits."
+msgstr "Wählen Sie zwischen {minimum} und {maximum} Credits."
+
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Wählen Sie eine Person oder eine Rolle zum Teilen aus."
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Wähle das Konto aus, dessen Ereignisse den Workflow starten"
 
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
@@ -3621,8 +3655,7 @@ msgid "Choose the app event that starts the workflow"
 msgstr "Wähle das App-Ereignis aus, das den Workflow startet"
 
 #. js-lingui-id: 3amuX+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the date field on each widget binding"
 msgstr "Wählen Sie das Datumsfeld für jede Widget-Bindung aus"
 
@@ -3650,6 +3683,16 @@ msgstr "Wählen Sie die Beziehung des Workspace-Mitglieds aus, die gefiltert wer
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the relation used by this timeline activity type"
 msgstr "Wählen Sie die von diesem Timeline-Aktivitätstyp verwendete Beziehung aus"
+
+#. js-lingui-id: JMiOwv
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the select field the filter's options come from"
+msgstr "Wählen Sie das Auswahlfeld aus, aus dem die Optionen des Filters stammen"
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Für die Auswahl der Rolle einer Einladung ist die Berechtigung „Rollen“ erforderlich."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -4637,6 +4680,11 @@ msgstr "Gutschrift muss verfallen, nachdem sie wirksam geworden ist."
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credit grant not found."
 msgstr "Gutschrift nicht gefunden."
+
+#. js-lingui-id: HU4iSw
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
+msgstr "Credits können nur mit einem aktiven USD-Abonnement gekauft werden, das über eine gespeicherte Zahlungsmethode abgerechnet wird."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -6801,6 +6849,7 @@ msgid "Filter on \"{0}\" uses option(s) {invalidValuesText} that do not exist. A
 msgstr "Filter für „{0}“ verwendet Option(en) {invalidValuesText}, die nicht existieren. Zulässige Werte: {allowedValuesText}."
 
 #. js-lingui-id: MkIaen
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util.ts
 msgid "Filter operand is not supported for this field type"
 msgstr "Filter-Operand wird für diesen Feldtyp nicht unterstützt"
@@ -6834,11 +6883,6 @@ msgstr "Filter können nur zu Dashboards und eigenständigen Seiten hinzugefügt
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
 msgid "Find"
 msgstr "Suchen"
-
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Verbundene Konten finden"
 
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
@@ -8637,6 +8681,11 @@ msgstr "Ungültige Workflow-Version."
 msgid "Invitation not found"
 msgstr "Einladung nicht gefunden"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Einladungen können nur von einem Workspace-Mitglied gesendet werden."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9136,6 +9185,11 @@ msgstr "Liste"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Liste"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Verbundene Konten auflisten"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -9925,6 +9979,12 @@ msgstr "Nachrichten"
 msgctxt "pageLayoutWidget.title"
 msgid "Messages"
 msgstr "Nachrichten"
+
+#. js-lingui-id: iGCOy/
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Messages delivered to the member since they last read the thread"
+msgstr "Dem Mitglied zugestellte Nachrichten, seit es den Thread zuletzt gelesen hat"
 
 #. js-lingui-id: PLP882
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -11129,6 +11189,11 @@ msgctxt "fieldMetadata.label"
 msgid "Open Records In"
 msgstr "Datensätze öffnen in"
 
+#. js-lingui-id: GYSKkw
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
+msgstr "Operand \"{operand}\" wird für Seitenlayout-Filter vom Typ {type} nicht unterstützt. Unterstützte Operanden: {supportedOperandList}."
+
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Operand \"{operand}\" is not supported on a relation field, use IS or IS_NOT"
@@ -11488,6 +11553,11 @@ msgstr "Seitenlayout-Filter nicht gefunden."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "Das Seitenlayout des Seitenlayout-Filters kann nach der Erstellung nicht geändert werden"
+
+#. js-lingui-id: /fVFyn
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter type cannot be changed after creation"
+msgstr "Der Typ des Seitenlayoutfilters kann nach der Erstellung nicht geändert werden"
 
 #. js-lingui-id: fMwiEQ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -12878,16 +12948,6 @@ msgstr "Beziehungen"
 msgctxt "viewFieldGroup.name"
 msgid "Relations"
 msgstr "Beziehungen"
-
-#. js-lingui-id: KN8rzQ
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
-msgid "Relative dates are not supported on dashboard filters"
-msgstr "Relative Datumsangaben werden in Dashboard-Filtern nicht unterstützt"
-
-#. js-lingui-id: ulymtj
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-default-value.util.ts
-msgid "Relative dates are not supported on page layout filters."
-msgstr "Relative Datumsangaben werden in Seitenlayout-Filtern nicht unterstützt."
 
 #. js-lingui-id: PWdFkY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -16508,6 +16568,11 @@ msgstr "Dieser Protokollfilter ist ungültig."
 msgid "This log table is not valid."
 msgstr "Diese Protokolltabelle ist ungültig."
 
+#. js-lingui-id: HG8thj
+#: src/engine/core-modules/auth/auth.exception.ts
+msgid "This mailbox is already connected by another workspace member."
+msgstr "Dieses Postfach ist bereits mit einem anderen Workspace-Mitglied verbunden."
+
 #. js-lingui-id: KiQGlB
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
 msgid "This MCP server belongs to another application, so this workflow cannot use it."
@@ -17665,6 +17730,12 @@ msgstr "hat die Verknüpfung einer zugehörigen Notiz aufgehoben"
 msgctxt "timelineActivityType.label"
 msgid "unlinked a related task"
 msgstr "hat die Verknüpfung einer zugehörigen Aufgabe aufgehoben"
+
+#. js-lingui-id: YZC5ED
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Unread message count"
+msgstr "Anzahl ungelesener Nachrichten"
 
 #. js-lingui-id: S6V7+e
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -19720,6 +19791,11 @@ msgstr "Sie können bis zu {MAX_ALLOWED_IFRAME_ORIGINS} Ursprünge zulassen."
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Sie können höchstens {MAX_CUSTOM_INDEXES_PER_OBJECT} benutzerdefinierte Indizes pro Objekt haben. Löschen Sie einen, bevor Sie einen neuen erstellen."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Du kannst einen Workspace in deinen eigenen Einstellungen verlassen, nicht über ein Tool."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19787,11 +19863,6 @@ msgstr "Sie können diesen Datensatz in diesem Formular nicht auswählen."
 msgid "You cannot send from this address."
 msgstr "Sie können nicht von dieser Adresse senden."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Sie können keine Feldberechtigungen für Systemobjekte setzen, da diese von der Plattform verwaltet werden."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19818,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "Sie haben keinen Zugriff auf diesen Nachrichtenordner."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Sie haben keine Berechtigung, auf diese Funktion zuzugreifen. Bitte kontaktieren Sie Ihren Arbeitsbereichsadministrator, um Zugriff zu erhalten."
@@ -19844,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Sie haben keine Berechtigung, Navigationsmenüeinträge auf Arbeitsbereichsebene zu erstellen. Bitte kontaktieren Sie Ihren Arbeitsbereichsadministrator, um Zugriff zu erhalten."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Sie haben keine Berechtigung, diesen Benutzer aus dem Workspace zu löschen. Bitte kontaktieren Sie Ihren Arbeitsbereichsadministrator, um Zugriff zu erhalten."
 

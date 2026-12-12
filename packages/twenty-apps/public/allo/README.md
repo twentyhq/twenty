@@ -2,27 +2,30 @@
 
 **Every Allo phone call, logged in Twenty.**
 
-Calls do not arrive yet: the app does not register its webhook in Allo yet.
-
 ## What you get
 
-- **A Call for every finished Allo call**, with its direction, status, start and end time
-- **Titled after the person you talked to**, or their number when Allo has no name
-- **Both sides of the call**: the other side is matched to the Person whose phone number it is, your side to the teammate who took the call
-- **No duplicates**: a call Allo sends twice updates the same Call
-- **Deleted calls stay deleted** while they are in Twenty's trash
+- **Every finished call logged** as a Call, with its direction, status and timing
+- **Both sides matched**: the other person by phone number, your teammate by email
+- **New contacts added**: a caller with no number in Twenty is matched by name to a person without a phone, or added as a new person when you called them
+- **Filed on the record**: each call shows on the person's record, their company and the opportunities they're the point of contact for
+- **No duplicates**: a call sent twice updates the same Call, and deleted calls stay deleted
 
 ## Connect Allo
 
 1. In Allo, open **Settings → API** and create an API key with the **WEBHOOKS_READ_WRITE** scope (needs an Admin or Manager role in Allo). Allo shows the key only once.
 2. In Twenty, open **Settings → Applications → Allo**, click **Add connection** and paste the key.
 
-Twenty checks the key and names the connection after your Allo team. Connecting only checks the key for now.
+Self-hosted? Serve Twenty over HTTPS, then claim the Allo app and install it on its owner workspace: Allo sends every call to that workspace, which passes it on to yours.
+
+## Settings
+
+In **Settings → Applications → Allo → Variables**:
+
+- **Match callers by name**: on by default
+- **Create contacts**: from calls made (default), calls made and received, or never
 
 ## Not yet
 
-- Registering the webhook in Allo
-- Filing calls on the people you talked to, so they show on their records
 - Recordings, transcripts and AI summaries
 - Tags and summary edits made in Allo after the call
 

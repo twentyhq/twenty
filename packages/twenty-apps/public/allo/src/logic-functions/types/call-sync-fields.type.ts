@@ -29,3 +29,13 @@ export type CallParticipantRecord = {
   personId: string | null;
   workspaceMemberId: string | null;
 };
+
+export type CallTargetRecord = {
+  id: string;
+  callId: string;
+  targetPersonId: string | null;
+  targetCompanyId: string | null;
+  targetOpportunityId: string | null;
+  isAutomaticallyAssigned: true;
+  isManuallyAssigned: false;
+};

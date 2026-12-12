@@ -24,9 +24,9 @@ const EXTRA_AFFECTED_METADATA_NAMES: Partial<
 const EXTRA_DELETE_AFFECTED_METADATA_NAMES: Partial<
   Record<AllMetadataName, AllMetadataName[]>
 > = {
-  // Database cascades also invalidate bindings when their parents disappear.
-  fieldMetadata: ['pageLayoutFilterBinding'],
-  objectMetadata: ['pageLayoutFilterBinding'],
+  // Database cascades also invalidate bindings and select filters when their parents disappear.
+  fieldMetadata: ['pageLayoutFilterBinding', 'pageLayoutFilter', 'pageLayout'],
+  objectMetadata: ['pageLayoutFilterBinding', 'pageLayoutFilter', 'pageLayout'],
   pageLayout: ['pageLayoutFilterBinding'],
   pageLayoutFilter: ['pageLayoutFilterBinding'],
   pageLayoutTab: ['pageLayoutFilterBinding'],

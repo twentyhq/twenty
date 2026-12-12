@@ -101,7 +101,7 @@ describe('resolveProposedToolCall', () => {
 
     expect(executeTool).toHaveBeenCalledTimes(1);
     expect(executeTool).toHaveBeenCalledWith({
-      toolName: 'inspect_front_component',
+      toolName: 'get_front_component_draft',
       args: { draftId: RECORD_ID },
     });
     expect(resolution).toMatchObject({
@@ -118,7 +118,7 @@ describe('resolveProposedToolCall', () => {
       message: 'Could not inspect the draft.',
       error: 'Component draft not found or expired.',
     },
-    { message: 'Tool "inspect_front_component" is not available here.' },
+    { message: 'Tool "get_front_component_draft" is not available here.' },
   ])('refuses a draft that cannot be inspected: %j', async (failure) => {
     const resolution = await resolveProposedToolCall({
       input: {
