@@ -85,7 +85,7 @@ export default defineNavigationMenuItem({
 
 Regulile folosesc aceeași sintaxă ca [vizibilitatea filelor și widgeturilor](/ro/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility). Acestea pot citi `device`, `currentRole` (de exemplu, `currentRole.universalIdentifier`), `currentWorkspaceMember`, `featureFlags` și `permissionFlags`. O regulă care citește `currentRecord` este respinsă, deoarece bara laterală nu are nicio înregistrare curentă.
 
-Regulile de vizibilitate ascund doar intrările din bara laterală. Membrii pot deschide în continuare pagina prin URL; utilizați [roluri](/ro/developers/extend/apps/config/roles) pentru a controla accesul. Regulile necesită indicatorul de funcționalitate al spațiului de lucru `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`.
+Regulile de vizibilitate ascund doar intrările din bara laterală. Membrii pot deschide în continuare pagina prin URL; utilizați [roluri](/ro/developers/extend/apps/config/roles) pentru a controla accesul.
 
 <Note>
   **Capcană frecventă:** crearea unui obiect fără un element de meniu de navigare asociat face ca acel obiect să fie inaccesibil din bara laterală. Dacă nu este un obiect tehnic/intern, fiecare obiect personalizat ar trebui să aibă o intrare în bara laterală care să indice către acesta.
