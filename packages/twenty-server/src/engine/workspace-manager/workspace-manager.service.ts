@@ -2,10 +2,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { MEMBER_ROLE_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
-import { Repository } from 'typeorm';
+import { isDefined } from 'twenty-shared/utils';
+import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
+import { Not, type QueryRunner, Repository } from 'typeorm';
+import { v4 } from 'uuid';
 
+import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/agent-chat-channel/services/agent-chat-channel-metadata.service';
@@ -14,10 +17,14 @@ import { WorkspaceActivationRoleService } from 'src/engine/metadata-modules/role
 import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceSchemaService } from 'src/engine/workspace-datasource/workspace-schema.service';
+import { PreCreatedWorkspaceService } from 'src/engine/workspace-manager/pre-created-workspace/services/pre-created-workspace.service';
 import { TwentyStandardApplicationService } from 'src/engine/workspace-manager/twenty-standard-application/services/twenty-standard-application.service';
+import { type CreatedWorkspace } from 'src/engine/workspace-manager/types/created-workspace.type';
 
 @Injectable()
+// oxlint-disable-next-line twenty/inject-workspace-repository
 export class WorkspaceManagerService {
   private readonly logger = new Logger(WorkspaceManagerService.name);
 
@@ -34,16 +41,103 @@ export class WorkspaceManagerService {
     private readonly roleRepository: WorkspaceScopedRepository<RoleEntity>,
     private readonly applicationService: ApplicationService,
     private readonly agentChatChannelMetadataService: AgentChatChannelMetadataService,
+    private readonly coreEntityCacheService: CoreEntityCacheService,
+    private readonly preCreatedWorkspaceService: PreCreatedWorkspaceService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  public async init({
-    workspace,
-    userId,
+  async createOrClaimWorkspace({
+    subdomain,
+    displayName,
+    queryRunner,
   }: {
-    workspace: WorkspaceEntity;
-    userId: string;
-  }): Promise<void> {
-    const workspaceId = workspace.id;
+    subdomain: string;
+    displayName: string;
+    queryRunner: QueryRunner;
+  }): Promise<CreatedWorkspace> {
+    const claimedWorkspace = await this.preCreatedWorkspaceService.claim({
+      subdomain,
+      displayName,
+      queryRunner,
+    });
+
+    if (isDefined(claimedWorkspace)) {
+      return claimedWorkspace;
+    }
+
+    return this.insertWorkspace({
+      subdomain,
+      displayName,
+      activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
+      queryRunner,
+    });
+  }
+
+  async refreshCachesAndRefillPreCreatedWorkspaces(
+    workspaceId: string,
+  ): Promise<void> {
+    await this.coreEntityCacheService.invalidate(
+      'workspaceEntity',
+      workspaceId,
+    );
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'flatApplicationMaps',
+    ]);
+    await this.preCreatedWorkspaceService.enqueueRefill();
+  }
+
+  async countWorkspacesExcludingPreCreated(): Promise<number> {
+    return this.workspaceRepository.count({
+      where: { activationStatus: Not(WorkspaceActivationStatus.PRE_CREATED) },
+    });
+  }
+
+  async insertWorkspace({
+    subdomain,
+    displayName,
+    activationStatus,
+    queryRunner,
+  }: {
+    subdomain: string;
+    displayName?: string;
+    activationStatus: WorkspaceActivationStatus;
+    queryRunner: QueryRunner;
+  }): Promise<CreatedWorkspace> {
+    const workspaceCustomApplicationId = v4();
+
+    const workspace = await queryRunner.manager.save(
+      WorkspaceEntity,
+      queryRunner.manager.create(WorkspaceEntity, {
+        id: v4(),
+        subdomain,
+        displayName,
+        workspaceCustomApplicationId,
+        inviteHash: v4(),
+        activationStatus,
+      }),
+    );
+
+    const customApplication =
+      await this.applicationService.createWorkspaceCustomApplication(
+        {
+          workspaceId: workspace.id,
+          applicationId: workspaceCustomApplicationId,
+        },
+        queryRunner,
+      );
+
+    return {
+      workspace,
+      customApplicationUniversalIdentifier:
+        customApplication.universalIdentifier,
+    };
+  }
+
+  public async build({
+    workspaceId,
+  }: {
+    workspaceId: string;
+  }): Promise<{ memberRoleId: string }> {
     const schemaCreationStart = performance.now();
     const schemaName =
       await this.workspaceSchemaService.createWorkspaceDBSchema(workspaceId);
@@ -95,22 +189,39 @@ export class WorkspaceManagerService {
       },
     );
 
-    await this.setupDefaultRoles({
+    await this.workspaceActivationRoleService.findOrCreateAdminRoleOrThrow({
       workspaceId,
-      userId,
       workspaceCustomFlatApplication,
     });
+
+    const existingMemberRole = await this.roleRepository.findOne(workspaceId, {
+      where: { universalIdentifier: MEMBER_ROLE_UNIVERSAL_IDENTIFIER },
+    });
+
+    const memberRole =
+      existingMemberRole ??
+      (await this.workspaceActivationRoleService.createMemberRoleOrThrow({
+        workspaceId,
+        workspaceCustomFlatApplication,
+      }));
+
+    return { memberRoleId: memberRole.id };
   }
 
-  private async setupDefaultRoles({
-    userId,
+  public async assignAdminRole({
     workspaceId,
-    workspaceCustomFlatApplication,
+    userId,
   }: {
     workspaceId: string;
     userId: string;
-    workspaceCustomFlatApplication: FlatApplication;
   }): Promise<void> {
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        {
+          workspaceId,
+        },
+      );
+
     const adminRoleId =
       await this.workspaceActivationRoleService.findOrCreateAdminRoleOrThrow({
         workspaceId,
@@ -125,21 +236,6 @@ export class WorkspaceManagerService {
       workspaceId,
       userWorkspaceIds: [userWorkspace.id],
       roleId: adminRoleId,
-    });
-
-    const existingMemberRole = await this.roleRepository.findOne(workspaceId, {
-      where: { universalIdentifier: MEMBER_ROLE_UNIVERSAL_IDENTIFIER },
-    });
-
-    const memberRole =
-      existingMemberRole ??
-      (await this.workspaceActivationRoleService.createMemberRoleOrThrow({
-        workspaceId,
-        workspaceCustomFlatApplication,
-      }));
-
-    await this.workspaceRepository.update(workspaceId, {
-      defaultRoleId: memberRole.id,
     });
   }
 }

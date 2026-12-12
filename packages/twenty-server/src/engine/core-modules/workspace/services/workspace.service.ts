@@ -130,6 +130,7 @@ import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/ge
 import { WorkspaceSchemaService } from 'src/engine/workspace-datasource/workspace-schema.service';
 import { prefillCompanies } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-companies.util';
 import { prefillDashboards } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-dashboards.util';
+import { prefillOpportunitiesOwner } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-opportunities-owner.util';
 import { prefillOpportunities } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-opportunities.util';
 import { prefillPeople } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-people.util';
 import { prefillWorkflowCommandMenuItems } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflow-command-menu-items.util';
@@ -744,29 +745,34 @@ export class WorkspaceService {
     );
 
     try {
-      await this.workspaceManagerService.init({
-        workspace,
+      const { defaultRoleId } = await this.workspaceRepository.findOneByOrFail({
+        id: workspace.id,
+      });
+
+      if (!isDefined(defaultRoleId)) {
+        await this.buildWorkspace(workspace.id);
+      }
+
+      await this.workspaceManagerService.assignAdminRole({
+        workspaceId: workspace.id,
         userId: user.id,
       });
 
-      await this.featureFlagService.enableFeatureFlags(
-        DEFAULT_FEATURE_FLAGS,
-        workspace.id,
-      );
-
       await this.userWorkspaceService.createWorkspaceMember(workspace.id, user);
 
-      await this.prefillCreatedWorkspaceRecords({
-        workspaceId: workspace.id,
-        schemaName: getWorkspaceSchemaName(workspace.id),
-      });
-
-      await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
-        { workspaceId: workspace.id },
+      await prefillOpportunitiesOwner(
+        this.coreDataSource.manager,
+        getWorkspaceSchemaName(workspace.id),
       );
 
-      await this.activateAndInitializeUpgradeState({
+      const hasWorkspaceAnySubscription =
+        await this.billingService.hasWorkspaceAnySubscription(workspace.id);
+
+      await this.setActivationStatusAndInitializeUpgradeState({
         workspaceId: workspace.id,
+        activationStatus: hasWorkspaceAnySubscription
+          ? WorkspaceActivationStatus.ACTIVE
+          : WorkspaceActivationStatus.CREATED,
       });
 
       await this.enqueuePreInstalledAppsInstallation(workspace.id);
@@ -804,10 +810,67 @@ export class WorkspaceService {
     });
   }
 
-  private async activateAndInitializeUpgradeState({
+  async refillPreCreatedWorkspaces(): Promise<void> {
+    const targetCount = this.twentyConfigService.get(
+      'PRE_CREATED_WORKSPACE_COUNT',
+    );
+    const preCreatedWorkspaceCount = await this.workspaceRepository.count({
+      where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
+    });
+
+    for (let count = preCreatedWorkspaceCount; count < targetCount; count++) {
+      await this.buildPreCreatedWorkspace();
+    }
+  }
+
+  private async buildPreCreatedWorkspace(): Promise<void> {
+    const { workspace } = await this.coreDataSource.transaction(
+      async (entityManager) =>
+        this.workspaceManagerService.insertWorkspace({
+          subdomain: await this.subdomainManagerService.generateSubdomain({}),
+          activationStatus: WorkspaceActivationStatus.ONGOING_CREATION,
+          queryRunner: entityManager.queryRunner as QueryRunner,
+        }),
+    );
+
+    await this.buildWorkspace(workspace.id);
+
+    await this.setActivationStatusAndInitializeUpgradeState({
+      workspaceId: workspace.id,
+      activationStatus: WorkspaceActivationStatus.PRE_CREATED,
+    });
+  }
+
+  private async buildWorkspace(workspaceId: string): Promise<void> {
+    const { memberRoleId } = await this.workspaceManagerService.build({
+      workspaceId,
+    });
+
+    await this.featureFlagService.enableFeatureFlags(
+      DEFAULT_FEATURE_FLAGS,
+      workspaceId,
+    );
+
+    await this.prefillCreatedWorkspaceRecords({
+      workspaceId,
+      schemaName: getWorkspaceSchemaName(workspaceId),
+    });
+
+    await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
+      { workspaceId },
+    );
+
+    await this.workspaceRepository.update(workspaceId, {
+      defaultRoleId: memberRoleId,
+    });
+  }
+
+  private async setActivationStatusAndInitializeUpgradeState({
     workspaceId,
+    activationStatus,
   }: {
     workspaceId: string;
+    activationStatus: WorkspaceActivationStatus;
   }): Promise<void> {
     const lastAttemptedInstanceCommand =
       await this.upgradeMigrationService.getLastAttemptedInstanceCommandOrThrow();
@@ -820,9 +883,6 @@ export class WorkspaceService {
     const executedByVersion =
       this.twentyConfigService.get('APP_VERSION') ?? 'unknown';
 
-    const hasWorkspaceAnySubscription =
-      await this.billingService.hasWorkspaceAnySubscription(workspaceId);
-
     const queryRunner = this.coreDataSource.createQueryRunner();
 
     await queryRunner.connect();
@@ -830,9 +890,7 @@ export class WorkspaceService {
 
     try {
       await queryRunner.manager.update(WorkspaceEntity, workspaceId, {
-        activationStatus: hasWorkspaceAnySubscription
-          ? WorkspaceActivationStatus.ACTIVE
-          : WorkspaceActivationStatus.CREATED,
+        activationStatus,
       });
 
       await this.upgradeMigrationService.markAsWorkspaceInitial({
