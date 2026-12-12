@@ -473,7 +473,7 @@ describe('SAML callback sign-in', () => {
 
       const { errors } = await deleteUser({ accessToken, expectToFail: true });
 
-      expect(errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+      expect(errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
 
       const [user] = await globalThis.testDataSource.query(
         `SELECT "deletedAt" FROM core."user" WHERE id = $1`,

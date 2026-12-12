@@ -46,6 +46,7 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { UserExceptionCode } from 'src/engine/core-modules/user/user.exception';
 import { userValidator } from 'src/engine/core-modules/user/user.validate';
 import { WorkspaceService } from 'src/engine/core-modules/workspace/services/workspace.service';
+import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
   PermissionsException,
@@ -266,7 +267,13 @@ export class UserService {
     }, authContext);
   }
 
-  async deleteUser(userId: string) {
+  async deleteUser({
+    userId,
+    authProvider,
+  }: {
+    userId: string;
+    authProvider: AuthProviderEnum | undefined;
+  }) {
     const user = await this.userRepository.findOne({
       where: {
         id: userId,
@@ -275,6 +282,20 @@ export class UserService {
     });
 
     userValidator.assertIsDefinedOrThrow(user);
+
+    if (
+      authProvider === AuthProviderEnum.SSO &&
+      user.userWorkspaces.length > 1
+    ) {
+      throw new UserInputError(
+        'Account deletion from an SSO session is available only for users with a single workspace',
+        {
+          subCode:
+            UserExceptionCode.SSO_ACCOUNT_DELETION_RESTRICTED_TO_SINGLE_WORKSPACE,
+          userFriendlyMessage: msg`Sign in with another method to delete an account that belongs to several workspaces.`,
+        },
+      );
+    }
 
     await this.workspaceService.assertNotRemovingLastServerAdminOrThrow([
       userId,

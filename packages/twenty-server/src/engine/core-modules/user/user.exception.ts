@@ -9,6 +9,7 @@ export enum UserExceptionCode {
   EMAIL_ALREADY_IN_USE = 'EMAIL_ALREADY_IN_USE',
   EMAIL_UNCHANGED = 'EMAIL_UNCHANGED',
   EMAIL_UPDATE_RESTRICTED_TO_SINGLE_WORKSPACE = 'EMAIL_UPDATE_RESTRICTED_TO_SINGLE_WORKSPACE',
+  SSO_ACCOUNT_DELETION_RESTRICTED_TO_SINGLE_WORKSPACE = 'SSO_ACCOUNT_DELETION_RESTRICTED_TO_SINGLE_WORKSPACE',
 }
 
 const getUserExceptionUserFriendlyMessage = (code: UserExceptionCode) => {
@@ -21,6 +22,8 @@ const getUserExceptionUserFriendlyMessage = (code: UserExceptionCode) => {
       return msg`Email is unchanged.`;
     case UserExceptionCode.EMAIL_UPDATE_RESTRICTED_TO_SINGLE_WORKSPACE:
       return msg`Email update is restricted to single workspace users.`;
+    case UserExceptionCode.SSO_ACCOUNT_DELETION_RESTRICTED_TO_SINGLE_WORKSPACE:
+      return msg`Sign in with another method to delete an account that belongs to several workspaces.`;
     default:
       assertUnreachable(code);
   }

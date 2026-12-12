@@ -462,17 +462,7 @@ export class UserResolver {
     @AuthUser() { id: userId }: AuthContextUser,
     @AuthProvider() authProvider: AuthProviderEnum,
   ) {
-    if (
-      authProvider === AuthProviderEnum.SSO &&
-      (await this.userWorkspaceService.countUserWorkspaces(userId)) > 1
-    ) {
-      throw new PermissionsException(
-        PermissionsExceptionMessage.PERMISSION_DENIED,
-        PermissionsExceptionCode.PERMISSION_DENIED,
-      );
-    }
-
-    return this.userService.deleteUser(userId);
+    return this.userService.deleteUser({ userId, authProvider });
   }
 
   @Mutation(() => UserWorkspaceEntity)
