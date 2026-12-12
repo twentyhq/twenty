@@ -7,6 +7,7 @@ import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
 import { FlatPageLayoutTabMaps } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab-maps.type';
 import {
   type CreatePageLayoutTabInputWithIcon,
@@ -307,34 +308,15 @@ export class PageLayoutTabService {
         flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps,
       });
 
-    const validateAndBuildResult =
-      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
-        {
-          allFlatEntityOperationByMetadataName: {
-            pageLayoutTab: {
-              flatEntityToCreate: [],
-              flatEntityToDelete: [flatPageLayoutTabToDestroy],
-              flatEntityToUpdate: [],
-            },
-          },
-          workspaceId,
-          isSystemBuild: false,
-          applicationUniversalIdentifier:
-            workspaceCustomFlatApplication.universalIdentifier,
-        },
-      );
-
-    if (validateAndBuildResult.status === 'fail') {
-      throw new WorkspaceMigrationBuilderException(
-        validateAndBuildResult,
-        'Multiple validation errors occurred while destroying page layout tab',
-      );
-    }
-
-    await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByTabId({
-      tabId: id,
+    await this.runTabRemovalMigration({
+      id,
       workspaceId,
-      updatedAt: new Date(),
+      applicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      flatEntityToDelete: [flatPageLayoutTabToDestroy],
+      flatEntityToUpdate: [],
+      errorMessage:
+        'Multiple validation errors occurred while destroying page layout tab',
     });
 
     return true;
@@ -396,27 +378,55 @@ export class PageLayoutTabService {
       now: new Date().toISOString(),
     });
 
+    await this.runTabRemovalMigration({
+      id,
+      workspaceId,
+      applicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      flatEntityToDelete: toHardDelete,
+      flatEntityToUpdate: toDeactivate,
+      errorMessage:
+        'Multiple validation errors occurred while removing page layout tab',
+    });
+
+    return { isDeactivated: toDeactivate.length > 0 };
+  }
+
+  private async runTabRemovalMigration({
+    id,
+    workspaceId,
+    applicationUniversalIdentifier,
+    flatEntityToDelete,
+    flatEntityToUpdate,
+    errorMessage,
+  }: {
+    id: string;
+    workspaceId: string;
+    applicationUniversalIdentifier: string;
+    flatEntityToDelete: FlatPageLayoutTab[];
+    flatEntityToUpdate: FlatPageLayoutTab[];
+    errorMessage: string;
+  }): Promise<void> {
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
           allFlatEntityOperationByMetadataName: {
             pageLayoutTab: {
               flatEntityToCreate: [],
-              flatEntityToDelete: toHardDelete,
-              flatEntityToUpdate: toDeactivate,
+              flatEntityToDelete,
+              flatEntityToUpdate,
             },
           },
           workspaceId,
           isSystemBuild: false,
-          applicationUniversalIdentifier:
-            workspaceCustomFlatApplication.universalIdentifier,
+          applicationUniversalIdentifier,
         },
       );
 
     if (validateAndBuildResult.status === 'fail') {
       throw new WorkspaceMigrationBuilderException(
         validateAndBuildResult,
-        'Multiple validation errors occurred while removing page layout tab',
+        errorMessage,
       );
     }
 
@@ -425,7 +435,5 @@ export class PageLayoutTabService {
       workspaceId,
       updatedAt: new Date(),
     });
-
-    return { isDeactivated: toDeactivate.length > 0 };
   }
 }
