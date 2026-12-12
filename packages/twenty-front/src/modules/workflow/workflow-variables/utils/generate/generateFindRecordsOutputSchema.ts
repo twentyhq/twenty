@@ -23,6 +23,7 @@ export const generateFindRecordsOutputSchema = (
       label: t`All ${objectLabelPlural}`,
       type: 'array',
       value: t`Returns an array of records`,
+      objectMetadataId: objectMetadataItem.id,
     },
     totalCount: {
       isLeaf: true,

@@ -106,4 +106,5 @@ export type VariableSearchResult = {
   variableType?: string;
   fieldMetadataId?: string;
   compositeFieldSubFieldName?: string;
+  objectMetadataId?: string;
 };

@@ -8,35 +8,40 @@ export type RelationManyToOneField = {
   id: string;
 };
 
-export type RecordActionFormData = {
+export type RecordActionFieldValues = Record<
+  string,
+  RelationManyToOneField | JsonValue
+>;
+
+export type RecordActionFormData = RecordActionFieldValues & {
   objectName: string;
-  [field: string]: RelationManyToOneField | JsonValue;
 };
 
-export const buildUpdatedRecordActionFormData = ({
+export const buildUpdatedRecordActionFormData = <
+  TFormData extends RecordActionFieldValues,
+>({
   formData,
   fieldName,
   fieldDefinition,
   updatedValue,
 }: {
-  formData: RecordActionFormData;
-  fieldName: keyof RecordActionFormData;
+  formData: TFormData;
+  fieldName: string;
   fieldDefinition: FieldDefinition<FieldMetadata>;
   updatedValue: JsonValue;
-}): RecordActionFormData => {
+}): TFormData => {
   const isRelationManyToOne = isFieldRelationManyToOne(fieldDefinition);
 
-  const updatedFormData: RecordActionFormData = { ...formData };
-
   if (isRelationManyToOne && !isDefined(updatedValue)) {
+    const updatedFormData: TFormData = { ...formData };
+
     delete updatedFormData[fieldName];
 
     return updatedFormData;
   }
 
-  updatedFormData[fieldName] = isRelationManyToOne
-    ? { id: updatedValue }
-    : updatedValue;
-
-  return updatedFormData;
+  return {
+    ...formData,
+    [fieldName]: isRelationManyToOne ? { id: updatedValue } : updatedValue,
+  };
 };
