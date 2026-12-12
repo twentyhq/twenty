@@ -13,7 +13,6 @@ import { setManualRecordShare } from 'test/integration/utils/set-manual-record-s
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { type AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
-import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
 import { randomUUID } from 'node:crypto';
 import { parse } from 'graphql';
 import { type ObjectRecordDestroyEvent } from 'twenty-shared/database-events';
@@ -258,14 +257,14 @@ describe('Conversation sharing through the authenticated API', () => {
               ...target,
               authContext: ownerAuthContext,
             }),
-          ).toMatchObject({ isPrivate: true, canManageSharing: true });
+          ).toMatchObject({ isPrivate: false, canManageSharing: true });
           expect(
             await sharingPermissionsService.findRecordSharingPanel({
               ...target,
               authContext: writerAuthContext,
             }),
           ).toMatchObject({
-            isPrivate: true,
+            isPrivate: false,
             canManageSharing: false,
             permissions: { canRead: true, canUpdate: true },
           });
@@ -695,36 +694,6 @@ describe('Conversation sharing through the authenticated API', () => {
     }
   });
 
-  it('rolls back creation when grant initialization fails', async () => {
-    const shareService = getAppProviderByClassName<RecordShareStorageService>(
-      'RecordShareStorageService',
-    );
-    const owner = {
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-      threadId: randomUUID(),
-    };
-    const cleanup = jest
-      .spyOn(shareService, 'deleteByRecordIds')
-      .mockRejectedValueOnce(new Error('Grant storage unavailable'));
-    try {
-      await expect(
-        getAgentChatThreadService().createThread({
-          ...owner,
-          id: owner.threadId,
-        }),
-      ).rejects.toThrow('Grant storage unavailable');
-    } finally {
-      cleanup.mockRestore();
-    }
-    await expect(
-      getAgentChatThreadService().getWritableThread(owner),
-    ).rejects.toMatchObject({
-      code: 'THREAD_NOT_FOUND',
-    });
-  });
-
   it('stores the member owner and exposes it through the record API', async () => {
     const owner = {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -770,11 +739,6 @@ describe('Conversations through the record API', () => {
     );
     return rows[0] ?? null;
   };
-  const readShares = (threadId: string) =>
-    global.testDataSource.query(
-      `SELECT "principalId", "principalType", "accessLevel", "rowCause" FROM ${schema}."recordShare" WHERE "recordId" = $1`,
-      [threadId],
-    );
   it('reads a conversation with its relations even though its messages stay out of the API', async () => {
     const threadId = randomUUID();
 
@@ -823,14 +787,6 @@ describe('Conversations through the record API', () => {
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
         title: 'Record API conversation',
       });
-      expect(await readShares(threadId)).toEqual([
-        {
-          principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-          principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-          accessLevel: RecordShareAccessLevel.FULL,
-          rowCause: RecordShareRowCause.OWNER,
-        },
-      ]);
 
       const ownerView = await makeGraphqlApiRequest(
         findOneOperationFactory({
@@ -923,14 +879,9 @@ describe('Conversations through the record API', () => {
       const destroyed = await destroyThreadRecord(threadId);
       expect(destroyed.body.errors).toBeUndefined();
       expect(await readStoredThread(threadId)).toBeNull();
-      expect(await readShares(threadId)).toHaveLength(1);
     } finally {
       await global.testDataSource.query(
         `DELETE FROM ${schema}."inboxThread" WHERE id = $1`,
-        [threadId],
-      );
-      await global.testDataSource.query(
-        `DELETE FROM ${schema}."recordShare" WHERE "recordId" = $1`,
         [threadId],
       );
     }

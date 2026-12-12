@@ -256,7 +256,18 @@ describe('Inbox thread mutations for members and applications', () => {
       name: 'Inbox Thread Application',
       permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
       canReadAndUpdateAllObjectRecords: true,
-      objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS,
+      objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS.map(
+        (objectPermission) =>
+          objectPermission.objectUniversalIdentifier ===
+          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+            ? {
+                ...objectPermission,
+                canReadObjectRecords: false,
+                canUpdateObjectRecords: false,
+                canSoftDeleteObjectRecords: false,
+              }
+            : objectPermission,
+      ),
     });
     jest.useRealTimers();
 
@@ -366,18 +377,6 @@ describe('Inbox thread mutations for members and applications', () => {
       (await attachRecord({ threadId, token: memberApplicationToken })).body,
     ).toEqual({ data: { attachRecordToInboxThread: true } });
     expect(await readCompanyLinks(threadId)).toEqual([{ deletedAt: null }]);
-  });
-
-  it('grants the application a creator share on the conversation it opens', async () => {
-    const threadId = await createApplicationThread();
-
-    expect(
-      await global.testDataSource.query(
-        `SELECT "accessLevel", "rowCause" FROM ${SCHEMA}."recordShare"
-         WHERE "recordId" = $1 AND "principalId" = $2`,
-        [threadId, applicationRoleId],
-      ),
-    ).toEqual([{ accessLevel: 'FULL', rowCause: 'APPLICATION' }]);
   });
 
   it('attaches and detaches as the application that wrote in the conversation', async () => {

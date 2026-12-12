@@ -2,14 +2,11 @@ import { OPEN_DIRECT_MESSAGE } from 'test/integration/ai/utils/open-direct-messa
 import { CREATE_THREAD } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { ADD_PARTICIPANTS } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
-import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
-import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { setObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/set-object-records-permissions.util';
 
 import { type AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -23,21 +20,6 @@ const syncRules = async () => {
     'AgentChatThreadRuleSyncService',
   ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
   await waitForAllJobsToFinish();
-};
-
-const setMemberRoleChatAccess = async (isGranted: boolean) => {
-  const { id: roleId } = await findOneRoleByLabel({ label: 'Member' });
-
-  await setObjectRecordsPermissions({
-    roleId,
-    objectPermission: {
-      objectMetadataId: await findObjectMetadataIdByName('inboxThread'),
-      canReadObjectRecords: isGranted,
-      canUpdateObjectRecords: isGranted,
-      canSoftDeleteObjectRecords: isGranted,
-      canDestroyObjectRecords: isGranted,
-    },
-  });
 };
 
 const findSharesAndPrivateRows = (threadId: string) =>
@@ -66,7 +48,6 @@ describe('Chats reached through access rules (integration)', () => {
   };
 
   beforeAll(async () => {
-    await setMemberRoleChatAccess(false);
     await syncRules();
   });
 
@@ -77,7 +58,6 @@ describe('Chats reached through access rules (integration)', () => {
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
     }
-    await setMemberRoleChatAccess(true);
   });
 
   it('should open a chat to a member once they take part in it, without any share', async () => {

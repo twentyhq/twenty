@@ -209,17 +209,16 @@ describe('recordShare object', () => {
       await expect(
         getAgentChatThreadService().findWritableThread(args),
       ).resolves.toBeNull();
-      await expect(readGrants()).resolves.toHaveLength(2);
+      expect((await readGrants()).map(({ rowCause }) => rowCause)).toEqual([
+        RecordShareRowCause.MANUAL,
+      ]);
 
       await getAgentChatThreadService().createThread({
         ...args,
         id: args.threadId,
         title: 'Thread reusing a deleted id',
       });
-      const grants = await readGrants();
-      expect(grants.map(({ rowCause }) => rowCause)).toEqual([
-        RecordShareRowCause.OWNER,
-      ]);
+      expect(await readGrants()).toEqual([]);
     } finally {
       if (await getAgentChatThreadService().findWritableThread(args)) {
         await destroyAgentChatThread({
