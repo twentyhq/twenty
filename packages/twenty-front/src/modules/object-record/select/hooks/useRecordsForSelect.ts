@@ -1,3 +1,4 @@
+import { useIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/hooks/useIdentifierGqlFields';
 import { isNonEmptyString } from '@sniptt/guards';
 
 import { useGetObjectOrderByField } from '@/object-metadata/hooks/useGetObjectOrderByField';
@@ -49,6 +50,7 @@ export const useRecordsForSelect = ({
   });
 
   const orderByField = getObjectOrderByField(sortOrder);
+  const identifierGqlFields = useIdentifierGqlFields({ objectNameSingular });
   const selectedIdsFilter = { id: { in: selectedIds } };
 
   const { loading: selectedRecordsLoading, records: selectedRecordsData } =
@@ -56,6 +58,7 @@ export const useRecordsForSelect = ({
       filter: makeAndFilterVariables([selectedIdsFilter, filter]),
       orderBy: orderByField,
       objectNameSingular,
+      recordGqlFields: identifierGqlFields,
       skip: !selectedIds.length,
     });
 
@@ -75,6 +78,7 @@ export const useRecordsForSelect = ({
     filter: makeAndFilterVariables([searchFilter, selectedIdsFilter, filter]),
     orderBy: orderByField,
     objectNameSingular,
+    recordGqlFields: identifierGqlFields,
     skip: !selectedIds.length,
   });
 
@@ -88,6 +92,7 @@ export const useRecordsForSelect = ({
       limit: limit ?? DEFAULT_SEARCH_REQUEST_LIMIT,
       orderBy: orderByField,
       objectNameSingular,
+      recordGqlFields: identifierGqlFields,
     });
 
   return {
