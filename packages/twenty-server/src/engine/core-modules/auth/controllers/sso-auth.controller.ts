@@ -36,6 +36,7 @@ import { AuthService } from 'src/engine/core-modules/auth/services/auth.service'
 import { OidcRequest } from 'src/engine/core-modules/auth/strategies/oidc.auth.strategy';
 import { SamlRequest } from 'src/engine/core-modules/auth/strategies/saml.auth.strategy';
 import { LoginTokenService } from 'src/engine/core-modules/auth/token/services/login-token.service';
+import { assertInvitationIsNotAcceptedByUnverifiedPasswordAccount } from 'src/engine/core-modules/auth/utils/assert-invitation-is-not-accepted-by-unverified-password-account.util';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
 import { SsoService } from 'src/engine/core-modules/sso/services/sso.service';
@@ -273,19 +274,10 @@ export class SsoAuthController {
         );
       }
 
-      if (
-        isDefined(invitation) &&
-        isNonEmptyString(existingUser.passwordHash) &&
-        !existingUser.isEmailVerified
-      ) {
-        throw new AuthException(
-          'An unverified account already exists for this email. Verify its email or reset its password before accepting the invitation through SSO.',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-          {
-            userFriendlyMessage: msg`An unverified account already exists for this email. Verify its email or reset its password before accepting the invitation through SSO.`,
-          },
-        );
-      }
+      assertInvitationIsNotAcceptedByUnverifiedPasswordAccount({
+        existingUser,
+        invitation,
+      });
 
       if (!isDefined(invitation)) {
         await this.userService.hasUserAccessToWorkspaceOrThrow(
