@@ -1291,6 +1291,7 @@ type BillingSubscription {
   hasUserCredits: Boolean
   id: UUID!
   interval: SubscriptionInterval
+  isCreditOneTimeTopUpAllowed: Boolean
   metadata: JSON!
   phases: [BillingSubscriptionSchedulePhase!]!
   status: SubscriptionStatus!

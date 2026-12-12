@@ -2775,6 +2775,9 @@ export default {
             "interval": [
                 581
             ],
+            "isCreditOneTimeTopUpAllowed": [
+                1
+            ],
             "metadata": [
                 372
             ],

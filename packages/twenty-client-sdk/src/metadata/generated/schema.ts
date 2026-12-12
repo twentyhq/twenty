@@ -1138,6 +1138,7 @@ export interface BillingSubscription {
     hasUserCredits?: Scalars['Boolean']
     id: Scalars['UUID']
     interval?: SubscriptionInterval
+    isCreditOneTimeTopUpAllowed?: Scalars['Boolean']
     metadata: Scalars['JSON']
     phases: BillingSubscriptionSchedulePhase[]
     status: SubscriptionStatus
@@ -6089,6 +6090,7 @@ export interface BillingSubscriptionGenqlSelection{
     hasUserCredits?: boolean | number
     id?: boolean | number
     interval?: boolean | number
+    isCreditOneTimeTopUpAllowed?: boolean | number
     metadata?: boolean | number
     phases?: BillingSubscriptionSchedulePhaseGenqlSelection
     status?: boolean | number
