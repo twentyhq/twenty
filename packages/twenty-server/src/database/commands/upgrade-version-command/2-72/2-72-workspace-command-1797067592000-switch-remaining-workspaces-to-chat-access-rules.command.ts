@@ -77,7 +77,7 @@ export class SwitchRemainingWorkspacesToChatAccessRulesCommand extends Provision
       return;
     }
 
-    if (featureFlagsMap[RULE_ACCESS_FEATURE_FLAG_KEY] === true) {
+    if (featureFlagsMap[RULE_ACCESS_FEATURE_FLAG_KEY]) {
       const hasApplicationPrincipals =
         getApplicationBaseAccessRolePrincipals({
           flatApplicationMaps,

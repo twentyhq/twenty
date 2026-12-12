@@ -69,27 +69,35 @@ export class CalendarChannelRuleSyncService {
             objectUniversalIdentifiers:
               CALENDAR_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
             flatObjectMetadataMaps,
-            objectsRecordsPermissions: [
-              buildChannelVisibilityObjectRecordsPermissions({
-                principal,
-                channels: calendarChannels,
-                objectUniversalIdentifier: calendarEvent.universalIdentifier,
-                associationRelationFieldUniversalIdentifier:
-                  calendarEvent.fields.calendarChannelEventAssociations
-                    .universalIdentifier,
-                channelIdFieldUniversalIdentifier:
-                  STANDARD_OBJECTS.calendarChannelEventAssociation.fields
-                    .calendarChannelId.universalIdentifier,
-                unreadableFieldUniversalIdentifiersByVisibility: {
-                  [MessageChannelVisibility.METADATA]: keepExistingFields([
-                    calendarEvent.fields.title.universalIdentifier,
-                    calendarEvent.fields.description.universalIdentifier,
-                    calendarEvent.fields.callRecordings.universalIdentifier,
-                  ]),
-                },
-                canUpdateRecords: true,
-              }),
-            ],
+            objectsRecordsPermissions:
+              principal.type === 'application'
+                ? []
+                : [
+                    buildChannelVisibilityObjectRecordsPermissions({
+                      principal,
+                      channels: calendarChannels,
+                      objectUniversalIdentifier:
+                        calendarEvent.universalIdentifier,
+                      associationRelationFieldUniversalIdentifier:
+                        calendarEvent.fields.calendarChannelEventAssociations
+                          .universalIdentifier,
+                      channelIdFieldUniversalIdentifier:
+                        STANDARD_OBJECTS.calendarChannelEventAssociation.fields
+                          .calendarChannelId.universalIdentifier,
+                      unreadableFieldUniversalIdentifiersByVisibility: {
+                        [MessageChannelVisibility.METADATA]: keepExistingFields(
+                          [
+                            calendarEvent.fields.title.universalIdentifier,
+                            calendarEvent.fields.description
+                              .universalIdentifier,
+                            calendarEvent.fields.callRecordings
+                              .universalIdentifier,
+                          ],
+                        ),
+                      },
+                      canUpdateRecords: true,
+                    }),
+                  ],
           }),
         },
       })),

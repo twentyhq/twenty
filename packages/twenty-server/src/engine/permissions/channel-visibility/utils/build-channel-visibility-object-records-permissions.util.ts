@@ -36,10 +36,6 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
   >;
   canUpdateRecords: boolean;
 }): ObjectRecordsPermissionsManifest => {
-  if (principal.type === 'application') {
-    return { objectUniversalIdentifier, rowLevelRecordsPermissions: [] };
-  }
-
   const roleUniversalIdentifier = getPrincipalBaseAccessRoleUniversalIdentifier(
     { principal },
   );

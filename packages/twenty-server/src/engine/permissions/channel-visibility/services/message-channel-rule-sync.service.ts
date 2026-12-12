@@ -69,31 +69,36 @@ export class MessageChannelRuleSyncService {
             objectUniversalIdentifiers:
               MESSAGE_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
             flatObjectMetadataMaps,
-            objectsRecordsPermissions: [
-              buildChannelVisibilityObjectRecordsPermissions({
-                principal,
-                channels: messageChannels,
-                objectUniversalIdentifier: message.universalIdentifier,
-                associationRelationFieldUniversalIdentifier:
-                  message.fields.messageChannelMessageAssociations
-                    .universalIdentifier,
-                channelIdFieldUniversalIdentifier:
-                  STANDARD_OBJECTS.messageChannelMessageAssociation.fields
-                    .messageChannelId.universalIdentifier,
-                unreadableFieldUniversalIdentifiersByVisibility: {
-                  [MessageChannelVisibility.SUBJECT]: keepExistingFields([
-                    message.fields.text.universalIdentifier,
-                    message.fields.attachments.universalIdentifier,
-                  ]),
-                  [MessageChannelVisibility.METADATA]: keepExistingFields([
-                    message.fields.subject.universalIdentifier,
-                    message.fields.text.universalIdentifier,
-                    message.fields.attachments.universalIdentifier,
-                  ]),
-                },
-                canUpdateRecords: false,
-              }),
-            ],
+            objectsRecordsPermissions:
+              principal.type === 'application'
+                ? []
+                : [
+                    buildChannelVisibilityObjectRecordsPermissions({
+                      principal,
+                      channels: messageChannels,
+                      objectUniversalIdentifier: message.universalIdentifier,
+                      associationRelationFieldUniversalIdentifier:
+                        message.fields.messageChannelMessageAssociations
+                          .universalIdentifier,
+                      channelIdFieldUniversalIdentifier:
+                        STANDARD_OBJECTS.messageChannelMessageAssociation.fields
+                          .messageChannelId.universalIdentifier,
+                      unreadableFieldUniversalIdentifiersByVisibility: {
+                        [MessageChannelVisibility.SUBJECT]: keepExistingFields([
+                          message.fields.text.universalIdentifier,
+                          message.fields.attachments.universalIdentifier,
+                        ]),
+                        [MessageChannelVisibility.METADATA]: keepExistingFields(
+                          [
+                            message.fields.subject.universalIdentifier,
+                            message.fields.text.universalIdentifier,
+                            message.fields.attachments.universalIdentifier,
+                          ],
+                        ),
+                      },
+                      canUpdateRecords: false,
+                    }),
+                  ],
           }),
         },
         unreadableNestedFields: [
