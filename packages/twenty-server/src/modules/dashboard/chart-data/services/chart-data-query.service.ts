@@ -354,17 +354,16 @@ export class ChartDataQueryService {
     );
 
     const rawValue = results[0]?.[aggregateFieldKey];
+    const isDateResult = isDateAggregate({
+      aggregateFieldType: aggregateField.type,
+      aggregateOperation,
+    });
 
-    if (
-      isDateAggregate({
-        aggregateFieldType: aggregateField.type,
-        aggregateOperation,
-      })
-    ) {
-      if (!isDefined(rawValue)) {
-        return null;
-      }
+    if (isDateResult && !isDefined(rawValue)) {
+      return null;
+    }
 
+    if (isDateResult) {
       return String(rawValue);
     }
 

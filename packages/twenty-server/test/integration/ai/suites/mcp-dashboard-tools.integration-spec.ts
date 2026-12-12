@@ -33,10 +33,13 @@ type DuplicatedDashboard = {
 };
 
 // Generic record tools are listed directly in MCP, not reached through execute_tool
-const callListedTool = async <TResult = object>(
-  toolName: string,
-  toolArguments: Record<string, unknown>,
-): Promise<ToolOutput<TResult>> => {
+const callListedTool = async <TResult = object>({
+  toolName,
+  toolArguments,
+}: {
+  toolName: string;
+  toolArguments: Record<string, unknown>;
+}): Promise<ToolOutput<TResult>> => {
   const { content } = await callMcpTool({
     toolName,
     toolArguments,
@@ -214,14 +217,10 @@ describe('MCP dashboard tools (integration)', () => {
     });
 
     it('should read a KPI widget value as the app computes it', async () => {
-      const companies = await callListedTool<{ count: number | string }>(
-        'find_records',
-        {
-          objectName: 'company',
-          select: ['id'],
-          limit: 1,
-        },
-      );
+      const companies = await callListedTool<{ count: number | string }>({
+        toolName: 'find_records',
+        toolArguments: { objectName: 'company', select: ['id'], limit: 1 },
+      });
 
       expect(companies.error).toBeUndefined();
       jestExpectToBeDefined(companies.result);
@@ -261,10 +260,10 @@ describe('MCP dashboard tools (integration)', () => {
       expect(output.result?.widget.configurationType).toBe('PIE_CHART');
       expect(Array.isArray(output.result?.data.data)).toBe(true);
 
-      const opportunities = await callListedTool<{ count: number | string }>(
-        'find_records',
-        { objectName: 'opportunity', select: ['id'], limit: 1 },
-      );
+      const opportunities = await callListedTool<{ count: number | string }>({
+        toolName: 'find_records',
+        toolArguments: { objectName: 'opportunity', select: ['id'], limit: 1 },
+      });
 
       jestExpectToBeDefined(opportunities.result);
       expect(output.result?.data.total).toBe(
