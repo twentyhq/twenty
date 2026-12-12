@@ -28,6 +28,13 @@ export class DashboardCreateOnePreQueryHook implements WorkspacePreQueryHookInst
     assertIsDefinedOrThrow(workspace, WorkspaceNotFoundDefaultError);
 
     if (isDefined(payload.data.pageLayoutId)) {
+      await this.dashboardToPageLayoutSyncService.assertPageLayoutsAreLinkableToDashboardsOrThrow(
+        {
+          dashboards: [payload.data],
+          workspaceId: workspace.id,
+        },
+      );
+
       return payload;
     }
 

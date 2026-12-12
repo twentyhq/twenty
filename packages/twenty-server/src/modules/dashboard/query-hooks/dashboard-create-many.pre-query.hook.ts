@@ -27,6 +27,13 @@ export class DashboardCreateManyPreQueryHook implements WorkspacePreQueryHookIns
 
     assertIsDefinedOrThrow(workspace, WorkspaceNotFoundDefaultError);
 
+    await this.dashboardToPageLayoutSyncService.assertPageLayoutsAreLinkableToDashboardsOrThrow(
+      {
+        dashboards: payload.data,
+        workspaceId: workspace.id,
+      },
+    );
+
     for (const data of payload.data) {
       if (isDefined(data.pageLayoutId)) {
         continue;

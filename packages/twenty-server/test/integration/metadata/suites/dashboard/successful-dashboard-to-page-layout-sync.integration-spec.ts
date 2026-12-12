@@ -5,8 +5,13 @@ import {
   destroyDashboardWithGraphQL,
   destroyManyDashboardsWithGraphQL,
 } from 'test/integration/metadata/suites/dashboard/utils/dashboard-graphql.util';
+import { createOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/create-one-page-layout.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
 import { findOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/find-one-page-layout.util';
+import { expectEventually } from 'test/integration/utils/expect-eventually.util';
+import { PageLayoutType } from 'twenty-shared/types';
+
+const TEST_SCHEMA_NAME = 'workspace_1wgvd1injqtife6y4rvfbu3h5';
 
 describe('Dashboard to Page Layout sync should succeed', () => {
   describe('destroyOne dashboard', () => {
@@ -44,12 +49,14 @@ describe('Dashboard to Page Layout sync should succeed', () => {
 
       await destroyDashboardWithGraphQL(dashboard.id);
 
-      const { errors } = await findOnePageLayout({
-        expectToFail: true,
-        input: { id: pageLayoutId },
-      });
+      await expectEventually(async () => {
+        const { errors } = await findOnePageLayout({
+          expectToFail: true,
+          input: { id: pageLayoutId },
+        });
 
-      expect(errors).toBeDefined();
+        expect(errors).toBeDefined();
+      });
 
       pageLayoutId = '';
     });
@@ -103,16 +110,88 @@ describe('Dashboard to Page Layout sync should succeed', () => {
         id: { in: dashboardIds },
       });
 
-      for (const pageLayoutId of pageLayoutIds) {
+      await expectEventually(async () => {
+        for (const pageLayoutId of pageLayoutIds) {
+          const { errors } = await findOnePageLayout({
+            expectToFail: true,
+            input: { id: pageLayoutId },
+          });
+
+          expect(errors).toBeDefined();
+        }
+      });
+
+      pageLayoutIds = [];
+    });
+  });
+
+  describe('non-dashboard page layouts', () => {
+    let recordPageLayoutId: string;
+
+    beforeEach(async () => {
+      const { data } = await createOnePageLayout({
+        expectToFail: false,
+        input: {
+          name: 'Record page layout linked to a dashboard',
+          type: PageLayoutType.RECORD_PAGE,
+        },
+      });
+
+      recordPageLayoutId = data.createPageLayout.id;
+    });
+
+    afterEach(async () => {
+      await destroyOnePageLayout({
+        expectToFail: false,
+        input: { id: recordPageLayoutId },
+      });
+    });
+
+    it('should refuse to create a dashboard on a record page layout', async () => {
+      await expect(
+        createTestDashboardWithGraphQL({
+          title: 'Dashboard on record page layout',
+          pageLayoutId: recordPageLayoutId,
+        }),
+      ).rejects.toThrow(/dashboard page layout/);
+    });
+
+    it('should keep a record page layout when its linked dashboard is destroyed', async () => {
+      const [linkedDashboard, controlDashboard] =
+        await createManyDashboardsWithGraphQL([
+          { title: 'Dashboard pointing to record page layout' },
+          { title: 'Control dashboard' },
+        ]);
+
+      await global.testDataSource.query(
+        `UPDATE "${TEST_SCHEMA_NAME}"."dashboard" SET "pageLayoutId" = $1 WHERE id = $2`,
+        [recordPageLayoutId, linkedDashboard.id],
+      );
+
+      await destroyManyDashboardsWithGraphQL({
+        id: { in: [linkedDashboard.id, controlDashboard.id] },
+      });
+
+      await expectEventually(async () => {
         const { errors } = await findOnePageLayout({
           expectToFail: true,
-          input: { id: pageLayoutId },
+          input: { id: controlDashboard.pageLayoutId ?? '' },
         });
 
         expect(errors).toBeDefined();
-      }
+      });
 
-      pageLayoutIds = [];
+      const { data } = await findOnePageLayout({
+        expectToFail: false,
+        input: { id: recordPageLayoutId },
+      });
+
+      expect(data.getPageLayout.id).toBe(recordPageLayoutId);
+
+      await destroyOnePageLayout({
+        expectToFail: false,
+        input: { id: linkedDashboard.pageLayoutId ?? '' },
+      });
     });
   });
 });
