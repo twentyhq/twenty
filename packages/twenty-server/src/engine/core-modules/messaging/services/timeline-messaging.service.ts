@@ -496,7 +496,10 @@ export class TimelineMessagingService {
           'messageParticipant.person',
           'person',
         );
-        toAliasedColumns('person', personSelect).forEach((column) =>
+        toAliasedColumns({
+          alias: 'person',
+          columnsSelect: personSelect,
+        }).forEach((column) =>
           threadParticipantsQueryBuilder.addSelect(column),
         );
       }
@@ -506,8 +509,11 @@ export class TimelineMessagingService {
           'messageParticipant.workspaceMember',
           'workspaceMember',
         );
-        toAliasedColumns('workspaceMember', workspaceMemberSelect).forEach(
-          (column) => threadParticipantsQueryBuilder.addSelect(column),
+        toAliasedColumns({
+          alias: 'workspaceMember',
+          columnsSelect: workspaceMemberSelect,
+        }).forEach((column) =>
+          threadParticipantsQueryBuilder.addSelect(column),
         );
       }
 
