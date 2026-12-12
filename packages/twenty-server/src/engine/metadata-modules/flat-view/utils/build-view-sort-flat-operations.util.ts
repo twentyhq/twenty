@@ -23,7 +23,10 @@ export const buildViewSortFlatOperations = ({
   viewId: string;
   flatApplication: FlatApplication;
   sorts: CompleteViewSortSpec[];
-} & CompleteViewChildrenMaps): FlatEntityToCreateDeleteUpdate<'viewSort'> => {
+} & Pick<
+  CompleteViewChildrenMaps,
+  'flatFieldMetadataMaps' | 'flatViewMaps' | 'flatViewSortMaps'
+>): FlatEntityToCreateDeleteUpdate<'viewSort'> => {
   const unmatchedFlatViewSorts = findViewChildren({
     flatEntityMaps: flatViewSortMaps,
     viewId,

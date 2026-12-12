@@ -23,7 +23,10 @@ export const buildViewGroupFlatOperationsOrThrow = ({
   viewId: string;
   viewGroups: CompleteViewGroupSpec[];
   viewGroupOperations: FlatEntityToCreateDeleteUpdate<'viewGroup'>;
-} & CompleteViewChildrenMaps): FlatEntityToCreateDeleteUpdate<'viewGroup'> => {
+} & Pick<
+  CompleteViewChildrenMaps,
+  'flatViewGroupMaps'
+>): FlatEntityToCreateDeleteUpdate<'viewGroup'> => {
   const deletedUniversalIdentifiers = new Set(
     viewGroupOperations.flatEntityToDelete.map(
       ({ universalIdentifier }) => universalIdentifier,

@@ -41,7 +41,13 @@ export const buildViewFilterAndFilterGroupFlatOperationsOrThrow = ({
   flatApplication: FlatApplication;
   filters: CompleteViewFilterSpec[];
   filterGroups: CompleteViewFilterGroupSpec[];
-} & CompleteViewChildrenMaps): Pick<
+} & Pick<
+  CompleteViewChildrenMaps,
+  | 'flatFieldMetadataMaps'
+  | 'flatViewMaps'
+  | 'flatViewFilterMaps'
+  | 'flatViewFilterGroupMaps'
+>): Pick<
   CompleteViewChildrenFlatOperations,
   'viewFilter' | 'viewFilterGroup'
 > => {

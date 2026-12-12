@@ -25,7 +25,13 @@ export const buildViewFieldFlatOperations = ({
   viewId: string;
   flatApplication: FlatApplication;
   fields: CompleteViewFieldSpec[];
-} & CompleteViewChildrenMaps): FlatEntityToCreateDeleteUpdate<'viewField'> => {
+} & Pick<
+  CompleteViewChildrenMaps,
+  | 'flatFieldMetadataMaps'
+  | 'flatViewMaps'
+  | 'flatViewFieldMaps'
+  | 'flatViewFieldGroupMaps'
+>): FlatEntityToCreateDeleteUpdate<'viewField'> => {
   const unmatchedFlatViewFields = findViewChildren<FlatViewField>({
     flatEntityMaps: flatViewFieldMaps,
     viewId,
