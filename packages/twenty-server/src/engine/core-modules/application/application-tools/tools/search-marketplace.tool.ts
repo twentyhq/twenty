@@ -47,16 +47,22 @@ export class SearchMarketplaceTool extends BaseTool<
 
   async execute({
     input: { query, kind },
-    context: { workspaceId },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<
     typeof searchMarketplaceInputSchema
   >): Promise<ToolOutput> {
+    const canSeeInstalledApplications =
+      await this.applicationToolsService.canSeeInstalledApplications(
+        authContext,
+      );
     const [apps, installedApplications] = await Promise.all([
       this.applicationToolsService.findReviewedMarketplaceApps({
         workspaceId,
         kind,
       }),
-      this.applicationService.findManyApplications(workspaceId),
+      canSeeInstalledApplications
+        ? this.applicationService.findManyApplications(workspaceId)
+        : [],
     ]);
 
     const installedUniversalIdentifiers = new Set(
@@ -69,8 +75,7 @@ export class SearchMarketplaceTool extends BaseTool<
       .split(/\s+/)
       .filter((word) => word.length > 0);
 
-    // Rank by matched words so filler like "integration" or "app" does not
-    // hide a listing whose name matches
+    // Filler words like "integration" must not hide a listing whose name matches
     const matchingApps = apps
       .map((app) => {
         const name = app.name.toLowerCase();
@@ -98,7 +103,9 @@ export class SearchMarketplaceTool extends BaseTool<
         category: app.category,
         author: app.author,
         kind: app.hasMcpServers ? 'mcpServer' : 'application',
-        isInstalled: installedUniversalIdentifiers.has(app.id),
+        ...(canSeeInstalledApplications
+          ? { isInstalled: installedUniversalIdentifiers.has(app.id) }
+          : {}),
       }));
 
     return {

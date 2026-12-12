@@ -11,6 +11,7 @@ import { ApplicationModule } from 'src/engine/core-modules/application/applicati
 import { DomainServerConfigModule } from 'src/engine/core-modules/domain/domain-server-config/domain-server-config.module';
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
+import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-
     ApplicationVariableEntityModule,
     MarketplaceModule,
     FeatureFlagModule,
+    PermissionsModule,
     WorkspaceDomainsModule,
     DomainServerConfigModule,
   ],
