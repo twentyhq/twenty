@@ -24,8 +24,6 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { UserSessionCleanupCronCommand } from 'src/engine/core-modules/user-session/crons/commands/user-session-cleanup.cron.command';
 import { CheckCustomDomainValidRecordsCronCommand } from 'src/engine/core-modules/workspace/crons/commands/check-custom-domain-valid-records.cron.command';
 import { WebhookSubscriptionRenewalCronCommand } from 'src/modules/connected-account/webhook-subscription-manager/crons/commands/webhook-subscription-renewal.cron.command';
-import { EmailingOngoingStaleCronCommand } from 'src/modules/emailing/crons/commands/emailing-ongoing-stale.cron.command';
-import { ReconcileCampaignStatsCronCommand } from 'src/modules/emailing/crons/commands/reconcile-campaign-stats.cron.command';
 import { TrashCleanupCronCommand } from 'src/engine/trash-cleanup/commands/trash-cleanup.cron.command';
 import { DeferredWorkspaceOperationRecoveryCronCommand } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/crons/commands/deferred-workspace-operation-recovery.cron.command';
 import { CleanOnboardingWorkspacesCronCommand } from 'src/engine/workspace-manager/workspace-cleaner/commands/clean-onboarding-workspaces.cron.command';
@@ -45,6 +43,8 @@ import { WorkflowCronTriggerCronCommand } from 'src/modules/workflow/workflow-tr
 const LEGACY_CRON_JOB_NAMES = [
   'ApplicationRecurringChargeCronJob',
   'WorkflowRunEnqueueCronJob',
+  'EmailingOngoingStaleCronJob',
+  'ReconcileCampaignStatsCronJob',
 ];
 
 @Command({
@@ -66,9 +66,6 @@ export class CronRegisterAllCommand extends CommandRunner {
     private readonly calendarRelaunchFailedCalendarChannelsCronCommand: CalendarRelaunchFailedCalendarChannelsCronCommand,
 
     private readonly webhookSubscriptionRenewalCronCommand: WebhookSubscriptionRenewalCronCommand,
-
-    private readonly emailingOngoingStaleCronCommand: EmailingOngoingStaleCronCommand,
-    private readonly reconcileCampaignStatsCronCommand: ReconcileCampaignStatsCronCommand,
 
     private readonly workflowCronTriggerCronCommand: WorkflowCronTriggerCronCommand,
     private readonly workflowHandleStaledRunsCronCommand: WorkflowHandleStaledRunsCronCommand,
@@ -154,14 +151,6 @@ export class CronRegisterAllCommand extends CommandRunner {
       {
         name: 'WebhookSubscriptionRenewal',
         command: this.webhookSubscriptionRenewalCronCommand,
-      },
-      {
-        name: 'EmailingOngoingStale',
-        command: this.emailingOngoingStaleCronCommand,
-      },
-      {
-        name: 'ReconcileCampaignStats',
-        command: this.reconcileCampaignStatsCronCommand,
       },
       {
         name: 'CheckCustomDomainValidRecords',

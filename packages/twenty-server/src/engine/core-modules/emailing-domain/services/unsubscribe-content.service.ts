@@ -75,10 +75,12 @@ export class UnsubscribeContentService {
     };
   }
 
-  addToBatch(
-    batch: EmailingDomainSendEmailBatchInput,
-    unsubscribeBaseUrl: string | null,
-  ): EmailingDomainSendEmailBatchInput {
+  addToBatch<
+    TBatch extends Pick<
+      EmailingDomainSendEmailBatchInput,
+      'sendKind' | 'workspaceId' | 'template' | 'recipients'
+    >,
+  >(batch: TBatch, unsubscribeBaseUrl: string | null): TBatch {
     if (batch.sendKind === 'TRANSACTIONAL') {
       return batch;
     }

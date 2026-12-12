@@ -31,7 +31,6 @@ import { EmailingModule } from 'src/modules/emailing/emailing.module';
 import { AddPeopleToMessageListJob } from 'src/modules/emailing/jobs/add-people-to-message-list.job';
 import { MaterializeCampaignChunkJob } from 'src/modules/emailing/jobs/materialize-campaign-chunk.job';
 import { MaterializeCampaignJob } from 'src/modules/emailing/jobs/materialize-campaign.job';
-import { ReconcileWorkspaceCampaignStatsJob } from 'src/modules/emailing/jobs/reconcile-workspace-campaign-stats.job';
 import { RefreshCampaignStatsJob } from 'src/modules/emailing/jobs/refresh-campaign-stats.job';
 import { SendCampaignEmailBatchJob } from 'src/modules/emailing/jobs/send-campaign-email-batch.job';
 import { SendCampaignEmailJob } from 'src/modules/emailing/jobs/send-campaign-email.job';
@@ -129,7 +128,6 @@ import { WorkflowModule } from 'src/modules/workflow/workflow.module';
     MaterializeCampaignChunkJob,
     SendScheduledCampaignJob,
     RefreshCampaignStatsJob,
-    ReconcileWorkspaceCampaignStatsJob,
     UpdateSubscriptionQuantityJob,
     SyncSubscriptionApplicationsJob,
     WorkspaceDeletionApplicationUninstallJob,
