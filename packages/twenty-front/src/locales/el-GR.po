@@ -6715,11 +6715,6 @@ msgstr "Τύπος γραφήματος"
 msgid "Charts"
 msgstr "Διαγράμματα"
 
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "Κανόνες πρόσβασης στη συνομιλία"
-
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11255,11 +11250,6 @@ msgstr "Είδατε μια δοκιμαστική ειδοποίηση;"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "Την είδατε αυτή τη φορά;"
-
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "Ταυτότητα ζεύγους άμεσων μηνυμάτων"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -26985,11 +26975,6 @@ msgstr "Τιμή Επιστροφής"
 msgid "Returns an array of records"
 msgstr "Επιστρέφει έναν πίνακα εγγραφών"
 
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "Επαναχρησιμοποίηση της ίδιας συνομιλίας όταν τα ίδια δύο μέλη του χώρου εργασίας ξεκινούν ένα άμεσο μήνυμα. Ενεργοποιείται μετά την ολοκλήρωση της αναβάθμισης του χώρου εργασίας."
-
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36404,11 +36389,6 @@ msgstr "Γράψτε μερικές οδηγίες"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "Σύνταξη του email"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "Ορίστε τους κανόνες που επιτρέπουν στα μέλη να έχουν πρόσβαση στις συνομιλίες που κατέχουν, στις οποίες συμμετέχουν ή των οποίων το κανάλι ανοίγουν οι ρόλοι τους. Οι συνομιλίες παραμένουν προσβάσιμες μέσω των κοινοποιήσεών τους μέχρι να μεταφερθεί ο χώρος εργασίας."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
