@@ -405,6 +405,7 @@ export class UserResolver {
     @Parent() user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
     workspace: WorkspaceEntity | undefined,
+    @AuthProvider() authProvider: AuthProviderEnum | undefined,
   ): boolean {
     return (
       userIsFullAdmin(user) &&
@@ -413,6 +414,7 @@ export class UserResolver {
         serverAdminWorkspaceId: this.twentyConfigService.get(
           'SERVER_ADMIN_WORKSPACE_ID',
         ),
+        authProvider,
       })
     );
   }
@@ -423,6 +425,7 @@ export class UserResolver {
     @Parent() user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
     workspace: WorkspaceEntity | undefined,
+    @AuthProvider() authProvider: AuthProviderEnum | undefined,
   ): boolean {
     return (
       userCanServerImpersonate(user) &&
@@ -431,6 +434,7 @@ export class UserResolver {
         serverAdminWorkspaceId: this.twentyConfigService.get(
           'SERVER_ADMIN_WORKSPACE_ID',
         ),
+        authProvider,
       })
     );
   }

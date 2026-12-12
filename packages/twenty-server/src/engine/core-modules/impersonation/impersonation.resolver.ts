@@ -15,8 +15,10 @@ import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { ImpersonationService } from 'src/engine/core-modules/impersonation/services/impersonation.service';
+import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
+import { AuthProvider } from 'src/engine/decorators/auth/auth-provider.decorator';
 import { AuthImpersonationContext } from 'src/engine/decorators/auth/auth-impersonation-context.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
@@ -58,6 +60,7 @@ export class ImpersonationResolver {
   async impersonate(
     @Args() { workspaceId, userId: toImpersonateUserId }: ImpersonateInput,
     @AuthUserWorkspaceId() impersonatorUserWorkspaceId: string,
+    @AuthProvider() authProvider: AuthProviderEnum | undefined,
   ): Promise<ImpersonateDTO> {
     if (!impersonatorUserWorkspaceId) {
       throw new AuthException(
@@ -70,6 +73,7 @@ export class ImpersonationResolver {
       toImpersonateUserId,
       workspaceId,
       impersonatorUserWorkspaceId,
+      authProvider,
     );
   }
 

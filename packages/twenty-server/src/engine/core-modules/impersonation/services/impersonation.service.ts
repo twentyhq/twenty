@@ -42,6 +42,7 @@ export class ImpersonationService {
     toImpersonateUserId: string,
     workspaceId: string,
     impersonatorUserWorkspaceId: string,
+    impersonatorAuthProvider: AuthProviderEnum | undefined,
   ) {
     const toImpersonateUserWorkspace =
       await this.userWorkspaceRepository.findOne({
@@ -81,6 +82,7 @@ export class ImpersonationService {
       await this.impersonationAuthorizationService.checkImpersonationAuthorization(
         impersonatorUserWorkspace,
         toImpersonateUserWorkspace,
+        impersonatorAuthProvider,
       );
 
     if (!authorizationResult.allowed) {
