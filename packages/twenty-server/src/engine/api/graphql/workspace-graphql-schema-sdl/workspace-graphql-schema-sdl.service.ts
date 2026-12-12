@@ -93,7 +93,6 @@ export class WorkspaceGraphqlSchemaSDLService {
     let flatFieldMetadataMaps = allFlatFieldMetadataMaps;
     let flatIndexMaps = allFlatIndexMaps;
 
-    // The workspace custom application reads every application, like a session.
     const scopeApplicationId =
       isDefined(applicationId) &&
       !isWorkspaceCustomApplication({

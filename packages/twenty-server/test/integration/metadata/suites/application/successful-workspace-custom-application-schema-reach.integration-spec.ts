@@ -72,8 +72,6 @@ const extractSchemaBlock = (schema: string, blockHeader: string): string => {
   return schema.slice(blockStart, schema.indexOf('\n}', blockStart));
 };
 
-// The workspace custom application owns every workflow Code step, and its
-// schema is what their SDK client is generated from.
 describe('Workspace custom application schema with another application installed', () => {
   beforeAll(async () => {
     await setupApplicationForSync({
