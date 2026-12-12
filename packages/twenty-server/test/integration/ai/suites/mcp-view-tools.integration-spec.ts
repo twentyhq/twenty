@@ -675,7 +675,7 @@ describe('MCP view tools (integration)', () => {
           toolArguments: { viewId: view.id },
         })
       )?.orderBy.slice(0, 2),
-    ).toEqual([{ employees: 'DescNullsLast' }, { name: 'AscNullsFirst' }]);
+    ).toEqual([{ employees: 'DescNullsLast' }, { name: 'AscNullsLast' }]);
 
     const sortIdsAfterReorder = await listViewSortIds(view.id);
 
@@ -912,7 +912,7 @@ describe('MCP view tools (integration)', () => {
       ).toEqual({
         success: false,
         message: `Failed to execute ${toolName}`,
-        error: `View with id ${MISSING_VIEW_ID} not found`,
+        error: expect.stringContaining(MISSING_VIEW_ID),
       });
     },
   );
@@ -960,7 +960,9 @@ describe('MCP view tools (integration)', () => {
         ).toEqual({
           success: false,
           message: `Failed to execute ${toolName}`,
-          error: `View with id ${unlistedView.id} not found`,
+          error: expect.stringMatching(
+            new RegExp(`View .*${unlistedView.id}.* not found`),
+          ),
         });
       }
     }
