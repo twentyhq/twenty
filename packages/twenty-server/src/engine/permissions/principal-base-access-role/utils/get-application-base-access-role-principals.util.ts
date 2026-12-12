@@ -15,10 +15,8 @@ export const getApplicationBaseAccessRolePrincipals = ({
         !isDefined(flatApplication.deletedAt) &&
         !isOAuthOnlyApplication(flatApplication),
     )
-    .flatMap(({ id: applicationId }) => {
-      const roleId = flatRoleTargetByApplicationIdMaps[applicationId]?.roleId;
-
-      return isDefined(roleId)
-        ? [{ type: 'application' as const, applicationId, roleId }]
-        : [];
-    });
+    .filter(({ id }) => isDefined(flatRoleTargetByApplicationIdMaps[id]))
+    .map(({ id: applicationId }) => ({
+      type: 'application' as const,
+      applicationId,
+    }));

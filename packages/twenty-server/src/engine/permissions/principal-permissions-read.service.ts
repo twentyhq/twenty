@@ -12,7 +12,7 @@ import {
 import { isApiKeyExemptFromChannelVisibility } from 'src/engine/permissions/channel-visibility/utils/is-api-key-exempt-from-channel-visibility.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
-import { type BaseAccessRolePrincipalIdentity } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
+import { type BaseAccessRolePrincipal } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/principal/utils/build-role-permissions-principals.util';
@@ -190,7 +190,7 @@ export class PrincipalPermissionsReadService {
     principal,
   }: {
     workspaceId: string;
-    principal: BaseAccessRolePrincipalIdentity;
+    principal: BaseAccessRolePrincipal;
   }): Promise<string | undefined> {
     const { flatRoleMaps } = await this.workspaceCacheService.getOrRecompute(
       workspaceId,

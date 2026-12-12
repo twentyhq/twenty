@@ -8,12 +8,12 @@ import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permis
 const findAccessibleChannelIds = ({
   principal,
   agentChatChannelIdsByUserWorkspaceId,
-  agentChatChannelIdsByApplicationRoleId,
+  agentChatChannelIdsByApplicationId,
   allAgentChatChannelIds,
 }: {
   principal: BaseAccessRolePrincipal;
   agentChatChannelIdsByUserWorkspaceId: Map<string, string[]>;
-  agentChatChannelIdsByApplicationRoleId: Map<string, string[]>;
+  agentChatChannelIdsByApplicationId: Map<string, string[]>;
   allAgentChatChannelIds: string[];
 }): string[] | undefined => {
   switch (principal.type) {
@@ -22,7 +22,7 @@ const findAccessibleChannelIds = ({
         principal.userWorkspaceId,
       );
     case 'application':
-      return agentChatChannelIdsByApplicationRoleId.get(principal.roleId);
+      return agentChatChannelIdsByApplicationId.get(principal.applicationId);
     case 'apiKeys':
       return allAgentChatChannelIds;
     default:
@@ -33,18 +33,18 @@ const findAccessibleChannelIds = ({
 export const buildAgentChatThreadPrincipalObjectRecordsPermissions = ({
   principal,
   agentChatChannelIdsByUserWorkspaceId,
-  agentChatChannelIdsByApplicationRoleId,
+  agentChatChannelIdsByApplicationId,
   allAgentChatChannelIds,
 }: {
   principal: BaseAccessRolePrincipal;
   agentChatChannelIdsByUserWorkspaceId: Map<string, string[]>;
-  agentChatChannelIdsByApplicationRoleId: Map<string, string[]>;
+  agentChatChannelIdsByApplicationId: Map<string, string[]>;
   allAgentChatChannelIds: string[];
 }): ObjectRecordsPermissionsManifest[] => {
   const accessibleChannelIds = findAccessibleChannelIds({
     principal,
     agentChatChannelIdsByUserWorkspaceId,
-    agentChatChannelIdsByApplicationRoleId,
+    agentChatChannelIdsByApplicationId,
     allAgentChatChannelIds,
   });
 

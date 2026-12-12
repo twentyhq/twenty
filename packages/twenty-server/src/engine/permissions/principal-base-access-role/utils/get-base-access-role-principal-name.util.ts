@@ -1,10 +1,10 @@
 import { assertUnreachable } from 'twenty-shared/utils';
 
 import { API_KEYS_BASE_ACCESS_ROLE_PRINCIPAL_NAME } from 'src/engine/permissions/principal-base-access-role/constants/principal-base-access-role.constant';
-import { type BaseAccessRolePrincipalIdentity } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
+import { type BaseAccessRolePrincipal } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
 
 export const getBaseAccessRolePrincipalName = (
-  principal: BaseAccessRolePrincipalIdentity,
+  principal: BaseAccessRolePrincipal,
 ): string => {
   switch (principal.type) {
     case 'userWorkspace':

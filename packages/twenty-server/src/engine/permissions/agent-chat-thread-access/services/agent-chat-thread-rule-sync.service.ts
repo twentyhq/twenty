@@ -94,19 +94,27 @@ export class AgentChatThreadRuleSyncService {
       flatApplicationMaps,
       flatRoleTargetByApplicationIdMaps,
     });
-    const agentChatChannelIdsByApplicationRoleId =
+    const agentChatChannelIdsByApplicationId =
       findAgentChatThreadAccessibleChannelIdsByRoles({
         rolesByKey: new Map(
           principals.flatMap((principal) => {
-            const flatRole =
-              principal.type === 'application'
-                ? findFlatEntityByIdInFlatEntityMaps({
-                    flatEntityId: principal.roleId,
-                    flatEntityMaps: flatRoleMaps,
-                  })
-                : undefined;
+            if (principal.type !== 'application') {
+              return [];
+            }
 
-            return isDefined(flatRole) ? [[flatRole.id, [flatRole]]] : [];
+            const roleId =
+              flatRoleTargetByApplicationIdMaps[principal.applicationId]
+                ?.roleId;
+            const flatRole = isDefined(roleId)
+              ? findFlatEntityByIdInFlatEntityMaps({
+                  flatEntityId: roleId,
+                  flatEntityMaps: flatRoleMaps,
+                })
+              : undefined;
+
+            return isDefined(flatRole)
+              ? [[principal.applicationId, [flatRole]]]
+              : [];
           }),
         ),
         flatRolePermissionFlagMaps,
@@ -127,7 +135,7 @@ export class AgentChatThreadRuleSyncService {
               buildAgentChatThreadPrincipalObjectRecordsPermissions({
                 principal,
                 agentChatChannelIdsByUserWorkspaceId,
-                agentChatChannelIdsByApplicationRoleId,
+                agentChatChannelIdsByApplicationId,
                 allAgentChatChannelIds,
               }),
           }),
