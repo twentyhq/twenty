@@ -93,6 +93,7 @@ const sumPetColumn = ({
       recordPermissions: {} as WorkspaceInternalContext['recordPermissions'],
       recordFieldPermissions: {
         buildUnreadableFieldsSQLConditions: jest.fn(),
+        findUnreadableFields: jest.fn(),
       },
       recordAccessGroupWrite: {
         isWriteTransactionRequired: jest.fn().mockResolvedValue(false),
