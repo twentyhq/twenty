@@ -19,7 +19,7 @@ export const buildMcpServerInstructions = ({
     ``,
     `Key relations:`,
     `  person.companyId → company`,
-    `  noteTarget / taskTarget attach a note / task: noteId or taskId + target<Object>Id`,
+    `  note / task are attachable to any object via targetRecordId`,
     ``,
     ...(isDirectMode
       ? [
