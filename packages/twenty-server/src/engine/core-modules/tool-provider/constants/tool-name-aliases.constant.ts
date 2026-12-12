@@ -77,4 +77,7 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   list_logic_function_tools: 'list_workflow_logic_functions',
   inspect_front_component: 'get_front_component_draft',
   find_connected_accounts: 'list_connected_accounts',
+  upsert_object_permissions: 'set_object_permissions',
+  upsert_row_level_permission_rules: 'set_row_level_permission_rules',
+  upsert_permission_flags: 'set_permission_flags',
 };
