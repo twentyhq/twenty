@@ -22,6 +22,9 @@ import {
   AppTokenEntity,
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
+import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
+import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { isRedirectUriListedInClientIdMetadataDocument } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/utils/is-redirect-uri-listed-in-client-id-metadata-document.util';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
 import { toOAuthClientAuthorizationSettings } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/utils/to-oauth-client-authorization-settings.util';
@@ -114,6 +117,7 @@ export class AuthService {
     private readonly featureFlagService: FeatureFlagService,
     private readonly createSsoConnectedAccountService: CreateSsoConnectedAccountService,
     private readonly userSessionService: UserSessionService,
+    private readonly applicationService: ApplicationService,
   ) {}
 
   private async findUserByEmailOrThrow(email: string) {
@@ -669,6 +673,12 @@ export class AuthService {
       );
     }
 
+    await this.assertUserCanInstallApplicationRegistrationOrThrow({
+      applicationRegistration: resolvedClient.registration,
+      user,
+      workspace,
+    });
+
     if (resolvedClient.kind === 'clientIdMetadataDocument') {
       await this.oAuthClientRegistrationResolverService.registerClientIdMetadataDocumentClient(
         resolvedClient,
@@ -714,6 +724,56 @@ export class AuthService {
     }
 
     return { redirectUrl: redirectUriValidation.parsed.toString() };
+  }
+
+  private async assertUserCanInstallApplicationRegistrationOrThrow({
+    applicationRegistration,
+    user,
+    workspace,
+  }: {
+    applicationRegistration: ApplicationRegistrationEntity | null;
+    user: AuthContextUser;
+    workspace: WorkspaceEntity;
+  }): Promise<void> {
+    if (
+      !isDefined(applicationRegistration) ||
+      applicationRegistration.sourceType ===
+        ApplicationRegistrationSourceType.OAUTH_ONLY
+    ) {
+      return;
+    }
+
+    const installedApplication =
+      await this.applicationService.findOneApplication({
+        universalIdentifier: applicationRegistration.universalIdentifier,
+        workspaceId: workspace.id,
+      });
+
+    if (isDefined(installedApplication)) {
+      return;
+    }
+
+    const userWorkspace =
+      await this.userWorkspaceService.getUserWorkspaceForUser({
+        userId: user.id,
+        workspaceId: workspace.id,
+        relations: [],
+      });
+
+    const canInstallApplication =
+      isDefined(userWorkspace) &&
+      (await this.settingPermissionsService.userWorkspaceHasPermissionFlag({
+        workspaceId: workspace.id,
+        userWorkspaceId: userWorkspace.id,
+        permissionFlag: PermissionFlagType.APPLICATIONS,
+      }));
+
+    if (!canInstallApplication) {
+      throw new AuthException(
+        `Installing '${applicationRegistration.name}' requires the Applications permission`,
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
   }
 
   private getServedOrigins({
