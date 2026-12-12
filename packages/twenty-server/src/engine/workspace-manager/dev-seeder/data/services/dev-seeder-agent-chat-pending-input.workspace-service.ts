@@ -108,13 +108,87 @@ const AIRBNB_FOLLOW_UP_EMAIL: SeededEmail = {
   to: 'partnerships@airbnb.com',
   cc: 'tim@apple.dev',
   subject: 'Next steps after our demo',
-  html: '<p>Hi Airbnb team,</p><p>Thanks for your time on Tuesday. As promised, here is a summary of what we covered: shared inboxes for your host support team, and workflows that route requests by region.</p><p>Would next Thursday work for a technical deep dive with your IT team?</p><p>Best,<br>Jony</p>',
+  body: {
+    type: 'doc',
+    content: [
+      {
+        type: 'paragraph',
+        content: [{ type: 'text', text: 'Hi Airbnb team,' }],
+      },
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'Thanks for your time on Tuesday. As promised, here is what we covered:',
+          },
+        ],
+      },
+      {
+        type: 'bulletList',
+        content: [
+          {
+            type: 'listItem',
+            content: [
+              {
+                type: 'paragraph',
+                content: [
+                  {
+                    type: 'text',
+                    text: 'Shared inboxes',
+                    marks: [{ type: 'bold' }],
+                  },
+                  { type: 'text', text: ' for your host support team' },
+                ],
+              },
+            ],
+          },
+          {
+            type: 'listItem',
+            content: [
+              {
+                type: 'paragraph',
+                content: [
+                  {
+                    type: 'text',
+                    text: 'Workflows',
+                    marks: [{ type: 'bold' }],
+                  },
+                  { type: 'text', text: ' that route requests by region' },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: 'paragraph',
+        content: [
+          {
+            type: 'text',
+            text: 'Would next Thursday work for a technical deep dive with your IT team?',
+          },
+        ],
+      },
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'Best,' },
+          { type: 'hardBreak' },
+          { type: 'text', text: 'Jony' },
+        ],
+      },
+    ],
+  },
 };
 
 const STRIPE_QUOTE_EMAIL: SeededEmail = {
   to: 'procurement@stripe.com',
   subject: 'Your renewal quote for 2027',
-  html: '<p>Hi Stripe team,</p><p>Please find your renewal quote for 2027 below: 120 seats on the Organization plan, with the 10% multi-year discount we discussed.</p><p>Let me know if anything needs to change before you sign.</p><p>Best,<br>Tim</p>',
+  body: {
+    type: 'text',
+    text: 'Hi Stripe team,\n\nPlease find your renewal quote for 2027 below: 120 seats on the Organization plan, with the 10% multi-year discount we discussed.\n\nLet me know if anything needs to change before you sign.\n\nBest,\nTim',
+  },
 };
 
 // the snapshot holds the seeded values, so approving the update runs instead of reporting a conflict
@@ -249,13 +323,19 @@ const FIGMA_CALL_FIELDS: RequestFormField[] = [
 const LINEAR_WELCOME_EMAIL: SeededEmail = {
   to: 'ops@linear.app',
   subject: 'Welcome to Twenty, Linear',
-  html: '<p>Hi Linear team,</p><p>Welcome aboard! Phil will run your onboarding: expect a kickoff invite from him this week, with SSO and your data import on the agenda.</p><p>Best,<br>Tim</p>',
+  body: {
+    type: 'text',
+    text: 'Hi Linear team,\n\nWelcome aboard! Phil will run your onboarding: expect a kickoff invite from him this week, with SSO and your data import on the agenda.\n\nBest,\nTim',
+  },
 };
 
 const FIGMA_WELCOME_EMAIL: SeededEmail = {
   to: 'it@figma.com',
   subject: 'Welcome to Twenty, Figma',
-  html: '<p>Hi Figma team,</p><p>Welcome aboard! Your workspace is ready, and we will start with the pipeline import you asked about on our last call.</p><p>Best,<br>Tim</p>',
+  body: {
+    type: 'text',
+    text: 'Hi Figma team,\n\nWelcome aboard! Your workspace is ready, and we will start with the pipeline import you asked about on our last call.\n\nBest,\nTim',
+  },
 };
 
 type ConversationToSeed = {

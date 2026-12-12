@@ -20,7 +20,13 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isUndefined } from '@sniptt/guards';
 import { type Editor } from '@tiptap/core';
-import { type ComponentType, useCallback, useId, useState } from 'react';
+import {
+  type ComponentType,
+  type ReactNode,
+  useCallback,
+  useId,
+  useState,
+} from 'react';
 import { flushSync } from 'react-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -75,6 +81,9 @@ const StyledAdvancedTextFieldInnerContainer = styled.div<{
 const StyledEditorActionButtonContainer = styled.div<{
   hasVariablePicker?: boolean;
 }>`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[1]};
   margin-top: ${themeCssVariables.spacing[1]};
   position: absolute;
   right: ${({ hasVariablePicker }) =>
@@ -117,6 +126,7 @@ type FormAdvancedTextFieldInputProps = {
   fullScreenBreadcrumbs?: BreadcrumbProps['links'];
   onEditorReady?: (editor: Editor | null) => void;
   autoFocus?: boolean;
+  actions?: ReactNode;
 };
 
 export const FormAdvancedTextFieldInput = ({
@@ -141,6 +151,7 @@ export const FormAdvancedTextFieldInput = ({
   fullScreenBreadcrumbs,
   onEditorReady,
   autoFocus = false,
+  actions,
 }: FormAdvancedTextFieldInputProps) => {
   const { chrome, variant, minHeight: profileMinHeight } = profile;
 
@@ -312,11 +323,12 @@ export const FormAdvancedTextFieldInput = ({
                 />
               )}
 
-              {isFullScreenEnabled && (
+              {(isFullScreenEnabled || isDefined(actions)) && (
                 <StyledEditorActionButtonContainer
                   hasVariablePicker={isDefined(VariablePicker) && !readonly}
                 >
-                  {!readonly && !isFullScreen && (
+                  {actions}
+                  {isFullScreenEnabled && !readonly && !isFullScreen && (
                     <LightIconButton
                       size="sm"
                       onClick={() => handleFullScreenChange(true)}

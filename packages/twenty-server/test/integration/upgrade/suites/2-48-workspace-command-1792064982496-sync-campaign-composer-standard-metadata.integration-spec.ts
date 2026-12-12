@@ -3,6 +3,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type SyncCampaignComposerStandardMetadataCommand } from 'src/database/commands/upgrade-version-command/2-48/2-48-workspace-command-1792064982496-sync-campaign-composer-standard-metadata.command';
+import { type UpdateCampaignEmailCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797077128796-update-campaign-email-command-menu-items.command';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
@@ -118,20 +119,44 @@ const readCampaignComposerState = async () => {
 
 describe('2-48 workspace command - sync campaign composer standard metadata (integration)', () => {
   let command: SyncCampaignComposerStandardMetadataCommand;
+  let updateCampaignEmailCommandMenuItemsCommand: UpdateCampaignEmailCommandMenuItemsCommand;
   let workspaceCacheService: WorkspaceCacheService;
 
-  beforeAll(() => {
+  beforeAll(async () => {
     command =
       getAppProviderByClassName<SyncCampaignComposerStandardMetadataCommand>(
         'SyncCampaignComposerStandardMetadataCommand',
       );
+    updateCampaignEmailCommandMenuItemsCommand =
+      getAppProviderByClassName<UpdateCampaignEmailCommandMenuItemsCommand>(
+        'UpdateCampaignEmailCommandMenuItemsCommand',
+      );
     workspaceCacheService = getAppProviderByClassName<WorkspaceCacheService>(
       'WorkspaceCacheService',
+    );
+
+    // The seed is on today's standard, which 2-72 moved past 2-48's Add Block.
+    await global.testDataSource.query(
+      `UPDATE core."commandMenuItem" SET label = $3, "shortLabel" = $4
+       WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
+      [
+        SEED_APPLE_WORKSPACE_ID,
+        STANDARD_COMMAND_MENU_ITEMS.emailBlockSettings.universalIdentifier,
+        CURRENT_CAMPAIGN_COMPOSER_STATE.emailBlockSettings.label,
+        CURRENT_CAMPAIGN_COMPOSER_STATE.emailBlockSettings.shortLabel,
+      ],
+    );
+    await workspaceCacheService.invalidateAndRecompute(
+      SEED_APPLE_WORKSPACE_ID,
+      ['flatCommandMenuItemMaps'],
     );
   });
 
   afterAll(async () => {
     await command.up(RUN_ON_WORKSPACE_ARGS);
+    await updateCampaignEmailCommandMenuItemsCommand.runOnWorkspace(
+      RUN_ON_WORKSPACE_ARGS,
+    );
   });
 
   it('restores the previous campaign defaults on down and writes nothing on a dry run', async () => {

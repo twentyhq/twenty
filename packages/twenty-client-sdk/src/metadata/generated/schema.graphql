@@ -1653,6 +1653,10 @@ enum CommandMenuItemAvailabilityType {
 
 union CommandMenuItemPayload = ObjectMetadataCommandMenuItemPayload | PathCommandMenuItemPayload
 
+type CompiledEmailDocumentHtml {
+  html: String!
+}
+
 type CompleteApplicationFileUploadsResult {
   errors: [ApplicationFileCompletionError!]!
   files: [File!]!
@@ -4756,6 +4760,7 @@ type Query {
   checkWorkspaceSubdomainAvailability(subdomain: String!): SubdomainAvailabilityDTO!
   commandMenuItem(id: UUID!): CommandMenuItem
   commandMenuItems: [CommandMenuItem!]!
+  compileEmailDocumentHtml(body: String!, shouldPrettify: Boolean = false): CompiledEmailDocumentHtml!
   connectionChecks(connectionProviderId: UUID!): [ConnectionCheckResult!]!
   currentUser: User!
   currentUserApplicationAuthorizations: [ApplicationAuthorization!]!
