@@ -102,28 +102,28 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
       return;
     }
 
-    const { targetMessageIdByAttachmentId, unresolvedAttachmentIds } =
+    const { targetMessageIdByAttachment, unresolvedAttachments } =
       await this.findTargetMessageIds({
         attachments: restrictableAttachments,
         workspaceId: viewer.workspaceId,
       });
 
     const { fullyVisibleMessageIds } =
-      targetMessageIdByAttachmentId.size > 0
+      targetMessageIdByAttachment.size > 0
         ? await this.messageReadCustomPermissionHandlerService.findVisibleMessageIds(
             {
-              messageIds: [...targetMessageIdByAttachmentId.values()],
+              messageIds: [...targetMessageIdByAttachment.values()],
               viewer,
             },
           )
         : { fullyVisibleMessageIds: new Set<string>() };
 
     for (const attachment of restrictableAttachments) {
-      const targetMessageId = targetMessageIdByAttachmentId.get(attachment.id);
+      const targetMessageId = targetMessageIdByAttachment.get(attachment);
       const isRestricted = isDefined(targetMessageId)
         ? !fullyVisibleMessageIds.has(targetMessageId)
         : shouldRedactUnresolvedAttachments &&
-          unresolvedAttachmentIds.has(attachment.id);
+          unresolvedAttachments.has(attachment);
 
       if (!isRestricted) {
         continue;
@@ -150,28 +150,25 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
     attachments: ObjectRecord[];
     workspaceId: string;
   }): Promise<{
-    targetMessageIdByAttachmentId: Map<string, string>;
-    unresolvedAttachmentIds: Set<string>;
+    targetMessageIdByAttachment: Map<ObjectRecord, string>;
+    unresolvedAttachments: Set<ObjectRecord>;
   }> {
-    const targetMessageIdByAttachmentId = new Map<string, string>();
-    const attachmentIdsToLookUp: string[] = [];
+    const targetMessageIdByAttachment = new Map<ObjectRecord, string>();
+    const attachmentsToLookUp = attachments.filter(
+      (attachment) => !('targetMessageId' in attachment),
+    );
 
     for (const attachment of attachments) {
-      if (!('targetMessageId' in attachment)) {
-        attachmentIdsToLookUp.push(attachment.id);
-      } else if (isDefined(attachment.targetMessageId)) {
-        targetMessageIdByAttachmentId.set(
-          attachment.id,
-          attachment.targetMessageId,
-        );
+      if (
+        'targetMessageId' in attachment &&
+        isDefined(attachment.targetMessageId)
+      ) {
+        targetMessageIdByAttachment.set(attachment, attachment.targetMessageId);
       }
     }
 
-    if (attachmentIdsToLookUp.length === 0) {
-      return {
-        targetMessageIdByAttachmentId,
-        unresolvedAttachmentIds: new Set(),
-      };
+    if (attachmentsToLookUp.length === 0) {
+      return { targetMessageIdByAttachment, unresolvedAttachments: new Set() };
     }
 
     const storedAttachments =
@@ -182,7 +179,9 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
               'attachment',
             )
             .find({
-              where: { id: In(attachmentIdsToLookUp) },
+              where: {
+                id: In([...new Set(attachmentsToLookUp.map(({ id }) => id))]),
+              },
               select: { id: true, targetMessageId: true },
               withDeleted: true,
             }),
@@ -190,19 +189,27 @@ export class AttachmentReadCustomPermissionHandlerService implements RecordReadC
         { lite: true },
       );
 
-    for (const { id, targetMessageId } of storedAttachments) {
-      if (isDefined(targetMessageId)) {
-        targetMessageIdByAttachmentId.set(id, targetMessageId);
+    const storedAttachmentById = new Map(
+      storedAttachments.map((storedAttachment) => [
+        storedAttachment.id,
+        storedAttachment,
+      ]),
+    );
+    const unresolvedAttachments = new Set<ObjectRecord>();
+
+    for (const attachment of attachmentsToLookUp) {
+      const storedAttachment = storedAttachmentById.get(attachment.id);
+
+      if (!isDefined(storedAttachment)) {
+        unresolvedAttachments.add(attachment);
+      } else if (isDefined(storedAttachment.targetMessageId)) {
+        targetMessageIdByAttachment.set(
+          attachment,
+          storedAttachment.targetMessageId,
+        );
       }
     }
 
-    const storedAttachmentIds = new Set(storedAttachments.map(({ id }) => id));
-
-    return {
-      targetMessageIdByAttachmentId,
-      unresolvedAttachmentIds: new Set(
-        attachmentIdsToLookUp.filter((id) => !storedAttachmentIds.has(id)),
-      ),
-    };
+    return { targetMessageIdByAttachment, unresolvedAttachments };
   }
 }
