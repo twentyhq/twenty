@@ -249,14 +249,25 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
       }),
     );
 
-    if (!isDefined(baseVersion)) {
+    // the version list carries no trigger or steps
+    const baseVersionContent = isDefined(baseVersion)
+      ? await this.coreWorkflowVersionListService.findOneByCoreWorkflowVersionId(
+          {
+            workspaceId: context.workspaceId,
+            callerApplication: undefined,
+            coreWorkflowVersionId: baseVersion.id,
+          },
+        )
+      : null;
+
+    if (!isDefined(baseVersionContent)) {
       throw new WorkflowVersionStepException(
         `Workflow ${coreWorkflowId} not found`,
         WorkflowVersionStepExceptionCode.NOT_FOUND,
       );
     }
 
-    return baseVersion;
+    return baseVersionContent;
   }
 
   private async assertNewStepsCanBeSavedOrThrow({

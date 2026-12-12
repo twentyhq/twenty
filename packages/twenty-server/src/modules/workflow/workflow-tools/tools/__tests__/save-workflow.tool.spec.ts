@@ -111,13 +111,22 @@ const buildTool = () => {
     findOneById: jest.fn().mockResolvedValue({ name: 'My workflow' }),
   };
   const coreWorkflowVersionListService = {
-    findManyByCoreWorkflowId: jest.fn().mockResolvedValue([]),
-    findOneByCoreWorkflowVersionId: jest.fn().mockResolvedValue({
-      id: CORE_WORKFLOW_VERSION_ID,
-      trigger,
-      steps: [sendEmailStep],
-    }),
+    findManyByCoreWorkflowId: jest
+      .fn<Promise<{ id: string }[]>, []>()
+      .mockResolvedValue([]),
+    findOneByCoreWorkflowVersionId: jest.fn(),
   };
+
+  coreWorkflowVersionListService.findOneByCoreWorkflowVersionId.mockImplementation(
+    async ({ coreWorkflowVersionId }: { coreWorkflowVersionId: string }) =>
+      (await coreWorkflowVersionListService.findManyByCoreWorkflowId()).find(
+        ({ id }) => id === coreWorkflowVersionId,
+      ) ?? {
+        id: coreWorkflowVersionId,
+        trigger,
+        steps: [sendEmailStep],
+      },
+  );
   const coreWorkflowVersionMutationService = {
     createDraftFromCoreWorkflowVersion: jest
       .fn()

@@ -13,7 +13,7 @@ const discardWorkflowDraftSchema = z.strictObject({
   coreWorkflowVersionId: z
     .uuid()
     .describe(
-      'The DRAFT core workflow version UUID to discard, from list_workflow_versions or get_workflow_current_version',
+      'The DRAFT core workflow version UUID to discard, as get_workflow lists it',
     ),
 });
 

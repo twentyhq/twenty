@@ -92,7 +92,22 @@ export class GetWorkflowTool extends WorkflowBaseTool<
           )
         : findCurrentCoreWorkflowVersion(coreWorkflowVersions);
 
-      if (!isDefined(coreWorkflow) || !isDefined(version)) {
+      // the version list carries no trigger or steps
+      const versionContent = isDefined(version)
+        ? await this.coreWorkflowVersionListService.findOneByCoreWorkflowVersionId(
+            {
+              workspaceId,
+              callerApplication: undefined,
+              coreWorkflowVersionId: version.id,
+            },
+          )
+        : null;
+
+      if (
+        !isDefined(coreWorkflow) ||
+        !isDefined(version) ||
+        !isDefined(versionContent)
+      ) {
         return {
           success: false,
           error: 'Workflow not found',
@@ -118,8 +133,8 @@ export class GetWorkflowTool extends WorkflowBaseTool<
             coreWorkflowVersionId: version.id,
             name: version.label,
             status: version.status,
-            trigger: version.trigger,
-            steps: version.steps,
+            trigger: versionContent.trigger,
+            steps: versionContent.steps,
             issues,
           },
           versions: coreWorkflowVersions.map((coreWorkflowVersion) => ({

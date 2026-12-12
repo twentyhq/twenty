@@ -28,7 +28,9 @@ const buildTool = () => {
       { id: ACTIVE_VERSION_ID, status: CoreWorkflowVersionStatus.ACTIVE },
       { id: DRAFT_VERSION_ID, status: CoreWorkflowVersionStatus.DRAFT },
     ]),
-    findOneByCoreWorkflowVersionId: jest.fn(),
+    findOneByCoreWorkflowVersionId: jest
+      .fn()
+      .mockResolvedValue({ coreWorkflowId: CORE_WORKFLOW_ID }),
   };
   const coreWorkflowLifecycleService = {
     activateCoreWorkflowVersion: jest.fn().mockResolvedValue(true),

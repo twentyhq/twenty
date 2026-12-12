@@ -16,9 +16,7 @@ const duplicateWorkflowSchema = z.strictObject({
     ),
   coreWorkflowVersionId: z
     .uuid()
-    .describe(
-      'The version of that workflow to copy, from list_workflow_versions or get_workflow_current_version',
-    ),
+    .describe('The version of that workflow to copy, as get_workflow lists it'),
 });
 
 @DefineTool({
