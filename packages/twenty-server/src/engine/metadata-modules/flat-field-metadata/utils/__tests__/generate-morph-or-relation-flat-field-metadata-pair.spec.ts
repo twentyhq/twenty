@@ -56,7 +56,6 @@ const MOCK_FLAT_APPLICATION: FlatApplication = {
   deletedAt: null,
   isSdkLayerStale: true,
   sdkClientCoreChecksum: null,
-  sdkClientMetadataVersion: null,
   frontComponentSharedDependenciesChecksum: null,
   frontComponentSharedDependenciesBuiltPath: null,
 };

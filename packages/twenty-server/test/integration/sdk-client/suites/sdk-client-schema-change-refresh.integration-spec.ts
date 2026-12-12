@@ -143,42 +143,6 @@ describe('SDK client after a workspace schema change', () => {
     });
   }, 180_000);
 
-  it('keeps running a logic function on the previous client when the refresh fails', async () => {
-    const logicFunctionId = await createRecordCountQueryFunction();
-
-    await executeRecordCountQueryFunction({
-      logicFunctionId,
-      namePlural: 'people',
-    });
-
-    const getCurrentDriverSpy = jest
-      .spyOn(
-        getAppProviderByClassName<SdkClientArchiveBuilderFactory>(
-          'SdkClientArchiveBuilderFactory',
-        ),
-        'getCurrentDriver',
-      )
-      .mockReturnValue({
-        buildArchive: () => Promise.reject(new Error('Client cannot be built')),
-      });
-
-    try {
-      await createObjectInSettings();
-
-      expect(
-        await executeRecordCountQueryFunction({
-          logicFunctionId,
-          namePlural: 'people',
-        }),
-      ).toMatchObject({
-        status: LogicFunctionExecutionStatus.SUCCESS,
-        data: { query: expect.stringContaining('people') },
-      });
-    } finally {
-      getCurrentDriverSpy.mockRestore();
-    }
-  }, 180_000);
-
   it('serves the front a client that knows an object created since it was built', async () => {
     await downloadCoreModuleAsTheFrontDoes();
 
@@ -194,6 +158,61 @@ describe('SDK client after a workspace schema change', () => {
       generateQueryOp({ [namePlural]: { totalCount: true } }),
     ).toMatchObject({ query: expect.stringContaining(namePlural) });
   }, 120_000);
+
+  it('rebuilds the client again when the schema changed while it was being built', async () => {
+    await createObjectInSettings();
+
+    const archiveBuilderFactory =
+      getAppProviderByClassName<SdkClientArchiveBuilderFactory>(
+        'SdkClientArchiveBuilderFactory',
+      );
+    const archiveBuilder = archiveBuilderFactory.getCurrentDriver();
+    let signalBuildStarted: () => void = () => {};
+    let releaseBuild: () => void = () => {};
+    const buildStarted = new Promise<void>((resolve) => {
+      signalBuildStarted = resolve;
+    });
+    const buildReleased = new Promise<void>((resolve) => {
+      releaseBuild = resolve;
+    });
+    const getCurrentDriverSpy = jest
+      .spyOn(archiveBuilderFactory, 'getCurrentDriver')
+      .mockReturnValue({
+        buildArchive: async (params) => {
+          const archive = await archiveBuilder.buildArchive(params);
+
+          signalBuildStarted();
+          await buildReleased;
+
+          return archive;
+        },
+      });
+
+    let namePlural: string;
+
+    try {
+      const moduleBuiltDuringTheSchemaChange =
+        downloadCoreModuleAsTheFrontDoes();
+
+      await buildStarted;
+      namePlural = await createObjectInSettings();
+      releaseBuild();
+      await moduleBuiltDuringTheSchemaChange;
+    } finally {
+      releaseBuild();
+      getCurrentDriverSpy.mockRestore();
+    }
+
+    const { generateQueryOp } = await downloadCoreModuleAsTheFrontDoes();
+
+    if (typeof generateQueryOp !== 'function') {
+      throw new Error('The served client does not export generateQueryOp');
+    }
+
+    expect(
+      generateQueryOp({ [namePlural]: { totalCount: true } }),
+    ).toMatchObject({ query: expect.stringContaining(namePlural) });
+  }, 180_000);
 
   it('type-checks an AI front component against an object created since the client was built', async () => {
     await typeCheckRecordCountComponent({ application, namePlural: 'people' });

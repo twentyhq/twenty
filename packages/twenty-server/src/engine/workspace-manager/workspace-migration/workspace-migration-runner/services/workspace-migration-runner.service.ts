@@ -10,6 +10,7 @@ import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
 import { WORKSPACE_MIGRATION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/workspace-migration-duration-ms-bucket-boundaries.constant';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
+import { SdkClientInvalidationService } from 'src/engine/core-modules/sdk-client/sdk-client-invalidation.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -55,6 +56,7 @@ export class WorkspaceMigrationRunnerService {
     private readonly deferredWorkspaceOperationRunnerService: DeferredWorkspaceOperationRunnerService,
     private readonly inFlightDeferredWorkspaceOperationsService: InFlightDeferredWorkspaceOperationsService,
     private readonly fieldMetadataOptionEnumSchemaService: FieldMetadataOptionEnumSchemaService,
+    private readonly sdkClientInvalidationService: SdkClientInvalidationService,
   ) {}
 
   async invalidateCache({
@@ -111,6 +113,9 @@ export class WorkspaceMigrationRunnerService {
 
     if (hasSchemaMetadataChanged) {
       await this.workspaceMetadataVersionService.incrementMetadataVersion(
+        workspaceId,
+      );
+      await this.sdkClientInvalidationService.markWorkspaceCustomApplicationSdkClientOutdated(
         workspaceId,
       );
       await this.workspaceCacheService.flush(workspaceId, [

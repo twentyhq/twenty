@@ -26,7 +26,6 @@ import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { ForbiddenError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { SdkClientChecksumsDTO } from 'src/engine/core-modules/sdk-client/dtos/sdk-client-checksums.dto';
-import { isSdkClientOutdated } from 'src/engine/core-modules/sdk-client/utils/is-sdk-client-outdated.util';
 import { buildServedSdkClientCoreChecksum } from 'src/engine/core-modules/sdk-client/utils/build-served-sdk-client-core-checksum.util';
 import { getInstalledSdkMetadataModule } from 'src/engine/core-modules/sdk-client/utils/get-installed-sdk-metadata-module.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -103,10 +102,7 @@ export class ApplicationResolver {
     }
 
     return {
-      // No checksum for an outdated client: the uncached module URL refreshes it.
-      core: isSdkClientOutdated({ application, workspace })
-        ? null
-        : buildServedSdkClientCoreChecksum(application.sdkClientCoreChecksum),
+      core: buildServedSdkClientCoreChecksum(application.sdkClientCoreChecksum),
       metadata: (await getInstalledSdkMetadataModule()).checksum,
     };
   }

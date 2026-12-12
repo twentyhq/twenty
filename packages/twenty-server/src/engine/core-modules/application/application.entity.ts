@@ -238,13 +238,6 @@ export class ApplicationEntity extends WorkspaceRelatedEntity {
   })
   sdkClientCoreChecksum: string | null;
 
-  @Column({ nullable: true, type: 'integer' })
-  @WasIntroducedInUpgrade({
-    upgradeCommandName:
-      '2.72.0_AddSdkClientMetadataVersionToApplicationFastInstanceCommand_1797072709993',
-  })
-  sdkClientMetadataVersion: number | null;
-
   @Column({ nullable: true, type: 'text' })
   @WasIntroducedInUpgrade({
     upgradeCommandName:
