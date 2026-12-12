@@ -14,9 +14,8 @@ import { z } from 'zod';
 
 import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
 import { definePausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/define-pausing-tool.util';
-import { buildApplicationProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/build-application-proposal.util';
-import { hasApplicationProposalChanged } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/has-application-proposal-changed.util';
 import { readRecordFieldValues } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-record-field-values.util';
+import { recheckApplicationProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/recheck-application-proposal.util';
 
 export const proposeToolCallInputSchema = z.object({
   toolName: z
@@ -317,38 +316,30 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
         }
       }
 
-      if (approvedProposal.template === 'application') {
-        const latest = await buildApplicationProposal({
-          baseProposal: approvedProposal,
-          executeTool: context.executeTool,
+      const applicationRecheck = await recheckApplicationProposal({
+        proposal: approvedProposal,
+        executeTool: context.executeTool,
+      });
+
+      if (applicationRecheck.status === 'unreadable') {
+        return buildApprovalCompletion({
+          success: false,
+          message: `The user approved the call, but the application could not be read again, so nothing was run: ${applicationRecheck.error}`,
+          result: {
+            status: 'failed',
+            proposal: approvedProposal,
+            error: applicationRecheck.error,
+          },
         });
+      }
 
-        if ('error' in latest) {
-          return buildApprovalCompletion({
-            success: false,
-            message: `The user approved the call, but the application could not be read again, so nothing was run: ${latest.error}`,
-            result: {
-              status: 'failed',
-              proposal: approvedProposal,
-              error: latest.error,
-            },
-          });
-        }
-
-        if (
-          latest.proposal.template !== 'application' ||
-          hasApplicationProposalChanged({
-            approved: approvedProposal.application,
-            latest: latest.proposal.application,
-          })
-        ) {
-          return buildApprovalCompletion({
-            success: false,
-            message:
-              'The user approved the call, but the application changed since it was proposed, so nothing was run. Propose it again so the user can review what changed.',
-            result: { status: 'conflict', proposal: approvedProposal },
-          });
-        }
+      if (applicationRecheck.status === 'changed') {
+        return buildApprovalCompletion({
+          success: false,
+          message:
+            'The user approved the call, but the application changed since it was proposed, so nothing was run. Propose it again so the user can review what changed.',
+          result: { status: 'conflict', proposal: approvedProposal },
+        });
       }
 
       const toolOutput = await context.executeTool({
