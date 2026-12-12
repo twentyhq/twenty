@@ -10,10 +10,10 @@ import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 
-const listLogicFunctionToolsSchema = z.strictObject({});
+const listWorkflowLogicFunctionsSchema = z.strictObject({});
 
 @DefineTool({
-  name: 'list_logic_function_tools',
+  name: 'list_workflow_logic_functions',
   category: ToolCategory.WORKFLOW,
   accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
   icon: 'IconSettingsAutomation',
@@ -21,10 +21,10 @@ const listLogicFunctionToolsSchema = z.strictObject({});
   description:
     'List all logic functions exposed as workflow actions, which can be added as LOGIC_FUNCTION steps in workflows. Returns their IDs, names, and descriptions.',
 })
-export class ListLogicFunctionToolsTool extends WorkflowBaseTool<
-  typeof listLogicFunctionToolsSchema
+export class ListWorkflowLogicFunctionsTool extends WorkflowBaseTool<
+  typeof listWorkflowLogicFunctionsSchema
 > {
-  readonly inputSchema = listLogicFunctionToolsSchema;
+  readonly inputSchema = listWorkflowLogicFunctionsSchema;
 
   constructor(
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
@@ -35,7 +35,7 @@ export class ListLogicFunctionToolsTool extends WorkflowBaseTool<
   async execute({
     context: toolContext,
   }: ToolExecuteArgs<
-    typeof listLogicFunctionToolsSchema
+    typeof listWorkflowLogicFunctionsSchema
   >): Promise<ToolOutput> {
     const context = this.toWorkflowToolContextOrThrow(toolContext);
 

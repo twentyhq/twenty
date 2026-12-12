@@ -9,7 +9,7 @@ import { frontComponentDraftIdSchema } from 'src/engine/metadata-modules/ai/ai-f
 import { FrontComponentBuilderBaseTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/front-component-builder-base.tool';
 
 @DefineTool({
-  name: 'inspect_front_component',
+  name: 'get_front_component_draft',
   category: ToolCategory.FRONT_COMPONENT,
   accessPolicy: FRONT_COMPONENT_BUILDER_TOOL_ACCESS_POLICY,
   icon: 'IconLayoutGridAdd',
@@ -17,7 +17,7 @@ import { FrontComponentBuilderBaseTool } from 'src/engine/metadata-modules/ai/ai
   description:
     'Read a draft source, sample data, checksum, revision status and reported browser error to revise a preview. Drafts expire after 24 hours. No reported error does not prove rendering succeeded.',
 })
-export class InspectFrontComponentTool extends FrontComponentBuilderBaseTool<
+export class GetFrontComponentDraftTool extends FrontComponentBuilderBaseTool<
   typeof frontComponentDraftIdSchema
 > {
   readonly inputSchema = frontComponentDraftIdSchema;
