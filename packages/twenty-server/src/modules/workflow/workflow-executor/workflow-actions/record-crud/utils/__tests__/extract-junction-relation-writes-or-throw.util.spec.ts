@@ -10,6 +10,7 @@ import { extractJunctionRelationWritesOrThrow } from 'src/modules/workflow/workf
 
 const PERSON_ID = 'a1c3f8a0-0000-4000-8000-000000000001';
 const COMPANY_ID = 'a1c3f8a0-0000-4000-8000-000000000002';
+const OTHER_COMPANY_ID = 'a1c3f8a0-0000-4000-8000-000000000003';
 
 const NOTE_OBJECT_METADATA_ID = 'note-object-metadata-id';
 const NOTE_TARGET_OBJECT_METADATA_ID = 'note-target-object-metadata-id';
@@ -179,6 +180,39 @@ describe('extractJunctionRelationWritesOrThrow', () => {
         },
       ],
     });
+  });
+
+  it('links every record of a target that resolved to a list', () => {
+    expect(
+      extract({
+        noteTargets: [
+          {
+            target: {
+              targetObjectMetadataId: COMPANY_OBJECT_METADATA_ID,
+              id: [{ id: COMPANY_ID, name: 'Acme' }, OTHER_COMPANY_ID],
+            },
+          },
+        ],
+      }).junctionRelationWrites[0].junctionRecords,
+    ).toEqual([
+      { targetPersonId: null, targetCompanyId: COMPANY_ID },
+      { targetPersonId: null, targetCompanyId: OTHER_COMPANY_ID },
+    ]);
+  });
+
+  it('links nothing for a target that resolved to an empty list', () => {
+    expect(
+      extract({
+        noteTargets: [
+          {
+            target: {
+              targetObjectMetadataId: COMPANY_OBJECT_METADATA_ID,
+              id: [],
+            },
+          },
+        ],
+      }).junctionRelationWrites[0].junctionRecords,
+    ).toEqual([]);
   });
 
   it('reads an empty list as unlinking every record', () => {

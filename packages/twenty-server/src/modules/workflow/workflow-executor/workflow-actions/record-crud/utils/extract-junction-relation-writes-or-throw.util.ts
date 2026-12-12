@@ -93,6 +93,34 @@ const formatJunctionRecordOrThrow = ({
   return junctionRecord;
 };
 
+// A target whose id resolved to a list (e.g. a Search Records output) links every item
+const expandRecordListTarget = (junctionRecordInput: unknown): unknown[] => {
+  if (!isPlainObject(junctionRecordInput)) {
+    return [junctionRecordInput];
+  }
+
+  const listTargetEntry = Object.entries(junctionRecordInput).find(
+    ([, target]) => isPlainObject(target) && Array.isArray(target.id),
+  );
+
+  if (!isDefined(listTargetEntry)) {
+    return [junctionRecordInput];
+  }
+
+  const [targetFieldName, listTarget] = listTargetEntry as [
+    string,
+    { id: unknown[] },
+  ];
+
+  return listTarget.id.map((item) => ({
+    ...junctionRecordInput,
+    [targetFieldName]: {
+      ...listTarget,
+      id: isPlainObject(item) ? item.id : item,
+    },
+  }));
+};
+
 export const extractJunctionRelationWritesOrThrow = ({
   record,
   objectMetadataInfo,
@@ -151,13 +179,15 @@ export const extractJunctionRelationWritesOrThrow = ({
       junctionObjectNameSingular:
         junction.junctionObjectMetadataInfo.flatObjectMetadata.nameSingular,
       sourceJoinColumnName: junction.sourceJoinColumnName,
-      junctionRecords: value.map((junctionRecordInput) =>
-        formatJunctionRecordOrThrow({
-          fieldName,
-          junctionRecordInput,
-          junctionObjectMetadataInfo: junction.junctionObjectMetadataInfo,
-        }),
-      ),
+      junctionRecords: value
+        .flatMap(expandRecordListTarget)
+        .map((junctionRecordInput) =>
+          formatJunctionRecordOrThrow({
+            fieldName,
+            junctionRecordInput,
+            junctionObjectMetadataInfo: junction.junctionObjectMetadataInfo,
+          }),
+        ),
     });
   }
 

@@ -5,6 +5,7 @@ import { type FieldDefinition } from '@/object-record/record-field/ui/types/Fiel
 import { type FieldRelationMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { getJunctionConfig } from '@/object-record/record-field/ui/utils/junction/getJunctionConfig';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
+import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 import {
   buildUpdatedRecordActionFormData,
   type RecordActionFieldValues,
@@ -22,6 +23,25 @@ type WorkflowJunctionRelationFieldInputProps = {
   onChange: (value: JsonValue) => void;
   readonly?: boolean;
 };
+
+const WorkflowRecordListVariablePicker: VariablePickerComponent = ({
+  instanceId,
+  disabled,
+  onVariableSelect,
+  shouldDisplayRecordObjects,
+  shouldDisplayRecordFields,
+  objectNameSingularsToSelect,
+}) => (
+  <WorkflowVariablePicker
+    instanceId={instanceId}
+    disabled={disabled}
+    onVariableSelect={onVariableSelect}
+    shouldDisplayRecordObjects={shouldDisplayRecordObjects}
+    shouldDisplayRecordFields={shouldDisplayRecordFields}
+    shouldDisplayRecordLists
+    objectNameSingularsToSelect={objectNameSingularsToSelect}
+  />
+);
 
 export const WorkflowJunctionRelationFieldInput = ({
   field,
@@ -123,7 +143,7 @@ export const WorkflowJunctionRelationFieldInput = ({
           onClear={() =>
             replaceJunctionRecordAt({ index, replacingJunctionRecords: [] })
           }
-          VariablePicker={WorkflowVariablePicker}
+          VariablePicker={WorkflowRecordListVariablePicker}
           readonly={readonly}
         />
       ))}

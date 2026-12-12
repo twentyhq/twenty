@@ -81,7 +81,9 @@ export const useVariableDropdown = ({
         | BaseOutputSchemaV2
         | Record<string, FieldOutputSchemaV2>,
     ) => {
-      if (!baseOutputSchema[key]?.isLeaf) {
+      const field = baseOutputSchema[key];
+
+      if (!field?.isLeaf) {
         setCurrentPath([...currentPath, key]);
         setSearchInputValue('');
         return;
@@ -94,6 +96,10 @@ export const useVariableDropdown = ({
         }),
         stepId: step.id,
         isFullRecord: false,
+        recordObjectMetadataId:
+          'recordObjectMetadataId' in field
+            ? field.recordObjectMetadataId
+            : undefined,
       });
     };
 

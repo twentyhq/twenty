@@ -132,6 +132,9 @@ export const searchWorkflowVariables = ({
             breadcrumb,
             icon: field.icon ?? getStepItemIcon({ itemType: field.type }),
             isLeaf: field.isLeaf,
+            recordObjectMetadataId: field.isLeaf
+              ? field.recordObjectMetadataId
+              : undefined,
           });
         }
 

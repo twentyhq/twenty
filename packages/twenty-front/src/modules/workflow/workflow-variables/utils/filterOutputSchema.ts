@@ -1,6 +1,7 @@
 import {
   type InputSchemaPropertyType,
   type BaseOutputSchemaV2,
+  type Leaf,
   type Node,
 } from 'twenty-shared/workflow';
 import {
@@ -13,6 +14,19 @@ import { isRecordOutputSchemaV2 } from '@/workflow/workflow-variables/types/guar
 import { isFieldTypeCompatibleWithRecordId } from '@/workflow/workflow-variables/utils/isFieldTypeCompatibleWithRecordId';
 import { isObject } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
+
+const isLeafSelectableAsRecord = ({
+  leaf,
+  recordListObjectMetadataIds = [],
+}: {
+  leaf: Pick<Leaf, 'recordObjectMetadataId'> & {
+    type?: InputSchemaPropertyType;
+  };
+  recordListObjectMetadataIds?: string[];
+}) =>
+  isFieldTypeCompatibleWithRecordId(leaf.type) ||
+  (isDefined(leaf.recordObjectMetadataId) &&
+    recordListObjectMetadataIds.includes(leaf.recordObjectMetadataId));
 
 const isValidRecordOutputSchema = ({
   shouldDisplayRecordFields,
@@ -34,10 +48,12 @@ const filterRecordOutputSchema = ({
   outputSchema,
   shouldDisplayRecordFields,
   shouldDisplayRecordObjects,
+  recordListObjectMetadataIds,
 }: {
   outputSchema: RecordOutputSchemaV2;
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
+  recordListObjectMetadataIds?: string[];
 }): RecordOutputSchemaV2 | undefined => {
   const filteredFields: Record<string, FieldOutputSchemaV2> = {};
   let hasValidFields = false;
@@ -46,7 +62,9 @@ const filterRecordOutputSchema = ({
     const field = outputSchema.fields[key];
 
     if (field.isLeaf) {
-      if (isFieldTypeCompatibleWithRecordId(field.type)) {
+      if (
+        isLeafSelectableAsRecord({ leaf: field, recordListObjectMetadataIds })
+      ) {
         filteredFields[key] = field;
         hasValidFields = true;
       }
@@ -54,6 +72,7 @@ const filterRecordOutputSchema = ({
     }
 
     const validSubSchema = filterOutputSchema({
+      recordListObjectMetadataIds,
       outputSchema: field.value,
       shouldDisplayRecordFields,
       shouldDisplayRecordObjects,
@@ -93,10 +112,12 @@ const filterBaseOutputSchema = ({
   outputSchema,
   shouldDisplayRecordFields,
   shouldDisplayRecordObjects,
+  recordListObjectMetadataIds,
 }: {
   outputSchema: BaseOutputSchemaV2;
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
+  recordListObjectMetadataIds?: string[];
 }): BaseOutputSchemaV2 | undefined => {
   const filteredSchema: BaseOutputSchemaV2 = {};
   let hasValidFields = false;
@@ -109,7 +130,9 @@ const filterBaseOutputSchema = ({
     }
 
     if (field.isLeaf) {
-      if (isFieldTypeCompatibleWithRecordId(field.type)) {
+      if (
+        isLeafSelectableAsRecord({ leaf: field, recordListObjectMetadataIds })
+      ) {
         filteredSchema[key] = field;
         hasValidFields = true;
       }
@@ -117,6 +140,7 @@ const filterBaseOutputSchema = ({
     }
 
     const validSubSchema = filterOutputSchema({
+      recordListObjectMetadataIds,
       shouldDisplayRecordFields,
       shouldDisplayRecordObjects,
       outputSchema: field.value,
@@ -264,11 +288,13 @@ export const filterOutputSchema = ({
   shouldDisplayRecordObjects,
   outputSchema,
   fieldTypesToExclude,
+  recordListObjectMetadataIds,
 }: {
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
   outputSchema?: OutputSchemaV2;
   fieldTypesToExclude?: InputSchemaPropertyType[];
+  recordListObjectMetadataIds?: string[];
 }): OutputSchemaV2 | undefined => {
   if (!isDefined(outputSchema)) {
     return undefined;
@@ -287,12 +313,14 @@ export const filterOutputSchema = ({
 
   if (isRecordOutputSchemaV2(filteredOutputSchema)) {
     return filterRecordOutputSchema({
+      recordListObjectMetadataIds,
       outputSchema: filteredOutputSchema,
       shouldDisplayRecordFields,
       shouldDisplayRecordObjects,
     });
   } else if (isBaseOutputSchemaV2(filteredOutputSchema)) {
     return filterBaseOutputSchema({
+      recordListObjectMetadataIds,
       outputSchema: filteredOutputSchema,
       shouldDisplayRecordFields,
       shouldDisplayRecordObjects,

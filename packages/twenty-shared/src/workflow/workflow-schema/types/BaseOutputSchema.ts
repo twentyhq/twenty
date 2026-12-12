@@ -8,6 +8,7 @@ export type Leaf = {
   type: LeafType;
   label: string;
   value: any;
+  recordObjectMetadataId?: string;
 };
 
 export type Node = {

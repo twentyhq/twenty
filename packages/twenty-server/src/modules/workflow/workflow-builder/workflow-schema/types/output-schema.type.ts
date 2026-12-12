@@ -9,6 +9,7 @@ export type Leaf = {
   // oxlint-disable-next-line typescript/no-explicit-any
   value: any;
   isCompositeSubField?: boolean;
+  recordObjectMetadataId?: string;
 };
 
 export type Node = {

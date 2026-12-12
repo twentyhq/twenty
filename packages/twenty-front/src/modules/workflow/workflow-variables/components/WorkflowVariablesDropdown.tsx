@@ -1,3 +1,4 @@
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -29,6 +30,7 @@ type WorkflowVariablesDropdownProps = {
   onVariableSelect: (variableSelection: WorkflowVariableSelection) => void;
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
+  shouldDisplayRecordLists?: boolean;
   objectNameSingularsToSelect?: string[];
 };
 
@@ -39,15 +41,27 @@ export const WorkflowVariablesDropdown = ({
   onVariableSelect,
   shouldDisplayRecordFields,
   shouldDisplayRecordObjects,
+  shouldDisplayRecordLists = false,
   objectNameSingularsToSelect,
 }: WorkflowVariablesDropdownProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const dropdownId = `${SEARCH_VARIABLES_DROPDOWN_ID}-${instanceId}`;
+  const { objectMetadataItems } = useObjectMetadataItems();
+  const recordListObjectMetadataIds = shouldDisplayRecordLists
+    ? objectMetadataItems
+        .filter((objectMetadataItem) =>
+          objectNameSingularsToSelect?.includes(
+            objectMetadataItem.nameSingular,
+          ),
+        )
+        .map((objectMetadataItem) => objectMetadataItem.id)
+    : undefined;
   const availableVariablesInWorkflowStep = useAvailableVariablesInWorkflowStep({
     shouldDisplayRecordFields,
     shouldDisplayRecordObjects,
     fieldTypesToExclude,
+    recordListObjectMetadataIds,
   });
 
   const noAvailableVariables = !isNonEmptyArray(

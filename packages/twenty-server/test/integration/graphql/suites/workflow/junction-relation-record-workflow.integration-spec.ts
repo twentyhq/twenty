@@ -45,6 +45,7 @@ const findNoteIdByTitle = async (): Promise<string> => {
 describe('Workflow record steps writing a junction relation field', () => {
   let personId: string;
   let companyId: string;
+  let otherCompanyId: string;
   let objectMetadataIdByName: Record<string, string>;
 
   beforeAll(async () => {
@@ -71,8 +72,14 @@ describe('Workflow record steps writing a junction relation field', () => {
       input: { name: `Junction Company ${randomUUID()}` },
     });
 
+    const otherCompany = await createOneOperation({
+      objectMetadataSingularName: 'company',
+      input: { name: `Junction Company ${randomUUID()}` },
+    });
+
     personId = person.data.createOneResponse.id;
     companyId = company.data.createOneResponse.id;
+    otherCompanyId = otherCompany.data.createOneResponse.id;
   });
 
   afterAll(async () => {
@@ -99,7 +106,7 @@ describe('Workflow record steps writing a junction relation field', () => {
         objectMetadataSingularName: 'company',
         objectMetadataPluralName: 'companies',
         gqlFields: 'id',
-        filter: { id: { eq: companyId } },
+        filter: { id: { in: [companyId, otherCompanyId] } },
       }),
     );
   });
@@ -159,5 +166,38 @@ describe('Workflow record steps writing a junction relation field', () => {
     expect(await findNoteTargets(noteId)).toEqual([
       { targetPersonId: null, targetCompanyId: companyId },
     ]);
+  }, 120000);
+
+  it('links every record of a target that resolves to a list of records', async () => {
+    const noteId = await findNoteIdByTitle();
+
+    const updateRun = await runWorkflowActionStep({
+      name: 'Link the note to a list of companies',
+      stepType: 'UPDATE_RECORD',
+      input: {
+        objectName: 'note',
+        objectRecordId: noteId,
+        fieldsToUpdate: ['noteTargets'],
+        objectRecord: {
+          noteTargets: [
+            {
+              target: {
+                targetObjectMetadataId: objectMetadataIdByName.company,
+                id: [{ id: companyId }, { id: otherCompanyId }],
+              },
+            },
+          ],
+        },
+      },
+    });
+
+    expect(updateRun.stepError).toBeUndefined();
+    expect(updateRun.stepStatus).toBe('SUCCESS');
+    expect(
+      (await findNoteTargets(noteId)).map(
+        ({ targetCompanyId }) => targetCompanyId,
+      ),
+    ).toEqual(expect.arrayContaining([companyId, otherCompanyId]));
+    expect(await findNoteTargets(noteId)).toHaveLength(2);
   }, 120000);
 });
