@@ -665,6 +665,10 @@ export function evaluateFilterConditions({
   if (filterGroups.length > 0) {
     const groupIds = new Set(filterGroups.map((g) => g.id));
 
+    if (groupIds.size !== filterGroups.length) {
+      throw new Error('Filter group ids must be unique');
+    }
+
     for (const filter of filters) {
       if (!groupIds.has(filter.stepFilterGroupId)) {
         throw new Error(
