@@ -39,6 +39,7 @@ import { RLS_NONE_OF_OPERANDS } from 'src/engine/permissions/internal/rls/consta
 import { UNSATISFIABLE_RECORD_FILTER } from 'src/engine/permissions/internal/rls/constants/unsatisfiable-record-filter.constant';
 import { type RlsMemberFieldValues } from 'src/engine/permissions/internal/rls/types/rls-member-field-values.type';
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
+import { isCurrentWorkspaceMemberPredicateValue } from 'src/engine/permissions/internal/rls/utils/is-current-workspace-member-predicate-value.util';
 import { isRlsOneToManyEmptinessPredicate } from 'src/engine/permissions/internal/rls/utils/is-rls-one-to-many-emptiness-predicate.util';
 import {
   PermissionsException,
@@ -240,6 +241,13 @@ const buildPredicateRecordFilter = ({
 
     return Object.keys(recordFilter).length > 0 ? recordFilter : undefined;
   };
+
+  if (
+    !isDefined(currentWorkspaceMemberId) &&
+    isCurrentWorkspaceMemberPredicateValue(predicateValue)
+  ) {
+    return UNSATISFIABLE_RECORD_FILTER;
+  }
 
   if (!isDefined(workspaceMemberFieldMetadata)) {
     return buildValueRecordFilter(predicateValue);

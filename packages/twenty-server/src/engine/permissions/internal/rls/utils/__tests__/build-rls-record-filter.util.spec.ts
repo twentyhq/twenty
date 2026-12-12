@@ -57,6 +57,9 @@ const MORPH_TARGET_ROLE_ID = 'morph-target-role-1';
 const MORPH_HEAD_ROLE_ID = 'morph-head-role-1';
 const MORPH_TARGET_EMPTY_ROLE_ID = 'morph-target-empty-role-1';
 const MORPH_TARGET_NOT_EMPTY_ROLE_ID = 'morph-target-not-empty-role-1';
+const CURRENT_MEMBER_RELATION_ROLE_ID = 'current-member-relation-role-1';
+const CURRENT_MEMBER_ACTOR_ROLE_ID = 'current-member-actor-role-1';
+const CREATED_BY_FIELD_ID = 'created-by-field';
 const OWNER_RECORD_ID = '11111111-1111-4111-8111-111111111111';
 
 const buildMaps = <TFlatEntity extends SyncableFlatEntity>(
@@ -212,6 +215,13 @@ const flatFieldMetadataMaps = buildMaps([
     type: FieldMetadataType.UUID,
     objectMetadataId: WORKSPACE_MEMBER_OBJECT_ID,
   }),
+  getFlatFieldMetadataMock({
+    id: CREATED_BY_FIELD_ID,
+    universalIdentifier: CREATED_BY_FIELD_ID,
+    name: 'createdBy',
+    type: FieldMetadataType.ACTOR,
+    objectMetadataId: OBJECT_ID,
+  }),
   buildOwnerMorphField({ id: OWNER_MORPH_ID, name: 'owner' }),
   buildOwnerMorphField({
     id: OWNER_COMPANY_FIELD_ID,
@@ -300,6 +310,25 @@ const predicates = [
     operand: RowLevelPermissionPredicateOperand.IS,
     value: { selectedRecordIds: [OWNER_RECORD_ID] },
   }),
+  buildPredicate(
+    'predicate-current-member-relation',
+    CURRENT_MEMBER_RELATION_ROLE_ID,
+    {
+      fieldMetadataId: OWNER_COMPANY_FIELD_ID,
+      operand: RowLevelPermissionPredicateOperand.IS,
+      value: { selectedRecordIds: [], isCurrentWorkspaceMemberSelected: true },
+    },
+  ),
+  buildPredicate(
+    'predicate-current-member-actor',
+    CURRENT_MEMBER_ACTOR_ROLE_ID,
+    {
+      fieldMetadataId: CREATED_BY_FIELD_ID,
+      subFieldName: 'workspaceMemberId',
+      operand: RowLevelPermissionPredicateOperand.IS,
+      value: { selectedRecordIds: [], isCurrentWorkspaceMemberSelected: true },
+    },
+  ),
   buildPredicate('predicate-morph-head', MORPH_HEAD_ROLE_ID, {
     fieldMetadataId: OWNER_MORPH_ID,
     operand: RowLevelPermissionPredicateOperand.IS,
@@ -504,6 +533,30 @@ describe('buildRlsRecordFilter', () => {
       expect(build([roleId])).toEqual({ ownerCompanyId: { is } });
     },
   );
+
+  it('should match nothing for a current member relation value without a current member', () => {
+    expect(build([CURRENT_MEMBER_RELATION_ROLE_ID])).toEqual(
+      UNSATISFIABLE_RECORD_FILTER,
+    );
+  });
+
+  it('should match nothing for a current member actor value without a current member', () => {
+    expect(build([CURRENT_MEMBER_ACTOR_ROLE_ID])).toEqual(
+      UNSATISFIABLE_RECORD_FILTER,
+    );
+  });
+
+  it('should match nothing for a current member relation value in an access group', () => {
+    expect(
+      buildRecordFilterForRule({
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+        flatObjectMetadataMaps,
+        rowLevelPermissionRule: findRule(CURRENT_MEMBER_RELATION_ROLE_ID),
+        memberFieldValues: {},
+      }),
+    ).toEqual(UNSATISFIABLE_RECORD_FILTER);
+  });
 
   it('should require every root group of a rule', () => {
     expect(build([TWO_ROOT_GROUPS_ROLE_ID])).toEqual({
