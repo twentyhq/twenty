@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
+import { READ_CHAT_MESSAGES } from 'test/integration/ai/utils/read-chat-messages-query.constant';
 import { retryChatMessageOperationFactory } from 'test/integration/graphql/utils/retry-chat-message-operation-factory.util';
 import { saveDirectMessageAssistantModeOperationFactory } from 'test/integration/graphql/utils/save-direct-message-assistant-mode-operation-factory.util';
 import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
@@ -17,7 +18,6 @@ import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-
 import { type AgentChatDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-direct-message-identity.service';
 import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -132,61 +132,29 @@ describe('Chat participation through the authenticated API', () => {
         return;
       }
 
-      const assistantRecords = await global.testDataSource
+      const assistantMessages = await global.testDataSource
         .createQueryBuilder()
-        .select('message.id', 'messageId')
-        .addSelect(`message."${IS_PRIVATE_COLUMN_NAME}"`, 'messageIsPrivate')
-        .addSelect('part.id', 'partId')
-        .addSelect(`part."${IS_PRIVATE_COLUMN_NAME}"`, 'partIsPrivate')
+        .select('message.id', 'id')
         .from(`${context.schema}.inboxMessage`, 'message')
-        .leftJoin(
-          (queryBuilder) =>
-            queryBuilder
-              .select('*')
-              .from(`${context.schema}.inboxMessagePart`, 'messagePart'),
-          'part',
-          'part."messageId" = message.id',
-        )
         .where('message."threadId" = :threadId', { threadId })
         .andWhere('message.role = :role', { role: AgentMessageRole.ASSISTANT })
-        .getRawMany<{
-          messageId: string;
-          messageIsPrivate: boolean;
-          partId: string | null;
-          partIsPrivate: boolean | null;
-        }>();
+        .getRawMany<{ id: string }>();
 
-      expect(assistantRecords).not.toHaveLength(0);
+      expect(assistantMessages).not.toHaveLength(0);
 
-      const recordShares = await global.testDataSource
-        .createQueryBuilder()
-        .select('share."recordId"', 'recordId')
-        .addSelect('share."principalId"', 'principalId')
-        .from(`${context.schema}.recordShare`, 'share')
-        .where('share."recordId" IN (:...recordIds)', {
-          recordIds: assistantRecords
-            .flatMap(({ messageId, partId }) => [messageId, partId])
-            .filter(isDefined),
-        })
-        .orderBy('share."principalId"', 'ASC')
-        .getRawMany<{ recordId: string; principalId: string }>();
+      const peerHistory = await makeMetadataApiRequest(
+        { query: READ_CHAT_MESSAGES, variables: { threadId } },
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
 
-      for (const record of assistantRecords) {
-        expect(record.messageIsPrivate).toBe(true);
-        expect(record.partIsPrivate).toBe(true);
-        for (const recordId of [record.messageId, record.partId]) {
-          expect(
-            recordShares
-              .filter((share) => share.recordId === recordId)
-              .map(({ principalId }) => principalId),
-          ).toEqual(
-            [
-              context.workspaceMemberId,
-              WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-            ].sort(),
-          );
-        }
-      }
+      expect(peerHistory.body.errors).toBeUndefined();
+      expect(
+        peerHistory.body.data.chatMessages
+          .filter(
+            ({ role }: { role: string }) => role === AgentMessageRole.ASSISTANT,
+          )
+          .map(({ id }: { id: string }) => id),
+      ).toEqual(expect.arrayContaining(assistantMessages.map(({ id }) => id)));
     },
   );
 
@@ -448,7 +416,7 @@ describe('Chat participation through the authenticated API', () => {
     ).toBe(false);
   });
 
-  it('excludes read-only recipients when the sender cannot grant them access', async () => {
+  it('adds a recipient picked by a sender who can write the chat as a participant', async () => {
     const threadId = await context.createThread(false);
     const senderId = WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
     const recipientId = WORKSPACE_MEMBER_DATA_SEED_IDS.TIM;
@@ -458,11 +426,6 @@ describe('Chat participation through the authenticated API', () => {
       recipientWorkspaceMemberId: senderId,
       accessLevel: RecordShareAccessLevel.READ_WRITE,
     });
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: recipientId,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
 
     expect(
       await context.sharingService.findEligibleParticipantWorkspaceMemberIds({
@@ -471,7 +434,7 @@ describe('Chat participation through the authenticated API', () => {
         threadId,
         memberIds: [recipientId, randomUUID()],
       }),
-    ).toEqual([]);
+    ).toEqual([recipientId]);
 
     const response = await sendChatParticipationMessage({
       threadId,
@@ -483,8 +446,8 @@ describe('Chat participation through the authenticated API', () => {
     expect(response.body.errors).toBeUndefined();
     expect(
       response.body.data.sendChatMessage.recipientParticipantWorkspaceMemberIds,
-    ).toEqual([]);
-    expect(await context.readParticipants(threadId)).not.toContainEqual(
+    ).toEqual([recipientId]);
+    expect(await context.readParticipants(threadId)).toContainEqual(
       expect.objectContaining({ workspaceMemberId: recipientId }),
     );
   });

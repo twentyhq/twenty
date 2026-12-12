@@ -16,6 +16,13 @@ import { SortInboxThreadViewsByLastActivityCommand } from 'src/database/commands
 import { UpdateWorkflowBuildingSkillBuildWithStatedDefaultsCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797017975953-update-workflow-building-skill-build-with-stated-defaults.command';
 import { CopyRemainingPageLayoutWidgetRulesToConditionalAvailabilityCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797027348504-copy-remaining-page-layout-widget-rules-to-conditional-availability.command';
 import { UpdateWorkflowBuildingSkillToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797031747989-update-workflow-building-skill-tool-names.command';
+import { SwitchRemainingWorkspacesToChatAccessRulesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797087157000-switch-remaining-workspaces-to-chat-access-rules.command';
+import { AgentChatRecordTargetsPathService } from 'src/database/commands/upgrade-version-command/2-72/services/agent-chat-record-targets-path.service';
+import { AgentChatShareToParticipantService } from 'src/database/commands/upgrade-version-command/2-72/services/agent-chat-share-to-participant.service';
+import { AgentChatThreadModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-thread.module';
+import { AgentChatThreadAccessModule } from 'src/engine/permissions/agent-chat-thread-access/agent-chat-thread-access.module';
+import { PrivateRecordModule } from 'src/engine/permissions/private-record/private-record.module';
+import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { UpdateRolesSkillSetToolNamesCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-workspace-command-1797072571586-update-roles-skill-set-tool-names.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
@@ -24,8 +31,12 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
 
 @Module({
   imports: [
+    AgentChatThreadAccessModule,
+    AgentChatThreadModule,
     ApplicationModule,
     FeatureFlagModule,
+    PrivateRecordModule,
+    RecordShareModule,
     WorkspaceCacheModule,
     WorkspaceIteratorModule,
     WorkspaceMigrationModule,
@@ -46,6 +57,9 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     UpdateWorkflowBuildingSkillBuildWithStatedDefaultsCommand,
     CopyRemainingPageLayoutWidgetRulesToConditionalAvailabilityCommand,
     UpdateWorkflowBuildingSkillToolNamesCommand,
+    SwitchRemainingWorkspacesToChatAccessRulesCommand,
+    AgentChatRecordTargetsPathService,
+    AgentChatShareToParticipantService,
     UpdateRolesSkillSetToolNamesCommand,
   ],
 })

@@ -28,9 +28,6 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
-import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
-import { type AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -215,34 +212,6 @@ describe('Inbox thread mutations for members and applications', () => {
     return threadId;
   };
 
-  const recordMemberMessageSentThroughApplication = async (
-    threadId: string,
-  ): Promise<void> => {
-    const conversationWriter =
-      getAppProviderByClassName<AgentConversationWriterService>(
-        'AgentConversationWriterService',
-      );
-    const turnId = randomUUID();
-
-    await conversationWriter.insertTurn({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      id: turnId,
-      threadId,
-      agentId: null,
-      status: AgentTurnStatus.COMPLETED,
-    });
-    await conversationWriter.insertMessage({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      threadId,
-      turnId,
-      role: AgentMessageRole.USER,
-      agentId: null,
-      senderWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-      senderApplicationId: application.id,
-      parts: [{ type: 'text', text: 'Summarize the renewal call' }],
-    });
-  };
-
   beforeAll(async () => {
     await makeGraphqlApiRequest(
       createOneOperationFactory({
@@ -368,18 +337,6 @@ describe('Inbox thread mutations for members and applications', () => {
     expect(await readCompanyLinks(threadId)).toEqual([{ deletedAt: null }]);
   });
 
-  it('grants the application a creator share on the conversation it opens', async () => {
-    const threadId = await createApplicationThread();
-
-    expect(
-      await global.testDataSource.query(
-        `SELECT "accessLevel", "rowCause" FROM ${SCHEMA}."recordShare"
-         WHERE "recordId" = $1 AND "principalId" = $2`,
-        [threadId, applicationRoleId],
-      ),
-    ).toEqual([{ accessLevel: 'FULL', rowCause: 'APPLICATION' }]);
-  });
-
   it('attaches and detaches as the application that wrote in the conversation', async () => {
     const threadId = await createApplicationThread();
 
@@ -425,43 +382,6 @@ describe('Inbox thread mutations for members and applications', () => {
     }
   });
 
-  it('refuses an application that neither wrote in the conversation nor reaches it through its role', async () => {
-    const threadId = await createMemberThread();
-
-    expectNotFound(
-      await attachRecord({ threadId, token: applicationToken }),
-      AiExceptionCode.THREAD_NOT_FOUND,
-    );
-    expect(await readCompanyLinks(threadId)).toEqual([]);
-  });
-
-  it('does not count a message a member sent through the application as the application taking part', async () => {
-    const threadId = await createMemberThread();
-
-    await recordMemberMessageSentThroughApplication(threadId);
-
-    expectNotFound(
-      await attachRecord({ threadId, token: applicationToken }),
-      AiExceptionCode.THREAD_NOT_FOUND,
-    );
-    expect(await readCompanyLinks(threadId)).toEqual([]);
-  });
-
-  it('refuses an application whose role can only read the conversation', async () => {
-    const threadId = await createMemberThread();
-
-    await grantApplicationRoleAccess({
-      threadId,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
-
-    expectNotFound(
-      await attachRecord({ threadId, token: applicationToken }),
-      AiExceptionCode.THREAD_NOT_FOUND,
-    );
-    expect(await readCompanyLinks(threadId)).toEqual([]);
-  });
-
   it('lets an application whose role was granted the conversation attach records', async () => {
     const threadId = await createMemberThread();
 
@@ -501,18 +421,6 @@ describe('Inbox thread mutations for members and applications', () => {
     });
     expect(await readJaneInboxState(threadId)).toEqual([
       { archivedAt: null, isSubscribed: false },
-    ]);
-  });
-
-  it('refuses an application that did not write in the conversation', async () => {
-    const threadId = await createMemberThread();
-
-    expectNotFound(
-      await archiveThread({ threadId }),
-      AiExceptionCode.THREAD_NOT_FOUND,
-    );
-    expect(await readJaneInboxState(threadId)).toEqual([
-      expect.objectContaining({ archivedAt: null }),
     ]);
   });
 

@@ -1,5 +1,3 @@
-import { writeChatMemberMessage } from 'test/integration/ai/utils/write-chat-member-message.util';
-import { AgentChatMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-member-message-placement.enum';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { deleteOneOperationFactory } from 'test/integration/graphql/utils/delete-one-operation-factory.util';
@@ -12,8 +10,6 @@ import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graph
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
-import { type AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
-import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
 import { randomUUID } from 'node:crypto';
 import { parse } from 'graphql';
 import { type ObjectRecordDestroyEvent } from 'twenty-shared/database-events';
@@ -30,7 +26,6 @@ import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/w
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
-import { type AgentChatQueueService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-queue.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { type AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
@@ -258,14 +253,14 @@ describe('Conversation sharing through the authenticated API', () => {
               ...target,
               authContext: ownerAuthContext,
             }),
-          ).toMatchObject({ isPrivate: true, canManageSharing: true });
+          ).toMatchObject({ isPrivate: false, canManageSharing: true });
           expect(
             await sharingPermissionsService.findRecordSharingPanel({
               ...target,
               authContext: writerAuthContext,
             }),
           ).toMatchObject({
-            isPrivate: true,
+            isPrivate: false,
             canManageSharing: false,
             permissions: { canRead: true, canUpdate: true },
           });
@@ -433,189 +428,6 @@ describe('Conversation sharing through the authenticated API', () => {
     },
   );
 
-  it.each(['member', 'role'])(
-    'executes as an invited %s editor and denies further work after downgrade',
-    async (audience) => {
-      const workspaceId = SEED_APPLE_WORKSPACE_ID;
-      const cache = getAppProviderByClassName<WorkspaceCacheService>(
-        'WorkspaceCacheService',
-      );
-      const { flatObjectMetadataMaps, userWorkspaceRoleMap } =
-        await cache.getOrRecompute(workspaceId, [
-          'flatObjectMetadataMaps',
-          'userWorkspaceRoleMap',
-        ]);
-      const owner = {
-        workspaceId,
-        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-      };
-      const sender = {
-        workspaceId,
-        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      };
-      const threadAudience: ThreadAudience =
-        audience === 'member'
-          ? { workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY }
-          : { roleId: userWorkspaceRoleMap[sender.userWorkspaceId]?.[0] };
-      const threadId = randomUUID();
-      const target = {
-        objectMetadataId:
-          flatObjectMetadataMaps.byUniversalIdentifier[
-            STANDARD_OBJECTS.agentChatThread.universalIdentifier
-          ]!.id,
-        recordId: threadId,
-      };
-      const queue = getAppProviderByClassName<AgentChatQueueService>(
-        'AgentChatQueueService',
-      );
-      const actors = getAppProviderByClassName<AgentChatActorService>(
-        'AgentChatActorService',
-      );
-      await getAgentChatThreadService().createThread({
-        ...owner,
-        id: threadId,
-        title: 'Multiplayer regression',
-      });
-      try {
-        const grant = (accessLevel: RecordShareAccessLevel) =>
-          shareThread({ target, audience: threadAudience, accessLevel });
-        expect(
-          (await grant(RecordShareAccessLevel.READ_WRITE)).body.errors,
-        ).toBeUndefined();
-        const readable = await readThread(
-          threadId,
-          APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        );
-        expect(readable.body.errors).toBeUndefined();
-        expect(readable.body.data.recordPermissions[0]).toMatchObject({
-          permissions: {
-            canRead: true,
-            canUpdate: true,
-            canDelete: false,
-            canSoftDelete: false,
-          },
-        });
-        const rename = await updateThreadRecord(
-          threadId,
-          { title: 'Edited together' },
-          APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        );
-        expect(rename.body.errors).toBeUndefined();
-        expect(rename.body.data.updateInboxThread.title).toBe(
-          'Edited together',
-        );
-        const editorSoftDelete = await softDeleteThreadRecord(
-          threadId,
-          APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        );
-        expect(editorSoftDelete.body.errors[0].extensions.code).toBe(
-          'FORBIDDEN',
-        );
-        expect((await readStoredThreadState(threadId))?.deletedAt).toBeNull();
-        const stop = await makeMetadataApiRequest(
-          {
-            query: parse(
-              'mutation($id: UUID!) { stopAgentChatStream(threadId: $id) }',
-            ),
-            variables: { id: threadId },
-          },
-          APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        );
-        expect(stop.body.errors).toBeUndefined();
-        expect(stop.body.data.stopAgentChatStream).toBe(true);
-        const changeSharingAsParticipant = (enabled: boolean) =>
-          shareThread({
-            target,
-            audience: {
-              workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-            },
-            accessLevel: enabled
-              ? RecordShareAccessLevel.READ
-              : RecordShareAccessLevel.NONE,
-            token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-          });
-        for (const enabled of [true, false]) {
-          expect(
-            (await changeSharingAsParticipant(enabled)).body.errors[0]
-              .extensions.code,
-          ).toBe('NOT_FOUND');
-        }
-        expect(
-          (await grant(RecordShareAccessLevel.FULL)).body.errors,
-        ).toBeUndefined();
-        for (const enabled of [true, false]) {
-          expect(
-            (await changeSharingAsParticipant(enabled)).body.errors,
-          ).toBeUndefined();
-        }
-        expect(
-          (await grant(RecordShareAccessLevel.READ_WRITE)).body.errors,
-        ).toBeUndefined();
-        const queued = await writeChatMemberMessage({
-          actor: sender,
-          thread: await getAgentChatThreadService().getWritableThread({
-            ...sender,
-            threadId,
-          }),
-          message: { text: 'Use my permissions' },
-          placement: AgentChatMemberMessagePlacement.QUEUED,
-        });
-        const turnId = await queue.promoteQueuedMessage({
-          workspaceId,
-          threadId,
-          messageId: queued.id,
-        });
-        const job = {
-          ...sender,
-          threadId,
-          messageId: queued.id,
-          turnId: turnId!,
-        };
-        await expect(actors.authorizeJob(job)).resolves.toMatchObject({
-          sender: {
-            userWorkspaceId: sender.userWorkspaceId,
-            applicationId: null,
-          },
-        });
-        const authorizedConversation =
-          await actors.resolveAuthorizedConversation({
-            workspaceId,
-            threadId,
-            sender: {
-              userWorkspaceId: sender.userWorkspaceId,
-              applicationId: null,
-            },
-          });
-
-        expect(authorizedConversation.authContext).toMatchObject({
-          type: 'user',
-          userWorkspaceId: sender.userWorkspaceId,
-        });
-        await expect(
-          actors.authorizeJob({
-            ...job,
-            userWorkspaceId: owner.userWorkspaceId,
-          }),
-        ).rejects.toMatchObject({ code: 'MESSAGE_NOT_FOUND' });
-        expect(
-          (await grant(RecordShareAccessLevel.READ)).body.errors,
-        ).toBeUndefined();
-        await expect(actors.authorizeJob(job)).rejects.toBeDefined();
-        const downgraded = await readThread(
-          threadId,
-          APPLE_JONY_MEMBER_ACCESS_TOKEN,
-        );
-        expect(
-          downgraded.body.data.recordPermissions[0].permissions.canUpdate,
-        ).toBe(false);
-      } finally {
-        await destroyAgentChatThread({ threadId });
-      }
-    },
-  );
-
   it('lets non-owner writers rename through ordinary permissions and denies them after revocation', async () => {
     const workspaceId = SEED_APPLE_WORKSPACE_ID;
     const cache = getAppProviderByClassName<WorkspaceCacheService>(
@@ -695,36 +507,6 @@ describe('Conversation sharing through the authenticated API', () => {
     }
   });
 
-  it('rolls back creation when grant initialization fails', async () => {
-    const shareService = getAppProviderByClassName<RecordShareStorageService>(
-      'RecordShareStorageService',
-    );
-    const owner = {
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-      threadId: randomUUID(),
-    };
-    const cleanup = jest
-      .spyOn(shareService, 'deleteByRecordIds')
-      .mockRejectedValueOnce(new Error('Grant storage unavailable'));
-    try {
-      await expect(
-        getAgentChatThreadService().createThread({
-          ...owner,
-          id: owner.threadId,
-        }),
-      ).rejects.toThrow('Grant storage unavailable');
-    } finally {
-      cleanup.mockRestore();
-    }
-    await expect(
-      getAgentChatThreadService().getWritableThread(owner),
-    ).rejects.toMatchObject({
-      code: 'THREAD_NOT_FOUND',
-    });
-  });
-
   it('stores the member owner and exposes it through the record API', async () => {
     const owner = {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -770,11 +552,6 @@ describe('Conversations through the record API', () => {
     );
     return rows[0] ?? null;
   };
-  const readShares = (threadId: string) =>
-    global.testDataSource.query(
-      `SELECT "principalId", "principalType", "accessLevel", "rowCause" FROM ${schema}."recordShare" WHERE "recordId" = $1`,
-      [threadId],
-    );
   it('reads a conversation with its relations even though its messages stay out of the API', async () => {
     const threadId = randomUUID();
 
@@ -823,14 +600,6 @@ describe('Conversations through the record API', () => {
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
         title: 'Record API conversation',
       });
-      expect(await readShares(threadId)).toEqual([
-        {
-          principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-          principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-          accessLevel: RecordShareAccessLevel.FULL,
-          rowCause: RecordShareRowCause.OWNER,
-        },
-      ]);
 
       const ownerView = await makeGraphqlApiRequest(
         findOneOperationFactory({
@@ -923,14 +692,9 @@ describe('Conversations through the record API', () => {
       const destroyed = await destroyThreadRecord(threadId);
       expect(destroyed.body.errors).toBeUndefined();
       expect(await readStoredThread(threadId)).toBeNull();
-      expect(await readShares(threadId)).toHaveLength(1);
     } finally {
       await global.testDataSource.query(
         `DELETE FROM ${schema}."inboxThread" WHERE id = $1`,
-        [threadId],
-      );
-      await global.testDataSource.query(
-        `DELETE FROM ${schema}."recordShare" WHERE "recordId" = $1`,
         [threadId],
       );
     }

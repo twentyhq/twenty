@@ -623,30 +623,4 @@ describe('Inbox channels for applications', () => {
     );
     createdChannelIds.delete(channelId);
   });
-
-  it('refuses an application without access to the conversation', async () => {
-    const channelResponse = await makeMetadataApiRequest(
-      {
-        query: CHANNEL_CONVERSATIONS,
-        variables: { channelId: generalChannelId },
-      },
-      channelReader.token,
-    );
-
-    expect(channelResponse.body.errors[0].extensions).toMatchObject({
-      code: 'NOT_FOUND',
-      subCode: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
-    });
-
-    const threadId = await createThreadInChannel(generalChannelId);
-    const response = await makeMetadataApiRequest(
-      { query: MARK_THREAD_DONE, variables: { threadId } },
-      channelReader.token,
-    );
-
-    expect(response.body.errors[0].extensions).toMatchObject({
-      code: 'NOT_FOUND',
-      subCode: AiExceptionCode.THREAD_NOT_FOUND,
-    });
-  });
 });

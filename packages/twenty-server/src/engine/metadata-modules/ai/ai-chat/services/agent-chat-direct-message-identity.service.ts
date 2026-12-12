@@ -1,4 +1,3 @@
-import { AgentChatDirectMessageConversationPrivacyService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-chat-direct-message-conversation-privacy.service';
 import { Injectable } from '@nestjs/common';
 import { AgentChatThreadConversationType } from 'twenty-shared/ai';
 
@@ -12,10 +11,6 @@ import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
-import {
-  AiException,
-  AiExceptionCode,
-} from 'src/engine/metadata-modules/ai/ai.exception';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -31,7 +26,6 @@ export class AgentChatDirectMessageIdentityService {
     private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
-    private readonly directMessageConversationPrivacyService: AgentChatDirectMessageConversationPrivacyService,
     private readonly chatThreadService: AgentChatThreadService,
   ) {}
 
@@ -89,10 +83,6 @@ export class AgentChatDirectMessageIdentityService {
   }): Promise<string> {
     const pair = normalizeAgentChatDirectMessagePairOrThrow(members);
 
-    await this.assertDirectMessageIdentityFeatureFlagEnabledOrThrow(
-      workspaceId,
-    );
-
     const existingThread = await this.threadRepository.findOne(workspaceId, {
       where: pair,
       select: ['id'],
@@ -127,27 +117,7 @@ export class AgentChatDirectMessageIdentityService {
               { onConflictDoNothing: true },
             );
 
-          const createdThreadId = identifiers[0]?.id;
-
-          if (!isDefined(createdThreadId)) {
-            return undefined;
-          }
-
-          // TODO @bosiraphael let's make sure the sharing by a participant is not possible (if private, do not share with share permission), if RLS, nothing todo
-          await this.directMessageConversationPrivacyService.makeConversationRecordsPrivateToPair(
-            {
-              workspaceId,
-              transactionScope,
-              pair: [
-                pair.directMessageFirstWorkspaceMemberId,
-                pair.directMessageSecondWorkspaceMemberId,
-              ],
-              conversationObjectName: 'agentChatThread',
-              conversationRecordIds: [createdThreadId],
-            },
-          );
-
-          return createdThreadId;
+          return identifiers[0]?.id;
         },
         buildSystemAuthContext(workspaceId),
         { lite: true },
@@ -163,26 +133,6 @@ export class AgentChatDirectMessageIdentityService {
     });
 
     return concurrentThread?.id ?? throwAgentChatThreadNotFound();
-  }
-
-  private async assertDirectMessageIdentityFeatureFlagEnabledOrThrow(
-    workspaceId: string,
-  ): Promise<void> {
-    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['featureFlagsMap'],
-    );
-
-    if (
-      !featureFlagsMap[
-        FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED
-      ]
-    ) {
-      throw new AiException(
-        'Direct messages are unavailable until this workspace finishes upgrading',
-        AiExceptionCode.CHAT_UPGRADE_IN_PROGRESS,
-      );
-    }
   }
 
   private assertMembersAvailableOrThrow({

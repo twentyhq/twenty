@@ -22,7 +22,6 @@ describe('getAiChatThreadSearchFilter', () => {
         searchTerm: 'Robert',
         workspaceMembers,
         currentWorkspaceMemberId: 'alice',
-        isDirectMessageEnabled: true,
       }),
     ).toMatchObject({
       or: [
@@ -63,7 +62,6 @@ describe('getAiChatThreadSearchFilter', () => {
         searchTerm: '100%_complete',
         workspaceMembers,
         currentWorkspaceMemberId: 'alice',
-        isDirectMessageEnabled: true,
       }),
     ).toMatchObject({
       and: [
@@ -85,7 +83,6 @@ describe('getAiChatThreadSearchFilter', () => {
         searchTerm: 'Alice',
         workspaceMembers,
         currentWorkspaceMemberId: 'alice',
-        isDirectMessageEnabled: true,
       }),
     ).toMatchObject({
       and: [
@@ -99,16 +96,5 @@ describe('getAiChatThreadSearchFilter', () => {
         { title: { ilike: '%Alice%' } },
       ],
     });
-  });
-
-  it('keeps member-name searches on existing fields until direct-message identity is enabled', () => {
-    expect(
-      getAiChatThreadSearchFilter({
-        searchTerm: 'Robert',
-        workspaceMembers,
-        currentWorkspaceMemberId: 'alice',
-        isDirectMessageEnabled: false,
-      }),
-    ).toEqual({ title: { ilike: '%Robert%' } });
   });
 });

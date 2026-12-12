@@ -118,18 +118,17 @@ describe('Chat message participation with real storage', () => {
   it('keeps the accepted message and Marcel selection when initial recipient delivery fails', async () => {
     const threadId = await context.createThread();
     const messageId = randomUUID();
-    const response = await runWithRejectedChatWrite({
-      workspaceId: context.workspaceId,
+
+    jest
+      .spyOn(context.sharingService, 'shareThreadWithMembers')
+      .mockRejectedValueOnce(new Error('Delivery failed'));
+
+    const response = await sendChatParticipationMessage({
       threadId,
-      operation: 'share',
-      work: async () =>
-        sendChatParticipationMessage({
-          threadId,
-          messageId,
-          isAssistantParticipant: false,
-          shouldAssistantReply: false,
-          recipientWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-        }),
+      messageId,
+      isAssistantParticipant: false,
+      shouldAssistantReply: false,
+      recipientWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
     });
 
     expect(response.body.errors).toBeUndefined();
@@ -285,23 +284,21 @@ describe('Chat message participation with real storage', () => {
     );
   });
 
-  it('delivers valid initial recipients when sharing with a mentioned member fails', async () => {
+  it('delivers valid initial recipients when delivering to a mentioned member fails', async () => {
     const threadId = await context.createThread();
     const messageId = randomUUID();
-    const response = await runWithRejectedChatWrite({
-      workspaceId: context.workspaceId,
+
+    jest
+      .spyOn(context.sharingService, 'shareThreadWithMembers')
+      .mockRejectedValueOnce(new Error('Mention delivery failed'));
+
+    const response = await sendChatParticipationMessage({
       threadId,
-      operation: 'share',
-      principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      work: async () =>
-        sendChatParticipationMessage({
-          threadId,
-          messageId,
-          isAssistantParticipant: false,
-          shouldAssistantReply: false,
-          mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-          recipientWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
-        }),
+      messageId,
+      isAssistantParticipant: false,
+      shouldAssistantReply: false,
+      mentionedWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      recipientWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
     });
 
     expect(response.body.errors).toBeUndefined();

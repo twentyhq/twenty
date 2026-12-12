@@ -50,6 +50,7 @@ import { type AgentChatReplyContinuationPolicyService } from 'src/engine/metadat
 import { type AgentChatStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-heartbeat.service';
 import { type AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { type StreamAgentChatJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-agent-chat-job.types';
 import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -63,6 +64,8 @@ import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-s
 import { API_KEY_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/api-key-data-seeds.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 const workspaceId = SEED_APPLE_WORKSPACE_ID;
 const schema = getWorkspaceSchemaName(workspaceId);
@@ -145,6 +148,31 @@ const getStoredThread = async (threadId: string) => {
     );
 
   return thread;
+};
+
+const giveThreadToMember = async (threadId: string): Promise<void> => {
+  await getAppProviderByClassName<WorkspaceOrmManager>(
+    'WorkspaceOrmManager',
+  ).executeTransactionInWorkspaceContext(
+    async (transactionScope) => {
+      await transactionScope.executeRawQuery(
+        `UPDATE "${schema}"."inboxThread" SET "workspaceMemberId" = $2
+         WHERE id = $1 AND "workspaceMemberId" IS NULL`,
+        [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
+      );
+
+      await getAppProviderByClassName<AgentChatThreadAccessService>(
+        'AgentChatThreadAccessService',
+      ).recomputeThreadsAccess({
+        workspaceId,
+        threadIds: [threadId],
+        participantIds: [],
+        transactionScope,
+      });
+    },
+    buildSystemAuthContext(workspaceId),
+    { lite: true },
+  );
 };
 
 const holdConversation = async (threadId: string): Promise<string> => {
@@ -380,6 +408,7 @@ describe('agent runs that wait (integration)', () => {
       );
 
       context.registerThread(threadId);
+      await giveThreadToMember(threadId);
 
       const thread = await getStoredThread(threadId);
 
@@ -555,6 +584,7 @@ describe('agent runs that wait (integration)', () => {
         );
 
         context.registerThread(threadId);
+        await giveThreadToMember(threadId);
 
         const thread = await getStoredThread(threadId);
 
@@ -694,6 +724,7 @@ describe('agent runs that wait (integration)', () => {
         );
 
         context.registerThread(threadId);
+        await giveThreadToMember(threadId);
 
         const thread = await getStoredThread(threadId);
 
@@ -890,6 +921,7 @@ describe('agent runs that wait (integration)', () => {
       );
 
       context.registerThread(threadId);
+      await giveThreadToMember(threadId);
 
       const wakeUp = await pendingWakeUpService.find({ workspaceId, wakeUpId });
 
@@ -1391,6 +1423,7 @@ describe('agent runs that wait (integration)', () => {
       ]);
       expect(runTurn).toHaveBeenCalledTimes(1);
     } finally {
+      await giveThreadToMember(threadId);
       await destroyAgentChatThread({ threadId });
     }
   });

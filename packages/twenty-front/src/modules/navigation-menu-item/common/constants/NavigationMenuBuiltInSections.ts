@@ -68,10 +68,7 @@ export const NAVIGATION_MENU_BUILT_IN_SECTIONS = [
     color: 'turquoise',
     isAi: true,
     requiredPermissionFlag: PermissionFlagType.AI,
-    requiredFeatureFlags: [
-      FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-      FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
-    ],
+    requiredFeatureFlags: [FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED],
     defaultVisibleItemLimit: INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT,
   },
   {

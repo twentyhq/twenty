@@ -10,7 +10,6 @@ import { fromRoleManifestToUniversalFlatRole } from 'src/engine/core-modules/app
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
 import {
-  API_KEYS_BASE_ACCESS_ROLE_PRINCIPAL_NAME,
   PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX,
   PRINCIPAL_BASE_ACCESS_ROLE_UNIVERSAL_IDENTIFIER_NAMESPACE,
 } from 'src/engine/permissions/principal-base-access-role/constants/principal-base-access-role.constant';
@@ -18,11 +17,25 @@ import {
   type UnreadableNestedFieldDeclaration,
   type PrincipalBaseAccessRole,
 } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
+import { getBaseAccessRolePrincipalName } from 'src/engine/permissions/principal-base-access-role/utils/get-base-access-role-principal-name.util';
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { type UniversalFlatFieldPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-permission.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
+
+const APPLICATION_BASE_ACCESS_ROLE_LABEL_PREFIX = `${PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX}${getBaseAccessRolePrincipalName(
+  { type: 'application', applicationId: '' },
+)}`;
+
+const BASE_ACCESS_ROLE_DESCRIPTIONS: Record<
+  PrincipalBaseAccessRole['principal']['type'],
+  string
+> = {
+  userWorkspace: 'Permissions of one workspace member',
+  application: 'Permissions of one application',
+  apiKeys: 'Permissions of API keys',
+};
 
 export const PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES = [
   'role',
@@ -169,18 +182,23 @@ export const buildPrincipalBaseAccessRolesFromToFlatEntityMaps = ({
   workspaceCustomApplicationUniversalIdentifier: string;
   now: string;
 }): FromToAllUniversalFlatEntityMaps => {
-  const existingFlatRoles = Object.values(
-    flatEntityMaps.flatRoleMaps.byUniversalIdentifier,
-  )
-    .filter(isDefined)
-    .filter(isPrincipalBaseAccessRole);
-  const existingRoleUniversalIdentifiers = new Set(
-    existingFlatRoles.map(({ universalIdentifier }) => universalIdentifier),
-  );
   const keptRoleUniversalIdentifiers = new Set(
     principalBaseAccessRoles.map(({ principal }) =>
       getPrincipalBaseAccessRoleUniversalIdentifier({ principal }),
     ),
+  );
+  const existingFlatRoles = Object.values(
+    flatEntityMaps.flatRoleMaps.byUniversalIdentifier,
+  )
+    .filter(isDefined)
+    .filter(isPrincipalBaseAccessRole)
+    .filter(
+      ({ label, universalIdentifier }) =>
+        keptRoleUniversalIdentifiers.has(universalIdentifier) ||
+        !label.startsWith(APPLICATION_BASE_ACCESS_ROLE_LABEL_PREFIX),
+    );
+  const existingRoleUniversalIdentifiers = new Set(
+    existingFlatRoles.map(({ universalIdentifier }) => universalIdentifier),
   );
   const findExistingEntities = <
     TFlatEntity extends {
@@ -231,16 +249,8 @@ export const buildPrincipalBaseAccessRolesFromToFlatEntityMaps = ({
         getPrincipalBaseAccessRoleUniversalIdentifier({ principal });
       const roleManifest: RoleManifest = {
         universalIdentifier: roleUniversalIdentifier,
-        // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
-        label: `${PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX}${
-          principal.type === 'apiKeys'
-            ? API_KEYS_BASE_ACCESS_ROLE_PRINCIPAL_NAME
-            : principal.userWorkspaceId
-        }`,
-        description:
-          principal.type === 'apiKeys'
-            ? 'Permissions of API keys'
-            : 'Permissions of one workspace member',
+        label: `${PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX}${getBaseAccessRolePrincipalName(principal)}`,
+        description: BASE_ACCESS_ROLE_DESCRIPTIONS[principal.type],
         icon: 'IconLock',
         canBeAssignedToUsers: false,
         canBeAssignedToAgents: false,

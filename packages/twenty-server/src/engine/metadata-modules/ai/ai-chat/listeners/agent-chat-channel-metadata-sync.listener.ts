@@ -8,8 +8,6 @@ import { AgentChatChannelMetadataService } from 'src/engine/metadata-modules/age
 import { AGENT_CHAT_CHANNEL_GRANTS_REWRITE_JOB_OPTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-grants-rewrite-job-options.constant';
 import { MOVE_DELETED_AGENT_CHAT_CHANNEL_THREADS_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/move-deleted-agent-chat-channel-threads-job-name.constant';
 import { type MoveDeletedAgentChatChannelThreadsJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/move-deleted-agent-chat-channel-threads-job.types';
-import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
-import { getAgentChatChannelRoleEventChannelIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-chat-channel-role-event-channel-ids.util';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 
 // Owns the side effects of channel migrations, including application syncs and uninstalls
@@ -17,7 +15,6 @@ import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event
 export class AgentChatChannelMetadataSyncListener {
   constructor(
     private readonly channelMetadataService: AgentChatChannelMetadataService,
-    private readonly channelGrantService: AgentChatChannelGrantService,
     @InjectMessageQueue(MessageQueue.workspaceQueue)
     private readonly workspaceQueueService: MessageQueueService,
   ) {}
@@ -44,42 +41,5 @@ export class AgentChatChannelMetadataSyncListener {
         isWorkspaceJob: true,
       },
     );
-  }
-
-  @OnEvent('metadata.agentChatChannelRole.created')
-  async handleCreatedChannelRoles(
-    batch: MetadataEventBatch<'agentChatChannelRole'>,
-  ): Promise<void> {
-    await this.rewriteChannelGrants(batch);
-  }
-
-  @OnEvent('metadata.agentChatChannelRole.updated')
-  async handleUpdatedChannelRoles(
-    batch: MetadataEventBatch<'agentChatChannelRole'>,
-  ): Promise<void> {
-    await this.rewriteChannelGrants(batch);
-  }
-
-  @OnEvent('metadata.agentChatChannelRole.deleted')
-  async handleDeletedChannelRoles(
-    batch: MetadataEventBatch<'agentChatChannelRole'>,
-  ): Promise<void> {
-    await this.rewriteChannelGrants(batch);
-  }
-
-  private async rewriteChannelGrants({
-    workspaceId,
-    events,
-  }: MetadataEventBatch<'agentChatChannelRole'>): Promise<void> {
-    const channelIds = new Set(
-      events.flatMap(getAgentChatChannelRoleEventChannelIds),
-    );
-
-    for (const channelId of channelIds) {
-      await this.channelGrantService.enqueueChannelGrantsRewrite({
-        workspaceId,
-        channelId,
-      });
-    }
   }
 }
