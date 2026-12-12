@@ -11,6 +11,7 @@ import { NodeEnvironment } from 'src/engine/core-modules/twenty-config/interface
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { twoFactorAuthenticationMethodsValidator } from 'src/engine/core-modules/two-factor-authentication/two-factor-authentication.validation';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { type AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 export type ImpersonationDenialReason =
@@ -48,6 +49,7 @@ export class ImpersonationAuthorizationService {
   async checkImpersonationAuthorization(
     impersonatorUserWorkspace: UserWorkspaceEntity,
     targetUserWorkspace: UserWorkspaceEntity,
+    impersonatorAuthProvider?: AuthProviderEnum,
   ): Promise<ImpersonationAuthorizationResult> {
     const level = this.getImpersonationLevel(
       impersonatorUserWorkspace,
@@ -63,6 +65,7 @@ export class ImpersonationAuthorizationService {
           serverAdminWorkspaceId: this.twentyConfigService.get(
             'SERVER_ADMIN_WORKSPACE_ID',
           ),
+          authProvider: impersonatorAuthProvider,
         });
 
       if (!hasServerLevelImpersonatePermission) {

@@ -1,3 +1,5 @@
+import { getServerAdmins } from 'test/integration/graphql/suites/admin-panel/utils/get-server-admins.util';
+import { mockServerAdminWorkspaceId } from 'test/integration/graphql/suites/admin-panel/utils/mock-server-admin-workspace-id.util';
 import { getAccessTokenForCredentials } from 'test/integration/graphql/utils/get-access-token-for-credentials.util';
 import { clearInvitationSendingThrottle } from 'test/integration/graphql/utils/clear-invitation-sending-throttle.util';
 import { getCurrentUser } from 'test/integration/graphql/utils/get-current-user.util';
@@ -524,6 +526,38 @@ describe('OIDC callback sign-in', () => {
         id: USER_DATA_SEED_IDS.PHIL,
         currentWorkspace: { id: SEED_YCOMBINATOR_WORKSPACE_ID },
       });
+    });
+
+    it('refuses server admin access to a flagged member signed in through the workspace identity provider', async () => {
+      mockServerAdminWorkspaceId(undefined);
+
+      try {
+        identityProviderId = await registerLocalOidcIdentityProvider();
+
+        const redirectUrl = await signInWithLocalOidcIssuer({
+          identityProviderId,
+          email: YC_MEMBER_EMAIL,
+        });
+
+        const accessToken = await exchangeLoginToken(redirectUrl);
+
+        assertIsDefinedOrThrow(accessToken);
+
+        const { errors: serverAdminsErrors } = await getServerAdmins({
+          token: accessToken,
+          expectToFail: true,
+        });
+        const { data } = await getCurrentUser({
+          accessToken,
+          expectToFail: false,
+        });
+
+        expect(serverAdminsErrors).toBeDefined();
+        expect(data.currentUser.canAccessFullAdminPanel).toBe(false);
+        expect(data.currentUser.canImpersonate).toBe(false);
+      } finally {
+        jest.restoreAllMocks();
+      }
     });
 
     it('signs a brand new invited user up through the identity provider', async () => {

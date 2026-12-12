@@ -26,6 +26,7 @@ export class ServerLevelImpersonateGuard implements CanActivate {
         serverAdminWorkspaceId: this.twentyConfigService.get(
           'SERVER_ADMIN_WORKSPACE_ID',
         ),
+        authProvider: request.authProvider,
       })
     );
   }
