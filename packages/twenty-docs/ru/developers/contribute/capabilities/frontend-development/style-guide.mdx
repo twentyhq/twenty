@@ -5,7 +5,7 @@ description: Правила для следования при написани�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Обзор
+## Обзор {#overview}
 
 Цель заключается в обеспечении однородности кода, который будет легко читать и поддерживать.
 
@@ -17,7 +17,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## React
 
-### Используйте функциональные компоненты
+### Используйте функциональные компоненты {#use-functional-components}
 
 Всегда используйте функциональные компоненты TSX.
 
@@ -37,7 +37,7 @@ export function MyComponent() {
 };
 ```
 
-### Свойства
+### Свойства {#props}
 
 Создайте тип пропсов и назовите его `(ComponentName)Props`, если нет необходимости экспортировать его.
 
@@ -55,7 +55,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-#### Воздержитесь от использования `React.FC` или `React.FunctionComponent` для определения типов пропсов
+#### Воздержитесь от использования `React.FC` или `React.FunctionComponent` для определения типов пропсов {#refrain-from-using-react-fc-or-react-functioncomponent-to-define-prop-types}
 
 ```tsx
 /* ❌ - Bad, defines the component type annotations with `FC`
@@ -84,7 +84,7 @@ const EmailField = ({ value }: EmailFieldProps) => (
 );
 ```
 
-#### Нет разворачивания пропсов одиночной переменной в JSX-элементах
+#### Нет разворачивания пропсов одиночной переменной в JSX-элементах {#no-single-variable-prop-spreading-in-jsx-elements}
 
 Избегайте спреда пропсов из одной переменной в JSX-элементах, например `{...props}`. Подобная практика часто приводит к менее читаемому и сложному в поддержке коду, так как непонятно, какие пропсы принимает компонент.
 
@@ -113,7 +113,7 @@ const MyComponent = ({ prop1, prop2, prop3 }: MyComponentProps) => {
 
 ## JavaScript
 
-### Используйте оператор нулевого слияния `??`
+### Используйте оператор нулевого слияния `??` {#use-nullish-coalescing-operator-}
 
 ```tsx
 // ❌ Bad, can return 'default' even if value is 0 or ''
@@ -123,7 +123,7 @@ const value = process.env.MY_VALUE || 'default';
 const value = process.env.MY_VALUE ?? 'default';
 ```
 
-### Используйте опциональную цепочку `?.`
+### Используйте опциональную цепочку `?.` {#use-optional-chaining-}
 
 ```tsx
 // ❌ Bad
@@ -135,7 +135,7 @@ onClick?.();
 
 ## TypeScript
 
-### Используйте `type` вместо `interface`
+### Используйте `type` вместо `interface` {#use-type-instead-of-interface}
 
 Всегда используйте `type` вместо `interface`, так как они почти всегда пересекаются, а `type` более гибок.
 
@@ -151,7 +151,7 @@ type MyType = {
 };
 ```
 
-### Используйте строковые литералы вместо перечислений
+### Используйте строковые литералы вместо перечислений {#use-string-literals-instead-of-enums}
 
 [Строковые литералы](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types) - это основной способ обработки значений, напоминающих перечисление, в TypeScript. Их проще расширять с помощью Pick и Omit, и они обеспечивают более удобную работу разработчика, особенно благодаря автодополнению кода.
 
@@ -174,7 +174,7 @@ let color = Color.Red;
 let color: "red" | "green" | "blue" = "red";
 ```
 
-#### GraphQL и внутренние библиотеки
+#### GraphQL и внутренние библиотеки {#graphql-and-internal-libraries}
 
 Вы должны использовать перечисления, которые генерирует кодогенератор GraphQL.
 
@@ -193,9 +193,9 @@ setHotkeyScopeAndMemorizePreviousScope(
 );
 ```
 
-## Стилизация
+## Стилизация {#styling}
 
-### Использование StyledComponents
+### Использование StyledComponents {#use-styledcomponents}
 
 Стилизуйте компоненты с помощью [Linaria styled](https://github.com/callstack/linaria).
 
@@ -227,15 +227,15 @@ const StyledTitle = styled.div`
 `;
 ```
 
-### Темизация
+### Темизация {#theming}
 
 Использование темы для большинства стилевых компонентов является предпочтительным подходом.
 
-#### Единицы измерения
+#### Единицы измерения {#units-of-measurement}
 
 Избегайте использования значений `px` или `rem` напрямую в стилизованных компонентах. Необходимые значения обычно уже определены в теме, поэтому рекомендуется использовать тему для этих целей.
 
-#### Цвета
+#### Цвета {#colors}
 
 Избегайте введения новых цветов; используйте существующую палитру из темы. Если палитра не соответствует, оставьте комментарий, чтобы команда могла это исправить.
 
@@ -261,7 +261,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## Запрещение импорта типов
+## Запрещение импорта типов {#enforcing-no-type-imports}
 
 Избегайте импорта типов. Чтобы обеспечить соблюдение этого стандарта, правило Oxlint проверяет и сообщает о любых импортах с ключевым словом type. Это помогает сохранить согласованность и читаемость кода TypeScript.
 
@@ -276,7 +276,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Meta, StoryObj } from '@storybook/react';
 ```
 
-### Почему избегать импорта типов
+### Почему избегать импорта типов {#why-no-type-imports}
 
 * **Согласованность**: Избегая импорта типов и используя единый подход для импорта как типов, так и значений, кодовая база остается согласованной в стиле импорта модулей.
 
@@ -284,7 +284,7 @@ import { Meta, StoryObj } from '@storybook/react';
 
 * **Поддерживаемость**: Это повышает поддерживаемость кодовой базы, поскольку разработчики могут идентифицировать и находить импорты только типов при просмотре или изменении кода.
 
-### Правило Oxlint
+### Правило Oxlint {#oxlint-rule}
 
 Правило Oxlint `typescript/consistent-type-imports` обеспечивает соблюдение стандарта импортов без ключевого слова type. Это правило создаст ошибки или предупреждения для всех нарушений импорта типов.
 

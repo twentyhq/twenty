@@ -5,7 +5,7 @@ description: Twentyでビューを作成および管理する方法を理解す�
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## ビューの理解
+## ビューの理解 {#understanding-views}
 
 ビューは、データの表示方法を決定する保存済みの設定です。 各ビューにはそれぞれ、次の項目を設定できます:
 
@@ -14,13 +14,13 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * **並べ替え**: レコードの並び順
 * **フィールド**: どの列を表示するか
 
-## ビューのタイプ
+## ビューのタイプ {#view-types}
 
-### テーブルビュー
+### テーブルビュー {#table-view}
 
 レコードを行に表示し、列をカスタマイズできる、デフォルトのスプレッドシート風ビュー。
 
-### カンバンビュー
+### カンバンビュー {#kanban-view}
 
 レコードがステージごとに整理されたカードとして表示されるビジュアルなボードビュー。 こんな用途に最適:
 
@@ -28,7 +28,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * プロジェクトの進捗管理
 * ステージが定義されたあらゆるワークフロー
 
-### カレンダー表示
+### カレンダー表示 {#calendar-view}
 
 日付フィールドを含むレコードを表示するカレンダー表示です。 こんな用途に最適:
 
@@ -36,11 +36,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * 締切や期日
 * 時間ベースの計画
 
-## ビューの作成
+## ビューの作成 {#creating-a-view}
 
 新しいビューを作成する方法は 2 つあります。
 
-### ビュードロップダウンメニューの使用
+### ビュードロップダウンメニューの使用 {#use-the-view-dropdown-menu}
 
 1. 任意のオブジェクト（People、Companies など）に移動します
 2. 左上のビュー名（ドロップダウン矢印付きの現在のビュー）をクリックします
@@ -53,7 +53,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <VimeoEmbed videoId="1145648745" title="動画デモ" />
 
-### 既存のビューの編集から始める
+### 既存のビューの編集から始める {#start-by-editing-an-existing-view}
 
 1. 任意のオブジェクト（People、Companies など）に移動します
 2. **オプション**でレイアウト（テーブル、カンバン、またはカレンダー）を選択し、必要に応じてフィルターと並べ替えを追加します
@@ -64,15 +64,15 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <VimeoEmbed videoId="1145654005" title="動画デモ" />
 
-## ビューを管理
+## ビューを管理 {#managing-views}
 
-### ビューを編集
+### ビューを編集 {#edit-a-view}
 
 1. ドロップダウンからビューを選択します
 2. 変更を加えます（フィルター、並べ替え、列）
 3. ビューを更新するには**保存**をクリックします
 
-### ビューの名前またはアイコンを変更する
+### ビューの名前またはアイコンを変更する {#rename-a-view-or-change-its-icon}
 
 1. ビューのドロップダウンを開きます
 2. ビュー名の横にある**⋮**メニューをクリックします
@@ -80,14 +80,14 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 4. 名前またはアイコンを変更します
 5. **保存**をクリック
 
-### ビューを並べ替える
+### ビューを並べ替える {#reorder-views}
 
 1. ビューのドロップダウンを開きます
 2. ビューのハンドルをクリックしてドラッグします
 3. 希望の位置にドロップします
 4. 新しい順序は自動的に保存されます
 
-### お気に入りに追加
+### お気に入りに追加 {#add-to-favorites}
 
 よく使うビューをピン留めして、すばやくアクセスできるようにします:
 
@@ -96,7 +96,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 3. **お気に入りに追加**を選択します
 4. ビューがお気に入りセクションに表示されます
 
-### ビューを削除する
+### ビューを削除する {#delete-a-view}
 
 1. 削除するビューを選択します
 2. ビューのドロップダウンを開きます
@@ -108,7 +108,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 削除したビューは復元できません。 確認する前に、削除してよいか必ずご確認ください。
 </Warning>
 
-## ビューの可視性
+## ビューの可視性 {#view-visibility}
 
 各ビュー（デフォルトの「すべての[オブジェクト名]」ビューを除く）には、独自の可視性設定があります。
 
@@ -124,7 +124,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 デフォルトの「すべての[オブジェクト名]」ビューの可視性は変更できません。
 </Note>
 
-## 次のステップ
+## 次のステップ {#next-steps}
 
 * [テーブルビュー](/ja/user-guide/views-pipelines/capabilities/table-views)
 * [カンバンビュー](/ja/user-guide/views-pipelines/capabilities/kanban-views)

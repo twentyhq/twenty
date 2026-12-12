@@ -4,15 +4,15 @@ title: Zapierアプリ
 
 [Zapier](https://zapier.com/) を使って、3000以上のアプリと Twenty を簡単に同期できます。 タスクを自動化し、生産性を高め、顧客関係を強化しよう！
 
-## Zapierについて
+## Zapierについて {#about-zapier}
 
 Zapierは、チームが毎日使用するアプリを連携させてワークフローを自動化するツールです。 Zapierの基本的な概念は、Zapsと呼ばれる自動化ワークフローであり、トリガーとアクションを含みます。 Zapierは、チームが毎日使用するアプリを連携させてワークフローを自動化するツールです。 Zapierの基本的な概念は、Zapsと呼ばれる自動化ワークフローであり、トリガーとアクションを含みます。 Zapierの基本的な概念は、Zapsと呼ばれる自動化ワークフローであり、トリガーとアクションを含みます。
 
 Zapierの仕組みについてもっと知りたい方は[こちら](https://zapier.com/how-it-works)をご覧ください。
 
-## セットアップ
+## セットアップ {#setup}
 
-### ステップ 1: Zapier パッケージをインストール
+### ステップ 1: Zapier パッケージをインストール {#step-1-install-zapier-packages}
 
 ```bash
 cd packages/twenty-zapier
@@ -20,7 +20,7 @@ cd packages/twenty-zapier
 yarn
 ```
 
-### ステップ 2: CLI でログイン
+### ステップ 2: CLI でログイン {#step-2-login-with-the-cli}
 
 Zapierの資格情報を使用してCLIでログインしてください。
 
@@ -28,7 +28,7 @@ Zapierの資格情報を使用してCLIでログインしてください。
 zapier login
 ```
 
-### ステップ3：環境変数をセットアップします
+### ステップ3：環境変数をセットアップします {#step-3-set-environment-variables}
 
 `packages/twenty-zapier`フォルダーから実行します。
 
@@ -40,7 +40,7 @@ cp .env.example .env
 
 .envファイルの**YOUR_API_KEY**値を生成したAPIキーで置き換えてください。
 
-## 開発
+## 開発 {#development}
 
 <Warning>
 
@@ -48,7 +48,7 @@ cp .env.example .env
 
 </Warning>
 
-### テスト
+### テスト {#test}
 
 ```bash
 yarn test
@@ -60,25 +60,25 @@ yarn test
 yarn format
 ```
 
-### コードを編集しながら監視＆コンパイル
+### コードを編集しながら監視＆コンパイル {#watch-and-compile-as-you-edit-code}
 
 ```bash
 yarn watch
 ```
 
-### Zapierアプリを検証
+### Zapierアプリを検証 {#validate-your-zapier-app}
 
 ```bash
 yarn validate
 ```
 
-### Zapierアプリをデプロイ
+### Zapierアプリをデプロイ {#deploy-your-zapier-app}
 
 ```bash
 yarn deploy
 ```
 
-### すべてのZapier CLIコマンドを列挙
+### すべてのZapier CLIコマンドを列挙 {#list-all-zapier-cli-commands}
 
 ```bash
 zapier

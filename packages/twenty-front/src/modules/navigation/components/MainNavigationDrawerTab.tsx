@@ -113,6 +113,7 @@ type MainNavigationDrawerTabProps = Omit<
   isExpanded: boolean;
   isDisabled: boolean;
   tooltip: string;
+  tooltipDescription?: string;
   shouldShowTooltip: boolean;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   ariaLabel?: string;
@@ -128,6 +129,7 @@ export const MainNavigationDrawerTab = ({
   isExpanded,
   isDisabled,
   tooltip,
+  tooltipDescription,
   shouldShowTooltip,
   onClick,
   ariaLabel,
@@ -152,6 +154,7 @@ export const MainNavigationDrawerTab = ({
   return (
     <Tooltip
       content={tooltip}
+      description={tooltipDescription}
       disabled={isMenuOpen || (!shouldShowTooltip && !isDisabled)}
       delay={TooltipDelay.noDelay}
       side={getTooltipSide()}

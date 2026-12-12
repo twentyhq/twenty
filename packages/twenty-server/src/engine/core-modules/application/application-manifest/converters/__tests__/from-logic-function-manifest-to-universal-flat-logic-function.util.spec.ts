@@ -233,4 +233,37 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
     expect(result.appEventTriggerSettings).toBeNull();
     expect(result.databaseEventTriggerSettings).toBeNull();
   });
+
+  it('stores the declaration order of workflow action inputs, which jsonb does not keep', () => {
+    const result = convert({
+      applicationSourceType: ApplicationRegistrationSourceType.LOCAL,
+      logicFunctionManifest: buildLogicFunctionManifest({
+        workflowActionTriggerSettings: {
+          label: 'Send',
+          inputSchema: [
+            {
+              type: 'object',
+              properties: {
+                connectedAccountId: { type: 'string' },
+                messageText: { type: 'string', multiline: true },
+              },
+            },
+          ],
+        },
+      }),
+    });
+
+    expect(result.workflowActionTriggerSettings).toEqual({
+      label: 'Send',
+      inputSchema: [
+        {
+          type: 'object',
+          properties: {
+            connectedAccountId: { type: 'string', position: 0 },
+            messageText: { type: 'string', multiline: true, position: 1 },
+          },
+        },
+      ],
+    });
+  });
 });

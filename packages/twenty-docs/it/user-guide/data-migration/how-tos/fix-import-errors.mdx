@@ -5,11 +5,11 @@ description: Guida completa alla risoluzione degli errori di importazione CSV.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 L'importazione non funziona? Questa guida ti aiuta a identificare e correggere, passo dopo passo, gli errori di importazione più comuni.
 
-## Come funziona la convalida dell'importazione
+## Come funziona la convalida dell'importazione {#how-import-validation-works}
 
 Dopo aver caricato il file e mappato le colonne, Twenty convalida i tuoi dati:
 
@@ -20,9 +20,9 @@ Dopo aver caricato il file e mappato le colonne, Twenty convalida i tuoi dati:
 
 <Note>**Correggi gli errori nell'interfaccia.** Non è necessario tornare al tuo foglio di calcolo. Modifica le celle direttamente durante l'importazione per risparmiare tempo.</Note>
 
-## Risoluzione dei problemi passo passo
+## Risoluzione dei problemi passo passo {#step-by-step-troubleshooting}
 
-### Passaggio 1: Identifica il tipo di errore
+### Passaggio 1: Identifica il tipo di errore {#step-1-identify-the-error-type}
 
 Fai clic su una riga evidenziata per vedere il messaggio di errore specifico. Tipi di errore comuni:
 
@@ -34,23 +34,23 @@ Fai clic su una riga evidenziata per vedere il messaggio di errore specifico. Ti
 | `Can't connect to {object}. No unique record found...` (importazione non riuscita) | Il record di riferimento non esiste             |
 | `Too many records. Up to 10000 allowed` (caricamento bloccato)                     | Il file contiene più di 10.000 record           |
 
-### Passaggio 2: Correggi l'errore
+### Passaggio 2: Correggi l'errore {#step-2-fix-the-error}
 
 Segui le istruzioni specifiche qui sotto per ciascun tipo di errore.
 
 ---
 
-## Errore: valore duplicato
+## Errore: valore duplicato {#error-duplicate-value}
 
 ### Cosa vedrai
 
 Le righe con valori duplicati vengono **evidenziate in giallo** nell'interfaccia di importazione prima che l'importazione inizi.
 
-### Cosa significa
+### Cosa significa {#what-it-means}
 
 Un campo univoco (email, dominio) appare due volte nel tuo file. Un valore che esiste già in Twenty non è contrassegnato: l'importazione aggiorna invece il record esistente.
 
-### Come risolvere
+### Come risolvere {#how-to-fix}
 
 **Opzione 1: Modifica il valore duplicato**
 
@@ -78,7 +78,7 @@ Un campo univoco (email, dominio) appare due volte nel tuo file. Un valore che e
 Finché almeno un identificatore univoco corrisponde, Twenty aggiorna il record.
 </Note>
 
-### Come prevenire questo errore
+### Come prevenire questo errore {#how-to-prevent-this-error}
 
 Prima di importare:
 
@@ -96,7 +96,7 @@ Per maggiori dettagli: [Vincoli di unicità](/it/user-guide/data-migration/capab
 
 ---
 
-## Errore: formato non valido
+## Errore: formato non valido {#error-invalid-format}
 
 ### Cosa vedrai
 
@@ -106,11 +106,11 @@ Il valore della cella è evidenziato in giallo. Passa il mouse sopra per vedere 
 {field name} is not a valid {field type}
 ```
 
-### Cosa significa
+### Cosa significa {#what-it-means-2}
 
 I dati non corrispondono al formato previsto per quel tipo di campo.
 
-### Come risolvere — in base al tipo di campo
+### Come risolvere — in base al tipo di campo {#how-to-fix-—-by-field-type}
 
 #### Email
 
@@ -123,7 +123,7 @@ I dati non corrispondono al formato previsto per quel tipo di campo.
 ✓ john.smith@acme.com
 ```
 
-#### Dominio
+#### Dominio {#domain}
 
 **Problema:** Nessuno per il formato stesso
 **Soluzione:** Nessuno di questi lavori. Il campo delle aziende **Domain Name** memorizza solo il dominio, quindi tutti sono importati come `acme.com`
@@ -134,7 +134,7 @@ I dati non corrispondono al formato previsto per quel tipo di campo.
 ✓ https://acme.com
 ```
 
-#### Data
+#### Data {#date}
 
 **Problema:** formato data non riconosciuto
 **Soluzione:** Usa il formato `YYYY-MM-DD` in modo coerente in tutto il file
@@ -145,7 +145,7 @@ I dati non corrispondono al formato previsto per quel tipo di campo.
 ❌ 15/03/2024        (DD/MM/YYYY)
 ```
 
-#### Telefono
+#### Telefono {#phone}
 
 **Problema:** colonne obbligatorie mancanti
 **Soluzione:** includi tutte le colonne del telefono
@@ -156,7 +156,7 @@ I dati non corrispondono al formato previsto per quel tipo di campo.
 | **Telefoni / Codice paese del telefono principale**        | `US`         |
 | **Telefoni / Prefisso telefonico del telefono principale** | `+1`         |
 
-#### Booleano
+#### Booleano {#boolean}
 
 **Problema:** Valore booleano errato
 **Soluzione:** Usa `true` o `false` (`yes` e `no` funzionano anche, in ogni caso). Qualsiasi altro valore viene importato come `false`
@@ -168,7 +168,7 @@ I dati non corrispondono al formato previsto per quel tipo di campo.
 ✓ yes
 ```
 
-#### Selezione / Selezione multipla
+#### Selezione / Selezione multipla {#select-/-multi-select}
 
 **Problema:** Il valore non corrisponde alle opzioni esistenti
 **Soluzione:** Usa l'opzione **Nome API** o la sua esatta etichetta di visualizzazione, o abbina il valore a un'opzione a mano nel passo di mappatura colonna
@@ -180,7 +180,7 @@ Come trovare i nomi API:
 3. Apri il menu **⋮** accanto a **Opzioni** e scegli **Mostra valori API**
 4. Usa il nome API (ad esempio, `OPTION_1`)
 
-#### Valuta
+#### Valuta {#currency}
 
 **Problema:** importo o codice valuta mancanti
 **Soluzione:** compila entrambe le colonne
@@ -190,7 +190,7 @@ Come trovare i nomi API:
 | **Importo / Importo** | `1234.56` |
 | **Importo / Valuta**  | `USD`     |
 
-#### Numero
+#### Numero {#number}
 
 **Problema:** caratteri non numerici
 **Soluzione:** solo numeri, punto per i decimali
@@ -205,17 +205,17 @@ Per il riferimento completo ai formati: [Riferimento alla mappatura dei campi](/
 
 ---
 
-## Errore: campo obbligatorio mancante
+## Errore: campo obbligatorio mancante {#error-required-field-missing}
 
 ### Cosa vedrai
 
 La riga è evidenziata in giallo con la cella del campo obbligatorio contrassegnata.
 
-### Cosa significa
+### Cosa significa {#what-it-means-3}
 
 Un campo obbligatorio è vuoto per questa riga.
 
-### Come risolvere
+### Come risolvere {#how-to-fix-2}
 
 **Opzione 1: Inserisci un valore**
 
@@ -227,7 +227,7 @@ Un campo obbligatorio è vuoto per questa riga.
 
 1. Se non disponi dei dati, fai clic su X per saltare la riga
 
-### Come prevenire questo errore
+### Come prevenire questo errore {#how-to-prevent-this-error-2}
 
 Prima di importare, identifica i campi obbligatori:
 
@@ -237,7 +237,7 @@ Prima di importare, identifica i campi obbligatori:
 
 ---
 
-## Errore: relazione non trovata
+## Errore: relazione non trovata {#error-relation-not-found}
 
 ### Cosa vedrai
 
@@ -251,11 +251,11 @@ Ciò significa che non esiste alcuna Azienda in Twenty con quello specifico iden
 
 <Note>A differenza di altri errori, questo non viene intercettato durante la fase di revisione dei dati. L'importazione inizierà e poi non riuscirà quando incontrerà la relazione mancante.</Note>
 
-### Cosa significa
+### Cosa significa {#what-it-means-4}
 
 Stai tentando di collegarti a un record che non esiste in Twenty.
 
-### Come risolvere
+### Come risolvere {#how-to-fix-3}
 
 **Opzione 1: importa prima i record genitore**
 
@@ -274,7 +274,7 @@ Stai tentando di collegarti a un record che non esiste in Twenty.
 1. Svuota la cella per importare senza la relazione
 2. Aggiungi la relazione manualmente in seguito
 
-### Come prevenire questo errore
+### Come prevenire questo errore {#how-to-prevent-this-error-3}
 
 1. **Importa nell'ordine corretto:**
    * Prima le Aziende
@@ -295,7 +295,7 @@ Per maggiori dettagli: [Importazione delle relazioni](/it/user-guide/data-migrat
 
 ---
 
-## Errore: file troppo grande
+## Errore: file troppo grande {#error-file-too-large}
 
 ### Cosa vedrai
 
@@ -307,11 +307,11 @@ Too many records. Up to 10000 allowed
 
 Non potrai procedere alla fase di revisione dei dati finché non riduci la dimensione del file.
 
-### Cosa significa
+### Cosa significa {#what-it-means-5}
 
 Il tuo file contiene più di 10.000 record.
 
-### Come risolvere
+### Come risolvere {#how-to-fix-4}
 
 **Opzione 1: Dividi in più file**
 
@@ -325,13 +325,13 @@ Vedi: [Come importare i dati tramite API](/it/user-guide/data-migration/how-tos/
 
 ---
 
-## Errore: campo non riconosciuto
+## Errore: campo non riconosciuto {#error-field-not-recognized}
 
-### Cosa significa
+### Cosa significa {#what-it-means-6}
 
 Una colonna del tuo file non può essere mappata perché il campo non esiste in Twenty.
 
-### Come risolvere
+### Come risolvere {#how-to-fix-5}
 
 1. Vai a **Impostazioni → Modello dati**
 2. Seleziona l'oggetto che stai importando
@@ -343,19 +343,19 @@ Una colonna del tuo file non può essere mappata perché il campo non esiste in 
 
 ---
 
-## Errore: relazione utente vuota
+## Errore: relazione utente vuota {#error-user-relation-empty}
 
-### Cosa significa
+### Cosa significa {#what-it-means-7}
 
 Stai tentando di assegnare un record a un utente (Proprietario, Assegnatario) ma la relazione non viene mappata.
 
-### Cause comuni
+### Cause comuni {#common-causes}
 
 1. **L'utente non ha accettato l'invito** — l'utente non esiste ancora in Twenty
 2. **Uso dell'ID utente dal vecchio sistema** — Twenty non può abbinare gli ID di un altro sistema
 3. **Formato email errato** — l'email non corrisponde all'account Twenty dell'utente
 
-### Come risolvere
+### Come risolvere {#how-to-fix-6}
 
 1. Assicurati che tutti gli utenti abbiano **accettato il loro invito** al tuo spazio di lavoro Twenty
 2. Usa l'**indirizzo email** dell'utente (non il nome o l'ID del vecchio sistema)
@@ -369,43 +369,43 @@ Se un utente non ha accettato l'invito, i record che fanno riferimento a quell'u
 
 ---
 
-## Lista di controllo pre-importazione
+## Lista di controllo pre-importazione {#pre-import-checklist}
 
 Evita errori verificando questi elementi prima di importare:
 
-### Requisiti del file
+### Requisiti del file {#file-requirements}
 
 <Check>Il file è in formato CSV, XLSX o XLS</Check>
 <Check>Il file contiene meno di 10.000 record</Check>
 <Check>Il file utilizza la codifica UTF-8</Check>
 
-### Qualità dei dati
+### Qualità dei dati {#data-quality}
 
 <Check>Nessuna email duplicata (per le persone)</Check>
 <Check>Nessun dominio duplicato (per le società)</Check>
 <Check>Tutte le date utilizzano un formato coerente</Check>
 
-### Formati dei campi
+### Formati dei campi {#field-formats}
 
 <Check>I campi booleani usano `true` o `false`</Check>
 <Check>Seleziona i campi usano i nomi API o le etichette di visualizzazione esatte</Check>
 <Check>I campi telefono hanno tutte le colonne</Check>
 <Check>I campi valuta hanno sia l'ammontare che il codice valuta</Check>
 
-### Relazioni
+### Relazioni {#relations}
 
 <Check>I record genitore sono importati prima dei record figlio</Check>
 <Check>Le colonne di relazione fanno riferimento a record esistenti</Check>
 <Check>Il formato del dominio corrisponde esattamente al formato di Twenty</Check>
 
-### Modello dati
+### Modello dati {#data-model}
 
 <Check>Tutti i campi personalizzati esistono in Impostazioni → Modello dati</Check>
 <Check>Le opzioni Selezione esistono prima dell'importazione</Check>
 
 ---
 
-## Hai ancora problemi?
+## Hai ancora problemi? {#still-having-issues}
 
 Se hai provato le soluzioni sopra:
 

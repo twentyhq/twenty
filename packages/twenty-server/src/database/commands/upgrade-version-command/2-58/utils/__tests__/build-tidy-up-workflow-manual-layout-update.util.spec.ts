@@ -37,7 +37,9 @@ const TIDY_UP_COMMAND_MENU_ITEM: FlatCommandMenuItem = {
   conditionalAvailabilityExpression:
     PREVIOUS_TIDY_UP_WORKFLOW_AVAILABILITY_EXPRESSION,
   conditionalPinnedExpression: null,
-  availabilityCoreObjectName: 'workflow',
+  conditionalAvailability: null,
+  conditionalPinned: null,
+  availabilityNativePageKey: 'workflows',
   availabilityObjectMetadataId: null,
   availabilityObjectMetadataUniversalIdentifier: null,
   navigationTargetObjectMetadataId: null,

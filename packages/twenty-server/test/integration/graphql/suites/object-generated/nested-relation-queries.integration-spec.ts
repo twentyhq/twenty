@@ -1,18 +1,18 @@
 import {
   TEST_COMPANY_1_ID,
   TEST_COMPANY_2_ID,
-} from 'test/integration/constants/test-company-ids.constants';
+} from 'test/integration/constants/test-company-ids.constant';
 import {
   TEST_PERSON_1_ID,
   TEST_PERSON_2_ID,
-} from 'test/integration/constants/test-person-ids.constants';
+} from 'test/integration/constants/test-person-ids.constant';
 import {
   TEST_PET_ID_1,
   TEST_PET_ID_2,
   TEST_PET_ID_3,
-} from 'test/integration/constants/test-pet-ids.constants';
-import { TEST_ROCKET_ID_1 } from 'test/integration/constants/test-rocket-ids.constants';
-import { TEST_SURVEY_RESULT_1_ID } from 'test/integration/constants/test-survey-result-ids.constants';
+} from 'test/integration/constants/test-pet-ids.constant';
+import { TEST_ROCKET_ID_1 } from 'test/integration/constants/test-rocket-ids.constant';
+import { TEST_SURVEY_RESULT_1_ID } from 'test/integration/constants/test-survey-result-ids.constant';
 import { createManyOperationFactory } from 'test/integration/graphql/utils/create-many-operation-factory.util';
 import { createManyOperation } from 'test/integration/graphql/utils/create-many-operation.util';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';

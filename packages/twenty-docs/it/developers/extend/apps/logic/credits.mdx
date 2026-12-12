@@ -5,7 +5,7 @@ description: Dichiara per cosa viene fatturata la tua app e addebita crediti del
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 <Warning>
   Non è ancora attivo. L'addebito dei crediti per le app verrà lanciato ufficialmente a ottobre. Questa pagina viene pubblicata in anticipo per i partner che vogliono sperimentarla.
@@ -36,13 +36,13 @@ export default defineApplication({
 
 Le operazioni vengono conteggiate nel contatore dei crediti dello spazio di lavoro e nella relativa ripartizione **Impostazioni > Utilizzo**.
 
-## Addebiti ricorrenti
+## Addebiti ricorrenti {#recurring-charges}
 
 <Warning>
   Rimosso a favore dei [prezzi](#prices). La piattaforma non effettua più addebiti `recurring` e la compilazione continua a segnalarli. Dichiara invece `billing.prices`.
 </Warning>
 
-## Prezzi
+## Prezzi {#prices}
 
 <Warning>
   La fatturazione per prezzo è in fase di distribuzione ed è disattivata per impostazione predefinita: finché non viene abilitata per un workspace, la build convalida `billing.prices` ma al workspace non viene addebitato alcun costo.
@@ -97,7 +97,7 @@ I prezzi non vengono fatturati su un server senza fatturazione abilitata, né pe
 
 La build rifiuta un `universalIdentifier` mancante, duplicato o non valido, un `label` o una `description` vuoti, un `type`, `billingPeriod` o `per` sconosciuto, un `amountCents` che non è un numero intero positivo o supera 8.333.333 (12 volte tale importo è il massimo che Stripe accetta per un prezzo), una `currency` diversa da `USD` e un prezzo `per: 'CONNECTED_ACCOUNT'` in un'app che non dichiara alcun provider di connessione.
 
-## Operazioni fatturabili
+## Operazioni fatturabili {#billable-operations}
 
 Un'operazione è ciò per cui la tua app addebita mentre funziona. Ogni voce denomina un'operazione scelta da te e l'etichetta mostrata agli amministratori dello spazio di lavoro in **Impostazioni > Utilizzo** e a te nel grafico di monitoraggio **Crediti utilizzati** della tua app. Facoltativamente, può essere associata a una delle categorie di fatturazione della piattaforma.
 
@@ -124,7 +124,7 @@ billing: {
 
 La compilazione rifiuta un `operationType` sconosciuto, un `label` vuoto e un nome di operazione dichiarato anche in `billing.recurring`, che è stato rimosso.
 
-## Addebito
+## Addebito {#charging}
 
 Addebita un'operazione dichiarata in base al nome:
 
@@ -148,7 +148,7 @@ Note:
 * Senza `operation`, l'addebito confluisce in `APP_OPERATION`, o nella categoria specificata con `operationType`, facoltativamente con un `resourceContext` in formato libero. Le due forme si escludono a vicenda: `operation` contiene l'etichetta, `operationType` no.
 * L'addebito non fa mai fallire la tua funzione. Un errore di fatturazione viene registrato e ignorato, e la chiamata non esegue alcuna operazione al di fuori del runtime della funzione di logica, affinché le esecuzioni locali e i test non si arrestino in modo anomalo.
 
-## Verificare prima di spendere
+## Verificare prima di spendere {#checking-before-you-spend}
 
 Un workspace può esaurire i crediti. Quando ciò accade, la tua funzione viene rifiutata prima che il codice inizi e anche il lavoro della piattaforma si interrompe: `runAgent` restituisce un errore invece di essere eseguito e gli altri punti di ingresso dell'IA rifiutano del tutto. `sendInboxMessage` non esegue alcun modello e non aggiunge alcun addebito AI proprio, sebbene la funzione che la chiama venga rifiutata come qualsiasi altra; la risposta di un membro viene addebitata come qualsiasi turno di chat. Gli hook di disinstallazione e disconnessione costituiscono l'eccezione e vengono sempre eseguiti, quindi un'app può comunque essere rimossa correttamente. Un'esecuzione che arriva attraverso può ancora fallire tardi, su una chiamata di piattaforma non ha scritto, se il workspace termina a metà corso; `ai. enerate` poi risolve con `successo: false` e la ragione in `error`.
 
@@ -173,7 +173,7 @@ Note:
 * È un'istantanea. I crediti possono esaurirsi tra il controllo e l'operazione — anche a causa dei tuoi addebiti, poiché ogni addebito che effettui fa avanzare lo stesso contatore letto qui.
 * Il controllo non viene applicato in modo uniforme. Non tutti i percorsi delle email in uscita sono vincolati dai crediti, quindi un valore `false` qui indica che la tua app non dovrebbe spendere in questo momento, anziché prevedere esattamente quali chiamate avranno esito negativo.
 
-## Informare le persone sui costi
+## Informare le persone sui costi {#telling-people-what-it-costs}
 
 Dichiarare gli addebiti indica alla piattaforma come *misurare* la tua app; non indica a un acquirente quanto pagherà. Imposta `billing.description` per questo: una breve riga amichevole mostrata nella scheda della tua app nel marketplace, prima che qualcuno la installi.
 
@@ -187,7 +187,7 @@ billing: {
 
 Un'app che dichiara `operations` chiede anche il consenso all'amministratore che esegue l'installazione: la schermata di installazione elenca "Addebita crediti al tuo spazio di lavoro" e la pagina dell'app mostra "Addebita crediti", con la tua `description` al passaggio del mouse.
 
-## Attribuzione
+## Attribuzione {#attribution}
 
 La spesa viene attribuita a chi ha attivato l'esecuzione, quindi viene mostrata in **Utilizzo per utente**. Le esecuzioni senza nessuno che le ha avviate (un webhook, un cron) non hanno una persona attivante: passa `userWorkspaceId` se la tua app sa a chi appartiene la spesa. Deve appartenere al workspace in cui è installata l'app e viene ignorato quando l'esecuzione ha un utente attivante.
 

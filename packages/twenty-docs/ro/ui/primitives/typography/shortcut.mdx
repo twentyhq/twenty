@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ShortcutReference from '/snippets/ui/generated/typography/shortcut.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Importați `Shortcut` și `formatShortcut` din `twenty-ui/primitives/typography`. Ambele utilizează același model, aceleași simboluri și aceiași separatori. Înregistrați comenzi rapide în aplicația dvs. `Shortcut` doar formatează indiciul; nu înregistrează acțiuni de la tastatură. Atributele native, gestionarele de evenimente, stilurile, numele claselor și referințele vizează elementul său span exterior. `ShortcutProps` și `ShortcutFormatOptions` sunt tipuri publice.
 
 <StoryEmbed storyId="ui-typography-shortcut--display" title="Prezentări de comenzi rapide" height={90} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Shortcut } from 'twenty-ui/primitives/typography';
@@ -22,7 +22,7 @@ import { Shortcut } from 'twenty-ui/primitives/typography';
 export const SearchShortcut = () => <Shortcut shortcut={['Mod', 'K']} />;
 ```
 
-## Combinații și secvențe
+## Combinații și secvențe {#combinations-and-sequences}
 
 ```tsx
 import { Shortcut, formatShortcut } from 'twenty-ui/primitives/typography';
@@ -55,13 +55,13 @@ Utilizați `sequenceJoinLabel` pentru textul de îmbinare localizat. `combinatio
 
 Simbolurile tastelor au denumiri accesibile și ușor de citit. Folosește `accessibleKeyLabels` pentru a localiza numele tastelor individuale în rezultatul cititorului de ecran. Furnizează `aria-label` sau `aria-labelledby` pentru un nume localizat pentru întreaga comandă rapidă sau `aria-hidden` pentru un indiciu decorativ. Butoanele își păstrează numele acțiunilor și își ascund indiciile decorative pe mobil. Rândurile din meniuri și liste își păstrează indiciile vizibile.
 
-## Aspect
+## Aspect {#appearance}
 
 Folosește `keys` pentru taste individuale, `text` pentru un indiciu în linie sau `button` pentru indiciul compact din cadrul unei acțiuni. Aceste variante modifică doar prezentarea.
 
 <StoryEmbed storyId="ui-typography-shortcut--catalog" title="Variante de aspect ale scurtăturii" height={160} />
 
-## Migrare
+## Migrare {#migration}
 
 | Proprietatea anterioară                           | Înlocuire                                                   |
 | ------------------------------------------------- | ----------------------------------------------------------- |
@@ -72,7 +72,7 @@ Folosește `keys` pentru taste individuale, `text` pentru un indiciu în linie s
 
 Matricile plate stocate care reprezintă apăsări succesive ale tastelor necesită imbricare înainte de a fi transmise către `shortcut`: `hotKeys.map((key) => [key])`. Matricile care reprezintă taste simultane pot fi transmise direct. Șirurile de taste rămân tokenuri literale, astfel încât `['Mod', '+']` conține o tastă plus și `['Space']` conține tasta Space; nu este necesară nicio analizare a șirului de comenzi rapide.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <ShortcutReference />
 

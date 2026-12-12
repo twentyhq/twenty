@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 商談がクローズしたら、複数のことを行う必要があります：会社のステータスを更新し、チームメンバーに通知し、オンボーディングタスクを作成します。 これらをひとつのワークフローで自動化します。
 
-## 問題
+## 問題 {#the-problem}
 
 商談が "Closed Won" に移動したとき：
 
@@ -18,30 +18,30 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 これを手作業で行うのは時間がかかり、ミスの原因になります。
 
-## 解決策
+## 解決策 {#the-solution}
 
 成約後のすべての作業を自動で処理するワークフローを作成します。
 
-## ワークフローのセットアップを完了
+## ワークフローのセットアップを完了 {#complete-workflow-setup}
 
-### ステップ 1: ワークフローを作成
+### ステップ 1: ワークフローを作成 {#step-1-create-the-workflow}
 
 1. 「**Settings → Workflows**」に移動
 2. 「**+ New Workflow**」をクリック
 3. 名前を "Deal Won - Post-Win Automation" にします
 
-### ステップ 2: トリガーを設定
+### ステップ 2: トリガーを設定 {#step-2-configure-the-trigger}
 
 1. 「**Record is Updated**」を選択
 2. 「**Opportunities**」を選択
 3. "Fields to monitor" で **Stage** を選択
 
-### ステップ 3: ステージフィルターを追加
+### ステップ 3: ステージフィルターを追加 {#step-3-add-stage-filter}
 
 1. 「**Filter**」アクションを追加
 2. 条件: `{{trigger.object.stage}}` が "Closed Won" と等しい
 
-### ステップ 4: 会社タイプを更新
+### ステップ 4: 会社タイプを更新 {#step-4-update-company-type}
 
 1. 「**Update Record**」アクションを追加
 2. 設定:
@@ -54,7 +54,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **初回ディール日**   | `{{trigger.object.closedAt}}`   |
 | **アカウントオーナー** | `{{trigger.object.owner.id}}`   |
 
-### ステップ 5: オンボーディングタスクを作成
+### ステップ 5: オンボーディングタスクを作成 {#step-5-create-onboarding-task}
 
 1. 「**Create Record**」アクションを追加
 2. 設定:
@@ -70,7 +70,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **関連商談**   | `{{trigger.object.id}}`                                                                              |
 | **説明**     | `New customer onboarding for {{trigger.object.company.name}}. Deal value: {{trigger.object.amount}}` |
 
-### ステップ 6: カスタマーサクセスに通知
+### ステップ 6: カスタマーサクセスに通知 {#step-6-notify-customer-success}
 
 1. 「**Send Email**」アクションを追加
 2. 設定:
@@ -99,7 +99,7 @@ An onboarding task has been created automatically.
 Let's give them a great start!
 ```
 
-### ステップ 7: 営業担当者に確認を送信
+### ステップ 7: 営業担当者に確認を送信 {#step-7-confirm-to-sales-rep}
 
 1. さらに「**Send Email**」アクションを追加
 2. 設定:
@@ -110,7 +110,7 @@ Let's give them a great start!
 | **件名** | `✅ Deal Closed: {{trigger.object.name}}`                        |
 | **本文** | おめでとうございます！ ディールの処理が完了しました。 カスタマーサクセスチームに通知され、オンボーディングが開始されました。 |
 
-### ステップ 8: テストして有効化
+### ステップ 8: テストして有効化 {#step-8-test-and-activate}
 
 1. テスト用の商談を "Closed Won" に移動してテストします
 2. 確認:
@@ -120,21 +120,21 @@ Let's give them a great start!
    * 営業担当者が確認を受け取った
 3. 準備ができたら有効化します
 
-## Closed Lost の処理
+## Closed Lost の処理 {#handling-closed-lost}
 
 失注ディール向けに同様のワークフローを作成します:
 
-### トリガー
+### トリガー {#trigger}
 
 * レコードが更新（Opportunities、Stage = "Closed Lost"）
 
-### アクション
+### アクション {#actions}
 
 1. 「**Create Record**」: "Lost Deal Analysis" 用のタスク
 2. 「**Update Record**」: 失注理由を会社レコードに追加
 3. 「**Send Email**」: 失注の旨をマネージャーに通知
 
-## 高度な設定: 多段階のオンボーディング
+## 高度な設定: 多段階のオンボーディング {#advanced-multi-step-onboarding}
 
 複雑なオンボーディングには、複数のタスクを作成します:
 
@@ -153,13 +153,13 @@ export const main = async (params) => {
 
 配列から各タスクを作成するには **Iterator** を使用します。
 
-## カスタマイズのアイデア
+## カスタマイズのアイデア {#customization-ideas}
 
-### 他のツールも最新状態に保つ
+### 他のツールも最新状態に保つ {#keep-your-other-tools-up-to-date}
 
 * **HTTP Request** で請求システムに顧客を作成する
 
-### 条件付きアクション
+### 条件付きアクション {#conditional-actions}
 
 「**Filter**」アクションを使用して次を行います:
 
@@ -167,7 +167,7 @@ export const main = async (params) => {
 * 地域に基づいて担当者を変える
 * 小規模ディールでは通知をスキップ
 
-### 取引の詳細を含める
+### 取引の詳細を含める {#include-deal-details}
 
 整形には「**Code**」アクションを使用:
 
@@ -175,7 +175,7 @@ export const main = async (params) => {
 * CS チーム向けの引き継ぎメモ
 * カスタムのオンボーディングチェックリスト
 
-## 関連
+## 関連 {#related}
 
 * [ワークフローのアクション](/ja/user-guide/workflows/capabilities/workflow-actions)
 * [ワークフローからメールを送信](/ja/user-guide/workflows/capabilities/send-emails-from-workflows)

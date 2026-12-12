@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DatePickerReference from '/snippets/ui/generated/components/input/date-picker.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `DatePicker` comparte el motor de calendario de `react-datepicker` que utilizan las entradas de fecha y fecha y hora de Twenty. Proporciona valores de solo fecha y control independiente sobre la fecha seleccionada y el mes visualizado.
 
 <StoryEmbed storyId="ui-components-datepicker--display" title="Ejemplo de DatePicker" height={330} />
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -43,7 +43,7 @@ export const ChooseDate = () => {
 };
 ```
 
-## Selección y navegación
+## Selección y navegación {#selection-and-browsing}
 
 Cambiar el mes o el año llama a `onViewedMonthChange` y deja `value` sin cambios. Elegir un día disponible llama a `onValueChange` cuando cambia la fecha seleccionada.
 
@@ -51,7 +51,7 @@ Usa `onValueSelect` para confirmar una fecha o cerrar un selector de producto. R
 
 Actualiza cada prop controlada en su callback correspondiente. Los cambios de prop no seleccionan una fecha de reemplazo. El encabezado predeterminado proporciona selectores de mes y año, y botones anterior y siguiente; su selector de año muestra hasta 100 años antes y después del año visualizado.
 
-## Valores de fecha y localización
+## Valores de fecha y localización {#date-values-and-localization}
 
 Pasa cadenas canónicas de fecha gregoriana sin hora: `YYYY-MM-DD` para `value` y los límites del intervalo resaltado, y `YYYY-MM` para `viewedMonth`. Establece `value={null}` para no tener ninguna selección. Estos valores no contienen hora ni zona horaria. Los años compatibles van de 0001 a 9999.
 
@@ -61,7 +61,7 @@ Pasa cadenas canónicas de fecha gregoriana sin hora: `YYYY-MM-DD` para `value` 
 
 La presentación del día actual sigue el comportamiento del reloj del navegador del motor del calendario. Los adaptadores de producto se encargan de la conversión de zona horaria, los valores alternativos de fecha inicial, las preferencias de los miembros y los datos de programación.
 
-## Comportamiento existente del calendario
+## Comportamiento existente del calendario {#existing-calendar-behavior}
 
 El renderizado de días, el marcado de accesibilidad, la navegación de fechas con teclado y el manejo de fechas no disponibles usan `react-datepicker`. Los días visibles de los meses vecinos siguen siendo seleccionables cuando están disponibles.
 
@@ -69,13 +69,13 @@ Establece `isDateUnavailable` para impedir la selección de fechas según la pol
 
 `isKeyboardNavigationDisabled` tiene como valor predeterminado `false`. Los adaptadores de entrada de producto existentes pueden establecerlo para conservar su comportamiento de teclado. Los controles del encabezado conservan su interacción nativa con el teclado.
 
-## Intervalos resaltados y vistas de solo lectura
+## Intervalos resaltados y vistas de solo lectura {#highlighted-ranges-and-read-only-views}
 
 Pasa `highlightedRange={{ start: '2026-10-05', end: '2026-10-11' }}` para resaltar un intervalo de fechas inclusivo. La aplicación calcula el intervalo; el resaltado no selecciona varias fechas ni cambia `value`.
 
 Usa `readOnly` para mostrar un intervalo calculado o una fecha seleccionada mientras permites navegar por meses y años. Usa `isGridHidden` para un navegador solo de meses que conserva el mismo encabezado.
 
-## Encabezados personalizados
+## Encabezados personalizados {#custom-headers}
 
 Usa `renderHeader` para componer un encabezado de producto existente con entradas de fecha, entradas de hora o controles específicos de la aplicación. Su argumento `DatePickerHeaderProps` proporciona estos valores y acciones:
 
@@ -141,7 +141,7 @@ export const CalendarWithProductHeader = () => {
 };
 ```
 
-## Composición y adaptadores de producto
+## Composición y adaptadores de producto {#composition-and-product-adapters}
 
 Proporciona un nombre de grupo con `aria-label` o `aria-labelledby`. Los atributos nativos, `className`, `style` y `ref` se aplican a la raíz. Usa `render` para componer una raíz diferente y conservar las props proporcionadas y la ref.
 

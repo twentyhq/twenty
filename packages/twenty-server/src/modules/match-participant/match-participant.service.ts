@@ -178,7 +178,12 @@ export class MatchParticipantService<
       !isDefined(personHandleField);
 
     const chunkSize = 200;
-    const chunkedParticipants = chunk(participants, chunkSize);
+    const chunkedParticipants = chunk(
+      [...participants].sort((first, second) =>
+        first.id < second.id ? -1 : 1,
+      ),
+      chunkSize,
+    );
 
     for (const participants of chunkedParticipants) {
       const uniqueParticipantsHandles = [

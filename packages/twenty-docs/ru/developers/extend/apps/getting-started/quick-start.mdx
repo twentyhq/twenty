@@ -6,7 +6,7 @@ description: Создайте своё первое приложение Twenty 
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Перед началом
+## Перед началом {#before-you-start}
 
 Используйте Node.js 24.5+ или 26.5+ и Yarn 4 (через Corepack: `corepack enable`; в Node 26 сначала установите его с помощью `npm install -g corepack`). Установите CLI глобально; ваше приложение сохраняет собственные зависимости SDK.
 
@@ -14,7 +14,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
 Сборка приложений Twenty официально поддерживается только в системах Unix (macOS и Linux). В Windows работайте в WSL 2.
 </Note>
 
-## Создайте проект
+## Создайте проект {#create-the-project}
 
 ```bash
 npm install -g twenty
@@ -25,7 +25,7 @@ yarn install
 
 `app init` записывает только шаблон. Он не устанавливает зависимости, не инициализирует Git, не запускает Docker, не выполняет аутентификацию и не синхронизирует. Настройте отображаемое имя и описание с помощью `--display-name` и `--description`; используйте `--path` для другого места назначения.
 
-## Подключиться к Twenty
+## Подключиться к Twenty {#connect-to-twenty}
 
 Используйте существующее рабочее пространство или запустите [локальный сервер](/ru/developers/extend/apps/getting-started/local-server), затем войдите в систему:
 
@@ -33,7 +33,7 @@ yarn install
 twenty auth login --url https://your-workspace.twenty.com --name dev
 ```
 
-## Синхронизируйте изменения
+## Синхронизируйте изменения {#sync-your-changes}
 
 Для первой синхронизации явно разрешите регистрацию и установку:
 
@@ -56,7 +56,7 @@ twenty app apply
 
 `plan` предварительно просматривает изменения. `apply` однократно загружает и синхронизирует. Используйте `--no-prune`, чтобы сохранить удалённые сущности, отсутствующие в источнике, или `--yes`, чтобы разрешить удаление объектов и полей без запроса. Для всех трех команд требуется аутентифицированное удаленное подключение и владение регистрацией.
 
-## Что вы можете создать
+## Что вы можете создать {#what-you-can-build}
 
 Приложения состоят из **сущностей** — каждая определена как файл TypeScript с одним `export default`:
 
@@ -71,7 +71,7 @@ twenty app apply
 
 Полная справка: [Концепции](/ru/developers/extend/apps/getting-started/concepts).
 
-## Разрабатывайте с помощью навыков ИИ-агентов.
+## Разрабатывайте с помощью навыков ИИ-агентов. {#build-with-ai-agent-skills}
 
 Официальные навыки агентов Twenty обучают агентов для программирования полному рабочему процессу приложения: созданию каркаса, разработке сущностей, операциям синхронизации и развертывания, а также публикации на маркетплейсе. Они устанавливаются в Claude Code, Codex, Cursor, Pi и любую другую среду, поддерживаемую CLI `skills`, и работают с любым экземпляром Twenty, включая самостоятельно размещенные пользовательские домены и localhost.
 
@@ -86,7 +86,7 @@ npx skills add https://github.com/twentyhq/twenty/tree/agent-skills --skill deve
 
 Каждый навык устанавливается вместе с собственной справочной документацией. Ветка `agent-skills` становится доступной после первой успешной публикации из `main`; до этого следуйте [инструкциям по локальной сборке](https://github.com/twentyhq/twenty/tree/main/packages/twenty-agent-skills#local-development).
 
-## Следующие шаги
+## Следующие шаги {#next-steps}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ru/developers/extend/apps/config/overview" img="/images/documentation/section-overview-icons-v1/apps-config.svg">

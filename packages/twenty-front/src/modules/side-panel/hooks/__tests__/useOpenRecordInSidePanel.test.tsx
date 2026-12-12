@@ -38,16 +38,6 @@ jest.mock('@/app/routing/utils/isWorkspaceLocationAvailableOnSurface', () => ({
   isWorkspaceLocationAvailableOnSurface: () => true,
 }));
 
-const mockOpenNewRecordTitleCell = jest.fn();
-jest.mock(
-  '@/object-record/record-title-cell/hooks/useOpenNewRecordTitleCell',
-  () => ({
-    useOpenNewRecordTitleCell: () => ({
-      openNewRecordTitleCell: mockOpenNewRecordTitleCell,
-    }),
-  }),
-);
-
 const mockNavigateApp = jest.fn();
 jest.mock('~/hooks/useNavigateApp', () => ({
   useNavigateApp: () => mockNavigateApp,
@@ -189,7 +179,7 @@ describe('useOpenRecordInSidePanel', () => {
     });
   });
 
-  it('should open title cell in edit mode when isNewRecord is true', () => {
+  it('should ask the record page to open its title when isNewRecord is true', () => {
     const { result } = renderHooks();
 
     act(() => {
@@ -200,7 +190,7 @@ describe('useOpenRecordInSidePanel', () => {
       });
     });
 
-    expect(mockOpenNewRecordTitleCell).toHaveBeenCalledWith({
+    expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toEqual({
       recordId: 'new-record-123',
       fieldName: getLabelIdentifierFieldMetadataItem(
         personMockObjectMetadataItem,
@@ -262,17 +252,20 @@ describe('useOpenRecordInSidePanel', () => {
       },
     ]);
 
-    let openedPageId: string | null = null;
+    const onDestinationPageInitialization = jest.fn();
 
     act(() => {
-      openedPageId = result.current.openRecordInSidePanel({
+      result.current.openRecordInSidePanel({
         recordId,
         objectNameSingular,
         tab: 'tab-emails',
+        onDestinationPageInitialization,
       });
     });
 
-    expect(openedPageId).toBe(existingPageId);
+    expect(onDestinationPageInitialization).toHaveBeenCalledWith(
+      existingPageId,
+    );
     expect(mockNavigateSidePanel).not.toHaveBeenCalled();
     expect(jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)).toEqual(
       expect.objectContaining({
@@ -338,7 +331,7 @@ describe('useOpenRecordInSidePanel', () => {
       });
     });
 
-    expect(mockOpenNewRecordTitleCell).not.toHaveBeenCalled();
+    expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toBeNull();
   });
 
   it('should navigate to the record page instead of the side panel on mobile', () => {
@@ -392,7 +385,6 @@ describe('useOpenRecordInSidePanel', () => {
         personMockObjectMetadataItem,
       )?.name,
     });
-    expect(mockOpenNewRecordTitleCell).not.toHaveBeenCalled();
   });
 
   it('should preset the record page active tab on mobile', () => {

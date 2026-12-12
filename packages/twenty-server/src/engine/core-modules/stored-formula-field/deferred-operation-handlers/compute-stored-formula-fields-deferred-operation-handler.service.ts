@@ -32,6 +32,19 @@ export class ComputeStoredFormulaFieldsDeferredOperationHandlerService implement
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'compute_storedFormulaFields'>
   >): Promise<DeferredWorkspaceOperationOutcome> {
+    const areFormulaFieldsInCachedMetadata =
+      await this.storedFormulaFieldComputationService.areFormulaFieldsInCachedMetadata(
+        {
+          workspaceId,
+          objectMetadataId,
+          formulaFieldMetadataIds,
+        },
+      );
+
+    if (!areFormulaFieldsInCachedMetadata) {
+      return 'retryWithFreshMetadata';
+    }
+
     // A live run already holding ids may have loaded the previous expression of the formula
     await this.storedFormulaFieldDirtyRecordService.markProcessingRecordsDirty({
       workspaceId,

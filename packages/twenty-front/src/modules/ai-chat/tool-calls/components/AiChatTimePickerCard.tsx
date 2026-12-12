@@ -1,46 +1,34 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ReactElement } from 'react';
+import { type ReactElement, useContext } from 'react';
 import {
   getValidTimeZoneOrUndefined,
   isDefined,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
-import { InlineBanner } from 'twenty-ui/components/feedback';
+import { ApprovalCard, InlineBanner } from 'twenty-ui/components/feedback';
 import { DatePicker } from 'twenty-ui/components/input';
 import { IconCalendarEvent } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { Card } from 'twenty-ui/primitives/surfaces';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { AiChatSchedulingSlots } from '@/ai-chat/tool-calls/components/AiChatSchedulingSlots';
 import { type AiChatSchedulingAvailability } from '@/ai-chat/tool-calls/types/AiChatSchedulingAvailability';
 import { type AiChatSchedulingSelection } from '@/ai-chat/tool-calls/types/AiChatSchedulingSelection';
 import { type TimeFormat } from '@/localization/constants/TimeFormat';
 import { detectTimeZone } from '@/localization/utils/detection/detectTimeZone';
 import { getDatePickerWeekdayLabels } from '@/localization/utils/getDatePickerWeekdayLabels';
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { formatDisplayList } from '~/utils/format/formatDisplayList';
 
 const CALENDAR_WIDTH_PX = 268;
 const STACKED_LAYOUT_WIDTH_PX = 560;
-const HINT_MIN_WIDTH_PX = 240;
-
-const StyledTitle = styled.div`
-  align-items: center;
-  color: ${themeCssVariables.font.color.primary};
-  display: flex;
-  font-size: ${themeCssVariables.font.size.md};
-  font-weight: ${themeCssVariables.font.weight.medium};
-  gap: ${themeCssVariables.spacing[2]};
-  min-height: ${themeCssVariables.spacing[6]};
-  padding-left: ${themeCssVariables.spacing[1]};
-`;
 
 const StyledBody = styled.div`
-  background: ${themeCssVariables.background.primary};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.sm};
   container-type: inline-size;
+  margin: calc(-1 * ${themeCssVariables.spacing[2]});
   overflow: hidden;
 `;
 
@@ -73,27 +61,6 @@ const StyledReviewFields = styled.div`
 
 const StyledNotice = styled.div`
   padding: ${themeCssVariables.spacing[2]};
-`;
-
-const StyledFooter = styled.div`
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${themeCssVariables.spacing[2]};
-`;
-
-const StyledHint = styled.div`
-  color: ${themeCssVariables.font.color.tertiary};
-  flex: 1 1 ${HINT_MIN_WIDTH_PX}px;
-  font-size: ${themeCssVariables.font.size.sm};
-  overflow-wrap: anywhere;
-  padding-left: ${themeCssVariables.spacing[1]};
-`;
-
-const StyledActions = styled.div`
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  margin-left: auto;
 `;
 
 type AiChatTimePickerCardProps = {
@@ -144,6 +111,8 @@ export const AiChatTimePickerCard = ({
   isSending = false,
 }: AiChatTimePickerCardProps) => {
   const { t } = useLingui();
+  const theme = useTheme();
+  const { pager } = useContext(AiChatToolCallRequestStackContext);
   const resolvedTimeZone =
     getValidTimeZoneOrUndefined(timeZone) ?? detectTimeZone();
   const slots =
@@ -170,88 +139,87 @@ export const AiChatTimePickerCard = ({
   };
 
   return (
-    <Card.Root fullWidth variant="compact" role="group" aria-label={title}>
-      <Card.Header>
-        <StyledTitle>
-          <IconCalendarEvent
-            size={16}
-            color={themeCssVariables.font.color.secondary}
-            aria-hidden="true"
-          />
-          {title}
-        </StyledTitle>
-      </Card.Header>
-      <Card.Content>
-        <StyledBody>
-          <StyledLayout>
-            <StyledCalendar>
-              <DatePicker
-                aria-label={t`Choose a date`}
-                value={date}
-                onValueChange={handleDateChange}
-                viewedMonth={viewedMonth}
-                onViewedMonthChange={onViewedMonthChange}
-                weekStart={weekStart}
-                locale={locale}
-                weekdayLabels={getDatePickerWeekdayLabels(locale)}
-                previousMonthLabel={t`Previous month`}
-                nextMonthLabel={t`Next month`}
-                monthLabel={t`Month`}
-                yearLabel={t`Year`}
-                isDateUnavailable={isDateUnavailable}
-                disabled={areControlsDisabled}
-              />
-            </StyledCalendar>
-            <AiChatSchedulingSlots
-              availability={availability}
-              date={date}
-              slots={slots}
-              selectedSlotId={selectedSlotId}
-              onSlotChange={onSlotChange}
-              onRetry={onRetry}
-              timeZone={resolvedTimeZone}
+    <ApprovalCard
+      role="group"
+      aria-label={title}
+      icon={<IconCalendarEvent size={theme.icon.size.md} />}
+      title={
+        <OverflowingTextWithTooltip
+          text={title}
+          tooltipDelay={TooltipDelay.shortDelay}
+          isTooltipMultiline
+        />
+      }
+      contentVariant="plain"
+      hint={hint}
+      actions={
+        <>
+          {pager}
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={areControlsDisabled}
+            onClick={onSkip}
+          >
+            {t`Skip`}
+          </Button>
+          <Button
+            size="sm"
+            color="accent"
+            variant="solid"
+            disabled={!canSend}
+            loading={isSending}
+            onClick={handleSend}
+          >
+            {t`Send invite`}
+          </Button>
+        </>
+      }
+    >
+      <StyledBody>
+        <StyledLayout>
+          <StyledCalendar>
+            <DatePicker
+              aria-label={t`Choose a date`}
+              value={date}
+              onValueChange={handleDateChange}
+              viewedMonth={viewedMonth}
+              onViewedMonthChange={onViewedMonthChange}
+              weekStart={weekStart}
               locale={locale}
-              timeFormat={timeFormat}
+              weekdayLabels={getDatePickerWeekdayLabels(locale)}
+              previousMonthLabel={t`Previous month`}
+              nextMonthLabel={t`Next month`}
+              monthLabel={t`Month`}
+              yearLabel={t`Year`}
+              isDateUnavailable={isDateUnavailable}
               disabled={areControlsDisabled}
             />
-          </StyledLayout>
-          {isNonEmptyArray(uncheckedAttendees) && (
-            <StyledNotice>
-              <InlineBanner status="warning" layout="compact">
-                {t`Availability was not checked for ${uncheckedAttendeeList}. You can still send an invite.`}
-              </InlineBanner>
-            </StyledNotice>
-          )}
-          {isDefined(reviewFields) && (
-            <StyledReviewFields>{reviewFields}</StyledReviewFields>
-          )}
-        </StyledBody>
-      </Card.Content>
-      <Card.Footer divider={false}>
-        <StyledFooter>
-          <StyledHint>{hint}</StyledHint>
-          <StyledActions>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={areControlsDisabled}
-              onClick={onSkip}
-            >
-              {t`Skip`}
-            </Button>
-            <Button
-              size="sm"
-              color="accent"
-              variant="solid"
-              disabled={!canSend}
-              loading={isSending}
-              onClick={handleSend}
-            >
-              {t`Send invite`}
-            </Button>
-          </StyledActions>
-        </StyledFooter>
-      </Card.Footer>
-    </Card.Root>
+          </StyledCalendar>
+          <AiChatSchedulingSlots
+            availability={availability}
+            date={date}
+            slots={slots}
+            selectedSlotId={selectedSlotId}
+            onSlotChange={onSlotChange}
+            onRetry={onRetry}
+            timeZone={resolvedTimeZone}
+            locale={locale}
+            timeFormat={timeFormat}
+            disabled={areControlsDisabled}
+          />
+        </StyledLayout>
+        {isNonEmptyArray(uncheckedAttendees) && (
+          <StyledNotice>
+            <InlineBanner status="warning" layout="compact">
+              {t`Availability was not checked for ${uncheckedAttendeeList}. You can still send an invite.`}
+            </InlineBanner>
+          </StyledNotice>
+        )}
+        {isDefined(reviewFields) && (
+          <StyledReviewFields>{reviewFields}</StyledReviewFields>
+        )}
+      </StyledBody>
+    </ApprovalCard>
   );
 };

@@ -14,6 +14,9 @@ import { removeIframeMediaApprovalsForOrigin } from '@/media-access/utils/remove
 import { SettingsSecurityIframeMediaPermissionForm } from '@/settings/security/components/SettingsSecurityIframeMediaPermissionForm';
 import { SettingsSecurityIframeMediaPermissionsTable } from '@/settings/security/components/SettingsSecurityIframeMediaPermissionsTable';
 import { SettingsSecurityIframeMediaPermissionsProvider } from '@/settings/security/contexts/SettingsSecurityIframeMediaPermissionsContext';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
+import { SETTINGS_GENERAL_SECTION_IDS } from '@/settings/workspace/constants/SettingsGeneralSectionIds';
+import { SETTINGS_GENERAL_TABS } from '@/settings/workspace/constants/SettingsGeneralTabs';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { UpdateWorkspaceIframeMediaPermissionsDocument } from '~/generated-metadata/graphql';
@@ -23,6 +26,11 @@ const StyledContent = styled.div`
   flex-direction: column;
   gap: ${themeCssVariables.spacing[4]};
 `;
+
+const IFRAME_MEDIA_PERMISSIONS_SECTION =
+  SETTINGS_GENERAL_PAGE.tabs[SETTINGS_GENERAL_TABS.TABS_IDS.SECURITY].sections[
+    SETTINGS_GENERAL_SECTION_IDS.IFRAME_MEDIA_PERMISSIONS
+  ];
 
 export const SettingsSecurityIframeMediaPermissions = () => {
   const { t } = useLingui();
@@ -74,7 +82,7 @@ export const SettingsSecurityIframeMediaPermissions = () => {
   return (
     <Section.Root>
       <Section.Header
-        title={t`Microphone and camera in iframes`}
+        title={t(IFRAME_MEDIA_PERMISSIONS_SECTION.label)}
         description={t`Websites whose iframe widgets can ask members for their microphone or camera. Changes apply after a page reload.`}
       />
       <StyledContent>

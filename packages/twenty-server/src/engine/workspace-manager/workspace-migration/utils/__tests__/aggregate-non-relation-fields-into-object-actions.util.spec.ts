@@ -28,11 +28,13 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
           {
             type: 'create',
             metadataName: 'objectMetadata',
-            flatEntity: getFlatObjectMetadataMock({
-              universalIdentifier: objectUniversalId,
-              nameSingular: 'testObject',
-              namePlural: 'testObjects',
-            }),
+            flatEntities: [
+              getFlatObjectMetadataMock({
+                universalIdentifier: objectUniversalId,
+                nameSingular: 'testObject',
+                namePlural: 'testObjects',
+              }),
+            ],
             universalFlatFieldMetadatas: [],
           } satisfies UniversalCreateObjectAction,
         ],
@@ -44,8 +46,10 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: flatFieldMetadata,
-            id: 'generated-field-id',
+            flatEntities: [flatFieldMetadata],
+            createdEntityIdByUniversalIdentifier: {
+              [flatFieldMetadata.universalIdentifier]: 'generated-field-id',
+            },
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -93,11 +97,13 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
           {
             type: 'create',
             metadataName: 'objectMetadata',
-            flatEntity: getFlatObjectMetadataMock({
-              universalIdentifier: objectUniversalId,
-              nameSingular: 'testObject',
-              namePlural: 'testObjects',
-            }),
+            flatEntities: [
+              getFlatObjectMetadataMock({
+                universalIdentifier: objectUniversalId,
+                nameSingular: 'testObject',
+                namePlural: 'testObjects',
+              }),
+            ],
             universalFlatFieldMetadatas: [],
           } satisfies UniversalCreateObjectAction,
         ],
@@ -109,8 +115,11 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: flatRelationFieldMetadata,
-            id: 'generated-relation-field-id',
+            flatEntities: [flatRelationFieldMetadata],
+            createdEntityIdByUniversalIdentifier: {
+              [flatRelationFieldMetadata.universalIdentifier]:
+                'generated-relation-field-id',
+            },
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -128,7 +137,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntity: { universalIdentifier: relationFieldUniversalId },
+        flatEntities: [{ universalIdentifier: relationFieldUniversalId }],
       },
     ]);
   });
@@ -157,8 +166,10 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: flatFieldMetadata,
-            id: 'generated-field-id',
+            flatEntities: [flatFieldMetadata],
+            createdEntityIdByUniversalIdentifier: {
+              [flatFieldMetadata.universalIdentifier]: 'generated-field-id',
+            },
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -174,7 +185,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntity: { universalIdentifier: fieldUniversalId },
+        flatEntities: [{ universalIdentifier: fieldUniversalId }],
       },
     ]);
   });
@@ -209,11 +220,13 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
           {
             type: 'create',
             metadataName: 'objectMetadata',
-            flatEntity: getFlatObjectMetadataMock({
-              universalIdentifier: objectUniversalId,
-              nameSingular: 'testObject',
-              namePlural: 'testObjects',
-            }),
+            flatEntities: [
+              getFlatObjectMetadataMock({
+                universalIdentifier: objectUniversalId,
+                nameSingular: 'testObject',
+                namePlural: 'testObjects',
+              }),
+            ],
             universalFlatFieldMetadatas: [],
           } satisfies UniversalCreateObjectAction,
         ],
@@ -225,14 +238,19 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: flatTextFieldMetadata,
-            id: 'text-field-id',
+            flatEntities: [flatTextFieldMetadata],
+            createdEntityIdByUniversalIdentifier: {
+              [flatTextFieldMetadata.universalIdentifier]: 'text-field-id',
+            },
           } satisfies UniversalCreateFieldAction,
           {
             type: 'create',
             metadataName: 'fieldMetadata',
-            flatEntity: flatRelationFieldMetadata,
-            id: 'relation-field-id',
+            flatEntities: [flatRelationFieldMetadata],
+            createdEntityIdByUniversalIdentifier: {
+              [flatRelationFieldMetadata.universalIdentifier]:
+                'relation-field-id',
+            },
           } satisfies UniversalCreateFieldAction,
         ],
         update: [],
@@ -254,7 +272,7 @@ describe('aggregateNonRelationFieldsIntoObjectActions', () => {
 
     expect(result.fieldMetadata.create).toMatchObject([
       {
-        flatEntity: { universalIdentifier: relationFieldUniversalId },
+        flatEntities: [{ universalIdentifier: relationFieldUniversalId }],
       },
     ]);
   });

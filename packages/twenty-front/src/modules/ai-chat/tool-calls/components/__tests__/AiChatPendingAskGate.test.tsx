@@ -3,6 +3,7 @@ import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
+import { useContext } from 'react';
 import {
   type AskQuestionItem,
   type ExtendedUIMessage,
@@ -12,9 +13,16 @@ import {
 
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
+import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
+
+const MockRequestStackSlots = () => {
+  const { pager } = useContext(AiChatToolCallRequestStackContext);
+
+  return <>{pager}</>;
+};
 
 const useAiChatToolCallRequests = jest.fn();
 let displayedThreadId = 'thread-1';
@@ -59,6 +67,7 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatQuestionCard', () => ({
   }) => (
     <div role="group" aria-label="Questions">
       {pendingQuestion.question.question}
+      <MockRequestStackSlots />
     </div>
   ),
 }));
@@ -66,6 +75,7 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatFormCard', () => ({
   AiChatFormCard: ({ fields }: { fields: RequestFormField[] }) => (
     <div role="group" aria-label="Form">
       {fields[0].label}
+      <MockRequestStackSlots />
     </div>
   ),
 }));
@@ -74,18 +84,43 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck', () => ({
     <div role="group" aria-label="Record approvals" />
   ),
 }));
-jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => ({
-  AiChatToolCallApprovalCard: ({
-    proposal,
-  }: {
-    proposal: ProposedToolCall;
-  }) => (
-    <div role="group" aria-label="Tool call approval">
-      {proposal.summary}
-      <textarea aria-label="Email body" />
-    </div>
-  ),
+jest.mock('@/ai-chat/tool-calls/components/AiChatToolFrontComponent', () => ({
+  AiChatToolFrontComponent: () => <div>App card</div>,
 }));
+jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
+  const { AiChatToolCallApprovalFrontComponent } = jest.requireActual(
+    '@/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponent',
+  );
+
+  return {
+    AiChatToolCallApprovalCard: ({
+      toolCallId,
+      proposal,
+    }: {
+      toolCallId: string;
+      proposal: ProposedToolCall;
+    }) =>
+      proposal.toolName === 'app_tool' ? (
+        <AiChatToolCallApprovalFrontComponent
+          frontComponentId="app-card"
+          toolCall={{
+            toolCallId,
+            toolName: proposal.toolName,
+            status: 'approval-requested',
+            input: proposal.arguments,
+          }}
+          onToolCallApprovalAnswer={() => {}}
+          fallback={null}
+        />
+      ) : (
+        <div role="group" aria-label="Tool call approval">
+          {proposal.summary}
+          <textarea aria-label="Email body" />
+          <MockRequestStackSlots />
+        </div>
+      ),
+  };
+});
 
 const QUESTION: AskQuestionItem = {
   header: 'Plan',
@@ -102,6 +137,19 @@ const EMAIL_APPROVAL = {
     summary: 'Your renewal',
     arguments: {},
     template: 'email',
+  },
+  isPostedByWorkflow: false,
+};
+
+const APP_TOOL_APPROVAL = {
+  toolCallId: 'call-6',
+  kind: 'toolCallApproval',
+  proposal: {
+    toolName: 'app_tool',
+    toolLabel: 'App tool',
+    summary: 'Drawn by an app',
+    arguments: {},
+    template: 'generic',
   },
   isPostedByWorkflow: false,
 };
@@ -273,7 +321,7 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
-    expect(screen.getByText('Request 1 of 2')).toBeInTheDocument();
+    expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
@@ -284,7 +332,7 @@ describe('AiChatPendingAskGate', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
 
-    expect(screen.getByText('Request 2 of 2')).toBeInTheDocument();
+    expect(screen.getByText('2/2')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
     expect(
       screen.queryByRole('group', { name: 'Tool call approval' }),
@@ -292,7 +340,26 @@ describe('AiChatPendingAskGate', () => {
     expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();
   });
 
-  it('says nothing runs until every request of a batch is answered', () => {
+  it('shows a single request drawn by an app without a pager card', () => {
+    mockPendingToolCalls([APP_TOOL_APPROVAL]);
+
+    renderGate();
+
+    expect(screen.getByText('App card').nextElementSibling).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Requests' })).toBeNull();
+  });
+
+  it('shows the pager under a request drawn by an app when there are several', () => {
+    mockPendingToolCalls([APP_TOOL_APPROVAL, EMAIL_APPROVAL]);
+
+    renderGate();
+
+    expect(screen.getByText('App card')).toBeVisible();
+    expect(screen.getByRole('group', { name: 'Requests' })).toBeVisible();
+    expect(screen.getByText('1/2')).toBeInTheDocument();
+  });
+
+  it('says nothing runs until every request of a batch is answered', async () => {
     mockPendingToolCalls([
       EMAIL_APPROVAL,
       { toolCallId: 'call-3', kind: 'question', question: QUESTION },
@@ -300,12 +367,14 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
+    await userEvent.hover(screen.getByRole('group', { name: 'Requests' }));
+
     expect(
-      screen.getByText('Nothing runs until every request is answered'),
+      await screen.findByText('Nothing runs until every request is answered'),
     ).toBeInTheDocument();
   });
 
-  it('says approved requests wait on the last one left', () => {
+  it('says approved requests wait on the last one left', async () => {
     useAiChatToolCallRequests.mockReturnValue([
       toAnsweredRequest('call-0'),
       toAnsweredRequest('call-1'),
@@ -324,10 +393,14 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
+    await userEvent.hover(screen.getByRole('group', { name: 'Requests' }));
+
     expect(
-      screen.getByText('Approved requests run once this one is answered'),
+      await screen.findByText(
+        'Approved requests run once this one is answered',
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByText('Request 3 of 3')).toBeInTheDocument();
+    expect(screen.getByText('3/3')).toBeInTheDocument();
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
@@ -362,7 +435,7 @@ describe('AiChatPendingAskGate', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText('Request 3 of 3')).toBeInTheDocument();
+    expect(screen.getByText('3/3')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Form' })).toBeVisible();
   });
 
@@ -374,7 +447,7 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
-    expect(screen.getByText('Request 2 of 2')).toBeInTheDocument();
+    expect(screen.getByText('2/2')).toBeInTheDocument();
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
@@ -383,7 +456,7 @@ describe('AiChatPendingAskGate', () => {
       screen.getByRole('button', { name: 'Previous request' }),
     );
 
-    expect(screen.getByText('Request 1 of 2')).toBeInTheDocument();
+    expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(
       screen.getByRole('group', { name: 'Answered request' }),
     ).toBeVisible();
@@ -406,7 +479,7 @@ describe('AiChatPendingAskGate', () => {
     ).toBeVisible();
   });
 
-  it('shows the last record approval on its own card once the other requests are answered', () => {
+  it('shows the last record approval on its own card once the other requests are answered', async () => {
     useAiChatToolCallRequests.mockReturnValue([
       toAnsweredRequest('call-1'),
       toPendingRequest(RECORD_APPROVAL),
@@ -424,8 +497,12 @@ describe('AiChatPendingAskGate', () => {
     expect(
       screen.getByRole('group', { name: 'Tool call approval' }),
     ).toBeVisible();
+    await userEvent.hover(screen.getByRole('group', { name: 'Requests' }));
+
     expect(
-      screen.getByText('Approved requests run once this one is answered'),
+      await screen.findByText(
+        'Approved requests run once this one is answered',
+      ),
     ).toBeInTheDocument();
   });
 
@@ -482,7 +559,7 @@ describe('AiChatPendingAskGate', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByText('Request 1 of 2')).toBeInTheDocument();
+    expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
   });
 
@@ -511,7 +588,7 @@ describe('AiChatPendingAskGate', () => {
     ]);
     rerenderGate();
 
-    expect(screen.getByText('Request 1 of 2')).toBeInTheDocument();
+    expect(screen.getByText('1/2')).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
   });
 

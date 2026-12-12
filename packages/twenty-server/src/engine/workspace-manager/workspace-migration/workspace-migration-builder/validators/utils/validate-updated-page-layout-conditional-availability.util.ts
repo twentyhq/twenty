@@ -7,7 +7,7 @@ type ValidationInput = Parameters<
 >[0];
 type RuleOnLayout = Pick<
   ValidationInput,
-  'conditionalAvailability' | 'pageLayoutUniversalIdentifier'
+  'conditionalAvailability' | 'objectMetadataUniversalIdentifier'
 >;
 
 export const validateUpdatedPageLayoutConditionalAvailability = ({

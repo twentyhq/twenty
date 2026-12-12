@@ -5,7 +5,7 @@ description: Cicla attraverso array di record per eseguire azioni su ciascun ele
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Quando utilizzare Iterator
+## Quando utilizzare Iterator {#when-to-use-iterator}
 
 | Scenario                                | Esempio                                      |
 | --------------------------------------- | -------------------------------------------- |
@@ -14,7 +14,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **Aggiornamenti massivi**               | Aggiorna più record con valori calcolati     |
 | **Notifiche**                           | Avvisa più persone riguardo a un evento      |
 
-## Comprendere Iterator
+## Comprendere Iterator {#understanding-iterator}
 
 Iterator si aspetta un **array** come input. Quindi:
 
@@ -23,38 +23,38 @@ Iterator si aspetta un **array** come input. Quindi:
 3. Passa all'elemento successivo
 4. Ripete finché tutti gli elementi non sono stati elaborati
 
-### Selezionare l'array su cui iterare
+### Selezionare l'array su cui iterare {#selecting-the-array-to-loop-over}
 
 La maggior parte delle origini di array (Search Records, un campo array di un webhook, un trigger manuale Bulk) può essere selezionata direttamente nel selettore di variabili.
 
 Quando uno step **Code** o **Logic Function** restituisce un *array di primo livello*, il relativo output viene visualizzato nel selettore di variabili come voci indicizzate (`0`, `1`, `2`, …). Per iterare sull'intero array, seleziona l'opzione **Whole list** per quello step — l'Iterator deduce quindi automaticamente la struttura di ciascun elemento dall'elenco.
 
-## Configurazione di base
+## Configurazione di base {#basic-setup}
 
-### Esempio: inviare un'email a tutti nei risultati della ricerca
+### Esempio: inviare un'email a tutti nei risultati della ricerca {#example-email-everyone-in-search-results}
 
 **Obiettivo**: Trovare tutti i contatti in un'azienda specifica e inviare a ciascuno un'email personalizzata.
 
-### Passaggio 1: Cerca i record
+### Passaggio 1: Cerca i record {#step-1-search-for-records}
 
 1. Aggiungi un'azione **Search Records**
 2. Oggetto: **Persone**
 3. Filtro: Azienda uguale a "Acme Inc"
 4. Questo restituisce un array di persone
 
-### Passaggio 2: Verifica che i risultati esistano
+### Passaggio 2: Verifica che i risultati esistano {#step-2-check-results-exist}
 
 1. Aggiungi l'azione **Filter**
 2. Condizione: `{{searchRecords.length}}` è maggiore di 0
 3. Questo evita errori di Iterator su risultati vuoti
 
-### Passaggio 3: Aggiungi un Iterator
+### Passaggio 3: Aggiungi un Iterator {#step-3-add-iterator}
 
 1. Aggiungi un'azione **Iterator**
 2. Input dell'array: Seleziona `{{searchRecords}}`
 3. Questo crea un ciclo
 
-### Passaggio 4: Aggiungi azioni all'interno di Iterator
+### Passaggio 4: Aggiungi azioni all'interno di Iterator {#step-4-add-actions-inside-iterator}
 
 Le azioni posizionate sotto Iterator vengono eseguite per ciascun elemento:
 
@@ -63,7 +63,7 @@ Le azioni posizionate sotto Iterator vengono eseguite per ciascun elemento:
 3. Oggetto: Ciao `{{iterator.currentItem.firstName}}`!
 4. Corpo: Messaggio personalizzato utilizzando i campi dell'elemento corrente
 
-### Risultato
+### Risultato {#result}
 
 Se Search Records restituisce 5 persone, Iterator:
 
@@ -71,7 +71,7 @@ Se Search Records restituisce 5 persone, Iterator:
 * Invia un'email alla persona 2
 * ... continua per tutte e cinque
 
-## Accedere ai dati dell'elemento corrente
+## Accedere ai dati dell'elemento corrente {#accessing-current-item-data}
 
 All'interno di Iterator, usa `{{iterator.currentItem}}` per accedere al record corrente:
 
@@ -85,9 +85,9 @@ All'interno di Iterator, usa `{{iterator.currentItem}}` per accedere al record c
 
 Nel selettore di variabili, puoi esplorare un campo specifico dell'elemento corrente oppure scegliere **Use the whole item** per fare riferimento all'intero elemento corrente (`{{iterator.currentItem}}`). Selezionare l'intero elemento è utile quando vuoi passare un record completo direttamente a uno step a valle invece di ricostruirlo campo per campo.
 
-## Modelli comuni
+## Modelli comuni {#common-patterns}
 
-### Aggiornare più record
+### Aggiornare più record {#update-multiple-records}
 
 **Obiettivo**: Contrassegnare tutte le attività in ritardo come "Late"
 
@@ -101,7 +101,7 @@ Nel selettore di variabili, puoi esplorare un campo specifico dell'elemento corr
        - Status: Late
 ```
 
-### Creare record da un array
+### Creare record da un array {#create-records-from-array}
 
 **Obiettivo**: Il webhook riceve un ordine con più elementi e crea un record per ciascuno
 
@@ -116,7 +116,7 @@ Nel selettore di variabili, puoi esplorare un campo specifico dell'elemento corr
        - Related Order: {{trigger.orderId}}
 ```
 
-### Elaborazione condizionale all'interno del ciclo
+### Elaborazione condizionale all'interno del ciclo {#conditional-processing-inside-loop}
 
 **Obiettivo**: Inviare email solo ai contatti con indirizzi email validi
 
@@ -128,7 +128,7 @@ Nel selettore di variabili, puoi esplorare un campo specifico dell'elemento corr
            - To: {{iterator.currentItem.email}}
 ```
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 ### "Gli elementi di input dell'Iteratore devono essere un array"
 
@@ -151,7 +151,7 @@ Nel selettore di variabili, puoi esplorare un campo specifico dell'elemento corr
 Filter: {{searchRecords.length}} > 0
 ```
 
-### Le azioni vengono eseguite troppe volte
+### Le azioni vengono eseguite troppe volte {#actions-run-too-many-times}
 
 **Causa**: Search Records ha restituito più record del previsto.
 
@@ -161,14 +161,14 @@ Filter: {{searchRecords.length}} > 0
 * Imposta un limite su Search Records (massimo 200)
 * Aggiungi **Filter** all'interno di Iterator per condizioni aggiuntive
 
-## Considerazioni sulle prestazioni
+## Considerazioni sulle prestazioni {#performance-considerations}
 
 * **Utilizzo dei crediti**: ogni iterazione consuma crediti per le sue azioni
 * **Tempo**: gli array di grandi dimensioni richiedono più tempo per essere elaborati
 * **Limiti**: Un Iteratore fallisce dopo 10.000 iterazioni. Considera le operazioni di batching molto grandi
 * **Limiti di frequenza**: le chiamate API esterne potrebbero raggiungere i limiti di frequenza con molte iterazioni
 
-## Migliori Pratiche
+## Migliori Pratiche {#best-practices}
 
 1. **Controlla sempre la lunghezza dell'array** prima di Iterator per evitare errori
 2. **Aggiungi filtri all'interno dei cicli** quando non è necessario elaborare tutti gli elementi
@@ -176,7 +176,7 @@ Filter: {{searchRecords.length}} > 0
 4. **Esegui test con array piccoli** prima di elaborare set di dati di grandi dimensioni
 5. **Monitora le esecuzioni dei flussi di lavoro** per assicurarti che le iterazioni si completino come previsto
 
-## Correlati
+## Correlati {#related}
 
 * [Azioni dei flussi di lavoro](/it/user-guide/workflows/capabilities/workflow-actions)
 * [Come utilizzare le diramazioni](/it/user-guide/workflows/capabilities/use-branches-in-workflows)

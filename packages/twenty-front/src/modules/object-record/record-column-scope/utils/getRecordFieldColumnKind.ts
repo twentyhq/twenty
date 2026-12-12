@@ -11,7 +11,6 @@ export const getRecordFieldColumnKind = ({
   fieldMetadataItem,
   scopedRelationAlias,
   objectMetadataItems,
-  isLookupColumnsEnabled,
 }: {
   recordField: Pick<
     RecordField,
@@ -20,7 +19,6 @@ export const getRecordFieldColumnKind = ({
   fieldMetadataItem: FieldMetadataItem | undefined;
   scopedRelationAlias: ScopedRelationAlias | undefined;
   objectMetadataItems: EnrichedObjectMetadataItem[];
-  isLookupColumnsEnabled: boolean;
 }): RecordFieldColumnKind => {
   if (isDefined(scopedRelationAlias)) {
     // The alias of a summary whose field is unreadable carries no summary, so the scope tells it apart
@@ -46,7 +44,6 @@ export const getRecordFieldColumnKind = ({
         recordField,
         fieldMetadataItem,
         objectMetadataItems,
-        isLookupColumnsEnabled,
       })
     : undefined;
 

@@ -1,10 +1,12 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import { getAgentChatThreadInboxStatus } from 'twenty-shared/ai';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
+import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
+import { AiChatSurfaceContext } from '@/ai-chat/contexts/AiChatSurfaceContext';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useListenToAiChatThreadEvents } from '@/ai-chat/instance/hooks/useListenToAiChatThreadEvents';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
@@ -36,6 +38,8 @@ export const AiChatInstanceEffect = () => {
   const { updateAiChatThreadInboxState } = useUpdateAiChatThreadInboxState();
   const { processWorkspaceSetupCompletion } =
     useProcessWorkspaceSetupCompletion();
+  const isInSidePanel =
+    useContext(AiChatSurfaceContext) === AI_CHAT_SURFACE.SIDE_PANEL;
   const persistedThreadId = isValidUuid(threadId) ? threadId : null;
   const lastActivityAt = useAtomFamilySelectorValue(
     aiChatThreadRecordFamilySelector,
@@ -105,6 +109,7 @@ export const AiChatInstanceEffect = () => {
       );
 
       if (
+        isInSidePanel &&
         isDefined(thread) &&
         isDefined(workspaceMemberId) &&
         thread.lastActivityAt !== reopenedThreadActivity[persistedThreadId] &&
@@ -129,7 +134,7 @@ export const AiChatInstanceEffect = () => {
         queueMicrotask(leaveIfNoViewLeft);
       }
     };
-  }, [store, persistedThreadId, updateAiChatThreadInboxState]);
+  }, [store, persistedThreadId, updateAiChatThreadInboxState, isInSidePanel]);
 
   useEffect(() => {
     if (

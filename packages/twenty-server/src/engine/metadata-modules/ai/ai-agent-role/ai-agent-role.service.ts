@@ -148,7 +148,7 @@ export class AiAgentRoleService {
     );
 
     return {
-      roleToAssignIsSameAsCurrentRole: Boolean(existingRoleTarget),
+      roleToAssignIsSameAsCurrentRole: isDefined(existingRoleTarget),
     };
   }
 }
