@@ -95,12 +95,8 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
       extractJunctionRelationWritesOrThrow({
         record: workflowActionInput.objectRecord,
         objectMetadataInfo,
+        fieldNamesToWrite: workflowActionInput.fieldsToUpdate,
       });
-
-    const junctionRelationWritesToApply = junctionRelationWrites.filter(
-      ({ fieldName }) =>
-        workflowActionInput.fieldsToUpdate?.includes(fieldName) ?? true,
-    );
 
     const {
       formattedRecord: formattedObjectRecord,
@@ -126,7 +122,7 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
 
     if (
       filteredFieldsToUpdate?.length === 0 &&
-      junctionRelationWritesToApply.length === 0
+      junctionRelationWrites.length === 0
     ) {
       throw new WorkflowStepExecutorException(
         'Failed to update: No fields to update',
@@ -151,7 +147,7 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
 
     const junctionOutput =
       await this.junctionRelationWriteService.replaceJunctionRecords({
-        junctionRelationWrites: junctionRelationWritesToApply,
+        junctionRelationWrites: junctionRelationWrites,
         sourceRecordId: workflowActionInput.objectRecordId,
         authContext: executionContext.authContext,
         createdBy: buildWorkflowActorMetadata(executionContext),

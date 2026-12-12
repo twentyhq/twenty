@@ -96,9 +96,11 @@ const formatJunctionRecordOrThrow = ({
 export const extractJunctionRelationWritesOrThrow = ({
   record,
   objectMetadataInfo,
+  fieldNamesToWrite,
 }: {
   record: Record<string, unknown>;
   objectMetadataInfo: ObjectMetadataInfo;
+  fieldNamesToWrite?: string[];
 }): {
   recordWithoutJunctionRelations: Record<string, unknown>;
   junctionRelationWrites: JunctionRelationWrite[];
@@ -127,6 +129,13 @@ export const extractJunctionRelationWritesOrThrow = ({
 
     if (!isDefined(junction)) {
       recordWithoutJunctionRelations[fieldName] = value;
+      continue;
+    }
+
+    if (
+      isDefined(fieldNamesToWrite) &&
+      !fieldNamesToWrite.includes(fieldName)
+    ) {
       continue;
     }
 

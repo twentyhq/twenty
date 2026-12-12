@@ -190,6 +190,19 @@ describe('extractJunctionRelationWritesOrThrow', () => {
     ]);
   });
 
+  it('skips junction fields that are not written, without validating them', () => {
+    expect(
+      extractJunctionRelationWritesOrThrow({
+        record: { title: 'Call recap', noteTargets: [{ target: '' }] },
+        objectMetadataInfo,
+        fieldNamesToWrite: ['title'],
+      }),
+    ).toEqual({
+      recordWithoutJunctionRelations: { title: 'Call recap' },
+      junctionRelationWrites: [],
+    });
+  });
+
   it('leaves one-to-many fields without a junction target untouched', () => {
     expect(extract({ comments: [{ id: PERSON_ID }] })).toEqual({
       recordWithoutJunctionRelations: { comments: [{ id: PERSON_ID }] },
