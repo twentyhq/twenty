@@ -9,6 +9,7 @@ import { ToolCategory } from 'twenty-shared/ai';
 
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { MARKETPLACE_CATALOG_CACHE_ENTITY_ID } from 'src/engine/core-modules/application/application-marketplace/constants/marketplace-apps-cache.constant';
+import { type InstalledApplicationSummary } from 'src/engine/core-modules/application/application-tools/types/application-tool-summary.type';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 
 const UNKNOWN_UNIVERSAL_IDENTIFIER = '6f3c1f0e-7f0b-4f0e-9a55-0d8f6f1b7c21';
@@ -82,7 +83,7 @@ describe('MCP application discovery tools (integration)', () => {
 
     try {
       const output = await executeToolThroughMcp<{
-        applications: { variables: Record<string, unknown>[] }[];
+        applications: Pick<InstalledApplicationSummary, 'variables'>[];
       }>({
         toolName: 'list_applications',
         toolArguments: { universalIdentifier: application.universalIdentifier },
