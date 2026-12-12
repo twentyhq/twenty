@@ -3689,6 +3689,11 @@ msgstr "Kies die verwantskap wat deur hierdie tydlynaktiwiteitstipe gebruik word
 msgid "Choose the select field the filter's options come from"
 msgstr "Kies die keuseveld waaruit die filter se opsies kom"
 
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Die keuse van die rol van 'n uitnodiging vereis die Rolle-toestemming."
+
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -6879,11 +6884,6 @@ msgstr "Filters kan slegs by kontroleskerms en selfstandige bladsye gevoeg word"
 msgid "Find"
 msgstr "Vind"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Vind Verbonde Rekeninge"
-
 #. js-lingui-id: HEpRJM
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -8681,6 +8681,11 @@ msgstr "Ongeldige werkvloei-weergawe."
 msgid "Invitation not found"
 msgstr "Uitnodiging nie gevind nie"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Uitnodigings kan slegs deur 'n werkruimtelid gestuur word."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -9180,6 +9185,11 @@ msgstr "Lys"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Lys"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Lys Verbonde Rekeninge"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -19781,6 +19791,11 @@ msgstr "Jy kan tot {MAX_ALLOWED_IFRAME_ORIGINS} oorspronge toelaat."
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Jy kan hoogstens {MAX_CUSTOM_INDEXES_PER_OBJECT} pasgemaakte indekse per objek hê. Vee een uit voordat jy 'n nuwe een skep."
 
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Jy kan 'n werkruimte vanuit jou eie instellings verlaat, nie deur 'n hulpmiddel nie."
+
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "You can merge up to {MUTATION_MAX_MERGE_RECORDS} records at once."
@@ -19874,7 +19889,6 @@ msgid "You do not have access to this message folder."
 msgstr "Jy het nie toegang tot hierdie boodskapvouer nie."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Jy het nie toestemming om toegang tot hierdie funksie te kry nie. Kontak asseblief jou werkruimte-administrateur vir toegang."
@@ -19900,7 +19914,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Jy het nie toestemming om navigasiekieslysitems op werkruimtevlak te skep nie. Kontak asseblief jou werkruimte-administrateur vir toegang."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Jy het nie toestemming om hierdie gebruiker uit die werksruimte te verwyder nie. Kontak asseblief jou werkruimte-administrateur vir toegang."
 

@@ -9,7 +9,7 @@ export const buildMcpGenericModeInstructions = (): string =>
     ``,
     `Records: pass objectName to find_records, group_records (aggregates per group), upsert_records (preferred write: creates or updates), create_records, update_record, update_records (same values for every match), delete_records, restore_records, destroy_records, merge_records.`,
     `- Write a many-to-one relation through its <name>Id column (companyId). Filter by that column or by a field of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }.`,
-    `- Attach a note or task to any record with targetRecordId. SELECT values are option values, not labels.`,
+    `- Link via noteTarget/taskTarget: noteId|taskId + target<Object>Id. SELECT values are option values, not labels.`,
     `- Composite sub-fields: FULL_NAME { firstName, lastName }, EMAILS { primaryEmail, additionalEmails }, PHONES { primaryPhoneNumber, primaryPhoneCallingCode }, LINKS { primaryLinkUrl }, CURRENCY { amountMicros, currencyCode } (amount × 1,000,000), ADDRESS { addressStreet1, addressCity, addressCountry }.`,
     `- Look up a named record with search_records (all objects at once), then act on its id. Keep find_records limits small and filtered.`,
     `- Before deleting or merging, state how many records match and wait for confirmation. Merge with dryRun: true first and ask which record to keep when values conflict; never copy fields and delete a record.`,

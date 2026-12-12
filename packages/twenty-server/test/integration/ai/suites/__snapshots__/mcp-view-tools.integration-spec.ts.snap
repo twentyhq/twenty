@@ -601,8 +601,7 @@ VIEW TYPES: TABLE, LIST, KANBAN (requires mainGroupByFieldName, a SELECT field),
                 "type": "string",
               },
               "position": {
-                "default": 0,
-                "description": "Position of the field in the view (0-based).",
+                "description": "Position of the field in the view (0-based). Leave it out to add the column after the view's last column.",
                 "type": "number",
               },
               "relationScope": {

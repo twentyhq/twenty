@@ -11,7 +11,7 @@ import { toObjectPermissionSummary } from 'src/engine/metadata-modules/role/tool
 import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
 import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 
-const upsertObjectPermissionsInputSchema = z.strictObject({
+const setObjectPermissionsInputSchema = z.strictObject({
   roleId: z.uuid().describe('Id of the role to set overrides on'),
   objectPermissions: z
     .array(
@@ -38,27 +38,26 @@ const upsertObjectPermissionsInputSchema = z.strictObject({
           .describe('Override destroy access for this object'),
       }),
     )
-    .min(1)
     .describe(
-      "The complete set of per-object overrides to keep on the role. Overrides for objects omitted from this list are removed and fall back to the role's global permissions.",
+      "The complete set of per-object overrides to keep on the role. Overrides for objects omitted from this list are removed and fall back to the role's global permissions; an empty list removes them all.",
     ),
 });
 
 @DefineTool({
-  name: 'upsert_object_permissions',
+  name: 'set_object_permissions',
   isDestructive: true,
   category: ToolCategory.ROLE,
   accessPolicy: ROLE_WRITE_ACCESS_POLICY,
   description: `Set per-object permission overrides on a role, e.g. make an object read-only for that role.
 
-IMPORTANT: this replaces the role's full override list. Include every override you want to keep; objects omitted from the list revert to the role's global permissions (canReadAllObjectRecords, ...). Use list_roles first to see current overrides.
+IMPORTANT: this replaces the role's full override list. Include every override you want to keep; objects omitted from the list revert to the role's global permissions (canReadAllObjectRecords, ...), and an empty list clears every override. Use list_roles first to see current overrides.
 Example read-only override: { objectName: "company", canReadObjectRecords: true, canUpdateObjectRecords: false, canSoftDeleteObjectRecords: false, canDestroyObjectRecords: false }.
 Granting write access without read access is rejected. System-managed roles (like Admin) cannot be changed.`,
 })
-export class UpsertObjectPermissionsTool extends BaseTool<
-  typeof upsertObjectPermissionsInputSchema
+export class SetObjectPermissionsTool extends BaseTool<
+  typeof setObjectPermissionsInputSchema
 > {
-  readonly inputSchema = upsertObjectPermissionsInputSchema;
+  readonly inputSchema = setObjectPermissionsInputSchema;
 
   constructor(
     private readonly objectPermissionService: ObjectPermissionService,
@@ -71,7 +70,7 @@ export class UpsertObjectPermissionsTool extends BaseTool<
     input,
     context: { workspaceId },
   }: ToolExecuteArgs<
-    typeof upsertObjectPermissionsInputSchema
+    typeof setObjectPermissionsInputSchema
   >): Promise<ToolOutput> {
     const metadataReferences =
       await this.metadataReferenceResolverService.load(workspaceId);

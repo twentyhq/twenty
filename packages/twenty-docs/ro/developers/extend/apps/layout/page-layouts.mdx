@@ -136,7 +136,7 @@ const canUpdateCompanies: ConditionalEvaluationNode = {
 
 Regulile de vizibilitate ascund doar filele și widgeturile. Folosește [roluri](/ro/developers/extend/apps/config/roles) pentru a controla accesul la înregistrările în sine.
 
-Vizibilitatea filei necesită indicatorul de funcționalitate al spațiului de lucru `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`. Dacă un widget declară atât `conditionalAvailability`, cât și JSON Logic moștenit în `conditionalDisplay`, acesta utilizează regula nativă cu indicatorul activat și regula moștenită cu acesta dezactivat. Când regula nativă corespunde celei derivate din `conditionalDisplay`, `twenty app pull` scrie doar `conditionalDisplay`. Editarea acelei reguli și aplicarea aplicației regenerează regula nativă.
+Dacă un widget declară atât `conditionalAvailability`, cât și JSON Logic moștenit în `conditionalDisplay`, acesta utilizează regula nativă. Când regula nativă corespunde celei derivate din `conditionalDisplay`, `twenty app pull` scrie doar `conditionalDisplay`. Editarea acelei reguli și aplicarea aplicației regenerează regula nativă.
 
 ### Widget-uri Câmp {#field-widgets}
 

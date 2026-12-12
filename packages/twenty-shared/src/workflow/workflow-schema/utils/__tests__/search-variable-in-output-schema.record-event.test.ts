@@ -336,6 +336,7 @@ describe('searchVariableInOutputSchema - record event output schema', () => {
         variableType: undefined,
         fieldMetadataId: undefined,
         compositeFieldSubFieldName: undefined,
+        objectMetadataId: 'company-metadata-id',
       });
     });
 
@@ -353,6 +354,7 @@ describe('searchVariableInOutputSchema - record event output schema', () => {
         variableType: undefined,
         fieldMetadataId: undefined,
         compositeFieldSubFieldName: undefined,
+        objectMetadataId: 'person-metadata-id',
       });
     });
   });
