@@ -398,12 +398,24 @@ export class TimelineCalendarEventService {
       ].map((repository) => repository.canReadSomeRecords()),
     );
 
-    const events = await calendarEventRepository.find({
-      select: await calendarEventRepository.findReadableColumnsSelect(),
-      where: {
-        id: Any(ids),
-      },
-    });
+    const calendarEventSelect =
+      await calendarEventRepository.findReadableColumnsSelect();
+    const events = (
+      await calendarEventRepository.find({
+        select: calendarEventSelect,
+        where: {
+          id: Any(ids),
+        },
+      })
+    ).map((event) => ({
+      ...event,
+      title: isDefined(calendarEventSelect.title)
+        ? event.title
+        : FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
+      description: isDefined(calendarEventSelect.description)
+        ? event.description
+        : FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
+    }));
 
     const participants = canReadParticipants
       ? await participantRepository.find({
