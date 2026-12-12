@@ -18,6 +18,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { getObjectMetadataIdByName } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-object-metadata-id-by-name.util';
 import { type ViewFieldRelationScopeInput } from 'src/engine/metadata-modules/view-field/dtos/inputs/view-field-relation-scope.input';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
+import { resolveNullableName } from 'src/engine/metadata-modules/view/tools/utils/resolve-nullable-name.util';
 import {
   ViewException,
   ViewExceptionCode,
@@ -39,16 +40,6 @@ type SaveViewIdentifiers = {
   calendarFieldMetadataId?: string;
   calendarEndFieldMetadataId?: string | null;
 };
-
-// null clears a setting and undefined keeps it, so only a name is resolved
-const resolveNullableName = async ({
-  name,
-  resolve,
-}: {
-  name: string | null | undefined;
-  resolve: (name: string) => Promise<string>;
-}): Promise<string | null | undefined> =>
-  isDefined(name) ? resolve(name) : name;
 
 @Injectable()
 export class ViewToolIdentifierService {

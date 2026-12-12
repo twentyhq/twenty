@@ -16,13 +16,13 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import {
-  buildCompleteViewChildrenFlatOperations,
   type CompleteViewFieldSpec,
   type CompleteViewFilterGroupSpec,
   type CompleteViewFilterSpec,
   type CompleteViewGroupSpec,
   type CompleteViewSortSpec,
-} from 'src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations.util';
+} from 'src/engine/metadata-modules/flat-view/types/complete-view-children.type';
+import { buildCompleteViewChildrenFlatOperationsOrThrow } from 'src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util';
 import { fromCreateViewInputToFlatViewToCreate } from 'src/engine/metadata-modules/flat-view/utils/from-create-view-input-to-flat-view-to-create.util';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
 import { type UpdateViewInput } from 'src/engine/metadata-modules/view/dtos/inputs/update-view.input';
@@ -203,7 +203,7 @@ export class CompleteViewUpsertService {
           }
         : flatViewMaps;
 
-    const childrenOperations = buildCompleteViewChildrenFlatOperations({
+    const childrenOperations = buildCompleteViewChildrenFlatOperationsOrThrow({
       viewId,
       flatApplication: workspaceCustomFlatApplication,
       viewGroupOperations: rootOperations.viewGroup,

@@ -53,7 +53,6 @@ export class ViewToolOutputService {
       relationTargetFieldName: getFieldName(relationTargetFieldMetadataId),
     });
 
-    // Nulls become undefined so unset values are left out of the output
     const toRelationScope = (relationScope: ViewFieldRelationScopeDTO) => ({
       filters: relationScope.filters.map((filter) => ({
         ...toFieldReferences(filter),
