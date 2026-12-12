@@ -8,6 +8,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
 import { type AggregateChartConfigurationDTO } from 'src/engine/metadata-modules/page-layout-widget/dtos/aggregate-chart-configuration.dto';
+import { type WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type ChartDataInput } from 'src/modules/dashboard/chart-data/dtos/inputs/chart-data.input';
 import {
   ChartDataException,
@@ -26,7 +27,15 @@ type GetAggregateChartDataParams = Pick<
 > & {
   workspaceId: string;
   objectMetadataId: string;
-  configuration: AggregateChartConfigurationDTO;
+  // Any chart's aggregate settings, so a pie chart's total can reuse this query
+  configuration: Pick<
+    AggregateChartConfigurationDTO,
+    | 'aggregateFieldMetadataId'
+    | 'aggregateOperation'
+    | 'filter'
+    | 'timezone'
+    | 'ratioAggregateConfig'
+  > & { configurationType: WidgetConfigurationType };
   authContext: WorkspaceAuthContext;
 };
 
@@ -99,20 +108,24 @@ export class AggregateChartDataService {
         flatFieldMetadataMaps,
       );
 
-      const [numeratorCount, denominatorCount] = await Promise.all([
-        this.chartDataQueryService.executeAggregateQuery({
-          ...queryParams,
-          aggregateOperation: AggregateOperations.COUNT,
-          additionalGqlOperationFilter: buildRatioNumeratorGqlOperationFilter({
-            ratioField,
-            optionValue: ratioConfig.optionValue,
+      const [numeratorCount, denominatorCount] = (
+        await Promise.all([
+          this.chartDataQueryService.executeAggregateQuery({
+            ...queryParams,
+            aggregateOperation: AggregateOperations.COUNT,
+            additionalGqlOperationFilter: buildRatioNumeratorGqlOperationFilter(
+              {
+                ratioField,
+                optionValue: ratioConfig.optionValue,
+              },
+            ),
           }),
-        }),
-        this.chartDataQueryService.executeAggregateQuery({
-          ...queryParams,
-          aggregateOperation: AggregateOperations.COUNT,
-        }),
-      ]);
+          this.chartDataQueryService.executeAggregateQuery({
+            ...queryParams,
+            aggregateOperation: AggregateOperations.COUNT,
+          }),
+        ])
+      ).map(Number);
 
       return {
         value:

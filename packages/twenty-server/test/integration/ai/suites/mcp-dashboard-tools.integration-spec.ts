@@ -136,6 +136,23 @@ describe('MCP dashboard tools (integration)', () => {
                   },
                 },
                 {
+                  title: 'First company',
+                  type: 'GRAPH',
+                  objectName: 'company',
+                  position: {
+                    layoutMode: 'GRID',
+                    row: 0,
+                    column: 4,
+                    rowSpan: 2,
+                    columnSpan: 4,
+                  },
+                  configuration: {
+                    configurationType: 'AGGREGATE_CHART',
+                    aggregateFieldName: 'createdAt',
+                    aggregateOperation: 'MIN',
+                  },
+                },
+                {
                   title: 'Opportunities by stage',
                   type: 'GRAPH',
                   objectName: 'opportunity',
@@ -192,7 +209,7 @@ describe('MCP dashboard tools (integration)', () => {
         'Notes',
       ]);
       expect(dashboard.tabs.map(({ widgets }) => widgets.length)).toEqual([
-        2, 1,
+        3, 1,
       ]);
     });
 
@@ -220,6 +237,20 @@ describe('MCP dashboard tools (integration)', () => {
       });
     });
 
+    it('should read the earliest date of a KPI widget as a date', async () => {
+      const output = await executeToolThroughMcp<WidgetData>({
+        toolName: 'get_page_layout_widget_data',
+        toolArguments: { id: findWidgetId('First company') },
+      });
+
+      expect(output.success).toBe(true);
+
+      const value = output.result?.data.value;
+
+      expect(typeof value).toBe('string');
+      expect(Number.isNaN(Date.parse(value as string))).toBe(false);
+    });
+
     it('should read the slices of a pie chart widget', async () => {
       const output = await executeToolThroughMcp<WidgetData>({
         toolName: 'get_page_layout_widget_data',
@@ -229,6 +260,16 @@ describe('MCP dashboard tools (integration)', () => {
       expect(output.success).toBe(true);
       expect(output.result?.widget.configurationType).toBe('PIE_CHART');
       expect(Array.isArray(output.result?.data.data)).toBe(true);
+
+      const opportunities = await callListedTool<{ count: number | string }>(
+        'find_records',
+        { objectName: 'opportunity', select: ['id'], limit: 1 },
+      );
+
+      jestExpectToBeDefined(opportunities.result);
+      expect(output.result?.data.total).toBe(
+        Number(opportunities.result.count),
+      );
     });
 
     it('should read the markdown of a rich text widget', async () => {
