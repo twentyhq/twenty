@@ -285,6 +285,13 @@ describe('timeline channel visibility through record-level permissions (integrat
       numberOfMessagesInThread: 1,
       visibility: MessageChannelVisibility.METADATA,
     });
+    expect(memberThreads.timelineThreads).toContainEqual({
+      id: SHARED_THREAD_ID,
+      subject: 'Marigold shared thread',
+      lastMessageBody: 'Phil body',
+      numberOfMessagesInThread: 2,
+      visibility: MessageChannelVisibility.SHARE_EVERYTHING,
+    });
     expect(ownerThreads.timelineThreads).toContainEqual({
       id: JONY_THREAD_ID,
       subject: JONY_SUBJECT,
