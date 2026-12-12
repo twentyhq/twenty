@@ -10,6 +10,10 @@ import { retrySlackCallWhenRateLimited } from 'src/logic-functions/utils/retry-s
 const MEMBERS_PER_PAGE = 200;
 const DEFAULT_MAX_PAGES = 5;
 
+type SlackRosterMemberPredicate = (
+  member: LinkableSlackRosterMember,
+) => boolean;
+
 type CollectSlackRosterMembersResult = {
   members: LinkableSlackRosterMember[];
   isTruncated: boolean;
@@ -23,7 +27,9 @@ export const collectSlackRosterMembers = async ({
   rateLimitRetryBudgetMs = SLACK_RATE_LIMIT_RETRY_BUDGET_MS,
 }: {
   slackClient: { users: Pick<WebClient['users'], 'list'> };
-  shouldCollectMember?: (member: LinkableSlackRosterMember) => boolean;
+  shouldCollectMember?:
+    | SlackRosterMemberPredicate
+    | Promise<SlackRosterMemberPredicate>;
   maxMembers?: number;
   maxPages?: number;
   rateLimitRetryBudgetMs?: number;
@@ -35,20 +41,24 @@ export const collectSlackRosterMembers = async ({
   let cursor: string | undefined;
 
   for (let page = 0; page < maxPages; page += 1) {
-    const response = await retrySlackCallWhenRateLimited({
-      call: async () =>
-        slackClient.users.list({
-          limit: MEMBERS_PER_PAGE,
-          cursor,
-        }),
-      budgetMs: Math.max(rateLimitDeadlineAtMs - Date.now(), 0),
-    });
+    const [response, resolvedShouldCollectMember] = await Promise.all([
+      retrySlackCallWhenRateLimited({
+        call: async () =>
+          slackClient.users.list({
+            limit: MEMBERS_PER_PAGE,
+            cursor,
+          }),
+        budgetMs: Math.max(rateLimitDeadlineAtMs - Date.now(), 0),
+      }),
+      shouldCollectMember,
+    ]);
 
     const collectiblePageMembers = (response.members ?? [])
       .filter(isLinkableSlackRosterMember)
       .filter(
         (member) =>
-          !isDefined(shouldCollectMember) || shouldCollectMember(member),
+          !isDefined(resolvedShouldCollectMember) ||
+          resolvedShouldCollectMember(member),
       );
 
     cursor = response.response_metadata?.next_cursor;
