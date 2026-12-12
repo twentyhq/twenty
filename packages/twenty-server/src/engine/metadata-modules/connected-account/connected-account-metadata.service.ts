@@ -137,28 +137,40 @@ export class ConnectedAccountMetadataService {
         : undefined;
     }
 
-    const usableConnectedAccounts: Pick<
-      ConnectedAccountEntity,
-      'id' | 'userWorkspaceId'
-    >[] =
-      capability === 'CREATE_CALENDAR_EVENT'
-        ? await this.findCalendarEventCreatorsUsableByCaller({
-            workspaceId,
-            userWorkspaceId,
-          })
-        : await this.findMailboxesUsableByCaller({
-            workspaceId,
-            userWorkspaceId,
-            operation: capability,
-          });
+    if (capability === 'CREATE_CALENDAR_EVENT') {
+      return this.pickOwnOrFirstConnectedAccountId({
+        connectedAccounts: await this.findCalendarEventCreatorsUsableByCaller({
+          workspaceId,
+          userWorkspaceId,
+        }),
+        userWorkspaceId,
+      });
+    }
 
-    const ownConnectedAccount = usableConnectedAccounts.find(
+    return this.pickOwnOrFirstConnectedAccountId({
+      connectedAccounts: await this.findMailboxesUsableByCaller({
+        workspaceId,
+        userWorkspaceId,
+        operation: capability,
+      }),
+      userWorkspaceId,
+    });
+  }
+
+  private pickOwnOrFirstConnectedAccountId({
+    connectedAccounts,
+    userWorkspaceId,
+  }: {
+    connectedAccounts: Pick<ConnectedAccountEntity, 'id' | 'userWorkspaceId'>[];
+    userWorkspaceId?: string;
+  }): string | undefined {
+    const ownConnectedAccount = connectedAccounts.find(
       (connectedAccount) =>
         isDefined(userWorkspaceId) &&
         connectedAccount.userWorkspaceId === userWorkspaceId,
     );
 
-    return (ownConnectedAccount ?? usableConnectedAccounts[0])?.id;
+    return (ownConnectedAccount ?? connectedAccounts[0])?.id;
   }
 
   private async findCalendarEventCreatorsUsableByCaller({
