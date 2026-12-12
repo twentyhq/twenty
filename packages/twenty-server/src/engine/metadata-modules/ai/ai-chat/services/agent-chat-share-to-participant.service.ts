@@ -125,7 +125,7 @@ export class AgentChatShareToParticipantService {
     });
     await transactionScope.executeRawQuery(
       `INSERT INTO ${tables.participant} ("threadId", "workspaceMemberId", "lastReadAt", "archivedAt", "isSubscribed")
-       SELECT DISTINCT thread.id, member.id, thread."lastActivityAt", now(), false
+       SELECT DISTINCT thread.id, member.id, thread."lastActivityAt", $3::timestamptz, false
        FROM ${tables.recordShare} share
        JOIN ${tables.thread} thread ON thread.id = share."recordId"
        JOIN ${tables.workspaceMember} member ON member.id = share."principalId" AND member."deletedAt" IS NULL
@@ -135,7 +135,7 @@ export class AgentChatShareToParticipantService {
          AND share."principalType" = 'WORKSPACE_MEMBER'
          AND share."accessLevel" <> 'NONE'
        ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING`,
-      [threadIds, threadObjectMetadataId],
+      [threadIds, threadObjectMetadataId, new Date()],
     );
 
     await this.recordShareSystemWriteService.deleteRecordSharesByRecordIds({

@@ -1,4 +1,4 @@
-import { buildAgentChatThreadActivitySetClause } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-activity-set-clause.util';
+import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
 import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 
@@ -25,26 +25,13 @@ export const updateAgentChatThreadUsage = async ({
   lastMessageText: string | null;
   shouldRecordActivity: boolean;
 }): Promise<{ affected: number }> =>
-  repository.query(workspaceId, async ({ manager, table }) => {
-    const rows = await manager.query<{ id: string }[]>(
-      `
-    WITH updated AS (
-      UPDATE ${table('agentChatThread')} SET
-        "contextWindowTokens" = $3, "conversationSize" = $4,
-        "pendingQuestionMessageId" = $5,
-        ${shouldRecordActivity ? `${buildAgentChatThreadActivitySetClause({ textParameter: '$6' })},` : ''}
-        "updatedAt" = now()
-      WHERE id = $1 AND "activeStreamId" = $2
-      RETURNING id
-    ) SELECT id FROM updated`,
-      [
-        threadId,
-        streamId,
-        usage.contextWindowTokens,
-        usage.conversationSize,
-        usage.pendingQuestionMessageId,
-        ...(shouldRecordActivity ? [lastMessageText] : []),
-      ],
-    );
-    return { affected: rows.length };
-  });
+  repository.update(
+    workspaceId,
+    { id: threadId, activeStreamId: streamId },
+    {
+      ...usage,
+      ...(shouldRecordActivity
+        ? buildInboxThreadActivityValues({ text: lastMessageText })
+        : {}),
+    },
+  );

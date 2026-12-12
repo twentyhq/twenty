@@ -25,10 +25,11 @@ import { type AgentChatThreadParticipantRow } from 'src/engine/metadata-modules/
 import { type AgentChatThreadParticipantWrite } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-participant-write.type';
 import { type AgentChatThreadActivity } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-activity.type';
 import { buildAgentChatThreadParticipantOwnerShareInsert } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-owner-share-insert.util';
-import { buildAgentChatThreadActivitySetClause } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-activity-set-clause.util';
+import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
 import { buildAgentChatThreadParticipantLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-participant-lock-key.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
-import { findAgentChatSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-snooze-remaining-delay.util';
+import { buildInboxActionStampParameters } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-action-stamp-parameters.util';
+import { computeInboxThreadSnoozeRemainingDelay } from 'src/engine/metadata-modules/ai/ai-chat/utils/compute-inbox-thread-snooze-remaining-delay.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import {
@@ -55,13 +56,12 @@ const ALL_MENTIONS_RESOLVED_AT = `GREATEST(participant."mentionsResolvedAt", par
 const PARTICIPANT_LOCK_QUERY =
   'SELECT pg_advisory_xact_lock(hashtextextended($1, 0))';
 
-// Saved as ended when already due, since its queued end may have run before this write
 const buildSnoozeQuery: BuildParticipantWriteQuery = ({
   participantTable,
   isPrivate,
 }) =>
   `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "archivedAt", "snoozedUntil", "isSubscribed")
-   VALUES ($1, $2, ${isPrivate}, CASE WHEN $3::timestamptz <= clock_timestamp() THEN NULL ELSE clock_timestamp() END, $3, true)
+   VALUES ($1, $2, ${isPrivate}, $4::timestamptz, $3, true)
    ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
      "archivedAt" = EXCLUDED."archivedAt",
      "snoozedUntil" = EXCLUDED."snoozedUntil",
@@ -86,7 +86,7 @@ const buildArchiveIfFollowingQuery: BuildParticipantWriteQuery = ({
   participantTable,
 }) =>
   `UPDATE ${participantTable} AS participant
-   SET "archivedAt" = clock_timestamp(),
+   SET "archivedAt" = $3::timestamptz,
      "snoozedUntil" = NULL,
      "mentionsResolvedAt" = ${ALL_MENTIONS_RESOLVED_AT},
      "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
@@ -117,7 +117,7 @@ const INBOX_ACTION_QUERIES: Record<
      RETURNING *`,
   [AgentChatInboxAction.ARCHIVE]: ({ participantTable, isPrivate }) =>
     `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "archivedAt", "isSubscribed")
-     VALUES ($1, $2, ${isPrivate}, clock_timestamp(), true)
+     VALUES ($1, $2, ${isPrivate}, $3::timestamptz, true)
      ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
        "archivedAt" = EXCLUDED."archivedAt",
        "snoozedUntil" = NULL,
@@ -146,7 +146,7 @@ const INBOX_ACTION_QUERIES: Record<
   // until the member is mentioned or writes in it again
   [AgentChatInboxAction.UNSUBSCRIBE]: ({ participantTable, isPrivate }) =>
     `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "${IS_PRIVATE_COLUMN_NAME}", "isSubscribed", "archivedAt")
-     VALUES ($1, $2, ${isPrivate}, false, clock_timestamp())
+     VALUES ($1, $2, ${isPrivate}, false, $3::timestamptz)
      ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
        "isSubscribed" = false,
        "archivedAt" = EXCLUDED."archivedAt",
@@ -175,8 +175,6 @@ const buildOwnerShareExpression = ({
 const PARTICIPANT_COLUMNS = AGENT_CHAT_THREAD_PARTICIPANT_COLUMN_NAMES.map(
   (columnName) => `"${columnName}"`,
 ).join(', ');
-// Timestamps compared against thread.lastActivityAt are stamped by Postgres
-// (clock_timestamp), so ordering follows the database rather than app servers.
 // Every row is granted to its member, and every change to it is sent as a
 // record event, which only that member is let through to receive.
 @Injectable()
@@ -263,7 +261,8 @@ export class AgentChatThreadParticipantService {
       isArchiveIfFollowing
         ? buildArchiveIfFollowingQuery
         : INBOX_ACTION_QUERIES[action],
-      isSnooze ? [snoozeEnd] : [],
+      () =>
+        buildInboxActionStampParameters({ action, snoozedUntil: snoozeEnd }),
       action === AgentChatInboxAction.UNSUBSCRIBE
         ? assertIsNotAssignee
         : writeThread,
@@ -279,7 +278,7 @@ export class AgentChatThreadParticipantService {
     await this.write(
       { ...args, threadIds: [args.threadId] },
       buildMentionResolutionQuery,
-      [],
+      () => [],
       writeResponse,
     );
   }
@@ -333,7 +332,7 @@ export class AgentChatThreadParticipantService {
            "isSubscribed" = true,
            "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
          RETURNING *`,
-      [isSelfAssigned],
+      () => [isSelfAssigned],
       writeAssignment,
     );
   }
@@ -344,13 +343,8 @@ export class AgentChatThreadParticipantService {
     snoozedUntil,
     ...args
   }: EndAgentChatThreadSnoozeJobData): Promise<void> {
-    const remainingDelay = await this.threadRepository.query(
-      args.workspaceId,
-      ({ manager }) =>
-        findAgentChatSnoozeRemainingDelay({ manager, snoozedUntil }),
-    );
+    const remainingDelay = computeInboxThreadSnoozeRemainingDelay(snoozedUntil);
 
-    // This server's clock ran ahead of the database's
     if (remainingDelay > 0) {
       await this.scheduleSnoozeEnd({
         ...args,
@@ -387,7 +381,7 @@ export class AgentChatThreadParticipantService {
          WHERE "threadId" = $1 AND "workspaceMemberId" = $2
            AND "snoozedUntil" = $3 AND "archivedAt" IS NOT NULL
          RETURNING *`,
-      [snoozedUntil],
+      () => [snoozedUntil],
     );
   }
 
@@ -453,12 +447,18 @@ export class AgentChatThreadParticipantService {
           threadId,
           lock: true,
         });
+        const activityValues = buildInboxThreadActivityValues({
+          text,
+          senderWorkspaceMemberId: workspaceMemberId,
+        });
 
         const rows = await manager.query<AgentChatThreadActivity[]>(
           `WITH thread AS (
              UPDATE ${table('agentChatThread')}
              SET "updatedAt" = now(),
-               ${buildAgentChatThreadActivitySetClause({ textParameter: '$3', senderWorkspaceMemberIdParameter: '$2::uuid' })},
+               "lastActivityAt" = $4::timestamptz,
+               "lastMessageText" = $3,
+               "lastMessageSenderWorkspaceMemberId" = $2::uuid,
                "writerWorkspaceMemberIds" = CASE
                  WHEN $2::uuid::text = ANY(COALESCE("writerWorkspaceMemberIds", '{}')) THEN "writerWorkspaceMemberIds"
                  ELSE array_append(COALESCE("writerWorkspaceMemberIds", '{}'), $2::uuid::text)
@@ -478,14 +478,15 @@ export class AgentChatThreadParticipantService {
            )${buildOwnerShareExpression({
              workspaceId,
              participantSource: 'participant',
-             objectMetadataIdParameter: '$4',
+             objectMetadataIdParameter: '$5',
              isPrivate,
            })}
            SELECT ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS} FROM thread`,
           [
             threadId,
             workspaceMemberId,
-            text,
+            activityValues.lastMessageText,
+            activityValues.lastActivityAt,
             ...(isPrivate ? [participantObjectMetadataId] : []),
           ],
         );
@@ -651,7 +652,7 @@ export class AgentChatThreadParticipantService {
       isEveryRowRequired?: boolean;
     },
     buildQuery: BuildParticipantWriteQuery,
-    extraParameters: unknown[] = [],
+    buildExtraParameters: () => unknown[] = () => [],
     writeThread?: AgentChatThreadWriteStep,
   ): Promise<AgentChatThreadParticipantRow[]> {
     const objectMetadataId =
@@ -663,8 +664,8 @@ export class AgentChatThreadParticipantService {
     const writes = await this.threadRepository.query(
       workspaceId,
       async ({ manager, table }) => {
-        const parameterCount = extraParameters.length + 3;
-        const query = `WITH written_participant AS (
+        const buildWriteQuery = (parameterCount: number) =>
+          `WITH written_participant AS (
              ${buildQuery({
                participantTable: table('agentChatThreadParticipant'),
                threadTable: table('agentChatThread'),
@@ -691,8 +692,9 @@ export class AgentChatThreadParticipantService {
 
           await writeThread?.({ manager, table, threadId });
 
+          const extraParameters = buildExtraParameters();
           const [after] = await manager.query<AgentChatThreadParticipantRow[]>(
-            query,
+            buildWriteQuery(extraParameters.length + 3),
             [
               threadId,
               workspaceMemberId,

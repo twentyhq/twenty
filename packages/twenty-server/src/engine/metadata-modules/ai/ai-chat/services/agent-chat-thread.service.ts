@@ -12,7 +12,6 @@ import { In, IsNull, Not } from 'typeorm';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { AGENT_CHAT_THREAD_ACTIVITY_COLUMNS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-activity-columns.constant';
 import { AgentChatAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-assistant-participation.service';
 import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
 import { AgentChatChannelGrantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-grant.service';
@@ -26,7 +25,7 @@ import { type AgentChatThreadCreationResult } from 'src/engine/metadata-modules/
 import { type AgentChatThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-access-args.type';
 import { type AgentChatThreadActivity } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-thread-activity.type';
 import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
-import { buildAgentChatThreadActivitySetClause } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-thread-activity-set-clause.util';
+import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
 import { isUniqueViolationError } from 'src/engine/workspace-query-executor/utils/is-unique-violation-error.util';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -237,10 +236,10 @@ export class AgentChatThreadService {
     threadBefore: AgentChatThreadWorkspaceEntity;
   }): Promise<void> {
     if (!isDefined(threadBefore.workspaceMemberId)) {
-      const claimedThread =
+      const isThreadClaimed =
         await this.sharingService.claimUnownedThreadForRun(args);
 
-      if (isDefined(claimedThread)) {
+      if (isThreadClaimed) {
         await this.participantService.emitParticipantCreated(args);
         await this.threadRecordEventService.emitThreadUpdated({
           workspaceId: args.workspaceId,
@@ -288,12 +287,16 @@ export class AgentChatThreadService {
     args: AgentChatThreadAccessArgs;
     threadBefore: AgentChatThreadWorkspaceEntity | null;
   }): Promise<AgentChatThreadWorkspaceEntity> {
-    const thread = await this.sharingService.restoreThreadWithAccess(args);
+    const thread = await this.sharingService.restoreThreadWithAccess({
+      ...args,
+      threadBefore,
+    });
 
     if (isDefined(threadBefore)) {
       await this.threadRecordEventService.emitThreadUpdated({
         workspaceId: args.workspaceId,
         threadBefore,
+        threadAfter: thread,
         action: DatabaseEventAction.RESTORED,
       });
     }
@@ -750,45 +753,37 @@ export class AgentChatThreadService {
       return;
     }
 
-    const activity = await this.recordAgentActivity({
+    const { affected: updatedThreadCount } = await this.threadRepository.update(
       workspaceId,
-      threadId,
-      text,
-    });
+      { id: threadId },
+      buildInboxThreadActivityValues({ text }),
+    );
 
-    if (!isDefined(activity)) {
+    if (updatedThreadCount === 0) {
       return;
     }
 
-    await this.emitThreadActivityUpdated({ workspaceId, thread, activity });
-  }
+    const recordedActivity = await this.threadRepository.findOne(workspaceId, {
+      select: [
+        'lastActivityAt',
+        'updatedAt',
+        'lastMessageText',
+        'lastMessageSenderWorkspaceMemberId',
+        'writerWorkspaceMemberIds',
+        'pendingQuestionMessageId',
+      ],
+      where: { id: threadId },
+    });
 
-  private async recordAgentActivity({
-    workspaceId,
-    threadId,
-    text,
-  }: {
-    workspaceId: string;
-    threadId: string;
-    text: string | null;
-  }): Promise<AgentChatThreadActivity | null> {
-    const [activity] = await this.threadRepository.query(
+    if (!isDefined(recordedActivity)) {
+      return;
+    }
+
+    await this.threadRecordEventService.emitThreadUpdated({
       workspaceId,
-      ({ manager, table }) =>
-        manager.query<AgentChatThreadActivity[]>(
-          `WITH thread AS (
-             UPDATE ${table('agentChatThread')}
-             SET "updatedAt" = now(),
-               ${buildAgentChatThreadActivitySetClause({ textParameter: '$2' })}
-             WHERE id = $1
-             RETURNING ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS}
-           )
-           SELECT ${AGENT_CHAT_THREAD_ACTIVITY_COLUMNS} FROM thread`,
-          [threadId, text],
-        ),
-    );
-
-    return activity ?? null;
+      threadBefore: thread,
+      threadAfter: { ...thread, ...recordedActivity },
+    });
   }
 
   // Open chat lists reorder and bring the chat back from these events
