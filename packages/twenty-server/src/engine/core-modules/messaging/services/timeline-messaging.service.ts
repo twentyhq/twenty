@@ -14,7 +14,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { type TimelineThreadChannelFilterInput } from 'src/engine/core-modules/messaging/dtos/timeline-thread-channel-filter.input';
 import { type TimelineThreadChannelDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread-channel.dto';
 import { type TimelineThreadDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread.dto';
-import { getTimelineThreadVisibility } from 'src/engine/core-modules/messaging/utils/get-timeline-thread-visibility.util';
+import { getTimelineThreadPreview } from 'src/engine/core-modules/messaging/utils/get-timeline-thread-preview.util';
 import { type TargetFilter } from 'src/engine/core-modules/target/utils/get-target-field-name-for-object-record.util';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
@@ -94,7 +94,12 @@ export class TimelineMessagingService {
         this.applyRecordFilter(queryBuilder, { targetFilter, personIds });
 
         if (isDefined(messageChannelIds)) {
-          this.applyMessageChannelFilter({ queryBuilder, messageChannelIds });
+          queryBuilder.innerJoin('messageThread.messages', 'channelMessages');
+          this.applyMessageChannelFilter({
+            queryBuilder,
+            messageChannelIds,
+            messageAlias: 'channelMessages',
+          });
         }
       }
 
@@ -160,7 +165,11 @@ export class TimelineMessagingService {
         .innerJoin('messageThread.messages', 'messages');
 
       if (isDefined(messageChannelIds)) {
-        this.applyMessageChannelFilter({ queryBuilder, messageChannelIds });
+        this.applyMessageChannelFilter({
+          queryBuilder,
+          messageChannelIds,
+          messageAlias: 'messages',
+        });
       }
 
       searchWords.forEach((searchWord, index) => {
@@ -342,14 +351,15 @@ export class TimelineMessagingService {
   private applyMessageChannelFilter({
     queryBuilder,
     messageChannelIds,
+    messageAlias,
   }: {
     queryBuilder: WorkspaceSelectQueryBuilder;
     messageChannelIds: string[];
+    messageAlias: string;
   }): void {
     queryBuilder
-      .innerJoin('messageThread.messages', 'channelMessages')
       .innerJoin(
-        'channelMessages.messageChannelMessageAssociations',
+        `${messageAlias}.messageChannelMessageAssociations`,
         'messageChannelMessageAssociations',
       )
       .andWhere(
@@ -420,22 +430,15 @@ export class TimelineMessagingService {
       )
       .map((messageThread) => {
         const lastMessage = messageThread.messages[0];
-        const firstMessage =
-          messageThread.messages[messageThread.messages.length - 1];
-        const subject = firstMessage.subject ?? '';
-        const lastMessageBody = lastMessage.text ?? '';
 
         return {
           id: messageThread.id,
-          subject,
-          lastMessageBody,
+          ...getTimelineThreadPreview({
+            messagesFromNewest: messageThread.messages,
+          }),
           lastMessageReceivedAt: lastMessage.receivedAt ?? new Date(),
           numberOfMessagesInThread: messageThread.messages.length,
           lastMessageIsDraft: lastMessage.isDraft ?? false,
-          visibility: getTimelineThreadVisibility({
-            subject,
-            lastMessageBody,
-          }),
         };
       });
   }
