@@ -35,11 +35,7 @@ export const createFieldMetadataInputSchema = z.object({
     description: 'Object to add the field to',
     example: 'company',
   }),
-  // The tool exposes no morph relation payload, so the server would reject every MORPH_RELATION
-  type: z
-    .enum(FieldMetadataType)
-    .exclude([FieldMetadataType.MORPH_RELATION])
-    .describe('Field type'),
+  type: z.enum(FieldMetadataType).describe('Field type'),
   name: z.string().describe('Field name (camelCase)'),
   label: z.string().describe('Display label'),
   description: z.string().optional().describe('Description'),
@@ -64,5 +60,12 @@ export const createFieldMetadataInputSchema = z.object({
     .optional()
     .describe(
       'Required when type is RELATION. Defines the relation direction and the inverse field created on the target object.',
+    ),
+  morphRelationsCreationPayload: z
+    .array(relationCreationPayloadSchema)
+    .min(1)
+    .optional()
+    .describe(
+      'Required when type is MORPH_RELATION: one entry per target object, all with the same type. Each target gets its own field, named after the field and the target (name "owner" to person and company gives ownerPerson and ownerCompany), and an inverse field on the target object.',
     ),
 });

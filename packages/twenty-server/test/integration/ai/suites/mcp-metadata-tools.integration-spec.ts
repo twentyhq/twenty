@@ -51,6 +51,8 @@ const PARCEL_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Parcels`;
 const CRATE_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Crate`;
 const CRATE_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Crates`;
 const SKIPPED_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Skipped`;
+const TICKET_NAME_SINGULAR = `${OBJECT_NAME_PREFIX}Ticket`;
+const TICKET_NAME_PLURAL = `${OBJECT_NAME_PREFIX}Tickets`;
 
 type FieldSummary = {
   id: string;
@@ -733,6 +735,67 @@ describe('MCP metadata tools (integration)', () => {
       settings: { decimals: 1 },
       formula: { expression: 'weight * 2' },
     });
+  });
+
+  it('should create a morph relation field pointing to several objects', async () => {
+    await createObject({
+      nameSingular: TICKET_NAME_SINGULAR,
+      namePlural: TICKET_NAME_PLURAL,
+      labelSingular: 'MCP metadata tools ticket',
+      labelPlural: 'MCP metadata tools tickets',
+    });
+
+    await runMetadataTool({
+      toolName: 'create_fields',
+      toolArguments: {
+        fields: [
+          {
+            objectName: TICKET_NAME_SINGULAR,
+            type: 'MORPH_RELATION',
+            name: 'requester',
+            label: 'Requester',
+            morphRelationsCreationPayload: [
+              {
+                type: 'MANY_TO_ONE',
+                targetObjectName: 'person',
+                targetFieldLabel: 'MCP metadata tools tickets',
+                targetFieldIcon: 'IconTicket',
+              },
+              {
+                type: 'MANY_TO_ONE',
+                targetObjectName: 'company',
+                targetFieldLabel: 'MCP metadata tools tickets',
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    const ticketFields = await listFields({ objectName: TICKET_NAME_SINGULAR });
+
+    expect(ticketFields).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          name: 'requesterPerson',
+          type: 'MORPH_RELATION',
+          label: 'Requester',
+        }),
+        expect.objectContaining({
+          name: 'requesterCompany',
+          type: 'MORPH_RELATION',
+          label: 'Requester',
+        }),
+      ]),
+    );
+
+    for (const targetObjectName of ['person', 'company']) {
+      expect(
+        (await listFields({ objectName: targetObjectName })).find(
+          ({ label }) => label === 'MCP metadata tools tickets',
+        ),
+      ).toMatchObject({ type: 'RELATION' });
+    }
   });
 
   it('should stop a batch at the failed item and return what it applied', async () => {
