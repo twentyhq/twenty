@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { type ObjectRecordsPermissionsManifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { MessageChannelVisibility } from 'twenty-shared/types';
 import { Repository } from 'typeorm';
@@ -9,6 +10,7 @@ import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-chan
 import { CALENDAR_CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/calendar-channel-child-object-universal-identifiers.constant';
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
 import { filterExistingFieldUniversalIdentifiers } from 'src/engine/permissions/channel-visibility/utils/filter-existing-field-universal-identifiers.util';
+import { type BaseAccessRolePrincipal } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
 import { PrincipalBaseAccessRoleService } from 'src/engine/permissions/principal-base-access-role/services/principal-base-access-role.service';
 import { buildPrincipalBaseAccessRoleObjectsRecordsPermissions } from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-role-objects-records-permissions.util';
 import { getBaseAccessRolePrincipals } from 'src/engine/permissions/principal-base-access-role/utils/get-base-access-role-principals.util';
@@ -55,6 +57,36 @@ export class CalendarChannelRuleSyncService {
       relations: { connectedAccount: true },
     });
 
+    const buildCalendarObjectsRecordsPermissions = (
+      principal: BaseAccessRolePrincipal,
+    ): ObjectRecordsPermissionsManifest[] => {
+      if (principal.type === 'application') {
+        return [];
+      }
+
+      return [
+        buildChannelVisibilityObjectRecordsPermissions({
+          principal,
+          channels: calendarChannels,
+          objectUniversalIdentifier: calendarEvent.universalIdentifier,
+          associationRelationFieldUniversalIdentifier:
+            calendarEvent.fields.calendarChannelEventAssociations
+              .universalIdentifier,
+          channelIdFieldUniversalIdentifier:
+            STANDARD_OBJECTS.calendarChannelEventAssociation.fields
+              .calendarChannelId.universalIdentifier,
+          unreadableFieldUniversalIdentifiersByVisibility: {
+            [MessageChannelVisibility.METADATA]: keepExistingFields([
+              calendarEvent.fields.title.universalIdentifier,
+              calendarEvent.fields.description.universalIdentifier,
+              calendarEvent.fields.callRecordings.universalIdentifier,
+            ]),
+          },
+          canUpdateRecords: true,
+        }),
+      ];
+    };
+
     await this.principalBaseAccessRoleService.syncPrincipalBaseAccessRoles({
       workspaceId,
       objectUniversalIdentifiers: CALENDAR_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
@@ -70,34 +102,7 @@ export class CalendarChannelRuleSyncService {
               CALENDAR_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
             flatObjectMetadataMaps,
             objectsRecordsPermissions:
-              principal.type === 'application'
-                ? []
-                : [
-                    buildChannelVisibilityObjectRecordsPermissions({
-                      principal,
-                      channels: calendarChannels,
-                      objectUniversalIdentifier:
-                        calendarEvent.universalIdentifier,
-                      associationRelationFieldUniversalIdentifier:
-                        calendarEvent.fields.calendarChannelEventAssociations
-                          .universalIdentifier,
-                      channelIdFieldUniversalIdentifier:
-                        STANDARD_OBJECTS.calendarChannelEventAssociation.fields
-                          .calendarChannelId.universalIdentifier,
-                      unreadableFieldUniversalIdentifiersByVisibility: {
-                        [MessageChannelVisibility.METADATA]: keepExistingFields(
-                          [
-                            calendarEvent.fields.title.universalIdentifier,
-                            calendarEvent.fields.description
-                              .universalIdentifier,
-                            calendarEvent.fields.callRecordings
-                              .universalIdentifier,
-                          ],
-                        ),
-                      },
-                      canUpdateRecords: true,
-                    }),
-                  ],
+              buildCalendarObjectsRecordsPermissions(principal),
           }),
         },
       })),

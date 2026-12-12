@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { type ObjectRecordsPermissionsManifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { MessageChannelVisibility } from 'twenty-shared/types';
 import { Repository } from 'typeorm';
@@ -9,6 +10,7 @@ import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channe
 import { MESSAGE_CHANNEL_CHILD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/channel-visibility/constants/message-channel-child-object-universal-identifiers.constant';
 import { buildChannelVisibilityObjectRecordsPermissions } from 'src/engine/permissions/channel-visibility/utils/build-channel-visibility-object-records-permissions.util';
 import { filterExistingFieldUniversalIdentifiers } from 'src/engine/permissions/channel-visibility/utils/filter-existing-field-universal-identifiers.util';
+import { type BaseAccessRolePrincipal } from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
 import { PrincipalBaseAccessRoleService } from 'src/engine/permissions/principal-base-access-role/services/principal-base-access-role.service';
 import { buildPrincipalBaseAccessRoleObjectsRecordsPermissions } from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-role-objects-records-permissions.util';
 import { getBaseAccessRolePrincipals } from 'src/engine/permissions/principal-base-access-role/utils/get-base-access-role-principals.util';
@@ -55,6 +57,40 @@ export class MessageChannelRuleSyncService {
       relations: { connectedAccount: true },
     });
 
+    const buildMessageObjectsRecordsPermissions = (
+      principal: BaseAccessRolePrincipal,
+    ): ObjectRecordsPermissionsManifest[] => {
+      if (principal.type === 'application') {
+        return [];
+      }
+
+      return [
+        buildChannelVisibilityObjectRecordsPermissions({
+          principal,
+          channels: messageChannels,
+          objectUniversalIdentifier: message.universalIdentifier,
+          associationRelationFieldUniversalIdentifier:
+            message.fields.messageChannelMessageAssociations
+              .universalIdentifier,
+          channelIdFieldUniversalIdentifier:
+            STANDARD_OBJECTS.messageChannelMessageAssociation.fields
+              .messageChannelId.universalIdentifier,
+          unreadableFieldUniversalIdentifiersByVisibility: {
+            [MessageChannelVisibility.SUBJECT]: keepExistingFields([
+              message.fields.text.universalIdentifier,
+              message.fields.attachments.universalIdentifier,
+            ]),
+            [MessageChannelVisibility.METADATA]: keepExistingFields([
+              message.fields.subject.universalIdentifier,
+              message.fields.text.universalIdentifier,
+              message.fields.attachments.universalIdentifier,
+            ]),
+          },
+          canUpdateRecords: false,
+        }),
+      ];
+    };
+
     await this.principalBaseAccessRoleService.syncPrincipalBaseAccessRoles({
       workspaceId,
       objectUniversalIdentifiers: MESSAGE_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
@@ -70,35 +106,7 @@ export class MessageChannelRuleSyncService {
               MESSAGE_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
             flatObjectMetadataMaps,
             objectsRecordsPermissions:
-              principal.type === 'application'
-                ? []
-                : [
-                    buildChannelVisibilityObjectRecordsPermissions({
-                      principal,
-                      channels: messageChannels,
-                      objectUniversalIdentifier: message.universalIdentifier,
-                      associationRelationFieldUniversalIdentifier:
-                        message.fields.messageChannelMessageAssociations
-                          .universalIdentifier,
-                      channelIdFieldUniversalIdentifier:
-                        STANDARD_OBJECTS.messageChannelMessageAssociation.fields
-                          .messageChannelId.universalIdentifier,
-                      unreadableFieldUniversalIdentifiersByVisibility: {
-                        [MessageChannelVisibility.SUBJECT]: keepExistingFields([
-                          message.fields.text.universalIdentifier,
-                          message.fields.attachments.universalIdentifier,
-                        ]),
-                        [MessageChannelVisibility.METADATA]: keepExistingFields(
-                          [
-                            message.fields.subject.universalIdentifier,
-                            message.fields.text.universalIdentifier,
-                            message.fields.attachments.universalIdentifier,
-                          ],
-                        ),
-                      },
-                      canUpdateRecords: false,
-                    }),
-                  ],
+              buildMessageObjectsRecordsPermissions(principal),
           }),
         },
         unreadableNestedFields: [
