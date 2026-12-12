@@ -184,7 +184,7 @@ describe('executor handler', () => {
     expect(JSON.parse(stdout)).toEqual({
       name: 'TypeError',
       message:
-        'fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed: add it to allowedOutboundHosts in defineApplication()',
+        'fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed',
     });
   });
 
@@ -208,7 +208,7 @@ describe('executor handler', () => {
         'Egress relay could not reach undeclared.example.com:443: the egress proxy answered 403 Forbidden',
         ...[443, 80].map(
           (port) =>
-            `Egress relay could not reach undeclared.example.com:${port}: Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed: add it to allowedOutboundHosts in defineApplication()`,
+            `Egress relay could not reach undeclared.example.com:${port}: Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed`,
         ),
       ]),
     );

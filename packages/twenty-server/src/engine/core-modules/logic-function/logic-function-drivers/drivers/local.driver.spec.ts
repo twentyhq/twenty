@@ -633,7 +633,7 @@ describe('LocalDriver.execute', () => {
     expect(result.error).toMatchObject({
       errorType: 'TypeError',
       errorMessage:
-        'fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed: add it to allowedOutboundHosts in defineApplication()',
+        'fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed',
     });
   });
 
