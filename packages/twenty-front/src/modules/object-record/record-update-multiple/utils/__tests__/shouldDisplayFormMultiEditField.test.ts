@@ -43,4 +43,16 @@ describe('shouldDisplayFormMultiEditField', () => {
 
     expect(shouldDisplayFormMultiEditField(field)).toBe(false);
   });
+
+  it('should return false for junction relation fields', () => {
+    const field = createMockFieldMetadataItem({
+      type: FieldMetadataType.RELATION,
+      settings: {
+        relationType: 'ONE_TO_MANY',
+        junctionTargetFieldId: 'target-field-id',
+      },
+    });
+
+    expect(shouldDisplayFormMultiEditField(field)).toBe(false);
+  });
 });
