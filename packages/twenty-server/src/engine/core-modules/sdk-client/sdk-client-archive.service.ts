@@ -134,6 +134,10 @@ export class SdkClientArchiveService {
     applicationId: string;
     applicationUniversalIdentifier: string;
   }): Promise<Record<string, string>> {
+    if (await this.isSdkClientOutdated(params)) {
+      await this.downloadArchiveBufferOrGenerate(params);
+    }
+
     const archiveIdentifier = {
       workspaceId: params.workspaceId,
       applicationUniversalIdentifier: params.applicationUniversalIdentifier,
@@ -233,31 +237,74 @@ export class SdkClientArchiveService {
       resourcePath: SDK_CLIENT_ARCHIVE_NAME,
     });
 
-    if (isDefined(storedArchiveBuffer)) {
+    if (
+      isDefined(storedArchiveBuffer) &&
+      !(await this.isSdkClientOutdated({ workspaceId, applicationId }))
+    ) {
       return storedArchiveBuffer;
     }
 
+    const trigger = isDefined(storedArchiveBuffer)
+      ? 'schema-change'
+      : 'missing-archive';
+
     this.logger.warn(
-      `SDK client archive missing for application "${applicationUniversalIdentifier}" in workspace "${workspaceId}", generating on-the-fly`,
+      `SDK client archive missing or outdated for application "${applicationUniversalIdentifier}" in workspace "${workspaceId}" (${trigger}), generating on-the-fly`,
     );
 
     // Once the generation key changes every archive is missing at once:
     // concurrent first requests for one application wait for a single build.
     return this.cacheLockService.withLock(
-      async () =>
-        (await this.readStoredArchiveBuffer({
-          workspaceId,
-          applicationUniversalIdentifier,
-          resourcePath: SDK_CLIENT_ARCHIVE_NAME,
-        })) ??
-        this.sdkClientGenerationService.generateSdkClientForApplication({
+      async () => {
+        const isStillOutdated = await this.isSdkClientOutdated({
           workspaceId,
           applicationId,
-          applicationUniversalIdentifier,
-          trigger: 'missing-archive',
-        }),
+          checkFreshness: true,
+        });
+
+        return (
+          (isStillOutdated
+            ? null
+            : await this.readStoredArchiveBuffer({
+                workspaceId,
+                applicationUniversalIdentifier,
+                resourcePath: SDK_CLIENT_ARCHIVE_NAME,
+              })) ??
+          this.sdkClientGenerationService.generateSdkClientForApplication({
+            workspaceId,
+            applicationId,
+            applicationUniversalIdentifier,
+            trigger,
+          })
+        );
+      },
       `sdk-client-generation:${workspaceId}:${applicationId}`,
       SDK_CLIENT_GENERATION_LOCK_OPTIONS,
+    );
+  }
+
+  // A schema change clears the checksum of a client built from the whole
+  // workspace schema: see SdkClientInvalidationService.
+  private async isSdkClientOutdated({
+    workspaceId,
+    applicationId,
+    checkFreshness = false,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+    checkFreshness?: boolean;
+  }): Promise<boolean> {
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(
+        workspaceId,
+        ['flatApplicationMaps'],
+        { checkFreshness },
+      );
+    const flatApplication = flatApplicationMaps.byId[applicationId];
+
+    return (
+      isDefined(flatApplication) &&
+      !isDefined(flatApplication.sdkClientCoreChecksum)
     );
   }
 

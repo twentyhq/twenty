@@ -141,6 +141,7 @@ export class SdkClientGenerationService {
         // Only AI front components read types, compiled against this application.
         shouldStoreTypes:
           workspaceEntity.workspaceCustomApplicationId === applicationId,
+        metadataVersionAtBuildStart: workspaceEntity.metadataVersion,
       });
 
       const generationDurationMs = performance.now() - generationStart;
@@ -192,12 +193,14 @@ export class SdkClientGenerationService {
     applicationUniversalIdentifier,
     schema,
     shouldStoreTypes,
+    metadataVersionAtBuildStart,
   }: {
     workspaceId: string;
     applicationId: string;
     applicationUniversalIdentifier: string;
     schema: string;
     shouldStoreTypes: boolean;
+    metadataVersionAtBuildStart: number;
   }): Promise<Buffer> {
     try {
       const archiveBuilder =
@@ -261,11 +264,22 @@ export class SdkClientGenerationService {
         SDK_CLIENT_GENERATION_LOCK_OPTIONS,
       );
 
+      const workspaceAfterBuild = await this.workspaceRepository.findOne({
+        select: ['id', 'metadataVersion'],
+        where: { id: workspaceId },
+        withDeleted: true,
+      });
+
       await this.storeSdkClientCoreChecksum({
         workspaceId,
         applicationId,
         applicationUniversalIdentifier,
-        sdkClientCoreChecksum,
+        // Built from a schema that changed meanwhile: left without a checksum,
+        // it is regenerated on its next use.
+        sdkClientCoreChecksum:
+          workspaceAfterBuild?.metadataVersion === metadataVersionAtBuildStart
+            ? sdkClientCoreChecksum
+            : null,
       });
 
       return archiveBuffer;
@@ -290,7 +304,7 @@ export class SdkClientGenerationService {
     workspaceId: string;
     applicationId: string;
     applicationUniversalIdentifier: string;
-    sdkClientCoreChecksum: string;
+    sdkClientCoreChecksum: string | null;
   }): Promise<void> {
     try {
       await this.applicationService.update(applicationId, {
