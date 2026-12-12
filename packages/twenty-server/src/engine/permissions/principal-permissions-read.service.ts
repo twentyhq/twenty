@@ -108,6 +108,8 @@ export class PrincipalPermissionsReadService {
         // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
         apiKeysBaseAccessRoleId:
           await this.findApiKeysBaseAccessRoleId(authContext),
+        applicationBaseAccessRoleId:
+          await this.findApplicationBaseAccessRoleId(authContext),
       },
     });
   }
@@ -163,6 +165,28 @@ export class PrincipalPermissionsReadService {
     return flatRoleMaps.byUniversalIdentifier[
       getPrincipalBaseAccessRoleUniversalIdentifier({
         principal: { type: 'apiKeys' },
+      })
+    ]?.id;
+  }
+
+  private async findApplicationBaseAccessRoleId(
+    authContext: PermissionsAuthContext,
+  ): Promise<string | undefined> {
+    if (authContext.type !== 'application' || isDefined(authContext.agentId)) {
+      return undefined;
+    }
+
+    const { flatRoleMaps } = await this.workspaceCacheService.getOrRecompute(
+      authContext.workspace.id,
+      ['flatRoleMaps'],
+    );
+
+    return flatRoleMaps.byUniversalIdentifier[
+      getPrincipalBaseAccessRoleUniversalIdentifier({
+        principal: {
+          type: 'application',
+          applicationId: authContext.application.id,
+        },
       })
     ]?.id;
   }

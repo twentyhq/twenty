@@ -34,10 +34,14 @@ export class MessageChannelRuleSyncService {
   async syncRules(workspaceId: string): Promise<void> {
     const {
       flatWorkspaceMemberMaps,
+      flatApplicationMaps,
+      flatRoleTargetByApplicationIdMaps,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatWorkspaceMemberMaps',
+      'flatApplicationMaps',
+      'flatRoleTargetByApplicationIdMaps',
       'flatObjectMetadataMaps',
       'flatFieldMetadataMaps',
     ]);
@@ -56,6 +60,8 @@ export class MessageChannelRuleSyncService {
       objectUniversalIdentifiers: MESSAGE_CHANNEL_OBJECT_UNIVERSAL_IDENTIFIERS,
       principalBaseAccessRoles: getBaseAccessRolePrincipals({
         flatWorkspaceMemberMaps,
+        flatApplicationMaps,
+        flatRoleTargetByApplicationIdMaps,
       }).map((principal) => ({
         principal,
         recordsPermissions: {

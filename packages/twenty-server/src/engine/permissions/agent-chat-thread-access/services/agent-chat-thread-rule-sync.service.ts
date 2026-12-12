@@ -12,6 +12,7 @@ import {
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/agent-chat-thread-access/constants/agent-chat-object-universal-identifiers.constant';
 import { buildAgentChatThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/agent-chat-thread-access/utils/build-agent-chat-thread-principal-object-records-permissions.util';
+import { findAgentChatThreadAccessibleChannelIdsByRoleId } from 'src/engine/permissions/agent-chat-thread-access/utils/find-agent-chat-thread-accessible-channel-ids-by-role-id.util';
 import { findAgentChatThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/agent-chat-thread-access/utils/find-agent-chat-thread-accessible-channel-ids-by-user-workspace-id.util';
 import { PrincipalBaseAccessRoleService } from 'src/engine/permissions/principal-base-access-role/services/principal-base-access-role.service';
 import { buildPrincipalBaseAccessRoleObjectsRecordsPermissions } from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-role-objects-records-permissions.util';
@@ -51,6 +52,8 @@ export class AgentChatThreadRuleSyncService {
   private async writeRules(workspaceId: string): Promise<void> {
     const {
       flatWorkspaceMemberMaps,
+      flatApplicationMaps,
+      flatRoleTargetByApplicationIdMaps,
       flatObjectMetadataMaps,
       flatRoleMaps,
       flatRoleTargetMaps,
@@ -59,6 +62,8 @@ export class AgentChatThreadRuleSyncService {
       flatAgentChatChannelRoleMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatWorkspaceMemberMaps',
+      'flatApplicationMaps',
+      'flatRoleTargetByApplicationIdMaps',
       'flatObjectMetadataMaps',
       'flatRoleMaps',
       'flatRoleTargetMaps',
@@ -83,13 +88,26 @@ export class AgentChatThreadRuleSyncService {
     )
       .filter(isDefined)
       .map(({ id }) => id);
+    const principals = getBaseAccessRolePrincipals({
+      flatWorkspaceMemberMaps,
+      flatApplicationMaps,
+      flatRoleTargetByApplicationIdMaps,
+    });
+    const agentChatChannelIdsByApplicationRoleId =
+      findAgentChatThreadAccessibleChannelIdsByRoleId({
+        roleIds: principals.flatMap((principal) =>
+          principal.type === 'application' ? [principal.roleId] : [],
+        ),
+        flatRoleMaps,
+        flatRolePermissionFlagMaps,
+        flatAgentChatChannelMaps,
+        flatAgentChatChannelRoleMaps,
+      });
 
     await this.principalBaseAccessRoleService.syncPrincipalBaseAccessRoles({
       workspaceId,
       objectUniversalIdentifiers: AGENT_CHAT_OBJECT_UNIVERSAL_IDENTIFIERS,
-      principalBaseAccessRoles: getBaseAccessRolePrincipals({
-        flatWorkspaceMemberMaps,
-      }).map((principal) => ({
+      principalBaseAccessRoles: principals.map((principal) => ({
         principal,
         recordsPermissions: {
           objects: buildPrincipalBaseAccessRoleObjectsRecordsPermissions({
@@ -99,6 +117,7 @@ export class AgentChatThreadRuleSyncService {
               buildAgentChatThreadPrincipalObjectRecordsPermissions({
                 principal,
                 agentChatChannelIdsByUserWorkspaceId,
+                agentChatChannelIdsByApplicationRoleId,
                 allAgentChatChannelIds,
               }),
           }),

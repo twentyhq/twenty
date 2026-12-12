@@ -599,6 +599,41 @@ export class AgentChatThreadService {
       return;
     }
 
+    await this.writeThreadChannel({ workspaceId, thread, channelId });
+  }
+
+  // For a sender that already checked it may file into the channel
+  async fileThreadInChannel({
+    workspaceId,
+    threadId,
+    channelId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    channelId: string;
+  }): Promise<void> {
+    const thread =
+      (await this.threadRepository.findOne(workspaceId, {
+        where: { id: threadId },
+      })) ?? throwAgentChatThreadNotFound();
+
+    if (isDefined(thread.channelId)) {
+      return;
+    }
+
+    await this.writeThreadChannel({ workspaceId, thread, channelId });
+  }
+
+  private async writeThreadChannel({
+    workspaceId,
+    thread,
+    channelId,
+  }: {
+    workspaceId: string;
+    thread: AgentChatThreadWorkspaceEntity;
+    channelId: string | null;
+  }): Promise<void> {
+    const threadId = thread.id;
     // Owner re-checked in the UPDATE: removing a member clears it on their channel chats
     const movedThreadIds =
       await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
