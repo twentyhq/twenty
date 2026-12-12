@@ -30,4 +30,5 @@ export const ROLES_PERMISSIONS_ROWS_REQUIREMENT = {
     columns: ['id', 'type', 'universalIdentifier', 'morphId'],
     where: { type: FieldMetadataType.MORPH_RELATION },
   },
+  searchFieldMetadata: ['fieldMetadataId', 'tsVectorFieldMetadataId'],
 } as const satisfies WorkspaceCacheRowsRequirement;

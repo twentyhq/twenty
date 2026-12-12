@@ -126,6 +126,9 @@ const buildRepository = ({
       },
       recordFieldPermissions: {
         buildUnreadableFieldsSQLConditions: jest.fn().mockResolvedValue([]),
+        findFieldsUnreadableOnSomeRecords: jest
+          .fn()
+          .mockResolvedValue(new Set()),
       },
       recordAccessGroupWrite: {
         isWriteTransactionRequired: jest.fn().mockResolvedValue(false),

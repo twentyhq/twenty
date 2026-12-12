@@ -9,6 +9,7 @@ import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/wo
 
 import { ROLES_PERMISSIONS_ROWS_REQUIREMENT } from 'src/engine/metadata-modules/role/constants/roles-permissions-rows-requirement.constant';
 import { buildResolveMorphRelationPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-morph-relation-permission-field-ids.util';
+import { buildResolveSearchVectorPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-search-vector-permission-field-ids.util';
 import { computeRoleRecordsPermissions } from 'src/engine/permissions/role/utils/compute-role-records-permissions.util';
 import { buildIsPermissionFlagGranted } from 'src/engine/permissions/role/utils/build-is-permission-flag-granted.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -40,10 +41,19 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
       rowLevelPermissionRule: rowLevelPermissionRules,
       objectMetadata: workspaceObjectMetadataCollection,
       fieldMetadata: morphRelationFieldMetadatas,
+      searchFieldMetadata: searchFieldMetadatas,
     } = rows;
 
-    const resolveMorphRelationPermissionFieldIds =
+    const resolveMorphRelationFieldIds =
       buildResolveMorphRelationPermissionFieldIds(morphRelationFieldMetadatas);
+    const resolveSearchVectorFieldIds =
+      buildResolveSearchVectorPermissionFieldIds(searchFieldMetadatas);
+    const resolveMorphRelationPermissionFieldIds = (
+      fieldMetadataId: string,
+    ) => [
+      ...resolveMorphRelationFieldIds(fieldMetadataId),
+      ...resolveSearchVectorFieldIds(fieldMetadataId),
+    ];
 
     const permissionFlagById = new Map(
       permissionFlags.map((permissionFlag) => [

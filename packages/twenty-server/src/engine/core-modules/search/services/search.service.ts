@@ -43,6 +43,7 @@ import { decodeSearchCursorOrThrow } from 'src/engine/core-modules/search/utils/
 import { formatSearchTerms } from 'src/engine/core-modules/search/utils/format-search-terms';
 import { getSearchObjectRank } from 'src/engine/core-modules/search/utils/get-search-object-rank';
 import { hasCjkCharacters } from 'src/engine/core-modules/search/utils/has-cjk-characters';
+import { buildReadableSearchVectorExpression } from 'src/engine/core-modules/search/utils/build-readable-search-vector-expression.util';
 import { hasSearchVectorField } from 'src/engine/core-modules/search/utils/has-search-vector-field';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -53,8 +54,8 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { type FlatSearchFieldMetadataMaps } from 'src/engine/metadata-modules/flat-search-field-metadata/types/flat-search-field-metadata-maps.type';
 import { getEffectiveImageIdentifierFieldMetadataId } from 'src/engine/metadata-modules/object-metadata/utils/get-effective-image-identifier-field-metadata-id.util';
-import { SEARCH_VECTOR_FIELD } from 'src/engine/metadata-modules/search-field-metadata/constants/search-vector-field.constants';
 import { resolveEffectiveEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-entity-property.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
@@ -90,11 +91,19 @@ export class SearchService {
     loaders?: IDataloaders;
     locale: keyof typeof APP_LOCALES | undefined;
   } & SearchArgs): Promise<SearchResultConnectionDTO> {
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+    const {
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      flatSearchFieldMetadataMaps,
+    } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
+          flatMapsKeys: [
+            'flatObjectMetadataMaps',
+            'flatFieldMetadataMaps',
+            'flatSearchFieldMetadataMaps',
+          ],
         },
       );
 
@@ -119,6 +128,7 @@ export class SearchService {
       await this.getAllRecordsWithObjectMetadataItems({
         flatObjectMetadatas: filteredObjectMetadataItems,
         flatFieldMetadataMaps,
+        flatSearchFieldMetadataMaps,
         searchObjectRankByNameSingular,
         searchInput,
         limit,
@@ -142,6 +152,7 @@ export class SearchService {
   async getAllRecordsWithObjectMetadataItems({
     flatObjectMetadatas,
     flatFieldMetadataMaps,
+    flatSearchFieldMetadataMaps,
     searchObjectRankByNameSingular,
     includedObjectNameSingulars,
     excludedObjectNameSingulars,
@@ -152,6 +163,7 @@ export class SearchService {
   }: {
     flatObjectMetadatas: FlatObjectMetadata[];
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
+    flatSearchFieldMetadataMaps: FlatSearchFieldMetadataMaps;
     searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
   } & SearchArgs) {
     const filteredObjectMetadataItems = this.filterObjectMetadataItems({
@@ -181,11 +193,25 @@ export class SearchService {
                   { useReplica: true },
                 );
 
+              const searchVectorExpression =
+                buildReadableSearchVectorExpression({
+                  flatObjectMetadata,
+                  flatFieldMetadataMaps,
+                  flatSearchFieldMetadataMaps,
+                  unreadableFieldMetadataIds:
+                    await repository.findFieldsUnreadableOnSomeRecords(),
+                });
+
+              if (!isDefined(searchVectorExpression)) {
+                return { objectMetadataItem: flatObjectMetadata, records: [] };
+              }
+
               return {
                 objectMetadataItem: flatObjectMetadata,
                 records: await this.buildSearchQueryAndGetRecordsWithFallback({
                   entityManager: repository,
                   flatObjectMetadata,
+                  searchVectorExpression,
                   flatFieldMetadataMaps,
                   searchObjectRankByNameSingular,
                   searchInput,
@@ -264,6 +290,7 @@ export class SearchService {
   >({
     entityManager,
     flatObjectMetadata,
+    searchVectorExpression,
     flatFieldMetadataMaps,
     searchObjectRankByNameSingular,
     searchInput,
@@ -275,6 +302,7 @@ export class SearchService {
   }: {
     entityManager: WorkspaceRepository<Entity>;
     flatObjectMetadata: FlatObjectMetadata;
+    searchVectorExpression: string;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
     searchInput: string;
@@ -287,6 +315,7 @@ export class SearchService {
     const tsvectorResults = await this.buildSearchQueryAndGetRecords({
       entityManager,
       flatObjectMetadata,
+      searchVectorExpression,
       flatFieldMetadataMaps,
       searchObjectRankByNameSingular,
       searchTerms,
@@ -307,6 +336,7 @@ export class SearchService {
     const fallbackResults = await this.buildIlikeFallbackQuery({
       entityManager,
       flatObjectMetadata,
+      searchVectorExpression,
       flatFieldMetadataMaps,
       searchInput,
       limit: limit + 1,
@@ -319,6 +349,7 @@ export class SearchService {
   async buildSearchQueryAndGetRecords<Entity extends ObjectLiteral>({
     entityManager,
     flatObjectMetadata,
+    searchVectorExpression,
     flatFieldMetadataMaps,
     searchObjectRankByNameSingular,
     searchTerms,
@@ -329,6 +360,7 @@ export class SearchService {
   }: {
     entityManager: WorkspaceRepository<Entity>;
     flatObjectMetadata: FlatObjectMetadata;
+    searchVectorExpression: string;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     searchObjectRankByNameSingular: Map<string, SearchObjectRank>;
     searchTerms: string;
@@ -389,9 +421,9 @@ export class SearchService {
       ...imageIdentifierColumns,
     ];
 
-    const tsRankCDExpr = `ts_rank_cd("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTerms)))`;
+    const tsRankCDExpr = `ts_rank_cd(${searchVectorExpression}, to_tsquery('simple', public.unaccent_immutable(:searchTerms)))`;
 
-    const tsRankExpr = `ts_rank("${SEARCH_VECTOR_FIELD.name}", to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
+    const tsRankExpr = `ts_rank(${searchVectorExpression}, to_tsquery('simple', public.unaccent_immutable(:searchTermsOr)))`;
 
     const cursorWhereCondition =
       isDefined(cursor) &&
@@ -429,10 +461,10 @@ export class SearchService {
       queryBuilder.andWhere(
         new Brackets((qb) => {
           qb.where(
-            `"${SEARCH_VECTOR_FIELD.name}" @@ to_tsquery('simple', public.unaccent_immutable(:searchTerms))`,
+            `(${searchVectorExpression}) @@ to_tsquery('simple', public.unaccent_immutable(:searchTerms))`,
             { searchTerms },
           ).orWhere(
-            `"${SEARCH_VECTOR_FIELD.name}" @@ to_tsquery('simple', public.unaccent_immutable(:searchTermsOr))`,
+            `(${searchVectorExpression}) @@ to_tsquery('simple', public.unaccent_immutable(:searchTermsOr))`,
             { searchTermsOr },
           );
         }),
@@ -440,7 +472,7 @@ export class SearchService {
     } else {
       queryBuilder.andWhere(
         new Brackets((qb) => {
-          qb.where(`"${SEARCH_VECTOR_FIELD.name}" IS NOT NULL`);
+          qb.where(`(${searchVectorExpression}) IS NOT NULL`);
         }),
       );
     }
@@ -462,6 +494,7 @@ export class SearchService {
   private async buildIlikeFallbackQuery<Entity extends ObjectLiteral>({
     entityManager,
     flatObjectMetadata,
+    searchVectorExpression,
     flatFieldMetadataMaps,
     searchInput,
     limit,
@@ -469,6 +502,7 @@ export class SearchService {
   }: {
     entityManager: WorkspaceRepository<Entity>;
     flatObjectMetadata: FlatObjectMetadata;
+    searchVectorExpression: string;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
     searchInput: string;
     limit: number;
@@ -550,7 +584,7 @@ export class SearchService {
             const paramName = `ilikeFallback${index}`;
 
             queryBuilder.andWhere(
-              `public.unaccent_immutable("${SEARCH_VECTOR_FIELD.name}"::text) ILIKE public.unaccent_immutable(:${paramName})`,
+              `public.unaccent_immutable((${searchVectorExpression})::text) ILIKE public.unaccent_immutable(:${paramName})`,
               { [paramName]: `%${escapeForIlike(word)}%` },
             );
           });
