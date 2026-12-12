@@ -82,7 +82,7 @@ import { handler } from './index.mjs';
 const refusingProxy = http
   .createServer()
   .on('connect', (request, socket) =>
-    socket.end('HTTP/1.1 403 Forbidden\\r\\nConnection: close\\r\\n\\r\\n'),
+    socket.end('HTTP/1.1 403 Forbidden\\r\\nContent-Length: 0\\r\\nConnection: close\\r\\n\\r\\n'),
   );
 
 await new Promise((resolve) => refusingProxy.listen(0, '127.0.0.1', resolve));
@@ -188,7 +188,7 @@ describe('executor handler', () => {
     });
   });
 
-  it('logs why the relay of an earlier proxied run could not reach an undeclared host', async () => {
+  it('logs the host the egress proxy refused, and why a later run without the proxy could not reach it', async () => {
     const { stdout, stderr } = await promisify(execFile)(
       process.execPath,
       ['warm-relay-scenario.mjs'],
@@ -204,12 +204,13 @@ describe('executor handler', () => {
       directRunPlainHttpStatus: 403,
     });
     expect(stderr.split('\n')).toEqual(
-      expect.arrayContaining(
-        [443, 80].map(
+      expect.arrayContaining([
+        'Egress relay could not reach undeclared.example.com:443: the egress proxy answered 403 Forbidden',
+        ...[443, 80].map(
           (port) =>
             `Egress relay could not reach undeclared.example.com:${port}: Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed: add it to allowedOutboundHosts in defineApplication()`,
         ),
-      ),
+      ]),
     );
   });
 });

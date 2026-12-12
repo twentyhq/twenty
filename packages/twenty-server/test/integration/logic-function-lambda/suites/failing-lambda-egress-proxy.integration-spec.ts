@@ -133,6 +133,9 @@ describe('Logic functions on the Lambda driver are refused by the egress proxy',
         errorType: result.error?.errorType,
         errorMessage: result.error?.errorMessage,
       }).toMatchSnapshot();
+      expect(result.logs).toContain(
+        'Egress relay could not reach example.com:443: the egress proxy answered 403 Forbidden',
+      );
     },
     TEST_TIMEOUT_MS,
   );

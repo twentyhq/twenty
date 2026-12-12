@@ -5,6 +5,7 @@ import net from 'net';
 import { describeErrorWithCauses } from './error-causes.mjs';
 
 const MAX_HEADER_SIZE_BYTES = 64 * 1_024;
+const MAX_STATUS_LINE_LENGTH = 200;
 const DEFAULT_HTTP_PORT = 80;
 
 const OUTBOUND_HOST_NOT_ALLOWED_ERROR_CODE = 'ERR_OUTBOUND_HOST_NOT_ALLOWED';
@@ -81,6 +82,36 @@ const logUnreachableTarget = ({ authority, isThroughEgressProxy, error }) =>
     `Egress relay could not reach ${isThroughEgressProxy ? `the egress proxy for ${authority}` : authority}: ${describeErrorWithCauses(error)}`,
   );
 
+// The proxy's refusal carries no reason, and fetch reports its status without the host.
+const logProxyRefusal = ({ authority, upstreamSocket }) => {
+  let received = '';
+
+  const onData = (chunk) => {
+    received += chunk.toString('latin1');
+
+    const statusLineEnd = received.indexOf('\r\n');
+
+    if (statusLineEnd === -1 && received.length < MAX_STATUS_LINE_LENGTH) {
+      return;
+    }
+
+    upstreamSocket.off('data', onData);
+
+    const [, statusCode, ...reasonPhrase] = received
+      .slice(0, statusLineEnd === -1 ? MAX_STATUS_LINE_LENGTH : statusLineEnd)
+      .split(' ');
+
+    if (statusCode !== '200') {
+      // oxlint-disable-next-line no-console
+      console.error(
+        `Egress relay could not reach ${authority}: the egress proxy answered ${[statusCode, ...reasonPhrase].join(' ')}`,
+      );
+    }
+  };
+
+  upstreamSocket.on('data', onData);
+};
+
 const relayConnect = ({ request, clientSocket, head, upstreamProxy }) => {
   let upstreamSocket;
   let isConnected = false;
@@ -151,6 +182,7 @@ const relayConnect = ({ request, clientSocket, head, upstreamProxy }) => {
           '',
         ].join('\r\n'),
       );
+      logProxyRefusal({ authority: request.url, upstreamSocket });
     } else {
       clientSocket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
     }
