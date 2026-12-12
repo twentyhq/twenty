@@ -15,9 +15,12 @@ export const getRecordActionFormFieldValue = ({
 }): JsonValue => {
   const fieldValue = formData[fieldDefinition.metadata.fieldName];
 
-  return isFieldRelationManyToOne(fieldDefinition) &&
-    isPlainObject(fieldValue) &&
-    isString(fieldValue.id)
-    ? fieldValue.id
-    : fieldValue;
+  if (
+    !isFieldRelationManyToOne(fieldDefinition) ||
+    !isPlainObject(fieldValue)
+  ) {
+    return fieldValue;
+  }
+
+  return isString(fieldValue.id) ? fieldValue.id : fieldValue;
 };
