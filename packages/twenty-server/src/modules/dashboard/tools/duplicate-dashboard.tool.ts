@@ -10,7 +10,7 @@ import { DASHBOARD_DUPLICATE_ACCESS_POLICY } from 'src/modules/dashboard/constan
 import { type DuplicatedDashboardDTO } from 'src/modules/dashboard/dtos/duplicated-dashboard.dto';
 import { DashboardDuplicationService } from 'src/modules/dashboard/services/dashboard-duplication.service';
 
-const duplicateDashboardSchema = z.object({
+const duplicateDashboardSchema = z.strictObject({
   id: z.uuid().describe('ID of the dashboard to duplicate'),
 });
 

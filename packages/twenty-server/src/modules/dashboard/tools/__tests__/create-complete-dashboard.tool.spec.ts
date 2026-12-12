@@ -59,7 +59,7 @@ describe('CreateCompleteDashboardTool', () => {
     const tool = buildTool(deps);
 
     const result = await tool.execute({
-      input: { title: 'Revenue', tabTitle: 'Main', widgets: [] },
+      input: { title: 'Revenue', tabs: [{ title: 'Main', widgets: [] }] },
       context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
     });
 
@@ -79,11 +79,49 @@ describe('CreateCompleteDashboardTool', () => {
     const tool = buildTool(deps);
 
     const result = await tool.execute({
-      input: { title: 'Revenue', tabTitle: 'Main', widgets: [] },
+      input: { title: 'Revenue', tabs: [{ title: 'Main', widgets: [] }] },
       context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
     });
 
     expect(result.success).toBe(true);
     expect(destroy).not.toHaveBeenCalled();
+  });
+
+  it('creates each tab in order with its title and icon', async () => {
+    const insert = jest.fn().mockResolvedValue(undefined);
+    const { deps } = buildDeps({ insert });
+
+    const tool = buildTool(deps);
+
+    const result = await tool.execute({
+      input: {
+        title: 'Revenue',
+        tabs: [
+          { title: 'Overview', icon: 'IconChartBar', widgets: [] },
+          { title: 'Details', widgets: [] },
+        ],
+      },
+      context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
+    });
+
+    expect(result.success).toBe(true);
+    expect(deps.pageLayoutTabService.create).toHaveBeenNthCalledWith(1, {
+      createPageLayoutTabInput: {
+        title: 'Overview',
+        icon: 'IconChartBar',
+        pageLayoutId: PAGE_LAYOUT_ID,
+        position: 0,
+      },
+      workspaceId: WORKSPACE_ID,
+    });
+    expect(deps.pageLayoutTabService.create).toHaveBeenNthCalledWith(2, {
+      createPageLayoutTabInput: {
+        title: 'Details',
+        icon: undefined,
+        pageLayoutId: PAGE_LAYOUT_ID,
+        position: 1,
+      },
+      workspaceId: WORKSPACE_ID,
+    });
   });
 });

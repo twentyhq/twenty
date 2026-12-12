@@ -5,10 +5,10 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
+import { PAGE_LAYOUT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/constants/page-layout-read-access-policy.constant';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
-const listDashboardsSchema = z.object({
+const listDashboardsSchema = z.strictObject({
   limit: z
     .number()
     .min(1)
@@ -20,9 +20,10 @@ const listDashboardsSchema = z.object({
 
 @DefineTool({
   name: 'list_dashboards',
-  description: `List all dashboards in the workspace. Use get_dashboard to retrieve full layout structure.`,
+  description:
+    "List the workspace's dashboards. Use get_dashboard for a dashboard's tabs and widgets, update_dashboard to rename one and delete_dashboard to delete one.",
   category: ToolCategory.PAGE_LAYOUT,
-  accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
+  accessPolicy: PAGE_LAYOUT_READ_ACCESS_POLICY,
   icon: 'IconAppWindow',
   isReadOnly: true,
 })

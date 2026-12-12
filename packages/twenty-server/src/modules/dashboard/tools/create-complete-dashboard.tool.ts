@@ -23,7 +23,7 @@ import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { resolveWidgetFieldNamesToIds } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
 
-const widgetSchema = z.object({
+const widgetSchema = z.strictObject({
   title: z.string().describe('Widget title displayed in the header'),
   type: widgetTypeSchema.describe('Widget type'),
   position: widgetGridPositionSchema.describe('Position in 12-column grid'),
@@ -42,25 +42,38 @@ const widgetSchema = z.object({
   configuration: widgetConfigurationSchema,
 });
 
-const createCompleteDashboardSchema = z.object({
-  title: z.string().describe('Dashboard title'),
-  tabTitle: z
+const tabSchema = z.strictObject({
+  title: z.string().trim().min(1).describe('Tab title'),
+  icon: z
     .string()
+    .trim()
+    .min(1)
     .optional()
-    .default('Main')
-    .describe('Title of the first tab'),
+    .describe('Tab icon, for example IconChartBar'),
   widgets: z
     .array(widgetSchema)
     .optional()
     .default([])
-    .describe('Widgets to add'),
+    .describe('Widgets on this tab'),
+});
+
+const createCompleteDashboardSchema = z.strictObject({
+  title: z.string().describe('Dashboard title'),
+  tabs: z
+    .array(tabSchema)
+    .min(1)
+    .optional()
+    .default([{ title: 'Main', widgets: [] }])
+    .describe(
+      'Tabs in display order, each with its widgets. Defaults to one empty "Main" tab.',
+    ),
 });
 
 type DashboardRecordContext = Pick<ToolContext, 'workspaceId' | 'authContext'>;
 
 @DefineTool({
   name: 'create_complete_dashboard',
-  description: `Create a dashboard with layout, tab, and widgets.
+  description: `Create a dashboard with all its tabs and widgets in one call. Use several tabs for an overview plus detail pages; the first tab opens by default.
 
 OBJECT & FIELD REFERENCES: You can reference the object and fields by NAME instead of UUID. Use objectName (e.g. "opportunity") on the widget and the *FieldName variants in configuration (aggregateFieldName, primaryAxisGroupByFieldName, secondaryAxisGroupByFieldName, groupByFieldName). They are resolved to UUIDs server-side, so you usually do NOT need list_objects / list_fields first. UUID variants (objectMetadataId, *FieldMetadataId) still work and take precedence when both are given.
 
@@ -147,14 +160,13 @@ export class CreateCompleteDashboardTool extends BaseTool<
     };
 
     try {
-      const tabTitle = parameters.tabTitle ?? 'Main';
-      const widgets = parameters.widgets ?? [];
-      const identifierMaps =
-        widgets.length > 0
-          ? await this.pageLayoutToolService.computePageLayoutIdentifierMaps(
-              context,
-            )
-          : null;
+      const tabs = parameters.tabs ?? [{ title: 'Main', widgets: [] }];
+      const hasWidgets = tabs.some((tab) => (tab.widgets ?? []).length > 0);
+      const identifierMaps = hasWidgets
+        ? await this.pageLayoutToolService.computePageLayoutIdentifierMaps(
+            context,
+          )
+        : null;
       const pageLayout = await this.pageLayoutService.create({
         createPageLayoutInput: {
           name: parameters.title,
@@ -163,52 +175,64 @@ export class CreateCompleteDashboardTool extends BaseTool<
         workspaceId: context.workspaceId,
       });
 
-      const pageLayoutTab = await this.pageLayoutTabService.create({
-        createPageLayoutTabInput: {
-          title: tabTitle,
-          pageLayoutId: pageLayout.id,
-          position: 0,
-        },
-        workspaceId: context.workspaceId,
-      });
-
-      const createdWidgets = [];
+      const createdTabs = [];
       const widgetErrors = [];
 
-      for (const widget of widgets) {
-        try {
-          await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
-            {
-              configuration: widget.configuration,
-              pageLayoutTabId: pageLayoutTab.id,
-              position: widget.position,
-              context,
-            },
-          );
+      for (const [tabIndex, tab] of tabs.entries()) {
+        const pageLayoutTab = await this.pageLayoutTabService.create({
+          createPageLayoutTabInput: {
+            title: tab.title,
+            icon: tab.icon,
+            pageLayoutId: pageLayout.id,
+            position: tabIndex,
+          },
+          workspaceId: context.workspaceId,
+        });
 
-          const widgetWithMetadataIds = identifierMaps
-            ? resolveWidgetFieldNamesToIds(widget, identifierMaps)
-            : widget;
+        const createdWidgets = [];
 
-          const createdWidget = await this.pageLayoutWidgetService.create({
-            input: {
-              ...widgetWithMetadataIds,
-              pageLayoutTabId: pageLayoutTab.id,
-            } as CreatePageLayoutWidgetInput,
-            workspaceId: context.workspaceId,
-          });
+        for (const widget of tab.widgets ?? []) {
+          try {
+            await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
+              {
+                configuration: widget.configuration,
+                pageLayoutTabId: pageLayoutTab.id,
+                position: widget.position,
+                context,
+              },
+            );
 
-          createdWidgets.push({
-            id: createdWidget.id,
-            title: createdWidget.title,
-            type: createdWidget.type,
-          });
-        } catch (widgetError) {
-          widgetErrors.push({
-            title: widget.title,
-            error: widgetError.message,
-          });
+            const widgetWithMetadataIds = identifierMaps
+              ? resolveWidgetFieldNamesToIds(widget, identifierMaps)
+              : widget;
+
+            const createdWidget = await this.pageLayoutWidgetService.create({
+              input: {
+                ...widgetWithMetadataIds,
+                pageLayoutTabId: pageLayoutTab.id,
+              } as CreatePageLayoutWidgetInput,
+              workspaceId: context.workspaceId,
+            });
+
+            createdWidgets.push({
+              id: createdWidget.id,
+              title: createdWidget.title,
+              type: createdWidget.type,
+            });
+          } catch (widgetError) {
+            widgetErrors.push({
+              tabTitle: tab.title,
+              title: widget.title,
+              error: widgetError.message,
+            });
+          }
         }
+
+        createdTabs.push({
+          id: pageLayoutTab.id,
+          title: pageLayoutTab.title,
+          widgets: createdWidgets,
+        });
       }
 
       const dashboardId = await this.createDashboardRecordOrRollBackLayout({
@@ -220,16 +244,19 @@ export class CreateCompleteDashboardTool extends BaseTool<
       const result = {
         dashboardId,
         pageLayoutId: pageLayout.id,
-        pageLayoutTabId: pageLayoutTab.id,
         title: parameters.title,
-        widgets: createdWidgets,
+        tabs: createdTabs,
       };
+      const widgetCount = createdTabs.reduce(
+        (count, tab) => count + tab.widgets.length,
+        0,
+      );
 
       if (widgetErrors.length > 0) {
         // widgetErrors sits beside the ToolOutput fields, so it cannot be returned as a literal
         const partialOutput = {
           success: true,
-          message: `Dashboard created with ${createdWidgets.length} widgets. ${widgetErrors.length} widget(s) failed.`,
+          message: `Dashboard created with ${widgetCount} widgets. ${widgetErrors.length} widget(s) failed.`,
           result,
           widgetErrors,
         };
@@ -239,7 +266,7 @@ export class CreateCompleteDashboardTool extends BaseTool<
 
       return {
         success: true,
-        message: `Dashboard "${parameters.title}" created with ${createdWidgets.length} widgets`,
+        message: `Dashboard "${parameters.title}" created with ${createdTabs.length} tab(s) and ${widgetCount} widgets`,
         result,
       };
     } catch (error) {
