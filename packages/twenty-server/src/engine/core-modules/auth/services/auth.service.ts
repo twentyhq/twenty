@@ -771,6 +771,9 @@ export class AuthService {
       throw new AuthException(
         `Installing '${applicationRegistration.name}' requires the Applications permission`,
         AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        {
+          userFriendlyMessage: msg`Installing this application requires the Applications permission.`,
+        },
       );
     }
   }
