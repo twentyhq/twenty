@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getUnipileAccount: vi.fn(),
   getUnipileUser: vi.fn(),
+  getOrCreateUnipileWorkspaceScopeId: vi.fn(),
   kvGet: vi.fn(),
   updateAccount: vi.fn(),
 }));
@@ -18,6 +19,14 @@ vi.mock('@unipile/sdk', () => ({
 vi.mock('src/unipile/utils/get-unipile-account.util', () => ({
   getUnipileAccount: mocks.getUnipileAccount,
 }));
+
+vi.mock(
+  'src/unipile/utils/get-or-create-unipile-workspace-scope-id.util',
+  () => ({
+    getOrCreateUnipileWorkspaceScopeId:
+      mocks.getOrCreateUnipileWorkspaceScopeId,
+  }),
+);
 
 vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
   getUnipileUser: mocks.getUnipileUser,
@@ -56,6 +65,7 @@ describe('whatsappCallbackHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('UNIPILE_API_KEY', 'unipile-key');
+    mocks.getOrCreateUnipileWorkspaceScopeId.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -86,8 +96,12 @@ describe('whatsappCallbackHandler', () => {
     expect(mocks.getUnipileAccount).not.toHaveBeenCalled();
   });
 
-  it('reports the Unipile error when the number is already connected in this workspace', async () => {
+  it('reports the Unipile error when its detail names no WhatsApp account', async () => {
     mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      provider: 'linkedin',
+    });
 
     await expect(
       whatsappCallbackHandler(
@@ -101,6 +115,101 @@ describe('whatsappCallbackHandler', () => {
         context,
       ),
     ).rejects.toThrow('Account already exists: acc_existing');
+  });
+
+  it('reconnects a number already linked in this workspace', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      account_scope_id: null,
+    });
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_1',
+          },
+        },
+        context,
+      ),
+    ).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: 'Ada Lovelace',
+    });
+    expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith('acc_1');
+  });
+
+  it('reconnects a number linked in the workspace Unipile Scope', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getOrCreateUnipileWorkspaceScopeId.mockResolvedValue('scope-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      account_scope_id: 'scope-id',
+    });
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_1',
+          },
+        },
+        context,
+      ),
+    ).resolves.toMatchObject({ externalAccountId: 'acc_1' });
+  });
+
+  it('refuses to reconnect an account outside the workspace Unipile Scope', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getOrCreateUnipileWorkspaceScopeId.mockResolvedValue('scope-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      account_scope_id: 'another-scope-id',
+    });
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_1',
+          },
+        },
+        context,
+      ),
+    ).rejects.toThrow('Account already exists: acc_1');
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('refuses to reconnect an account no workspace has claimed', async () => {
+    mocks.kvGet.mockResolvedValue(null);
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      account_scope_id: null,
+    });
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_1',
+          },
+        },
+        context,
+      ),
+    ).rejects.toThrow('Account already exists: acc_1');
+    expect(mocks.getUnipileAccount).not.toHaveBeenCalled();
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
   it('names the connection after the account when Unipile gives it a name', async () => {
