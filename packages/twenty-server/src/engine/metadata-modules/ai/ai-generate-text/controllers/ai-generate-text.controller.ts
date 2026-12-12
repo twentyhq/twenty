@@ -5,6 +5,8 @@ import {
   Post,
   UseFilters,
   UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 
 import { generateText } from 'ai';
@@ -75,6 +77,7 @@ export class AiGenerateTextController {
   // deprecated: use the `generate` GraphQL mutation, or ai.generate in a logic function
   @Post('generate-text')
   @Header('Deprecation', AI_GENERATE_TEXT_DEPRECATION_HEADER_VALUE)
+  @UsePipes(new ValidationPipe())
   async handleGenerateText(
     @Body() body: GenerateTextInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
@@ -128,6 +131,12 @@ export class AiGenerateTextController {
           providerOptions: buildReasoningProviderOptions(registeredModel),
           instructions: body.systemPrompt,
           prompt: body.userPrompt,
+          experimental_download: async () => {
+            throw new AiException(
+              'File URLs are not supported in generate-text prompts.',
+              AiExceptionCode.INVALID_AGENT_INPUT,
+            );
+          },
           ...buildAiTelemetry({
             functionId: 'ai-generate-text',
             isContentRecordingAllowed,
