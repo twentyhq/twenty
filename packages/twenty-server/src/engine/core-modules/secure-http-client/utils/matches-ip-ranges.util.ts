@@ -1,7 +1,5 @@
 import { type BlockList, isIPv6 } from 'net';
 
-import { isDefined } from 'twenty-shared/utils';
-
 const fromLong = (ipl: number): string => {
   return `${ipl >>> 24}.${(ipl >> 16) & 255}.${(ipl >> 8) & 255}.${ipl & 255}`;
 };
@@ -67,19 +65,20 @@ const LOCAL_USE_NAT64_EMBEDDED_IPV4_BYTE_INDEXES = [
 const expandIpv6ToBytes = (address: string): number[] => {
   const dottedTailMatch = address.match(IPV6_DOTTED_TAIL_RE);
 
-  const hexAddress = isDefined(dottedTailMatch)
-    ? `${dottedTailMatch[1]}${(
-        (Number(dottedTailMatch[2]) << 8) |
-        Number(dottedTailMatch[3])
-      ).toString(16)}:${(
-        (Number(dottedTailMatch[4]) << 8) |
-        Number(dottedTailMatch[5])
-      ).toString(16)}`
-    : address;
+  const hexAddress =
+    dottedTailMatch !== null
+      ? `${dottedTailMatch[1]}${(
+          (Number(dottedTailMatch[2]) << 8) |
+          Number(dottedTailMatch[3])
+        ).toString(16)}:${(
+          (Number(dottedTailMatch[4]) << 8) |
+          Number(dottedTailMatch[5])
+        ).toString(16)}`
+      : address;
 
   const [head, tail] = hexAddress.split('::');
   const headHextets = head === '' ? [] : head.split(':');
-  const tailHextets = !isDefined(tail) || tail === '' ? [] : tail.split(':');
+  const tailHextets = tail === undefined || tail === '' ? [] : tail.split(':');
   const zeroHextets = Array<string>(
     8 - headHextets.length - tailHextets.length,
   ).fill('0');
