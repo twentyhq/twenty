@@ -40,7 +40,7 @@ export class WorkspaceMigrationMcpServerActionsBuilderService extends WorkspaceE
       action: {
         type: 'create',
         metadataName: 'mcpServer',
-        flatEntity: args.flatEntityToValidate,
+        flatEntities: [args.flatEntityToValidate],
       },
     };
   }

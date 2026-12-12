@@ -145,6 +145,15 @@ const buildApprovedArguments = (
   return toolArguments;
 };
 
+const buildApprovedProposal = (
+  proposal: ProposedToolCall,
+  output: Extract<ToolCallApprovalResponse, { decision: 'approve' }>,
+): ProposedToolCall => ({
+  ...proposal,
+  toolName: output.toolName ?? proposal.toolName,
+  arguments: buildApprovedArguments(proposal, output.arguments),
+});
+
 const buildApprovalAnswerText = (
   proposal: ProposedToolCall,
   approvedToolName: string,
@@ -239,11 +248,7 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
       });
     }
 
-    const approvedProposal: ProposedToolCall = {
-      ...proposal,
-      toolName: approvedToolName,
-      arguments: buildApprovedArguments(proposal, output.arguments),
-    };
+    const approvedProposal = buildApprovedProposal(proposal, output);
 
     // approved calls skip the tool's input validation, and an edit can drop the body
     const parsedEmailArguments =
@@ -395,7 +400,7 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
             'The user approved the call. It runs once every call of this step is answered.',
           result: {
             status: 'queued',
-            proposal,
+            proposal: buildApprovedProposal(proposal, output),
           } satisfies ProposeToolCallToolResult,
         },
         answerText: buildApprovalAnswerText(

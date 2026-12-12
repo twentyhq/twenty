@@ -69,7 +69,7 @@ export const NavigationDrawerCloseSettingsButton = () => {
   const { t } = useLingui();
   const theme = useTheme();
   const isExpanded = useIsNavigationDrawerContentExpanded();
-  const { switchToNavigationMenu } = useSwitchNavigationDrawerTab();
+  const { closeSettings } = useSwitchNavigationDrawerTab();
 
   const label = t`Close settings`;
 
@@ -78,7 +78,7 @@ export const NavigationDrawerCloseSettingsButton = () => {
       type="button"
       aria-label={label}
       isNavigationDrawerExpanded={isExpanded}
-      onClick={switchToNavigationMenu}
+      onClick={closeSettings}
     >
       <StyledIconContainer>
         <IconX size={theme.icon.size.md} stroke={theme.icon.stroke.sm} />

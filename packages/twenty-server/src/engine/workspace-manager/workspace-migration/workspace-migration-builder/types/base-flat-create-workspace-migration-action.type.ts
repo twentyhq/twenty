@@ -5,7 +5,7 @@ import { type WORKSPACE_MIGRATION_ACTION_TYPE } from 'src/engine/workspace-manag
 
 export type BaseFlatCreateWorkspaceMigrationAction<T extends AllMetadataName> =
   {
-    flatEntity: MetadataFlatEntity<T>;
+    flatEntities: MetadataFlatEntity<T>[];
     type: typeof WORKSPACE_MIGRATION_ACTION_TYPE.create;
     metadataName: T;
   };

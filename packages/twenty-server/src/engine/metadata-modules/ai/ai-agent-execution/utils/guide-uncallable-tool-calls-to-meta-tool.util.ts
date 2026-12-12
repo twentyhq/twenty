@@ -5,14 +5,14 @@ import {
   type UIMessagePart,
   type UITools,
 } from 'ai';
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
 
-import { EXECUTE_TOOL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 import { LEARN_TOOLS_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
 import { GENERIC_RECORD_TOOL_NAMES } from 'src/engine/core-modules/tool-provider/constants/generic-record-tool-names.constant';
 
 type ToolCallGuidanceContext = {
   directlyCallableToolNames: ReadonlySet<string>;
-  // per-object names are matched exactly: metadata tools share their prefixes (create_many_object_metadata)
+  // per-object names are matched exactly: metadata tools share their prefixes (create_objects, create_fields)
   replacedRecordToolNames: ReadonlySet<string>;
 };
 

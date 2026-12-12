@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TooltipReference from '/snippets/ui/generated/surfaces/tooltip.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Folosiți `Tooltip` pentru o explicație scurtă a unui element de control sau a textului trunchiat. Păstrați informațiile esențiale vizibile, oferiți elementelor de control un nume accesibil și folosiți [Fereastră contextuală](/ro/ui/primitives/surfaces/popover) atunci când conținutul conține linkuri, butoane sau alte elemente de control.
 
 <StoryEmbed storyId="ui-surfaces-tooltip--display" title="Exemplu de tooltip" height={180} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -34,7 +34,7 @@ Componenta de conveniență acceptă un element declanșator ca `children`. Elem
 
 Trecerea cursorului deschide tooltipul după `delay` milisecunde, care are implicit valoarea `600`. Focalizarea de la tastatură îl deschide imediat. `closeDelay` are implicit valoarea `0`; trecerea cursorului peste fereastra pop-up o menține deschisă, cu excepția cazului în care este setat `disableHoverablePopup`. Tasta Escape îl închide.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Utilizați împreună `open` și `onOpenChange` când aplicația controlează vizibilitatea. Utilizați `defaultOpen` numai pentru a seta vizibilitatea inițială a unui tooltip necontrolat.
 
@@ -61,7 +61,7 @@ export const ControlledExportHelp = () => {
 };
 ```
 
-## Conținut îmbogățit și compoziție
+## Conținut îmbogățit și compoziție {#rich-content-and-composition}
 
 Forma prescurtată acceptă `description` și `startIcon` pe lângă `content`. Conținutul nodului personalizat este redat așa cum este furnizat, cu excepția cazului în care o descriere sau o pictogramă solicită aspectul titlului.
 
@@ -127,13 +127,13 @@ Fiecare parte DOM acceptă proprietăți native, referințe și compoziție `ren
 
 `Tooltip.createHandle\<TPayload>()` conectează declanșatoarele detașate la oricare dintre forme prin `handle`. Elementele copil ale Root compus sau `content` al formei prescurtate pot fi o funcție care primește încărcătura utilă activă tipizată. `Tooltip.Handle` și tipul public `TooltipHandle` expun contractul handle instalat. Handle-urile acceptă apelurile imperative `open(triggerId)` și `close()` cât timp Root-ul lor este montat.
 
-## Migrare
+## Migrare {#migration}
 
 Înlocuiți `content={<Tooltip.Content description={description} startIcon={icon}>title</Tooltip.Content>}` cu `content={title} description={description} startIcon={icon}`. În utilizarea compusă, folosiți `Tooltip.Body` pentru aspectul comun al titlului și al descrierii sau compuneți propriul conținut. `Tooltip.Content` și `TooltipContentProps` sunt eliminate.
 
 Proprietățile existente de poziționare Popup compus se mută la Positioner. Înfășurați-l în Portal, mutați `container` și `keepMounted` în Portal, păstrați `maxWidth` în Popup și înlocuiți `arrow` cu un copil Arrow. Păstrați explicit spațierea anterioară cu `sideOffset={10}` atunci când este necesar. Compound Positioner păstrează `sideOffset={0}` din Base UI. Ambele forme limitează implicit Popup la 300 de pixeli.
 
-## Comenzi dezactivate
+## Comenzi dezactivate {#disabled-controls}
 
 Butoanele native dezactivate nu pot primi focalizare de la tastatură. Înfășurați unul într-un declanșator focalizabil, astfel încât utilizatorii să poată afla de ce acțiunea nu este disponibilă.
 
@@ -152,13 +152,13 @@ export const UnavailableExport = () => (
 
 Setarea `disabled` pe forma prescurtată sau pe Root suprimă tooltipul propriu-zis. `disabled` al declanșatorului suprimă interacțiunea cu tooltipul acelui declanșator. Dezactivați controlul nativ prin propriile sale proprietăți sau prin elementul de redare al Trigger.
 
-## Plasare și text care depășește spațiul disponibil
+## Plasare și text care depășește spațiul disponibil {#placement-and-overflowing-text}
 
 Forma prescurtată are implicit `side="top"`, `align="center"` și `sideOffset={10}`. Atât descrierile scurte, cât și cele complexe au o lățime maximă de 300 de pixeli, limitată de spațiul disponibil de lângă ancoră. Transmiteți `maxWidth` către descrierea scurtă sau către `Tooltip.Popup` pentru a alege o altă valoare maximă, inclusiv previzualizări mai late. Stilurile native de ferestre pop-up rămân disponibile pentru dimensionare personalizată. Plasarea se ajustează la spațiul disponibil. Un tooltip deschis se ascunde când ancora sa este derulată în afara vizualizării, inclusiv în afara unui container de derulare. Utilizați `arrow` pentru o săgeată și `container` pentru a suprascrie destinația portalului temei; consultați [tematizarea](/ro/ui/theming).
 
 Utilizați [OverflowingTextWithTooltip](/ro/ui/primitives/typography/overflowing-text-with-tooltip) când o etichetă text trebuie să-și afișeze valoarea completă numai atunci când este trunchiată. Proprietățile sale existente `text`, `tooltipContent` și `tooltipPlace` rămân disponibile.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile de componente publice. Sunt acceptate și atributele native ale ferestrei pop-up, precum și gestionarele de evenimente.
 

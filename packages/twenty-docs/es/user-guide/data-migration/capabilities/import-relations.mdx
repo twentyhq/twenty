@@ -5,22 +5,22 @@ description: Importar relaciones entre registros mediante CSV.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Twenty admite importar relaciones entre objetos durante la importación de CSV. Esto te permite vincular registros (p. ej., adjuntar Personas a Empresas) como parte de tu migración de datos.
 
 <Note>**Actualmente compatible para la importación**: Relaciones de uno a muchos que apuntan a un único tipo de objeto en cada lado (p. ej., Personas → Empresas). Las relaciones que apuntan a varios tipos de objeto aún no son compatibles con la importación/exportación.</Note>
 
-## Cómo funcionan las relaciones en Twenty
+## Cómo funcionan las relaciones en Twenty {#how-relations-work-in-twenty}
 
-### De uno a muchos / de muchos a uno
+### De uno a muchos / de muchos a uno {#one-to-many-/-many-to-one}
 
 Twenty admite relaciones estándar en las que un registro se vincula a muchos otros:
 
 * **Una Empresa → Muchas Personas**: Una empresa puede tener múltiples empleados, pero cada persona pertenece a una sola empresa
 * **Una Empresa → Muchas Oportunidades**: Una empresa puede tener múltiples acuerdos, pero cada oportunidad pertenece a una sola empresa
 
-### Relaciones que pueden apuntar a varios tipos de objeto
+### Relaciones que pueden apuntar a varios tipos de objeto {#relations-that-can-point-to-multiple-object-types}
 
 Algunas relaciones pueden conectarse a diferentes tipos de objetos. Esto funciona de dos maneras:
 
@@ -62,7 +62,7 @@ Esto está en nuestra hoja de ruta.
 
 <Note>Se planifican relaciones muchas a muchas muchas para H2 2026.</Note>
 
-## Vincular registros durante la importación
+## Vincular registros durante la importación {#linking-records-during-import}
 
 <Note>**Recordatorio**: Solo se pueden importar relaciones de uno a muchos que apunten a un único tipo de objeto (p. ej., Personas → Empresas). Las relaciones que apuntan a varios tipos de objeto (p. ej., Notas → Personas/Empresas/Oportunidades) aún no son compatibles.</Note>
 
@@ -86,7 +86,7 @@ Antes de importar el lado de "muchos", los registros del lado de "uno" ya deben 
 
 <Warning>La importación fallará si se hace referencia a un registro que no existe.</Warning>
 
-### Paso 3: Prepara tu archivo CSV
+### Paso 3: Prepara tu archivo CSV {#step-3-prepare-your-csv-file}
 
 Agrega una columna en tu archivo CSV del lado de "muchos" que haga referencia al registro del lado de "uno".
 
@@ -104,7 +104,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * Para dominios, usa la **URL del dominio** (p. ej., `https://acme.com`), no la etiqueta de dominio
 * Asigna solo **un** identificador único por relación: esto conduce a una importación más fluida
 
-### Paso 4: Asegúrate de que el campo de relación exista
+### Paso 4: Asegúrate de que el campo de relación exista {#step-4-ensure-the-relation-field-exists}
 
 Antes de subir tu archivo, asegúrate de que exista el campo de relación entre tus objetos.
 
@@ -114,14 +114,14 @@ Si no existe:
 2. Selecciona tu objeto (p. ej., Personas)
 3. Crea un campo de relación que apunte al objeto de destino (p. ej., Empresa)
 
-### Paso 5: Carga y asigna la relación
+### Paso 5: Carga y asigna la relación {#step-5-upload-and-map-the-relation}
 
 1. Carga tu archivo CSV mediante la interfaz de importación
 2. En el paso de asignación de campos, encuentra tu columna de relación (p. ej., `companyDomain`)
 3. Asígnala al campo de relación (p. ej., Empresa)
 4. Twenty vinculará automáticamente cada registro con el padre correspondiente
 
-### Campos únicos disponibles para relaciones
+### Campos únicos disponibles para relaciones {#available-unique-fields-for-relations}
 
 | Objeto                                      | Campos únicos disponibles                           |
 | ------------------------------------------- | --------------------------------------------------- |
@@ -136,7 +136,7 @@ Si no existe:
 
 <Note>**Recordatorio**: Los registros eliminados de forma lógica (visibles en Menú de comandos → Ver registros eliminados) cuentan para los criterios de unicidad. Si importas un registro con el mismo valor único que un registro eliminado, el registro eliminado se restaurará. Consulta [Restricciones de unicidad](/es/user-guide/data-migration/capabilities/uniqueness-constraints) para más detalles.</Note>
 
-## Regla de orden de importación
+## Regla de orden de importación {#import-order-rule}
 
 <Warning>
 **¡Importa siempre primero el lado de "uno"!**

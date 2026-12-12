@@ -6,13 +6,13 @@ description: Cree un flujo de trabajo para contar y mostrar automáticamente el 
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 <img src="/images/user-guide/workflows/workflow-number-of-emails-received.png" style={{width:'100%'}} />
 
 Este flujo de trabajo se activa cada vez que se recibe un nuevo correo electrónico y actualiza un campo personalizado en el registro de Person con el recuento total de correos electrónicos de ese remitente.
 
-## Prerrequisitos
+## Prerrequisitos {#prerequisites}
 
 Antes de configurar este flujo de trabajo, cree un campo personalizado en el objeto **People**:
 
@@ -20,11 +20,11 @@ Antes de configurar este flujo de trabajo, cree un campo personalizado en el obj
 2. Añada un nuevo campo **Number**
 3. Asígnele un nombre como "Número de correos electrónicos recibidos de esta persona"
 
-## Configuración paso a paso
+## Configuración paso a paso {#step-by-step-setup}
 
 <VimeoEmbed videoId="1148700336" title="Demostración en video" />
 
-### Paso 1: Configurar el disparador
+### Paso 1: Configurar el disparador {#step-1-configure-the-trigger}
 
 1. Vaya a **Flujos de trabajo** y cree un nuevo flujo de trabajo
 2. Seleccione **Record is Created** como el disparador
@@ -34,14 +34,14 @@ Antes de configurar este flujo de trabajo, cree un campo personalizado en el obj
 Un Message Participant es una combinación de un ID de mensaje y un ID de persona, creando un registro único por mensaje. Esto es más fácil de rastrear que Messages directamente porque podemos acceder al campo `handle`, que contiene la dirección de correo electrónico del remitente (o del destinatario).
 </Note>
 
-### Paso 2: Filtrar por Rol
+### Paso 2: Filtrar por Rol {#step-2-filter-on-role}
 
 1. Añada una acción **Filter**
 2. Establezca la condición: **Role** es igual a **FROM**
 
 Esto garantiza que solo cuente los mensajes enviados por esta persona, no los mensajes enviados a esa persona.
 
-### Paso 3: Buscar todos los Message Participants con el mismo Handle
+### Paso 3: Buscar todos los Message Participants con el mismo Handle {#step-3-search-all-message-participants-with-same-handle}
 
 1. Añada una acción **Search Records**
 2. Seleccione **Message Participants** como el objeto
@@ -54,7 +54,7 @@ Esto encuentra todos los mensajes de esta dirección de correo electrónico para
 La acción Search Records está limitada a devolver un máximo de 200 registros. Sin embargo, dado que solo está utilizando el valor `totalCount` (no los registros individuales), este paso devolverá el número total de correos electrónicos enviados por esta persona.
 </Note>
 
-### Paso 4: Actualizar el registro de Person con una acción Create or Update Record
+### Paso 4: Actualizar el registro de Person con una acción Create or Update Record {#step-4-update-the-person-record-with-a-create-or-update-record-action}
 
 1. Añada una acción **Create or Update Record**
 2. Seleccione **People** como el objeto
@@ -63,7 +63,7 @@ La acción Search Records está limitada a devolver un máximo de 200 registros.
 
 El valor `totalCount` de la acción Search Records representa el número total de correos electrónicos recibidos de esta persona.
 
-## Relacionado
+## Relacionado {#related}
 
 * [Acciones de flujos de trabajo](/es/user-guide/workflows/capabilities/workflow-actions)
 * [Cómo crear campos personalizados](/es/user-guide/data-model/how-tos/customize-your-data-model)

@@ -42,7 +42,7 @@ export class WorkspaceMigrationSkillActionsBuilderService extends WorkspaceEntit
       action: {
         type: 'create',
         metadataName: 'skill',
-        flatEntity: flatSkillToValidate,
+        flatEntities: [flatSkillToValidate],
       },
     };
   }

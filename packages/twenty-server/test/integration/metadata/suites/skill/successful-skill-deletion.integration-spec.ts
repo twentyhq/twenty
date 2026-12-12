@@ -8,7 +8,7 @@ describe('Skill deletion should succeed', () => {
     const { data: createData } = await createSkill({
       expectToFail: false,
       input: {
-        name: 'skillToDelete',
+        name: 'skill-to-delete',
         label: 'Skill To Delete',
         content: 'This skill will be deleted',
       },
@@ -34,7 +34,7 @@ describe('Skill deletion should succeed', () => {
 
     expect(deleteData.deleteSkill).toMatchObject({
       id: skillId,
-      name: 'skillToDelete',
+      name: 'skill-to-delete',
       label: 'Skill To Delete',
     });
 

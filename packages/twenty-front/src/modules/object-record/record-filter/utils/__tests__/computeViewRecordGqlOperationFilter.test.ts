@@ -925,7 +925,7 @@ describe('should work as expected for the different field types', () => {
             {
               emails: {
                 additionalEmails: {
-                  like: '%test@test.com%',
+                  ilike: '%test@test.com%',
                 },
               },
             },
@@ -948,7 +948,7 @@ describe('should work as expected for the different field types', () => {
                   not: {
                     emails: {
                       additionalEmails: {
-                        like: '%test@test.com%',
+                        ilike: '%test@test.com%',
                       },
                     },
                   },

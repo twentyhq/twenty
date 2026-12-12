@@ -6,7 +6,7 @@ export const SCOPED_AGENT_RUN_ACTION_TOOL_NAMES: ReadonlySet<string> =
     'http_request',
     'send_email',
     'draft_email',
-    'find_connected_accounts',
+    'list_connected_accounts',
     'create_calendar_event',
     'save_campaign',
   ]);

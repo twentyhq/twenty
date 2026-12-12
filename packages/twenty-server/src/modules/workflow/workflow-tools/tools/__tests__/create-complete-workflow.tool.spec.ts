@@ -5,10 +5,12 @@ import {
   WorkflowVersionStepException,
   WorkflowVersionStepExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
+import { createMockIfElseStep } from 'src/modules/workflow/workflow-executor/utils/create-mock-workflow-steps.util';
 import { type WorkflowAiAgentActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/ai-agent/types/workflow-ai-agent-action-input.type';
 import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-import { createCreateCompleteWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/create-complete-workflow.tool';
+import { CreateCompleteWorkflowTool } from 'src/modules/workflow/workflow-tools/tools/create-complete-workflow.tool';
+import { buildWorkflowToolExecutor } from 'src/modules/workflow/workflow-tools/tools/__tests__/utils/build-workflow-tool-executor.util';
 import {
   type WorkflowTrigger,
   WorkflowTriggerType,
@@ -89,16 +91,17 @@ const buildTool = () => {
   const workflowAiAgentStepAgentService = {
     findAgentRunnableByNewStepOrThrow: jest.fn(),
   };
-  const dependencies: Parameters<typeof createCreateCompleteWorkflowTool>[0] = {
-    coreWorkflowMutationService,
-    coreWorkflowLifecycleService,
-    workflowAiAgentStepAgentService,
-  };
-
-  const tool = createCreateCompleteWorkflowTool(dependencies, {
-    workspaceId: 'workspace-id',
-    userWorkspaceId: 'user-workspace-id',
-    authContext: AUTH_CONTEXT,
+  const tool = buildWorkflowToolExecutor({
+    tool: new CreateCompleteWorkflowTool(
+      coreWorkflowMutationService as never,
+      coreWorkflowLifecycleService as never,
+      workflowAiAgentStepAgentService as never,
+    ),
+    context: {
+      workspaceId: 'workspace-id',
+      userWorkspaceId: 'user-workspace-id',
+      authContext: AUTH_CONTEXT,
+    },
   });
 
   return {
@@ -109,9 +112,13 @@ const buildTool = () => {
   };
 };
 
-type ToolInput = Parameters<
-  ReturnType<typeof createCreateCompleteWorkflowTool>['execute']
->[0];
+type ToolInput = {
+  name: string;
+  trigger: WorkflowTrigger;
+  steps: WorkflowAction[];
+  edges?: { source: string; target: string }[];
+  activate?: boolean;
+};
 
 const buildInput = (overrides: Partial<ToolInput> = {}): ToolInput => ({
   name: 'My workflow',
@@ -121,7 +128,7 @@ const buildInput = (overrides: Partial<ToolInput> = {}): ToolInput => ({
   ...overrides,
 });
 
-describe('createCreateCompleteWorkflowTool', () => {
+describe('CreateCompleteWorkflowTool', () => {
   it('creates the workflow with its whole content in one server call', async () => {
     const { tool, coreWorkflowMutationService } = buildTool();
 
@@ -197,6 +204,31 @@ describe('createCreateCompleteWorkflowTool', () => {
     );
 
     expect(result.success).toBe(false);
+    expect(
+      coreWorkflowMutationService.createWorkflowWithContent,
+    ).not.toHaveBeenCalled();
+  });
+
+  it('refuses an If/Else step without an else branch, creating nothing', async () => {
+    const { tool, coreWorkflowMutationService } = buildTool();
+
+    const result = await tool.execute(
+      buildInput({
+        steps: [
+          createMockIfElseStep(STEP_ID, [
+            { id: 'if', filterGroupId: 'group-a', nextStepIds: [] },
+            { id: 'else-if', filterGroupId: 'group-b', nextStepIds: [] },
+          ]),
+        ],
+      }),
+    );
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        success: false,
+        message: expect.stringContaining('must end with an else branch'),
+      }),
+    );
     expect(
       coreWorkflowMutationService.createWorkflowWithContent,
     ).not.toHaveBeenCalled();

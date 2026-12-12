@@ -8,7 +8,7 @@ description: Declare your app's own events and emit them from logic functions.
 An **event** is something your app declares once and emits from a logic function each time it happens.
 
 <Note>
-**Beta.** Events can be declared, emitted, checked against their definition and used to trigger your app's logic functions and agents, and any workflow of the workspace. Realtime delivery and storage are planned.
+**Beta.** Events can be declared, emitted, checked against their definition and used to trigger your app's logic functions, agents and workflows, and any workflow of the workspace. Realtime delivery and storage are planned.
 </Note>
 
 ## Declaring an event
@@ -51,6 +51,7 @@ Properties are flat: nested objects and arrays are refused.
 | `{ type: 'string' }` | string |
 | `{ type: 'string', format: 'date-time' }` | ISO 8601 string |
 | `{ type: 'string', format: 'uuid' }` | UUID string |
+| `{ type: 'string', format: 'connection' }` | id of one of your app's connections |
 | `{ type: 'number' }` | finite number |
 | `{ type: 'integer' }` | integer |
 | `{ type: 'boolean' }` | boolean |
@@ -58,6 +59,8 @@ Properties are flat: nested objects and arrays are refused.
 | `{}` (no `type`) | any JSON value |
 
 `enum`, `minimum` and `maximum` are checked too. `label` and `description` document a property.
+
+An event about a connection, such as a message received by one account, declares one required `connection` property. The `connection` format needs twenty-sdk 2.72.0 or later, applied to a server on 2.72.0 or later (`"engines": { "twenty": ">=2.72.0" }`): older servers refuse it when the app syncs. A workflow from the workspace then has to pick a connection and only runs for that one. Your own app's workflows, logic functions and agents still receive every occurrence.
 
 ## Emitting
 
@@ -140,8 +143,10 @@ export default defineAgent({
 Every event your app declares shows up in the workflow builder, under **Apps** in the trigger list, labelled with its `label`. A workspace member picks it as the trigger of a workflow, and each emitted occurrence starts a run.
 
 - The steps read the occurrence as `{{trigger.id}}`, `{{trigger.occurredAt}}` and `{{trigger.properties.<name>}}`. The variable picker lists the properties from the event's `schema`, with their `label`.
+- The member can add **Conditions** on the occurrence under the event, on any of its properties. A workflow only starts for the occurrences that match them; the others create no run.
 - Your app does not know which workflows listen. Put in `properties` only what any member who builds a workflow may see; prefer record ids to content, so workflows read records through their own permissions.
 - A run that cannot be queued is recorded as a failed run of that workflow, and `emitEvent` still succeeds.
+- Your app can also ship a workflow on one of its own events: give `defineWorkflow` a trigger `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. A trigger on an event your app does not declare fails to sync. This needs twenty-sdk 2.71.0 or later, applied to a server on 2.71.0 or later (`"engines": { "twenty": ">=2.71.0" }`): older servers reject it as an unsupported trigger type. The trigger also takes an optional `filter`, in the shape of a record event trigger's; shipping one needs 2.72.0 or later on both sides, since a 2.71 server refuses the unknown setting.
 
 ## Limits
 

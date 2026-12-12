@@ -13,7 +13,6 @@ const StyledFields = styled.div`
     auto-fit,
     minmax(min(100%, ${AI_CHAT_FORM_FIELD_MIN_WIDTH_PX}px), 1fr)
   );
-  padding: 0 ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[1]};
 
   > :last-child:nth-child(odd) {
     grid-column: 1 / -1;

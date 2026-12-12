@@ -2,18 +2,18 @@
 title: 백엔드 명령어
 ---
 
-## 유용한 명령어
+## 유용한 명령어 {#useful-commands}
 
 이 명령어들은 packages/twenty-server 폴더에서 실행되어야 합니다.
 다른 폴더에서 `npx nx {command} twenty-server` (또는 `npx nx run twenty-server:{command}`)를 실행할 수 있습니다.
 
-### 최초 설정
+### 최초 설정 {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### 서버 시작
+### 서버 시작 {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
@@ -25,7 +25,7 @@ npx nx run twenty-server:start
 npx nx run twenty-server:lint # pass --fix to fix lint errors
 ```
 
-### 테스트
+### 테스트 {#test}
 
 ```
 npx nx run twenty-server:test:unit          # run unit tests
@@ -34,7 +34,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 참고: 데이터베이스를 재설정한 뒤 통합 테스트를 실행해야 하는 경우 `npx nx run twenty-server:test:integration:with-db-reset`을 실행할 수 있습니다.
 
-### 데이터베이스 재설정
+### 데이터베이스 재설정 {#resetting-the-database}
 
 데이터베이스를 재설정하고 시드 하려면 다음 명령어를 실행하십시오:
 
@@ -42,15 +42,15 @@ npx nx run twenty-server:test:integration   # run integration tests
 npx nx run twenty-server:database:reset
 ```
 
-### 마이그레이션
+### 마이그레이션 {#migrations}
 
-#### Core/Metadata 스키마의 객체용 (TypeORM)
+#### Core/Metadata 스키마의 객체용 (TypeORM) {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## 기술 스택
+## 기술 스택 {#tech-stack}
 
 Twenty는 주로 NestJS를 백엔드에 사용합니다.
 

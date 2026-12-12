@@ -30,6 +30,7 @@ type RoleDefinitionForRecordsPermissions = Pick<
   isPermissionFlagGranted: (permissionFlag: PermissionFlagType) => boolean;
   // an AI run scope leaves system objects readable unless it says otherwise
   areSystemObjectsReadableByDefault?: boolean;
+  isPrincipalBaseAccessRole: boolean;
   objectPermissions: Pick<
     ObjectPermissionEntity,
     | 'objectMetadataId'
@@ -261,6 +262,7 @@ export const computeRoleRecordsPermissions = ({
     const hasAiAccess =
       universalIdentifier !==
         STANDARD_OBJECTS.agentChatThread.universalIdentifier ||
+      roleDefinition.isPrincipalBaseAccessRole ||
       isPermissionFlagGranted(PermissionFlagType.AI);
 
     const rowLevelRecordsPermissions = rowLevelPermissionRules

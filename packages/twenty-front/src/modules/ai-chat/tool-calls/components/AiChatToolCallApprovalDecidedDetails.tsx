@@ -49,6 +49,7 @@ const StyledSummary = styled.div`
   color: ${themeCssVariables.font.color.secondary};
   font-weight: ${themeCssVariables.font.weight.regular};
   line-height: ${themeCssVariables.text.lineHeight.md};
+  white-space: normal;
 `;
 
 type AiChatToolCallApprovalDecidedDetailsProps = {
@@ -83,11 +84,11 @@ export const AiChatToolCallApprovalDecidedDetails = ({
       return t`Rejected`;
     }
 
-    if (status === 'approved' || status === 'failed' || status === 'conflict') {
-      return t`Approved`;
+    if (status === 'skipped') {
+      return t`Cancelled`;
     }
 
-    return undefined;
+    return status === 'pending' ? undefined : t`Approved`;
   };
 
   const decisionLabel = getDecisionLabel();
@@ -147,6 +148,9 @@ export const AiChatToolCallApprovalDecidedDetails = ({
           toolCallId={toolCallId}
           objectNameSingular={objectNameSingular}
           values={proposal.arguments}
+          currentValues={
+            'currentValues' in proposal ? proposal.currentValues : undefined
+          }
           readonly
         />
       )}

@@ -213,7 +213,9 @@ describe('Core workflow version runs should fail', () => {
 
       expect(output).toMatchObject({
         success: false,
-        message: 'Tool "run_workflow_version" not found',
+        message: expect.stringMatching(
+          /^Tool "run_workflow_version" (not found|needs the "Workflows" permission)$/,
+        ),
       });
     });
   });

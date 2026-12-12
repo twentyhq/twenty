@@ -980,7 +980,7 @@ describe('app message channels API (e2e)', () => {
       }
     });
 
-    it('returns the channel of a message thread the role cannot read, through the individual role', async () => {
+    it('returns the channel of a message thread the role cannot read, through the base access role', async () => {
       const channel = await createChannelOrThrow();
 
       const ingestResponse = await ingest({

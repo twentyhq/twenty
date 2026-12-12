@@ -28,6 +28,7 @@ export const JsonArrayNode = ({
       }))}
       renderElementsCount={(count) => `[${count}]`}
       label={label}
+      value={value}
       Icon={IconBrackets}
       depth={depth}
       emptyElementsText={emptyArrayLabel}

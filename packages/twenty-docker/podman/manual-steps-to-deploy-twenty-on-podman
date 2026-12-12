@@ -27,7 +27,7 @@ podman run -d --pod twenty-pod --name twenty-db \
 
 podman run -d --pod twenty-pod --name twenty-redis \
   -v twenty-redis-data:/data:Z \
-  docker.io/library/redis:latest
+  docker.io/library/redis:8
 
 podman run -d --pod twenty-pod --name twenty-server \
   -e NODE_PORT=3000 \
