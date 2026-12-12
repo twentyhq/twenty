@@ -84,13 +84,16 @@ const computeObjectPermissions = ({
     buildRule({ id: RULE_WITHOUT_PREDICATES_ID }),
   ],
   canReadAllObjectRecords = false,
+  searchVectorFieldIdsBySourceFieldId = {},
 }: {
   fieldPermissions?: {
     fieldMetadataId: string;
     rowLevelPermissionRuleId: string | null;
+    sourceFieldMetadataId?: string | null;
     canReadFieldValue?: boolean | null;
     canUpdateFieldValue?: boolean | null;
   }[];
+  searchVectorFieldIdsBySourceFieldId?: Record<string, string[]>;
   rowLevelPermissionRules?: RoleDefinition['rowLevelPermissionRules'];
   canReadAllObjectRecords?: boolean;
 }) =>
@@ -105,9 +108,9 @@ const computeObjectPermissions = ({
       isPrincipalBaseAccessRole: false,
       objectPermissions: [],
       fieldPermissions: fieldPermissions.map((fieldPermission) => ({
+        sourceFieldMetadataId: null,
         ...fieldPermission,
         objectMetadataId: OBJECT_METADATA_ID,
-        sourceFieldMetadataId: null,
       })),
       rowLevelPermissionRules,
       rowLevelPermissionPredicates: [
@@ -146,6 +149,8 @@ const computeObjectPermissions = ({
         labelIdentifierFieldMetadataId: LABEL_FIELD_ID,
       },
     ],
+    resolveSearchVectorPermissionFieldIds: (fieldMetadataId) =>
+      searchVectorFieldIdsBySourceFieldId[fieldMetadataId] ?? [],
     resolveMorphRelationPermissionFieldIds: (fieldMetadataId) => [
       fieldMetadataId,
     ],
@@ -353,6 +358,7 @@ describe('computeRoleRecordsPermissions on a system object', () => {
           labelIdentifierFieldMetadataId: null,
         },
       ],
+      resolveSearchVectorPermissionFieldIds: () => [],
       resolveMorphRelationPermissionFieldIds: (fieldMetadataId) => [
         fieldMetadataId,
       ],
@@ -457,6 +463,7 @@ describe('computeRoleRecordsPermissions on chat threads', () => {
           labelIdentifierFieldMetadataId: null,
         },
       ],
+      resolveSearchVectorPermissionFieldIds: () => [],
       resolveMorphRelationPermissionFieldIds: (fieldMetadataId) => [
         fieldMetadataId,
       ],
@@ -477,5 +484,74 @@ describe('computeRoleRecordsPermissions on chat threads', () => {
         isPrincipalBaseAccessRole: true,
       }),
     ).toBe(true);
+  });
+});
+
+describe('computeRoleRecordsPermissions with a search vector', () => {
+  const EMAILS_FIELD_ID = 'emails-field-id';
+  const SEARCH_VECTOR_FIELD_ID = 'search-vector-field-id';
+
+  it('makes the search vector unreadable with a field it is built from', () => {
+    const objectPermissions = computeObjectPermissions({
+      fieldPermissions: [
+        {
+          fieldMetadataId: EMAILS_FIELD_ID,
+          rowLevelPermissionRuleId: null,
+          canReadFieldValue: false,
+        },
+      ],
+      searchVectorFieldIdsBySourceFieldId: {
+        [EMAILS_FIELD_ID]: [SEARCH_VECTOR_FIELD_ID],
+      },
+    });
+
+    expect(objectPermissions?.unreadableFields).toEqual(
+      expect.arrayContaining([EMAILS_FIELD_ID, SEARCH_VECTOR_FIELD_ID]),
+    );
+  });
+
+  it('keeps the search vector readable when its fields are only not editable', () => {
+    const objectPermissions = computeObjectPermissions({
+      fieldPermissions: [
+        {
+          fieldMetadataId: EMAILS_FIELD_ID,
+          rowLevelPermissionRuleId: null,
+          canUpdateFieldValue: false,
+        },
+      ],
+      searchVectorFieldIdsBySourceFieldId: {
+        [EMAILS_FIELD_ID]: [SEARCH_VECTOR_FIELD_ID],
+      },
+    });
+
+    expect(objectPermissions?.unreadableFields).not.toContain(
+      SEARCH_VECTOR_FIELD_ID,
+    );
+  });
+
+  it('hides the search vector wherever a related record hides one of its fields', () => {
+    const objectPermissions = computeObjectPermissions({
+      fieldPermissions: [
+        {
+          fieldMetadataId: EMAILS_FIELD_ID,
+          rowLevelPermissionRuleId: null,
+          sourceFieldMetadataId: 'source-field-id',
+        },
+      ],
+      searchVectorFieldIdsBySourceFieldId: {
+        [EMAILS_FIELD_ID]: [SEARCH_VECTOR_FIELD_ID],
+      },
+    });
+
+    expect(objectPermissions?.unreadableNestedFields).toEqual([
+      {
+        fieldMetadataId: EMAILS_FIELD_ID,
+        sourceFieldMetadataId: 'source-field-id',
+      },
+      {
+        fieldMetadataId: SEARCH_VECTOR_FIELD_ID,
+        sourceFieldMetadataId: 'source-field-id',
+      },
+    ]);
   });
 });

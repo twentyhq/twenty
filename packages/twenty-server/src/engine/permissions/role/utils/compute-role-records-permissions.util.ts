@@ -149,11 +149,13 @@ const buildUnreadableAndUneditableFields = ({
   objectMetadata,
   fieldPermissions,
   resolveMorphRelationPermissionFieldIds,
+  resolveSearchVectorPermissionFieldIds,
   isLabelIdentifierAlwaysReadable,
 }: {
   objectMetadata: Pick<ObjectMetadataEntity, 'labelIdentifierFieldMetadataId'>;
   fieldPermissions: RoleDefinitionForRecordsPermissions['fieldPermissions'];
   resolveMorphRelationPermissionFieldIds: (fieldMetadataId: string) => string[];
+  resolveSearchVectorPermissionFieldIds: (fieldMetadataId: string) => string[];
   isLabelIdentifierAlwaysReadable: boolean;
 }): { unreadableFields: string[]; uneditableFields: string[] } => {
   const unreadableFields = new Set<string>();
@@ -179,6 +181,14 @@ const buildUnreadableAndUneditableFields = ({
         uneditableFields.add(restrictedFieldId);
       }
     }
+
+    if (isUnreadable) {
+      for (const searchVectorFieldId of resolveSearchVectorPermissionFieldIds(
+        fieldPermission.fieldMetadataId,
+      )) {
+        unreadableFields.add(searchVectorFieldId);
+      }
+    }
   }
 
   return {
@@ -193,13 +203,23 @@ const NO_FIELDS = {
   unreadableNestedFields: [],
 };
 
-const buildUnreadableNestedFields = (
-  fieldPermissions: RoleDefinitionForRecordsPermissions['fieldPermissions'],
-): Pick<ObjectRecordsPermissions, 'unreadableNestedFields'> => {
+const buildUnreadableNestedFields = ({
+  fieldPermissions,
+  resolveSearchVectorPermissionFieldIds,
+}: {
+  fieldPermissions: RoleDefinitionForRecordsPermissions['fieldPermissions'];
+  resolveSearchVectorPermissionFieldIds: (fieldMetadataId: string) => string[];
+}): Pick<ObjectRecordsPermissions, 'unreadableNestedFields'> => {
   const unreadableNestedFields = fieldPermissions.flatMap(
     ({ fieldMetadataId, sourceFieldMetadataId }) =>
       isDefined(sourceFieldMetadataId)
-        ? [{ fieldMetadataId, sourceFieldMetadataId }]
+        ? [
+            fieldMetadataId,
+            ...resolveSearchVectorPermissionFieldIds(fieldMetadataId),
+          ].map((restrictedFieldMetadataId) => ({
+            fieldMetadataId: restrictedFieldMetadataId,
+            sourceFieldMetadataId,
+          }))
         : [],
   );
 
@@ -231,6 +251,7 @@ export const computeRoleRecordsPermissions = ({
   roleDefinition,
   objectMetadataCollection,
   resolveMorphRelationPermissionFieldIds,
+  resolveSearchVectorPermissionFieldIds,
 }: {
   roleDefinition: RoleDefinitionForRecordsPermissions;
   objectMetadataCollection: Pick<
@@ -238,6 +259,7 @@ export const computeRoleRecordsPermissions = ({
     'id' | 'isSystem' | 'universalIdentifier' | 'labelIdentifierFieldMetadataId'
   >[];
   resolveMorphRelationPermissionFieldIds: (fieldMetadataId: string) => string[];
+  resolveSearchVectorPermissionFieldIds: (fieldMetadataId: string) => string[];
 }): RoleRecordsPermissions => {
   const {
     isPermissionFlagGranted,
@@ -296,6 +318,7 @@ export const computeRoleRecordsPermissions = ({
                   rowLevelPermissionRuleId === rule.id,
               ),
               resolveMorphRelationPermissionFieldIds,
+              resolveSearchVectorPermissionFieldIds,
               isLabelIdentifierAlwaysReadable: false,
             })),
       }));
@@ -314,9 +337,13 @@ export const computeRoleRecordsPermissions = ({
               objectMetadata,
               fieldPermissions: objectFieldPermissions,
               resolveMorphRelationPermissionFieldIds,
+              resolveSearchVectorPermissionFieldIds,
               isLabelIdentifierAlwaysReadable: true,
             }),
-            ...buildUnreadableNestedFields(objectFieldPermissions),
+            ...buildUnreadableNestedFields({
+              fieldPermissions: objectFieldPermissions,
+              resolveSearchVectorPermissionFieldIds,
+            }),
           },
       objectRecordsAccess: {
         canCreate: objectRecordsAccess.canCreate && hasAiAccess,

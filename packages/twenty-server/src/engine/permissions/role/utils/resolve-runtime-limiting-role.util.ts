@@ -11,6 +11,8 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { buildIsPermissionFlagGranted } from 'src/engine/permissions/role/utils/build-is-permission-flag-granted.util';
+import { buildResolveSearchVectorPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-search-vector-permission-field-ids.util';
+import { type FlatSearchFieldMetadataMaps } from 'src/engine/metadata-modules/flat-search-field-metadata/types/flat-search-field-metadata-maps.type';
 import { buildResolveMorphRelationPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-morph-relation-permission-field-ids.util';
 import { computeRoleRecordsPermissions } from 'src/engine/permissions/role/utils/compute-role-records-permissions.util';
 import {
@@ -77,6 +79,7 @@ export const resolveRuntimeLimitingRole = ({
   scope,
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
+  flatSearchFieldMetadataMaps,
 }: {
   scope: AiRunScope;
   flatObjectMetadataMaps: Pick<
@@ -85,6 +88,10 @@ export const resolveRuntimeLimitingRole = ({
   >;
   flatFieldMetadataMaps: Pick<
     FlatEntityMaps<FlatFieldMetadata>,
+    'byUniversalIdentifier'
+  >;
+  flatSearchFieldMetadataMaps: Pick<
+    FlatSearchFieldMetadataMaps,
     'byUniversalIdentifier'
   >;
 }): RuntimeLimitingRole => {
@@ -198,6 +205,12 @@ export const resolveRuntimeLimitingRole = ({
         flatFieldMetadatas.filter(
           (flatFieldMetadata) =>
             flatFieldMetadata.type === FieldMetadataType.MORPH_RELATION,
+        ),
+      ),
+    resolveSearchVectorPermissionFieldIds:
+      buildResolveSearchVectorPermissionFieldIds(
+        Object.values(flatSearchFieldMetadataMaps.byUniversalIdentifier).filter(
+          isDefined,
         ),
       ),
   });

@@ -64,6 +64,7 @@ const resolve = (
     scope,
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
+    flatSearchFieldMetadataMaps: createEmptyFlatEntityMaps(),
   });
 
   return {
@@ -349,6 +350,7 @@ describe('resolveRuntimeLimitingRole', () => {
             scope: {},
             flatObjectMetadataMaps,
             flatFieldMetadataMaps,
+            flatSearchFieldMetadataMaps: createEmptyFlatEntityMaps(),
           }),
         ),
       ).toBe(true);

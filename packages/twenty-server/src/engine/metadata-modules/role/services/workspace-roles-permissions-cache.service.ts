@@ -44,16 +44,10 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
       searchFieldMetadata: searchFieldMetadatas,
     } = rows;
 
-    const resolveMorphRelationFieldIds =
+    const resolveMorphRelationPermissionFieldIds =
       buildResolveMorphRelationPermissionFieldIds(morphRelationFieldMetadatas);
-    const resolveSearchVectorFieldIds =
+    const resolveSearchVectorPermissionFieldIds =
       buildResolveSearchVectorPermissionFieldIds(searchFieldMetadatas);
-    const resolveMorphRelationPermissionFieldIds = (
-      fieldMetadataId: string,
-    ) => [
-      ...resolveMorphRelationFieldIds(fieldMetadataId),
-      ...resolveSearchVectorFieldIds(fieldMetadataId),
-    ];
 
     const permissionFlagById = new Map(
       permissionFlags.map((permissionFlag) => [
@@ -99,6 +93,7 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
         },
         objectMetadataCollection: workspaceObjectMetadataCollection,
         resolveMorphRelationPermissionFieldIds,
+        resolveSearchVectorPermissionFieldIds,
       });
     }
 
