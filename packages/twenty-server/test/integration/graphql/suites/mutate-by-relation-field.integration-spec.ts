@@ -275,6 +275,38 @@ describe('Mutate by relation field (e2e)', () => {
     expect(findStripeResponse.body.data.people.edges).toEqual([]);
   });
 
+  it('should restoreMany only the soft-deleted records matching the filter', async () => {
+    await makeGraphqlApiRequest(
+      deleteManyOperationFactory({
+        objectMetadataSingularName: 'person',
+        objectMetadataPluralName: 'people',
+        gqlFields: 'id',
+        filter: { id: { in: [TEST_PERSON_IDS.AIRBNB_ENGINEER] } },
+      }),
+    );
+
+    const restoreResponse = await makeGraphqlApiRequest(
+      restoreManyOperationFactory({
+        objectMetadataSingularName: 'person',
+        objectMetadataPluralName: 'people',
+        gqlFields: 'id',
+        filter: {
+          id: {
+            in: [
+              TEST_PERSON_IDS.AIRBNB_ENGINEER,
+              TEST_PERSON_IDS.STRIPE_ENGINEER,
+            ],
+          },
+        },
+      }),
+    );
+
+    expect(restoreResponse.body.errors).toBeUndefined();
+    expect(restoreResponse.body.data.restorePeople).toEqual([
+      { id: TEST_PERSON_IDS.AIRBNB_ENGINEER },
+    ]);
+  });
+
   it('should destroyMany via a relation traversal filter (hard-delete)', async () => {
     const destroyOperation = destroyManyOperationFactory({
       objectMetadataSingularName: 'person',

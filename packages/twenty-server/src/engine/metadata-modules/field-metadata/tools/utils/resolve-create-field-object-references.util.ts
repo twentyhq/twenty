@@ -6,11 +6,16 @@ import { type createFieldMetadataInputSchema } from 'src/engine/metadata-modules
 
 type CreateFieldMetadataInput = z.infer<typeof createFieldMetadataInputSchema>;
 
+type RelationCreationPayloadInput = NonNullable<
+  CreateFieldMetadataInput['relationCreationPayload']
+>;
+
 export const resolveCreateFieldObjectReferences = ({
   createFieldInput: {
     objectName,
     objectMetadataId,
     relationCreationPayload,
+    morphRelationsCreationPayload,
     ...createFieldInput
   },
   metadataReferences,
@@ -18,32 +23,30 @@ export const resolveCreateFieldObjectReferences = ({
   createFieldInput: CreateFieldMetadataInput;
   metadataReferences: MetadataReferenceResolver;
 }) => {
-  const resolvedObjectMetadataId = metadataReferences.objectIdOrThrow({
-    id: objectMetadataId,
-    name: objectName,
+  const resolveRelationTarget = ({
+    targetObjectName,
+    targetObjectMetadataId,
+    ...relation
+  }: RelationCreationPayloadInput) => ({
+    ...relation,
+    targetObjectMetadataId: metadataReferences.objectIdOrThrow({
+      id: targetObjectMetadataId,
+      name: targetObjectName,
+      argumentName: 'targetObjectName',
+    }),
   });
-
-  if (!isDefined(relationCreationPayload)) {
-    return {
-      ...createFieldInput,
-      objectMetadataId: resolvedObjectMetadataId,
-      relationCreationPayload,
-    };
-  }
-
-  const { targetObjectName, targetObjectMetadataId, ...relation } =
-    relationCreationPayload;
 
   return {
     ...createFieldInput,
-    objectMetadataId: resolvedObjectMetadataId,
-    relationCreationPayload: {
-      ...relation,
-      targetObjectMetadataId: metadataReferences.objectIdOrThrow({
-        id: targetObjectMetadataId,
-        name: targetObjectName,
-        argumentName: 'targetObjectName',
-      }),
-    },
+    objectMetadataId: metadataReferences.objectIdOrThrow({
+      id: objectMetadataId,
+      name: objectName,
+    }),
+    relationCreationPayload: isDefined(relationCreationPayload)
+      ? resolveRelationTarget(relationCreationPayload)
+      : undefined,
+    morphRelationsCreationPayload: morphRelationsCreationPayload?.map(
+      resolveRelationTarget,
+    ),
   };
 };
