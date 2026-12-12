@@ -9,7 +9,7 @@
     "concurrently": "^8.2.2",
     "eslint-plugin-lingui": "^0.16.0",
     "http-server": "^14.1.1",
-    "knip": "^6.37.0",
+    "knip": "^6.54.0",
     "nx": "24.0.7",
     "oxfmt": "0.72.0",
     "tsx": "^4.17.0",
