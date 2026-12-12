@@ -2,11 +2,14 @@ import { type ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
+
 import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { ConnectedAccountOAuthService } from 'src/engine/core-modules/auth/services/connected-account-oauth.service';
 import { GoogleAPIsOauthExchangeCodeForTokenStrategy } from 'src/engine/core-modules/auth/strategies/google-apis-oauth-exchange-code-for-token.auth.strategy';
 import { TransientTokenService } from 'src/engine/core-modules/auth/token/services/transient-token.service';
 import { setRequestExtraParams } from 'src/engine/core-modules/auth/utils/google-apis-set-request-extra-params.util';
@@ -26,6 +29,7 @@ export class GoogleAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
+    private readonly connectedAccountOAuthService: ConnectedAccountOAuthService,
   ) {
     super();
   }
@@ -45,9 +49,39 @@ export class GoogleAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
         );
       }
 
-      await this.transientTokenService.verifyTransientToken(
-        state.transientToken,
-      );
+      const { userId, workspaceId } =
+        await this.transientTokenService.verifyTransientToken(
+          state.transientToken,
+        );
+
+      const workspace = await this.workspaceRepository.findOneBy({
+        id: workspaceId,
+      });
+
+      if (!isDefined(workspace)) {
+        throw new AuthException(
+          `Workspace ${workspaceId} not found`,
+          AuthExceptionCode.WORKSPACE_NOT_FOUND,
+        );
+      }
+
+      const workspaceHostCallbackUrl =
+        await this.connectedAccountOAuthService.findWorkspaceHostCallbackUrl({
+          request,
+          userId,
+          workspace,
+        });
+
+      if (isDefined(workspaceHostCallbackUrl)) {
+        context.switchToHttp().getResponse().redirect(workspaceHostCallbackUrl);
+
+        return false;
+      }
+
+      await this.connectedAccountOAuthService.verifyBrowserSignedInAsOrThrow({
+        request,
+        userId,
+      });
 
       new GoogleAPIsOauthExchangeCodeForTokenStrategy(this.twentyConfigService);
 

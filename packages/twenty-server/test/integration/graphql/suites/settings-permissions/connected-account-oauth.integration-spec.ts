@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import request from 'supertest';
 import { setupGoogleMock } from 'test/integration/google/mocks/setup-google-mock.util';
 import { buildAppleWorkspaceOrigin } from 'test/integration/graphql/utils/build-apple-workspace-origin.util';
+import { buildSignedInBrowserHeaders } from 'test/integration/metadata/suites/connection-provider/utils/build-signed-in-browser-headers.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
@@ -18,6 +19,7 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
+import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { type ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -86,15 +88,25 @@ describe.each([
     const startAuthorization = async (transientToken: string) => {
       const response = await client
         .get(path)
+        .set(await buildSignedInBrowserHeaders({ transientToken }))
         .query({ transientToken })
         .expect(302);
 
       return new URL(response.headers.location);
     };
 
-    const completeAuthorization = async (state: string) => {
+    const completeAuthorization = async (
+      state: string,
+      { isSignedIn = true }: { isSignedIn?: boolean } = {},
+    ) => {
+      const { transientToken } = JSON.parse(state);
       const response = await client
         .get(`${path}/get-access-token`)
+        .set(
+          isSignedIn
+            ? await buildSignedInBrowserHeaders({ transientToken })
+            : {},
+        )
         .query({ code: 'mock-authorization-code', state })
         .expect(302);
 
@@ -204,6 +216,71 @@ describe.each([
         provider,
         userWorkspaceId,
       });
+    });
+
+    it('rejects starting OAuth in a browser not signed in as the requesting user', async () => {
+      await setAccountPermission(true);
+
+      const response = await client
+        .get(path)
+        .query({ transientToken: await generateMemberTransientToken() })
+        .expect(302);
+      const redirect = new URL(response.headers.location);
+
+      expect(redirect.hostname).not.toBe(authorizationHostname);
+      expect(redirect.searchParams.get('errorMessage')).toBe(
+        'Account connection must happen in a browser signed in as the requesting user',
+      );
+    });
+
+    it('rejects completing OAuth in a browser not signed in as the requesting user', async () => {
+      await setAccountPermission(true);
+
+      const authorizationUrl = await startAuthorization(
+        await generateMemberTransientToken(),
+      );
+      const state = authorizationUrl.searchParams.get('state');
+
+      assertIsDefinedOrThrow(state);
+
+      const redirect = await completeAuthorization(state, {
+        isSignedIn: false,
+      });
+
+      expect(redirect.searchParams.get('errorMessage')).toBe(
+        'Account connection must happen in a browser signed in as the requesting user',
+      );
+      expect(await findConnectedAccount()).toBeNull();
+    });
+
+    it('finishes a server host callback on the workspace host that holds the session', async () => {
+      await setAccountPermission(true);
+
+      const authorizationUrl = await startAuthorization(
+        await generateMemberTransientToken(),
+      );
+      const state = authorizationUrl.searchParams.get('state');
+
+      assertIsDefinedOrThrow(state);
+
+      const response = await client
+        .get(`${path}/get-access-token`)
+        .set(
+          'Host',
+          new URL(
+            getAppProviderByClassName<TwentyConfigService>(
+              'TwentyConfigService',
+            ).get('SERVER_URL'),
+          ).host,
+        )
+        .query({ code: 'mock-authorization-code', state })
+        .expect(302);
+      const redirect = new URL(response.headers.location);
+
+      expect(redirect.hostname).toBe(appleWorkspaceHostname);
+      expect(redirect.pathname).toBe(`${path}/get-access-token`);
+      expect(redirect.searchParams.get('state')).toBe(state);
+      expect(await findConnectedAccount()).toBeNull();
     });
 
     it('rejects saving an account when permission is revoked during OAuth', async () => {

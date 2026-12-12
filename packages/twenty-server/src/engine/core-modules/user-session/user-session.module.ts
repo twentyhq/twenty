@@ -6,6 +6,7 @@ import { EventLogEmitterModule } from 'src/engine/core-modules/event-logs/emit/e
 import { JwtModule } from 'src/engine/core-modules/jwt/jwt.module';
 import { UserSessionCleanupCronCommand } from 'src/engine/core-modules/user-session/crons/commands/user-session-cleanup.cron.command';
 import { UserSessionCleanupCronJob } from 'src/engine/core-modules/user-session/crons/jobs/user-session-cleanup.cron.job';
+import { UserSessionBrowserBindingService } from 'src/engine/core-modules/user-session/services/user-session-browser-binding.service';
 import { UserSessionCookieService } from 'src/engine/core-modules/user-session/services/user-session-cookie.service';
 import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { UserSessionEntity } from 'src/engine/core-modules/user-session/user-session.entity';
@@ -20,6 +21,7 @@ import { UserSessionResolver } from 'src/engine/core-modules/user-session/user-s
   providers: [
     UserSessionService,
     UserSessionCookieService,
+    UserSessionBrowserBindingService,
     UserSessionResolver,
     UserSessionCleanupCronJob,
     UserSessionCleanupCronCommand,
@@ -27,6 +29,7 @@ import { UserSessionResolver } from 'src/engine/core-modules/user-session/user-s
   exports: [
     UserSessionService,
     UserSessionCookieService,
+    UserSessionBrowserBindingService,
     UserSessionCleanupCronCommand,
   ],
 })

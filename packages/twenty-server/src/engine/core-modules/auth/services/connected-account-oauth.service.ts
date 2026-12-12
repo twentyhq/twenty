@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { type Request } from 'express';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { type ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -12,7 +13,11 @@ import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { UserSessionBrowserBindingService } from 'src/engine/core-modules/user-session/services/user-session-browser-binding.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
@@ -24,7 +29,67 @@ export class ConnectedAccountOAuthService {
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
+    private readonly userSessionBrowserBindingService: UserSessionBrowserBindingService,
+    private readonly workspaceDomainsService: WorkspaceDomainsService,
+    private readonly twentyConfigService: TwentyConfigService,
   ) {}
+
+  async verifyBrowserSignedInAsOrThrow({
+    request,
+    userId,
+  }: {
+    request: Request;
+    userId: string;
+  }) {
+    const isBrowserSignedInAsUser =
+      await this.userSessionBrowserBindingService.isBrowserSignedInAs({
+        request,
+        userId,
+      });
+
+    if (!isBrowserSignedInAsUser) {
+      throw new AuthException(
+        'Account connection must happen in a browser signed in as the requesting user',
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
+  }
+
+  async findWorkspaceHostCallbackUrl({
+    request,
+    userId,
+    workspace,
+  }: {
+    request: Request;
+    userId: string;
+    workspace: WorkspaceEntity;
+  }): Promise<string | null> {
+    const serverHost = new URL(this.twentyConfigService.get('SERVER_URL')).host;
+
+    if (
+      request.get('host') !== serverHost ||
+      (await this.userSessionBrowserBindingService.isBrowserSignedInAs({
+        request,
+        userId,
+      }))
+    ) {
+      return null;
+    }
+
+    const workspaceCallbackUrl = this.workspaceDomainsService.buildWorkspaceURL(
+      {
+        workspace,
+        pathname: request.path,
+        searchParams: Object.fromEntries(
+          new URL(request.originalUrl, `http://${serverHost}`).searchParams,
+        ),
+      },
+    );
+
+    return workspaceCallbackUrl.host === serverHost
+      ? null
+      : workspaceCallbackUrl.toString();
+  }
 
   async verifyUserCanConnectAccount({
     userId,
