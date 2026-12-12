@@ -19,7 +19,13 @@ const RUN_ON_WORKSPACE_ARGUMENTS = {
 const EXCLUDE_DIRECT_MESSAGES_CLAUSE =
   ' and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")';
 
-const SHARE_RECORD_EXPRESSION_AFTER_COMMAND = `numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")${EXCLUDE_DIRECT_MESSAGES_CLAUSE}`;
+const EXPRESSIONS_AFTER_COMMAND_BY_UNIVERSAL_IDENTIFIER: Record<
+  string,
+  string
+> = {
+  [STANDARD_COMMAND_MENU_ITEMS.shareRecord.universalIdentifier]:
+    `numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt")${EXCLUDE_DIRECT_MESSAGES_CLAUSE}`,
+};
 
 const CHAT_COMMAND_MENU_ITEMS = [
   STANDARD_COMMAND_MENU_ITEMS.shareRecord,
@@ -29,10 +35,8 @@ const CHAT_COMMAND_MENU_ITEMS = [
   assertIsDefinedOrThrow(conditionalAvailabilityExpression);
 
   const expressionAfterCommand =
-    universalIdentifier ===
-    STANDARD_COMMAND_MENU_ITEMS.shareRecord.universalIdentifier
-      ? SHARE_RECORD_EXPRESSION_AFTER_COMMAND
-      : conditionalAvailabilityExpression;
+    EXPRESSIONS_AFTER_COMMAND_BY_UNIVERSAL_IDENTIFIER[universalIdentifier] ??
+    conditionalAvailabilityExpression;
 
   return {
     universalIdentifier,
