@@ -77,7 +77,7 @@ export class InstallApplicationTool extends BaseTool<
     if (isDefined(existingApplication)) {
       return {
         success: false,
-        message: `${reviewedApp.app.name} is already installed`,
+        message: `${reviewedApp.detail.name} is already installed`,
         error: 'Use list_applications to see its settings.',
       };
     }
@@ -85,7 +85,7 @@ export class InstallApplicationTool extends BaseTool<
     const approval = getApplicationChangeApproval({
       context,
       toolName: INSTALL_APPLICATION_TOOL_NAME,
-      actionDescription: `Installing ${reviewedApp.app.name}`,
+      actionDescription: `Installing ${reviewedApp.detail.name}`,
     });
 
     if (!approval.isApproved) {
@@ -110,7 +110,7 @@ export class InstallApplicationTool extends BaseTool<
     }
 
     await this.applicationInstallService.installApplication({
-      appRegistrationId: reviewedApp.registration.id,
+      appRegistrationId: reviewedApp.detail.id,
       workspaceId,
       hasUserApprovedCapabilities: true,
     });
@@ -127,7 +127,7 @@ export class InstallApplicationTool extends BaseTool<
     ).filter(({ isRequired }) => isRequired);
     const accountsToConnect = [
       ...new Set(
-        (reviewedApp.registration.manifest?.connectionProviders ?? []).map(
+        (reviewedApp.detail.manifest?.connectionProviders ?? []).map(
           ({ displayName }) => displayName,
         ),
       ),
@@ -147,7 +147,7 @@ export class InstallApplicationTool extends BaseTool<
 
     return {
       success: true,
-      message: `Installed ${reviewedApp.app.name}`,
+      message: `Installed ${reviewedApp.detail.name}`,
       result: {
         application: installedApplication,
         nextSteps,
