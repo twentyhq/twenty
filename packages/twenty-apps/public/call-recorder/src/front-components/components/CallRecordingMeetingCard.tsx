@@ -5,19 +5,21 @@ import { isUndefined } from '@sniptt/guards';
 import {
   useLocale,
   useToolCall,
+  useToolCallApproval,
   useTranslate,
 } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconCalendar } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { THEME_COMMON, themeCssVariables } from 'twenty-ui/theme';
 
 import { CallParticipantList } from 'src/front-components/components/CallParticipantList';
-import { FrontComponentThemeProvider } from 'src/front-components/components/FrontComponentThemeProvider';
 import { StyledChipSkeleton } from 'src/front-components/components/StyledChipSkeleton';
 import { useCalendarEventTitle } from 'src/front-components/hooks/use-calendar-event-title';
 import { formatMeetingTimeRange } from 'src/front-components/utils/format-meeting-time-range.util';
 import { openRecord } from 'src/front-components/utils/open-record.util';
 import { parseCallRecordingMeetingCardInput } from 'src/front-components/utils/parse-call-recording-meeting-card-input.util';
+import { type CallRecordingMeetingCardInput } from 'src/logic-functions/types/call-recording-meeting-card-input.type';
 
 const StyledMeetingCard = styled.div`
   box-sizing: border-box;
@@ -91,10 +93,62 @@ const StyledMeetingFooter = styled.div`
     ${() => themeCssVariables.spacing[3]};
 `;
 
-export const CallRecordingMeetingCard = () => {
+type CallRecordingMeetingDetailsProps = {
+  meetingCardInput: CallRecordingMeetingCardInput;
+  calendarEventTitleState: ReturnType<typeof useCalendarEventTitle>;
+};
+
+const CallRecordingMeetingDetails = ({
+  meetingCardInput,
+  calendarEventTitleState,
+}: CallRecordingMeetingDetailsProps) => {
   const { t } = useTranslate();
   const locale = useLocale();
+  const isUnavailable = calendarEventTitleState.status === 'unavailable';
+  const timeRange = formatMeetingTimeRange({
+    startsAt: meetingCardInput.startsAt,
+    endsAt: meetingCardInput.endsAt,
+    locale,
+  });
+
+  return (
+    <StyledMeetingDetails>
+      <StyledMeetingHeader>
+        <StyledMeetingIcon $isMuted={isUnavailable}>
+          <IconCalendar size={THEME_COMMON.icon.size.md} />
+        </StyledMeetingIcon>
+        <StyledMeetingHeading>
+          {calendarEventTitleState.status === 'loading' ? (
+            <StyledChipSkeleton
+              aria-busy
+              aria-label={t('Loading meeting')}
+              $width={themeCssVariables.spacing[32]}
+            />
+          ) : (
+            <StyledMeetingTitle $isUnavailable={isUnavailable}>
+              {calendarEventTitleState.status === 'loaded'
+                ? calendarEventTitleState.title
+                : t('Meeting not available')}
+            </StyledMeetingTitle>
+          )}
+          {!isUndefined(timeRange) && (
+            <StyledMeetingTime>{timeRange}</StyledMeetingTime>
+          )}
+        </StyledMeetingHeading>
+      </StyledMeetingHeader>
+      {calendarEventTitleState.status === 'loaded' && (
+        <CallParticipantList
+          callRecordingId={meetingCardInput.callRecordingId}
+        />
+      )}
+    </StyledMeetingDetails>
+  );
+};
+
+export const CallRecordingMeetingCard = () => {
+  const { t } = useTranslate();
   const toolCall = useToolCall();
+  const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
   const meetingCardInput = parseCallRecordingMeetingCardInput(
     toolCall?.output ?? toolCall?.input,
   );
@@ -102,16 +156,51 @@ export const CallRecordingMeetingCard = () => {
     meetingCardInput?.calendarEventId,
   );
 
+  if (
+    toolCall?.status === 'approval-requested' ||
+    toolCall?.status === 'approval-responded'
+  ) {
+    return (
+      <ApprovalCard
+        title={t('Show meeting')}
+        contentVariant="plain"
+        actions={
+          <>
+            <Button
+              size="sm"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'reject'}
+              onClick={() => void reject()}
+            >
+              {t('Skip')}
+            </Button>
+            <Button
+              size="sm"
+              variant="solid"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'approve'}
+              onClick={() => void approve()}
+            >
+              {t('Show')}
+            </Button>
+          </>
+        }
+      >
+        {!isUndefined(meetingCardInput) && (
+          <StyledMeetingCard>
+            <CallRecordingMeetingDetails
+              meetingCardInput={meetingCardInput}
+              calendarEventTitleState={calendarEventTitleState}
+            />
+          </StyledMeetingCard>
+        )}
+      </ApprovalCard>
+    );
+  }
+
   if (isUndefined(meetingCardInput)) {
     return null;
   }
-
-  const isUnavailable = calendarEventTitleState.status === 'unavailable';
-  const timeRange = formatMeetingTimeRange({
-    startsAt: meetingCardInput.startsAt,
-    endsAt: meetingCardInput.endsAt,
-    locale,
-  });
 
   const handleOpenMeeting = () =>
     void openRecord({
@@ -120,46 +209,18 @@ export const CallRecordingMeetingCard = () => {
     });
 
   return (
-    <FrontComponentThemeProvider>
-      <StyledMeetingCard>
-        <StyledMeetingDetails>
-          <StyledMeetingHeader>
-            <StyledMeetingIcon $isMuted={isUnavailable}>
-              <IconCalendar size={THEME_COMMON.icon.size.md} />
-            </StyledMeetingIcon>
-            <StyledMeetingHeading>
-              {calendarEventTitleState.status === 'loading' ? (
-                <StyledChipSkeleton
-                  aria-busy
-                  aria-label={t('Loading meeting')}
-                  $width={themeCssVariables.spacing[32]}
-                />
-              ) : (
-                <StyledMeetingTitle $isUnavailable={isUnavailable}>
-                  {calendarEventTitleState.status === 'loaded'
-                    ? calendarEventTitleState.title
-                    : t('Meeting not available')}
-                </StyledMeetingTitle>
-              )}
-              {!isUndefined(timeRange) && (
-                <StyledMeetingTime>{timeRange}</StyledMeetingTime>
-              )}
-            </StyledMeetingHeading>
-          </StyledMeetingHeader>
-          {calendarEventTitleState.status === 'loaded' && (
-            <CallParticipantList
-              callRecordingId={meetingCardInput.callRecordingId}
-            />
-          )}
-        </StyledMeetingDetails>
-        {!isUnavailable && (
-          <StyledMeetingFooter>
-            <Button size="sm" variant="outline" onClick={handleOpenMeeting}>
-              {t('Open meeting')}
-            </Button>
-          </StyledMeetingFooter>
-        )}
-      </StyledMeetingCard>
-    </FrontComponentThemeProvider>
+    <StyledMeetingCard>
+      <CallRecordingMeetingDetails
+        meetingCardInput={meetingCardInput}
+        calendarEventTitleState={calendarEventTitleState}
+      />
+      {calendarEventTitleState.status !== 'unavailable' && (
+        <StyledMeetingFooter>
+          <Button size="sm" variant="outline" onClick={handleOpenMeeting}>
+            {t('Open meeting')}
+          </Button>
+        </StyledMeetingFooter>
+      )}
+    </StyledMeetingCard>
   );
 };
