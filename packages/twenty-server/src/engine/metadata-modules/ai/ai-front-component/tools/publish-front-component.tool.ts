@@ -20,8 +20,9 @@ const publishFrontComponentInputSchema = frontComponentDraftIdSchema.extend({
   accessPolicy: FRONT_COMPONENT_BUILDER_TOOL_ACCESS_POLICY,
   icon: 'IconLayoutGridAdd',
   approval: PUBLISH_FRONT_COMPONENT_TOOL.approval,
+  isDestructive: true,
   description:
-    'Save the exact preview revision to the Workspace app. Use propose_tool_call with the draftId and checksum returned by the preview, and wait for explicit approval. Never call this tool directly. Saving makes the component available in the widget picker; it does not place a widget. Saved components use the normal app SDK and permissions.',
+    'Save the exact preview revision to the Workspace app, with the draftId and checksum returned by the preview. Requires explicit approval from the user: in the Twenty chat, propose it with propose_tool_call and never call it directly. Saving makes the component available in the widget picker; it does not place a widget. Saved components use the normal app SDK and permissions.',
 })
 export class PublishFrontComponentTool extends FrontComponentBuilderBaseTool<
   typeof publishFrontComponentInputSchema

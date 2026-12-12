@@ -4,7 +4,8 @@ export type FrontComponentDraft = FrontComponentDraftInput & {
   id: string;
   applicationId: string;
   expiresAt: number;
-  threadId: string;
+  // Unset for drafts made over MCP, which have no chat to bind approval to
+  threadId?: string;
   userWorkspaceId: string;
   entrySource: string;
   componentName: string;
