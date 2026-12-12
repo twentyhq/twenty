@@ -724,6 +724,27 @@ describe('View tools', () => {
         );
       });
 
+      it('should require the Views permission to rename a widget view', async () => {
+        settingPermissionsService.hasPermissionFlag.mockImplementation(
+          async ({ permissionFlag }) =>
+            permissionFlag === PermissionFlagType.LAYOUTS,
+        );
+        viewService.findById.mockResolvedValue({
+          ...mockView,
+          type: ViewType.TABLE_WIDGET,
+        } as any);
+
+        await expect(
+          buildUserTools().save_view.execute({
+            id: mockViewId,
+            name: 'Renamed widget view',
+          }),
+        ).rejects.toThrow('You do not have permission to modify this view');
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).not.toHaveBeenCalled();
+      });
+
       it('should keep a widget view on a widget type', async () => {
         viewService.findById.mockResolvedValue({
           ...mockView,
