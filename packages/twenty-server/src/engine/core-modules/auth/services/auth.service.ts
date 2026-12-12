@@ -229,6 +229,16 @@ export class AuthService {
 
     await this.checkIsEmailVerified(user.isEmailVerified);
 
+    if (!user.isEmailVerified) {
+      throw new AuthException(
+        'Accept the invitation from the email link to join this workspace.',
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        {
+          userFriendlyMessage: msg`Accept the invitation from the email link to join this workspace.`,
+        },
+      );
+    }
+
     await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(
       user,
       workspace,
@@ -251,7 +261,7 @@ export class AuthService {
         user.email,
       );
 
-    if (!isDefined(invitation)) {
+    if (!isDefined(invitation) || !user.isEmailVerified) {
       return;
     }
 

@@ -777,9 +777,7 @@ export class UserWorkspaceService {
     authProvider: AuthProviderEnum,
     canAutoLoginIntoWorkspaces = true,
   ) {
-    const shouldHideInvitations =
-      this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED') &&
-      !user.isEmailVerified;
+    const shouldHideInvitations = !user.isEmailVerified;
 
     const availableWorkspacesForSignUpToList = shouldHideInvitations
       ? availableWorkspaces.availableWorkspacesForSignUp.filter(
