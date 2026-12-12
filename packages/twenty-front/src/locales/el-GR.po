@@ -870,12 +870,12 @@ msgstr "{days, plural, one {{days} ημέρα} other {{days} ημέρες}}"
 #. js-lingui-id: XWEqQj
 #: src/utils/format/formatRoundedDuration.ts
 msgid "{days}d"
-msgstr ""
+msgstr "{days}η"
 
 #. js-lingui-id: V3Hkp/
 #: src/utils/format/formatRoundedDuration.ts
 msgid "{days}d {hours}h"
-msgstr ""
+msgstr "{days}η {hours}ώ"
 
 #. js-lingui-id: omamQu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
@@ -6255,7 +6255,7 @@ msgstr "Η καμπάνια προγραμματίστηκε για τις {send
 #. js-lingui-id: kRljLE
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
 msgid "Campaign Test Send"
-msgstr ""
+msgstr "Δοκιμαστική αποστολή καμπάνιας"
 
 #. js-lingui-id: gL6+M4
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts

@@ -870,12 +870,12 @@ msgstr "{days, plural, one {{days} giorno} other {{days} giorni}}"
 #. js-lingui-id: XWEqQj
 #: src/utils/format/formatRoundedDuration.ts
 msgid "{days}d"
-msgstr ""
+msgstr "{days}g"
 
 #. js-lingui-id: V3Hkp/
 #: src/utils/format/formatRoundedDuration.ts
 msgid "{days}d {hours}h"
-msgstr ""
+msgstr "{days}g {hours}h"
 
 #. js-lingui-id: omamQu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
@@ -6255,7 +6255,7 @@ msgstr "Campagna programmata per il {sendTime}"
 #. js-lingui-id: kRljLE
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
 msgid "Campaign Test Send"
-msgstr ""
+msgstr "Invio di prova della campagna"
 
 #. js-lingui-id: gL6+M4
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts
