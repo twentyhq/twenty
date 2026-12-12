@@ -21,6 +21,7 @@ import { MessageChannelMetadataModule } from 'src/engine/metadata-modules/messag
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
+import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { UsageLimitModule } from 'src/engine/core-modules/usage-limit/usage-limit.module';
 import { CampaignTrackingController } from 'src/modules/emailing/controllers/campaign-tracking.controller';
@@ -60,6 +61,16 @@ import { MessageListDuplicationService } from 'src/modules/emailing/services/mes
 import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
 import { UnsubscribeTopicService } from 'src/modules/emailing/services/unsubscribe-topic.service';
 import { UnsubscribePreferencesService } from 'src/modules/emailing/services/unsubscribe-preferences.service';
+import { AddPeopleToMessageListTool } from 'src/modules/emailing/tools/add-people-to-message-list.tool';
+import { CancelCampaignTool } from 'src/modules/emailing/tools/cancel-campaign.tool';
+import { CreateCampaignSuppressionTool } from 'src/modules/emailing/tools/create-campaign-suppression.tool';
+import { CreateUnsubscribeTopicTool } from 'src/modules/emailing/tools/create-unsubscribe-topic.tool';
+import { DeleteCampaignSuppressionTool } from 'src/modules/emailing/tools/delete-campaign-suppression.tool';
+import { DeleteUnsubscribeTopicTool } from 'src/modules/emailing/tools/delete-unsubscribe-topic.tool';
+import { DuplicateCampaignTool } from 'src/modules/emailing/tools/duplicate-campaign.tool';
+import { DuplicateMessageListTool } from 'src/modules/emailing/tools/duplicate-message-list.tool';
+import { ListUnsubscribeTopicsTool } from 'src/modules/emailing/tools/list-unsubscribe-topics.tool';
+import { UpdateUnsubscribeTopicTool } from 'src/modules/emailing/tools/update-unsubscribe-topic.tool';
 import { ListCampaignSuppressionsTool } from 'src/modules/emailing/tools/list-campaign-suppressions.tool';
 import { PreviewCampaignSendTool } from 'src/modules/emailing/tools/preview-campaign-send.tool';
 import { SaveCampaignTool } from 'src/modules/emailing/tools/save-campaign-tool';
@@ -80,6 +91,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     BillingModule,
     WorkspaceCacheModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
+    ViewModule,
     UsageLimitModule,
     ClickHouseModule,
     MetricsModule,
@@ -116,6 +128,16 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     SendCampaignTestTool,
     SendCampaignTool,
     ListCampaignSuppressionsTool,
+    AddPeopleToMessageListTool,
+    CancelCampaignTool,
+    CreateCampaignSuppressionTool,
+    CreateUnsubscribeTopicTool,
+    DeleteCampaignSuppressionTool,
+    DeleteUnsubscribeTopicTool,
+    DuplicateCampaignTool,
+    DuplicateMessageListTool,
+    ListUnsubscribeTopicsTool,
+    UpdateUnsubscribeTopicTool,
     EmailingSendResolver,
     MessageListDuplicationService,
     AddPeopleToMessageListService,

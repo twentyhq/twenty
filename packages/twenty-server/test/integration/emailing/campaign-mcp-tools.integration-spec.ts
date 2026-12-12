@@ -123,7 +123,7 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
       blockers: unknown[];
     }>({
       toolName: 'preview_campaign_send',
-      toolArguments: { campaignId },
+      toolArguments: { id: campaignId },
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
 
@@ -139,7 +139,7 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
     async (toolName) => {
       const output = await executeToolThroughMcp({
         toolName,
-        toolArguments: { campaignId },
+        toolArguments: { id: campaignId },
         token: API_KEY_ACCESS_TOKEN,
       });
 
@@ -153,12 +153,25 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
   it('should refuse to send when the approved recipient count no longer matches', async () => {
     const output = await executeToolThroughMcp({
       toolName: 'send_campaign',
-      toolArguments: { campaignId, expectedRecipientCount: 2 },
+      toolArguments: { id: campaignId, expectedRecipientCount: 2 },
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
 
     expect(output.success).toBe(false);
     expect(output.error).toContain('would now reach 1 recipient(s)');
+    expect(await readCampaignStatus()).toBe('DRAFT');
+  });
+
+  it('should name the renamed argument when a campaign is passed as campaignId', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'send_campaign',
+      toolArguments: { campaignId, expectedRecipientCount: 1 },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    expect(output.success).toBe(false);
+    expect(output.error).toContain('unknown argument(s) campaignId');
+    expect(output.error).toContain('Accepted arguments: id,');
     expect(await readCampaignStatus()).toBe('DRAFT');
   });
 
@@ -184,7 +197,7 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
   it('should not let a member without the workspace settings permission send', async () => {
     const output = await executeToolThroughMcp({
       toolName: 'send_campaign',
-      toolArguments: { campaignId, expectedRecipientCount: 2 },
+      toolArguments: { id: campaignId, expectedRecipientCount: 2 },
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
 

@@ -11,8 +11,8 @@ import { MESSAGE_CAMPAIGN_WRITE_ACCESS_POLICY } from 'src/modules/emailing/const
 import { SEND_CAMPAIGN_TEST_TOOL_NAME } from 'src/modules/emailing/constants/send-campaign-test-tool-name.constant';
 import { MessageCampaignService } from 'src/modules/emailing/services/message-campaign.service';
 
-const sendCampaignTestInputSchema = z.object({
-  campaignId: z.uuid().describe('The UUID of the messageCampaign record.'),
+const sendCampaignTestInputSchema = z.strictObject({
+  id: z.uuid().describe('The UUID of the messageCampaign record.'),
   toAddress: z
     .email()
     .describe('The single address that receives the test email.'),
@@ -42,7 +42,7 @@ export class SendCampaignTestTool extends BaseTool<
   }
 
   async execute({
-    input: { campaignId, toAddress },
+    input: { id, toAddress },
     context: { workspaceId, userWorkspaceId },
   }: ToolExecuteArgs<typeof sendCampaignTestInputSchema>): Promise<ToolOutput> {
     if (!isDefined(userWorkspaceId)) {
@@ -58,7 +58,7 @@ export class SendCampaignTestTool extends BaseTool<
     const { messageId } = await this.messageCampaignService.sendCampaignTest({
       workspaceId,
       userWorkspaceId,
-      campaignId,
+      campaignId: id,
       toAddress,
     });
 

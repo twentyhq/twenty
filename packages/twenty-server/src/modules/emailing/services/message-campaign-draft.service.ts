@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_CAMPAIGN_DUPLICATED_FIELD_NAMES } from 'twenty-shared/constants';
 import { MessageCampaignStatus } from 'twenty-shared/types';
 import {
+  appendCopySuffix,
   EMAIL_DOCUMENT_SCHEMA_VERSION,
   CANVAS_THEME_DEFAULTS,
   type EmailDocument,
@@ -10,6 +12,7 @@ import {
 } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { ActorFromAuthContextService } from 'src/engine/core-modules/actor/services/actor-from-auth-context.service';
 import {
   EmailingDomainException,
   EmailingDomainExceptionCode,
@@ -38,6 +41,12 @@ export type SaveDraftCampaignResult = {
   variablesUsed: string[];
 };
 
+export type DuplicatedCampaign = {
+  id: string;
+  name: string;
+  status: MessageCampaignStatus;
+};
+
 const DEFAULT_CAMPAIGN_NAME = 'Untitled campaign';
 
 @Injectable()
@@ -45,7 +54,60 @@ export class MessageCampaignDraftService {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly campaignVariableService: CampaignVariableService,
+    private readonly actorFromAuthContextService: ActorFromAuthContextService,
   ) {}
+
+  async duplicateAsDraft({
+    authContext,
+    campaignId,
+  }: {
+    authContext: WorkspaceAuthContext;
+    campaignId: string;
+  }): Promise<DuplicatedCampaign> {
+    return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+      const campaignRepository = this.workspaceOrmManager.getRepository(
+        MessageCampaignWorkspaceEntity,
+      );
+
+      const campaign = await campaignRepository.findOne({
+        where: { id: campaignId },
+      });
+
+      if (!isDefined(campaign)) {
+        throw new EmailingDomainException(
+          `Campaign ${campaignId} not found`,
+          EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_FOUND,
+        );
+      }
+
+      const duplicatedCampaign: DuplicatedCampaign = {
+        id: v4(),
+        name: appendCopySuffix(campaign.name),
+        status: MessageCampaignStatus.DRAFT,
+      };
+
+      const [duplicatedCampaignWithActor] =
+        await this.actorFromAuthContextService.injectActorFieldsOnCreate({
+          records: [
+            {
+              ...duplicatedCampaign,
+              ...Object.fromEntries(
+                MESSAGE_CAMPAIGN_DUPLICATED_FIELD_NAMES.map((fieldName) => [
+                  fieldName,
+                  campaign[fieldName],
+                ]),
+              ),
+            },
+          ],
+          objectMetadataNameSingular: 'messageCampaign',
+          authContext,
+        });
+
+      await campaignRepository.insert(duplicatedCampaignWithActor);
+
+      return duplicatedCampaign;
+    }, authContext);
+  }
 
   async saveDraft({
     workspaceId,
