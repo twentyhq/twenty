@@ -46,11 +46,15 @@ export class ImpersonationAuthorizationService {
       : 'workspace';
   }
 
-  async checkImpersonationAuthorization(
-    impersonatorUserWorkspace: UserWorkspaceEntity,
-    targetUserWorkspace: UserWorkspaceEntity,
-    impersonatorAuthProvider?: AuthProviderEnum,
-  ): Promise<ImpersonationAuthorizationResult> {
+  async checkImpersonationAuthorization({
+    impersonatorUserWorkspace,
+    targetUserWorkspace,
+    impersonatorAuthProvider,
+  }: {
+    impersonatorUserWorkspace: UserWorkspaceEntity;
+    targetUserWorkspace: UserWorkspaceEntity;
+    impersonatorAuthProvider?: AuthProviderEnum;
+  }): Promise<ImpersonationAuthorizationResult> {
     const level = this.getImpersonationLevel(
       impersonatorUserWorkspace,
       targetUserWorkspace,

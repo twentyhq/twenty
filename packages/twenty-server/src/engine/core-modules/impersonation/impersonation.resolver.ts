@@ -69,12 +69,12 @@ export class ImpersonationResolver {
       );
     }
 
-    return await this.impersonationService.impersonate(
+    return await this.impersonationService.impersonate({
       toImpersonateUserId,
       workspaceId,
       impersonatorUserWorkspaceId,
-      authProvider,
-    );
+      impersonatorAuthProvider: authProvider,
+    });
   }
 
   @UseGuards(

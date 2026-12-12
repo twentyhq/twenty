@@ -3,6 +3,7 @@ import { mockServerAdminWorkspaceId } from 'test/integration/graphql/suites/admi
 import { getAccessTokenForCredentials } from 'test/integration/graphql/utils/get-access-token-for-credentials.util';
 import { clearInvitationSendingThrottle } from 'test/integration/graphql/utils/clear-invitation-sending-throttle.util';
 import { getCurrentUser } from 'test/integration/graphql/utils/get-current-user.util';
+import { impersonate } from 'test/integration/graphql/utils/impersonate.util';
 import {
   deleteWorkspaceInvitationsByEmail,
   findWorkspaceInvitationsByEmail,
@@ -552,7 +553,15 @@ describe('OIDC callback sign-in', () => {
           expectToFail: false,
         });
 
+        const { errors: impersonateErrors } = await impersonate({
+          userId: USER_DATA_SEED_IDS.TIM,
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+          accessToken,
+          expectToFail: true,
+        });
+
         expect(serverAdminsErrors).toBeDefined();
+        expect(impersonateErrors).toBeDefined();
         expect(data.currentUser.canAccessFullAdminPanel).toBe(false);
         expect(data.currentUser.canImpersonate).toBe(false);
       } finally {

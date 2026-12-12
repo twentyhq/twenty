@@ -597,7 +597,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.SERVER_CONFIG,
     description:
-      'Id of the only workspace server admin privileges (admin panel, server-level impersonation) can be used from. Leave unset to allow them from any workspace.',
+      'Id of the only workspace server admin privileges (admin panel, server-level impersonation) can be used from. Leave unset to allow them from any workspace, except for sessions signed in through a workspace SSO identity provider: set it if your server admins sign in with SSO.',
     type: ConfigVariableType.STRING,
     // Env-only: the admin panel must not be able to lift its own restriction.
     isEnvOnly: true,
