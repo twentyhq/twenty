@@ -23,6 +23,10 @@
     color: var(--t-font-color-tertiary);
     cursor: not-allowed;
   }
+
+  &[data-disabled] .icon {
+    color: var(--t-font-color-extra-light);
+  }
 }
 
 .value {
@@ -35,6 +39,7 @@
 
 .icon {
   align-items: center;
+  color: var(--t-font-color-tertiary);
   display: inline-flex;
   flex: none;
 
