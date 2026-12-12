@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -337,5 +338,73 @@ export class PageLayoutTabService {
     });
 
     return true;
+  }
+
+  // Like the layout editor: a custom tab is destroyed, one shipped by an app
+  // is deactivated so it stays hidden across app syncs
+  async remove({
+    id,
+    workspaceId,
+  }: {
+    id: string;
+    workspaceId: string;
+  }): Promise<{ isDeactivated: boolean }> {
+    const [
+      { workspaceCustomFlatApplication },
+      { flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps },
+    ] = await Promise.all([
+      this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      ),
+      this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatPageLayoutTabMaps'] },
+      ),
+    ]);
+
+    const flatPageLayoutTabToRemove =
+      fromDestroyPageLayoutTabInputToFlatPageLayoutTabOrThrow({
+        destroyPageLayoutTabInput: { id },
+        flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps,
+      });
+
+    const { toHardDelete, toDeactivate } = splitEntitiesByRemovalStrategy({
+      metadataName: 'pageLayoutTab',
+      entitiesToRemove: [flatPageLayoutTabToRemove],
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      now: new Date().toISOString(),
+    });
+
+    const validateAndBuildResult =
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+        {
+          allFlatEntityOperationByMetadataName: {
+            pageLayoutTab: {
+              flatEntityToCreate: [],
+              flatEntityToDelete: toHardDelete,
+              flatEntityToUpdate: toDeactivate,
+            },
+          },
+          workspaceId,
+          isSystemBuild: false,
+          applicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+        },
+      );
+
+    if (validateAndBuildResult.status === 'fail') {
+      throw new WorkspaceMigrationBuilderException(
+        validateAndBuildResult,
+        'Multiple validation errors occurred while removing page layout tab',
+      );
+    }
+
+    await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByTabId({
+      tabId: id,
+      workspaceId,
+      updatedAt: new Date(),
+    });
+
+    return { isDeactivated: toDeactivate.length > 0 };
   }
 }

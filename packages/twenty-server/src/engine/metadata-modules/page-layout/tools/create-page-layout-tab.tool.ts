@@ -11,7 +11,7 @@ import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
 import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-tab/services/page-layout-tab.service';
 
-const createPageLayoutTabSchema = z.object({
+const createPageLayoutTabSchema = z.strictObject({
   pageLayoutId: z
     .string()
     .uuid()
@@ -19,6 +19,12 @@ const createPageLayoutTabSchema = z.object({
       'Page layout UUID from get_dashboard or list_record_page_layouts',
     ),
   title: z.string().describe('Title for the new tab'),
+  icon: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .describe('Tab icon, for example IconChartBar'),
   layoutMode: z
     .enum([PageLayoutTabLayoutMode.GRID, PageLayoutTabLayoutMode.VERTICAL_LIST])
     .optional()
@@ -73,6 +79,7 @@ export class CreatePageLayoutTabTool extends BaseTool<
       const tab = await this.pageLayoutTabService.create({
         createPageLayoutTabInput: {
           title: parameters.title,
+          icon: parameters.icon,
           pageLayoutId: parameters.pageLayoutId,
           position,
           layoutMode:
@@ -87,6 +94,7 @@ export class CreatePageLayoutTabTool extends BaseTool<
         result: {
           pageLayoutTabId: tab.id,
           title: tab.title,
+          icon: tab.icon,
           position: tab.position,
           layoutMode: tab.layoutMode,
           pageLayoutId: parameters.pageLayoutId,

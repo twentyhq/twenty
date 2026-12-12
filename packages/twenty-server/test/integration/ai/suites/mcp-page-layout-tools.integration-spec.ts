@@ -1108,6 +1108,105 @@ describe('MCP page layout tools (integration)', () => {
     }
   });
 
+  it('creates a tab with an icon, deletes it for good and cannot reset a custom layout', async () => {
+    const tab = await runPageLayoutTool<{
+      pageLayoutTabId: string;
+      icon: string;
+    }>({
+      toolName: 'create_page_layout_tab',
+      toolArguments: {
+        pageLayoutId,
+        title: `${NAME_PREFIX} starred`,
+        icon: 'IconStar',
+      },
+    });
+    expect(tab.icon).toBe('IconStar');
+
+    expect(
+      await runPageLayoutTool({
+        toolName: 'delete_page_layout_tab',
+        toolArguments: { id: tab.pageLayoutTabId },
+      }),
+    ).toMatchObject({ id: tab.pageLayoutTabId, isDeactivated: false });
+    const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
+      toolName: 'list_record_page_layouts',
+      toolArguments: { objectName: 'company' },
+    });
+    expect(
+      layouts.find(({ id }) => id === pageLayoutId)?.tabs.map(({ id }) => id),
+    ).not.toContain(tab.pageLayoutTabId);
+
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'reset_page_layout',
+        toolArguments: { target: 'PAGE_LAYOUT', id: pageLayoutId },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining('cannot be reset to default'),
+    });
+  });
+
+  it('hides a standard widget and tab, and reset_page_layout brings them back', async () => {
+    const readStandardTabs = async () => {
+      const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
+        toolName: 'list_record_page_layouts',
+        toolArguments: { objectName: 'company' },
+      });
+      const standardLayout = layouts.find(({ id }) => id !== pageLayoutId);
+      jestExpectToBeDefined(standardLayout);
+
+      return standardLayout.tabs;
+    };
+    const tabsBefore = await readStandardTabs();
+    const tab = tabsBefore.slice(1).find(({ widgets }) => widgets.length > 0);
+    jestExpectToBeDefined(tab);
+    const [widget] = tab.widgets;
+    const resetTab = () =>
+      runPageLayoutTool({
+        toolName: 'reset_page_layout',
+        toolArguments: { target: 'PAGE_LAYOUT_TAB', id: tab.id },
+      });
+
+    try {
+      expect(
+        await runPageLayoutTool({
+          toolName: 'delete_page_layout_widget',
+          toolArguments: { id: widget.id },
+        }),
+      ).toMatchObject({ isDeactivated: true });
+      expect(
+        (await readStandardTabs())
+          .find(({ id }) => id === tab.id)
+          ?.widgets.map(({ id }) => id),
+      ).not.toContain(widget.id);
+
+      await resetTab();
+      expect(await readStandardTabs()).toEqual(tabsBefore);
+
+      expect(
+        await runPageLayoutTool({
+          toolName: 'delete_page_layout_tab',
+          toolArguments: { id: tab.id },
+        }),
+      ).toMatchObject({ id: tab.id, isDeactivated: true });
+      expect((await readStandardTabs()).map(({ id }) => id)).not.toContain(
+        tab.id,
+      );
+
+      expect(await resetTab()).toMatchObject({
+        target: 'PAGE_LAYOUT_TAB',
+        id: tab.id,
+      });
+      expect(await readStandardTabs()).toEqual(tabsBefore);
+    } finally {
+      await executeToolThroughMcp({
+        toolName: 'reset_page_layout',
+        toolArguments: { target: 'PAGE_LAYOUT_TAB', id: tab.id },
+      });
+    }
+  });
+
   it('does not return an inactive widget by ID', async () => {
     expect(
       await executeToolThroughMcp({

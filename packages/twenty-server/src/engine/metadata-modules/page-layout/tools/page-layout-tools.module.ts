@@ -5,7 +5,9 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 import { PlaceFrontComponentTool } from 'src/engine/metadata-modules/page-layout/tools/place-front-component.tool';
 import { GetPageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/get-page-layout-widget.tool';
 import { ListRecordPageLayoutsTool } from 'src/engine/metadata-modules/page-layout/tools/list-record-page-layouts.tool';
+import { DeletePageLayoutTabTool } from 'src/engine/metadata-modules/page-layout/tools/delete-page-layout-tab.tool';
 import { DeletePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/delete-page-layout-widget.tool';
+import { ResetPageLayoutTool } from 'src/engine/metadata-modules/page-layout/tools/reset-page-layout.tool';
 import { UpdatePageLayoutWidgetViewTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget-view.tool';
 import { UpdatePageLayoutTabTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-tab.tool';
 import { UpdatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool';
@@ -30,7 +32,9 @@ import { PageLayoutToolService } from './services/page-layout-tool.service';
     PlaceFrontComponentTool,
     ListRecordPageLayoutsTool,
     GetPageLayoutWidgetTool,
+    DeletePageLayoutTabTool,
     DeletePageLayoutWidgetTool,
+    ResetPageLayoutTool,
     UpdatePageLayoutTabTool,
     UpdatePageLayoutWidgetTool,
     UpdatePageLayoutWidgetViewTool,
