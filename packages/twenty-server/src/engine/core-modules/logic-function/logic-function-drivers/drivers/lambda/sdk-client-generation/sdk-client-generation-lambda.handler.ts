@@ -15,9 +15,11 @@ import {
   type SdkClientGenerationLambdaResult,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/sdk-client-generation-lambda.type';
 import { createZipFile } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/create-zip-file';
+import { copySdkClientPackageContent } from 'src/engine/core-modules/sdk-client/utils/copy-sdk-client-package-content.util';
 
 export const handler = async ({
   gzippedSchema,
+  content,
 }: SdkClientGenerationLambdaPayload): Promise<SdkClientGenerationLambdaResult> => {
   // A warm environment serves later calls from any workspace, and a killed call
   // skips its own cleanup.
@@ -37,18 +39,21 @@ export const handler = async ({
   const archivePath = join(workDirectory, 'twenty-client-sdk.zip');
 
   try {
-    await fs.mkdir(workDirectory, { recursive: true });
-    await fs.cp(
-      join(__dirname, SDK_CLIENT_PACKAGE_TEMPLATE_DIRNAME_IN_FUNCTION),
-      packageRoot,
-      { recursive: true },
-    );
+    await copySdkClientPackageContent({
+      packageRoot: join(
+        __dirname,
+        SDK_CLIENT_PACKAGE_TEMPLATE_DIRNAME_IN_FUNCTION,
+      ),
+      destination: packageRoot,
+      content,
+    });
 
     await replaceCoreClient({
       packageRoot,
       schema: gunzipSync(Buffer.from(gzippedSchema, 'base64')).toString(
         'utf-8',
       ),
+      content,
     });
 
     await createZipFile(packageRoot, archivePath);
