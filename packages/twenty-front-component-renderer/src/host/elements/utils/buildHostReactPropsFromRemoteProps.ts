@@ -1,4 +1,4 @@
-import { isUndefined } from '@sniptt/guards';
+import { isString, isUndefined } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { buildHostReactEventHandlerProp } from '@/host/elements/utils/buildHostReactEventHandlerProp';
@@ -67,7 +67,7 @@ export const buildHostReactPropsFromRemoteProps = ({
 
     if (
       isNavigationUrlAttribute(htmlTag, remotePropName) &&
-      hasDangerousUrlScheme(remotePropValue)
+      (!isString(remotePropValue) || hasDangerousUrlScheme(remotePropValue))
     ) {
       continue;
     }
