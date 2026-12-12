@@ -766,6 +766,10 @@ export class ApplicationRegistrationService {
         ownerWorkspaceId,
       });
 
+    await this.assertIsNotWorkspaceCustomApplicationRegistration(
+      applicationRegistrationId,
+    );
+
     // Deleted explicitly: the FK cascade removes rows, not stored bytes
     try {
       await this.serverFileStorageService.deleteByApplicationRegistrationId(
@@ -849,6 +853,10 @@ export class ApplicationRegistrationService {
       applicationRegistrationId,
       ownerWorkspaceId,
     });
+
+    await this.assertIsNotWorkspaceCustomApplicationRegistration(
+      applicationRegistrationId,
+    );
 
     const { clientSecret, clientSecretHash } =
       await this.generateClientSecret();
@@ -1567,6 +1575,10 @@ export class ApplicationRegistrationService {
         ownerWorkspaceId: params.currentOwnerWorkspaceId,
       });
 
+    await this.assertIsNotWorkspaceCustomApplicationRegistration(
+      registration.id,
+    );
+
     const targetWorkspace = await this.workspaceRepository.findOne({
       where: { subdomain: params.targetWorkspaceSubdomain },
     });
@@ -1607,6 +1619,30 @@ export class ApplicationRegistrationService {
     });
 
     return transferredRegistration;
+  }
+
+  async isWorkspaceCustomApplicationRegistration(
+    applicationRegistrationId: string,
+  ): Promise<boolean> {
+    return this.workspaceRepository.exists({
+      where: { workspaceCustomApplication: { applicationRegistrationId } },
+      withDeleted: true,
+    });
+  }
+
+  private async assertIsNotWorkspaceCustomApplicationRegistration(
+    applicationRegistrationId: string,
+  ): Promise<void> {
+    if (
+      await this.isWorkspaceCustomApplicationRegistration(
+        applicationRegistrationId,
+      )
+    ) {
+      throw new ApplicationRegistrationException(
+        'The registration of a workspace custom application cannot be modified',
+        ApplicationRegistrationExceptionCode.INVALID_INPUT,
+      );
+    }
   }
 
   private async generateClientSecret(): Promise<{
