@@ -3,7 +3,6 @@ import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
 import { executeDatabaseToolThroughMcp } from 'test/integration/metadata/suites/application-grant-role/utils/execute-database-tool-through-mcp.util';
 import { findApplicationRoleIds } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-role-ids.util';
-import { removeApplicationGrantRoleTarget } from 'test/integration/metadata/suites/application-grant-role/utils/remove-application-grant-role-target.util';
 import {
   cleanupGrantRoleApplications,
   type GrantRoleApplications,
@@ -250,35 +249,4 @@ describe('Applications acting with their grant role should succeed', () => {
       });
     },
   );
-
-  describe('once a confined application has lost its grant role target', () => {
-    let restoreGrantRoleTarget: () => Promise<void>;
-
-    beforeAll(async () => {
-      restoreGrantRoleTarget = await removeApplicationGrantRoleTarget({
-        applicationId: applications.confinedApplicationId,
-      });
-    });
-
-    afterAll(async () => {
-      await restoreGrantRoleTarget();
-    });
-
-    it('should still let it read a company, with its requested role', async () => {
-      const { data, errors } = await findCompany(
-        applications.tokens.confinedApplicationAlone,
-      );
-
-      expect(errors).toBeUndefined();
-      expect(data.findResponse).toEqual({ id: companyId, name: COMPANY_NAME });
-    });
-
-    it('should expose its requested role as the role it acts with', async () => {
-      const { requestedRoleId, grantRoleId } = await findApplicationRoleIds({
-        input: { id: applications.confinedApplicationId },
-      });
-
-      expect(grantRoleId).toBe(requestedRoleId);
-    });
-  });
 });

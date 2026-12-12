@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import LoaderReference from '/snippets/ui/generated/feedback/loader.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Loader` muestra un punto animado dentro de una pequeña cápsula con borde. Úsalo mientras una operación está en curso y se desconoce el porcentaje. Para el progreso numérico, usa [ProgressBar](/es/ui/primitives/feedback/progress-bar).
 
 <StoryEmbed storyId="ui-feedback-loader--display" title="Ejemplo de cargador" height={90} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Loader } from 'twenty-ui/primitives/feedback';
@@ -39,7 +39,7 @@ Coloca texto de estado visible junto al cargador en un contenedor. El cargador e
 
 La aplicación controla el estado de carga. Mantén montado el contenedor de estado para que se puedan anunciar las actualizaciones de texto. El cargador no asigna ninguna etiqueta ni función de región dinámica de forma predeterminada. Usa `aria-hidden="true"` cuando el texto circundante o un botón ya proporciona comentarios sobre la carga.
 
-## Composición y etiquetado nativos
+## Composición y etiquetado nativos {#native-composition-and-labeling}
 
 Las props nativas, `className`, `style` y `ref` se aplican al div contenedor. `render` acepta un elemento o una devolución de llamada mediante la composición de Base UI. Los estilos anulan los colores predeterminados. `LoaderProps` se exporta desde la familia de comentarios.
 

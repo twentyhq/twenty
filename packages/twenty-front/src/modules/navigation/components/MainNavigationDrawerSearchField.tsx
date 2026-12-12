@@ -12,9 +12,12 @@ import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 const StyledSection = styled.div<{ isExpanded: boolean }>`
-  margin-left: calc(-1 * ${themeCssVariables.spacing[2]});
+  margin-left: ${({ isExpanded }) =>
+    isExpanded
+      ? `calc(-1 * ${themeCssVariables.spacing['1.5']})`
+      : `calc(-1 * ${themeCssVariables.spacing[2]})`};
   margin-right: ${({ isExpanded }) =>
-    isExpanded ? `calc(-1 * ${themeCssVariables.spacing[2]})` : '0'};
+    isExpanded ? `calc(-1 * ${themeCssVariables.spacing['1.5']})` : '0'};
   padding: ${({ isExpanded }) =>
     isExpanded
       ? themeCssVariables.spacing['1.5']
@@ -25,8 +28,7 @@ const StyledSearchButton = styled.button`
   && {
     block-size: ${themeCssVariables.spacing[7]};
     gap: ${themeCssVariables.spacing[2]};
-    padding-inline: ${themeCssVariables.spacing['1.5']}
-      calc(${themeCssVariables.spacing[2]} - 1px);
+    padding-inline: ${themeCssVariables.spacing[1]};
   }
 
   cursor: pointer;

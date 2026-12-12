@@ -45,7 +45,7 @@ describe('whatsappPostInstallHandler', () => {
         previousVersion: '0.1.1',
         newVersion: '0.2.0',
       }),
-    ).resolves.toEqual({ keptOnAllChatsConnectionCount: 2 });
+    ).resolves.toEqual({ keptOnPreviousDefaultConnectionCount: 2 });
 
     expect(mocks.kvStore.get('whatsapp-settings:never-saved')).toEqual({
       importPolicy: 'ALL',
@@ -59,13 +59,33 @@ describe('whatsappPostInstallHandler', () => {
     });
   });
 
+  it('keeps members connected before the Selected chats default on Contacts only', async () => {
+    await expect(
+      whatsappPostInstallHandler({
+        previousVersion: '1.1.0',
+        newVersion: '1.2.0',
+      }),
+    ).resolves.toEqual({ keptOnPreviousDefaultConnectionCount: 2 });
+
+    expect(mocks.kvStore.get('whatsapp-settings:never-saved')).toEqual({
+      importPolicy: 'CONTACTS_ONLY',
+    });
+    expect(mocks.kvStore.get('whatsapp-settings:saved-other-setting')).toEqual({
+      contactAutoCreationPolicy: 'NONE',
+      importPolicy: 'CONTACTS_ONLY',
+    });
+    expect(mocks.kvStore.get('whatsapp-settings:chose-selected')).toEqual({
+      importPolicy: 'SELECTED',
+    });
+  });
+
   it.each([
     ['a fresh install', undefined],
-    ['an upgrade from a version that already had the default', '0.2.0'],
+    ['an upgrade from a version that already had the default', '1.2.0'],
   ])('changes nothing on %s', async (_label, previousVersion) => {
     await expect(
-      whatsappPostInstallHandler({ previousVersion, newVersion: '0.3.0' }),
-    ).resolves.toEqual({ keptOnAllChatsConnectionCount: 0 });
+      whatsappPostInstallHandler({ previousVersion, newVersion: '1.3.0' }),
+    ).resolves.toEqual({ keptOnPreviousDefaultConnectionCount: 0 });
 
     expect(mocks.listConnections).not.toHaveBeenCalled();
     expect(mocks.kvStore.has('whatsapp-settings:never-saved')).toBe(false);

@@ -57,6 +57,10 @@ type ValidateBuildAndRunWorkspaceMigrationFromRecordArgs = {
   applicationUniversalIdentifier: string;
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
+  excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
+  prepareExpandedOperations?: (
+    expandedOperationsToMutate: AllFlatEntityOperationRecordByMetadataName,
+  ) => void;
   idByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
   dryRun?: boolean;
@@ -77,10 +81,13 @@ type ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs = {
   applicationUniversalIdentifier: string;
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
+  excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
   providedIdByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
+  cascadeDeletionParentByUniversalIdentifier: Record<string, string>;
   dryRun?: boolean;
   shouldDeferActions?: boolean;
+  workspaceCustomApplicationUniversalIdentifier: string;
 } & FlatEntityMapsBundle;
 
 type ValidateBuildAndRunWorkspaceMigrationFromToArgs = Omit<
@@ -359,6 +366,8 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     applicationUniversalIdentifier,
     applicationDefaultRoleUniversalIdentifier,
     isMarketplaceApplication,
+    excludedViewReferenceUniversalIdentifiers,
+    prepareExpandedOperations,
     idByUniversalIdentifierByMetadataName,
     authContext,
     dryRun,
@@ -387,6 +396,15 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         },
       );
 
+    const {
+      workspaceCustomFlatApplication: {
+        universalIdentifier: workspaceCustomApplicationUniversalIdentifier,
+      },
+    } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
     let resolvedFlatEntityOperationRecordByMetadataName =
       allFlatEntityOperationRecordByMetadataName;
     let cascadeDeletionParentByUniversalIdentifier: Record<string, string> = {};
@@ -398,6 +416,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
           sideEffectRelatedFlatEntityMaps: allRelatedFlatEntityMaps,
           context: {
             buildOptions: { isSystemBuild, applicationUniversalIdentifier },
+            workspaceCustomApplicationUniversalIdentifier,
           },
         });
 
@@ -409,6 +428,10 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         sideEffectExpansionResult.allFlatEntityOperationRecordByMetadataName;
       cascadeDeletionParentByUniversalIdentifier =
         sideEffectExpansionResult.cascadeDeletionParentByUniversalIdentifier;
+
+      prepareExpandedOperations?.(
+        resolvedFlatEntityOperationRecordByMetadataName,
+      );
     }
 
     const result =
@@ -420,14 +443,17 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         applicationUniversalIdentifier,
         applicationDefaultRoleUniversalIdentifier,
         isMarketplaceApplication,
+        excludedViewReferenceUniversalIdentifiers,
         providedIdByUniversalIdentifierByMetadataName:
           idByUniversalIdentifierByMetadataName,
         authContext,
+        cascadeDeletionParentByUniversalIdentifier,
         dryRun,
         shouldDeferActions,
         flatApplicationMaps,
         allRelatedFlatEntityMaps,
         allMetadataNameCacheToCompute,
+        workspaceCustomApplicationUniversalIdentifier,
       });
 
     if (result.status === 'fail') {
@@ -444,24 +470,22 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     applicationUniversalIdentifier,
     applicationDefaultRoleUniversalIdentifier,
     isMarketplaceApplication,
+    excludedViewReferenceUniversalIdentifiers,
     providedIdByUniversalIdentifierByMetadataName,
     authContext,
+    cascadeDeletionParentByUniversalIdentifier,
     dryRun,
     shouldDeferActions,
     flatApplicationMaps,
     allRelatedFlatEntityMaps,
     allMetadataNameCacheToCompute,
+    workspaceCustomApplicationUniversalIdentifier,
   }: ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs): Promise<
     | WorkspaceMigrationOrchestratorFailedResult
     | (WorkspaceMigrationOrchestratorSuccessfulResult & {
         hasSchemaMetadataChanged: boolean;
       })
   > {
-    const { workspaceCustomFlatApplication } =
-      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
-        { workspaceId },
-      );
-
     const {
       fromToAllFlatEntityMaps,
       inferDeletionFromMissingEntities,
@@ -473,8 +497,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         {
           allFlatEntityOperationRecordByMetadataName,
           applicationUniversalIdentifier,
-          workspaceCustomApplicationUniversalIdentifier:
-            workspaceCustomFlatApplication.universalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier,
           flatApplicationMaps,
           allRelatedFlatEntityMaps,
           allMetadataNameCacheToCompute,
@@ -503,7 +526,9 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         applicationUniversalIdentifier,
         applicationDefaultRoleUniversalIdentifier,
         isMarketplaceApplication,
+        excludedViewReferenceUniversalIdentifiers,
         authContext,
+        cascadeDeletionParentByUniversalIdentifier,
       },
       fromToAllFlatEntityMaps,
       workspaceId,
@@ -514,8 +539,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         mergedIdByUniversalIdentifierByMetadataName,
       dryRun,
       shouldDeferActions,
-      workspaceCustomApplicationUniversalIdentifier:
-        workspaceCustomFlatApplication.universalIdentifier,
+      workspaceCustomApplicationUniversalIdentifier,
     });
   }
 }

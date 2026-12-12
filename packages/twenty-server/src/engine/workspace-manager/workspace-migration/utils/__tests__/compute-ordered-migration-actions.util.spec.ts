@@ -47,16 +47,18 @@ describe('computeOrderedMigrationActions', () => {
     const replacementSortCreateAction: UniversalCreateViewSortAction = {
       type: 'create',
       metadataName: 'viewSort',
-      flatEntity: {
-        universalIdentifier: 'replacement-sort',
-        viewUniversalIdentifier: 'view',
-        fieldMetadataUniversalIdentifier: 'field',
-        applicationUniversalIdentifier: 'application',
-        direction: ViewSortDirection.ASC,
-        relationTargetFieldMetadataUniversalIdentifier: null,
-        createdAt: '2024-01-01T00:00:00.000Z',
-        updatedAt: '2024-01-01T00:00:00.000Z',
-      },
+      flatEntities: [
+        {
+          universalIdentifier: 'replacement-sort',
+          viewUniversalIdentifier: 'view',
+          fieldMetadataUniversalIdentifier: 'field',
+          applicationUniversalIdentifier: 'application',
+          direction: ViewSortDirection.ASC,
+          relationTargetFieldMetadataUniversalIdentifier: null,
+          createdAt: '2024-01-01T00:00:00.000Z',
+          updatedAt: '2024-01-01T00:00:00.000Z',
+        },
+      ],
     };
 
     orchestratorActionsReport.viewSort.delete.push(oldSortDeleteAction);
@@ -83,10 +85,12 @@ describe('computeOrderedMigrationActions', () => {
     const pageLayoutTabCreateAction: UniversalCreatePageLayoutTabAction = {
       type: 'create',
       metadataName: 'pageLayoutTab',
-      flatEntity: buildUniversalFlatPageLayoutTab({
-        universalIdentifier: 'tab',
-        pageLayoutUniversalIdentifier: 'layout',
-      }),
+      flatEntities: [
+        buildUniversalFlatPageLayoutTab({
+          universalIdentifier: 'tab',
+          pageLayoutUniversalIdentifier: 'layout',
+        }),
+      ],
     };
 
     const orchestratorActionsReport = createEmptyOrchestratorActionsReport();
@@ -120,21 +124,23 @@ describe('computeOrderedMigrationActions', () => {
     const newFrontComponentCreateAction: UniversalCreateFrontComponentAction = {
       type: 'create',
       metadataName: 'frontComponent',
-      flatEntity: {
-        universalIdentifier: 'component-b',
-        applicationUniversalIdentifier: 'application',
-        name: 'Component',
-        description: null,
-        sourceComponentPath: 'component.tsx',
-        builtComponentPath: 'component.js',
-        componentName: 'Component',
-        builtComponentChecksum: 'checksum',
-        isHeadless: false,
-        usesSdkClient: false,
-        universalWidgetAvailability: [],
-        createdAt: '2024-01-01T00:00:00.000Z',
-        updatedAt: '2024-01-01T00:00:00.000Z',
-      },
+      flatEntities: [
+        {
+          universalIdentifier: 'component-b',
+          applicationUniversalIdentifier: 'application',
+          name: 'Component',
+          description: null,
+          sourceComponentPath: 'component.tsx',
+          builtComponentPath: 'component.js',
+          componentName: 'Component',
+          builtComponentChecksum: 'checksum',
+          isHeadless: false,
+          usesSdkClient: false,
+          universalWidgetAvailability: [],
+          createdAt: '2024-01-01T00:00:00.000Z',
+          updatedAt: '2024-01-01T00:00:00.000Z',
+        },
+      ],
     };
     const retainedItemUpdateAction: UniversalUpdateSettingsMenuItemAction = {
       type: 'update',
@@ -195,18 +201,20 @@ describe('computeOrderedMigrationActions', () => {
     const publishAction: UniversalCreateWorkflowVersionAction = {
       type: 'create',
       metadataName: 'workflowVersion',
-      flatEntity: {
-        universalIdentifier: 'new-version',
-        applicationUniversalIdentifier: 'application',
-        status: WorkflowVersionStatus.ACTIVE,
-        isSystemSideEffect: false,
-        triggers: null,
-        steps: null,
-        workflowId: null,
-        coreWorkflowUniversalIdentifier: null,
-        createdAt: '2024-01-01T00:00:00.000Z',
-        updatedAt: '2024-01-01T00:00:00.000Z',
-      },
+      flatEntities: [
+        {
+          universalIdentifier: 'new-version',
+          applicationUniversalIdentifier: 'application',
+          status: WorkflowVersionStatus.ACTIVE,
+          isSystemSideEffect: false,
+          triggers: null,
+          steps: null,
+          workflowId: null,
+          coreWorkflowUniversalIdentifier: null,
+          createdAt: '2024-01-01T00:00:00.000Z',
+          updatedAt: '2024-01-01T00:00:00.000Z',
+        },
+      ],
     };
     const orchestratorActionsReport = createEmptyOrchestratorActionsReport();
 
@@ -226,17 +234,21 @@ describe('computeOrderedMigrationActions', () => {
     const pageLayoutCreateAction: UniversalCreatePageLayoutAction = {
       type: 'create',
       metadataName: 'pageLayout',
-      flatEntity: buildUniversalFlatPageLayout({
-        universalIdentifier: 'layout',
-      }),
+      flatEntities: [
+        buildUniversalFlatPageLayout({
+          universalIdentifier: 'layout',
+        }),
+      ],
     };
     const pageLayoutTabCreateAction: UniversalCreatePageLayoutTabAction = {
       type: 'create',
       metadataName: 'pageLayoutTab',
-      flatEntity: buildUniversalFlatPageLayoutTab({
-        universalIdentifier: 'tab',
-        pageLayoutUniversalIdentifier: 'layout',
-      }),
+      flatEntities: [
+        buildUniversalFlatPageLayoutTab({
+          universalIdentifier: 'tab',
+          pageLayoutUniversalIdentifier: 'layout',
+        }),
+      ],
     };
 
     const orchestratorActionsReport = createEmptyOrchestratorActionsReport();

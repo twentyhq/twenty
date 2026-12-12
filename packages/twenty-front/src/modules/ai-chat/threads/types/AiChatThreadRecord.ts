@@ -4,6 +4,7 @@ import { type AgentChatThreadConversationType } from 'twenty-shared/ai';
 export type AiChatThreadRecord = ObjectRecord & {
   title: string | null;
   conversationType?: AgentChatThreadConversationType;
+  isAssistantParticipant?: boolean;
   directMessageFirstWorkspaceMemberId?: string | null;
   directMessageSecondWorkspaceMemberId?: string | null;
   deletedAt: string | null;

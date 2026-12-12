@@ -8,6 +8,7 @@ import { useRecordTableSelectAllHotkeys } from '@/object-record/record-table/hoo
 import { useActiveRecordTableRow } from '@/object-record/record-table/hooks/useActiveRecordTableRow';
 import { useFocusedRecordTableRow } from '@/object-record/record-table/hooks/useFocusedRecordTableRow';
 import { RecordTableRecordLimitReloadEffect } from '@/object-record/record-table/virtualization/components/RecordTableRecordLimitReloadEffect';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 import { PageFocusId } from '@/types/PageFocusId';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { styled } from '@linaria/react';
@@ -38,9 +39,11 @@ export const RecordTableWithWrappers = ({
   recordTableId,
   viewBarId,
 }: RecordTableWithWrappersProps) => {
+  const recordIndexFocusId = usePanePageScopedId(PageFocusId.RecordIndex);
+
   useRecordTableSelectAllHotkeys({
     recordTableId,
-    focusId: PageFocusId.RecordIndex,
+    focusId: recordIndexFocusId,
   });
 
   const { activateRecordTableRow } = useActiveRecordTableRow(recordTableId);

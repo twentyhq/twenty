@@ -9,6 +9,7 @@ import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { restoreWorkspaceAccessGroups } from 'test/integration/permissions/utils/restore-workspace-access-groups.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
@@ -128,9 +129,11 @@ describe('querying many records through access groups (integration)', () => {
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       },
     });
+    await waitForAllJobsToFinish();
     await getAppProviderByClassName<AccessGroupSyncService>(
       'AccessGroupSyncService',
     ).syncAccessGroups({ workspaceId: SEED_APPLE_WORKSPACE_ID });
+    await waitForAllJobsToFinish();
     await getAppProviderByClassName<RecordAccessGroupComputationService>(
       'RecordAccessGroupComputationService',
     ).recomputeRecordAccessGroupIdsOfAllObjectRecords({

@@ -31,43 +31,50 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
     workspaceId,
     preallocatedIdByUniversalIdentifierByMetadataName,
   }: WorkspaceMigrationActionRunnerArgs<UniversalCreatePageLayoutAction>): Promise<FlatCreatePageLayoutAction> {
-    const { objectMetadataId, defaultTabToFocusOnMobileAndSidePanelId } =
-      resolveUniversalRelationIdentifiersToIds<
-        'pageLayout',
-        | 'objectMetadataUniversalIdentifier'
-        | 'defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier'
-      >({
-        flatEntityMaps: allFlatEntityMaps,
-        metadataName: 'pageLayout',
-        universalForeignKeyValues: {
-          objectMetadataUniversalIdentifier:
-            action.flatEntity.objectMetadataUniversalIdentifier,
-          defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
-            action.flatEntity
-              .defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
-        },
-        preallocatedIdByUniversalIdentifierByMetadataName,
-      });
-
-    const emptyUniversalForeignKeyAggregators =
-      getUniversalFlatEntityEmptyForeignKeyAggregators({
-        metadataName: 'pageLayout',
-      });
-
     return {
       ...action,
-      flatEntity: {
-        ...action.flatEntity,
-        objectMetadataId,
-        defaultTabToFocusOnMobileAndSidePanelId,
-        applicationId: flatApplication.id,
-        id: action.id ?? v4(),
-        workspaceId,
-        navigationMenuItemIds: [],
-        tabIds: [],
-        filterIds: [],
-        ...emptyUniversalForeignKeyAggregators,
-      },
+      flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
+        universalFlatEntities: action.flatEntities,
+        transpileUniversalFlatEntity: (universalFlatEntity) => {
+          const { objectMetadataId, defaultTabToFocusOnMobileAndSidePanelId } =
+            resolveUniversalRelationIdentifiersToIds<
+              'pageLayout',
+              | 'objectMetadataUniversalIdentifier'
+              | 'defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier'
+            >({
+              flatEntityMaps: allFlatEntityMaps,
+              metadataName: 'pageLayout',
+              universalForeignKeyValues: {
+                objectMetadataUniversalIdentifier:
+                  universalFlatEntity.objectMetadataUniversalIdentifier,
+                defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier:
+                  universalFlatEntity.defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier,
+              },
+              preallocatedIdByUniversalIdentifierByMetadataName,
+            });
+
+          const emptyUniversalForeignKeyAggregators =
+            getUniversalFlatEntityEmptyForeignKeyAggregators({
+              metadataName: 'pageLayout',
+            });
+
+          return {
+            ...universalFlatEntity,
+            objectMetadataId,
+            defaultTabToFocusOnMobileAndSidePanelId,
+            applicationId: flatApplication.id,
+            id:
+              action.createdEntityIdByUniversalIdentifier?.[
+                universalFlatEntity.universalIdentifier
+              ] ?? v4(),
+            workspaceId,
+            navigationMenuItemIds: [],
+            tabIds: [],
+            filterIds: [],
+            ...emptyUniversalForeignKeyAggregators,
+          };
+        },
+      }),
     };
   }
 
@@ -75,11 +82,11 @@ export class CreatePageLayoutActionHandlerService extends WorkspaceMigrationRunn
     context: WorkspaceMigrationActionRunnerContext<FlatCreatePageLayoutAction>,
   ): Promise<void> {
     const { flatAction, queryRunner } = context;
-    const { flatEntity } = flatAction;
+    const { flatEntities } = flatAction;
 
     await this.insertFlatEntitiesInRepository({
       queryRunner,
-      flatEntities: [flatEntity],
+      flatEntities,
     });
   }
 

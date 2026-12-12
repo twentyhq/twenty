@@ -2,6 +2,7 @@ export { fetchComponentSource } from '@/host/component-source/utils/fetchCompone
 export { fetchFrontComponentSources } from '@/host/component-source/utils/fetchFrontComponentSources';
 export { FrontComponentSourceRenderer } from '@/host/components/FrontComponentSourceRenderer';
 export { FrontComponentRenderer } from '@/host/components/FrontComponentRenderer';
+export { FrontComponentIframeRenderer } from '@/host/components/FrontComponentIframeRenderer';
 export { FrontComponentIframeHostContext } from '@/host/elements/contexts/FrontComponentIframeHostContext';
 export { type FrontComponentIframeHostProps } from '@/host/elements/types/FrontComponentIframeHostProps';
 export { getRequestedIframeMediaCapabilities } from '@/host/elements/utils/getRequestedIframeMediaCapabilities';

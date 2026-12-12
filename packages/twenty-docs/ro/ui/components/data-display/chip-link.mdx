@@ -1,0 +1,69 @@
+---
+title: ChipLink
+description: Afișează un link ca un chip compact cu colțuri rotunjite, cum ar fi o adresă de e-mail, un număr de telefon sau un site web.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import ChipLinkReference from '/snippets/ui/generated/components/data-display/chip-link.mdx';
+
+## Prezentare generală {#overview}
+
+`ChipLink` redă un link ca [Chip](/ro/ui/primitives/data-display/chip) conturat și rotunjit. Utilizați-l pentru valori de contact și site-uri web afișate în tabele, carduri și rânduri de înregistrări.
+
+<StoryEmbed storyId="ui-data-display-chiplink--display" title="Exemplu de link Chip" height={80} />
+
+## Utilizare {#usage}
+
+```tsx
+import { ChipLink } from 'twenty-ui/components/data-display';
+
+export const ContactEmail = () => (
+  <ChipLink href="mailto:sarah.miller@initech.com">
+    sarah.miller@initech.com
+  </ChipLink>
+);
+```
+
+Aplicația construiește destinația și eticheta: URL-uri `mailto:` și `tel:`, numere de telefon formatate și etichete de site web abreviate. Chip-ul doar le afișează.
+
+O etichetă goală sau lipsă nu redă nimic, astfel încât puteți mapa valorile opționale fără a le filtra mai întâi.
+
+## Liste de linkuri {#lists-of-links}
+
+Puneți mai multe chip-uri într-un [OverflowingList](/ro/ui/components/layout/overflowing-list) pentru a le ascunde pe cele care nu încap.
+
+<StoryEmbed storyId="ui-data-display-chiplink--in-overflowing-list" title="Linkuri Chip într-o listă cu depășire" height={100} />
+
+```tsx
+import { ChipLink, OverflowingList } from 'twenty-ui/components';
+
+type Phone = { uri: string; label: string };
+
+export const ContactPhones = ({ phones }: { phones: Phone[] }) => (
+  <OverflowingList showOverflowCount overflowLabel="Show all phone numbers">
+    {phones.map((phone) => (
+      <ChipLink key={phone.uri} href={phone.uri} dir="ltr">
+        {phone.label}
+      </ChipLink>
+    ))}
+  </OverflowingList>
+);
+```
+
+## Comportament {#behavior}
+
+Linkurile se deschid într-o filă nouă cu `rel="noopener noreferrer"`. Destinațiile fără schemă primesc `https://`. Protocoalele nesigure, precum `javascript:`, redau chip-ul fără un `href`.
+
+Clicurile nu se propagă, astfel încât un chip dintr-un rând sau o celulă pe care se poate face clic deschide linkul fără a selecta și rândul. `onClick` se execută în continuare; apelați `preventDefault()` în acesta pentru a gestiona singur destinația, de exemplu pentru a o copia.
+
+Valoarea implicită pentru `dir` este `auto` și se aplică chip-ului și etichetei sale. Transmiteți `dir="ltr"` pentru numere de telefon și alte valori care trebuie să își păstreze ordinea în aspecte de la dreapta la stânga. Etichetele lungi sunt trunchiate cu elipsă fără un indiciu.
+
+Atributele native ale ancorei, `className`, `style` și `ref` se aplică linkului. `render` îl poate înlocui, de exemplu cu un link de rutare.
+
+## Proprietăți {#props}
+
+<ChipLinkReference />
+
+<PageBanner illustration="dashboards" />

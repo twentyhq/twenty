@@ -1,4 +1,8 @@
+import { isString } from '@sniptt/guards';
 import { type GaxiosError } from 'gaxios';
+import { isDefined } from 'twenty-shared/utils';
+
+import { isHtmlDocument } from 'src/engine/utils/is-html-document.util';
 
 import {
   MessageImportDriverException,
@@ -18,8 +22,18 @@ export const parseGmailApiError = (
     message:
       error.response?.data?.error?.errors?.[0].message ||
       error.response?.data?.error_description ||
-      'Unknown error',
+      (isString(error.response?.data)
+        ? `Gmail API returned ${isHtmlDocument(error.response.data) ? 'an HTML error page' : 'a non-JSON response'} (HTTP ${error.response.status} ${error.response.statusText})`
+        : 'Unknown error'),
   };
+
+  if (isDefined(gmailApiError.code) && gmailApiError.code >= 500) {
+    return new MessageImportDriverException(
+      gmailApiError.message,
+      MessageImportDriverExceptionCode.TEMPORARY_ERROR,
+      { cause: error },
+    );
+  }
 
   if (gmailApiError.code === 400) {
     if (gmailApiError.reason === 'invalid_grant') {

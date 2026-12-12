@@ -9,6 +9,7 @@ import { TextArea } from '@/ui/input/components/TextArea';
 import { useAtomFamilySelectorState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorState';
 import { styled } from '@linaria/react';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 const StyledContainer = styled.div`
   box-sizing: border-box;
@@ -46,7 +47,9 @@ export const FieldWidgetTextEditor = ({
     fieldMetadataId: fieldMetadataItem.id,
   });
 
-  const textAreaId = `field-widget-text-editor-${recordId}-${fieldName}`;
+  const textAreaId = usePanePageScopedId(
+    `field-widget-text-editor-${recordId}-${fieldName}`,
+  );
   const fieldTextValue = isFieldTextValue(fieldValue) ? fieldValue : '';
 
   const { draft, updateDraft, flush } = useRecordSeededDraft({

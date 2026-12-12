@@ -9,6 +9,7 @@ import {
   PageLayoutType,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 
 describe('convertPageLayoutToTabLayouts', () => {
@@ -19,6 +20,7 @@ describe('convertPageLayoutToTabLayouts', () => {
       name: 'Page Layout 1',
       type: PageLayoutType.RECORD_PAGE,
       isFirstTabPinned: true,
+      width: PageLayoutWidth.WIDE,
       isSystemSideEffect: true,
       objectMetadataId: 'object-metadata-1',
       universalIdentifier: '20202020-0000-0000-0000-000000000001',
@@ -132,6 +134,7 @@ describe('convertPageLayoutToTabLayouts', () => {
       name: 'Page Layout 1',
       type: PageLayoutType.RECORD_PAGE,
       isFirstTabPinned: true,
+      width: PageLayoutWidth.WIDE,
       isSystemSideEffect: true,
       objectMetadataId: 'object-metadata-1',
       universalIdentifier: '20202020-0000-0000-0000-000000000001',
@@ -198,6 +201,7 @@ describe('convertPageLayoutToTabLayouts', () => {
       name: 'Page Layout 1',
       type: PageLayoutType.RECORD_PAGE,
       isFirstTabPinned: true,
+      width: PageLayoutWidth.WIDE,
       isSystemSideEffect: true,
       objectMetadataId: 'object-metadata-1',
       universalIdentifier: '20202020-0000-0000-0000-000000000001',
@@ -268,6 +272,7 @@ describe('convertPageLayoutToTabLayouts', () => {
       name: 'Page Layout 1',
       type: PageLayoutType.DASHBOARD,
       isFirstTabPinned: true,
+      width: PageLayoutWidth.WIDE,
       isSystemSideEffect: false,
       objectMetadataId: null,
       universalIdentifier: '20202020-0000-0000-0000-000000000001',

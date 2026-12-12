@@ -26,7 +26,10 @@ const isValueOfPropertySchema = ({
         return !Number.isNaN(Date.parse(value));
       }
 
-      return propertySchema.format === 'uuid' ? uuidValidate(value) : true;
+      return propertySchema.format === 'uuid' ||
+        propertySchema.format === 'connection'
+        ? uuidValidate(value)
+        : true;
     case 'number':
       return isNumber(value) && Number.isFinite(value);
     case 'integer':

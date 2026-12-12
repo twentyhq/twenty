@@ -5,7 +5,7 @@ description: Configurați douăzeci din panoul de administrare sau cu variabilel
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 <Warning>
 **Prima instalare?** Urmați [ghidul de instalare Docker Compose](/ro/developers/self-host/capabilities/docker-compose) pentru a rula Twenty, apoi reveniți aici pentru configurare.
@@ -15,7 +15,7 @@ Twenty oferă **două moduri de configurare** pentru a se potrivi nevoilor difer
 
 **Acces la panoul de administrare:** Doar utilizatorii cu privilegii de administrator (`canAccessFullAdminPanel: true`) pot accesa interfața de configurare.
 
-## 1. Configurare Panou Admin (Implicită)
+## 1. Configurare Panou Admin (Implicită) {#1-admin-panel-configuration-default}
 
 ```bash
 IS_CONFIG_VARIABLES_IN_DB_ENABLED=true  # default
@@ -50,7 +50,7 @@ Unele setări de infrastructură, cum ar fi conexiunile la baze de date (`PG_DAT
 [Referință tehnică completă →](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/twenty-config/config-variables.ts)
 </Warning>
 
-## Chei de criptare
+## Chei de criptare {#encryption-keys}
 
 Twenty folosește două chei de criptare disponibile doar prin variabile de mediu:
 
@@ -65,7 +65,7 @@ Generează valori cu `openssl rand -base64 32` și stochează-le într-un loc si
 
 Pentru a roti `ENCRYPTION_KEY` fără timp de nefuncționare, vezi [Ghidul de rotație a cheilor](/ro/developers/self-host/capabilities/key-rotation).
 
-## 2. Configurare Doar Mediu
+## 2. Configurare Doar Mediu {#2-environment-only-configuration}
 
 ```bash
 IS_CONFIG_VARIABLES_IN_DB_ENABLED=false
@@ -78,11 +78,11 @@ IS_CONFIG_VARIABLES_IN_DB_ENABLED=false
 3. Reporniți containerele pentru ca schimbările să aibă efect
 4. Panoul de administrare va afișa valorile curente, dar nu le poate modifica
 
-## Mod cu mai multe spații de lucru
+## Mod cu mai multe spații de lucru {#multi-workspace-mode}
 
 În mod implicit, Twenty rulează în **modul cu un singur spațiu de lucru** — ideal pentru majoritatea implementărilor auto-găzduite în care aveți nevoie de o singură instanță CRM pentru organizația dvs.
 
-### Modul cu un singur spațiu de lucru (implicit)
+### Modul cu un singur spațiu de lucru (implicit) {#single-workspace-mode-default}
 
 ```bash
 IS_MULTIWORKSPACE_ENABLED=false  # default
@@ -93,7 +93,7 @@ IS_MULTIWORKSPACE_ENABLED=false  # default
 * Înregistrările noi sunt dezactivate după crearea primului spațiu de lucru
 * Structură URL simplă: `https://your-domain.com`
 
-### Activarea modului cu mai multe spații de lucru
+### Activarea modului cu mai multe spații de lucru {#enabling-multi-workspace-mode}
 
 ```bash
 IS_MULTIWORKSPACE_ENABLED=true
@@ -114,7 +114,7 @@ Activați modul cu mai multe spații de lucru pentru implementări de tip SaaS, 
 **Setare exclusiv de mediu:** `IS_MULTIWORKSPACE_ENABLED` poate fi configurată doar prin fișierul `.env` și necesită o repornire. Nu poate fi modificată prin panoul de administrare.
 </Warning>
 
-### Configurarea DNS pentru modul cu mai multe spații de lucru
+### Configurarea DNS pentru modul cu mai multe spații de lucru {#dns-configuration-for-multi-workspace}
 
 Când folosiți modul cu mai multe spații de lucru, configurați DNS-ul cu o înregistrare wildcard pentru a permite crearea dinamică de subdomenii:
 
@@ -124,7 +124,7 @@ Când folosiți modul cu mai multe spații de lucru, configurați DNS-ul cu o î
 
 Acest lucru permite rutarea automată a subdomeniilor pentru spațiile de lucru noi, fără configurare DNS manuală.
 
-### Restricționarea creării de spații de lucru
+### Restricționarea creării de spații de lucru {#restricting-workspace-creation}
 
 În modul multi-spațiu de lucru, crearea spațiului de lucru este limitată la administratorii de server în mod implicit:
 
@@ -138,7 +138,7 @@ Fără o cheie valabilă de întreprindere (`ENTERPRISE_KEY`), o instanță poat
 
 ## Integrare Gmail & Google Calendar
 
-### Creați Proiect Google Cloud
+### Creați Proiect Google Cloud {#create-google-cloud-project}
 
 1. Mergeți la [Google Cloud Console](https://console.cloud.google.com/)
 2. Creați un proiect nou sau selectați unul existent
@@ -148,7 +148,7 @@ Fără o cheie valabilă de întreprindere (`ENTERPRISE_KEY`), o instanță poat
 * [Google Calendar API](https://console.cloud.google.com/apis/library/calendar-json.googleapis.com)
 * [People API](https://console.cloud.google.com/apis/library/people.googleapis.com)
 
-### Configurați OAuth
+### Configurați OAuth {#configure-oauth}
 
 1. Mergeți la [Credentials](https://console.cloud.google.com/apis/credentials)
 2. Creați Client ID OAuth 2.0
@@ -156,7 +156,7 @@ Fără o cheie valabilă de întreprindere (`ENTERPRISE_KEY`), o instanță poat
    * `https://{your-domain}/auth/google/redirect` (pentru SSO)
    * `https://{your-domain}/auth/google-apis/get-access-token` (pentru integrări)
 
-### Configurați în Twenty
+### Configurați în Twenty {#configure-in-twenty}
 
 1. Mergeți la **Setări → Panou Administrator → Configurare**
 2. Găsește secțiunea **GOOGLE_AUTH**
@@ -184,23 +184,23 @@ Fără o cheie valabilă de întreprindere (`ENTERPRISE_KEY`), o instanță poat
 * `https://www.googleapis.com/auth/gmail.send`
 * `https://www.googleapis.com/auth/gmail.compose`
 
-### Dacă aplicația dvs. este în modul de test
+### Dacă aplicația dvs. este în modul de test {#if-your-app-is-in-test-mode}
 
 Dacă aplicația dvs. este în modul de test, va trebui să adăugați utilizatori de test în proiectul dvs.
 
 În [ecranul de consimțământ OAuth](https://console.cloud.google.com/apis/credentials/consent), adăugați utilizatorii dvs. de test în secțiunea "Utilizatori de test".
 
-## Integrare Microsoft 365
+## Integrare Microsoft 365 {#microsoft-365-integration}
 
 <Warning>
 Utilizatorii trebuie să aibă un [Licență Microsoft 365](https://admin.microsoft.com/Adminportal/Home) pentru a putea utiliza API-ul Calendar și Mesagerie. Nu vor putea sincroniza contul lor pe Twenty fără una.
 </Warning>
 
-### Creați un proiect în Microsoft Azure
+### Creați un proiect în Microsoft Azure {#create-a-project-in-microsoft-azure}
 
 Va trebui să creați un proiect în [Microsoft Azure](https://portal.azure.com/#view/Microsoft_AAD_IAM/AppGalleryBladeV2) și să obțineți acreditările.
 
-### Activați API-urile
+### Activați API-urile {#enable-apis}
 
 În Microsoft Azure Console activați următoarele API-uri în "Permisiuni":
 
@@ -221,14 +221,14 @@ Toate aceste permisiuni sunt necesare, chiar dacă doriți doar să sincronizaț
 Dacă entitatea dvs. găzduită nu le permite utilizatorilor obișnuiți să consimtă la aceste permisiuni, aceștia vor vedea eroarea AADSTS90094 atunci când își conectează contul. Un administrator poate remedia acest lucru făcând clic pe "Grant admin consent for {your-tenant}" în pagina "API permissions" a înregistrării aplicației.
 </Note>
 
-### URIs de redirecționare autorizate
+### URIs de redirecționare autorizate {#authorized-redirect-uris}
 
 Trebuie să adăugați următoarele URI-uri de redirecționare în proiectul dvs:
 
 * `https://{your-domain}/auth/microsoft/redirect` dacă doriți să utilizați SSO Microsoft
 * `https://{your-domain}/auth/microsoft-apis/get-access-token`
 
-### Configurați în Twenty
+### Configurați în Twenty {#configure-in-twenty-2}
 
 1. Mergeți la **Setări → Panou Administrator → Configurare**
 2. Găsiți secțiunea **MICROSOFT_AUTH**
@@ -245,7 +245,7 @@ Trebuie să adăugați următoarele URI-uri de redirecționare în proiectul dvs
 **Mod doar pentru mediu:** Dacă setați `IS_CONFIG_VARIABLES_IN_DB_ENABLED=false`, adăugați aceste variabile în fișierul dvs. `.env` în schimb.
 </Warning>
 
-### Configurați scopurile
+### Configurați scopurile {#configure-scopes}
 
 [Consultați codul sursă relevant](https://github.com/twentyhq/twenty/blob/main/packages/twenty-server/src/engine/core-modules/auth/utils/get-microsoft-apis-oauth-scopes.ts#L2-L11)
 
@@ -258,7 +258,7 @@ Trebuie să adăugați următoarele URI-uri de redirecționare în proiectul dvs
 * 'Calendars.ReadWrite'
 * 'User.Read'
 
-### Dacă aplicația dvs. este în modul de test
+### Dacă aplicația dvs. este în modul de test {#if-your-app-is-in-test-mode-2}
 
 Dacă aplicația dvs. este în modul de test, va trebui să adăugați utilizatori de test în proiectul dvs.
 
@@ -275,7 +275,7 @@ Dacă aţi dezactivat înregistrarea automată, înregistraţi toate joburile re
 yarn command:prod cron:register:all
 ```
 
-## Limite de memorie pentru coada de joburi
+## Limite de memorie pentru coada de joburi {#job-queue-memory-limits}
 
 Redis-ul cozii rulează cu `noeviction`: odată ce este plin, fiecare punere în coadă eșuează pentru fiecare spațiu de lucru. Pentru a împiedica un spațiu de lucru sau o aplicație să o umple, fiecare poate utiliza o cotă din memoria pe care celelalte o lasă liberă, iar dimensiunea fiecărui job este limitată.
 
@@ -290,7 +290,7 @@ Limita cotei necesită ca `maxmemory` să fie setat pentru Redis-ul cozii. Refuz
 
 O sarcină este facturată până când se finalizează sau eșuează definitiv, iar taxele nu expiră. O sarcină eliminată dintr-o coadă în afara lucrătorului (ștergere din panoul de administrare, curățarea cozii) își păstrează taxa până când rulezi `yarn command:prod job-memory:reconcile`. Comanda eliberează taxa asociată fiecărei sarcini care a dispărut sau s-a finalizat, verificând de două ori la câteva secunde distanță (`--grace-seconds`, implicit 10), astfel încât o sarcină care este pusă în coadă să nu fie eliberată din greșeală.
 
-## Conexiuni de ieșire către gazde interne
+## Conexiuni de ieșire către gazde interne {#outbound-connections-to-internal-hosts}
 
 În mod implicit, Twenty refuză conexiunile de ieșire către adrese IP private/interne (protecție SSRF). Aceasta acoperă acțiunile fluxurilor de lucru HTTP, webhookurile, furnizorii de identitate SSO și conexiunile IMAP/SMTP/CalDAV. Dacă furnizorul de identitate, serverul de e-mail sau serverul de calendar rulează într-o rețea privată, enumerați numele de gazdă sau literalul IP al acestuia:
 
@@ -304,7 +304,7 @@ Intrările sunt potrivite numai pe baza numelui de gazdă, fără metacaractere:
 
 Această listă nu acoperă atașamentele de fișiere AI: imaginile și PDF-urile ajung la model ca linkuri create din `SERVER_URL`, preluate fie de furnizorul AI, fie de AI SDK în worker, care refuză adresele private. Pentru ca atașamentele să funcționeze, `SERVER_URL` trebuie să fie public; cu un `SERVER_URL` localhost sau privat, conversațiile și agenții AI funcționează doar cu text.
 
-## Configurare Email
+## Configurare Email {#email-configuration}
 
 1. Mergeți la **Setări → Panou Administrator → Configurare**
 2. Găsește secțiunea **EMAIL_SETTINGS**
@@ -352,7 +352,7 @@ Această listă nu acoperă atașamentele de fișiere AI: imaginile și PDF-uril
 **Mod doar pentru mediu:** Dacă setați `IS_CONFIG_VARIABLES_IN_DB_ENABLED=false`, adăugați aceste variabile în fișierul dvs. `.env` în schimb.
 </Warning>
 
-## Stocare S3
+## Stocare S3 {#s3-storage}
 
 <Warning>
 În mod implicit, Twenty stochează fișierele încărcate în sistemul de fișiere local. Pentru implementări în producție, utilizați S3 sau un serviciu compatibil cu S3 (MinIO, DigitalOcean Spaces etc.). pentru a vă asigura că fișierele persistă între repornirile containerelor și se scalează pe mai multe instanțe de server.
@@ -385,7 +385,7 @@ STORAGE_S3_SECRET_ACCESS_KEY=...
 Fișierul Docker Compose transmite `STORAGE_TYPE`, `STORAGE_S3_REGION`, `STORAGE_S3_NAME`, `STORAGE_S3_ENDPOINT` și cele două variabile de acreditări din `.env`. Setați variabilele pentru URL-uri presemnate în panoul de administrare sau adăugați-le în blocul `environment` al serviciilor `server` și `worker`.
 </Note>
 
-### Acreditări
+### Acreditări {#credentials}
 
 Când `STORAGE_S3_ACCESS_KEY_ID` este nesetat, serverul rezolvă acreditările prin lanțul implicit al SDK-ului AWS: variabilele de mediu `AWS_ACCESS_KEY_ID` și `AWS_SECRET_ACCESS_KEY`, un fișier de acreditări partajat, un rol de sarcină ECS, un rol de cont de serviciu EKS (IRSA) sau un profil de instanță EC2.
 
@@ -399,7 +399,7 @@ aws ec2 modify-instance-metadata-options --instance-id i-0123456789abcdef0 --htt
 
 Când nu pot fi găsite acreditări, serverul înregistrează `CredentialsProviderError: Could not load credentials from any providers` la prima încărcare, în timp ce interfața afișează doar o eroare generică.
 
-### Permisiuni pentru bucket
+### Permisiuni pentru bucket {#bucket-permissions}
 
 O încărcare este mai întâi scrisă într-o cale în așteptare, validată, apoi copiată în calea sa finală, iar obiectul în așteptare este șters. Prin urmare, politica necesită mai mult decât `s3:PutObject`:
 
@@ -428,7 +428,7 @@ O încărcare este mai întâi scrisă într-o cale în așteptare, validată, a
 
 `s3:ListBucket` este utilizat pentru a șterge foldere, de exemplu când un spațiu de lucru este șters. Fără acesta, S3 răspunde solicitărilor pentru obiecte lipsă cu acces refuzat în loc de negăsit, astfel încât serverul nu poate distinge un fișier lipsă de o problemă de permisiuni.
 
-### Endpoint și adresare
+### Endpoint și adresare {#endpoint-and-addressing}
 
 Twenty utilizează întotdeauna adresarea în stil cale, astfel încât solicitările ajung la `https://endpoint/bucket/key`. Pentru AWS S3 nativ, lăsați `STORAGE_S3_ENDPOINT` nesetat: SDK-ul construiește `https://s3.{region}.amazonaws.com` din `STORAGE_S3_REGION`, motiv pentru care o regiune introdusă greșit apare ca o eroare DNS, nu ca o eroare S3. Setați endpointul numai pentru servicii compatibile cu S3 sau când serverul accesează S3 printr-un endpoint de interfață VPC.
 
@@ -449,7 +449,7 @@ Când `STORAGE_S3_PRESIGNED_URL_ENABLED` este `true`, browserele comunică direc
 
 Fără URL-uri presemnate, tot traficul de fișiere trece prin server, iar bucketul nu necesită configurare CORS.
 
-### Depanare
+### Depanare {#troubleshooting}
 
 Eșecurile de încărcare ajung în interfață ca o eroare generică. Eroarea S3 subiacentă se află în jurnalele serverului (`docker compose logs server`) și în răspunsul GraphQL vizibil în fila de rețea a browserului.
 
@@ -457,7 +457,7 @@ Eșecurile de încărcare ajung în interfață ca o eroare generică. Eroarea S
 
 Twenty acceptă funcții logice pentru fluxuri de lucru și interpretorul de cod pentru analiza datelor cu AI. Ambele rulează cod furnizat de utilizator și necesită o configurare explicită din motive de securitate.
 
-### Valori implicite de securitate
+### Valori implicite de securitate {#security-defaults}
 
 **În producție (NODE_ENV=production):** Atât funcțiile logice, cât și interpretorul de cod au implicit valoarea **Dezactivat**. Trebuie să le activezi explicit cu `LOGIC_FUNCTION_TYPE` și `CODE_INTERPRETER_TYPE` dacă ai nevoie de aceste funcționalități.
 
@@ -467,7 +467,7 @@ Twenty acceptă funcții logice pentru fluxuri de lucru și interpretorul de cod
 **Atenționare de securitate:** Driverul local (`LOGIC_FUNCTION_TYPE=LOCAL` sau `CODE_INTERPRETER_TYPE=LOCAL`) rulează codul direct pe gazdă într-un proces Node.js, fără sandboxing. Ar trebui utilizat doar pentru cod de încredere, în dezvoltare. Pentru implementări în producție care gestionează cod neverificat, folosiți `LOGIC_FUNCTION_TYPE=LAMBDA` sau `CODE_INTERPRETER_TYPE=E2B` (cu sandboxing) ori păstrați-le dezactivate.
 </Warning>
 
-### Funcții logice - Drivere disponibile
+### Funcții logice - Drivere disponibile {#logic-functions-available-drivers}
 
 | Driver     | Variabilă de mediu             | Caz de utilizare                      | Nivel de securitate                    |
 | ---------- | ------------------------------ | ------------------------------------- | -------------------------------------- |
@@ -475,7 +475,7 @@ Twenty acceptă funcții logice pentru fluxuri de lucru și interpretorul de cod
 | Local      | `LOGIC_FUNCTION_TYPE=LOCAL`    | Dezvoltare și medii de încredere      | Scăzut (fără sandboxing)               |
 | Lambda     | `LOGIC_FUNCTION_TYPE=LAMBDA`   | Producție cu cod neverificat          | Ridicat (izolare la nivel de hardware) |
 
-### Funcții logice - Configurare recomandată
+### Funcții logice - Configurare recomandată {#logic-functions-recommended-configuration}
 
 **Pentru dezvoltare:**
 
@@ -507,7 +507,7 @@ Driverul Lambda încarcă stratul de dependențe al fiecărei aplicații în `LO
 LOGIC_FUNCTION_TYPE=DISABLED  # default when NODE_ENV=production
 ```
 
-### Interpretor de cod - Drivere disponibile
+### Interpretor de cod - Drivere disponibile {#code-interpreter-available-drivers}
 
 | Driver     | Variabilă de mediu               | Caz de utilizare                         | Nivel de securitate      |
 | ---------- | -------------------------------- | ---------------------------------------- | ------------------------ |
@@ -521,7 +521,7 @@ Conducătorul E2B are nevoie de `E2B_API_KEY`.
 Când utilizați `LOGIC_FUNCTION_TYPE=DISABLED` sau `CODE_INTERPRETER_TYPE=DISABLED`, orice încercare de execuție va returna o eroare. Acest lucru este util dacă doriți să rulați Twenty fără aceste capabilități.
 </Note>
 
-## API și interfața front-end pe gazde separate
+## API și interfața front-end pe gazde separate {#api-and-front-end-on-separate-hosts}
 
 Este relevant doar dacă nu lași back-end-ul să servească front-end-ul. Implementările cu aceeași origine
 nu au nevoie de nimic aici.

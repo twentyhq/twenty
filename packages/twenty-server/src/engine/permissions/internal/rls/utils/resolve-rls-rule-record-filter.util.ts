@@ -16,10 +16,12 @@ import {
 } from 'src/engine/permissions/internal/rls/utils/build-rls-record-filter.util';
 import { resolveRlsWorkspaceMember } from 'src/engine/permissions/internal/rls/utils/resolve-rls-workspace-member.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 type ResolveRlsRuleRecordFilterArgs = {
   principals: PermissionsPrincipalsWithRolesContext;
   metadataMaps: PermissionsMetadataMaps;
+  computedRecordPermissions: RoleRecordsPermissions;
   flatObjectMetadata: FlatObjectMetadata;
 };
 
@@ -27,7 +29,7 @@ export const buildRlsRulesRecordFilter = ({
   principals,
   metadataMaps,
   rowLevelPermissionRules,
-}: Omit<ResolveRlsRuleRecordFilterArgs, 'flatObjectMetadata'> & {
+}: Pick<ResolveRlsRuleRecordFilterArgs, 'principals' | 'metadataMaps'> & {
   rowLevelPermissionRules: RlsRule[];
 }): RecordGqlOperationFilter => {
   const workspaceMember = resolveRlsWorkspaceMember({
@@ -58,8 +60,7 @@ export const resolveRlsRuleRecordFilter = ({
   operationType: ObjectRecordsOperationType;
 }): RecordGqlOperationFilter | null => {
   const rowLevelPermissionRules = findRlsRulesAccessingOperation({
-    principals: args.principals,
-    metadataMaps: args.metadataMaps,
+    computedRecordPermissions: args.computedRecordPermissions,
     objectMetadataId: args.flatObjectMetadata.id,
     operationType,
   });

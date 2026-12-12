@@ -5,7 +5,7 @@ description: Avertissez automatiquement les responsables lorsque les opportunit�
 
 Maintenez la santé de votre pipeline en alertant les responsables lorsque des opportunités deviennent stagnantes. Ce flux de travail vérifie les opportunités qui n'ont pas été mises à jour depuis un nombre de jours défini.
 
-## Le problème
+## Le problème {#the-problem}
 
 Des opportunités laissées sans mise à jour entraînent :
 
@@ -13,24 +13,24 @@ Des opportunités laissées sans mise à jour entraînent :
 * Prévisions peu fiables
 * Perte de revenus
 
-## La solution
+## La solution {#the-solution}
 
 Créez un flux de travail planifié qui identifie les opportunités stagnantes et envoie un e-mail à leurs responsables.
 
-## Configuration pas à pas
+## Configuration pas à pas {#step-by-step-setup}
 
-### Étape 1 : Créer le flux de travail
+### Étape 1 : Créer le flux de travail {#step-1-create-the-workflow}
 
 1. Allez dans **Paramètres → Flux de travail**
 2. Cliquez sur **+ Nouveau flux de travail**
 3. Nommez-le "Alerte d'opportunités stagnantes"
 
-### Étape 2 : Configurer le déclencheur
+### Étape 2 : Configurer le déclencheur {#step-2-configure-the-trigger}
 
 1. Sélectionnez **Selon un calendrier**
 2. Définissez l'exécution quotidienne (par ex., chaque jour à 8 h)
 
-### Étape 3 : Rechercher les opportunités stagnantes
+### Étape 3 : Rechercher les opportunités stagnantes {#step-3-search-for-stale-opportunities}
 
 1. Ajoutez l'action **Rechercher des enregistrements**
 2. Configurer:
@@ -42,13 +42,13 @@ Créez un flux de travail planifié qui identifie les opportunités stagnantes e
 | **Filtre** | Stage n'est pas "Closed Won" ET n'est pas "Closed Lost" |
 | **Limite** | 100                                                     |
 
-### Étape 4 : Vérifier si des résultats ont été trouvés
+### Étape 4 : Vérifier si des résultats ont été trouvés {#step-4-check-if-any-found}
 
 1. Ajoutez l'action **Filtre**
 2. Condition : `{{searchRecords.length}}` est supérieur à 0
 3. S'il n'y a pas d'opportunités stagnantes, le flux de travail s'arrête ici
 
-### Étape 5 : Formater l'alerte (action Code)
+### Étape 5 : Formater l'alerte (action Code) {#step-5-format-the-alert-code-action}
 
 Ajoutez une action **Code** pour formater l'e-mail :
 
@@ -88,7 +88,7 @@ export const main = async (params) => {
 };
 ```
 
-### Étape 6 : Envoyer l'e-mail d'alerte
+### Étape 6 : Envoyer l'e-mail d'alerte {#step-6-send-alert-email}
 
 Ajoutez l'action **Envoyer un e-mail** :
 
@@ -98,15 +98,15 @@ Ajoutez l'action **Envoyer un e-mail** :
 | **Objet**            | `🚨 {{code.totalCount}} opportunités stagnantes nécessitent votre attention` |
 | **Corps du message** | `{{code.summary}}`                                                           |
 
-### Étape 7 : Tester et activer
+### Étape 7 : Tester et activer {#step-7-test-and-activate}
 
 1. Cliquez sur **Test** pour exécuter le flux de travail
 2. Vérifiez que l'e-mail contient les bonnes données
 3. Activez lorsque vous êtes prêt
 
-## Options de personnalisation
+## Options de personnalisation {#customization-options}
 
-### Modifier le seuil de stagnation
+### Modifier le seuil de stagnation {#change-staleness-threshold}
 
 Modifiez le filtre Rechercher des enregistrements pour changer de 7 jours à la période de votre choix :
 
@@ -114,11 +114,11 @@ Modifiez le filtre Rechercher des enregistrements pour changer de 7 jours à la 
 * 14 jours pour les affaires grands comptes
 * 30 jours pour les cycles de vente longs
 
-### Alerter les commerciaux individuellement
+### Alerter les commerciaux individuellement {#alert-individual-reps}
 
 Au lieu d'un seul e-mail au responsable, utilisez **Iterator** pour envoyer des e-mails personnalisés à chaque commercial au sujet de ses propres affaires stagnantes.
 
-### Ajouter une escalade
+### Ajouter une escalade {#add-escalation}
 
 Créez plusieurs flux de travail avec une sévérité croissante :
 
@@ -126,11 +126,11 @@ Créez plusieurs flux de travail avec une sévérité croissante :
 2. Jour 14 : e-mail au commercial + au responsable
 3. Jour 21 : créer une tâche pour que le responsable intervienne
 
-### Inclure dans Slack
+### Inclure dans Slack {#include-in-slack}
 
 Utilisez **HTTP Request** pour publier vers un webhook Slack à la place d'un e-mail ou en complément.
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Actions de workflows](/fr/user-guide/workflows/capabilities/workflow-actions)
 * [Envoyer des e-mails depuis des workflows](/fr/user-guide/workflows/capabilities/send-emails-from-workflows)

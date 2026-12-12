@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import BannerReference from '/snippets/ui/generated/feedback/banner.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Banner` organiza el contenido proporcionado por quien realiza la llamada, un nodo `icon` opcional y un nodo `action` opcional. `status` describe el significado de la retroalimentación: `neutral`, `info`, `success`, `warning` o `error`. `variant` selecciona la apariencia `solid` o `soft`. Un `color` explícito reemplaza la paleta del estado sin cambiar su significado.
 
@@ -16,7 +16,7 @@ Los valores predeterminados son `status="info"` y `variant="solid"`. Las paletas
 
 <StoryEmbed storyId="ui-feedback-banner--display" title="Ejemplo de banner" height={130} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Banner } from 'twenty-ui/primitives/feedback';
@@ -28,7 +28,7 @@ export const SyncBanner = () => (
 );
 ```
 
-## Acciones y apariencia
+## Acciones y apariencia {#actions-and-appearance}
 
 <StoryEmbed storyId="ui-feedback-banner--catalog" title="Paletas y variantes de comentarios para banners" height={560} />
 
@@ -72,7 +72,7 @@ export const SyncResult = () => (
 
 El estado no asigna automáticamente `role`, `aria-live` ni anuncios. Elíjalos en quien realiza la llamada cuando se deban anunciar las actualizaciones. Proporcione nombres accesibles para los controles y marque los nodos de iconos decorativos con `aria-hidden`. Quien realiza la llamada controla la visibilidad y el descarte.
 
-## Cierre
+## Cierre {#dismissal}
 
 Pasa `onDismiss` para mostrar un control de cierre transparente de 24 px al final lógico en línea. El control hereda el color del banner y tiene `type="button"`. `closeLabel` tiene como valor predeterminado `Close`; proporciona texto localizado en tu aplicación. El espaciado en línea equilibrado mantiene el contenido centrado y las acciones despejados del control.
 
@@ -98,7 +98,7 @@ export const DismissibleSyncBanner = () => {
 
 <StoryEmbed storyId="ui-feedback-banner--dismissible" title="Banner que se puede descartar" height={160} />
 
-## Migración
+## Migración {#migration}
 
 Reemplace `variant="primary"` por `variant="solid"` y `variant="secondary"` por `variant="soft"`. Reemplace `color="danger"` por `status="error"`, o por `color="red"` cuando solo deba cambiar la paleta. Los banners de información azules pueden usar `status="info"`.
 

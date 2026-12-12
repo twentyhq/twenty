@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يحتاج تطبيقنا إلى عنصرين مخصصين: **قوالب وثيقة** (ما يجب كتابته) و
 **وثائق** (النتيجة المنشأة). دعونا نعرفهم.
@@ -27,7 +27,7 @@ twenty app add object
   المقتطفات أدناه عمليات الاستيراد تلك للاختصار — احتفظ بها في ملفاتك الخاصة.
 </Note>
 
-## عنصر القالب
+## عنصر القالب {#the-template-object}
 
 يحتوي القالب على `name`، و `body` يتضمن `{{placeholders}}`، و `target` يحدد ما إذا كان مكتوبًا لشخص أو لشركة. 'body' هو حقل
 'RICH_TEXT' لذا فإن عشرون يمنحه محرر نص ثري كامل.
@@ -95,13 +95,13 @@ export default defineObject({
   هو ما يراه المستخدمون.
 </Warning>
 
-## كائن المستند
+## كائن المستند {#the-document-object}
 
 الوثيقة التي تم إنشاؤها تخزن "المحتوى" و "الحالة". قم بتعريفه
 بنفس الطريقة، مع اختيار 'الحالة' من 'DRAFT` / 'GENERATED`. الملف الكامل:
 [`document.object.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/objects/document.object.ts).
 
-## ربطهم بعلاقة
+## ربطهم بعلاقة {#linking-them-with-a-relation}
 
 يجب أن يشير كل مستند مرة أخرى إلى النموذج الذي أتى منه. العلاقات هي
 **ثنائية الاتجاه** - أنت تحدد كلا الجانبين، كل منهما في ملف الحقل الخاص به.
@@ -137,7 +137,7 @@ export default defineField({
 `RelationType.ONE_TO_MANY` يسمى `documents` الذي يشير إلى الاتجاه المعاكس.
 انظر [Relations](/ar/developers/extend/apps/data/relations) للاطلاع على النمط الكامل.
 
-## مشاهدته في العشرين
+## مشاهدته في العشرين {#see-it-in-twenty}
 
 أثناء تشغيل `twenty app dev`، افتح **الإعدادات → نموذج البيانات**. يظهر كلا العنصرين
 ، وسم مع التطبيق الخاص بك.

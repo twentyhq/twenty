@@ -61,6 +61,7 @@ export const fromAgentManifestToUniversalFlatAgent = ({
     icon: agentManifest.icon ?? null,
     avatarColor: agentManifest.avatarColor ?? null,
     avatarShape: agentManifest.avatarShape ?? null,
+    avatarFace: agentManifest.avatarFace ?? null,
     description: agentManifest.description ?? null,
     prompt: agentManifest.prompt,
     modelId:

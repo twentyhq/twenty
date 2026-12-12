@@ -24,6 +24,7 @@ import { CommandMenuItemDTO } from 'src/engine/metadata-modules/command-menu-ite
 import { CreateCommandMenuItemInput } from 'src/engine/metadata-modules/command-menu-item/dtos/create-command-menu-item.input';
 import { UpdateCommandMenuItemInput } from 'src/engine/metadata-modules/command-menu-item/dtos/update-command-menu-item.input';
 import { CommandMenuItemGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/command-menu-item/interceptors/command-menu-item-graphql-api-exception.interceptor';
+import { resolveCommandMenuItemAvailabilityNativePageKeyAlias } from 'src/engine/metadata-modules/command-menu-item/utils/resolve-command-menu-item-availability-native-page-key-alias.util';
 import { FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
@@ -186,7 +187,10 @@ export class CommandMenuItemResolver {
     @Args('input') input: CreateCommandMenuItemInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<CommandMenuItemDTO> {
-    return await this.commandMenuItemService.create(input, workspace.id);
+    return await this.commandMenuItemService.create(
+      resolveCommandMenuItemAvailabilityNativePageKeyAlias(input),
+      workspace.id,
+    );
   }
 
   @Mutation(() => CommandMenuItemDTO)
@@ -195,7 +199,10 @@ export class CommandMenuItemResolver {
     @Args('input') input: UpdateCommandMenuItemInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<CommandMenuItemDTO> {
-    return await this.commandMenuItemService.update(input, workspace.id);
+    return await this.commandMenuItemService.update(
+      resolveCommandMenuItemAvailabilityNativePageKeyAlias(input),
+      workspace.id,
+    );
   }
 
   @Mutation(() => CommandMenuItemDTO)

@@ -1,9 +1,8 @@
-import { FeatureFlagKey, type FieldMetadataType } from 'twenty-shared/types';
+import { type FieldMetadataType } from 'twenty-shared/types';
 import { isFormulaFieldMetadataType } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsDataModelFieldFormulaSectionContent } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 type SettingsDataModelFieldFormulaSectionProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -16,11 +15,7 @@ export const SettingsDataModelFieldFormulaSection = ({
   fieldType,
   existingFieldMetadataId,
 }: SettingsDataModelFieldFormulaSectionProps) => {
-  const isFormulaFieldEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_FORMULA_FIELD_ENABLED,
-  );
-
-  if (!isFormulaFieldEnabled || !isFormulaFieldMetadataType(fieldType)) {
+  if (!isFormulaFieldMetadataType(fieldType)) {
     return null;
   }
 
