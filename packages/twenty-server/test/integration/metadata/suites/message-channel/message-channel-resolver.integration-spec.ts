@@ -1,6 +1,8 @@
 import { gql } from 'graphql-tag';
+import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
 import { makeMetadataApiRequestWithMemberRole } from 'test/integration/metadata/suites/utils/make-metadata-api-request-with-member-role.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 
 import { CONNECTED_ACCOUNT_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/connected-account-data-seeds.constant';
 import { MESSAGE_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/message-channel-seed-ids.constant';
@@ -151,6 +153,47 @@ describe('messageChannelResolver (e2e)', () => {
       expect(response.body.data.updateMessageChannel.visibility).toBe(
         'METADATA',
       );
+    });
+
+    it('should deny an application token delegated by the channel owner', async () => {
+      const { applicationAccessToken } =
+        await generateAppleAdminApplicationTokenPair({
+          applicationId: await findWorkspaceCustomApplicationId(),
+        });
+
+      const [channelBefore] = await global.testDataSource.query(
+        `SELECT visibility FROM core."messageChannel" WHERE id = $1`,
+        [MESSAGE_CHANNEL_DATA_SEED_IDS.JANE],
+      );
+
+      const response = await makeMetadataApiRequest(
+        {
+          query: gql`
+            mutation UpdateMessageChannel($input: UpdateMessageChannelInput!) {
+              updateMessageChannel(input: $input) {
+                id
+              }
+            }
+          `,
+          variables: {
+            input: {
+              id: MESSAGE_CHANNEL_DATA_SEED_IDS.JANE,
+              update: { visibility: 'SHARE_EVERYTHING' },
+            },
+          },
+        },
+        applicationAccessToken.token,
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+
+      const [channelAfter] = await global.testDataSource.query(
+        `SELECT visibility FROM core."messageChannel" WHERE id = $1`,
+        [MESSAGE_CHANNEL_DATA_SEED_IDS.JANE],
+      );
+
+      expect(channelAfter.visibility).toBe(channelBefore.visibility);
     });
 
     it('should deny updating another user channel', async () => {

@@ -36,6 +36,21 @@ const CALENDAR_CHANNEL_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [],
 };
 
+const CALENDAR_CHANNEL_WRITE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
+    },
+    apiKey: true,
+    oauthClient: true,
+    application: false,
+  },
+  requiredPermissionFlags: [],
+};
+
 @UseInterceptors(CalendarChannelGraphqlApiExceptionInterceptor)
 @MetadataResolver(() => CalendarChannelDTO)
 @UseFilters(AuthGraphqlApiExceptionFilter)
@@ -92,7 +107,7 @@ export class CalendarChannelResolver {
   }
 
   @Mutation(() => CalendarChannelDTO)
-  @UseGuards(AccessPolicyGuard(CALENDAR_CHANNEL_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CALENDAR_CHANNEL_WRITE_ACCESS_POLICY))
   async updateCalendarChannel(
     @Args('input') input: UpdateCalendarChannelInput,
     @AuthWorkspace() workspace: WorkspaceEntity,

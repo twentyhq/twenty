@@ -70,6 +70,21 @@ const MESSAGE_CHANNEL_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [],
 };
 
+const MESSAGE_CHANNEL_WRITE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
+    },
+    apiKey: true,
+    oauthClient: true,
+    application: false,
+  },
+  requiredPermissionFlags: [],
+};
+
 const EMAIL_GROUP_CHANNEL_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
@@ -255,7 +270,7 @@ export class MessageChannelResolver {
 
   @Mutation(() => MessageChannelDTO)
   @UseGuards(
-    AccessPolicyGuard(MESSAGE_CHANNEL_ACCESS_POLICY),
+    AccessPolicyGuard(MESSAGE_CHANNEL_WRITE_ACCESS_POLICY),
     CustomPermissionGuard,
   )
   async updateMessageChannel(
