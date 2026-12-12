@@ -1,10 +1,7 @@
-import { isDefined } from 'twenty-shared/utils';
-
 import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { computePermissionIntersection } from 'src/engine/permissions/internal/role/utils/compute-permission-intersection.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
-// the roles' predicates keep their insert-guard field exemption, except on fields the scope denies writing
 export const restrictRecordsPermissionsToRuntimeLimitingRole = ({
   recordsPermissions,
   runtimeLimitingRole,
@@ -20,38 +17,17 @@ export const restrictRecordsPermissionsToRuntimeLimitingRole = ({
   return {
     ...intersectedRecordsPermissions,
     objects: Object.fromEntries(
-      Object.keys(recordsPermissions.objects).map((objectMetadataId) => {
-        const intersectedObjectRecordsPermissions =
-          intersectedRecordsPermissions.objects[objectMetadataId];
-        const scopeUneditableFields =
-          runtimeLimitingRole.recordsPermissions.objects[objectMetadataId]
-            ?.uneditableFields ?? [];
-
-        if (
-          !isDefined(
-            intersectedObjectRecordsPermissions?.rowLevelRecordsPermissions,
-          )
-        ) {
-          return [objectMetadataId, intersectedObjectRecordsPermissions];
-        }
-
-        return [
-          objectMetadataId,
-          {
-            ...intersectedObjectRecordsPermissions,
-            rowLevelRecordsPermissions:
-              intersectedObjectRecordsPermissions.rowLevelRecordsPermissions.map(
-                (rule) => ({
-                  ...rule,
-                  predicates: rule.predicates.filter(
-                    ({ fieldMetadataId }) =>
-                      !scopeUneditableFields.includes(fieldMetadataId),
-                  ),
-                }),
-              ),
-          },
-        ];
-      }),
+      Object.keys(recordsPermissions.objects).map((objectMetadataId) => [
+        objectMetadataId,
+        intersectedRecordsPermissions.objects[objectMetadataId],
+      ]),
+    ),
+    rlsPredicateFieldsNotWritableOnCreate: Object.fromEntries(
+      Object.keys(recordsPermissions.objects).map((objectMetadataId) => [
+        objectMetadataId,
+        runtimeLimitingRole.recordsPermissions.objects[objectMetadataId]
+          ?.uneditableFields ?? [],
+      ]),
     ),
   };
 };
