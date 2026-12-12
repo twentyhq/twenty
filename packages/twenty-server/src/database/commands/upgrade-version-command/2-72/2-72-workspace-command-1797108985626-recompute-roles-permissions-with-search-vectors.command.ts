@@ -6,7 +6,7 @@ import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/w
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-@RegisteredWorkspaceCommand('2.72.0', 1797086552560)
+@RegisteredWorkspaceCommand('2.72.0', 1797108985626)
 @Command({
   name: 'upgrade:2-72:recompute-roles-permissions-with-search-vectors',
   description:
