@@ -2,22 +2,23 @@ import { randomUUID } from 'node:crypto';
 
 import { type LanguageModelV4Prompt } from '@ai-sdk/provider';
 import gql from 'graphql-tag';
+import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
 import {
   answerWith,
   SCRIPTED_MODEL_USAGE,
 } from 'test/integration/ai/utils/mock-scripted-ai-model.util';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
+import { uploadFileWithDirectUpload } from 'test/integration/graphql/utils/upload-file-with-direct-upload.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
 import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { createScriptedLanguageModel } from 'test/utils/create-scripted-language-model.util';
+import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import { type ScriptedModelResponse } from 'test/utils/scripted-model-response.type';
-import { FileFolder } from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { type FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
-import { type FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import {
   type AiModelRegistryService,
@@ -33,11 +34,18 @@ const ONE_PIXEL_PNG = Buffer.from(
   'base64',
 );
 
+type ReadFileInput = {
+  objectName: string;
+  recordId: string;
+  fieldName: string;
+  fileId: string;
+};
+
 const callReadFile = ({
-  url,
+  readFileInput,
   callIndex,
 }: {
-  url: string;
+  readFileInput: ReadFileInput;
   callIndex: number;
 }): ScriptedModelResponse => ({
   content: [
@@ -45,7 +53,7 @@ const callReadFile = ({
       type: 'tool-call',
       toolCallId: `read-file-${callIndex}`,
       toolName: 'read_file',
-      input: JSON.stringify({ url }),
+      input: JSON.stringify(readFileInput),
     },
   ],
   finishReason: { unified: 'tool-calls', raw: undefined },
@@ -60,60 +68,55 @@ const countFileParts = (prompt: LanguageModelV4Prompt) =>
   ).length;
 
 describe('read_file across the steps of a chat turn (integration)', () => {
-  const fileId = randomUUID();
   const threadId = randomUUID();
 
-  let fileStorageService: FileStorageService;
-  let applicationUniversalIdentifier: string;
+  let attachmentId: string;
+  let readFileInput: ReadFileInput;
 
   beforeAll(async () => {
-    fileStorageService =
-      getAppProviderByClassName<FileStorageService>('FileStorageService');
-
-    const [workspaceCustomApplication]: { universalIdentifier: string }[] =
-      await global.testDataSource.query(
-        `SELECT application."universalIdentifier"
-         FROM core."workspace" workspace
-         JOIN core."application" application
-           ON application.id = workspace."workspaceCustomApplicationId"
-         WHERE workspace.id = $1`,
-        [SEED_APPLE_WORKSPACE_ID],
-      );
-
-    applicationUniversalIdentifier =
-      workspaceCustomApplication.universalIdentifier;
-
-    await fileStorageService.writeFile({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      applicationUniversalIdentifier,
-      fileFolder: FileFolder.FilesField,
-      resourcePath: `${fileId}/${FILENAME}`,
-      fileId,
-      sourceFile: ONE_PIXEL_PNG,
-      settings: { isTemporaryFile: false, toDelete: false },
+    const uploadedFile = await uploadFileWithDirectUpload({
+      filename: FILENAME,
+      content: ONE_PIXEL_PNG,
+      fileFolder: 'AgentChat',
     });
+
+    const created = await executeToolThroughMcp<{ id: string }>({
+      toolName: 'create_one_attachment',
+      toolArguments: {
+        name: FILENAME,
+        file: [{ fileId: uploadedFile.id, label: FILENAME }],
+      },
+    });
+
+    jestExpectToBeDefined(created.result);
+
+    attachmentId = created.result.id;
+
+    const saved = await executeToolThroughMcp<{
+      records: { file: { fileId: string }[] }[];
+    }>({
+      toolName: 'find_one_attachment',
+      toolArguments: { id: attachmentId, select: ['file'] },
+    });
+
+    jestExpectToBeDefined(saved.result);
+
+    readFileInput = {
+      objectName: 'attachment',
+      recordId: attachmentId,
+      fieldName: 'file',
+      fileId: saved.result.records[0].file[0].fileId,
+    };
   });
 
   afterAll(async () => {
     await destroyAgentChatThread({ threadId });
-    await fileStorageService.deleteFile({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      applicationUniversalIdentifier,
-      fileFolder: FileFolder.FilesField,
-      resourcePath: `${fileId}/${FILENAME}`,
-    });
+    await deleteRecordsByIds('attachment', [attachmentId]);
   });
 
   afterEach(() => jest.restoreAllMocks());
 
   it('adds the file once and keeps each step prompt as the prefix of the next', async () => {
-    const url = await getAppProviderByClassName<FileUrlService>(
-      'FileUrlService',
-    ).signFileByIdUrl({
-      fileId,
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      fileFolder: FileFolder.FilesField,
-    });
     const prompts: LanguageModelV4Prompt[] = [];
 
     const registeredModel: RegisteredAiModel = {
@@ -128,7 +131,7 @@ describe('read_file across the steps of a chat turn (integration)', () => {
         prompts.push(options.prompt);
 
         return prompts.length < 3
-          ? callReadFile({ url, callIndex: prompts.length })
+          ? callReadFile({ readFileInput, callIndex: prompts.length })
           : answerWith('Done');
       }),
     };
