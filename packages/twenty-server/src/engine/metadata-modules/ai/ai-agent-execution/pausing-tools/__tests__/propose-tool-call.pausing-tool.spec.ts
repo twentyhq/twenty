@@ -1,4 +1,7 @@
-import { PUBLISH_FRONT_COMPONENT_TOOL_NAME } from 'twenty-shared/ai';
+import {
+  type ApplicationProposal,
+  PUBLISH_FRONT_COMPONENT_TOOL_NAME,
+} from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { PROPOSE_TOOL_CALL_PAUSING_TOOL } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/propose-tool-call.pausing-tool';
@@ -384,7 +387,7 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
     };
 
     const parseApplicationCall = (
-      proposal: typeof INSTALL_INPUT & { application: Record<string, unknown> },
+      proposal: typeof INSTALL_INPUT & { application: ApplicationProposal },
     ) => {
       const call = PROPOSE_TOOL_CALL_PAUSING_TOOL.parseCall(proposal, {
         success: true,
