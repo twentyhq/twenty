@@ -801,6 +801,13 @@ export class AgentChatSharingService {
       return [];
     }
 
+    if (isSubscribed) {
+      await threadRepository.update(
+        { id: Any(setUpThreadIds), workspaceMemberId, assigneeId: IsNull() },
+        { assigneeId: workspaceMemberId },
+      );
+    }
+
     const { identifiers: insertedParticipants } =
       await participantRepository.insert(
         setUpThreadIds.map((threadId) => ({
