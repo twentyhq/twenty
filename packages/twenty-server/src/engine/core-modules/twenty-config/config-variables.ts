@@ -943,7 +943,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
     description:
-      'Subnet ids to run logic function Lambdas in (subnet-0abc,subnet-0def), e.g. to reach LOGIC_FUNCTION_EGRESS_PROXY_URL or SERVER_INTERNAL_URL on a private address. Set with LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS. Functions move into or out of the VPC on their next run.',
+      'Subnet ids for logic function Lambdas whose runs go through LOGIC_FUNCTION_EGRESS_PROXY_URL (subnet-0abc,subnet-0def), e.g. to reach the proxy on a private address. Other functions stay outside the VPC. Set with LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS.',
     type: ConfigVariableType.ARRAY,
   })
   @ValidateIf(
