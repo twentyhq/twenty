@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { FileFolder } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
   ALLOWED_APPLICATION_FILE_FOLDERS,
@@ -28,11 +29,13 @@ import {
 } from 'src/engine/core-modules/application/application.exception';
 import { ApplicationLookupService } from 'src/engine/core-modules/application/application-lookup/application-lookup.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { validateFilePath } from 'src/engine/core-modules/file-storage/utils/validate-file-path.util';
 import { type FileDTO } from 'src/engine/core-modules/file/dtos/file.dto';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
 const APP_SYNC_LOCK_OPTIONS = { ttl: 60_000, ms: 500, maxRetries: 120 };
@@ -53,6 +56,7 @@ export class ApplicationDevelopmentService {
     private readonly fileStorageService: FileStorageService,
     private readonly throttlerService: ThrottlerService,
     private readonly cacheLockService: CacheLockService,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   async createDevelopmentApplication({
@@ -171,14 +175,26 @@ export class ApplicationDevelopmentService {
       },
     );
 
-    const shouldInferDeletionFromMissingEntities =
-      await this.resolveDeletionInference({
-        applicationUniversalIdentifier:
-          manifest.application.universalIdentifier,
-        inferDeletionFromMissingEntities,
+    const targetApplication =
+      await this.applicationLookupService.findByUniversalIdentifier({
+        universalIdentifier: manifest.application.universalIdentifier,
         workspaceId,
-        workspaceCustomApplicationId,
       });
+
+    const isWorkspaceCustomApplication =
+      isDefined(targetApplication) &&
+      targetApplication.id === workspaceCustomApplicationId;
+
+    const shouldInferDeletionFromMissingEntities =
+      inferDeletionFromMissingEntities ?? !isWorkspaceCustomApplication;
+
+    if (
+      isWorkspaceCustomApplication &&
+      (isNonEmptyArray(manifest.roles) ||
+        shouldInferDeletionFromMissingEntities)
+    ) {
+      await this.assertCanManageRoles();
+    }
 
     if (dryRun) {
       const { workspaceMigration, cascadeDeletionParentByUniversalIdentifier } =
@@ -328,30 +344,19 @@ export class ApplicationDevelopmentService {
     };
   }
 
-  // Pull cannot export everything the workspace custom application owns yet,
-  // so applying a pulled project must only delete what is missing on request.
-  private async resolveDeletionInference({
-    applicationUniversalIdentifier,
-    inferDeletionFromMissingEntities,
-    workspaceId,
-    workspaceCustomApplicationId,
-  }: {
-    applicationUniversalIdentifier: string;
-    inferDeletionFromMissingEntities?: boolean | null;
-    workspaceId: string;
-    workspaceCustomApplicationId: string;
-  }): Promise<boolean> {
-    if (isDefined(inferDeletionFromMissingEntities)) {
-      return inferDeletionFromMissingEntities;
-    }
-
-    const application =
-      await this.applicationLookupService.findByUniversalIdentifier({
-        universalIdentifier: applicationUniversalIdentifier,
-        workspaceId,
+  private async assertCanManageRoles(): Promise<void> {
+    const canManageRoles =
+      await this.settingPermissionsService.hasPermissionFlag({
+        authContext: workspaceAuthContextStorage.getStore(),
+        permissionFlag: PermissionFlagType.ROLES,
       });
 
-    return application?.id !== workspaceCustomApplicationId;
+    if (!canManageRoles) {
+      throw new ApplicationException(
+        'Syncing roles of the workspace custom application requires the ROLES permission.',
+        ApplicationExceptionCode.FORBIDDEN,
+      );
+    }
   }
 
   private async throttlePerApplication(
