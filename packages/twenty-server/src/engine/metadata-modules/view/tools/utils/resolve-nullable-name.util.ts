@@ -1,6 +1,5 @@
 import { isDefined } from 'twenty-shared/utils';
 
-// null clears a setting and undefined keeps it, so only a name is resolved
 export const resolveNullableName = async ({
   name,
   resolve,
