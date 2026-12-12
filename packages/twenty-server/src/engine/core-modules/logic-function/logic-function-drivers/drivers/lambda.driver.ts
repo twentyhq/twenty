@@ -169,11 +169,19 @@ export class LambdaDriver implements LogicFunctionDriver {
   async ensureExecutorUpToDate({
     flatLogicFunction,
     flatApplication,
-  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
+    isEgressProxyEnabled,
+  }: LogicFunctionEnsureExecutorUpToDateParams & {
+    isEgressProxyEnabled: boolean;
+  }): Promise<void> {
     await this.executorManager.ensureExecutorUpToDate({
       flatLogicFunction,
       flatApplication,
+      isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
     });
+  }
+
+  private isEgressProxied(isEgressProxyEnabled: boolean): boolean {
+    return isEgressProxyEnabled && isDefined(this.egressProxyConfig);
   }
 
   async warmUp({
@@ -240,6 +248,10 @@ export class LambdaDriver implements LogicFunctionDriver {
       );
     }
 
+    // Decides both the token and the VPC: a function in the VPC reaches the internet only through the proxy.
+    const isEgressProxied = this.isEgressProxied(
+      isDefined(proxiedOutboundHosts),
+    );
     let currentPhase: LambdaExecutionPhase = LambdaExecutionPhase.BUILD;
     let buildExecutorMs = 0;
     let getBuiltCodeMs = 0;
@@ -248,7 +260,11 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+      await this.executorManager.ensureExecutorUpToDate({
+        flatLogicFunction,
+        flatApplication,
+        isEgressProxied,
+      });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;

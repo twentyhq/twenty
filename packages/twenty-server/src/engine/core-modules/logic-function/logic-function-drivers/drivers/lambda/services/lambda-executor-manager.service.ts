@@ -213,6 +213,7 @@ export class LambdaExecutorManagerService {
   private async getExecutorState({
     flatLogicFunction,
     flatApplication,
+    isEgressProxied,
   }: LambdaExecutorContext): Promise<ExecutorState> {
     const lambdaExecutor = await this.getLambdaExecutor(flatLogicFunction);
 
@@ -225,6 +226,7 @@ export class LambdaExecutorManagerService {
       isConfigured: await this.executorConfiguration.isConfigured({
         flatApplication,
         lambdaExecutor,
+        isEgressProxied,
       }),
       isCodeInstalled: this.executorCode.isInstalled({
         flatLogicFunction,
@@ -301,7 +303,9 @@ export class LambdaExecutorManagerService {
       Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
       MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
       EphemeralStorage: { Size: LAMBDA_EPHEMERAL_STORAGE_MB },
-      VpcConfig: this.executorConfiguration.buildVpcConfig(),
+      VpcConfig: this.executorConfiguration.buildVpcConfig({
+        isEgressProxied: context.isEgressProxied,
+      }),
       Tags: {
         ...buildLambdaResourceTags({
           resourceTags: this.options.resourceTags,

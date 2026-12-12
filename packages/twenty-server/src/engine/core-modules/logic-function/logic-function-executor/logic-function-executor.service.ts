@@ -239,7 +239,14 @@ export class LogicFunctionExecutorService {
       warmUpParams;
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
-    await driver.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+    await driver.ensureExecutorUpToDate({
+      flatLogicFunction,
+      flatApplication,
+      isEgressProxyEnabled: await this.isEgressProxyEnabled({
+        workspaceId,
+        flatApplication,
+      }),
+    });
 
     // Checked right before the invoke: ensuring the executor can take minutes.
     if (
@@ -443,10 +450,10 @@ export class LogicFunctionExecutorService {
     });
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
-    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+    const isEgressProxyEnabled = await this.isEgressProxyEnabled({
       workspaceId,
-      ['featureFlagsMap'],
-    );
+      flatApplication,
+    });
 
     let resultLogicFunction: LogicFunctionExecuteResult;
 
@@ -459,9 +466,7 @@ export class LogicFunctionExecutorService {
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
         proxiedOutboundHosts:
-          featureFlagsMap[
-            FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
-          ] === true && isDefined(allowedOutboundHosts)
+          isEgressProxyEnabled && isDefined(allowedOutboundHosts)
             ? allowedOutboundHosts
             : undefined,
       });
@@ -666,6 +671,25 @@ export class LogicFunctionExecutorService {
       ]);
 
     return resolveWorkspaceMemberIdForUser({ userId, flatWorkspaceMemberMaps });
+  }
+
+  // Apps that declare no hosts keep direct internet access, so only declared hosts can go through the proxy.
+  async isEgressProxyEnabled({
+    workspaceId,
+    flatApplication,
+  }: {
+    workspaceId: string;
+    flatApplication: Pick<FlatApplication, 'allowedOutboundHosts'>;
+  }): Promise<boolean> {
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
+
+    return (
+      featureFlagsMap[FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED] ===
+        true && isDefined(flatApplication.allowedOutboundHosts)
+    );
   }
 
   private async getExecutionEnvVariables({

@@ -49,14 +49,17 @@ export class LambdaExecutorConfigurationService {
   async isConfigured({
     flatApplication,
     lambdaExecutor,
-  }: {
-    flatApplication: FlatApplication;
+    isEgressProxied,
+  }: Pick<LambdaExecutorContext, 'flatApplication' | 'isEgressProxied'> & {
     lambdaExecutor: GetFunctionCommandOutput;
   }): Promise<boolean> {
     return (
       lambdaExecutor.Configuration?.State === 'Active' &&
       lambdaExecutor.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME &&
-      this.isVpcConfigUpToDate(lambdaExecutor.Configuration?.VpcConfig) &&
+      this.isVpcConfigUpToDate({
+        currentVpcConfig: lambdaExecutor.Configuration?.VpcConfig,
+        isEgressProxied,
+      }) &&
       !flatApplication.isSdkLayerStale &&
       (await this.layerManager.hasExpectedLayers({
         lambdaExecutor,
@@ -74,12 +77,27 @@ export class LambdaExecutorConfigurationService {
       : {};
   }
 
+  // Only runs with an egress proxy token can reach the internet from the VPC.
+  private getExpectedVpcConfig(
+    isEgressProxied: boolean,
+  ): LambdaVpcConfig | undefined {
+    return isEgressProxied ? this.vpcConfig : undefined;
+  }
+
   // Lambda keeps a function's VPC attachment when VpcConfig is omitted, so detaching needs empty lists.
-  buildVpcConfig(currentVpcConfig?: VpcConfigResponse): VpcConfig | undefined {
-    if (isDefined(this.vpcConfig)) {
+  buildVpcConfig({
+    isEgressProxied,
+    currentVpcConfig,
+  }: {
+    isEgressProxied: boolean;
+    currentVpcConfig?: VpcConfigResponse;
+  }): VpcConfig | undefined {
+    const expectedVpcConfig = this.getExpectedVpcConfig(isEgressProxied);
+
+    if (isDefined(expectedVpcConfig)) {
       return {
-        SubnetIds: this.vpcConfig.subnetIds,
-        SecurityGroupIds: this.vpcConfig.securityGroupIds,
+        SubnetIds: expectedVpcConfig.subnetIds,
+        SecurityGroupIds: expectedVpcConfig.securityGroupIds,
       };
     }
 
@@ -105,7 +123,10 @@ export class LambdaExecutorConfigurationService {
         Runtime: LOGIC_FUNCTION_RUNTIME,
         Timeout: EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
         MemorySize: EXECUTOR_LAMBDA_MEMORY_MB,
-        VpcConfig: this.buildVpcConfig(currentVpcConfig),
+        VpcConfig: this.buildVpcConfig({
+          isEgressProxied: context.isEgressProxied,
+          currentVpcConfig,
+        }),
       }),
     );
     await this.awsClient.waitFunctionUpdated(
@@ -119,14 +140,20 @@ export class LambdaExecutorConfigurationService {
     );
   }
 
-  private isVpcConfigUpToDate(
-    currentVpcConfig: VpcConfigResponse | undefined,
-  ): boolean {
+  private isVpcConfigUpToDate({
+    currentVpcConfig,
+    isEgressProxied,
+  }: {
+    currentVpcConfig: VpcConfigResponse | undefined;
+    isEgressProxied: boolean;
+  }): boolean {
+    const expectedVpcConfig = this.getExpectedVpcConfig(isEgressProxied);
+
     return (
-      hasSameIds(currentVpcConfig?.SubnetIds, this.vpcConfig?.subnetIds) &&
+      hasSameIds(currentVpcConfig?.SubnetIds, expectedVpcConfig?.subnetIds) &&
       hasSameIds(
         currentVpcConfig?.SecurityGroupIds,
-        this.vpcConfig?.securityGroupIds,
+        expectedVpcConfig?.securityGroupIds,
       )
     );
   }
