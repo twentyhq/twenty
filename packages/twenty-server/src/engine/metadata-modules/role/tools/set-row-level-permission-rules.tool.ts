@@ -186,7 +186,7 @@ const rowLevelPermissionRuleSchema = z.object({
     .describe('Groups of predicates, to combine conditions with AND or OR'),
 });
 
-const upsertRowLevelPermissionRulesInputSchema = z.object({
+const setRowLevelPermissionRulesInputSchema = z.strictObject({
   roleId: z.uuid().describe('Id of the role the rules apply to'),
   ...objectReferenceSchema({
     description: 'Object the rules restrict',
@@ -200,7 +200,7 @@ const upsertRowLevelPermissionRulesInputSchema = z.object({
 });
 
 @DefineTool({
-  name: 'upsert_row_level_permission_rules',
+  name: 'set_row_level_permission_rules',
   isDestructive: true,
   category: ToolCategory.ROLE,
   accessPolicy: ROLE_WRITE_ACCESS_POLICY,
@@ -215,10 +215,10 @@ Read the current rules with list_roles (includeRowLevelPermissionRules), which r
 An object-level permission granting all records on this object wins over the rules, so turn it off for the operations the rules should restrict.
 IMPORTANT: this replaces the full rule set for the role + object. Rules, groups or predicates omitted are deleted; an empty rules list clears them all. System-managed roles (like Admin) cannot be changed.`,
 })
-export class UpsertRowLevelPermissionRulesTool extends BaseTool<
-  typeof upsertRowLevelPermissionRulesInputSchema
+export class SetRowLevelPermissionRulesTool extends BaseTool<
+  typeof setRowLevelPermissionRulesInputSchema
 > {
-  readonly inputSchema = upsertRowLevelPermissionRulesInputSchema;
+  readonly inputSchema = setRowLevelPermissionRulesInputSchema;
 
   constructor(
     private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
@@ -231,7 +231,7 @@ export class UpsertRowLevelPermissionRulesTool extends BaseTool<
     input,
     context: { workspaceId },
   }: ToolExecuteArgs<
-    typeof upsertRowLevelPermissionRulesInputSchema
+    typeof setRowLevelPermissionRulesInputSchema
   >): Promise<ToolOutput> {
     const metadataReferences =
       await this.metadataReferenceResolverService.load(workspaceId);

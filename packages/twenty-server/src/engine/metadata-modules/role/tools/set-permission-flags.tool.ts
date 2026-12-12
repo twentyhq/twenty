@@ -10,7 +10,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { RolePermissionFlagService } from 'src/engine/metadata-modules/role-permission-flag/role-permission-flag.service';
 import { ROLE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-write-access-policy.constant';
 
-const upsertPermissionFlagsInputSchema = z.object({
+const setPermissionFlagsInputSchema = z.strictObject({
   roleId: z.uuid().describe('Id of the role'),
   permissionFlagKeys: z
     .array(z.string())
@@ -20,7 +20,7 @@ const upsertPermissionFlagsInputSchema = z.object({
 });
 
 @DefineTool({
-  name: 'upsert_permission_flags',
+  name: 'set_permission_flags',
   isDestructive: true,
   category: ToolCategory.ROLE,
   accessPolicy: ROLE_WRITE_ACCESS_POLICY,
@@ -29,10 +29,10 @@ const upsertPermissionFlagsInputSchema = z.object({
 Flags only matter for what the role-wide switches leave closed: canUpdateAllSettings opens every settings flag and canAccessAllTools every tool flag (set those with update_role).
 IMPORTANT: this replaces the role's full flag set. Read the current flags with list_roles and include every flag to keep. System-managed roles (like Admin) cannot be changed.`,
 })
-export class UpsertPermissionFlagsTool extends BaseTool<
-  typeof upsertPermissionFlagsInputSchema
+export class SetPermissionFlagsTool extends BaseTool<
+  typeof setPermissionFlagsInputSchema
 > {
-  readonly inputSchema = upsertPermissionFlagsInputSchema;
+  readonly inputSchema = setPermissionFlagsInputSchema;
 
   constructor(
     private readonly rolePermissionFlagService: RolePermissionFlagService,
@@ -45,7 +45,7 @@ export class UpsertPermissionFlagsTool extends BaseTool<
     input,
     context: { workspaceId },
   }: ToolExecuteArgs<
-    typeof upsertPermissionFlagsInputSchema
+    typeof setPermissionFlagsInputSchema
   >): Promise<ToolOutput> {
     const rolePermissionFlags =
       await this.rolePermissionFlagService.upsertPermissionFlags({

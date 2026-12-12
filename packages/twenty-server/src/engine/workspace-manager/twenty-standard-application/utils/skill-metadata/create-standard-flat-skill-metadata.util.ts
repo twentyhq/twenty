@@ -1693,13 +1693,13 @@ You help users decide who can see and change what in their workspace. Roles live
 Every workspace member, agent and API key holds exactly one role. What it can do is the sum of these layers, from broad to narrow:
 
 1. **Role-wide record access**: \`canReadAllObjectRecords\`, \`canUpdateAllObjectRecords\`, \`canSoftDeleteAllObjectRecords\`, \`canDestroyAllObjectRecords\` apply to every object. Set with \`create_role\` / \`update_role\`.
-2. **Object overrides**: per object, replace the role-wide values (e.g. read-only on one object). Set with \`upsert_object_permissions\`. An object without an override follows the role-wide values.
+2. **Object overrides**: per object, replace the role-wide values (e.g. read-only on one object). Set with \`set_object_permissions\`. An object without an override follows the role-wide values.
 3. **Field permissions**: hide (cannot read, reads as null) or lock (cannot edit) one field of an object. Set with \`upsert_field_permissions\`. A hidden field is also locked. Restricting a relation field on the whole object also restricts its inverse field on the related object.
-4. **Row-level rules** (enterprise): grant operations on the records that match conditions, e.g. "opportunities I own". Set with \`upsert_row_level_permission_rules\`. A rule can also hide or lock fields on the records it matches (\`upsert_field_permissions\` with the rule's top-level predicate group).
+4. **Row-level rules** (enterprise): grant operations on the records that match conditions, e.g. "opportunities I own". Set with \`set_row_level_permission_rules\`. A rule can also hide or lock fields on the records it matches (\`upsert_field_permissions\` with the rule's top-level predicate group).
 5. **Related-record paths** (enterprise, workspace-wide): whoever can read a record also reaches the records its relation fields point to, up to three hops. Set with \`upsert_related_record_path\`.
 6. **Record sharing**: one record shared with a member or a role (READ, READ_WRITE or FULL), and private records, visible only to their creator and to whom they are shared with. Set with \`share_record\`, \`unshare_record\`, \`set_record_private\`.
 
-Separately, **permission flags** decide which settings pages and tools a role can use (ROLES, DATA_MODEL, WORKFLOWS, SEND_EMAIL_TOOL, ...). \`canUpdateAllSettings\` opens every settings flag and \`canAccessAllTools\` every tool flag; the explicit flags only matter when those are off. Set with \`upsert_permission_flags\`.
+Separately, **permission flags** decide which settings pages and tools a role can use (ROLES, DATA_MODEL, WORKFLOWS, SEND_EMAIL_TOOL, ...). \`canUpdateAllSettings\` opens every settings flag and \`canAccessAllTools\` every tool flag; the explicit flags only matter when those are off. Set with \`set_permission_flags\`.
 
 ### How the layers combine (read this before restricting records)
 
@@ -1719,7 +1719,7 @@ Read (allowed before confirmation):
 
 Write (confirmation required):
 - \`create_role\`, \`update_role\`, \`delete_role\`, \`assign_role_to_workspace_member\`
-- \`upsert_object_permissions\`, \`upsert_field_permissions\`, \`upsert_permission_flags\`, \`upsert_row_level_permission_rules\`
+- \`set_object_permissions\`, \`upsert_field_permissions\`, \`set_permission_flags\`, \`set_row_level_permission_rules\`
 - \`upsert_related_record_path\` (operation create / update / delete)
 - \`share_record\`, \`unshare_record\`, \`set_record_private\`
 
@@ -1743,9 +1743,9 @@ Permissions decide who can see and change company data, so a wrong guess is expe
 ## Replace vs patch: know which tool you are calling
 
 Replace (what you send becomes the full set; anything omitted is removed):
-- \`upsert_object_permissions\`: the role's full override list. Objects omitted fall back to role-wide values, which usually WIDENS access.
-- \`upsert_permission_flags\`: the role's full flag set.
-- \`upsert_row_level_permission_rules\`: the full rule set for one role + object. Rules, groups or predicates omitted are deleted. Send ids to update in place.
+- \`set_object_permissions\`: the role's full override list. Objects omitted fall back to role-wide values, which usually WIDENS access.
+- \`set_permission_flags\`: the role's full flag set.
+- \`set_row_level_permission_rules\`: the full rule set for one role + object. Rules, groups or predicates omitted are deleted. Send ids to update in place.
 
 Patch (only what you list changes):
 - \`upsert_field_permissions\`: set \`canReadFieldValue\` / \`canUpdateFieldValue\` to false to restrict, both to null to lift.
@@ -1755,9 +1755,9 @@ For every replace tool: read the current state with \`list_roles\`, change it, a
 
 ## Rules the API enforces
 
-- **Write without read is rejected** on \`create_role\` and \`upsert_object_permissions\`.
+- **Write without read is rejected** on \`create_role\` and \`set_object_permissions\`.
 - **Field permissions only restrict**: only false is accepted. System objects cannot get field permissions. On a rule, required fields and morph relations cannot be restricted.
-- **A rule's field permissions need a top-level predicate group**: if the rule only has bare predicates, wrap them in one AND group with \`upsert_row_level_permission_rules\`, read the group id back with \`list_roles\`, then call \`upsert_field_permissions\`.
+- **A rule's field permissions need a top-level predicate group**: if the rule only has bare predicates, wrap them in one AND group with \`set_row_level_permission_rules\`, read the group id back with \`list_roles\`, then call \`upsert_field_permissions\`.
 - **System-managed roles cannot be modified**: \`isEditable=false\` (like Admin). For "an Admin but without X", create a new role.
 - The **workspace default role** cannot be deleted, and neither can a role **you hold**.
 - You cannot change **your own** role assignment, assign a role whose \`canBeAssignedToUsers\` is false, or remove the admin role from the **last administrator**.
@@ -1780,7 +1780,7 @@ Only \`label\` is required. Role-wide record access, \`canUpdateAllSettings\` an
 
 **Hide a sensitive field** (e.g. salary for interns): \`upsert_field_permissions\` with \`{ objectName, fieldName, canReadFieldValue: false }\`.
 
-**Members only see their own records**: override the object with read (and update/delete) off, then \`upsert_row_level_permission_rules\` with a rule \`canReadRecords: true\` (plus \`canUpdateRecords\` if they edit them) and one predicate: \`fieldName\` = the owner relation on the object, \`operand\` = IS, \`workspaceMemberFieldName\` = \`id\` (resolved to the current user at query time).
+**Members only see their own records**: override the object with read (and update/delete) off, then \`set_row_level_permission_rules\` with a rule \`canReadRecords: true\` (plus \`canUpdateRecords\` if they edit them) and one predicate: \`fieldName\` = the owner relation on the object, \`operand\` = IS, \`workspaceMemberFieldName\` = \`id\` (resolved to the current user at query time).
 
 **Records of my team / region / account**: a predicate comparing a relation of the record to a relation of the current member (\`workspaceMemberFieldName\` = a many-to-one relation of workspaceMember), or to the member's related records (\`workspaceMemberRelationFieldName\`). Use a related-record path when access should follow a relation, e.g. members of a deal team also reach the deal.
 
