@@ -2895,6 +2895,35 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     });
   }
 
+  // TODO(@charlesBochet): remove once reads redact the columns a role cannot read instead of throwing
+  async findReadableColumnsSelect(): Promise<Record<string, true>> {
+    const unreadableFieldMetadataIds = this.options.shouldBypassPermissionChecks
+      ? new Set<string>()
+      : await this.options.internalContext.recordFieldPermissions.findUnreadableFields(
+          {
+            principals: this.resolvePermissionsPrincipalsOrThrow(),
+            objectMetadataId: this.options.flatObjectMetadata.id,
+          },
+        );
+
+    return Object.fromEntries(
+      Object.entries(
+        getColumnNameToFieldMetadataIdMap(
+          this.options.flatObjectMetadata,
+          this.options.internalContext.flatFieldMetadataMaps,
+        ),
+      )
+        .filter(
+          ([columnName, fieldMetadataId]) =>
+            !unreadableFieldMetadataIds.has(fieldMetadataId) &&
+            !isDefined(
+              this.options.tableShape.relationShapeByFieldName[columnName],
+            ),
+        )
+        .map(([columnName]) => [columnName, true]),
+    );
+  }
+
   async isReadDisabled(): Promise<boolean> {
     if (this.options.shouldBypassPermissionChecks) {
       return false;

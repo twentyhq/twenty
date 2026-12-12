@@ -39,7 +39,7 @@ export interface WorkspaceInternalContext {
   >;
   recordFieldPermissions: Pick<
     RecordFieldPermissionsReadService,
-    'buildUnreadableFieldsSQLConditions'
+    'buildUnreadableFieldsSQLConditions' | 'findUnreadableFields'
   >;
   recordAccessGroupWrite: Pick<
     RecordAccessGroupWriteService,

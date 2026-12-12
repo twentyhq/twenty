@@ -15,6 +15,7 @@ import { type TimelineThreadChannelFilterInput } from 'src/engine/core-modules/m
 import { type TimelineThreadChannelDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread-channel.dto';
 import { type TimelineThreadDTO } from 'src/engine/core-modules/messaging/dtos/timeline-thread.dto';
 import { getTimelineThreadPreview } from 'src/engine/core-modules/messaging/utils/get-timeline-thread-preview.util';
+import { toAliasedColumns } from 'src/engine/core-modules/messaging/utils/to-aliased-columns.util';
 import { type TargetFilter } from 'src/engine/core-modules/target/utils/get-target-field-name-for-object-record.util';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
@@ -23,6 +24,7 @@ import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-bu
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { type MessageThreadWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-thread.workspace-entity';
+import { type MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
 
 type TimelineMessageThread = Omit<
   TimelineThreadDTO,
@@ -78,6 +80,7 @@ export class TimelineMessagingService {
 
       const totalQueryBuilder = messageThreadRepository
         .createQueryBuilder('messageThread')
+        .select(['id'])
         .innerJoin('messageThread.messages', 'messages')
         .groupBy('messageThread.id');
       const threadIdsQueryBuilder = messageThreadRepository
@@ -400,47 +403,40 @@ export class TimelineMessagingService {
       return [];
     }
 
-    const messageThreads = await this.workspaceOrmManager
-      .getRepository<MessageThreadWorkspaceEntity>('messageThread')
-      .find({
-        where: {
-          id: In(messageThreadIds),
-        },
-        order: {
-          messages: {
-            receivedAt: 'DESC',
-          },
-        },
-        relations: ['messages'],
-      });
+    const messageRepository =
+      this.workspaceOrmManager.getRepository<MessageWorkspaceEntity>('message');
 
-    const messageThreadPositionById = new Map(
-      messageThreadIds.map((messageThreadId, index) => [
-        messageThreadId,
-        index,
-      ]),
-    );
+    const messages = await messageRepository.find({
+      select: await messageRepository.findReadableColumnsSelect(),
+      where: {
+        messageThreadId: In(messageThreadIds),
+      },
+      order: {
+        receivedAt: 'DESC',
+      },
+    });
 
-    return messageThreads
-      .filter((messageThread) => messageThread.messages.length > 0)
-      .sort(
-        (a, b) =>
-          (messageThreadPositionById.get(a.id) ?? 0) -
-          (messageThreadPositionById.get(b.id) ?? 0),
-      )
-      .map((messageThread) => {
-        const lastMessage = messageThread.messages[0];
+    return messageThreadIds.flatMap((messageThreadId) => {
+      const threadMessages = messages.filter(
+        (message) => message.messageThreadId === messageThreadId,
+      );
 
-        return {
-          id: messageThread.id,
-          ...getTimelineThreadPreview({
-            messagesFromNewest: messageThread.messages,
-          }),
+      if (threadMessages.length === 0) {
+        return [];
+      }
+
+      const lastMessage = threadMessages[0];
+
+      return [
+        {
+          id: messageThreadId,
+          ...getTimelineThreadPreview({ messagesFromNewest: threadMessages }),
           lastMessageReceivedAt: lastMessage.receivedAt ?? new Date(),
-          numberOfMessagesInThread: messageThread.messages.length,
+          numberOfMessagesInThread: threadMessages.length,
           lastMessageIsDraft: lastMessage.isDraft ?? false,
-        };
-      });
+        },
+      ];
+    });
   }
 
   public async getThreadParticipantsByThreadId({
@@ -458,15 +454,23 @@ export class TimelineMessagingService {
           'messageParticipant',
         );
 
-      const [canReadParticipants, canReadPeople, canReadWorkspaceMembers] =
-        await Promise.all(
-          ['messageParticipant', 'person', 'workspaceMember'].map(
-            (objectNameSingular) =>
-              this.workspaceOrmManager
-                .getRepository(objectNameSingular)
-                .canReadSomeRecords(),
-          ),
-        );
+      const [
+        [canReadParticipants, participantSelect],
+        [canReadPeople, personSelect],
+        [canReadWorkspaceMembers, workspaceMemberSelect],
+      ] = await Promise.all(
+        ['messageParticipant', 'person', 'workspaceMember'].map(
+          (objectNameSingular) => {
+            const repository =
+              this.workspaceOrmManager.getRepository(objectNameSingular);
+
+            return Promise.all([
+              repository.canReadSomeRecords(),
+              repository.findReadableColumnsSelect(),
+            ]);
+          },
+        ),
+      );
 
       if (!canReadParticipants) {
         return {};
@@ -474,7 +478,7 @@ export class TimelineMessagingService {
 
       const threadParticipantsQueryBuilder = messageParticipantRepository
         .createQueryBuilder()
-        .select('messageParticipant')
+        .select(Object.keys(participantSelect))
         .addSelect('message.messageThreadId')
         .addSelect('message.receivedAt')
         .innerJoin('messageParticipant.message', 'message')
@@ -488,16 +492,22 @@ export class TimelineMessagingService {
         .distinctOn(['message.messageThreadId', 'messageParticipant.handle']);
 
       if (canReadPeople) {
-        threadParticipantsQueryBuilder.leftJoinAndSelect(
+        threadParticipantsQueryBuilder.leftJoin(
           'messageParticipant.person',
           'person',
+        );
+        toAliasedColumns('person', personSelect).forEach((column) =>
+          threadParticipantsQueryBuilder.addSelect(column),
         );
       }
 
       if (canReadWorkspaceMembers) {
-        threadParticipantsQueryBuilder.leftJoinAndSelect(
+        threadParticipantsQueryBuilder.leftJoin(
           'messageParticipant.workspaceMember',
           'workspaceMember',
+        );
+        toAliasedColumns('workspaceMember', workspaceMemberSelect).forEach(
+          (column) => threadParticipantsQueryBuilder.addSelect(column),
         );
       }
 
