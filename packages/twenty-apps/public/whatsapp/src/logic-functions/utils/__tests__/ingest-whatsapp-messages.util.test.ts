@@ -1,3 +1,4 @@
+import { type AppMessageChannel } from 'twenty-sdk/logic-function';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_WHATSAPP_SETTINGS } from 'src/constants/default-whatsapp-settings.constant';
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   createWhatsappPerson: vi.fn(),
   importWhatsappMessageAttachments: vi.fn(),
   setMissingWhatsappPersonAvatars: vi.fn(),
+  attachWhatsappFilesToPersons: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({
@@ -39,6 +41,13 @@ vi.mock(
   'src/logic-functions/utils/set-missing-whatsapp-person-avatars.util',
   () => ({
     setMissingWhatsappPersonAvatars: mocks.setMissingWhatsappPersonAvatars,
+  }),
+);
+
+vi.mock(
+  'src/logic-functions/utils/attach-whatsapp-files-to-persons.util',
+  () => ({
+    attachWhatsappFilesToPersons: mocks.attachWhatsappFilesToPersons,
   }),
 );
 
@@ -115,11 +124,13 @@ const ALL_CHATS_SETTINGS: WhatsappSettings = {
 };
 
 const ingest = ({
+  visibility = 'SHARE_EVERYTHING' as AppMessageChannel['visibility'],
   settings = ALL_CHATS_SETTINGS,
   messages = [buildMessage({ isSender: true })],
   chat = ONE_TO_ONE_CHAT,
   counterparts = [PRIYA],
 }: {
+  visibility?: AppMessageChannel['visibility'];
   counterparts?: UnipileUser[];
   settings?: WhatsappSettings;
   messages?: UnipileMessage[];
@@ -128,7 +139,7 @@ const ingest = ({
   ingestWhatsappMessages({
     unipileAccountId: 'acc_1',
     attachmentDeadlineAtMs: DEADLINE_AT_MS,
-    channel: { id: 'channel-id', handle: CHANNEL_HANDLE },
+    channel: { id: 'channel-id', handle: CHANNEL_HANDLE, visibility },
     settings,
     chat,
     counterparts,
@@ -427,7 +438,9 @@ describe('ingestWhatsappMessages', () => {
     });
   });
 
-  it('re-ingests a message with its uploaded attachments', async () => {
+  it('re-ingests a message with its uploaded attachments and adds its files to the contact', async () => {
+    setPeopleInTwenty({ [PRIYA_HANDLE]: 'priya-person-id' });
+
     const message = {
       ...buildMessage({ isSender: true }),
       attachments: [
@@ -435,6 +448,9 @@ describe('ingestWhatsappMessages', () => {
       ],
     };
     const attachments = [{ fileId: 'file-1', label: 'whatsapp-image.png' }];
+    const files = [
+      { filename: 'whatsapp-image.png', content: Buffer.from('image') },
+    ];
 
     mocks.importWhatsappMessageAttachments.mockImplementation(
       async ({
@@ -443,11 +459,13 @@ describe('ingestWhatsappMessages', () => {
         onMessageAttachments: (messageAttachments: {
           messageExternalId: string;
           attachments: { fileId: string; label: string }[];
+          files: { filename: string; content: Buffer }[];
         }) => Promise<void>;
       }) => {
         await onMessageAttachments({
           messageExternalId: message.id,
           attachments,
+          files,
         });
 
         return 1;
@@ -479,6 +497,40 @@ describe('ingestWhatsappMessages', () => {
         },
       ],
     });
+    expect(mocks.attachWhatsappFilesToPersons).toHaveBeenCalledExactlyOnceWith({
+      personIds: ['priya-person-id'],
+      files,
+      deadlineAtMs: DEADLINE_AT_MS,
+    });
+  });
+
+  it('keeps the files of a private conversation off the contact', async () => {
+    mocks.importWhatsappMessageAttachments.mockImplementation(
+      async ({
+        onMessageAttachments,
+      }: {
+        onMessageAttachments: (messageAttachments: {
+          messageExternalId: string;
+          attachments: { fileId: string; label: string }[];
+          files: { filename: string; content: Buffer }[];
+        }) => Promise<void>;
+      }) => {
+        await onMessageAttachments({
+          messageExternalId: 'message-sent',
+          attachments: [{ fileId: 'file-1', label: 'Proposal.pdf' }],
+          files: [{ filename: 'Proposal.pdf', content: Buffer.from('pdf') }],
+        });
+
+        return 1;
+      },
+    );
+
+    await ingest({
+      visibility: 'METADATA' as AppMessageChannel['visibility'],
+    });
+
+    expect(mocks.ingestMessages).toHaveBeenCalledTimes(2);
+    expect(mocks.attachWhatsappFilesToPersons).not.toHaveBeenCalled();
   });
 
   it('does not download the attachments of a message that already has some', async () => {

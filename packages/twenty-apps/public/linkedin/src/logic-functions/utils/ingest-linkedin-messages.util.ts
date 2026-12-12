@@ -7,10 +7,12 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/ingest-messages-max-batch-size.constant';
+import { attachLinkedinFilesToPersons } from 'src/logic-functions/utils/attach-linkedin-files-to-persons.util';
 import { buildLinkedinChatSubject } from 'src/logic-functions/utils/build-linkedin-chat-subject.util';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { createLinkedinPerson } from 'src/logic-functions/utils/create-linkedin-person.util';
 import { emitLinkedinMessageReceivedEvents } from 'src/logic-functions/utils/emit-linkedin-message-received-events.util';
+import { getLinkedinFilePersonIds } from 'src/logic-functions/utils/get-linkedin-file-person-ids.util';
 import { hasPersonNamedLikeLinkedinUser } from 'src/logic-functions/utils/has-person-named-like-linkedin-user.util';
 import { importLinkedinMessageAttachments } from 'src/logic-functions/utils/import-linkedin-message-attachments.util';
 import { isLinkedinContactCreationAllowed } from 'src/logic-functions/utils/is-linkedin-contact-creation-allowed.util';
@@ -191,7 +193,10 @@ export const ingestLinkedinChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
+  channel: Pick<
+    AppMessageChannel,
+    'id' | 'handle' | 'connectedAccountId' | 'visibility'
+  >;
   chat: UnipileChat;
   counterparts: UnipileUser[];
   personIdByHandle: Map<string, string>;
@@ -257,7 +262,7 @@ export const ingestLinkedinChatMessages = async ({
       messageExternalIdsToAttach.has(message.id),
     ),
     deadlineAtMs: attachmentDeadlineAtMs,
-    onMessageAttachments: async ({ messageExternalId, attachments }) => {
+    onMessageAttachments: async ({ messageExternalId, attachments, files }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,
       );
@@ -269,6 +274,21 @@ export const ingestLinkedinChatMessages = async ({
       await ingestMessages({
         messageChannelId: channel.id,
         messages: [{ ...ingestMessage, attachments }],
+      });
+
+      // Copies on a person skip the per-channel message visibility the server enforces
+      if (channel.visibility !== 'SHARE_EVERYTHING') {
+        return;
+      }
+
+      await attachLinkedinFilesToPersons({
+        personIds: getLinkedinFilePersonIds({
+          participants: ingestMessage.participants,
+          channelHandle: channel.handle,
+          isGroupChat: isLinkedinGroupChat(chat),
+        }),
+        files,
+        deadlineAtMs: attachmentDeadlineAtMs,
       });
     },
   });
@@ -306,7 +326,10 @@ export const ingestLinkedinMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
+  channel: Pick<
+    AppMessageChannel,
+    'id' | 'handle' | 'connectedAccountId' | 'visibility'
+  >;
   settings: LinkedinSettings;
   chat: UnipileChat;
   counterparts: UnipileUser[];

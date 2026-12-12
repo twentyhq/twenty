@@ -48,7 +48,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 
 ## Import rules and limits
 
-- **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
+- **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message. When your visibility is **Everything**, a copy also lands in the Files tab of the contact who sent it, or of the one person you sent it to; files you send to a group stay on the message. Files copied while visibility was **Everything** stay on the contact if you later switch to a more private setting.
 - **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. Starting a new conversation happens on LinkedIn.
 - **Nothing is imported until you choose.** A connection starts on **Selected chats** with no conversation selected. Pick conversations in **Import**, or choose **All chats** or **Contacts only**. Connections made before 1.2.0 stay on **All chats**.
 - **Recent history is imported on its own.** With **All chats** or **Contacts only**, connecting your account imports your 50 most recent conversations, most recent first, and so does reconnecting it or changing what gets imported (import, contact auto-creation, people matching). LinkedIn allows about 100 profile lookups a day per account: the import keeps part of them for new messages and, once its share is used, resumes the next day.

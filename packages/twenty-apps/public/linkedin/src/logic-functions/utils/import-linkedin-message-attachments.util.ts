@@ -7,6 +7,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_ATTACHMENT_MAX_SIZE_BYTES } from 'src/constants/linkedin-attachment-max-size-bytes.constant';
 import { LINKEDIN_IMPORTED_ATTACHMENT_TYPES } from 'src/constants/linkedin-imported-attachment-types.constant';
+import { type LinkedinAttachmentFile } from 'src/logic-functions/types/linkedin-attachment-file.type';
 import { type LinkedinMessageAttachments } from 'src/logic-functions/types/linkedin-message-attachments.type';
 import { buildLinkedinAttachmentFilename } from 'src/logic-functions/utils/build-linkedin-attachment-filename.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
@@ -142,17 +143,25 @@ export const importLinkedinMessageAttachments = async ({
     }
 
     const attachments: IngestMessageAttachment[] = [];
+    const files: LinkedinAttachmentFile[] = [];
     let hasUploadFailedAtDeadline = false;
 
     for (const { attachment, content } of downloadedAttachments) {
+      const filename = buildLinkedinAttachmentFilename(attachment);
+
       try {
         attachments.push(
           await uploadMessageAttachment({
-            filename: buildLinkedinAttachmentFilename(attachment),
+            filename,
             content: new Uint8Array(content),
             signal: AbortSignal.timeout(Math.max(deadlineAtMs - Date.now(), 1)),
           }),
         );
+        files.push({
+          sourceKey: `${unipileAccountId}:${message.id}:${attachment.id}`,
+          filename,
+          content,
+        });
       } catch (error) {
         hasUploadFailedAtDeadline ||= Date.now() >= deadlineAtMs;
 
@@ -178,6 +187,7 @@ export const importLinkedinMessageAttachments = async ({
       await onMessageAttachments({
         messageExternalId: message.id,
         attachments,
+        files,
       });
       importedCount += attachments.length;
     } catch (error) {

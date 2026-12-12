@@ -48,7 +48,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 
 ## Import rules and limits
 
-- **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
+- **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message. When your visibility is **Everything**, a copy also lands in the Files tab of the contact who sent it, or of the one person you sent it to; files you send to a group stay on the message. Files copied while visibility was **Everything** stay on the contact if you later switch to a more private setting.
 - **People are matched on their phone number.** A message links to the Person whose **Phones** field holds the sender's number, calling code included. Add the number to a Person and their messages link to it.
 - **Hidden numbers are left out.** WhatsApp does not always share a participant's phone number, mostly in groups. Those participants are skipped, and a chat where nobody's number is known is not imported.
 - **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. Starting a new conversation happens on WhatsApp.

@@ -108,6 +108,28 @@ describe('importLinkedinMessageAttachments', () => {
           { fileId: 'file-id-3', label: 'linkedin-audio.mpeg' },
           { fileId: 'file-id-4', label: 'Proposal.pdf' },
         ],
+        files: [
+          {
+            sourceKey: expect.stringMatching(/^acc_1:message-1:/),
+            filename: 'linkedin-image.jpg',
+            content: expect.any(Buffer),
+          },
+          {
+            sourceKey: expect.stringMatching(/^acc_1:message-1:/),
+            filename: 'linkedin-video.mp4',
+            content: expect.any(Buffer),
+          },
+          {
+            sourceKey: expect.stringMatching(/^acc_1:message-1:/),
+            filename: 'linkedin-audio.mpeg',
+            content: expect.any(Buffer),
+          },
+          {
+            sourceKey: expect.stringMatching(/^acc_1:message-1:/),
+            filename: 'Proposal.pdf',
+            content: expect.any(Buffer),
+          },
+        ],
       },
     ]);
     expect(mocks.downloadUnipileMessageAttachment).toHaveBeenCalledWith({
