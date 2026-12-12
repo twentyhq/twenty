@@ -40,6 +40,7 @@ import { useDirectFileUpload } from '@/file/hooks/useDirectFileUpload';
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { getMediaFileExtension } from '@/front-components/media-session/utils/getMediaFileExtension';
 import { isNonEmptyBlob } from '@/front-components/utils/isNonEmptyBlob';
+import { resolveFrontComponentPrepromptMode } from '@/front-components/utils/resolveFrontComponentPrepromptMode';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { useOpenComposeEmailInSidePanel } from '@/side-panel/hooks/useOpenComposeEmailInSidePanel';
@@ -416,7 +417,10 @@ export const useFrontComponentExecutionContext = ({
           serializedDocument: serializePlainTextAsAdvancedTextEditorDocument(
             params.preprompt.text,
           ),
-          mode: params.preprompt.mode,
+          mode: resolveFrontComponentPrepromptMode({
+            requestedMode: params.preprompt.mode,
+            isUserActive: navigator.userActivation?.isActive === true,
+          }),
           model: params.preprompt.model,
         });
 
