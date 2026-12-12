@@ -10,6 +10,7 @@ import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layo
 import { findOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/find-one-page-layout.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { PageLayoutType } from 'twenty-shared/types';
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 const TEST_SCHEMA_NAME = 'workspace_1wgvd1injqtife6y4rvfbu3h5';
 
@@ -168,6 +169,12 @@ describe('Dashboard to Page Layout sync should succeed', () => {
         [recordPageLayoutId, linkedDashboard.id],
       );
 
+      const controlPageLayoutId = controlDashboard.pageLayoutId;
+      const linkedDashboardPageLayoutId = linkedDashboard.pageLayoutId;
+
+      assertIsDefinedOrThrow(controlPageLayoutId);
+      assertIsDefinedOrThrow(linkedDashboardPageLayoutId);
+
       await destroyManyDashboardsWithGraphQL({
         id: { in: [linkedDashboard.id, controlDashboard.id] },
       });
@@ -175,7 +182,7 @@ describe('Dashboard to Page Layout sync should succeed', () => {
       await expectEventually(async () => {
         const { errors } = await findOnePageLayout({
           expectToFail: true,
-          input: { id: controlDashboard.pageLayoutId ?? '' },
+          input: { id: controlPageLayoutId },
         });
 
         expect(errors).toBeDefined();
@@ -186,11 +193,11 @@ describe('Dashboard to Page Layout sync should succeed', () => {
         input: { id: recordPageLayoutId },
       });
 
-      expect(data.getPageLayout.id).toBe(recordPageLayoutId);
+      expect(data.getPageLayout?.id).toBe(recordPageLayoutId);
 
       await destroyOnePageLayout({
         expectToFail: false,
-        input: { id: linkedDashboard.pageLayoutId ?? '' },
+        input: { id: linkedDashboardPageLayoutId },
       });
     });
   });

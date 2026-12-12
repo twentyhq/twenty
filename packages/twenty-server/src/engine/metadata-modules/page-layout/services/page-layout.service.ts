@@ -77,6 +77,37 @@ export class PageLayoutService {
     );
   }
 
+  async findIdsOfType({
+    workspaceId,
+    ids,
+    pageLayoutType,
+  }: {
+    workspaceId: string;
+    ids: string[];
+    pageLayoutType: PageLayoutType;
+  }): Promise<string[]> {
+    const { flatPageLayoutMaps } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatPageLayoutMaps'],
+        },
+      );
+
+    return [...new Set(ids)].filter((id) => {
+      const flatPageLayout = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityMaps: flatPageLayoutMaps,
+        flatEntityId: id,
+      });
+
+      return (
+        isDefined(flatPageLayout) &&
+        !isDefined(flatPageLayout.deletedAt) &&
+        flatPageLayout.type === pageLayoutType
+      );
+    });
+  }
+
   async findBy({
     workspaceId,
     filter: { objectMetadataId, pageLayoutType },

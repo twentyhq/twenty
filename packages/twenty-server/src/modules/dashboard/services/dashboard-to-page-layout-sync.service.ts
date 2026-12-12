@@ -68,16 +68,19 @@ export class DashboardToPageLayoutSyncService {
       return;
     }
 
-    const dashboardPageLayoutIds = await this.findDashboardPageLayoutIds(
-      pageLayoutIds,
+    const dashboardPageLayoutIds = await this.pageLayoutService.findIdsOfType({
       workspaceId,
-    );
+      ids: pageLayoutIds,
+      pageLayoutType: PageLayoutType.DASHBOARD,
+    });
 
-    const linkedPageLayoutIds = await this.findLinkedPageLayoutIds(
+    const linkedPageLayoutIds = await this.findLinkedPageLayoutIds({
       pageLayoutIds,
       workspaceId,
-      dashboards.map((dashboard) => dashboard.id).filter(isDefined),
-    );
+      dashboardIdsToIgnore: dashboards
+        .map((dashboard) => dashboard.id)
+        .filter(isDefined),
+    });
 
     const isEveryPageLayoutLinkable =
       dashboardPageLayoutIds.length === pageLayoutIds.length &&
@@ -103,19 +106,20 @@ export class DashboardToPageLayoutSyncService {
     pageLayoutIds: string[];
     workspaceId: string;
   }): Promise<void> {
-    const dashboardPageLayoutIds = await this.findDashboardPageLayoutIds(
-      pageLayoutIds,
+    const dashboardPageLayoutIds = await this.pageLayoutService.findIdsOfType({
       workspaceId,
-    );
+      ids: pageLayoutIds,
+      pageLayoutType: PageLayoutType.DASHBOARD,
+    });
 
     if (dashboardPageLayoutIds.length === 0) {
       return;
     }
 
-    const linkedPageLayoutIds = await this.findLinkedPageLayoutIds(
-      dashboardPageLayoutIds,
+    const linkedPageLayoutIds = await this.findLinkedPageLayoutIds({
+      pageLayoutIds: dashboardPageLayoutIds,
       workspaceId,
-    );
+    });
 
     await this.pageLayoutService.destroyMany({
       ids: dashboardPageLayoutIds.filter(
@@ -125,29 +129,15 @@ export class DashboardToPageLayoutSyncService {
     });
   }
 
-  private async findDashboardPageLayoutIds(
-    pageLayoutIds: string[],
-    workspaceId: string,
-  ): Promise<string[]> {
-    const dashboardPageLayouts = await this.pageLayoutService.findBy({
-      workspaceId,
-      filter: { pageLayoutType: PageLayoutType.DASHBOARD },
-    });
-
-    const dashboardPageLayoutIdSet = new Set(
-      dashboardPageLayouts.map((pageLayout) => pageLayout.id),
-    );
-
-    return [...new Set(pageLayoutIds)].filter((pageLayoutId) =>
-      dashboardPageLayoutIdSet.has(pageLayoutId),
-    );
-  }
-
-  private async findLinkedPageLayoutIds(
-    pageLayoutIds: string[],
-    workspaceId: string,
-    dashboardIdsToIgnore: string[] = [],
-  ): Promise<Set<string>> {
+  private async findLinkedPageLayoutIds({
+    pageLayoutIds,
+    workspaceId,
+    dashboardIdsToIgnore = [],
+  }: {
+    pageLayoutIds: string[];
+    workspaceId: string;
+    dashboardIdsToIgnore?: string[];
+  }): Promise<Set<string>> {
     const authContext = buildSystemAuthContext(workspaceId);
 
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
