@@ -6,5 +6,8 @@ export type RoleRecordsPermissions = {
   canSoftDeleteAllRecords: boolean;
   canDestroyAllRecords: boolean;
   objects: Partial<Record<ObjectMetadataId, ObjectRecordsPermissions>>;
+  rlsPredicateFieldsNotWritableOnCreate?: Partial<
+    Record<ObjectMetadataId, string[]>
+  >;
 };
 import { type ObjectRecordsPermissions } from 'twenty-shared/types';

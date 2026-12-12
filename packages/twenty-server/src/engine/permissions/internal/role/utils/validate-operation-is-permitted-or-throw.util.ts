@@ -90,11 +90,21 @@ export const validateOperationIsPermittedOrThrow = ({
       });
 
       if (updatedColumns.length > 0) {
+        const rlsPredicateFieldsNotWritableOnCreate =
+          recordsPermissions.rlsPredicateFieldsNotWritableOnCreate?.[
+            objectMetadataIdForEntity
+          ] ?? [];
         const rlsFieldMetadataIds = new Set(
-          (permissionsForEntity?.rowLevelRecordsPermissions ?? []).flatMap(
-            ({ predicates }) =>
+          (permissionsForEntity?.rowLevelRecordsPermissions ?? [])
+            .flatMap(({ predicates }) =>
               predicates.map((predicate) => predicate.fieldMetadataId),
-          ),
+            )
+            .filter(
+              (fieldMetadataId) =>
+                !rlsPredicateFieldsNotWritableOnCreate.includes(
+                  fieldMetadataId,
+                ),
+            ),
         );
 
         const updatedColumnsWithoutRlsFields = updatedColumns.filter(
