@@ -12,6 +12,7 @@ import { AgentChatShareToParticipantService } from 'src/database/commands/upgrad
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
 import { AgentChatRoleWideAccessService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-role-wide-access.service';
+import { getApplicationBaseAccessRolePrincipals } from 'src/engine/permissions/principal-base-access-role/utils/get-base-access-role-principals.util';
 import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
@@ -54,11 +55,17 @@ export class SwitchRemainingWorkspacesToChatAccessRulesCommand extends Provision
   }: RunOnWorkspaceArgs): Promise<void> {
     await this.hideShareCommand({ workspaceId, isDryRun });
 
-    const { featureFlagsMap, flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'featureFlagsMap',
-        'flatObjectMetadataMaps',
-      ]);
+    const {
+      featureFlagsMap,
+      flatObjectMetadataMaps,
+      flatApplicationMaps,
+      flatRoleTargetByApplicationIdMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'featureFlagsMap',
+      'flatObjectMetadataMaps',
+      'flatApplicationMaps',
+      'flatRoleTargetByApplicationIdMaps',
+    ]);
     const hasChatAccessObjects = [
       STANDARD_OBJECTS.agentChatThread.universalIdentifier,
       STANDARD_OBJECTS.workspaceMember.universalIdentifier,
@@ -66,10 +73,21 @@ export class SwitchRemainingWorkspacesToChatAccessRulesCommand extends Provision
       isDefined(flatObjectMetadataMaps.byUniversalIdentifier[universalIdentifier]),
     );
 
-    if (
-      featureFlagsMap[RULE_ACCESS_FEATURE_FLAG_KEY] === true ||
-      !hasChatAccessObjects
-    ) {
+    if (!hasChatAccessObjects) {
+      return;
+    }
+
+    if (featureFlagsMap[RULE_ACCESS_FEATURE_FLAG_KEY] === true) {
+      const hasApplicationPrincipals =
+        getApplicationBaseAccessRolePrincipals({
+          flatApplicationMaps,
+          flatRoleTargetByApplicationIdMaps,
+        }).length > 0;
+
+      if (hasApplicationPrincipals && !isDryRun) {
+        await this.agentChatThreadRuleSyncService.syncWorkspace(workspaceId);
+      }
+
       return;
     }
 
