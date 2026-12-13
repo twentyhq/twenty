@@ -114,7 +114,11 @@ export class LambdaDriver implements LogicFunctionDriver {
     this.executorManager = new LambdaExecutorManagerService(
       options,
       this.awsClient,
-      new LambdaExecutorConfigurationService(this.awsClient, this.layerManager),
+      new LambdaExecutorConfigurationService(
+        this.awsClient,
+        this.layerManager,
+        options.vpcConfig,
+      ),
       new LambdaExecutorCodeService(
         this.awsClient,
         options.logicFunctionResourceService,
@@ -165,22 +169,39 @@ export class LambdaDriver implements LogicFunctionDriver {
   async ensureExecutorUpToDate({
     flatLogicFunction,
     flatApplication,
-  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
+    isEgressProxyEnabled,
+  }: LogicFunctionEnsureExecutorUpToDateParams & {
+    isEgressProxyEnabled: boolean;
+  }): Promise<void> {
     await this.executorManager.ensureExecutorUpToDate({
       flatLogicFunction,
       flatApplication,
+      isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
     });
+  }
+
+  private isEgressProxied(isEgressProxyEnabled: boolean): boolean {
+    return isEgressProxyEnabled && isDefined(this.egressProxyConfig);
   }
 
   async warmUp({
     flatLogicFunction,
     env,
     secretValues,
+    proxiedOutboundHosts,
   }: LogicFunctionWarmUpParams): Promise<void> {
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
+    // The proxy token matches the runs': loading the bundle in the VPC can reach the internet only through it.
     const warmUpPayload: LambdaDriverWarmUpPayload = {
       isWarmUp: true,
-      env: env ?? {},
+      env: {
+        ...env,
+        ...(await this.buildEgressProxyEnv({
+          flatLogicFunction,
+          proxiedOutboundHosts,
+          timeoutMs: WARM_UP_INVOKE_TIMEOUT_MS,
+        })),
+      },
     };
 
     try {
@@ -236,6 +257,10 @@ export class LambdaDriver implements LogicFunctionDriver {
       );
     }
 
+    // Decides both the token and the VPC: a function in the VPC reaches the internet only through the proxy.
+    const isEgressProxied = this.isEgressProxied(
+      isDefined(proxiedOutboundHosts),
+    );
     let currentPhase: LambdaExecutionPhase = LambdaExecutionPhase.BUILD;
     let buildExecutorMs = 0;
     let getBuiltCodeMs = 0;
@@ -244,7 +269,11 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+      await this.executorManager.ensureExecutorUpToDate({
+        flatLogicFunction,
+        flatApplication,
+        isEgressProxied,
+      });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;

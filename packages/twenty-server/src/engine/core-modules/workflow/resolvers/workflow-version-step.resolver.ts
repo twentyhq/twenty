@@ -48,23 +48,9 @@ import { canUpdateWorkflowRunStep } from 'src/modules/workflow/workflow-runner/u
 import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 import { WorkflowRunnerWorkspaceService } from 'src/modules/workflow/workflow-runner/workspace-services/workflow-runner.workspace-service';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { WORKFLOW_VERSION_STEP_ACCESS_POLICY } from 'src/engine/core-modules/workflow/constants/workflow-version-step-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
-
-const WORKFLOW_VERSION_STEP_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
-    oauthClient: { withUser: true, withoutUser: false },
-    application: { withUser: true, withoutUser: false },
-  },
-  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
-};
 
 const WORKFLOW_MCP_TOOL_STEP_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -400,7 +386,7 @@ export class WorkflowVersionStepResolver {
   ): Promise<void> {
     if (
       !(await this.workflowRunWorkspaceService.isWorkflowRunReadableByRequester(
-        workflowRunId,
+        { workflowRunId },
       ))
     ) {
       throw new WorkflowVersionStepException(
