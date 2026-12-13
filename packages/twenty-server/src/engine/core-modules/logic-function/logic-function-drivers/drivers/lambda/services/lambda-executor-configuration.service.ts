@@ -23,6 +23,7 @@ import { type LambdaLayerManagerService } from 'src/engine/core-modules/logic-fu
 import { type LambdaVpcConfig } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { type LambdaExecutorContext } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-context.type';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
+import { isLambdaFunctionSettled } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-function-settled.util';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
@@ -46,9 +47,7 @@ export class LambdaExecutorConfigurationService {
     lambdaExecutor: GetFunctionCommandOutput;
   }): Promise<boolean> {
     return (
-      lambdaExecutor.Configuration?.State === 'Active' &&
-      // Until an update completes, invokes run on the previous configuration, VPC included.
-      lambdaExecutor.Configuration?.LastUpdateStatus !== 'InProgress' &&
+      isLambdaFunctionSettled(lambdaExecutor.Configuration) &&
       lambdaExecutor.Configuration?.Runtime === LOGIC_FUNCTION_RUNTIME &&
       this.isVpcConfigUpToDate({
         currentVpcConfig: lambdaExecutor.Configuration?.VpcConfig,

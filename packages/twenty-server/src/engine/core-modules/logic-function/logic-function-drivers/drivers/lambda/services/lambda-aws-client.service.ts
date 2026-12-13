@@ -28,6 +28,7 @@ import {
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { addLambdaRateLimitErrorMiddleware } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/add-lambda-rate-limit-error-middleware.util';
 import { getLambdaFunctionCacheKey } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-function-cache-key.util';
+import { isLambdaFunctionSettled } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-function-settled.util';
 import { buildAwsRequestHandlerOptions } from 'src/utils/aws-request-handler.util';
 
 export class LambdaAwsClientService {
@@ -155,10 +156,7 @@ export class LambdaAwsClientService {
       throw error;
     }
 
-    if (
-      getFunctionResult.Configuration?.State === 'Active' &&
-      getFunctionResult.Configuration?.LastUpdateStatus !== 'InProgress'
-    ) {
+    if (isLambdaFunctionSettled(getFunctionResult.Configuration)) {
       await this.options.cacheStorageService.set(
         cacheKey,
         getFunctionResult,

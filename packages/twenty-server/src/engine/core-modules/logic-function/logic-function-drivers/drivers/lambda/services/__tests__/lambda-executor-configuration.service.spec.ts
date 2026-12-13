@@ -48,6 +48,8 @@ describe('LambdaExecutorConfigurationService.isConfigured', () => {
     [false, false, 'Successful', true],
     [false, true, 'Successful', false],
     [false, false, 'InProgress', false],
+    [true, true, 'Failed', false],
+    [false, false, 'Failed', false],
   ] as const)(
     'with a proxied run %s, a function in the VPC %s and its last update %s is configured: %s',
     async (isEgressProxied, isInVpc, lastUpdateStatus, isConfigured) => {
