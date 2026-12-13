@@ -50,8 +50,16 @@ export const AiChatPendingToolCallRequests = () => {
       isAnsweredWhenPicked: toolCallRequests[index].status === 'answered',
     });
 
-  const { pagerProps, placePager, surfaceRef } =
-    useAiChatApprovalPager(selectRequest);
+  const currentIndex = getCurrentAiChatToolCallRequestIndex({
+    toolCallRequests,
+    selectedToolCallId: selection.toolCallId,
+    isSelectedRequestAnsweredWhenPicked: selection.isAnsweredWhenPicked,
+  });
+  const { pagerProps, placePager, leavingCardId, clearLeavingCard } =
+    useAiChatApprovalPager(
+      selectRequest,
+      toolCallRequests[currentIndex]?.toolCallId,
+    );
 
   const aiChatRecordApprovalAnsweringToolCallIds = useAtomFamilyStateValue(
     aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
@@ -76,11 +84,6 @@ export const AiChatPendingToolCallRequests = () => {
     );
   }
 
-  const currentIndex = getCurrentAiChatToolCallRequestIndex({
-    toolCallRequests,
-    selectedToolCallId: selection.toolCallId,
-    isSelectedRequestAnsweredWhenPicked: selection.isAnsweredWhenPicked,
-  });
   const requestCount = toolCallRequests.length;
   const requestNumber = currentIndex + 1;
 
@@ -116,38 +119,37 @@ export const AiChatPendingToolCallRequests = () => {
     <StyledRequests>
       {composerPortal}
       <AiChatApprovalStack
-        ref={surfaceRef}
-        activeCardId={toolCallRequests[currentIndex]?.toolCallId}
+        leavingCardId={leavingCardId}
+        onLeaveComplete={clearLeavingCard}
+        keepCardsMounted
         activeIndex={currentIndex}
         cards={toolCallRequests}
         onIndexChange={pagerProps.onIndexChange}
       >
-        {toolCallRequests.map((toolCallRequest, index) => {
-          const isCurrent = index === currentIndex;
+        {(index, isCurrent) => {
+          const toolCallRequest = toolCallRequests[index];
           const currentPager = isCurrent ? inlinePager : null;
 
           return (
-            <div key={toolCallRequest.toolCallId} hidden={!isCurrent}>
-              <AiChatToolCallRequestStackContext.Provider
-                value={{ pager: currentPager }}
-              >
-                {toolCallRequest.status === 'pending' ? (
-                  <AiChatAskCard
-                    pendingToolCall={toolCallRequest.pendingToolCall}
-                    isActive={isCurrent}
+            <AiChatToolCallRequestStackContext.Provider
+              value={{ pager: currentPager }}
+            >
+              {toolCallRequest.status === 'pending' ? (
+                <AiChatAskCard
+                  pendingToolCall={toolCallRequest.pendingToolCall}
+                  isActive={isCurrent}
+                />
+              ) : (
+                <ApprovalCard contentVariant="plain" actions={currentPager}>
+                  <AiChatPausingToolStatusRenderer
+                    toolPart={toolCallRequest.toolPart}
+                    isStreaming={false}
                   />
-                ) : (
-                  <ApprovalCard contentVariant="plain" actions={currentPager}>
-                    <AiChatPausingToolStatusRenderer
-                      toolPart={toolCallRequest.toolPart}
-                      isStreaming={false}
-                    />
-                  </ApprovalCard>
-                )}
-              </AiChatToolCallRequestStackContext.Provider>
-            </div>
+                </ApprovalCard>
+              )}
+            </AiChatToolCallRequestStackContext.Provider>
           );
-        })}
+        }}
       </AiChatApprovalStack>
     </StyledRequests>
   );

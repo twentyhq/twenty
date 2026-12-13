@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode, type Ref, useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalStackEffect } from '@/ai-chat/tool-calls/components/AiChatApprovalStackEffect';
@@ -33,15 +34,15 @@ const StyledStackEdge = styled.button<{ depth: number }>`
   position: absolute;
 
   @media (prefers-reduced-motion: no-preference) {
-    --duration: calc(${themeCssVariables.animation.duration.fast} * 1s);
+    --duration: calc(${themeCssVariables.animation.duration.normal} * 1s);
 
     transition:
+      opacity var(--duration) ease-out,
       height var(--duration) ease-out,
       inset-inline var(--duration) ease-out;
 
     @starting-style {
-      height: ${STACK_CARD_RADIUS};
-      inset-inline: 0;
+      opacity: 0.4;
     }
   }
 
@@ -57,6 +58,7 @@ const StyledStackEdge = styled.button<{ depth: number }>`
 
 const StyledStack = styled.div`
   isolation: isolate;
+  position: relative;
 `;
 
 const StyledCardSurface = styled.div`
@@ -68,6 +70,19 @@ const StyledCardSurface = styled.div`
   box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
     ${themeCssVariables.boxShadow.color};
   position: relative;
+  transform-origin: center bottom;
+
+  &:not([inert]) {
+    z-index: 1;
+  }
+
+  &[inert] {
+    bottom: 0;
+    inset-inline: 0;
+    pointer-events: none;
+    position: absolute;
+    transform-origin: center top;
+  }
 `;
 
 const StyledCardScroller = styled.div`
@@ -80,19 +95,24 @@ const StyledCardScroller = styled.div`
   }
 `;
 
+const getCardId = (card: AiChatApprovalReviewCard | AiChatToolCallRequest) =>
+  'id' in card ? card.id : card.toolCallId;
+
 type AiChatApprovalStackProps = {
-  ref: Ref<HTMLDivElement>;
-  activeCardId: string | undefined;
+  leavingCardId: string | undefined;
+  onLeaveComplete: () => void;
+  keepCardsMounted?: boolean;
   activeIndex: number;
   cards: readonly (AiChatApprovalReviewCard | AiChatToolCallRequest)[];
   onIndexChange: (index: number) => void;
   disabled?: boolean;
-  children: ReactNode;
+  children: (index: number, isCurrent: boolean) => ReactNode;
 };
 
 export const AiChatApprovalStack = ({
-  ref,
-  activeCardId,
+  leavingCardId,
+  onLeaveComplete,
+  keepCardsMounted = false,
   activeIndex,
   cards,
   onIndexChange,
@@ -101,6 +121,11 @@ export const AiChatApprovalStack = ({
 }: AiChatApprovalStackProps) => {
   const { t } = useLingui();
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const leavingRef = useRef<HTMLDivElement>(null);
+  const activeCard = cards[activeIndex];
+  const activeCardId = isDefined(activeCard)
+    ? getCardId(activeCard)
+    : undefined;
   const pendingIndexes: number[] = [];
 
   for (let offset = 1; offset < cards.length; offset++) {
@@ -117,11 +142,6 @@ export const AiChatApprovalStack = ({
 
   return (
     <StyledStack>
-      <AiChatApprovalStackEffect
-        activeCardId={activeCardId}
-        isPaged={cards.length > 1}
-        scrollerRef={scrollerRef}
-      />
       <StyledStackEdges count={pendingIndexes.length}>
         {pendingIndexes.map((index, position) => (
           <StyledStackEdge
@@ -136,9 +156,36 @@ export const AiChatApprovalStack = ({
           />
         ))}
       </StyledStackEdges>
-      <StyledCardSurface ref={ref}>
-        <StyledCardScroller ref={scrollerRef}>{children}</StyledCardScroller>
-      </StyledCardSurface>
+      {cards.map((card, index) => {
+        const cardId = getCardId(card);
+        const isCurrent = index === activeIndex;
+        const isLeaving = !isCurrent && cardId === leavingCardId;
+
+        if (!keepCardsMounted && !isCurrent && !isLeaving) {
+          return null;
+        }
+
+        return (
+          <StyledCardSurface
+            key={cardId}
+            hidden={!isCurrent && !isLeaving}
+            inert={!isCurrent}
+            aria-hidden={!isCurrent}
+            ref={isLeaving ? leavingRef : undefined}
+          >
+            <StyledCardScroller ref={isCurrent ? scrollerRef : undefined}>
+              {children(index, isCurrent)}
+            </StyledCardScroller>
+          </StyledCardSurface>
+        );
+      })}
+      <AiChatApprovalStackEffect
+        activeCardId={activeCardId}
+        isPaged={cards.length > 1}
+        scrollerRef={scrollerRef}
+        leavingRef={leavingRef}
+        onLeaveComplete={onLeaveComplete}
+      />
     </StyledStack>
   );
 };

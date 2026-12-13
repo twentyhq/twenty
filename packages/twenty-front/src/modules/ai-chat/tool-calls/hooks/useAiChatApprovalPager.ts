@@ -1,59 +1,27 @@
 import { useReducedMotion } from 'framer-motion';
-import { type ReactElement, useContext, useRef } from 'react';
+import { type ReactElement, useCallback, useContext, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { isDefined } from 'twenty-shared/utils';
-import { ANIMATION } from 'twenty-ui/theme';
 
 import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
 
 export const useAiChatApprovalPager = (
   onIndexChange: (index: number) => void,
+  activeCardId: string | undefined,
 ) => {
-  const surfaceRef = useRef<HTMLDivElement>(null);
+  const [leavingCardId, setLeavingCardId] = useState<string>();
   const shouldReduceMotion = useReducedMotion();
   const composerPager = useContext(AiChatApprovalPagerContext);
 
   const selectCard = (index: number) => {
-    const surface = surfaceRef.current;
-
-    if (
-      !isDefined(surface) ||
-      !isDefined(composerPager) ||
-      shouldReduceMotion ||
-      surface.offsetWidth === 0
-    ) {
-      onIndexChange(index);
-      return;
+    if (isDefined(composerPager) && !shouldReduceMotion) {
+      setLeavingCardId(activeCardId);
     }
 
-    for (const animation of surface.getAnimations()) {
-      animation.cancel();
-    }
-
-    const exit = surface.animate(
-      [
-        { transform: 'none', opacity: 1 },
-        { transform: 'translateY(-8px) scaleX(0.96)', opacity: 0.6 },
-      ],
-      {
-        duration: ANIMATION.duration.fast * 1000 * 0.65,
-        easing: 'ease-in',
-        fill: 'forwards',
-      },
-    );
-
-    exit.onfinish = () => {
-      if (exit.playState !== 'finished') {
-        return;
-      }
-
-      exit.cancel();
-
-      if (surface === surfaceRef.current) {
-        onIndexChange(index);
-      }
-    };
+    onIndexChange(index);
   };
+
+  const clearLeavingCard = useCallback(() => setLeavingCardId(undefined), []);
 
   const pagerProps = {
     onIndexChange: selectCard,
@@ -73,5 +41,5 @@ export const useAiChatApprovalPager = (
     };
   };
 
-  return { pagerProps, placePager, surfaceRef };
+  return { pagerProps, placePager, leavingCardId, clearLeavingCard };
 };
