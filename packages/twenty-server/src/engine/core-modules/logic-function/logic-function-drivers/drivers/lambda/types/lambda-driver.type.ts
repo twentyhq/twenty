@@ -28,6 +28,7 @@ export type YarnInstallLambdaPayload = {
   packageJson: string;
   yarnLock: string;
   presignedUploadUrl: string;
+  egressProxyUrl?: string;
 };
 
 export type YarnInstallLambdaResult = {

@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto';
 import { createWriteStream, promises as fs } from 'fs';
+import http from 'http';
 import { join, resolve } from 'path';
 
 import { ZipArchive } from 'archiver';
@@ -17,12 +18,13 @@ const writePackageFiles = async (nodejsDir, packageJson, yarnLock) => {
   ]);
 };
 
-const runYarnInstall = async (nodejsDir) => {
+const runYarnInstall = async (nodejsDir, egressProxyUrl) => {
   try {
     await installYarnDependencies({
       directory: nodejsDir,
       yarnEngineDirectory: YARN_ENGINE_DIR,
       args: ['workspaces', 'focus', '--all', '--production'],
+      proxyUrl: egressProxyUrl,
       timeout: YARN_INSTALL_TIMEOUT_MS,
     });
   } catch (error) {
@@ -59,24 +61,41 @@ const createZip = async (buildDir, zipPath) => {
   return p;
 };
 
-const uploadToPresignedUrl = async (zipPath, presignedUploadUrl) => {
+const uploadToPresignedUrl = async (
+  zipPath,
+  presignedUploadUrl,
+  egressProxyUrl,
+) => {
   const zipBuffer = await fs.readFile(zipPath);
+  // A warm container serves the next invocation, which may carry another token or none.
+  const restoreProxy = egressProxyUrl
+    ? http.setGlobalProxyFromEnv({
+        HTTP_PROXY: egressProxyUrl,
+        HTTPS_PROXY: egressProxyUrl,
+        NO_PROXY: '',
+      })
+    : undefined;
 
-  const response = await fetch(presignedUploadUrl, {
-    method: 'PUT',
-    body: zipBuffer,
-    headers: { 'Content-Type': 'application/zip' },
-  });
+  try {
+    const response = await fetch(presignedUploadUrl, {
+      method: 'PUT',
+      body: zipBuffer,
+      headers: { 'Content-Type': 'application/zip' },
+    });
 
-  if (!response.ok) {
-    throw new Error(
-      `Failed to upload zip to S3: ${response.status} ${response.statusText}`,
-    );
+    if (!response.ok) {
+      throw new Error(
+        `Failed to upload zip to S3: ${response.status} ${response.statusText}`,
+      );
+    }
+  } finally {
+    restoreProxy?.();
   }
 };
 
 export const handler = async (event) => {
-  const { action, packageJson, yarnLock, presignedUploadUrl } = event;
+  const { action, packageJson, yarnLock, presignedUploadUrl, egressProxyUrl } =
+    event;
 
   if (action !== 'createLayer') {
     throw new Error(`Unknown action: ${action}`);
@@ -97,10 +116,10 @@ export const handler = async (event) => {
 
   try {
     await writePackageFiles(nodejsDir, packageJson, yarnLock);
-    await runYarnInstall(nodejsDir);
+    await runYarnInstall(nodejsDir, egressProxyUrl);
     await createZip(buildDir, zipPath);
 
-    await uploadToPresignedUrl(zipPath, presignedUploadUrl);
+    await uploadToPresignedUrl(zipPath, presignedUploadUrl, egressProxyUrl);
 
     return { success: true };
   } finally {
