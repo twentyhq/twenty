@@ -42,12 +42,16 @@ export const FirstPageResize: Story = {
       );
 
     await waitFor(() => expect(readMeasuredHeight()).toBeGreaterThan(0));
+    const readButtonInset = () =>
+      deck.getBoundingClientRect().bottom - next.getBoundingClientRect().bottom;
     const firstHeight = deck.getBoundingClientRect().height;
+    const buttonInset = readButtonInset();
 
     await userEvent.click(next);
     await waitFor(() =>
       expect(deck.getBoundingClientRect().height).toBeLessThan(firstHeight),
     );
+    await expect(readButtonInset()).toBeCloseTo(buttonInset, 0);
   },
 };
 
