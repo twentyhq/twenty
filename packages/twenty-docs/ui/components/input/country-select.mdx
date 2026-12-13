@@ -20,7 +20,9 @@ import CountrySelectReference from '/snippets/ui/generated/components/input/coun
 
 ## Usage
 
-Supply prepared choices with unique stable string identifiers and display labels. The picker reports identifiers unchanged, independently of the displayed language. Flags are optional decorative React nodes. A choice can set `disabled: true` to remain visible without allowing selection.
+Supply prepared choices with unique stable string identifiers and display labels. The picker reports identifiers unchanged, independently of the displayed language. A choice can set `disabled: true` to remain visible without allowing selection.
+
+Each choice can supply a decorative React node in `flag`. If you omit `flag`, the trigger and menu still reserve space before the country name.
 
 ```tsx
 import { CountrySelect } from 'twenty-ui/components/input';
