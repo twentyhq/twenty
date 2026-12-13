@@ -46,10 +46,11 @@ export type LogicFunctionEnsureExecutorUpToDateParams = {
 export type LogicFunctionWarmUpParams = {
   flatLogicFunction: Pick<
     ExecutableFlatLogicFunction,
-    'id' | 'executorNamePrefix'
+    'id' | 'workspaceId' | 'executorNamePrefix'
   >;
   env?: Record<string, string>;
   secretValues: string[];
+  proxiedOutboundHosts?: string[];
 };
 
 export type LogicFunctionTranspileParams = {

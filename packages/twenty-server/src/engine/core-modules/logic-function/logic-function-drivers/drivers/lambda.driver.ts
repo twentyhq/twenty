@@ -188,11 +188,20 @@ export class LambdaDriver implements LogicFunctionDriver {
     flatLogicFunction,
     env,
     secretValues,
+    proxiedOutboundHosts,
   }: LogicFunctionWarmUpParams): Promise<void> {
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
+    // The proxy token matches the runs': loading the bundle in the VPC can reach the internet only through it.
     const warmUpPayload: LambdaDriverWarmUpPayload = {
       isWarmUp: true,
-      env: env ?? {},
+      env: {
+        ...env,
+        ...(await this.buildEgressProxyEnv({
+          flatLogicFunction,
+          proxiedOutboundHosts,
+          timeoutMs: WARM_UP_INVOKE_TIMEOUT_MS,
+        })),
+      },
     };
 
     try {
