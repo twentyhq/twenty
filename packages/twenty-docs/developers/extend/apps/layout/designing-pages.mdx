@@ -37,12 +37,14 @@ Use [Tabs](/ui/primitives/navigation/tabs) inside a widget when only that widget
 
 ## Choose controls for the form
 
-Look for a [Twenty UI component](/ui/components/overview) that handles the whole task before combining [primitives](/ui/primitives/overview).
+Check the version of Twenty UI installed in your app for a [component](/ui/components/overview) that handles the task. If none fits, combine [primitives](/ui/primitives/overview).
 
 - **Logo** — [ImageInput](/ui/components/input/image-input) provides the file picker and preview. Your app validates and uploads the file and supplies the preview URL.
-- **Country** — [CountrySelect](/ui/components/input/country-select) lets partners search a long list by name. Supply the country names and codes, then store the selected code.
-- **Team size** — Use [Select](/ui/primitives/input/select) for a short list of ranges, such as 1–10 and 11–50.
-- **Website** — Wrap an [Input](/ui/primitives/input/input) in a [Field](/ui/primitives/input/field) to connect it to its label and validation message.
+- **Type of team** — Partners can scan **Solo** and **Agency** at a glance in a [Select](/ui/primitives/input/select).
+- **Country** — Use [CountrySelect](/ui/components/input/country-select) so partners can search by name. Set its built-in `label` to **Country**. Supply the identifiers your app stores and handle `null` when a partner clears the selection.
+- **Website**, **LinkedIn URL**, and **Booking link** — All three accept web addresses. Reuse the same [Field](/ui/primitives/input/field) and [Input](/ui/primitives/input/input) combination with `type="url"` and the same validation across tabs. Give each field its own label and example URL.
+
+Use the control's options to adjust its appearance. For example, set the input's `size` to change its height. Set the gap between inputs on the container that lays them out.
 
 ## Show what needs fixing
 
