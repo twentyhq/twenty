@@ -36,7 +36,10 @@ const StyledCardSurface = styled.div`
 
 const StyledCardScroller = styled.div`
   [data-pending-tool-calls] & {
-    max-height: calc(50dvh / var(--t-zoom, 1));
+    --approval-card-content-overflow: auto;
+    --approval-card-max-height: calc(50dvh / var(--t-zoom, 1));
+
+    max-height: var(--approval-card-max-height);
     overflow-y: auto;
   }
 `;

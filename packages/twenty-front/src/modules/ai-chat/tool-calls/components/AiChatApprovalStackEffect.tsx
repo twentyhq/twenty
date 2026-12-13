@@ -24,7 +24,14 @@ export const AiChatApprovalStackEffect = ({
       return;
     }
 
+    const content = scroller.querySelector<HTMLElement>(
+      doNotTranslate(':scope > :not([hidden]) [data-approval-card-content]'),
+    );
+
     scroller.scrollTop = 0;
+    if (isDefined(content)) {
+      content.scrollTop = 0;
+    }
 
     if (!isPaged || shouldReduceMotion) {
       return;
@@ -38,9 +45,6 @@ export const AiChatApprovalStackEffect = ({
       return;
     }
 
-    const content = scroller.querySelector<HTMLElement>(
-      doNotTranslate(':scope > :not([hidden]) [data-approval-card-content]'),
-    );
     const options = {
       duration: ANIMATION.duration.fast * 1000,
       easing: 'ease-out',

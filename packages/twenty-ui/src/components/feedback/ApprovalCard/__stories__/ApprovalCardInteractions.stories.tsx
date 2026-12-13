@@ -1,4 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { type CSSProperties } from 'react';
 import { expect, within } from 'storybook/test';
 
 import { ApprovalCard } from '@ui/components/feedback/ApprovalCard/ApprovalCard';
@@ -60,5 +61,41 @@ export const ContentOnly: Story = {
 
     await expect(canvas.getByText('Only content')).toBeVisible();
     await expect(canvas.queryByRole('button')).toBeNull();
+  },
+};
+
+const SCROLLABLE_CARD_STYLE: CSSProperties &
+  Record<`--approval-card-${string}`, string> = {
+  '--approval-card-max-height': '200px',
+  '--approval-card-content-overflow': 'auto',
+};
+
+export const ScrollableContent: Story = {
+  args: {
+    style: SCROLLABLE_CARD_STYLE,
+    title: 'Review meetings',
+    actions: <Button size="sm">Confirm</Button>,
+    children: Array.from({ length: 12 }, (_, index) => (
+      <div key={index}>Meeting {index + 1}</div>
+    )),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvas.getByText('Review meetings');
+    const action = canvas.getByRole('button', { name: 'Confirm' });
+    const lastMeeting = canvas.getByText('Meeting 12');
+    const titleTop = title.getBoundingClientRect().top;
+    const actionTop = action.getBoundingClientRect().top;
+
+    await expect(lastMeeting.getBoundingClientRect().top).toBeGreaterThan(
+      actionTop,
+    );
+    lastMeeting.scrollIntoView({ block: 'nearest' });
+
+    await expect(lastMeeting.getBoundingClientRect().bottom).toBeLessThan(
+      actionTop,
+    );
+    await expect(title.getBoundingClientRect().top).toBe(titleTop);
+    await expect(action.getBoundingClientRect().top).toBe(actionTop);
   },
 };
