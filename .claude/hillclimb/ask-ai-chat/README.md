@@ -25,10 +25,10 @@ Everything runs on your machine; the only paid calls are the model's.
 3. **One rep at a time.** Cases write to the workspace, so each rep starts from the snapshot. Stop the server and worker, run `bash .claude/hillclimb/ask-ai-chat/reset-workspace.sh`, start them again (`npx nx start twenty-server` and `npx nx worker twenty-server`), then from the repo root:
    ```bash
    node .claude/hillclimb/ask-ai-chat/run-eval.mjs --flow .claude/hillclimb/ask-ai-chat \
-     --variant baseline --model openai/gpt-6-luna --reps 1 --concurrency 4 --timeout-s 600
+     --variant v1 --model openai/gpt-6-luna --reps 1 --concurrency 4 --timeout-s 600
    ```
-   `--reps N` runs rep N-1 when reps 0..N-2 are already in `results.jsonl` (resume is keyed on case and rep). `EVAL_ONLY=id1,id2` runs a subset. Cases tagged `exclusive` change the schema and run last, one at a time.
-4. **Integrity gate.** The first run, and any run after the runner, `cases.json`, the judge, the merge script or `yarn.lock` changed, exits with code 2 until you review the change and pass `--approve-harness` once.
+   `--reps N` runs rep N-1 when reps 0..N-2 are already in `results.jsonl` (resume is keyed on case and rep). `baseline/` holds the committed run, so name a new variant (`v1`, `v2`, ...) for each change you measure. `EVAL_ONLY=id1,id2` runs a subset. Cases tagged `exclusive` change the schema and run last, one at a time.
+4. **Integrity gate.** The first run, and any run after the runner, `cases.json`, the judge, the merge script or `yarn.lock` changed, exits with code 2 until you review the change and pass `--approve-harness` once. That records `harness_sha` in `_state.json`; leave that line out of commits, since the hash covers your local `yarn.lock`.
 5. **Rubric grades.** Give a Claude Code session `judge/JUDGE.md` for the variant directory. It writes `rubric-grades.jsonl` and runs `merge-rubric-grades.mjs`, which fills `rubric` and recomputes `pass`. No API key is needed.
 6. **Report.** Run any `/claude-api` command in Claude Code to extract the report builder, then build `report.html` from the flow directory with `build-report-lite.mjs` (see the claude-api skill's build-eval guide). To compare a change, run it as `--variant v1` and rebuild.
 
