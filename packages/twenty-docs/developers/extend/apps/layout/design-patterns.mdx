@@ -7,9 +7,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Page structure
 
-For a single column of fields, use a `VERTICAL_LIST` tab. On a standalone page, the [page width](/developers/extend/apps/layout/page-layouts#standalone-pages) applies to every tab. `WIDE` is the default. Choose `NARROW` for a short form so labels and values stay close together.
-
-On a standalone page, Twenty uses the sidebar item's name as the page title. If the header already says **Notifications**, start the form with a section such as **Email alerts**.
+- **Layout.** Use a `VERTICAL_LIST` tab for a single column of fields.
+- **Width.** On a standalone page, the [page width](/developers/extend/apps/layout/page-layouts#standalone-pages) applies to every tab. `WIDE` is the default. Choose `NARROW` for a short form so labels and values stay close together.
+- **Title.** Twenty uses the sidebar item's name as the standalone page title. If the header already says **Notifications**, start the form with a section such as **Email alerts**.
 
 ## Navigation and tabs
 
@@ -20,7 +20,7 @@ On a standalone page, Twenty uses the sidebar item's name as the page title. If 
 
 Before combining [primitives](/ui/primitives/overview), check whether a [component](/ui/components/overview) in your version of Twenty UI already does what you need.
 
-- **Short list or search?** A [Select](/ui/primitives/input/select) lets users scan **Daily** and **Weekly** at a glance. For a long list of countries, use [CountrySelect](/ui/components/input/country-select) so users can search by name. Use its built-in label. Set each country's `value` to the identifier your app stores, such as the ISO country code `FR` for France. Handle `null` when users clear the selection.
+- **Short list or search?** A [Select](/ui/primitives/input/select) lets users scan **Daily** and **Weekly** at a glance. For a long list of countries, use [CountrySelect](/ui/components/input/country-select) so users can search by name. Use its built-in label. Set each country's `value` to the identifier your app stores. If your app uses two-letter ISO country codes, use `FR` for France. Handle `null` when users clear the selection.
 - **Same input, different labels.** If **Website** and **Documentation URL** accept the same addresses, reuse a [Field](/ui/primitives/input/field) with an [Input](/ui/primitives/input/input) of type `url` and shared validation. Give each field its own label and example.
 - **Image upload.** The [ImageInput](/ui/components/input/image-input) preview and upload button both open the file picker. Keep the wrapper non-interactive to avoid triggering it twice. Validate the file in your app. Set `isUploading` during upload and check that [keyboard focus stays visible](/ui/accessibility#preserve-native-behavior).
 
