@@ -8,6 +8,14 @@
   &[data-orientation='vertical'] {
     flex-direction: column;
     gap: var(--t-between-siblings-gap);
+
+    .icon {
+      rotate: 90deg;
+
+      &:dir(rtl) {
+        rotate: -90deg;
+      }
+    }
   }
 
   &[data-compact] .position {
@@ -53,14 +61,6 @@
 
       > button:last-child {
         inset-inline-end: calc(50% - var(--t-spacing-3));
-      }
-
-      .icon {
-        rotate: 90deg;
-
-        &:dir(rtl) {
-          rotate: -90deg;
-        }
       }
     }
 

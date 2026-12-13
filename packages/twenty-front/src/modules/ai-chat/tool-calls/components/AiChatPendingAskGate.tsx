@@ -34,6 +34,7 @@ const StyledComposer = styled.div`
   position: relative;
 
   &[data-approval-composer] {
+    --composer-border-width: 1px;
     --composer-transition: calc(
         ${themeCssVariables.animation.duration.fast} * 1s
       )
@@ -50,15 +51,19 @@ const StyledComposer = styled.div`
 const StyledPagerSlot = styled.div`
   align-items: center;
   background: ${themeCssVariables.background.secondary};
-  border: 1px solid ${themeCssVariables.border.color.medium};
+  border: var(--composer-border-width) solid
+    ${themeCssVariables.border.color.medium};
   border-radius: calc(
     ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]}
   );
-  box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
+  box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
+    ${themeCssVariables.boxShadow.color};
   display: flex;
   flex-shrink: 0;
   justify-content: center;
-  padding-inline: calc(${themeCssVariables.spacing[2]} - 1px);
+  padding-inline: calc(
+    ${themeCssVariables.spacing[2]} - var(--composer-border-width)
+  );
   transition:
     border-radius var(--composer-transition),
     corner-shape var(--composer-transition);

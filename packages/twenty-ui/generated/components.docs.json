@@ -15036,13 +15036,6 @@
         "description": "CSS class applied to the root element."
       },
       {
-        "name": "compact",
-        "type": "boolean",
-        "required": false,
-        "defaultValue": "false",
-        "description": "Uses a smaller position label and keeps the focused button reachable when navigation reaches either end of the collection."
-      },
-      {
         "name": "count",
         "type": "number",
         "required": true,
@@ -15062,6 +15055,20 @@
         "required": true,
         "defaultValue": null,
         "description": "Controlled zero-based item index. Navigation is disabled when the index is not an integer within the collection bounds."
+      },
+      {
+        "name": "isCompact",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Uses a smaller position label and tighter spacing for short counts such as 2/5."
+      },
+      {
+        "name": "isFocusableAtBoundary",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Keeps Previous and Next focusable at the first and last items of a multi-item collection. Unavailable actions remain disabled."
       },
       {
         "name": "nextLabel",

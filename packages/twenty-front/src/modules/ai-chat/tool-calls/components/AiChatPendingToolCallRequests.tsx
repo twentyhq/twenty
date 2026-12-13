@@ -95,7 +95,8 @@ export const AiChatPendingToolCallRequests = () => {
     hasSeveralRequests ? (
       <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
         <CountPager
-          compact={pagerProps.compact}
+          isCompact={pagerProps.isCompact}
+          isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
           orientation={pagerProps.orientation}
           aria-label={t`Requests`}
           index={currentIndex}

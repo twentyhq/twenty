@@ -28,7 +28,8 @@ const StyledCardSurface = styled.div`
     var(--dock-bottom-radius, ${STACK_CARD_RADIUS})
     var(--dock-bottom-radius, ${STACK_CARD_RADIUS});
   border-radius: var(--stack-surface-radius);
-  box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
+  box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
+    ${themeCssVariables.boxShadow.color};
   position: relative;
 
   @media (prefers-reduced-motion: no-preference) {

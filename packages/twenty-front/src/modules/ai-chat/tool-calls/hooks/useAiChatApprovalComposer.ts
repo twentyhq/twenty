@@ -1,16 +1,8 @@
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
+import { getAiChatApprovalComposerState } from '@/ai-chat/tool-calls/utils/getAiChatApprovalComposerState';
 
 export const useAiChatApprovalComposer = () => {
   const pendingToolCalls = useAiChatPendingToolCalls();
-  const hasPendingToolCalls = pendingToolCalls.length > 0;
-  const isComposerShown = pendingToolCalls.every(
-    (toolCall) =>
-      toolCall.kind === 'toolCallApproval' && !toolCall.isPostedByWorkflow,
-  );
 
-  return {
-    hasPendingToolCalls,
-    isComposerShown,
-    hasApprovalComposer: hasPendingToolCalls && isComposerShown,
-  };
+  return getAiChatApprovalComposerState(pendingToolCalls);
 };

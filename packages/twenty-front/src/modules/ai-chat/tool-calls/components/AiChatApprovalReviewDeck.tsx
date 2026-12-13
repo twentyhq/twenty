@@ -100,7 +100,8 @@ export const AiChatApprovalReviewDeck = ({
   const { inlinePager, composerPortal } = placePager(
     cards.length > 1 ? (
       <CountPager
-        compact={pagerProps.compact}
+        isCompact={pagerProps.isCompact}
+        isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
         orientation={pagerProps.orientation}
         index={activeIndex}
         count={cards.length}

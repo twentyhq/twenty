@@ -3,12 +3,7 @@ import { isInteger } from '@sniptt/guards';
 import { clsx } from 'clsx';
 
 import { LightIconButton } from '@ui/components/input/LightIconButton/LightIconButton';
-import {
-  IconChevronDown,
-  IconChevronLeft,
-  IconChevronRight,
-  IconChevronUp,
-} from '@ui/icon';
+import { IconChevronLeft, IconChevronRight } from '@ui/icon';
 import { Text } from '@ui/primitives/typography/Text/Text';
 
 import styles from './CountPager.module.scss';
@@ -23,7 +18,8 @@ export const CountPager = ({
   nextLabel,
   disabled = false,
   orientation = 'horizontal',
-  compact = false,
+  isCompact = false,
+  isFocusableAtBoundary = false,
   positionPlacement = 'between',
   render,
   ref,
@@ -31,20 +27,18 @@ export const CountPager = ({
   ...props
 }: CountPagerProps) => {
   const isVertical = orientation === 'vertical';
-  const hasVerticalIcons =
-    isVertical && (!compact || positionPlacement === 'start');
-  const PreviousIcon = hasVerticalIcons ? IconChevronUp : IconChevronLeft;
-  const NextIcon = hasVerticalIcons ? IconChevronDown : IconChevronRight;
   const isIndexInRange =
     isInteger(index) && isInteger(count) && index >= 0 && index < count;
   const isPreviousDisabled = disabled || !isIndexInRange || index === 0;
   const isNextDisabled = disabled || !isIndexInRange || index === count - 1;
+  const canFocusBoundary =
+    isFocusableAtBoundary && !disabled && isIndexInRange && count > 1;
   const position = (
     <Text
       render={<span />}
       className={styles.position}
       style={
-        compact && count >= 10
+        isCompact && count >= 10
           ? { minInlineSize: `${String(count).length * 2 + 1}ch` }
           : undefined
       }
@@ -64,30 +58,30 @@ export const CountPager = ({
       className: clsx(styles.pager, className),
       'data-position-placement': positionPlacement,
       'data-orientation': orientation,
-      'data-compact': compact || undefined,
+      'data-compact': isCompact || undefined,
       children: (
         <>
           {positionPlacement === 'start' && position}
           <LightIconButton
             size="sm"
-            shape={compact && !isVertical ? 'round' : 'square'}
-            focusableWhenDisabled={compact && !disabled && isIndexInRange}
+            shape={isCompact && !isVertical ? 'round' : 'square'}
+            focusableWhenDisabled={canFocusBoundary}
             disabled={isPreviousDisabled}
             onClick={() => onIndexChange(index - 1)}
             aria-label={previousLabel}
           >
-            <PreviousIcon className={styles.icon} />
+            <IconChevronLeft className={styles.icon} />
           </LightIconButton>
           {positionPlacement === 'between' && position}
           <LightIconButton
             size="sm"
-            shape={compact && !isVertical ? 'round' : 'square'}
-            focusableWhenDisabled={compact && !disabled && isIndexInRange}
+            shape={isCompact && !isVertical ? 'round' : 'square'}
+            focusableWhenDisabled={canFocusBoundary}
             disabled={isNextDisabled}
             onClick={() => onIndexChange(index + 1)}
             aria-label={nextLabel}
           >
-            <NextIcon className={styles.icon} />
+            <IconChevronRight className={styles.icon} />
           </LightIconButton>
         </>
       ),

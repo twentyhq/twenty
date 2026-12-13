@@ -15,10 +15,6 @@
   CSS class applied to the root element.
 </ParamField>
 
-<ParamField body="compact" type="boolean" default="false">
-  Uses a smaller position label and keeps the focused button reachable when navigation reaches either end of the collection.
-</ParamField>
-
 <ParamField body="count" type="number" required>
   Number of items in the collection. Empty collections and invalid or noninteger counts disable navigation.
 </ParamField>
@@ -29,6 +25,14 @@
 
 <ParamField body="index" type="number" required>
   Controlled zero-based item index. Navigation is disabled when the index is not an integer within the collection bounds.
+</ParamField>
+
+<ParamField body="isCompact" type="boolean" default="false">
+  Uses a smaller position label and tighter spacing for short counts such as 2/5.
+</ParamField>
+
+<ParamField body="isFocusableAtBoundary" type="boolean" default="false">
+  Keeps Previous and Next focusable at the first and last items of a multi-item collection. Unavailable actions remain disabled.
 </ParamField>
 
 <ParamField body="nextLabel" type="string" required>

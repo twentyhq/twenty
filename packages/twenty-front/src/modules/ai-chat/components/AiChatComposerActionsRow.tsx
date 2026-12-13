@@ -24,8 +24,12 @@ const StyledActionsRow = styled.div`
   }
 
   [data-compact-composer] & {
-    bottom: calc(${themeCssVariables.spacing[2]} - 1px);
-    inset-inline: calc(${themeCssVariables.spacing[2]} - 1px);
+    bottom: calc(
+      ${themeCssVariables.spacing[2]} - var(--composer-border-width)
+    );
+    inset-inline: calc(
+      ${themeCssVariables.spacing[2]} - var(--composer-border-width)
+    );
     pointer-events: none;
 
     > :last-child {

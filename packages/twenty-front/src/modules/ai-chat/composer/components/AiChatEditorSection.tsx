@@ -97,11 +97,13 @@ const StyledViewOnlyRow = styled.div`
 `;
 
 const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
-  box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
+  box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
+    ${themeCssVariables.boxShadow.color};
   min-height: ${({ isMobile }) =>
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
 
   [data-approval-composer] & {
+    border-width: var(--composer-border-width);
     min-height: ${AI_CHAT_COMPOSER_MIN_HEIGHT};
     min-width: 0;
     padding-bottom: ${themeCssVariables.spacing[10]};
@@ -129,11 +131,13 @@ const StyledComposerStack = styled.div`
 
 const StyledApprovalAvatar = styled.div`
   display: flex;
-  inset-inline-start: calc(${themeCssVariables.spacing[2]} + 1px);
+  inset-inline-start: calc(
+    ${themeCssVariables.spacing[2]} + var(--composer-border-width)
+  );
   opacity: 0;
   pointer-events: none;
   position: absolute;
-  top: calc(${themeCssVariables.spacing[2]} + 1px);
+  top: calc(${themeCssVariables.spacing[2]} + var(--composer-border-width));
   transition: opacity var(--composer-transition);
 
   [data-compact-composer] & {
@@ -157,10 +161,16 @@ const StyledEditorWrapper = styled.div<{ isMobile: boolean }>`
   }
 
   [data-compact-composer] & .tiptap {
-    height: calc(${themeCssVariables.spacing[10]} - 2px);
+    height: calc(
+      ${themeCssVariables.spacing[10]} - 2 * var(--composer-border-width)
+    );
     overflow: hidden;
-    padding-block: calc(${themeCssVariables.spacing[3]} - 1px);
-    padding-inline-start: calc(${themeCssVariables.spacing[9]} + 1px);
+    padding-block: calc(
+      ${themeCssVariables.spacing[3]} - var(--composer-border-width)
+    );
+    padding-inline-start: calc(
+      ${themeCssVariables.spacing[9]} + var(--composer-border-width)
+    );
     padding-inline-end: ${themeCssVariables.spacing[10]};
 
     p,

@@ -13,8 +13,10 @@ export const COUNT_PAGER_PROP_DESCRIPTIONS = {
   nextLabel: 'Accessible name of the Next button.',
   disabled:
     'Disables both navigation buttons without changing the position text.',
-  compact:
-    'Uses a smaller position label and keeps the focused button reachable when navigation reaches either end of the collection.',
+  isCompact:
+    'Uses a smaller position label and tighter spacing for short counts such as 2/5.',
+  isFocusableAtBoundary:
+    'Keeps Previous and Next focusable at the first and last items of a multi-item collection. Unavailable actions remain disabled.',
   orientation:
     'Arranges the controls in a horizontal row or a vertical column and points the chevrons along that axis.',
   positionPlacement:
