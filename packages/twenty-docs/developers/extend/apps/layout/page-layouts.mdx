@@ -1,23 +1,24 @@
 ---
 title: Page Layouts
-description: Customize record detail pages — tabs, widgets, and where front components render — using definePageLayout, definePageLayoutTab and definePageLayoutWidget.
+description: Define tabs and widgets for record pages, dashboards, and standalone pages, or extend an existing layout.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Overview
 
-A **page layout** controls how a record's detail page is arranged: which tabs appear and what widgets they contain. Use `definePageLayout()` to declare a layout for an object you own, `definePageLayoutTab()` to add a single tab to a layout that already exists (yours or a standard Twenty one), or `definePageLayoutWidget()` to add a single widget to a tab that already exists.
+A **page layout** defines which tabs appear on a page and which widgets each tab contains. You can define a complete layout or add tabs and widgets to an existing layout, including a standard Twenty record page.
 
 | Use case                                                                                | Entity                   |
 | --------------------------------------------------------------------------------------- | ------------------------ |
 | Define the entire layout for a record page on an object you own                         | `definePageLayout`       |
+| Define a standalone page                                                                | `definePageLayout`       |
 | Add one tab to an existing layout (your own object, or a standard one)                  | `definePageLayoutTab`    |
 | Add one widget to an existing tab (the Home tab of a record page, or a tab you defined) | `definePageLayoutWidget` |
 
 ## definePageLayout
 
-Use this when you own the entire detail page — typically for a custom object you defined yourself.
+Use this when your app defines the entire page. This example creates a record page for a custom object.
 
 ```ts src/page-layouts/example-record-page-layout.ts
 import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
@@ -57,6 +58,7 @@ export default definePageLayout({
 ### Key points
 
 - `type` is one of `'RECORD_INDEX'`, `'RECORD_PAGE'`, `'DASHBOARD'`, `'STANDALONE_PAGE'` or `'RECORD_FORM'`. Use `'RECORD_PAGE'` to customize the detail view of a specific object. `'RECORD_FORM'` describes the creation form of an object and holds `FORM_FIELD` widgets, each rendering a single field. Twenty provisions one `'RECORD_FORM'` layout per object with one widget per creatable field, so you rarely need to author one; it does not render record forms yet.
+- For a standalone page, add a [navigation menu item](/developers/extend/apps/layout/navigation-menu-items) that points to the layout. Twenty uses the item's name and icon in the page header.
 - `objectUniversalIdentifier` specifies which object this layout applies to.
 - Each `tab` defines a section of the page with a `title`, `position`, and `layoutMode`: use `VERTICAL_LIST` for record pages and standalone pages, and `GRID` for dashboards. A `VERTICAL_LIST` tab stacks widgets vertically. Built-in widgets that manage their own scrolling, such as timelines, files, notes, tasks, workflows, and conversations, fill one viewport by default; fields, front components, graphs, and other fit-content widgets render at their content or configured height. A `GRID` tab always lays its widgets out as cards on a 12-column grid.
 - Widgets in a `VERTICAL_LIST` tab inherit the tab's layout mode, and their order comes from the `widgets` array. Do not set `position`; set the optional top-level `heightBehavior` to `'TAB_VIEWPORT'` when a widget should occupy one full tab viewport and own its scrolling, or to `'FIT_CONTENT'` to override a built-in full-height default. Preceding widgets do not reduce that height. Only one active `TAB_VIEWPORT` widget is allowed per tab, and it must come after fit-content widgets.
@@ -71,6 +73,8 @@ export default definePageLayout({
 - `twenty app pull` writes page layouts back with their tabs and widgets inline. A widget the export cannot carry yet, such as one referencing a front component whose source cannot be pulled, or one of the deprecated `VIEW` type, is reported by pull instead of written; see [what pull does not write](/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
 ### Tab and widget visibility
+
+When only one tab is visible on a standalone page, Twenty hides the tab bar in view mode. The bar remains visible while you edit the layout.
 
 Set `conditionalAvailability` on a tab or widget to show it when a rule matches. The same property works in standalone definitions and in the `tabs` and `widgets` arrays. This example adds a **Proposal** tab with a reminder that appears only while the opportunity is in the Proposal stage.
 
