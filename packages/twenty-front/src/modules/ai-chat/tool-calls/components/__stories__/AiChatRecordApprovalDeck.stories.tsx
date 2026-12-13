@@ -1,6 +1,6 @@
 import { AiChatInstanceDecorator } from '~/testing/decorators/AiChatInstanceDecorator';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   PROPOSE_TOOL_CALL_TOOL_NAME,
   type ExtendedUIMessagePart,
@@ -197,7 +197,9 @@ export const SecondObject: Story = {
       await canvas.findByRole('button', { name: 'Next approval' }),
     );
 
-    await expect(await canvas.findByText('Create 2 Companies')).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByText('Create 2 Companies')).toBeVisible(),
+    );
     await expect(await canvas.findByText('Alphabet')).toBeVisible();
   },
 };
@@ -275,8 +277,10 @@ export const AnsweredRequestInStack: Story = {
     );
 
     await expect(await canvas.findByText('1/2')).toBeVisible();
-    await expect(
-      canvas.getByText('Approved, runs once every request is answered'),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        canvas.getByText('Approved, runs once every request is answered'),
+      ).toBeVisible(),
+    );
   },
 };

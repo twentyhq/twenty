@@ -1,10 +1,11 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useContext, useRef } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalStackEffect } from '@/ai-chat/tool-calls/components/AiChatApprovalStackEffect';
+import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 
@@ -120,6 +121,9 @@ export const AiChatApprovalStack = ({
   children,
 }: AiChatApprovalStackProps) => {
   const { t } = useLingui();
+  const composerPager = useContext(AiChatApprovalPagerContext);
+  // Inline reviews share one surface to preserve pager focus and the live status region.
+  const reuseSurface = !keepCardsMounted && !isDefined(composerPager);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const leavingRef = useRef<HTMLDivElement>(null);
   const activeCard = cards[activeIndex];
@@ -159,7 +163,8 @@ export const AiChatApprovalStack = ({
       {cards.map((card, index) => {
         const cardId = getCardId(card);
         const isCurrent = index === activeIndex;
-        const isLeaving = !isCurrent && cardId === leavingCardId;
+        const isLeaving =
+          !reuseSurface && !isCurrent && cardId === leavingCardId;
 
         if (!keepCardsMounted && !isCurrent && !isLeaving) {
           return null;
@@ -167,7 +172,7 @@ export const AiChatApprovalStack = ({
 
         return (
           <StyledCardSurface
-            key={cardId}
+            key={reuseSurface ? 'inline' : cardId}
             hidden={!isCurrent && !isLeaving}
             inert={!isCurrent}
             aria-hidden={!isCurrent}
