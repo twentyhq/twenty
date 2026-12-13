@@ -61,6 +61,10 @@ const StyledStaticValue = styled.span`
   pointer-events: none;
 `;
 
+const focusElement = (element: HTMLElement | null) => {
+  element?.focus();
+};
+
 type AiChatToolCallApprovalRecordChangeRowProps = {
   toolCallId: string;
   objectNameSingular: string;
@@ -86,7 +90,9 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
 }: AiChatToolCallApprovalRecordChangeRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const [isFormEditing, setIsFormEditing] = useState(false);
+  const [editingState, setEditingState] = useState<
+    'idle' | 'editing' | 'edited'
+  >('idle');
   const { getIcon } = useIcons();
 
   if (!isDefined(fieldDefinition)) {
@@ -155,7 +161,7 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
   const editLabel = t`Edit ${fieldLabel}`;
   const EditIcon = getFieldButtonIcon(fieldDefinition);
 
-  if (isFormEditing && isEditable) {
+  if (editingState === 'editing' && isEditable) {
     return (
       <StyledRow>
         {label}
@@ -164,7 +170,7 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
           fieldDefinition={fieldDefinition}
           defaultValue={value as JsonValue}
           onChange={(newValue) => onChange(fieldName, newValue)}
-          onDone={() => setIsFormEditing(false)}
+          onDone={() => setEditingState('edited')}
         />
       </StyledRow>
     );
@@ -177,9 +183,10 @@ export const AiChatToolCallApprovalRecordChangeRow = ({
 
     return (
       <AiChatApprovalEditableValueButton
+        ref={editingState === 'edited' ? focusElement : undefined}
         ariaLabel={editLabel}
         EditIcon={EditIcon}
-        onClick={() => setIsFormEditing(true)}
+        onClick={() => setEditingState('editing')}
       >
         {proposedValue}
       </AiChatApprovalEditableValueButton>

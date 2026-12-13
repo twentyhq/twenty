@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
+import { type ReactNode, type Ref } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { IconButton } from 'twenty-ui/components/input';
 import { type IconComponent } from 'twenty-ui/icon';
@@ -64,6 +64,7 @@ const StyledButton = styled.button`
 `;
 
 type AiChatApprovalEditableValueButtonProps = {
+  ref?: Ref<HTMLButtonElement>;
   ariaLabel: string;
   EditIcon?: IconComponent;
   onClick: () => void;
@@ -71,12 +72,18 @@ type AiChatApprovalEditableValueButtonProps = {
 };
 
 export const AiChatApprovalEditableValueButton = ({
+  ref,
   ariaLabel,
   EditIcon,
   onClick,
   children,
 }: AiChatApprovalEditableValueButtonProps) => (
-  <StyledButton type="button" aria-label={ariaLabel} onClick={onClick}>
+  <StyledButton
+    ref={ref}
+    type="button"
+    aria-label={ariaLabel}
+    onClick={onClick}
+  >
     <StyledValueBox>
       <StyledValueContent>{children}</StyledValueContent>
     </StyledValueBox>
