@@ -10,7 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
-- `develop-app`: added screen rules from app reviews to `front-component-ui.md`: layout, components, states and a final check.
+- `develop-app`: shortened `front-component-ui.md` and linked to the app design guides for choosing a layout, handling form interactions and checking the result in Twenty.
 - `develop-app`: documented the optional `filter` of `APP_EVENT` workflow triggers, which skips non-matching occurrences before a run is created.
 - `develop-app`: `defineSkill` names must now be lowercase letters, digits and single hyphens, up to 64 characters.
 - `develop-app`: documented `definePermissionsApprovalLogicFunction`, run once a member approves the wider permissions an upgrade requested, and `hasPendingPermissions` on the post-install payload.
