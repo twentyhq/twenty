@@ -43,7 +43,13 @@ const meta: Meta<typeof ValidatedPriorityExample> = {
 export default meta;
 type Story = StoryObj<typeof ValidatedPriorityExample>;
 
-const chooseOption = async (canvasElement: HTMLElement, name: string) => {
+const chooseOption = async ({
+  canvasElement,
+  name,
+}: {
+  canvasElement: HTMLElement;
+  name: string;
+}) => {
   const trigger = within(canvasElement).getByRole('combobox', {
     name: 'Priority',
   });
@@ -72,8 +78,41 @@ export const SelectsAnOption: Story = {
       name: 'Priority',
     });
 
-    await chooseOption(canvasElement, 'High');
+    await chooseOption({ canvasElement, name: 'High' });
     await expect(trigger).toHaveTextContent('High');
+  },
+};
+
+export const FormAssociation: Story = {
+  render: () => (
+    <>
+      <form id="task" aria-label="Task">
+        <SelectInput
+          label="Default priority"
+          name="defaultPriority"
+          defaultValue="normal"
+          options={SELECT_INPUT_OPTIONS}
+        />
+      </form>
+      <SelectInput
+        label="Priority"
+        name="priority"
+        form="task"
+        options={SELECT_INPUT_OPTIONS}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const form = within(canvasElement).getByRole<HTMLFormElement>('form', {
+      name: 'Task',
+    });
+
+    await chooseOption({ canvasElement, name: 'High' });
+
+    await expect(Object.fromEntries(new FormData(form))).toEqual({
+      defaultPriority: 'normal',
+      priority: 'high',
+    });
   },
 };
 
@@ -97,12 +136,12 @@ export const ErrorReplacesDescription: Story = {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('combobox', { name: 'Priority' });
 
-    await chooseOption(canvasElement, 'Low');
+    await chooseOption({ canvasElement, name: 'Low' });
     await expect(canvas.getByText(ERROR)).toBeVisible();
     await expect(canvas.queryByText(DESCRIPTION)).not.toBeInTheDocument();
     await expect(trigger).toHaveAttribute('aria-invalid', 'true');
 
-    await chooseOption(canvasElement, 'Normal');
+    await chooseOption({ canvasElement, name: 'Normal' });
     await expect(canvas.queryByText(ERROR)).not.toBeInTheDocument();
     await expect(canvas.getByText(DESCRIPTION)).toBeVisible();
     await expect(trigger).not.toHaveAttribute('aria-invalid', 'true');

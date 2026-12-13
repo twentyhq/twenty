@@ -36,6 +36,7 @@ export const SelectInput = <TValue extends string = string>({
           }
         }}
         name={name}
+        form={props.form}
         disabled={disabled}
       >
         <Select.Trigger {...props}>
