@@ -1046,6 +1046,8 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: COUNT_PAGER_PROP_DESCRIPTIONS,
     propDefaults: {
       disabled: 'false',
+      compact: 'false',
+      orientation: 'horizontal',
       positionPlacement: 'between',
       role: 'group',
     },

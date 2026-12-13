@@ -13,6 +13,10 @@ export const COUNT_PAGER_PROP_DESCRIPTIONS = {
   nextLabel: 'Accessible name of the Next button.',
   disabled:
     'Disables both navigation buttons without changing the position text.',
+  compact:
+    'Uses a smaller position label and keeps the focused button reachable when navigation reaches either end of the collection.',
+  orientation:
+    'Arranges the controls in a horizontal row or a vertical column and points the chevrons along that axis.',
   positionPlacement:
     'Places the position text between the buttons or at the start of the row. Start placement lets the text fill the available width.',
   render: 'Replaces the root element while preserving its props and contents.',

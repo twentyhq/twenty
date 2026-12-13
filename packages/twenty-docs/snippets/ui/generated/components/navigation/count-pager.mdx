@@ -15,6 +15,10 @@
   CSS class applied to the root element.
 </ParamField>
 
+<ParamField body="compact" type="boolean" default="false">
+  Uses a smaller position label and keeps the focused button reachable when navigation reaches either end of the collection.
+</ParamField>
+
 <ParamField body="count" type="number" required>
   Number of items in the collection. Empty collections and invalid or noninteger counts disable navigation.
 </ParamField>
@@ -33,6 +37,10 @@
 
 <ParamField body="onIndexChange" type="(index: number) =&gt; void" required>
   Requests the neighboring index after activating Previous or Next. Prop changes do not call this callback or select a replacement item.
+</ParamField>
+
+<ParamField body="orientation" type="&quot;horizontal&quot; | &quot;vertical&quot;" default="horizontal">
+  Arranges the controls in a horizontal row or a vertical column and points the chevrons along that axis.
 </ParamField>
 
 <ParamField body="positionPlacement" type="&quot;between&quot; | &quot;start&quot;" default="between">

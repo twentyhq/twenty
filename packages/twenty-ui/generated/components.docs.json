@@ -15036,6 +15036,13 @@
         "description": "CSS class applied to the root element."
       },
       {
+        "name": "compact",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Uses a smaller position label and keeps the focused button reachable when navigation reaches either end of the collection."
+      },
+      {
         "name": "count",
         "type": "number",
         "required": true,
@@ -15069,6 +15076,13 @@
         "required": true,
         "defaultValue": null,
         "description": "Requests the neighboring index after activating Previous or Next. Prop changes do not call this callback or select a replacement item."
+      },
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "required": false,
+        "defaultValue": "horizontal",
+        "description": "Arranges the controls in a horizontal row or a vertical column and points the chevrons along that axis."
       },
       {
         "name": "positionPlacement",
