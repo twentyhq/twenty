@@ -24,7 +24,7 @@
     cursor: not-allowed;
   }
 
-  &[data-disabled] .icon {
+  &[data-disabled] .chevron {
     color: var(--t-font-color-extra-light);
   }
 }
@@ -39,7 +39,6 @@
 
 .icon {
   align-items: center;
-  color: var(--t-font-color-tertiary);
   display: inline-flex;
   flex: none;
 
@@ -48,6 +47,10 @@
     inline-size: calc(var(--t-icon-size-md) * 1px);
     stroke-width: var(--t-icon-stroke-sm);
   }
+}
+
+.chevron {
+  color: var(--t-font-color-tertiary);
 }
 
 .positioner {
