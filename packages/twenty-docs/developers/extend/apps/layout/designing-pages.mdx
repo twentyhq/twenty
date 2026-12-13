@@ -23,11 +23,17 @@ Check the built-in widgets first. A standalone page can display a saved view wit
 
 ## Lay out the profile form
 
-Point the **My Profile** sidebar item (`PAGE_LAYOUT`) at a `STANDALONE_PAGE`. Add a single `VERTICAL_LIST` tab with the form in a front component widget.
+Point the **My Profile** sidebar item (`PAGE_LAYOUT`) at a `STANDALONE_PAGE`. For a short form, place the front component widget in one `VERTICAL_LIST` tab. Twenty [hides the tab bar](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility) when only one tab is visible in view mode.
 
-The default width is `WIDE`. For this single column of fields, set `width: 'NARROW'` on the [page layout](/developers/extend/apps/layout/page-layouts#key-points) to keep the form easy to scan.
+The default width is `WIDE`. For a single column of fields, set `width: 'NARROW'` on the [page layout](/developers/extend/apps/layout/page-layouts#key-points) to keep the form easy to scan. This width applies to every tab. Let Twenty handle the outer margins and use a [spacing token](/ui/theming) for the gap between fields.
 
-Twenty already shows **My Profile** in the page header using the sidebar item's name. Start the form with the logo upload. Let the fields fill the column and use a [spacing token](/ui/theming) for the gap between them. The layout handles the outer margins.
+Twenty already shows **My Profile** in the page header using the sidebar item's name. Start with **Picture** for the logo upload, then group the company details under **Company**. Preview the page in view mode and remove any heading that repeats a visible title.
+
+## When to add tabs
+
+If partners need to edit their expertise or commercial terms independently, give each section a tab in the page layout. Name the tabs **Profile**, **Expertise**, and **Commercials** so partners can go straight to the fields they need.
+
+Use [Tabs](/ui/primitives/navigation/tabs) inside a widget when only that widget's content changes. For example, an earnings widget can switch between **Referred workspaces** and **Commissions** and show a count on each tab with `badge`.
 
 ## Choose controls for the form
 
