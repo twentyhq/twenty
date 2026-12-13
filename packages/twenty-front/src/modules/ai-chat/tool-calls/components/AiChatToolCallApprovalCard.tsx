@@ -29,8 +29,7 @@ export const AiChatToolCallApprovalCard = ({
     );
   }
 
-  // TODO: once more tools need their own card, consider a registry keyed by template,
-  // here and in resolveProposedToolCall on the server
+  // TODO: consider a registry by template, here and in resolveProposedToolCall, once more tools need a card
   if (proposal.template === 'application') {
     return (
       <AiChatToolCallApprovalApplicationCard
