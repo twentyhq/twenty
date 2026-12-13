@@ -31,6 +31,26 @@ type Story = StoryObj<typeof meta>;
 
 export const Create: Story = {};
 
+export const FirstPageResize: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const deck = canvas.getByRole('region', { name: 'Approval review' });
+    const next = canvas.getByRole('button', { name: 'Next approval' });
+    const readMeasuredHeight = () =>
+      parseFloat(
+        getComputedStyle(next).getPropertyValue('--approval-stack-height'),
+      );
+
+    await waitFor(() => expect(readMeasuredHeight()).toBeGreaterThan(0));
+    const firstHeight = deck.getBoundingClientRect().height;
+
+    await userEvent.click(next);
+    await waitFor(() =>
+      expect(deck.getBoundingClientRect().height).toBeLessThan(firstHeight),
+    );
+  },
+};
+
 export const KeyboardFieldFocus: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

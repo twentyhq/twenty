@@ -35,20 +35,15 @@ const StyledCardSurface = styled.div`
   @media (prefers-reduced-motion: no-preference) {
     &[data-paged] {
       background: ${themeCssVariables.background.primary};
-      display: flex;
-      flex-direction: column;
       height: var(--approval-stack-height, auto);
-      justify-content: flex-end;
       overflow: clip;
-      transition: height calc(${themeCssVariables.animation.duration.fast} * 1s)
-        ease-out;
+      transition: height
+        calc(${themeCssVariables.animation.duration.normal} * 1s) ease-out;
     }
   }
 `;
 
 const StyledCardScroller = styled.div`
-  flex-shrink: 0;
-
   [data-pending-tool-calls] & {
     max-height: calc(50dvh / var(--t-zoom, 1));
     overflow-y: auto;

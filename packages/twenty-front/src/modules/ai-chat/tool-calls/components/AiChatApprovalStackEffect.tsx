@@ -1,4 +1,4 @@
-import { type RefObject, useLayoutEffect } from 'react';
+import { type RefObject, useEffect, useLayoutEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 type AiChatApprovalStackEffectProps = {
@@ -22,7 +22,8 @@ export const AiChatApprovalStackEffect = ({
     }
   }, [activeCardId, scrollerRef]);
 
-  useLayoutEffect(() => {
+  // The card mounts after this sibling's layout effects, so observe it after commit.
+  useEffect(() => {
     const surface = surfaceRef.current;
     const scroller = scrollerRef.current;
 
