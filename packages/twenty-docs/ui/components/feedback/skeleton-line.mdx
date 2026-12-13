@@ -1,0 +1,68 @@
+---
+title: SkeletonLine
+description: Reserve space for one or more lines of content while it loads.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import SkeletonLineReference from '/snippets/ui/generated/components/feedback/skeleton-line.mdx';
+
+## Overview
+
+`SkeletonLine` groups one or more [Skeleton](/ui/primitives/feedback/skeleton) placeholders in a single loading region. Start with one short line where the content will appear.
+
+<StoryEmbed
+  storyId="ui-feedback-skeleton-line--display"
+  title="A short placeholder for a loading title"
+  height={100}
+/>
+
+## Usage
+
+```tsx
+import { SkeletonLine } from 'twenty-ui/components/feedback';
+import { SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
+
+export const TitlePlaceholder = () => (
+  <SkeletonLine width="40%" height={SKELETON_HEIGHT_SIZES.s} />
+);
+```
+
+The line fills its container by default. Match its width and height to the content it replaces.
+
+## Multiple lines
+
+Use `count` and `gap` when several rows of the same size load together. The gap applies only between lines.
+
+<StoryEmbed
+  storyId="ui-feedback-skeleton-line--multiple-lines"
+  title="Three rows sharing one loading region"
+  height={148}
+/>
+
+```tsx
+import { SkeletonLine } from 'twenty-ui/components/feedback';
+import { SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
+import { themeCssVariables } from 'twenty-ui/theme';
+
+export const RowPlaceholders = () => (
+  <SkeletonLine
+    count={3}
+    height={SKELETON_HEIGHT_SIZES.s}
+    gap={themeCssVariables.spacing[2]}
+  />
+);
+```
+
+## Accessibility
+
+The container has `aria-live="polite"` and `aria-busy="true"` by default. Individual lines are decorative. Provide any loading message in the surrounding content.
+
+The system's reduced motion preference hides the shimmer while the region stays busy. Setting `animated={false}` explicitly also sets `aria-busy="false"`.
+
+## Props
+
+<SkeletonLineReference />
+
+<PageBanner illustration="card-page-messaging-channels" />

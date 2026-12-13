@@ -1164,6 +1164,22 @@ export const DOCUMENTED_COMPONENTS = [
     },
   },
   {
+    name: 'SkeletonLine',
+    source: 'components/feedback/SkeletonLine/SkeletonLine.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/skeleton-line',
+    propDescriptions: {
+      ...SKELETON_PROP_DESCRIPTIONS,
+      count: 'Number of lines in the loading region.',
+      gap: 'CSS length between consecutive lines.',
+      containerClassName:
+        'CSS class applied to the container around all lines.',
+      animated:
+        'Animate the lines and mark the region busy. Reduced motion hides the animation without changing the busy state.',
+    },
+    propDefaults: { count: '1', gap: '0', animated: 'true' },
+  },
+  {
     name: 'ToastProvider',
     source: 'components/feedback/Toast/ToastProvider.tsx',
     entryPoint: 'twenty-ui/components/feedback',
