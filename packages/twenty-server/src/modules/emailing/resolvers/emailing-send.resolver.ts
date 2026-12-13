@@ -112,8 +112,9 @@ export class EmailingSendResolver {
     return { messageId: result.messageId };
   }
 
+  // Previews use send_campaign's dry-run policy: any caller with the Workspace permission
   @Query(() => CampaignAudiencePreviewDTO)
-  @UseGuards(AccessPolicyGuard(MESSAGE_CAMPAIGN_SEND_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(MESSAGE_CAMPAIGN_WRITE_ACCESS_POLICY))
   async previewMessageCampaignAudience(
     @Args('input') input: PreviewMessageCampaignAudienceInput,
     @AuthWorkspace() currentWorkspace: WorkspaceEntity,
@@ -127,7 +128,6 @@ export class EmailingSendResolver {
     });
   }
 
-  // Same policy as send_campaign's dry run, which any caller with the Workspace permission can run
   @Query(() => PreviewMessageCampaignSendOutputDTO)
   @UseGuards(AccessPolicyGuard(MESSAGE_CAMPAIGN_WRITE_ACCESS_POLICY))
   async previewMessageCampaignSend(

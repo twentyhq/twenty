@@ -142,7 +142,6 @@ export class SendCampaignTool extends BaseTool<typeof sendCampaignInputSchema> {
       };
     }
 
-    // The list send runs as a member: their roles, their email channel and, when scheduled, their identity at send time
     if (!isDefined(userWorkspaceId)) {
       return {
         success: false,
