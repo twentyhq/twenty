@@ -110,8 +110,8 @@ Preserve keyboard navigation, focus handling, and accessible names when composin
 ### Layout
 
 - Choose each tab's layout: `VERTICAL_LIST` (one column) or `GRID` (Twenty's 12-column grid). Never code a page grid or page column widths in the app.
-- On a standalone page, choose the width: full (the default) or narrow (`isFullWidth: false`) for a form or a reading page. Narrow centers the content and the tabs. Same kind of content, same width on every page of the app. Never set a fixed width or center the page content in the app.
-- Do not choose the page padding: Twenty provides it.
+- Choose the standalone page's `width` in the [page layout](../develop-app/standalone-pages.md). Use `WIDE` (the default) for most pages, `NARROW` for forms and reading, and `FULL` for edge-to-edge content such as a map. Use the same width for the same kind of content across the app.
+- Let Twenty size the page and apply its side padding. Use gaps inside the content and leave the outer edges to the page layout.
 - Page tabs: declare them in the page layout, Twenty draws and places them. Tabs inside a block: use `Tabs` from Twenty UI. Never draw tabs by hand.
 - Do not add a page title: Twenty shows the navigation item's name and icon.
 - One name per page, the navigation item's: Twenty shows it as the title. A single-tab page gives its tab that same name. With several tabs, each tab names its part, never an empty title.
