@@ -1,5 +1,6 @@
 import { useReducedMotion } from 'framer-motion';
 import { type RefObject, useEffect, useLayoutEffect } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { ANIMATION } from 'twenty-ui/theme';
 
@@ -38,7 +39,7 @@ export const AiChatApprovalStackEffect = ({
     }
 
     const content = scroller.querySelector<HTMLElement>(
-      ':scope > :not([hidden]) [data-approval-card-content]',
+      doNotTranslate(':scope > :not([hidden]) [data-approval-card-content]'),
     );
     const options = {
       duration: ANIMATION.duration.fast * 1000,
