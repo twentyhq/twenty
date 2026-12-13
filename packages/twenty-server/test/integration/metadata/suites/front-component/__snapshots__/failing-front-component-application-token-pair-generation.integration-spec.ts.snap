@@ -41,15 +41,3 @@ exports[`Front component application token pair generation should fail when the 
   "name": "NotFoundError",
 }
 `;
-
-exports[`Front component application token pair generation should fail when the application owns no front component 1`] = `
-{
-  "extensions": {
-    "code": "NOT_FOUND",
-    "subCode": "APPLICATION_NOT_FOUND",
-    "userFriendlyMessage": "Application not found.",
-  },
-  "message": "Application not found",
-  "name": "NotFoundError",
-}
-`;

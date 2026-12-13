@@ -17,10 +17,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
-import {
-  ApplicationException,
-  ApplicationExceptionCode,
-} from 'src/engine/core-modules/application/application.exception';
 import { ApplicationTokenPairDTO } from 'src/engine/core-modules/application/application-oauth/dtos/application-token-pair.dto';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -258,21 +254,6 @@ export class FrontComponentResolver {
     @AuthUser() user: AuthContextUser,
     @AuthUserWorkspaceId() userWorkspaceId: string,
   ): Promise<ApplicationTokenPairDTO> {
-    const frontComponents = await this.frontComponentService.findAll(
-      workspace.id,
-    );
-
-    const applicationOwnsAFrontComponent = frontComponents.some(
-      (frontComponent) => frontComponent.applicationId === applicationId,
-    );
-
-    if (!applicationOwnsAFrontComponent) {
-      throw new ApplicationException(
-        'Application not found',
-        ApplicationExceptionCode.APPLICATION_NOT_FOUND,
-      );
-    }
-
     return this.applicationTokenService.generateApplicationTokenPair({
       applicationId,
       workspaceId: workspace.id,
