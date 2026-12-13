@@ -86,7 +86,6 @@ export interface LogicFunctionDriver {
   ensureExecutorUpToDate(
     params: LogicFunctionEnsureExecutorUpToDateParams & {
       isEgressProxyEnabled: boolean;
-      shouldCreateExecutor?: boolean;
     },
   ): Promise<void>;
   warmUp(params: LogicFunctionWarmUpParams): Promise<void>;

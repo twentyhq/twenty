@@ -172,19 +172,14 @@ export class LambdaDriver implements LogicFunctionDriver {
     flatLogicFunction,
     flatApplication,
     isEgressProxyEnabled,
-    shouldCreateExecutor,
   }: LogicFunctionEnsureExecutorUpToDateParams & {
     isEgressProxyEnabled: boolean;
-    shouldCreateExecutor?: boolean;
   }): Promise<void> {
-    await this.executorManager.ensureExecutorUpToDate(
-      {
-        flatLogicFunction,
-        flatApplication,
-        isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
-      },
-      { shouldCreateExecutor },
-    );
+    await this.executorManager.ensureExecutorUpToDate({
+      flatLogicFunction,
+      flatApplication,
+      isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
+    });
   }
 
   private isEgressProxied(isEgressProxyEnabled: boolean): boolean {
