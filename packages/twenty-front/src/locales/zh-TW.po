@@ -6715,11 +6715,6 @@ msgstr "圖表類型"
 msgid "Charts"
 msgstr "圖表"
 
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "聊天室存取規則"
-
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11255,11 +11250,6 @@ msgstr "您有看到測試通知嗎？"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "這次您有看到嗎？"
-
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "直接訊息配對識別"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -26985,11 +26975,6 @@ msgstr "返回結果"
 msgid "Returns an array of records"
 msgstr "傳回記錄陣列"
 
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "當相同的兩位工作區成員開始直接訊息時，重複使用相同的對話。工作區升級完成後啟用。"
-
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36402,11 +36387,6 @@ msgstr "撰寫一些指示"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "撰寫電子郵件"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "撰寫規則，讓成員能存取他們擁有、參與，或其角色可開啟頻道的聊天室。在工作區遷移完成前，仍可透過分享存取聊天室。"
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

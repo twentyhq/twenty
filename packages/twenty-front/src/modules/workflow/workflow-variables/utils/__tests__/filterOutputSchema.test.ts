@@ -143,6 +143,39 @@ describe('filterOutputSchema', () => {
         ).toEqual(expectedSchema);
       });
 
+      it('should keep record lists only for the requested objects', () => {
+        const companyList = {
+          isLeaf: true,
+          type: 'array',
+          label: 'All Companies',
+          value: 'Returns an array of records',
+          objectMetadataId: 'company-id',
+        };
+        const personList = {
+          ...companyList,
+          label: 'All People',
+          objectMetadataId: 'person-id',
+        };
+        const inputSchema = createBaseSchema({ companyList, personList });
+
+        expect(
+          filterOutputSchema({
+            shouldDisplayRecordFields: false,
+            shouldDisplayRecordObjects: true,
+            outputSchema: inputSchema,
+            recordListObjectMetadataIds: ['company-id'],
+          }),
+        ).toEqual({ companyList });
+
+        expect(
+          filterOutputSchema({
+            shouldDisplayRecordFields: false,
+            shouldDisplayRecordObjects: true,
+            outputSchema: inputSchema,
+          }),
+        ).toBeUndefined();
+      });
+
       it('should return undefined for base schema with no valid records', () => {
         const inputSchema = createBaseSchema({
           field1: { isLeaf: true, type: FieldMetadataType.NUMBER },

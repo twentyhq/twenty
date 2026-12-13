@@ -6715,11 +6715,6 @@ msgstr "Tipus de gràfic"
 msgid "Charts"
 msgstr "Gràfics"
 
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "Regles d'accés al xat"
-
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11255,11 +11250,6 @@ msgstr "Has vist una notificació de prova?"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "L'has vist aquest cop?"
-
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "Identitat de la parella de missatges directes"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -26985,11 +26975,6 @@ msgstr "Valors de retorn"
 msgid "Returns an array of records"
 msgstr "Retorna una matriu de registres"
 
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "Reutilitza la mateixa conversa quan els mateixos dos membres de l'espai de treball inicien un missatge directe. S'activa després que es completi l'actualització de l'espai de treball."
-
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36402,11 +36387,6 @@ msgstr "Escriu algunes instruccions"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "Escriu el correu electrònic"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "Escriviu les regles que permeten als membres accedir als xats dels quals són propietaris, en què participen o el canal dels quals obren les seves funcions. Els xats continuen sent accessibles mitjançant les seves comparticions fins que es migri l'espai de treball."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
