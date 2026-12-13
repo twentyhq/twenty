@@ -153,6 +153,19 @@ describe('Campaign management tools through MCP (integration)', () => {
       });
     });
 
+    it('should not let a member without the workspace settings permission duplicate a campaign', async () => {
+      const output = await executeToolThroughMcp({
+        toolName: 'duplicate_campaign',
+        toolArguments: { id: draftCampaignId },
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+
+      expect(output).toMatchObject({
+        success: false,
+        message: 'Tool "duplicate_campaign" needs the "Workspace" permission',
+      });
+    });
+
     it('should cancel a scheduled campaign back to draft', async () => {
       const output = await executeToolThroughMcp({
         toolName: 'cancel_campaign',

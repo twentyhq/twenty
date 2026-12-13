@@ -6,7 +6,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { MESSAGE_CAMPAIGN_DUPLICATE_ACCESS_POLICY } from 'src/modules/emailing/constants/message-campaign-duplicate-access-policy.constant';
+import { MESSAGE_CAMPAIGN_WRITE_ACCESS_POLICY } from 'src/modules/emailing/constants/message-campaign-write-access-policy.constant';
 import {
   type DuplicatedCampaign,
   MessageCampaignDraftService,
@@ -19,7 +19,7 @@ const duplicateCampaignInputSchema = z.strictObject({
 @DefineTool({
   name: 'duplicate_campaign',
   category: ToolCategory.ACTION,
-  accessPolicy: MESSAGE_CAMPAIGN_DUPLICATE_ACCESS_POLICY,
+  accessPolicy: MESSAGE_CAMPAIGN_WRITE_ACCESS_POLICY,
   icon: 'IconCopy',
   description:
     'Copy an email campaign into a new draft, like the Duplicate action in the app: same subject, body, sender, list and unsubscribe topic, named "<name> (Copy)". ' +
