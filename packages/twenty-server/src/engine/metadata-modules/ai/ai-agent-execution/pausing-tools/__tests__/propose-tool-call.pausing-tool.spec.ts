@@ -458,12 +458,15 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
           success: true,
           message: 'Slack',
           result: {
-            application: {
-              ...LISTING,
-              author: undefined,
-              settingsUrl: 'https://crm.acme.com/settings/applications/app-id',
-            },
-            isInstalled: false,
+            listings: [
+              {
+                ...LISTING,
+                author: undefined,
+                settingsUrl:
+                  'https://crm.acme.com/settings/applications/app-id',
+                isInstalled: false,
+              },
+            ],
           },
         })
         .mockResolvedValueOnce({ success: true, message: 'Installed Slack' });
@@ -501,8 +504,7 @@ describe('PROPOSE_TOOL_CALL_PAUSING_TOOL', () => {
           success: true,
           message: 'Slack',
           result: {
-            application: { ...LISTING, ...change },
-            isInstalled: false,
+            listings: [{ ...LISTING, ...change, isInstalled: false }],
           },
         });
 

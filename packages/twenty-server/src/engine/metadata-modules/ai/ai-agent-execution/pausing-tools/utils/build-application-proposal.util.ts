@@ -7,9 +7,9 @@ import {
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-import { GET_MARKETPLACE_APPLICATION_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/get-marketplace-application.tool';
 import { INSTALL_APPLICATION_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/install-application.tool';
 import { LIST_APPLICATIONS_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/list-applications.tool';
+import { SEARCH_MARKETPLACE_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/search-marketplace.tool';
 import { UNINSTALL_APPLICATION_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/uninstall-application.tool';
 import { UPDATE_APPLICATION_VARIABLE_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/update-application-variable.tool';
 import { type PausingToolCompletionContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/pausing-tool-completion-context.type';
@@ -24,6 +24,10 @@ const ACTION_BY_TOOL_NAME: Record<string, ApplicationProposal['action']> = {
 const applicationSummarySchema = applicationProposalSchema.omit({
   action: true,
   variable: true,
+});
+
+const marketplaceListingSchema = applicationSummarySchema.extend({
+  isInstalled: z.boolean().optional(),
 });
 
 const installedApplicationSchema = applicationSummarySchema.extend({
@@ -81,7 +85,7 @@ export const buildApplicationProposal = async ({
   if (action === 'install') {
     const read = await readToolResult({
       executeTool,
-      toolName: GET_MARKETPLACE_APPLICATION_TOOL_NAME,
+      toolName: SEARCH_MARKETPLACE_TOOL_NAME,
       toolArguments: { universalIdentifier },
     });
 
@@ -89,23 +93,26 @@ export const buildApplicationProposal = async ({
       return read;
     }
 
-    if (read.result.isInstalled) {
-      return { error: 'This application is already installed.' };
+    const [rawListing] = Array.isArray(read.result.listings)
+      ? read.result.listings
+      : [];
+    const listing = marketplaceListingSchema.safeParse(rawListing);
+
+    if (!listing.success) {
+      return { error: 'Could not read this marketplace listing.' };
     }
 
-    const application = applicationSummarySchema.safeParse(
-      read.result.application,
-    );
+    const { isInstalled, ...application } = listing.data;
 
-    if (!application.success) {
-      return { error: 'Could not read this marketplace listing.' };
+    if (isInstalled) {
+      return { error: 'This application is already installed.' };
     }
 
     return {
       proposal: {
         ...baseProposal,
         template: 'application',
-        application: { ...application.data, action },
+        application: { ...application, action },
       },
     };
   }

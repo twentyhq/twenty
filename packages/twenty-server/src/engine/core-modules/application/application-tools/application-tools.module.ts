@@ -4,7 +4,6 @@ import { ApplicationBillingPriceModule } from 'src/engine/core-modules/applicati
 import { ApplicationInstallModule } from 'src/engine/core-modules/application/application-install/application-install.module';
 import { MarketplaceModule } from 'src/engine/core-modules/application/application-marketplace/marketplace.module';
 import { ApplicationToolsService } from 'src/engine/core-modules/application/application-tools/services/application-tools.service';
-import { GetMarketplaceApplicationTool } from 'src/engine/core-modules/application/application-tools/tools/get-marketplace-application.tool';
 import { InstallApplicationTool } from 'src/engine/core-modules/application/application-tools/tools/install-application.tool';
 import { ListApplicationsTool } from 'src/engine/core-modules/application/application-tools/tools/list-applications.tool';
 import { SearchMarketplaceTool } from 'src/engine/core-modules/application/application-tools/tools/search-marketplace.tool';
@@ -34,7 +33,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
   providers: [
     ApplicationToolsService,
     SearchMarketplaceTool,
-    GetMarketplaceApplicationTool,
     ListApplicationsTool,
     InstallApplicationTool,
     UninstallApplicationTool,

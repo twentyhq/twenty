@@ -61,8 +61,7 @@ const executeToolReturning = (result: Record<string, unknown>) =>
 describe('buildApplicationProposal', () => {
   it('snapshots the marketplace listing for an install', async () => {
     const executeTool = executeToolReturning({
-      application: APPLICATION_SUMMARY,
-      isInstalled: false,
+      listings: [{ ...APPLICATION_SUMMARY, isInstalled: false }],
     });
 
     const resolution = await buildApplicationProposal({
@@ -77,7 +76,7 @@ describe('buildApplicationProposal', () => {
 
     expect(executeTool).toHaveBeenCalledTimes(1);
     expect(executeTool).toHaveBeenCalledWith({
-      toolName: 'get_marketplace_application',
+      toolName: 'search_marketplace',
       args: { universalIdentifier: UNIVERSAL_IDENTIFIER },
     });
     expect(resolution).toMatchObject({
@@ -97,8 +96,7 @@ describe('buildApplicationProposal', () => {
         },
       }),
       executeTool: executeToolReturning({
-        application: APPLICATION_SUMMARY,
-        isInstalled: true,
+        listings: [{ ...APPLICATION_SUMMARY, isInstalled: true }],
       }),
     });
 

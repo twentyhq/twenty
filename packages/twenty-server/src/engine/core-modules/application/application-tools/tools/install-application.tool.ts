@@ -30,7 +30,7 @@ const installApplicationInputSchema = z.object({
   isOpenWorld: true,
   approval: { template: 'application' },
   description:
-    "Install a reviewed marketplace app or MCP server in the workspace. It needs the user's approval: when propose_tool_call is available, propose this tool with it rather than calling it, and the user reviews the app's permissions on the approval card; otherwise tell the user what get_marketplace_application says it can access, and install once they agree. Only apps reviewed by Twenty can be installed. Afterwards, tell the user about the nextSteps left to them.",
+    "Install a reviewed marketplace app or MCP server in the workspace. It needs the user's approval: when propose_tool_call is available, propose this tool with it rather than calling it, and the user reviews the app's permissions on the approval card; otherwise tell the user what its search_marketplace listing says it can access, and install once they agree. Only apps reviewed by Twenty can be installed. Afterwards, tell the user about the nextSteps left to them.",
 })
 export class InstallApplicationTool extends BaseTool<
   typeof installApplicationInputSchema
