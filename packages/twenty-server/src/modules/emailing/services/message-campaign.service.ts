@@ -102,20 +102,20 @@ export class MessageCampaignService {
 
   async previewSend({
     workspaceId,
-    userWorkspaceId,
+    spenders,
     campaignId,
     scheduledAt,
     locale,
   }: {
     workspaceId: string;
-    userWorkspaceId: string;
+    spenders: UsageSpenders;
     campaignId: string;
     scheduledAt?: Date;
     locale?: keyof typeof APP_LOCALES;
   }): Promise<PreviewMessageCampaignSendOutputDTO> {
     const checkFailure = await this.checkCampaignSendOrThrow({
       workspaceId,
-      userWorkspaceId,
+      spenders,
       campaignId,
       requestedScheduledAt: scheduledAt,
     })
@@ -188,7 +188,7 @@ export class MessageCampaignService {
       audience,
     } = await this.checkCampaignSendOrThrow({
       workspaceId,
-      userWorkspaceId,
+      spenders: { userWorkspaceId },
       campaignId,
       requestedScheduledAt,
     });
@@ -223,12 +223,12 @@ export class MessageCampaignService {
 
   private async checkCampaignSendOrThrow({
     workspaceId,
-    userWorkspaceId,
+    spenders,
     campaignId,
     requestedScheduledAt,
   }: {
     workspaceId: string;
-    userWorkspaceId: string;
+    spenders: UsageSpenders;
     campaignId: string;
     requestedScheduledAt?: Date;
   }) {
@@ -273,7 +273,7 @@ export class MessageCampaignService {
 
     const sendRefusal = await this.emailBillingService.findEmailSendRefusal({
       workspaceId,
-      spenders: { userWorkspaceId },
+      spenders,
       emailCount: sendableRecipients.length,
     });
 
@@ -371,12 +371,12 @@ export class MessageCampaignService {
 
   async sendCampaignTest({
     workspaceId,
-    userWorkspaceId,
+    spenders,
     campaignId,
     toAddress,
   }: {
     workspaceId: string;
-    userWorkspaceId: string;
+    spenders: UsageSpenders;
     campaignId: string;
     toAddress: string;
   }): Promise<EmailingDomainSendEmailResult> {
@@ -407,7 +407,7 @@ export class MessageCampaignService {
 
     return this.sendTest({
       workspaceId,
-      spenders: { userWorkspaceId },
+      spenders,
       toAddress,
       subject: campaign.subject,
       html: campaign.bodyTemplate,

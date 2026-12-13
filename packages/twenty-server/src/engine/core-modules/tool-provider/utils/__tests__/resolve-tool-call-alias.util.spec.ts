@@ -112,4 +112,40 @@ describe('resolveToolCallAlias', () => {
       toolArguments: { name: 'Onboarding' },
     });
   });
+
+  it.each([
+    ['preview_campaign_send', { campaignId: 'campaign-id' }, true],
+    [
+      'send_campaign_test',
+      { campaignId: 'campaign-id', toAddress: 'test@example.com' },
+      false,
+    ],
+  ])(
+    'maps the old campaignId of %s to id and pins dryRun',
+    (toolName, toolArguments, dryRun) => {
+      const { campaignId, ...otherArguments } = toolArguments;
+
+      expect(
+        resolveToolCallAlias({
+          toolName,
+          toolArguments: { ...toolArguments, dryRun: !dryRun },
+        }),
+      ).toEqual({
+        toolName: 'send_campaign',
+        toolArguments: { ...otherArguments, id: campaignId, dryRun },
+      });
+    },
+  );
+
+  it('keeps id when an old campaign tool is already called with it', () => {
+    expect(
+      resolveToolCallAlias({
+        toolName: 'preview_campaign_send',
+        toolArguments: { id: 'campaign-id' },
+      }),
+    ).toEqual({
+      toolName: 'send_campaign',
+      toolArguments: { id: 'campaign-id', dryRun: true },
+    });
+  });
 });
