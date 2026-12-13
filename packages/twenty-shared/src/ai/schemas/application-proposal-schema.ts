@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
+import { APPLICATION_BILLING_PRICE_CURRENCIES } from '@/application/constants/ApplicationBillingPriceCurrencies';
+import { APPLICATION_BILLING_PRICE_UNITS } from '@/application/constants/ApplicationBillingPriceUnits';
 import {
-  APPLICATION_BILLING_PRICE_CURRENCIES,
-  APPLICATION_BILLING_PRICE_UNITS,
   type RoleManifest,
   type RoleRecordsPermissionsManifest,
-} from '@/application';
+} from '@/application/roleManifestType';
 
 type ApplicationProposalRole = Partial<
   Pick<
