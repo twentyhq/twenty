@@ -3,6 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import checker from 'vite-plugin-checker';
 
+import { getStorybookClassName } from '../build-tools/getStorybookClassName';
+
 const dirname =
   typeof __dirname !== 'undefined'
     ? __dirname
@@ -41,6 +43,17 @@ const config: StorybookConfig = {
     return {
       ...viteConfig,
       plugins,
+      css: {
+        ...viteConfig.css,
+        modules: {
+          ...viteConfig.css?.modules,
+          generateScopedName: (localName, filename) =>
+            getStorybookClassName(
+              localName,
+              path.relative(path.resolve(dirname, '../src'), filename),
+            ),
+        },
+      },
       resolve: {
         ...viteConfig.resolve,
         alias: {

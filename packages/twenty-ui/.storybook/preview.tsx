@@ -12,6 +12,7 @@ import '@ui/theme/theme-dark.css';
 import { ThemeProvider } from '@ui/theme';
 import { waitForStorybookFontsLoaded } from '@ui/testing';
 
+import { MadeOfDecorator } from './MadeOfDecorator';
 import './setupMonacoEnvironment';
 
 const preview: Preview = {
@@ -41,6 +42,7 @@ const preview: Preview = {
     colorScheme: 'light',
   },
   decorators: [
+    MadeOfDecorator,
     (Story, context) => {
       const colorScheme =
         context.globals.colorScheme === 'dark' ? 'dark' : 'light';
