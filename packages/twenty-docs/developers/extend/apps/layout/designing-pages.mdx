@@ -11,7 +11,7 @@ What does the user need to see or change? Where do they start, and which records
 
 - **Browse a list.** Link a [sidebar item](/developers/extend/apps/layout/navigation-menu-items) directly to a saved [view](/developers/extend/apps/layout/views). The view sets columns, filters, and sorting. Record permissions determine what each user can access.
 - **Work on one record.** Add fields or a widget to the [record page](/developers/extend/apps/layout/page-layouts#field-widgets) so the user can stay on that record.
-- **See a list alongside other information.** Embed the same saved view in a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets) on a dashboard or page. Changes to the view carry over to the widget.
+- **See a list alongside other information.** Embed a saved view in a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets) on a dashboard or page. If the sidebar links to the same view, changing its filters or columns affects both places.
 
 ## When does a standalone page help?
 
@@ -19,10 +19,14 @@ Use a standalone page when the task needs its own entry point and an existing vi
 
 For example, reviewing recent imports may only need a saved view. Mapping columns and previewing changes before an import can justify a dedicated page.
 
-Link the sidebar item to a [standalone page layout](/developers/extend/apps/layout/page-layouts#key-points). Check the built-in widgets first. Add a [front component](/developers/extend/apps/layout/front-components) for interactions the widgets cannot provide.
+1. Check which parts of the task built-in widgets can handle.
+2. Add a [front component](/developers/extend/apps/layout/front-components) only for interactions those widgets cannot provide.
+3. Link a sidebar item to the [standalone page layout](/developers/extend/apps/layout/page-layouts#standalone-pages).
 
 ## Design the interaction
 
-Use [Design Patterns](/developers/extend/apps/layout/design-patterns) for decisions about [tabs](/developers/extend/apps/layout/design-patterns#navigation-and-tabs), [form controls](/developers/extend/apps/layout/design-patterns#forms-and-inputs), and [save feedback](/developers/extend/apps/layout/design-patterns#saving-and-feedback).
+Keep column mapping and the preview together so users can see how each change affects the import. Use [page tabs](/developers/extend/apps/layout/design-patterns#navigation-and-tabs) for sections users visit independently, such as **New import** and **History**.
+
+See [Design Patterns](/developers/extend/apps/layout/design-patterns) for examples of [form controls](/developers/extend/apps/layout/design-patterns#forms-and-inputs) and [save feedback](/developers/extend/apps/layout/design-patterns#saving-and-feedback).
 
 <PageBanner illustration="section-apps-layout" />
