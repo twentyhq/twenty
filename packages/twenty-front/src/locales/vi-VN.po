@@ -6715,11 +6715,6 @@ msgstr "Loại biểu đồ"
 msgid "Charts"
 msgstr "Biểu đồ"
 
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "Quy tắc truy cập cuộc trò chuyện"
-
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11255,11 +11250,6 @@ msgstr "Bạn có thấy thông báo thử nghiệm không?"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "Lần này bạn có thấy không?"
-
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "Danh tính cặp tin nhắn trực tiếp"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -26985,11 +26975,6 @@ msgstr "Giá trị Trả về"
 msgid "Returns an array of records"
 msgstr "Trả về một mảng bản ghi"
 
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "Sử dụng lại cùng một cuộc trò chuyện khi cùng hai thành viên trong không gian làm việc bắt đầu một tin nhắn trực tiếp. Được bật sau khi quá trình nâng cấp không gian làm việc hoàn tất."
-
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36402,11 +36387,6 @@ msgstr "Viết một số hướng dẫn"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "Soạn email"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "Viết các quy tắc cho phép thành viên truy cập các cuộc trò chuyện mà họ sở hữu, tham gia hoặc có kênh được mở bởi vai trò của họ. Các cuộc trò chuyện vẫn có thể truy cập thông qua nội dung chia sẻ của chúng cho đến khi không gian làm việc được di chuyển."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

@@ -214,7 +214,7 @@ Quando un aggiornamento di un'app del marketplace richiede autorizzazioni più a
 
 Note:
 
-* Viene eseguito solo dopo un'approvazione. Una nuova installazione, un aggiornamento senza nulla in sospeso e un'app in fase di sviluppo (`twenty app dev`) ricevono subito l'accesso e non lo eseguono mai, quindi mantieni lo stesso lavoro in post-install per questi casi.
+* Viene eseguito solo dopo un'approvazione. Una nuova installazione, un aggiornamento senza elementi in sospeso e un'app installata da `twenty app dev` ottengono immediatamente l'accesso e non lo eseguono mai, quindi mantieni lo stesso lavoro in post-install per questi casi.
 * Viene sempre eseguito in modo asincrono: viene accodato con 3 tentativi, come un hook post-install asincrono. Un errore non annulla mai l'approvazione.
 * Riceve `PermissionsApprovalPayload`: `approvedVersion`, la versione le cui autorizzazioni sono state approvate, e `approvedPermissions`, ciò che l'approvazione ha aggiunto all'accesso dell'app. `approvedPermissions` ha la struttura di un manifesto di ruolo (`recordsPermissions` con `canReadAllRecords`…, `recordsPermissions.objects` indicizzato da `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), dove `true` indica che l'approvazione ha aggiunto tale accesso.
 * È possibile approvare più aggiornamenti contemporaneamente, ad esempio quando sia la 2.0 sia la 3.0 erano in attesa di approvazione. Basa la logica su `approvedPermissions` anziché sulle versioni e mantieni il lavoro idempotente.
