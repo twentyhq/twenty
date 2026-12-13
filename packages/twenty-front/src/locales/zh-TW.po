@@ -867,6 +867,16 @@ msgstr "{dayOfMonthDescription} 和 {dayOfWeekDescription}"
 msgid "{days, plural, one {{days} day} other {{days} days}}"
 msgstr "{days, plural, other {{days} 天}}"
 
+#. js-lingui-id: XWEqQj
+#: src/utils/format/formatRoundedDuration.ts
+msgid "{days}d"
+msgstr "{days}天"
+
+#. js-lingui-id: V3Hkp/
+#: src/utils/format/formatRoundedDuration.ts
+msgid "{days}d {hours}h"
+msgstr "{days}天 {hours}小時"
+
 #. js-lingui-id: omamQu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
 msgid "{daysLeft, plural, one {day left in your trial} other {days left in your trial}}"
@@ -6242,6 +6252,11 @@ msgstr "行銷活動已移至 {sendTime}"
 msgid "Campaign scheduled for {sendTime}"
 msgstr "行銷活動已排程於 {sendTime}"
 
+#. js-lingui-id: kRljLE
+#: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
+msgid "Campaign Test Send"
+msgstr "行銷活動測試傳送"
+
 #. js-lingui-id: gL6+M4
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts
 msgid "Campaign unscheduled and back in your drafts"
@@ -6699,11 +6714,6 @@ msgstr "圖表類型"
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 msgid "Charts"
 msgstr "圖表"
-
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "聊天室存取規則"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11241,11 +11251,6 @@ msgstr "您有看到測試通知嗎？"
 msgid "Did you see it this time?"
 msgstr "這次您有看到嗎？"
 
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "直接訊息配對識別"
-
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
@@ -12361,11 +12366,13 @@ msgstr "電子郵件/域名"
 #. js-lingui-id: P4hLVz
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
+#: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 msgid "emails"
 msgstr "電子郵件"
 
 #. js-lingui-id: BXEcos
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
+#: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
@@ -18912,7 +18919,7 @@ msgstr "已上架"
 #. js-lingui-id: b1ForY
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Listed connected accounts"
-msgstr ""
+msgstr "已列出連接帳戶"
 
 #. js-lingui-id: Xf6LIi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationGeneralSwitches.tsx
@@ -18933,7 +18940,7 @@ msgstr "清單"
 #. js-lingui-id: S7/wwv
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Listing connected accounts"
-msgstr ""
+msgstr "正在列出連接帳戶"
 
 #. js-lingui-id: DL2sg0
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -26967,11 +26974,6 @@ msgstr "返回結果"
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
 msgid "Returns an array of records"
 msgstr "傳回記錄陣列"
-
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "當相同的兩位工作區成員開始直接訊息時，重複使用相同的對話。工作區升級完成後啟用。"
 
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36385,11 +36387,6 @@ msgstr "撰寫一些指示"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "撰寫電子郵件"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "撰寫規則，讓成員能存取他們擁有、參與，或其角色可開啟頻道的聊天室。在工作區遷移完成前，仍可透過分享存取聊天室。"
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

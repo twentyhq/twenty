@@ -3692,7 +3692,7 @@ msgstr "Επιλέξτε το πεδίο επιλογής από το οποίο
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "Choosing the role of an invitation needs the Roles permission."
-msgstr ""
+msgstr "Η επιλογή του ρόλου μιας πρόσκλησης απαιτεί την άδεια Ρόλοι."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -8684,7 +8684,7 @@ msgstr "Η πρόσκληση δεν βρέθηκε"
 #. js-lingui-id: H5qKDL
 #: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
 msgid "Invitations can only be sent by a workspace member."
-msgstr ""
+msgstr "Οι προσκλήσεις μπορούν να σταλούν μόνο από μέλος του χώρου εργασίας."
 
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9189,7 +9189,7 @@ msgstr "Λίστα"
 #. js-lingui-id: JM1h6+
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
 msgid "List Connected Accounts"
-msgstr ""
+msgstr "Λίστα Συνδεδεμένων Λογαριασμών"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -19794,7 +19794,7 @@ msgstr "Μπορείτε να έχετε το πολύ {MAX_CUSTOM_INDEXES_PER_O
 #. js-lingui-id: EG8FCk
 #: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
 msgid "You can leave a workspace from your own settings, not through a tool."
-msgstr ""
+msgstr "Μπορείτε να αποχωρήσετε από έναν χώρο εργασίας από τις δικές σας ρυθμίσεις, όχι μέσω ενός εργαλείου."
 
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts

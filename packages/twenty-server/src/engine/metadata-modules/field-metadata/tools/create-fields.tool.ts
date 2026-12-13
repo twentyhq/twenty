@@ -28,7 +28,7 @@ const createFieldsInputSchema = z.object({
   accessPolicy: FIELD_METADATA_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    'Create fields on one or more objects, all in one migration: if one is invalid, none is created. A RELATION field needs relationCreationPayload, and its inverse field on the target object is created with it.',
+    'Create fields on one or more objects, all in one migration: if one is invalid, none is created. A RELATION field needs relationCreationPayload and a MORPH_RELATION field (one field pointing to several objects) needs morphRelationsCreationPayload; their inverse fields on the target objects are created with them.',
 })
 export class CreateFieldsTool extends BaseTool<typeof createFieldsInputSchema> {
   readonly inputSchema = createFieldsInputSchema;
@@ -56,15 +56,25 @@ export class CreateFieldsTool extends BaseTool<typeof createFieldsInputSchema> {
               metadataReferences,
             }),
           )
-          .map(({ icon, relationCreationPayload, ...createFieldInput }) => ({
-            ...createFieldInput,
-            icon:
-              normalizeIconName(icon) ??
-              FIELD_TYPE_DEFAULT_ICONS[createFieldInput.type],
-            relationCreationPayload: normalizeRelationCreationPayloadIcon(
+          .map(
+            ({
+              icon,
               relationCreationPayload,
-            ),
-          })) as Parameters<
+              morphRelationsCreationPayload,
+              ...createFieldInput
+            }) => ({
+              ...createFieldInput,
+              icon:
+                normalizeIconName(icon) ??
+                FIELD_TYPE_DEFAULT_ICONS[createFieldInput.type],
+              relationCreationPayload: normalizeRelationCreationPayloadIcon(
+                relationCreationPayload,
+              ),
+              morphRelationsCreationPayload: morphRelationsCreationPayload?.map(
+                normalizeRelationCreationPayloadIcon,
+              ),
+            }),
+          ) as Parameters<
           typeof this.fieldMetadataService.createManyFields
         >[0]['createFieldInputs'],
         workspaceId,

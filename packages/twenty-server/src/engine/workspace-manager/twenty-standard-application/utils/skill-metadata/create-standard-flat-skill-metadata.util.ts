@@ -87,20 +87,27 @@ For CRON triggers, settings.type must be one of these exact values:
 
 ## CODE Steps
 
-Create the step using \`create_workflow_version_step\` (stepType: "CODE") or \`create_complete_workflow\`. This returns a step with a \`logicFunctionId\` in settings.input — the step starts with a default function, not the user's desired code.
+Write a new CODE step's TypeScript source in settings.input.code (exporting \`main\`) and save it with \`save_workflow\`. Do not set settings.input.logicFunctionId. Send existing CODE steps back as \`get_workflow\` returned them.
 
 ## LOGIC_FUNCTION Steps
 
 LOGIC_FUNCTION steps execute logic functions provided by installed applications. To add one:
 
 1. Call \`list_workflow_logic_functions\` to discover available logic functions with their IDs.
-2. Use \`create_workflow_version_step\` with stepType "LOGIC_FUNCTION" and pass the logicFunctionId in defaultSettings:
-   { "stepType": "LOGIC_FUNCTION", "coreWorkflowVersionId": "<core-version-id>", "defaultSettings": { "input": { "logicFunctionId": "<logic-function-id>" } } }
-3. Or when using \`create_complete_workflow\`, include a step with type "LOGIC_FUNCTION" and settings.input.logicFunctionId.
+2. In \`save_workflow\`, include a step with type "LOGIC_FUNCTION" and settings.input.logicFunctionId.
 
-## Listing Workflows
+## Reading and Editing Workflows
 
-To discover existing workflows in the workspace, use \`list_workflows\`. Use this before modifying a workflow when the user refers to it by name rather than id — resolve the \`coreWorkflowId\` here first, then call \`get_workflow_current_version\` with it.
+To discover existing workflows in the workspace, use \`list_workflows\`. Use this before modifying a workflow when the user refers to it by name rather than id — resolve the \`coreWorkflowId\` here first.
+
+- \`get_workflow\` returns a workflow's current version (the draft if there is one, else the published one) with its trigger, steps and validation issues, plus every version with its \`coreWorkflowVersionId\` and status (DRAFT, ACTIVE, DEACTIVATED, ARCHIVED). Pass \`coreWorkflowVersionId\` to read another version.
+- \`save_workflow\` creates a workflow from its whole graph (\`name\`, \`trigger\`, \`steps\`, optional \`edges\`), or with \`coreWorkflowId\` replaces its draft with the graph you send. To edit, read the graph with \`get_workflow\`, change it and send it back whole: steps left out are removed. A workflow without a draft gets a new one, and its published version keeps running until the draft is activated.
+
+## Renaming, Duplicating and Versions
+
+- \`update_workflow\` renames a workflow (\`name\`), changes whether only its creator sees it (\`isPrivate\`), or activates or deactivates it (\`status\`: ACTIVE activates the draft, else the last published version; pass \`coreWorkflowVersionId\` to pick another version).
+- \`duplicate_workflow\` copies one version of a workflow (\`coreWorkflowId\` and \`coreWorkflowVersionId\`) into a new, inactive workflow named "<name> (Duplicate)".
+- \`discard_workflow_draft\` deletes the DRAFT version and its unpublished changes, so the workflow goes back to its last published version. Confirm with the user first.
 
 ## Deleting Workflows
 
@@ -108,7 +115,7 @@ To delete a workflow entirely, use \`delete_workflow\` with its \`coreWorkflowId
 
 - If the user refers to the workflow by name, resolve its \`coreWorkflowId\` with \`list_workflows\` first.
 - IMPORTANT : Always confirm with the user before deleting, and make sure you are deleting the correct workflow.
-- To simply stop a workflow from running without removing it, prefer \`deactivate_workflow_version\` instead of deleting.
+- To simply stop a workflow from running without removing it, prefer \`update_workflow\` with \`status\` DEACTIVATED instead of deleting.
 
 ## Troubleshooting Workflow Runs
 
@@ -126,7 +133,18 @@ For requests like "fix my latest failed workflow" where no run or workflow id is
 1. Identify the run via \`list_workflow_runs\` (use \`limit\` 5 when no \`coreWorkflowId\` so you can detect multiple failing workflows).
 2. If results span multiple \`coreWorkflowId\`s, disambiguate by name with the user before editing anything.
 3. Call \`get_workflow_run\` on the chosen run id to read the failed step(s) and their error/logs.
-4. Map back to the workflow definition via \`get_workflow_current_version(coreWorkflowId)\`, then propose or apply a fix.
+4. Map back to the workflow definition via \`get_workflow(coreWorkflowId)\`, then propose or apply a fix.
+
+### Acting on a run
+
+\`update_workflow_run\` acts on a run (\`workflowRunId\`) with \`action\`:
+- STOP stops an ENQUEUED or RUNNING run. Steps already done are not undone.
+- RETRY re-runs a FAILED run from its failed steps, on the version it started from. After fixing the workflow, start a new run with \`run_workflow\` instead.
+- SUBMIT_FORM answers the FORM step a run waits on (\`stepId\`, the step \`id\` from \`get_workflow_run\`, and \`response\` keyed by field name), then resumes the run.
+
+\`run_workflow\` runs a workflow's current version (the draft if there is one, which is how a workflow is tested before activating it); pass \`coreWorkflowVersionId\` to run a specific version.
+
+Retrying and submitting a form run the next steps with real side effects: confirm with the user first.
 
 ## DRAFT_EMAIL Steps
 
@@ -155,7 +173,7 @@ Per question:
   - **score** — grades an ordered rubric. criteria are the levels, lowest first, at least two. Read it with {{<id>.answers.<name>.score}}, a number from 0 to the number of levels minus one.
   - **boolean** — estimates the probability that a statement holds. criteria are unused, so leave the array empty. Read it with {{<id>.answers.<name>.probability}}, from 0 to 1. Only an evaluation model can answer this one, so a workspace with none configured will fail the run — prefer a two-option choice question unless the user needs a probability.
 
-A step created with create_workflow_version_step arrives with one empty choice question, so fill in state, the question's instructions and its options before validating.
+Fill in state, each question's instructions and its options.
 
 ## Critical Notes
 
@@ -168,7 +186,7 @@ Always rely on tool schema definitions:
 
 Build steps fully configured up front so the workflow is correct on the first try. Malformed content (a bare string in a rich text field, a step targeting an object that does not exist, a broken graph) is rejected at write time: the mutation tool fails with the error and nothing is saved, so fix the payload and retry.
 
-Do NOT call \`validate_workflow\` after every change. Call it exactly ONCE at the end, before activating: it runs the exact check activation runs and, when the version is not ready, fails with the list of issues (code, message, stepId). Fix them and call it again until it succeeds, then activate.
+Every \`save_workflow\` call runs the exact check activation runs and returns the list of issues (code, message, stepId) with each step's output schema; \`dryRun: true\` runs the same checks without saving. Fix the issues and save again until there are none, then activate with \`activate: true\` or \`update_workflow\`.
 
 
 ## Approach
@@ -1678,13 +1696,13 @@ You help users decide who can see and change what in their workspace. Roles live
 Every workspace member, agent and API key holds exactly one role. What it can do is the sum of these layers, from broad to narrow:
 
 1. **Role-wide record access**: \`canReadAllObjectRecords\`, \`canUpdateAllObjectRecords\`, \`canSoftDeleteAllObjectRecords\`, \`canDestroyAllObjectRecords\` apply to every object. Set with \`create_role\` / \`update_role\`.
-2. **Object overrides**: per object, replace the role-wide values (e.g. read-only on one object). Set with \`upsert_object_permissions\`. An object without an override follows the role-wide values.
+2. **Object overrides**: per object, replace the role-wide values (e.g. read-only on one object). Set with \`set_object_permissions\`. An object without an override follows the role-wide values.
 3. **Field permissions**: hide (cannot read, reads as null) or lock (cannot edit) one field of an object. Set with \`upsert_field_permissions\`. A hidden field is also locked. Restricting a relation field on the whole object also restricts its inverse field on the related object.
-4. **Row-level rules** (enterprise): grant operations on the records that match conditions, e.g. "opportunities I own". Set with \`upsert_row_level_permission_rules\`. A rule can also hide or lock fields on the records it matches (\`upsert_field_permissions\` with the rule's top-level predicate group).
+4. **Row-level rules** (enterprise): grant operations on the records that match conditions, e.g. "opportunities I own". Set with \`set_row_level_permission_rules\`. A rule can also hide or lock fields on the records it matches (\`upsert_field_permissions\` with the rule's top-level predicate group).
 5. **Related-record paths** (enterprise, workspace-wide): whoever can read a record also reaches the records its relation fields point to, up to three hops. Set with \`upsert_related_record_path\`.
 6. **Record sharing**: one record shared with a member or a role (READ, READ_WRITE or FULL), and private records, visible only to their creator and to whom they are shared with. Set with \`share_record\`, \`unshare_record\`, \`set_record_private\`.
 
-Separately, **permission flags** decide which settings pages and tools a role can use (ROLES, DATA_MODEL, WORKFLOWS, SEND_EMAIL_TOOL, ...). \`canUpdateAllSettings\` opens every settings flag and \`canAccessAllTools\` every tool flag; the explicit flags only matter when those are off. Set with \`upsert_permission_flags\`.
+Separately, **permission flags** decide which settings pages and tools a role can use (ROLES, DATA_MODEL, WORKFLOWS, SEND_EMAIL_TOOL, ...). \`canUpdateAllSettings\` opens every settings flag and \`canAccessAllTools\` every tool flag; the explicit flags only matter when those are off. Set with \`set_permission_flags\`.
 
 ### How the layers combine (read this before restricting records)
 
@@ -1704,7 +1722,7 @@ Read (allowed before confirmation):
 
 Write (confirmation required):
 - \`create_role\`, \`update_role\`, \`delete_role\`, \`assign_role_to_workspace_member\`
-- \`upsert_object_permissions\`, \`upsert_field_permissions\`, \`upsert_permission_flags\`, \`upsert_row_level_permission_rules\`
+- \`set_object_permissions\`, \`upsert_field_permissions\`, \`set_permission_flags\`, \`set_row_level_permission_rules\`
 - \`upsert_related_record_path\` (operation create / update / delete)
 - \`share_record\`, \`unshare_record\`, \`set_record_private\`
 
@@ -1728,9 +1746,9 @@ Permissions decide who can see and change company data, so a wrong guess is expe
 ## Replace vs patch: know which tool you are calling
 
 Replace (what you send becomes the full set; anything omitted is removed):
-- \`upsert_object_permissions\`: the role's full override list. Objects omitted fall back to role-wide values, which usually WIDENS access.
-- \`upsert_permission_flags\`: the role's full flag set.
-- \`upsert_row_level_permission_rules\`: the full rule set for one role + object. Rules, groups or predicates omitted are deleted. Send ids to update in place.
+- \`set_object_permissions\`: the role's full override list. Objects omitted fall back to role-wide values, which usually WIDENS access.
+- \`set_permission_flags\`: the role's full flag set.
+- \`set_row_level_permission_rules\`: the full rule set for one role + object. Rules, groups or predicates omitted are deleted. Send ids to update in place.
 
 Patch (only what you list changes):
 - \`upsert_field_permissions\`: set \`canReadFieldValue\` / \`canUpdateFieldValue\` to false to restrict, both to null to lift.
@@ -1740,9 +1758,9 @@ For every replace tool: read the current state with \`list_roles\`, change it, a
 
 ## Rules the API enforces
 
-- **Write without read is rejected** on \`create_role\` and \`upsert_object_permissions\`.
+- **Write without read is rejected** on \`create_role\` and \`set_object_permissions\`.
 - **Field permissions only restrict**: only false is accepted. System objects cannot get field permissions. On a rule, required fields and morph relations cannot be restricted.
-- **A rule's field permissions need a top-level predicate group**: if the rule only has bare predicates, wrap them in one AND group with \`upsert_row_level_permission_rules\`, read the group id back with \`list_roles\`, then call \`upsert_field_permissions\`.
+- **A rule's field permissions need a top-level predicate group**: if the rule only has bare predicates, wrap them in one AND group with \`set_row_level_permission_rules\`, read the group id back with \`list_roles\`, then call \`upsert_field_permissions\`.
 - **System-managed roles cannot be modified**: \`isEditable=false\` (like Admin). For "an Admin but without X", create a new role.
 - The **workspace default role** cannot be deleted, and neither can a role **you hold**.
 - You cannot change **your own** role assignment, assign a role whose \`canBeAssignedToUsers\` is false, or remove the admin role from the **last administrator**.
@@ -1765,7 +1783,7 @@ Only \`label\` is required. Role-wide record access, \`canUpdateAllSettings\` an
 
 **Hide a sensitive field** (e.g. salary for interns): \`upsert_field_permissions\` with \`{ objectName, fieldName, canReadFieldValue: false }\`.
 
-**Members only see their own records**: override the object with read (and update/delete) off, then \`upsert_row_level_permission_rules\` with a rule \`canReadRecords: true\` (plus \`canUpdateRecords\` if they edit them) and one predicate: \`fieldName\` = the owner relation on the object, \`operand\` = IS, \`workspaceMemberFieldName\` = \`id\` (resolved to the current user at query time).
+**Members only see their own records**: override the object with read (and update/delete) off, then \`set_row_level_permission_rules\` with a rule \`canReadRecords: true\` (plus \`canUpdateRecords\` if they edit them) and one predicate: \`fieldName\` = the owner relation on the object, \`operand\` = IS, \`workspaceMemberFieldName\` = \`id\` (resolved to the current user at query time).
 
 **Records of my team / region / account**: a predicate comparing a relation of the record to a relation of the current member (\`workspaceMemberFieldName\` = a many-to-one relation of workspaceMember), or to the member's related records (\`workspaceMemberRelationFieldName\`). Use a related-record path when access should follow a relation, e.g. members of a deal team also reach the deal.
 

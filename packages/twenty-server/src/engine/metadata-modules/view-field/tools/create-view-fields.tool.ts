@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -62,13 +63,26 @@ export class CreateViewFieldsTool extends BaseTool<
       ),
     );
 
+    const nextPositionByViewId = await this.getNextPositionByViewId({
+      workspaceId,
+      viewIds: input.viewFields
+        .filter((viewField) => !isDefined(viewField.position))
+        .map((viewField) => viewField.viewId),
+      requestedViewFields: input.viewFields,
+    });
+
     const viewFields = await this.viewFieldService.createMany({
       createViewFieldInputs: input.viewFields.map((viewField, index) => ({
         viewId: viewField.viewId,
         fieldMetadataId: fieldReferences[index].fieldMetadataId,
         isVisible: viewField.isVisible,
         size: viewField.size,
-        position: viewField.position,
+        position:
+          viewField.position ??
+          this.takeNextPosition({
+            nextPositionByViewId,
+            viewId: viewField.viewId,
+          }),
         aggregateOperation: viewField.aggregateOperation,
         isCanonical: viewField.isCanonical,
         relationTargetFieldMetadataId:
@@ -93,5 +107,52 @@ export class CreateViewFieldsTool extends BaseTool<
         })),
       },
     };
+  }
+
+  private async getNextPositionByViewId({
+    workspaceId,
+    viewIds,
+    requestedViewFields,
+  }: {
+    workspaceId: string;
+    viewIds: string[];
+    requestedViewFields: { viewId: string; position?: number }[];
+  }): Promise<Map<string, number>> {
+    const uniqueViewIds = [...new Set(viewIds)];
+
+    const existingViewFieldsByView = await Promise.all(
+      uniqueViewIds.map((viewId) =>
+        this.viewFieldService.findByViewId({ workspaceId, viewId }),
+      ),
+    );
+
+    return new Map(
+      uniqueViewIds.map((viewId, index) => [
+        viewId,
+        Math.max(
+          -1,
+          ...existingViewFieldsByView[index].map(
+            (viewField) => viewField.position,
+          ),
+          ...requestedViewFields
+            .filter((viewField) => viewField.viewId === viewId)
+            .map((viewField) => viewField.position ?? -1),
+        ) + 1,
+      ]),
+    );
+  }
+
+  private takeNextPosition({
+    nextPositionByViewId,
+    viewId,
+  }: {
+    nextPositionByViewId: Map<string, number>;
+    viewId: string;
+  }): number {
+    const position = nextPositionByViewId.get(viewId) ?? 0;
+
+    nextPositionByViewId.set(viewId, position + 1);
+
+    return position;
   }
 }
