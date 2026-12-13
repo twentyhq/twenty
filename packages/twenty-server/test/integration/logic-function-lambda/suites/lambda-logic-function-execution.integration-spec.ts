@@ -1,6 +1,7 @@
 import { randomUUID } from 'crypto';
 
 import {
+  paginateListFunctions,
   ResourceNotFoundException,
   waitUntilFunctionUpdatedV2,
 } from '@aws-sdk/client-lambda';
@@ -30,10 +31,12 @@ import { isDefined } from 'twenty-shared/utils';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import {
+  BUILDER_FUNCTION_NAME_PREFIX,
   LAMBDA_EXECUTOR_VERSION,
   LAMBDA_EXECUTOR_VERSION_TAG,
   LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { SDK_CLIENT_GENERATOR_FUNCTION_NAME_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/sdk-client-generation-lambda.constant';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
@@ -326,92 +329,166 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     LAMBDA_TEST_TIMEOUT_MS,
   );
 
-  it(
-    'keeps a Lambda in the configured subnets only while its runs go through the egress proxy',
-    async () => {
-      const { lambdaClient } = flociLambdaDriver;
-      const logicFunctionId = await createLogicFunction({
-        sourceHandlerCode: buildVersionedSource(1),
+  describe('with Lambda VPC settings and an egress proxy configured', () => {
+    const SUBNET_IDS = ['subnet-0a1', 'subnet-0b2'];
+    const configVariableKeys = [
+      'LOGIC_FUNCTION_LAMBDA_SUBNET_IDS',
+      'LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS',
+      'LOGIC_FUNCTION_EGRESS_PROXY_URL',
+      'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY',
+    ];
+    let originalAllowedOutboundHosts: string[] | null;
+
+    const setEgressProxyFlag = (value: boolean) =>
+      updateFeatureFlag({
+        featureFlag: FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED,
+        value,
+        expectToFail: false,
       });
-      const { allowedOutboundHosts: originalAllowedOutboundHosts } =
-        await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID);
+
+    const setDeclaredHosts = async (allowedOutboundHosts: string[] | null) => {
+      await getCoreRepository<ApplicationEntity>(ApplicationEntity).update(
+        {
+          id: (await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID))
+            .id,
+        },
+        { allowedOutboundHosts },
+      );
+      await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID);
+    };
+
+    const getSubnetIds = async (logicFunctionId: string) =>
+      (
+        await flociLambdaDriver.lambdaClient.getFunction({
+          FunctionName: logicFunctionId,
+        })
+      ).Configuration?.VpcConfig?.SubnetIds ?? [];
+
+    const getSubnetIdsOfFunctionsNamed = async (resourceNamePrefix: string) => {
+      const subnetIds: string[][] = [];
+
+      for await (const page of paginateListFunctions(
+        { client: flociLambdaDriver.lambdaClient },
+        {},
+      )) {
+        for (const lambdaFunction of page.Functions ?? []) {
+          if (
+            lambdaFunction.FunctionName?.startsWith(`${resourceNamePrefix}-`)
+          ) {
+            subnetIds.push(lambdaFunction.VpcConfig?.SubnetIds ?? []);
+          }
+        }
+      }
+
+      return subnetIds;
+    };
+
+    const runAndGetSubnetIds = async (logicFunctionId: string) => {
+      expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+        version: 1,
+      });
+
+      return getSubnetIds(logicFunctionId);
+    };
+
+    beforeAll(async () => {
       const { privateKey } = await crypto.subtle.generateKey('Ed25519', true, [
         'sign',
         'verify',
       ]);
       const configVariables: Record<string, string | string[]> = {
-        LOGIC_FUNCTION_LAMBDA_SUBNET_IDS: ['subnet-0a1', 'subnet-0b2'],
+        LOGIC_FUNCTION_LAMBDA_SUBNET_IDS: SUBNET_IDS,
         LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS: ['sg-0c3'],
         LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://127.0.0.1:3128',
         LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: Buffer.from(
           await crypto.subtle.exportKey('pkcs8', privateKey),
         ).toString('base64'),
       };
-      const setEgressProxyFlag = (value: boolean) =>
-        updateFeatureFlag({
-          featureFlag: FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED,
-          value,
-          expectToFail: false,
-        });
-      const setDeclaredHosts = async (
-        allowedOutboundHosts: string[] | null,
-      ) => {
-        await getCoreRepository<ApplicationEntity>(ApplicationEntity).update(
-          {
-            id: (
-              await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID)
-            ).id,
-          },
-          { allowedOutboundHosts },
-        );
-        await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID);
-      };
-      const runAndGetSubnetIds = async () => {
-        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
-          version: 1,
+
+      originalAllowedOutboundHosts = (
+        await getWorkspaceCustomFlatApplication(SEED_APPLE_WORKSPACE_ID)
+      ).allowedOutboundHosts;
+
+      for (const [key, value] of Object.entries(configVariables)) {
+        await updateConfigVariable({ input: { key, value } });
+      }
+      await clearCachedLambdaFunctions();
+    }, LAMBDA_TEST_TIMEOUT_MS);
+
+    afterEach(async () => {
+      await setEgressProxyFlag(false);
+      await setDeclaredHosts(originalAllowedOutboundHosts);
+    }, LAMBDA_TEST_TIMEOUT_MS);
+
+    afterAll(async () => {
+      for (const key of configVariableKeys) {
+        await deleteConfigVariable({ input: { key } });
+      }
+    }, LAMBDA_TEST_TIMEOUT_MS);
+
+    it(
+      'keeps a Lambda in the configured subnets only while its runs go through the egress proxy',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
         });
 
-        return (
-          (await lambdaClient.getFunction({ FunctionName: logicFunctionId }))
-            .Configuration?.VpcConfig?.SubnetIds ?? []
-        );
-      };
-
-      try {
-        for (const [key, value] of Object.entries(configVariables)) {
-          await updateConfigVariable({ input: { key, value } });
-        }
-        await clearCachedLambdaFunctions();
         await setDeclaredHosts(['api.example.com']);
 
-        expect(await runAndGetSubnetIds()).toEqual([]);
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
 
         await setEgressProxyFlag(true);
         await setDeclaredHosts(null);
 
-        expect(await runAndGetSubnetIds()).toEqual([]);
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
 
         await setDeclaredHosts(['api.example.com']);
 
-        expect(await runAndGetSubnetIds()).toEqual([
-          'subnet-0a1',
-          'subnet-0b2',
-        ]);
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual(SUBNET_IDS);
 
         await setEgressProxyFlag(false);
 
-        expect(await runAndGetSubnetIds()).toEqual([]);
-      } finally {
-        await setEgressProxyFlag(false);
-        await setDeclaredHosts(originalAllowedOutboundHosts);
+        expect(await runAndGetSubnetIds(logicFunctionId)).toEqual([]);
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
 
-        for (const key of Object.keys(configVariables)) {
-          await deleteConfigVariable({ input: { key } });
-        }
-      }
-    },
-    LAMBDA_TEST_TIMEOUT_MS,
-  );
+    it(
+      'builds code and generates the SDK client in Lambdas in the VPC once the workspace goes through the egress proxy',
+      async () => {
+        await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+        await regenerateSdkClient();
+
+        expect(
+          await getSubnetIdsOfFunctionsNamed(BUILDER_FUNCTION_NAME_PREFIX),
+        ).toEqual([[]]);
+
+        await setEgressProxyFlag(true);
+
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(2),
+        });
+
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual({
+          version: 2,
+        });
+
+        await regenerateSdkClient();
+
+        expect(
+          await getSubnetIdsOfFunctionsNamed(BUILDER_FUNCTION_NAME_PREFIX),
+        ).toEqual(expect.arrayContaining([[], SUBNET_IDS]));
+        expect(
+          await getSubnetIdsOfFunctionsNamed(
+            SDK_CLIENT_GENERATOR_FUNCTION_NAME_PREFIX,
+          ),
+        ).toEqual(expect.arrayContaining([[], SUBNET_IDS]));
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+  });
 
   it(
     'moves every function of the application to a regenerated SDK client',

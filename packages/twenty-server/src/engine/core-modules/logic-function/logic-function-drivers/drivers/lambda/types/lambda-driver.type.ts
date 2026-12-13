@@ -34,7 +34,10 @@ export type YarnInstallLambdaResult = {
   success: boolean;
 };
 
-export type BuilderLambdaPayload = LogicFunctionTranspileParams & {
+export type BuilderLambdaPayload = Omit<
+  LogicFunctionTranspileParams,
+  'workspaceId'
+> & {
   action: 'transpile';
 };
 

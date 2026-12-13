@@ -54,6 +54,7 @@ export type LogicFunctionWarmUpParams = {
 };
 
 export type LogicFunctionTranspileParams = {
+  workspaceId: string;
   targetRuntime: typeof LOGIC_FUNCTION_RUNTIME;
   sourceCode: string;
   sourceFileName: string;

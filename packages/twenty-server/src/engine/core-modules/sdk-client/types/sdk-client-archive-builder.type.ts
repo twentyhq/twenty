@@ -2,6 +2,7 @@ import { type SdkClientArchiveContent } from 'src/engine/core-modules/sdk-client
 
 export type SdkClientArchiveBuilder = {
   buildArchive: (params: {
+    workspaceId: string;
     schema: string;
     content: SdkClientArchiveContent;
   }) => Promise<Buffer>;

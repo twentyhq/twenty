@@ -370,6 +370,7 @@ export class LogicFunctionFromSourceService {
     }
 
     const { builtCode } = await this.logicFunctionExecutorService.transpile({
+      workspaceId,
       targetRuntime: LOGIC_FUNCTION_RUNTIME,
       sourceCode,
       sourceFileName: flatLogicFunction.sourceHandlerPath,

@@ -16,6 +16,7 @@ import { join } from 'path';
 import { FRONT_COMPONENT_BUILDER_MAX_PAYLOAD_BYTES } from 'src/engine/metadata-modules/ai/ai-front-component/constants/front-component-builder-max-payload-bytes.constant';
 import { setTimeout } from 'timers/promises';
 import { gzipSync } from 'zlib';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { YARN_ENGINE_DIRNAME } from 'src/engine/core-modules/application/application-package/constants/yarn-engine-dirname';
@@ -31,6 +32,7 @@ import {
   BUILDER_LAMBDA_MEMORY_MB,
   BUILDER_LAMBDA_TIMEOUT_SECONDS,
   COMMON_LAYER_NAME_PREFIX,
+  EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
   HTTP_EGRESS_FUNCTION_NAME_PREFIX,
   HTTP_EGRESS_LAMBDA_INVOKE_OVERHEAD_MS,
   HTTP_EGRESS_LAMBDA_MAX_INVOKE_ATTEMPTS,
@@ -58,6 +60,7 @@ import {
   type BuilderLambdaPayload,
   type BuilderLambdaResult,
   type LambdaDriverOptions,
+  type LambdaVpcConfig,
   type YarnInstallLambdaPayload,
   type YarnInstallLambdaResult,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
@@ -74,6 +77,7 @@ import { buildSdkClientGenerationHandlerBundle } from 'src/engine/core-modules/l
 import { getSdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-sdk-client-generation-lambda-failure-code.util';
 import { buildYarnInstallFailureException } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-yarn-install-failure-exception.util';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
+import { getLambdaVpcNameContents } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-vpc-name-contents.util';
 import {
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
@@ -117,18 +121,23 @@ export class LambdaToolFunctionsService {
   private readonly logger = new Logger(LambdaToolFunctionsService.name);
   private commonLayerName: string | undefined;
   private yarnInstallFunctionName: string | undefined;
-  private builderFunctionName: string | undefined;
+  private builderHandlerContent: string | undefined;
   private httpEgressFunction:
     | { functionName: string; handlerCode: string }
     | undefined;
   private sdkClientGeneratorFunctionPromise:
-    | Promise<{ functionName: string; handlerCode: string }>
+    | Promise<{ handlerCode: string; nameContents: string[] }>
     | undefined;
 
   constructor(
     private readonly options: Pick<
       LambdaDriverOptions,
-      'lambdaRole' | 'resourceNamespace' | 'resourceTags'
+      | 'lambdaRole'
+      | 'resourceNamespace'
+      | 'resourceTags'
+      | 'vpcConfig'
+      | 'egressProxyConfig'
+      | 'workspaceCacheService'
     >,
     private readonly awsClient: LambdaAwsClientService,
     private readonly cacheLockService: CacheLockService,
@@ -150,14 +159,17 @@ export class LambdaToolFunctionsService {
         await this.invokeBrowserBuilder({ ...request, action: 'transpile' }),
       );
     }
-    await this.ensureBuilderLambdaExists();
+    const { workspaceId, ...transpileParams } = params;
+    const vpcConfig = await this.getSystemFunctionVpcConfig(workspaceId);
+
+    await this.ensureBuilderLambdaExists(vpcConfig);
 
     const lambdaClient = await this.awsClient.getLambdaClient();
-    const builderFunctionName = await this.getBuilderFunctionName();
+    const builderFunctionName = await this.getBuilderFunctionName(vpcConfig);
 
     const payload: BuilderLambdaPayload = {
       action: 'transpile',
-      ...params,
+      ...transpileParams,
     };
 
     const result = await lambdaClient
@@ -243,10 +255,15 @@ export class LambdaToolFunctionsService {
       );
     }
     const isDependenciesBuild = input.action === 'buildDependencies';
+    // Dependency builds install packages from the internet, so they stay outside the VPC.
+    const vpcConfig = isDependenciesBuild
+      ? undefined
+      : await this.getSystemFunctionVpcConfig(workspaceId);
     const functionName = await getFrontComponentBuilderName({
       workspaceId,
       namespace: this.options.resourceNamespace,
       action: input.action,
+      vpcConfig,
     });
     const timeoutSeconds = isDependenciesBuild
       ? YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS
@@ -257,6 +274,7 @@ export class LambdaToolFunctionsService {
         ? YARN_INSTALL_LAMBDA_MEMORY_MB
         : BUILDER_LAMBDA_MEMORY_MB,
       timeoutSeconds,
+      vpcConfig,
       copyFiles: async (directory) => {
         await copyFrontComponentBuilder(directory);
         if (isDependenciesBuild) {
@@ -390,9 +408,11 @@ export class LambdaToolFunctionsService {
   }
 
   async generateSdkClientArchive({
+    workspaceId,
     schema,
     content,
   }: {
+    workspaceId: string;
     schema: string;
     content: SdkClientArchiveContent;
   }): Promise<Buffer> {
@@ -406,7 +426,10 @@ export class LambdaToolFunctionsService {
       Buffer.byteLength(serializedPayload) >
       SDK_CLIENT_GENERATOR_LAMBDA_MAX_PAYLOAD_BYTES
         ? { failureCode: 'SCHEMA_TOO_LARGE' as const }
-        : await this.runSdkClientGenerator(serializedPayload);
+        : await this.runSdkClientGenerator({
+            serializedPayload,
+            vpcConfig: await this.getSystemFunctionVpcConfig(workspaceId),
+          });
 
     if ('failureCode' in outcome) {
       throw new SdkClientException(
@@ -421,16 +444,21 @@ export class LambdaToolFunctionsService {
 
   // Callers show the failure to users: AWS errors carry account, role and
   // function ARNs, and the function's own errors can quote schema text.
-  private async runSdkClientGenerator(
-    serializedPayload: string,
-  ): Promise<
+  private async runSdkClientGenerator({
+    serializedPayload,
+    vpcConfig,
+  }: {
+    serializedPayload: string;
+    vpcConfig: LambdaVpcConfig | undefined;
+  }): Promise<
     { archive: Buffer } | { failureCode: SdkClientGenerationLambdaFailureCode }
   > {
     let functionName: string | undefined;
     let abortSignal: AbortSignal | undefined;
 
     try {
-      functionName = await this.ensureSdkClientGeneratorLambdaIsActive();
+      functionName =
+        await this.ensureSdkClientGeneratorLambdaIsActive(vpcConfig);
 
       const lambdaClient = await this.awsClient.getLambdaClient();
 
@@ -484,14 +512,22 @@ export class LambdaToolFunctionsService {
     }
   }
 
-  private async ensureSdkClientGeneratorLambdaIsActive(): Promise<string> {
-    const { functionName, handlerCode } =
+  private async ensureSdkClientGeneratorLambdaIsActive(
+    vpcConfig: LambdaVpcConfig | undefined,
+  ): Promise<string> {
+    const { handlerCode, nameContents } =
       await this.getSdkClientGeneratorFunction();
+    const functionName = computeHashedLambdaResourceName({
+      resourceNamePrefix: SDK_CLIENT_GENERATOR_FUNCTION_NAME_PREFIX,
+      namespace: this.options.resourceNamespace,
+      contents: [...nameContents, ...getLambdaVpcNameContents(vpcConfig)],
+    });
 
     await this.ensureBuildToolLambdaIsActive({
       functionName,
       memoryMb: SDK_CLIENT_GENERATOR_LAMBDA_MEMORY_MB,
       timeoutSeconds: SDK_CLIENT_GENERATOR_LAMBDA_TIMEOUT_SECONDS,
+      vpcConfig,
       copyFiles: async (directory) => {
         await fs.writeFile(join(directory, 'index.js'), handlerCode);
         await copySdkClientPackageTemplate(
@@ -622,6 +658,7 @@ export class LambdaToolFunctionsService {
     copyFiles,
     withCommonLayer = true,
     isTenantIsolated = false,
+    vpcConfig,
   }: {
     functionName: string;
     memoryMb: number;
@@ -629,7 +666,13 @@ export class LambdaToolFunctionsService {
     copyFiles: (directory: string) => Promise<void>;
     withCommonLayer?: boolean;
     isTenantIsolated?: boolean;
+    vpcConfig?: LambdaVpcConfig;
   }): Promise<void> {
+    // The first function on a subnet and security group pair can take minutes to get its network.
+    const activeWaitSeconds = isDefined(vpcConfig)
+      ? EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS
+      : undefined;
+
     const existingFunction = await this.awsClient.getFunction(functionName);
 
     if (existingFunction?.Configuration?.State === 'Active') {
@@ -653,7 +696,10 @@ export class LambdaToolFunctionsService {
             );
           }
 
-          await this.awsClient.waitFunctionActive(functionName);
+          await this.awsClient.waitFunctionActive(
+            functionName,
+            activeWaitSeconds,
+          );
 
           return;
         }
@@ -686,6 +732,12 @@ export class LambdaToolFunctionsService {
                 TenantIsolationMode: TenantIsolationMode.PER_TENANT,
               },
             }),
+            ...(isDefined(vpcConfig) && {
+              VpcConfig: {
+                SubnetIds: vpcConfig.subnetIds,
+                SecurityGroupIds: vpcConfig.securityGroupIds,
+              },
+            }),
           };
 
           await lambdaClient.send(new CreateFunctionCommand(params));
@@ -693,7 +745,10 @@ export class LambdaToolFunctionsService {
           await temporaryDirManager.clean();
         }
 
-        await this.awsClient.waitFunctionActive(functionName);
+        await this.awsClient.waitFunctionActive(
+          functionName,
+          activeWaitSeconds,
+        );
       },
       `lambda-tool-build:${functionName}`,
       {
@@ -714,12 +769,15 @@ export class LambdaToolFunctionsService {
     });
   }
 
-  private async ensureBuilderLambdaExists(): Promise<void> {
+  private async ensureBuilderLambdaExists(
+    vpcConfig: LambdaVpcConfig | undefined,
+  ): Promise<void> {
     await this.ensureBuildToolLambdaIsActive({
-      functionName: await this.getBuilderFunctionName(),
+      functionName: await this.getBuilderFunctionName(vpcConfig),
       memoryMb: BUILDER_LAMBDA_MEMORY_MB,
       timeoutSeconds: BUILDER_LAMBDA_TIMEOUT_SECONDS,
       copyFiles: copyBuilder,
+      vpcConfig,
     });
   }
 
@@ -806,8 +864,8 @@ export class LambdaToolFunctionsService {
   }
 
   private getSdkClientGeneratorFunction(): Promise<{
-    functionName: string;
     handlerCode: string;
+    nameContents: string[];
   }> {
     if (!isDefined(this.sdkClientGeneratorFunctionPromise)) {
       this.sdkClientGeneratorFunctionPromise =
@@ -822,8 +880,8 @@ export class LambdaToolFunctionsService {
   }
 
   private async computeSdkClientGeneratorFunction(): Promise<{
-    functionName: string;
     handlerCode: string;
+    nameContents: string[];
   }> {
     const [handlerCode, packageTemplateFingerprint, commonLayerName] =
       await Promise.all([
@@ -836,41 +894,60 @@ export class LambdaToolFunctionsService {
       handlerCode,
       // An existing function is never updated: whatever it runs on must
       // be in its name, including esbuild from the common layer.
-      functionName: computeHashedLambdaResourceName({
-        resourceNamePrefix: SDK_CLIENT_GENERATOR_FUNCTION_NAME_PREFIX,
-        namespace: this.options.resourceNamespace,
-        contents: [
-          handlerCode,
-          packageTemplateFingerprint,
-          commonLayerName,
-          LOGIC_FUNCTION_RUNTIME,
-          String(SDK_CLIENT_GENERATOR_LAMBDA_MEMORY_MB),
-          String(SDK_CLIENT_GENERATOR_LAMBDA_TIMEOUT_SECONDS),
-          String(LAMBDA_EPHEMERAL_STORAGE_MB),
-        ],
-      }),
+      nameContents: [
+        handlerCode,
+        packageTemplateFingerprint,
+        commonLayerName,
+        LOGIC_FUNCTION_RUNTIME,
+        String(SDK_CLIENT_GENERATOR_LAMBDA_MEMORY_MB),
+        String(SDK_CLIENT_GENERATOR_LAMBDA_TIMEOUT_SECONDS),
+        String(LAMBDA_EPHEMERAL_STORAGE_MB),
+      ],
     };
   }
 
-  private async getBuilderFunctionName(): Promise<string> {
-    if (isDefined(this.builderFunctionName)) {
-      return this.builderFunctionName;
-    }
+  private async getBuilderFunctionName(
+    vpcConfig: LambdaVpcConfig | undefined,
+  ): Promise<string> {
+    this.builderHandlerContent ??= await fs.readFile(
+      BUILDER_HANDLER_PATH,
+      'utf-8',
+    );
 
-    const handlerContent = await fs.readFile(BUILDER_HANDLER_PATH, 'utf-8');
-
-    this.builderFunctionName = computeHashedLambdaResourceName({
+    return computeHashedLambdaResourceName({
       resourceNamePrefix: BUILDER_FUNCTION_NAME_PREFIX,
       namespace: this.options.resourceNamespace,
       contents: [
-        handlerContent,
+        this.builderHandlerContent,
         LOGIC_FUNCTION_RUNTIME,
         String(BUILDER_LAMBDA_MEMORY_MB),
         String(BUILDER_LAMBDA_TIMEOUT_SECONDS),
         String(LAMBDA_EPHEMERAL_STORAGE_MB),
+        ...getLambdaVpcNameContents(vpcConfig),
       ],
     });
+  }
 
-    return this.builderFunctionName;
+  // System Lambdas follow the workspace's egress proxy flag, so the VPC settings alone change nothing for other workspaces.
+  private async getSystemFunctionVpcConfig(
+    workspaceId: string,
+  ): Promise<LambdaVpcConfig | undefined> {
+    if (
+      !isDefined(this.options.vpcConfig) ||
+      !isDefined(this.options.egressProxyConfig)
+    ) {
+      return undefined;
+    }
+
+    const { featureFlagsMap } =
+      await this.options.workspaceCacheService.getOrRecompute(workspaceId, [
+        'featureFlagsMap',
+      ]);
+
+    return featureFlagsMap[
+      FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
+    ] === true
+      ? this.options.vpcConfig
+      : undefined;
   }
 }

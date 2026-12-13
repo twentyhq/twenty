@@ -204,6 +204,7 @@ export class SdkClientGenerationService {
         this.sdkClientArchiveBuilderFactory.getCurrentDriver();
 
       const archiveBuffer = await archiveBuilder.buildArchive({
+        workspaceId,
         schema,
         content: 'runtime',
       });
@@ -214,7 +215,7 @@ export class SdkClientGenerationService {
       // A types failure must not keep the client from being stored.
       const typesArchiveBuffer = shouldStoreTypes
         ? await archiveBuilder
-            .buildArchive({ schema, content: 'types' })
+            .buildArchive({ workspaceId, schema, content: 'types' })
             .catch((error) => {
               this.logger.error(
                 `Failed to generate SDK client types for application ${applicationUniversalIdentifier} in workspace ${workspaceId}: ${error instanceof Error ? error.message : String(error)}`,

@@ -159,6 +159,7 @@ describe('LocalDriver', () => {
   it('builds Node code with package imports external', async () => {
     const driver = new LocalDriver(driverOptions);
     const result = await driver.transpile({
+      workspaceId: 'workspace-id',
       targetRuntime: LOGIC_FUNCTION_RUNTIME,
       sourceCode:
         'import { value } from "external-package"; export const handler = (input: number) => value + input;',

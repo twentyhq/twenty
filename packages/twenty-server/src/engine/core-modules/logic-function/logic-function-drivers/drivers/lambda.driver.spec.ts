@@ -236,6 +236,7 @@ describe('LambdaDriver', () => {
 
   it('selects the Node builder and the browser builder on the same driver', async () => {
     const request: LogicFunctionTranspileParams = {
+      workspaceId: 'workspace-id',
       targetRuntime: LOGIC_FUNCTION_RUNTIME,
       sourceCode: 'export const handler = () => 1;',
       sourceFileName: 'handler.ts',
@@ -245,7 +246,9 @@ describe('LambdaDriver', () => {
       builtCode: 'export const handler = () => 1;',
     });
     await expect(driver.buildDependencies(REQUEST)).resolves.toEqual(RESULT);
-    expect(payloads[0]).toEqual({ ...request, action: 'transpile' });
+    const { workspaceId: _workspaceId, ...builderRequest } = request;
+
+    expect(payloads[0]).toEqual({ ...builderRequest, action: 'transpile' });
     expect(functionNames[0]).not.toBe('workspace-builder');
     expect(functionNames[1]).toBe('workspace-builder');
   });

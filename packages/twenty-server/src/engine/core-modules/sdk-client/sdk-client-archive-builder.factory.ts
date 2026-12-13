@@ -6,7 +6,9 @@ import { CacheStorageService } from 'src/engine/core-modules/cache-storage/servi
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
+import { getEgressProxyConfig } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-egress-proxy-config.util';
 import { getLambdaConnectionOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-connection-options.util';
+import { getLambdaVpcConfig } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-vpc-config.util';
 import { LogicFunctionDriverType } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { type SdkClientArchiveBuilder } from 'src/engine/core-modules/sdk-client/types/sdk-client-archive-builder.type';
 import { buildSdkClientArchiveInProcess } from 'src/engine/core-modules/sdk-client/utils/build-sdk-client-archive-in-process.util';
@@ -14,6 +16,7 @@ import { DriverFactoryBase } from 'src/engine/core-modules/twenty-config/dynamic
 import { ConfigVariablesGroup } from 'src/engine/core-modules/twenty-config/enums/config-variables-group.enum';
 import { ConfigGroupHashService } from 'src/engine/core-modules/twenty-config/services/config-group-hash.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 // Where logic functions run in Lambda, the SDK client is built there too, away
 // from the server's environment and files.
@@ -25,6 +28,7 @@ export class SdkClientArchiveBuilderFactory extends DriverFactoryBase<SdkClientA
     private readonly cacheLockService: CacheLockService,
     @InjectCacheStorage(CacheStorageNamespace.ModuleApplications)
     private readonly cacheStorageService: CacheStorageService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {
     super(twentyConfigService, configGroupHashService);
   }
@@ -43,6 +47,9 @@ export class SdkClientArchiveBuilderFactory extends DriverFactoryBase<SdkClientA
     const lambdaOptions = {
       ...getLambdaConnectionOptions(this.twentyConfigService),
       cacheStorageService: this.cacheStorageService,
+      workspaceCacheService: this.workspaceCacheService,
+      vpcConfig: getLambdaVpcConfig(this.twentyConfigService),
+      egressProxyConfig: getEgressProxyConfig(this.twentyConfigService),
     };
 
     const lambdaToolFunctions = new LambdaToolFunctionsService(

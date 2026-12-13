@@ -114,6 +114,7 @@ export class CodeStepRunnerService {
 
         const { builtCode } = await this.logicFunctionExecutorService.transpile(
           {
+            workspaceId: flatApplication.workspaceId,
             targetRuntime: LOGIC_FUNCTION_RUNTIME,
             sourceCode: code,
             sourceFileName: 'index.ts',
