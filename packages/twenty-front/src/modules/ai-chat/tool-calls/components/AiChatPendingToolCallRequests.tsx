@@ -1,9 +1,7 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useContext, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { isDefined } from 'twenty-shared/utils';
+import { useState } from 'react';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
@@ -12,7 +10,7 @@ import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
-import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
+import { useAiChatApprovalPager } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalPager';
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
 import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
@@ -38,7 +36,7 @@ type RequestSelection = {
 
 export const AiChatPendingToolCallRequests = () => {
   const { t } = useLingui();
-  const composerPager = useContext(AiChatApprovalPagerContext);
+  const { pagerProps, placePager } = useAiChatApprovalPager();
   const { threadId } = useAiChatInstanceOrThrow();
   const toolCallRequests = useAiChatToolCallRequests();
   const pendingToolCalls = useAiChatPendingToolCalls();
@@ -93,37 +91,34 @@ export const AiChatPendingToolCallRequests = () => {
   const batchHint = isLastRequestOfQueuedBatch
     ? t`Approved requests run once this one is answered`
     : t`Nothing runs until every request is answered`;
-  const pager = hasSeveralRequests ? (
-    <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
-      <CountPager
-        compact={isDefined(composerPager)}
-        orientation={
-          composerPager?.isCompact === false ? 'vertical' : 'horizontal'
-        }
-        aria-label={t`Requests`}
-        index={currentIndex}
-        count={requestCount}
-        onIndexChange={selectRequest}
-        positionText={`${requestNumber}/${requestCount}`}
-        previousLabel={t`Previous request`}
-        nextLabel={t`Next request`}
-      />
-    </Tooltip>
-  ) : null;
+  const { inlinePager, composerPortal } = placePager(
+    hasSeveralRequests ? (
+      <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
+        <CountPager
+          compact={pagerProps.compact}
+          orientation={pagerProps.orientation}
+          aria-label={t`Requests`}
+          index={currentIndex}
+          count={requestCount}
+          onIndexChange={selectRequest}
+          positionText={`${requestNumber}/${requestCount}`}
+          previousLabel={t`Previous request`}
+          nextLabel={t`Next request`}
+        />
+      </Tooltip>
+    ) : null,
+  );
 
   return (
     <StyledRequests>
-      {isDefined(composerPager) &&
-        isDefined(pager) &&
-        createPortal(pager, composerPager.container)}
+      {composerPortal}
       <AiChatApprovalStack
         activeCardId={toolCallRequests[currentIndex]?.toolCallId}
         cardCount={requestCount}
       >
         {toolCallRequests.map((toolCallRequest, index) => {
           const isCurrent = index === currentIndex;
-          const currentPager =
-            isCurrent && !isDefined(composerPager) ? pager : null;
+          const currentPager = isCurrent ? inlinePager : null;
 
           return (
             <div key={toolCallRequest.toolCallId} hidden={!isCurrent}>

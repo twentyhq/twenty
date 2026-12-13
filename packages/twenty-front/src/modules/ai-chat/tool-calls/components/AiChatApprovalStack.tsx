@@ -1,7 +1,8 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { type ReactNode, useRef } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
+
+import { AiChatApprovalStackEffect } from '@/ai-chat/tool-calls/components/AiChatApprovalStackEffect';
 
 const STACK_CARD_RADIUS = `calc(${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]})`;
 const STACK_EDGE_VISIBLE_HEIGHT_PX = 4;
@@ -68,40 +69,14 @@ export const AiChatApprovalStack = ({
   const scrollerRef = useRef<HTMLDivElement>(null);
   const isPaged = cardCount > 1;
 
-  useLayoutEffect(() => {
-    const scroller = scrollerRef.current;
-
-    if (isDefined(scroller)) {
-      scroller.scrollTop = 0;
-    }
-  }, [activeCardId]);
-
-  useLayoutEffect(() => {
-    const surface = surfaceRef.current;
-    const scroller = scrollerRef.current;
-
-    if (!isPaged || !isDefined(surface) || !isDefined(scroller)) {
-      return;
-    }
-
-    // Observing the animated surface itself would feed each frame back into the transition.
-    const observer = new ResizeObserver(([entry]) => {
-      surface.style.setProperty(
-        '--approval-stack-height',
-        `${entry.contentRect.height}px`,
-      );
-    });
-
-    observer.observe(scroller);
-
-    return () => {
-      observer.disconnect();
-      surface.style.removeProperty('--approval-stack-height');
-    };
-  }, [isPaged]);
-
   return (
     <StyledStack>
+      <AiChatApprovalStackEffect
+        activeCardId={activeCardId}
+        isPaged={isPaged}
+        surfaceRef={surfaceRef}
+        scrollerRef={scrollerRef}
+      />
       {cardCount > 2 && <StyledStackEdge inset={STACK_BACK_EDGE_INSET_PX} />}
       {cardCount > 1 && <StyledStackEdge inset={STACK_MIDDLE_EDGE_INSET_PX} />}
       <StyledCardSurface ref={surfaceRef} data-paged={isPaged || undefined}>

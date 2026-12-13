@@ -1,5 +1,11 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useState } from 'react';
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  useState,
+} from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -90,26 +96,49 @@ export const AiChatPendingAskGate = ({
   const isCompact =
     hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
 
+  const handleMouseDownCapture = (event: MouseEvent<HTMLDivElement>) => {
+    if (
+      isComposerEditing &&
+      event.target instanceof Node &&
+      pagerContainer?.contains(event.target)
+    ) {
+      event.preventDefault();
+    }
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (
+      !(event.relatedTarget instanceof Node) ||
+      !pagerContainer?.parentElement?.contains(event.relatedTarget)
+    ) {
+      setIsComposerEditing(false);
+    }
+  };
+
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (!isDefined(event.target.closest('button'))) {
+      setIsComposerEditing(true);
+    }
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      hasApprovalComposer &&
+      canCollapse &&
+      event.key === 'Escape' &&
+      event.target instanceof HTMLElement &&
+      (!event.defaultPrevented || event.target.isContentEditable)
+    ) {
+      event.stopPropagation();
+      event.target.blur();
+    }
+  };
+
   return (
     <StyledInputStack
       data-with-composer={hasApprovalComposer || undefined}
-      onMouseDownCapture={(event) => {
-        if (
-          isComposerEditing &&
-          event.target instanceof Node &&
-          pagerContainer?.contains(event.target)
-        ) {
-          event.preventDefault();
-        }
-      }}
-      onBlur={(event) => {
-        if (
-          !(event.relatedTarget instanceof Node) ||
-          !pagerContainer?.parentElement?.contains(event.relatedTarget)
-        ) {
-          setIsComposerEditing(false);
-        }
-      }}
+      onMouseDownCapture={handleMouseDownCapture}
+      onBlur={handleBlur}
     >
       {hasPendingToolCalls && (
         <div data-pending-tool-calls>
@@ -128,23 +157,8 @@ export const AiChatPendingAskGate = ({
         <StyledComposer
           data-approval-composer={hasApprovalComposer || undefined}
           data-compact-composer={isCompact || undefined}
-          onFocus={(event) => {
-            if (!event.target.closest('button')) {
-              setIsComposerEditing(true);
-            }
-          }}
-          onKeyDown={(event) => {
-            if (
-              hasApprovalComposer &&
-              canCollapse &&
-              event.key === 'Escape' &&
-              event.target instanceof HTMLElement &&
-              (!event.defaultPrevented || event.target.isContentEditable)
-            ) {
-              event.stopPropagation();
-              event.target.blur();
-            }
-          }}
+          onFocus={handleFocus}
+          onKeyDown={handleKeyDown}
         >
           <StyledPagerSlot ref={setPagerContainer} />
           {children}
