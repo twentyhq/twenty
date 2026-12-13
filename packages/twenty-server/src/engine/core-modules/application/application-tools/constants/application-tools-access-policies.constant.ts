@@ -29,3 +29,14 @@ export const APPLICATION_TOOLS_READ_ACCESS_POLICY: AccessPolicy = {
   },
   requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
 };
+
+// An application could otherwise widen its own reach without a person deciding it
+export const APPLICATION_TOOLS_WRITE_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: USER_SESSION_PRINCIPALS,
+    apiKey: true,
+    oauthClient: true,
+    application: false,
+  },
+  requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
+};

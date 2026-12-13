@@ -42,7 +42,7 @@ const searchMarketplaceInputSchema = z.object({
   icon: 'IconShoppingBag',
   isReadOnly: true,
   description:
-    'Search the Twenty marketplace for apps and MCP servers that Twenty has reviewed. Only reviewed listings are returned. Use it when the user wants a capability the workspace lacks (an integration, enrichment, a connector for the AI), then call it again with a universalIdentifier to read the full listing before installing it.',
+    'Search the Twenty marketplace for apps and MCP servers that Twenty has reviewed. Only reviewed listings are returned. Use it when the user wants a capability the workspace lacks (an integration, enrichment, a connector for the AI), then call it again with a universalIdentifier to read the full listing before proposing install_application.',
 })
 export class SearchMarketplaceTool extends BaseTool<
   typeof searchMarketplaceInputSchema

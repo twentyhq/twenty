@@ -41,7 +41,7 @@ const getCategoryLabel = (category: ToolCategory): string => {
     case ToolCategory.WORKSPACE_MEMBER:
       return 'Workspace Member Tools (invite, list invitations, remove members)';
     case ToolCategory.APPLICATION:
-      return 'Application Tools (browse the reviewed marketplace, list installed apps and MCP servers)';
+      return 'Application Tools (browse the reviewed marketplace; install, configure and uninstall apps and MCP servers)';
     default:
       return assertUnreachable(category);
   }
