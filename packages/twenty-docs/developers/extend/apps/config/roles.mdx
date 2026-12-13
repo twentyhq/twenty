@@ -361,7 +361,7 @@ When a workspace upgrades an app installed from the marketplace, the new version
 - Narrower permissions, and access to the objects the app defines itself, apply at once.
 - Anything wider waits until a workspace member with both the **Workspace Apps** and **Roles** permissions approves it: access to other objects, an "all records" grant, a setting such as `canAccessAllTools`, or a new permission flag.
 
-The upgrade itself is never blocked, auto-upgrades included, and nothing is approved automatically. Until someone approves, the app keeps running with the access it already had. A first install, and an app synced with `twenty app dev`, get what their role asks for.
+The upgrade itself is never blocked, auto-upgrades included, and nothing is approved automatically. Until someone approves, the app keeps running with the access it already had. A first install, and an app that `twenty app dev` installed, get what their role asks for. When the app was installed from the marketplace or a tarball, `twenty app dev` syncs over that installation, and anything wider still waits for approval.
 
 ### Checking before you use new access
 

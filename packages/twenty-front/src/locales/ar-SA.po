@@ -867,6 +867,16 @@ msgstr "{dayOfMonthDescription} و {dayOfWeekDescription}"
 msgid "{days, plural, one {{days} day} other {{days} days}}"
 msgstr "{days, plural, zero {{days} أيام} one {{days} يوم} two {{days} يومان} few {{days} أيام} many {{days} أيام} other {{days} أيام}}"
 
+#. js-lingui-id: XWEqQj
+#: src/utils/format/formatRoundedDuration.ts
+msgid "{days}d"
+msgstr "{days}ي"
+
+#. js-lingui-id: V3Hkp/
+#: src/utils/format/formatRoundedDuration.ts
+msgid "{days}d {hours}h"
+msgstr "{days}ي {hours}س"
+
 #. js-lingui-id: omamQu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
 msgid "{daysLeft, plural, one {day left in your trial} other {days left in your trial}}"
@@ -6242,6 +6252,11 @@ msgstr "تم نقل الحملة إلى {sendTime}"
 msgid "Campaign scheduled for {sendTime}"
 msgstr "تمت جدولة الحملة في {sendTime}"
 
+#. js-lingui-id: kRljLE
+#: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
+msgid "Campaign Test Send"
+msgstr "إرسال اختبار الحملة"
+
 #. js-lingui-id: gL6+M4
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts
 msgid "Campaign unscheduled and back in your drafts"
@@ -6699,11 +6714,6 @@ msgstr "نوع المخطط"
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 msgid "Charts"
 msgstr "الرسوم البيانية"
-
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "قواعد الوصول إلى الدردشة"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11241,11 +11251,6 @@ msgstr "هل رأيت إشعارًا تجريبيًا؟"
 msgid "Did you see it this time?"
 msgstr "هل رأيته هذه المرة؟"
 
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "هوية زوج الرسائل المباشرة"
-
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
@@ -12361,11 +12366,13 @@ msgstr "البريد الإلكتروني/النطاق"
 #. js-lingui-id: P4hLVz
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
+#: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 msgid "emails"
 msgstr "الرسائل الإلكترونية"
 
 #. js-lingui-id: BXEcos
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
+#: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
@@ -18912,7 +18919,7 @@ msgstr "مدرج"
 #. js-lingui-id: b1ForY
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Listed connected accounts"
-msgstr ""
+msgstr "الحسابات المتصلة المدرجة"
 
 #. js-lingui-id: Xf6LIi
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationGeneralSwitches.tsx
@@ -18933,7 +18940,7 @@ msgstr "إدراج"
 #. js-lingui-id: S7/wwv
 #: src/modules/ai/constants/ActionToolStatusLabels.ts
 msgid "Listing connected accounts"
-msgstr ""
+msgstr "جارٍ إدراج الحسابات المتصلة"
 
 #. js-lingui-id: DL2sg0
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -26967,11 +26974,6 @@ msgstr "قيمة الإرجاع"
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
 msgid "Returns an array of records"
 msgstr "يُرجع مصفوفة من السجلات"
-
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "أعِد استخدام المحادثة نفسها عندما يبدأ العضوان نفسيهما في مساحة العمل رسالة مباشرة. يتم تمكينها بعد اكتمال ترقية مساحة العمل."
 
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36385,11 +36387,6 @@ msgstr "اكتب بعض التعليمات"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "اكتب البريد الإلكتروني"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "اكتب القواعد التي تتيح للأعضاء الوصول إلى الدردشات التي يملكونها أو يشاركون فيها أو التي تفتحها أدوارهم. تظل الدردشات متاحة عبر مشاركاتها إلى أن يتم ترحيل مساحة العمل."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx
