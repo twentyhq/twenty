@@ -1,5 +1,9 @@
+import { useReducedMotion } from 'framer-motion';
 import { type RefObject, useEffect, useLayoutEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { ANIMATION } from 'twenty-ui/theme';
+
+import { useUpdateEffect } from '~/hooks/useUpdateEffect';
 
 type AiChatApprovalStackEffectProps = {
   activeCardId: string | undefined;
@@ -14,6 +18,8 @@ export const AiChatApprovalStackEffect = ({
   surfaceRef,
   scrollerRef,
 }: AiChatApprovalStackEffectProps) => {
+  const shouldReduceMotion = useReducedMotion();
+
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
 
@@ -21,6 +27,19 @@ export const AiChatApprovalStackEffect = ({
       scroller.scrollTop = 0;
     }
   }, [activeCardId, scrollerRef]);
+
+  useUpdateEffect(() => {
+    if (!isPaged || shouldReduceMotion) {
+      return;
+    }
+
+    const fade = scrollerRef.current?.animate?.(
+      [{ opacity: 0.4 }, { opacity: 1 }],
+      { duration: ANIMATION.duration.fast * 1000, easing: 'ease-out' },
+    );
+
+    return () => fade?.cancel();
+  }, [activeCardId, isPaged, scrollerRef, shouldReduceMotion]);
 
   // The card mounts after this sibling's layout effects, so observe it after commit.
   useEffect(() => {

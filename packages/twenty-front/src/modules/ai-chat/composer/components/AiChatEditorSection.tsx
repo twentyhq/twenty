@@ -249,6 +249,7 @@ const EditableAiChatEditorSection = () => {
     onSend: sendAiChatComposerMessage,
   });
 
+  const [isInputHovered, setIsInputHovered] = useState(false);
   const insertDictatedText = useInsertDictatedText(editor);
   const [dictationInterimText, setDictationInterimText] = useState('');
   const aiChatComposerAttachments = useAtomFamilyStateValue(
@@ -273,10 +274,22 @@ const EditableAiChatEditorSection = () => {
     <StyledInputBox isMobile={isMobile}>
       <AiChatComposerQuote />
       <AiChatComposerAttachmentPreviews />
-      <StyledEditorWrapper isMobile={isMobile}>
+      <StyledEditorWrapper
+        isMobile={isMobile}
+        onPointerEnter={(event) => {
+          if (hasPendingApproval && event.pointerType === 'mouse') {
+            setIsInputHovered(true);
+          }
+        }}
+        onPointerLeave={() => setIsInputHovered(false)}
+      >
         {hasPendingApproval && (
           <StyledApprovalAvatar>
-            <AiChatAssistantAvatar size={20} activity="idle" followsPointer />
+            <AiChatAssistantAvatar
+              size={20}
+              activity={isInputHovered ? 'idle' : 'static'}
+              followsPointer={isInputHovered}
+            />
           </StyledApprovalAvatar>
         )}
         <EditorContent editor={editor} />
