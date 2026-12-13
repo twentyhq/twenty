@@ -14,6 +14,7 @@ import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDrop
 import { type DropdownOffset } from '@/ui/layout/dropdown/types/DropdownOffset';
 import { type GlobalHotkeysConfig } from '@/ui/utilities/hotkey/types/GlobalHotkeysConfig';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import {
   type Placement,
   autoUpdate,
@@ -23,13 +24,11 @@ import {
   useFloating,
 } from '@floating-ui/react';
 import { styled } from '@linaria/react';
-import { useStore } from 'jotai';
 import {
   type MouseEvent,
   type ReactNode,
   useCallback,
   useLayoutEffect,
-  useRef,
 } from 'react';
 import { flushSync } from 'react-dom';
 import { type Keys } from 'react-hotkeys-hook';
@@ -117,15 +116,20 @@ export const Dropdown = ({
       ]
     : [];
 
-  const store = useStore();
+  const setDropdownMaxHeight = useSetAtomComponentState(
+    dropdownMaxHeightComponentState,
+    dropdownId,
+  );
 
-  // floating-ui keeps the first size middleware (it compares functions by source),
-  // so apply must read the current dropdownId instead of closing over it.
-  const dropdownIdRef = useRef(dropdownId);
+  const setDropdownMaxWidth = useSetAtomComponentState(
+    dropdownMaxWidthComponentState,
+    dropdownId,
+  );
 
-  useLayoutEffect(() => {
-    dropdownIdRef.current = dropdownId;
-  }, [dropdownId]);
+  const setDropdownYPosition = useSetAtomComponentState(
+    dropdownYPositionComponentState,
+    dropdownId,
+  );
 
   const isMobile = useIsMobile();
   const bottomAutoresizePadding = isMobile
@@ -152,37 +156,30 @@ export const Dropdown = ({
       flip({
         ...boundaryOptions,
       }),
-      size({
-        apply: ({ availableHeight, availableWidth, y: floatingY }) => {
-          flushSync(() => {
-            const maxHeightToApply =
-              availableHeight < DROPDOWN_RESIZE_MIN_HEIGHT
-                ? DROPDOWN_RESIZE_MIN_HEIGHT
-                : availableHeight;
+      size(
+        {
+          apply: ({ availableHeight, availableWidth, y: floatingY }) => {
+            flushSync(() => {
+              const maxHeightToApply =
+                availableHeight < DROPDOWN_RESIZE_MIN_HEIGHT
+                  ? DROPDOWN_RESIZE_MIN_HEIGHT
+                  : availableHeight;
 
-            const maxWidthToApply =
-              availableWidth < DROPDOWN_RESIZE_MIN_WIDTH
-                ? DROPDOWN_RESIZE_MIN_WIDTH
-                : availableWidth;
+              const maxWidthToApply =
+                availableWidth < DROPDOWN_RESIZE_MIN_WIDTH
+                  ? DROPDOWN_RESIZE_MIN_WIDTH
+                  : availableWidth;
 
-            const instanceId = dropdownIdRef.current;
-
-            store.set(
-              dropdownMaxHeightComponentState.atomFamily({ instanceId }),
-              maxHeightToApply,
-            );
-            store.set(
-              dropdownMaxWidthComponentState.atomFamily({ instanceId }),
-              maxWidthToApply,
-            );
-            store.set(
-              dropdownYPositionComponentState.atomFamily({ instanceId }),
-              floatingY,
-            );
-          });
+              setDropdownMaxHeight(maxHeightToApply);
+              setDropdownMaxWidth(maxWidthToApply);
+              setDropdownYPosition(floatingY);
+            });
+          },
+          ...boundaryOptions,
         },
-        ...boundaryOptions,
-      }),
+        // floating-ui compares functions by source, so apply only picks up a new dropdownId through deps
+        [dropdownId],
+      ),
     ],
     whileElementsMounted: autoUpdate,
     strategy: 'fixed',

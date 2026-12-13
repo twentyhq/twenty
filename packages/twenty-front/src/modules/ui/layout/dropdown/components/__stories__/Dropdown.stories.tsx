@@ -5,6 +5,7 @@ import {
   type StoryObj,
 } from '@storybook/react-vite';
 import { type PlayFunction } from 'storybook/internal/types';
+import { useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { DropdownMenuSkeletonItem } from '@/ui/input/relation-picker/components/skeletons/DropdownMenuSkeletonItem';
@@ -285,4 +286,47 @@ export const WithInput: Story = {
     ),
   },
   play: playInteraction,
+};
+
+const DropdownWithSwitchableId = () => {
+  const [dropdownId, setDropdownId] = useState('view-a-dropdown');
+
+  return (
+    <>
+      <Button onClick={() => setDropdownId('view-b-dropdown')}>
+        {'Switch view'}
+      </Button>
+      <Dropdown
+        dropdownId={dropdownId}
+        clickableComponent={<span>Open Dropdown</span>}
+        dropdownComponents={
+          <LegacyDropdownContent>Content</LegacyDropdownContent>
+        }
+      />
+    </>
+  );
+};
+
+export const MaxHeightAfterDropdownIdChange: Story = {
+  render: () => <DropdownWithSwitchableId />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement.ownerDocument.body);
+    const openButton = await canvas.findByRole('button', {
+      name: 'Open Dropdown',
+    });
+
+    await userEvent.click(openButton);
+    await canvas.findByRole('listbox');
+    await userEvent.click(openButton);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Switch view' }));
+    await userEvent.click(openButton);
+
+    await waitFor(() => {
+      expect(
+        canvasElement.ownerDocument.getElementById('view-b-dropdown-options')
+          ?.style.maxHeight,
+      ).not.toBe('');
+    });
+  },
 };
