@@ -1,0 +1,41 @@
+---
+title: Designing App Pages
+description: Decide when to add a standalone page and which Twenty UI controls to use in a profile form.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+## Choose where the task belongs
+
+Use a view to browse records and a record page to work on one of them. Choose a standalone page when the task starts outside a record. A partner portal can use all three.
+
+| Task                             | Where to put it                                                                              |
+| -------------------------------- | -------------------------------------------------------------------------------------------- |
+| Find companies in a country      | Create a [view](/developers/extend/apps/layout/views) of Companies filtered by country.      |
+| Check a company's partner status | Show the status on the company's [record page](/developers/extend/apps/layout/page-layouts). |
+| Edit your own company profile    | Create a standalone page that loads the signed-in member's company.                          |
+
+## Lay out the profile form
+
+A partner can open **My Profile** without first finding a company record. Point a [sidebar item](/developers/extend/apps/layout/navigation-menu-items) of type `PAGE_LAYOUT` at a `STANDALONE_PAGE`.
+
+Set `width: 'NARROW'` on the [page layout](/developers/extend/apps/layout/page-layouts) to keep the form easy to scan. Add a single `VERTICAL_LIST` tab and place the form in a [front component](/developers/extend/apps/layout/front-components) widget.
+
+Twenty already shows **My Profile** in the page header using the sidebar item's name. Start the form with the logo upload. Let the fields fill the column and use a [spacing token](/ui/theming) for the gap between them. The layout handles the outer margins.
+
+## Choose controls for the form
+
+Look for a [Twenty UI component](/ui/components/overview) that handles the whole task before combining [primitives](/ui/primitives/overview).
+
+- **Logo** — [ImageInput](/ui/components/input/image-input) provides the file picker and preview. Your app validates and uploads the file and supplies the preview URL.
+- **Country** — [CountrySelect](/ui/components/input/country-select) lets partners search a long list by name. Supply the country names and codes, then store the selected code.
+- **Team size** — Use [Select](/ui/primitives/input/select) for a short list of ranges, such as 1–10 and 11–50.
+- **Website** — Wrap an [Input](/ui/primitives/input/input) in a [Field](/ui/primitives/input/field) to connect it to its label and validation message.
+
+## Show what needs fixing
+
+If a partner enters an invalid website, use `Field.Error` to show a single message under the field, such as “Enter a valid website address.” Keep the text available for editing and wait for a valid value before saving it.
+
+If the whole profile fails to save, keep the edits and show a [Callout](/ui/components/feedback/callout) with a **Retry** action near the form.
+
+<PageBanner illustration="section-apps-layout" />
