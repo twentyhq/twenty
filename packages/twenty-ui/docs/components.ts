@@ -36,6 +36,7 @@ import { RADIO_PROP_DESCRIPTIONS } from './radioPropDescriptions';
 import { RADIO_GROUP_PROP_DESCRIPTIONS } from './radioGroupPropDescriptions';
 import { PHONE_COUNTRY_PICKER_PART_PROP_DESCRIPTIONS } from './phoneCountryPickerPartPropDescriptions';
 import { PHONE_COUNTRY_PICKER_PROP_DESCRIPTIONS } from './phoneCountryPickerPropDescriptions';
+import { TEXT_AREA_PROP_DESCRIPTIONS } from './textAreaFieldPropDescriptions';
 import { SEARCH_INPUT_PROP_DESCRIPTIONS } from './searchInputPropDescriptions';
 import { DATE_PICKER_PROP_DESCRIPTIONS } from './datePickerPropDescriptions';
 import { NUMBER_STEPPER_PROP_DESCRIPTIONS } from './numberStepperPropDescriptions';
@@ -1211,6 +1212,13 @@ export const DOCUMENTED_COMPONENTS = [
       isGridHidden: 'false',
       role: 'group',
     },
+  },
+  {
+    name: 'TextArea',
+    source: 'components/input/TextArea/TextArea.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/text-area',
+    propDescriptions: TEXT_AREA_PROP_DESCRIPTIONS,
   },
   {
     name: 'SearchInput',
