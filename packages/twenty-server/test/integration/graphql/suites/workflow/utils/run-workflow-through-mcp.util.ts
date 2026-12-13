@@ -2,11 +2,11 @@ import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-th
 
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 
-export type RunWorkflowVersionToolOutput = ToolOutput<{
+export type RunWorkflowToolOutput = ToolOutput<{
   workflowRunId: string;
 }>;
 
-export const runWorkflowVersionThroughMcp = async ({
+export const runWorkflowThroughMcp = async ({
   coreWorkflowVersionId,
   payload,
   token,
@@ -14,9 +14,9 @@ export const runWorkflowVersionThroughMcp = async ({
   coreWorkflowVersionId: string;
   payload?: object;
   token: string;
-}): Promise<RunWorkflowVersionToolOutput> =>
+}): Promise<RunWorkflowToolOutput> =>
   executeToolThroughMcp({
-    toolName: 'run_workflow_version',
+    toolName: 'run_workflow',
     toolArguments: { coreWorkflowVersionId, payload },
     token,
   });
