@@ -122,9 +122,19 @@ export class InstallApplicationTool extends BaseTool<
         universalIdentifier,
       });
 
-    const missingRequiredSettings = (
-      installedApplication?.variablesToConfigure ?? []
-    ).filter(({ isRequired }) => isRequired);
+    if (!isDefined(installedApplication)) {
+      return {
+        success: false,
+        message: `${reviewedApp.detail.name} could not be read back after its install`,
+        error:
+          'Use list_applications to check whether it is installed before trying again.',
+      };
+    }
+
+    const missingRequiredSettings =
+      installedApplication.variablesToConfigure.filter(
+        ({ isRequired }) => isRequired,
+      );
     const accountsToConnect = [
       ...new Set(
         (reviewedApp.detail.manifest?.connectionProviders ?? []).map(
