@@ -121,49 +121,56 @@ describe('Campaign management tools through MCP (integration)', () => {
   });
 
   describe('campaigns', () => {
-    it('should duplicate a campaign into a new draft', async () => {
-      const output = await executeToolThroughMcp<{
-        id: string;
-        name: string;
-        status: string;
-      }>({
-        toolName: 'duplicate_campaign',
-        toolArguments: { id: draftCampaignId },
+    it.each([
+      ['a member', APPLE_JANE_ADMIN_ACCESS_TOKEN],
+      ['an API key', API_KEY_ACCESS_TOKEN],
+    ])(
+      'should let %s copy a campaign into a new draft with save_campaign',
+      async (_callerName, token) => {
+        const output = await executeToolThroughMcp<{
+          campaignId: string;
+          campaignName: string;
+          created: boolean;
+        }>({
+          toolName: 'save_campaign',
+          toolArguments: {
+            copyFromId: draftCampaignId,
+            subject: 'Summer is here',
+          },
+          token,
+        });
+
+        expect(output).toMatchObject({
+          success: true,
+          result: { campaignName: 'Spring newsletter (Copy)', created: true },
+        });
+
+        const copiedCampaignId = output.result?.campaignId;
+
+        jestExpectToBeDefined(copiedCampaignId);
+        recordsToDestroy.push({
+          objectMetadataSingularName: 'messageCampaign',
+          recordId: copiedCampaignId,
+        });
+
+        expect(await readCampaign(copiedCampaignId)).toMatchObject({
+          name: 'Spring newsletter (Copy)',
+          status: 'DRAFT',
+          subject: 'Summer is here',
+          listId,
+        });
+      },
+    );
+
+    it('should refuse to edit and copy in the same call', async () => {
+      const output = await executeToolThroughMcp({
+        toolName: 'save_campaign',
+        toolArguments: { id: draftCampaignId, copyFromId: draftCampaignId },
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
 
-      expect(output).toMatchObject({
-        success: true,
-        result: { name: 'Spring newsletter (Copy)', status: 'DRAFT' },
-      });
-
-      const duplicatedCampaignId = output.result?.id;
-
-      jestExpectToBeDefined(duplicatedCampaignId);
-      recordsToDestroy.push({
-        objectMetadataSingularName: 'messageCampaign',
-        recordId: duplicatedCampaignId,
-      });
-
-      expect(await readCampaign(duplicatedCampaignId)).toMatchObject({
-        name: 'Spring newsletter (Copy)',
-        status: 'DRAFT',
-        subject: 'Spring is here',
-        listId,
-      });
-    });
-
-    it('should not let a member without the workspace settings permission duplicate a campaign', async () => {
-      const output = await executeToolThroughMcp({
-        toolName: 'duplicate_campaign',
-        toolArguments: { id: draftCampaignId },
-        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-      });
-
-      expect(output).toMatchObject({
-        success: false,
-        message: 'Tool "duplicate_campaign" needs the "Workspace" permission',
-      });
+      expect(output.success).toBe(false);
+      expect(output.error).toContain('not both');
     });
 
     it('should cancel a scheduled campaign back to draft', async () => {
@@ -234,7 +241,7 @@ describe('Campaign management tools through MCP (integration)', () => {
         messageListId: string;
         jobId: string;
       }>({
-        toolName: 'add_people_to_message_list',
+        toolName: 'create_message_list_members',
         toolArguments: {
           messageListId: listId,
           personFilter: { id: { in: [personId] } },
@@ -250,7 +257,7 @@ describe('Campaign management tools through MCP (integration)', () => {
 
     it('should ask for exactly one source of people', async () => {
       const output = await executeToolThroughMcp({
-        toolName: 'add_people_to_message_list',
+        toolName: 'create_message_list_members',
         toolArguments: { messageListId: listId },
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
@@ -265,7 +272,7 @@ describe('Campaign management tools through MCP (integration)', () => {
   describe('suppressions and unsubscribe topics', () => {
     it('should create, rename and delete an unsubscribe topic', async () => {
       const created = await executeToolThroughMcp<{ id: string }>({
-        toolName: 'create_unsubscribe_topic',
+        toolName: 'save_unsubscribe_topic',
         toolArguments: { name: 'Product updates', visibility: 'PUBLIC' },
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });
@@ -280,7 +287,7 @@ describe('Campaign management tools through MCP (integration)', () => {
       jestExpectToBeDefined(unsubscribeTopicId);
 
       const updated = await executeToolThroughMcp({
-        toolName: 'update_unsubscribe_topic',
+        toolName: 'save_unsubscribe_topic',
         toolArguments: { id: unsubscribeTopicId, name: 'Release notes' },
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       });

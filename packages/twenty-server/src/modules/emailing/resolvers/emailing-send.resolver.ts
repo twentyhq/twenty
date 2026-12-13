@@ -137,7 +137,7 @@ export class EmailingSendResolver {
 
     return this.messageCampaignService.previewSend({
       workspaceId: currentWorkspace.id,
-      userWorkspaceId,
+      spenders: { userWorkspaceId },
       campaignId: input.campaignId,
       scheduledAt: input.scheduledAt,
       locale: context.req.locale,

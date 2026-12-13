@@ -4,10 +4,10 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 import { AddPeopleToMessageListJobService } from 'src/modules/emailing/services/add-people-to-message-list-job.service';
-import { AddPeopleToMessageListTool } from 'src/modules/emailing/tools/add-people-to-message-list.tool';
+import { CreateMessageListMembersTool } from 'src/modules/emailing/tools/create-message-list-members.tool';
 
-describe('AddPeopleToMessageListTool', () => {
-  let tool: AddPeopleToMessageListTool;
+describe('CreateMessageListMembersTool', () => {
+  let tool: CreateMessageListMembersTool;
   let triggerAddPeopleToMessageListJob: jest.Mock;
   let resolveViewToQueryParams: jest.Mock;
 
@@ -28,7 +28,7 @@ describe('AddPeopleToMessageListTool', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        AddPeopleToMessageListTool,
+        CreateMessageListMembersTool,
         {
           provide: AddPeopleToMessageListJobService,
           useValue: { triggerAddPeopleToMessageListJob },
@@ -40,7 +40,7 @@ describe('AddPeopleToMessageListTool', () => {
       ],
     }).compile();
 
-    tool = module.get(AddPeopleToMessageListTool);
+    tool = module.get(CreateMessageListMembersTool);
   });
 
   it('should add the people a person view shows', async () => {

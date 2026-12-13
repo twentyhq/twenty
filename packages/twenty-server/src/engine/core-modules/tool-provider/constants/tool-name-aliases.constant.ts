@@ -15,6 +15,14 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   add_page_layout_tab: 'create_page_layout_tab',
   add_page_layout_widget: 'create_page_layout_widget',
   find_campaign_suppressions: 'list_campaign_suppressions',
+  preview_campaign_send: {
+    toolName: 'send_campaign',
+    toToolArguments: addToolArguments({ dryRun: true }),
+  },
+  send_campaign_test: {
+    toolName: 'send_campaign',
+    toToolArguments: addToolArguments({ dryRun: false }),
+  },
   list_object_metadata_names: 'get_workspace_schema',
   get_object_metadata: 'list_objects',
   create_object_metadata: {

@@ -405,7 +405,7 @@ describe('MCP tool catalog (integration)', () => {
         update_workflow_run: true,
         save_campaign: true,
         send_email: true,
-        send_campaign_test: true,
+        send_campaign: true,
         list_views: false,
       });
     });

@@ -13,7 +13,7 @@ import { ADD_PEOPLE_TO_MESSAGE_LIST_ACCESS_POLICY } from 'src/modules/emailing/c
 import { ADD_PEOPLE_TO_MESSAGE_LIST_MAX_PERSON_COUNT } from 'src/modules/emailing/constants/add-people-to-message-list-max-person-count.constant';
 import { AddPeopleToMessageListJobService } from 'src/modules/emailing/services/add-people-to-message-list-job.service';
 
-const addPeopleToMessageListInputSchema = z.strictObject({
+const createMessageListMembersInputSchema = z.strictObject({
   messageListId: z
     .uuid()
     .describe('The UUID of the messageList record to add people to.'),
@@ -32,7 +32,7 @@ const addPeopleToMessageListInputSchema = z.strictObject({
 });
 
 @DefineTool({
-  name: 'add_people_to_message_list',
+  name: 'create_message_list_members',
   category: ToolCategory.ACTION,
   accessPolicy: ADD_PEOPLE_TO_MESSAGE_LIST_ACCESS_POLICY,
   icon: 'IconUserPlus',
@@ -41,10 +41,10 @@ const addPeopleToMessageListInputSchema = z.strictObject({
     `People already on the list are skipped. Members are added in the background within a few seconds, up to ${ADD_PEOPLE_TO_MESSAGE_LIST_MAX_PERSON_COUNT.toLocaleString('en-US')} people per call; read the messageListMember records to check the result. ` +
     'To remove a member, delete its messageListMember record.',
 })
-export class AddPeopleToMessageListTool extends BaseTool<
-  typeof addPeopleToMessageListInputSchema
+export class CreateMessageListMembersTool extends BaseTool<
+  typeof createMessageListMembersInputSchema
 > {
-  readonly inputSchema = addPeopleToMessageListInputSchema;
+  readonly inputSchema = createMessageListMembersInputSchema;
 
   constructor(
     private readonly addPeopleToMessageListJobService: AddPeopleToMessageListJobService,
@@ -57,7 +57,7 @@ export class AddPeopleToMessageListTool extends BaseTool<
     input: { messageListId, personFilter, viewId },
     context: { workspaceId, authContext, actorMetadata },
   }: ToolExecuteArgs<
-    typeof addPeopleToMessageListInputSchema
+    typeof createMessageListMembersInputSchema
   >): Promise<ToolOutput> {
     if (!isDefined(authContext)) {
       return {

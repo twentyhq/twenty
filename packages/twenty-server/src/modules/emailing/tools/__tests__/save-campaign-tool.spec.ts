@@ -88,7 +88,7 @@ describe('SaveCampaignTool', () => {
     expect(output.message).toContain('created');
   });
 
-  it('should refuse to run without a workspace member context', async () => {
+  it('should refuse to run without an authenticated caller', async () => {
     const output = await tool.execute(
       { name: 'Launch announcement' },
       { workspaceId: 'workspace-1' },
