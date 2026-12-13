@@ -1,9 +1,8 @@
 import {
   InvokeCommand,
-  type InvokeCommandOutput,
+  type InvokeCommandInput,
   LogType,
   ResourceNotFoundException,
-  ResourceNotReadyException,
 } from '@aws-sdk/client-lambda';
 import { Logger } from '@nestjs/common';
 
@@ -12,7 +11,6 @@ import { isDefined } from 'twenty-shared/utils';
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import {
   EGRESS_PROXY_URL_ENV_VARIABLE_NAME,
-  EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
   WARM_UP_INVOKE_TIMEOUT_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
@@ -298,66 +296,40 @@ export class LambdaDriver implements LogicFunctionDriver {
         getBuiltCodeMs = Date.now() - fetchStart;
       }
 
-      // Built per invoke: waiting for an Inactive function can outlast the proxy token.
-      const buildPayloadString = async () =>
-        JSON.stringify({
-          ...executorPayload,
-          env: {
-            ...executorPayload.env,
-            ...(await this.buildEgressProxyEnv({
-              flatLogicFunction,
-              proxiedOutboundHosts,
-              timeoutMs,
-            })),
-          },
-        });
-      const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
-      const lambdaClient = await this.awsClient.getLambdaClient();
-      const invoke = (payloadString: string) => {
-        invokeAbortSignal = AbortSignal.timeout(timeoutMs);
-
-        return lambdaClient
-          .send(
-            new InvokeCommand({
-              FunctionName: functionName,
-              Payload: payloadString,
-              LogType: LogType.Tail,
-            }),
-            { abortSignal: invokeAbortSignal },
-          )
-          .catch(async (error) => {
-            await this.executorManager.clearLambdaExecutorCache(
-              flatLogicFunction,
-            );
-
-            throw error;
-          });
+      executorPayload.env = {
+        ...executorPayload.env,
+        ...(await this.buildEgressProxyEnv({
+          flatLogicFunction,
+          proxiedOutboundHosts,
+          timeoutMs,
+        })),
       };
 
-      let payloadString = await buildPayloadString();
-
       currentPhase = LambdaExecutionPhase.INVOKE;
-      let invokeStart = Date.now();
-      let result: InvokeCommandOutput;
 
-      try {
-        result = await invoke(payloadString);
-      } catch (error) {
-        if (!(error instanceof ResourceNotReadyException)) {
+      const payloadString = JSON.stringify(executorPayload);
+      const params: InvokeCommandInput = {
+        FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+        Payload: payloadString,
+        LogType: LogType.Tail,
+      };
+
+      const command = new InvokeCommand(params);
+      const lambdaClient = await this.awsClient.getLambdaClient();
+
+      const invokeStart = Date.now();
+
+      invokeAbortSignal = AbortSignal.timeout(timeoutMs);
+
+      const result = await lambdaClient
+        .send(command, { abortSignal: invokeAbortSignal })
+        .catch(async (error) => {
+          await this.executorManager.clearLambdaExecutorCache(
+            flatLogicFunction,
+          );
+
           throw error;
-        }
-
-        // A VPC function idle for weeks turns Inactive: its first invoke fails while Lambda restores it.
-        currentPhase = LambdaExecutionPhase.REACTIVATE;
-        await this.awsClient.waitFunctionActive(
-          functionName,
-          EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
-        );
-        payloadString = await buildPayloadString();
-        currentPhase = LambdaExecutionPhase.INVOKE;
-        invokeStart = Date.now();
-        result = await invoke(payloadString);
-      }
+        });
       const invokeDurationMs = Date.now() - invokeStart;
 
       const parsedResult = result.Payload
