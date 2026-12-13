@@ -79,6 +79,7 @@ import { getSdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules
 import { buildYarnInstallFailureException } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-yarn-install-failure-exception.util';
 import { buildEgressProxyUrl } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-egress-proxy-url.util';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
+import { getBucketSpecificUploadHostOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-bucket-specific-upload-host-or-throw.util';
 import { importEgressProxyTokenKey } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/import-egress-proxy-token-key.util';
 import { getLambdaVpcNameContents } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-vpc-name-contents.util';
 import {
@@ -137,6 +138,7 @@ export class LambdaToolFunctionsService {
     private readonly options: Pick<
       LambdaDriverOptions,
       | 'lambdaRole'
+      | 'layerBucket'
       | 'resourceNamespace'
       | 'resourceTags'
       | 'vpcConfig'
@@ -594,7 +596,10 @@ export class LambdaToolFunctionsService {
           functionNamePrefix: YARN_INSTALL_FUNCTION_NAME_PREFIX,
           allowedOutboundHosts: [
             ...PACKAGE_REGISTRY_HOSTS,
-            new URL(params.presignedUploadUrl).hostname,
+            getBucketSpecificUploadHostOrThrow({
+              uploadUrl: params.presignedUploadUrl,
+              bucket: this.options.layerBucket,
+            }),
           ],
           timeoutSeconds: YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS,
         }),
