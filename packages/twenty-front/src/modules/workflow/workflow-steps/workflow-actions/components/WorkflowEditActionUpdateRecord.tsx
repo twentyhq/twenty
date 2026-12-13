@@ -1,7 +1,6 @@
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useObjectMetadataSelectHelpers } from '@/object-metadata/hooks/useObjectMetadataSelectHelpers';
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
-import { FormFieldInput } from '@/object-record/record-field/ui/components/FormFieldInput';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { isFieldRelation } from '@/object-record/record-field/ui/types/guards/isFieldRelation';
 import { Select } from '@/ui/input/components/Select';
@@ -10,6 +9,7 @@ import { WorkflowFieldsMultiSelect } from '@/workflow/components/WorkflowEditUpd
 import { type WorkflowUpdateRecordAction } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
+import { WorkflowRecordActionFieldInput } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowRecordActionFieldInput';
 import { type UpdateRecordFormData } from '@/workflow/workflow-steps/workflow-actions/types/UpdateRecordFormData';
 import { shouldDisplayFormField } from '@/workflow/workflow-steps/workflow-actions/utils/shouldDisplayFormField';
 import { WorkflowVariablePicker } from '@/workflow/workflow-variables/components/WorkflowVariablePicker';
@@ -233,7 +233,7 @@ export const WorkflowEditActionUpdateRecord = ({
           const currentValue = formData[fieldName] as JsonValue;
 
           return (
-            <FormFieldInput
+            <WorkflowRecordActionFieldInput
               key={fieldName}
               defaultValue={currentValue}
               field={fieldDefinition}
@@ -243,7 +243,6 @@ export const WorkflowEditActionUpdateRecord = ({
               onClear={() => {
                 handleFieldClear(fieldName);
               }}
-              VariablePicker={WorkflowVariablePicker}
               readonly={isFormDisabled}
             />
           );

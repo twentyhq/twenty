@@ -6715,11 +6715,6 @@ msgstr "نوع المخطط"
 msgid "Charts"
 msgstr "الرسوم البيانية"
 
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "قواعد الوصول إلى الدردشة"
-
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11255,11 +11250,6 @@ msgstr "هل رأيت إشعارًا تجريبيًا؟"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "هل رأيته هذه المرة؟"
-
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "هوية زوج الرسائل المباشرة"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -26985,11 +26975,6 @@ msgstr "قيمة الإرجاع"
 msgid "Returns an array of records"
 msgstr "يُرجع مصفوفة من السجلات"
 
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "أعِد استخدام المحادثة نفسها عندما يبدأ العضوان نفسيهما في مساحة العمل رسالة مباشرة. يتم تمكينها بعد اكتمال ترقية مساحة العمل."
-
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36402,11 +36387,6 @@ msgstr "اكتب بعض التعليمات"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "اكتب البريد الإلكتروني"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "اكتب القواعد التي تتيح للأعضاء الوصول إلى الدردشات التي يملكونها أو يشاركون فيها أو التي تفتحها أدوارهم. تظل الدردشات متاحة عبر مشاركاتها إلى أن يتم ترحيل مساحة العمل."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

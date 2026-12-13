@@ -2,6 +2,7 @@ import { AgentChatChannelModule } from 'src/engine/metadata-modules/agent-chat-c
 import { AiAgentExecutionModule } from 'src/engine/metadata-modules/ai/ai-agent-execution/ai-agent-execution.module';
 import { AiAgentModule } from 'src/engine/metadata-modules/ai/ai-agent/ai-agent.module';
 import { AgentChatThreadModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-thread.module';
+import { AgentChatThreadAccessModule } from 'src/engine/permissions/agent-chat-thread-access/agent-chat-thread-access.module';
 import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai-history.module';
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -52,6 +53,7 @@ import { WorkflowRunModule } from 'src/modules/workflow/workflow-runner/workflow
   imports: [
     AgentChatChannelModule,
     AgentChatThreadModule,
+    AgentChatThreadAccessModule,
     AgentHistoryModule,
     AiAgentExecutionModule,
     AiAgentModule,

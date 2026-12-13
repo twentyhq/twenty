@@ -6715,11 +6715,6 @@ msgstr "Գծապատկերի տեսակ"
 msgid "Charts"
 msgstr "Գծապատկերներ"
 
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "Զրույցների հասանելիության կանոններ"
-
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11255,11 +11250,6 @@ msgstr "Տեսա՞ք փորձնական ծանուցումը:"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "Այս անգամ տեսա՞ք այն:"
-
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "Ուղիղ հաղորդագրության զույգի ինքնություն"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -26985,11 +26975,6 @@ msgstr "Վերադարձվող արժեք"
 msgid "Returns an array of records"
 msgstr "Վերադարձնում է գրառումների զանգված"
 
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "Վերօգտագործել նույն խոսակցությունը, երբ աշխատանքային տարածքի նույն երկու անդամները սկսում են ուղիղ հաղորդագրություն։ Միացվում է աշխատանքային տարածքի արդիականացման ավարտից հետո։"
-
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36402,11 +36387,6 @@ msgstr "Գրեք որոշ հրահանգներ"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "Գրել էլ. նամակը"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "Սահմանեք կանոնները, որոնք անդամներին թույլ են տալիս հասանելիություն ունենալ իրենց պատկանող, իրենց մասնակցած կամ այն զրույցներին, որոնց ալիքը բացում են նրանց դերերը։ Զրույցները հասանելի կմնան իրենց համօգտագործումների միջոցով, մինչև աշխատանքային տարածքը տեղափոխվի։"
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

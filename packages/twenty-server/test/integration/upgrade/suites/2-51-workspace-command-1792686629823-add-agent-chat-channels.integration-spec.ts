@@ -2,11 +2,13 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 import { type AddAgentChatChannelsCommand } from 'src/database/commands/upgrade-version-command/2-51/2-51-workspace-command-1792686629823-add-agent-chat-channels.command';
 import { type AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { type AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
@@ -82,7 +84,7 @@ describe('2-51 workspace command - add agent chat channels (integration)', () =>
     };
   };
 
-  beforeAll(() => {
+  beforeAll(async () => {
     command = getAppProviderByClassName<AddAgentChatChannelsCommand>(
       'AddAgentChatChannelsCommand',
     );
@@ -92,10 +94,31 @@ describe('2-51 workspace command - add agent chat channels (integration)', () =>
     channelService = getAppProviderByClassName<AgentChatChannelService>(
       'AgentChatChannelService',
     );
+
+    await global.testDataSource.query(
+      `DELETE FROM core."rowLevelPermissionPredicate" "predicate"
+        USING core."fieldMetadata" "field"
+        WHERE "field".id IN ("predicate"."fieldMetadataId", "predicate"."relationFieldMetadataId")
+          AND "field"."workspaceId" = $1
+          AND "field"."universalIdentifier" = ANY($2)`,
+      [SEED_APPLE_WORKSPACE_ID, THREAD_FIELD_UNIVERSAL_IDENTIFIERS],
+    );
+    await workspaceCacheService.invalidateAndRecompute(
+      SEED_APPLE_WORKSPACE_ID,
+      [
+        'flatRowLevelPermissionPredicateMaps',
+        'flatFieldMetadataMaps',
+        'rolesPermissions',
+      ],
+    );
   });
 
   afterAll(async () => {
     await command.up(RUN_ON_WORKSPACE_ARGS);
+    await getAppProviderByClassName<AgentChatThreadRuleSyncService>(
+      'AgentChatThreadRuleSyncService',
+    ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
+    await waitForAllJobsToFinish();
   });
 
   it('removes the thread channel fields and General on down', async () => {
