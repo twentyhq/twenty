@@ -1,7 +1,7 @@
 import { Test, type TestingModule } from '@nestjs/testing';
 
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { ViewQueryParamsService } from 'src/engine/metadata-modules/view/services/view-query-params.service';
 import { AddPeopleToMessageListJobService } from 'src/modules/emailing/services/add-people-to-message-list-job.service';
 import { CreateMessageListMembersTool } from 'src/modules/emailing/tools/create-message-list-members.tool';
@@ -13,11 +13,7 @@ describe('CreateMessageListMembersTool', () => {
 
   const messageListId = '20202020-0000-4000-8000-000000000001';
   const viewId = '20202020-0000-4000-8000-000000000002';
-  const authContext = {
-    type: 'user',
-    workspace: { id: 'workspace-1' },
-    userWorkspaceId: 'user-workspace-1',
-  } as WorkspaceAuthContext;
+  const authContext = buildSystemAuthContext('workspace-1');
   const context: ToolContext = { workspaceId: 'workspace-1', authContext };
 
   beforeEach(async () => {

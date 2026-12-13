@@ -52,10 +52,14 @@ export class SaveCampaignTool implements Tool {
         unsubscribeTopicId: parameters.unsubscribeTopicId,
       });
 
+      const createdVerb = isDefined(parameters.copyFromId)
+        ? 'copied'
+        : 'created';
+
       return {
         success: true,
         message: result.created
-          ? `Draft campaign "${result.campaignName}" ${isDefined(parameters.copyFromId) ? 'copied' : 'created'}`
+          ? `Draft campaign "${result.campaignName}" ${createdVerb}`
           : `Campaign "${result.campaignName}" updated`,
         result,
       };

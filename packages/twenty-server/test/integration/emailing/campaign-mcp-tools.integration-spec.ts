@@ -141,6 +141,17 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
     },
   );
 
+  it('should map the old campaignId of preview_campaign_send to id', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'preview_campaign_send',
+      toolArguments: { campaignId },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    expect(output.success).toBe(true);
+    expect(output.message).toContain('nothing was sent');
+  });
+
   it('should not send without dryRun: false, even with an approved count', async () => {
     const output = await executeToolThroughMcp({
       toolName: 'send_campaign',

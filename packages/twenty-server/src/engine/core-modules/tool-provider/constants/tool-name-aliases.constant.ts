@@ -5,6 +5,11 @@ import { renameToolArgument } from 'src/engine/core-modules/tool-provider/utils/
 import { relationFieldsToCreateFieldsArguments } from 'src/engine/core-modules/tool-provider/utils/relation-fields-to-create-fields-arguments.util';
 import { wrapToolArgumentsInArray } from 'src/engine/core-modules/tool-provider/utils/wrap-tool-arguments-in-array.util';
 
+const renameCampaignIdToId = renameToolArgument({
+  fromKey: 'campaignId',
+  toKey: 'id',
+});
+
 // Old names of renamed tools; drop each entry one release after its rename
 export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   get_views: 'list_views',
@@ -17,11 +22,13 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   find_campaign_suppressions: 'list_campaign_suppressions',
   preview_campaign_send: {
     toolName: 'send_campaign',
-    toToolArguments: addToolArguments({ dryRun: true }),
+    toToolArguments: (toolArguments) =>
+      addToolArguments({ dryRun: true })(renameCampaignIdToId(toolArguments)),
   },
   send_campaign_test: {
     toolName: 'send_campaign',
-    toToolArguments: addToolArguments({ dryRun: false }),
+    toToolArguments: (toolArguments) =>
+      addToolArguments({ dryRun: false })(renameCampaignIdToId(toolArguments)),
   },
   list_object_metadata_names: 'get_workspace_schema',
   get_object_metadata: 'list_objects',
