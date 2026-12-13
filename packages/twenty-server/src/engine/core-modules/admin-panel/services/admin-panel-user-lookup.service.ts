@@ -114,7 +114,6 @@ export class AdminPanelUserLookupService {
 
     const allFeatureFlagKeys = Object.values(FeatureFlagKey);
 
-    // A membership can outlive its soft-deleted workspace, which the relation join drops
     const userWorkspacesWithWorkspace = targetUser.userWorkspaces.filter(
       (userWorkspace) => isDefined(userWorkspace.workspace),
     );
