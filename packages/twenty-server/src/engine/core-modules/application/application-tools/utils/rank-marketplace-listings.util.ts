@@ -5,8 +5,13 @@ type SearchableListing = {
   author: string;
 };
 
-const countMatches = (words: string[], text: string): number =>
-  words.filter((word) => text.includes(word)).length;
+const countMatches = ({
+  words,
+  text,
+}: {
+  words: string[];
+  text: string;
+}): number => words.filter((word) => text.includes(word)).length;
 
 export const rankMarketplaceListings = <TListing extends SearchableListing>({
   listings,
@@ -30,11 +35,11 @@ export const rankMarketplaceListings = <TListing extends SearchableListing>({
 
       return {
         listing,
-        nameMatchCount: countMatches(words, name.toLowerCase()),
-        matchCount: countMatches(
+        nameMatchCount: countMatches({ words, text: name.toLowerCase() }),
+        matchCount: countMatches({
           words,
-          `${name} ${description} ${category} ${author}`.toLowerCase(),
-        ),
+          text: `${name} ${description} ${category} ${author}`.toLowerCase(),
+        }),
       };
     })
     .filter(({ matchCount }) => matchCount > 0)
