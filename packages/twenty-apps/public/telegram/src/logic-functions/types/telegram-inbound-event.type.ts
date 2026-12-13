@@ -3,7 +3,6 @@ import { type TelegramInboundAttachment } from 'src/logic-functions/types/telegr
 import { type TelegramUser } from 'src/logic-functions/types/telegram-user.type';
 
 export type TelegramInboundEvent =
-  | { kind: 'LINK_START'; chatId: number; user: TelegramUser; token: string }
   | { kind: 'DISCONNECT'; chatId: number; user: TelegramUser }
   | {
       kind: 'MESSAGE';

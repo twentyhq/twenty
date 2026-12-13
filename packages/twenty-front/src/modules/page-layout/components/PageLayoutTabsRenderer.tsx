@@ -1,4 +1,4 @@
-import { DashboardDateFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardDateFiltersBar';
+import { DashboardFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardFiltersBar';
 import { useIsDashboardFilteringEnabled } from '@/page-layout/dashboard-filters/hooks/useIsDashboardFilteringEnabled';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
 import { Tabs } from 'twenty-ui/primitives/navigation';
@@ -16,7 +16,7 @@ import { usePageLayoutAddTabStrategy } from '@/page-layout/hooks/usePageLayoutAd
 import { usePageLayoutRenderableTabs } from '@/page-layout/hooks/usePageLayoutRenderableTabs';
 import { PageLayoutMainContent } from '@/page-layout/PageLayoutMainContent';
 import { pageLayoutPrerenderedTabIdsComponentState } from '@/page-layout/states/pageLayoutPrerenderedTabIdsComponentState';
-import { isStandalonePageFullWidthComponentSelector } from '@/page-layout/states/selectors/isStandalonePageFullWidthComponentSelector';
+import { standalonePageWidthComponentSelector } from '@/page-layout/states/selectors/standalonePageWidthComponentSelector';
 import { getScrollWrapperInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getScrollWrapperInstanceIdFromPageLayoutAndRecord';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
 import { shouldEnableTabEditingFeatures } from '@/page-layout/utils/shouldEnableTabEditingFeatures';
@@ -34,7 +34,7 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 
 const StyledRoot = styled.div`
   display: flex;
@@ -111,14 +111,22 @@ const StyledTabPanel = styled.div`
   }
 `;
 
-const StyledContentWidthContainer = styled.div<{ maxWidth: number | null }>`
+const StyledContentWidthContainer = styled.div<{
+  pageLayoutWidth: PageLayoutWidth;
+}>`
   box-sizing: border-box;
-  display: ${({ maxWidth }) => (isDefined(maxWidth) ? 'grid' : 'contents')};
+  display: ${({ pageLayoutWidth }) =>
+    pageLayoutWidth === PageLayoutWidth.FULL ? 'contents' : 'grid'};
   margin-inline: auto;
-  max-width: ${({ maxWidth }) => (isDefined(maxWidth) ? `${maxWidth}px` : 'none')};
+  max-width: ${({ pageLayoutWidth }) =>
+    pageLayoutWidth === PageLayoutWidth.NARROW
+      ? `${SETTINGS_CONTENT_MAX_WIDTH}px`
+      : 'none'};
   min-height: 100%;
-  padding-inline: ${({ maxWidth }) =>
-    isDefined(maxWidth) ? themeCssVariables.spacing[6] : '0'};
+  padding-inline: ${({ pageLayoutWidth }) =>
+    pageLayoutWidth === PageLayoutWidth.FULL
+      ? '0'
+      : themeCssVariables.spacing[6]};
 `;
 
 const StyledScrollWrapperContainer = styled.div`
@@ -224,12 +232,9 @@ export const PageLayoutTabsRenderer = () => {
     workspaceSurface.type === 'main' && !isPageLayoutInEditMode;
   const hasTabPanels = shouldRenderTabList && !behaveAsLinks;
 
-  const isStandalonePageFullWidth = useAtomComponentSelectorValue(
-    isStandalonePageFullWidthComponentSelector,
+  const standalonePageWidth = useAtomComponentSelectorValue(
+    standalonePageWidthComponentSelector,
   );
-  const maxWidth = isStandalonePageFullWidth
-    ? null
-    : SETTINGS_CONTENT_MAX_WIDTH;
 
   const tabList = shouldRenderTabList && (
     <PageLayoutTabList
@@ -239,7 +244,7 @@ export const PageLayoutTabsRenderer = () => {
         shouldRenderRecordIdentifierBar ? 'identifier-bar' : 'standalone'
       }
       centerTabs={
-        !isStandalonePageFullWidth ||
+        standalonePageWidth === PageLayoutWidth.NARROW ||
         (shouldRenderRecordIdentifierBar && !isDefined(pinnedLeftTab))
       }
       tabs={sortedTabs}
@@ -294,10 +299,9 @@ export const PageLayoutTabsRenderer = () => {
               {!shouldRenderRecordIdentifierBar && tabList}
 
               {isDashboardFilteringEnabled &&
-                !isPageLayoutInEditMode &&
                 isDefined(activeTabId) &&
                 activeTabExistsInRenderableTabs && (
-                  <DashboardDateFiltersBar activeTabId={activeTabId} />
+                  <DashboardFiltersBar activeTabId={activeTabId} />
                 )}
 
               <StyledScrollWrapperContainer>
@@ -306,7 +310,9 @@ export const PageLayoutTabsRenderer = () => {
                   componentInstanceId={scrollWrapperInstanceId}
                   defaultEnableXScroll={false}
                 >
-                  <StyledContentWidthContainer maxWidth={maxWidth}>
+                  <StyledContentWidthContainer
+                    pageLayoutWidth={standalonePageWidth}
+                  >
                     {isDefined(activeTabId) &&
                       activeTabExistsInRenderableTabs &&
                       tabsToMount.map((tab) =>

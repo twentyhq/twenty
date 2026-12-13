@@ -490,7 +490,7 @@ describe('getToolDisplayMessage', () => {
       objectMetadataItems: [personMetadata, companyMetadata],
     });
     const companyRecord = (recordId: string) => ({
-      objectNameSingular: 'company',
+      objectName: 'company',
       recordId,
     });
 
@@ -498,6 +498,19 @@ describe('getToolDisplayMessage', () => {
       expect(
         getToolDisplayMessage({
           input: { records: [companyRecord('1')] },
+          toolName: 'attach_conversation_to_records',
+          isFinished: true,
+          displayContext,
+        }),
+      ).toBe('Attached this conversation to the company');
+    });
+
+    it('should read records saved with the former objectNameSingular argument', () => {
+      expect(
+        getToolDisplayMessage({
+          input: {
+            records: [{ objectNameSingular: 'company', recordId: '1' }],
+          },
           toolName: 'attach_conversation_to_records',
           isFinished: true,
           displayContext,
@@ -534,7 +547,7 @@ describe('getToolDisplayMessage', () => {
           input: {
             records: [
               companyRecord('1'),
-              { objectNameSingular: 'person', recordId: '2' },
+              { objectName: 'person', recordId: '2' },
             ],
           },
           toolName: 'attach_conversation_to_records',

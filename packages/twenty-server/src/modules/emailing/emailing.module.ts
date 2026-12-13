@@ -60,7 +60,7 @@ import { MessageListDuplicationService } from 'src/modules/emailing/services/mes
 import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
 import { UnsubscribeTopicService } from 'src/modules/emailing/services/unsubscribe-topic.service';
 import { UnsubscribePreferencesService } from 'src/modules/emailing/services/unsubscribe-preferences.service';
-import { FindCampaignSuppressionsTool } from 'src/modules/emailing/tools/find-campaign-suppressions.tool';
+import { ListCampaignSuppressionsTool } from 'src/modules/emailing/tools/list-campaign-suppressions.tool';
 import { PreviewCampaignSendTool } from 'src/modules/emailing/tools/preview-campaign-send.tool';
 import { SaveCampaignTool } from 'src/modules/emailing/tools/save-campaign-tool';
 import { SendCampaignTestTool } from 'src/modules/emailing/tools/send-campaign-test.tool';
@@ -115,7 +115,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     PreviewCampaignSendTool,
     SendCampaignTestTool,
     SendCampaignTool,
-    FindCampaignSuppressionsTool,
+    ListCampaignSuppressionsTool,
     EmailingSendResolver,
     MessageListDuplicationService,
     AddPeopleToMessageListService,

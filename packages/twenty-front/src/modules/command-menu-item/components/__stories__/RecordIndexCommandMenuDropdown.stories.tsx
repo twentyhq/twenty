@@ -68,6 +68,8 @@ const THIRD_PARTY_COMMAND_MENU_ITEM: CommandMenuItemFieldsFragment = {
   universalIdentifier: null,
   coreWorkflowVersionId: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   navigationTargetObjectMetadataId: null,
   pageLayoutId: null,
 };

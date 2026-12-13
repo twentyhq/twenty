@@ -2,7 +2,6 @@ import { msg } from '@lingui/core/macro';
 import { type DatabaseCrudOperation } from 'twenty-shared/ai';
 import { MUTATION_MAX_MERGE_RECORDS } from 'twenty-shared/constants';
 
-import { FILTER_RANGE_HINT } from 'src/engine/core-modules/record-crud/constants/filter-range-hint.constant';
 import { generateBulkDeleteToolInputSchema } from 'src/engine/core-modules/record-crud/json-schemas/bulk-delete-tool.json-schema';
 import { DELETE_TOOL_INPUT_SCHEMA } from 'src/engine/core-modules/record-crud/json-schemas/delete-tool.json-schema';
 import { FIND_ONE_TOOL_INPUT_SCHEMA } from 'src/engine/core-modules/record-crud/json-schemas/find-one-tool.json-schema';
@@ -27,7 +26,7 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
     shouldResolveRelationTargets: true,
     isAvailable: ({ canReadRecords }) => canReadRecords,
     buildDescription: ({ labelPlural }) =>
-      `Search ${labelPlural} records. Filter fields are top-level arguments, one key per field: { id: { eq: "record-id" } }; composite fields take their sub-field: { <field>: { <subField>: { ilike: "%ada%" } } }; relations take a filter on the related record's fields, one relation deep: { <relation>: { name: { ilike: "%acme%" } } }. Never wrap them in a "filter" object or put a bare operator like "eq" at the top level. Each field takes exactly one operator. ${FILTER_RANGE_HINT} Combine conditions with and/or/not, page with limit/offset, sort with orderBy. Returns the matching records, the total "count" and "hasNextPage": when it is true, more records match, so raise the offset or limit before concluding a record is absent, answering a count or listing every match.`,
+      `Search ${labelPlural} records with a filter, sorting and pagination. Returns the matching records, the total "count" and "hasNextPage": when it is true, more records match, so raise the offset or limit before concluding a record is absent, answering a count or listing every match.`,
     buildInputSchema: ({
       objectMetadata,
       unreadableFieldMetadataIds,

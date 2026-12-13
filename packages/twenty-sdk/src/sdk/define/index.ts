@@ -269,6 +269,7 @@ export {
   PageLayoutTabLayoutMode,
   PageLayoutWidgetVerticalListHeightBehavior,
   PageLayoutType,
+  PageLayoutWidth,
   RecordFilterGroupLogicalOperator,
   StepLogicalOperator,
   ViewCalendarLayout,

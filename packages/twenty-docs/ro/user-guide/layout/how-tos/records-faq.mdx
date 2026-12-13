@@ -1,0 +1,135 @@
+---
+title: Întrebări frecvente despre înregistrări
+description: Întrebări frecvente despre lucrul cu înregistrările în Twenty.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Majoritatea acțiunilor pentru înregistrări se găsesc în **meniul de comenzi**. Deschideți-l cu `Cmd + K` (Mac) sau `Ctrl + K` (Windows) ori faceți clic pe pictograma **⋮** din partea dreapta sus a paginii. Listează doar acțiunile pe care le puteți efectua asupra elementului selectat, cu permisiunile rolului dvs.
+
+## Creați și editați {#create-and-edit}
+
+<AccordionGroup>
+<Accordion title="Cum creez o înregistrare?">
+1. Deschideți obiectul din bara laterală, de exemplu **Companii**
+2. Faceți clic pe **Creează** în partea din dreapta sus a paginii
+
+De asemenea, puteți deschide meniul de comenzi și alege **Creează**, urmat de numele obiectului. Într-o vizualizare Kanban, treceți cursorul peste antetul unei coloane și faceți clic pe **+** sau faceți clic pe **+ Nou** în partea de jos a coloanei pentru a crea o înregistrare în acea etapă.
+</Accordion>
+
+<Accordion title="Cum editez o înregistrare?">
+Faceți clic pe o celulă din tabel pentru a edita acel câmp direct. Faceți clic pe numele înregistrării pentru a o deschide, implicit în panoul lateral. Pentru a accesa pagina completă a înregistrării și a edita fiecare câmp de acolo, faceți clic pe pictograma de extindere din partea de sus a panoului lateral sau apăsați `Cmd + Enter` (Mac) ori `Ctrl + Enter` (Windows).
+</Accordion>
+
+<Accordion title="Cum asociez o înregistrare cu altă înregistrare, de exemplu o persoană cu o companie?">
+Faceți clic pe câmpul de relație, de exemplu **Companie** pentru o persoană, și alegeți înregistrarea de asociat. Dacă câmpul nu este afișat în vizualizarea dvs., deschideți înregistrarea și editați-o din pagina înregistrării.
+</Accordion>
+
+<Accordion title="Cum adaug sigla unei companii?">
+Implicit, Twenty afișează automat sigla unei companii din câmpul său **Nume domeniu**. Completați domeniul site-ului companiei și va apărea sigla.
+
+Pentru a utiliza o imagine diferită, un administrator poate alege un alt câmp ca **Imagine înregistrare** în setările obiectului, la **Setări → Model de date**. Într-o instanță găzduită local în care `ALLOW_REQUESTS_TO_TWENTY_ICONS` este setat la `false`, nu se afișează nicio siglă din domeniu.
+</Accordion>
+</AccordionGroup>
+
+## Selectați mai multe înregistrări {#select-several-records}
+
+<AccordionGroup>
+<Accordion title="Cum selectez mai multe înregistrări?">
+Într-o vizualizare tabel, bifați caseta de selectare de la începutul fiecărui rând. Pentru a selecta fiecare înregistrare din vizualizare, bifați caseta de selectare din antetul tabelului.
+
+După ce înregistrările sunt selectate, faceți clic dreapta pe una dintre ele sau deschideți meniul de comenzi pentru a vedea acțiunile pe care le puteți efectua asupra selecției.
+</Accordion>
+
+<Accordion title="Cum actualizez mai multe înregistrări deodată?">
+1. Selectați două sau mai multe înregistrări folosind casetele de selectare ale acestora
+2. Faceți clic dreapta pe selecție sau deschideți meniul de comenzi și alegeți **Actualizează**, urmat de numele obiectului
+3. Setați câmpurile pe care doriți să le modificați pentru fiecare înregistrare selectată
+</Accordion>
+
+<Accordion title="Cum îmbin înregistrările duplicate?">
+1. Selectați pe rând între 2 și 9 înregistrări duplicate folosind casetele de selectare ale rândurilor. Caseta de selectare din antetul tabelului selectează întreaga vizualizare, ceea ce ascunde **Îmbină**
+2. Deschideți meniul de comenzi și alegeți **Îmbină**, urmat de numele obiectului
+
+Din pagina unei înregistrări, puteți alege și **Îmbină cu altă înregistrare**, urmat de numele obiectului. Îmbinarea necesită permisiunile de actualizare și de distrugere a înregistrărilor acelui obiect.
+</Accordion>
+</AccordionGroup>
+
+## Ștergere și restaurare {#delete-and-restore}
+
+<AccordionGroup>
+<Accordion title="Cum șterg o înregistrare?">
+1. Bifați caseta de selectare de la începutul rândului înregistrării
+2. Faceți clic dreapta pe rând sau deschideți meniul de comenzi
+3. Alegeți **Șterge**, urmat de numele obiectului
+
+Din pagina unei înregistrări, deschideți meniul de comenzi și alegeți **Șterge**, urmat de numele obiectului. Aveți nevoie de permisiunea de a șterge înregistrările acelui obiect.
+</Accordion>
+
+<Accordion title="Cum șterg mai multe înregistrări deodată?">
+1. Bifați caseta de selectare a fiecărei înregistrări sau caseta de selectare din antetul tabelului pentru a selecta fiecare înregistrare din vizualizare
+2. Faceți clic dreapta pe selecție sau deschideți meniul de comenzi
+3. Alegeți **Șterge**, urmat de numele obiectului
+
+Pentru a șterge un set specific de înregistrări, filtrați mai întâi vizualizarea, apoi selectați-le pe toate.
+</Accordion>
+
+<Accordion title="Cum găsesc și restaurez înregistrările șterse?">
+Înregistrările șterse sunt păstrate implicit timp de 14 zile înainte de a fi eliminate definitiv. Un administrator cu permisiunea **Securitate** poate modifica această perioadă în **Setări → General → Securitate**, la **Ștergerea înregistrărilor șterse temporar**.
+
+1. Deschideți obiectul, de exemplu **Companii**
+2. Deschideți meniul de comenzi și alegeți **Vezi elementele șterse**, urmat de numele obiectului
+3. Selectați înregistrările de restaurat
+4. Alegeți **Restaurează** și confirmați
+
+Alegeți **Ascunde elementele șterse**, urmat de numele obiectului, pentru a reveni la vizualizarea normală.
+</Accordion>
+
+<Accordion title="Cum șterg definitiv înregistrări?">
+Doar înregistrările șterse pot fi șterse definitiv.
+
+1. Deschideți înregistrările șterse cu **Vezi elementele șterse** din meniul de comenzi
+2. Selectați înregistrările
+3. Alegeți **Distruge definitiv**, urmat de numele obiectului, și confirmați
+
+Această acțiune nu poate fi anulată. Este necesară permisiunea de a distruge înregistrările acelui obiect.
+</Accordion>
+</AccordionGroup>
+
+## Note, sarcini și e-mailuri {#notes-tasks-and-emails}
+
+<AccordionGroup>
+<Accordion title="Cum adaug o notă sau o sarcină la o înregistrare?">
+1. Deschideți înregistrarea, de exemplu o companie sau o oportunitate
+2. Accesați fila **Note** sau **Sarcini**
+3. Treceți cursorul peste widget și faceți clic pe **+** în antetul acestuia sau faceți clic pe **Notă nouă** ori **Sarcină nouă** atunci când înregistrarea nu are încă niciuna
+
+Nota sau sarcina este asociată cu acea înregistrare.
+</Accordion>
+
+<Accordion title="Cum trimit un e-mail unei persoane din Twenty?">
+Selectați persoana și alegeți **Trimite e-mail** sau deschideți meniul de comenzi și alegeți **Compune e-mail**. Aveți nevoie de o căsuță poștală conectată care poate trimite e-mailuri și de permisiunea **Trimite e-mail** pentru rolul dvs. Consultați [Pot trimite e-mailuri din Twenty?](/ro/user-guide/calendar-emails/how-tos/can-i-send-emails-from-twenty).
+</Accordion>
+</AccordionGroup>
+
+## Căutare, export și favorite {#search-export-and-favorites}
+
+<AccordionGroup>
+<Accordion title="Cum caut o înregistrare?">
+Apăsați `/` oriunde pentru a căuta în toate obiectele. De asemenea, puteți face clic pe caseta de căutare din partea de sus a barei laterale, care deschide meniul de comenzi, și puteți introduce numele înregistrării.
+</Accordion>
+
+<Accordion title="Cum export înregistrări?">
+Deschideți meniul de comenzi pe pagina unui obiect și alegeți **Exportă vizualizarea** pentru a descărca înregistrările din vizualizarea curentă ca fișier CSV. Pentru a exporta doar anumite înregistrări, selectați-le mai întâi și alegeți **Exportă**. Exportarea necesită permisiunea **Exportă CSV** pentru rolul dvs.
+</Accordion>
+
+<Accordion title="Cum adaug o înregistrare la favorite?">
+Selectați înregistrarea sau deschideți-o, apoi alegeți **Adaugă la favorite** din meniul de comenzi. Favoritele apar în bara laterală și sunt personale pentru dvs.
+</Accordion>
+
+<Accordion title="Cum găsesc un chat IA anterior?">
+Deschideți meniul de comenzi și alegeți **Deschide chatul**, apoi selectați conversația din listă. Este necesară permisiunea **Întreabă IA** pentru rolul dvs.
+</Accordion>
+</AccordionGroup>
+
+<PageBanner illustration="card-page-billing-faq" />

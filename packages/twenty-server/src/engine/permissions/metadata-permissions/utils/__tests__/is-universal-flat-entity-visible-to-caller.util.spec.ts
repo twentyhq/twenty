@@ -1,8 +1,12 @@
+import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
 import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build-api-key-auth-context.util';
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { isUniversalFlatEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-universal-flat-entity-visible-to-caller.util';
+import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/utils/is-metadata-universal-identifier-shared-with-caller.util';
 
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace';
 const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';
@@ -10,6 +14,8 @@ const OTHER_USER_WORKSPACE_ID = 'other-user-workspace';
 const PRIVATE_VIEW_UNIVERSAL_IDENTIFIER = 'private-view';
 const SHARED_VIEW_UNIVERSAL_IDENTIFIER = 'shared-view';
 const PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER = 'private-workflow';
+const MEMBER_ROLE_ID = 'member-role';
+const METADATA_SHARE_ID = 'metadata-share-1';
 
 const workspace = { id: 'workspace-1' } as NonNullable<
   RawAuthContext['workspace']
@@ -62,6 +68,39 @@ const ALL_UNIVERSAL_FLAT_ENTITY_MAPS = {
   },
 };
 
+const buildMetadataShareCacheDataMaps = ({
+  isMetadataSharingEnabled = true,
+  sharedWithUserWorkspaceId = null,
+  sharedWithRoleId = null,
+}: {
+  isMetadataSharingEnabled?: boolean;
+  sharedWithUserWorkspaceId?: string | null;
+  sharedWithRoleId?: string | null;
+} = {}): MetadataShareCacheDataMaps => ({
+  featureFlagsMap: {
+    [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: isMetadataSharingEnabled,
+  } as MetadataShareCacheDataMaps['featureFlagsMap'],
+  flatMetadataShareMaps: {
+    byId: {
+      [METADATA_SHARE_ID]: {
+        id: METADATA_SHARE_ID,
+        metadataName: 'workflow',
+        metadataId: 'private-workflow-id',
+        metadataUniversalIdentifier: PRIVATE_WORKFLOW_UNIVERSAL_IDENTIFIER,
+        sharedWithUserWorkspaceId,
+        sharedWithRoleId,
+      },
+    },
+    idsBySharedWithUserWorkspaceId: isDefined(sharedWithUserWorkspaceId)
+      ? { [sharedWithUserWorkspaceId]: [METADATA_SHARE_ID] }
+      : {},
+    idsBySharedWithRoleId: isDefined(sharedWithRoleId)
+      ? { [sharedWithRoleId]: [METADATA_SHARE_ID] }
+      : {},
+  },
+  userWorkspaceRoleMap: { [OTHER_USER_WORKSPACE_ID]: [MEMBER_ROLE_ID] },
+});
+
 const buildViewSortOnView = (viewUniversalIdentifier: string) => ({
   universalIdentifier: 'view-sort-1',
   viewUniversalIdentifier,
@@ -77,6 +116,7 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
         ),
         allUniversalFlatEntityMaps: ALL_UNIVERSAL_FLAT_ENTITY_MAPS,
         authContext: buildMemberAuthContext(OTHER_USER_WORKSPACE_ID),
+        metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps(),
       }),
     ).toBe(false);
   });
@@ -91,6 +131,7 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
         }),
         allUniversalFlatEntityMaps: ALL_UNIVERSAL_FLAT_ENTITY_MAPS,
         authContext: buildMemberAuthContext(OTHER_USER_WORKSPACE_ID),
+        metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps(),
       }),
     ).toBe(false);
   });
@@ -107,6 +148,7 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
           workspace,
           apiKey: { id: 'api-key-1' } as NonNullable<RawAuthContext['apiKey']>,
         }),
+        metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps(),
       }),
     ).toBe(false);
   });
@@ -144,11 +186,40 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
         universalFlatEntity: buildViewSortOnView(viewUniversalIdentifier),
         allUniversalFlatEntityMaps: ALL_UNIVERSAL_FLAT_ENTITY_MAPS,
         authContext,
+        metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps(),
       }),
     ).toBe(true);
   });
 
-  it('leaves shareable parents to the sharing check', () => {
+  it.each([
+    {
+      title: 'is not visible to a member it is not shared with',
+      metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps(),
+      isVisible: false,
+    },
+    {
+      title: 'is visible to a member it is shared with',
+      metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps({
+        sharedWithUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
+      }),
+      isVisible: true,
+    },
+    {
+      title: 'is visible to a member whose role it is shared with',
+      metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps({
+        sharedWithRoleId: MEMBER_ROLE_ID,
+      }),
+      isVisible: true,
+    },
+    {
+      title: 'is not visible to a member it is shared with when sharing is off',
+      metadataShareCacheDataMaps: buildMetadataShareCacheDataMaps({
+        isMetadataSharingEnabled: false,
+        sharedWithUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
+      }),
+      isVisible: false,
+    },
+  ])('$title', ({ metadataShareCacheDataMaps, isVisible }) => {
     expect(
       isUniversalFlatEntityVisibleToCaller({
         metadataName: 'workflowVersion',
@@ -159,7 +230,8 @@ describe('isUniversalFlatEntityVisibleToCaller', () => {
         },
         allUniversalFlatEntityMaps: ALL_UNIVERSAL_FLAT_ENTITY_MAPS,
         authContext: buildMemberAuthContext(OTHER_USER_WORKSPACE_ID),
+        metadataShareCacheDataMaps,
       }),
-    ).toBe(true);
+    ).toBe(isVisible);
   });
 });

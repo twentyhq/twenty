@@ -1,14 +1,14 @@
 import { type AiEvaluationModel } from 'src/engine/metadata-modules/ai/ai-models/types/ai-evaluation-model.type';
 
 type EvaluationCapableProvider = {
-  evaluationModel: (modelId: string) => AiEvaluationModel;
+  decisionModel: (modelId: string) => AiEvaluationModel;
 };
 
 // duck-typed so a gateway proxying evaluation models needs no entry here
 const hasEvaluationFactory = (
   provider: unknown,
 ): provider is EvaluationCapableProvider =>
-  typeof (provider as Partial<EvaluationCapableProvider>)?.evaluationModel ===
+  typeof (provider as Partial<EvaluationCapableProvider>)?.decisionModel ===
   'function';
 
 export const getEvaluationModelFactory = (
@@ -18,5 +18,5 @@ export const getEvaluationModelFactory = (
     return undefined;
   }
 
-  return (modelId: string) => provider.evaluationModel(modelId);
+  return (modelId: string) => provider.decisionModel(modelId);
 };

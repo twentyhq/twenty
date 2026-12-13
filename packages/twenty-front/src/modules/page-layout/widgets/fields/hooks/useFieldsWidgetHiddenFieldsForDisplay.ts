@@ -9,10 +9,8 @@ import { getHiddenFieldsFromGroups } from '@/page-layout/widgets/fields/utils/ge
 import { useWidgetVisibilityContext } from '@/page-layout/hooks/useWidgetVisibilityContext';
 import { useWidgetVisibilityFields } from '@/page-layout/hooks/useWidgetVisibilityFields';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type UseFieldsWidgetHiddenFieldsForDisplayParams = {
   widgetId: string;
@@ -44,9 +42,6 @@ export const useFieldsWidgetHiddenFieldsForDisplay = ({
     objectNameSingular,
   });
 
-  const isConditionalAvailabilityEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
-  );
   const widgetVisibilityContext = useWidgetVisibilityContext();
   const widgetVisibilityFields = useWidgetVisibilityFields();
 
@@ -81,7 +76,7 @@ export const useFieldsWidgetHiddenFieldsForDisplay = ({
       return getHiddenFieldsFromGroups(draftGroupsForWidget);
     }
 
-    if (isPageLayoutInEditMode || !isConditionalAvailabilityEnabled) {
+    if (isPageLayoutInEditMode) {
       return viewHiddenFields;
     }
 
@@ -92,7 +87,6 @@ export const useFieldsWidgetHiddenFieldsForDisplay = ({
     });
   }, [
     isPageLayoutInEditMode,
-    isConditionalAvailabilityEnabled,
     widgetVisibilityContext,
     widgetVisibilityFields,
     draftEditorMode,

@@ -9,7 +9,10 @@ import { Logger } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
-import { WARM_UP_INVOKE_TIMEOUT_MS } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import {
+  EGRESS_PROXY_URL_ENV_VARIABLE_NAME,
+  WARM_UP_INVOKE_TIMEOUT_MS,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaExecutorCodeService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-code.service';
 import { LambdaExecutorConfigurationService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-configuration.service';
@@ -22,6 +25,8 @@ import {
   type LambdaDriverWarmUpPayload,
   LambdaExecutionPhase,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
+import { buildEgressProxyUrl } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-egress-proxy-url.util';
+import { importEgressProxyTokenKey } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/import-egress-proxy-token-key.util';
 import { HTTP_EGRESS_UNAVAILABLE_ERROR_CODE } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-unavailable-response.util';
 import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildLogicFunctionTimeoutResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-logic-function-timeout-result.util';
@@ -75,9 +80,20 @@ export class LambdaDriver implements LogicFunctionDriver {
   private readonly layerManager: LambdaLayerManagerService;
   private readonly executorManager: LambdaExecutorManagerService;
   private readonly logicFunctionResourceService: LogicFunctionResourceService;
+  private readonly egressProxyConfig:
+    | { url: string; tokenPrivateKey: Promise<CryptoKey> }
+    | undefined;
 
   constructor(options: LambdaDriverOptions) {
     this.logicFunctionResourceService = options.logicFunctionResourceService;
+    this.egressProxyConfig = isDefined(options.egressProxyConfig)
+      ? {
+          url: options.egressProxyConfig.url,
+          tokenPrivateKey: this.importEgressProxyTokenPrivateKey(
+            options.egressProxyConfig.tokenPrivateKey,
+          ),
+        }
+      : undefined;
     this.awsClient = new LambdaAwsClientService(options);
     this.toolFunctions = new LambdaToolFunctionsService(
       options,
@@ -98,7 +114,11 @@ export class LambdaDriver implements LogicFunctionDriver {
     this.executorManager = new LambdaExecutorManagerService(
       options,
       this.awsClient,
-      new LambdaExecutorConfigurationService(this.awsClient, this.layerManager),
+      new LambdaExecutorConfigurationService(
+        this.awsClient,
+        this.layerManager,
+        options.vpcConfig,
+      ),
       new LambdaExecutorCodeService(
         this.awsClient,
         options.logicFunctionResourceService,
@@ -149,22 +169,39 @@ export class LambdaDriver implements LogicFunctionDriver {
   async ensureExecutorUpToDate({
     flatLogicFunction,
     flatApplication,
-  }: LogicFunctionEnsureExecutorUpToDateParams): Promise<void> {
+    isEgressProxyEnabled,
+  }: LogicFunctionEnsureExecutorUpToDateParams & {
+    isEgressProxyEnabled: boolean;
+  }): Promise<void> {
     await this.executorManager.ensureExecutorUpToDate({
       flatLogicFunction,
       flatApplication,
+      isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
     });
+  }
+
+  private isEgressProxied(isEgressProxyEnabled: boolean): boolean {
+    return isEgressProxyEnabled && isDefined(this.egressProxyConfig);
   }
 
   async warmUp({
     flatLogicFunction,
     env,
     secretValues,
+    proxiedOutboundHosts,
   }: LogicFunctionWarmUpParams): Promise<void> {
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
+    // The proxy token matches the runs': loading the bundle in the VPC can reach the internet only through it.
     const warmUpPayload: LambdaDriverWarmUpPayload = {
       isWarmUp: true,
-      env: env ?? {},
+      env: {
+        ...env,
+        ...(await this.buildEgressProxyEnv({
+          flatLogicFunction,
+          proxiedOutboundHosts,
+          timeoutMs: WARM_UP_INVOKE_TIMEOUT_MS,
+        })),
+      },
     };
 
     try {
@@ -206,6 +243,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     context,
     env,
     timeoutMs = 900_000,
+    proxiedOutboundHosts,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
     const { executionMode } = flatLogicFunction;
 
@@ -219,6 +257,10 @@ export class LambdaDriver implements LogicFunctionDriver {
       );
     }
 
+    // Decides both the token and the VPC: a function in the VPC reaches the internet only through the proxy.
+    const isEgressProxied = this.isEgressProxied(
+      isDefined(proxiedOutboundHosts),
+    );
     let currentPhase: LambdaExecutionPhase = LambdaExecutionPhase.BUILD;
     let buildExecutorMs = 0;
     let getBuiltCodeMs = 0;
@@ -227,7 +269,11 @@ export class LambdaDriver implements LogicFunctionDriver {
     try {
       const buildStart = Date.now();
 
-      await this.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+      await this.executorManager.ensureExecutorUpToDate({
+        flatLogicFunction,
+        flatApplication,
+        isEgressProxied,
+      });
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;
@@ -258,6 +304,15 @@ export class LambdaDriver implements LogicFunctionDriver {
           });
         getBuiltCodeMs = Date.now() - fetchStart;
       }
+
+      executorPayload.env = {
+        ...executorPayload.env,
+        ...(await this.buildEgressProxyEnv({
+          flatLogicFunction,
+          proxiedOutboundHosts,
+          timeoutMs,
+        })),
+      };
 
       currentPhase = LambdaExecutionPhase.INVOKE;
 
@@ -373,6 +428,46 @@ export class LambdaDriver implements LogicFunctionDriver {
         LogicFunctionExceptionCode.LOGIC_FUNCTION_PLATFORM_EXECUTION_ERROR,
       );
     }
+  }
+
+  private importEgressProxyTokenPrivateKey(key: string): Promise<CryptoKey> {
+    const privateKey = importEgressProxyTokenKey({ key, usage: 'sign' });
+
+    privateKey.catch((error: unknown) =>
+      this.logger.error(
+        'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY is not a valid Ed25519 private key',
+        error,
+      ),
+    );
+
+    return privateKey;
+  }
+
+  private async buildEgressProxyEnv({
+    flatLogicFunction,
+    proxiedOutboundHosts,
+    timeoutMs,
+  }: Pick<LogicFunctionExecuteParams, 'proxiedOutboundHosts'> & {
+    flatLogicFunction: Pick<ExecutableFlatLogicFunction, 'id' | 'workspaceId'>;
+    timeoutMs: number;
+  }): Promise<Record<string, string>> {
+    if (
+      !isDefined(proxiedOutboundHosts) ||
+      !isDefined(this.egressProxyConfig)
+    ) {
+      return {};
+    }
+
+    return {
+      [EGRESS_PROXY_URL_ENV_VARIABLE_NAME]: await buildEgressProxyUrl({
+        egressProxyUrl: this.egressProxyConfig.url,
+        tokenPrivateKey: await this.egressProxyConfig.tokenPrivateKey,
+        workspaceId: flatLogicFunction.workspaceId,
+        logicFunctionId: flatLogicFunction.id,
+        allowedOutboundHosts: proxiedOutboundHosts,
+        timeoutMs,
+      }),
+    };
   }
 
   async executeHttpRequest(

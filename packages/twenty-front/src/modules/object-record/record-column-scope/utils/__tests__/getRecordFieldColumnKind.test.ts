@@ -72,7 +72,6 @@ const getColumnKind = ({
   recordField,
   fieldMetadataItem = companyPeopleField,
   readableObjectMetadataItems = objectMetadataItems,
-  isLookupColumnsEnabled = true,
 }: {
   recordField: Partial<
     Pick<
@@ -82,7 +81,6 @@ const getColumnKind = ({
   >;
   fieldMetadataItem?: FieldMetadataItem;
   readableObjectMetadataItems?: typeof objectMetadataItems;
-  isLookupColumnsEnabled?: boolean;
 }) => {
   const fullRecordField = {
     id: COLUMN_ID,
@@ -101,7 +99,6 @@ const getColumnKind = ({
       ({ fields }) => fields,
     ),
     filterValueDependencies: {},
-    isLookupColumnsEnabled,
   });
 
   return getRecordFieldColumnKind({
@@ -109,7 +106,6 @@ const getColumnKind = ({
     fieldMetadataItem,
     scopedRelationAlias,
     objectMetadataItems: readableObjectMetadataItems,
-    isLookupColumnsEnabled,
   });
 };
 
@@ -227,30 +223,6 @@ describe('getRecordFieldColumnKind', () => {
     });
   });
 
-  it.each([
-    {
-      title: 'a lookup column',
-      recordField: { relationTargetFieldMetadataId: companyNameField.id },
-      fieldMetadataItem: personCompanyField,
-    },
-    {
-      title: 'a scoped column',
-      recordField: { relationScope: CTO_RELATION_SCOPE },
-      fieldMetadataItem: companyPeopleField,
-    },
-  ])(
-    'resolves $title as the field while lookup columns are disabled',
-    ({ recordField, fieldMetadataItem }) => {
-      expect(
-        getColumnKind({
-          recordField,
-          fieldMetadataItem,
-          isLookupColumnsEnabled: false,
-        }),
-      ).toEqual({ kind: 'field' });
-    },
-  );
-
   it('resolves a column of an unknown field as the field', () => {
     expect(
       getRecordFieldColumnKind({
@@ -258,7 +230,6 @@ describe('getRecordFieldColumnKind', () => {
         fieldMetadataItem: undefined,
         scopedRelationAlias: undefined,
         objectMetadataItems,
-        isLookupColumnsEnabled: true,
       }),
     ).toEqual({ kind: 'field' });
   });

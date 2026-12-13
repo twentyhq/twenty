@@ -169,7 +169,7 @@ export const Default: Story = {
     await expect(await canvas.findByText('Create 3 People')).toBeVisible();
     await expect(await canvas.findByText('Sundar Pichai')).toBeVisible();
     await expect(
-      canvas.getByRole('button', { name: 'Approve all 2' }),
+      canvas.getByRole('button', { name: 'Create all 5' }),
     ).toBeEnabled();
   },
 };
@@ -260,16 +260,21 @@ export const AnsweredRequestInStack: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText('Request 2 of 2')).toBeVisible();
+    await expect(await canvas.findByText('2/2')).toBeVisible();
+
+    await userEvent.hover(canvas.getByRole('group', { name: 'Requests' }));
+
     await expect(
-      canvas.getByText('Approved requests run once this one is answered'),
+      await within(canvasElement.ownerDocument.body).findByText(
+        'Approved requests run once this one is answered',
+      ),
     ).toBeVisible();
 
     await userEvent.click(
       canvas.getByRole('button', { name: 'Previous request' }),
     );
 
-    await expect(await canvas.findByText('Request 1 of 2')).toBeVisible();
+    await expect(await canvas.findByText('1/2')).toBeVisible();
     await expect(
       canvas.getByText('Approved, runs once every request is answered'),
     ).toBeVisible();

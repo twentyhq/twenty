@@ -12,6 +12,7 @@ const StyledRows = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${themeCssVariables.spacing['0.5']};
+  margin: calc(-1 * ${themeCssVariables.spacing[1]});
 `;
 
 type AiChatToolCallApprovalRecordChangesProps = {

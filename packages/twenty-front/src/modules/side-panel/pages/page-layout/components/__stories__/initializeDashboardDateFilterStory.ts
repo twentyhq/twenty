@@ -1,3 +1,4 @@
+import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { initializeChartSettingsStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeChartSettingsStory';
@@ -43,4 +44,10 @@ export const initializeDashboardDateFilterStory = ({
       },
     ],
   });
+  jotaiStore.set(
+    dashboardFilterEditingIdComponentState.atomFamily({
+      instanceId: pageLayoutId,
+    }),
+    DASHBOARD_DATE_FILTER_STORY_FILTER_ID,
+  );
 };

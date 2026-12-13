@@ -26,7 +26,7 @@ const listRolesInputSchema = z.object({
     .boolean()
     .optional()
     .describe(
-      "When true, include each role's row-level permission rules, in the shape upsert_row_level_permission_rules takes, and the progress of the background recompute of record access (enterprise feature; empty when disabled).",
+      "When true, include each role's row-level permission rules, in the shape set_row_level_permission_rules takes, and the progress of the background recompute of record access (enterprise feature; empty when disabled).",
     ),
   includeAssignments: z
     .boolean()
@@ -44,7 +44,7 @@ const listRolesInputSchema = z.object({
   description: `List the roles of this workspace with their permissions.
 
 Returns for each role: global record permissions (canReadAllObjectRecords, ...), settings access (canUpdateAllSettings), per-object permission overrides, fields hidden or locked for the whole object, permission flags, and assignability (users, agents, API keys).
-With includeRowLevelPermissionRules: the row-level rules of each role, with their predicates and groups in the shape upsert_row_level_permission_rules takes, and the fields each rule hides or locks (fieldPermissions, written with upsert_field_permissions), plus accessGroupPropagation (record access is recomputed in the background after a permission change; isInProgress stays true until it is done).
+With includeRowLevelPermissionRules: the row-level rules of each role, with their predicates and groups in the shape set_row_level_permission_rules takes, and the fields each rule hides or locks (fieldPermissions, written with upsert_field_permissions), plus accessGroupPropagation (record access is recomputed in the background after a permission change; isInProgress stays true until it is done).
 With includeAssignments: who holds each role.
 Roles with isEditable=false (like Admin) are system-managed and cannot be changed.`,
 })

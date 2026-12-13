@@ -35,6 +35,21 @@ describe('buildReasoningProviderOptions', () => {
     });
   });
 
+  it('asks Anthropic adaptive thinking for a summary when the caller shows reasoning', () => {
+    expect(
+      buildReasoningProviderOptions(
+        {
+          modelId: 'anthropic/claude-opus-5',
+          sdkPackage: AI_SDK_ANTHROPIC,
+          supportsReasoning: true,
+        },
+        { shouldIncludeReasoningSummary: true },
+      ),
+    ).toEqual({
+      anthropic: { thinking: { type: 'adaptive', display: 'summarized' } },
+    });
+  });
+
   it('sends an Anthropic effort on its own to a model without adaptive thinking', () => {
     expect(
       buildReasoningProviderOptions({

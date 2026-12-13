@@ -167,7 +167,7 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
       totalCount: number;
       suppressions: { emailAddress: string; reason: string }[];
     }>({
-      toolName: 'find_campaign_suppressions',
+      toolName: 'list_campaign_suppressions',
       toolArguments: { searchTerm: suppressedEmailAddress },
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
@@ -190,7 +190,7 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
 
     expect(output).toMatchObject({
       success: false,
-      message: 'Tool "send_campaign" not found',
+      message: 'Tool "send_campaign" needs the "Workspace" permission',
     });
     expect(await readCampaignStatus()).toBe('DRAFT');
   });

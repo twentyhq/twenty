@@ -79,7 +79,7 @@ describe('update_page_layout_widget tool', () => {
     const result = await tool.execute({
       context: { workspaceId: WORKSPACE_ID },
       input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
+        id: WIDGET_ID,
         configuration: {
           configurationType: WidgetConfigurationType.AGGREGATE_CHART,
           aggregateFieldName: 'amount',
@@ -131,7 +131,7 @@ describe('update_page_layout_widget tool', () => {
     const result = await tool.execute({
       context: { workspaceId: WORKSPACE_ID },
       input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
+        id: WIDGET_ID,
         objectName: 'opportunities',
         configuration: {
           configurationType: WidgetConfigurationType.AGGREGATE_CHART,
@@ -166,7 +166,7 @@ describe('update_page_layout_widget tool', () => {
     const result = await tool.execute({
       context: { workspaceId: WORKSPACE_ID },
       input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
+        id: WIDGET_ID,
         title: 'Renamed widget',
       }),
     });
@@ -208,7 +208,7 @@ describe('update_page_layout_widget tool', () => {
     const result = await tool.execute({
       context: { workspaceId: WORKSPACE_ID },
       input: tool.inputSchema.parse({
-        widgetId: WIDGET_ID,
+        id: WIDGET_ID,
         title: 'Renamed widget',
       }),
     });

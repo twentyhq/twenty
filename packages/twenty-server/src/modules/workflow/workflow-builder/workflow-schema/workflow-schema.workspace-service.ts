@@ -431,6 +431,7 @@ export class WorkflowSchemaWorkspaceService {
       type: 'array',
       icon: 'IconListDetails',
       value: 'Returns an array of records',
+      objectMetadataId: objectMetadataInfo.flatObjectMetadata.id,
     };
 
     const totalCount: Leaf = {
@@ -667,6 +668,7 @@ export class WorkflowSchemaWorkspaceService {
             type: 'array',
             value:
               'Array of ' + objectMetadataInfo.flatObjectMetadata.labelPlural,
+            objectMetadataId: objectMetadataInfo.flatObjectMetadata.id,
           },
         },
       };

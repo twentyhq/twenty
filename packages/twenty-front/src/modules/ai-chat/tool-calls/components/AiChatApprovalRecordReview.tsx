@@ -15,9 +15,7 @@ const APPROVAL_REVIEW_STATUS_COLUMN_WIDTH = 140;
 const APPROVAL_REVIEW_SELECTION_WIDTH = 16;
 
 const StyledTableViewport = styled.div`
-  background: ${themeCssVariables.background.secondary};
-  border: 1px solid ${themeCssVariables.border.color.light};
-  border-radius: ${themeCssVariables.border.radius.sm};
+  margin: calc(-1 * ${themeCssVariables.spacing[2]});
   min-width: 0;
   overflow-x: auto;
 `;

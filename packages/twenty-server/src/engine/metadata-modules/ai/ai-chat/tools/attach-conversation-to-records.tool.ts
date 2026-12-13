@@ -18,7 +18,7 @@ import { AiException } from 'src/engine/metadata-modules/ai/ai.exception';
 const ATTACH_CONVERSATION_TO_RECORDS_MAX_RECORDS = 100;
 
 const recordToAttachSchema = z.object({
-  objectNameSingular: z
+  objectName: z
     .string()
     .describe(
       'Singular name of the record\'s object, e.g. "company", "person" or "opportunity".',
@@ -53,7 +53,7 @@ const FAILURE_MESSAGE = 'Failed to attach this conversation to records';
 const deduplicateRecords = (records: RecordToAttach[]): RecordToAttach[] => [
   ...new Map(
     records.map((record) => [
-      `${record.objectNameSingular}:${record.recordId}`,
+      `${record.objectName}:${record.recordId}`,
       record,
     ]),
   ).values(),
@@ -133,7 +133,8 @@ export class AttachConversationToRecordsTool extends BaseTool<
         await this.agentChatThreadTargetService.attachThreadToRecord({
           workspaceId,
           threadId,
-          ...record,
+          objectNameSingular: record.objectName,
+          recordId: record.recordId,
           authContext,
         });
         result.attached.push(record);
@@ -147,8 +148,8 @@ export class AttachConversationToRecordsTool extends BaseTool<
     }
 
     const failureReasons = result.failed.map(
-      ({ objectNameSingular, recordId, error }) =>
-        `${objectNameSingular} ${recordId}: ${error}`,
+      ({ objectName, recordId, error }) =>
+        `${objectName} ${recordId}: ${error}`,
     );
 
     if (result.attached.length === 0) {

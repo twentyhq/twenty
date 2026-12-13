@@ -4,7 +4,7 @@ const settingsFormAiEditableFieldSchema = z.object({
   name: z.string().min(1),
   label: z.string().min(1),
   description: z.string().optional(),
-  type: z.enum(['TEXT', 'SELECT']),
+  type: z.enum(['TEXT', 'SELECT', 'ICON']),
   isNullable: z.boolean(),
   options: z
     .array(z.object({ value: z.string(), label: z.string() }))

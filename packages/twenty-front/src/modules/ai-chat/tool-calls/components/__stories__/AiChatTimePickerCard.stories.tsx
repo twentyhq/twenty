@@ -46,9 +46,7 @@ export const LocalizedTimeAndDate: Story = {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByText('Wednesday, October 7')).toBeVisible();
-    await expect(
-      canvas.getByText('(GMT-07:00) Pacific Daylight Time - Los Angeles'),
-    ).toBeVisible();
+    await expect(canvas.getByText('Los Angeles · GMT-7')).toBeVisible();
     await expect(
       canvas.getByRole('radio', { name: /12:30 AM.*1:00 AM/ }),
     ).toBeVisible();
@@ -90,18 +88,14 @@ export const DaylightSavingSelection: Story = {
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(
-      canvas.getByText('(GMT-07:00) Pacific Daylight Time - Los Angeles'),
-    ).toBeVisible();
+    await expect(canvas.getByText('Los Angeles · GMT-7')).toBeVisible();
     await expect(
       canvas.getByRole('radio', { name: '01:00 PDT – 01:30 PDT' }),
     ).toBeChecked();
     await userEvent.click(
       canvas.getByRole('radio', { name: '01:00 PST – 01:30 PST' }),
     );
-    await expect(
-      canvas.getByText('(GMT-08:00) Pacific Standard Time - Los Angeles'),
-    ).toBeVisible();
+    await expect(canvas.getByText('Los Angeles · GMT-8')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Send invite' }));
     await expect(args.onSendInvite).toHaveBeenCalledWith({
       date: '2026-11-01',

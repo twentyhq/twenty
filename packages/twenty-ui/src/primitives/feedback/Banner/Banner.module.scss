@@ -46,7 +46,7 @@
   &[data-variant='solid'] {
     backdrop-filter: blur(5px);
     background: var(--banner-solid-background);
-    color: var(--t-font-color-inverted);
+    color: var(--t-font-color-on-accent);
   }
 
   &[data-variant='soft'] {

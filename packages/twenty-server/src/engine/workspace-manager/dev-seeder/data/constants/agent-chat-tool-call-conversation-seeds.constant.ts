@@ -277,7 +277,7 @@ export const AGENT_CHAT_TOOL_CALL_CONVERSATION_SEEDS: AgentChatToolCallConversat
       prompt: 'Send Meta a short recap of this morning’s kickoff.',
       steps: [
         buildExecuteToolSeedStep({
-          toolName: 'find_connected_accounts',
+          toolName: 'list_connected_accounts',
           toolArguments: {},
           message: 'Found 1 connected account',
           result: {
