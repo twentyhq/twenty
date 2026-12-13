@@ -44,6 +44,10 @@ export const FirstPageResize: Story = {
     await waitFor(() => expect(readMeasuredHeight()).toBeGreaterThan(0));
     const readButtonInset = () =>
       deck.getBoundingClientRect().bottom - next.getBoundingClientRect().bottom;
+    const readTitleInset = (title: string) =>
+      canvas.getByText(title).getBoundingClientRect().top -
+      deck.getBoundingClientRect().top;
+    const titleInset = readTitleInset('Create 3 people');
     const firstHeight = deck.getBoundingClientRect().height;
     const buttonInset = readButtonInset();
 
@@ -52,6 +56,10 @@ export const FirstPageResize: Story = {
       expect(deck.getBoundingClientRect().height).toBeLessThan(firstHeight),
     );
     await expect(readButtonInset()).toBeCloseTo(buttonInset, 0);
+    await expect(readTitleInset('Update 2 companies')).toBeCloseTo(
+      titleInset,
+      0,
+    );
   },
 };
 

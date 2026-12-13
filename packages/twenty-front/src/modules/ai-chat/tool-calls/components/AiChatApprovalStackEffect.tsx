@@ -3,19 +3,15 @@ import { type RefObject, useEffect, useLayoutEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { ANIMATION } from 'twenty-ui/theme';
 
-import { useUpdateEffect } from '~/hooks/useUpdateEffect';
-
 type AiChatApprovalStackEffectProps = {
   activeCardId: string | undefined;
   isPaged: boolean;
-  surfaceRef: RefObject<HTMLDivElement | null>;
   scrollerRef: RefObject<HTMLDivElement | null>;
 };
 
 export const AiChatApprovalStackEffect = ({
   activeCardId,
   isPaged,
-  surfaceRef,
   scrollerRef,
 }: AiChatApprovalStackEffectProps) => {
   const shouldReduceMotion = useReducedMotion();
@@ -23,36 +19,64 @@ export const AiChatApprovalStackEffect = ({
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
 
-    if (isDefined(scroller)) {
-      scroller.scrollTop = 0;
+    if (!isDefined(scroller)) {
+      return;
     }
-  }, [activeCardId, scrollerRef]);
 
-  useUpdateEffect(() => {
+    scroller.scrollTop = 0;
+
     if (!isPaged || shouldReduceMotion) {
       return;
     }
 
-    const fade = scrollerRef.current?.animate?.(
-      [{ opacity: 0.4 }, { opacity: 1 }],
-      { duration: ANIMATION.duration.fast * 1000, easing: 'ease-out' },
+    const previousHeight = parseFloat(
+      scroller.style.getPropertyValue('--approval-stack-height'),
     );
 
-    return () => fade?.cancel();
-  }, [activeCardId, isPaged, scrollerRef, shouldReduceMotion]);
-
-  // The card mounts after this sibling's layout effects, so observe it after commit.
-  useEffect(() => {
-    const surface = surfaceRef.current;
-    const scroller = scrollerRef.current;
-
-    if (!isPaged || !isDefined(surface) || !isDefined(scroller)) {
+    if (!Number.isFinite(previousHeight)) {
       return;
     }
 
-    // Observing the animated surface itself would feed each frame back into the transition.
+    const content = scroller.querySelector<HTMLElement>(
+      ':scope > :not([hidden]) [data-approval-card-content]',
+    );
+    const options = {
+      duration: ANIMATION.duration.fast * 1000,
+      easing: 'ease-out',
+    };
+    const fade = scroller.animate([{ opacity: 0.4 }, { opacity: 1 }], options);
+    const heightDelta = previousHeight - scroller.offsetHeight;
+
+    // Only the body stretches. Custom tools without a standard card just fade.
+    if (!isDefined(content) || Math.abs(heightDelta) < 1) {
+      return () => fade.cancel();
+    }
+
+    const height = content.offsetHeight;
+    const resize = content.animate(
+      [
+        { height: `${Math.max(0, height + heightDelta)}px`, overflow: 'clip' },
+        { height: `${height}px`, overflow: 'clip' },
+      ],
+      options,
+    );
+
+    return () => {
+      fade.cancel();
+      resize.cancel();
+    };
+  }, [activeCardId, isPaged, scrollerRef, shouldReduceMotion]);
+
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+
+    if (!isPaged || !isDefined(scroller) || shouldReduceMotion) {
+      return;
+    }
+
+    // Keep the last painted height, including when another click interrupts a resize.
     const observer = new ResizeObserver(([entry]) => {
-      surface.style.setProperty(
+      scroller.style.setProperty(
         '--approval-stack-height',
         `${entry.contentRect.height}px`,
       );
@@ -62,9 +86,9 @@ export const AiChatApprovalStackEffect = ({
 
     return () => {
       observer.disconnect();
-      surface.style.removeProperty('--approval-stack-height');
+      scroller.style.removeProperty('--approval-stack-height');
     };
-  }, [isPaged, surfaceRef, scrollerRef]);
+  }, [isPaged, scrollerRef, shouldReduceMotion]);
 
   return null;
 };

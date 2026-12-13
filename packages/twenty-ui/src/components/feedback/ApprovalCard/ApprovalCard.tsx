@@ -23,6 +23,7 @@ export const ApprovalCard = ({
   const renderContent = () => {
     return (
       <div
+        data-approval-card-content=""
         className={clsx(
           styles.content,
           contentVariant === 'list' && styles.contentList,

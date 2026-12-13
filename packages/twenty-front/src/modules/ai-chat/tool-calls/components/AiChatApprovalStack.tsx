@@ -27,28 +27,14 @@ const StyledCardSurface = styled.div`
   --stack-surface-radius: ${STACK_CARD_RADIUS} ${STACK_CARD_RADIUS}
     var(--dock-bottom-radius, ${STACK_CARD_RADIUS})
     var(--dock-bottom-radius, ${STACK_CARD_RADIUS});
+  background: ${themeCssVariables.background.primary};
   border-radius: var(--stack-surface-radius);
   box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
     ${themeCssVariables.boxShadow.color};
   position: relative;
-
-  @media (prefers-reduced-motion: no-preference) {
-    &[data-paged] {
-      background: ${themeCssVariables.background.primary};
-      display: flex;
-      flex-direction: column;
-      height: var(--approval-stack-height, auto);
-      justify-content: flex-end;
-      overflow: clip;
-      transition: height
-        calc(${themeCssVariables.animation.duration.normal} * 1s) ease-out;
-    }
-  }
 `;
 
 const StyledCardScroller = styled.div`
-  flex-shrink: 0;
-
   [data-pending-tool-calls] & {
     max-height: calc(50dvh / var(--t-zoom, 1));
     overflow-y: auto;
@@ -66,7 +52,6 @@ export const AiChatApprovalStack = ({
   cardCount,
   children,
 }: AiChatApprovalStackProps) => {
-  const surfaceRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const isPaged = cardCount > 1;
 
@@ -75,12 +60,11 @@ export const AiChatApprovalStack = ({
       <AiChatApprovalStackEffect
         activeCardId={activeCardId}
         isPaged={isPaged}
-        surfaceRef={surfaceRef}
         scrollerRef={scrollerRef}
       />
       {cardCount > 2 && <StyledStackEdge inset={STACK_BACK_EDGE_INSET_PX} />}
       {cardCount > 1 && <StyledStackEdge inset={STACK_MIDDLE_EDGE_INSET_PX} />}
-      <StyledCardSurface ref={surfaceRef} data-paged={isPaged || undefined}>
+      <StyledCardSurface>
         <StyledCardScroller ref={scrollerRef}>{children}</StyledCardScroller>
       </StyledCardSurface>
     </StyledStack>
