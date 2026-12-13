@@ -40,6 +40,8 @@ const getCategoryLabel = (category: ToolCategory): string => {
       return 'MCP Server Settings Tools (connect, sync and remove external MCP servers)';
     case ToolCategory.WORKSPACE_MEMBER:
       return 'Workspace Member Tools (invite, list invitations, remove members)';
+    case ToolCategory.APPLICATION:
+      return 'Application Tools (browse the reviewed marketplace, list installed apps and MCP servers)';
     default:
       return assertUnreachable(category);
   }

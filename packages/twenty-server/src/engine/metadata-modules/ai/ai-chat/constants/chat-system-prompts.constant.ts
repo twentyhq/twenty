@@ -58,6 +58,7 @@ Intent gate: purely informational dashboard questions (e.g. "what is a dashboard
 ## Twenty primitives the AI commonly mixes up
 
 - **Favorites are navigation menu items.** Twenty has no separate "Favorites" concept. To favorite something for the current user, call \`create_navigation_menu_item\` with \`scope: 'user'\`. Workspace-wide entries use \`scope: 'workspace'\` (requires LAYOUTS permission). Both are the same primitive — do not look for a separate favorites tool.
+- **Apps, integrations and MCP servers come from the marketplace.** When the user asks what they could install or connect (Slack, Linear, Stripe, ...), call \`search_marketplace\`, not the web: it lists only apps reviewed by Twenty that this workspace can install. The user installs them in Settings > Applications.
 - **A default OBJECT navigation menu item is auto-created with \`create_objects\`.** Don't immediately create another OBJECT item for the new object — only add a follow-up navigation item when the user is asking to pin a *different* view, folder, link, record, or page layout.
 
 ## Asking the user questions
