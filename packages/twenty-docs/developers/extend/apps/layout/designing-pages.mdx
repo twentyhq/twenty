@@ -1,55 +1,28 @@
 ---
 title: Designing App Pages
-description: See how a partner portal reuses saved views and gives partners a dedicated page to edit their profile.
+description: Decide where a task belongs in Twenty and when it needs a dedicated page.
 ---
 
-import { PageBanner } from '/snippets/page-banner.mdx';
+import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Start with the task
 
-What does the user need to see or change, and where do they start? Consider how a partner reviews client introductions.
+What does the user need to see or change? Where do they start, and which records can they access?
 
-- **Scan the list.** Link a [sidebar item](/developers/extend/apps/layout/navigation-menu-items) directly to a saved [view](/developers/extend/apps/layout/views) of Opportunities called **My Client Intros**. The view sets the columns and filters. Record permissions determine which opportunities the partner can access.
-- **Check one introduction.** When the partner opens an opportunity, show its stage and client details on the [record page](/developers/extend/apps/layout/page-layouts#field-widgets).
-- **See the list on a dashboard.** Embed the same view with a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets). This keeps the columns and filters in sync.
+- **Browse a list.** Link a [sidebar item](/developers/extend/apps/layout/navigation-menu-items) directly to a saved [view](/developers/extend/apps/layout/views). The view sets columns, filters, and sorting. Record permissions determine what each user can access.
+- **Work on one record.** Add fields or a widget to the [record page](/developers/extend/apps/layout/page-layouts#field-widgets) so the user can stay on that record.
+- **See a list alongside other information.** Embed the same saved view in a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets) on a dashboard or page. Changes to the view carry over to the widget.
 
 ## When does a standalone page help?
 
-The sidebar can open **My Client Intros** directly, so the list needs no extra page. Consider a standalone page when a task needs its own entry point and a saved view or an existing record page can't support the full task.
+Use a standalone page when the task needs its own entry point and an existing view or record page cannot cover the whole task.
 
-For example, a partner wants to update their company's public profile without searching through Companies. A **My Profile** page can load the company linked to the signed-in member and show just the fields the partner can edit.
+For example, reviewing recent imports may only need a saved view. Mapping columns and previewing changes before an import can justify a dedicated page.
 
-Check the built-in widgets first. A standalone page can display a saved view with a `RECORD_TABLE` widget. For **My Profile**, use a [front component](/developers/extend/apps/layout/front-components) to load the partner's data and save their edits.
+Link the sidebar item to a [standalone page layout](/developers/extend/apps/layout/page-layouts#key-points). Check the built-in widgets first. Add a [front component](/developers/extend/apps/layout/front-components) for interactions the widgets cannot provide.
 
-## Lay out the profile form
+## Design the interaction
 
-Point the **My Profile** sidebar item (`PAGE_LAYOUT`) at a `STANDALONE_PAGE`. For a short form, place the front component widget in one `VERTICAL_LIST` tab. Twenty [hides the tab bar](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility) when only one tab is visible in view mode.
-
-The default width is `WIDE`. For a single column of fields, set `width: 'NARROW'` on the [page layout](/developers/extend/apps/layout/page-layouts#key-points) to keep the form easy to scan. This width applies to every tab. Let Twenty handle the outer margins and use a [spacing token](/ui/theming) for the gap between fields.
-
-Twenty already shows **My Profile** in the page header using the sidebar item's name. Start with **Picture** for the logo upload, then group the company details under **Company**. Preview the page in view mode and remove any heading that repeats a visible title.
-
-## When to add tabs
-
-If partners need to edit their expertise or commercial terms independently, give each section a tab in the page layout. Name the tabs **Profile**, **Expertise**, and **Commercials** so partners can go straight to the fields they need.
-
-Use [Tabs](/ui/primitives/navigation/tabs) inside a widget when only that widget's content changes. For example, an earnings widget can switch between **Referred workspaces** and **Commissions** and show a count on each tab with `badge`.
-
-## Choose controls for the form
-
-Check the version of Twenty UI installed in your app for a [component](/ui/components/overview) that handles the task. If none fits, combine [primitives](/ui/primitives/overview).
-
-- **Logo** — [ImageInput](/ui/components/input/image-input) provides the file picker and preview. Your app validates and uploads the file and supplies the preview URL.
-- **Type of team** — Partners can scan **Solo** and **Agency** at a glance in a [Select](/ui/primitives/input/select).
-- **Country** — Use [CountrySelect](/ui/components/input/country-select) so partners can search by name. Set its built-in `label` to **Country**. Supply the identifiers your app stores and handle `null` when a partner clears the selection.
-- **Website**, **LinkedIn URL**, and **Booking link** — All three accept web addresses. Reuse the same [Field](/ui/primitives/input/field) and [Input](/ui/primitives/input/input) combination with `type="url"` and the same validation across tabs. Give each field its own label and example URL.
-
-Use the control's options to adjust its appearance. For example, set the input's `size` to change its height. Set the gap between inputs on the container that lays them out.
-
-## Show what needs fixing
-
-If a partner enters an invalid website, use `Field.Error` to show a single message under the field, such as “Enter a valid website address.” Keep the text available for editing and wait for a valid value before saving it.
-
-If the whole profile fails to save, keep the edits and show a [Callout](/ui/components/feedback/callout) with a **Retry** action near the form.
+Use [Design Patterns](/developers/extend/apps/layout/design-patterns) for decisions about [tabs](/developers/extend/apps/layout/design-patterns#navigation-and-tabs), [form controls](/developers/extend/apps/layout/design-patterns#forms-and-inputs), and [save feedback](/developers/extend/apps/layout/design-patterns#saving-and-feedback).
 
 <PageBanner illustration="section-apps-layout" />

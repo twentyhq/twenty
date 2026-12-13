@@ -1,0 +1,42 @@
+---
+title: Design Patterns
+description: Examples of layout and interaction decisions for Twenty apps, from grouping fields to recovering from a failed save.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Page structure
+
+For a single column of fields, use a `VERTICAL_LIST` tab. On a standalone page, `WIDE` is the default. Choose `NARROW` for a short form so labels and values stay close together. The [page width](/developers/extend/apps/layout/page-layouts#key-points) applies to every tab.
+
+Twenty uses the sidebar item's name as the page title. If the header already says **Notifications**, start the form with a section such as **Email alerts**. Preview the page in view mode to catch repeated headings.
+
+## Navigation and tabs
+
+- **Switch page sections.** Give **Schedule** and **History** separate [page tabs](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility) if users visit them independently. Twenty hides the tab bar in view mode when only one tab is visible.
+- **Switch panels inside one widget.** Use [Tabs](/ui/primitives/navigation/tabs) for **Pending** and **Completed** when the rest of the page stays in place. Use `badge` if a count helps users decide which panel to open.
+
+## Forms and inputs
+
+Check the [components](/ui/components/overview) available in your installed version of Twenty UI before combining [primitives](/ui/primitives/overview).
+
+- **Short list or search?** A [Select](/ui/primitives/input/select) lets users scan **Daily** and **Weekly** at a glance. For a long list of countries, use [CountrySelect](/ui/components/input/country-select) so users can search by name. Use its built-in label, supply the identifiers your app stores, and handle `null` when users clear the selection.
+- **Same input, different labels.** If **Website** and **Documentation URL** accept the same addresses, reuse a [Field](/ui/primitives/input/field) with an [Input](/ui/primitives/input/input) of type `url` and shared validation. Give each field its own label and example.
+- **Image upload.** The [ImageInput](/ui/components/input/image-input) preview and upload button already open the file picker. Keep the wrapper non-interactive to avoid triggering it twice. Your app validates and uploads the file.
+
+Let the page layout handle outer margins. Use a [spacing token](/ui/theming) for the gap between fields and the input's `size` option for its height.
+
+## Loading and empty states
+
+While a request is pending, use a [Skeleton](/ui/primitives/feedback/skeleton) if you know the shape of the content. Wait for a successful response before showing an empty state. If filters hide every result, offer **Clear filters** so users can recover without leaving the page.
+
+## Saving and feedback
+
+If you show a save status, reserve space for it so fields stay in place. Clear **Saved** as soon as the user edits the form. If they change an address while a save is pending, the earlier response can only confirm the old address. Show **Saved** again once the visible values have been saved.
+
+## Errors and recovery
+
+- **Invalid value.** Keep the input and show one [Field.Error](/ui/primitives/input/field) under the field, such as “Enter a valid website address.” Wait for a valid value before saving it.
+- **Failed request.** Keep the edits and offer a way to retry. For example, show a [Callout](/ui/components/feedback/callout) near the form with a **Retry** action.
+
+<PageBanner illustration="section-apps-layout" />

@@ -54,6 +54,8 @@ export const DOCUMENTATION_PATHS = {
     '/developers/extend/apps/getting-started/troubleshooting',
   DEVELOPERS_EXTEND_APPS_LAYOUT_COMMAND_MENU_ITEMS:
     '/developers/extend/apps/layout/command-menu-items',
+  DEVELOPERS_EXTEND_APPS_LAYOUT_DESIGN_PATTERNS:
+    '/developers/extend/apps/layout/design-patterns',
   DEVELOPERS_EXTEND_APPS_LAYOUT_DESIGNING_PAGES:
     '/developers/extend/apps/layout/designing-pages',
   DEVELOPERS_EXTEND_APPS_LAYOUT_FRONT_COMPONENTS:

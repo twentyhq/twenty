@@ -29,7 +29,7 @@ A Twenty app's **layout layer** is everything the user sees: where the app surfa
 
 ## In this section
 
-See [Designing App Pages](/developers/extend/apps/layout/designing-pages) for a partner portal example that reuses a saved view and adds a standalone page for editing a profile.
+Start with [Designing App Pages](/developers/extend/apps/layout/designing-pages) to decide where a task belongs. See [Design Patterns](/developers/extend/apps/layout/design-patterns) for examples of tabs, forms, and feedback.
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/developers/extend/apps/layout/views" img="/images/documentation/section-overview-icons-v1/apps-data.svg">
@@ -38,11 +38,11 @@ See [Designing App Pages](/developers/extend/apps/layout/designing-pages) for a 
   </Card>
   <Card href="/developers/extend/apps/layout/navigation-menu-items" img="/images/user-guide/halftone/card-page-navigation.svg">
     <CardTitle>Navigation Menu Items</CardTitle>
-    `defineNavigationMenuItem` — sidebar entries pointing at views or external URLs.
+    `defineNavigationMenuItem` — sidebar entries pointing at views, standalone pages, or external URLs.
   </Card>
   <Card href="/developers/extend/apps/layout/page-layouts" img="/images/user-guide/halftone/card-page-page-layouts.svg">
     <CardTitle>Page Layouts</CardTitle>
-    `definePageLayout`, `definePageLayoutTab` and `definePageLayoutWidget` — tabs and widgets on a record's detail page.
+    `definePageLayout`, `definePageLayoutTab` and `definePageLayoutWidget` — tabs and widgets on record pages, dashboards, and standalone pages.
   </Card>
   <Card href="/developers/extend/apps/layout/front-components" img="/images/user-guide/halftone/card-page-front-components.svg">
     <CardTitle>Front Components</CardTitle>
@@ -58,10 +58,11 @@ See [Designing App Pages](/developers/extend/apps/layout/designing-pages) for a 
 
 | Surface | What it controls | Entity |
 |---------|------------------|--------|
-| **Sidebar** | A custom entry linking to a saved view or external URL | `defineNavigationMenuItem` |
+| **Sidebar** | A custom entry linking to a saved view, a standalone page, or an external URL | `defineNavigationMenuItem` |
 | **Record list** | A saved configuration for an object — visible columns, order, filters, groups | `defineView` |
 | **Record detail page** | The tabs and widgets on a record page (your own object's, or a standard one) | `definePageLayout`, `definePageLayoutTab`, `definePageLayoutWidget` |
-| **Inside any of the above** | A custom React widget — buttons, forms, dashboards, integrations | `defineFrontComponent` |
+| **Standalone page** | A dedicated page with its own tabs and widgets | `definePageLayout` |
+| **Inside a page** | A custom React widget — buttons, forms, dashboards, integrations | `defineFrontComponent` |
 | **App settings** | An entry in the app's settings menu; declare as many as you need | `defineSettingsMenuItem` |
 | **Command menu (Cmd+K)** | A pinned quick action or hidden command | `defineCommandMenuItem` |
 
