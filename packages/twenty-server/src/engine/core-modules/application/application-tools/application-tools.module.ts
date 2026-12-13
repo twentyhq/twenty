@@ -3,7 +3,6 @@ import { Module } from '@nestjs/common';
 import { ApplicationBillingPriceModule } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.module';
 import { MarketplaceModule } from 'src/engine/core-modules/application/application-marketplace/marketplace.module';
 import { ApplicationToolsService } from 'src/engine/core-modules/application/application-tools/services/application-tools.service';
-import { GetMarketplaceApplicationTool } from 'src/engine/core-modules/application/application-tools/tools/get-marketplace-application.tool';
 import { ListApplicationsTool } from 'src/engine/core-modules/application/application-tools/tools/list-applications.tool';
 import { SearchMarketplaceTool } from 'src/engine/core-modules/application/application-tools/tools/search-marketplace.tool';
 import { ApplicationVariableEntityModule } from 'src/engine/core-modules/application/application-variable/application-variable.module';
@@ -29,7 +28,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
   providers: [
     ApplicationToolsService,
     SearchMarketplaceTool,
-    GetMarketplaceApplicationTool,
     ListApplicationsTool,
   ],
 })

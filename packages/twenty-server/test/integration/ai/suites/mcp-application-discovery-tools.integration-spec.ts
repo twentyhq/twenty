@@ -55,11 +55,7 @@ describe('MCP application discovery tools (integration)', () => {
     });
 
     expect(catalog[ToolCategory.APPLICATION].map(({ name }) => name)).toEqual(
-      expect.arrayContaining([
-        'get_marketplace_application',
-        'list_applications',
-        'search_marketplace',
-      ]),
+      expect.arrayContaining(['list_applications', 'search_marketplace']),
     );
 
     const output = await executeToolThroughMcp<{
@@ -106,7 +102,7 @@ describe('MCP application discovery tools (integration)', () => {
 
     expect(
       catalog[ToolCategory.APPLICATION].map(({ name }) => name).sort(),
-    ).toEqual(['get_marketplace_application', 'search_marketplace']);
+    ).toEqual(['search_marketplace']);
 
     const result = await callMcpTool({
       toolName: 'execute_tool',
@@ -137,21 +133,37 @@ describe('MCP application discovery tools (integration)', () => {
     ]);
   });
 
-  it.each([
-    {
+  it('should describe a reviewed listing in full', async () => {
+    const output = await executeToolThroughMcp<SearchMarketplaceResult>({
       toolName: 'search_marketplace',
-      toolArguments: { query: 'discovery' },
-    },
+      toolArguments: { universalIdentifier: REVIEWED_UNIVERSAL_IDENTIFIER },
+    });
+
+    expect(output.result?.listings).toEqual([
+      expect.objectContaining({
+        universalIdentifier: REVIEWED_UNIVERSAL_IDENTIFIER,
+        isReviewedByTwenty: true,
+        isInstalled: false,
+        variablesToConfigure: [],
+      }),
+    ]);
+  });
+
+  it.each([
+    { title: 'a search', toolArguments: { query: 'discovery' } },
     {
-      toolName: 'get_marketplace_application',
+      title: 'a full listing',
       toolArguments: { universalIdentifier: REVIEWED_UNIVERSAL_IDENTIFIER },
     },
   ])(
-    'should keep the install status in $toolName from a member without the Workspace Apps permission',
-    async ({ toolName, toolArguments }) => {
+    'should keep the install status in $title from a member without the Workspace Apps permission',
+    async ({ toolArguments }) => {
       const result = await callMcpTool({
         toolName: 'execute_tool',
-        toolArguments: { toolName, arguments: toolArguments },
+        toolArguments: {
+          toolName: 'search_marketplace',
+          arguments: toolArguments,
+        },
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
       });
       const text = result.content[0].text;
@@ -172,7 +184,7 @@ describe('MCP application discovery tools (integration)', () => {
     },
   ])('should not describe $title', async ({ universalIdentifier }) => {
     const output = await executeToolThroughMcp({
-      toolName: 'get_marketplace_application',
+      toolName: 'search_marketplace',
       toolArguments: { universalIdentifier },
     });
 
