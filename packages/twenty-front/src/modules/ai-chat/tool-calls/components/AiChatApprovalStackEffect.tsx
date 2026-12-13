@@ -47,7 +47,7 @@ export const AiChatApprovalStackEffect = ({
     const fade = scroller.animate([{ opacity: 0.4 }, { opacity: 1 }], options);
     const heightDelta = previousHeight - scroller.offsetHeight;
 
-    // Only the body stretches. Custom tools without a standard card just fade.
+    // Resizing the outer frame would clip the header as taller cards enter.
     if (!isDefined(content) || Math.abs(heightDelta) < 1) {
       return () => fade.cancel();
     }
