@@ -422,6 +422,56 @@ describe('AiChatPendingAskGate', () => {
     expect(pager).toHaveAttribute('data-orientation', 'horizontal');
   });
 
+  it('shows up to nine pending cards behind the current request without losing editor focus', async () => {
+    mockPendingToolCalls(
+      Array.from({ length: 15 }, (_, index) => ({
+        ...EMAIL_APPROVAL,
+        toolCallId: `call-${index}`,
+      })),
+    );
+    renderGate();
+
+    const input = screen.getByRole('textbox', { name: 'Message' });
+    await userEvent.click(input);
+    expect(
+      screen.getAllByRole('button', { name: /Show request/ }),
+    ).toHaveLength(9);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show request 10 of 15' }),
+    );
+    expect(screen.getByText('10/15')).toBeVisible();
+    expect(input).toHaveFocus();
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show request 15 of 15' }),
+    );
+    expect(screen.getByText('15/15')).toBeVisible();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show request 1 of 15' }),
+    );
+    expect(screen.getByText('1/15')).toBeVisible();
+  });
+
+  it('only shows pending requests behind the active card', async () => {
+    useAiChatToolCallRequests.mockReturnValue([
+      toPendingRequest(APP_TOOL_APPROVAL),
+      toAnsweredRequest('call-1'),
+      toPendingRequest(EMAIL_APPROVAL),
+    ]);
+    renderGate();
+
+    expect(
+      screen.getAllByRole('button', { name: /Show request/ }),
+    ).toHaveLength(1);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Show request 3 of 3' }),
+    );
+    expect(screen.getByText('3/3')).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Show request 1 of 3' }),
+    ).toBeVisible();
+  });
+
   it('says nothing runs until every request of a batch is answered', async () => {
     mockPendingToolCalls([
       EMAIL_APPROVAL,

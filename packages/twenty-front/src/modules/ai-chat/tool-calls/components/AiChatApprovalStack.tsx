@@ -1,22 +1,58 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useRef } from 'react';
+import { useLingui } from '@lingui/react/macro';
+import { type ReactNode, type Ref, useRef } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalStackEffect } from '@/ai-chat/tool-calls/components/AiChatApprovalStackEffect';
+import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
+import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 
+const MAX_VISIBLE_CARDS = 10;
 const STACK_CARD_RADIUS = `calc(${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]})`;
-const STACK_EDGE_VISIBLE_HEIGHT_PX = 4;
-const STACK_BACK_EDGE_INSET_PX = 16;
-const STACK_MIDDLE_EDGE_INSET_PX = 8;
 
-const StyledStackEdge = styled.div<{ inset: number }>`
+const StyledStackEdges = styled.div<{ count: number }>`
+  height: calc(${({ count }) => count} * ${themeCssVariables.spacing[1]});
+  position: relative;
+`;
+
+const StyledStackEdge = styled.button<{ depth: number }>`
+  --depth: ${({ depth }) => depth};
+
   background: ${themeCssVariables.background.secondary};
   border: 1px solid ${themeCssVariables.border.color.medium};
   border-bottom: 0;
   border-radius: ${STACK_CARD_RADIUS} ${STACK_CARD_RADIUS} 0 0;
+  bottom: calc(-1 * ${STACK_CARD_RADIUS});
   box-sizing: border-box;
-  height: calc(${STACK_CARD_RADIUS} + ${STACK_EDGE_VISIBLE_HEIGHT_PX}px);
-  margin: 0 ${({ inset }) => inset}px calc(-1 * ${STACK_CARD_RADIUS});
+  cursor: pointer;
+  height: calc(
+    ${STACK_CARD_RADIUS} + var(--depth) * ${themeCssVariables.spacing[1]}
+  );
+  inset-inline: calc(var(--depth) * ${themeCssVariables.spacing[2]});
+  padding: 0;
+  position: absolute;
+
+  @media (prefers-reduced-motion: no-preference) {
+    --duration: calc(${themeCssVariables.animation.duration.fast} * 1s);
+
+    transition:
+      height var(--duration) ease-out,
+      inset-inline var(--duration) ease-out;
+
+    @starting-style {
+      height: ${STACK_CARD_RADIUS};
+      inset-inline: 0;
+    }
+  }
+
+  &:enabled:hover {
+    background: ${themeCssVariables.background.tertiary};
+    border-color: ${themeCssVariables.border.color.strong};
+  }
+
+  &:disabled {
+    cursor: default;
+  }
 `;
 
 const StyledStack = styled.div`
@@ -45,29 +81,62 @@ const StyledCardScroller = styled.div`
 `;
 
 type AiChatApprovalStackProps = {
+  ref: Ref<HTMLDivElement>;
   activeCardId: string | undefined;
-  cardCount: number;
+  activeIndex: number;
+  cards: readonly (AiChatApprovalReviewCard | AiChatToolCallRequest)[];
+  onIndexChange: (index: number) => void;
+  disabled?: boolean;
   children: ReactNode;
 };
 
 export const AiChatApprovalStack = ({
+  ref,
   activeCardId,
-  cardCount,
+  activeIndex,
+  cards,
+  onIndexChange,
+  disabled = false,
   children,
 }: AiChatApprovalStackProps) => {
+  const { t } = useLingui();
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const isPaged = cardCount > 1;
+  const pendingIndexes: number[] = [];
+
+  for (let offset = 1; offset < cards.length; offset++) {
+    const index = (activeIndex + offset) % cards.length;
+
+    if (cards[index].status === 'pending') {
+      pendingIndexes.unshift(index);
+    }
+
+    if (pendingIndexes.length === MAX_VISIBLE_CARDS - 1) {
+      break;
+    }
+  }
 
   return (
     <StyledStack>
       <AiChatApprovalStackEffect
         activeCardId={activeCardId}
-        isPaged={isPaged}
+        isPaged={cards.length > 1}
         scrollerRef={scrollerRef}
       />
-      {cardCount > 2 && <StyledStackEdge inset={STACK_BACK_EDGE_INSET_PX} />}
-      {cardCount > 1 && <StyledStackEdge inset={STACK_MIDDLE_EDGE_INSET_PX} />}
-      <StyledCardSurface>
+      <StyledStackEdges count={pendingIndexes.length}>
+        {pendingIndexes.map((index, position) => (
+          <StyledStackEdge
+            key={index}
+            type="button"
+            aria-label={t`Show request ${index + 1} of ${cards.length}`}
+            disabled={disabled}
+            depth={pendingIndexes.length - position}
+            tabIndex={-1}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => onIndexChange(index)}
+          />
+        ))}
+      </StyledStackEdges>
+      <StyledCardSurface ref={ref}>
         <StyledCardScroller ref={scrollerRef}>{children}</StyledCardScroller>
       </StyledCardSurface>
     </StyledStack>

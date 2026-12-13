@@ -74,7 +74,8 @@ export const AiChatApprovalReviewDeck = ({
   disabled = false,
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
-  const { pagerProps, placePager } = useAiChatApprovalPager();
+  const { pagerProps, placePager, surfaceRef } =
+    useAiChatApprovalPager(onActiveIndexChange);
   const activeCard = cards[activeIndex];
 
   if (!isDefined(activeCard)) {
@@ -106,7 +107,7 @@ export const AiChatApprovalReviewDeck = ({
         index={activeIndex}
         count={cards.length}
         disabled={disabled}
-        onIndexChange={onActiveIndexChange}
+        onIndexChange={pagerProps.onIndexChange}
         positionText={`${activeIndex + 1}/${cards.length}`}
         previousLabel={previousLabel ?? t`Previous approval`}
         nextLabel={nextLabel ?? t`Next approval`}
@@ -117,8 +118,12 @@ export const AiChatApprovalReviewDeck = ({
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
       <AiChatApprovalStack
+        ref={surfaceRef}
         activeCardId={activeCard.id}
-        cardCount={cards.length}
+        activeIndex={activeIndex}
+        cards={cards}
+        disabled={disabled}
+        onIndexChange={pagerProps.onIndexChange}
       >
         <ApprovalCard
           role="group"

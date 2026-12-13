@@ -2,9 +2,28 @@ import { clsx } from 'clsx';
 
 import { Card } from '@ui/primitives/surfaces/Card/Card';
 import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
+import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './ApprovalCard.module.scss';
 import { type ApprovalCardProps } from './types/ApprovalCardProps';
+
+const observeContentOverflow = (content: HTMLDivElement | null) => {
+  if (!isDefined(content) || !isDefined(globalThis.ResizeObserver)) {
+    return;
+  }
+
+  const observer = new ResizeObserver(() => {
+    if (content.scrollHeight > content.clientHeight) {
+      content.tabIndex = 0;
+    } else {
+      content.removeAttribute('tabindex');
+    }
+  });
+
+  observer.observe(content);
+
+  return () => observer.disconnect();
+};
 
 export const ApprovalCard = ({
   title,
@@ -23,6 +42,7 @@ export const ApprovalCard = ({
   const renderContent = () => {
     return (
       <div
+        ref={observeContentOverflow}
         data-approval-card-content=""
         className={clsx(
           styles.content,

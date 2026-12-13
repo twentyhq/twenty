@@ -49,12 +49,19 @@ export const AiChatApprovalStackEffect = ({
       duration: ANIMATION.duration.fast * 1000,
       easing: 'ease-out',
     };
-    const fade = scroller.animate([{ opacity: 0.4 }, { opacity: 1 }], options);
+    const surface = scroller.parentElement ?? scroller;
+    const enter = surface.animate(
+      [
+        { transform: 'scaleX(0.97)', opacity: 0.45 },
+        { transform: 'none', opacity: 1 },
+      ],
+      options,
+    );
     const heightDelta = previousHeight - scroller.offsetHeight;
 
     // Resizing the outer frame would clip the header as taller cards enter.
     if (!isDefined(content) || Math.abs(heightDelta) < 1) {
-      return () => fade.cancel();
+      return () => enter.cancel();
     }
 
     const height = content.offsetHeight;
@@ -67,7 +74,7 @@ export const AiChatApprovalStackEffect = ({
     );
 
     return () => {
-      fade.cancel();
+      enter.cancel();
       resize.cancel();
     };
   }, [activeCardId, isPaged, scrollerRef, shouldReduceMotion]);

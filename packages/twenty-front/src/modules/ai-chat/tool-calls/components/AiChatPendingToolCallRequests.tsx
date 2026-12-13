@@ -36,7 +36,6 @@ type RequestSelection = {
 
 export const AiChatPendingToolCallRequests = () => {
   const { t } = useLingui();
-  const { pagerProps, placePager } = useAiChatApprovalPager();
   const { threadId } = useAiChatInstanceOrThrow();
   const toolCallRequests = useAiChatToolCallRequests();
   const pendingToolCalls = useAiChatPendingToolCalls();
@@ -44,6 +43,15 @@ export const AiChatPendingToolCallRequests = () => {
     toolCallId: null,
     isAnsweredWhenPicked: false,
   });
+
+  const selectRequest = (index: number) =>
+    setSelection({
+      toolCallId: toolCallRequests[index].toolCallId,
+      isAnsweredWhenPicked: toolCallRequests[index].status === 'answered',
+    });
+
+  const { pagerProps, placePager, surfaceRef } =
+    useAiChatApprovalPager(selectRequest);
 
   const aiChatRecordApprovalAnsweringToolCallIds = useAtomFamilyStateValue(
     aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
@@ -76,12 +84,6 @@ export const AiChatPendingToolCallRequests = () => {
   const requestCount = toolCallRequests.length;
   const requestNumber = currentIndex + 1;
 
-  const selectRequest = (index: number) =>
-    setSelection({
-      toolCallId: toolCallRequests[index].toolCallId,
-      isAnsweredWhenPicked: toolCallRequests[index].status === 'answered',
-    });
-
   const hasSeveralRequests = requestCount > 1;
   const isLastRequestOfQueuedBatch =
     hasQueuedToolCall &&
@@ -101,7 +103,7 @@ export const AiChatPendingToolCallRequests = () => {
           aria-label={t`Requests`}
           index={currentIndex}
           count={requestCount}
-          onIndexChange={selectRequest}
+          onIndexChange={pagerProps.onIndexChange}
           positionText={`${requestNumber}/${requestCount}`}
           previousLabel={t`Previous request`}
           nextLabel={t`Next request`}
@@ -114,8 +116,11 @@ export const AiChatPendingToolCallRequests = () => {
     <StyledRequests>
       {composerPortal}
       <AiChatApprovalStack
+        ref={surfaceRef}
         activeCardId={toolCallRequests[currentIndex]?.toolCallId}
-        cardCount={requestCount}
+        activeIndex={currentIndex}
+        cards={toolCallRequests}
+        onIndexChange={pagerProps.onIndexChange}
       >
         {toolCallRequests.map((toolCallRequest, index) => {
           const isCurrent = index === currentIndex;
