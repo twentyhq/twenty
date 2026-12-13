@@ -1,25 +1,31 @@
 ---
 title: Designing App Pages
-description: Decide when to add a standalone page and which Twenty UI controls to use in a profile form.
+description: See how a partner portal reuses saved views and gives partners a dedicated page to edit their profile.
 ---
 
 import { PageBanner } from '/snippets/page-banner.mdx';
 
-## Choose where the task belongs
+## Start with the task
 
-Use a view to browse records and a record page to work on one of them. Choose a standalone page when the task starts outside a record. A partner portal can use all three.
+What does the user need to see or change, and where do they start? Consider how a partner reviews client introductions.
 
-| Task                             | Where to put it                                                                              |
-| -------------------------------- | -------------------------------------------------------------------------------------------- |
-| Find companies in a country      | Create a [view](/developers/extend/apps/layout/views) of Companies filtered by country.      |
-| Check a company's partner status | Show the status on the company's [record page](/developers/extend/apps/layout/page-layouts). |
-| Edit your own company profile    | Create a standalone page that loads the signed-in member's company.                          |
+- **Scan the list.** Link a [sidebar item](/developers/extend/apps/layout/navigation-menu-items) directly to a saved [view](/developers/extend/apps/layout/views) of Opportunities called **My Client Intros**. The view sets the columns and filters. Record permissions determine which opportunities the partner can access.
+- **Check one introduction.** When the partner opens an opportunity, show its stage and client details on the [record page](/developers/extend/apps/layout/page-layouts#field-widgets).
+- **See the list on a dashboard.** Embed the same view with a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets). This keeps the columns and filters in sync.
+
+## When does a standalone page help?
+
+The sidebar can open **My Client Intros** directly, so the list needs no extra page. Consider a standalone page when a task needs its own entry point and a saved view or an existing record page can't support the full task.
+
+For example, a partner wants to update their company's public profile without searching through Companies. A **My Profile** page can load the company linked to the signed-in member and show just the fields the partner can edit.
+
+Check the built-in widgets first. A standalone page can display a saved view with a `RECORD_TABLE` widget. For **My Profile**, use a [front component](/developers/extend/apps/layout/front-components) to load the partner's data and save their edits.
 
 ## Lay out the profile form
 
-A partner can open **My Profile** without first finding a company record. Point a [sidebar item](/developers/extend/apps/layout/navigation-menu-items) of type `PAGE_LAYOUT` at a `STANDALONE_PAGE`.
+Point the **My Profile** sidebar item (`PAGE_LAYOUT`) at a `STANDALONE_PAGE`. Add a single `VERTICAL_LIST` tab with the form in a front component widget.
 
-Set `width: 'NARROW'` on the [page layout](/developers/extend/apps/layout/page-layouts) to keep the form easy to scan. Add a single `VERTICAL_LIST` tab and place the form in a [front component](/developers/extend/apps/layout/front-components) widget.
+The default width is `WIDE`. For this single column of fields, set `width: 'NARROW'` on the [page layout](/developers/extend/apps/layout/page-layouts#key-points) to keep the form easy to scan.
 
 Twenty already shows **My Profile** in the page header using the sidebar item's name. Start the form with the logo upload. Let the fields fill the column and use a [spacing token](/ui/theming) for the gap between them. The layout handles the outer margins.
 
