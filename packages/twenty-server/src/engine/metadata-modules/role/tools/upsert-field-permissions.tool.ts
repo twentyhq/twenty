@@ -56,7 +56,7 @@ const upsertFieldPermissionsInputSchema = z.object({
 
 Only the listed fields change: set canReadFieldValue / canUpdateFieldValue to false to restrict, or both to null to lift the restriction. A hidden field is also locked.
 Restricting a relation field on the whole object also restricts its inverse field on the related object.
-On a rule, pass the rule's top-level predicate group as rowLevelPermissionPredicateGroupId: wrap the rule's conditions in one top-level group with upsert_row_level_permission_rules first if it has none. Required fields and morph relations cannot be restricted on a rule, and system objects cannot be restricted at all.
+On a rule, pass the rule's top-level predicate group as rowLevelPermissionPredicateGroupId: wrap the rule's conditions in one top-level group with set_row_level_permission_rules first if it has none. Required fields and morph relations cannot be restricted on a rule, and system objects cannot be restricted at all.
 Read the current restrictions with list_roles. System-managed roles (like Admin) cannot be changed.`,
 })
 export class UpsertFieldPermissionsTool extends BaseTool<

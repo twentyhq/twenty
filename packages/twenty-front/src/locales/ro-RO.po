@@ -6715,11 +6715,6 @@ msgstr "Tip diagramă"
 msgid "Charts"
 msgstr "Grafice"
 
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "Reguli de acces la chat"
-
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11255,11 +11250,6 @@ msgstr "Ați văzut o notificare de test?"
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 msgid "Did you see it this time?"
 msgstr "Ați văzut-o de data aceasta?"
-
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "Identitatea perechii de mesaje directe"
 
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
@@ -26985,11 +26975,6 @@ msgstr "Valoare de returnare"
 msgid "Returns an array of records"
 msgstr "Returnează un array de înregistrări"
 
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "Reutilizează aceeași conversație atunci când aceiași doi membri ai spațiului de lucru încep un mesaj direct. Activată după finalizarea actualizării spațiului de lucru."
-
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -36402,11 +36387,6 @@ msgstr "Scrie câteva instrucțiuni"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "Scrie e-mailul"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "Scrieți regulile care le permit membrilor să acceseze chat-urile pe care le dețin, la care participă sau ale căror canale sunt deschise de rolurile lor. Chat-urile rămân accesibile prin distribuirile lor până când spațiul de lucru este migrat."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

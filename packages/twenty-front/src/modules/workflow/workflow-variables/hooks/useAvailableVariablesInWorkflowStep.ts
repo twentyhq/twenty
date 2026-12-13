@@ -17,10 +17,12 @@ export const useAvailableVariablesInWorkflowStep = ({
   shouldDisplayRecordFields,
   shouldDisplayRecordObjects,
   fieldTypesToExclude,
+  recordListObjectMetadataIds,
 }: {
   shouldDisplayRecordFields: boolean;
   shouldDisplayRecordObjects: boolean;
   fieldTypesToExclude?: InputSchemaPropertyType[];
+  recordListObjectMetadataIds?: string[];
 }): StepOutputSchemaV2[] => {
   const workflowSelectedNode = useAtomComponentStateValue(
     workflowSelectedNodeComponentState,
@@ -46,6 +48,7 @@ export const useAvailableVariablesInWorkflowStep = ({
         shouldDisplayRecordObjects,
         outputSchema: stepOutputSchema.outputSchema,
         fieldTypesToExclude,
+        recordListObjectMetadataIds,
       });
 
       if (
