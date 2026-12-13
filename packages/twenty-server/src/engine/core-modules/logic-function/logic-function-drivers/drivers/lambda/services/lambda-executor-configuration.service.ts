@@ -5,7 +5,11 @@ import {
   type VpcConfigResponse,
 } from '@aws-sdk/client-lambda';
 import { Logger } from '@nestjs/common';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  haveSameValues,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import {
@@ -24,18 +28,6 @@ import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
-
-const hasSameIds = (
-  actualIds: string[] = [],
-  expectedIds: string[] = [],
-): boolean => {
-  const actual = new Set(actualIds);
-  const expected = new Set(expectedIds);
-
-  return (
-    actual.size === expected.size && [...expected].every((id) => actual.has(id))
-  );
-};
 
 export class LambdaExecutorConfigurationService {
   private readonly logger = new Logger(LambdaExecutorConfigurationService.name);
@@ -154,10 +146,13 @@ export class LambdaExecutorConfigurationService {
     const expectedVpcConfig = this.getExpectedVpcConfig(isEgressProxied);
 
     return (
-      hasSameIds(currentVpcConfig?.SubnetIds, expectedVpcConfig?.subnetIds) &&
-      hasSameIds(
-        currentVpcConfig?.SecurityGroupIds,
-        expectedVpcConfig?.securityGroupIds,
+      haveSameValues(
+        currentVpcConfig?.SubnetIds ?? [],
+        expectedVpcConfig?.subnetIds ?? [],
+      ) &&
+      haveSameValues(
+        currentVpcConfig?.SecurityGroupIds ?? [],
+        expectedVpcConfig?.securityGroupIds ?? [],
       )
     );
   }
