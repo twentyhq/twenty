@@ -500,6 +500,15 @@ LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET=your-layer-bucket
 
 Il driver Lambda carica il livello delle dipendenze di ciascuna app in `LOGIC_FUNCTION_LAMBDA_LAYER_BUCKET`, un bucket di tua proprietà nella stessa regione delle tue funzioni. Quando non è impostato, il driver utilizza il bucket di archiviazione (`STORAGE_S3_NAME`). Se nessuno dei due è impostato, le funzioni logiche hanno esito negativo con un errore di configurazione.
 
+Per impostazione predefinita, le Lambda vengono eseguite al di fuori di qualsiasi VPC. Le funzioni le cui esecuzioni passano attraverso un proxy di uscita (`LOGIC_FUNCTION_EGRESS_PROXY_URL`) possono invece essere eseguite all'interno di una VPC, ad esempio per raggiungere un proxy su un indirizzo privato. A tale scopo, impostare entrambi (impostarne solo uno è un errore di configurazione):
+
+```bash
+LOGIC_FUNCTION_LAMBDA_SUBNET_IDS=subnet-0abc,subnet-0def
+LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS=sg-0abc
+```
+
+Una funzione viene eseguita nella VPC solo quando le sue esecuzioni passano attraverso il proxy: l'area di lavoro ha il proxy di uscita attivato e l'app della funzione dichiara i relativi host in uscita. Tutte le altre funzioni rimangono al di fuori. Nella VPC una funzione invia tutto il proprio traffico attraverso il proxy, quindi le sottoreti necessitano di una route verso il proxy, non verso Internet. Le sottoreti e i gruppi di sicurezza devono appartenere tutti alla stessa VPC: altrimenti Lambda rifiuta l'aggiornamento e ogni esecuzione tramite proxy non riesce finché le impostazioni non vengono corrette. Il ruolo Lambda necessita della policy `AWSLambdaVPCAccessExecutionRole` e le credenziali utilizzate da Twenty richiedono `ec2:DescribeSubnets`, `ec2:DescribeSecurityGroups`, `ec2:DescribeVpcs` e `ec2:GetSecurityGroupsForVpc`. Il codice della funzione può leggere le credenziali del ruolo Lambda, quindi negagli le azioni relative alle interfacce di rete concesse da tale policy (`ec2:CreateNetworkInterface`, `ec2:DeleteNetworkInterface`, `ec2:DescribeNetworkInterfaces`, `ec2:DescribeSubnets`, `ec2:DetachNetworkInterface`, `ec2:AssignPrivateIpAddresses` e `ec2:UnassignPrivateIpAddresses`) utilizzando la chiave di condizione `lambda:SourceFunctionArn`, come nell'[esempio AWS](https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html). Ogni funzione condivide il ruolo Lambda, quindi includile tutte nella corrispondenza, ad esempio con `ArnLike` e `arn:aws:lambda:<region>:<account>:function:*`, non l'ARN di una singola funzione. Una funzione entra o esce dalla VPC prima della sua successiva esecuzione. AWS può impiegare alcuni minuti per configurare la rete per la prima funzione su una coppia di sottorete e gruppo di sicurezza, e tale esecuzione attende il completamento.
+
 **Per disabilitare le funzioni logiche:**
 
 ```bash
