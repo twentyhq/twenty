@@ -10,20 +10,53 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 const StyledActionsRow = styled.div`
   align-items: center;
   display: flex;
-  justify-content: space-between;
+  gap: ${themeCssVariables.spacing[2]};
   width: 100%;
+
+  [data-approval-composer] & {
+    bottom: ${themeCssVariables.spacing[2]};
+    inset-inline: ${themeCssVariables.spacing[2]};
+    position: absolute;
+    transition:
+      bottom var(--composer-transition),
+      inset-inline var(--composer-transition);
+    width: auto;
+  }
+
+  [data-compact-composer] & {
+    bottom: calc(${themeCssVariables.spacing[2]} - 1px);
+    inset-inline: calc(${themeCssVariables.spacing[2]} - 1px);
+    pointer-events: none;
+
+    > :last-child {
+      pointer-events: auto;
+    }
+  }
+`;
+
+const StyledSecondaryActions = styled.div`
+  align-items: center;
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  min-width: 0;
+
+  [data-approval-composer] & {
+    transition:
+      opacity var(--composer-transition),
+      visibility var(--composer-transition);
+  }
+
+  [data-compact-composer] & {
+    opacity: 0;
+    visibility: hidden;
+  }
 `;
 
 const StyledLeftActions = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing['0.5']};
-`;
-
-const StyledRightActions = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
 `;
 
 type AiChatComposerActionsRowProps = {
@@ -45,20 +78,20 @@ export const AiChatComposerActionsRow = ({
 
   return (
     <StyledActionsRow ref={setActionsRowElement}>
-      <StyledLeftActions>
-        <AiChatComposerActionsRowContext.Provider value={actionsRowElement}>
-          {leftActions}
-        </AiChatComposerActionsRowContext.Provider>
-      </StyledLeftActions>
-      <StyledRightActions>
+      <StyledSecondaryActions>
+        <StyledLeftActions>
+          <AiChatComposerActionsRowContext.Provider value={actionsRowElement}>
+            {leftActions}
+          </AiChatComposerActionsRowContext.Provider>
+        </StyledLeftActions>
         {!isModelPickerHidden && (
           <AiModelTierDropdown
             dropdownId={modelTierDropdownId}
             disabled={aiModels.length === 0}
           />
         )}
-        {sendButton}
-      </StyledRightActions>
+      </StyledSecondaryActions>
+      {sendButton}
     </StyledActionsRow>
   );
 };

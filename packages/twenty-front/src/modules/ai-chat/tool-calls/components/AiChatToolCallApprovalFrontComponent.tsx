@@ -33,16 +33,12 @@ export const AiChatToolCallApprovalFrontComponent = ({
     />
   );
 
-  if (!isDefined(pager)) {
-    return frontComponent;
-  }
-
   return (
     <>
       <AiChatToolCallRequestStackContext.Provider value={{ pager: null }}>
         {frontComponent}
       </AiChatToolCallRequestStackContext.Provider>
-      <ApprovalCard actions={pager} />
+      {isDefined(pager) && <ApprovalCard actions={pager} />}
     </>
   );
 };

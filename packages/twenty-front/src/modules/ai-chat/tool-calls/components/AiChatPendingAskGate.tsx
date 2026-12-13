@@ -1,60 +1,155 @@
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { aiChatInputIsEmptyFamilySelector } from '@/ai-chat/states/selectors/aiChatInputIsEmptyFamilySelector';
+import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { AiChatPendingToolCallRequests } from '@/ai-chat/tool-calls/components/AiChatPendingToolCallRequests';
-import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
+import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
+import { useAiChatApprovalComposer } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalComposer';
 
 const StyledInputStack = styled.div`
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   width: 100%;
-`;
 
-const StyledBlockingToolInset = styled.div`
-  box-sizing: border-box;
-  width: 100%;
-
-  &[data-docked] {
-    --dock-bottom-border-width: 0;
-    --dock-bottom-radius: 0;
-    padding: 0 ${themeCssVariables.spacing[2]};
+  &[data-with-composer] {
+    gap: ${themeCssVariables.spacing[3]};
+    padding-inline: ${themeCssVariables.spacing[2]};
   }
 `;
 
-const StyledBlockingToolScroller = styled.div`
-  --shadow-room: ${themeCssVariables.spacing[6]};
-  margin: calc(-1 * var(--shadow-room)) calc(-1 * var(--shadow-room)) 0;
-  max-height: calc(50dvh / var(--t-zoom, 1));
-  overflow-y: auto;
-  padding: var(--shadow-room) var(--shadow-room) 0;
+const StyledComposer = styled.div`
+  display: flex;
+  min-width: 0;
+  position: relative;
+
+  &[data-approval-composer] {
+    --composer-transition: calc(
+        ${themeCssVariables.animation.duration.fast} * 1s
+      )
+      ease-in-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      --composer-transition: 0s;
+    }
+
+    gap: ${themeCssVariables.spacing[2]};
+  }
+`;
+
+const StyledPagerSlot = styled.div`
+  align-items: center;
+  background: ${themeCssVariables.background.secondary};
+  border: 1px solid ${themeCssVariables.border.color.medium};
+  border-radius: calc(
+    ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]}
+  );
+  box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  padding-inline: calc(${themeCssVariables.spacing[2]} - 1px);
+  transition:
+    border-radius var(--composer-transition),
+    corner-shape var(--composer-transition);
+
+  [data-compact-composer] & {
+    border-radius: ${themeCssVariables.spacing[5]};
+    corner-shape: round;
+  }
+
+  &:empty {
+    display: none;
+  }
 `;
 
 type AiChatPendingAskGateProps = {
   children: ReactNode;
+  canCollapse?: boolean;
 };
 
 export const AiChatPendingAskGate = ({
   children,
+  canCollapse = true,
 }: AiChatPendingAskGateProps) => {
-  const pendingToolCalls = useAiChatPendingToolCalls();
-  const hasPendingToolCalls = pendingToolCalls.length > 0;
-  const isComposerShown = pendingToolCalls.every(
-    (pendingToolCall) =>
-      pendingToolCall.kind === 'toolCallApproval' &&
-      !pendingToolCall.isPostedByWorkflow,
+  const { threadId } = useAiChatInstanceOrThrow();
+  const isInputEmpty = useAtomFamilySelectorValue(
+    aiChatInputIsEmptyFamilySelector,
+    threadId,
   );
+  const { hasPendingToolCalls, isComposerShown, hasApprovalComposer } =
+    useAiChatApprovalComposer();
+  const [pagerContainer, setPagerContainer] = useState<HTMLDivElement | null>(
+    null,
+  );
+  const [isComposerEditing, setIsComposerEditing] = useState(false);
+  const isCompact =
+    hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
 
   return (
-    <StyledInputStack>
+    <StyledInputStack
+      data-with-composer={hasApprovalComposer || undefined}
+      onMouseDownCapture={(event) => {
+        if (
+          isComposerEditing &&
+          event.target instanceof Node &&
+          pagerContainer?.contains(event.target)
+        ) {
+          event.preventDefault();
+        }
+      }}
+      onBlur={(event) => {
+        if (
+          !(event.relatedTarget instanceof Node) ||
+          !pagerContainer?.parentElement?.contains(event.relatedTarget)
+        ) {
+          setIsComposerEditing(false);
+        }
+      }}
+    >
       {hasPendingToolCalls && (
-        <StyledBlockingToolInset data-docked={isComposerShown || undefined}>
-          <StyledBlockingToolScroller>
+        <div data-pending-tool-calls>
+          <AiChatApprovalPagerContext.Provider
+            value={
+              hasApprovalComposer && isDefined(pagerContainer)
+                ? { container: pagerContainer, isCompact }
+                : null
+            }
+          >
             <AiChatPendingToolCallRequests />
-          </StyledBlockingToolScroller>
-        </StyledBlockingToolInset>
+          </AiChatApprovalPagerContext.Provider>
+        </div>
       )}
-      {isComposerShown && children}
+      {isComposerShown && (
+        <StyledComposer
+          data-approval-composer={hasApprovalComposer || undefined}
+          data-compact-composer={isCompact || undefined}
+          onFocus={(event) => {
+            if (!event.target.closest('button')) {
+              setIsComposerEditing(true);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (
+              hasApprovalComposer &&
+              canCollapse &&
+              event.key === 'Escape' &&
+              event.target instanceof HTMLElement &&
+              (!event.defaultPrevented || event.target.isContentEditable)
+            ) {
+              event.stopPropagation();
+              event.target.blur();
+            }
+          }}
+        >
+          <StyledPagerSlot ref={setPagerContainer} />
+          {children}
+        </StyledComposer>
+      )}
     </StyledInputStack>
   );
 };

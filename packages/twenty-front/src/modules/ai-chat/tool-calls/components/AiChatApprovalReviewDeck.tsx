@@ -1,5 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { useContext } from 'react';
+import { createPortal } from 'react-dom';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
@@ -9,6 +11,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
+import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
@@ -73,6 +76,7 @@ export const AiChatApprovalReviewDeck = ({
   disabled = false,
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
+  const composerPager = useContext(AiChatApprovalPagerContext);
   const activeCard = cards[activeIndex];
 
   if (!isDefined(activeCard)) {
@@ -95,10 +99,28 @@ export const AiChatApprovalReviewDeck = ({
   const pendingCardCount = pendingCards.length;
   const selectionSummary = t`${activeCard.selectedCount} selected · ${activeCard.skippedCount} skipped`;
   const hint = activeCard.skippedCount > 0 ? selectionSummary : activeCard.hint;
+  const pager = cards.length > 1 && (
+    <CountPager
+      compact={isDefined(composerPager)}
+      orientation={
+        composerPager?.isCompact === false ? 'vertical' : 'horizontal'
+      }
+      index={activeIndex}
+      count={cards.length}
+      disabled={disabled}
+      onIndexChange={onActiveIndexChange}
+      positionText={`${activeIndex + 1}/${cards.length}`}
+      previousLabel={previousLabel ?? t`Previous approval`}
+      nextLabel={nextLabel ?? t`Next approval`}
+    />
+  );
 
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
-      <AiChatApprovalStack cardCount={cards.length}>
+      <AiChatApprovalStack
+        activeCardId={activeCard.id}
+        cardCount={cards.length}
+      >
         <ApprovalCard
           role="group"
           aria-label={activeCard.ariaLabel ?? activeCard.title}
@@ -123,17 +145,9 @@ export const AiChatApprovalReviewDeck = ({
           hint={hint}
           actions={
             <StyledActions>
-              {cards.length > 1 && (
-                <CountPager
-                  index={activeIndex}
-                  count={cards.length}
-                  disabled={disabled}
-                  onIndexChange={onActiveIndexChange}
-                  positionText={`${activeIndex + 1}/${cards.length}`}
-                  previousLabel={previousLabel ?? t`Previous approval`}
-                  nextLabel={nextLabel ?? t`Next approval`}
-                />
-              )}
+              {isDefined(composerPager)
+                ? createPortal(pager, composerPager.container)
+                : pager}
               <Button
                 size="sm"
                 variant="outline"
