@@ -395,8 +395,8 @@ import { AddPreCreatedWorkspaceActivationStatusSlowInstanceCommand } from 'src/d
 import { AddPageLayoutWidthFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1796996058978-add-page-layout-width';
 import { BackfillPageLayoutWidthSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-slow-1796996059978-backfill-page-layout-width';
 import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1797008996038-add-none-channel-visibility';
-import { AddRelationPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1797179813263-add-relation-page-layout-filter-type';
-import { AddPageLayoutFilterTargetObjectConstraintsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1797181201137-add-page-layout-filter-target-object-constraints';
+import { AddRelationPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797249569499-add-relation-page-layout-filter-type';
+import { AddPageLayoutFilterTargetObjectConstraintsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797249570499-add-page-layout-filter-target-object-constraints';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,

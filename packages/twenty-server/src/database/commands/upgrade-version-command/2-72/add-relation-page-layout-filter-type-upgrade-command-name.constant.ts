@@ -1,2 +1,0 @@
-export const ADD_RELATION_PAGE_LAYOUT_FILTER_TYPE_UPGRADE_COMMAND_NAME =
-  '2.72.0_AddRelationPageLayoutFilterTypeFastInstanceCommand_1797179813263';
