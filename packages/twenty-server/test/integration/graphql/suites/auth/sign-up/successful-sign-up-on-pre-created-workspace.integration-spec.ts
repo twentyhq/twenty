@@ -141,7 +141,7 @@ describe('Sign up on a pre-created workspace (integration)', () => {
 
     expect(newWorkspace.workspace.id).toBe(preCreatedWorkspaceId);
     expect(await getWorkspaceActivationStatus(preCreatedWorkspaceId)).toBe(
-      WorkspaceActivationStatus.PENDING_CREATION,
+      WorkspaceActivationStatus.CLAIMED,
     );
 
     const provisionedWorkspaceIds =

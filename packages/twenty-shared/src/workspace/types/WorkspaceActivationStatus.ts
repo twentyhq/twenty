@@ -6,4 +6,5 @@ export enum WorkspaceActivationStatus {
   INACTIVE = 'INACTIVE',
   SUSPENDED = 'SUSPENDED',
   PRE_CREATED = 'PRE_CREATED',
+  CLAIMED = 'CLAIMED',
 }

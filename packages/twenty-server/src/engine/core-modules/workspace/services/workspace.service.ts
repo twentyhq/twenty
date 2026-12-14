@@ -705,6 +705,10 @@ export class WorkspaceService {
   }
 
   async activateWorkspace(user: AuthContextUser, workspace: WorkspaceEntity) {
+    if (workspace.activationStatus === WorkspaceActivationStatus.CLAIMED) {
+      return this.activateClaimedWorkspace(user, workspace.id);
+    }
+
     // a workspace stuck in ONGOING_CREATION is reclaimed only once its lock is stale, so a live activation is never interrupted;
     // row locking serializes reclaims and update bumps updatedAt, so a reclaimed lock is immediately fresh again
     let activationLockResult = await this.workspaceRepository.update(
@@ -752,45 +756,12 @@ export class WorkspaceService {
     );
 
     try {
-      // only a pre-created workspace has an upgrade cursor before activation
-      const isPreCreated = (
-        await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName(
-          [workspace.id],
-        )
-      ).has(workspace.id);
+      await this.provisionWorkspace(workspace);
 
-      if (!isPreCreated) {
-        await this.provisionWorkspace(workspace);
-      }
-
-      await this.workspaceManagerService.assignAdminRoleToUser({
+      await this.markWorkspaceProvisioned({
         workspaceId: workspace.id,
-        userId: user.id,
+        activationStatus: await this.setUpWorkspaceCreator(user, workspace.id),
       });
-
-      await this.userWorkspaceService.createWorkspaceMember(workspace.id, user);
-
-      await assignPrefilledOpportunitiesToCreator({
-        entityManager: this.coreDataSource.manager,
-        schemaName: getWorkspaceSchemaName(workspace.id),
-        userId: user.id,
-      });
-
-      const activationStatus =
-        (await this.billingService.hasWorkspaceAnySubscription(workspace.id))
-          ? WorkspaceActivationStatus.ACTIVE
-          : WorkspaceActivationStatus.CREATED;
-
-      if (isPreCreated) {
-        await this.workspaceRepository.update(workspace.id, {
-          activationStatus,
-        });
-      } else {
-        await this.markWorkspaceProvisioned({
-          workspaceId: workspace.id,
-          activationStatus,
-        });
-      }
 
       await this.enqueuePreInstalledAppsInstallation(workspace.id);
     } catch (error) {
@@ -805,13 +776,63 @@ export class WorkspaceService {
       throw error;
     }
 
+    return this.completeWorkspaceActivation(workspace.id);
+  }
+
+  // a claimed workspace is already provisioned, so a Redis lock stands in for the
+  // ONGOING_CREATION lock: a crash then leaves it CLAIMED and a retry resumes it
+  private async activateClaimedWorkspace(
+    user: AuthContextUser,
+    workspaceId: string,
+  ) {
+    await this.cacheLockService.withLock(async () => {
+      const workspace = await this.workspaceRepository.findOneByOrFail({
+        id: workspaceId,
+      });
+
+      if (workspace.activationStatus !== WorkspaceActivationStatus.CLAIMED) {
+        return;
+      }
+
+      await this.workspaceRepository.update(workspaceId, {
+        activationStatus: await this.setUpWorkspaceCreator(user, workspaceId),
+      });
+      await this.enqueuePreInstalledAppsInstallation(workspaceId);
+    }, `workspace-activation:${workspaceId}`);
+
+    return this.completeWorkspaceActivation(workspaceId);
+  }
+
+  private async setUpWorkspaceCreator(
+    user: AuthContextUser,
+    workspaceId: string,
+  ): Promise<WorkspaceActivationStatus> {
+    await this.workspaceManagerService.assignAdminRoleToUser({
+      workspaceId,
+      userId: user.id,
+    });
+
+    await this.userWorkspaceService.createWorkspaceMember(workspaceId, user);
+
+    await assignPrefilledOpportunitiesToCreator({
+      entityManager: this.coreDataSource.manager,
+      schemaName: getWorkspaceSchemaName(workspaceId),
+      userId: user.id,
+    });
+
+    return (await this.billingService.hasWorkspaceAnySubscription(workspaceId))
+      ? WorkspaceActivationStatus.ACTIVE
+      : WorkspaceActivationStatus.CREATED;
+  }
+
+  private async completeWorkspaceActivation(workspaceId: string) {
     try {
       await this.sdkClientGenerationService.enqueueSdkClientGenerationForWorkspace(
-        workspace.id,
+        workspaceId,
       );
     } catch (error) {
       this.logger.error(
-        `failed to enqueue SDK client generation jobs for workspace ${workspace.id}`,
+        `failed to enqueue SDK client generation jobs for workspace ${workspaceId}`,
         error,
       );
       this.exceptionHandlerService.captureExceptions([error as Error]);
@@ -819,11 +840,11 @@ export class WorkspaceService {
 
     await this.coreEntityCacheService.invalidate(
       'workspaceEntity',
-      workspace.id,
+      workspaceId,
     );
 
     return await this.workspaceRepository.findOneBy({
-      id: workspace.id,
+      id: workspaceId,
     });
   }
 

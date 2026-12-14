@@ -178,6 +178,7 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
     if (
       workspace.activationStatus ===
         WorkspaceActivationStatus.PENDING_CREATION ||
+      workspace.activationStatus === WorkspaceActivationStatus.CLAIMED ||
       workspace.activationStatus === WorkspaceActivationStatus.ONGOING_CREATION
     ) {
       return context;
@@ -399,6 +400,7 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       if (
         workspace.activationStatus ===
           WorkspaceActivationStatus.PENDING_CREATION ||
+        workspace.activationStatus === WorkspaceActivationStatus.CLAIMED ||
         workspace.activationStatus ===
           WorkspaceActivationStatus.ONGOING_CREATION
       ) {

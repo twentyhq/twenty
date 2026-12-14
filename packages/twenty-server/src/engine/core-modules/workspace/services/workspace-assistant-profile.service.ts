@@ -101,7 +101,9 @@ export class WorkspaceAssistantProfileService {
     workspace: Pick<WorkspaceEntity, 'id' | 'activationStatus'>,
   ) {
     if (
-      workspace.activationStatus === WorkspaceActivationStatus.PENDING_CREATION
+      workspace.activationStatus ===
+        WorkspaceActivationStatus.PENDING_CREATION ||
+      workspace.activationStatus === WorkspaceActivationStatus.CLAIMED
     ) {
       throw new PermissionsException(
         PermissionsExceptionMessage.PERMISSION_DENIED,

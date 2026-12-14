@@ -65,25 +65,21 @@ export class WorkspaceVersionService {
     return workspaces.map((workspace) => workspace.id);
   }
 
-  // a claimed pre-created workspace keeps its upgrade cursor while it waits in PENDING_CREATION
   private buildProvisionedWorkspaceQuery(
     repository: Repository<WorkspaceEntity>,
   ) {
     // ::text keeps the query valid on databases whose enum predates a status
-    return repository.createQueryBuilder('workspace').where(
-      `(workspace."activationStatus"::text IN (:...provisionedStatuses)
-          OR (workspace."activationStatus"::text IN (:...activationPendingStatuses)
-            AND EXISTS (SELECT 1 FROM core."upgradeMigration" "upgradeMigration" WHERE "upgradeMigration"."workspaceId" = workspace.id)))`,
-      {
-        provisionedStatuses: [
-          ...PROVISIONED_WORKSPACE_ACTIVATION_STATUSES,
-          WorkspaceActivationStatus.PRE_CREATED,
-        ],
-        activationPendingStatuses: [
-          WorkspaceActivationStatus.PENDING_CREATION,
-          WorkspaceActivationStatus.ONGOING_CREATION,
-        ],
-      },
-    );
+    return repository
+      .createQueryBuilder('workspace')
+      .where(
+        `workspace."activationStatus"::text IN (:...provisionedStatuses)`,
+        {
+          provisionedStatuses: [
+            ...PROVISIONED_WORKSPACE_ACTIVATION_STATUSES,
+            WorkspaceActivationStatus.PRE_CREATED,
+            WorkspaceActivationStatus.CLAIMED,
+          ],
+        },
+      );
   }
 }

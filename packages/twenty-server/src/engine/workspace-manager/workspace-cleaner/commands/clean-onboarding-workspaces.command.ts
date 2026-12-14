@@ -48,6 +48,8 @@ export class CleanOnboardingWorkspacesCommand extends MigrationCommandRunner {
       where: {
         activationStatus: In([
           WorkspaceActivationStatus.PENDING_CREATION,
+
+          WorkspaceActivationStatus.CLAIMED,
           WorkspaceActivationStatus.ONGOING_CREATION,
           WorkspaceActivationStatus.CREATED,
         ]),

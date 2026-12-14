@@ -358,7 +358,9 @@ export class FileCorePictureService {
     if (
       !isDefined(workspace) ||
       !isDefined(userWorkspace) ||
-      workspace.activationStatus !== WorkspaceActivationStatus.PENDING_CREATION
+      (workspace.activationStatus !==
+        WorkspaceActivationStatus.PENDING_CREATION &&
+        workspace.activationStatus !== WorkspaceActivationStatus.CLAIMED)
     ) {
       throw new AuthException(
         'Cannot set a logo for this workspace',

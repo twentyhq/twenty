@@ -9822,6 +9822,7 @@ export type Workspace = {
 
 export enum WorkspaceActivationStatus {
   ACTIVE = 'ACTIVE',
+  CLAIMED = 'CLAIMED',
   CREATED = 'CREATED',
   INACTIVE = 'INACTIVE',
   ONGOING_CREATION = 'ONGOING_CREATION',

@@ -43,6 +43,8 @@ export class UploadProfilePicturePermissionGuard implements CanActivate {
     if (
       [
         WorkspaceActivationStatus.PENDING_CREATION,
+
+        WorkspaceActivationStatus.CLAIMED,
         WorkspaceActivationStatus.ONGOING_CREATION,
       ].includes(workspaceActivationStatus)
     ) {

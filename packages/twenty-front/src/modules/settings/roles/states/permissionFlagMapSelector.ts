@@ -25,9 +25,11 @@ export const permissionFlagMapSelector = createAtomSelector<
     }
 
     // Roles are not set up before the workspace is created, and the server lets settings calls through until then
+    const activationStatus = get(currentWorkspaceState)?.activationStatus;
+
     if (
-      get(currentWorkspaceState)?.activationStatus ===
-      WorkspaceActivationStatus.PENDING_CREATION
+      activationStatus === WorkspaceActivationStatus.PENDING_CREATION ||
+      activationStatus === WorkspaceActivationStatus.CLAIMED
     ) {
       permissionFlagMap[PermissionFlagType.WORKSPACE] = true;
     }

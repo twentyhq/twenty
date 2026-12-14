@@ -97,6 +97,7 @@ export class UserService {
     const isPendingOrOngoingCreation =
       workspace.activationStatus ===
         WorkspaceActivationStatus.PENDING_CREATION ||
+      workspace.activationStatus === WorkspaceActivationStatus.CLAIMED ||
       workspace.activationStatus === WorkspaceActivationStatus.ONGOING_CREATION;
 
     if (!isPendingOrOngoingCreation) {

@@ -37,6 +37,8 @@ export class CreateFileUploadPermissionGuard implements CanActivate {
     if (
       [
         WorkspaceActivationStatus.PENDING_CREATION,
+
+        WorkspaceActivationStatus.CLAIMED,
         WorkspaceActivationStatus.ONGOING_CREATION,
       ].includes(request.workspace.activationStatus)
     ) {

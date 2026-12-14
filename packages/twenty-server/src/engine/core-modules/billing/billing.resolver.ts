@@ -582,10 +582,8 @@ export class BillingResolver {
   async purchaseCreditOneTimeTopUp(
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthUser() user: AuthContextUser,
-    @Args() {
-      creditAmount,
-      idempotencyKey,
-    }: BillingPurchaseCreditOneTimeTopUpInput,
+    @Args()
+    { creditAmount, idempotencyKey }: BillingPurchaseCreditOneTimeTopUpInput,
   ): Promise<BillingCreditOneTimeTopUpDTO> {
     return this.billingCreditOneTimeTopUpService.purchase({
       workspaceId: workspace.id,
@@ -608,6 +606,7 @@ export class BillingResolver {
       )) ||
       workspaceActivationStatus ===
         WorkspaceActivationStatus.PENDING_CREATION ||
+      workspaceActivationStatus === WorkspaceActivationStatus.CLAIMED ||
       workspaceActivationStatus === WorkspaceActivationStatus.ONGOING_CREATION
     ) {
       return;

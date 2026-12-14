@@ -291,6 +291,7 @@ export class CleanerWorkspaceService {
         id: In(workspaceIds),
         activationStatus: In([
           WorkspaceActivationStatus.PENDING_CREATION,
+          WorkspaceActivationStatus.CLAIMED,
           WorkspaceActivationStatus.ONGOING_CREATION,
           WorkspaceActivationStatus.CREATED,
         ]),

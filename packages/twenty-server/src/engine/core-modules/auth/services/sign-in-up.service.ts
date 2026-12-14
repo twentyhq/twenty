@@ -951,7 +951,7 @@ export class SignInUpService {
       }
 
       await this.workspaceRepository.update(preCreatedWorkspace.id, {
-        activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
+        activationStatus: WorkspaceActivationStatus.CLAIMED,
         subdomain,
         displayName,
         createdAt: new Date(),
@@ -968,7 +968,7 @@ export class SignInUpService {
       await this.workspaceRepository.update(
         {
           id: workspaceId,
-          activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
+          activationStatus: WorkspaceActivationStatus.CLAIMED,
         },
         {
           activationStatus: WorkspaceActivationStatus.PRE_CREATED,
