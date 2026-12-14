@@ -4,11 +4,16 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { getDomainFromEmail, isDefined } from 'twenty-shared/utils';
-import { In, Repository } from 'typeorm';
+import {
+  canConnectedAccountPerformEmailOperation,
+  getDomainFromEmail,
+  isDefined,
+} from 'twenty-shared/utils';
+import { In, IsNull, Not, Repository } from 'typeorm';
 
 import {
   ConnectedAccountProvider,
+  EmailOperation,
   MessageChannelContactAutoCreationPolicy,
   MessageChannelPendingGroupEmailsAction,
   MessageChannelSyncStage,
@@ -23,6 +28,7 @@ import { EmailingDomainService } from 'src/engine/core-modules/emailing-domain/s
 import { StorageDriverType } from 'src/engine/core-modules/file-storage/interfaces/file-storage.interface';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { buildConnectedAccountUsableByCallerWhere } from 'src/engine/metadata-modules/connected-account/utils/build-connected-account-usable-by-caller-where.util';
 import { MESSAGE_CHANNEL_DELETED_EVENT } from 'src/engine/metadata-modules/message-channel/constants/message-channel-deleted.constant';
 import { CreateEmailGroupChannelOutput } from 'src/engine/metadata-modules/message-channel/dtos/create-email-group-channel.output';
 import { MessageChannelDTO } from 'src/engine/metadata-modules/message-channel/dtos/message-channel.dto';
@@ -366,18 +372,72 @@ export class MessageChannelMetadataService {
 
   async findCampaignChannel({
     fromAddress,
+    userWorkspaceId,
     workspaceId,
   }: {
     fromAddress: string;
+    userWorkspaceId?: string | null;
     workspaceId: string;
   }): Promise<MessageChannelEntity | null> {
-    return this.repository.findOne({
+    const emailGroupChannel = await this.repository.findOne({
       where: {
         workspaceId,
         type: MessageChannelType.EMAIL_GROUP,
         connectedAccount: { handle: fromAddress },
       },
       relations: { connectedAccount: true },
+    });
+
+    if (isDefined(emailGroupChannel)) {
+      return emailGroupChannel;
+    }
+
+    const baseWhere = { handle: fromAddress, archivedAt: IsNull() };
+
+    const inboxChannels = await this.repository.find({
+      where: {
+        workspaceId,
+        type: MessageChannelType.EMAIL,
+        connectedAccount: isDefined(userWorkspaceId)
+          ? buildConnectedAccountUsableByCallerWhere({
+              baseWhere,
+              userWorkspaceId,
+            })
+          : { ...baseWhere, scope: 'WORKSPACE' },
+      },
+      relations: { connectedAccount: true },
+    });
+
+    return (
+      inboxChannels.find(({ connectedAccount }) =>
+        canConnectedAccountPerformEmailOperation({
+          connectedAccount,
+          operation: EmailOperation.SEND,
+        }),
+      ) ?? null
+    );
+  }
+
+  async isInboxOfAnotherMember({
+    handle,
+    userWorkspaceId,
+    workspaceId,
+  }: {
+    handle: string;
+    userWorkspaceId?: string | null;
+    workspaceId: string;
+  }): Promise<boolean> {
+    return this.repository.exists({
+      where: {
+        workspaceId,
+        type: MessageChannelType.EMAIL,
+        connectedAccount: {
+          handle,
+          scope: 'USER',
+          userWorkspaceId: Not(userWorkspaceId ?? IsNull()),
+          archivedAt: IsNull(),
+        },
+      },
     });
   }
 
@@ -392,6 +452,7 @@ export class MessageChannelMetadataService {
   }): Promise<MessageChannelDTO> {
     const existingChannel = await this.findCampaignChannel({
       fromAddress,
+      userWorkspaceId,
       workspaceId,
     });
 

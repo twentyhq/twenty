@@ -23,6 +23,7 @@ import {
   EmailingDomainExceptionCode,
 } from 'src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { type MessageChannelDTO } from 'src/engine/metadata-modules/message-channel/dtos/message-channel.dto';
 import { MessageChannelMetadataService } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -35,6 +36,7 @@ import { type CampaignMessageRecipient } from 'src/modules/emailing/types/campai
 import { buildCampaignMessageId } from 'src/modules/emailing/utils/build-campaign-message-id.util';
 import { buildCampaignThreadExternalId } from 'src/modules/emailing/utils/build-campaign-thread-external-id.util';
 import { compileCampaignEmailContent } from 'src/modules/emailing/utils/compile-campaign-email-content.util';
+import { computeCampaignSendPace } from 'src/modules/emailing/utils/compute-campaign-send-pace.util';
 import { MessageDirection } from 'src/modules/messaging/common/enums/message-direction.enum';
 import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
@@ -43,6 +45,7 @@ import { MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-ob
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   MessageCampaignStatus,
+  MessageChannelType,
   MessageParticipantRole,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -226,6 +229,18 @@ export class MessageCampaignMaterializationService {
         return;
       }
 
+      const messageChannel = await this.messageChannelMetadataService.findById({
+        id: messageChannelId,
+        workspaceId,
+      });
+
+      if (!isDefined(messageChannel)) {
+        throw new EmailingDomainException(
+          `Campaign ${campaignId} cannot be sent: its message channel ${messageChannelId} no longer exists`,
+          EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
+        );
+      }
+
       if (shouldCreateMessages) {
         const { plainText: unrenderedText } = await compileCampaignEmailContent(
           campaign.bodyTemplate ?? '',
@@ -236,7 +251,7 @@ export class MessageCampaignMaterializationService {
           workspaceId,
           userWorkspaceId,
           campaignId,
-          messageChannelId,
+          messageChannel,
           fromAddress: campaign.fromAddress?.primaryEmail ?? '',
           subjectTemplate: campaign.subject ?? '',
           text: unrenderedText,
@@ -261,6 +276,7 @@ export class MessageCampaignMaterializationService {
       await this.enqueueSendJobs({
         workspaceId,
         campaignId,
+        messageChannelType: messageChannel.type,
         userWorkspaceId,
         recipients,
       });
@@ -338,11 +354,13 @@ export class MessageCampaignMaterializationService {
   private async enqueueSendJobs({
     workspaceId,
     campaignId,
+    messageChannelType,
     userWorkspaceId,
     recipients,
   }: {
     workspaceId: string;
     campaignId: string;
+    messageChannelType: MessageChannelType;
     userWorkspaceId: string;
     recipients: CampaignMessageRecipient[];
   }): Promise<void> {
@@ -350,9 +368,12 @@ export class MessageCampaignMaterializationService {
       return;
     }
 
-    const batchSize = resolveCampaignSendBatchSize(
-      this.twentyConfigService.get('EMAIL_SEND_RATE_LIMITING_LIMIT'),
-    );
+    const { batchSize, batchIntervalMs } = computeCampaignSendPace({
+      messageChannelType,
+      maxBatchSize: resolveCampaignSendBatchSize(
+        this.twentyConfigService.get('EMAIL_SEND_RATE_LIMITING_LIMIT'),
+      ),
+    });
 
     await this.campaignSendQueueService.bulkAdd<SendCampaignEmailBatchJobData>(
       SEND_CAMPAIGN_EMAIL_BATCH_JOB,
@@ -373,6 +394,8 @@ export class MessageCampaignMaterializationService {
       {
         retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,
         backoff: CAMPAIGN_SEND_RETRY_BACKOFF,
+        groupKey: campaignId,
+        limiter: { max: 1, durationMs: batchIntervalMs },
       },
     );
   }
@@ -381,7 +404,7 @@ export class MessageCampaignMaterializationService {
     workspaceId,
     userWorkspaceId,
     campaignId,
-    messageChannelId,
+    messageChannel,
     fromAddress,
     subjectTemplate,
     text,
@@ -391,31 +414,18 @@ export class MessageCampaignMaterializationService {
     workspaceId: string;
     userWorkspaceId: string;
     campaignId: string;
-    messageChannelId: string;
+    messageChannel: Pick<MessageChannelDTO, 'id' | 'type' | 'handle'>;
     fromAddress: string;
     subjectTemplate: string;
     text: string;
     now: Date;
     recipients: CampaignMessageRecipient[];
   }): Promise<void> {
-    const [messageChannel, { flatFieldMetadataMaps, flatWorkspaceMemberMaps }] =
-      await Promise.all([
-        this.messageChannelMetadataService.findById({
-          id: messageChannelId,
-          workspaceId,
-        }),
-        this.workspaceCacheService.getOrRecompute(workspaceId, [
-          'flatFieldMetadataMaps',
-          'flatWorkspaceMemberMaps',
-        ]),
+    const { flatFieldMetadataMaps, flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldMetadataMaps',
+        'flatWorkspaceMemberMaps',
       ]);
-
-    if (!isDefined(messageChannel)) {
-      throw new EmailingDomainException(
-        `Campaign ${campaignId} cannot be sent: its message channel ${messageChannelId} no longer exists`,
-        EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
-      );
-    }
 
     const associationSource = computeChannelAssociationSource({
       accountOwnerFieldUniversalIdentifier:
@@ -429,7 +439,7 @@ export class MessageCampaignMaterializationService {
 
     await this.insertChunk({
       campaignId,
-      messageChannelId,
+      messageChannelId: messageChannel.id,
       associationSource,
       fromAddress,
       subjectTemplate,
