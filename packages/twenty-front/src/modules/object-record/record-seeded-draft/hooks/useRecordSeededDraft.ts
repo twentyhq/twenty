@@ -8,7 +8,6 @@ const PERSIST_DEBOUNCE_MS = 500;
 
 type UseRecordSeededDraftArgs<TDraft extends object> = {
   upstreamDraft: TDraft;
-  // Return the save's promise: saves then go out one at a time and their late echoes are not adopted.
   onPersist: (draft: TDraft) => void | Promise<unknown>;
   persistDebounceMs?: number;
   // Changing it reseeds the draft and drops any pending persist of the previous record.
@@ -44,10 +43,9 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [resetGeneration, setResetGeneration] = useState(0);
   const [hasUncommittedEdit, setHasUncommittedEdit] = useState(false);
   const [isSaveInFlight, setIsSaveInFlight] = useState(false);
-  // oxlint-disable-next-line twenty/no-state-useref -- Orders saves across renders and unmount, never rendered.
+  // oxlint-disable-next-line twenty/no-state-useref
   const saveQueueRef = useRef<SaveQueue>({ isSaving: false });
 
-  // Overlapping saves can land out of order (slow responses, retries), so only the latest waiting save follows the running one.
   const runSaveInOrder = (save: Save) => {
     const saveQueue = saveQueueRef.current;
 
@@ -73,8 +71,13 @@ export const useRecordSeededDraft = <TDraft extends object>({
       setIsSaveInFlight(false);
     };
 
+    const settleFailedSave = (error: unknown) => {
+      settleSave();
+      throw error;
+    };
+
     try {
-      Promise.resolve(save()).then(settleSave, settleSave);
+      Promise.resolve(save()).then(settleSave, settleFailedSave);
     } catch (error) {
       settleSave();
       throw error;
