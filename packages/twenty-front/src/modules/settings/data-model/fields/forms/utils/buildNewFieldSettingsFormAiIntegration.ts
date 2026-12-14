@@ -16,6 +16,7 @@ import {
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
+import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { convertSettingsFormAiListToSelectOptions } from '@/settings/data-model/fields/forms/select/utils/convertSettingsFormAiListToSelectOptions';
@@ -51,6 +52,21 @@ const getCurrentOptionValuesDescription = (
   return doNotTranslate(`Current option values: ${optionValues}.`);
 };
 
+const OPTION_VALUE_EXAMPLE_LABELS = [
+  doNotTranslate('In progress'),
+  doNotTranslate('2nd round'),
+];
+
+const getNewOptionValueDescription = () => {
+  const examples = OPTION_VALUE_EXAMPLE_LABELS.map((label) =>
+    doNotTranslate(`'${computeOptionValueFromLabel(label)}' for ${label}`),
+  ).join(' and ');
+
+  return doNotTranslate(
+    `A new option's value comes from its label: transliterated without accents, in upper case, with every run of other characters as one underscore, and OPT before a leading digit, e.g. ${examples}.`,
+  );
+};
+
 const getFormulaReturnDescription = ({
   fieldType,
   activeOptions,
@@ -65,9 +81,7 @@ const getFormulaReturnDescription = ({
           'Must return the value of one of the options, in single quotes.',
         ),
         getCurrentOptionValuesDescription(activeOptions),
-        doNotTranslate(
-          "A new option's value comes from its label: transliterated without accents, in upper case, with every run of other characters as one underscore, and OPT before a leading digit, e.g. 'IN_PROGRESS' for In progress and 'OPT2ND_ROUND' for 2nd round.",
-        ),
+        getNewOptionValueDescription(),
       ]
         .filter(isDefined)
         .join(' ');
