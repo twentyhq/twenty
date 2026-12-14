@@ -26,6 +26,11 @@ import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-mo
 import { type SettingsDataModelFieldMorphRelationFormValues } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm';
 import { convertSettingsFormAiListToSelectOptions } from '@/settings/data-model/fields/forms/select/utils/convertSettingsFormAiListToSelectOptions';
 import {
+  getNewFieldTypeSettingsFormAi,
+  type NewFieldTypeSettingsFormAiCountry,
+  type NewFieldTypeSettingsFormAiValues,
+} from '@/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi';
+import {
   FieldMetadataType,
   RelationType,
   SettingsFormAiFormType,
@@ -58,7 +63,8 @@ type NewFieldRelationSettingsFormAiValues = Partial<
 export type NewFieldSettingsFormAiValues = NewFieldBaseSettingsFormAiValues &
   NewFieldSelectSettingsFormAiValues &
   NewFieldFormulaSettingsFormAiValues &
-  NewFieldRelationSettingsFormAiValues;
+  NewFieldRelationSettingsFormAiValues &
+  NewFieldTypeSettingsFormAiValues;
 
 type WorkspaceObjectMetadataItem = Pick<
   EnrichedObjectMetadataItem,
@@ -228,6 +234,7 @@ const toFormulaExpression = (value: SettingsFormAiValue | undefined) => {
 export const buildNewFieldSettingsFormAiIntegration = ({
   objectMetadataItem,
   objectMetadataItems,
+  countries,
   fieldType,
   values,
   validationErrors,
@@ -238,6 +245,7 @@ export const buildNewFieldSettingsFormAiIntegration = ({
     'nameSingular' | 'labelSingular' | 'fields'
   >;
   objectMetadataItems: WorkspaceObjectMetadataItem[];
+  countries: NewFieldTypeSettingsFormAiCountry[];
   fieldType: FieldMetadataType;
   values: NewFieldSettingsFormAiValues;
   validationErrors: SettingsFormAiForm['validationErrors'];
@@ -259,6 +267,11 @@ export const buildNewFieldSettingsFormAiIntegration = ({
   const targetObjectMetadataIds = values.morphRelationObjectMetadataIds ?? [];
   const isTargetObjectEditable =
     hasRelation && targetObjectMetadataIds.length <= 1;
+  const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+    fieldType,
+    values,
+    countries,
+  });
 
   return {
     formType: SettingsFormAiFormType.FIELD,
@@ -297,6 +310,7 @@ export const buildNewFieldSettingsFormAiIntegration = ({
             isTargetObjectEditable,
           })
         : []),
+      ...(typeSettingsFormAi?.editableFields ?? []),
     ],
     values: {
       label: values.label,
@@ -320,6 +334,7 @@ export const buildNewFieldSettingsFormAiIntegration = ({
       ...(isTargetObjectEditable && {
         targetObject: targetObjectMetadataIds[0] ?? null,
       }),
+      ...typeSettingsFormAi?.values,
     },
     validationErrors,
     context: {
@@ -377,6 +392,7 @@ export const buildNewFieldSettingsFormAiIntegration = ({
           isString(update.iconOnDestination) && {
             iconOnDestination: update.iconOnDestination,
           }),
+        ...typeSettingsFormAi?.toFormValues(update),
       });
     },
   };
