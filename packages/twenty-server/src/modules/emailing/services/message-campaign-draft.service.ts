@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
+import { MESSAGE_CAMPAIGN_DUPLICATED_FIELD_NAMES } from 'twenty-shared/constants';
 import { MessageCampaignStatus } from 'twenty-shared/types';
 import {
+  appendCopySuffix,
   EMAIL_DOCUMENT_SCHEMA_VERSION,
   CANVAS_THEME_DEFAULTS,
   type EmailDocument,
@@ -10,11 +12,13 @@ import {
 } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { ActorFromAuthContextService } from 'src/engine/core-modules/actor/services/actor-from-auth-context.service';
 import {
   EmailingDomainException,
   EmailingDomainExceptionCode,
 } from 'src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
@@ -25,9 +29,13 @@ export type SaveDraftCampaignArgs = {
   workspaceId: string;
   authContext: WorkspaceAuthContext;
   campaignId?: string;
+  copyFromCampaignId?: string;
   name?: string;
   subject?: string;
   body?: unknown;
+  fromAddress?: string;
+  listId?: string;
+  unsubscribeTopicId?: string;
 };
 
 export type SaveDraftCampaignResult = {
@@ -45,16 +53,28 @@ export class MessageCampaignDraftService {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly campaignVariableService: CampaignVariableService,
+    private readonly actorFromAuthContextService: ActorFromAuthContextService,
   ) {}
 
   async saveDraft({
     workspaceId,
     authContext,
     campaignId,
+    copyFromCampaignId,
     name,
     subject,
     body,
+    fromAddress,
+    listId,
+    unsubscribeTopicId,
   }: SaveDraftCampaignArgs): Promise<SaveDraftCampaignResult> {
+    if (isDefined(campaignId) && isDefined(copyFromCampaignId)) {
+      throw new EmailingDomainException(
+        'Pass id to edit a draft or copyFromId to copy a campaign, not both',
+        EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
+      );
+    }
+
     const stampedDocument = isDefined(body)
       ? this.parseAndStampDocument(body)
       : undefined;
@@ -77,37 +97,61 @@ export class MessageCampaignDraftService {
       );
     }
 
+    const changedFields: Partial<MessageCampaignWorkspaceEntity> = {
+      ...(isDefined(name) && { name }),
+      ...(isDefined(subject) && { subject }),
+      ...(isDefined(stampedDocument) && {
+        bodyTemplate: JSON.stringify(stampedDocument),
+      }),
+      ...(isDefined(fromAddress) && {
+        fromAddress: { primaryEmail: fromAddress, additionalEmails: null },
+      }),
+      ...(isDefined(listId) && { listId }),
+      ...(isDefined(unsubscribeTopicId) && { unsubscribeTopicId }),
+    };
+
     return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      const campaignRepository = await this.workspaceOrmManager.getRepository(
+      const campaignRepository = this.workspaceOrmManager.getRepository(
         MessageCampaignWorkspaceEntity,
       );
 
       if (!isDefined(campaignId)) {
-        const createdCampaignId = v4();
-        const campaignName = name ?? DEFAULT_CAMPAIGN_NAME;
+        const copiedFields = isDefined(copyFromCampaignId)
+          ? await this.findCopiedFieldsOrThrow({
+              campaignRepository,
+              campaignId: copyFromCampaignId,
+            })
+          : {};
 
-        await campaignRepository.insert({
-          id: createdCampaignId,
-          name: campaignName,
+        const createdCampaign = {
+          id: v4(),
+          name: DEFAULT_CAMPAIGN_NAME,
+          ...copiedFields,
+          ...changedFields,
           status: MessageCampaignStatus.DRAFT,
-          ...(isDefined(subject) && { subject }),
-          ...(isDefined(stampedDocument) && {
-            bodyTemplate: JSON.stringify(stampedDocument),
-          }),
-        });
+        };
+
+        const [createdCampaignWithActor] =
+          await this.actorFromAuthContextService.injectActorFieldsOnCreate({
+            records: [createdCampaign],
+            objectMetadataNameSingular: 'messageCampaign',
+            authContext,
+          });
+
+        await campaignRepository.insert(createdCampaignWithActor);
 
         return {
-          campaignId: createdCampaignId,
-          campaignName,
+          campaignId: createdCampaign.id,
+          campaignName: createdCampaign.name,
           created: true,
           blockCount: stampedDocument?.content?.length,
           variablesUsed,
         };
       }
 
-      if (!isDefined(name) && !isDefined(subject) && !isDefined(body)) {
+      if (Object.keys(changedFields).length === 0) {
         throw new EmailingDomainException(
-          'Nothing to update: provide a name, subject or body',
+          'Nothing to update: provide a name, subject, body, fromAddress, listId or unsubscribeTopicId',
           EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
         );
       }
@@ -132,13 +176,7 @@ export class MessageCampaignDraftService {
 
       const { affected } = await campaignRepository.update(
         { id: campaignId, status: MessageCampaignStatus.DRAFT },
-        {
-          ...(isDefined(name) && { name }),
-          ...(isDefined(subject) && { subject }),
-          ...(isDefined(stampedDocument) && {
-            bodyTemplate: JSON.stringify(stampedDocument),
-          }),
-        },
+        changedFields,
       );
 
       if (affected !== 1) {
@@ -156,6 +194,35 @@ export class MessageCampaignDraftService {
         variablesUsed,
       };
     }, authContext);
+  }
+
+  private async findCopiedFieldsOrThrow({
+    campaignRepository,
+    campaignId,
+  }: {
+    campaignRepository: WorkspaceRepository<MessageCampaignWorkspaceEntity>;
+    campaignId: string;
+  }): Promise<Partial<MessageCampaignWorkspaceEntity>> {
+    const campaign = await campaignRepository.findOne({
+      where: { id: campaignId },
+    });
+
+    if (!isDefined(campaign)) {
+      throw new EmailingDomainException(
+        `Campaign ${campaignId} not found`,
+        EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_FOUND,
+      );
+    }
+
+    return {
+      name: appendCopySuffix(campaign.name),
+      ...Object.fromEntries(
+        MESSAGE_CAMPAIGN_DUPLICATED_FIELD_NAMES.map((fieldName) => [
+          fieldName,
+          campaign[fieldName],
+        ]),
+      ),
+    };
   }
 
   private parseAndStampDocument(body: unknown): EmailDocument {

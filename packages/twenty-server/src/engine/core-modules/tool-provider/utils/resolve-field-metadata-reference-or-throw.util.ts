@@ -52,7 +52,7 @@ export const resolveFieldMetadataReferenceOrThrow = ({
 
   if (!isDefined(flatFieldMetadata)) {
     throw new FieldMetadataException(
-      `Field "${fieldName}" not found on ${flatObjectMetadata?.nameSingular ?? 'this object'}. get_field_metadata lists its fields.`,
+      `Field "${fieldName}" not found on ${flatObjectMetadata?.nameSingular ?? 'this object'}. list_fields lists its fields.`,
       FieldMetadataExceptionCode.FIELD_METADATA_NOT_FOUND,
     );
   }

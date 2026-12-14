@@ -10,6 +10,7 @@ import { useHasRelatedRecordPathsEntitlement } from '@/related-record-paths/hook
 import { SettingsAdvancedSections } from '@/settings/advanced-sections/components/SettingsAdvancedSections';
 import { SettingsCard } from '@/settings/components/SettingsCard';
 import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
+import { SettingsTextLink } from '@/settings/components/SettingsTextLink';
 import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { SettingsUpdateDataModelObjectAboutForm } from '@/settings/data-model/object-details/components/SettingsUpdateDataModelObjectAboutForm';
 import { useSaveUpdateDataModelObjectAboutForm } from '@/settings/data-model/object-details/hooks/useSaveUpdateDataModelObjectAboutForm';
@@ -34,7 +35,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useHasValidationRulesEntitlement } from '@/validation-rules/hooks/useHasValidationRulesEntitlement';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { useForm } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
@@ -202,7 +203,18 @@ export const ObjectSettings = ({
                     SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS
                   ].label,
                 )}
-                description={t`Records reached through these relations follow access to ${objectLabel}.`}
+                description={
+                  <Trans>
+                    Roles that can't see {objectLabel} can't see these related
+                    records either.{' '}
+                    <SettingsTextLink
+                      variant="secondary"
+                      to={getSettingsPath(SettingsPath.Roles)}
+                    >
+                      Set in Roles
+                    </SettingsTextLink>
+                  </Trans>
+                }
                 actions={<OrganizationAdornment />}
               />
               {hasRelatedRecordPathsEntitlement ? (

@@ -7,6 +7,7 @@ import { createNavigationMenuItem } from 'test/integration/metadata/suites/navig
 import { findNavigationMenuItems } from 'test/integration/metadata/suites/navigation-menu-item/utils/find-navigation-menu-items.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { type PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
@@ -34,7 +35,7 @@ import {
   getOpenThreadCount,
   readChannelState,
   listChannels,
-  readChannelGrants,
+  waitForChatAccessRuleSync,
   isChannelInCore,
   countThreadsInChannel,
   watchThreadEvents,
@@ -52,12 +53,23 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     createThreadInChannel,
     holdChannelDeletionLock,
     fileThreadIntoHeldChannel,
+    closeMemberAllChannelsAccess,
   } = setUpChatChannelTests();
 
   it('deletes a channel only once its chats have somewhere to go', async () => {
+    const memberRoleId = await closeMemberAllChannelsAccess();
     const channelId = await createChannel();
-    const destinationChannelId = await createChannel();
+    const destinationChannelId = await createChannel({
+      roleIds: [memberRoleId],
+    });
+
+    await waitForChatAccessRuleSync();
+
     const threadId = await createThreadInChannel(channelId);
+
+    expect(
+      await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    ).not.toContain(threadId);
 
     const refusedResponse = await makeMetadataApiRequest({
       query: DELETE_CHANNEL,
@@ -88,9 +100,9 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     expect((await readChannelState(threadId)).channelId).toBe(
       destinationChannelId,
     );
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: destinationChannelId },
-    ]);
+    expect(await listInboxThreadIds(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toContain(
+      threadId,
+    );
     expect((await listChannels()).map(({ id }) => id)).not.toContain(channelId);
     // Moved in SQL, so the move is sent for clients watching the chat
     expect(findEmittedThreadEvent(threadId)).toMatchObject({
@@ -202,9 +214,6 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     expect((await readChannelState(threadId)).channelId).toBe(
       destinationChannelId,
     );
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: destinationChannelId },
-    ]);
     expect(await isChannelInCore(channelId)).toBe(false);
   });
 
@@ -239,9 +248,6 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     expect((await readChannelState(threadId)).channelId).toBe(
       destinationChannelId,
     );
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: destinationChannelId },
-    ]);
     expect(await isChannelInCore(channelId)).toBe(false);
   });
 
@@ -290,9 +296,6 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     });
     expect(await isChannelInCore(channelId)).toBe(true);
     expect((await readChannelState(threadId)).channelId).toBe(channelId);
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: channelId },
-    ]);
   });
 
   it('refuses to move chats into a channel that is being deleted', async () => {
@@ -313,9 +316,6 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     });
     expect(await isChannelInCore(channelId)).toBe(true);
     expect((await readChannelState(threadId)).channelId).toBe(channelId);
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: channelId },
-    ]);
   });
 
   it('announces the chats it moved when the channel cannot be deleted afterwards', async () => {
@@ -337,9 +337,6 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     expect((await readChannelState(threadId)).channelId).toBe(
       destinationChannelId,
     );
-    expect(await readChannelGrants(threadId)).toEqual([
-      { principalType: 'ROLE', sourceId: destinationChannelId },
-    ]);
     expect(await isChannelInCore(channelId)).toBe(true);
     expect(findEmittedThreadEvent(threadId)).toMatchObject({
       properties: {

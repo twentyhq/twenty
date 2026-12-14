@@ -4,7 +4,6 @@ import { createOneOperationFactory } from 'test/integration/graphql/utils/create
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -253,7 +252,7 @@ describe('Record API chat creation initializes personal inbox state', () => {
     ]);
   });
 
-  it('assigns a chat created already owned by its creator under the chat rule flag', async () => {
+  it('assigns a chat created already owned by its creator', async () => {
     const threadId = context.registerThread();
 
     await global.testDataSource.query(
@@ -265,30 +264,11 @@ describe('Record API chat creation initializes personal inbox state', () => {
       workspaceId: context.workspaceId,
       workspaceMemberId: context.workspaceMemberId,
     });
-    const wasRuleAccessEnabled =
-      await context.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
-        context.workspaceId,
-      );
 
-    await context.featureFlagService.upsertWorkspaceFeatureFlag({
-      workspaceId: context.workspaceId,
-      featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
-      value: true,
+    await context.threadService.assignCreatedThreadsToCreator({
+      authContext,
+      threadIds: [threadId],
     });
-
-    try {
-      await context.threadService.assignCreatedThreadsToCreator({
-        authContext,
-        threadIds: [threadId],
-      });
-    } finally {
-      await context.featureFlagService.upsertWorkspaceFeatureFlag({
-        workspaceId: context.workspaceId,
-        featureFlag: FeatureFlagKey.IS_AGENT_CHAT_RULE_ACCESS_ENABLED,
-        value: wasRuleAccessEnabled,
-      });
-    }
 
     expect(await context.readThread(threadId)).toMatchObject({
       workspaceMemberId: context.workspaceMemberId,

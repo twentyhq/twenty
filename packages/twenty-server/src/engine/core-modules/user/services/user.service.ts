@@ -1,9 +1,11 @@
+import { BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import assert from 'assert';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { FileFolder } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
@@ -19,6 +21,7 @@ import {
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { USER_EMAIL_CHANGED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/user/user-email-changed';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
@@ -54,6 +57,7 @@ import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/a
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -83,6 +87,7 @@ export class UserService {
     private readonly eventLogEmitterService: EventLogEmitterService,
     @InjectAgentHistoryRepository('agentChatThread')
     private readonly agentChatThreadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   async refreshWorkspaceIfPendingOrOngoingCreation<
@@ -290,6 +295,69 @@ export class UserService {
       },
       withDeleted: true,
     });
+  }
+
+  async removeWorkspaceMember({
+    workspaceId,
+    workspaceMemberId,
+    actingUserId,
+    actingUserWorkspaceId,
+    authContext,
+    selfRemoval,
+  }: {
+    workspaceId: string;
+    workspaceMemberId: string;
+    actingUserId: string | undefined;
+    actingUserWorkspaceId: string | undefined;
+    authContext: WorkspaceAuthContext | undefined;
+    selfRemoval: { isAllowed: true } | { isAllowed: false; refusal: Error };
+  }): Promise<{
+    workspaceMember: WorkspaceMemberWorkspaceEntity;
+    removedUserWorkspace: UserWorkspaceEntity;
+  }> {
+    const workspaceMember = await this.userWorkspaceService.getWorkspaceMember({
+      workspaceMemberId,
+      workspaceId,
+    });
+
+    if (!isDefined(workspaceMember)) {
+      throw new BadRequestException(
+        'Workspace member to delete not found in workspace',
+      );
+    }
+
+    const isSelfRemoval =
+      isDefined(actingUserId) && workspaceMember.userId === actingUserId;
+
+    if (isSelfRemoval && !selfRemoval.isAllowed) {
+      throw selfRemoval.refusal;
+    }
+
+    const canRemoveWorkspaceMember =
+      isSelfRemoval ||
+      (await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.WORKSPACE_MEMBERS,
+      }));
+
+    if (!canRemoveWorkspaceMember) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+        PermissionsExceptionCode.PERMISSION_DENIED,
+        {
+          userFriendlyMessage: msg`You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access.`,
+        },
+      );
+    }
+
+    const removedUserWorkspace =
+      await this.deleteUserWorkspaceAndPotentiallyDeleteUser({
+        userId: workspaceMember.userId,
+        workspaceId,
+        actingUserWorkspaceId,
+      });
+
+    return { workspaceMember, removedUserWorkspace };
   }
 
   async deleteUserWorkspaceAndPotentiallyDeleteUser({

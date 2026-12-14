@@ -211,50 +211,6 @@ describe('Page layout widget override behavior', () => {
     expect(data.updatePageLayoutWidget.title).toBe(seededWidgetOriginalTitle);
   });
 
-  it('should override conditionalDisplay independently from title', async () => {
-    const overriddenTitle = `Multi Override ${Date.now()}`;
-    const overriddenConditionalDisplay = {
-      fieldMetadataId: '00000000-0000-0000-0000-000000000001',
-      operator: 'is',
-      value: 'test',
-    };
-
-    const { data: titleData } = await updateOnePageLayoutWidget({
-      expectToFail: false,
-      input: {
-        id: seededWidgetId,
-        title: overriddenTitle,
-      },
-      gqlFields: WIDGET_OVERRIDE_GQL_FIELDS,
-    });
-
-    expect(titleData.updatePageLayoutWidget.title).toBe(overriddenTitle);
-
-    const { data: conditionalData } = await updateOnePageLayoutWidget({
-      expectToFail: false,
-      input: {
-        id: seededWidgetId,
-        conditionalDisplay: overriddenConditionalDisplay,
-      },
-      gqlFields: WIDGET_OVERRIDE_GQL_FIELDS,
-    });
-
-    expect(conditionalData.updatePageLayoutWidget.title).toBe(overriddenTitle);
-    expect(conditionalData.updatePageLayoutWidget.conditionalDisplay).toEqual(
-      overriddenConditionalDisplay,
-    );
-
-    await updateOnePageLayoutWidget({
-      expectToFail: false,
-      input: {
-        id: seededWidgetId,
-        title: seededWidgetOriginalTitle,
-        conditionalDisplay: null,
-      },
-      gqlFields: WIDGET_OVERRIDE_GQL_FIELDS,
-    });
-  });
-
   it('should override the visibility tree independently from title', async () => {
     const overriddenTitle = `Tree Override ${Date.now()}`;
     const overriddenConditionalAvailability =

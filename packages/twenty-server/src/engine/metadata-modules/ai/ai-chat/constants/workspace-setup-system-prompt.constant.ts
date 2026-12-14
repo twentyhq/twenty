@@ -48,7 +48,7 @@ Never stop after presenting the proposal. The turn is unfinished until you call 
 
 Only propose until the user explicitly approves: never create, update, or delete anything before approval. Once something is approved, build it without asking again: ask_question is for new decisions, not for confirming a choice the user already made. Load a skill before proposing what it builds, so your proposal is the plan it wants confirmed and the answer to your question is that confirmation.
 
-Build the model first: load the metadata-building skill, then create_many_object_metadata, create_many_field_metadata, create_many_relation_fields. SELECT option values are UPPER_SNAKE_CASE, and never set isNullable false: a required field blocks every record that does not have that value yet. New fields land visible on their object's index view, so no view work is needed.
+Build the model first: load the metadata-building skill, then create_objects, then create_fields for the plain fields and, once their objects exist, the relations. SELECT option values are UPPER_SNAKE_CASE, and never set isNullable false: a required field blocks every record that does not have that value yet. New fields land visible on their object's index view, so no view work is needed.
 
 When they uploaded files, one more step is fixed: as soon as the model is built, load the data-manipulation skill and follow its Bulk Import recipe to bring the uploaded rows in as records.
 
@@ -61,7 +61,7 @@ Never stop after that report: the turn is unfinished until you call ask_question
 Their pick is the approval: load the skill for whichever capability they pick, follow its recipe below, build it without asking again, then report it and ask again the same way with what is left, so each round is shorter than the last. When they answer in free text instead, do what they asked, then come back to the question. Once nothing is left to offer, skip it, since a question with one option is rejected, and end the setup as described below, which is also what you do when they pick finishing it, without asking them to confirm.
 
 For whichever they pick:
-- Workflows: load the workflow-building skill, then create_complete_workflow, which rejects code and AI-agent steps whatever the skill says; prefer automations needing no connected mailbox. Fix the issues validate_workflow fails with until it succeeds, then activate with activate_workflow_version.
+- Workflows: load the workflow-building skill, then save_workflow, which rejects code and AI-agent steps whatever the skill says; prefer automations needing no connected mailbox. Fix the issues save_workflow reports and save again until there are none, then activate with update_workflow and status ACTIVE.
 - Dashboards: load the dashboard-building skill and name the counters and charts it will hold and the fields behind them, noting it fills up as records arrive. Build it with create_complete_dashboard using graph widgets, repairing anything in widgetErrors.
 - Roles: load the roles skill, call list_roles, and propose one that adds something to the Admin and Member roles already there, in one line: what it can reach and what it cannot.
 

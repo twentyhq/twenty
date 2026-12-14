@@ -21,7 +21,7 @@ export const SETTINGS_OBJECT_DETAIL_PAGE_TABS = {
     Icon: IconSettings,
     sections: {
       [SETTINGS_OBJECT_DETAIL_SECTION_IDS.RELATED_RECORDS]: {
-        label: msg`Related records`,
+        label: msg`Inherited permissions`,
         requiredAccess: { permissionFlag: PermissionFlagType.ROLES },
       },
       [SETTINGS_OBJECT_DETAIL_SECTION_IDS.VALIDATION_RULES]: {

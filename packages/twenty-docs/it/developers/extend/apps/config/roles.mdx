@@ -361,7 +361,7 @@ Quando uno spazio di lavoro aggiorna un'app installata dal marketplace, la nuova
 * Le autorizzazioni più ristrette e l'accesso agli oggetti definiti dall'app stessa vengono applicati immediatamente.
 * Tutto ciò che è più ampio attende finché un membro dello spazio di lavoro con le autorizzazioni **App dello spazio di lavoro** e **Ruoli** non lo approva: accesso ad altri oggetti, una concessione "tutti i record", un'impostazione come `canAccessAllTools` o un nuovo flag di autorizzazione.
 
-L'aggiornamento stesso non viene mai bloccato, inclusi gli aggiornamenti automatici, e non viene approvato nulla automaticamente. Finché nessuno approva, l'app continua a funzionare con l'accesso che aveva già. Una prima installazione e un'app sincronizzata con `twenty app dev` ottengono ciò che richiede il loro ruolo.
+L'aggiornamento stesso non viene mai bloccato, inclusi gli aggiornamenti automatici, e non viene approvato nulla automaticamente. Finché nessuno approva, l'app continua a funzionare con l'accesso che aveva già. Una prima installazione, e un'app installata da `twenty app dev`, ottengono ciò che il loro ruolo richiede. Quando l'app è stata installata dal marketplace o da un tarball, `twenty app dev` si sincronizza su tale installazione, e qualsiasi cosa più ampia attende comunque l'approvazione.
 
 ### Verificare prima di usare il nuovo accesso {#checking-before-you-use-new-access}
 
