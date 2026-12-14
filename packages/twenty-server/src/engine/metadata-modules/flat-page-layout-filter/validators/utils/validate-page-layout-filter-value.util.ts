@@ -93,21 +93,21 @@ const getRelationValueErrors = ({
     return [invalidValueError];
   }
 
-  // The shared check skips an empty operand's value, so a leftover selection would otherwise be stored.
+  if (!isRecordFilterOperandExpectingValue(operand) && value !== '') {
+    return [
+      {
+        message: t`Page layout relation filters checking emptiness take no value.`,
+        userFriendlyMessage: msg`Filter value is not valid for this operand`,
+      },
+    ];
+  }
+
   if (!isRecordFilterOperandExpectingValue(operand)) {
-    return value === ''
-      ? []
-      : [
-          {
-            message: t`Page layout relation filters checking emptiness take no value.`,
-            userFriendlyMessage: msg`Filter value is not valid for this operand`,
-          },
-        ];
+    return [];
   }
 
   const relationValue = jsonRelationFilterValueSchema.safeParse(value).data;
 
-  // A dashboard has no current record to resolve.
   if (relationValue?.isCurrentRecordSelected) {
     return [
       {
@@ -118,7 +118,6 @@ const getRelationValueErrors = ({
   }
 
   // View filters allow workflow {{variables}} here; a dashboard has no workflow to resolve them.
-  // The value is valid here, so it is either the object form or a plain id array.
   const selectedRecordIds =
     relationValue?.selectedRecordIds ??
     arrayOfUuidOrVariableSchema.parse(value);

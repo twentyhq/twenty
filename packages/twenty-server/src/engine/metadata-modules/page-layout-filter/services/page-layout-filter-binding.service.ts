@@ -153,7 +153,6 @@ export class PageLayoutFilterBindingService {
         flatEntityId: filterId,
         flatEntityMaps: flatPageLayoutFilterMaps,
       });
-      // A saved filter's target object cannot change, so only a new one takes it from the input.
       const targetObjectMetadataId = isDefined(savedFilter)
         ? savedFilter.targetObjectMetadataId
         : (targetObjectMetadataIdInput?.toLowerCase() ?? null);
