@@ -29,6 +29,7 @@ import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-c
 import { MessageChannelMetadataService } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { CampaignInboxSendAllowanceService } from 'src/modules/emailing/services/campaign-inbox-send-allowance.service';
 import { CampaignSenderValidationService } from 'src/modules/emailing/services/campaign-sender-validation.service';
 import { CampaignSenderService } from 'src/modules/emailing/services/campaign-sender.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
@@ -59,6 +60,7 @@ export class MessageCampaignService {
     private readonly emailingDomainSenderService: EmailingDomainSenderService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly messageChannelMetadataService: MessageChannelMetadataService,
+    private readonly campaignInboxSendAllowanceService: CampaignInboxSendAllowanceService,
     private readonly campaignSenderService: CampaignSenderService,
     private readonly campaignSenderValidationService: CampaignSenderValidationService,
     private readonly rolePermissionsService: RolePermissionsService,
@@ -209,7 +211,7 @@ export class MessageCampaignService {
 
     return {
       roleIds,
-      messageChannelId: messageChannel.id,
+      messageChannel,
       sendableRecipients,
       audience,
       expectedStatus: status,
@@ -316,7 +318,7 @@ export class MessageCampaignService {
     from: MessageCampaignStatus;
     fromScheduledAt?: Date;
   }): Promise<SendCampaignResult> {
-    const { roleIds, messageChannelId, sendableRecipients } = prepared;
+    const { roleIds, messageChannel, sendableRecipients } = prepared;
 
     const claimed =
       await this.messageCampaignLifecycleService.transitionCampaignStatus({
@@ -336,41 +338,82 @@ export class MessageCampaignService {
       );
     }
 
-    await this.messageQueueService
-      .add<MaterializeCampaignJobData>(
-        MATERIALIZE_CAMPAIGN_JOB,
-        {
-          workspaceId,
-          campaignId,
-          messageChannelId,
-          userWorkspaceId,
-          recipients: sendableRecipients,
-        },
-        {
-          retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,
-          backoff: CAMPAIGN_SEND_RETRY_BACKOFF,
-          workspaceId,
-          isWorkspaceJob: true,
-        },
-      )
-      .catch(async (error) => {
-        await this.messageCampaignLifecycleService.transitionCampaignStatus({
-          workspaceId,
-          campaignId,
-          roleIds,
-          from: MessageCampaignStatus.SENDING,
-          to: from,
-          scheduledAt: fromScheduledAt ?? null,
-        });
-
-        throw error;
+    await this.reserveAllowanceAndMaterializeOrThrow({
+      messageChannel,
+      jobData: {
+        workspaceId,
+        campaignId,
+        messageChannelId: messageChannel.id,
+        userWorkspaceId,
+        recipients: sendableRecipients,
+      },
+    }).catch(async (error) => {
+      await this.messageCampaignLifecycleService.transitionCampaignStatus({
+        workspaceId,
+        campaignId,
+        roleIds,
+        from: MessageCampaignStatus.SENDING,
+        to: from,
+        scheduledAt: fromScheduledAt ?? null,
       });
+
+      throw error;
+    });
 
     return {
       campaignId,
       queuedCount: sendableRecipients.length,
       audience: prepared.audience,
     };
+  }
+
+  private async reserveAllowanceAndMaterializeOrThrow({
+    messageChannel,
+    jobData,
+  }: {
+    messageChannel: PreparedCampaignSend['messageChannel'];
+    jobData: MaterializeCampaignJobData;
+  }): Promise<void> {
+    switch (messageChannel.type) {
+      case MessageChannelType.EMAIL: {
+        const allowanceRequest = {
+          messageChannelId: messageChannel.id,
+          handle: messageChannel.handle,
+          recipientCount: jobData.recipients.length,
+          sendAt: new Date(),
+        };
+
+        await this.campaignInboxSendAllowanceService.reserveOrThrow(
+          allowanceRequest,
+        );
+
+        await this.addMaterializeCampaignJob(jobData).catch(async (error) => {
+          await this.campaignInboxSendAllowanceService.release(
+            allowanceRequest,
+          );
+
+          throw error;
+        });
+        break;
+      }
+      default:
+        await this.addMaterializeCampaignJob(jobData);
+    }
+  }
+
+  private async addMaterializeCampaignJob(
+    jobData: MaterializeCampaignJobData,
+  ): Promise<void> {
+    await this.messageQueueService.add<MaterializeCampaignJobData>(
+      MATERIALIZE_CAMPAIGN_JOB,
+      jobData,
+      {
+        retryLimit: CAMPAIGN_SEND_RETRY_LIMIT,
+        backoff: CAMPAIGN_SEND_RETRY_BACKOFF,
+        workspaceId: jobData.workspaceId,
+        isWorkspaceJob: true,
+      },
+    );
   }
 
   async sendCampaignTest({
