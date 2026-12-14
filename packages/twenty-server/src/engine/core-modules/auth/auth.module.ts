@@ -19,6 +19,7 @@ import { MicrosoftAuthController } from 'src/engine/core-modules/auth/controller
 import { OAuthPropagatorController } from 'src/engine/core-modules/auth/controllers/oauth-propagator.controller';
 import { SsoAuthController } from 'src/engine/core-modules/auth/controllers/sso-auth.controller';
 import { AuthSsoService } from 'src/engine/core-modules/auth/services/auth-sso.service';
+import { ConnectedAccountOAuthFlowService } from 'src/engine/core-modules/auth/services/connected-account-oauth-flow.service';
 import { ConnectedAccountOAuthService } from 'src/engine/core-modules/auth/services/connected-account-oauth.service';
 import { CreateCalendarChannelService } from 'src/engine/core-modules/auth/services/create-calendar-channel.service';
 import { CreateConnectedAccountService } from 'src/engine/core-modules/auth/services/create-connected-account.service';
@@ -155,6 +156,7 @@ import { AuthService } from './services/auth.service';
     CreateCalendarChannelService,
     CreateConnectedAccountService,
     ConnectedAccountOAuthService,
+    ConnectedAccountOAuthFlowService,
     CreateSsoConnectedAccountService,
     UpdateConnectedAccountOnReconnectService,
     TransientTokenService,

@@ -1,12 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
 import { type VerifyCallback } from 'passport-google-oauth20';
-import { parseJson } from 'twenty-shared/utils';
 
 import { MicrosoftAPIsOauthCommonStrategy } from 'src/engine/core-modules/auth/strategies/microsoft-apis-oauth-common.auth.strategy';
 import { type APIsOAuthRequest } from 'src/engine/core-modules/auth/types/apis-oauth-request.type';
 import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
-import { type APIsOAuthState } from 'src/engine/core-modules/auth/types/apis-oauth-state.type';
 import { type MicrosoftPassportProfile } from 'src/engine/core-modules/auth/types/microsoft-passport-profile.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
@@ -24,7 +22,7 @@ export class MicrosoftAPIsOauthExchangeCodeForTokenStrategy extends MicrosoftAPI
     done: VerifyCallback,
   ): Promise<void> {
     const { name, emails, photos } = profile;
-    const state = parseJson<APIsOAuthState>(request.query.state as string);
+    const state = request.apisOAuthState;
 
     const user: APIsOAuthRequest['user'] = {
       emails: emails ?? [],

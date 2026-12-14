@@ -3,6 +3,8 @@ import { randomUUID } from 'crypto';
 import request from 'supertest';
 import { setupGoogleMock } from 'test/integration/google/mocks/setup-google-mock.util';
 import { buildAppleWorkspaceOrigin } from 'test/integration/graphql/utils/build-apple-workspace-origin.util';
+import { buildSignedInBrowserHeaders } from 'test/integration/metadata/suites/connection-provider/utils/build-signed-in-browser-headers.util';
+import { readFlowCookie } from 'test/integration/metadata/suites/connection-provider/utils/read-flow-cookie.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
@@ -18,6 +20,7 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
+import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { type ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -43,6 +46,7 @@ describe.each([
   ({ provider, path, authorizationHostname, setupProviderMock }) => {
     const handle = `oauth-permission-${randomUUID()}@apple.dev`;
     const client = request(`http://localhost:${APP_PORT}`);
+    const appleWorkspaceHost = new URL(buildAppleWorkspaceOrigin()).host;
     const appleWorkspaceHostname = new URL(buildAppleWorkspaceOrigin())
       .hostname;
 
@@ -83,18 +87,59 @@ describe.each([
     const findConnectedAccount = async () =>
       (await findConnectedAccounts())[0] ?? null;
 
-    const startAuthorization = async (transientToken: string) => {
+    const startAuthorization = async ({
+      transientToken,
+      browserHeaders,
+    }: {
+      transientToken: string;
+      browserHeaders?: Record<string, string>;
+    }) => {
       const response = await client
         .get(path)
+        .set(
+          browserHeaders ??
+            (await buildSignedInBrowserHeaders({ transientToken })),
+        )
         .query({ transientToken })
         .expect(302);
 
-      return new URL(response.headers.location);
+      return {
+        location: new URL(response.headers.location),
+        flowCookie: readFlowCookie(response),
+      };
     };
 
-    const completeAuthorization = async (state: string) => {
-      const response = await client
+    const startAuthorizationOrThrow = async (transientToken: string) => {
+      const { location, flowCookie } = await startAuthorization({
+        transientToken,
+      });
+      const state = location.searchParams.get('state');
+
+      expect(location.hostname).toBe(authorizationHostname);
+      assertIsDefinedOrThrow(state);
+      assertIsDefinedOrThrow(flowCookie);
+
+      return { state, flowCookie };
+    };
+
+    const completeAuthorization = async ({
+      state,
+      flowCookie,
+      host,
+    }: {
+      state: string;
+      flowCookie?: string;
+      host?: string;
+    }) => {
+      const callbackRequest = client
         .get(`${path}/get-access-token`)
+        .set('Cookie', flowCookie ?? '');
+
+      if (isDefined(host)) {
+        callbackRequest.set('Host', host);
+      }
+
+      const response = await callbackRequest
         .query({ code: 'mock-authorization-code', state })
         .expect(302);
 
@@ -171,9 +216,9 @@ describe.each([
     });
 
     it('rejects starting OAuth for a role without account syncing access', async () => {
-      const redirect = await startAuthorization(
-        await generateMemberTransientToken(),
-      );
+      const { location: redirect } = await startAuthorization({
+        transientToken: await generateMemberTransientToken(),
+      });
 
       expect(redirect.hostname).toBe(appleWorkspaceHostname);
       expect(redirect.searchParams.get('errorMessage')).toBe(
@@ -185,17 +230,9 @@ describe.each([
     it('connects an account when the role grants account syncing access', async () => {
       await setAccountPermission(true);
 
-      const authorizationUrl = await startAuthorization(
-        await generateMemberTransientToken(),
+      const redirect = await completeAuthorization(
+        await startAuthorizationOrThrow(await generateMemberTransientToken()),
       );
-
-      expect(authorizationUrl.hostname).toBe(authorizationHostname);
-
-      const state = authorizationUrl.searchParams.get('state');
-
-      assertIsDefinedOrThrow(state);
-
-      const redirect = await completeAuthorization(state);
       const connectedAccount = await findConnectedAccount();
 
       expect(redirect.searchParams.has('errorMessage')).toBe(false);
@@ -206,21 +243,134 @@ describe.each([
       });
     });
 
-    it('rejects saving an account when permission is revoked during OAuth', async () => {
+    it('does not put the transient token in the OAuth state', async () => {
       await setAccountPermission(true);
 
-      const authorizationUrl = await startAuthorization(
+      const transientToken = await generateMemberTransientToken();
+      const { state } = await startAuthorizationOrThrow(transientToken);
+
+      expect(state).not.toContain(transientToken);
+    });
+
+    it('rejects starting OAuth in a browser without a session', async () => {
+      await setAccountPermission(true);
+
+      const { location: redirect } = await startAuthorization({
+        transientToken: await generateMemberTransientToken(),
+        browserHeaders: { 'Sec-Fetch-Mode': 'navigate' },
+      });
+
+      expect(redirect.hostname).toBe(appleWorkspaceHostname);
+      expect(redirect.searchParams.get('errorMessage')).toBe(
+        'Account connection must start in a browser signed in as the requesting user',
+      );
+    });
+
+    it('rejects starting OAuth in a browser signed in as another user', async () => {
+      await setAccountPermission(true);
+
+      const { location: redirect } = await startAuthorization({
+        transientToken: await generateMemberTransientToken(),
+        browserHeaders: await buildSignedInBrowserHeaders({
+          transientToken: await generateMemberTransientToken(
+            APPLE_JANE_ADMIN_ACCESS_TOKEN,
+          ),
+        }),
+      });
+
+      expect(redirect.searchParams.get('errorMessage')).toBe(
+        'Account connection must start in a browser signed in as the requesting user',
+      );
+    });
+
+    it('rejects completing OAuth in a browser without the flow cookie', async () => {
+      await setAccountPermission(true);
+
+      const { state } = await startAuthorizationOrThrow(
         await generateMemberTransientToken(),
       );
 
-      expect(authorizationUrl.hostname).toBe(authorizationHostname);
+      const redirect = await completeAuthorization({
+        state,
+        host: appleWorkspaceHost,
+      });
 
-      const state = authorizationUrl.searchParams.get('state');
+      expect(redirect.searchParams.get('errorMessage')).toBe(
+        'Account connection must finish in the browser that started it',
+      );
+      expect(await findConnectedAccount()).toBeNull();
+    });
 
-      assertIsDefinedOrThrow(state);
+    it('rejects completing OAuth with the flow cookie of another flow', async () => {
+      await setAccountPermission(true);
+
+      const { state } = await startAuthorizationOrThrow(
+        await generateMemberTransientToken(),
+      );
+      const { flowCookie: otherFlowCookie } = await startAuthorizationOrThrow(
+        await generateMemberTransientToken(),
+      );
+
+      const redirect = await completeAuthorization({
+        state,
+        flowCookie: otherFlowCookie,
+        host: appleWorkspaceHost,
+      });
+
+      expect(redirect.searchParams.get('errorMessage')).toBe(
+        'Account connection must finish in the browser that started it',
+      );
+      expect(await findConnectedAccount()).toBeNull();
+    });
+
+    it('sends a server host callback without the flow cookie to the workspace host', async () => {
+      await setAccountPermission(true);
+
+      const { state } = await startAuthorizationOrThrow(
+        await generateMemberTransientToken(),
+      );
+
+      const redirect = await completeAuthorization({
+        state,
+        host: new URL(
+          getAppProviderByClassName<TwentyConfigService>(
+            'TwentyConfigService',
+          ).get('SERVER_URL'),
+        ).host,
+      });
+
+      expect(redirect.hostname).toBe(appleWorkspaceHostname);
+      expect(redirect.pathname).toBe(`${path}/get-access-token`);
+      expect(redirect.searchParams.get('state')).toBe(state);
+      expect(await findConnectedAccount()).toBeNull();
+    });
+
+    it('rejects replaying a completed callback', async () => {
+      await setAccountPermission(true);
+
+      const authorization = await startAuthorizationOrThrow(
+        await generateMemberTransientToken(),
+      );
+
+      await completeAuthorization(authorization);
+
+      const redirect = await completeAuthorization(authorization);
+
+      expect(redirect.searchParams.get('errorMessage')).toBe(
+        'Account connection expired or was already completed, please try again',
+      );
+    });
+
+    it('rejects saving an account when permission is revoked during OAuth', async () => {
+      await setAccountPermission(true);
+
+      const authorization = await startAuthorizationOrThrow(
+        await generateMemberTransientToken(),
+      );
+
       await setAccountPermission(false);
 
-      const redirect = await completeAuthorization(state);
+      const redirect = await completeAuthorization(authorization);
 
       expect(redirect.hostname).toBe(appleWorkspaceHostname);
       expect(redirect.searchParams.get('errorMessage')).toBe(
@@ -230,16 +380,12 @@ describe.each([
     });
 
     describe('when another member already connected the mailbox', () => {
-      const connect = async (token?: string) => {
-        const authorizationUrl = await startAuthorization(
-          await generateMemberTransientToken(token),
+      const connect = async (token?: string) =>
+        completeAuthorization(
+          await startAuthorizationOrThrow(
+            await generateMemberTransientToken(token),
+          ),
         );
-        const state = authorizationUrl.searchParams.get('state');
-
-        assertIsDefinedOrThrow(state);
-
-        return completeAuthorization(state);
-      };
 
       let adminConnectedAccountId: string;
 

@@ -6,6 +6,8 @@ import {
   MessageChannelVisibility,
 } from 'twenty-shared/types';
 
+import { buildSignedInBrowserHeaders } from 'test/integration/metadata/suites/connection-provider/utils/build-signed-in-browser-headers.util';
+import { readFlowCookie } from 'test/integration/metadata/suites/connection-provider/utils/read-flow-cookie.util';
 import { generateTransientToken } from 'test/integration/utils/generate-transient-token.util';
 import {
   deleteConnectedAccount,
@@ -28,9 +30,9 @@ type ConnectMessagingAccountResult = {
   cleanup: () => Promise<void>;
 };
 
-const OAUTH_CALLBACK_PATH: Partial<Record<ConnectedAccountProvider, string>> = {
-  [ConnectedAccountProvider.GOOGLE]: '/auth/google-apis/get-access-token',
-  [ConnectedAccountProvider.MICROSOFT]: '/auth/microsoft-apis/get-access-token',
+const OAUTH_START_PATH: Partial<Record<ConnectedAccountProvider, string>> = {
+  [ConnectedAccountProvider.GOOGLE]: '/auth/google-apis',
+  [ConnectedAccountProvider.MICROSOFT]: '/auth/microsoft-apis',
 };
 
 export const connectMessagingAccount = async ({
@@ -38,21 +40,40 @@ export const connectMessagingAccount = async ({
   handle,
   skipChannelConfiguration = true,
 }: ConnectMessagingAccountInput): Promise<ConnectMessagingAccountResult> => {
-  const callbackPath = OAUTH_CALLBACK_PATH[provider];
+  const startPath = OAUTH_START_PATH[provider];
 
-  if (!callbackPath) {
+  if (!startPath) {
     throw new Error(`Unsupported OAuth provider: ${provider}`);
   }
 
-  const state = JSON.stringify({
-    transientToken: await generateTransientToken(),
-    messageVisibility: MessageChannelVisibility.SHARE_EVERYTHING,
-    calendarVisibility: CalendarChannelVisibility.SHARE_EVERYTHING,
-    skipMessageChannelConfiguration: skipChannelConfiguration,
-  });
+  const client = request(`http://localhost:${APP_PORT}`);
+  const transientToken = await generateTransientToken();
 
-  const callbackResponse = await request(`http://localhost:${APP_PORT}`)
-    .get(callbackPath)
+  const startResponse = await client
+    .get(startPath)
+    .set(await buildSignedInBrowserHeaders({ transientToken }))
+    .query({
+      transientToken,
+      messageVisibility: MessageChannelVisibility.SHARE_EVERYTHING,
+      calendarVisibility: CalendarChannelVisibility.SHARE_EVERYTHING,
+      ...(skipChannelConfiguration
+        ? { skipMessageChannelConfiguration: true }
+        : {}),
+    });
+
+  const state = new URL(startResponse.headers.location).searchParams.get(
+    'state',
+  );
+
+  if (!state) {
+    throw new Error(
+      `OAuth start for ${provider} did not reach the provider (redirected to ${startResponse.headers.location})`,
+    );
+  }
+
+  const callbackResponse = await client
+    .get(`${startPath}/get-access-token`)
+    .set('Cookie', readFlowCookie(startResponse) ?? '')
     .query({ code: 'mock-authorization-code', state });
 
   await waitForAllJobsToFinish();

@@ -1,14 +1,19 @@
 import { type ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { ConnectedAccountOAuthFlowService } from 'src/engine/core-modules/auth/services/connected-account-oauth-flow.service';
 import { MicrosoftAPIsOauthExchangeCodeForTokenStrategy } from 'src/engine/core-modules/auth/strategies/microsoft-apis-oauth-exchange-code-for-token.auth.strategy';
-import { setRequestExtraParams } from 'src/engine/core-modules/auth/utils/google-apis-set-request-extra-params.util';
+import { TransientTokenService } from 'src/engine/core-modules/auth/token/services/transient-token.service';
+import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 @Injectable()
 export class MicrosoftAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
@@ -17,14 +22,18 @@ export class MicrosoftAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
   constructor(
     private readonly guardRedirectService: GuardRedirectService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly transientTokenService: TransientTokenService,
+    private readonly connectedAccountOAuthFlowService: ConnectedAccountOAuthFlowService,
+    private readonly workspaceDomainsService: WorkspaceDomainsService,
   ) {
     super();
   }
 
   async canActivate(context: ExecutionContext) {
+    let workspace: WorkspaceEntity | null = null;
+
     try {
       const request = context.switchToHttp().getRequest();
-      const state = JSON.parse(request.query.state);
 
       if (
         !this.twentyConfigService.get('MESSAGING_PROVIDER_MICROSOFT_ENABLED') &&
@@ -36,17 +45,28 @@ export class MicrosoftAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
         );
       }
 
+      const binding =
+        await this.connectedAccountOAuthFlowService.bindCallbackToBrowser(
+          request,
+        );
+
+      workspace = binding.workspace;
+
+      if (binding.type === 'redirect') {
+        context.switchToHttp().getResponse().redirect(binding.url);
+
+        return false;
+      }
+
+      await this.transientTokenService.verifyTransientToken(
+        binding.state.transientToken,
+      );
+
       new MicrosoftAPIsOauthExchangeCodeForTokenStrategy(
         this.twentyConfigService,
       );
 
-      setRequestExtraParams(request, {
-        transientToken: state.transientToken,
-        redirectLocation: state.redirectLocation,
-        calendarVisibility: state.calendarVisibility,
-        messageVisibility: state.messageVisibility,
-        skipMessageChannelConfiguration: state.skipMessageChannelConfiguration,
-      });
+      request.apisOAuthState = binding.state;
 
       return (await super.canActivate(context)) as boolean;
     } catch (error) {
@@ -58,9 +78,13 @@ export class MicrosoftAPIsOauthExchangeCodeForTokenGuard extends AuthGuard(
               AuthExceptionCode.INSUFFICIENT_SCOPES,
             )
           : error,
-        this.guardRedirectService.getSubdomainAndCustomDomainFromContext(
-          context,
-        ),
+        isDefined(workspace)
+          ? this.workspaceDomainsService.getSubdomainAndCustomDomainFromWorkspaceFallbackOnDefaultSubdomain(
+              workspace,
+            )
+          : this.guardRedirectService.getSubdomainAndCustomDomainFromContext(
+              context,
+            ),
       );
 
       return false;

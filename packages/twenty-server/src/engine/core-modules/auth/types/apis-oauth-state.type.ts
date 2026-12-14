@@ -4,7 +4,9 @@ import {
 } from 'twenty-shared/types';
 
 export type APIsOAuthState = {
-  transientToken?: string;
+  transientToken: string;
+  workspaceId: string;
+  browserNonce: string;
   redirectLocation?: string;
   calendarVisibility?: CalendarChannelVisibility;
   messageVisibility?: MessageChannelVisibility;
