@@ -26,6 +26,7 @@ const TEST_ROLE_ID = uuidv4();
 const TEST_OBJECT_ID = uuidv4();
 const NAME_FIELD_ID = uuidv4();
 const CODE_FIELD_ID = uuidv4();
+const ESCALATION_TAB_ID = uuidv4();
 
 const NAME_FIELD: ObjectManifest['fields'][number] = {
   universalIdentifier: NAME_FIELD_ID,
@@ -263,6 +264,61 @@ describe('Manifest sync - engine-provisioned record-page stack', () => {
       );
       expect(tab.isSystemSideEffect).toBe(true);
     }
+  }, 60000);
+
+  it('reads a field of the new object from the text rule of a tab added to its record page', async () => {
+    await syncApplication({
+      manifest: {
+        ...buildManifest(
+          buildTicketObject({
+            labelIdentifierFieldMetadataUniversalIdentifier: NAME_FIELD_ID,
+            additionalFields: [NAME_FIELD, CODE_FIELD],
+          }),
+        ),
+        pageLayoutTabs: [
+          {
+            universalIdentifier: ESCALATION_TAB_ID,
+            pageLayoutUniversalIdentifier:
+              DERIVED_RECORD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
+            title: 'Escalation',
+            position: 1000,
+            conditionalAvailability: 'isNonEmptyString(currentRecord.code)',
+          },
+        ],
+      },
+      expectToFail: false,
+    });
+
+    const ticket = await findTicketObject();
+    const { data: pageLayoutsData } = await findPageLayouts({
+      input: { objectMetadataId: ticket?.id },
+      gqlFields: 'id universalIdentifier',
+      expectToFail: false,
+    });
+    const recordPageLayout = pageLayoutsData.getPageLayouts.find(
+      ({ universalIdentifier }) =>
+        universalIdentifier === DERIVED_RECORD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
+    );
+    const { data: tabsData } = await findPageLayoutTabs({
+      input: { pageLayoutId: recordPageLayout?.id ?? '' },
+      gqlFields: 'universalIdentifier conditionalAvailability',
+      expectToFail: false,
+    });
+
+    expect(tabsData.getPageLayoutTabs).toContainEqual({
+      universalIdentifier: ESCALATION_TAB_ID,
+      conditionalAvailability: {
+        type: 'FUNCTION_CALL',
+        functionName: 'isNonEmptyString',
+        arguments: [
+          {
+            type: 'FIELD',
+            record: 'currentRecord',
+            fieldUniversalIdentifier: CODE_FIELD_ID,
+          },
+        ],
+      },
+    });
   }, 60000);
 
   it('swaps the record-page view fields when the label identifier changes', async () => {
