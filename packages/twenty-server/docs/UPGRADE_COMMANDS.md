@@ -191,7 +191,9 @@ yarn command:prod:background:logs               # re-attach from another shell
 yarn command:prod:background:stop               # graceful stop; --now immediate, --force SIGKILL
 ```
 
-`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`. The two workspace selectors are mutually exclusive. `--include-slow` is not among them, it belongs to `run-instance-commands`.
+`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`, `-j/--jobs <n>`. The two workspace selectors are mutually exclusive.
+
+`-j/--jobs <n>` upgrades up to `n` workspaces in parallel inside the same process (default 1), so it behaves the same in the foreground and detached. Instance steps still wait for every workspace, and each parallel workspace holds its own database connections, so keep `n` below the Postgres pool size. `--include-slow` is not among them, it belongs to `run-instance-commands`.
 
 Ctrl+C detaches the stream only, and `logs` takes any number of concurrent readers. `logs` reports whether a run is alive before streaming, and on a finished one prints the verdict and the log tail rather than following a log that will never grow again: a segment can run for minutes without printing, so a silent log alone cannot tell a slow step from a dead process.
 

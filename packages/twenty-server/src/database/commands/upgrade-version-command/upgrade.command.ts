@@ -12,6 +12,7 @@ type RawUpgradeCommandOptions = {
   workspaceId?: Set<string>;
   startFromWorkspaceId?: string;
   workspaceCountLimit?: number;
+  jobs?: number;
   dryRun?: boolean;
   verbose?: boolean;
 };
@@ -20,6 +21,7 @@ export type ParsedUpgradeCommandOptions = {
   workspaceIds?: string[];
   startFromWorkspaceId?: string;
   workspaceCountLimit?: number;
+  jobs?: number;
   dryRun?: boolean;
   verbose?: boolean;
 };
@@ -104,6 +106,21 @@ export class UpgradeCommand extends CommandRunner {
     }
 
     return limit;
+  }
+
+  @Option({
+    flags: '-j, --jobs [count]',
+    description: 'Number of workspaces upgraded in parallel (default 1)',
+    required: false,
+  })
+  parseJobs(val: string): number {
+    const jobs = parseInt(val);
+
+    if (isNaN(jobs) || jobs <= 0) {
+      throw new Error('Jobs must be a number greater than 0');
+    }
+
+    return jobs;
   }
 
   override async run(
