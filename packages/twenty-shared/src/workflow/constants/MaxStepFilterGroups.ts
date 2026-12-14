@@ -1,0 +1,1 @@
+export const MAX_STEP_FILTER_GROUPS = 100;

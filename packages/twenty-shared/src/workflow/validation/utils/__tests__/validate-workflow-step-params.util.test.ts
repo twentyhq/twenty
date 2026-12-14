@@ -24,6 +24,63 @@ describe('validateWorkflowStepParams', () => {
     ).toBe(true);
   });
 
+  describe('trigger filter', () => {
+    const databaseEventTriggerWithFilterGroups = (
+      stepFilterGroups: Record<string, unknown>[],
+    ) => ({
+      type: 'DATABASE_EVENT',
+      settings: {
+        eventName: 'person.updated',
+        outputSchema: {},
+        filter: { stepFilterGroups, stepFilters: [] },
+      },
+    });
+
+    it('should accept nested filter groups', () => {
+      expect(
+        validateWorkflowStepParams({
+          trigger: databaseEventTriggerWithFilterGroups([
+            { id: 'root', logicalOperator: 'AND' },
+            {
+              id: 'child',
+              logicalOperator: 'OR',
+              parentStepFilterGroupId: 'root',
+            },
+          ]),
+          steps: [],
+        }),
+      ).toEqual([]);
+    });
+
+    it('should flag filter groups sharing an id, which would blow up evaluation', () => {
+      expect(
+        validateWorkflowStepParams({
+          trigger: databaseEventTriggerWithFilterGroups([
+            { id: 'root', logicalOperator: 'AND' },
+            {
+              id: 'child',
+              logicalOperator: 'OR',
+              parentStepFilterGroupId: 'root',
+            },
+            {
+              id: 'child',
+              logicalOperator: 'OR',
+              parentStepFilterGroupId: 'root',
+            },
+          ]),
+          steps: [],
+        }),
+      ).toEqual([
+        {
+          severity: 'error',
+          code: 'INVALID_TRIGGER_PARAMS',
+          message:
+            'Trigger configuration is invalid - settings.filter.stepFilterGroups.2.id: Filter group child is declared more than once',
+        },
+      ]);
+    });
+  });
+
   it('should flag an invalid step configuration with its step id', () => {
     const workflow: ValidatableWorkflow = {
       trigger: undefined,
