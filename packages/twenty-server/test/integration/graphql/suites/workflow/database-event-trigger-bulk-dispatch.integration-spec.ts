@@ -11,6 +11,7 @@ import { createManyOperationFactory } from 'test/integration/graphql/utils/creat
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
+import { isDefined } from 'twenty-shared/utils';
 
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
@@ -57,7 +58,7 @@ describe('Database event trigger bulk dispatch (e2e)', () => {
     jest.restoreAllMocks();
     await deleteRecordsByIds('company', companyIds);
 
-    if (coreWorkflowId) {
+    if (isDefined(coreWorkflowId)) {
       await global.testDataSource.query(
         `DELETE FROM "${schema}"."workflowRun" WHERE "coreWorkflowId" = $1`,
         [coreWorkflowId],
