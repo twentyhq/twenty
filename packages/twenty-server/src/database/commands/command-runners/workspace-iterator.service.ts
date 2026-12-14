@@ -12,13 +12,13 @@ import { DataSource, MoreThanOrEqual, Raw, Repository } from 'typeorm';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
 import { activationStatusIn } from 'src/database/commands/command-runners/utils/activation-status-in.util';
-import { runWorkerPool } from 'src/database/commands/command-runners/utils/run-worker-pool.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationRunnerException } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/exceptions/workspace-migration-runner.exception';
+import { createConcurrencyLimiter } from 'src/utils/create-concurrency-limiter.util';
 
 export type WorkspaceIteratorShard = {
   index: number;
@@ -97,27 +97,63 @@ export class WorkspaceIteratorService {
       this.logger.log(chalk.yellow('Dry run mode: No changes will be applied'));
     }
 
+    const maxWorkers = options.maxWorkers ?? 1;
     const total = workspaceIdsToProcess.length;
+    const runWithConcurrencyLimit = createConcurrencyLimiter(maxWorkers);
+    const idleWorkerIds = Array.from(
+      { length: maxWorkers },
+      (_, workerIndex) => workerIndex + 1,
+    );
+    const untouchedWorkspaceIds: string[] = [];
+    let hasUnexpectedError = false;
 
-    const { interrupted, untouchedCount } = await runWorkerPool({
-      items: workspaceIdsToProcess,
-      maxWorkers: options.maxWorkers ?? 1,
-      shouldStop: () => this.commandShutdownService.isShutdownRequested(),
-      work: ({ item: workspaceId, index, workerId }) =>
-        this.processWorkspace({
-          report,
-          workspaceId,
-          index,
-          total,
-          workerId,
-          callback,
+    // The limiter starts tasks in submission order, so every workspace before
+    // the first untouched one has finished once all tasks settle.
+    const settledTasks = await Promise.allSettled(
+      workspaceIdsToProcess.map((workspaceId, index) =>
+        runWithConcurrencyLimit(async () => {
+          if (
+            hasUnexpectedError ||
+            this.commandShutdownService.isShutdownRequested()
+          ) {
+            untouchedWorkspaceIds.push(workspaceId);
+
+            return;
+          }
+
+          const workerId = idleWorkerIds.shift();
+
+          if (!isDefined(workerId)) {
+            throw new Error('More tasks are running than maxWorkers allows');
+          }
+
+          try {
+            await this.processWorkspace({
+              report,
+              workspaceId,
+              index,
+              total,
+              workerId,
+              callback,
+            });
+          } catch (error) {
+            hasUnexpectedError = true;
+            throw error;
+          } finally {
+            idleWorkerIds.push(workerId);
+          }
         }),
-    });
+      ),
+    );
 
-    if (interrupted) {
+    const unexpectedErrors = settledTasks.flatMap((settledTask) =>
+      settledTask.status === 'rejected' ? [settledTask.reason] : [],
+    );
+
+    if (unexpectedErrors.length === 0 && untouchedWorkspaceIds.length > 0) {
       this.logger.warn(
-        `Shutdown requested, stopped after in-flight workspaces. ` +
-          `${untouchedCount} workspace(s) left untouched.`,
+        `Shutdown requested, stopping before workspace ${untouchedWorkspaceIds[0]}. ` +
+          `${untouchedWorkspaceIds.length} workspace(s) left untouched.`,
       );
 
       report.interrupted = true;
@@ -154,6 +190,17 @@ export class WorkspaceIteratorService {
         }
       }
     });
+
+    if (unexpectedErrors.length > 0) {
+      for (const unexpectedError of unexpectedErrors.slice(1)) {
+        this.logger.error(
+          `Unexpected error while iterating workspaces: ${String(unexpectedError)}`,
+          unexpectedError instanceof Error ? unexpectedError.stack : undefined,
+        );
+      }
+
+      throw unexpectedErrors[0];
+    }
 
     return report;
   }

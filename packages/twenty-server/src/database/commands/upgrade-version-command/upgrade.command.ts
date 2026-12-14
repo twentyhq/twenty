@@ -110,20 +110,20 @@ export class UpgradeCommand extends CommandRunner {
   }
 
   @Option({
-    flags: '--max-workers [count]',
+    flags: '--max-workers <count>',
     description: `Number of workspaces upgraded in parallel, from 1 (default) to ${UPGRADE_MAX_WORKERS}.`,
     required: false,
   })
   parseMaxWorkers(val: string): number {
-    const maxWorkers = parseInt(val);
+    const maxWorkers = Number(val);
 
     if (
-      isNaN(maxWorkers) ||
+      !/^\d+$/.test(val) ||
       maxWorkers < 1 ||
       maxWorkers > UPGRADE_MAX_WORKERS
     ) {
       throw new Error(
-        `Max workers must be a number between 1 and ${UPGRADE_MAX_WORKERS}`,
+        `Max workers must be an integer between 1 and ${UPGRADE_MAX_WORKERS}`,
       );
     }
 
