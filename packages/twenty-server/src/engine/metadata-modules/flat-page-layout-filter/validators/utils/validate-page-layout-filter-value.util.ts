@@ -10,6 +10,7 @@ import {
   getPageLayoutFilterOperands,
   instantFilterValueSchema,
   isDefined,
+  isRecordFilterOperandExpectingValue,
   isValidUuid,
   jsonRelationFilterValueSchema,
 } from 'twenty-shared/utils';
@@ -90,6 +91,18 @@ const getRelationValueErrors = ({
 
   if (isDefined(invalidValueError)) {
     return [invalidValueError];
+  }
+
+  // The shared check skips an empty operand's value, so a leftover selection would otherwise be stored.
+  if (!isRecordFilterOperandExpectingValue(operand)) {
+    return value === ''
+      ? []
+      : [
+          {
+            message: t`Page layout relation filters checking emptiness take no value.`,
+            userFriendlyMessage: msg`Filter value is not valid for this operand`,
+          },
+        ];
   }
 
   const relationValue = jsonRelationFilterValueSchema.safeParse(value).data;

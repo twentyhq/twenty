@@ -28,7 +28,7 @@ const buildFilter = ({
   currentWorkspaceMemberId,
 }: {
   operand: ViewFilterOperand;
-  value: object;
+  value: object | string;
   currentWorkspaceMemberId?: string;
 }) =>
   buildChartGqlOperationFilterOrThrow({
@@ -37,7 +37,7 @@ const buildFilter = ({
       {
         fieldMetadataId: assigneeField.id,
         operand,
-        value: JSON.stringify(value),
+        value: typeof value === 'string' ? value : JSON.stringify(value),
       },
     ],
     flatFieldMetadataMaps,
@@ -69,6 +69,12 @@ describe('buildChartGqlOperationFilterOrThrow', () => {
     expect(
       buildFilter({ operand: ViewFilterOperand.IS_NOT, value: ME }),
     ).toEqual({});
+  });
+
+  it('matches records without a related record for "is empty"', () => {
+    expect(
+      buildFilter({ operand: ViewFilterOperand.IS_EMPTY, value: '' }),
+    ).toEqual({ assigneeId: { is: 'NULL' } });
   });
 
   it('throws when a filter compiles to nothing for another reason', () => {

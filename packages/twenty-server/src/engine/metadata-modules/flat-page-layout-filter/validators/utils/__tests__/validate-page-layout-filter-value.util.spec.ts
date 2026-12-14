@@ -147,6 +147,18 @@ describe('validatePageLayoutFilterValue', () => {
       universalIdentifier: STANDARD_OBJECTS.company.universalIdentifier,
     };
 
+    it.each([ViewFilterOperand.IS_EMPTY, ViewFilterOperand.IS_NOT_EMPTY])(
+      'accepts %s without a value',
+      (operand) => {
+        expect(
+          validatePageLayoutFilterValue({
+            type: 'RELATION',
+            filterValue: { operand, value: '' },
+          }),
+        ).toEqual([]);
+      },
+    );
+
     it.each([
       { title: 'Me', value: ME_VALUE },
       {
@@ -189,6 +201,10 @@ describe('validatePageLayoutFilterValue', () => {
           value: JSON.stringify({ selectedRecordIds: ['{{trigger.id}}'] }),
         },
         targetFlatObjectMetadata: workspaceMemberObject,
+      },
+      {
+        title: 'a leftover selection on an empty check',
+        filterValue: { operand: ViewFilterOperand.IS_EMPTY, value: ME_VALUE },
       },
       {
         title: 'a workflow variable in the id array form',
