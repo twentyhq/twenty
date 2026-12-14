@@ -11,10 +11,8 @@ import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { type PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
 import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { detachAgentChatChannelThreadsFromWorkspaceMember } from 'src/engine/metadata-modules/ai/ai-chat/utils/detach-agent-chat-channel-threads-from-workspace-member.util';
+import { type InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-thread-detach.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
-import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
@@ -645,16 +643,9 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
       null,
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
     );
-    const { flatFieldMetadataMaps } =
-      await getAppProviderByClassName<WorkspaceCacheService>(
-        'WorkspaceCacheService',
-      ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatFieldMetadataMaps']);
-
-    await detachAgentChatChannelThreadsFromWorkspaceMember({
-      workspaceOrmManager: getAppProviderByClassName<WorkspaceOrmManager>(
-        'WorkspaceOrmManager',
-      ),
-      flatFieldMetadataMaps,
+    await getAppProviderByClassName<InboxChannelThreadDetachService>(
+      'InboxChannelThreadDetachService',
+    ).detachFromWorkspaceMember({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: JONY,
     });
