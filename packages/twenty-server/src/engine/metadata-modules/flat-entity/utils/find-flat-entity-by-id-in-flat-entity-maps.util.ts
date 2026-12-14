@@ -1,17 +1,26 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
-import {
-  findFlatEntityByIdInFlatEntityMapsOrThrow,
-  type FindFlatEntityByIdInFlatEntityMapsOrThrowArgs,
-} from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import { type FindFlatEntityByIdInFlatEntityMapsOrThrowArgs } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 
 export const findFlatEntityByIdInFlatEntityMaps = <
   T extends SyncableFlatEntity,
->(
-  args: FindFlatEntityByIdInFlatEntityMapsOrThrowArgs<T>,
-): T | undefined => {
-  try {
-    return findFlatEntityByIdInFlatEntityMapsOrThrow(args);
-  } catch {
+>({
+  flatEntityMaps,
+  flatEntityId,
+}: FindFlatEntityByIdInFlatEntityMapsOrThrowArgs<T>): T | undefined => {
+  // Callers pass ids read from lookup records, which can be undefined at runtime.
+  if (!isDefined(flatEntityId)) {
     return undefined;
   }
+
+  const universalIdentifier =
+    flatEntityMaps.universalIdentifierById[flatEntityId] ??
+    flatEntityMaps.universalIdentifierById[flatEntityId.toLowerCase()];
+
+  if (!isDefined(universalIdentifier)) {
+    return undefined;
+  }
+
+  return flatEntityMaps.byUniversalIdentifier[universalIdentifier] ?? undefined;
 };
