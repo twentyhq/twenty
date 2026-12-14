@@ -36,10 +36,10 @@ exports[`Core workflow version runs should fail with an OAuth client signed in a
 }
 `;
 
-exports[`Core workflow version runs should fail with an OAuth client signed in as the admin running a private workflow of another member should refuse through the MCP run_workflow_version tool 1`] = `
+exports[`Core workflow version runs should fail with an OAuth client signed in as the admin running a private workflow of another member should refuse through the MCP run_workflow tool 1`] = `
 {
   "error": "Core workflow '<id>' is private to another member",
-  "message": "Failed to run workflow version: Core workflow '<id>' is private to another member",
+  "message": "Failed to run workflow: Core workflow '<id>' is private to another member",
   "success": false,
 }
 `;
@@ -56,10 +56,10 @@ exports[`Core workflow version runs should fail with an OAuth client signed in a
 }
 `;
 
-exports[`Core workflow version runs should fail with an OAuth client signed in as the admin running a workflow version without a trigger should refuse through the MCP run_workflow_version tool 1`] = `
+exports[`Core workflow version runs should fail with an OAuth client signed in as the admin running a workflow version without a trigger should refuse through the MCP run_workflow tool 1`] = `
 {
   "error": "Core workflow version is missing its execution definition",
-  "message": "Failed to run workflow version: Core workflow version is missing its execution definition",
+  "message": "Failed to run workflow: Core workflow version is missing its execution definition",
   "success": false,
 }
 `;
@@ -76,10 +76,10 @@ exports[`Core workflow version runs should fail with an OAuth client signed in a
 }
 `;
 
-exports[`Core workflow version runs should fail with an OAuth client signed in as the admin running an unknown workflow version should refuse through the MCP run_workflow_version tool 1`] = `
+exports[`Core workflow version runs should fail with an OAuth client signed in as the admin running an unknown workflow version should refuse through the MCP run_workflow tool 1`] = `
 {
   "error": "Core workflow version is missing its execution definition",
-  "message": "Failed to run workflow version: Core workflow version is missing its execution definition",
+  "message": "Failed to run workflow: Core workflow version is missing its execution definition",
   "success": false,
 }
 `;
@@ -96,10 +96,10 @@ exports[`Core workflow version runs should fail with an admin session running a 
 }
 `;
 
-exports[`Core workflow version runs should fail with an admin session running a private workflow of another member should refuse through the MCP run_workflow_version tool 1`] = `
+exports[`Core workflow version runs should fail with an admin session running a private workflow of another member should refuse through the MCP run_workflow tool 1`] = `
 {
   "error": "Core workflow '<id>' is private to another member",
-  "message": "Failed to run workflow version: Core workflow '<id>' is private to another member",
+  "message": "Failed to run workflow: Core workflow '<id>' is private to another member",
   "success": false,
 }
 `;
@@ -116,10 +116,10 @@ exports[`Core workflow version runs should fail with an admin session running a 
 }
 `;
 
-exports[`Core workflow version runs should fail with an admin session running a workflow version without a trigger should refuse through the MCP run_workflow_version tool 1`] = `
+exports[`Core workflow version runs should fail with an admin session running a workflow version without a trigger should refuse through the MCP run_workflow tool 1`] = `
 {
   "error": "Core workflow version is missing its execution definition",
-  "message": "Failed to run workflow version: Core workflow version is missing its execution definition",
+  "message": "Failed to run workflow: Core workflow version is missing its execution definition",
   "success": false,
 }
 `;
@@ -136,10 +136,10 @@ exports[`Core workflow version runs should fail with an admin session running an
 }
 `;
 
-exports[`Core workflow version runs should fail with an admin session running an unknown workflow version should refuse through the MCP run_workflow_version tool 1`] = `
+exports[`Core workflow version runs should fail with an admin session running an unknown workflow version should refuse through the MCP run_workflow tool 1`] = `
 {
   "error": "Core workflow version is missing its execution definition",
-  "message": "Failed to run workflow version: Core workflow version is missing its execution definition",
+  "message": "Failed to run workflow: Core workflow version is missing its execution definition",
   "success": false,
 }
 `;

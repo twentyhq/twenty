@@ -117,48 +117,108 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
     );
   });
 
-  it('should preview the audience of a ready campaign', async () => {
-    const output = await executeToolThroughMcp<{
-      audience: { totalMembers: number; sendable: number };
-      blockers: unknown[];
-    }>({
+  it.each([
+    ['send_campaign', APPLE_JANE_ADMIN_ACCESS_TOKEN],
+    ['send_campaign', API_KEY_ACCESS_TOKEN],
+    ['preview_campaign_send', APPLE_JANE_ADMIN_ACCESS_TOKEN],
+  ])(
+    'should dry-run %s by default and return the audience',
+    async (toolName, token) => {
+      const output = await executeToolThroughMcp<{
+        audience: { totalMembers: number; sendable: number };
+        blockers: unknown[];
+      }>({
+        toolName,
+        toolArguments: { id: campaignId },
+        token,
+      });
+
+      expect(output.success).toBe(true);
+      expect(output.result).toMatchObject({
+        audience: { totalMembers: 1, sendable: 1 },
+        blockers: [],
+      });
+    },
+  );
+
+  it('should map the old campaignId of preview_campaign_send to id', async () => {
+    const output = await executeToolThroughMcp({
       toolName: 'preview_campaign_send',
       toolArguments: { campaignId },
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
 
     expect(output.success).toBe(true);
-    expect(output.result).toMatchObject({
-      audience: { totalMembers: 1, sendable: 1 },
-      blockers: [],
-    });
+    expect(output.message).toContain('nothing was sent');
   });
 
-  it.each(['preview_campaign_send', 'send_campaign'])(
-    'should not offer %s to an API key, which acts for no workspace member',
-    async (toolName) => {
-      const output = await executeToolThroughMcp({
-        toolName,
-        toolArguments: { campaignId },
-        token: API_KEY_ACCESS_TOKEN,
-      });
+  it('should not send without dryRun: false, even with an approved count', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'send_campaign',
+      toolArguments: { id: campaignId, expectedRecipientCount: 1 },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
 
-      expect(output).toMatchObject({
-        success: false,
-        message: `Tool "${toolName}" not found`,
-      });
-    },
-  );
+    expect(output.success).toBe(true);
+    expect(output.message).toContain('nothing was sent');
+    expect(await readCampaignStatus()).toBe('DRAFT');
+  });
+
+  it('should refuse a test address on a dry run', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'send_campaign',
+      toolArguments: { id: campaignId, toAddress: 'test@example.com' },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    expect(output.success).toBe(false);
+    expect(output.error).toContain('A test send takes only id, toAddress');
+  });
+
+  it('should refuse a list send from an API key, which acts for no workspace member', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'send_campaign',
+      toolArguments: {
+        id: campaignId,
+        dryRun: false,
+        expectedRecipientCount: 1,
+      },
+      token: API_KEY_ACCESS_TOKEN,
+    });
+
+    expect(output.success).toBe(false);
+    expect(output.error).toContain(
+      'Sending to the list needs a workspace member',
+    );
+    expect(await readCampaignStatus()).toBe('DRAFT');
+  });
 
   it('should refuse to send when the approved recipient count no longer matches', async () => {
     const output = await executeToolThroughMcp({
       toolName: 'send_campaign',
-      toolArguments: { campaignId, expectedRecipientCount: 2 },
+      toolArguments: {
+        id: campaignId,
+        dryRun: false,
+        expectedRecipientCount: 2,
+      },
       token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
 
     expect(output.success).toBe(false);
     expect(output.error).toContain('would now reach 1 recipient(s)');
+    expect(await readCampaignStatus()).toBe('DRAFT');
+  });
+
+  it('should name the renamed argument when a campaign is passed as campaignId', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'send_campaign',
+      toolArguments: { campaignId, expectedRecipientCount: 1 },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    expect(output.success).toBe(false);
+    expect(output.error).toContain('unknown argument(s) campaignId');
+    expect(output.error).toContain('Accepted arguments: id,');
     expect(await readCampaignStatus()).toBe('DRAFT');
   });
 
@@ -184,13 +244,13 @@ describe('Campaign lifecycle tools through MCP (integration)', () => {
   it('should not let a member without the workspace settings permission send', async () => {
     const output = await executeToolThroughMcp({
       toolName: 'send_campaign',
-      toolArguments: { campaignId, expectedRecipientCount: 2 },
+      toolArguments: { id: campaignId, expectedRecipientCount: 2 },
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
 
     expect(output).toMatchObject({
       success: false,
-      message: 'Tool "send_campaign" not found',
+      message: 'Tool "send_campaign" needs the "Workspace" permission',
     });
     expect(await readCampaignStatus()).toBe('DRAFT');
   });

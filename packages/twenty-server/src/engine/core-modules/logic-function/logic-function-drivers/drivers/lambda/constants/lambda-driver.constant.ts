@@ -4,6 +4,8 @@ import { ASSET_PATH } from 'src/constants/assets-path';
 import { HTTP_TOOL_TIMEOUT_MS } from 'src/engine/core-modules/tool/tools/http-tool/constants/http-tool-timeout-ms.constant';
 
 export const UPDATE_FUNCTION_DURATION_TIMEOUT_IN_SECONDS = 60;
+// The first attach to a subnet and security group creates the network interfaces, which can take minutes.
+export const EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS = 5 * 60;
 export const CREDENTIALS_DURATION_IN_SECONDS = 60 * 60;
 
 export const LAMBDA_CLIENT_MAX_ATTEMPTS = 8;
@@ -30,7 +32,7 @@ export const SDK_LAYER_PREFIX_IN_ZIP = 'nodejs/node_modules/twenty-client-sdk';
 
 export const LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG = 'twenty:bundle-checksum';
 export const LAMBDA_EXECUTOR_VERSION_TAG = 'twenty:executor-version';
-export const LAMBDA_EXECUTOR_VERSION = 2;
+export const LAMBDA_EXECUTOR_VERSION = 4;
 export const LAMBDA_SDK_CLIENT_CHECKSUM_TAG = 'twenty:sdk-client-checksum';
 export const PREBUILT_BUNDLE_FILE_NAME = 'prebuilt-logic-function.mjs';
 

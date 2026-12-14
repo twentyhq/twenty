@@ -6,7 +6,7 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { type ContextStoreRecordShowParentView } from '@/context-store/types/ContextStoreRecordShowParentView';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 
 export const buildRecordShowParentViewFromContextStore = ({
   store,
@@ -40,9 +40,10 @@ export const buildRecordShowParentViewFromContextStore = ({
 
   return buildRecordShowParentView({
     store,
-    recordIndexId: getRecordIndexIdFromObjectNamePluralAndViewId(
-      objectMetadataItem.namePlural,
-      currentViewId,
+    recordIndexId: store.get(
+      recordIndexIdFromContextStoreComponentSelector.selectorFamily({
+        instanceId: contextStoreInstanceId,
+      }),
     ),
     objectMetadataItem,
     currentViewId,

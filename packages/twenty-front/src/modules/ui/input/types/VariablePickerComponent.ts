@@ -7,5 +7,6 @@ export type VariablePickerComponent = FC<{
   onVariableSelect: (variableName: string) => void;
   shouldDisplayRecordObjects?: boolean;
   shouldDisplayRecordFields?: boolean;
+  shouldDisplayRecordLists?: boolean;
   objectNameSingularsToSelect?: string[];
 }>;

@@ -1,0 +1,135 @@
+import { ViewFilterOperand } from 'twenty-shared/types';
+
+import { validatePageLayoutFilterValue } from 'src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util';
+import { PageLayoutFilterExceptionCode } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
+
+describe('validatePageLayoutFilterValue', () => {
+  it.each([null, undefined])('accepts an empty default (%s)', (filterValue) => {
+    expect(
+      validatePageLayoutFilterValue({ type: 'DATE', filterValue }),
+    ).toEqual([]);
+  });
+
+  it('accepts a date range', () => {
+    expect(
+      validatePageLayoutFilterValue({
+        type: 'DATE',
+        filterValue: {
+          operand: ViewFilterOperand.IS_BETWEEN,
+          value: '{"start":"2026-12-01","end":"2026-12-31"}',
+        },
+      }),
+    ).toEqual([]);
+  });
+
+  it.each([ViewFilterOperand.IS_BEFORE, ViewFilterOperand.IS_AFTER])(
+    'accepts date-only and timestamp boundaries for %s',
+    (operand) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'DATE',
+          filterValue: { operand, value: '2026-12-04' },
+        }),
+      ).toEqual([]);
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'DATE',
+          filterValue: {
+            operand,
+            value: '2026-12-04T09:00:00Z',
+          },
+        }),
+      ).toEqual([]);
+    },
+  );
+
+  it('rejects an operand incompatible with dates', () => {
+    expect(
+      validatePageLayoutFilterValue({
+        type: 'DATE',
+        filterValue: {
+          operand: ViewFilterOperand.CONTAINS,
+          value: 'Acme',
+        },
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      }),
+    ]);
+  });
+
+  it('rejects a relative date', () => {
+    expect(
+      validatePageLayoutFilterValue({
+        type: 'DATE',
+        filterValue: {
+          operand: ViewFilterOperand.IS_RELATIVE,
+          value: 'PAST_7_DAY',
+        },
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      }),
+    ]);
+  });
+
+  it('rejects reversed date bounds', () => {
+    expect(
+      validatePageLayoutFilterValue({
+        type: 'DATE',
+        filterValue: {
+          operand: ViewFilterOperand.IS_BETWEEN,
+          value: '{"start":"2026-12-31","end":"2026-12-01"}',
+        },
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      }),
+    ]);
+  });
+
+  it.each([ViewFilterOperand.IS, ViewFilterOperand.IS_NOT])(
+    'accepts select options for %s',
+    (operand) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'SELECT',
+          filterValue: { operand, value: '["PROPOSAL","NEGOTIATION"]' },
+        }),
+      ).toEqual([]);
+    },
+  );
+
+  it.each([
+    ViewFilterOperand.IS_EMPTY,
+    ViewFilterOperand.CONTAINS,
+    ViewFilterOperand.IS_BETWEEN,
+  ])('rejects the %s operand on a select filter', (operand) => {
+    expect(
+      validatePageLayoutFilterValue({
+        type: 'SELECT',
+        filterValue: { operand, value: '["PROPOSAL"]' },
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      }),
+    ]);
+  });
+
+  it('rejects a select value that is not a list of options', () => {
+    expect(
+      validatePageLayoutFilterValue({
+        type: 'SELECT',
+        filterValue: { operand: ViewFilterOperand.IS, value: 'PROPOSAL' },
+      }),
+    ).toEqual([
+      expect.objectContaining({
+        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+      }),
+    ]);
+  });
+});

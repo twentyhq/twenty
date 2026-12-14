@@ -33,6 +33,11 @@ const channels = [
     ownerUserWorkspaceId: 'bob',
     visibility: MessageChannelVisibility.SHARE_EVERYTHING,
   }),
+  buildChannel({
+    id: 'c4',
+    ownerUserWorkspaceId: 'jane',
+    visibility: MessageChannelVisibility.NONE,
+  }),
 ];
 
 const findReadableChannelIds = (principal: BaseAccessRolePrincipal) =>
@@ -62,8 +67,17 @@ describe('buildChannelVisibilityObjectRecordsPermissions', () => {
       }),
     ).toEqual([
       { unreadableFields: [], channelIds: ['c2'] },
-      { unreadableFields: [], channelIds: ['c1', 'c3'] },
+      { unreadableFields: [], channelIds: ['c1', 'c3', 'c4'] },
     ]);
+  });
+
+  it('should give another member nothing on a channel that shares nothing', () => {
+    expect(
+      findReadableChannelIds({
+        type: 'userWorkspace',
+        userWorkspaceId: 'bob',
+      }).flatMap(({ channelIds }) => channelIds),
+    ).not.toContain('c4');
   });
 
   it('should give another member what each channel shares, with no rule for an empty level', () => {

@@ -294,7 +294,9 @@ export const NeedsAttention: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.getByRole('button', { name: /^Sales\s*, unread/ }),
+      canvas.getByRole('button', {
+        name: /^Sales\s*, unread\s*·\s*Needs your attention$/,
+      }),
     ).toBeVisible();
     await expect(
       canvas.getByRole('button', { name: /^Open\s*, unread\s*·\s*2$/ }),
@@ -314,7 +316,9 @@ export const HasUpdates: Story = {
     const canvas = within(canvasElement);
 
     await expect(
-      canvas.getByRole('button', { name: /^Sales\s*, unread/ }),
+      canvas.getByRole('button', {
+        name: /^Sales\s*, unread\s*·\s*Has updates$/,
+      }),
     ).toBeVisible();
     await expect(canvas.getByText('3')).toHaveAttribute(
       'data-badge-color',

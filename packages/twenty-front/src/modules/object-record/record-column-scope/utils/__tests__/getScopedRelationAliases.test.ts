@@ -84,11 +84,9 @@ const CTO_RELATION_SCOPE: ViewFieldRelationScope = {
 
 const getAliases = ({
   recordFields,
-  isLookupColumnsEnabled = true,
   readableObjectMetadataItems = objectMetadataItems,
 }: {
   recordFields: Parameters<typeof getScopedRelationAliases>[0]['recordFields'];
-  isLookupColumnsEnabled?: boolean;
   readableObjectMetadataItems?: typeof objectMetadataItems;
 }) =>
   getScopedRelationAliases({
@@ -97,7 +95,6 @@ const getAliases = ({
     objectMetadataItems: readableObjectMetadataItems,
     fieldMetadataItems: personObjectMetadataItem.fields,
     filterValueDependencies: {},
-    isLookupColumnsEnabled,
   });
 
 const getPeopleColumn = ({
@@ -310,7 +307,7 @@ describe('getScopedRelationAliases', () => {
     expect(isRestricted).toBe(true);
   });
 
-  it('skips the canonical column, columns without a scope and a disabled flag', () => {
+  it('skips the canonical column and columns without a scope', () => {
     expect(
       getAliases({
         recordFields: [
@@ -323,12 +320,6 @@ describe('getScopedRelationAliases', () => {
             relationScope: null,
           },
         ],
-      }),
-    ).toEqual([]);
-    expect(
-      getAliases({
-        recordFields: [getPeopleColumn({ relationScope: CTO_RELATION_SCOPE })],
-        isLookupColumnsEnabled: false,
       }),
     ).toEqual([]);
   });
@@ -372,7 +363,6 @@ describe('getScopedRelationAliases', () => {
         ...taskObjectMetadataItem.fields,
       ],
       filterValueDependencies: {},
-      isLookupColumnsEnabled: true,
     });
 
     expect(taskTargetsAlias).toMatchObject({

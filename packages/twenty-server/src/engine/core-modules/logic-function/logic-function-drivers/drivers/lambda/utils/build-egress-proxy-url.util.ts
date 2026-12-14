@@ -1,4 +1,4 @@
-import { signEgressProxyToken } from 'twenty-shared/logic-function';
+import { signEgressProxyToken } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/sign-egress-proxy-token.util';
 
 import { EGRESS_PROXY_TOKEN_EXPIRY_MARGIN_SECONDS } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 
