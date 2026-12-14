@@ -62,6 +62,47 @@ describe('withLinkedinChatCounterpart', () => {
     );
   });
 
+  it('spends lookups within the history import limit, leaving headroom for live messages', async () => {
+    mocks.getUnipileUser.mockResolvedValue({
+      id: 'ACoDAPHNE',
+      display_name: 'Daphné Müller',
+    });
+
+    await resolve(NEW_CONNECTION_CHAT);
+
+    expect(mocks.consumeLinkedinProfileLookupOrThrow).toHaveBeenCalledWith({
+      unipileAccountId: 'acc_1',
+      dailyLimit: 60,
+    });
+  });
+
+  it('caches the public identifier the lookup returned, so ingestion does not look the person up again', async () => {
+    mocks.getUnipileUser.mockResolvedValue({
+      id: 'ACoDAPHNE',
+      display_name: 'Daphné Müller',
+      public_identifier: 'daphne-muller',
+    });
+
+    await resolve(NEW_CONNECTION_CHAT);
+
+    expect(mocks.kvSet).toHaveBeenCalledWith(
+      'linkedin-public-identifier:ACoDAPHNE',
+      'daphne-muller',
+    );
+  });
+
+  it('does not start a lookup once the deadline has passed', async () => {
+    await expect(
+      withLinkedinChatCounterpart({
+        chat: NEW_CONNECTION_CHAT,
+        unipileAccountId: 'acc_1',
+        deadlineAtMs: Date.now() - 1,
+      }),
+    ).resolves.toBe(NEW_CONNECTION_CHAT);
+    expect(mocks.consumeLinkedinProfileLookupOrThrow).not.toHaveBeenCalled();
+    expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+  });
+
   it('reuses a cached name without spending a profile lookup', async () => {
     mocks.kvGet.mockResolvedValue('Daphné Müller');
 
@@ -70,6 +111,7 @@ describe('withLinkedinChatCounterpart', () => {
     });
     expect(mocks.consumeLinkedinProfileLookupOrThrow).not.toHaveBeenCalled();
     expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+    expect(mocks.kvSet).not.toHaveBeenCalled();
   });
 
   it('keeps a conversation that already names its counterpart', async () => {

@@ -48,15 +48,25 @@ export const linkedinListChatsHandler = async (
     limit,
     deadlineAtMs,
   });
+  let deadlineTimeoutId: ReturnType<typeof setTimeout> | undefined;
+  const deadlineReached = new Promise<undefined>((resolve) => {
+    deadlineTimeoutId = setTimeout(
+      () => resolve(undefined),
+      Math.max(deadlineAtMs - Date.now(), 0),
+    );
+  });
+  // A name lookup still running at the deadline must not cost the whole list
   const chatsWithCounterpart = await Promise.all(
-    chats.map((chat) =>
-      withLinkedinChatCounterpart({
-        chat,
-        unipileAccountId,
-        deadlineAtMs,
-      }),
+    chats.map(
+      async (chat) =>
+        (await Promise.race([
+          withLinkedinChatCounterpart({ chat, unipileAccountId, deadlineAtMs }),
+          deadlineReached,
+        ])) ?? chat,
     ),
   );
+
+  clearTimeout(deadlineTimeoutId);
 
   return {
     chats: chatsWithCounterpart.map(buildLinkedinChatOption),
