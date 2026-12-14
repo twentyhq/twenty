@@ -21,6 +21,12 @@ const StyledActionsRow = styled.div`
       bottom var(--composer-transition),
       inset-inline var(--composer-transition);
     width: auto;
+
+    > :not(:last-child) {
+      transition:
+        opacity var(--composer-transition),
+        visibility var(--composer-transition);
+    }
   }
 
   [data-compact-composer] & {
@@ -35,32 +41,20 @@ const StyledActionsRow = styled.div`
     > :last-child {
       pointer-events: auto;
     }
-  }
-`;
 
-const StyledSecondaryActions = styled.div`
-  align-items: center;
-  display: flex;
-  flex: 1;
-  justify-content: space-between;
-  min-width: 0;
-
-  [data-approval-composer] & {
-    transition:
-      opacity var(--composer-transition),
-      visibility var(--composer-transition);
-  }
-
-  [data-compact-composer] & {
-    opacity: 0;
-    visibility: hidden;
+    > :not(:last-child) {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
 `;
 
 const StyledLeftActions = styled.div`
   align-items: center;
   display: flex;
+  flex: 1;
   gap: ${themeCssVariables.spacing['0.5']};
+  min-width: 0;
 `;
 
 type AiChatComposerActionsRowProps = {
@@ -82,19 +76,17 @@ export const AiChatComposerActionsRow = ({
 
   return (
     <StyledActionsRow ref={setActionsRowElement}>
-      <StyledSecondaryActions>
-        <StyledLeftActions>
-          <AiChatComposerActionsRowContext.Provider value={actionsRowElement}>
-            {leftActions}
-          </AiChatComposerActionsRowContext.Provider>
-        </StyledLeftActions>
-        {!isModelPickerHidden && (
-          <AiModelTierDropdown
-            dropdownId={modelTierDropdownId}
-            disabled={aiModels.length === 0}
-          />
-        )}
-      </StyledSecondaryActions>
+      <StyledLeftActions>
+        <AiChatComposerActionsRowContext.Provider value={actionsRowElement}>
+          {leftActions}
+        </AiChatComposerActionsRowContext.Provider>
+      </StyledLeftActions>
+      {!isModelPickerHidden && (
+        <AiModelTierDropdown
+          dropdownId={modelTierDropdownId}
+          disabled={aiModels.length === 0}
+        />
+      )}
       {sendButton}
     </StyledActionsRow>
   );

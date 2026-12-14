@@ -1,5 +1,4 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { type CSSProperties } from 'react';
 import { expect, within } from 'storybook/test';
 
 import { ApprovalCard } from '@ui/components/feedback/ApprovalCard/ApprovalCard';
@@ -64,15 +63,9 @@ export const ContentOnly: Story = {
   },
 };
 
-const SCROLLABLE_CARD_STYLE: CSSProperties &
-  Record<`--approval-card-${string}`, string> = {
-  '--approval-card-max-height': '200px',
-  '--approval-card-content-overflow': 'auto',
-};
-
 export const ScrollableContent: Story = {
   args: {
-    style: SCROLLABLE_CARD_STYLE,
+    style: ApprovalCard.getScrollStyle('200px'),
     title: 'Review meetings',
     actions: <Button size="sm">Confirm</Button>,
     children: Array.from({ length: 12 }, (_, index) => (

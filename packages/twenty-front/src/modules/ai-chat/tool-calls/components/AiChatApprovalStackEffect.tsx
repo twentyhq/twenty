@@ -1,6 +1,6 @@
 import { type RefObject, useLayoutEffect } from 'react';
-import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 
 type AiChatApprovalStackEffectProps = {
   activeCardId: string | undefined;
@@ -18,9 +18,7 @@ export const AiChatApprovalStackEffect = ({
       return;
     }
 
-    const content = scroller.querySelector<HTMLElement>(
-      doNotTranslate(':scope > :not([hidden]) [data-approval-card-content]'),
-    );
+    const content = ApprovalCard.getVisibleContent(scroller);
 
     scroller.scrollTop = 0;
     if (isDefined(content)) {

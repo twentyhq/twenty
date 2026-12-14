@@ -1,4 +1,5 @@
 import { clsx } from 'clsx';
+import { type CSSProperties } from 'react';
 
 import { Card } from '@ui/primitives/surfaces/Card/Card';
 import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
@@ -25,7 +26,7 @@ const observeContentOverflow = (content: HTMLDivElement | null) => {
   return () => observer.disconnect();
 };
 
-export const ApprovalCard = ({
+const ApprovalCardComponent = ({
   title,
   icon,
   contentVariant = 'boxed',
@@ -43,7 +44,6 @@ export const ApprovalCard = ({
     return (
       <div
         ref={observeContentOverflow}
-        data-approval-card-content=""
         className={clsx(
           styles.content,
           contentVariant === 'list' && styles.contentList,
@@ -83,3 +83,22 @@ export const ApprovalCard = ({
     </Card.Root>
   );
 };
+
+// A stack sets the limit once, above all mounted card drafts.
+const getScrollStyle = (
+  maxHeight: string,
+): CSSProperties & {
+  '--approval-card-max-height': string;
+  '--approval-card-content-overflow': 'auto';
+} => ({
+  '--approval-card-max-height': maxHeight,
+  '--approval-card-content-overflow': 'auto',
+});
+
+const getVisibleContent = (container: HTMLElement) =>
+  container.querySelector<HTMLElement>(`.${styles.content}:not([hidden] *)`);
+
+export const ApprovalCard = Object.assign(ApprovalCardComponent, {
+  getScrollStyle,
+  getVisibleContent,
+});

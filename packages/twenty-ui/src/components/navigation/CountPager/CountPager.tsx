@@ -35,13 +35,14 @@ export const CountPager = ({
   const isNextDisabled = disabled || !isIndexInRange || index === count - 1;
   const canFocusBoundary =
     isFocusableAtBoundary && !disabled && isIndexInRange && count > 1;
+  const widestPosition = `${count}/${count}`;
   const position = (
     <Text
       render={<span />}
       className={styles.position}
       style={
         isCompact && count >= 10
-          ? { minInlineSize: `${String(count).length * 2 + 1}ch` }
+          ? { minInlineSize: `${widestPosition.length}ch` }
           : undefined
       }
       aria-live="polite"

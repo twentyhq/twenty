@@ -3,6 +3,7 @@ import { type ReactNode, useRef } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalStackEffect } from '@/ai-chat/tool-calls/components/AiChatApprovalStackEffect';
+import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
 
 const STACK_CARD_RADIUS = `calc(${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]})`;
 const STACK_EDGE_VISIBLE_HEIGHT_PX = 4;
@@ -36,10 +37,7 @@ const StyledCardSurface = styled.div`
 
 const StyledCardScroller = styled.div`
   [data-pending-tool-calls] & {
-    --approval-card-content-overflow: auto;
-    --approval-card-max-height: calc(50dvh / var(--t-zoom, 1));
-
-    max-height: var(--approval-card-max-height);
+    max-height: ${APPROVAL_STACK_HEIGHT_LIMIT};
     overflow-y: auto;
   }
 `;

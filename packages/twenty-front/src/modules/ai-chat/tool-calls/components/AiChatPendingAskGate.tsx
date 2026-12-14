@@ -7,6 +7,7 @@ import {
   useState,
 } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatComposerHoverEnabledContext } from '@/ai-chat/contexts/AiChatComposerHoverEnabledContext';
@@ -16,6 +17,7 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { AiChatPendingToolCallRequests } from '@/ai-chat/tool-calls/components/AiChatPendingToolCallRequests';
 import { AiChatApprovalPagerContext } from '@/ai-chat/tool-calls/contexts/AiChatApprovalPagerContext';
 import { useAiChatApprovalComposer } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalComposer';
+import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
 
 const StyledInputStack = styled.div`
   box-sizing: border-box;
@@ -164,7 +166,10 @@ export const AiChatPendingAskGate = ({
       onBlur={handleBlur}
     >
       {hasPendingToolCalls && (
-        <div data-pending-tool-calls>
+        <div
+          data-pending-tool-calls
+          style={ApprovalCard.getScrollStyle(APPROVAL_STACK_HEIGHT_LIMIT)}
+        >
           <AiChatApprovalPagerContext.Provider
             value={
               hasApprovalComposer && isDefined(pagerContainer)
