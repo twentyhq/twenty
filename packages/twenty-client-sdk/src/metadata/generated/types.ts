@@ -10619,6 +10619,9 @@ export default {
                         4,
                         "String!"
                     ],
+                    "otp": [
+                        4
+                    ],
                     "verifyEmailRedirectPath": [
                         4
                     ]

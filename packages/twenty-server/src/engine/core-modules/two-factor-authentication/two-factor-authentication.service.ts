@@ -376,6 +376,41 @@ export class TwoFactorAuthenticationService {
     );
   }
 
+  async assertStepUpAuthenticationIfEnabledOrThrow({
+    userId,
+    workspaceId,
+    otp,
+    otpRequiredMessage,
+  }: {
+    userId: UserEntity['id'];
+    workspaceId: WorkspaceEntity['id'];
+    otp?: string;
+    otpRequiredMessage: MessageDescriptor;
+  }): Promise<void> {
+    const hasVerifiedTwoFactorAuthenticationMethod =
+      await this.twoFactorAuthenticationMethodRepository.exists(workspaceId, {
+        where: { userWorkspace: { userId }, status: OTPStatus.VERIFIED },
+      });
+
+    if (!hasVerifiedTwoFactorAuthenticationMethod) {
+      return;
+    }
+
+    if (!isNonEmptyString(otp)) {
+      throw new TwoFactorAuthenticationException(
+        'A two-factor authentication code is required for this action',
+        TwoFactorAuthenticationExceptionCode.STEP_UP_AUTHENTICATION_REQUIRED,
+        { userFriendlyMessage: otpRequiredMessage },
+      );
+    }
+
+    await this.verifyTwoFactorAuthenticationMethodForAuthenticatedUser(
+      userId,
+      otp,
+      workspaceId,
+    );
+  }
+
   async verifyTwoFactorAuthenticationMethodForAuthenticatedUser(
     userId: UserEntity['id'],
     token: string,
