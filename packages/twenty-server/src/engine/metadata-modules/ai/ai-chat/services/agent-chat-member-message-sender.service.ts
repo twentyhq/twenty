@@ -135,16 +135,6 @@ export class AgentChatMemberMessageSenderService {
     const messageAddressing = { ...addressing };
 
     if (isDirectMessage) {
-      const isDirectMessageIdentityEnabled =
-        await this.featureFlagService.isFeatureEnabled(
-          FeatureFlagKey.IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED,
-          actor.workspaceId,
-        );
-
-      if (!isDirectMessageIdentityEnabled) {
-        return throwAgentChatThreadNotFound();
-      }
-
       if (
         !isAgentChatDirectMessageAddressedWithinPair({
           thread: writableThread,
