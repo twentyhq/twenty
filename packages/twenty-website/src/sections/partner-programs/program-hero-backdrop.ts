@@ -1,7 +1,7 @@
 import { type HalftoneImageBackdropProps } from '@/platform/visuals/rigs/HalftoneImageBackdrop';
 import { paletteColorNumber } from '@/tokens';
 
-export const CREATOR_HERO_BACKDROP: Pick<
+export const PROGRAM_HERO_BACKDROP: Pick<
   HalftoneImageBackdropProps,
   'settings'
 > = {
