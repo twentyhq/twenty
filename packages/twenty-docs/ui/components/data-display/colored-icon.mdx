@@ -1,0 +1,45 @@
+---
+title: ColoredIcon
+description: Display an object icon in its theme color without a background.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+
+import ColoredIconReference from '/snippets/ui/generated/components/data-display/colored-icon.mdx';
+
+## Overview
+
+Use `ColoredIcon` beside an object name in navigation. It renders the icon directly and uses the same foreground shade as [TintedIconTile](/ui/components/data-display/tinted-icon-tile).
+
+<StoryEmbed
+  storyId="ui-components-data-display-coloredicon--display"
+  title="Companies navigation label with a blue icon"
+  height={100}
+/>
+
+## Usage
+
+```tsx
+import { ColoredIcon } from 'twenty-ui/components/data-display';
+import { IconBuildingSkyscraper } from 'twenty-ui/icon';
+import { Text } from 'twenty-ui/primitives/typography';
+
+export const CompanyLabel = () => (
+  <Text style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <ColoredIcon Icon={IconBuildingSkyscraper} color="blue" />
+    Companies
+  </Text>
+);
+```
+
+Pass the icon component to `Icon`. The theme supplies the default size and stroke. A missing, null, or unrecognized color falls back to gray.
+
+Keep the object name visible so people can identify it without relying on color. Use `TintedIconTile` when a menu or list calls for a colored background.
+
+## Props
+
+<ColoredIconReference />
+
+<PageBanner illustration="page-cover-palette" />

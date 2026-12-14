@@ -1,13 +1,7 @@
-import { getIconTileColorShades } from 'twenty-ui/components/data-display';
-import { type IconComponent } from 'twenty-ui/icon';
-import { useTheme } from 'twenty-ui/theme';
+import { getIconTileColorShades } from '@ui/components/data-display/TintedIconTile/utils/getIconTileColorShades';
+import { useTheme } from '@ui/theme';
 
-type ColoredIconProps = {
-  Icon: IconComponent;
-  color?: string | null;
-  size?: number;
-  stroke?: number;
-};
+import { type ColoredIconProps } from './types/ColoredIconProps';
 
 export const ColoredIcon = ({
   Icon,

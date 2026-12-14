@@ -653,6 +653,7 @@
                           "ui/components/data-display/avatar-group",
                           "ui/components/data-display/boolean-value",
                           "ui/components/data-display/chip-link",
+                          "ui/components/data-display/colored-icon",
                           "ui/components/data-display/command-block",
                           "ui/components/data-display/details-row",
                           "ui/components/data-display/json-tree",

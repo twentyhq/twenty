@@ -1,4 +1,4 @@
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { type IconComponent } from 'twenty-ui/icon';
 import { NavigationMenuItemIconWithOverlay } from '@/navigation-menu-item/display/components/NavigationMenuItemIconWithOverlay';
 

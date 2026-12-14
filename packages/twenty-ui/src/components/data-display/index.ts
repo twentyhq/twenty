@@ -15,6 +15,8 @@ export { BooleanValue } from './BooleanValue/BooleanValue';
 export type { BooleanValueProps } from './BooleanValue/types/BooleanValueProps';
 export { ChipLink } from './ChipLink/ChipLink';
 export type { ChipLinkProps } from './ChipLink/types/ChipLinkProps';
+export { ColoredIcon } from './ColoredIcon/ColoredIcon';
+export type { ColoredIconProps } from './ColoredIcon/types/ColoredIconProps';
 export { CommandBlock } from './CommandBlock/CommandBlock';
 export type { CommandBlockProps } from './CommandBlock/types/CommandBlockProps';
 export { DetailsRow } from './DetailsRow/DetailsRow';

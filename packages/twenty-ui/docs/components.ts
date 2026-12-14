@@ -22,6 +22,7 @@ import { PROGRESS_PART_PROP_DESCRIPTIONS } from './progressPartPropDescriptions'
 import { PROGRESS_RING_PROP_DESCRIPTIONS } from './progressRingPropDescriptions';
 import { AVATAR_GROUP_PROP_DESCRIPTIONS } from './avatarGroupPropDescriptions';
 import { ASSISTANT_AVATAR_PROP_DESCRIPTIONS } from './assistantAvatarPropDescriptions';
+import { COLORED_ICON_PROP_DESCRIPTIONS } from './coloredIconPropDescriptions';
 import { COMMAND_BLOCK_PROP_DESCRIPTIONS } from './commandBlockPropDescriptions';
 import { JSON_TREE_PROP_DESCRIPTIONS } from './jsonTreePropDescriptions';
 import { STACK_ICON_PROP_DESCRIPTIONS } from './stackIconPropDescriptions';
@@ -1087,6 +1088,13 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/data-display',
     slug: 'components/data-display/avatar-group',
     propDescriptions: AVATAR_GROUP_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'ColoredIcon',
+    source: 'components/data-display/ColoredIcon/ColoredIcon.tsx',
+    entryPoint: 'twenty-ui/components/data-display',
+    slug: 'components/data-display/colored-icon',
+    propDescriptions: COLORED_ICON_PROP_DESCRIPTIONS,
   },
   {
     name: 'CommandBlock',

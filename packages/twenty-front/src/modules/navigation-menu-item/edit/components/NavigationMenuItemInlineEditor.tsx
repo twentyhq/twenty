@@ -1,6 +1,6 @@
 import { navigationMenuItemIdToRenameState } from '@/navigation-menu-item/common/states/navigationMenuItemIdToRenameState';
 import { getLinkNavigationMenuItemLabel } from '@/navigation-menu-item/display/link/utils/getLinkNavigationMenuItemLabel';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { NavigationMenuItemNameInputFocusEffect } from '@/navigation-menu-item/edit/effect-components/NavigationMenuItemNameInputFocusEffect';
 import { useState, type ReactNode } from 'react';

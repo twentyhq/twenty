@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { TopBar } from '@/ui/layout/top-bar/components/TopBar';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { IconBuildingSkyscraper, IconChevronDown } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';

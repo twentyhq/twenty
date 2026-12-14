@@ -15388,6 +15388,41 @@
     ]
   },
   {
+    "name": "ColoredIcon",
+    "entryPoint": "twenty-ui/components/data-display",
+    "slug": "components/data-display/colored-icon",
+    "props": [
+      {
+        "name": "color",
+        "type": "string | null",
+        "required": false,
+        "defaultValue": null,
+        "description": "Theme color name. Missing or unrecognized names fall back to gray."
+      },
+      {
+        "name": "Icon",
+        "type": "IconComponent",
+        "required": true,
+        "defaultValue": null,
+        "description": "Icon component to render, such as IconBuildingSkyscraper."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Icon size in pixels. Defaults to the medium icon size from the theme."
+      },
+      {
+        "name": "stroke",
+        "type": "number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Stroke width. Defaults to the medium icon stroke from the theme."
+      }
+    ]
+  },
+  {
     "name": "CommandBlock",
     "entryPoint": "twenty-ui/components/data-display",
     "slug": "components/data-display/command-block",
