@@ -55,12 +55,12 @@ export class UnshareRecordTool extends BaseTool<
 
     return runRecordSharingTool({
       context,
-      objectNameSingular: input.objectNameSingular,
+      objectName: input.objectName,
       flatObjectMetadataMaps,
       failureMessage: 'Failed to unshare record',
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,
-        message: `Removed the share of the ${isDefined(input.workspaceMemberId) ? 'workspace member' : 'role'} on the ${input.objectNameSingular} record`,
+        message: `Removed the share of the ${isDefined(input.workspaceMemberId) ? 'workspace member' : 'role'} on the ${input.objectName} record`,
         result: await this.recordSharingWriteService.removeShare({
           objectMetadataId,
           recordId: input.recordId,

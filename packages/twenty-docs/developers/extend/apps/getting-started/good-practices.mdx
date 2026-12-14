@@ -1,11 +1,13 @@
 ---
-title: Good practices
-description: How to develop an app that works and scales well across many workspaces.
+title: Scaling across workspaces
+description: Spread recurring work and batch requests to stay within the limits shared by all installs of your app.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Overview
+
+Use [Logic and performance](/developers/extend/apps/guides/logic-and-performance) to decide when to run work inline, batch it or queue it. Then estimate how many requests and jobs all your installs will generate in the busiest minute.
 
 The Twenty API accepts **500 requests per minute per application registration** for the requests an app makes in its own name: runs with no person behind them (cron, webhooks, install hooks) and clients created with `runAs: 'application'`. The budget is shared by every workspace that installed the app, and requests beyond it are refused with a `429`. Requests made as the person who triggered a run count against that person's limits instead. The practices below keep an app inside that budget as its number of installs grows, and inside the limits of the services it calls.
 

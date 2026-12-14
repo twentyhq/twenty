@@ -48,6 +48,7 @@ export enum BillingExceptionCode {
   BILLING_PARTNER_CODE_INVALID = 'BILLING_PARTNER_CODE_INVALID',
   BILLING_PARTNER_CODE_LOCKED = 'BILLING_PARTNER_CODE_LOCKED',
   BILLING_PARTNER_CODE_NOT_ELIGIBLE = 'BILLING_PARTNER_CODE_NOT_ELIGIBLE',
+  BILLING_CREDIT_ONE_TIME_TOP_UP_NOT_ALLOWED = 'BILLING_CREDIT_ONE_TIME_TOP_UP_NOT_ALLOWED',
 }
 
 const getBillingExceptionUserFriendlyMessage = (code: BillingExceptionCode) => {
@@ -130,6 +131,8 @@ const getBillingExceptionUserFriendlyMessage = (code: BillingExceptionCode) => {
       return msg`Partner codes only apply to new Twenty customers.`;
     case BillingExceptionCode.BILLING_SEAT_LIMIT_REACHED:
       return BILLING_SEAT_LIMIT_REACHED_MESSAGE;
+    case BillingExceptionCode.BILLING_CREDIT_ONE_TIME_TOP_UP_NOT_ALLOWED:
+      return msg`Credits can only be bought on an active USD subscription charged to a saved payment method.`;
     default:
       assertUnreachable(code);
   }

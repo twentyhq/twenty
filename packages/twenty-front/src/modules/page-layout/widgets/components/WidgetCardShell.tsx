@@ -36,6 +36,7 @@ type WidgetCardShellProps = {
   variant: WidgetCardVariant;
   isEditable: boolean;
   isEditing: boolean;
+  isHighlighted?: boolean;
   isDragging: boolean;
   isResizing: boolean;
   showHeader: boolean;
@@ -53,6 +54,7 @@ export const WidgetCardShell = ({
   variant,
   isEditable,
   isEditing,
+  isHighlighted,
   isDragging,
   isResizing,
   showHeader,
@@ -94,6 +96,7 @@ export const WidgetCardShell = ({
         isEditable={isEditable}
         onClick={onClick}
         isEditing={isEditing}
+        isHighlighted={isHighlighted}
         isDragging={isDragging}
         isResizing={isResizing}
         onMouseEnter={onMouseEnter}

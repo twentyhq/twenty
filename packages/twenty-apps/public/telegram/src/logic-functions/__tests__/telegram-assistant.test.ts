@@ -107,19 +107,16 @@ describe('answering a question from Telegram', () => {
     text: string | undefined;
     messageId?: number;
   }) =>
-    telegramUpdateHandler(
-      {
-        update: {
-          message: {
-            message_id: messageId,
-            chat: { id: CHAT_ID, type: 'private' },
-            from: { id: CHAT_ID, first_name: 'Ada' },
-            text,
-          },
+    telegramUpdateHandler({
+      update: {
+        message: {
+          message_id: messageId,
+          chat: { id: CHAT_ID, type: 'private' },
+          from: { id: CHAT_ID, first_name: 'Ada' },
+          text,
         },
       },
-      { workspaceId: 'workspace-1' },
-    );
+    });
 
   const callsTo = (method: string) =>
     telegramCalls.filter((call) => call.method === method);
@@ -526,18 +523,15 @@ describe('answering a question from Telegram', () => {
       data: string;
       userId?: number;
     }) =>
-      telegramUpdateHandler(
-        {
-          update: {
-            callback_query: {
-              id: 'callback-1',
-              from: { id: userId, first_name: 'Ada' },
-              data,
-            },
+      telegramUpdateHandler({
+        update: {
+          callback_query: {
+            id: 'callback-1',
+            from: { id: userId, first_name: 'Ada' },
+            data,
           },
         },
-        { workspaceId: 'workspace-1' },
-      );
+      });
 
     beforeEach(async () => {
       await send({ text: 'How many open deals?' });
@@ -598,19 +592,16 @@ describe('answering a question from Telegram', () => {
     };
 
     const sendFile = (message: object) =>
-      telegramUpdateHandler(
-        {
-          update: {
-            message: {
-              message_id: 1,
-              chat: { id: CHAT_ID, type: 'private' },
-              from: { id: CHAT_ID, first_name: 'Ada' },
-              ...message,
-            },
+      telegramUpdateHandler({
+        update: {
+          message: {
+            message_id: 1,
+            chat: { id: CHAT_ID, type: 'private' },
+            from: { id: CHAT_ID, first_name: 'Ada' },
+            ...message,
           },
         },
-        { workspaceId: 'workspace-1' },
-      );
+      });
 
     it('gives the agent the file along with the caption', async () => {
       telegramCalls = stubTelegramApi({

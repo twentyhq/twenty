@@ -1864,6 +1864,23 @@ describe('app apply', () => {
     expect(operations()).toContain('sync');
   });
 
+  it('reports the files uploaded and the files skipped while uploading', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'BuiltLogicFunction',
+        path: 'logic-functions/hello.mjs',
+        sha256: hashContent(FILES[0].content),
+      },
+    ];
+
+    const { exitCode, stderr } = await run();
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toContain(
+      'Uploading 1 file, skipping 1 file already uploaded…',
+    );
+  });
+
   it('uploads a file stored under the same path in another folder or without a checksum', async () => {
     state.storedFiles = [
       {

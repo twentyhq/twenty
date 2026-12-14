@@ -22,7 +22,7 @@ import { hasAnySoftDeleteFilterOnViewComponentSelector } from '@/object-record/r
 import { recordPermissionsByRecordIdFamilySelector } from '@/object-record/record-sharing/states/recordPermissionsByRecordIdFamilySelector';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { recordStoreRecordsSelector } from '@/object-record/record-store/states/selectors/recordStoreRecordsSelector';
-import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
+import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { getWorkspaceFeatureFlagsMap } from '@/workspace/utils/getWorkspaceFeatureFlagsMap';
@@ -166,16 +166,16 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     viewId: contextStoreCurrentViewId ?? '',
   });
 
-  const baseRecordIndexId = getRecordIndexIdFromObjectNamePluralAndViewId(
-    objectMetadataItem?.namePlural ?? '',
-    contextStoreCurrentViewId ?? '',
+  const recordIndexIdFromContextStore = useAtomComponentSelectorValue(
+    recordIndexIdFromContextStoreComponentSelector,
+    contextStoreInstanceId,
   );
   const recordIndexId =
     isInSidePanel &&
     (workspaceSurface.ownsRouteLocation ||
       contextStoreInstanceId !== MAIN_CONTEXT_STORE_INSTANCE_ID)
-      ? `${baseRecordIndexId}-${workspaceSurface.instanceId}`
-      : baseRecordIndexId;
+      ? `${recordIndexIdFromContextStore}-${workspaceSurface.instanceId}`
+      : recordIndexIdFromContextStore;
 
   const hasAnySoftDeleteFilterOnView = useAtomComponentSelectorValue(
     hasAnySoftDeleteFilterOnViewComponentSelector,

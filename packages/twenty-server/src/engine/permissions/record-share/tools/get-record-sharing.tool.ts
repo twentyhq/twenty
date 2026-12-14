@@ -49,12 +49,12 @@ export class GetRecordSharingTool extends BaseTool<
 
     return runRecordSharingTool({
       context,
-      objectNameSingular: input.objectNameSingular,
+      objectName: input.objectName,
       flatObjectMetadataMaps,
       failureMessage: 'Failed to read record sharing',
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,
-        message: `Sharing of ${input.objectNameSingular} record`,
+        message: `Sharing of ${input.objectName} record`,
         result:
           await this.recordSharingPermissionsService.findRecordSharingPanel({
             objectMetadataId,

@@ -865,6 +865,17 @@ describe('workflow manifest app event trigger', () => {
     ).toBe(true);
   });
 
+  it('rejects a connected account, which only the workspace can set', () => {
+    expect(
+      workflowManifestSchema.safeParse(
+        withAppEvent({
+          eventUniversalIdentifier: '6f8c0a3e-2b1d-4c5e-9f7a-8b6d5c4e3f21',
+          connectedAccountId: '0c2f8a1e-5b3d-4e6f-9a7b-1c2d3e4f5a6b',
+        }),
+      ).success,
+    ).toBe(false);
+  });
+
   it('rejects an event name instead of its universal identifier', () => {
     const result = workflowManifestSchema.safeParse(
       withAppEvent({ eventUniversalIdentifier: 'messageAdded' }),

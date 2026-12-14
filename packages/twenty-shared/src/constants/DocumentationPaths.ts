@@ -52,6 +52,14 @@ export const DOCUMENTATION_PATHS = {
     '/developers/extend/apps/getting-started/scaffolding',
   DEVELOPERS_EXTEND_APPS_GETTING_STARTED_TROUBLESHOOTING:
     '/developers/extend/apps/getting-started/troubleshooting',
+  DEVELOPERS_EXTEND_APPS_GUIDES_CHECKLIST:
+    '/developers/extend/apps/guides/checklist',
+  DEVELOPERS_EXTEND_APPS_GUIDES_DESIGNING_YOUR_APP:
+    '/developers/extend/apps/guides/designing-your-app',
+  DEVELOPERS_EXTEND_APPS_GUIDES_LOGIC_AND_PERFORMANCE:
+    '/developers/extend/apps/guides/logic-and-performance',
+  DEVELOPERS_EXTEND_APPS_GUIDES_USER_INTERFACE:
+    '/developers/extend/apps/guides/user-interface',
   DEVELOPERS_EXTEND_APPS_LAYOUT_COMMAND_MENU_ITEMS:
     '/developers/extend/apps/layout/command-menu-items',
   DEVELOPERS_EXTEND_APPS_LAYOUT_FRONT_COMPONENTS:
@@ -383,6 +391,8 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/layout/capabilities/navigation',
   USER_GUIDE_LAYOUT_CAPABILITIES_RECORD_PAGES:
     '/user-guide/layout/capabilities/record-pages',
+  USER_GUIDE_LAYOUT_HOW_TOS_RECORDS_FAQ:
+    '/user-guide/layout/how-tos/records-faq',
   USER_GUIDE_LAYOUT_OVERVIEW: '/user-guide/layout/overview',
   USER_GUIDE_LEGAL_HOW_TOS_LEGAL_FAQ: '/user-guide/legal/how-tos/legal-faq',
   USER_GUIDE_LEGAL_OVERVIEW: '/user-guide/legal/overview',

@@ -3,7 +3,7 @@ title: ColorSample
 description: Visualizza un colore del tema o un colore personalizzato accanto a un'etichetta di testo.
 ---
 
-import { PageBanner } from "/snippets/page-banner.mdx"
+import { PageBanner } from '/snippets/page-banner.mdx';
 
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
@@ -29,7 +29,7 @@ export const PriorityColor = () => (
 );
 ```
 
-`colorName` seleziona una voce della tavolozza del tema per il riempimento e il bordo. `variant` accetta `default` o `circle`. Omettendolo, viene utilizzata la forma predefinita.
+`colorName` seleziona una voce della tavolozza del tema per il riempimento e il bordo. Ogni campione è un cerchio delle dimensioni di un'icona, quindi si allinea alle icone nella stessa riga: `size` è `sm` (14px, predefinito) o `md` (16px).
 
 ## Colori personalizzati {#custom-colors}
 
@@ -54,7 +54,7 @@ Un valore `color` personalizzato sovrascrive il riempimento; `colorName` rimane 
 
 ## Migrazione {#migration}
 
-`ColorSampleProps` e `ColorSampleVariant` restano disponibili nella famiglia data-display. La variante `pipeline` inutilizzata viene rimossa. Gli indicatori specifici del prodotto appartengono all'applicazione e utilizzano stili nativi o la composizione. I campioni predefinito e circolare mantengono il loro aspetto esistente.
+La prop `variant` e il tipo `ColorSampleVariant` sono stati rimossi. Ogni campione ora viene visualizzato come la precedente forma `circle`. Rimuovi `variant` dai siti di chiamata; per mantenere la vecchia pillola 12×16, passa `style` o `className`. Gli indicatori specifici del prodotto appartengono all'applicazione, usando stili nativi o la composizione.
 
 ## Props
 

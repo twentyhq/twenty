@@ -19,7 +19,7 @@ const deleteViewFilterInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_FILTER_ACCESS_POLICY,
   description:
-    'Remove a filter from a view. Use get_view_filters to find the filter ID.',
+    'Remove a filter from a view. Use list_view_filters to find the filter ID.',
 })
 export class DeleteViewFilterTool extends BaseTool<
   typeof deleteViewFilterInputSchema

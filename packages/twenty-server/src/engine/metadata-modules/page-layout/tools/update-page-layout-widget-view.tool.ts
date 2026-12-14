@@ -12,7 +12,7 @@ import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/pa
 import { ViewWidgetUpsertService } from 'src/engine/metadata-modules/view/services/view-widget-upsert.service';
 
 const updatePageLayoutWidgetViewSchema = z.object({
-  widgetId: z
+  id: z
     .uuid()
     .describe('Widget ID from list_record_page_layouts or get_dashboard.'),
   type: z
@@ -56,7 +56,7 @@ export class UpdatePageLayoutWidgetViewTool extends BaseTool<
   }
 
   async execute({
-    input: { widgetId, ...settings },
+    input: { id: widgetId, ...settings },
     context: { workspaceId },
   }: ToolExecuteArgs<typeof updatePageLayoutWidgetViewSchema>) {
     if (Object.keys(settings).length === 0) {

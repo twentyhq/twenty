@@ -1,13 +1,16 @@
-import { InboxDirectMessageAvatar } from '@/inbox/components/InboxDirectMessageAvatar';
-import { INBOX_ATTENTION_LEVEL_LABELS } from '@/inbox/constants/InboxAttentionLevelLabels';
-import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
-import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
-import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useLingui } from '@lingui/react/macro';
 import {
   INBOX_ATTENTION_LEVEL,
   type InboxAttentionLevel,
 } from 'twenty-shared/ai';
+
+import { InboxDirectMessageAvatar } from '@/inbox/components/InboxDirectMessageAvatar';
+import { NavigationDrawerInboxAttentionBadge } from '@/inbox/components/NavigationDrawerInboxAttentionBadge';
+import { INBOX_ATTENTION_LEVEL_LABELS } from '@/inbox/constants/InboxAttentionLevelLabels';
+import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
+import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
+import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
+import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 
 type NavigationDrawerInboxDirectMessageItemProps = {
   directMessage: InboxDirectMessageSidebarItem;
@@ -23,7 +26,10 @@ export const NavigationDrawerInboxDirectMessageItem = ({
   onSelect,
 }: NavigationDrawerInboxDirectMessageItemProps) => {
   const { t } = useLingui();
+  const isNavigationDrawerContentExpanded =
+    useIsNavigationDrawerContentExpanded();
   const peerName = directMessage.peer?.name ?? t`Former member`;
+  const hasAttention = attentionLevel !== INBOX_ATTENTION_LEVEL.NONE;
 
   return (
     <NavigationDrawerItem
@@ -39,17 +45,25 @@ export const NavigationDrawerInboxDirectMessageItem = ({
         />
       }
       iconAccessory={
-        attentionLevel === INBOX_ATTENTION_LEVEL.NONE ? undefined : (
+        hasAttention && !isNavigationDrawerContentExpanded ? (
           <StyledNavigationDrawerAttentionDot
             data-attention-level={attentionLevel}
             aria-hidden="true"
           />
-        )
+        ) : undefined
       }
+      rightOptions={
+        hasAttention && isNavigationDrawerContentExpanded ? (
+          <NavigationDrawerInboxAttentionBadge
+            attentionLevel={attentionLevel}
+          />
+        ) : undefined
+      }
+      alwaysShowRightOptions={hasAttention}
       accessibleSecondaryLabel={
-        attentionLevel === INBOX_ATTENTION_LEVEL.NONE
-          ? undefined
-          : t(INBOX_ATTENTION_LEVEL_LABELS[attentionLevel])
+        hasAttention
+          ? t(INBOX_ATTENTION_LEVEL_LABELS[attentionLevel])
+          : undefined
       }
       active={isActive}
       isUnread={directMessage.isUnread}

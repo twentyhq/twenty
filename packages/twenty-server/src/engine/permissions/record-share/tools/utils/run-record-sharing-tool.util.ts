@@ -17,13 +17,13 @@ import {
 
 export const runRecordSharingTool = async ({
   context,
-  objectNameSingular,
+  objectName,
   flatObjectMetadataMaps,
   failureMessage,
   run,
 }: {
   context: ToolContext;
-  objectNameSingular: string;
+  objectName: string;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   failureMessage: string;
   run: (args: {
@@ -43,14 +43,14 @@ export const runRecordSharingTool = async ({
 
   const objectMetadataId = getObjectMetadataIdByName({
     flatObjectMetadataMaps,
-    objectName: objectNameSingular,
+    objectName,
   });
 
   if (!isDefined(objectMetadataId)) {
     return {
       success: false,
       message: failureMessage,
-      error: `Object "${objectNameSingular}" not found`,
+      error: `Object "${objectName}" not found`,
     };
   }
 

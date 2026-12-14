@@ -4,7 +4,6 @@ import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpen
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
-import { useOpenNewRecordTitleCell } from '@/object-record/record-title-cell/hooks/useOpenNewRecordTitleCell';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
@@ -25,7 +24,6 @@ export const useOpenRecordInSidePanel = () => {
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
   const { runWorkflowRunOpeningInSidePanelEffects } =
     useRunWorkflowRunOpeningInSidePanelEffects();
-  const { openNewRecordTitleCell } = useOpenNewRecordTitleCell();
 
   const isMobile = useIsMobile();
   const navigate = useNavigateApp();
@@ -160,7 +158,7 @@ export const useOpenRecordInSidePanel = () => {
           getLabelIdentifierFieldMetadataItem(objectMetadataItem);
 
         if (isDefined(labelIdentifierField)) {
-          openNewRecordTitleCell({
+          store.set(newRecordTitleCellToOpenState.atom, {
             recordId,
             fieldName: labelIdentifierField.name,
           });
@@ -173,7 +171,6 @@ export const useOpenRecordInSidePanel = () => {
       closeSidePanelMenu,
       isMobile,
       navigate,
-      openNewRecordTitleCell,
       openRoutedPageInSidePanel,
       runWorkflowRunOpeningInSidePanelEffects,
       store,

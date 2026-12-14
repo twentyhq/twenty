@@ -123,10 +123,14 @@ export function Component() {
       format: 'cjs',
     });
 
-    runInNewContext(vendor.code, {
+    const vendorContext: Record<string, unknown> = {
       module: vendorModule,
       exports: vendorModule.exports,
-    });
+    };
+
+    // Browser and worker globals expose themselves as self, which bundled libraries probe for.
+    vendorContext.self = vendorContext;
+    runInNewContext(vendor.code, vendorContext);
 
     for (const [
       specifier,

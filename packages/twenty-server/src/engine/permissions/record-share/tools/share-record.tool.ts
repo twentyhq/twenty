@@ -67,12 +67,12 @@ export class ShareRecordTool extends BaseTool<typeof shareRecordInputSchema> {
 
     return runRecordSharingTool({
       context,
-      objectNameSingular: input.objectNameSingular,
+      objectName: input.objectName,
       flatObjectMetadataMaps,
       failureMessage: 'Failed to share record',
       run: async ({ objectMetadataId, authContext }) => ({
         success: true,
-        message: `Shared ${input.objectNameSingular} record with ${isDefined(input.workspaceMemberId) ? 'workspace member' : 'role'} at ${input.accessLevel} access`,
+        message: `Shared ${input.objectName} record with ${isDefined(input.workspaceMemberId) ? 'workspace member' : 'role'} at ${input.accessLevel} access`,
         result: await this.recordSharingWriteService.setShare({
           objectMetadataId,
           recordId: input.recordId,

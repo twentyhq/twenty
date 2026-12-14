@@ -7,6 +7,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_MESSAGE_RECEIVED_EVENTS_BUDGET_MILLISECONDS } from 'src/constants/linkedin-message-received-events-budget-milliseconds.constant';
 import { LINKEDIN_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { getLinkedinProfileIdentifier } from 'src/logic-functions/utils/get-linkedin-profile-identifier.util';
 
 // emitEvent takes no abort signal: a request that stalls is left behind
 const rejectAt = (
@@ -42,6 +43,7 @@ export const emitLinkedinMessageReceivedEvents = async ({
     'externalId' | 'messageId' | 'messageThreadId'
   >[];
 }): Promise<void> => {
+  const accountProfileHandle = getLinkedinProfileIdentifier(accountProfileUrl);
   const deadlineAtMs =
     Date.now() + LINKEDIN_MESSAGE_RECEIVED_EVENTS_BUDGET_MILLISECONDS;
 
@@ -65,6 +67,7 @@ export const emitLinkedinMessageReceivedEvents = async ({
       return;
     }
 
+    const senderHandle = getLinkedinProfileIdentifier(sender.handle);
     const timeout = rejectAt(deadlineAtMs);
 
     try {
@@ -73,17 +76,21 @@ export const emitLinkedinMessageReceivedEvents = async ({
         emitEvent({
           eventUniversalIdentifier:
             LINKEDIN_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER,
-          // Webhook retries and repeated imports ingest a message again: a stable id runs each workflow once
+          // LinkedIn can deliver a webhook again: a stable id runs each workflow once
           id: `linkedin-message-received.${connectedAccountId}.${ingestedMessage.messageId}`,
           properties: {
             connectedAccountId,
             accountProfileUrl,
+            ...(isDefined(accountProfileHandle)
+              ? { accountProfileHandle }
+              : {}),
             messageId: ingestedMessage.messageId,
             messageThreadId: ingestedMessage.messageThreadId,
             ...(isDefined(sender.personId)
               ? { senderPersonId: sender.personId }
               : {}),
             senderProfileUrl: sender.handle,
+            ...(isDefined(senderHandle) ? { senderHandle } : {}),
             receivedAt: receivedMessage.receivedAt.toISOString(),
           },
         }),

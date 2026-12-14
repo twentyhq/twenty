@@ -1,31 +1,16 @@
-import { UnipileUsers } from '@unipile/sdk';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { getUnipileRequestOptions } from 'src/unipile/utils/get-unipile-request-options.util';
-import { requestUnipile } from 'src/unipile/utils/request-unipile.util';
+import { getUnipileUserProfile } from 'src/unipile/utils/get-unipile-user-profile.util';
 
-export const getUnipileUserVisit = async ({
-  accountId,
-  userId,
-  deadlineAtMs,
-}: {
+export const getUnipileUserVisit = async (parameters: {
   accountId: string;
   userId: string;
   deadlineAtMs?: number;
 }): Promise<{ providerId: string; notifyVisitToken: string | undefined }> => {
-  const { data } = await requestUnipile(
-    'get user profile',
-    () =>
-      new UnipileUsers().getUserProfile({
-        ...getUnipileRequestOptions(),
-        path: { account_id: accountId, user_id: userId },
-      }),
-    { deadlineAtMs },
-  );
-  const { specifics } = data;
+  const { id, specifics } = await getUnipileUserProfile(parameters);
 
   return {
-    providerId: data.id,
+    providerId: id,
     notifyVisitToken:
       isDefined(specifics) && 'notify_visit_token' in specifics
         ? specifics.notify_visit_token

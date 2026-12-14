@@ -429,7 +429,7 @@ export const ObjectColorDraftReturnsToPersistedValue: Story = {
     );
     await waitFor(() =>
       expect(
-        body.queryByPlaceholderText('Search colors...'),
+        body.queryByPlaceholderText('Search colors'),
       ).not.toBeInTheDocument(),
     );
     await userEvent.click(colorTrigger);

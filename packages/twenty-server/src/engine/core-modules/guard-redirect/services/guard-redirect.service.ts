@@ -1,5 +1,6 @@
 import { ExecutionContext, Injectable } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { type Request } from 'express';
 import { AppPath } from 'twenty-shared/types';
 
@@ -122,6 +123,8 @@ export class GuardRedirectService {
       return error.message;
     }
 
-    return `Authentication error: ${error.message}`;
+    return isNonEmptyString(error.message)
+      ? `Authentication error: ${error.message}`
+      : 'Authentication error';
   }
 }

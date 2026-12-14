@@ -146,7 +146,7 @@ describe('get_dashboard tool', () => {
     );
 
     const result = await tool.execute({
-      input: { dashboardId: dashboard.id },
+      input: { id: dashboard.id },
       context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
     });
 

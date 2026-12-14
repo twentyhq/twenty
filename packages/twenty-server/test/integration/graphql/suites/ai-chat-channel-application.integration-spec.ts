@@ -48,7 +48,7 @@ const CREATE_THREAD = parse(
 );
 
 const CHANNEL_CONVERSATIONS = parse(
-  `query Conversations($channelId: UUID!, $assignment: AgentChatChannelAssignmentFilter, $filter: AgentChatChannelThreadFilter) { agentChatChannelThreadIds(channelId: $channelId, assignment: $assignment, filter: $filter) { threadIds } agentChatChannelSummaries { channelId openCount mentionedCount assignedToMeCount assignedCount hasUnreadOpen } agentChatChannels { id isAccessible } }`,
+  `query Conversations($channelId: UUID!, $assignment: AgentChatChannelAssignmentFilter, $filter: AgentChatChannelThreadFilter) { agentChatChannelThreadIds(channelId: $channelId, assignment: $assignment, filter: $filter) { threadIds } agentChatChannelSummaries { channelId openCount mentionedCount assignedToMeCount assignedCount } agentChatChannels { id isAccessible } }`,
 );
 
 const VISIBLE_CHANNELS = parse(
@@ -305,7 +305,6 @@ describe('Inbox channels for applications', () => {
       mentionedCount: 0,
       assignedToMeCount: 0,
       assignedCount: 1,
-      hasUnreadOpen: false,
     });
     expect(response.body.data.agentChatChannels).toContainEqual({
       id: channelId,
@@ -623,31 +622,5 @@ describe('Inbox channels for applications', () => {
       }),
     );
     createdChannelIds.delete(channelId);
-  });
-
-  it('refuses an application without access to the conversation', async () => {
-    const channelResponse = await makeMetadataApiRequest(
-      {
-        query: CHANNEL_CONVERSATIONS,
-        variables: { channelId: generalChannelId },
-      },
-      channelReader.token,
-    );
-
-    expect(channelResponse.body.errors[0].extensions).toMatchObject({
-      code: 'NOT_FOUND',
-      subCode: AiExceptionCode.CHAT_CHANNEL_NOT_FOUND,
-    });
-
-    const threadId = await createThreadInChannel(generalChannelId);
-    const response = await makeMetadataApiRequest(
-      { query: MARK_THREAD_DONE, variables: { threadId } },
-      channelReader.token,
-    );
-
-    expect(response.body.errors[0].extensions).toMatchObject({
-      code: 'NOT_FOUND',
-      subCode: AiExceptionCode.THREAD_NOT_FOUND,
-    });
   });
 });

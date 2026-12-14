@@ -49,6 +49,7 @@ import {
   PageLayoutType,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { ToastStoryContainer } from '~/testing/components/ToastStoryContainer';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
@@ -98,7 +99,7 @@ const RecordCreationFlow = ({ commandOrigin }: RecordCreationFlowProps) => {
         type: PageLayoutType.RECORD_FORM,
         objectMetadataId: objectMetadataItem.id,
         isFirstTabPinned: false,
-        isFullWidth: true,
+        width: PageLayoutWidth.WIDE,
       },
     ]);
     replaceDraft('pageLayoutTabs', [

@@ -91,6 +91,51 @@ describe('createUpdateFormFieldsTool', () => {
     expect(onUpdate).toHaveBeenCalledWith({ errorFieldMetadataId: null });
   });
 
+  it('should tell the model an icon field takes a Tabler icon name', () => {
+    const tool = createUpdateFormFieldsTool({
+      editableFields: [
+        { name: 'icon', label: 'Icon', type: 'ICON', isNullable: false },
+      ],
+      onUpdate: jest.fn(),
+    });
+
+    expect(tool.inputSchema.shape.icon.description).toContain(
+      'Tabler icon name',
+    );
+  });
+
+  it('should accept a list of labels with one of the listed colors', () => {
+    const tool = createUpdateFormFieldsTool({
+      editableFields: [
+        {
+          name: 'options',
+          label: 'Options',
+          type: 'LIST',
+          isNullable: false,
+          itemColors: ['green', 'red'],
+        },
+      ],
+      onUpdate: jest.fn(),
+    });
+
+    expect(
+      tool.inputSchema.safeParse({
+        options: [{ label: 'Won', color: 'green' }, { label: 'Lost' }],
+      }).success,
+    ).toBe(true);
+    expect(
+      tool.inputSchema.safeParse({
+        options: [{ label: 'Won', color: 'gold' }],
+      }).success,
+    ).toBe(false);
+    expect(
+      tool.inputSchema.safeParse({ options: [{ label: ' ' }] }).success,
+    ).toBe(false);
+    expect(tool.inputSchema.shape.options.description).toContain(
+      'Item colors: green, red.',
+    );
+  });
+
   it('should fail when no field is passed', async () => {
     const { tool, onUpdate } = buildTool();
 

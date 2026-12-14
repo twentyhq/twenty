@@ -134,12 +134,6 @@ jest.mock('@/inbox/components/NavigationDrawerInboxTriageSection', () => ({
   NavigationDrawerInboxTriageSection: () => <nav aria-label="Triage" />,
 }));
 
-let mockIsDirectMessageEnabled = true;
-
-jest.mock('@/workspace/hooks/useIsFeatureEnabled', () => ({
-  useIsFeatureEnabled: () => mockIsDirectMessageEnabled,
-}));
-
 jest.mock('@/inbox/components/NavigationDrawerInboxChannelsSection', () => ({
   NavigationDrawerInboxChannelsSection: () => null,
 }));
@@ -172,7 +166,6 @@ const renderContent = () =>
 describe('NavigationDrawerInboxContent', () => {
   beforeEach(() => {
     resetJotaiStore();
-    mockIsDirectMessageEnabled = true;
     mockThreads = [
       buildThread('chat-1', 'Pipeline review'),
       buildThread('chat-2', 'Quarterly plan'),
@@ -242,20 +235,6 @@ describe('NavigationDrawerInboxContent', () => {
     expect(within(directMessages).getByText('Alice Example')).toBeVisible();
     expect(within(recents).getByText('Pipeline review')).toBeVisible();
     expect(within(recents).queryByText('Direct message')).toBeNull();
-  });
-
-  it('keeps direct messages in Recent while direct messages are off', () => {
-    mockIsDirectMessageEnabled = false;
-    mockThreads = [buildDirectMessageThread('direct-message')];
-
-    const { getByRole, queryByRole } = renderContent();
-
-    expect(queryByRole('region', { name: 'Direct messages' })).toBeNull();
-    expect(
-      within(getByRole('region', { name: 'Recent' })).getByText(
-        'Direct message',
-      ),
-    ).toBeVisible();
   });
 
   it('shows no Favorites section without favorite chats', () => {

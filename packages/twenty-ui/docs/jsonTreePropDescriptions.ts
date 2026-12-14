@@ -18,5 +18,5 @@ export const JSON_TREE_PROP_DESCRIPTIONS = {
   arrowButtonExpandedLabel:
     'Accessible label for the collapse control on an expanded node.',
   onNodeValueClick:
-    'Called with the clicked value as displayed: leaf values as strings, and the empty label for empty strings, arrays, and objects.',
+    'Called with the clicked value as displayed: leaf values as strings, and the empty label for empty strings, arrays, and objects. Clicking an object or array count passes the whole value as pretty-printed JSON.',
 } satisfies Partial<Record<keyof ComponentProps<typeof JsonTree>, string>>;

@@ -156,7 +156,7 @@ export const SettingsAdminGeneral = () => {
                   <TableHeader>{t`Workspace`}</TableHeader>
                   <TableHeader />
                 </TableRow>
-                <TableBody>
+                <TableBody padding={`${themeCssVariables.spacing[2]} 0 0`}>
                   {recentUsers.map((user) => (
                     <TableRow
                       key={user.id}

@@ -66,7 +66,7 @@ describe('buildGettingStartedStepDefinition', () => {
       kind: GettingStartedStepKind.PROMPT,
       promptLabel: 'Follow-up instructions',
       prompt:
-        'Every Monday, draft a follow-up email for each deal closing in the next 30 days.',
+        'Every Monday at 9am, draft a follow-up email for each deal closing in the next 30 days.',
     });
   });
 
