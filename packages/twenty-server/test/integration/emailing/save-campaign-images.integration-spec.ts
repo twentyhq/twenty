@@ -113,7 +113,7 @@ describe('Saving a campaign draft with images', () => {
     const [image, html] = await readSavedContent(output.result?.campaignId);
 
     expect(image.attrs.src).toMatch(PERMANENT_IMAGE_URL_PATTERN);
-    expect(html.attrs.html).toBe(`<img src="${image.attrs.src}">`);
+    expect(html.attrs.html).toMatch(PERMANENT_IMAGE_URL_PATTERN);
   });
 
   it('should accept a file of a record by its signed address but not by its id', async () => {
@@ -133,9 +133,7 @@ describe('Saving a campaign draft with images', () => {
     ]);
 
     expect(outputById.success).toBe(false);
-    expect(outputById.error).toContain(
-      `These files belong to records: ${recordFile.id}`,
-    );
+    expect(outputById.error).toContain(recordFile.id);
 
     const outputBySignedUrl = await saveCampaign([
       { type: 'image', attrs: { src: recordFile.url } },

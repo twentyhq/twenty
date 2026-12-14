@@ -5,76 +5,87 @@ import { HTML_IMAGE_SRC_PATTERN } from 'src/modules/emailing/constants/html-imag
 import { type CampaignImage } from 'src/modules/emailing/types/campaign-image.type';
 import { decodeHtmlAttributeUrl } from 'src/modules/emailing/utils/decode-html-attribute-url.util';
 
-type CampaignImageTransformer = (image: CampaignImage) => CampaignImage;
+type CampaignImageTransformer = (
+  image: CampaignImage,
+) => Promise<CampaignImage>;
 
-const transformHtmlImages = ({
+const transformHtmlImages = async ({
   html,
   transformImage,
 }: {
   html: string;
   transformImage: CampaignImageTransformer;
-}): string =>
-  html.replace(
-    HTML_IMAGE_SRC_PATTERN,
-    (imageTag: string, prefix: string, quote: string, rawSrc: string) => {
-      const src = decodeHtmlAttributeUrl(rawSrc);
-      const transformedImage = transformImage({ fileId: null, src });
+}): Promise<string> => {
+  const imageTags = await Promise.all(
+    [...html.matchAll(HTML_IMAGE_SRC_PATTERN)].map(
+      async ([imageTag, prefix, quote, rawSrc]) => {
+        const src = decodeHtmlAttributeUrl(rawSrc);
+        const transformedImage = await transformImage({ fileId: null, src });
 
-      return transformedImage.src === src
-        ? imageTag
-        : `${prefix}${quote}${transformedImage.src}${quote}`;
-    },
+        return transformedImage.src === src
+          ? imageTag
+          : `${prefix}${quote}${transformedImage.src}${quote}`;
+      },
+    ),
   );
 
-export const transformCampaignImages = ({
+  return html.replace(
+    HTML_IMAGE_SRC_PATTERN,
+    (imageTag) => imageTags.shift() ?? imageTag,
+  );
+};
+
+export const transformCampaignImages = async ({
   nodes,
   transformImage,
 }: {
   nodes: EmailDocumentNode[];
   transformImage: CampaignImageTransformer;
-}): EmailDocumentNode[] =>
-  nodes.map((node) => {
-    switch (node.type) {
-      case TIPTAP_NODE_TYPES.IMAGE: {
-        const fileId = node.attrs?.fileId;
-        const src = node.attrs?.src;
+}): Promise<EmailDocumentNode[]> =>
+  Promise.all(
+    nodes.map(async (node) => {
+      switch (node.type) {
+        case TIPTAP_NODE_TYPES.IMAGE: {
+          const fileId = node.attrs?.fileId;
+          const src = node.attrs?.src;
 
-        return {
-          ...node,
-          attrs: {
-            ...node.attrs,
-            ...transformImage({
-              fileId: isNonEmptyString(fileId) ? fileId : null,
-              src: isString(src) ? src : '',
-            }),
-          },
-        };
-      }
-      case TIPTAP_NODE_TYPES.HTML:
-      case TIPTAP_NODE_TYPES.HTML_DOCUMENT: {
-        const html = node.attrs?.html;
-
-        if (!isString(html)) {
-          return node;
+          return {
+            ...node,
+            attrs: {
+              ...node.attrs,
+              ...(await transformImage({
+                fileId: isNonEmptyString(fileId) ? fileId : null,
+                src: isString(src) ? src : '',
+              })),
+            },
+          };
         }
+        case TIPTAP_NODE_TYPES.HTML:
+        case TIPTAP_NODE_TYPES.HTML_DOCUMENT: {
+          const html = node.attrs?.html;
 
-        return {
-          ...node,
-          attrs: {
-            ...node.attrs,
-            html: transformHtmlImages({ html, transformImage }),
-          },
-        };
-      }
-      default:
-        return {
-          ...node,
-          ...(node.content && {
-            content: transformCampaignImages({
-              nodes: node.content,
-              transformImage,
+          if (!isString(html)) {
+            return node;
+          }
+
+          return {
+            ...node,
+            attrs: {
+              ...node.attrs,
+              html: await transformHtmlImages({ html, transformImage }),
+            },
+          };
+        }
+        default:
+          return {
+            ...node,
+            ...(node.content && {
+              content: await transformCampaignImages({
+                nodes: node.content,
+                transformImage,
+              }),
             }),
-          }),
-        };
-    }
-  });
+          };
+      }
+    }),
+  );

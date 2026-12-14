@@ -3,7 +3,7 @@ import { transformCampaignImages } from 'src/modules/emailing/utils/transform-ca
 const STORED_URL = 'https://crm.example.com/file/email-image/1?token=abc';
 
 describe('transformCampaignImages', () => {
-  it('should replace an image nested in columns and keep its other attributes', () => {
+  it('should replace an image nested in columns and keep its other attributes', async () => {
     const buildNodes = (attrs: Record<string, unknown>) => [
       {
         type: 'columns',
@@ -17,20 +17,20 @@ describe('transformCampaignImages', () => {
     ];
 
     expect(
-      transformCampaignImages({
+      await transformCampaignImages({
         nodes: buildNodes({ fileId: 'chat-file', src: '' }),
-        transformImage: () => ({ fileId: 'email-file', src: STORED_URL }),
+        transformImage: async () => ({ fileId: 'email-file', src: STORED_URL }),
       }),
     ).toEqual(buildNodes({ fileId: 'email-file', src: STORED_URL }));
   });
 
-  it('should replace only the picture addresses inside raw html', () => {
-    const transformImage = jest.fn(({ fileId, src }) => ({
+  it('should replace only the picture addresses inside raw html', async () => {
+    const transformImage = jest.fn(async ({ fileId, src }) => ({
       fileId,
       src: src === 'https://old.example.com/a.png?x=1&y=2' ? STORED_URL : src,
     }));
 
-    const [node] = transformCampaignImages({
+    const [node] = await transformCampaignImages({
       nodes: [
         {
           type: 'html',

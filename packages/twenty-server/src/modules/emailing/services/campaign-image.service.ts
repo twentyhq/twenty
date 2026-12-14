@@ -2,12 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { EMAIL_IMAGE_MIME_TYPES } from 'twenty-shared/constants';
 import { FileFolder } from 'twenty-shared/types';
-import {
-  type EmailDocument,
-  type EmailDocumentNode,
-  isDefined,
-  isHttpUrl,
-} from 'twenty-shared/utils';
+import { type EmailDocument, isDefined, isHttpUrl } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import {
@@ -17,18 +12,11 @@ import {
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
-import { fileFolderConfigs } from 'src/engine/core-modules/file/interfaces/file-folder.interface';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type CampaignImage } from 'src/modules/emailing/types/campaign-image.type';
 import { transformCampaignImages } from 'src/modules/emailing/utils/transform-campaign-images.util';
-
-const CAMPAIGN_IMAGE_SOURCE_FOLDERS = [
-  FileFolder.EmailImage,
-  FileFolder.AgentChat,
-  FileFolder.FilesField,
-];
 
 @Injectable()
 export class CampaignImageService {
@@ -47,213 +35,91 @@ export class CampaignImageService {
     document: EmailDocument;
     workspaceId: string;
   }): Promise<EmailDocument> {
-    const nodes = document.content ?? [];
-    const images = this.collectImages(nodes);
-    const fileIdByImageReference = await this.findFileIdByImageReferenceOrThrow(
-      { images, workspaceId },
-    );
-
-    if (fileIdByImageReference.size === 0) {
-      return document;
-    }
-
-    const storedImageByFileId = await this.storeFilesOrThrow({
-      fileIds: [...new Set(fileIdByImageReference.values())],
-      fileIdsWithoutSignedUrl: images
-        .map(({ fileId }) => fileId)
-        .filter(isDefined),
-      workspaceId,
-    });
-
-    return {
-      ...document,
-      content: transformCampaignImages({
-        nodes,
-        transformImage: (image) => {
-          const fileId = fileIdByImageReference.get(
-            this.getImageReference(image),
-          );
-          const storedImage = isDefined(fileId)
-            ? storedImageByFileId.get(fileId)
-            : undefined;
-
-          return storedImage ?? image;
-        },
-      }),
-    };
-  }
-
-  private collectImages(nodes: EmailDocumentNode[]): CampaignImage[] {
-    const images: CampaignImage[] = [];
-
-    transformCampaignImages({
-      nodes,
-      transformImage: (image) => {
-        images.push(image);
-
-        return image;
-      },
-    });
-
-    return images;
-  }
-
-  private getImageReference({ fileId, src }: CampaignImage): string {
-    return fileId ?? src;
-  }
-
-  private async findFileIdByImageReferenceOrThrow({
-    images,
-    workspaceId,
-  }: {
-    images: CampaignImage[];
-    workspaceId: string;
-  }): Promise<Map<string, string>> {
-    const fileIdByImageReference = new Map<string, string>();
-
-    for (const image of images) {
-      const fileId =
-        image.fileId ??
-        (await this.findFileIdBehindExpiringUrlOrThrow({
-          src: image.src,
-          workspaceId,
-        }));
-
-      if (isDefined(fileId)) {
-        fileIdByImageReference.set(this.getImageReference(image), fileId);
-      }
-    }
-
-    return fileIdByImageReference;
-  }
-
-  private async findFileIdBehindExpiringUrlOrThrow({
-    src,
-    workspaceId,
-  }: {
-    src: string;
-    workspaceId: string;
-  }): Promise<string | null> {
-    if (src.includes('{{')) {
-      return null;
-    }
-
-    const signedFile = await this.fileUrlService.resolveSignedFileUrl({
-      fileUrl: src,
-      workspaceId,
-    });
-
-    if (isDefined(signedFile)) {
-      return fileFolderConfigs[signedFile.fileFolder].ignoreExpirationToken
-        ? null
-        : signedFile.fileId;
-    }
-
-    const isUnreadableTwentyFileUrl = src.startsWith(
-      `${this.twentyConfigService.get('SERVER_URL')}/file/`,
-    );
-
-    if (!isHttpUrl(src) || isUnreadableTwentyFileUrl) {
-      throw new EmailingDomainException(
-        `Image "${src.slice(0, 200)}" cannot be loaded by recipients. Set fileId to an uploaded image file, or src to a public https URL. If you have neither, leave the image out and ask the user for it.`,
-        EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
-      );
-    }
-
-    return null;
-  }
-
-  private async storeFilesOrThrow({
-    fileIds,
-    fileIdsWithoutSignedUrl,
-    workspaceId,
-  }: {
-    fileIds: string[];
-    fileIdsWithoutSignedUrl: string[];
-    workspaceId: string;
-  }): Promise<Map<string, CampaignImage>> {
-    const files = await this.fileService.getFilesByIds({
-      fileIds,
-      workspaceId,
-      allowedFileFolders: CAMPAIGN_IMAGE_SOURCE_FOLDERS,
-    });
-    const recordFileIdsWithoutSignedUrl = files
-      .filter(
-        ({ id, path }) =>
-          path.startsWith(`${FileFolder.FilesField}/`) &&
-          fileIdsWithoutSignedUrl.includes(id),
-      )
-      .map(({ id }) => id);
-
-    if (recordFileIdsWithoutSignedUrl.length > 0) {
-      throw new EmailingDomainException(
-        `These files belong to records: ${recordFileIdsWithoutSignedUrl.join(', ')}. Read the record, then set src to the url of the file and leave fileId out.`,
-        EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
-      );
-    }
-
-    const imageFiles = files.filter(
-      ({ status, mimeType }) =>
-        status === FILE_STATUS.UPLOADED &&
-        EMAIL_IMAGE_MIME_TYPES.some(
-          (emailImageMimeType) => emailImageMimeType === mimeType,
-        ),
-    );
-    const imageFileIds = new Set(imageFiles.map(({ id }) => id));
-    const unusableFileIds = fileIds.filter((id) => !imageFileIds.has(id));
-
-    if (unusableFileIds.length > 0) {
-      throw new EmailingDomainException(
-        `These image files were not found, are not fully uploaded, or are not png, jpeg, gif or webp: ${unusableFileIds.join(', ')}`,
-        EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
-      );
-    }
-
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId },
       );
 
-    const storedImages = await Promise.all(
-      imageFiles.map(async (file): Promise<[string, CampaignImage]> => {
-        const fileId = await this.storeFile({
-          file,
-          applicationId: workspaceCustomFlatApplication.id,
-          workspaceId,
-        });
-        const src = await this.fileUrlService.signFileByIdUrl({
-          fileId,
-          workspaceId,
-          fileFolder: FileFolder.EmailImage,
-        });
-
-        return [file.id, { fileId, src }];
+    return {
+      ...document,
+      content: await transformCampaignImages({
+        nodes: document.content ?? [],
+        transformImage: (image) =>
+          this.storeImageOrThrow({
+            image,
+            applicationId: workspaceCustomFlatApplication.id,
+            workspaceId,
+          }),
       }),
-    );
-
-    return new Map(storedImages);
+    };
   }
 
-  private async storeFile({
-    file,
+  private async storeImageOrThrow({
+    image,
     applicationId,
     workspaceId,
   }: {
-    file: FileEntity;
+    image: CampaignImage;
     applicationId: string;
     workspaceId: string;
-  }): Promise<string> {
-    if (file.path.startsWith(`${FileFolder.EmailImage}/`)) {
-      return file.id;
+  }): Promise<CampaignImage> {
+    const { fileId, src } = image;
+    const file = isDefined(fileId)
+      ? await this.fileService.getFileById({
+          fileId,
+          workspaceId,
+          allowedFileFolders: [FileFolder.EmailImage, FileFolder.AgentChat],
+        })
+      : await this.fileService.getFileBySignedUrl({
+          fileUrl: src,
+          workspaceId,
+        });
+
+    if (isDefined(file) && this.isUploadedEmailImage(file)) {
+      const storedFile = file.path.startsWith(`${FileFolder.EmailImage}/`)
+        ? file
+        : await this.fileStorageService.copyFileToFolder({
+            file,
+            workspaceId,
+            to: { fileFolder: FileFolder.EmailImage, applicationId },
+            settings: { isTemporaryFile: false, toDelete: false },
+          });
+
+      return {
+        fileId: storedFile.id,
+        src: await this.fileUrlService.signFileByIdUrl({
+          fileId: storedFile.id,
+          workspaceId,
+          fileFolder: FileFolder.EmailImage,
+        }),
+      };
     }
 
-    const copiedFile = await this.fileStorageService.copyFileToFolder({
-      file,
-      workspaceId,
-      to: { fileFolder: FileFolder.EmailImage, applicationId },
-      settings: { isTemporaryFile: false, toDelete: false },
-    });
+    if (!isDefined(fileId) && this.isExternalUrl(src)) {
+      return image;
+    }
 
-    return copiedFile.id;
+    throw new EmailingDomainException(
+      `Image "${fileId ?? src.slice(0, 200)}" cannot be loaded by recipients. Set fileId to an uploaded png, jpeg, gif or webp file, or src to a public https URL. For a file on a record, leave fileId out and set src to the url of the file. If you have none of these, leave the image out and ask the user for it.`,
+      EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
+    );
+  }
+
+  private isUploadedEmailImage({ status, mimeType }: FileEntity): boolean {
+    return (
+      status === FILE_STATUS.UPLOADED &&
+      EMAIL_IMAGE_MIME_TYPES.some(
+        (emailImageMimeType) => emailImageMimeType === mimeType,
+      )
+    );
+  }
+
+  private isExternalUrl(src: string): boolean {
+    const twentyFileUrlPrefix = `${this.twentyConfigService.get('SERVER_URL')}/file/`;
+
+    return (
+      src.includes('{{') ||
+      (isHttpUrl(src) && !src.startsWith(twentyFileUrlPrefix))
+    );
   }
 }
