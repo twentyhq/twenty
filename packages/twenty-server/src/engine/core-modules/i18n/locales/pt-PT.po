@@ -301,11 +301,6 @@ msgstr "Um painel"
 msgid "A database event trigger in this application is invalid."
 msgstr "Um gatilho de evento de banco de dados nesta aplicação é inválido."
 
-#. js-lingui-id: ePuBKW
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "A date filter cannot have a source field"
-msgstr "Um filtro de data não pode ter um campo de origem"
-
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -341,6 +336,11 @@ msgstr "Uma vinculação de filtro não pode ser movida para outro filtro ou wid
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Um filtro não pode ser movido para outro layout de página"
+
+#. js-lingui-id: +xlrfF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's object cannot be changed"
+msgstr ""
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -638,6 +638,11 @@ msgstr "A relação de um registro relacionado não pode ser exibida em uma colu
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "A related record's relation cannot be used to filter or sort"
 msgstr "A relação de um registro relacionado não pode ser usada para filtrar ou ordenar"
+
+#. js-lingui-id: w+HOMy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "A relation filter requires an active target object"
+msgstr ""
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -3580,6 +3585,16 @@ msgstr "Escolha um gráfico ou uma tabela de registros."
 msgid "Choose a date or date-time field."
 msgstr "Escolha um campo de data ou data e hora."
 
+#. js-lingui-id: FK6j7B
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a many-to-one relation field."
+msgstr ""
+
+#. js-lingui-id: ZcvUBO
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a relation field pointing to the filter's object."
+msgstr ""
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3644,6 +3659,12 @@ msgstr "Escolha entre {minimum} e {maximum} créditos."
 msgid "Choose one person or one role to share with."
 msgstr "Escolha uma pessoa ou uma função com quem partilhar."
 
+#. js-lingui-id: ChvOxq
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Choose records or Me"
+msgstr ""
+
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Choose the account whose events start the workflow"
@@ -3654,15 +3675,15 @@ msgstr "Escolha a conta cujos eventos iniciam o fluxo de trabalho"
 msgid "Choose the app event that starts the workflow"
 msgstr "Escolha o evento do app que inicia o fluxo de trabalho"
 
-#. js-lingui-id: 3amuX+
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "Choose the date field on each widget binding"
-msgstr "Escolha o campo de data em cada associação de widget"
-
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
 msgstr "Escolha o campo e os valores a manter nos registros relacionados"
+
+#. js-lingui-id: IQRP/K
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the field on each widget binding"
+msgstr ""
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3673,6 +3694,11 @@ msgstr "Escolha o campo para ler nos registros relacionados"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the object that emits this timeline activity type"
 msgstr "Escolha o objeto que emite este tipo de atividade da linha do tempo"
+
+#. js-lingui-id: iuSwdc
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Choose the object the filter's records come from"
+msgstr ""
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -6865,6 +6891,7 @@ msgid "Filter uses a select option that does not exist"
 msgstr "O filtro utiliza uma opção de seleção que não existe"
 
 #. js-lingui-id: NCkLG1
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "O valor do filtro não é válido para este operando"
@@ -9470,6 +9497,16 @@ msgstr "Servidor MCP não encontrado"
 msgid "MCP server not found."
 msgstr "Servidor MCP não encontrado."
 
+#. js-lingui-id: cI28Ms
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me can only be selected on relation filters targeting workspace members."
+msgstr ""
+
+#. js-lingui-id: NScu6+
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me is only available for workspace members"
+msgstr ""
+
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -11033,6 +11070,16 @@ msgstr "Somente um campo que vincula a um registro pode ser ordenado por um camp
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Apenas um campo vinculado a um registro pode usar um campo desse registro"
 
+#. js-lingui-id: vyABRy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter can have a target object"
+msgstr ""
+
+#. js-lingui-id: ZiKEf4
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter picks records from an object"
+msgstr ""
+
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
 msgid "Only a root row level permission predicate group can grant operations"
@@ -11042,6 +11089,11 @@ msgstr "Somente um grupo raiz de predicados de permissão de nível de linha pod
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Only a scheduled or sending campaign can be canceled."
 msgstr "Apenas uma campanha agendada ou em envio pode ser cancelada."
+
+#. js-lingui-id: keshiB
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Only a select filter can have a source field"
+msgstr ""
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11554,6 +11606,11 @@ msgstr "Filtro de layout de página não encontrado."
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "O layout de página do filtro de layout de página não pode ser alterado após a criação"
 
+#. js-lingui-id: FK8ivJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter target object cannot be changed after creation"
+msgstr ""
+
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter type cannot be changed after creation"
@@ -11587,6 +11644,16 @@ msgstr "Layout de página não encontrado"
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Page layout not found."
 msgstr "Layout de página não encontrado."
+
+#. js-lingui-id: dMAgsM
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters checking emptiness take no value."
+msgstr ""
+
+#. js-lingui-id: NedkxI
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters only accept record ids."
+msgstr ""
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -15309,6 +15376,11 @@ msgstr "O criador da ligação"
 msgctxt "fieldMetadata.description"
 msgid "The creator of the record"
 msgstr "O criador do registo"
+
+#. js-lingui-id: KDOcJK
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "The current record cannot be selected on page layout filters."
+msgstr ""
 
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
