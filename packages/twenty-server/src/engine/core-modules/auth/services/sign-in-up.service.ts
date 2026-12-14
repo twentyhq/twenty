@@ -77,8 +77,11 @@ import {
   WorkspaceExceptionCode,
 } from 'src/engine/core-modules/workspace/workspace.exception';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { getDomainFromEmailOrThrow } from 'src/utils/get-domain-from-email-or-throw';
+
+const PRE_CREATED_WORKSPACE_CLAIM_LOCK_KEY = 'pre-created-workspace-pool-claim';
 
 @Injectable()
 // oxlint-disable-next-line twenty/inject-workspace-repository
@@ -108,6 +111,7 @@ export class SignInUpService {
     private readonly billingService: BillingService,
     private readonly billingSeatService: BillingSeatService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
+    private readonly cacheLockService: CacheLockService,
     @InjectMessageQueue(MessageQueue.workspaceQueue)
     private readonly workspaceQueueService: MessageQueueService,
     @InjectDataSource()
@@ -763,101 +767,108 @@ export class SignInUpService {
     const workspaceCustomApplicationId = v4();
 
     try {
-      const { user, workspace, customApplicationUniversalIdentifier } =
-        await this.dataSource.transaction(async (entityManager) => {
-          const queryRunner = entityManager.queryRunner as QueryRunner;
-
-          const subdomain = isDefined(requestedSubdomain)
-            ? requestedSubdomain
-            : await this.subdomainManagerService.generateSubdomain(
-                isWorkEmailFound ? { userEmail: email } : {},
-              );
-
-          const preCreatedWorkspace = await this.claimPreCreatedWorkspace({
-            queryRunner,
-            subdomain,
-            displayName,
-          });
-
-          const workspace =
-            preCreatedWorkspace ??
-            (await queryRunner.manager.save(
-              WorkspaceEntity,
-              this.workspaceRepository.create({
-                id: workspaceId,
-                subdomain,
-                workspaceCustomApplicationId,
-                displayName,
-                inviteHash: v4(),
-                activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
-              }),
-            ));
-
-          workspaceId = workspace.id;
-
-          const customApplication = isDefined(preCreatedWorkspace)
-            ? await queryRunner.manager.findOneByOrFail(ApplicationEntity, {
-                id: preCreatedWorkspace.workspaceCustomApplicationId,
-              })
-            : await this.applicationService.createWorkspaceCustomApplication(
-                {
-                  workspaceId,
-                  applicationId: workspaceCustomApplicationId,
-                },
-                queryRunner,
-              );
-
-          const isExistingUser = userData.type === 'existingUser';
-          const user = isExistingUser
-            ? userData.existingUser
-            : await this.saveNewUser(
-                userData.newUserWithPicture,
-                {
-                  canImpersonate: shouldGrantServerAdmin,
-                  canAccessFullAdminPanel: shouldGrantServerAdmin,
-                },
-                queryRunner,
-              );
-
-          await this.userWorkspaceService.create(
-            {
-              userId: user.id,
-              workspaceId: workspace.id,
-              isExistingUser,
-              pictureUrl: isExistingUser
-                ? undefined
-                : userData.newUserWithPicture.picture,
-              applicationUniversalIdentifier:
-                customApplication.universalIdentifier,
-              locale: user.locale,
-            },
-            queryRunner,
+      const subdomain = isDefined(requestedSubdomain)
+        ? requestedSubdomain
+        : await this.subdomainManagerService.generateSubdomain(
+            isWorkEmailFound ? { userEmail: email } : {},
           );
 
-          await this.activateOnboardingForUser(
-            {
+      const preCreatedWorkspace = await this.claimPreCreatedWorkspace({
+        subdomain,
+        displayName,
+      });
+
+      const { user, workspace, customApplicationUniversalIdentifier } =
+        await this.dataSource
+          .transaction(async (entityManager) => {
+            const queryRunner = entityManager.queryRunner as QueryRunner;
+
+            const workspace =
+              preCreatedWorkspace ??
+              (await queryRunner.manager.save(
+                WorkspaceEntity,
+                this.workspaceRepository.create({
+                  id: workspaceId,
+                  subdomain,
+                  workspaceCustomApplicationId,
+                  displayName,
+                  inviteHash: v4(),
+                  activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
+                }),
+              ));
+
+            workspaceId = workspace.id;
+
+            const customApplication = isDefined(preCreatedWorkspace)
+              ? await queryRunner.manager.findOneByOrFail(ApplicationEntity, {
+                  id: preCreatedWorkspace.workspaceCustomApplicationId,
+                })
+              : await this.applicationService.createWorkspaceCustomApplication(
+                  {
+                    workspaceId,
+                    applicationId: workspaceCustomApplicationId,
+                  },
+                  queryRunner,
+                );
+
+            const isExistingUser = userData.type === 'existingUser';
+            const user = isExistingUser
+              ? userData.existingUser
+              : await this.saveNewUser(
+                  userData.newUserWithPicture,
+                  {
+                    canImpersonate: shouldGrantServerAdmin,
+                    canAccessFullAdminPanel: shouldGrantServerAdmin,
+                  },
+                  queryRunner,
+                );
+
+            await this.userWorkspaceService.create(
+              {
+                userId: user.id,
+                workspaceId: workspace.id,
+                isExistingUser,
+                pictureUrl: isExistingUser
+                  ? undefined
+                  : userData.newUserWithPicture.picture,
+                applicationUniversalIdentifier:
+                  customApplication.universalIdentifier,
+                locale: user.locale,
+              },
+              queryRunner,
+            );
+
+            await this.activateOnboardingForUser(
+              {
+                user,
+                workspace,
+                shouldShowConnectAccountStep: true,
+              },
+              queryRunner,
+            );
+
+            await this.onboardingService.setOnboardingInviteTeamPending(
+              {
+                workspaceId: workspace.id,
+                value: true,
+              },
+              queryRunner,
+            );
+
+            return {
               user,
               workspace,
-              shouldShowConnectAccountStep: true,
-            },
-            queryRunner,
-          );
+              customApplicationUniversalIdentifier:
+                customApplication.universalIdentifier,
+            };
+          })
+          .catch(async (error) => {
+            if (isDefined(preCreatedWorkspace)) {
+              await this.releasePreCreatedWorkspace(preCreatedWorkspace.id);
+            }
 
-          await this.onboardingService.setOnboardingInviteTeamPending(
-            {
-              workspaceId: workspace.id,
-              value: true,
-            },
-            queryRunner,
-          );
-
-          return {
-            user,
-            workspace,
-            customApplicationUniversalIdentifier:
-              customApplication.universalIdentifier,
-          };
-        });
+            throw error;
+          });
 
       if (isWorkEmailFound) {
         const inferredLogoFileId = await this.uploadInferredWorkspaceLogo({
@@ -918,44 +929,52 @@ export class SignInUpService {
     }
   }
 
-  // SKIP LOCKED lets concurrent sign-ups each take a different workspace instead of waiting on the same row
   private async claimPreCreatedWorkspace({
-    queryRunner,
     subdomain,
     displayName,
   }: {
-    queryRunner: QueryRunner;
     subdomain: string;
     displayName: string;
   }): Promise<WorkspaceEntity | null> {
-    const [claimedRows]: [{ id: string }[], number] = await queryRunner.query(
-      `UPDATE core."workspace"
-       SET "activationStatus" = $1, "subdomain" = $2, "displayName" = $3, "createdAt" = now()
-       WHERE "id" = (
-         SELECT "id" FROM core."workspace"
-         WHERE "activationStatus" = $4 AND "deletedAt" IS NULL
-         ORDER BY "createdAt"
-         LIMIT 1
-         FOR UPDATE SKIP LOCKED
-       )
-       RETURNING "id"`,
-      [
-        WorkspaceActivationStatus.PENDING_CREATION,
+    return this.cacheLockService.withLock(async () => {
+      const preCreatedWorkspace = await this.workspaceRepository.findOne({
+        where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
+        order: { createdAt: 'ASC' },
+      });
+
+      if (!isDefined(preCreatedWorkspace)) {
+        return null;
+      }
+
+      await this.workspaceRepository.update(preCreatedWorkspace.id, {
+        activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
         subdomain,
         displayName,
-        WorkspaceActivationStatus.PRE_CREATED,
-      ],
-    );
+        createdAt: new Date(),
+      });
 
-    const claimedWorkspaceId = claimedRows[0]?.id;
+      return this.workspaceRepository.findOneByOrFail({
+        id: preCreatedWorkspace.id,
+      });
+    }, PRE_CREATED_WORKSPACE_CLAIM_LOCK_KEY);
+  }
 
-    if (!isDefined(claimedWorkspaceId)) {
-      return null;
+  // the claim commits before the sign-up transaction, so a failed sign-up must hand the workspace back
+  private async releasePreCreatedWorkspace(workspaceId: string): Promise<void> {
+    try {
+      await this.workspaceRepository.update(
+        {
+          id: workspaceId,
+          activationStatus: WorkspaceActivationStatus.PENDING_CREATION,
+        },
+        {
+          activationStatus: WorkspaceActivationStatus.PRE_CREATED,
+          subdomain: await this.subdomainManagerService.generateSubdomain({}),
+        },
+      );
+    } catch (error) {
+      this.exceptionHandlerService.captureExceptions([error as Error]);
     }
-
-    return queryRunner.manager.findOneByOrFail(WorkspaceEntity, {
-      id: claimedWorkspaceId,
-    });
   }
 
   private async enqueuePreCreatedWorkspacePoolRefill(): Promise<void> {
