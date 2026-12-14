@@ -21,7 +21,9 @@ export const UnlinkedSlackUsersSectionContent = ({
   onLinkSaved,
 }: UnlinkedSlackUsersSectionContentProps) => {
   if (isLoading && unlinkedSlackUsers.length === 0) {
-    return <SlackSettingsRowsSkeleton />;
+    return (
+      <SlackSettingsRowsSkeleton loadingLabel="Loading unlinked Slack users" />
+    );
   }
 
   if (isDefined(errorMessage)) {

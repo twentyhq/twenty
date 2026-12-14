@@ -186,6 +186,9 @@ describe('resolveSlackConnectionHealth', () => {
 
     void resolveHealth();
 
-    await vi.waitFor(() => expect(fetchCurrentWorkspaceId).toHaveBeenCalled());
+    await vi.waitFor(() =>
+      expect(fetchCurrentWorkspaceId).toHaveBeenCalledTimes(1),
+    );
+    expect(fetchCurrentWorkspaceId).toHaveBeenCalledWith();
   });
 });

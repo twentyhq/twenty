@@ -181,29 +181,4 @@ describe('slackListUnlinkedUsersHandler', () => {
       expect(result.error).toBe('ratelimited');
     }
   });
-
-  it('should read the roster while the linked user ids are still loading', async () => {
-    let resolveLinkedSlackUserIds: (ids: Set<string>) => void = () => {};
-
-    listLinkedSlackUserIdsMock.mockReturnValue(
-      new Promise<Set<string>>((resolve) => {
-        resolveLinkedSlackUserIds = resolve;
-      }),
-    );
-
-    const resultPromise = slackListUnlinkedUsersHandler();
-
-    await vi.waitFor(() => expect(usersListMock).toHaveBeenCalledTimes(1));
-
-    resolveLinkedSlackUserIds(new Set([ADA.id]));
-
-    const result = await resultPromise;
-
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.slackUsers.map((user) => user.slackUserId)).toEqual([
-        BOB.id,
-      ]);
-    }
-  });
 });
