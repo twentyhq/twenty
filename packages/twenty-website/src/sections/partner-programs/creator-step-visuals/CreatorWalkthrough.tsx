@@ -126,6 +126,32 @@ type CreatorWalkthroughProps = {
   stepOffset?: number;
 };
 
+function getWalkthroughPosition({
+  progress,
+  stepOffset,
+  autoplay,
+  reduced,
+}: {
+  progress?: number;
+  stepOffset: number;
+  autoplay: number;
+  reduced: boolean;
+}) {
+  const end = stepOffset + SWIPE_END;
+
+  if (reduced) {
+    return end;
+  }
+
+  if (isDefined(progress)) {
+    return stepOffset + progress;
+  }
+
+  const swipeStart = stepOffset === 0 ? 0 : stepOffset - 1 + SWIPE_END;
+
+  return swipeStart + ((end - swipeStart) * autoplay) / STEP_MS;
+}
+
 function Scene({ progress, stepOffset = 0 }: CreatorWalkthroughProps) {
   const { i18n } = useLingui();
   const reduced = usePrefersReducedMotion();
@@ -133,13 +159,12 @@ function Scene({ progress, stepOffset = 0 }: CreatorWalkthroughProps) {
     !isDefined(progress) && !reduced,
     STEP_MS,
   );
-  const swipeStart = stepOffset === 0 ? 0 : stepOffset - 1 + SWIPE_END;
-  const end = stepOffset + SWIPE_END;
-  const position = reduced
-    ? end
-    : !isDefined(progress)
-      ? swipeStart + ((end - swipeStart) * autoplay) / STEP_MS
-      : stepOffset + progress;
+  const position = getWalkthroughPosition({
+    progress,
+    stepOffset,
+    autoplay,
+    reduced,
+  });
   const newsletterExpandedAt = 1.05;
   const open = revealBetween(position, 0.78, newsletterExpandedAt);
   const ledger = revealBetween(position, 1.88, 2.1);
