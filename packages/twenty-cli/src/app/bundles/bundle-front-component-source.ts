@@ -4,6 +4,7 @@ import { APPLICATION_SOURCE_FILE_EXTENSIONS } from 'twenty-shared/application';
 import { getCommonFrontComponentBuildOptions } from 'twenty-shared/front-component-build';
 
 import { SCRIPT_EXTENSION } from '@/app/bundles/constants/script-extension';
+import { createExternalizeUnresolvedImportsPlugin } from '@/app/bundles/plugins/externalize-unresolved-imports.plugin';
 
 const ASSET_LOADERS = Object.fromEntries(
   APPLICATION_SOURCE_FILE_EXTENSIONS.filter(
@@ -27,6 +28,7 @@ export const bundleFrontComponentSource = async ({
     minify: false,
     write: false,
     loader: ASSET_LOADERS,
+    plugins: [createExternalizeUnresolvedImportsPlugin()],
   });
 
   return outputFiles.map(({ text }) => text).join('\n');

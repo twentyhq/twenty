@@ -311,4 +311,31 @@ describe('getFrontComponentToolCallApprovalUsage', () => {
       }),
     ).toEqual({ usesToolCallApproval: true, usesApprovalCard: true });
   });
+
+  describe('files the source copy leaves out', () => {
+    it.each<[string, string]>([
+      ['a file outside the app', `import { title } from '../../shared/title';`],
+      ['a text file', `import title from './title.txt';`],
+      ['a file in a dot folder', `import { title } from './.generated/title';`],
+    ])('reads a card that imports %s', async (_case, missingImport) => {
+      expect(
+        await getCardUsage({
+          [CARD_PATH]: `${missingImport}
+            import { ApprovalCard } from 'twenty-ui/components/feedback';
+            import { useToolCallApproval } from 'twenty-sdk/front-component';
+            export const Card = () => { useToolCallApproval(); return <ApprovalCard title={title} />; };`,
+        }),
+      ).toEqual({ usesToolCallApproval: true, usesApprovalCard: true });
+    });
+
+    it('rejects a card rendered only by such a file', async () => {
+      expect(
+        await getCardUsage({
+          [CARD_PATH]: `import { useToolCallApproval } from 'twenty-sdk/front-component';
+            import { BookingApproval } from '../../shared/booking-approval';
+            export const Card = () => { const { approve } = useToolCallApproval(); return <BookingApproval onApprove={approve} />; };`,
+        }),
+      ).toEqual({ usesToolCallApproval: true, usesApprovalCard: false });
+    });
+  });
 });
