@@ -83,15 +83,8 @@ const StyledPagerSlot = styled.div`
     ${themeCssVariables.spacing[10]} - var(--composer-border-width)
   );
   padding-inline: calc(
-    ${themeCssVariables.spacing[0.5]} - var(--composer-border-width)
+    ${themeCssVariables.spacing[2]} - var(--composer-border-width)
   );
-  transition: padding-inline var(--composer-transition);
-
-  [data-compact-composer] & {
-    padding-inline: calc(
-      ${themeCssVariables.spacing[2]} - var(--composer-border-width)
-    );
-  }
 `;
 
 type AiChatPendingAskGateProps = {
@@ -175,11 +168,7 @@ export const AiChatPendingAskGate = ({
         >
           {hasPager && hasApprovalComposer && (
             <StyledPagerSlot onMouseDown={handlePagerMouseDown}>
-              <AiChatPendingRequestsPager
-                navigation={navigation}
-                orientation={isCompact ? 'horizontal' : 'vertical'}
-                isFocusableAtBoundary
-              />
+              <AiChatPendingRequestsPager navigation={navigation} />
             </StyledPagerSlot>
           )}
           {children}

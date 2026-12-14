@@ -72,32 +72,6 @@ export const KeyboardNavigation: Story = {
   },
 };
 
-export const KeyboardFocusAtBoundaries: Story = {
-  render: () => (
-    <CountPagerExample isCompact isFocusableAtBoundary orientation="vertical" />
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const previous = canvas.getByRole('button', { name: 'Previous item' });
-    const next = canvas.getByRole('button', { name: 'Next item' });
-    const pager = canvas.getByRole('group', { name: 'Review item' });
-
-    next.focus();
-    await userEvent.keyboard('  ');
-    await expect(next).toHaveFocus();
-    await expect(next).toHaveAttribute('aria-disabled', 'true');
-    await userEvent.keyboard(' ');
-    await expect(pager).toHaveTextContent('3/3');
-
-    previous.focus();
-    await userEvent.keyboard('  ');
-    await expect(previous).toHaveFocus();
-    await expect(previous).toHaveAttribute('aria-disabled', 'true');
-    await userEvent.keyboard(' ');
-    await expect(pager).toHaveTextContent('1/3');
-  },
-};
-
 export const DisabledStates: Story = {
   render: (args) => (
     <Text style={{ display: 'grid', gap: themeCssVariables.spacing[3] }}>

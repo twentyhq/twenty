@@ -31,20 +31,12 @@
   Uses a smaller position label and tighter spacing for short counts such as 2/5.
 </ParamField>
 
-<ParamField body="isFocusableAtBoundary" type="boolean" default="false">
-  Keeps Previous and Next focusable at the first and last items of a multi-item collection. Unavailable actions remain disabled.
-</ParamField>
-
 <ParamField body="nextLabel" type="string" required>
   Accessible name of the Next button.
 </ParamField>
 
 <ParamField body="onIndexChange" type="(index: number) =&gt; void" required>
   Requests the neighboring index after activating Previous or Next. Prop changes do not call this callback or select a replacement item.
-</ParamField>
-
-<ParamField body="orientation" type="&quot;horizontal&quot; | &quot;vertical&quot;" default="horizontal">
-  Arranges the controls in a horizontal row or a vertical column and points the chevrons along that axis.
 </ParamField>
 
 <ParamField body="positionPlacement" type="&quot;between&quot; | &quot;start&quot;" default="between">

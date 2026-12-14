@@ -5,87 +5,11 @@
   gap: var(--t-spacing-1);
   min-inline-size: 0;
 
-  &[data-orientation='vertical'] {
-    flex-direction: column;
-    gap: var(--t-between-siblings-gap);
-
-    .icon {
-      rotate: 90deg;
-
-      &:dir(rtl) {
-        rotate: -90deg;
-      }
-    }
-  }
-
   &[data-compact] .position {
     font-variant-numeric: tabular-nums;
     line-height: var(--t-spacing-3);
     text-align: center;
     white-space: nowrap;
-  }
-
-  &[data-compact][data-position-placement='between'] {
-    box-sizing: content-box;
-    flex-direction: row;
-    justify-content: center;
-    min-block-size: var(--t-spacing-6);
-    min-inline-size: var(--t-spacing-4);
-    padding-inline: var(--t-spacing-7);
-    position: relative;
-
-    > button {
-      position: absolute;
-    }
-
-    > button:first-child {
-      inset-block-start: 0;
-      inset-inline-start: 0;
-    }
-
-    > button:last-child {
-      inset-block-end: 0;
-      inset-inline-end: 0;
-    }
-
-    &[data-orientation='vertical'] {
-      min-inline-size: var(--t-spacing-6);
-      padding-block: var(--t-spacing-5);
-      padding-inline: 0;
-
-      > button:first-child {
-        inset-inline-start: calc(50% - var(--t-spacing-3));
-      }
-
-      > button:last-child {
-        inset-inline-end: calc(50% - var(--t-spacing-3));
-      }
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      --pager-duration: calc(var(--t-animation-duration-fast) * 1s);
-
-      --inline-easing: ease-out;
-
-      transition:
-        min-inline-size var(--pager-duration) var(--inline-easing),
-        padding-inline var(--pager-duration) var(--inline-easing),
-        padding-block var(--pager-duration) ease-in-out;
-
-      &[data-orientation='vertical'] {
-        --inline-easing: ease-in;
-      }
-
-      > button {
-        transition:
-          background var(--pager-duration) ease,
-          inset-inline var(--pager-duration) var(--inline-easing);
-      }
-
-      .icon {
-        transition: rotate var(--pager-duration) ease-in-out;
-      }
-    }
   }
 
   &[data-position-placement='start'] {

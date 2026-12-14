@@ -1047,8 +1047,6 @@ export const DOCUMENTED_COMPONENTS = [
     propDefaults: {
       disabled: 'false',
       isCompact: 'false',
-      isFocusableAtBoundary: 'false',
-      orientation: 'horizontal',
       positionPlacement: 'between',
       role: 'group',
     },

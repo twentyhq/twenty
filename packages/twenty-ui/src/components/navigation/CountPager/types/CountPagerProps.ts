@@ -11,8 +11,6 @@ export type CountPagerProps = Omit<
   previousLabel: string;
   nextLabel: string;
   disabled?: boolean;
-  orientation?: 'horizontal' | 'vertical';
   isCompact?: boolean;
-  isFocusableAtBoundary?: boolean;
   positionPlacement?: 'between' | 'start';
 };

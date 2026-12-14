@@ -18,9 +18,7 @@ export const CountPager = ({
   previousLabel,
   nextLabel,
   disabled = false,
-  orientation = 'horizontal',
   isCompact = false,
-  isFocusableAtBoundary = false,
   positionPlacement = 'between',
   render,
   ref,
@@ -28,23 +26,14 @@ export const CountPager = ({
   ...props
 }: CountPagerProps) => {
   const PagerButton = isCompact ? IconButton : LightIconButton;
-  const isVertical = orientation === 'vertical';
   const isIndexInRange =
     isInteger(index) && isInteger(count) && index >= 0 && index < count;
   const isPreviousDisabled = disabled || !isIndexInRange || index === 0;
   const isNextDisabled = disabled || !isIndexInRange || index === count - 1;
-  const canFocusBoundary =
-    isFocusableAtBoundary && !disabled && isIndexInRange && count > 1;
-  const widestPosition = `${count}/${count}`;
   const position = (
     <Text
       render={<span />}
       className={styles.position}
-      style={
-        isCompact && count >= 10
-          ? { minInlineSize: `${widestPosition.length}ch` }
-          : undefined
-      }
       aria-live="polite"
       aria-atomic="true"
     >
@@ -60,7 +49,6 @@ export const CountPager = ({
       ...props,
       className: clsx(styles.pager, className),
       'data-position-placement': positionPlacement,
-      'data-orientation': orientation,
       'data-compact': isCompact || undefined,
       children: (
         <>
@@ -68,8 +56,7 @@ export const CountPager = ({
           <PagerButton
             variant="ghost"
             size="sm"
-            shape={isCompact && !isVertical ? 'round' : 'square'}
-            focusableWhenDisabled={canFocusBoundary}
+            shape={isCompact ? 'round' : 'square'}
             disabled={isPreviousDisabled}
             onClick={() => onIndexChange(index - 1)}
             aria-label={previousLabel}
@@ -80,8 +67,7 @@ export const CountPager = ({
           <PagerButton
             variant="ghost"
             size="sm"
-            shape={isCompact && !isVertical ? 'round' : 'square'}
-            focusableWhenDisabled={canFocusBoundary}
+            shape={isCompact ? 'round' : 'square'}
             disabled={isNextDisabled}
             onClick={() => onIndexChange(index + 1)}
             aria-label={nextLabel}

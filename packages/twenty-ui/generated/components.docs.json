@@ -15064,13 +15064,6 @@
         "description": "Uses a smaller position label and tighter spacing for short counts such as 2/5."
       },
       {
-        "name": "isFocusableAtBoundary",
-        "type": "boolean",
-        "required": false,
-        "defaultValue": "false",
-        "description": "Keeps Previous and Next focusable at the first and last items of a multi-item collection. Unavailable actions remain disabled."
-      },
-      {
         "name": "nextLabel",
         "type": "string",
         "required": true,
@@ -15083,13 +15076,6 @@
         "required": true,
         "defaultValue": null,
         "description": "Requests the neighboring index after activating Previous or Next. Prop changes do not call this callback or select a replacement item."
-      },
-      {
-        "name": "orientation",
-        "type": "\"horizontal\" | \"vertical\"",
-        "required": false,
-        "defaultValue": "horizontal",
-        "description": "Arranges the controls in a horizontal row or a vertical column and points the chevrons along that axis."
       },
       {
         "name": "positionPlacement",

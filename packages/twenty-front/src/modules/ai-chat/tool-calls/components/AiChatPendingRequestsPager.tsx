@@ -1,24 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
-import {
-  CountPager,
-  type CountPagerProps,
-} from 'twenty-ui/components/navigation';
+import { CountPager } from 'twenty-ui/components/navigation';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 
 import { type useAiChatPendingRequestNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatPendingRequestNavigation';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
-type AiChatPendingRequestsPagerProps = Pick<
-  CountPagerProps,
-  'orientation' | 'isFocusableAtBoundary'
-> & {
+type AiChatPendingRequestsPagerProps = {
   navigation: ReturnType<typeof useAiChatPendingRequestNavigation>;
 };
 
 export const AiChatPendingRequestsPager = ({
   navigation,
-  orientation,
-  isFocusableAtBoundary,
 }: AiChatPendingRequestsPagerProps) => {
   const { t } = useLingui();
   const { currentIndex, cardCount, isReviewingRecordApprovals } = navigation;
@@ -26,8 +18,6 @@ export const AiChatPendingRequestsPager = ({
   const pager = (
     <CountPager
       isCompact
-      isFocusableAtBoundary={isFocusableAtBoundary}
-      orientation={orientation}
       aria-label={isReviewingRecordApprovals ? undefined : t`Requests`}
       index={currentIndex}
       count={cardCount}

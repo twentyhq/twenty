@@ -6,17 +6,8 @@ import { type CountPagerProps } from '../types/CountPagerProps';
 export const CountPagerExample = ({
   disabled,
   isCompact,
-  isFocusableAtBoundary,
-  orientation,
   positionPlacement,
-}: Pick<
-  CountPagerProps,
-  | 'disabled'
-  | 'isCompact'
-  | 'isFocusableAtBoundary'
-  | 'orientation'
-  | 'positionPlacement'
->) => {
+}: Pick<CountPagerProps, 'disabled' | 'isCompact' | 'positionPlacement'>) => {
   const [index, setIndex] = useState(0);
 
   return (
@@ -30,8 +21,6 @@ export const CountPagerExample = ({
       nextLabel="Next item"
       disabled={disabled}
       isCompact={isCompact}
-      isFocusableAtBoundary={isFocusableAtBoundary}
-      orientation={orientation}
       positionPlacement={positionPlacement}
     />
   );

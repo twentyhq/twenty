@@ -36,18 +36,10 @@ export const Display: Story = {
     nextLabel: { control: false },
     'aria-label': { control: false },
   },
-  render: ({
-    disabled,
-    positionPlacement,
-    isCompact,
-    isFocusableAtBoundary,
-    orientation,
-  }) => (
+  render: ({ disabled, positionPlacement, isCompact }) => (
     <CountPagerExample
       disabled={disabled}
       isCompact={isCompact}
-      isFocusableAtBoundary={isFocusableAtBoundary}
-      orientation={orientation}
       positionPlacement={positionPlacement}
     />
   ),

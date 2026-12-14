@@ -230,6 +230,11 @@ const renderGate = () =>
     </I18nProvider>,
   );
 
+const getComposer = () =>
+  screen
+    .getByRole('textbox', { name: 'Message' })
+    .closest('[data-approval-composer]');
+
 describe('AiChatPendingAskGate', () => {
   beforeEach(() => {
     getDefaultStore().set(aiChatComposerDraftsState.atom, {});
@@ -496,7 +501,7 @@ describe('AiChatPendingAskGate', () => {
 
     expect(screen.getByText('App card').nextElementSibling).toBeNull();
     const pager = screen.getByRole('group', { name: 'Requests' });
-    expect(pager).toHaveAttribute('data-orientation', 'horizontal');
+    expect(getComposer()).toHaveAttribute('data-compact-composer');
     expect(screen.getByText('1/2')).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
@@ -508,17 +513,17 @@ describe('AiChatPendingAskGate', () => {
     await userEvent.type(input, 'a');
     await userEvent.tab();
     expect(input).not.toHaveFocus();
-    expect(pager).toHaveAttribute('data-orientation', 'vertical');
+    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
 
     await userEvent.click(input);
     await userEvent.keyboard('{Escape}');
     expect(input).toHaveValue('a');
-    expect(pager).toHaveAttribute('data-orientation', 'vertical');
+    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
 
     await userEvent.clear(input);
-    expect(pager).toHaveAttribute('data-orientation', 'vertical');
+    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
     await userEvent.keyboard('{Escape}');
-    expect(pager).toHaveAttribute('data-orientation', 'horizontal');
+    expect(getComposer()).toHaveAttribute('data-compact-composer');
   });
 
   it('keeps focus in the open composer when paging in either direction', async () => {
@@ -527,14 +532,13 @@ describe('AiChatPendingAskGate', () => {
     renderGate();
 
     const input = screen.getByRole('textbox', { name: 'Message' });
-    const pager = screen.getByRole('group', { name: 'Requests' });
 
     await userEvent.click(input);
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
 
     expect(screen.getByText('2/2')).toBeVisible();
     expect(input).toHaveFocus();
-    expect(pager).toHaveAttribute('data-orientation', 'vertical');
+    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
 
     await userEvent.click(
       screen.getByRole('button', { name: 'Previous request' }),
@@ -542,14 +546,14 @@ describe('AiChatPendingAskGate', () => {
 
     expect(screen.getByText('1/2')).toBeVisible();
     expect(input).toHaveFocus();
-    expect(pager).toHaveAttribute('data-orientation', 'vertical');
+    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
 
     await userEvent.click(document.body);
-    expect(pager).toHaveAttribute('data-orientation', 'horizontal');
+    expect(getComposer()).toHaveAttribute('data-compact-composer');
   });
 
   it.each([4, 15])(
-    'keeps the pager vertical through all %i requests while editing',
+    'keeps the composer expanded through all %i requests while editing',
     async (count) => {
       mockPendingToolCalls(
         Array.from({ length: count }, (_, index) => ({
@@ -564,7 +568,7 @@ describe('AiChatPendingAskGate', () => {
       const pager = screen.getByRole('group', { name: 'Requests' });
       await user.click(input);
       for (let index = 1; index <= count; index++) {
-        expect(pager).toHaveAttribute('data-orientation', 'vertical');
+        expect(getComposer()).not.toHaveAttribute('data-compact-composer');
         expect(pager).toHaveTextContent(`${index}/${count}`);
         expect(input).toHaveFocus();
         if (index < count) {
@@ -575,7 +579,7 @@ describe('AiChatPendingAskGate', () => {
       }
 
       await user.keyboard('{Escape}');
-      expect(pager).toHaveAttribute('data-orientation', 'horizontal');
+      expect(getComposer()).toHaveAttribute('data-compact-composer');
       expect(pager).toHaveTextContent(`${count}/${count}`);
     },
   );
@@ -606,10 +610,7 @@ describe('AiChatPendingAskGate', () => {
       </I18nProvider>,
     );
 
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveAttribute(
-      'data-orientation',
-      'vertical',
-    );
+    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
   });
 
   it('says approved requests wait on the last one left', async () => {
