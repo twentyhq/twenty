@@ -315,10 +315,15 @@ describe('LinkedIn message action', () => {
     );
 
     const [{ bodySerializer }] = mocks.sendMessage.mock.calls[0];
-    const formData = bodySerializer() as FormData;
+    const formData: FormData = bodySerializer();
+    const deck = formData.get('attachments[0]');
+
+    if (!(deck instanceof File)) {
+      throw new Error('Attachment was not sent as a file');
+    }
 
     expect(formData.get('text')).toBe('');
-    expect((formData.get('attachments[0]') as File).name).toBe('deck.pdf');
+    expect(deck.name).toBe('deck.pdf');
   });
 
   it('does not download attachments when there is no conversation', async () => {
