@@ -57,7 +57,7 @@ const StyledShowMoreContainer = styled.div`
   margin-top: ${themeCssVariables.spacing[2]};
 `;
 
-const TABLE_GRID = '1fr 120px 100px 80px 100px 100px 40px';
+const TABLE_GRID = '1fr 100px 80px 80px 100px 100px 40px';
 const TABLE_GRID_MOBILE = '3fr 2fr 2fr 2fr 2fr 2fr 40px';
 const PAGE_SIZE = 25;
 
