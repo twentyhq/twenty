@@ -1,6 +1,6 @@
 ---
 title: User interface
-description: Choose a native surface for the task, build forms with Twenty UI and show users what happened.
+description: Choose where a task belongs, pick controls and show the outcome of a bulk action.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
@@ -23,9 +23,9 @@ React table would mean recreating filtering, sorting, selection and navigation.
 | Explore metrics | A dashboard with built-in widgets. |
 | Plan a route across several stops | A [standalone page](/developers/extend/apps/layout/page-layouts#standalone-pages) when the task needs its own entry point and a command, view or record page cannot cover it. |
 
-For example, use a saved view to review recent imports and a command to
-retry a failed import. If users need to map columns and check the result
-before importing, a dedicated page can keep the mapping and preview together.
+Use a saved view to review recent imports and a command to retry a failed
+import. If users need to map columns and preview the result before importing,
+give them a dedicated page.
 
 A background sync can ship without a page. Remove the starter's Welcome
 component, page layout and navigation item if they serve no purpose.
@@ -49,8 +49,8 @@ version of Twenty UI already does the job before combining
 | Explain a problem that needs attention | [Callout](/ui/components/feedback/callout) with a next action | `twenty-ui/components/feedback` |
 | Confirm a destructive change or acknowledge an explicit save | [Host confirmation or snackbar](/developers/extend/apps/layout/front-components#host-communication-api) via `openCommandConfirmationModal` or `enqueueSnackbar` | `twenty-sdk/front-component` |
 
-For forms that save as users type, show [save feedback](/developers/extend/apps/guides/design-patterns#saving-and-feedback)
-next to the fields.
+For forms, see how to [group related fields](/developers/extend/apps/guides/design-patterns#forms-and-inputs)
+and [show autosave feedback](/developers/extend/apps/guides/design-patterns#saving-and-feedback).
 
 Twenty supplies the theme and styles. Read [`useTheme()`](/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
 inside the component. Use its spacing and color tokens, `Text` and `Heading`
@@ -122,12 +122,7 @@ for user-facing text.
 
 ## Verify the interaction
 
-Open the real component inside Twenty. Try a narrow panel, a long translated
-label and both themes. Complete the task with the keyboard, including reopening
-a picker. Start with no data, then interrupt a save. Users should know what to
-do next and keep their input. For bulk actions, uncheck one row after **Select
-all** and confirm that it stays untouched.
-
-Record the results in the [app quality checklist](/developers/extend/apps/guides/checklist#user-interface).
+Run the [UI checks in the app quality checklist](/developers/extend/apps/guides/checklist#user-interface)
+inside Twenty and record what you observed.
 
 <PageBanner illustration="card-page-front-components" />

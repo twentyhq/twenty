@@ -39,10 +39,10 @@ Apply these checks to each [custom interface](/developers/extend/apps/guides/use
 A background-only app can mark this section N/A.
 
 - [ ] **Controls.** Standard actions, inputs and feedback use [Twenty UI and supported host APIs](/developers/extend/apps/guides/user-interface#choose-a-control). If you combine primitives or build a custom control, identify what the existing components cannot do.
-- [ ] **Layout.** Open the component inside Twenty in light and dark mode. Narrow the panel or widget. Try long values with and without optional images. Check that the page title appears once, fields stay aligned and actions remain reachable.
+- [ ] **Layout.** Open the component in Twenty in light and dark mode. Narrow the panel or widget. Try long labels and values, with and without optional images. Check that the [page title](/developers/extend/apps/guides/design-patterns#page-structure) appears once, fields stay aligned and actions remain reachable.
 - [ ] **Keyboard.** Complete the task without a mouse. Controls have accessible names, focus stays visible and pickers reopen after a selection.
 - [ ] **States.** Try an empty result, slow response and failed save. Users can distinguish each state and [retry a failed save](/developers/extend/apps/guides/design-patterns#errors-and-recovery) without retyping. Repeated clicks while saving cause no duplicate action.
-- [ ] **Autosave.** On forms that save automatically, [edit a field again during a slow save](/developers/extend/apps/guides/design-patterns#saving-and-feedback). The first response never confirms the second edit. Reload after confirmation and check that the latest value persists.
+- [ ] **Autosave.** Edit a field again during a slow save. Check that the [save confirmation](/developers/extend/apps/guides/design-patterns#saving-and-feedback) appears only after the latest edit is saved, then disappears. Reload and verify that the latest value persists.
 - [ ] **Bulk selection.** If the command supports it, test individual rows and [Select all](/developers/extend/apps/layout/front-components#select-all) with a filter and an unchecked row. Only matching, checked records change.
 
 ## Logic and performance

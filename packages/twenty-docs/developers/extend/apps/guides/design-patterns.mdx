@@ -6,14 +6,14 @@ description: Arrange a page, guide users through a form and show which changes h
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 Once you’ve [chosen where the task belongs](/developers/extend/apps/guides/user-interface#choose-a-surface),
-keep the action and its result visible together. For example, show a preview
-next to the column mapping controls so users can check each change before importing records.
+keep the action and its result visible together. On an import page, place
+the preview next to the column mapping controls so users can check each change.
 
 ## Page structure
 
-- **Width.** For a short form, choose `NARROW` to keep labels and values close together. Use `WIDE` for a table next to a preview, or `FULL` for a map that needs the entire canvas. A [standalone page's width](/developers/extend/apps/layout/page-layouts#standalone-pages) applies to every tab.
-- **Spacing.** A `VERTICAL_LIST` tab stacks widgets in one column. `WIDE` and `NARROW` already provide side padding. If the first section touches the header or tab bar, add top padding to the form container with a [spacing token](/ui/theming).
-- **Title.** If the page header already says **Notifications**, start the form with a section such as **Email alerts**.
+- **Title.** Check the page header in Twenty. If it already says **Notifications**, start with the first field or a section such as **Email alerts**.
+- **Width.** Choose a [standalone page width](/developers/extend/apps/layout/page-layouts#standalone-pages) that fits all tabs. Use `NARROW` for a short form, `WIDE` for a table beside a preview and `FULL` for a map that needs the entire canvas.
+- **Spacing.** `WIDE` and `NARROW` already include side padding. If the first section touches the header or tab bar, add top padding with a [spacing token](/ui/theming).
 
 ## Navigation and tabs
 
@@ -26,13 +26,13 @@ the page stays in place. For example, switch between **Pending** and
 
 ## Forms and inputs
 
-[Choose a control](/developers/extend/apps/guides/user-interface#choose-a-control)
-for the task. Use a spacing token for the gap between fields and the input's
-`size` option for its height.
+Group [controls](/developers/extend/apps/guides/user-interface#choose-a-control)
+that users edit together. Use a spacing token for the gap between fields
+and the input's `size` option for its height.
 
-- **Country selection.** Use the built-in label on [CountrySelect](/ui/components/input/country-select). Set each country's `value` to the identifier your app stores. If you store two-letter ISO country codes, use `FR` for France. Handle `null` when users clear the selection.
-- **Related fields.** If **Website** and **Documentation URL** accept the same addresses, reuse a [Field](/ui/primitives/input/field) with an [Input](/ui/primitives/input/input) of type `url` and shared validation. Give each field its own label and example.
-- **Image upload.** The [ImageInput](/ui/components/input/image-input) preview and upload button both open the file picker. Keep the wrapper non-interactive to avoid opening it twice. Validate the file in your app, set `isUploading` during upload and check that [keyboard focus stays visible](/ui/accessibility#preserve-native-behavior).
+- **Country selection.** Use the built-in label on [CountrySelect](/ui/components/input/country-select#usage). Match `value` to the stored identifier, such as `FR` for a two-letter ISO code. Handle `null` when users clear the selection.
+- **Related fields.** Group **Website** and **Documentation URL** under **Links**. Use a [Field](/ui/primitives/input/field) and a [URL input](/ui/primitives/input/input) for each. Give each field its own label and example. Share validation if both accept the same addresses.
+- **Image upload.** The [ImageInput preview and upload button](/ui/components/input/image-input#selection-and-preview) both open the file picker. Keep the wrapper non-interactive so the picker opens only once.
 
 ## Loading and empty states
 
@@ -49,9 +49,8 @@ the fields so they stay in place. Leave it empty until the first edit.
 2. Show **Saved** briefly once the values on screen have been stored.
 3. Clear **Saved** as soon as the user edits a field again.
 
-For example, a user changes **Website** again while the first save is pending.
-The first response only confirms the earlier URL. Show **Saved** once the
-new URL is stored. Reloading the page should show that same URL.
+If a user edits **Website** again while a save is pending, the first
+response confirms only the earlier URL. Wait for the latest URL to save.
 
 ## Errors and recovery
 
