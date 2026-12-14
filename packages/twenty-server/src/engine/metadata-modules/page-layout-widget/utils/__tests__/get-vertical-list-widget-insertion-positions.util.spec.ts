@@ -40,7 +40,7 @@ describe('getVerticalListWidgetInsertionPositions', () => {
       ];
       const result = getVerticalListWidgetInsertionPositions({
         widgets,
-        widgetToCreate: buildWidget({ id: 'new', index }),
+        widgetToInsert: buildWidget({ id: 'new', index }),
       });
       expect(result.map(({ id }) => id)).toEqual(expected);
       expect(result.map(({ position }) => position.index)).toEqual([0, 1, 2]);
@@ -60,7 +60,7 @@ describe('getVerticalListWidgetInsertionPositions', () => {
               PageLayoutWidgetVerticalListHeightBehavior.TAB_VIEWPORT,
           }),
         ],
-        widgetToCreate: buildWidget({ id: 'new', index: 1 }),
+        widgetToInsert: buildWidget({ id: 'new', index: 1 }),
       });
       expect(result).toEqual([
         {
@@ -87,7 +87,7 @@ describe('getVerticalListWidgetInsertionPositions', () => {
       widgets: [
         buildWidget({ id: 'full', index: 0, type: WidgetType.TIMELINE }),
       ],
-      widgetToCreate: buildWidget({ id: 'new', index: 1 }),
+      widgetToInsert: buildWidget({ id: 'new', index: 1 }),
     });
     expect(result.map(({ id }) => id)).toEqual(['new', 'full']);
   });
@@ -97,7 +97,7 @@ describe('getVerticalListWidgetInsertionPositions', () => {
         buildWidget({ id: 'b', index: 4 }),
         buildWidget({ id: 'a', index: 2 }),
       ],
-      widgetToCreate: buildWidget({ id: 'new', index: 20 }),
+      widgetToInsert: buildWidget({ id: 'new', index: 20 }),
     });
     expect(result.map(({ id }) => id)).toEqual(['a', 'b', 'new']);
     expect(result.map(({ position }) => position.index)).toEqual([0, 1, 2]);

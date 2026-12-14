@@ -12,10 +12,10 @@ type PositionedWidget = Pick<PageLayoutWidgetDTO, 'id' | 'type'> & {
 
 export const getVerticalListWidgetInsertionPositions = ({
   widgets,
-  widgetToCreate,
+  widgetToInsert,
 }: {
   widgets: Pick<PageLayoutWidgetDTO, 'id' | 'type' | 'position'>[];
-  widgetToCreate: PositionedWidget;
+  widgetToInsert: PositionedWidget;
 }): { id: string; position: PageLayoutWidgetVerticalListPosition }[] => {
   const orderedWidgets = widgets
     .flatMap(({ id, type, position }) =>
@@ -25,7 +25,7 @@ export const getVerticalListWidgetInsertionPositions = ({
     )
     .sort((first, second) => first.position.index - second.position.index);
 
-  orderedWidgets.splice(widgetToCreate.position.index, 0, widgetToCreate);
+  orderedWidgets.splice(widgetToInsert.position.index, 0, widgetToInsert);
   return reindexWidgetsToVerticalListPositions(orderedWidgets).map(
     ({ id, position }) => ({ id, position }),
   );

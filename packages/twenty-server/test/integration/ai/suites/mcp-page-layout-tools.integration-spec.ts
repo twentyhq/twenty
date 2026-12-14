@@ -292,6 +292,113 @@ describe('MCP page layout tools (integration)', () => {
     }
   });
 
+  it('moves a widget into a vertical-list tab and reorders it through MCP', async () => {
+    const tab = await runPageLayoutTool<{ pageLayoutTabId: string }>({
+      toolName: 'create_page_layout_tab',
+      toolArguments: { pageLayoutId, title: `${NAME_PREFIX} moves` },
+    });
+    const listIndex = (index: number) => ({
+      layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      index,
+    });
+    const widgetIds: string[] = [];
+    const createNameWidget = async (
+      title: string,
+      targetTabId: string,
+      position: Record<string, unknown>,
+    ) => {
+      const { widgetId } = await runPageLayoutTool<{ widgetId: string }>({
+        toolName: 'create_page_layout_widget',
+        toolArguments: {
+          pageLayoutTabId: targetTabId,
+          title,
+          type: WidgetType.FIELD,
+          configuration: {
+            configurationType: WidgetConfigurationType.FIELD,
+            fieldName: 'name',
+            fieldDisplayMode: FieldDisplayMode.FIELD,
+          },
+          position,
+        },
+      });
+      widgetIds.push(widgetId);
+      return widgetId;
+    };
+    const readTabWidgetPositions = async () => {
+      const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
+        toolName: 'list_record_page_layouts',
+        toolArguments: { objectName: 'company' },
+      });
+      const widgets = layouts
+        .find(({ id }) => id === pageLayoutId)
+        ?.tabs.find(({ id }) => id === tab.pageLayoutTabId)?.widgets;
+      jestExpectToBeDefined(widgets);
+      return Object.fromEntries(
+        widgets.map(({ id, position }) => [id, position]),
+      );
+    };
+
+    try {
+      const first = await createNameWidget(
+        'First',
+        tab.pageLayoutTabId,
+        listIndex(0),
+      );
+      const second = await createNameWidget(
+        'Second',
+        tab.pageLayoutTabId,
+        listIndex(1),
+      );
+      const moved = await createNameWidget('Moved', pageLayoutTabId, {
+        layoutMode: PageLayoutTabLayoutMode.GRID,
+        row: 20,
+        column: 0,
+        rowSpan: 1,
+        columnSpan: 1,
+      });
+
+      expect(
+        await runPageLayoutTool({
+          toolName: 'update_page_layout_widget',
+          toolArguments: {
+            id: moved,
+            pageLayoutTabId: tab.pageLayoutTabId,
+            position: listIndex(0),
+          },
+        }),
+      ).toMatchObject({
+        pageLayoutTabId: tab.pageLayoutTabId,
+        position: listIndex(0),
+      });
+      expect(await readTabWidgetPositions()).toMatchObject({
+        [moved]: listIndex(0),
+        [first]: listIndex(1),
+        [second]: listIndex(2),
+      });
+
+      await runPageLayoutTool({
+        toolName: 'update_page_layout_widget',
+        toolArguments: { id: second, position: listIndex(0) },
+      });
+      expect(await readTabWidgetPositions()).toMatchObject({
+        [second]: listIndex(0),
+        [moved]: listIndex(1),
+        [first]: listIndex(2),
+      });
+    } finally {
+      for (const widgetId of widgetIds) {
+        await destroyOnePageLayoutWidget({
+          expectToFail: false,
+          input: { id: widgetId },
+        });
+      }
+      await destroyOnePageLayoutTab({
+        expectToFail: false,
+        input: { id: tab.pageLayoutTabId },
+      });
+    }
+  });
+
   it('should list each widget with its layout and field', async () => {
     const { layouts } = await runPageLayoutTool<ListRecordPageLayoutsResult>({
       toolName: 'list_record_page_layouts',
