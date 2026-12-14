@@ -867,6 +867,16 @@ msgstr "{dayOfMonthDescription} e {dayOfWeekDescription}"
 msgid "{days, plural, one {{days} day} other {{days} days}}"
 msgstr "{days, plural, one {{days} dia} other {{days} dias}}"
 
+#. js-lingui-id: XWEqQj
+#: src/utils/format/formatRoundedDuration.ts
+msgid "{days}d"
+msgstr "{days} dias"
+
+#. js-lingui-id: V3Hkp/
+#: src/utils/format/formatRoundedDuration.ts
+msgid "{days}d {hours}h"
+msgstr "{days} dias {hours} h"
+
 #. js-lingui-id: omamQu
 #: src/modules/getting-started/components/GettingStartedPageContent.tsx
 msgid "{daysLeft, plural, one {day left in your trial} other {days left in your trial}}"
@@ -1157,6 +1167,11 @@ msgstr "{morphRelationCount, plural, one {# Objeto} other {# Objetos}}"
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationItemTableRow.tsx
 msgid "{morphRelationCount} Objects"
 msgstr "{morphRelationCount} objetos"
+
+#. js-lingui-id: njLmLs
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "{name} will be able to"
+msgstr "{name} poderá"
 
 #. js-lingui-id: 430IKF
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
@@ -3142,6 +3157,11 @@ msgstr "Detalhes do endereço"
 #: src/modules/settings/workspace/components/SettingsWorkspaceEmailGroupSection.tsx
 msgid "Addresses your workspace uses to send and receive email from shared inboxes"
 msgstr "Endereços que o seu workspace usa para enviar e receber e-mails de caixas de entrada compartilhadas"
+
+#. js-lingui-id: 1xqkUq
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Adds to your workspace"
+msgstr "Adiciona ao seu workspace"
 
 #. js-lingui-id: U3pytU
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -5980,6 +6000,7 @@ msgid "Button"
 msgstr "Botão"
 
 #. js-lingui-id: 8ds4Hj
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 #: src/pages/settings/applications/components/SettingsAvailableApplicationCard.tsx
 msgid "by {author}"
 msgstr "por {author}"
@@ -6241,6 +6262,11 @@ msgstr "Campanha movida para {sendTime}"
 #: src/modules/activities/emails/hooks/useSendMessageCampaign.ts
 msgid "Campaign scheduled for {sendTime}"
 msgstr "Campanha agendada para {sendTime}"
+
+#. js-lingui-id: kRljLE
+#: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
+msgid "Campaign Test Send"
+msgstr "Envio de teste de campanha"
 
 #. js-lingui-id: gL6+M4
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts
@@ -6554,6 +6580,11 @@ msgstr "Controles da célula"
 msgid "Change"
 msgstr "Alterar"
 
+#. js-lingui-id: IkcqlE
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Change {name} setting"
+msgstr "Alterar configuração de {name}"
+
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
 msgid "Change avatar"
@@ -6699,11 +6730,6 @@ msgstr "Tipo de gráfico"
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutDashboardWidgetTypeSelect.tsx
 msgid "Charts"
 msgstr "Gráficos"
-
-#. js-lingui-id: nL4x6v
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Chat access rules"
-msgstr "Regras de acesso ao chat"
 
 #. js-lingui-id: rlwve5
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -11241,11 +11267,6 @@ msgstr "Você viu uma notificação de teste?"
 msgid "Did you see it this time?"
 msgstr "Você a viu desta vez?"
 
-#. js-lingui-id: DVB659
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Direct message pair identity"
-msgstr "Identidade do par de mensagens diretas"
-
 #. js-lingui-id: 23aX1b
 #: src/modules/inbox/components/NavigationDrawerInboxDirectMessagesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
@@ -12361,11 +12382,13 @@ msgstr "E-mail/Domínio"
 #. js-lingui-id: P4hLVz
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
+#: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 msgid "emails"
 msgstr "e-mails"
 
 #. js-lingui-id: BXEcos
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
+#: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/billing/constants/UsageLimitInvocationUnitLabels.ts
 #: src/modules/settings/workspace/constants/SettingsCommunicationPage.ts
@@ -15732,6 +15755,11 @@ msgstr "GIN (pesquisa de texto completo e JSONB)"
 msgid "GitHub authorization failed or was denied. Please connect your GitHub account again."
 msgstr "A autorização do GitHub falhou ou foi negada. Conecte sua conta do GitHub novamente."
 
+#. js-lingui-id: 6fEjwu
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Gives the AI"
+msgstr "Dá à IA"
+
 #. js-lingui-id: 2GT3Hf
 #: src/modules/ai/constants/DataResidencyConfig.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -17191,6 +17219,7 @@ msgid "Inspect the data model, query records and send raw API requests."
 msgstr "Inspecione o modelo de dados, consulte registros e envie solicitações brutas à API."
 
 #. js-lingui-id: TKQ7K+
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/components/SettingsApplicationActionButton.tsx
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -17214,6 +17243,11 @@ msgstr "Instalar {appDisplayName} no seu espaço de trabalho"
 #: src/modules/getting-started/components/GettingStartedAppInstallButton.tsx
 msgid "Install {appLabel}"
 msgstr "Instalar {appLabel}"
+
+#. js-lingui-id: NQVepz
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Install {name}"
+msgstr "Instalar {name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -17941,6 +17975,7 @@ msgid "Keep executing the next nodes even if this one fails"
 msgstr "Continue executando os próximos nós mesmo se este falhar"
 
 #. js-lingui-id: RQElWR
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "Keep it"
 msgstr "Mantê-lo"
@@ -19705,6 +19740,7 @@ msgid "Maximum values"
 msgstr "Máximo de valores"
 
 #. js-lingui-id: nA8kxD
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 #: src/modules/settings/ai/constants/SettingsAiPage.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/utils/getActionHeaderTypeOrThrow.ts
 #: src/pages/settings/applications/components/SettingsAvailableApplicationCard.tsx
@@ -22521,6 +22557,7 @@ msgid "Not measured at this effort yet. Showing the base model's reading."
 msgstr "Ainda não medido neste nível de esforço. Exibindo a leitura do modelo base."
 
 #. js-lingui-id: PBxg/E
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 msgid "Not now"
 msgstr "Agora não"
@@ -23529,6 +23566,11 @@ msgstr "Nome da opção {0}"
 #: src/modules/settings/data-model/fields/forms/select/hooks/useSelectSettingsFormInitialValues.ts
 msgid "Option 1"
 msgstr "Opção 1"
+
+#. js-lingui-id: AWA6XY
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "optional"
+msgstr "opcional"
 
 #. js-lingui-id: LLAa/9
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -26481,6 +26523,16 @@ msgstr "Remover variável"
 msgid "Remove widget"
 msgstr "Remover widget"
 
+#. js-lingui-id: N+MjGG
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Removes {objectLabels} and all their records. This cannot be undone."
+msgstr "Remove {objectLabels} e todos os seus registros. Esta ação não pode ser desfeita."
+
+#. js-lingui-id: B0k3VI
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Removes the app and everything it added. This cannot be undone."
+msgstr "Remove o aplicativo e tudo o que ele adicionou. Esta ação não pode ser desfeita."
+
 #. js-lingui-id: 2wxgft
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
 #: src/modules/inbox/components/InboxThreadActionsDropdown.tsx
@@ -26641,6 +26693,11 @@ msgstr "Solicitações"
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 msgid "Require authentication"
 msgstr "Exigir autenticação"
+
+#. js-lingui-id: sW5OjU
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "required"
+msgstr "obrigatório"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
@@ -26968,11 +27025,6 @@ msgstr "Valor de Retorno"
 msgid "Returns an array of records"
 msgstr "Retorna uma matriz de registros"
 
-#. js-lingui-id: dMc2/b
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Reuse the same conversation when the same two workspace members start a direct message. Enabled after the workspace upgrade completes."
-msgstr "Reutilize a mesma conversa quando os mesmos dois membros do espaço de trabalho iniciarem uma mensagem direta. Habilitado após a conclusão da atualização do espaço de trabalho."
-
 #. js-lingui-id: wu55ly
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
 #: src/modules/side-panel/pages/page-layout/utils/getSortLabelSuffixForFieldType.ts
@@ -26993,6 +27045,11 @@ msgstr "Revise o acesso adicional ao microfone ou à câmera solicitado por este
 #: src/modules/settings/applications/components/SettingsApplicationIframeMediaPermissionsSection.tsx
 msgid "Review media access"
 msgstr "Revisar acesso à mídia"
+
+#. js-lingui-id: s/7KnM
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Reviewed by Twenty"
+msgstr "Revisado pela Twenty"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -27427,6 +27484,7 @@ msgid "Saturday"
 msgstr "Sábado"
 
 #. js-lingui-id: tfDRzk
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/components/SaveAndCancelButtons/SaveButton.tsx
@@ -28179,6 +28237,11 @@ msgstr "Segredo (opcional)"
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
 msgid "Secret Access Key"
 msgstr "Chave de acesso secreta"
+
+#. js-lingui-id: F0yVoU
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "secret, you enter it in Settings"
+msgstr "segredo, você o insere em Configurações"
 
 #. js-lingui-id: YTsmM8
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -29737,6 +29800,7 @@ msgstr "Habilidades"
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatRecordApprovalDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatTimePickerCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalFrontComponentCard.tsx
 #: src/modules/onboarding/components/OnboardingSkipButton.tsx
@@ -31359,6 +31423,11 @@ msgstr "Não foi possível carregar o agente que esta etapa executa. Ele pode te
 msgid "The API endpoint for your OpenAI-compatible provider"
 msgstr "O endpoint de API do seu provedor compatível com OpenAI"
 
+#. js-lingui-id: rzkpNc
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
+msgid "The app changed since it was proposed, so nothing was run."
+msgstr "O aplicativo foi alterado desde que foi proposto, portanto nada foi executado."
+
 #. js-lingui-id: FZYeVf
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "The app keeps running with its current access until an admin approves."
@@ -32094,6 +32163,11 @@ msgstr "Este aplicativo já foi reivindicado por um espaço de trabalho."
 msgid "This application has already been claimed."
 msgstr "Este aplicativo já foi reivindicado."
 
+#. js-lingui-id: Q030S0
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "This application has not been reviewed by Twenty."
+msgstr "Este aplicativo não foi revisado pela Twenty."
+
 #. js-lingui-id: GUB/rD
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 msgid "This application is not available on the marketplace. It may have been removed or the link is incorrect."
@@ -32712,6 +32786,11 @@ msgstr "para"
 msgid "To"
 msgstr "Para"
 
+#. js-lingui-id: b02uSC
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "To set up after installing"
+msgstr "Para configurar após a instalação"
+
 #. js-lingui-id: ecUA8p
 #: src/modules/chat/utils/getChatMessageDayLabel.ts
 #: src/modules/inbox/utils/groupInboxThreadsByDate.ts
@@ -32887,6 +32966,11 @@ msgstr "Ferramenta não encontrada"
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Tools"
 msgstr "Ferramentas"
+
+#. js-lingui-id: 41cuHv
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "Tools from {name}"
+msgstr "Ferramentas de {name}"
 
 #. js-lingui-id: OGOaH+
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
@@ -33582,11 +33666,17 @@ msgid "Unexpected error in cron expression parsing"
 msgstr "Erro inesperado ao analisar a expressão cron"
 
 #. js-lingui-id: fo0VXg
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "Uninstall"
 msgstr "Desinstalar"
+
+#. js-lingui-id: QcScEc
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Uninstall {name}"
+msgstr "Desinstalar {name}"
 
 #. js-lingui-id: Qtg9Qc
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
@@ -36385,11 +36475,6 @@ msgstr "Escreva algumas instruções"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailReview.tsx
 msgid "Write the email"
 msgstr "Escrever o e-mail"
-
-#. js-lingui-id: Dz5gcQ
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Write the rules that let members reach the chats they own, take part in or whose channel their roles open. Chats stay reachable through their shares until the workspace is migrated."
-msgstr "Defina as regras que permitem aos membros acessar os chats dos quais são proprietários, dos quais participam ou cujo canal é aberto por suas funções. Os chats permanecem acessíveis por meio de seus compartilhamentos até que o espaço de trabalho seja migrado."
 
 #. js-lingui-id: zeCIJi
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionCodeEditorTab.tsx

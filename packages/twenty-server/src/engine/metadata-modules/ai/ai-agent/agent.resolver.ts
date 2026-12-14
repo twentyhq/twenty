@@ -28,6 +28,7 @@ import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { AGENT_CREATE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-create-access-policy.constant';
 import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-read-access-policy.constant';
 import { AGENT_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-write-access-policy.constant';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
@@ -108,7 +109,7 @@ export class AgentResolver {
   }
 
   @Mutation(() => AgentDTO)
-  @UseGuards(AccessPolicyGuard(AGENT_WRITE_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(AGENT_CREATE_ACCESS_POLICY))
   async createOneAgent(
     @Args('input') input: CreateAgentInput,
     @AuthWorkspace() workspace: WorkspaceEntity,

@@ -314,6 +314,7 @@ describe('record export lifecycle (integration)', () => {
     await updateWorkspaceMemberRole({
       input: { roleId, workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY },
     });
+    await waitForAllJobsToFinish();
   }, 60_000);
 
   afterEach(async () => {
