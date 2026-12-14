@@ -117,12 +117,15 @@ const MENTIONED_TOOL_NAME_PATTERN =
 const PER_OBJECT_RECORD_TOOL_NAME_PATTERN =
   /^(find_many|find_one|group_by|create_one|create_many|update_one|update_many|upsert_many|delete_one|delete_many|merge_many|restore_many|destroy_many)_/;
 
-// Named on purpose although unlisted: the meta-tools (to steer away from them) and the chat-only approval tool
+// Named on purpose although unlisted: the meta-tools (to steer away from them), the chat-only approval tool,
+// and the workflow write tools, which the workflow read tools name but API keys cannot call
 const UNLISTED_TOOL_NAMES_ALLOWED_IN_TEXT = [
   'learn_tools',
   'execute_tool',
   'get_tool_catalog',
   'propose_tool_call',
+  'save_workflow',
+  'update_workflow',
 ];
 
 const findUnlistedToolNames = ({
