@@ -11,7 +11,7 @@
 
   align-items: center;
   background: var(--tw-button-background);
-  block-size: var(--tw-button-size, var(--t-spacing-8));
+  block-size: var(--tw-button-size, var(--t-control-height-32));
   border: 1px solid var(--tw-button-border);
   border-radius: var(--tw-button-radius, var(--t-border-radius-md));
   border-end-end-radius: var(
@@ -49,7 +49,7 @@
   white-space: nowrap;
 
   &[data-size='sm'] {
-    block-size: var(--tw-button-size, var(--t-spacing-6));
+    block-size: var(--tw-button-size, var(--t-control-height-24));
   }
   &[data-full-width] {
     inline-size: 100%;

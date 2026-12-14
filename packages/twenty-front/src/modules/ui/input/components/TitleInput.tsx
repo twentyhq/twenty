@@ -1,4 +1,5 @@
 import { TextInput } from '@/ui/input/components/TextInput';
+import { TEXT_INPUT_HEIGHT } from '@/ui/input/constants/TextInputHeight';
 import { type TextInputSize } from '@/ui/input/types/TextInputSize';
 import { useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -69,14 +70,7 @@ const StyledDiv = styled.div<{
     textColor ?? themeCssVariables.font.color.primary};
   cursor: ${({ disabled }) => (disabled ? 'default' : 'pointer')};
   display: flex;
-  height: ${({ sizeVariant }) =>
-    sizeVariant === 'xs'
-      ? '20px'
-      : sizeVariant === 'sm'
-        ? '24px'
-        : sizeVariant === 'md'
-          ? '28px'
-          : '32px'};
+  height: ${({ sizeVariant }) => TEXT_INPUT_HEIGHT[sizeVariant]};
   overflow: hidden;
   padding: ${themeCssVariables.spacing[0]} 5px;
   &:hover {

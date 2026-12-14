@@ -1,5 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { type TextInputComponentProps } from '@/ui/input/types/TextInputComponentProps';
+import { TEXT_INPUT_HEIGHT } from '@/ui/input/constants/TextInputHeight';
 import { type TextInputSize } from '@/ui/input/types/TextInputSize';
 import { AutogrowWrapper } from '@/ui/input/components/internal/AutogrowWrapper/AutogrowWrapper';
 import { css } from '@linaria/core';
@@ -63,23 +64,9 @@ const StyledAdornmentContainer = styled.div<StyledAdornmentContainerProps>`
   display: flex;
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.medium};
-  height: ${({ sizeVariant }) =>
-    sizeVariant === 'xs'
-      ? '20px'
-      : sizeVariant === 'sm'
-        ? '24px'
-        : sizeVariant === 'md'
-          ? '28px'
-          : '32px'};
+  height: ${({ sizeVariant }) => TEXT_INPUT_HEIGHT[sizeVariant]};
   justify-content: center;
-  line-height: ${({ sizeVariant }) =>
-    sizeVariant === 'xs'
-      ? '20px'
-      : sizeVariant === 'sm'
-        ? '24px'
-        : sizeVariant === 'md'
-          ? '28px'
-          : '32px'};
+  line-height: ${({ sizeVariant }) => TEXT_INPUT_HEIGHT[sizeVariant]};
   min-width: fit-content;
 
   padding: ${themeCssVariables.spacing[2]};
@@ -123,14 +110,7 @@ const StyledInput = styled.input<
     inheritFontStyles ? 'inherit' : themeCssVariables.font.size.md};
   font-weight: ${({ inheritFontStyles }) =>
     inheritFontStyles ? 'inherit' : themeCssVariables.font.weight.regular};
-  height: ${({ sizeVariant }) =>
-    sizeVariant === 'xs'
-      ? '20px'
-      : sizeVariant === 'sm'
-        ? '24px'
-        : sizeVariant === 'md'
-          ? '28px'
-          : '32px'};
+  height: ${({ sizeVariant }) => TEXT_INPUT_HEIGHT[sizeVariant]};
   max-width: ${({ autoGrow }) => (autoGrow ? '100%' : 'none')};
   outline: none;
   padding: ${({ sizeVariant, autoGrow }) =>
@@ -428,16 +408,16 @@ const autogrowBaseStyle = css`
 `;
 
 const autogrowHeightXs = css`
-  height: 20px;
+  height: ${TEXT_INPUT_HEIGHT.xs};
 `;
 const autogrowHeightSm = css`
-  height: 24px;
+  height: ${TEXT_INPUT_HEIGHT.sm};
 `;
 const autogrowHeightMd = css`
-  height: 28px;
+  height: ${TEXT_INPUT_HEIGHT.md};
 `;
 const autogrowHeightLg = css`
-  height: 32px;
+  height: ${TEXT_INPUT_HEIGHT.lg};
 `;
 
 const AUTOGROW_HEIGHT_MAP: Record<TextInputSize, string> = {

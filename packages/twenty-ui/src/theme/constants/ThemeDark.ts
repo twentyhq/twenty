@@ -4,6 +4,14 @@ import { themeSpacing } from '../internal/themeSpacing';
 import { type THEME_LIGHT } from './ThemeLight';
 
 export const THEME_DARK: typeof THEME_LIGHT = {
+  control: {
+    height: {
+      '20': '20px',
+      '24': '24px',
+      '28': '28px',
+      '32': '32px',
+    },
+  },
   icon: {
     size: {
       sm: 14,
