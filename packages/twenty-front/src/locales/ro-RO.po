@@ -2901,7 +2901,7 @@ msgstr "Adaugă secțiune"
 #. js-lingui-id: 5mylAo
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Add shared inbox"
-msgstr ""
+msgstr "Adaugă căsuță de e-mail partajată"
 
 #. js-lingui-id: TdZwYb
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
@@ -8092,7 +8092,7 @@ msgstr "Confirmați retrogradarea"
 #. js-lingui-id: 5/Lbx1
 #: src/modules/settings/profile/components/EmailField.tsx
 msgid "Confirm it is you before changing your email address."
-msgstr ""
+msgstr "Confirmă că ești tu înainte de a-ți schimba adresa de email."
 
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -11859,7 +11859,7 @@ msgstr "de ex., sumar, status, numărătoare"
 #. js-lingui-id: jBwjgM
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Each {sourceObjectLabelSingular}"
-msgstr ""
+msgstr "Fiecare {sourceObjectLabelSingular}"
 
 #. js-lingui-id: npNQJR
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
@@ -16430,7 +16430,7 @@ msgstr "Ore între acțiuni"
 #. placeholder {0}: objectMetadataItem.labelPlural
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
 msgid "How {0} connect to another object"
-msgstr ""
+msgstr "Cum se conectează {0} la un alt obiect"
 
 #. js-lingui-id: xUNmcx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
@@ -20747,7 +20747,7 @@ msgstr "Nume și descriere"
 #. js-lingui-id: wa8ACs
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Name and type"
-msgstr ""
+msgstr "Nume și tip"
 
 #. js-lingui-id: VVSh3E
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
@@ -20790,17 +20790,17 @@ msgstr "Numele spațiului tău de lucru"
 #. js-lingui-id: uvmJQI
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on {destinationObjectLabelPlural}"
-msgstr ""
+msgstr "Nume pe {destinationObjectLabelPlural}"
 
 #. js-lingui-id: MxB1Ks
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on {sourceObjectLabelPlural}"
-msgstr ""
+msgstr "Nume pe {sourceObjectLabelPlural}"
 
 #. js-lingui-id: fyYEe5
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Name on destination objects"
-msgstr ""
+msgstr "Nume pe obiectele de destinație"
 
 #. js-lingui-id: lxgzPN
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
@@ -22948,7 +22948,7 @@ msgstr "din"
 #. js-lingui-id: F/NzHy
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
 msgid "Of"
-msgstr ""
+msgstr "Din"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -24445,7 +24445,7 @@ msgstr "Utilizare personală a IA"
 #. js-lingui-id: uTWh6Z
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Personal inbox"
-msgstr ""
+msgstr "Căsuță de e-mail personală"
 
 #. js-lingui-id: /SoAQl
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
@@ -29014,7 +29014,7 @@ msgstr "Se trimite..."
 #. js-lingui-id: 4l4XLe
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Sends up to {emailsPerDay} emails a day, {emailsPerMinute} a minute. Bounces are not tracked."
-msgstr ""
+msgstr "Trimite până la {emailsPerDay} e-mailuri pe zi, {emailsPerMinute} pe minut. Mesajele respinse nu sunt urmărite."
 
 #. js-lingui-id: h69WC6
 #: src/modules/chat/components/ChatMessageReceipt.tsx
@@ -32317,7 +32317,7 @@ msgstr "Aceasta acordă tuturor din spațiul dvs. de lucru acces la această apl
 #. js-lingui-id: uWGsHv
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "This inbox is not connected to your account."
-msgstr ""
+msgstr "Această căsuță de e-mail nu este conectată la contul dumneavoastră."
 
 #. js-lingui-id: 6IcJ94
 #: src/modules/settings/admin-panel/ai/hooks/useCustomAiProviderAccess.ts
@@ -35848,12 +35848,12 @@ msgstr "Ce poate face acest API: Selectați un rol de utilizator pentru a defini
 #. js-lingui-id: OutoqL
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field holds"
-msgstr ""
+msgstr "Ce conține acest câmp"
 
 #. js-lingui-id: 3p/Lz9
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "What this field is called and what it holds"
-msgstr ""
+msgstr "Cum se numește acest câmp și ce conține"
 
 #. js-lingui-id: w7CKq8
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx

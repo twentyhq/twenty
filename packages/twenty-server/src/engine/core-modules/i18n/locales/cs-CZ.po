@@ -150,7 +150,7 @@ msgstr "{senderName} v {threadLabel}"
 #. js-lingui-id: ZSfmYl
 #: src/modules/emailing/services/campaign-sender.service.ts
 msgid "{toAddress} has unsubscribed."
-msgstr ""
+msgstr "{toAddress} se odhlásil(a)."
 
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -345,7 +345,7 @@ msgstr "Filtr nelze přesunout do jiného rozložení stránky"
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter's object cannot be changed"
-msgstr ""
+msgstr "Objekt filtru nelze změnit"
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -595,7 +595,7 @@ msgstr "Členství osoby v seznamu"
 #. js-lingui-id: DnsBgN
 #: src/modules/emailing/services/campaign-inbox-send-allowance.service.ts
 msgid "A personal inbox can send {emailsPerDay} campaign emails a day. {handle} has {remainingEmailCount} left and this campaign has {recipientCount}. Use a shared inbox instead."
-msgstr ""
+msgstr "Osobní doručená pošta může denně odeslat {emailsPerDay} e-mailů kampaně. Uživateli {handle} zbývá {remainingEmailCount} a tato kampaň má {recipientCount} příjemců. Použijte místo toho sdílenou doručenou poštu."
 
 #. js-lingui-id: 0keAOg
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -652,7 +652,7 @@ msgstr "Relaci souvisejícího záznamu nelze použít k filtrování ani řazen
 #. js-lingui-id: w+HOMy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "A relation filter requires an active target object"
-msgstr ""
+msgstr "Filtr relace vyžaduje aktivní cílový objekt"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -3598,12 +3598,12 @@ msgstr "Vyberte pole data nebo data a času."
 #. js-lingui-id: FK6j7B
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a many-to-one relation field."
-msgstr ""
+msgstr "Vyberte relační pole typu many-to-one."
 
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
-msgstr ""
+msgstr "Vyberte relační pole odkazující na objekt filtru."
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3673,7 +3673,7 @@ msgstr "Vyberte jednu osobu nebo jednu roli, se kterou chcete sdílet."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Choose records or Me"
-msgstr ""
+msgstr "Vyberte záznamy nebo Já"
 
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
@@ -3693,7 +3693,7 @@ msgstr "Vyberte pole a hodnoty, které chcete zachovat v souvisejících záznam
 #. js-lingui-id: IQRP/K
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the field on each widget binding"
-msgstr ""
+msgstr "Vyberte pole u každé vazby widgetu"
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3708,7 +3708,7 @@ msgstr "Vyberte objekt, který emituje tento typ aktivity časové osy."
 #. js-lingui-id: iuSwdc
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Choose the object the filter's records come from"
-msgstr ""
+msgstr "Vyberte objekt, ze kterého pocházejí záznamy filtru"
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -5923,7 +5923,7 @@ msgstr "Zadejte původ HTTPS bez cesty nebo zástupného znaku"
 #. js-lingui-id: XUmz86
 #: src/engine/core-modules/user/user.resolver.ts
 msgid "Enter your two-factor authentication code to change your email."
-msgstr ""
+msgstr "Chcete-li změnit svůj e-mail, zadejte kód dvoufaktorového ověření."
 
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -6812,7 +6812,7 @@ msgstr "ID souboru"
 #. js-lingui-id: VgkaSW
 #: src/engine/core-modules/file/file.exception.ts
 msgid "File is too large."
-msgstr ""
+msgstr "Soubor je příliš velký."
 
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
@@ -9520,12 +9520,12 @@ msgstr "Server MCP nenalezen."
 #. js-lingui-id: cI28Ms
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Me can only be selected on relation filters targeting workspace members."
-msgstr ""
+msgstr "Já lze vybrat pouze u relačních filtrů cílících na členy pracovního prostoru."
 
 #. js-lingui-id: NScu6+
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Me is only available for workspace members"
-msgstr ""
+msgstr "Já je k dispozici pouze pro členy pracovního prostoru"
 
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -11093,12 +11093,12 @@ msgstr "Pole daného záznamu může používat pouze pole odkazující na jeden
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Only a relation filter can have a target object"
-msgstr ""
+msgstr "Cílový objekt může mít pouze relační filtr"
 
 #. js-lingui-id: ZiKEf4
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Only a relation filter picks records from an object"
-msgstr ""
+msgstr "Záznamy z objektu vybírá pouze relační filtr"
 
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
@@ -11113,7 +11113,7 @@ msgstr "Zrušit lze pouze naplánovanou nebo odesílanou kampaň."
 #. js-lingui-id: keshiB
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Only a select filter can have a source field"
-msgstr ""
+msgstr "Zdrojové pole může mít pouze filtr výběru"
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11173,7 +11173,7 @@ msgstr "Jsou povolena pouze omezení polí."
 #. js-lingui-id: vsJS8K
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Only its owner can send from the personal inbox {fromAddress}. Pick another sender."
-msgstr ""
+msgstr "Z osobní doručené pošty {fromAddress} může odesílat pouze její vlastník. Vyberte jiného odesílatele."
 
 #. js-lingui-id: KmZMUH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11634,7 +11634,7 @@ msgstr "Rozložení stránky filtru rozložení stránky nelze po vytvoření zm
 #. js-lingui-id: FK8ivJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter target object cannot be changed after creation"
-msgstr ""
+msgstr "Cílový objekt filtru rozvržení stránky nelze po vytvoření změnit"
 
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11673,12 +11673,12 @@ msgstr "Rozložení stránky nebylo nalezeno."
 #. js-lingui-id: dMAgsM
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Page layout relation filters checking emptiness take no value."
-msgstr ""
+msgstr "Relační filtry rozvržení stránky kontrolující prázdnost nepřijímají žádnou hodnotu."
 
 #. js-lingui-id: NedkxI
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Page layout relation filters only accept record ids."
-msgstr ""
+msgstr "Relační filtry rozvržení stránky přijímají pouze ID záznamů."
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -12623,7 +12623,7 @@ msgstr "Příjemci"
 #. js-lingui-id: 4HLkJQ
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Reconnect {handle} in Settings to send from it."
-msgstr ""
+msgstr "Chcete-li z něj odesílat, znovu připojte {handle} v Nastavení."
 
 #. js-lingui-id: Ba9XCy
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -15410,7 +15410,7 @@ msgstr "Tvůrce záznamu"
 #. js-lingui-id: KDOcJK
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "The current record cannot be selected on page layout filters."
-msgstr ""
+msgstr "Aktuální záznam nelze ve filtrech rozvržení stránky vybrat."
 
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -15993,7 +15993,7 @@ msgstr "Cílový vztah používaný tímto typem aktivity časové osy není k d
 #. placeholder {0}: connectedAccount.handle
 #: src/modules/emailing/services/campaign-sender.service.ts
 msgid "The test email could not be sent from {0}."
-msgstr ""
+msgstr "Testovací e-mail se nepodařilo odeslat z {0}."
 
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -19243,7 +19243,7 @@ msgstr "Zobrazení widgetu musí používat typ zobrazení widgetu"
 #. js-lingui-id: TWXyY2
 #: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
 msgid "Widgets can only move to a tab of the same page layout."
-msgstr ""
+msgstr "Widgety lze přesunout pouze na kartu se stejným rozvržením stránky."
 
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts

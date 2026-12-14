@@ -150,7 +150,7 @@ msgstr "{senderName} در {threadLabel}"
 #. js-lingui-id: ZSfmYl
 #: src/modules/emailing/services/campaign-sender.service.ts
 msgid "{toAddress} has unsubscribed."
-msgstr ""
+msgstr "{toAddress} اشتراک خود را لغو کرده است."
 
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -345,7 +345,7 @@ msgstr "فیلتر را نمی‌توان به چیدمان صفحه دیگری 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter's object cannot be changed"
-msgstr ""
+msgstr "شیء یک فیلتر قابل تغییر نیست"
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -595,7 +595,7 @@ msgstr "عضویت یک شخص در یک فهرست"
 #. js-lingui-id: DnsBgN
 #: src/modules/emailing/services/campaign-inbox-send-allowance.service.ts
 msgid "A personal inbox can send {emailsPerDay} campaign emails a day. {handle} has {remainingEmailCount} left and this campaign has {recipientCount}. Use a shared inbox instead."
-msgstr ""
+msgstr "یک صندوق ورودی شخصی می‌تواند روزانه {emailsPerDay} ایمیل کمپین ارسال کند. {handle} فقط {remainingEmailCount} ایمیل دیگر ظرفیت دارد و این کمپین {recipientCount} گیرنده دارد. به‌جای آن از یک صندوق ورودی مشترک استفاده کنید."
 
 #. js-lingui-id: 0keAOg
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -652,7 +652,7 @@ msgstr "از رابطه یک رکورد مرتبط نمی‌توان برای ف
 #. js-lingui-id: w+HOMy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "A relation filter requires an active target object"
-msgstr ""
+msgstr "یک فیلتر رابطه به یک شیء هدف فعال نیاز دارد"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -3598,12 +3598,12 @@ msgstr "یک فیلد تاریخ یا تاریخ‌و‌زمان انتخاب ک
 #. js-lingui-id: FK6j7B
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a many-to-one relation field."
-msgstr ""
+msgstr "یک فیلد رابطهٔ چندبه‌یک انتخاب کنید."
 
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
-msgstr ""
+msgstr "یک فیلد رابطه انتخاب کنید که به شیء فیلتر اشاره می‌کند."
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3673,7 +3673,7 @@ msgstr "یک شخص یا یک نقش را برای اشتراک گذاری ان�
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Choose records or Me"
-msgstr ""
+msgstr "رکوردها یا من را انتخاب کنید"
 
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
@@ -3693,7 +3693,7 @@ msgstr "فیلد و مقادیری را که باید در رکوردهای مر
 #. js-lingui-id: IQRP/K
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the field on each widget binding"
-msgstr ""
+msgstr "فیلد را در هر اتصال ویجت انتخاب کنید"
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3708,7 +3708,7 @@ msgstr "شیئی را انتخاب کنید که این نوع فعالیت خط
 #. js-lingui-id: iuSwdc
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Choose the object the filter's records come from"
-msgstr ""
+msgstr "شیئی را انتخاب کنید که رکوردهای فیلتر از آن می‌آیند"
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -5923,7 +5923,7 @@ msgstr "یک مبدأ HTTPS بدون مسیر یا نویسهٔ عام وارد 
 #. js-lingui-id: XUmz86
 #: src/engine/core-modules/user/user.resolver.ts
 msgid "Enter your two-factor authentication code to change your email."
-msgstr ""
+msgstr "برای تغییر ایمیل خود، کد احراز هویت دومرحله‌ای‌تان را وارد کنید."
 
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -6812,7 +6812,7 @@ msgstr "شناسه فایل"
 #. js-lingui-id: VgkaSW
 #: src/engine/core-modules/file/file.exception.ts
 msgid "File is too large."
-msgstr ""
+msgstr "فایل بیش از حد بزرگ است."
 
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
@@ -9520,12 +9520,12 @@ msgstr "سرور MCP یافت نشد."
 #. js-lingui-id: cI28Ms
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Me can only be selected on relation filters targeting workspace members."
-msgstr ""
+msgstr "«من» فقط در فیلترهای رابطه‌ای که اعضای فضای کاری را هدف می‌گیرند قابل انتخاب است."
 
 #. js-lingui-id: NScu6+
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Me is only available for workspace members"
-msgstr ""
+msgstr "«من» فقط برای اعضای فضای کاری در دسترس است"
 
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -11093,12 +11093,12 @@ msgstr "فقط فیلدی که به یک رکورد پیوند دارد می‌�
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Only a relation filter can have a target object"
-msgstr ""
+msgstr "فقط یک فیلتر رابطه‌ای می‌تواند یک شیء هدف داشته باشد"
 
 #. js-lingui-id: ZiKEf4
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Only a relation filter picks records from an object"
-msgstr ""
+msgstr "فقط یک فیلتر رابطه‌ای رکوردها را از یک شیء انتخاب می‌کند"
 
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
@@ -11113,7 +11113,7 @@ msgstr "فقط کمپین زمان‌بندی‌شده یا در حال ارسا
 #. js-lingui-id: keshiB
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Only a select filter can have a source field"
-msgstr ""
+msgstr "فقط یک فیلتر انتخاب می‌تواند یک فیلد مبدأ داشته باشد"
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11173,7 +11173,7 @@ msgstr "فقط محدودیت‌های فیلد مجاز هستند."
 #. js-lingui-id: vsJS8K
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Only its owner can send from the personal inbox {fromAddress}. Pick another sender."
-msgstr ""
+msgstr "فقط مالک صندوق ورودی شخصی {fromAddress} می‌تواند از آن ارسال کند. فرستنده دیگری انتخاب کنید."
 
 #. js-lingui-id: KmZMUH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11634,7 +11634,7 @@ msgstr "چیدمان صفحه فیلتر چیدمان صفحه پس از ایج�
 #. js-lingui-id: FK8ivJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter target object cannot be changed after creation"
-msgstr ""
+msgstr "شیء هدف فیلتر چیدمان صفحه پس از ایجاد قابل تغییر نیست"
 
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11673,12 +11673,12 @@ msgstr "طرح‌بندی صفحه یافت نشد."
 #. js-lingui-id: dMAgsM
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Page layout relation filters checking emptiness take no value."
-msgstr ""
+msgstr "فیلترهای رابطه‌ای چیدمان صفحه که خالی بودن را بررسی می‌کنند، مقداری نمی‌پذیرند."
 
 #. js-lingui-id: NedkxI
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Page layout relation filters only accept record ids."
-msgstr ""
+msgstr "فیلترهای رابطه‌ای چیدمان صفحه فقط شناسه‌های رکورد را می‌پذیرند."
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -12623,7 +12623,7 @@ msgstr "گیرندگان"
 #. js-lingui-id: 4HLkJQ
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Reconnect {handle} in Settings to send from it."
-msgstr ""
+msgstr "برای ارسال از طریق آن، {handle} را در تنظیمات دوباره متصل کنید."
 
 #. js-lingui-id: Ba9XCy
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -15410,7 +15410,7 @@ msgstr "ایجادکننده رکورد"
 #. js-lingui-id: KDOcJK
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "The current record cannot be selected on page layout filters."
-msgstr ""
+msgstr "رکورد فعلی را نمی‌توان در فیلترهای چیدمان صفحه انتخاب کرد."
 
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -15993,7 +15993,7 @@ msgstr "رابطه هدف استفاده‌شده توسط این نوع فعا�
 #. placeholder {0}: connectedAccount.handle
 #: src/modules/emailing/services/campaign-sender.service.ts
 msgid "The test email could not be sent from {0}."
-msgstr ""
+msgstr "ایمیل آزمایشی از {0} ارسال نشد."
 
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -19243,7 +19243,7 @@ msgstr "نماهای ویجت باید از نوع نمای ویجت استفا�
 #. js-lingui-id: TWXyY2
 #: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
 msgid "Widgets can only move to a tab of the same page layout."
-msgstr ""
+msgstr "ویجت‌ها فقط می‌توانند به یک زبانه با همان چیدمان صفحه منتقل شوند."
 
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts

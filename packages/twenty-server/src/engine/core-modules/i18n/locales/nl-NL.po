@@ -150,7 +150,7 @@ msgstr "{senderName} in {threadLabel}"
 #. js-lingui-id: ZSfmYl
 #: src/modules/emailing/services/campaign-sender.service.ts
 msgid "{toAddress} has unsubscribed."
-msgstr ""
+msgstr "{toAddress} heeft zich uitgeschreven."
 
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -345,7 +345,7 @@ msgstr "Een filter kan niet naar een andere paginalay-out worden verplaatst"
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter's object cannot be changed"
-msgstr ""
+msgstr "Het object van een filter kan niet worden gewijzigd"
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -595,7 +595,7 @@ msgstr "Het lidmaatschap van een persoon in een lijst"
 #. js-lingui-id: DnsBgN
 #: src/modules/emailing/services/campaign-inbox-send-allowance.service.ts
 msgid "A personal inbox can send {emailsPerDay} campaign emails a day. {handle} has {remainingEmailCount} left and this campaign has {recipientCount}. Use a shared inbox instead."
-msgstr ""
+msgstr "Een persoonlijke inbox kan {emailsPerDay} campagne-e-mails per dag versturen. {handle} heeft er nog {remainingEmailCount} over en deze campagne heeft {recipientCount}. Gebruik in plaats daarvan een gedeelde inbox."
 
 #. js-lingui-id: 0keAOg
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -652,7 +652,7 @@ msgstr "De relatie van een gerelateerd record kan niet worden gebruikt om te fil
 #. js-lingui-id: w+HOMy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "A relation filter requires an active target object"
-msgstr ""
+msgstr "Een relatiefilter vereist een actief doelobject"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -3598,12 +3598,12 @@ msgstr "Kies een datum- of datum-tijdveld."
 #. js-lingui-id: FK6j7B
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a many-to-one relation field."
-msgstr ""
+msgstr "Kies een veel-op-een-relatieveld."
 
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a relation field pointing to the filter's object."
-msgstr ""
+msgstr "Kies een relatieveld dat naar het object van het filter verwijst."
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3673,7 +3673,7 @@ msgstr "Kies één persoon of één rol om mee te delen."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Choose records or Me"
-msgstr ""
+msgstr "Kies records of Mij"
 
 #. js-lingui-id: 5S0frv
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
@@ -3693,7 +3693,7 @@ msgstr "Kies het veld en de waarden die je wilt behouden in de gerelateerde reco
 #. js-lingui-id: IQRP/K
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the field on each widget binding"
-msgstr ""
+msgstr "Kies het veld voor elke widgetbinding"
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3708,7 +3708,7 @@ msgstr "Kies het object dat dit tijdlijnactiviteitstype genereert."
 #. js-lingui-id: iuSwdc
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Choose the object the filter's records come from"
-msgstr ""
+msgstr "Kies het object waaruit de records van het filter afkomstig zijn"
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -5923,7 +5923,7 @@ msgstr "Voer een HTTPS-origin in zonder pad of jokerteken"
 #. js-lingui-id: XUmz86
 #: src/engine/core-modules/user/user.resolver.ts
 msgid "Enter your two-factor authentication code to change your email."
-msgstr ""
+msgstr "Voer uw tweefactorauthenticatiecode in om uw e-mailadres te wijzigen."
 
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -6812,7 +6812,7 @@ msgstr "Bestands-ID"
 #. js-lingui-id: VgkaSW
 #: src/engine/core-modules/file/file.exception.ts
 msgid "File is too large."
-msgstr ""
+msgstr "Bestand is te groot."
 
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
@@ -9520,12 +9520,12 @@ msgstr "MCP-server niet gevonden."
 #. js-lingui-id: cI28Ms
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Me can only be selected on relation filters targeting workspace members."
-msgstr ""
+msgstr "Mij kan alleen worden geselecteerd bij relatiefilters die gericht zijn op werkruimtel­eden."
 
 #. js-lingui-id: NScu6+
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Me is only available for workspace members"
-msgstr ""
+msgstr "Mij is alleen beschikbaar voor werkruimtel­eden"
 
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -11093,12 +11093,12 @@ msgstr "Alleen een veld dat naar één record verwijst kan een veld van dat reco
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Only a relation filter can have a target object"
-msgstr ""
+msgstr "Alleen een relatiefilter kan een doelobject hebben"
 
 #. js-lingui-id: ZiKEf4
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Only a relation filter picks records from an object"
-msgstr ""
+msgstr "Alleen een relatiefilter selecteert records uit een object"
 
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
@@ -11113,7 +11113,7 @@ msgstr "Alleen een geplande of verzendende campagne kan worden geannuleerd."
 #. js-lingui-id: keshiB
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Only a select filter can have a source field"
-msgstr ""
+msgstr "Alleen een selectiefilter kan een bronveld hebben"
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11173,7 +11173,7 @@ msgstr "Alleen veldbeperkingen zijn toegestaan."
 #. js-lingui-id: vsJS8K
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Only its owner can send from the personal inbox {fromAddress}. Pick another sender."
-msgstr ""
+msgstr "Alleen de eigenaar kan verzenden vanuit de persoonlijke inbox {fromAddress}. Kies een andere afzender."
 
 #. js-lingui-id: KmZMUH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11634,7 +11634,7 @@ msgstr "De paginalay-out van het paginalay-outfilter kan na het maken niet worde
 #. js-lingui-id: FK8ivJ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter target object cannot be changed after creation"
-msgstr ""
+msgstr "Het doelobject van het paginalay-outfilter kan na het aanmaken niet worden gewijzigd"
 
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11673,12 +11673,12 @@ msgstr "Pagina-indeling niet gevonden."
 #. js-lingui-id: dMAgsM
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Page layout relation filters checking emptiness take no value."
-msgstr ""
+msgstr "Relatiefilters voor paginalay-outs die op leegheid controleren, hebben geen waarde."
 
 #. js-lingui-id: NedkxI
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Page layout relation filters only accept record ids."
-msgstr ""
+msgstr "Relatiefilters voor paginalay-outs accepteren alleen record-ID's."
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -12623,7 +12623,7 @@ msgstr "Ontvangers"
 #. js-lingui-id: 4HLkJQ
 #: src/modules/emailing/services/campaign-sender-validation.service.ts
 msgid "Reconnect {handle} in Settings to send from it."
-msgstr ""
+msgstr "Verbind {handle} opnieuw in Instellingen om ervan te verzenden."
 
 #. js-lingui-id: Ba9XCy
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -15410,7 +15410,7 @@ msgstr "De maker van het record"
 #. js-lingui-id: KDOcJK
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "The current record cannot be selected on page layout filters."
-msgstr ""
+msgstr "Het huidige record kan niet worden geselecteerd in paginalay-outfilters."
 
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
@@ -15993,7 +15993,7 @@ msgstr "De doelrelatie die door dit tijdlijnactiviteitstype wordt gebruikt, is n
 #. placeholder {0}: connectedAccount.handle
 #: src/modules/emailing/services/campaign-sender.service.ts
 msgid "The test email could not be sent from {0}."
-msgstr ""
+msgstr "De test-e-mail kon niet worden verzonden vanaf {0}."
 
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -19243,7 +19243,7 @@ msgstr "Widgetweergaven moeten een widgetweergavetype gebruiken"
 #. js-lingui-id: TWXyY2
 #: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
 msgid "Widgets can only move to a tab of the same page layout."
-msgstr ""
+msgstr "Widgets kunnen alleen naar een tabblad met dezelfde pagina-indeling worden verplaatst."
 
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
