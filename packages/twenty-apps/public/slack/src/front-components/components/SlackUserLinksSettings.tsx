@@ -77,7 +77,6 @@ const SlackUserLinksSettingsContent = () => {
     unlinkedSlackUsers,
     hasMoreUnlinkedSlackUsers,
     isUnlinkedSlackUsersLoading,
-    hasLoadedUnlinkedSlackUsers,
     unlinkedErrorMessage,
     refetchUnlinkedSlackUsers,
   } = useUnlinkedSlackUsers({ isEnabled: canManage });
@@ -223,7 +222,6 @@ const SlackUserLinksSettingsContent = () => {
             unlinkedSlackUsers={unlinkedSlackUsers}
             hasMore={hasMoreUnlinkedSlackUsers}
             isLoading={isUnlinkedSlackUsersLoading}
-            hasLoaded={hasLoadedUnlinkedSlackUsers}
             errorMessage={unlinkedErrorMessage}
             onLinkSaved={handleLinkSaved}
           />

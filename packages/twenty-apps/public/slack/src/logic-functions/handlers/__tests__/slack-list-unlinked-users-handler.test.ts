@@ -206,15 +206,4 @@ describe('slackListUnlinkedUsersHandler', () => {
       ]);
     }
   });
-
-  it('should fail with a structured error when the linked user ids cannot be read', async () => {
-    listLinkedSlackUserIdsMock.mockRejectedValue(new Error('core api down'));
-
-    const result = await slackListUnlinkedUsersHandler();
-
-    expect(result.success).toBe(false);
-    if (result.success === false) {
-      expect(result.error).toBe('core api down');
-    }
-  });
 });

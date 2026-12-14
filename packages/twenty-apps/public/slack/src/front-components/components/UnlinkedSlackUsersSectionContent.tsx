@@ -9,7 +9,6 @@ type UnlinkedSlackUsersSectionContentProps = {
   unlinkedSlackUsers: SlackResolvedUser[];
   hasMore: boolean;
   isLoading: boolean;
-  hasLoaded: boolean;
   errorMessage: string | undefined;
   onLinkSaved: () => void;
 };
@@ -18,20 +17,11 @@ export const UnlinkedSlackUsersSectionContent = ({
   unlinkedSlackUsers,
   hasMore,
   isLoading,
-  hasLoaded,
   errorMessage,
   onLinkSaved,
 }: UnlinkedSlackUsersSectionContentProps) => {
-  if (!hasLoaded) {
-    return <SlackSettingsRowsSkeleton />;
-  }
-
   if (isLoading && unlinkedSlackUsers.length === 0) {
-    return (
-      <SlackSettingsCenteredState>
-        Loading unlinked Slack users…
-      </SlackSettingsCenteredState>
-    );
+    return <SlackSettingsRowsSkeleton />;
   }
 
   if (isDefined(errorMessage)) {
