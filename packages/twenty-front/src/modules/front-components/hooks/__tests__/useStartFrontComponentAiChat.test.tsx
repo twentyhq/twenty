@@ -2,7 +2,6 @@ import { act, renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 
-import { aiChatThreadReplyStatusFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyStatusFamilyState';
 import { useStartFrontComponentAiChat } from '@/front-components/hooks/useStartFrontComponentAiChat';
 import {
   jotaiStore,
@@ -29,14 +28,9 @@ const openAiChatThread = jest.fn();
 jest.mock('@/ai-chat/hooks/useOpenAiChatThread', () => ({
   useOpenAiChatThread: () => ({ openAiChatThread }),
 }));
-const addInboxThread = jest.fn();
-jest.mock('@/inbox/hooks/useAddInboxThread', () => ({
-  useAddInboxThread: () => ({ addInboxThread }),
-}));
-jest.mock('@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions', () => ({
-  useRefreshAiChatThreadPermissions: () => ({
-    refreshAiChatThreadPermissions: jest.fn(),
-  }),
+const adoptServerStartedAiChatThread = jest.fn();
+jest.mock('@/inbox/hooks/useAdoptServerStartedAiChatThread', () => ({
+  useAdoptServerStartedAiChatThread: () => ({ adoptServerStartedAiChatThread }),
 }));
 jest.mock('@/ai-chat/composer/hooks/useApplyAiChatModelPreselection', () => ({
   useApplyAiChatModelPreselection: () => ({
@@ -93,16 +87,10 @@ describe('useStartFrontComponentAiChat', () => {
         },
       }),
     );
-    expect(addInboxThread).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'thread-id' }),
-    );
-    expect(
-      jotaiStore.get(
-        aiChatThreadReplyStatusFamilyState.atomFamily({
-          threadId: 'thread-id',
-        }),
-      ),
-    ).toBe('awaiting-first-chunk');
+    expect(adoptServerStartedAiChatThread).toHaveBeenCalledWith({
+      thread: THREAD,
+      isFirstTurnStarted: true,
+    });
     expect(openAiChatThread).toHaveBeenCalledWith({ threadId: 'thread-id' });
   });
 
