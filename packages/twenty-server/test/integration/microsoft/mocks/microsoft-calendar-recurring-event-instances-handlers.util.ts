@@ -20,7 +20,7 @@ export const microsoftCalendarRecurringEventInstancesHandlers = ({
     const instancesInWindow = instances
       .map((instance) => ({
         instance,
-        startTime: getMicrosoftCalendarEventStartTime(instance) ?? NaN,
+        startTime: getMicrosoftCalendarEventStartTime(instance),
       }))
       .filter(
         ({ startTime }) =>

@@ -8,8 +8,4 @@ describe('getMicrosoftCalendarEventStartTime', () => {
       }),
     ).toBe(Date.parse('2026-12-25T10:00:00Z'));
   });
-
-  it('should return null for an event without a start', () => {
-    expect(getMicrosoftCalendarEventStartTime({ start: null })).toBeNull();
-  });
 });

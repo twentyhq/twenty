@@ -5,15 +5,13 @@ import {
   type GraphError,
   type PageCollection,
   PageIterator,
-  type PageIteratorCallback,
 } from '@microsoft/microsoft-graph-client';
-import { type Event } from '@microsoft/microsoft-graph-types';
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/constants/microsoft-calendar-instances-max-window-ms.constant';
 import { MICROSOFT_CALENDAR_INSTANCES_PAGE_SIZE } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/constants/microsoft-calendar-instances-page-size.constant';
 import { MicrosoftCalendarEventListFetchErrorHandler } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/services/microsoft-calendar-event-list-fetch-error-handler.service';
+import { type MicrosoftCalendarEventListItem } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/types/microsoft-calendar-event-list-item.type';
 import { getMicrosoftCalendarEventStartTime } from 'src/modules/calendar/calendar-event-import-manager/drivers/microsoft-calendar/utils/get-microsoft-calendar-event-start-time.util';
 import { type GetCalendarEventsResponse } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-get-events.service';
 import { type CalendarRecurringEventInstances } from 'src/modules/calendar/calendar-event-import-manager/types/calendar-recurring-event-instances.type';
@@ -40,42 +38,26 @@ export class MicrosoftCalendarGetEventsService {
       connectedAccount.id,
     );
 
+    const { events, deltaLink } = await this.fetchAllPages(
+      microsoftClient,
+      microsoftClient
+        .api(syncCursor || '/me/calendar/events/delta')
+        .version('beta')
+        .get(),
+    );
+
     const calendarEventIds: string[] = [];
     const calendarEventIdsToDelete: string[] = [];
-    const seriesMasters: Event[] = [];
-
-    const response: PageCollection = await microsoftClient
-      .api(syncCursor || '/me/calendar/events/delta')
-      .version('beta')
-      .get()
-      .catch((error: unknown) =>
-        this.microsoftCalendarEventListFetchErrorHandler.handleError(error),
-      );
-
-    const callback: PageIteratorCallback = (data) => {
-      if (data['@removed']) {
-        calendarEventIdsToDelete.push(data.id);
-      } else if (data.type === 'seriesMaster') {
-        seriesMasters.push(data);
-      } else {
-        calendarEventIds.push(data.id);
-      }
-
-      return true;
-    };
-
-    const pageIterator = new PageIterator(microsoftClient, response, callback);
-
-    await pageIterator.iterate().catch((error: unknown) => {
-      this.microsoftCalendarEventListFetchErrorHandler.handleError(error);
-    });
-
     const recurringEventExternalIdsBeyondHorizon: string[] = [];
 
-    for (const seriesMaster of seriesMasters) {
-      const seriesStartTime = getMicrosoftCalendarEventStartTime(seriesMaster);
+    for (const event of events) {
+      if (isDefined(event['@removed'])) {
+        calendarEventIdsToDelete.push(event.id);
+        continue;
+      }
 
-      if (!isNonEmptyString(seriesMaster.id) || !isDefined(seriesStartTime)) {
+      if (event.type !== 'seriesMaster') {
+        calendarEventIds.push(event.id);
         continue;
       }
 
@@ -84,16 +66,16 @@ export class MicrosoftCalendarGetEventsService {
         earliestInstanceStartTimeBeyondHorizon,
       } = await this.listRecurringEventInstances({
         microsoftClient,
-        recurringEventExternalId: seriesMaster.id,
-        startTime: seriesStartTime,
+        recurringEventExternalId: event.id,
         recurringEventHorizon,
+        startTime: getMicrosoftCalendarEventStartTime(event),
       });
 
       calendarEventIds.push(...instanceExternalIdsWithinHorizon);
-      calendarEventIdsToDelete.push(seriesMaster.id);
+      calendarEventIdsToDelete.push(event.id);
 
       if (isDefined(earliestInstanceStartTimeBeyondHorizon)) {
-        recurringEventExternalIdsBeyondHorizon.push(seriesMaster.id);
+        recurringEventExternalIdsBeyondHorizon.push(event.id);
       }
     }
 
@@ -101,7 +83,7 @@ export class MicrosoftCalendarGetEventsService {
       calendarEventIds,
       calendarEventIdsToDelete,
       recurringEventExternalIdsBeyondHorizon,
-      nextSyncCursor: pageIterator.getDeltaLink() || '',
+      nextSyncCursor: deltaLink ?? '',
     };
   }
 
@@ -114,99 +96,104 @@ export class MicrosoftCalendarGetEventsService {
     recurringEventExternalId: string;
     recurringEventHorizon: Date;
   }): Promise<CalendarRecurringEventInstances> {
-    const microsoftClient = await this.microsoftOAuth2ClientProvider.getClient(
-      connectedAccount.id,
-    );
-
     return this.listRecurringEventInstances({
-      microsoftClient,
+      microsoftClient: await this.microsoftOAuth2ClientProvider.getClient(
+        connectedAccount.id,
+      ),
       recurringEventExternalId,
-      startTime: Date.now(),
       recurringEventHorizon,
+      startTime: Date.now(),
     });
   }
 
   private async listRecurringEventInstances({
     microsoftClient,
     recurringEventExternalId,
-    startTime,
     recurringEventHorizon,
+    startTime,
   }: {
     microsoftClient: Client;
     recurringEventExternalId: string;
-    startTime: number;
     recurringEventHorizon: Date;
+    startTime: number;
   }): Promise<CalendarRecurringEventInstances> {
-    const instanceExternalIdsWithinHorizon = new Set<string>();
-    let earliestInstanceStartTimeBeyondHorizon: number | null = null;
-
+    const horizonTime = recurringEventHorizon.getTime();
     const searchEndTime =
-      recurringEventHorizon.getTime() +
-      MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS;
-
-    const callback: PageIteratorCallback = (instance: Event) => {
-      const instanceStartTime = getMicrosoftCalendarEventStartTime(instance);
-
-      if (!isNonEmptyString(instance.id) || !isDefined(instanceStartTime)) {
-        return true;
-      }
-
-      if (instanceStartTime < recurringEventHorizon.getTime()) {
-        instanceExternalIdsWithinHorizon.add(instance.id);
-
-        return true;
-      }
-
-      earliestInstanceStartTimeBeyondHorizon = instanceStartTime;
-
-      return false;
-    };
+      horizonTime + MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS;
+    const instanceExternalIdsWithinHorizon: string[] = [];
 
     for (
       let windowStartTime = startTime;
-      windowStartTime < searchEndTime &&
-      !isDefined(earliestInstanceStartTimeBeyondHorizon);
+      windowStartTime < searchEndTime;
       windowStartTime += MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS
     ) {
-      const response: PageCollection | null = await microsoftClient
-        .api(`/me/events/${recurringEventExternalId}/instances`)
-        .query({
-          startDateTime: new Date(windowStartTime).toISOString(),
-          endDateTime: new Date(
-            Math.min(
+      const { events: instances } = await this.fetchAllPages(
+        microsoftClient,
+        microsoftClient
+          .api(`/me/events/${recurringEventExternalId}/instances`)
+          .query({
+            startDateTime: new Date(windowStartTime).toISOString(),
+            endDateTime: new Date(
               windowStartTime + MICROSOFT_CALENDAR_INSTANCES_MAX_WINDOW_MS,
-              searchEndTime,
-            ),
-          ).toISOString(),
-        })
-        .select(['id', 'start'])
-        .orderby('start/dateTime')
-        .top(MICROSOFT_CALENDAR_INSTANCES_PAGE_SIZE)
-        .get()
-        .catch((error: GraphError) => {
-          if (error.statusCode === 404) {
-            return null;
-          }
+            ).toISOString(),
+          })
+          .select(['id', 'start'])
+          .orderby('start/dateTime')
+          .top(MICROSOFT_CALENDAR_INSTANCES_PAGE_SIZE)
+          .get()
+          .catch((error: GraphError) => {
+            if (error.statusCode === 404) {
+              return { value: [] };
+            }
 
-          return this.microsoftCalendarEventListFetchErrorHandler.handleError(
-            error,
-          );
-        });
+            throw error;
+          }),
+      );
 
-      if (!isDefined(response)) {
-        break;
+      for (const instance of instances) {
+        const instanceStartTime = getMicrosoftCalendarEventStartTime(instance);
+
+        if (instanceStartTime >= horizonTime) {
+          return {
+            instanceExternalIdsWithinHorizon,
+            earliestInstanceStartTimeBeyondHorizon: instanceStartTime,
+          };
+        }
+
+        instanceExternalIdsWithinHorizon.push(instance.id);
       }
-
-      await new PageIterator(microsoftClient, response, callback)
-        .iterate()
-        .catch((error: unknown) => {
-          this.microsoftCalendarEventListFetchErrorHandler.handleError(error);
-        });
     }
 
     return {
-      instanceExternalIdsWithinHorizon: [...instanceExternalIdsWithinHorizon],
-      earliestInstanceStartTimeBeyondHorizon,
+      instanceExternalIdsWithinHorizon,
+      earliestInstanceStartTimeBeyondHorizon: null,
     };
+  }
+
+  private async fetchAllPages(
+    microsoftClient: Client,
+    firstPage: Promise<PageCollection>,
+  ): Promise<{ events: MicrosoftCalendarEventListItem[]; deltaLink?: string }> {
+    const events: MicrosoftCalendarEventListItem[] = [];
+
+    try {
+      const pageIterator = new PageIterator(
+        microsoftClient,
+        await firstPage,
+        (event) => {
+          events.push(event);
+
+          return true;
+        },
+      );
+
+      await pageIterator.iterate();
+
+      return { events, deltaLink: pageIterator.getDeltaLink() };
+    } catch (error) {
+      return this.microsoftCalendarEventListFetchErrorHandler.handleError(
+        error,
+      );
+    }
   }
 }

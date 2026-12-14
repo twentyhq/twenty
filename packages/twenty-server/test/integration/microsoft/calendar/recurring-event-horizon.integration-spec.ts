@@ -5,7 +5,6 @@ import {
   CalendarChannelSyncStage,
   ConnectedAccountProvider,
 } from 'twenty-shared/types';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
 import { microsoftCalendarEvent } from 'test/integration/microsoft/mocks/microsoft-calendar-event.util';
 import { setupMicrosoftMock } from 'test/integration/microsoft/mocks/setup-microsoft-mock.util';
@@ -91,14 +90,9 @@ const getSortedEventTitles = (events: Event[]) =>
   events.map(({ subject }) => subject ?? '').sort();
 
 const getExpectedWakeUpTime = (earliestOccurrenceBeyondHorizon: Event) => {
-  const earliestOccurrenceStartTime = getMicrosoftCalendarEventStartTime(
-    earliestOccurrenceBeyondHorizon,
-  );
-
-  assertIsDefinedOrThrow(earliestOccurrenceStartTime);
-
   return new Date(
-    earliestOccurrenceStartTime - CALENDAR_RECURRING_EVENT_HORIZON_MS,
+    getMicrosoftCalendarEventStartTime(earliestOccurrenceBeyondHorizon) -
+      CALENDAR_RECURRING_EVENT_HORIZON_MS,
   );
 };
 
