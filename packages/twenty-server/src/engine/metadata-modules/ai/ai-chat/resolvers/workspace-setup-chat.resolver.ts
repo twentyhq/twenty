@@ -21,6 +21,7 @@ import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-worksp
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { StartWorkspaceSetupChatResultDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/start-workspace-setup-chat-result.dto';
 import { WorkspaceSetupChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/workspace-setup-chat.service';
+import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
@@ -66,6 +67,7 @@ export class WorkspaceSetupChatResolver {
       userWorkspaceId,
       workspaceMemberId,
       workspace,
+      callerAuthContext: getAgentInboxCallerAuthContextOrThrow(),
       companyContext: sanitizeWorkspaceCompanyEnrichment(companyContext),
       personContext: matchWorkspacePersonEnrichmentToUserEmail({
         personEnrichment: sanitizeWorkspacePersonEnrichment(personContext),

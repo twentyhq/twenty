@@ -145,6 +145,10 @@ export const createChatParticipationTestContext = async () => {
       id: threadId,
       workspaceId,
       workspaceMemberId,
+      callerAuthContext: await resolveWorkspaceMemberAuthContext({
+        workspaceId,
+        workspaceMemberId,
+      }),
     });
 
     if (!isAssistantParticipant) {

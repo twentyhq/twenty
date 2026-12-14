@@ -4,7 +4,7 @@ import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai
 
 export type AgentChatThreadCreationArgs = Omit<
   Parameters<AgentChatSharingService['createThread']>[0],
-  'validateThread'
+  'validateThread' | 'isAssignedToOwner'
 > &
   AgentChatAssistantParticipationArgs & {
     shouldApplyAssistantParticipation?: boolean;

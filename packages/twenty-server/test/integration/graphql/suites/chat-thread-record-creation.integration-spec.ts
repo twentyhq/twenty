@@ -2,6 +2,7 @@ import { createChatParticipationTestContext } from 'test/integration/ai/utils/cr
 import { createManyOperationFactory } from 'test/integration/graphql/utils/create-many-operation-factory.util';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
@@ -221,6 +222,35 @@ describe('Record API chat creation initializes personal inbox state', () => {
       workspaceMemberId: context.workspaceMemberId,
       assigneeId: null,
     });
+  });
+
+  it('leaves unassigned a chat a workflow or an app creates for its member through the record API', async () => {
+    const threadId = await insertUnownedThread();
+    const authContext = await context.sharingService.getAuthContextOrThrow({
+      workspaceId: context.workspaceId,
+      workspaceMemberId: context.workspaceMemberId,
+    });
+
+    await context.threadService.assignCreatedThreadsToCreator({
+      authContext: {
+        ...authContext,
+        application: await getWorkspaceCustomFlatApplication(
+          context.workspaceId,
+        ),
+      },
+      threadIds: [threadId],
+    });
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: null,
+    });
+    expect(await context.readParticipants(threadId)).toEqual([
+      expect.objectContaining({
+        workspaceMemberId: context.workspaceMemberId,
+        isSubscribed: true,
+      }),
+    ]);
   });
 
   it('assigns a chat created already owned by its creator under the chat rule flag', async () => {

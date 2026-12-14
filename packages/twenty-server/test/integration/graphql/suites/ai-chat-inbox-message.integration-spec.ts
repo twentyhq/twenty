@@ -215,7 +215,7 @@ describe('Sending an inbox message as an application', () => {
 
   it('opens a conversation for the member that starts with the application message', async () => {
     const [thread] = await global.testDataSource.query(
-      `SELECT title, "workspaceMemberId", "assigneeId", "pendingQuestionMessageId"
+      `SELECT title, "workspaceMemberId", "pendingQuestionMessageId"
        FROM "${schema}"."inboxThread" WHERE id = $1`,
       [threadId],
     );
@@ -224,7 +224,6 @@ describe('Sending an inbox message as an application', () => {
     expect(thread).toMatchObject({
       title: input.title,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-      assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
     });
     expect(messages).toEqual([
       expect.objectContaining({
@@ -296,7 +295,7 @@ describe('Sending an inbox message as an application', () => {
     ).toEqual([{ isSubscribed: true }]);
   });
 
-  it('gives a new conversation to the first member listed, as its owner and assignee', async () => {
+  it('gives a new conversation to the first member listed as its owner, and assigns no one', async () => {
     const response = await sendInboxMessage(applicationToken, {
       workspaceMemberIds: [
         WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
@@ -319,7 +318,7 @@ describe('Sending an inbox message as an application', () => {
       ).toEqual([
         {
           workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-          assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+          assigneeId: null,
         },
       ]);
     } finally {

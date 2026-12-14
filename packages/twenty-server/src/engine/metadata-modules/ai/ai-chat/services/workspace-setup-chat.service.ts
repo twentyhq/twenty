@@ -21,6 +21,7 @@ import { AgentChatStreamingService } from 'src/engine/metadata-modules/ai/ai-cha
 import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
 import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
 import { AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
+import { type AgentInboxCallerAuthContext } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-caller-auth-context.type';
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { isUniqueViolationError } from 'src/engine/workspace-query-executor/utils/is-unique-violation-error.util';
 import { buildWorkspaceSetupKickoffMessageText } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-kickoff-message-text.util';
@@ -69,6 +70,7 @@ export class WorkspaceSetupChatService {
     userWorkspaceId,
     workspaceMemberId,
     workspace,
+    callerAuthContext,
     companyContext,
     personContext,
   }: {
@@ -78,6 +80,7 @@ export class WorkspaceSetupChatService {
     userWorkspaceId: string;
     workspaceMemberId: string;
     workspace: WorkspaceEntity;
+    callerAuthContext: AgentInboxCallerAuthContext;
     companyContext: WorkspaceCompanyEnrichment | null;
     personContext: WorkspacePersonEnrichment | null;
   }): Promise<StartWorkspaceSetupChatServiceResult> {
@@ -170,6 +173,7 @@ export class WorkspaceSetupChatService {
       workspaceMemberId,
       workspaceId: workspace.id,
       locale,
+      callerAuthContext,
     });
 
     const openingTurn = await this.agentChatStreamingService.startOpeningTurn({
@@ -209,11 +213,13 @@ export class WorkspaceSetupChatService {
     workspaceMemberId,
     workspaceId,
     locale,
+    callerAuthContext,
   }: {
     threadId: string;
     workspaceMemberId: string;
     workspaceId: string;
     locale: string;
+    callerAuthContext: AgentInboxCallerAuthContext;
   }): Promise<AgentChatThreadWorkspaceEntity> {
     const safeLocale = (locale as keyof typeof APP_LOCALES) ?? SOURCE_LOCALE;
     const title = this.i18nService
@@ -226,6 +232,7 @@ export class WorkspaceSetupChatService {
         workspaceId,
         id: threadId,
         title,
+        callerAuthContext,
       });
     } catch (error) {
       if (isUniqueViolationError(error)) {

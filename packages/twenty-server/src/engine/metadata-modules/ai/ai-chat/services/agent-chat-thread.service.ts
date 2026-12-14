@@ -37,6 +37,7 @@ import { throwAgentChatChannelBusy } from 'src/engine/metadata-modules/ai/ai-cha
 import { lockAgentChatChannelForThreadWriteOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/lock-agent-chat-channel-for-thread-write-or-throw.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { updateAgentChatThreadAssigneeOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/update-agent-chat-thread-assignee-or-throw.util';
+import { isWorkspaceMemberActingDirectly } from 'src/engine/metadata-modules/ai/ai-chat/utils/is-workspace-member-acting-directly.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -102,6 +103,9 @@ export class AgentChatThreadService {
     let participation: AgentChatAssistantParticipation | undefined;
     const createdThread = await this.sharingService.createThread({
       ...args,
+      isAssignedToOwner:
+        isDefined(callerAuthContext) &&
+        isWorkspaceMemberActingDirectly(callerAuthContext),
       validateThread: shouldValidateRecipients
         ? async ({ thread, transactionScope }) => {
             participation =
@@ -367,6 +371,7 @@ export class AgentChatThreadService {
             workspaceMemberId,
             threadIds: assignedThreadIds,
             participantObjectMetadata,
+            isAssignedToOwner: isWorkspaceMemberActingDirectly(authContext),
           }),
         buildSystemAuthContext(workspaceId),
         { lite: true },
