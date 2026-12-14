@@ -31,7 +31,7 @@ import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-c
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentQuery } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-query.type';
 import { buildFrontComponentPreviewContext } from 'src/engine/metadata-modules/ai/ai-front-component/utils/build-front-component-preview-context.util';
-import { PUBLISH_FRONT_COMPONENT_TOOL } from 'src/engine/metadata-modules/ai/ai-front-component/constants/publish-front-component-tool.constant';
+import { isFrontComponentPublishApproved } from 'src/engine/metadata-modules/ai/ai-front-component/utils/is-front-component-publish-approved.util';
 
 const DRAFT_TIME_TO_LIVE_IN_MILLISECONDS = 24 * 60 * 60 * 1000;
 
@@ -385,13 +385,14 @@ export class AiFrontComponentService {
       | 'userWorkspaceId'
       | 'authContext'
       | 'approvedToolName'
+      | 'isMcpClientCall'
       | 'threadId'
     >;
   }) {
     const { workspaceId, userWorkspaceId, authContext } = context;
 
     if (
-      context.approvedToolName !== PUBLISH_FRONT_COMPONENT_TOOL.name ||
+      !isFrontComponentPublishApproved(context) ||
       !isDefined(userWorkspaceId) ||
       !isDefined(authContext)
     ) {
