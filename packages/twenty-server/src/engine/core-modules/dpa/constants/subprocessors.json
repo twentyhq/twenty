@@ -3,7 +3,7 @@
     {
       "name": "Amazon Web Services",
       "services": [
-        "Amazon Web Services (AWS) provides the cloud infrastructure on which the Twenty CRM runs — compute, managed databases, object storage, and encrypted backups. AWS is Twenty's primary hosting provider."
+        "Amazon Web Services (AWS) provides the cloud infrastructure on which the Twenty CRM runs (compute, managed databases, object storage, and encrypted backups), and, through Amazon Bedrock, large language models that power Twenty's optional AI features."
       ],
       "processingLocations": ["DE"],
       "processesPii": true,

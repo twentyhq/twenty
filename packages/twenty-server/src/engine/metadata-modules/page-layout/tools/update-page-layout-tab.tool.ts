@@ -22,17 +22,24 @@ const updatePageLayoutTabSchema = z
       .describe(
         'Icon identifier, for example IconBriefcase. Pass null to clear it.',
       ),
+    position: z
+      .number()
+      .optional()
+      .describe(
+        'New position. Tabs are ordered by position: to move a tab between two others, pass a value between their positions.',
+      ),
   })
   .refine(
-    ({ title, icon }) => title !== undefined || icon !== undefined,
-    'Provide a title or an icon.',
+    ({ title, icon, position }) =>
+      title !== undefined || icon !== undefined || position !== undefined,
+    'Provide a title, an icon or a position.',
   );
 
 @DefineTool({
   name: 'update_page_layout_tab',
   isDestructive: true,
   description:
-    'Change the title or icon of a dashboard or record-page tab. Record-page changes apply to all records of that object.',
+    'Rename, change the icon of, or reorder a dashboard or record-page tab. Record-page changes apply to all records of that object.',
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -59,7 +66,12 @@ export class UpdatePageLayoutTabTool extends BaseTool<
     return {
       success: true,
       message: `Tab "${tab.title}" updated`,
-      result: { id: tab.id, title: tab.title, icon: tab.icon },
+      result: {
+        id: tab.id,
+        title: tab.title,
+        icon: tab.icon,
+        position: tab.position,
+      },
     };
   }
 }

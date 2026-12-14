@@ -10,7 +10,6 @@ export const getAiChatThreadSearchFilter = ({
   searchTerm,
   workspaceMembers,
   currentWorkspaceMemberId,
-  isDirectMessageEnabled,
 }: {
   searchTerm: string;
   workspaceMembers: readonly Pick<
@@ -18,15 +17,10 @@ export const getAiChatThreadSearchFilter = ({
     'id' | 'name' | 'userEmail'
   >[];
   currentWorkspaceMemberId: string | undefined;
-  isDirectMessageEnabled: boolean;
 }): RecordGqlOperationFilter => {
   const titleFilter = {
     title: { ilike: `%${escapeForIlike(searchTerm)}%` },
   };
-
-  if (!isDirectMessageEnabled) {
-    return titleFilter;
-  }
 
   const matchingWorkspaceMemberIds = filterBySearchQuery({
     items: workspaceMembers.filter(({ id }) => id !== currentWorkspaceMemberId),

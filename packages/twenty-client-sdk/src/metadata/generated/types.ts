@@ -11567,6 +11567,9 @@ export default {
             "position": [
                 9
             ],
+            "targetObjectMetadataId": [
+                612
+            ],
             "type": [
                 464
             ],
@@ -16026,6 +16029,9 @@ export default {
             "position": [
                 9
             ],
+            "targetObjectMetadataId": [
+                612
+            ],
             "type": [
                 464
             ],
@@ -16097,12 +16103,6 @@ export default {
             "conditionalAvailability": [
                 372
             ],
-            "conditionalAvailabilityExpression": [
-                4
-            ],
-            "conditionalDisplay": [
-                372
-            ],
             "configuration": [
                 372
             ],
@@ -16130,12 +16130,6 @@ export default {
         },
         "UpdatePageLayoutWidgetWithIdInput": {
             "conditionalAvailability": [
-                372
-            ],
-            "conditionalAvailabilityExpression": [
-                4
-            ],
-            "conditionalDisplay": [
                 372
             ],
             "configuration": [

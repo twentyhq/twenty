@@ -8,7 +8,7 @@ export const createViewFieldInputSchema = z.object({
   viewId: z.string().uuid().describe('The ID of the view to add the field to.'),
   ...fieldReferenceSchema({
     description:
-      'Field to show (e.g. "name"). get_field_metadata lists the fields of the view\'s object.',
+      'Field to show (e.g. "name"). list_fields lists the fields of the view\'s object.',
   }),
   isVisible: z
     .boolean()
@@ -24,8 +24,9 @@ export const createViewFieldInputSchema = z.object({
   position: z
     .number()
     .optional()
-    .default(0)
-    .describe('Position of the field in the view (0-based).'),
+    .describe(
+      "Position of the field in the view (0-based). Leave it out to add the column after the view's last column.",
+    ),
   aggregateOperation: z
     .enum(AggregateOperations)
     .optional()
