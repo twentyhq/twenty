@@ -20,8 +20,8 @@ import { SettingsDataModelFieldApiNameForm } from '@/settings/data-model/fields/
 import { SettingsDataModelFieldDescriptionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
-import { SettingsDataModelFieldRelationFormCard } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationFormCard';
 import { SettingsDataModelFieldRelationPreviewBanner } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationPreviewBanner';
+import { SettingsDataModelFieldRelationSection } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection';
 import { SettingsDataModelFieldPreviewBanner } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner';
 import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/utils/isCustomNonRelationField';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
@@ -469,25 +469,11 @@ export const SettingsObjectFieldEdit = () => {
                 <SettingsDataModelFieldRelationPreviewBanner
                   objectNameSingular={objectMetadataItem.nameSingular}
                 />
-                <Section.Root>
-                  <Section.Header
-                    title={t`Relation`}
-                    description={t`How ${objectMetadataItem.labelPlural} connect to another object`}
-                  />
-                  <SettingsDataModelFieldRelationFormCard
-                    existingFieldMetadataId={fieldMetadataItem.id}
-                    objectNameSingular={objectMetadataItem.nameSingular}
-                    disabled={isFieldPropertiesReadonly}
-                    sourceFieldNameInput={
-                      <SettingsDataModelFieldIconLabelForm
-                        fieldMetadataItem={fieldMetadataItem}
-                        maxLength={FIELD_NAME_MAXIMUM_LENGTH}
-                        isCreationMode={false}
-                        readonly={isFieldPropertiesReadonly}
-                      />
-                    }
-                  />
-                </Section.Root>
+                <SettingsDataModelFieldRelationSection
+                  objectMetadataItem={objectMetadataItem}
+                  fieldMetadataItem={fieldMetadataItem}
+                  readonly={isFieldPropertiesReadonly}
+                />
               </>
             ) : (
               <>

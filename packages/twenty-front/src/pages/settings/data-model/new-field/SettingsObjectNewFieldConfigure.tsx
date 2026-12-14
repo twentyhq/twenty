@@ -10,11 +10,9 @@ import { SettingsDataModelNewFieldFormAi } from '@/settings/data-model/fields/fo
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { SettingsDataModelFieldTypeSelect } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect';
-import { SettingsDataModelFieldRelationFormCard } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationFormCard';
 import { SettingsDataModelFieldRelationPreviewBanner } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationPreviewBanner';
+import { SettingsDataModelFieldRelationSection } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection';
 import { SettingsDataModelFieldPreviewBanner } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner';
-import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
-import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
 import { SettingsDataModelNewFieldNameAndTypeForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelNewFieldNameAndTypeForm';
 import { type SettingsFieldType } from '@/settings/data-model/types/SettingsFieldType';
@@ -288,22 +286,9 @@ export const SettingsObjectNewFieldConfigure = () => {
                   isLabelVisible={false}
                 />
               </Section.Root>
-              <Section.Root>
-                <Section.Header
-                  title={t`Relation`}
-                  description={t`How ${activeObjectMetadataItem.labelPlural} connect to another object`}
-                />
-                <SettingsDataModelFieldRelationFormCard
-                  existingFieldMetadataId=""
-                  objectNameSingular={activeObjectMetadataItem.nameSingular}
-                  sourceFieldNameInput={
-                    <SettingsDataModelFieldIconLabelForm
-                      maxLength={FIELD_NAME_MAXIMUM_LENGTH}
-                      isCreationMode={true}
-                    />
-                  }
-                />
-              </Section.Root>
+              <SettingsDataModelFieldRelationSection
+                objectMetadataItem={activeObjectMetadataItem}
+              />
             </>
           ) : (
             <>
