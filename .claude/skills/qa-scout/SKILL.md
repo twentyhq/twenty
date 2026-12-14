@@ -57,7 +57,8 @@ own browser observations unreliable.
 
 3. **Sanity-check the app, then log in.** Navigate to the app with the
    browser; you have no `curl`. If it does not load, write a FAIL verdict with
-   headline "app did not boot" immediately; do not burn time. The app
+   headline "app did not boot" and `blocked: true` immediately; do not burn
+   time. The app
    redirects to workspace subdomains (`http://app.localhost:3000`, then
    `http://apple.localhost:3000` once the workspace is picked); those are in
    scope. Open the base URL, click "Continue with Email" if visible, enter the
@@ -105,6 +106,7 @@ unfinished file, because a checkpoint no scenario has failed in is silence.
 {
   "status": "in-progress | final",
   "verdict": "PASS | INVESTIGATE | FAIL",
+  "blocked": false,
   "headline": "one sentence, user language",
   "prNumber": 12345,
   "scenarios": [{ "name": "...", "result": "pass | fail", "notes": "..." }],
@@ -119,6 +121,9 @@ unfinished file, because a checkpoint no scenario has failed in is silence.
   attribute it (flaky selector, ambiguous log line, ran out of time).
 - **PASS**: scenarios green and no new errors attributable to them. Never PASS
   with unexplained new exceptions in your log window.
+- **blocked**: true only when the app never became usable (it did not boot or
+  you could not log in). That is an environment problem, so it opens no
+  finding for the PR's author.
 
 `report.md` (GitHub-flavored, posted verbatim as a PR comment on non-PASS):
 

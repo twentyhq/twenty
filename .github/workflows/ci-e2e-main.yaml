@@ -585,61 +585,50 @@ jobs:
           fi
           echo "posted=true" >> "$GITHUB_OUTPUT"
 
-      - name: Mint core-team-issues token
-        id: core-team-token
+      - name: Report finding to the eng app
         if: >-
           (steps.comment.outputs.posted == 'true' || steps.comment.outputs.cleared == 'true') &&
           github.event_name != 'pull_request'
         continue-on-error: true
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
-        with:
-          client-id: ${{ vars.TWENTY_WORKFLOW_DISPATCHER_CLIENT_ID }}
-          private-key: ${{ secrets.TWENTY_WORKFLOW_DISPATCHER_PRIVATE_KEY }}
-          owner: twentyhq
-          repositories: core-team-issues
-          permission-issues: write
-
-      - name: Open, update or close QA Scout issue
-        if: steps.core-team-token.outcome == 'success'
-        continue-on-error: true
         env:
-          GH_TOKEN: ${{ steps.core-team-token.outputs.token }}
-          ISSUES_REPO: twentyhq/core-team-issues
+          TWENTY_ENG_API_KEY: ${{ secrets.TWENTY_ENG_API_KEY }}
           PR_NUMBER: ${{ needs.e2e-test.outputs.qa-scout-pr-number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           CLEARED: ${{ steps.comment.outputs.cleared }}
         run: |
           set -euo pipefail
-          PR_REF="${GITHUB_REPOSITORY}#${PR_NUMBER}"
-          MARKER="<!-- qa-scout:${PR_REF} -->"
-          EXISTING=$(gh api --paginate "repos/${ISSUES_REPO}/issues?labels=qa-scout&state=open&per_page=100" \
-            | jq -rs --arg marker "$MARKER" \
-              '[.[][] | select(.pull_request == null) | select((.body // "") | startswith($marker)) | .number] | first // empty')
-          if [ "$CLEARED" = "true" ]; then
-            if [ -z "$EXISTING" ]; then
-              echo "No open QA Scout issue for ${PR_REF}; nothing to clear."
-              exit 0
-            fi
-            gh api --silent --method POST "repos/${ISSUES_REPO}/issues/${EXISTING}/comments" \
-              -f body="A newer [QA Scout run](${RUN_URL}) on ${PR_REF} passed, so this finding no longer stands. Reopen it if it still reproduces."
-            gh api --silent --method PATCH "repos/${ISSUES_REPO}/issues/${EXISTING}" \
-              -f state=closed -f state_reason=not_planned
+          if [ -z "${TWENTY_ENG_API_KEY:-}" ]; then
+            echo "TWENTY_ENG_API_KEY is not set; not reporting to the eng app."
             exit 0
           fi
           VERDICT_FILE=$(find qa-scout-report -name verdict.json | head -1)
-          TITLE=$(jq -r --arg pr "$PR_REF" \
-            '"QA Scout \(.verdict) on \($pr): \((.headline // "no headline recorded") | gsub("\n"; " "))" | .[0:250]' \
-            "$VERDICT_FILE")
-          {
-            echo "$MARKER"
-            echo "QA Scout flagged ${PR_REF} after it merged."
-            echo ""
-            tail -n +2 comment.md
-          } > issue.md
-          if [ -n "$EXISTING" ]; then
-            gh api --silent --method PATCH "repos/${ISSUES_REPO}/issues/${EXISTING}" \
-              -f title="$TITLE" -F body=@issue.md
+          REPORT_JSON=null
+          if [ "$CLEARED" = "true" ]; then
+            VERDICT=PASS
           else
-            gh api --silent --method POST "repos/${ISSUES_REPO}/issues" \
-              -f title="$TITLE" -F body=@issue.md -f type=Bug -f 'labels[]=qa-scout'
+            if [ "$(jq -r '.blocked // false' "$VERDICT_FILE")" = "true" ]; then
+              echo "The app never became usable; an environment problem is not a finding on the PR."
+              exit 0
+            fi
+            VERDICT=$(jq -r '.verdict' "$VERDICT_FILE")
+            REPORT_JSON=$(jq -Rs 'sub("^<!-- qa-scout -->\n"; "")' comment.md)
           fi
+          jq -n \
+            --arg verdict "$VERDICT" \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --argjson pullRequestNumber "$PR_NUMBER" \
+            --arg headline "$(jq -r '.headline // ""' "$VERDICT_FILE")" \
+            --argjson report "$REPORT_JSON" \
+            --arg runUrl "$RUN_URL" \
+            '{source: "CI", verdict: $verdict, repository: $repository, pullRequestNumber: $pullRequestNumber, headline: $headline, report: $report, runUrl: $runUrl}' \
+            > finding.json
+          curl --silent --show-error --fail-with-body --max-time 60 \
+            -X POST https://engineering.twenty.com/s/quality/report-qa-finding \
+            -H "Authorization: Bearer $TWENTY_ENG_API_KEY" \
+            -H 'Content-Type: application/json' \
+            -d @finding.json > finding-response.json
+          if [ "$(jq -r '.ok' finding-response.json)" != "true" ]; then
+            echo "::warning title=QA Scout finding not recorded::$(jq -r '.error // "unknown error"' finding-response.json)"
+            exit 1
+          fi
+          echo "Eng app: $(jq -r '.action' finding-response.json)"
