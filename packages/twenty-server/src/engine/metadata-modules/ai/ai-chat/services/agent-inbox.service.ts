@@ -163,7 +163,6 @@ export class AgentInboxService {
       };
     }
 
-    // Only the send that opens the conversation assigns it, so a later send cannot undo a reassignment
     const assigneeWorkspaceMemberId =
       isDefined(input.assigneeWorkspaceMemberId) &&
       !(await this.messageExists({ workspaceId, id: openingMessageId }))

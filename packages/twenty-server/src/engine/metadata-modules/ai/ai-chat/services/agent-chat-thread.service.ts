@@ -547,6 +547,9 @@ export class AgentChatThreadService {
     };
   }
 
+  // An assignee who could not reply is given edit access, as Front lets an
+  // assignment reach a conversation the assignee could not see. A former
+  // assignee keeps following the chat.
   async assign({
     assigneeWorkspaceMemberId,
     ...args
@@ -581,9 +584,6 @@ export class AgentChatThreadService {
     }
   }
 
-  // An assignee who could not reply is given edit access, as Front lets an
-  // assignment reach a conversation the assignee could not see. A former
-  // assignee keeps following the chat.
   async setAssignee({
     workspaceId,
     thread,
