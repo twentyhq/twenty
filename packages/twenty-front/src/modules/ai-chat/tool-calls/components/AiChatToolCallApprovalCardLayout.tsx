@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useContext } from 'react';
+import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { type IconComponent } from 'twenty-ui/icon';
@@ -8,7 +8,6 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
-import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { useAiChatAskCardFieldFocus } from '@/ai-chat/tool-calls/hooks/useAiChatAskCardFieldFocus';
 import { type AiChatToolCallApprovalCardRecord } from '@/ai-chat/tool-calls/types/AiChatToolCallApprovalCardRecord';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
@@ -40,7 +39,6 @@ export const AiChatToolCallApprovalCardLayout = ({
   isContentBoxed = true,
 }: AiChatToolCallApprovalCardLayoutProps) => {
   const theme = useTheme();
-  const { pager } = useContext(AiChatToolCallRequestStackContext);
   const { handleFieldFocus, handleFieldBlur } = useAiChatAskCardFieldFocus();
 
   return (
@@ -64,12 +62,7 @@ export const AiChatToolCallApprovalCardLayout = ({
       hint={
         isDefined(hint) ? <TextWithChatReferences text={hint} /> : undefined
       }
-      actions={
-        <>
-          {pager}
-          {actions}
-        </>
-      }
+      actions={actions}
       contentVariant={isContentBoxed ? 'boxed' : 'plain'}
       onFocus={handleFieldFocus}
       onBlur={handleFieldBlur}

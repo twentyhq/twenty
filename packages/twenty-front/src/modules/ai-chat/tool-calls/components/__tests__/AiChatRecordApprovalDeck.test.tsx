@@ -152,6 +152,18 @@ describe('AiChatRecordApprovalDeck', () => {
     );
   });
 
+  it('keeps navigation outside the record approval when there is no composer', () => {
+    renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
+
+    const card = screen.getByRole('group', { name: 'Update 1 person' });
+    expect(card).toContainElement(
+      screen.getByRole('button', { name: 'Update person' }),
+    );
+    expect(card).not.toContainElement(
+      screen.getByRole('button', { name: 'Next approval' }),
+    );
+  });
+
   it('counts records, not cards, in the approve all label', () => {
     renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
 

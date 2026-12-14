@@ -8,6 +8,7 @@ import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
+import { AiChatApprovalPager } from '@/ai-chat/tool-calls/components/AiChatApprovalPager';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
 import { useAiChatApprovalPager } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalPager';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
@@ -74,7 +75,7 @@ export const AiChatApprovalReviewDeck = ({
   disabled = false,
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
-  const { pagerProps, placePager } = useAiChatApprovalPager();
+  const { pagerProps } = useAiChatApprovalPager();
   const activeCard = cards[activeIndex];
 
   if (!isDefined(activeCard)) {
@@ -97,7 +98,7 @@ export const AiChatApprovalReviewDeck = ({
   const pendingCardCount = pendingCards.length;
   const selectionSummary = t`${activeCard.selectedCount} selected · ${activeCard.skippedCount} skipped`;
   const hint = activeCard.skippedCount > 0 ? selectionSummary : activeCard.hint;
-  const { inlinePager, composerPortal } = placePager(
+  const pager =
     cards.length > 1 ? (
       <CountPager
         isCompact={pagerProps.isCompact}
@@ -111,8 +112,7 @@ export const AiChatApprovalReviewDeck = ({
         previousLabel={previousLabel ?? t`Previous approval`}
         nextLabel={nextLabel ?? t`Next approval`}
       />
-    ) : null,
-  );
+    ) : null;
 
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
@@ -144,7 +144,6 @@ export const AiChatApprovalReviewDeck = ({
           hint={hint}
           actions={
             <StyledActions>
-              {composerPortal ?? inlinePager}
               <Button
                 size="sm"
                 variant="outline"
@@ -191,6 +190,7 @@ export const AiChatApprovalReviewDeck = ({
           </StyledStatus>
         </ApprovalCard>
       </AiChatApprovalStack>
+      <AiChatApprovalPager>{pager}</AiChatApprovalPager>
     </StyledDeck>
   );
 };

@@ -335,10 +335,12 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
-    expect(screen.getByText('1/2')).toBeInTheDocument();
-    expect(
-      screen.getByRole('group', { name: 'Tool call approval' }),
-    ).toBeVisible();
+    const approval = screen.getByRole('group', { name: 'Tool call approval' });
+    expect(approval).toBeVisible();
+    expect(approval).not.toContainElement(
+      screen.getByRole('group', { name: 'Requests' }),
+    );
+    expect(screen.getByText('1/2')).toBeVisible();
     expect(screen.queryByRole('group', { name: 'Questions' })).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Previous request' }),
@@ -346,8 +348,10 @@ describe('AiChatPendingAskGate', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
 
-    expect(screen.getByText('2/2')).toBeInTheDocument();
-    expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
+    expect(screen.getByText('2/2')).toBeVisible();
+    expect(screen.getByRole('group', { name: 'Questions' })).toContainElement(
+      screen.getByRole('group', { name: 'Requests' }),
+    );
     expect(
       screen.queryByRole('group', { name: 'Tool call approval' }),
     ).toBeNull();

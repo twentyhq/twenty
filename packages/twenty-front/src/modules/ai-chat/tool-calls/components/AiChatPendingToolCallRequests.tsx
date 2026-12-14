@@ -9,6 +9,7 @@ import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
+import { AiChatApprovalPager } from '@/ai-chat/tool-calls/components/AiChatApprovalPager';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
 import { useAiChatApprovalPager } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalPager';
 import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
@@ -36,7 +37,7 @@ type RequestSelection = {
 
 export const AiChatPendingToolCallRequests = () => {
   const { t } = useLingui();
-  const { pagerProps, placePager } = useAiChatApprovalPager();
+  const { pagerProps } = useAiChatApprovalPager();
   const { threadId } = useAiChatInstanceOrThrow();
   const toolCallRequests = useAiChatToolCallRequests();
   const pendingToolCalls = useAiChatPendingToolCalls();
@@ -91,35 +92,36 @@ export const AiChatPendingToolCallRequests = () => {
   const batchHint = isLastRequestOfQueuedBatch
     ? t`Approved requests run once this one is answered`
     : t`Nothing runs until every request is answered`;
-  const { inlinePager, composerPortal } = placePager(
-    hasSeveralRequests ? (
-      <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
-        <CountPager
-          isCompact={pagerProps.isCompact}
-          isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
-          orientation={pagerProps.orientation}
-          aria-label={t`Requests`}
-          index={currentIndex}
-          count={requestCount}
-          onIndexChange={selectRequest}
-          positionText={`${requestNumber}/${requestCount}`}
-          previousLabel={t`Previous request`}
-          nextLabel={t`Next request`}
-        />
-      </Tooltip>
-    ) : null,
-  );
+  const currentRequest = toolCallRequests[currentIndex];
+  const isQuestion =
+    currentRequest?.status === 'pending' &&
+    currentRequest.pendingToolCall.kind !== 'toolCallApproval';
+  const pager = hasSeveralRequests ? (
+    <Tooltip content={batchHint} delay={TooltipDelay.shortDelay} side="top">
+      <CountPager
+        isCompact={pagerProps.isCompact}
+        isFocusableAtBoundary={pagerProps.isFocusableAtBoundary}
+        orientation={pagerProps.orientation}
+        aria-label={t`Requests`}
+        index={currentIndex}
+        count={requestCount}
+        onIndexChange={selectRequest}
+        positionText={`${requestNumber}/${requestCount}`}
+        previousLabel={t`Previous request`}
+        nextLabel={t`Next request`}
+      />
+    </Tooltip>
+  ) : null;
 
   return (
     <StyledRequests>
-      {composerPortal}
       <AiChatApprovalStack
         activeCardId={toolCallRequests[currentIndex]?.toolCallId}
         cardCount={requestCount}
       >
         {toolCallRequests.map((toolCallRequest, index) => {
           const isCurrent = index === currentIndex;
-          const currentPager = isCurrent ? inlinePager : null;
+          const currentPager = isCurrent && isQuestion ? pager : null;
 
           return (
             <div key={toolCallRequest.toolCallId} hidden={!isCurrent}>
@@ -132,7 +134,7 @@ export const AiChatPendingToolCallRequests = () => {
                     isActive={isCurrent}
                   />
                 ) : (
-                  <ApprovalCard contentVariant="plain" actions={currentPager}>
+                  <ApprovalCard contentVariant="plain">
                     <AiChatPausingToolStatusRenderer
                       toolPart={toolCallRequest.toolPart}
                       isStreaming={false}
@@ -144,6 +146,7 @@ export const AiChatPendingToolCallRequests = () => {
           );
         })}
       </AiChatApprovalStack>
+      {!isQuestion && <AiChatApprovalPager>{pager}</AiChatApprovalPager>}
     </StyledRequests>
   );
 };
