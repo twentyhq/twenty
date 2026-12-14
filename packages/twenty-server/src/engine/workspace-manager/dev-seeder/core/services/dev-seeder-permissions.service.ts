@@ -91,7 +91,6 @@ export class DevSeederPermissionsService {
           USER_WORKSPACE_DATA_SEED_IDS.JANE,
           USER_WORKSPACE_DATA_SEED_IDS.JONY,
           USER_WORKSPACE_DATA_SEED_IDS.PHIL,
-          ...Object.values(RANDOM_USER_WORKSPACE_IDS),
         ];
       } else {
         adminUserWorkspaceId = USER_WORKSPACE_DATA_SEED_IDS.JANE;

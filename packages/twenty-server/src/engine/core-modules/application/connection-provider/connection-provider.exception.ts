@@ -45,6 +45,8 @@ const getConnectionProviderExceptionUserFriendlyMessage = (
       return msg`We could not identify the account you authorized. Please try again.`;
     case ConnectionProviderExceptionCode.RECONNECT_ACCOUNT_MISMATCH:
       return msg`You authorized a different account than the one this connection belongs to.`;
+    case ConnectionProviderExceptionCode.ACCOUNT_CONNECTED_BY_ANOTHER_MEMBER:
+      return msg`This account is already connected by another member of this workspace.`;
     case ConnectionProviderExceptionCode.AUTHORIZE_LOGIC_FUNCTION_NOT_FOUND:
       return msg`The logic function that starts the connection was not found.`;
     case ConnectionProviderExceptionCode.AUTHORIZE_LOGIC_FUNCTION_FAILED:

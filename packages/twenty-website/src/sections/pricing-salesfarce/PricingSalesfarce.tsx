@@ -4,12 +4,12 @@ import { msg } from '@lingui/core/macro';
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
 import { LocalizedLink } from '@/platform/i18n/LocalizedLink';
 import {
-  color,
   DURATION,
   fontSize,
   mediaUp,
   semanticColor,
   spacing,
+  FOCUS_RING,
 } from '@/tokens';
 import { Body, Heading, SectionShell } from '@/ui';
 
@@ -98,8 +98,7 @@ const CompareLink = styled(LocalizedLink)`
   transition: gap ${DURATION.md} ease-out;
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 
   ${mediaUp('md')} {
