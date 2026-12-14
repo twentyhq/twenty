@@ -59,7 +59,7 @@ export const ApprovalCard = ({
     <Card.Root {...props} className={clsx(styles.root, className)} fullWidth>
       <div className={styles.layout}>
         {hasHeader && (
-          <div data-approval-card-header="" className={styles.header}>
+          <div className={styles.header}>
             {isRenderableSlot(icon) && (
               <span className={styles.icon} aria-hidden="true">
                 {icon}

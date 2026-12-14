@@ -74,9 +74,8 @@ export const AiChatApprovalReviewDeck = ({
   disabled = false,
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
+  const { pagerProps, placePager } = useAiChatApprovalPager();
   const activeCard = cards[activeIndex];
-  const { pagerProps, placePager, leavingCardId, clearLeavingCard } =
-    useAiChatApprovalPager(onActiveIndexChange, activeCard?.id);
 
   if (!isDefined(activeCard)) {
     return <StyledEmpty role="status">{t`No actions to review`}</StyledEmpty>;
@@ -85,11 +84,19 @@ export const AiChatApprovalReviewDeck = ({
   const pendingCards = cards.filter((card) => card.status === 'pending');
   const pendingCardIds = pendingCards.map((card) => card.id);
   const hasSelectedItems = pendingCards.some((card) => card.selectedCount > 0);
+  const isActiveCardPending = activeCard.status === 'pending';
+  const canApproveActiveCard =
+    !disabled &&
+    isActiveCardPending &&
+    !activeCard.isApprovalDisabled &&
+    activeCard.selectedCount > 0;
   const canApproveAll =
     !disabled &&
     hasSelectedItems &&
     pendingCards.every((card) => !card.isApprovalDisabled);
   const pendingCardCount = pendingCards.length;
+  const selectionSummary = t`${activeCard.selectedCount} selected · ${activeCard.skippedCount} skipped`;
+  const hint = activeCard.skippedCount > 0 ? selectionSummary : activeCard.hint;
   const { inlinePager, composerPortal } = placePager(
     cards.length > 1 ? (
       <CountPager
@@ -99,7 +106,7 @@ export const AiChatApprovalReviewDeck = ({
         index={activeIndex}
         count={cards.length}
         disabled={disabled}
-        onIndexChange={pagerProps.onIndexChange}
+        onIndexChange={onActiveIndexChange}
         positionText={`${activeIndex + 1}/${cards.length}`}
         previousLabel={previousLabel ?? t`Previous approval`}
         nextLabel={nextLabel ?? t`Next approval`}
@@ -107,103 +114,82 @@ export const AiChatApprovalReviewDeck = ({
     ) : null,
   );
 
-  const renderCard = (index: number, isCurrent: boolean) => {
-    const card = cards[index];
-    const isCardPending = card.status === 'pending';
-    const canApproveActiveCard =
-      !disabled &&
-      isCardPending &&
-      !card.isApprovalDisabled &&
-      card.selectedCount > 0;
-    const selectionSummary = t`${card.selectedCount} selected · ${card.skippedCount} skipped`;
-    const hint = card.skippedCount > 0 ? selectionSummary : card.hint;
-    return (
-      <ApprovalCard
-        role="group"
-        aria-label={card.ariaLabel ?? card.title}
-        contentVariant="plain"
-        icon={
-          card.isDestructive ? (
-            <StyledDestructiveIcon>{card.icon}</StyledDestructiveIcon>
-          ) : (
-            card.icon
-          )
-        }
-        title={
-          <StyledTitleContent>
-            <OverflowingTextWithTooltip
-              text={card.title}
-              tooltipDelay={TooltipDelay.shortDelay}
-              isTooltipMultiline
-            />
-            {card.titleAccessory}
-          </StyledTitleContent>
-        }
-        hint={hint}
-        actions={
-          <StyledActions>
-            {isCurrent && inlinePager}
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={disabled || !isCardPending}
-              onClick={() => onDeny(card.id)}
-            >
-              {card.denyLabel ?? t`Deny`}
-            </Button>
-            {pendingCardCount > 1 && (
+  return (
+    <StyledDeck aria-label={t`Approval review`} role="region">
+      <AiChatApprovalStack
+        activeCardId={activeCard.id}
+        cardCount={cards.length}
+      >
+        <ApprovalCard
+          role="group"
+          aria-label={activeCard.ariaLabel ?? activeCard.title}
+          contentVariant="plain"
+          icon={
+            activeCard.isDestructive ? (
+              <StyledDestructiveIcon>{activeCard.icon}</StyledDestructiveIcon>
+            ) : (
+              activeCard.icon
+            )
+          }
+          title={
+            <StyledTitleContent>
+              <OverflowingTextWithTooltip
+                text={activeCard.title}
+                tooltipDelay={TooltipDelay.shortDelay}
+                isTooltipMultiline
+              />
+              {activeCard.titleAccessory}
+            </StyledTitleContent>
+          }
+          hint={hint}
+          actions={
+            <StyledActions>
+              {composerPortal ?? inlinePager}
               <Button
                 size="sm"
                 variant="outline"
-                disabled={!canApproveAll}
-                onClick={() => onRequestApproval(pendingCardIds)}
+                disabled={disabled || !isActiveCardPending}
+                onClick={() => onDeny(activeCard.id)}
               >
-                {getApproveAllLabel?.(pendingCardCount) ??
-                  t`Approve all ${pendingCardCount}`}
+                {activeCard.denyLabel ?? t`Deny`}
               </Button>
+              {pendingCardCount > 1 && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!canApproveAll}
+                  onClick={() => onRequestApproval(pendingCardIds)}
+                >
+                  {getApproveAllLabel?.(pendingCardCount) ??
+                    t`Approve all ${pendingCardCount}`}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                color={activeCard.isDestructive ? 'danger' : 'accent'}
+                variant="solid"
+                disabled={!canApproveActiveCard}
+                loading={activeCard.status === 'running'}
+                onClick={() => onRequestApproval([activeCard.id])}
+              >
+                {activeCard.approveLabel}
+              </Button>
+            </StyledActions>
+          }
+        >
+          {activeCard.content}
+          <StyledStatus role="status" aria-atomic="true">
+            {!isActiveCardPending && (
+              <StyledOutcome>
+                <AiChatApprovalOutcome
+                  status={activeCard.status}
+                  message={activeCard.outcomeMessage}
+                  progress={activeCard.progress}
+                />
+              </StyledOutcome>
             )}
-            <Button
-              size="sm"
-              color={card.isDestructive ? 'danger' : 'accent'}
-              variant="solid"
-              disabled={!canApproveActiveCard}
-              loading={card.status === 'running'}
-              onClick={() => onRequestApproval([card.id])}
-            >
-              {card.approveLabel}
-            </Button>
-          </StyledActions>
-        }
-      >
-        {card.content}
-        <StyledStatus role="status" aria-atomic="true">
-          {!isCardPending && (
-            <StyledOutcome>
-              <AiChatApprovalOutcome
-                status={card.status}
-                message={card.outcomeMessage}
-                progress={card.progress}
-              />
-            </StyledOutcome>
-          )}
-        </StyledStatus>
-      </ApprovalCard>
-    );
-  };
-
-  return (
-    <StyledDeck aria-label={t`Approval review`} role="region">
-      {composerPortal}
-      <AiChatApprovalStack
-        leavingCardId={leavingCardId}
-        onLeaveComplete={clearLeavingCard}
-        activeIndex={activeIndex}
-        cards={cards}
-        disabled={disabled}
-        onIndexChange={pagerProps.onIndexChange}
-        onDragSelect={onActiveIndexChange}
-      >
-        {renderCard}
+          </StyledStatus>
+        </ApprovalCard>
       </AiChatApprovalStack>
     </StyledDeck>
   );
