@@ -60,7 +60,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 
 ## Workflow triggers
 
-Pick them under **Apps** when choosing a workflow trigger. Each runs for every account connected in the workspace: to keep one, add a condition on **Account profile URL** under the trigger's **Conditions** (Twenty 2.72.0 or later). Runs have no member, so the LinkedIn workflow actions cannot send from a personal account in them.
+Pick them under **Apps** when choosing a workflow trigger.
 
 ### LinkedIn Message Received
 
@@ -88,7 +88,7 @@ A workflow cannot be activated without an account. A workflow activated before 1
 
 ### LinkedIn New Connection
 
-**LinkedIn New Connection** starts a workflow each time a connected account gets a new LinkedIn connection, whether it accepted an invitation or had its own accepted. LinkedIn sends no live notification for this: Unipile checks the account's connections periodically, so a run can start up to about 6 hours after the connection was made.
+**LinkedIn New Connection** starts a workflow each time the LinkedIn account picked in the trigger's **Account** input gets a new LinkedIn connection, whether it accepted an invitation or had its own accepted. LinkedIn sends no live notification for this: Unipile checks the account's connections periodically, so a run can start up to about 6 hours after the connection was made.
 
 | Property | Value |
 |---|---|
@@ -99,9 +99,11 @@ A workflow cannot be activated without an account. A workflow activated before 1
 | `name`, `firstName`, `lastName` | Name of the new connection |
 | `connectedAt` | When the connection was made, or when Unipile reported it if LinkedIn gives no date |
 
+As with **LinkedIn Message Received**, a workflow cannot be activated without an account, conditions narrow it further, and runs act as the workflow's creator. A new connection starts a workflow once.
+
 ### LinkedIn Message Read
 
-**LinkedIn Message Read** starts a workflow each time someone reads a message a connected account sent. Only messages imported into Twenty count: a conversation that is not imported starts no run. LinkedIn sends read receipts for Classic and Sales Navigator accounts, not Recruiter.
+**LinkedIn Message Read** starts a workflow each time someone reads a message sent by the LinkedIn account picked in the trigger's **Account** input. Only messages imported into Twenty count: a conversation that is not imported starts no run. LinkedIn sends read receipts for Classic and Sales Navigator accounts, not Recruiter.
 
 | Property | Value |
 |---|---|
@@ -113,7 +115,7 @@ A workflow cannot be activated without an account. A workflow activated before 1
 | `readerHandle` | LinkedIn handle of the reader, such as `john-ternus` |
 | `readAt` | When the message was read |
 
-In a group conversation, each member who reads the message starts a run.
+As with **LinkedIn Message Received**, a workflow cannot be activated without an account, conditions narrow it further, and runs act as the workflow's creator. In a group conversation, each member who reads the message starts a run; each reader starts it once per message.
 
 ## Workflow actions
 
