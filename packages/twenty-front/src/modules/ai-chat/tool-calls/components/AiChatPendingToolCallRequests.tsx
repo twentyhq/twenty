@@ -38,21 +38,26 @@ type RequestCardProps = {
 };
 
 const RequestCard = memo(
-  ({ request, questionPager, isFrontComponentActive }: RequestCardProps) =>
-    request.status === 'pending' ? (
-      <AiChatAskCard
-        pendingToolCall={request.pendingToolCall}
-        questionPager={questionPager}
-        isActive={isFrontComponentActive}
-      />
-    ) : (
+  ({ request, questionPager, isFrontComponentActive }: RequestCardProps) => {
+    if (request.status === 'pending') {
+      return (
+        <AiChatAskCard
+          pendingToolCall={request.pendingToolCall}
+          questionPager={questionPager}
+          isActive={isFrontComponentActive}
+        />
+      );
+    }
+
+    return (
       <ApprovalCard contentVariant="plain" actions={questionPager}>
         <AiChatPausingToolStatusRenderer
           toolPart={request.toolPart}
           isStreaming={false}
         />
       </ApprovalCard>
-    ),
+    );
+  },
 );
 
 type QuestionGroupProps = {
