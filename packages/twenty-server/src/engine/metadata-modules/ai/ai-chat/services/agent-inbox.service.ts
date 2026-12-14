@@ -200,7 +200,7 @@ export class AgentInboxService {
 
     const { thread: openedThread } = await openThread();
     const thread = isDefined(assigneeWorkspaceMemberId)
-      ? await this.threadService.setAssignee({
+      ? await this.threadService.setAssigneeOrThrow({
           workspaceId,
           thread: openedThread,
           assigneeWorkspaceMemberId,

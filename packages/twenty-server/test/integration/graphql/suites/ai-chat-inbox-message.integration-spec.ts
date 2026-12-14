@@ -756,11 +756,11 @@ describe('Sending an inbox message as an application', () => {
 
     const readAssigneeId = async (id: string) =>
       (
-        await global.testDataSource.query(
+        await global.testDataSource.query<{ assigneeId: string | null }[]>(
           `SELECT "assigneeId" FROM "${schema}"."inboxThread" WHERE id = $1`,
           [id],
         )
-      )[0]?.assigneeId as string | null | undefined;
+      )[0]?.assigneeId;
 
     it('assigns the conversation it opens to a member it does not list, who follows it unread', async () => {
       const threadKey = `inbox-thread-${uuidv4()}`;
@@ -818,7 +818,7 @@ describe('Sending an inbox message as an application', () => {
           getAppProviderByClassName<AgentChatThreadService>(
             'AgentChatThreadService',
           ),
-          'setAssignee',
+          'setAssigneeOrThrow',
         )
         .mockRejectedValueOnce(new Error('Assignment failed'));
 

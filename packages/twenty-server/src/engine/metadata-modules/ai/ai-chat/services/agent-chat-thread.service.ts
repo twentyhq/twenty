@@ -37,7 +37,7 @@ import { throwAgentChatChannelBusy } from 'src/engine/metadata-modules/ai/ai-cha
 import { lockAgentChatChannelForThreadWriteOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/lock-agent-chat-channel-for-thread-write-or-throw.util';
 import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
 import { classifyWorkspaceAuthContext } from 'src/engine/guards/utils/classify-workspace-auth-context.util';
-import { throwAgentChatThreadAssigneeCannotReply } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-assignee-cannot-reply.util';
+import { assertAgentChatThreadAssigneeCanReplyOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/assert-agent-chat-thread-assignee-can-reply-or-throw.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -558,7 +558,7 @@ export class AgentChatThreadService {
   }): Promise<void> {
     const thread = await this.getWritableThread(args);
 
-    await this.setAssignee({
+    await this.setAssigneeOrThrow({
       workspaceId: args.workspaceId,
       thread,
       assigneeWorkspaceMemberId,
@@ -579,12 +579,12 @@ export class AgentChatThreadService {
         memberIds: [workspaceMemberId],
       });
 
-    if (!memberIdsWithAiAccess.has(workspaceMemberId)) {
-      throwAgentChatThreadAssigneeCannotReply();
-    }
+    assertAgentChatThreadAssigneeCanReplyOrThrow(
+      memberIdsWithAiAccess.has(workspaceMemberId),
+    );
   }
 
-  async setAssignee({
+  async setAssigneeOrThrow({
     workspaceId,
     thread,
     assigneeWorkspaceMemberId,
@@ -606,9 +606,9 @@ export class AgentChatThreadService {
           memberIds: [assigneeWorkspaceMemberId],
         });
 
-      if (!isDefined(assigneeWhoCanReply)) {
-        throwAgentChatThreadAssigneeCannotReply();
-      }
+      assertAgentChatThreadAssigneeCanReplyOrThrow(
+        isDefined(assigneeWhoCanReply),
+      );
     }
 
     const writeAssignment = async ({
