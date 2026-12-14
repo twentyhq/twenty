@@ -7,10 +7,12 @@ import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { ThemeProvider } from 'twenty-ui/theme';
 
 import { SignInUpGlobalScopeForm } from '@/auth/sign-in-up/components/SignInUpGlobalScopeForm';
+import { signInUpModeState } from '@/auth/states/signInUpModeState';
 import {
   SignInUpStep,
   signInUpStepState,
 } from '@/auth/states/signInUpStepState';
+import { SignInUpMode } from '@/auth/types/SignInUpMode';
 import { authProvidersState } from '@/client-config/states/authProvidersState';
 import {
   jotaiStore,
@@ -134,6 +136,7 @@ describe('SignInUpGlobalScopeForm', () => {
 
   it('renders forgot-password link on password step and triggers reset callback', () => {
     jotaiStore.set(signInUpStepState.atom, SignInUpStep.Password);
+    jotaiStore.set(signInUpModeState.atom, SignInUpMode.SignIn);
     jotaiStore.set(authProvidersState.atom, {
       google: false,
       magicLink: false,
@@ -152,5 +155,21 @@ describe('SignInUpGlobalScopeForm', () => {
     fireEvent.click(forgotPasswordLink);
 
     expect(resetPasswordClickMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the forgot-password link while signing up', () => {
+    jotaiStore.set(signInUpStepState.atom, SignInUpStep.Password);
+    jotaiStore.set(signInUpModeState.atom, SignInUpMode.SignUp);
+    jotaiStore.set(authProvidersState.atom, {
+      google: false,
+      magicLink: false,
+      microsoft: false,
+      password: true,
+      sso: [],
+    });
+
+    renderSignInUpGlobalScopeForm();
+
+    expect(screen.queryByText('Forgot your password?')).not.toBeInTheDocument();
   });
 });

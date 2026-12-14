@@ -1,3 +1,4 @@
+import { useFieldFocus } from '@/object-record/record-field/ui/hooks/useFieldFocus';
 import { useOpenEmailInAppOrFallback } from '@/activities/emails/hooks/useOpenEmailInAppOrFallback';
 import { useEmailsFieldDisplay } from '@/object-record/record-field/ui/meta-types/hooks/useEmailsFieldDisplay';
 import { EmailsDisplay } from '@/ui/field/display/components/EmailsDisplay';
@@ -8,6 +9,7 @@ import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
 
 export const EmailsFieldDisplay = () => {
   const { fieldValue, fieldDefinition } = useEmailsFieldDisplay();
+  const { isFocused } = useFieldFocus();
   const { copyToClipboard } = useCopyToClipboard();
   const { t } = useLingui();
 
@@ -39,5 +41,11 @@ export const EmailsFieldDisplay = () => {
     }
   };
 
-  return <EmailsDisplay value={fieldValue} onEmailClick={handleEmailClick} />;
+  return (
+    <EmailsDisplay
+      value={fieldValue}
+      isFocused={isFocused}
+      onEmailClick={handleEmailClick}
+    />
+  );
 };

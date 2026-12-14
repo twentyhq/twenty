@@ -16,13 +16,13 @@ import { type EmailingDomainEmailContent } from 'src/engine/core-modules/emailin
 import { type EmailingDomainBatchRecipient } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-batch-recipient.type';
 import { type EmailingDomainEmailTemplate } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-email-template.type';
 import { type EmailingDomainSendKind } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-kind.type';
+import { type EmailingDomainSendEmailBatchResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-batch-result.type';
 import { type EmailingDomainSendEmailRequest } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-input.type';
 import { type EmailingDomainSendEmailResult } from 'src/engine/core-modules/emailing-domain/drivers/types/emailing-domain-send-email-result.type';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { formatMessageFromHeader } from 'src/modules/messaging/message-outbound-manager/utils/format-message-from-header.util';
 import { MessageSuppressionService } from 'src/modules/emailing/services/message-suppression.service';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
-import { type CampaignBatchSendOutcome } from 'src/modules/emailing/types/campaign-batch-send-outcome.type';
 import { type DeliverableRecipients } from 'src/engine/core-modules/emailing-domain/types/deliverable-recipients.type';
 import { isSuppressionBlockingSend } from 'src/engine/core-modules/emailing-domain/utils/is-suppression-blocking-send.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -45,10 +45,10 @@ export class EmailingDomainSenderService {
     emailingDomainId: string,
     emailContent: EmailingDomainEmailContent,
   ): Promise<EmailingDomainSendEmailResult> {
-    const emailingDomain = await this.findEmailingDomainByIdOrThrow(
+    const emailingDomain = await this.findEmailingDomainOrThrow({
       workspaceId,
-      emailingDomainId,
-    );
+      where: { id: emailingDomainId },
+    });
 
     this.assertDomainCanSend(emailingDomain, emailContent.from);
 
@@ -87,7 +87,6 @@ export class EmailingDomainSenderService {
 
   async sendEmailBatch({
     workspaceId,
-    emailingDomainId,
     sendKind,
     from,
     template,
@@ -95,117 +94,40 @@ export class EmailingDomainSenderService {
     unsubscribeTopicId,
   }: {
     workspaceId: string;
-    emailingDomainId: string;
     sendKind: EmailingDomainSendKind;
     from: string;
     template: EmailingDomainEmailTemplate;
     recipients: EmailingDomainBatchRecipient[];
     unsubscribeTopicId?: string;
-  }): Promise<CampaignBatchSendOutcome> {
-    const emailingDomain = await this.findEmailingDomainByIdOrThrow(
+  }): Promise<EmailingDomainSendEmailBatchResult> {
+    const emailingDomain = await this.findEmailingDomainOrThrow({
       workspaceId,
-      emailingDomainId,
-    );
+      where: { domain: getDomainFromEmail(from)?.toLowerCase() },
+    });
 
     this.assertDomainCanSend(emailingDomain, from);
-
-    // Resolved here, immediately before the handoff, and never taken from the
-    // caller: everything between choosing recipients and sending them is time
-    // in which one of them can unsubscribe.
-    const blockedAddresses = await this.findBlockedRecipientAddresses({
-      workspaceId,
-      sendKind,
-      emailAddresses: recipients.map((recipient) => recipient.email),
-      unsubscribeTopicId,
-    });
-
-    const deliverableRecipients: EmailingDomainBatchRecipient[] = [];
-    const deliverableRecipientIndexes: number[] = [];
-    const suppressedRecipientIndexes: number[] = [];
-
-    recipients.forEach((recipient, recipientIndex) => {
-      if (blockedAddresses.has(recipient.email.trim().toLowerCase())) {
-        suppressedRecipientIndexes.push(recipientIndex);
-
-        return;
-      }
-
-      deliverableRecipients.push(recipient);
-      deliverableRecipientIndexes.push(recipientIndex);
-    });
-
-    if (deliverableRecipients.length === 0) {
-      return { entries: [], suppressedRecipientIndexes };
-    }
 
     const emailGroupChannel = await this.findEmailGroupChannel(
       workspaceId,
       from,
     );
 
-    const { entries } = await this.emailingDomainDriverFactory
-      .getCurrentDriver()
-      .sendEmailBatch({
-        sendKind,
-        workspaceId,
-        domain: emailingDomain.domain,
-        emailingDomain,
-        from: formatMessageFromHeader({
-          fromEmail: from,
-          fromName: emailGroupChannel?.displayName,
-        }),
-        replyTo: isNonEmptyString(emailGroupChannel?.handle)
-          ? [emailGroupChannel.handle]
-          : undefined,
-        template,
-        recipients: deliverableRecipients,
-        unsubscribeTopicId,
-      });
-
-    return {
-      entries: entries.map((entry) => ({
-        recipientIndex: deliverableRecipientIndexes[entry.recipientIndex],
-        messageId: entry.messageId,
-        headerMessageId: entry.headerMessageId,
-        errorMessage: entry.errorMessage,
-      })),
-      suppressedRecipientIndexes,
-    };
-  }
-
-  // Exposed so a caller can tell who is deliverable before spending anything on
-  // their behalf. It is an estimate for that purpose only: sendEmailBatch
-  // resolves suppression again at the handoff, and that later answer is the one
-  // that decides who is mailed.
-  async findBlockedRecipientAddresses({
-    workspaceId,
-    sendKind,
-    emailAddresses,
-    unsubscribeTopicId,
-  }: {
-    workspaceId: string;
-    sendKind: EmailingDomainSendKind;
-    emailAddresses: string[];
-    unsubscribeTopicId?: string;
-  }): Promise<Set<string>> {
-    const suppressions =
-      await this.messageSuppressionService.findApplicableSuppressions({
-        workspaceId,
-        emailAddresses,
-        unsubscribeTopicId,
-      });
-
-    return new Set(
-      suppressions
-        .filter((suppression) =>
-          isSuppressionBlockingSend({
-            sendKind,
-            suppression,
-            unsubscribeTopicId,
-          }),
-        )
-        .map((suppression) => suppression.emailAddress),
-    );
+    return this.emailingDomainDriverFactory.getCurrentDriver().sendEmailBatch({
+      sendKind,
+      workspaceId,
+      domain: emailingDomain.domain,
+      emailingDomain,
+      from: formatMessageFromHeader({
+        fromEmail: from,
+        fromName: emailGroupChannel?.displayName,
+      }),
+      replyTo: isNonEmptyString(emailGroupChannel?.handle)
+        ? [emailGroupChannel.handle]
+        : undefined,
+      template,
+      recipients,
+      unsubscribeTopicId,
+    });
   }
 
   private async findEmailGroupChannel(
@@ -237,13 +159,16 @@ export class EmailingDomainSenderService {
       : undefined;
   }
 
-  private async findEmailingDomainByIdOrThrow(
-    workspaceId: string,
-    emailingDomainId: string,
-  ): Promise<EmailingDomainEntity> {
+  private async findEmailingDomainOrThrow({
+    workspaceId,
+    where,
+  }: {
+    workspaceId: string;
+    where: Partial<Pick<EmailingDomainEntity, 'id' | 'domain'>>;
+  }): Promise<EmailingDomainEntity> {
     const emailingDomain = await this.emailingDomainRepository.findOne(
       workspaceId,
-      { where: { id: emailingDomainId } },
+      { where },
     );
 
     if (!isDefined(emailingDomain)) {
