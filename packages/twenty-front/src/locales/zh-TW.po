@@ -1171,7 +1171,7 @@ msgstr "{morphRelationCount} 個物件"
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} will be able to"
-msgstr ""
+msgstr "{name} 將能夠"
 
 #. js-lingui-id: 430IKF
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
@@ -3161,7 +3161,7 @@ msgstr "工作區用來從共用收件匣傳送與接收電子郵件的地址"
 #. js-lingui-id: 1xqkUq
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Adds to your workspace"
-msgstr ""
+msgstr "新增至您的工作區"
 
 #. js-lingui-id: U3pytU
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -6583,7 +6583,7 @@ msgstr "更改"
 #. js-lingui-id: IkcqlE
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Change {name} setting"
-msgstr ""
+msgstr "變更{name}設定"
 
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
@@ -15758,7 +15758,7 @@ msgstr "GitHub 授權失敗或遭到拒絕。請重新連結你的 GitHub 帳戶
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Gives the AI"
-msgstr ""
+msgstr "授予 AI"
 
 #. js-lingui-id: 2GT3Hf
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -17247,7 +17247,7 @@ msgstr "安裝 {appLabel}"
 #. js-lingui-id: NQVepz
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Install {name}"
-msgstr ""
+msgstr "安裝{name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -23570,7 +23570,7 @@ msgstr "選項 1"
 #. js-lingui-id: AWA6XY
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "optional"
-msgstr ""
+msgstr "選填"
 
 #. js-lingui-id: LLAa/9
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -26526,12 +26526,12 @@ msgstr "移除小工具"
 #. js-lingui-id: N+MjGG
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Removes {objectLabels} and all their records. This cannot be undone."
-msgstr ""
+msgstr "移除{objectLabels}及其所有記錄。此操作無法復原。"
 
 #. js-lingui-id: B0k3VI
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Removes the app and everything it added. This cannot be undone."
-msgstr ""
+msgstr "移除應用程式及其新增的所有內容。此操作無法復原。"
 
 #. js-lingui-id: 2wxgft
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
@@ -26697,7 +26697,7 @@ msgstr "需要驗證"
 #. js-lingui-id: sW5OjU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "required"
-msgstr ""
+msgstr "必填"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
@@ -27049,7 +27049,7 @@ msgstr "檢視媒體存取權"
 #. js-lingui-id: s/7KnM
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Reviewed by Twenty"
-msgstr ""
+msgstr "由 Twenty 審核"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -28241,7 +28241,7 @@ msgstr "秘密存取金鑰"
 #. js-lingui-id: F0yVoU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "secret, you enter it in Settings"
-msgstr ""
+msgstr "密鑰，請在設定中輸入"
 
 #. js-lingui-id: YTsmM8
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -31426,7 +31426,7 @@ msgstr "適用於您的 OpenAI 相容供應商的 API 端點"
 #. js-lingui-id: rzkpNc
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "The app changed since it was proposed, so nothing was run."
-msgstr ""
+msgstr "應用程式自提出後已變更，因此未執行任何操作。"
 
 #. js-lingui-id: FZYeVf
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
@@ -32166,7 +32166,7 @@ msgstr "此應用程式已被認領。"
 #. js-lingui-id: Q030S0
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "This application has not been reviewed by Twenty."
-msgstr ""
+msgstr "此應用程式尚未經 Twenty 審核。"
 
 #. js-lingui-id: GUB/rD
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -32789,7 +32789,7 @@ msgstr "收件者"
 #. js-lingui-id: b02uSC
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "To set up after installing"
-msgstr ""
+msgstr "安裝後進行設定"
 
 #. js-lingui-id: ecUA8p
 #: src/modules/chat/utils/getChatMessageDayLabel.ts
@@ -32970,7 +32970,7 @@ msgstr "工具"
 #. js-lingui-id: 41cuHv
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Tools from {name}"
-msgstr ""
+msgstr "來自{name}的工具"
 
 #. js-lingui-id: OGOaH+
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
@@ -33676,7 +33676,7 @@ msgstr ""
 #. js-lingui-id: QcScEc
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Uninstall {name}"
-msgstr ""
+msgstr "解除安裝{name}"
 
 #. js-lingui-id: Qtg9Qc
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx

@@ -1171,7 +1171,7 @@ msgstr "{morphRelationCount} אובייקטים"
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} will be able to"
-msgstr ""
+msgstr "{name} יוכל/תוכל"
 
 #. js-lingui-id: 430IKF
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
@@ -3161,7 +3161,7 @@ msgstr "כתובות שסביבת העבודה שלך משתמשת בהן כדי
 #. js-lingui-id: 1xqkUq
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Adds to your workspace"
-msgstr ""
+msgstr "מוסיף למרחב העבודה שלך"
 
 #. js-lingui-id: U3pytU
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -6583,7 +6583,7 @@ msgstr "שינוי"
 #. js-lingui-id: IkcqlE
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Change {name} setting"
-msgstr ""
+msgstr "שנה את ההגדרה של {name}"
 
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
@@ -15758,7 +15758,7 @@ msgstr "ההרשאה ב-GitHub נכשלה או נדחתה. אנא חבר מחד�
 #. js-lingui-id: 6fEjwu
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Gives the AI"
-msgstr ""
+msgstr "מעניק ל-AI"
 
 #. js-lingui-id: 2GT3Hf
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -17247,7 +17247,7 @@ msgstr "התקן את {appLabel}"
 #. js-lingui-id: NQVepz
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Install {name}"
-msgstr ""
+msgstr "התקן את {name}"
 
 #. js-lingui-id: sOOkDn
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
@@ -23570,7 +23570,7 @@ msgstr "אפשרות 1"
 #. js-lingui-id: AWA6XY
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "optional"
-msgstr ""
+msgstr "אופציונלי"
 
 #. js-lingui-id: LLAa/9
 #: src/modules/settings/billing/components/SettingsBillingPartnerCodeForm.tsx
@@ -26526,12 +26526,12 @@ msgstr "הסר ווידג'ט"
 #. js-lingui-id: N+MjGG
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Removes {objectLabels} and all their records. This cannot be undone."
-msgstr ""
+msgstr "מסיר את {objectLabels} ואת כל הרשומות שלהם. לא ניתן לבטל פעולה זו."
 
 #. js-lingui-id: B0k3VI
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Removes the app and everything it added. This cannot be undone."
-msgstr ""
+msgstr "מסיר את היישום ואת כל מה שהוא הוסיף. לא ניתן לבטל פעולה זו."
 
 #. js-lingui-id: 2wxgft
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
@@ -26697,7 +26697,7 @@ msgstr "דרוש אימות"
 #. js-lingui-id: sW5OjU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "required"
-msgstr ""
+msgstr "נדרש"
 
 #. js-lingui-id: TMLAx2
 #: src/modules/settings/ai/components/SettingsToolParameterTable.tsx
@@ -27049,7 +27049,7 @@ msgstr "בדוק גישה למדיה"
 #. js-lingui-id: s/7KnM
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Reviewed by Twenty"
-msgstr ""
+msgstr "נבדק על ידי Twenty"
 
 #. js-lingui-id: GXsAby
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantRowDropdownMenu.tsx
@@ -28241,7 +28241,7 @@ msgstr "מפתח גישה סודי"
 #. js-lingui-id: F0yVoU
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "secret, you enter it in Settings"
-msgstr ""
+msgstr "סוד, יש להזין אותו בהגדרות"
 
 #. js-lingui-id: YTsmM8
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -31426,7 +31426,7 @@ msgstr "נקודת הקצה של ה-API עבור הספק התואם ל-OpenAI"
 #. js-lingui-id: rzkpNc
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails.tsx
 msgid "The app changed since it was proposed, so nothing was run."
-msgstr ""
+msgstr "היישום השתנה מאז שהוצע, ולכן לא בוצעה שום פעולה."
 
 #. js-lingui-id: FZYeVf
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
@@ -32166,7 +32166,7 @@ msgstr "אפליקציה זו כבר נתבעה."
 #. js-lingui-id: Q030S0
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "This application has not been reviewed by Twenty."
-msgstr ""
+msgstr "יישום זה לא נבדק על ידי Twenty."
 
 #. js-lingui-id: GUB/rD
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
@@ -32789,7 +32789,7 @@ msgstr "אל"
 #. js-lingui-id: b02uSC
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "To set up after installing"
-msgstr ""
+msgstr "להגדרה לאחר ההתקנה"
 
 #. js-lingui-id: ecUA8p
 #: src/modules/chat/utils/getChatMessageDayLabel.ts
@@ -32970,7 +32970,7 @@ msgstr "כלים"
 #. js-lingui-id: 41cuHv
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "Tools from {name}"
-msgstr ""
+msgstr "כלים מ-{name}"
 
 #. js-lingui-id: OGOaH+
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsSection.tsx
@@ -33676,7 +33676,7 @@ msgstr ""
 #. js-lingui-id: QcScEc
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Uninstall {name}"
-msgstr ""
+msgstr "הסר את {name}"
 
 #. js-lingui-id: Qtg9Qc
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
