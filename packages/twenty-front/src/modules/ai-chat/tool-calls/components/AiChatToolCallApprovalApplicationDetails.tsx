@@ -15,7 +15,7 @@ import {
 import { Avatar, Tag } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { AiChatApprovalChangedValue } from '@/ai-chat/tool-calls/components/AiChatApprovalChangedValue';
+import { AiChatApprovalInlinePreviousValue } from '@/ai-chat/tool-calls/components/AiChatApprovalInlinePreviousValue';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { getCurrencyPrefix } from '@/localization/utils/getCurrencyPrefix';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
@@ -333,14 +333,12 @@ export const AiChatToolCallApprovalApplicationDetails = ({
         <StyledSection>
           <StyledSectionTitle>{variable.label}</StyledSectionTitle>
           <StyledRow>
-            <AiChatApprovalChangedValue
-              previousValue={
-                isDefined(variable.currentValue) ? (
-                  <StyledValue>{variable.currentValue}</StyledValue>
-                ) : undefined
-              }
-              value={<StyledValue>{proposedValue ?? ''}</StyledValue>}
-            />
+            {isDefined(variable.currentValue) && (
+              <AiChatApprovalInlinePreviousValue>
+                <StyledValue>{variable.currentValue}</StyledValue>
+              </AiChatApprovalInlinePreviousValue>
+            )}
+            <StyledValue>{proposedValue ?? ''}</StyledValue>
           </StyledRow>
         </StyledSection>
       )}
