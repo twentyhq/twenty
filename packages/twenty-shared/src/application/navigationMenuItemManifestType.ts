@@ -15,7 +15,7 @@ export type NavigationMenuItemManifest = SyncableEntityOptions & {
   nativePageKey?: NativePageKey;
   builtInSectionKey?: BuiltInSectionKey;
   visibleItemLimit?: number;
-  conditionalAvailability?: ConditionalEvaluationNode;
+  conditionalAvailability?: ConditionalEvaluationNode | string;
   parentUniversalIdentifier?: string;
   // TODO(@thomtrp): remove once published apps no longer send it, along with normalizeNavigationMenuItemManifest
   /** @deprecated Use parentUniversalIdentifier instead. */

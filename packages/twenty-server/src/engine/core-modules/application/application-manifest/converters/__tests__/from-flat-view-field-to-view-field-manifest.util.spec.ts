@@ -1,4 +1,5 @@
 import { type ViewFieldManifest } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   AggregateOperations,
   ViewFilterGroupLogicalOperator,
@@ -61,6 +62,7 @@ const VIEW_FIELD_MANIFEST: Required<ViewFieldManifest> = {
     limit: 1,
   },
   label: 'Open tasks',
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
 };
 
 const MINIMAL_VIEW_FIELD_MANIFEST: ViewFieldManifest = {

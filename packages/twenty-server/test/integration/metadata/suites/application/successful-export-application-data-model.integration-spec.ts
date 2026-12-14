@@ -715,6 +715,7 @@ const ticketRecordPageExtraTab: PageLayoutTabManifest = {
   title: 'Extra',
   position: 60,
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+  conditionalAvailability: 'isNonEmptyString(currentRecord.title)',
   widgets: [
     {
       universalIdentifier: TICKET_RECORD_PAGE_EXTRA_NOTES_WIDGET_ID,
@@ -722,6 +723,8 @@ const ticketRecordPageExtraTab: PageLayoutTabManifest = {
       type: WidgetType.NOTES,
       objectUniversalIdentifier: TICKET_OBJECT_ID,
       position: { layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST, index: 0 },
+      conditionalAvailability:
+        'isDefined(currentRecord.project.id) and (device == "DESKTOP")',
       configuration: { configurationType: 'NOTES' },
     },
   ],
@@ -767,6 +770,7 @@ const ticketsNavigationItem: NavigationMenuItemManifest = {
   type: NavigationMenuItemType.OBJECT,
   position: 41,
   icon: 'IconTicket',
+  conditionalAvailability: 'permissionFlags.WORKSPACE_MEMBERS',
   parentUniversalIdentifier: TICKETS_NAVIGATION_FOLDER_ID,
   targetObjectUniversalIdentifier: TICKET_OBJECT_ID,
 };

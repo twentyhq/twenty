@@ -1,3 +1,4 @@
+import { isString } from '@sniptt/guards';
 import { type NormalizedPageLayoutWidgetManifest } from 'twenty-shared/application';
 
 import { getLegacyWidgetConditionalAvailability } from 'src/engine/core-modules/application/application-manifest/utils/get-legacy-widget-conditional-availability.util';
@@ -32,11 +33,14 @@ export const fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget = ({
     updatedAt: now,
     deletedAt: null,
     conditionalAvailabilityExpression: null,
-    conditionalAvailability:
-      pageLayoutWidgetManifest.conditionalAvailability ??
-      getLegacyWidgetConditionalAvailability(
-        pageLayoutWidgetManifest.conditionalDisplay,
-      ),
+    conditionalAvailability: isString(
+      pageLayoutWidgetManifest.conditionalAvailability,
+    )
+      ? null
+      : (pageLayoutWidgetManifest.conditionalAvailability ??
+        getLegacyWidgetConditionalAvailability(
+          pageLayoutWidgetManifest.conditionalDisplay,
+        )),
     universalOverrides: null,
   };
 };

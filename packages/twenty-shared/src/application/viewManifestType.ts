@@ -1,4 +1,5 @@
 import { type SyncableEntityOptions } from '@/application/syncableEntityOptionsType';
+import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
 import {
   type AggregateOperations,
   type UniversalViewFieldRelationScope,
@@ -30,6 +31,7 @@ export type ViewFieldManifest = SyncableEntityOptions & {
   relationTargetFieldMetadataUniversalIdentifier?: string;
   relationScope?: UniversalViewFieldRelationScope;
   label?: string;
+  conditionalAvailability?: ConditionalEvaluationNode | string;
 };
 
 export type StandaloneViewFieldManifest = ViewFieldManifest & {

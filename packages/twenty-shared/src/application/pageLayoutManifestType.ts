@@ -15,7 +15,7 @@ export type PageLayoutWidgetManifest = SyncableEntityOptions & {
   title: string;
   type: WidgetType;
   objectUniversalIdentifier?: string;
-  conditionalAvailability?: ConditionalEvaluationNode;
+  conditionalAvailability?: ConditionalEvaluationNode | string;
   conditionalDisplay?: PageLayoutWidgetConditionalDisplay;
   position?: PageLayoutWidgetPosition;
   heightBehavior?: PageLayoutWidgetVerticalListHeightBehavior;
@@ -32,7 +32,7 @@ export type PageLayoutTabManifest = SyncableEntityOptions & {
   position: number;
   icon?: string;
   layoutMode?: PageLayoutTabLayoutMode;
-  conditionalAvailability?: ConditionalEvaluationNode;
+  conditionalAvailability?: ConditionalEvaluationNode | string;
   widgets?: PageLayoutWidgetManifest[];
   pageLayoutUniversalIdentifier?: string;
 };

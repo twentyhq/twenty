@@ -34,4 +34,7 @@ export const fromFlatViewFieldToViewFieldManifest = ({
     ? { relationScope: flatViewField.universalRelationScope }
     : {}),
   ...(isDefined(flatViewField.label) ? { label: flatViewField.label } : {}),
+  ...(isDefined(flatViewField.conditionalAvailability)
+    ? { conditionalAvailability: flatViewField.conditionalAvailability }
+    : {}),
 });

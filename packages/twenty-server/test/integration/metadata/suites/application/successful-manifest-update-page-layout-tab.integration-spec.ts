@@ -213,6 +213,43 @@ describe('Manifest update - page layout tabs (standalone)', () => {
     });
   }, 60000);
 
+  it('should read a field created in the same sync from a rule written as text', async () => {
+    const showInsightsField: FieldManifest = {
+      universalIdentifier: uuidv4(),
+      objectUniversalIdentifier: STANDARD_OBJECTS.person.universalIdentifier,
+      type: FieldMetadataType.BOOLEAN,
+      name: 'showInsights',
+      label: 'Show insights',
+      defaultValue: false,
+    };
+
+    await syncApplication({
+      manifest: buildManifest({
+        fields: [showInsightsField],
+        pageLayoutTabs: [
+          {
+            universalIdentifier: TEST_TAB_ID,
+            pageLayoutUniversalIdentifier:
+              STANDARD_PERSON_PAGE_LAYOUT_UNIVERSAL_ID,
+            title: 'Insights',
+            position: 1000,
+            layoutMode: PageLayoutTabLayoutMode.CANVAS,
+            conditionalAvailability: 'currentRecord.showInsights',
+          },
+        ],
+      }),
+      expectToFail: false,
+    });
+
+    const [tab] = await findStandardPersonPageLayoutTabs();
+
+    expect(tab.conditionalAvailability).toEqual({
+      type: 'FIELD',
+      record: 'currentRecord',
+      fieldUniversalIdentifier: showInsightsField.universalIdentifier,
+    });
+  }, 60000);
+
   describe.each(['nested', 'standalone'])('invalid %s tab', (location) => {
     it.each([
       {

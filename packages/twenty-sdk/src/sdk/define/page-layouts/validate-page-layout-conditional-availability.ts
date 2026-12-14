@@ -11,7 +11,7 @@ export const validatePageLayoutConditionalAvailability = ({
 }: {
   metadataName: ConditionalEvaluationMetadataName;
   title: string;
-  conditionalAvailability?: ConditionalEvaluationNode;
+  conditionalAvailability?: ConditionalEvaluationNode | string;
 }): string[] => {
   const result = validateConditionalEvaluationNode({
     metadataName,

@@ -132,6 +132,7 @@ const VIEW_FIELD_MANIFEST: ViewFieldManifest = {
     limit: 1,
   },
   label: 'Open opportunities',
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
 };
 
 const STANDALONE_VIEW_FIELD_MANIFEST: StandaloneViewFieldManifest = {
@@ -603,10 +604,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: { universalRelationScope: 'relationScope' },
     workspaceLocalProperties: ['isActive', 'universalOverrides'],
-    knownGaps: {
-      conditionalAvailability:
-        'no manifest slot; a view field carrying one is written without it',
-    },
+    knownGaps: {},
   },
   {
     metadataName: 'viewFilter',
