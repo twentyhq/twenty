@@ -21,9 +21,9 @@ import {
   CREATOR_STEPPER_STEPS,
   CreatorApplyButton,
   CreatorAudiences,
-  CreatorReferralScene,
   CreatorWalkthrough,
   ProgramHero,
+  ProgramHeroScene,
 } from '@/sections/partner-programs';
 import { Button, Signoff } from '@/ui';
 
@@ -59,7 +59,13 @@ export default async function CreatorProgramPage({
       <main>
         <ProgramHero
           bodyMeasurePx={400}
-          backdrop={<CreatorReferralScene />}
+          backdrop={
+            <ProgramHeroScene
+              aspectRatio="2210 / 1000"
+              contrast={1.6}
+              imageUrl="/images/partners/hero/creator-scene.webp"
+            />
+          }
           actions={
             <>
               <CreatorApplyButton />
