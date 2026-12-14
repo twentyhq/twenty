@@ -7,7 +7,7 @@ import {
   IconReload,
   IconSearch,
   IconSend,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { type WorkflowIconName } from '../types/workflow-icon-name';
 

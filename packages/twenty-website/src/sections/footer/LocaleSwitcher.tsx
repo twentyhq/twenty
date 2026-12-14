@@ -1,6 +1,6 @@
 'use client';
 
-import { IconCheck, IconChevronDown, IconWorld } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown, IconWorld } from '@/icons';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
@@ -23,6 +23,7 @@ import {
   semanticColor,
   spacing,
   Z_INDEX,
+  FOCUS_RING,
 } from '@/tokens';
 
 import { LocaleSwitcherDismissEffect } from './LocaleSwitcherDismissEffect';
@@ -54,8 +55,7 @@ const TriggerButton = styled.button`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 
@@ -93,8 +93,7 @@ const ItemLink = styled(Link)`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 
   &[aria-current='true'] {
