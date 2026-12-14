@@ -1,30 +1,66 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { OUTPUT_DIR } from 'twenty-shared/application';
+import {
+  isRestorableApplicationSourcePath,
+  OUTPUT_DIR,
+} from 'twenty-shared/application';
 import { describe, expect, it } from 'vitest';
 
 import { getFrontComponentToolCallApprovalUsage } from '@/app/bundles/get-front-component-tool-call-approval-usage';
 
 const CARD_PATH = 'src/card.tsx';
 
-const getCardUsage = async (sourceFiles: Record<string, string>) => {
-  const appPath = await mkdtemp(join(tmpdir(), 'tool-card-usage-'));
+const CARD_WITH_APPROVAL_SOURCE = `import { ApprovalCard } from 'twenty-ui/components/feedback';
+  import { useToolCallApproval } from 'twenty-sdk/front-component';
+  export const Card = () => { const { approve } = useToolCallApproval(); return <ApprovalCard title="Book" actions={<button onClick={approve} />} />; };`;
+
+const CARD_WITHOUT_APPROVAL_SOURCE = `export const Card = () => <div />;`;
+
+const BOOKING_APPROVAL_SOURCE = `import { ApprovalCard } from 'twenty-ui/components/feedback';
+  export const BookingApproval = ({ onApprove }) => <ApprovalCard title="Book" actions={<button onClick={onApprove} />} />;`;
+
+const getCardSourceImportingBookingApproval = (importPath: string) =>
+  `import { useToolCallApproval } from 'twenty-sdk/front-component';
+  import { BookingApproval } from '${importPath}';
+  export const Card = () => { const { approve } = useToolCallApproval(); return <BookingApproval onApprove={approve} />; };`;
+
+const writeFiles = async (directory: string, files: Record<string, string>) => {
+  for (const [filePath, fileContent] of Object.entries(files)) {
+    const absolutePath = join(directory, filePath);
+
+    await mkdir(dirname(absolutePath), { recursive: true });
+    await writeFile(absolutePath, fileContent);
+  }
+};
+
+const getCardUsage = async (
+  appFiles: Record<string, string>,
+  sourceCopyFiles: Record<string, string> = {},
+) => {
+  const workingDirectory = await mkdtemp(join(tmpdir(), 'tool-card-usage-'));
+  const appPath = join(workingDirectory, 'app');
 
   try {
-    const snapshotFiles = {
+    const files = {
       'tsconfig.json': JSON.stringify({
-        compilerOptions: { jsx: 'react-jsx', paths: { 'src/*': ['./src/*'] } },
+        compilerOptions: {
+          jsx: 'react-jsx',
+          paths: { 'src/*': ['./src/*'], 'shared/*': ['../shared/*'] },
+        },
       }),
-      ...sourceFiles,
+      ...appFiles,
     };
 
-    for (const [filePath, fileContent] of Object.entries(snapshotFiles)) {
-      const absolutePath = join(appPath, OUTPUT_DIR, filePath);
-
-      await mkdir(dirname(absolutePath), { recursive: true });
-      await writeFile(absolutePath, fileContent);
-    }
+    await writeFiles(appPath, files);
+    await writeFiles(join(appPath, OUTPUT_DIR), {
+      ...Object.fromEntries(
+        Object.entries(files).filter(([filePath]) =>
+          isRestorableApplicationSourcePath(filePath),
+        ),
+      ),
+      ...sourceCopyFiles,
+    });
 
     const usage = await getFrontComponentToolCallApprovalUsage({
       appPath,
@@ -45,7 +81,7 @@ const getCardUsage = async (sourceFiles: Record<string, string>) => {
 
     return usage.get(CARD_PATH);
   } finally {
-    await rm(appPath, { recursive: true, force: true });
+    await rm(workingDirectory, { recursive: true, force: true });
   }
 };
 
@@ -313,14 +349,52 @@ describe('getFrontComponentToolCallApprovalUsage', () => {
   });
 
   describe('files the source copy leaves out', () => {
-    it.each<[string, string]>([
-      ['a file outside the app', `import { title } from '../../shared/title';`],
-      ['a text file', `import title from './title.txt';`],
-      ['a file in a dot folder', `import { title } from './.generated/title';`],
-    ])('reads a card that imports %s', async (_case, missingImport) => {
+    it.each<[string, string, string]>([
+      [
+        'outside the app',
+        '../../shared/booking-approval',
+        '../shared/booking-approval.tsx',
+      ],
+      [
+        'outside the app, imported through a tsconfig alias',
+        'shared/booking-approval',
+        '../shared/booking-approval.tsx',
+      ],
+      [
+        'in a dot folder',
+        './.generated/booking-approval',
+        'src/.generated/booking-approval.tsx',
+      ],
+    ])(
+      'accepts a card rendered only by a file %s',
+      async (_case, importPath, filePath) => {
+        expect(
+          await getCardUsage({
+            [CARD_PATH]: getCardSourceImportingBookingApproval(importPath),
+            [filePath]: BOOKING_APPROVAL_SOURCE,
+          }),
+        ).toEqual({ usesToolCallApproval: true, usesApprovalCard: true });
+      },
+    );
+
+    it('reads a card that imports a text file', async () => {
       expect(
         await getCardUsage({
-          [CARD_PATH]: `${missingImport}
+          [CARD_PATH]: `import title from './title.txt';
+            import { ApprovalCard } from 'twenty-ui/components/feedback';
+            import { useToolCallApproval } from 'twenty-sdk/front-component';
+            export const Card = () => { useToolCallApproval(); return <ApprovalCard title={title} />; };`,
+          'src/title.txt': 'Book',
+        }),
+      ).toEqual({ usesToolCallApproval: true, usesApprovalCard: true });
+    });
+  });
+
+  describe('files missing from the app', () => {
+    it('reads a card that imports a missing file', async () => {
+      expect(
+        await getCardUsage({
+          [CARD_PATH]: `import { title } from '../../shared/title';
             import { ApprovalCard } from 'twenty-ui/components/feedback';
             import { useToolCallApproval } from 'twenty-sdk/front-component';
             export const Card = () => { useToolCallApproval(); return <ApprovalCard title={title} />; };`,
@@ -328,14 +402,34 @@ describe('getFrontComponentToolCallApprovalUsage', () => {
       ).toEqual({ usesToolCallApproval: true, usesApprovalCard: true });
     });
 
-    it('rejects a card rendered only by such a file', async () => {
+    it('rejects a card rendered only by a missing file', async () => {
       expect(
         await getCardUsage({
-          [CARD_PATH]: `import { useToolCallApproval } from 'twenty-sdk/front-component';
-            import { BookingApproval } from '../../shared/booking-approval';
-            export const Card = () => { const { approve } = useToolCallApproval(); return <BookingApproval onApprove={approve} />; };`,
+          [CARD_PATH]: getCardSourceImportingBookingApproval(
+            '../../shared/booking-approval',
+          ),
         }),
       ).toEqual({ usesToolCallApproval: true, usesApprovalCard: false });
+    });
+  });
+
+  describe('files edited after the build', () => {
+    it('reads the source copy of a card that lost its approval', async () => {
+      expect(
+        await getCardUsage(
+          { [CARD_PATH]: CARD_WITHOUT_APPROVAL_SOURCE },
+          { [CARD_PATH]: CARD_WITH_APPROVAL_SOURCE },
+        ),
+      ).toEqual({ usesToolCallApproval: true, usesApprovalCard: true });
+    });
+
+    it('reads the source copy of a card that gained its approval', async () => {
+      expect(
+        await getCardUsage(
+          { [CARD_PATH]: CARD_WITH_APPROVAL_SOURCE },
+          { [CARD_PATH]: CARD_WITHOUT_APPROVAL_SOURCE },
+        ),
+      ).toEqual({ usesToolCallApproval: false, usesApprovalCard: false });
     });
   });
 });

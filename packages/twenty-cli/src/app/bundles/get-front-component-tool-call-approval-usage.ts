@@ -46,7 +46,8 @@ export const getFrontComponentToolCallApprovalUsage = async ({
     }
 
     const bundledSource = await bundleFrontComponentSource({
-      sourceDirectory: join(appPath, outputDir),
+      appPath,
+      sourceCopyDirectory: join(appPath, outputDir),
       sourceComponentPath,
     });
 
